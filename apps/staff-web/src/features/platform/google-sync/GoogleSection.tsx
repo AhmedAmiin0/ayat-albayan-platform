@@ -12,15 +12,12 @@ import { useOauthReturn } from './connection/use-oauth-return';
 
 const s = t.googleSync;
 
-/** docs/24 §3: one way only, platform to Google, default off and dry run. */
+/** docs/24 §3: one way only, platform to Google, default off and dry run; the page h1 names it. */
 export function GoogleSection({ onNote }: { onNote: (message: string) => void }) {
   const status = useQuery(googleStatusQuery);
   const oauth = useOauthReturn();
   return (
     <div className="grid min-w-0 gap-4 border-t border-rule pt-4">
-      <h3 className="text-base font-bold">
-        {s.title}
-      </h3>
       <p className="max-w-[70ch] text-xs text-ink-2">{s.intro}</p>
       {status.isPending && <BlockSkeleton rows={4} />}
       {status.isError && <LoadError message={s.loadError} onRetry={() => void status.refetch()} />}

@@ -30,10 +30,10 @@ afterEach(() => {
 });
 
 describe('«مزامنة Google» page', () => {
-  it('its own title, then every Google card as before', async () => {
+  it('its own title once, then every Google card as an h2 under it', async () => {
     renderPage();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t.settingsPages.google);
-    expect(screen.getByRole('heading', { name: g.title })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: g.title })).toBeNull();
     for (const title of [
       g.connection.title,
       g.switches.title,
@@ -42,7 +42,7 @@ describe('«مزامنة Google» page', () => {
       g.students.title,
       g.log.title,
     ]) {
-      expect(await screen.findByRole('heading', { name: title })).toBeTruthy();
+      expect(await screen.findByRole('heading', { level: 2, name: title })).toBeTruthy();
     }
     expect(screen.queryByRole('status')).toBeNull();
   });

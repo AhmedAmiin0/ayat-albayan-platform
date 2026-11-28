@@ -33,6 +33,10 @@ describe('Google section: states', () => {
       expect(screen.getByRole('heading', { name: title })).toBeTruthy();
     }
     expect(screen.getByText(s.gap)).toBeTruthy();
+    // The page's h1 names the module; each card is an h2 under it, with no repeated title.
+    expect(screen.queryByRole('heading', { name: s.title })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: s.log.title })).toBeTruthy();
+    expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
     // No role=status at rest: the settings page owns the one status region.
     expect(screen.queryByRole('status')).toBeNull();
   });
