@@ -11,7 +11,7 @@ export function withSign(amount: string, sign: string): string {
   return `${amount}${NO_BREAK_SPACE}${sign}`;
 }
 
-/** "1,061 ر.س" with the amount and the sign kept together. */
+/** 1061 and "SR" → "1,061 SR", the amount and the sign kept together. */
 export function amountWithSign(n: number, sign: string): string {
   return withSign(formatAmount(n), sign);
 }
