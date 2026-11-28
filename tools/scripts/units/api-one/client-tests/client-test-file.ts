@@ -3,7 +3,8 @@ import { lineOf } from '../ast.ts';
 import { applyEdits } from '../../components/model/edits.ts';
 import { findAll, parseFile } from '../../components/model/source.ts';
 import type { FileResult, Found } from '../source/source.types.ts';
-import { assertEdits } from './assertions.ts';
+import { answerText } from './answers.ts';
+import { assertEdits, callsEdits } from './assertions.ts';
 import { clientEdit, declEdits, elementEdits } from './elements.ts';
 import { groupBy } from './group.ts';
 import { importEdits } from './imports.ts';
@@ -22,7 +23,7 @@ const left = (node: ts.Node, reason: string): Found => ({
 });
 
 function answersDiffer(decls: readonly Of<'decl'>[]): Of<'decl'> | undefined {
-  const texts = (group: Of<'decl'>[]) => new Set(group.map((d) => d.decl.initializer?.getText()));
+  const texts = (group: Of<'decl'>[]) => new Set(group.map((d) => answerText(d.decl)));
   return groupBy(decls, (d) => d.decl.parent.parent.parent).find((g) => texts(g).size > 1)?.[0];
 }
 
@@ -51,6 +52,7 @@ export function rewriteClientTests(path: string, text: string): FileResult {
     ...declEdits(decls),
     ...elementEdits(ofKind(uses, 'element')),
     ...ofKind(uses, 'assert').flatMap((u) => assertEdits(u.id, u.call)),
+    ...ofKind(uses, 'calls').flatMap((u) => callsEdits(u.id, u.lists)),
     ...clients.map(clientEdit),
     ...importEdits(sf, clients.length),
   ];

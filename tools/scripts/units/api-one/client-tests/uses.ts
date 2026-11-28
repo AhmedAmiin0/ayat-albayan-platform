@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { identifiersNamed, narrow, propKey } from '../ast.ts';
+import { callLists } from './calls.ts';
 import type { Use } from './client-tests.types.ts';
 
 const PAIR = ['apiFetch', 'apiSend'];
@@ -67,9 +68,11 @@ const inClient = (p: ts.Node): boolean =>
 function useOf(id: ts.Identifier): Use {
   const p = id.parent;
   const call = assertCall(id);
+  const lists = callLists(id);
   if (inClient(p)) return { kind: 'client', id };
   if (isMockDecl(p, id)) return { kind: 'decl', id, decl: p };
   if (call) return { kind: 'assert', id, call };
+  if (lists) return { kind: 'calls', id, lists };
   return isElement(p, id) ? { kind: 'element', id } : { kind: 'other', id };
 }
 

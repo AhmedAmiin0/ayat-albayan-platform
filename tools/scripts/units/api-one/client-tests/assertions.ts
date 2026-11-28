@@ -23,13 +23,27 @@ function matchText(name: string, args: readonly ts.Expression[]): string {
   return `expect.objectContaining({ ${fields.join(', ')} })`;
 }
 
+const rename = (id: ts.Identifier): TextEdit => ({
+  start: id.getStart(),
+  end: id.getEnd(),
+  value: 'request',
+});
+
+/** `expect(apiSend.mock.calls).toEqual([[m, p, b]])`: each argument list becomes one request. */
+export const callsEdits = (id: ts.Identifier, lists: readonly ts.ArrayLiteralExpression[]) => [
+  rename(id),
+  ...lists.flatMap((list): TextEdit[] => {
+    const args = [...list.elements];
+    const [first] = args;
+    const end = args.at(-1)?.getEnd();
+    return first && end ? [{ start: first.getStart(), end, value: matchText(id.text, args) }] : [];
+  }),
+];
+
 /** `expect(apiSend).toHaveBeenCalledWith(m, p, b)` → `expect(request)…(objectContaining)`. */
 export function assertEdits(id: ts.Identifier, call: ts.CallExpression): TextEdit[] {
   const args = [...call.arguments];
   const start = args[0]?.getStart() ?? call.getEnd();
   const end = args.at(-1)?.getEnd() ?? call.getEnd();
-  return [
-    { start: id.getStart(), end: id.getEnd(), value: 'request' },
-    { start, end, value: matchText(id.text, args) },
-  ];
+  return [rename(id), { start, end, value: matchText(id.text, args) }];
 }
