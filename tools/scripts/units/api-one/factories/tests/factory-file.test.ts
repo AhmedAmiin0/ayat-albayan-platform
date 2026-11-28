@@ -89,3 +89,14 @@ test('running it twice changes nothing more', () => {
   ).text;
   assert.deepEqual(rewrite(once), { text: once, found: [] });
 });
+
+test('a type-only import gets a plain Call name', () => {
+  const out = rewrite(
+    "import type { ApiClient } from '../http';\n" +
+      'export const a = (client: ApiClient) => callWith(client);\n',
+  );
+  assert.equal(
+    out.text,
+    "import type { Call } from '../http';\nexport const a = (call: Call) => call;\n",
+  );
+});
