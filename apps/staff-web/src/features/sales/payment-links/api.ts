@@ -1,6 +1,7 @@
-import type { PaymentLinkCreate, PublicPaymentLink } from '@ab/shared';
+import { payPageRoutes, type PaymentLinkCreate, type PublicPaymentLink } from '@ab/shared';
 import { paymentLinkCalls, stripeFeatureCall } from '@ab/client-core';
 import type { SubscriptionPricing } from '@ab/money';
+import { routePath } from '@ab/core';
 import { queryOptions } from '@tanstack/react-query';
 import { apiFetch, apiSend, call, env } from '@ab/web-kit';
 import { paymentLinkKeys, publicLinkKeys, stripeKeys } from '@/features/sales/keys';
@@ -39,7 +40,7 @@ export const publicLinkQuery = (token: string) =>
     queryKey: publicLinkKeys.link(token),
     queryFn: () =>
       call<PublicPaymentLink>({
-        path: `/pay/${encodeURIComponent(token)}`,
+        path: routePath(payPageRoutes.page, { token }),
         headers: { Accept: 'application/json' },
       }),
     retry: false,

@@ -57,11 +57,6 @@
       "count": 1
     }
   },
-  "src/auth/session-activity.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/auth/sign-in/sign-in.ts": {
     "typescript/no-deprecated": {
       "count": 1
@@ -72,19 +67,8 @@
       "count": 2
     }
   },
-  "src/classroom/api/api.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/no-untyped-api-calls": {
-      "count": 9
-    }
-  },
   "src/classroom/api/moderation-api.ts": {
     "stylistic/max-len": {
-      "count": 2
-    },
-    "ab/no-untyped-api-calls": {
       "count": 2
     }
   },
@@ -314,16 +298,6 @@
       "count": 2
     }
   },
-  "src/components/channel/api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
-    }
-  },
-  "src/components/channel/edit/edit-api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
-    }
-  },
   "src/components/ui/display/avatar.tsx": {
     "stylistic/max-len": {
       "count": 2
@@ -544,9 +518,6 @@
   "src/lib/settings/public-config.ts": {
     "stylistic/max-len": {
       "count": 2
-    },
-    "ab/no-untyped-api-calls": {
-      "count": 1
     }
   },
   "src/lib/theme.test.ts": {
@@ -564,11 +535,6 @@
       "count": 2
     }
   },
-  "src/push/notifications-api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 1
-    }
-  },
   "src/push/sw.test.ts": {
     "typescript/no-implied-eval": {
       "count": 1
@@ -577,11 +543,6 @@
   "src/push/use-web-push.ts": {
     "stylistic/max-len": {
       "count": 1
-    }
-  },
-  "src/push/web-push-api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
     }
   },
   "src/push/web-push-session.ts": {
