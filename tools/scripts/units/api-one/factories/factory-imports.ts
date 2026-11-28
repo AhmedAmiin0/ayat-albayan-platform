@@ -10,6 +10,22 @@ const inside = (id: ts.Node, edits: readonly TextEdit[]): boolean =>
 const stillUsed = (sf: ts.SourceFile, name: string, edits: readonly TextEdit[]): boolean =>
   identifiersNamed(sf, name).some((id) => !ts.isImportSpecifier(id.parent) && !inside(id, edits));
 
+const TYPE = /^type /;
+const typesOnly = (names: readonly string[]): boolean => names.every((n) => n.startsWith('type '));
+
+const listEdit = (named: ts.NamedImports, names: readonly string[]): TextEdit => ({
+  start: named.getStart(),
+  end: named.getEnd(),
+  value: `{ ${names.join(', ')} }`,
+});
+
+/** `import { type A, type B }` → `import type { A, B }`. */
+const asTypeImport = (named: ts.NamedImports, names: readonly string[]): TextEdit => ({
+  start: named.parent.getStart(),
+  end: named.getEnd(),
+  value: `type { ${names.map((n) => n.replace(TYPE, '')).join(', ')} }`,
+});
+
 const specifierName = (e: ts.ImportSpecifier): string => e.name.text;
 
 /** The import naming ApiClient: names no longer used go, `type Call` joins it. */
@@ -22,8 +38,6 @@ export function importEdits(sf: ts.SourceFile, edits: readonly TextEdit[]): Text
   const gone = new Set(['ApiClient', 'callWith'].filter((n) => !stillUsed(sf, n, edits)));
   const kept = named.elements.filter((e) => !gone.has(specifierName(e))).map((e) => e.getText());
   const typeOnly = named.parent.phaseModifier === ts.SyntaxKind.TypeKeyword;
-  const call = typeOnly ? 'Call' : 'type Call';
-  const added = has.has('Call') ? [] : [call];
-  const value = `{ ${[...kept, ...added].join(', ')} }`;
-  return [{ start: named.getStart(), end: named.getEnd(), value }];
+  const names = [...kept, ...(has.has('Call') ? [] : [typeOnly ? 'Call' : 'type Call'])];
+  return [typesOnly(names) && !typeOnly ? asTypeImport(named, names) : listEdit(named, names)];
 }
