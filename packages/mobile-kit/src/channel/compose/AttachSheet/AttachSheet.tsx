@@ -5,16 +5,13 @@ import { t } from '../../../lib/i18n/i18n';
 import { type, useTheme } from '../../../theme';
 import { Sheet } from '../../../ui/feedback/Sheet';
 import { AppText } from '../../../ui/primitives/AppText';
+import { closeThen } from './attach-sheet.helpers';
 import type { AttachSheetProps } from './AttachSheet.types';
 
 /** A tile closes the sheet and opens the app's picker. */
 export function AttachSheet({ open, sources, onClose }: AttachSheetProps) {
   const { color } = useTheme();
   const m = t.studentChannel.media;
-  const run = (action: () => void) => () => {
-    onClose();
-    action();
-  };
   const tiles = [
     { key: 'photo', label: m.gallery, Icon: GalleryIcon, action: sources.photo },
     { key: 'camera', label: m.camera, Icon: CameraIcon, action: sources.camera },
@@ -25,7 +22,7 @@ export function AttachSheet({ open, sources, onClose }: AttachSheetProps) {
       <View style={{ flexDirection: 'row', justifyContent: 'center', paddingVertical: 8 }}>
         {tiles.map(({ key, label, Icon, action }) =>
           action ? (
-            <AttachTile key={key} label={label} onPress={run(action)}>
+            <AttachTile key={key} label={label} onPress={closeThen(onClose, action)}>
               <Icon color={color.lapis} size={26} />
             </AttachTile>
           ) : null,
