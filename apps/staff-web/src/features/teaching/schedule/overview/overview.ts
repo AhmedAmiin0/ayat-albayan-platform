@@ -16,16 +16,19 @@ const QUARTER = 15 * MIN;
 const MIN_GAP = 30 * MIN;
 const TRACK_START = 8 * 60 * MIN;
 
+type TeacherTest = (x: OverviewTeacher, f: TeacherFilter) => boolean;
+
+const TEACHER_TESTS: readonly TeacherTest[] = [
+  (x, f) => !f.program || x.programs.includes(f.program),
+  (x, f) => !f.gender || x.gender === f.gender,
+  (x, f) => !f.ids?.length || f.ids.includes(x.id),
+];
+
 export function filterTeachers(
   teachers: readonly OverviewTeacher[],
   f: TeacherFilter,
 ): OverviewTeacher[] {
-  return teachers.filter(
-    (x) =>
-      (!f.program || x.programs.includes(f.program)) &&
-      (!f.gender || x.gender === f.gender) &&
-      (!f.ids?.length || f.ids.includes(x.id)),
-  );
+  return teachers.filter((x) => TEACHER_TESTS.every((test) => test(x, f)));
 }
 
 /** One row per teacher, lessons or not; days in `tz`, the viewer's zone (useViewerTz()). */
