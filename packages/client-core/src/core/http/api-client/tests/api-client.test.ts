@@ -40,7 +40,9 @@ describe('createApiClient', () => {
 
   it('keeps caller headers and sends no Authorization when signed out', async () => {
     fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
-    const { apiFetch } = createApiClient(opts({ accessToken: async () => null, clientTag: () => 'mobile/1' }));
+    const { apiFetch } = createApiClient(
+      opts({ accessToken: async () => null, clientTag: () => 'mobile/1' }),
+    );
     await apiFetch('/settings', { headers: { Accept: 'application/json' } });
     const headers = new Headers(lastCall()[1].headers);
     expect(headers.get('Accept')).toBe('application/json');
@@ -60,7 +62,9 @@ describe('createApiClient', () => {
 
   it('resolves undefined on 204 and sends no body without one', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
-    await expect(createApiClient(opts()).apiSend('DELETE', '/students/s1')).resolves.toBeUndefined();
+    await expect(
+      createApiClient(opts()).request({ method: 'DELETE', path: '/students/s1' }),
+    ).resolves.toBeUndefined();
     expect(lastCall()[1].body).toBeUndefined();
   });
 

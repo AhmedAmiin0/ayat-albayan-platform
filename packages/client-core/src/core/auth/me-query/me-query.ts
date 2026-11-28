@@ -10,5 +10,5 @@ const ME_PATH = '/auth/me';
  */
 export const meQueryOptions = (client: Pick<ApiClient, 'apiFetch'>): MeQuery => ({
   queryKey: pathKey(ME_PATH),
-  queryFn: () => client.apiFetch(ME_PATH),
+  queryFn: () => client.request({ path: ME_PATH }),
 });
