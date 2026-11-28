@@ -73,18 +73,22 @@ export class MeetingMaxDurationJob extends TickerJob {
     const handled = new Set<string>();
     for (const m of await this.repo.overdueMeetings(run.cutoff)) {
       if (!meetingOverdue(m, run.cutoff)) continue;
-      try {
-        if (await this.meetings.end(m.id, run.now)) run.summary.ended += 1;
-      } catch (e) {
-        run.summary.failed += 1;
-        this.log.warn(`meeting auto end failed: ${why(e)}`);
-      }
+      await this.endOne(m.id, run);
       if (!this.rooms.configured) continue;
       const target = meetingTarget(m.id);
       handled.add(roomNameOf(target));
       await this.close({ ...run, target });
     }
     return handled;
+  }
+
+  private async endOne(meetingId: string, run: Run): Promise<void> {
+    try {
+      if (await this.meetings.end(meetingId, run.now)) run.summary.ended += 1;
+    } catch (e) {
+      run.summary.failed += 1;
+      this.log.warn(`meeting auto end failed: ${why(e)}`);
+    }
   }
 
   /** Step 2, over the rooms LiveKit has now. */

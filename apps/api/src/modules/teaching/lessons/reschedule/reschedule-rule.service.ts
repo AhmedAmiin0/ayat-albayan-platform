@@ -56,25 +56,10 @@ export class RescheduleRuleService {
     // lesson.
     if ((lesson.makeup_of_id ?? null) !== null) throw badRequest('makeup_scope_one');
     if (!isOpenLesson(lesson.status)) throw invalidTransition(lesson.status, 'reschedule');
-    const { old, plan, teacherLink } = await this.planner.plan(lesson, body.newRule);
-    const lessonDay = moveFrom(lesson, old.tz);
-    const moved = await this.store.queries.openOfRule(old.id, startOfLocalDay(lessonDay, old.tz));
-    const conflicts = await this.checker.check({
-      teacherId: plan.rule.teacher_id,
-      studentIds: plan.rule.student_ids,
-      proposed: plan.occurrences,
-      excludeIds: moved.map((m) => m.id),
-      excludeRuleIds: [old.id],
-    });
-    if (conflicts.length > 0 && !body.override) throw conflict('conflict', { conflicts });
-    const lessons = planLessons({
-      plan,
-      link: { teacherLink, overrides: ruleStudents(old).overrides },
-      clashes: new Set(conflicts.map((c) => c.startsAt)),
-      overrideReason: body.override?.reason ?? null,
-    });
-    const [first] = lessons;
-    if (!first) throw badRequest('no_occurrences');
+    const { old, plan, lessonDay, moved, conflicts, lessons, first } = await this.planMove(
+      lesson,
+      body,
+    );
     const contacts = await this.store.queries.contacts(plan.rule.student_ids);
     const auto = await this.store.queries.meetingLinkAuto({ teacherId: plan.rule.teacher_id });
     await this.store.commit({
@@ -114,5 +99,28 @@ export class RescheduleRuleService {
       },
     });
     return first.id;
+  }
+
+  private async planMove(lesson: LessonRow, body: RuleScope) {
+    const { old, plan, teacherLink } = await this.planner.plan(lesson, body.newRule);
+    const lessonDay = moveFrom(lesson, old.tz);
+    const moved = await this.store.queries.openOfRule(old.id, startOfLocalDay(lessonDay, old.tz));
+    const conflicts = await this.checker.check({
+      teacherId: plan.rule.teacher_id,
+      studentIds: plan.rule.student_ids,
+      proposed: plan.occurrences,
+      excludeIds: moved.map((m) => m.id),
+      excludeRuleIds: [old.id],
+    });
+    if (conflicts.length > 0 && !body.override) throw conflict('conflict', { conflicts });
+    const lessons = planLessons({
+      plan,
+      link: { teacherLink, overrides: ruleStudents(old).overrides },
+      clashes: new Set(conflicts.map((c) => c.startsAt)),
+      overrideReason: body.override?.reason ?? null,
+    });
+    const [first] = lessons;
+    if (!first) throw badRequest('no_occurrences');
+    return { old, plan, lessonDay, moved, conflicts, lessons, first };
   }
 }

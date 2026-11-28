@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, pgError, rows } from '@/common/db/errors';
+import { maybe, rows } from '@/common/db/errors';
 
 export interface ChannelStudent {
   id: string;
@@ -40,12 +40,12 @@ export class ChannelPeopleRepo {
     // Later sources win: a teacher's display name over a student's or guardian's name, over an
     // assistant's.
     const names = new Map<string, string>(sales);
-    for (const r of [guardians, students, teachers]) {
-      if (r.error) throw pgError(r.error);
-      for (const row of r.data)
-        if (row.profile_id)
-          names.set(row.profile_id, 'display_name_ar' in row ? row.display_name_ar : row.name);
-    }
+    const named = [
+      ...rows(guardians).map((r) => [r.profile_id, r.name] as const),
+      ...rows(students).map((r) => [r.profile_id, r.name] as const),
+      ...rows(teachers).map((r) => [r.profile_id, r.display_name_ar] as const),
+    ];
+    for (const [profileId, name] of named) if (profileId) names.set(profileId, name);
     return names;
   }
 
