@@ -1,4 +1,5 @@
-import type { LiveKey } from './inbox-live';
+import type { LiveKey } from '../inbox-live';
+import type { LiveRegistry } from './live-registry.types';
 
 /**
  * Which refresh targets are on screen. A watched key (a focused chats tab, an open focused chat)
@@ -6,16 +7,13 @@ import type { LiveKey } from './inbox-live';
  * instead and refreshes once when it is watched again. A key never watched, or forgotten on
  * unmount, ignores events: a chat opened later loads fresh by itself.
  */
-export function createLiveRegistry() {
+export function createLiveRegistry(): LiveRegistry {
   const watched = new Map<LiveKey, number>();
   const seen = new Set<LiveKey>();
   const dirty = new Set<LiveKey>();
   return {
-    /** Keys on screen now. */
     watched: () => [...watched.keys()],
-    /** This key is on screen now. */
     isWatched: (key: LiveKey) => watched.has(key),
-    /** On screen again: true when a change came meanwhile (refresh it now). */
     watch(key: LiveKey): boolean {
       watched.set(key, (watched.get(key) ?? 0) + 1);
       seen.add(key);
@@ -31,7 +29,6 @@ export function createLiveRegistry() {
       seen.delete(key);
       dirty.delete(key);
     },
-    /** A change for this key: true to refresh now; otherwise it is marked dirty if seen. */
     route(key: LiveKey): boolean {
       if (key === 'badge' || watched.has(key)) return true;
       if (seen.has(key)) dirty.add(key);
