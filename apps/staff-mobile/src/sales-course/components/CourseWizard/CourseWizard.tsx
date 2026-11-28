@@ -24,7 +24,10 @@ import { CourseStarts } from '@/sales-course/components/CourseStarts';
 import { COURSE_STEPS, firstStep, stepBack, stepNumber, type CourseStep } from '@/sales-course/lib/course-steps';
 import { useKnownTeacher } from '@/sales-course/hooks/use-known-teacher';
 
-type Teacher = { id: string; name: string };
+interface Teacher {
+  id: string;
+  name: string;
+}
 
 interface CourseWizardProps {
   /** A bookable course (courseBlock is null): a subscription and its weekly days are known. */
@@ -58,7 +61,7 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
   };
   const back = () => {
     const prev = book.isSuccess ? null : stepBack({ step, same, renewal: previous !== null });
-    return prev ? go(prev) : onLeave();
+    (prev ? () => go(prev) : onLeave)();
   };
   const position = t.booking.stepOf
     .replace('{n}', String(stepNumber(step)))

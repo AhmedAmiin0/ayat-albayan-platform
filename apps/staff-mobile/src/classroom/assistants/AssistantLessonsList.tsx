@@ -18,7 +18,7 @@ export function AssistantLessonsList({
   if (lessons.isPending) return <AppText>{t.common.loading}</AppText>;
   if (lessons.isError && !lessons.data)
     return <ErrorState onRetry={() => void lessons.refetch()} />;
-  const open = joinableRows(lessons.data ?? []);
+  const open = joinableRows(lessons.data);
   if (open.length === 0) return <EmptyState title={emptyTitle} />;
   return (
     <View style={{ gap: 12 }}>

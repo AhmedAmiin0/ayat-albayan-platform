@@ -21,7 +21,7 @@ export function pickMoneyAction(
   target: MoneyTarget,
 ): MoneyAction | null {
   const { studentId, phone, subscriptionId } = target;
-  const student = family?.students?.find((s) => s.id === studentId);
+  const student = family?.students.find((s) => s.id === studentId);
   if (!student || phone === '') return null;
   const owed = student.open.find((o) => o.id === subscriptionId) ?? student.open[0];
   if (owed) return { kind: 'transfer', href: { pathname: '/inbox/sales-transfer', params: { phone, subscriptionId: owed.id } } };

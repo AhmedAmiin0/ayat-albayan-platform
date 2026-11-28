@@ -49,8 +49,8 @@ export function CourseChangeFlow({
     setStep(next);
   };
   const back = () => {
-    if (change.isSuccess) return onDone();
-    return step === 'slot' ? onLeave() : go('slot');
+    const leave = step === 'slot' ? onLeave : () => go('slot');
+    (change.isSuccess ? onDone : leave)();
   };
   const note = {
     fontFamily: type.ui[500],

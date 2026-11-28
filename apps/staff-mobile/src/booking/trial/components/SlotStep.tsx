@@ -105,7 +105,11 @@ export function SlotStep(props: SlotStepProps) {
   );
 }
 
-type ExcludeParams = { studentIds?: string; excludeCourse?: string; excludeLessonId?: string };
+interface ExcludeParams {
+  studentIds?: string;
+  excludeCourse?: string;
+  excludeLessonId?: string;
+}
 
 /** `studentIds` + `excludeCourse` when a course's own lessons move; `excludeLessonId` a trial. */
 export function excludeParams(exclude: SlotStepProps['exclude'], excludeLessonId?: string): ExcludeParams {

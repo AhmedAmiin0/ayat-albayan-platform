@@ -41,8 +41,8 @@ export function useStaffPhoto({ id, calls, photo, invalidate }: StaffPhotoOption
     try {
       const picked = await pickAvatar('library');
       if (!picked) return;
-      if (picked.size > AVATAR_MAX_BYTES) return setError(t.account.errors.avatar_too_large);
-      upload.mutate(picked);
+      if (picked.size > AVATAR_MAX_BYTES) setError(t.account.errors.avatar_too_large);
+      else upload.mutate(picked);
     } catch {
       setError(t.account.errors.permission);
     }

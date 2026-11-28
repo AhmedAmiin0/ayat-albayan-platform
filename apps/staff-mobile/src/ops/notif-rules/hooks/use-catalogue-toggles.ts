@@ -55,7 +55,10 @@ export function useCatalogueToggles() {
   const request = (entry: NotificationEntryView, next: boolean) => {
     const kind = askOf(entry, next);
     setError(entry.key, null);
-    if (kind === 'plain') return send(entry, next);
+    if (kind === 'plain') {
+      send(entry, next);
+      return;
+    }
     setAsk({ key: entry.key, kind });
   };
 

@@ -10,7 +10,10 @@ import TeacherLayout from '../../../app/teacher/_layout';
 // Permission-aware tabs: the real layouts, /auth/me answered by the test.
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('@ab/mobile-kit/push/registerPush', () => ({ registerPush: jest.fn(async () => undefined) }));
-type MeAnswer = { role: string; permissions: string[] };
+interface MeAnswer {
+  role: string;
+  permissions: string[];
+}
 const mockMe = { answer: null as null | MeAnswer, pending: null as null | Promise<MeAnswer> };
 const mockApiFetch = jest.fn(async (path: string) => {
   if (path === '/auth/me') {

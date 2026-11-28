@@ -47,7 +47,7 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
   }, [can]);
 
   useEffect(() => {
-    Notifications.setNotificationHandler({ handleNotification: async () => FOREGROUND });
+    Notifications.setNotificationHandler({ handleNotification: () => Promise.resolve(FOREGROUND) });
     const sub = Notifications.addNotificationReceivedListener((notification) => {
       const data = notification.request.content.data;
       void client.invalidateQueries({ queryKey: ['notifications'] }); // the bell's list and badge

@@ -67,7 +67,10 @@ export function useComposerSend({ phone, text, setText, staged, clearStaged }: C
     if (inFlight || send.isPending || sendStaged.isPending) return;
     const body = text.trim();
     const tapped = staged?.requestId;
-    if (target.bare(body)) return sendFile(staged);
+    if (target.bare(body)) {
+      sendFile(staged);
+      return;
+    }
     setText('');
     const out = target.out(body);
     const session = target.session;

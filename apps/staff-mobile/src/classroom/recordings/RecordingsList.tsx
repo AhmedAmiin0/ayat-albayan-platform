@@ -14,7 +14,7 @@ export function RecordingsList({ source }: { source: RecordingSource }) {
   if (list.isPending) return <AppText>{R.loading}</AppText>;
   if (list.isError && !list.data)
     return <ErrorState message={R.error} onRetry={() => void list.refetch()} />;
-  const items = list.data ?? [];
+  const items = list.data;
   return (
     <View style={{ gap: 8 }}>
       {status.data?.configured === false ? <Note>{`${R.notConfigured}. ${R.notConfiguredHint}`}</Note> : null}

@@ -127,7 +127,11 @@ test('request sends another route shape; only id and status reach the cached arr
   const client = createTestQueryClient();
   const dayKey = ['lessons', 'day', { date: '2026-10-01' }];
   client.setQueryData(dayKey, [{ id: 'l1', status: 'scheduled' }]);
-  type Cancel = { id: string; status: string; reason: string };
+  interface Cancel {
+    id: string;
+    status: string;
+    reason: string;
+  }
   const options = {
     path: '/lessons',
     request: (c: Cancel) => ({ method: 'POST' as const, path: `/lessons/${c.id}/cancel`, body: { reason: c.reason } }),

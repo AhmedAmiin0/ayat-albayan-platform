@@ -25,11 +25,6 @@
       "count": 2
     }
   },
-  "src/account/staff-photo/use-staff-photo.ts": {
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "src/app-config.stripe.test.ts": {
     "complexity": {
       "count": 1
@@ -272,9 +267,6 @@
     "complexity": {
       "count": 1
     },
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 3
     }
@@ -473,11 +465,6 @@
       "count": 1
     }
   },
-  "src/classroom/assistants/AssistantLessonsList.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/classroom/assistants/AssistantsSection.tsx": {
     "complexity": {
       "count": 1
@@ -515,14 +502,6 @@
     },
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/classroom/recordings/RecordingsList.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
     }
   },
   "src/classroom/recordings/recordings-api.ts": {
@@ -574,11 +553,6 @@
       "count": 1
     }
   },
-  "src/core/lib/query/use-optimistic-status.test.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    }
-  },
   "src/core/lib/query/use-optimistic-status.ts": {
     "ab/no-untyped-api-calls": {
       "count": 1
@@ -616,9 +590,6 @@
     }
   },
   "src/core/nav/routing.permissions.test.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 5
     }
@@ -658,9 +629,6 @@
   },
   "src/core/push/useNotificationHandling/useNotificationHandling.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    },
-    "typescript/require-await": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
@@ -1032,9 +1000,6 @@
   "src/inbox/composer/use-composer-send.ts": {
     "stylistic/max-len": {
       "count": 2
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
     }
   },
   "src/inbox/composer/voice/MicHold/MicHold.tsx": {
@@ -2274,9 +2239,6 @@
     "stylistic/max-len": {
       "count": 2
     },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 2
     }
@@ -2556,9 +2518,6 @@
   "src/sales-course/change/CourseChangeFlow.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 3
     }
   },
   "src/sales-course/change/CourseChangeReview.tsx": {
@@ -2611,9 +2570,6 @@
     }
   },
   "src/sales-course/components/CourseWizard/CourseWizard.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     },
@@ -2621,9 +2577,6 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
-    },
-    "typescript/no-confusing-void-expression": {
       "count": 2
     }
   },
@@ -3015,9 +2968,6 @@
   },
   "src/sales/sales/money-action/money-action.ts": {
     "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
