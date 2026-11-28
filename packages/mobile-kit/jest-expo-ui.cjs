@@ -48,6 +48,8 @@ const composeModifiers = {
   __esModule: true,
   semantics: modifier('semantics'),
   defaultMinSize: modifier('defaultMinSize'),
+  fillMaxWidth: modifier('fillMaxWidth'),
+  testID: modifier('testID'),
 };
 
 const paramOf = (modifiers, $type) => modifiers?.find((m) => m.$type === $type)?.params;
@@ -74,8 +76,58 @@ const TextInput = ({ value, modifiers, onChangeText, onFocus, onBlur, ...props }
   });
 };
 
+// Compose's Switch as React Native's: its semantics description becomes the label a test queries
+// by, `enabled` the disabled flag and a flip calls onCheckedChange. `compose` marks it.
+const ComposeSwitch = ({ value, enabled = true, onCheckedChange, colors, modifiers }) =>
+  createElement(RN.Switch, {
+    compose: true,
+    value,
+    colors,
+    disabled: !enabled,
+    accessibilityLabel: paramOf(modifiers, 'semantics')?.contentDescription,
+    onValueChange: (next) => onCheckedChange?.(next),
+  });
+
+// Compose's Checkbox as a plain view carrying its props; its testID modifier becomes the test id.
+const ComposeCheckbox = ({ modifiers, ...props }) =>
+  createElement(RN.View, { ...props, compose: true, testID: paramOf(modifiers, 'testID') });
+
+// Compose's single-choice segmented row as the radio group TalkBack reads (Material 3 gives the
+// row a selectable group and each segment the radio role): its semantics description names the
+// group, a segment's testID modifier is its test id and a press calls onClick.
+const SegmentRow = ({ modifiers, children }) =>
+  createElement(RN.View, {
+    compose: true,
+    modifiers,
+    accessibilityRole: 'radiogroup',
+    accessibilityLabel: paramOf(modifiers, 'semantics')?.contentDescription,
+    children,
+  });
+const SegmentedButton = ({ selected, enabled = true, onClick, colors, modifiers, children }) =>
+  createElement(RN.Pressable, {
+    compose: true,
+    colors,
+    accessibilityRole: 'radio',
+    accessibilityState: { checked: selected, disabled: !enabled },
+    disabled: !enabled,
+    testID: paramOf(modifiers, 'testID'),
+    onPress: () => onClick?.(),
+    children,
+  });
+SegmentedButton.Label = ({ children }) => children;
+const ComposeText = ({ children, color, style }) =>
+  createElement(RN.Text, { compose: true, color, composeStyle: style }, children);
+
 module.exports = {
   universal: { __esModule: true, BottomSheet, Host, RNHostView, TextInput, useNativeState },
   swiftUiModifiers,
   composeModifiers,
+  jetpackCompose: {
+    __esModule: true,
+    Checkbox: ComposeCheckbox,
+    SegmentedButton,
+    SingleChoiceSegmentedButtonRow: SegmentRow,
+    Switch: ComposeSwitch,
+    Text: ComposeText,
+  },
 };

@@ -26,11 +26,6 @@
       "count": 2
     }
   },
-  "src/auth/sign-in.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 1
-    }
-  },
   "src/auth/use-permissions.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -42,20 +37,15 @@
     }
   },
   "src/lib/connectivity/connectivity-store.ts": {
-    "max-lines-per-function": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "max-lines-per-function": {
       "count": 1
     }
   },
   "src/lib/connectivity/connectivity.ts": {
     "typescript/restrict-template-expressions": {
-      "count": 1
-    }
-  },
-  "src/lib/http/api.test.ts": {
-    "typescript/no-confusing-void-expression": {
       "count": 1
     }
   },
@@ -111,11 +101,11 @@
     }
   },
   "src/push/registerPush.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
+    },
+    "complexity": {
+      "count": 1
     }
   },
   "src/room/model/cam-mic.ts": {
@@ -162,10 +152,10 @@
     }
   },
   "src/ui/layout/Screen/Screen.tsx": {
-    "complexity": {
+    "ab/no-restricted-syntax": {
       "count": 1
     },
-    "ab/no-restricted-syntax": {
+    "complexity": {
       "count": 1
     }
   },

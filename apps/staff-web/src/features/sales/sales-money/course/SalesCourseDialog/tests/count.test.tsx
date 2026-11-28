@@ -69,12 +69,12 @@ describe('the assistant’s course: exactly the plan’s days, each with its tim
     const review = within(screen.getByRole('region', { name: t.booking.steps.review }));
     expect(
       review.getByText(
-        t.booking.dayAt.replace('{day}', t.enums.weekday[0]).replace('{time}', '17:00'),
+        t.booking.dayAt.replace('{day}', t.enums.weekday[0]).replace('{time}', '5:00 م'),
       ),
     ).toBeTruthy();
     expect(
       review.getByText(
-        t.booking.dayAt.replace('{day}', t.enums.weekday[3]).replace('{time}', '19:30'),
+        t.booking.dayAt.replace('{day}', t.enums.weekday[3]).replace('{time}', '7:30 م'),
       ),
     ).toBeTruthy();
     expect(

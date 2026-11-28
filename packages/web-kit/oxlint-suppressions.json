@@ -28,10 +28,10 @@
     "ab/no-untyped-api-calls": {
       "count": 1
     },
-    "typescript/no-unnecessary-condition": {
+    "typescript/no-deprecated": {
       "count": 1
     },
-    "typescript/no-deprecated": {
+    "typescript/no-unnecessary-condition": {
       "count": 1
     },
     "typescript/only-throw-error": {
@@ -72,18 +72,18 @@
     }
   },
   "src/classroom/board/model/draw.ts": {
-    "complexity": {
+    "ab/max-params": {
       "count": 1
     },
-    "ab/max-params": {
+    "complexity": {
       "count": 1
     }
   },
   "src/classroom/board/model/messages.ts": {
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 3
     },
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 3
     }
   },
@@ -101,11 +101,11 @@
     }
   },
   "src/classroom/board/use-board.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 2
+    },
+    "stylistic/max-len": {
+      "count": 1
     }
   },
   "src/classroom/board/use-pen.ts": {
@@ -124,10 +124,10 @@
     }
   },
   "src/classroom/room/components/VideoTile/VideoTile.tsx": {
-    "complexity": {
+    "ab/no-restricted-syntax": {
       "count": 1
     },
-    "ab/no-restricted-syntax": {
+    "complexity": {
       "count": 1
     }
   },
@@ -137,11 +137,11 @@
     }
   },
   "src/classroom/room/livekit/errors.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 3
+    },
+    "complexity": {
+      "count": 1
     }
   },
   "src/classroom/room/livekit/fake-client.ts": {
@@ -163,18 +163,18 @@
     }
   },
   "src/classroom/room/livekit/use-room.ts": {
-    "max-lines-per-function": {
+    "ab/no-restricted-syntax": {
       "count": 1
     },
-    "ab/no-restricted-syntax": {
+    "max-lines-per-function": {
       "count": 1
     }
   },
   "src/classroom/share/share-messages.ts": {
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     },
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     }
   },
@@ -187,21 +187,21 @@
     }
   },
   "src/classroom/share/use-share-requests.ts": {
-    "max-lines-per-function": {
+    "ab/no-restricted-syntax": {
       "count": 1
     },
     "complexity": {
       "count": 1
     },
-    "ab/no-restricted-syntax": {
+    "max-lines-per-function": {
       "count": 1
     }
   },
   "src/classroom/stage/StageScreen/StageScreen.tsx": {
-    "max-lines-per-function": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -255,11 +255,6 @@
       "count": 1
     }
   },
-  "src/components/ui/form/SegmentedControl/SegmentedControl.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/components/ui/layout/pager.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -271,9 +266,6 @@
     }
   },
   "src/components/ui/layout/running-head.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     }
@@ -284,22 +276,17 @@
     }
   },
   "src/components/ui/layout/tabs/tabs.tsx": {
-    "max-lines-per-function": {
+    "complexity": {
       "count": 1
     },
     "jsx-a11y/interactive-supports-focus": {
       "count": 1
     },
-    "complexity": {
+    "max-lines-per-function": {
       "count": 1
     },
     "stylistic/max-len": {
       "count": 4
-    }
-  },
-  "src/components/ui/layout/theme-toggle.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 1
     }
   },
   "src/components/ui/layout/use-narrow.ts": {
@@ -308,13 +295,13 @@
     }
   },
   "src/components/ui/overlay/Drawer.tsx": {
+    "ab/no-restricted-syntax": {
+      "count": 1
+    },
     "jsx-a11y/click-events-have-key-events": {
       "count": 1
     },
     "jsx-a11y/no-static-element-interactions": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -351,11 +338,6 @@
       "count": 1
     }
   },
-  "src/lib/clock.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/lib/http/api/api.ts": {
     "typescript/unbound-method": {
       "count": 1
@@ -367,22 +349,22 @@
     }
   },
   "src/lib/http/env/env.ts": {
-    "typescript/no-unsafe-assignment": {
-      "count": 1
-    },
     "typescript/no-unsafe-argument": {
       "count": 6
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
     }
   },
   "src/lib/i18n/locale-strings.ts": {
+    "ab/no-shape-checks": {
+      "count": 2
+    },
     "complexity": {
       "count": 1
     },
     "max-depth": {
       "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
     },
     "typescript/no-unsafe-argument": {
       "count": 1
@@ -429,11 +411,11 @@
     }
   },
   "src/push/web-push-support.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 3
+    },
+    "complexity": {
+      "count": 1
     },
     "typescript/no-unnecessary-condition": {
       "count": 2
