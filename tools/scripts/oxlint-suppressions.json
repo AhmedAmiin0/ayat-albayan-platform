@@ -148,9 +148,6 @@
   "ci-checks/pure-move-check.mjs": {
     "complexity": {
       "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 12
     }
   },
   "ci-checks/pure-move-paths.mjs": {
@@ -241,9 +238,6 @@
     },
     "max-depth": {
       "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "env/deploy-baseline.mjs": {

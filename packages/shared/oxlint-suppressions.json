@@ -5,9 +5,6 @@
     }
   },
   "src/messaging/chat/chat-files/chat-files.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -37,11 +34,6 @@
       "count": 1
     }
   },
-  "src/messaging/chat/views.ts": {
-    "stylistic/max-len": {
-      "count": 10
-    }
-  },
   "src/messaging/lesson/meeting-link.ts": {
     "complexity": {
       "count": 1
@@ -67,19 +59,9 @@
       "count": 1
     }
   },
-  "src/messaging/numbers/views.ts": {
-    "stylistic/max-len": {
-      "count": 5
-    }
-  },
   "src/messaging/replies/quick-reply.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/messaging/replies/reply-forward.test.ts": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/messaging/replies/reply-forward.ts": {
@@ -195,16 +177,6 @@
       "count": 1
     }
   },
-  "src/reports/quran/quran-data.ts": {
-    "stylistic/max-len": {
-      "count": 29
-    }
-  },
-  "src/reports/rules.test.ts": {
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
   "src/reports/schema/schema.ts": {
     "complexity": {
       "count": 1
@@ -238,11 +210,6 @@
   },
   "src/sales/academy.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales/course/course-picks.test.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -299,11 +266,6 @@
   "src/schemas/feedback.ts": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/settings/exports.test.ts": {
-    "stylistic/max-len": {
-      "count": 3
     }
   }
 }

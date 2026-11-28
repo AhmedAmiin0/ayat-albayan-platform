@@ -203,11 +203,6 @@
       "count": 2
     }
   },
-  "tests/teaching/booking-group.spec.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "tests/teaching/booking-makeup-invoice.spec.ts": {
     "stylistic/max-len": {
       "count": 2

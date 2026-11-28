@@ -30,9 +30,6 @@
   "src/messaging/calls/call-actions.ts": {
     "complexity": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 7
     }
   },
   "src/messaging/calls/call-phase.ts": {
@@ -161,9 +158,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
     }
   },
   "src/teaching/booking/course-actions.ts": {
