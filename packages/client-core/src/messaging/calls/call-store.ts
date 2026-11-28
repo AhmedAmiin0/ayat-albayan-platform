@@ -24,7 +24,9 @@ export class CallStore implements CallRuntime {
   iceServers: readonly CallIceServer[] = [];
   readonly peer: { current: CallPeer | null } = { current: null };
   readonly attempt = { current: 0 };
-  private state: CallStoreState = { session: null, notice: null, noticeAction: null, dismissed: new Set(), idAt: 0 };
+  private state: CallStoreState = {
+    session: null, notice: null, noticeAction: null, dismissed: new Set(), idAt: 0,
+  };
   private readonly listeners = new Set<() => void>();
   private clearTimer: ReturnType<typeof setTimeout> | null = null;
   private deadline: { at: number; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -44,10 +46,12 @@ export class CallStore implements CallRuntime {
   };
   readonly get = (): CallStoreState => this.state;
 
-  notify = (notice: string | null, action?: NoticeAction) => this.set({ notice, noticeAction: notice ? (action ?? null) : null });
-  markId = () => this.set({ idAt: Date.now() });
-  currentSession = () => this.state.session;
-  setSession = (update: (s: CallSession | null) => CallSession | null) => this.set({ session: update(this.state.session) });
+  notify = (notice: string | null, action?: NoticeAction): void =>
+    this.set({ notice, noticeAction: notice ? (action ?? null) : null });
+  markId = (): void => this.set({ idAt: Date.now() });
+  currentSession = (): CallSession | null => this.state.session;
+  setSession = (update: (s: CallSession | null) => CallSession | null): void =>
+    this.set({ session: update(this.state.session) });
 
   /** The device's WebRTC (null = none here) and the academy's ICE servers (from /calls/config). */
   configure(makePeer: PeerMaker | null, iceServers: readonly CallIceServer[]): void {
@@ -133,7 +137,8 @@ export class CallStore implements CallRuntime {
   private schedule(at: number | null): void {
     if (this.deadline?.at === at) return;
     if (this.deadline) clearTimeout(this.deadline.timer);
-    this.deadline = at === null ? null : { at, timer: setTimeout(() => this.hangup(), Math.max(0, at - Date.now())) };
+    const timer = (end: number) => setTimeout(() => this.hangup(), Math.max(0, end - Date.now()));
+    this.deadline = at === null ? null : { at, timer: timer(at) };
   }
 
   private set(patch: Partial<CallStoreState>): void {
