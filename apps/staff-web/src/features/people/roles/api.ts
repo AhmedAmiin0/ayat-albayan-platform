@@ -1,7 +1,7 @@
 import { roleCreateSchema, type RoleCreate, type RoleUpdate, type RoleView } from '@ab/catalog';
 import { roleCalls } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, t, locale } from '@ab/web-kit';
+import { t, locale, call } from '@ab/web-kit';
 import { roleKeys } from '@/features/people/keys';
 
 // All behind roles.manage.
@@ -9,7 +9,7 @@ export type { RoleView, StaffUserView } from '@ab/catalog';
 
 export const ROLES_KEY = roleKeys.all;
 
-const roles = roleCalls({ apiFetch, apiSend });
+const roles = roleCalls(call);
 
 export const rolesQuery = queryOptions({
   queryKey: roleKeys.list(),

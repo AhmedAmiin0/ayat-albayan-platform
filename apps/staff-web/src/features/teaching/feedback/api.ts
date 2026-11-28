@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { errorCode } from '@/features/teaching/schedule';
 import { feedbackCalls, publicFeedbackCalls } from '@ab/client-core';
-import { ApiError, apiFetch, apiSend, publicApiFetch, publicApiSend, t } from '@ab/web-kit';
+import { ApiError, publicApiFetch, publicApiSend, t, call } from '@ab/web-kit';
 import { sortFilterParams } from '@/lib/list/list-search';
 import type { ServerListState } from '@/lib/list/server-list-search';
 import type { FeedbackSubmit } from '@ab/shared';
@@ -10,7 +10,7 @@ import { feedbackKeys } from '@/features/teaching/feedback/keys';
 export const FEEDBACK_KEY = feedbackKeys.all;
 export const FEEDBACK_PAGE_SIZE = 20;
 
-const feedback = feedbackCalls({ apiFetch, apiSend });
+const feedback = feedbackCalls(call);
 
 // The guardian's link has no login: these calls never carry the admin's session token.
 const guardian = publicFeedbackCalls({ apiFetch: publicApiFetch, apiSend: publicApiSend });

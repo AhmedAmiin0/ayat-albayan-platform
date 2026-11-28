@@ -7,11 +7,11 @@ import {
 import { counted } from '@ab/core';
 import { useQueries, type UseQueryResult } from '@tanstack/react-query';
 import { teacherKeys } from '@/features/people/keys';
-import { apiFetch, apiSend, t } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 
 // Facts joined by id from GET /teachers/me/students?kind= without widening TeacherMe (docs/48).
 
-const myStudents = myStudentsCall({ apiFetch, apiSend });
+const myStudents = myStudentsCall(call);
 
 /** The facts of a student keyed by id (a missing id: no line). */
 export type FactsById = ReadonlyMap<string, string>;

@@ -13,7 +13,7 @@ import {
 import type { CourseStopRequest, CourseStopResult } from '@ab/shared';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { moneyText } from '@/features/finance/subscriptions';
-import { t, apiFetch, apiSend } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 import { useState } from 'react';
 
 // The student profile's course actions: apps/api course-stop and
@@ -24,9 +24,9 @@ interface Course {
   subscriptionId: string;
 }
 
-const stops = courseStopCalls({ apiFetch, apiSend });
-const teacherMoves = courseTeacherCalls({ apiFetch, apiSend });
-const moves = { teacher: teacherMoves, times: courseTimesCalls({ apiFetch, apiSend }) };
+const stops = courseStopCalls(call);
+const teacherMoves = courseTeacherCalls(call);
+const moves = { teacher: teacherMoves, times: courseTimesCalls(call) };
 
 export const courseStopPreviewQuery = (input: Course) =>
   queryOptions({

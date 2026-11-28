@@ -2,12 +2,12 @@ import { courseCardCalls, courseKeys, readLessonAt, type CardTree } from '@ab/cl
 import type { CourseCardLesson, CourseExtendResult } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { queryOptions, useMutation } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { apiFetch, call } from '@ab/web-kit';
 import { useInvalidateCourseActions } from '@/features/teaching/course-actions/api';
 
 // Calls and keys come from @ab/client-core; the card key sits under the actions' key.
 
-const calls = courseCardCalls({ apiFetch, apiSend });
+const calls = courseCardCalls(call);
 
 export const courseCardQuery = (input: { studentId: string; tree: CardTree }) =>
   queryOptions({

@@ -6,7 +6,7 @@ import {
 } from '@ab/client-core';
 import type { ThreadDetail } from '@ab/shared';
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend, t } from '@ab/web-kit';
+import { ApiError, t, call } from '@ab/web-kit';
 import { threadQuery } from '@/features/messaging/inbox/api/thread-query';
 
 /** The 409 of a chat on the CRM line (no reaction call there) in words; anything else: try again. */
@@ -16,7 +16,7 @@ export function reactionProblem(e: unknown): string {
   return code === 'reaction_unsupported' ? t.inbox.reactions.unsupported : t.inbox.reactions.failed;
 }
 
-const reactions = messageReactionCalls({ apiFetch, apiSend });
+const reactions = messageReactionCalls(call);
 
 export function useReact(phone: string, onFail: (text: string) => void) {
   const client = useQueryClient();

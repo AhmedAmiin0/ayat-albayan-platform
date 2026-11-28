@@ -1,13 +1,13 @@
 import { googleAdminCalls, googleMapCalls } from '@ab/client-core';
 import type { GoogleStudentMapInput, TeacherCalendarOwner } from '@ab/catalog';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { googleKeys } from '@/features/platform/keys';
 
 // The Google sync admin API (docs/24 §3): every route needs a signed-in admin.
 
-const google = googleAdminCalls({ apiFetch, apiSend });
-const map = googleMapCalls({ apiFetch, apiSend });
+const google = googleAdminCalls(call);
+const map = googleMapCalls(call);
 
 /** GET /admin/google/status: connection, settings, drive, discovery, counts. */
 export const googleStatusQuery = queryOptions({

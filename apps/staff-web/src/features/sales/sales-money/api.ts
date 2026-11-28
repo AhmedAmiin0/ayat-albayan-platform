@@ -1,7 +1,7 @@
 import { salesPaymentRoutes } from '@ab/shared';
 import type { SubscriptionPricing } from '@ab/money';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import {
   pathKey,
@@ -17,11 +17,13 @@ import { myMoneyKeys, salesMoneyKeys, salesSubscriptionKeys } from '@/features/s
 // /sales/subscriptions and /sales/payments. Only her students; the price always from the API. `Bind`: the chat's
 // phone for a child not hers (chatBinding, sales.renew_any, docs/16 row 38); nothing for hers.
 
-export type Bind = { phone?: string };
-const chatReceipts = salesChatReceiptCalls({ apiFetch, apiSend });
-const subscribe = salesSubscribeCalls({ apiFetch, apiSend });
-const families = salesMoneyFamilyCalls({ apiFetch, apiSend });
-const payments = salesPaymentCalls({ apiFetch, apiSend });
+export interface Bind {
+  phone?: string;
+}
+const chatReceipts = salesChatReceiptCalls(call);
+const subscribe = salesSubscribeCalls(call);
+const families = salesMoneyFamilyCalls(call);
+const payments = salesPaymentCalls(call);
 
 /** Every sales money read lives under it (family, chat receipts, quotes). */
 export const SALES_MONEY_KEY = salesMoneyKeys.all;
@@ -123,7 +125,7 @@ export async function refreshAfterSalesWrite(queryClient: QueryClient): Promise<
   ]);
 }
 
-const salesCourse = salesCourseCalls({ apiFetch, apiSend });
+const salesCourse = salesCourseCalls(call);
 
 /** What the course-days dialog needs: the subscription's facts, or why she can't book. */
 export const salesCourseQuery = (studentId: string) =>

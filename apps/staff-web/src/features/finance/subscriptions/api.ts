@@ -8,7 +8,7 @@ import type {
 } from '@ab/money';
 import { adminTaskCalls, startDateEditCall, usedBeforeCalls } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, call } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { moneyKeys } from '@/features/finance/keys';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
 
@@ -56,8 +56,8 @@ export const studentBalanceQuery = (studentId: string) =>
     queryFn: () => call<StudentBalanceView>({ path: `/students/${studentId}/balance` }),
   });
 
-const taskCalls = adminTaskCalls({ apiFetch, apiSend });
-const usedBefore = usedBeforeCalls({ apiFetch, apiSend });
+const taskCalls = adminTaskCalls(call);
+const usedBefore = usedBeforeCalls(call);
 
 export const openTasksQuery = queryOptions({
   queryKey: moneyKeys.tasks(),
@@ -92,7 +92,7 @@ export const editUsedBefore = (id: string, lessonsUsedBefore: number) =>
   usedBefore.edit({ id, lessonsUsedBefore });
 
 /** Needs subscriptions.edit_terms; changes starts_on only. */
-export const editStartDate = startDateEditCall({ apiFetch, apiSend });
+export const editStartDate = startDateEditCall(call);
 
 /** GET /subscriptions/:id/lessons-used-before: the stored number, the max, a refusal. */
 export const usedBeforeStateQuery = (id: string) =>

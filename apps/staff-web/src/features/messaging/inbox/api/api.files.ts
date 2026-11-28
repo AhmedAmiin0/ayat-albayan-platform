@@ -7,14 +7,14 @@ import {
 } from '@ab/shared';
 import { chatFileCalls, pdfPageRetryable } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 
 // D2: staff send an image or PDF inside the 24 h window. The file goes to
 // wa-media through a one-off signed URL, then POST /file sends that path (the API re-checks it).
 
-const chatFiles = chatFileCalls({ apiFetch, apiSend });
+const chatFiles = chatFileCalls(call);
 
 /** The file's type as the API takes it; null for anything else (WebP, HEIC, …). */
 export const chatSendMime = (file: Pick<File, 'type'>): ChatSendMime | null =>

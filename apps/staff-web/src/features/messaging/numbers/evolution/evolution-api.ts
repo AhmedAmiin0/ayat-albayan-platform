@@ -1,16 +1,19 @@
 import { evolutionCalls } from '@ab/client-core';
 import { QR_DATA_URL_RE, type EvolutionState } from '@ab/shared';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { NUMBERS_QUERY_KEYS } from '@/lib/settings/query-keys';
 
 // An Evolution number's live checks (numbers.manage, docs/19 «Evolution driver»); the server
 // turns any state word Evolution adds later into null.
 
-const evolution = evolutionCalls({ apiFetch, apiSend });
+const evolution = evolutionCalls(call);
 
 const key = (id: string, what: 'state' | 'qr') => [
-  ...NUMBERS_QUERY_KEYS.numbers, id, 'evolution', what,
+  ...NUMBERS_QUERY_KEYS.numbers,
+  id,
+  'evolution',
+  what,
 ];
 
 export const evolutionStateQuery = (id: string) =>

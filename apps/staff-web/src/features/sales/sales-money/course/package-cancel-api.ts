@@ -1,11 +1,11 @@
 import { courseActionsKey, salesPackageCancelCalls, salesPackageCancelKey } from '@ab/client-core';
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import type { CancelBody } from '@/features/finance/subscriptions';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
 // The assistant may cancel any student's package with subscriptions.stop.
 
-const packageCancel = salesPackageCancelCalls({ apiFetch, apiSend });
+const packageCancel = salesPackageCancelCalls(call);
 
 /** GET: whether the cancel may run (block null); a 404 / 403 hides the button. */
 export const salesPackageCancelQuery = (subscriptionId: string) =>

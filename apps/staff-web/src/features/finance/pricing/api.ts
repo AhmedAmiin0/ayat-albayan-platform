@@ -10,7 +10,7 @@ import {
   type SiteCountry,
 } from '@ab/money';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { pricingKeys } from '@/features/finance/keys';
 
 // Shapes returned by apps/api/src/modules/pricing (docs/08). The client never prices anything:
@@ -43,7 +43,7 @@ export const INITIAL_SELECTION: Selection = {
 
 type CatalogSelection = Pick<Selection, 'country' | 'duration'>;
 
-const pricing = pricingCalls({ apiFetch, apiSend });
+const pricing = pricingCalls(call);
 
 /** `country` is left out (never empty) for another country: `country=` is a 400. */
 function catalogParams(sel: CatalogSelection) {
