@@ -1509,16 +1509,6 @@
       "count": 1
     }
   },
-  "src/features/people/users/actions/ResetPasswordDialog.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/features/people/users/actions/UserActions.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/people/users/create/CreateUserDialog.tsx": {
     "stylistic/max-len": {
       "count": 2
@@ -1734,23 +1724,6 @@
   },
   "src/features/platform/settings/registry-form/row-form.ts": {
     "ab/no-shape-checks": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 2
-    },
-    "typescript/no-base-to-string": {
-      "count": 2
-    }
-  },
-  "src/features/platform/settings/registry-form/settings-form.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 3
-    },
-    "typescript/no-base-to-string": {
       "count": 1
     }
   },
