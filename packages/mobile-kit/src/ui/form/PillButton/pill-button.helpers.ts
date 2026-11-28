@@ -1,0 +1,33 @@
+import { toneColors } from '../../feedback/StatusChip';
+import type { FilterPill, Colors } from './PillButton.types';
+
+/** Selected = the action green on its wash (option A); else ink on raised. */
+export function pillLook(color: Colors, selected: boolean) {
+  return selected
+    ? { fg: color.lapis, border: color.lapisWash, fill: color.lapisWash }
+    : { fg: color.ink, border: color.rule, fill: color.raised };
+}
+
+/** A radio is checked, a tab selected; a disabled one says so. */
+export const a11yState = (radio: boolean, selected: boolean, disabled = false) => ({
+  ...(radio ? { checked: selected } : { selected }),
+  ...(disabled ? { disabled } : {}),
+});
+
+/** The glyph's ink: the selected green, else its status tone. */
+export const glyphInk = (color: Colors, item: FilterPill<string>, selected: boolean) =>
+  selected ? pillLook(color, selected).fg : toneColors(color, item.tone ?? 'neutral').fg;
+
+/** « 12» after the word when the API gave a count. */
+export const countText = (count: number | undefined) => (count === undefined ? '' : ` ${count}`);
+
+/** A radio keeps the 44pt touch height, a tab 36; a fitted strip's pill is tighter. */
+export const box = (radio: boolean, tight: boolean, disabled = false) => ({
+  opacity: disabled ? 0.5 : 1,
+  minHeight: radio ? 44 : 36,
+  paddingHorizontal: tight ? 8 : 14,
+});
+
+/** The unread badge while there is one. */
+export const shownBadge = (badge: FilterPill<string>['badge']) =>
+  badge && badge.count > 0 ? badge : null;
