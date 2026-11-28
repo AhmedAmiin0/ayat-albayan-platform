@@ -4,17 +4,16 @@ import { queryClient, pathKey } from '@ab/mobile-kit';
 import { OBSERVE_MARKER as MARKER } from '@ab/testing/expo-observe';
 import { fullAccessMe } from '@/test/staff-me';
 import RootLayout from '../../../../../app/_layout';
-import { mockCall } from '@ab/testing/mock-call';
 
 // The startup is interactive once a signed-in tree can render whole (fonts, session, /auth/me):
 // never on the sign-in screen or while the session or profile is still unknown.
 const mockGate = jest.fn();
-const mockApi = mockCall();
+const mockApiFetch = jest.fn();
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({ useAuthGate: () => mockGate() }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  call: (request: unknown) => mockApi.call(request),
+  apiFetch: (p: string) => mockApiFetch(p),
 }));
 jest.mock('expo-router', () => {
   const { createElement, Fragment } = jest.requireActual('react');
@@ -39,7 +38,7 @@ const render = () =>
 
 beforeEach(() => {
   queryClient.clear();
-  mockApi.onRead(() => new Promise(() => undefined));
+  mockApiFetch.mockReturnValue(new Promise(() => undefined));
 });
 
 test('the mark comes once when the signed-in tree is ready', async () => {
