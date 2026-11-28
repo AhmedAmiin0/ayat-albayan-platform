@@ -21,8 +21,8 @@ const leftFor = (body: string, head = HEAD): string => {
 
 test('a use with no mockCall twin leaves the file and names it', () => {
   assert.match(
-    leftFor('const [m] = mockApiSend.mock.calls[0];\n'),
-    /mockApiSend: mockApiSend\.mock\.calls/,
+    leftFor('const [m] = mockApiSend.mock.results[0];\n'),
+    /mockApiSend: mockApiSend\.mock\.results/,
   );
   assert.match(leftFor('mockApiSend.mockResolvedValueOnce(1);\n'), /mockResolvedValueOnce/);
   assert.match(leftFor('jest.mocked(mockApiSend);\n'), /mockApiSend: jest\.mocked/);
