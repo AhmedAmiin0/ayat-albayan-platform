@@ -1,6 +1,5 @@
 import { invoiceCalls, receivablesCall } from '@ab/client-core';
-import type { Page } from '@ab/core';
-import type { InvoiceView } from '@ab/schedule';
+import { invoiceRecentQuerySchema, invoiceRoutes } from '@ab/shared';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { apiFetch, apiSend, call } from '@ab/web-kit';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
@@ -31,12 +30,14 @@ export const invoicesQuery = (q: InvoicesList) =>
   queryOptions({
     queryKey: moneyKeys.invoices(q),
     queryFn: () => {
-      const qs = new URLSearchParams(sortFilterParams(q.sort ?? {}, q.filters));
-      qs.set('page', String(q.page));
-      qs.set('pageSize', String(INVOICE_PAGE_SIZE));
-      if (q.from) qs.set('from', q.from);
-      if (q.to) qs.set('to', q.to);
-      return call<Page<InvoiceView>>({ path: `/invoices/recent?${qs}` });
+      const query = invoiceRecentQuerySchema.parse({
+        page: q.page,
+        pageSize: INVOICE_PAGE_SIZE,
+        from: q.from,
+        to: q.to,
+        ...Object.fromEntries(sortFilterParams(q.sort ?? {}, q.filters)),
+      });
+      return call({ route: invoiceRoutes.recent, query });
     },
     placeholderData: keepPreviousData,
   });
