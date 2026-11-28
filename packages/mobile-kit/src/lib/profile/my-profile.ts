@@ -1,12 +1,12 @@
 import { accountCalls } from '@ab/client-core';
 import { QueryClient, QueryClientContext, queryOptions, useQuery } from '@tanstack/react-query';
 import { use } from 'react';
-import { apiFetch, apiSend } from '../http/api';
+import { call } from '../http/api';
 
 /** GET /me/profile (R-ACC-01): the caller's own login, whatever the role. */
 export const PROFILE_KEY = ['me', 'profile'] as const;
 
-const account = accountCalls({ apiFetch, apiSend });
+const account = accountCalls(call);
 
 const profileQuery = queryOptions({
   queryKey: PROFILE_KEY,

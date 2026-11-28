@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { pushTokenCalls } from '@ab/client-core';
-import { ApiError, apiFetch, apiSend } from '../lib/http/api';
+import { ApiError, call } from '../lib/http/api';
 import { silencePush } from './silence-push';
 
 /** The token this device put on the profile, so sign-out removes exactly it (survives restarts). */
@@ -13,7 +13,7 @@ export const TOKEN_KEY = 'push.token';
 export const DEVICE_KEY = 'push.deviceKey';
 
 /** PUT and DELETE /me/push-tokens on the app's api client. */
-export const pushTokens = pushTokenCalls({ apiFetch, apiSend });
+export const pushTokens = pushTokenCalls(call);
 
 /**
  * PUT /me/push-tokens with this device's key, then keeps the token and the key answered. A 409 is
