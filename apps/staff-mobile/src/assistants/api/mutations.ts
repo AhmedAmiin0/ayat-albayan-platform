@@ -1,6 +1,6 @@
 import type { AssistantStatementView, AssistantTermsInput } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiSend, call } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { ASSISTANTS_KEY, calls } from './api';
 
 // The admin's writes (web api.ts + the dialogs): each re-reads everything under ['assistant-pay'] on success.
@@ -39,11 +39,11 @@ export function useStatementMove() {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: (m: StatementMove) =>
-      apiSend<AssistantStatementView>(
-        'POST',
-        `/assistant-pay/statements/${m.id}/${m.move}`,
-        m.move === 'unpay' ? { reason: m.reason } : undefined,
-      ),
+      call<AssistantStatementView>({
+        method: 'POST',
+        path: `/assistant-pay/statements/${m.id}/${m.move}`,
+        body: m.move === 'unpay' ? { reason: m.reason } : undefined,
+      }),
     onSuccess: refresh,
   });
 }

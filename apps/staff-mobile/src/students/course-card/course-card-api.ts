@@ -11,7 +11,7 @@ import {
 import type { CourseCardLesson } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, pathKey, call } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
 // Calls, paths and keys are shared with web through @ab/client-core.
 
@@ -33,7 +33,7 @@ export const useCourseCard = (input: { studentId: string; tree: CardTree }) =>
 export const useCardLesson = (lesson: CourseCardLesson | null) =>
   useQuery({
     queryKey: courseKeys.cardLesson(lesson?.id ?? ''),
-    queryFn: () => (lesson ? readLessonAt<LessonView>(apiFetch, lesson) : null),
+    queryFn: () => (lesson ? readLessonAt<LessonView>(call, lesson) : null),
     enabled: lesson !== null,
     staleTime: 0,
   });

@@ -1,6 +1,6 @@
 import type { CourseCardView } from '@ab/shared';
 import type { StudentStatus } from '@ab/catalog';
-import { apiErrorCode } from '../../../core/http';
+import { apiErrorCode, type Call } from '../../../core/http';
 import { courseActionsKey } from '../course-actions';
 
 // Course card query key, paths and parsers (rule 12) for web and mobile; the card's own calls are
@@ -24,13 +24,13 @@ const lessonAtPath = (startsAt: string): string => {
 
 /**
  * The admin's full view of one lesson (a card's upcoming one, a reply's): GET /lessons over the
- * minute it starts, picked by id; null = moved or cancelled meanwhile. `fetch` is the app's.
+ * minute it starts, picked by id; null = moved or cancelled meanwhile.
  */
 export async function readLessonAt<L extends { id: string }>(
-  fetch: (path: string) => Promise<readonly L[]>,
+  call: Call,
   lesson: { id: string; startsAt: string },
 ): Promise<L | null> {
-  const rows = await fetch(lessonAtPath(lesson.startsAt));
+  const rows = await call<readonly L[]>({ path: lessonAtPath(lesson.startsAt) });
   return rows.find((l) => l.id === lesson.id) ?? null;
 }
 

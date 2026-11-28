@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { errorCode } from '@/features/teaching/schedule';
 import { feedbackCalls, publicFeedbackCalls } from '@ab/client-core';
-import { ApiError, publicApiFetch, publicApiSend, t, call } from '@ab/web-kit';
+import { ApiError, publicCall, t, call } from '@ab/web-kit';
 import { sortFilterParams } from '@/lib/list/list-search';
 import type { ServerListState } from '@/lib/list/server-list-search';
 import type { FeedbackSubmit } from '@ab/shared';
@@ -13,7 +13,7 @@ export const FEEDBACK_PAGE_SIZE = 20;
 const feedback = feedbackCalls(call);
 
 // The guardian's link has no login: these calls never carry the admin's session token.
-const guardian = publicFeedbackCalls({ apiFetch: publicApiFetch, apiSend: publicApiSend });
+const guardian = publicFeedbackCalls(publicCall);
 
 /** GET /public/feedback/:token. Any 4xx = a link that is wrong (404) or expired (410); retrying cannot help. */
 export const publicFeedbackQuery = (token: string) =>

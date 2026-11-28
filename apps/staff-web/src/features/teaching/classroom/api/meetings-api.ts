@@ -4,10 +4,10 @@ import {
   studentLinkCalls,
   type StudentLinkJoin,
 } from '@ab/client-core';
-import { publicApiFetch, publicApiSend, call } from '@ab/web-kit';
+import { publicCall, call } from '@ab/web-kit';
 
 const rooms = lessonRoomCalls(call);
-const studentDoor = studentLinkCalls({ apiFetch: publicApiFetch, apiSend: publicApiSend });
+const studentDoor = studentLinkCalls(publicCall);
 
 /** Admin or the lesson's teacher. */
 export const openRoom = (lessonId: string) => rooms.openRoom(lessonId);

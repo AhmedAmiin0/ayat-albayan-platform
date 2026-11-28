@@ -3,7 +3,7 @@ import type { AssistantStatementView } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { payBody, type PayDraft } from '@/finance/payouts/payout-actions';
-import { apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { ASSISTANTS_KEY } from '@/assistants/api/api';
 import { uploadStatementReceipt } from './upload-receipt';
 
@@ -19,11 +19,11 @@ export function usePayStatement(statement: Pick<AssistantStatementView, 'id' | '
             uploadStatementReceipt(statement.assistant.id, receipt),
           )
         : null;
-      return apiSend<AssistantStatementView>(
-        'POST',
-        `/assistant-pay/statements/${statement.id}/pay`,
-        payBody(draft, path, new Date()),
-      );
+      return call<AssistantStatementView>({
+        method: 'POST',
+        path: `/assistant-pay/statements/${statement.id}/pay`,
+        body: payBody(draft, path, new Date()),
+      });
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ASSISTANTS_KEY }),
   });

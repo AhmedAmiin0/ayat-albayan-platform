@@ -1,10 +1,10 @@
 import { meetingCalls, publicMeetingCalls } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { publicApiFetch, publicApiSend, call } from '@ab/web-kit';
+import { publicCall, call } from '@ab/web-kit';
 import { meetingKeys } from './meeting.keys';
 
 const meetings = meetingCalls(call);
-const guestDoor = publicMeetingCalls({ apiFetch: publicApiFetch, apiSend: publicApiSend });
+const guestDoor = publicMeetingCalls(publicCall);
 
 // A standalone room with no lesson.
 
