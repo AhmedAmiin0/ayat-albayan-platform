@@ -9,7 +9,7 @@ const paid = draft({ pkg: '12', durationMin: 60, extra: [TUE_17, THU_18], tz: 'A
 
 test('weekdays: none before a slot; a trial only its day; a package every pick’s day', () => {
   expect(effectiveByday(draft({ startsAt: null }))).toEqual([]);
-  expect(effectiveByday(draft({ extra: [TUE_17] }))).toEqual([0]); // Sunday's trial ignores extra picks
+  expect(effectiveByday(draft({ extra: [TUE_17] }))).toEqual([0]); // extra picks are ignored
   expect(effectiveByday(paid)).toEqual([0, 2, 4]);
   expect(effectiveByday({ ...paid, extra: [TUE_17] })).toEqual([0, 2]);
 });

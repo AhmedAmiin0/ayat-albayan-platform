@@ -39,7 +39,7 @@ beforeEach(() => {
 test('every student status is offered; the current one is selected', async () => {
   await renderWithQuery(<StudentScreen />);
   await screen.findByRole('header', { name: 'هدى' });
-  expect(statusPills()).toEqual(STUDENT_STATUSES.map((s) => pill(t.enums.studentStatus[s]))); // all 8, in order
+  expect(statusPills()).toEqual(STUDENT_STATUSES.map((s) => pill(t.enums.studentStatus[s])));
   expect(pill(t.enums.studentStatus.pending_renewal)).toBeTruthy(); // the admin may set it by hand
   expect(selected()).toBe(pill(t.enums.studentStatus.active));
 });

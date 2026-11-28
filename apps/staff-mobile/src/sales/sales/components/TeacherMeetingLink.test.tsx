@@ -27,7 +27,7 @@ test('an http(s) link: selectable LTR text, «شارك الرابط» opens the 
   expect(screen.getByText(L.meetingLink)).toBeTruthy();
   const text = screen.getByText(URL);
   expect(text.props.selectable).toBe(true);
-  expect(text.props.children).toBe(URL); // exactly the URL: no LRI/PDI isolates for a long-press copy
+  expect(text.props.children).toBe(URL); // no LRI/PDI isolates: a long-press copies it
   expect(text.props.children).not.toMatch(/[\u2066\u2069]/);
   await fireEvent.press(screen.getByRole('button', { name: L.shareLink }));
   expect(share).toHaveBeenCalledWith({ message: URL });
@@ -71,7 +71,7 @@ test.each([null, '', 'javascript:alert(1)', 'meet now'])(
   },
 );
 
-/** The academy setting set opposite to the teacher's own flag: only the teacher's flag may count. */
+/** The academy setting opposite to the teacher's own flag: only the teacher's flag counts. */
 function academySetting(auto: boolean) {
   const client = createTestQueryClient();
   client.setQueryData(publicConfigQuery.queryKey, {

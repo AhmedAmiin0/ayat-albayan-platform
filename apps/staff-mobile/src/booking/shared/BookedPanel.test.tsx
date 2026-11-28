@@ -59,7 +59,7 @@ test('a Cairo viewer: the schedule opens on their day, where the lesson sits on 
 
 test('without lessons.read the Schedule tab is hidden: no «افتح الجدول» button, only close', async () => {
   const client = createTestQueryClient();
-  // Fresh forever: a mount refetch would answer the mocked `{}` (no permissions = hide nothing) and race the assertion.
+  // Fresh forever: a mount refetch would answer the mocked `{}` and race the assertion.
   client.setQueryDefaults(pathKey('/auth/me'), { staleTime: Infinity });
   client.setQueryData(pathKey('/auth/me'), { role: 'admin', permissions: ['inbox.read'] });
   await renderWithQuery(

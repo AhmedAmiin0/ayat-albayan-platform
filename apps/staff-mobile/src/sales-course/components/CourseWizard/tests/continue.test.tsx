@@ -63,7 +63,7 @@ test('«تابِع بنفس الأيام»: the same teacher and days, prefilled
   await pressEnabled(t.booking.courseChange.continueSameDays);
   expect(await screen.findByText(dayLine(SUN_11, TZ, R24))).toBeTruthy();
   expect(screen.getByText(dayLine(THU_15, TZ, R24))).toBeTruthy();
-  expect(await screen.findByText(maryam.display_name_ar)).toBeTruthy(); // the summary's teacher, once loaded
+  expect(await screen.findByText(maryam.display_name_ar)).toBeTruthy(); // the summary's teacher
   expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
   const body = {
     kind: 'package',

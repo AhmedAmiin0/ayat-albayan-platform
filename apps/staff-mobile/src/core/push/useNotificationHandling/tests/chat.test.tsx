@@ -5,8 +5,9 @@ import type { PushTree } from '@/core/push/notification-route';
 import { useNotificationHandling } from '@/core/push/useNotificationHandling/useNotificationHandling';
 import { mockCall } from '@ab/testing/mock-call';
 
-// A tap while a chat is open (its group on top of the root stack, above the tabs): a tab's screen pops
-// back to the tabs (dismissTo), since a push would stack a second tab host; another chat is a push.
+// A tap while a chat is open (its group on top of the root stack, above the tabs): a tab's screen
+// pops back to the tabs (dismissTo), since a push would stack a second tab host; another chat is a
+// push.
 const mockApi = mockCall();
 mockApi.onRead(async () => ({}));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

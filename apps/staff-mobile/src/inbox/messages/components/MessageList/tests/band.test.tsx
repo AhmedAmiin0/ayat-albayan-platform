@@ -87,7 +87,7 @@ test('scrolling to newer: its separator in the band hides it; once above the top
 
 test('never two chips with the same label: the inline chip of its own day on screen hides it', async () => {
   await open();
-  await scrollTo(300, [A]); // A's separator 72pt down, under the band; the floating label is A's day too
+  await scrollTo(300, [A]); // A's separator under the band; the label is A's day
   expect(screen.getByTestId('day-a')).toHaveTextContent(dayLabel(A.created_at));
   expect(floating()).toBeNull();
   expect(screen.getAllByText(dayLabel(A.created_at))).toHaveLength(1);

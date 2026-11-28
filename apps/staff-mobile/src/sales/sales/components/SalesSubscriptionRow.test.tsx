@@ -7,7 +7,7 @@ import { SalesSubscriptionRow } from './SalesSubscriptionRow';
 import { mockCall } from '@ab/testing/mock-call';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
-// Nothing is owed or due here: the row's money action stays hidden (SalesSubscriptionsScreen.money.test).
+// Nothing is owed or due here, so the money action stays hidden (see the screen's money test).
 const mockApi = mockCall();
 mockApi.onRead(async () => ({ students: [] }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

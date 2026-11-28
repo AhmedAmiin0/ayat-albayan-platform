@@ -32,5 +32,5 @@ test('an English run reads en.json: title, tabs, terms and the statement actions
   ).toBeTruthy();
   await fireEvent.press(screen.getByRole('tab', { name: en.assistants.tabs.statements }));
   expect(await screen.findByRole('button', { name: en.payouts.approve })).toBeTruthy();
-  expect(screen.getAllByText(en.enums.payoutStatus.draft)).toHaveLength(2); // the status pill and the chip
+  expect(screen.getAllByText(en.enums.payoutStatus.draft)).toHaveLength(2); // the pill and the chip
 });

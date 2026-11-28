@@ -34,7 +34,8 @@ export function CourseConfirm(props: CourseConfirmProps) {
   const { view, teacherName, picks, body, booking, onChangeSlot, prefilled } = props;
   const { color } = useTheme();
   const check = useCourseCheck(body);
-  const total = view.subscription ? courseLessonCount(view.subscription) : 0; // lessons used before the platform are not booked
+  // Lessons used before the platform are not booked.
+  const total = view.subscription ? courseLessonCount(view.subscription) : 0;
   const ends = body ? courseEnd(body, total) : null;
   const clean = check.isSuccess && check.data.conflicts.length === 0;
   const ready = body !== null && picks.length === view.perWeek && clean;

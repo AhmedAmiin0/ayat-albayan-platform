@@ -22,15 +22,17 @@ interface ThreadListParams {
   /** One lead stage (GET /threads?status=, admin and sales): only its chats. */
   status?: LeadStatus;
   /**
-   * The chats tab: re-read every INBOX_LIST_REFRESH_MS while focused (unread counts, order), every
-   * INBOX_FALLBACK_MS while realtime is connected (its events re-read it sooner). A picker never polls.
+   * The chats tab: re-read every INBOX_LIST_REFRESH_MS while focused (unread counts, order),
+   * every INBOX_FALLBACK_MS while realtime is connected (its events re-read it sooner). A picker
+   * never polls.
    */
   live?: boolean;
 }
 
 /**
  * GET /threads (docs/12 H1): every WhatsApp conversation — leads, guardians, teachers — newest
- * first, by name / phone, unread, lead stage and chat list. A thread is keyed by its phone (one row per phone).
+ * first, by name / phone, unread, lead stage and chat list. A thread is keyed by its phone (one
+ * row per phone).
  * Its poll refetches the loaded pages together (TanStack's infinite refetch), so the order stays
  * whole; an event re-reads page 1 alone.
  */

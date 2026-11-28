@@ -60,11 +60,6 @@
       "count": 2
     }
   },
-  "src/assistants/assistants.en.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/assistants/commission/CommissionFacts.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -224,11 +219,6 @@
       "count": 1
     }
   },
-  "src/booking/shared/BookedPanel.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/booking/shared/BookedPanel.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -303,11 +293,6 @@
       "count": 1
     },
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/booking/trial/lib/package-choice.test.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -617,11 +602,6 @@
       "count": 2
     }
   },
-  "src/core/push/useNotificationHandling/tests/chat.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/core/push/useNotificationHandling/tests/useNotificationHandling.test.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -831,11 +811,6 @@
       "count": 1
     }
   },
-  "src/finance/finance.en.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/finance/invoices/InvoiceRow.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -879,11 +854,6 @@
   },
   "src/finance/pricing/Stepper.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/finance/shared/StateNote.tsx": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -1210,11 +1180,6 @@
       "count": 4
     }
   },
-  "src/inbox/messages/components/MessageList/tests/band.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/inbox/messages/components/MessageList/tests/quote.test.tsx": {
     "typescript/restrict-template-expressions": {
       "count": 3
@@ -1338,9 +1303,6 @@
     },
     "no-nested-ternary": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     },
     "typescript/no-confusing-void-expression": {
       "count": 1
@@ -1859,11 +1821,6 @@
       "count": 1
     }
   },
-  "src/inbox/threads-list/ThreadsList/tests/draft.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/inbox/threads-list/ThreadsList/tests/filters.test.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -1880,9 +1837,6 @@
   "src/inbox/threads-list/use-thread-list.ts": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     },
     "ab/no-restricted-syntax": {
       "count": 1
@@ -2547,9 +2501,6 @@
     "complexity": {
       "count": 1
     },
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -2578,11 +2529,6 @@
     },
     "stylistic/max-len": {
       "count": 2
-    }
-  },
-  "src/sales-course/components/CourseWizard/tests/continue.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/sales-course/hooks/use-course-view.ts": {
@@ -2616,11 +2562,6 @@
       "count": 3
     },
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales-course/screens/CourseScreen/tests/change.test.tsx": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -2899,11 +2840,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/components/SalesSubscriptionRow.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/sales/sales/components/SalesTeacherHeader.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -2915,11 +2851,6 @@
     },
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/sales/sales/components/TeacherMeetingLink.test.tsx": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/sales/sales/components/TeacherMeetingLink.tsx": {
@@ -3070,11 +3001,6 @@
   "src/sales/sales/student/SalesStudentScreen/tests/money.test.tsx": {
     "no-nested-ternary": {
       "count": 2
-    }
-  },
-  "src/sales/sales/student/SalesStudentScreen/tests/others.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/sales/sales/student/TrialSection.tsx": {
@@ -3265,11 +3191,6 @@
     }
   },
   "src/students/profile/SiblingsList.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/students/profile/StatusChanger/tests/StatusChanger.test.tsx": {
     "stylistic/max-len": {
       "count": 1
     }

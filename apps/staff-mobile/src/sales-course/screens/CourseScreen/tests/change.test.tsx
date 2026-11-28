@@ -56,7 +56,7 @@ test('a renewal with the course still running: «تغيير أيام الحلق�
   );
   expect(primaries()).toHaveLength(1);
   await press('button', t.booking.courseChange.changeDays);
-  expect(await screen.findByText(t.booking.courseChange.changeHint)).toBeTruthy(); // the change flow
+  expect(await screen.findByText(t.booking.courseChange.changeHint)).toBeTruthy();
   expect(
     screen.queryByRole('button', { name: t.booking.courseChange.continueSameDays }),
   ).toBeNull();

@@ -35,7 +35,7 @@ interface PdfPreviewProps {
 /** The card's width: page 1 fills it from its top (as WhatsApp). */
 const WIDTH = 240;
 
-/** The PDFs whose thumb was re-signed once after a failed load, by message: kept across a remount. */
+/** Messages whose PDF thumb was re-signed once after a failed load; kept across a remount. */
 const resigned = new Set<string>();
 
 /** Page 1 is asked once on screen (useSeen) so long threads never burst; a 4xx drops the card. */
@@ -109,7 +109,7 @@ export function PdfPreview({ message: m, phone, kind, onLongPress, fallback }: P
                 setLoaded(uri);
               }}
               onError={onError}
-              // Full width from the top in the page's own shape: a landscape page is never cut at the sides.
+              // Full width in the page's own shape: a landscape page is never cut at the sides.
               style={{ position: 'absolute', top: 0, width: WIDTH, height: Math.round(WIDTH * ratio) }}
             />
           ) : null}
