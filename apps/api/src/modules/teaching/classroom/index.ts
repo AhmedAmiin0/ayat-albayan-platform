@@ -25,7 +25,6 @@ export {
 export {
   MeetingRecordingListService,
   RecordingListService,
-  recordingView,
   RecordingViews,
 } from './recordings/recording-list.service';
 export { type FinishInput, RecordingRepo, type RecordingRow } from './recordings/recording.repo';

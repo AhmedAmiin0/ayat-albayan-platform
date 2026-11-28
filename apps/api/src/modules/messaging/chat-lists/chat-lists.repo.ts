@@ -1,4 +1,4 @@
-import { type ChatList, type ChatListRef, isChatListAutoRule } from '@ab/shared';
+import { chatListAutoRuleSchema, type ChatList, type ChatListRef } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { DB, type Db } from '@/common/db/db.module';
@@ -35,11 +35,13 @@ function clashOf(error: PostgrestError | null): ListClash | null {
 }
 
 /** `auto_rule` (migration 20261025000710): an unknown value reads as a hand-kept list. */
+const autoRule = chatListAutoRuleSchema.nullable().catch(null);
+
 const counted = (r: CountedRow): ChatList => ({
   id: r.id,
   name: r.name,
   count: r.members[0]?.count ?? 0,
-  auto_rule: isChatListAutoRule(r.auto_rule) ? r.auto_rule : null,
+  auto_rule: autoRule.parse(r.auto_rule),
 });
 
 /** chat_lists / chat_list_threads (migration 20261020000520), service role only (docs/22 §1). */

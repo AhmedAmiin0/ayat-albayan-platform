@@ -1,6 +1,6 @@
 import type { CallIceServer } from '@ab/shared';
 import type { CallPeer } from './call-peer';
-import type { CallSends } from './calls-api';
+import type { CallSends } from './api';
 import type { CallsText } from './call-words';
 
 /**

@@ -38,11 +38,7 @@ const family = (phone: string) =>
   });
 const fam1 = family(OPEN_PHONE);
 const fam2 = family(CLOSED_PHONE);
-const move = () =>
-  s.schedule.update(
-    { user: TEACHER, id: MEETING_ID, body: { startsAt: '2026-10-06T08:00:00Z' } },
-    NOW,
-  );
+const move = () => s.schedule.update({ user: TEACHER, id: MEETING_ID, patch: { startsAt: '2026-10-06T08:00:00Z' } }, NOW);
 
 beforeEach(() => {
   s = meetingServices();

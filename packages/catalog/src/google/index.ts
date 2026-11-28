@@ -1,6 +1,10 @@
 export * from './enums';
 export * from './links';
 export * from './schemas';
-export type * from './views';
+export * from './map.schemas';
+export * from './status.schemas';
+export * from './sync-item.schemas';
+export * from './google-admin.routes';
+export * from './google-map.routes';
 export * from './errors';
 export * from './settings-keys';

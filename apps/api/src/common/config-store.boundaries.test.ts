@@ -31,12 +31,15 @@ const relImports = (file: string): string[] =>
       .join('/'),
   );
 
-/** What config-store may import outside itself: infrastructure (incl. the process-role gate of its seeder and the config-reload kick) and the one parse helper. */
+/**
+ * What config-store may import outside itself: infrastructure (incl. the process-role gate of its
+ * seeder and the config-reload kick) and the HTTP contract helpers (parse, route objects, answers).
+ */
 const STORE_MAY_IMPORT = [
   /^common\/(db|auth|audit|infra\/cache)\//,
   /^config\/env\/env$/,
   /^config\/role\/(background-job|worker-kick)$/,
-  /^common\/http\/http$/,
+  /^common\/http\/(http|route|returns)$/,
 ];
 
 /**

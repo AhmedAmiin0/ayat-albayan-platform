@@ -1,7 +1,53 @@
 {
+  "playwright.config.ts": {
+    "stylistic/max-len": {
+      "count": 5
+    }
+  },
+  "scripts/screens.ts": {
+    "typescript/restrict-template-expressions": {
+      "count": 2
+    }
+  },
+  "support/api-boot.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    },
+    "typescript/no-confusing-void-expression": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "support/auto-lists.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "support/core/db.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "support/core/messages.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "support/core/schedule.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
   "support/core/wa-stub.ts": {
     "ab/no-unchecked-json": {
       "count": 1
+    }
+  },
+  "support/durations-reporter.ts": {
+    "stylistic/max-len": {
+      "count": 3
     }
   },
   "support/edit-time.ts": {
@@ -9,26 +55,71 @@
       "count": 1
     }
   },
+  "support/finance/assistant-money.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
   "support/finance/change-course.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    },
     "typescript/consistent-type-definitions": {
       "count": 1
     }
   },
+  "support/finance/course-pause.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "support/finance/course-renew.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "support/finance/invoice.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "support/finance/money-dashboard.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
   "support/finance/money-extra.ts": {
+    "ab/no-unchecked-json": {
+      "count": 1
+    },
     "no-restricted-properties": {
       "count": 1
     },
-    "ab/no-unchecked-json": {
+    "stylistic/max-len": {
+      "count": 1
+    },
+    "typescript/no-misused-spread": {
       "count": 1
     }
   },
   "support/finance/money.ts": {
     "no-restricted-properties": {
       "count": 1
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    }
+  },
+  "support/messaging/chat-lists.ts": {
+    "stylistic/max-len": {
+      "count": 1
     }
   },
   "support/messaging/inbox.ts": {
     "ab/no-unchecked-json": {
+      "count": 1
+    },
+    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -37,9 +128,17 @@
       "count": 1
     }
   },
+  "support/messaging/reschedule-template.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
   "support/messaging/restricted-templates.ts": {
     "ab/no-unchecked-json": {
       "count": 2
+    },
+    "stylistic/max-len": {
+      "count": 1
     }
   },
   "support/messaging/template-registry.ts": {
@@ -47,8 +146,49 @@
       "count": 1
     }
   },
+  "support/people/admin-extra.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "support/people/family-sign-in.ts": {
+    "stylistic/max-len": {
+      "count": 4
+    }
+  },
   "support/people/student-statuses.ts": {
     "ab/no-unchecked-json": {
+      "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 4
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    }
+  },
+  "support/platform/config-seed.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "support/platform/google.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "support/platform/settings.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "support/reporting/feedback.ts": {
+    "stylistic/max-len": {
+      "count": 4
+    }
+  },
+  "support/reporting/lesson-rating.ts": {
+    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -57,22 +197,112 @@
       "count": 1
     }
   },
+  "support/sales/assistant-api.ts": {
+    "stylistic/max-len": {
+      "count": 5
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "support/sales/assistant-course.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "support/sales/assistant-journey.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "support/sales/assistant.ts": {
+    "stylistic/max-len": {
+      "count": 6
+    }
+  },
+  "support/sales/sales-money.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "support/sales/sales-portal.ts": {
+    "stylistic/max-len": {
+      "count": 4
+    }
+  },
   "support/teaching/classroom-live.ts": {
+    "ab/max-params": {
+      "count": 1
+    },
     "complexity": {
       "count": 1
     },
-    "ab/max-params": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "support/teaching/day-times.ts": {
+    "stylistic/max-len": {
       "count": 1
+    }
+  },
+  "support/teaching/schedule-extra.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/finance/assistant-commission-retro.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/finance/assistant-commission.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/finance/assistant-money.api.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/finance/assistant-renewal-commission.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/finance/assistant-statement.api.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/finance/assistant-statements.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 4
+    }
+  },
+  "tests/finance/course-pause-resume.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 4
     }
   },
   "tests/finance/course-pause.sql.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 3
     }
   },
   "tests/finance/exports.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    },
+    "typescript/restrict-template-expressions": {
+      "count": 2
     }
   },
   "tests/finance/payouts.spec.ts": {
@@ -83,16 +313,65 @@
   "tests/finance/teacher-corrections.sql.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "typescript/no-unnecessary-type-conversion": {
+      "count": 1
+    }
+  },
+  "tests/finance/teacher-earnings-ui.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/messaging/chat-list-auto-rules.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/messaging/chat-list-auto-triggers.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 4
     }
   },
   "tests/messaging/inbound-new-lead.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/messaging/inbox-media.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/messaging/inbox-push-owner.spec.ts": {
+    "stylistic/max-len": {
+      "count": 4
+    }
+  },
+  "tests/messaging/inbox-realtime.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "tests/messaging/inbox-send-file.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/messaging/kapso-driver.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
     }
   },
   "tests/messaging/message-reactions.sql.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 2
     }
   },
   "tests/messaging/notification-bell.spec.ts": {
@@ -100,8 +379,48 @@
       "count": 1
     }
   },
+  "tests/messaging/numbers-routing.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/messaging/send-gate-boot.api.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "tests/messaging/template-numbers.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
   "tests/messaging/templates.spec.ts": {
     "complexity": {
+      "count": 1
+    }
+  },
+  "tests/messaging/thread-summaries.race.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/messaging/thread-summaries.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 4
+    }
+  },
+  "tests/messaging/wa-lines-check.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/messaging/whatsapp-lines.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/messaging/whatsapp-lines.windows.sql.spec.ts": {
+    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -113,6 +432,14 @@
   "tests/people/assistants-admin.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "tests/people/avatars.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
     }
   },
   "tests/people/family-sign-in.api.spec.ts": {
@@ -123,6 +450,19 @@
   "tests/people/phone-search.spec.ts": {
     "ab/no-unchecked-json": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/people/portal-views.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "tests/people/rate-limit-take.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 4
     }
   },
   "tests/people/teacher-isolation.spec.ts": {
@@ -130,29 +470,64 @@
       "count": 1
     }
   },
+  "tests/people/users-control.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "tests/platform/config-expand.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
   "tests/platform/config-parity.api.spec.ts": {
     "ab/no-unchecked-json": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/platform/config-seed.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 4
     }
   },
   "tests/platform/dashboard.spec.ts": {
     "complexity": {
+      "count": 1
+    },
+    "stylistic/max-len": {
       "count": 1
     }
   },
   "tests/platform/google-calendar-handover.sql.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
     }
   },
   "tests/platform/google-sync.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    },
+    "typescript/restrict-template-expressions": {
+      "count": 3
     }
   },
   "tests/platform/mobile-form-sheets.spec.ts": {
     "complexity": {
       "count": 2
+    }
+  },
+  "tests/platform/responsive-dashboard.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
     }
   },
   "tests/platform/responsive-frame.spec.ts": {
@@ -163,10 +538,33 @@
   "tests/platform/settings-gate.api.spec.ts": {
     "ab/no-unchecked-json": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/platform/settings-switches.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/platform/shell-focus.spec.ts": {
+    "typescript/restrict-template-expressions": {
+      "count": 1
+    }
+  },
+  "tests/reporting/feedback.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
     }
   },
   "tests/reporting/guardian-deliveries.spec.ts": {
     "complexity": {
+      "count": 1
+    }
+  },
+  "tests/reporting/lesson-rating.spec.ts": {
+    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -180,13 +578,59 @@
       "count": 1
     }
   },
+  "tests/sales/assistant-auto-assign-off.api.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/sales/assistant-course-renew.api.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/sales/assistant-course-subscription.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "tests/sales/assistant-course.api.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/sales/assistant-reopen.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 4
+    }
+  },
+  "tests/sales/assistant-scope.api.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
   "tests/sales/assistant-scope.sql.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/sales/assistant-terms.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "tests/sales/journey-7-assistant-cycle.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
     }
   },
   "tests/sales/leads-applicants.spec.ts": {
     "complexity": {
+      "count": 1
+    },
+    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -195,32 +639,63 @@
       "count": 1
     }
   },
-  "tests/sales/sales-meetings.spec.ts": {
-    "complexity": {
+  "tests/sales/pick-trial-date.sql.spec.ts": {
+    "stylistic/max-len": {
       "count": 1
-    },
-    "ab/no-unchecked-json": {
+    }
+  },
+  "tests/sales/sales-double-role.spec.ts": {
+    "stylistic/max-len": {
       "count": 2
     }
   },
-  "tests/teaching/booking-makeup-invoice.spec.ts": {
-    "stylistic/max-len": {
+  "tests/sales/sales-meetings.spec.ts": {
+    "ab/no-unchecked-json": {
       "count": 2
     },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "tests/teaching/booking-group.spec.ts": {
+    "stylistic/max-len": {
+      "count": 5
+    }
+  },
+  "tests/teaching/booking-makeup-group.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
+  "tests/teaching/booking-makeup-invoice.spec.ts": {
     "ab/no-unchecked-json": {
       "count": 1
     },
+    "stylistic/max-len": {
+      "count": 2
+    },
     "typescript/restrict-template-expressions": {
+      "count": 1
+    }
+  },
+  "tests/teaching/classroom-live-phone.spec.ts": {
+    "stylistic/max-len": {
       "count": 1
     }
   },
   "tests/teaching/edit-session-time.held.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
     }
   },
   "tests/teaching/edit-session-time.helpers.ts": {
     "no-restricted-properties": {
+      "count": 1
+    },
+    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -229,19 +704,48 @@
       "count": 1
     }
   },
+  "tests/teaching/meetings.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/teaching/schedule-cancel.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
   "tests/teaching/schedule-overview.spec.ts": {
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "tests/teaching/schedule-series.spec.ts": {
+    "stylistic/max-len": {
+      "count": 3
     }
   },
   "tests/teaching/schedule-stale.spec.ts": {
     "ab/no-unchecked-json": {
+      "count": 1
+    },
+    "stylistic/max-len": {
       "count": 1
     }
   },
   "tests/teaching/student-recordings-api.spec.ts": {
     "complexity": {
       "count": 2
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "tests/teaching/student-recordings-rls.sql.spec.ts": {
+    "stylistic/max-len": {
+      "count": 1
     }
   }
 }

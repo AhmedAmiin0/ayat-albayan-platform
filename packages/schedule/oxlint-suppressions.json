@@ -1,7 +1,162 @@
 {
+  "src/classroom/internal-meetings.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "src/classroom/join-window/join-window.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/classroom/meeting-invites.ts": {
+    "stylistic/max-len": {
+      "count": 5
+    }
+  },
+  "src/classroom/meeting-mode.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "src/classroom/meetings.ts": {
+    "ab/module-boundaries": {
+      "count": 1
+    }
+  },
   "src/classroom/moderation/moderation.ts": {
     "ab/no-shape-checks": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "src/classroom/room.ts": {
+    "stylistic/max-len": {
+      "count": 2
+    }
+  },
+  "src/classroom/student-recordings/student-recordings.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    },
+    "typescript/no-deprecated": {
+      "count": 1
+    }
+  },
+  "src/engine/conflicts/conflicts.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "typescript/consistent-type-definitions": {
+      "count": 3
+    }
+  },
+  "src/engine/dst-probe.ts": {
+    "max-depth": {
+      "count": 1
+    },
+    "typescript/consistent-type-definitions": {
+      "count": 1
+    }
+  },
+  "src/engine/free-slots/free-slots.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "typescript/consistent-type-definitions": {
+      "count": 3
+    }
+  },
+  "src/engine/horizon.ts": {
+    "typescript/consistent-type-definitions": {
+      "count": 1
+    }
+  },
+  "src/engine/intervals.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 2
+    },
+    "typescript/consistent-type-definitions": {
+      "count": 1
+    }
+  },
+  "src/engine/occurrences/occurrences.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    },
+    "typescript/consistent-type-definitions": {
+      "count": 3
+    }
+  },
+  "src/lessons/chargeable.ts": {
+    "typescript/switch-exhaustiveness-check": {
+      "count": 1
+    }
+  },
+  "src/lessons/makeup-offer.ts": {
+    "ab/module-boundaries": {
+      "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "src/lessons/series/time-edit.ts": {
+    "ab/no-shape-checks": {
+      "count": 1
+    }
+  },
+  "src/lessons/state-machine/state-machine.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "src/lessons/teacher-name.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "src/schemas/booking-extras.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "stylistic/max-len": {
+      "count": 2
+    },
+    "typescript/consistent-type-definitions": {
+      "count": 1
+    }
+  },
+  "src/schemas/day-times.ts": {
+    "stylistic/max-len": {
+      "count": 1
+    },
+    "typescript/consistent-type-definitions": {
+      "count": 1
+    }
+  },
+  "src/schemas/lesson-time.ts": {
+    "ab/module-boundaries": {
+      "count": 1
+    }
+  },
+  "src/schemas/scheduling/scheduling.ts": {
+    "ab/module-boundaries": {
+      "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 2
     }
   }
 }

@@ -1,4 +1,5 @@
-import type { SalesChatReceipt, SalesChatReceiptFile, SalesReceiptCopied } from '@ab/shared';
+import { salesChatReceiptCalls, salesPaymentCalls } from '@ab/client-core';
+import type { SalesChatReceipt } from '@ab/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiFetch, apiSend } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
@@ -10,14 +11,13 @@ interface Bind {
   phone?: string;
 }
 
-const scopeQuery = (studentId: string, bind: Bind) =>
-  `studentId=${encodeURIComponent(studentId)}${bind.phone ? `&phone=${encodeURIComponent(bind.phone)}` : ''}`;
+const chatReceipts = salesChatReceiptCalls({ apiFetch, apiSend });
+const payments = salesPaymentCalls({ apiFetch, apiSend });
 
 export function useChatReceipts(studentId: string, enabled: boolean, bind: Bind = {}) {
   return useQuery({
     queryKey: salesKeys.chatReceipts(studentId),
-    queryFn: () =>
-      apiFetch<SalesChatReceipt[]>(`/sales/money/chat-receipts?${scopeQuery(studentId, bind)}`),
+    queryFn: () => chatReceipts.list({ studentId, ...bind }),
     enabled: enabled && studentId !== '',
   });
 }
@@ -27,10 +27,7 @@ export function useChatReceiptThumb(studentId: string, item: SalesChatReceipt, b
   const wanted = !item.expired && item.mime.startsWith('image/');
   return useQuery({
     queryKey: salesKeys.chatReceipt(studentId, item.message_id),
-    queryFn: () =>
-      apiFetch<SalesChatReceiptFile>(
-        `/sales/money/chat-receipts/${encodeURIComponent(item.message_id)}?${scopeQuery(studentId, bind)}`,
-      ),
+    queryFn: () => chatReceipts.file({ studentId, messageId: item.message_id, ...bind }),
     enabled: wanted,
     staleTime: 60_000,
   });
@@ -45,7 +42,6 @@ interface ChatCopyInput extends Bind {
 export function useCopyChatReceipt() {
   return useMutation({
     mutationKey: ['sales', 'payments', 'receipt-from-chat'],
-    mutationFn: (input: ChatCopyInput) =>
-      apiSend<SalesReceiptCopied>('POST', '/sales/payments/receipt-from-chat', input),
+    mutationFn: (input: ChatCopyInput) => payments.receiptFromChat(input),
   });
 }

@@ -6,8 +6,9 @@ import type { Mock } from 'vitest';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { entriesFixture } from '@/test/entries-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
-import type { ValuesSearch } from '@/features/platform/settings/values/values-search';
-import { ValuesView } from '@/features/platform/settings/values/ValuesView';
+import { googleStatus } from '@/features/platform/settings/hub/hub-test-utils';
+import type { ValuesSearch } from './values-search';
+import { ValuesView } from './ValuesView';
 
 // Shared by the values component tests; each file mocks the api, permissions and router itself.
 
@@ -57,7 +58,7 @@ export function renderValues(
     ['/config/custom', fx.custom ?? []],
     [
       '/admin/google/status',
-      { settings: fx.google ?? { enabled: false, mode: 'dry_run', window_days: 60 } },
+      googleStatus({ settings: fx.google ?? { enabled: false, mode: 'dry_run', window_days: 60 } }),
     ],
   ]);
   const routed = apiFetch.getMockImplementation();

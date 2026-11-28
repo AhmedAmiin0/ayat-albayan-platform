@@ -2,6 +2,7 @@ import type { Tables } from '@ab/db';
 import {
   replyLine,
   sessionWindowOpen,
+  threadViewSchema,
   type BodySlot,
   type ReopenChoice,
   type TemplateParamsInput,
@@ -10,6 +11,8 @@ import {
 } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { lineEnvs, loadEnv } from '@/config/env/env';
+import { asResponse } from '@/common/http/returns';
+import { orFilterTerm } from '@/common/db/or-filter';
 import { looksCrmHistory, windowless } from '@/modules/messaging/whatsapp';
 import type { FamilyTag } from '@/modules/messaging/inbox/people/thread-people.mapper';
 import type { ChatLine, ListedRow, ReplyAt, ThreadViewOpts } from './threads.mapper.types';
@@ -19,8 +22,19 @@ export type ThreadRow = Tables<'v_threads'>;
 /** A thread exists only with a message, so last-message fields are set despite nullable types. */
 export function toThreadView(row: ListedRow, now: Date, opts: ThreadViewOpts = {}): ThreadView {
   const chat = lineEnvs(loadEnv()).chat;
-  return {
-    ...lastFields(row),
+  const tag = opts.tag ?? null;
+  return asResponse(threadViewSchema, {
+    phone_e164: row.phone_e164 ?? '',
+    display_name: row.display_name,
+    last_message_id: row.last_message_id ?? '',
+    last_direction: row.last_direction ?? 'inbound',
+    last_body: lastBody(row),
+    last_template_key: row.last_template_key,
+    last_status: row.last_status ?? 'delivered',
+    last_media_mime: row.last_media_mime,
+    ...(row.last_unsupported ? { last_unsupported: true } : {}),
+    ...(row.last_note ? { last_note: row.last_note } : {}),
+    last_message_at: row.last_message_at ?? '',
     last_inbound_at: row.last_inbound_at,
     last_inbound_line: row.last_inbound_line,
     last_chat_inbound_at: row.last_chat_inbound_at,
@@ -39,8 +53,8 @@ export function toThreadView(row: ListedRow, now: Date, opts: ThreadViewOpts = {
     teacher_name: row.teacher_name,
     // An Evolution Baileys chat line has no 24 h window: free text at any time (docs/19).
     session_open: messagingWindowOpen(row, now) || windowless(chat),
-    ...familyFields(row.guardian_id ? (opts.tag ?? NO_TAG) : null),
-  };
+    ...familyFields(row.guardian_id ? (tag ?? NO_TAG) : null),
+  });
 }
 
 function lastFields(row: ListedRow) {

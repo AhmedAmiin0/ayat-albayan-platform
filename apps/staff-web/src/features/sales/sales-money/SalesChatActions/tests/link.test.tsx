@@ -2,7 +2,7 @@ import type { ThreadView } from '@ab/shared';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { thread } from '@/features/messaging/inbox/testing/inbox-fixture';
+import { thread, THREAD_LEAD_ID } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { SalesChatActions } from '@/features/sales/sales-money/SalesChatActions/SalesChatActions';
@@ -81,7 +81,9 @@ describe('«ربط بطالب موجود» in the sales chat’s «المزيد�
     fireEvent.click(await dialog.findByRole('button', { name: /AB-0183/ }));
     fireEvent.click(screen.getByRole('button', { name: L.submit }));
     expect(await screen.findByText(L.done)).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/leads/lead-1/link-family', { code: 'AB-0183' });
+    expect(apiSend).toHaveBeenCalledWith('POST', `/leads/${THREAD_LEAD_ID}/link-family`, {
+      code: 'AB-0183',
+    });
     expect(screen.queryByRole('dialog', { name: L.title })).toBeNull();
   });
 });

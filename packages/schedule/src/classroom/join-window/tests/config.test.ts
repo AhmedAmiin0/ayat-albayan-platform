@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { makeupOffer } from '../../../lessons/makeup-offer';
-import type { LessonView } from '../../../lessons/views';
-import { makeupEligible } from '../../../lessons/makeup-eligible';
-import {
-  canJoinNow,
-  DEFAULT_JOIN_WINDOW,
-  joinWindow,
-  joinWindowConfig,
-  roomClosesAt,
-} from '../join-window';
+import type { LessonView } from '../../../lessons/lesson-view';
+import { makeupEligible } from '../../../schemas/booking-extras';
+import { canJoinNow, DEFAULT_JOIN_WINDOW, joinWindow, joinWindowConfig, roomClosesAt } from '../join-window';
 import { pickStudentLesson } from '../../student-lesson';
 
 const lesson = { starts_at: '2026-10-05T16:00:00Z', ends_at: '2026-10-05T16:30:00Z' };

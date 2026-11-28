@@ -1,9 +1,11 @@
+import { SETTING_DEFAULTS } from '@ab/settings';
 import type { LessonView, OverviewTeacher } from '@ab/schedule';
 import { teacherFixture, teacherRowFixture } from '@ab/shared/testing';
 import { SLOTS } from '@/teaching/reschedule/fixtures';
 import { muscat, pending } from '@/today/testing/fixtures';
+import { answered } from '@/today/testing/answered';
 import { FakeBackend } from '@/test/fake-backend';
-import { abrar, omar } from '@/calendar/overview/overview-fixtures';
+import { abrar, answeredOverview, omar } from '@/calendar/overview/overview-fixtures';
 
 // Week 26 Sep - 2 Oct 2026 (Riyadh, UTC+3); now is Thursday 1 Oct 16:20.
 
@@ -50,20 +52,22 @@ export function calendarBackend() {
       churned: 0,
     }))
     .on('GET /students', () => ({ items: [], total: 0, page: 1, pageSize: 50 }))
-    .on('GET /settings', () => ({ renewal_alert_remaining: 2, follow_up_hours: [2, 24, 72] }))
+    .on('GET /settings', () => ({ ...SETTING_DEFAULTS, follow_up_hours: [2, 24, 72] }))
     .on('GET /lessons', ({ query }) =>
-      state.lessons.filter(
-        (l) => l.teacher.id === query.teacherId && within(l, query.from, query.to),
-      ),
+      state.lessons
+        .filter((l) => l.teacher.id === query['teacherId'] && within(l, query['from'], query['to']))
+        .map(answered),
     )
-    .on('GET /lessons/overview', ({ query }) => ({
-      from: query.from,
-      to: query.to,
-      teachers: TEACHERS,
-      lessons: state.lessons.filter((l) => within(l, query.from, query.to)),
-    }))
+    .on('GET /lessons/overview', ({ query }) =>
+      answeredOverview({
+        from: query['from'] ?? '',
+        to: query['to'] ?? '',
+        teachers: TEACHERS,
+        lessons: state.lessons.filter((l) => within(l, query['from'], query['to'])),
+      }),
+    )
     .on('GET /lessons/day', ({ query }) =>
-      state.lessons.filter((l) => riyadhDate(l.starts_at) === query.date),
+      state.lessons.filter((l) => riyadhDate(l.starts_at) === query['date']).map(answered),
     )
     .on('GET /booking/slots', () => state.slots)
     .on('POST /lessons/:id/reschedule', ({ params, body }) => {
@@ -73,7 +77,8 @@ export function calendarBackend() {
         newRule?: { startsOn: string; startTimeLocal: string };
       };
       const startsAt = move.startsAt ?? `${move.newRule?.startsOn}T14:00:00.000Z`;
-      const old = state.lessons.find((l) => l.id === params.id);
+      const asked = params['id'];
+      const old = state.lessons.find((l) => answered(l).id === asked);
       if (!old) throw new Error('no such lesson');
       const moved: LessonView = {
         ...old,
@@ -82,7 +87,7 @@ export function calendarBackend() {
         status: 'scheduled',
       };
       state.lessons = state.lessons.map((l) => (l.id === old.id ? moved : l));
-      return moved;
+      return answered(moved);
     });
   return { backend, state };
 }

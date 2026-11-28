@@ -1,9 +1,18 @@
-import type { ActiveCallView, CallDirection, CallEndReason, CallStatus, CallView } from '@ab/shared';
+import {
+  activeCallViewSchema,
+  callViewSchema,
+  type ActiveCallView,
+  type CallDirection,
+  type CallEndReason,
+  type CallStatus,
+  type CallView,
+} from '@ab/shared';
+import { asResponse } from '@/common/http/returns';
 import type { CallRow } from './call-row';
 
 /** A row as the clients see it: never an SDP, a request id or an error payload (rule 9). */
 export function toCallView(row: CallRow, names: ReadonlyMap<string, string>): CallView {
-  return {
+  return asResponse(callViewSchema, {
     id: row.id,
     phone_e164: row.phone_e164,
     direction: row.direction as CallDirection,
@@ -15,7 +24,7 @@ export function toCallView(row: CallRow, names: ReadonlyMap<string, string>): Ca
     answered_at: row.answered_at,
     ended_at: row.ended_at,
     duration_seconds: row.duration_seconds,
-  };
+  });
 }
 
 /** The caller of an outbound call; the taker of an inbound one, or anyone while it rings. */
@@ -32,10 +41,13 @@ export function toActiveView(
   row: CallRow,
   input: { names: ReadonlyMap<string, string>; userId: string },
 ): ActiveCallView {
-  const own = ownsCall(row, input.userId);
-  return {
+  const own =
+    row.direction === 'outbound'
+      ? row.created_by === input.userId
+      : row.accepted_by === input.userId || row.status === 'ringing';
+  return asResponse(activeCallViewSchema, {
     ...toCallView(row, input.names),
     offer_sdp: own && row.direction === 'inbound' ? row.offer_sdp : null,
     answer_sdp: own && row.direction === 'outbound' ? row.answer_sdp : null,
-  };
+  });
 }

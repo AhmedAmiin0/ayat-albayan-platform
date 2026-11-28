@@ -4,6 +4,8 @@ import {
   isEmailIdentifier,
   signInError,
 } from '@ab/client-core';
+import { routePath } from '@ab/core';
+import { authMeRoutes } from '@ab/shared';
 import { call } from '../lib/http/api';
 import { t } from '../lib/i18n/i18n';
 import { supabase } from '../lib/http/supabase';
@@ -44,7 +46,7 @@ async function openSession({ identifier, password }: Credentials): Promise<strin
 async function checkRole(): Promise<SignInResult> {
   let me: Me;
   try {
-    me = await call<Me>({ path: '/auth/me' });
+    me = await call<Me>({ path: routePath(authMeRoutes.me) });
   } catch (error) {
     // Signed in but the role is unknown: don't leave a half-checked session behind.
     await supabase.auth.signOut();

@@ -3,6 +3,7 @@ import {
   meetingRoomName,
   meetingState,
   meetingWindow,
+  publicMeetingViewSchema,
   type JoinRole,
   type PublicMeetingView,
   type RoomJoinResult,
@@ -10,6 +11,7 @@ import {
 import { ForbiddenException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
+import { asResponse } from '@/common/http/returns';
 import { parseOrThrow } from '@/common/http/http';
 import { assertWindowOpen } from '@/modules/teaching/classroom/join/join-gate';
 import { InternalMeetingsRepo, type MeetingRow } from './internal-meetings.repo';
@@ -61,12 +63,9 @@ export class InternalMeetingJoinService {
     const meeting = await this.byToken(input.token);
     const win = await this.queries.joinWindow();
     const opens = meetingWindow(meeting, now, win)?.opens_at ?? null;
-    return {
-      title: meeting.title,
-      state: meetingState(meeting, now, win),
-      starts_at: meeting.starts_at,
-      opens_at: opens,
-    };
+    const state = meetingState(meeting, now, win);
+    const view = { title: meeting.title, state, starts_at: meeting.starts_at, opens_at: opens };
+    return asResponse(publicMeetingViewSchema, view);
   }
 
   /** 429, 503 classroom_not_configured, 400 name, 404 link_invalid, 410 meeting_ended. */
@@ -87,14 +86,11 @@ export class InternalMeetingJoinService {
    * window (R-MEET-01): 403 join_not_open_yet (with opens_at) before it, 410 join_closed after it.
    */
   private async assertOpen(meeting: MeetingRow, now: Date): Promise<void> {
-    if (meetingState({ ...meeting, starts_at: null, planned_end_at: null }, now) === 'ended')
-      throw meetingEnded();
+    const untimed = { ...meeting, starts_at: null, planned_end_at: null };
+    if (meetingState(untimed, now) === 'ended') throw meetingEnded();
     if (meeting.starts_at && meeting.planned_end_at) {
-      assertWindowOpen(
-        { starts_at: meeting.starts_at, ends_at: meeting.planned_end_at },
-        now,
-        await this.queries.joinWindow(),
-      );
+      const times = { starts_at: meeting.starts_at, ends_at: meeting.planned_end_at };
+      assertWindowOpen(times, now, await this.queries.joinWindow());
     }
   }
 
@@ -116,12 +112,7 @@ export class InternalMeetingJoinService {
     const identity = newIdentity(input.role);
     const token = mintToken(config, { room, role: input.role, name: input.name, identity }, now);
     this.admission.record(meetingTarget(input.meeting.id), now);
-    return {
-      url: config.url,
-      token,
-      room,
-      role: input.role,
-      recording: this.admission.recordingState,
-    };
+    const recording = this.admission.recordingState;
+    return { url: config.url, token, room, role: input.role, recording };
   }
 }

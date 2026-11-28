@@ -1,7 +1,11 @@
 import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
 import { paymentLinkCreateSchema, paymentLinkListSchema, paymentLinkQuoteSchema } from './schemas';
-import { paymentLinkQuoteViewSchema, paymentLinkViewSchema } from './view.schemas';
+import {
+  paymentLinkQuoteViewSchema,
+  paymentLinkViewSchema,
+  publicPaymentLinkSchema,
+} from './view.schemas';
 
 const access = { permissions: ['self.sales_money'], tags: ['sales'] } as const;
 
@@ -34,5 +38,18 @@ export const paymentLinkRoutes = {
     params: z.object({ id: id() }),
     response: paymentLinkViewSchema,
     ...access,
+  }),
+};
+
+/** The public pay link (docs/30): the api serves it, the pay page reads it as JSON. */
+export const payPageRoutes = {
+  /** The link as JSON for an `Accept: application/json` caller, else the pay page's HTML. */
+  page: defineRoute({
+    method: 'GET',
+    path: '/pay/:token',
+    params: z.object({ token: z.string() }),
+    response: z.union([publicPaymentLinkSchema, z.string()]),
+    tags: ['stripe'],
+    isPublic: true,
   }),
 };

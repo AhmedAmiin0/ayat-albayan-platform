@@ -4,6 +4,8 @@ import {
   type MessageView,
   type ThreadDelta,
   type ThreadDeltaWindow,
+  type ThreadDetailQuery,
+  type ThreadView,
 } from '@ab/shared';
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { MessageViews, type ThreadMessageRow } from '@/modules/messaging/whatsapp';
@@ -17,13 +19,9 @@ import { DeltaRepo } from './delta.repo';
 import { hasGap, readNow, windowOf } from './delta-window';
 
 /** GET /threads/:phone?after=: `after` = created_at of the newest row the client holds. */
-export interface ThreadDeltaQuery {
+export type ThreadDeltaQuery = Omit<Extract<ThreadDetailQuery, { mode: 'delta' }>, 'mode'> & {
   phone: string;
-  after: string;
-  /** The client's outgoing rows still moving (≤ PENDING_IDS_MAX uuids). */
-  pending: readonly string[];
-  limit: number;
-}
+};
 
 /**
  * Who reads: the admin, a salesperson (redacted like her pages) or a teacher (own families only).

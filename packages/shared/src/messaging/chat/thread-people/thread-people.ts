@@ -1,51 +1,15 @@
-import type { LeadStatus, PackageSize, StudentStatus, SubscriptionStatus } from '@ab/catalog';
+import type { SubscriptionStatus } from '@ab/catalog';
+import type { z } from 'zod';
+import type {
+  familyRingSchema,
+  subscriptionBadgeSchema,
+} from '../thread-reads/thread-view.schemas';
+import type { ThreadPeople, ThreadSubscriptionView } from './thread-people.schemas';
 
 // GET /threads/:phone `people` (R-SUB-01, R-LEAD-02): who the chat is with and whether the family
 // is subscribed, so the admin can renew or subscribe from the chat.
 
-/** A student's newest package (FIFO) with the money and lesson numbers of the BalanceCard. */
-export interface ThreadSubscriptionView {
-  id: string;
-  status: SubscriptionStatus;
-  /** null = a custom lesson count. */
-  package_size: PackageSize | null;
-  /** Lessons across all the student's packages, fed to packageProgress like studentProgress. */
-  lessons_total: number;
-  lessons_used: number;
-  /** lessons_total − lessons_used; negative = attended past every package. */
-  lessons_remaining: number;
-  /** This package's price after discount, in `currency`. */
-  price: number;
-  currency: string;
-  /** Sum of this package's payments in `currency`. */
-  paid_amount: number;
-  /** max(0, price − paid_amount). */
-  due_amount: number;
-  renews_on: string | null;
-  /** Local date YYYY-MM-DD. */
-  starts_on: string;
-}
-
-export interface ThreadStudentView {
-  id: string;
-  name: string;
-  /** AB-nnnn. */
-  code: string;
-  teacher_name: string | null;
-  status: StudentStatus;
-  /** null = no package yet (subscribe). */
-  subscription: ThreadSubscriptionView | null;
-}
-
-export interface ThreadPeople {
-  /** The guardian whose phone is this thread (guardians.phone_e164). */
-  guardian: { id: string; name: string } | null;
-  lead: { id: string; status: LeadStatus } | null;
-  /** Every student of the guardian, oldest first; [] without a guardian. */
-  students: ThreadStudentView[];
-}
-
-export type SubscriptionBadge = 'subscribed' | 'expired' | 'none';
+export type SubscriptionBadge = z.infer<typeof subscriptionBadgeSchema>;
 
 export interface BadgeStudent {
   subscription: Pick<ThreadSubscriptionView, 'status' | 'lessons_remaining'> | null;
@@ -93,7 +57,7 @@ export function subscribeKind(sub: BadgeStudent['subscription']): 'renew' | 'new
 }
 
 /** The chat list's avatar ring: green subscribed, gray when a renewal is due. */
-export type FamilyRing = 'subscribed' | 'renewal';
+export type FamilyRing = z.infer<typeof familyRingSchema>;
 
 /** Packages counting down to a renewal alert (alertFor: paused, trial, cancelled raise none). */
 const COUNTING: ReadonlySet<SubscriptionStatus> = new Set(['active', 'unpaid']);
@@ -109,11 +73,6 @@ const RING: Record<SubscriptionBadge, (low: boolean) => FamilyRing | null> = {
   expired: () => 'renewal',
   none: () => null,
 };
-
-/** ThreadView.ring: familyRing on the API; null/absent (a lead, a teacher, an old cache) = none. */
-export interface FamilyRingField {
-  ring?: FamilyRing | null;
-}
 
 /**
  * The family's ring from subscriptionBadge and the renewal_due threshold
