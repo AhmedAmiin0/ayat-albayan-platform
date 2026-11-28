@@ -1,36 +1,37 @@
-import { normalizePhone } from '@ab/core';
 import {
   SETTING_DEFAULTS,
   SETTING_FIELD_OF,
   settingDef,
   settingsUpdateSchema,
   type AcademySettings,
+  type IntDef,
   type SettingDef,
   type SettingKey,
   type SettingsUpdate,
 } from '@ab/settings';
 import { t } from '@ab/web-kit';
+import { fieldValue } from './field-value';
+import { onKey, scalarText, shapeFields } from './form-fields';
 import { isDirty } from './settings-dirty';
-import { flag, onKey, shapeId, str, type SettingsForm } from './settings-form';
+import { formValue } from './settings-form';
+import type { SettingsForm } from './settings-form.types';
 
 // One setting at a time (docs/26b §2: each row saves on its own), same ids as settings-form.ts.
 
 type Value = AcademySettings[SettingKey];
 
+const nullableIntFields = (field: string, def: IntDef, value: Value): SettingsForm => ({
+  [field]: scalarText(value ?? def.onValue ?? def.min),
+  [onKey(field)]: value !== null,
+});
+
 /** One setting's stored value → its editor fields. */
 export function rowForm(key: SettingKey, value: Value): SettingsForm {
   const def = settingDef(key);
   const field = SETTING_FIELD_OF[key];
-  if (def.type === 'json') {
-    const obj = value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    return Object.fromEntries(def.shape.map((f) => [shapeId(field, f.name), obj[f.name] ?? '']));
-  }
-  if (typeof value === 'boolean') return { [field]: value };
-  if (Array.isArray(value)) return { [field]: value.join(t.common.listSeparator) };
-  if (def.type === 'int' && def.nullable) {
-    return { [field]: String(value ?? def.onValue ?? def.min), [onKey(field)]: value !== null };
-  }
-  return { [field]: value === null ? '' : String(value) };
+  if (def.type === 'json') return shapeFields(field, def, value);
+  if (def.type === 'int' && def.nullable) return nullableIntFields(field, def, value);
+  return { [field]: value === null ? '' : formValue(def, value) };
 }
 
 export const defaultForm = (key: SettingKey): SettingsForm => rowForm(key, SETTING_DEFAULTS[key]);
@@ -38,40 +39,9 @@ export const defaultForm = (key: SettingKey): SettingsForm => rowForm(key, SETTI
 export const isModified = (key: SettingKey, settings: AcademySettings): boolean =>
   isDirty(key, rowForm(key, settings[key]), defaultForm(key));
 
-const num = (v: string): number => (v.trim() === '' ? Number.NaN : Number(v.trim()));
-const list = (v: string): number[] =>
-  v
-    .split(/[\s,،]+/)
-    .filter(Boolean)
-    .map(Number);
-
-function shapeValue(key: SettingKey, form: SettingsForm): Record<string, string> | null {
-  const def = settingDef(key);
-  if (def.type !== 'json') return null;
-  const field = SETTING_FIELD_OF[key];
-  const out: Record<string, string> = {};
-  for (const f of def.shape) {
-    const v = str(form, shapeId(field, f.name)).trim();
-    if (v !== '') out[f.name] = v;
-  }
-  return def.nullable && Object.keys(out).length === 0 ? null : out;
-}
-
 /** Fields → the PATCH /settings value (a phone typed locally becomes E.164 when it can). */
-export function rowValue(key: SettingKey, form: SettingsForm): unknown {
-  const def = settingDef(key);
-  const field = SETTING_FIELD_OF[key];
-  if (def.type === 'json') return shapeValue(key, form);
-  if (def.type === 'bool') return form[field] === true;
-  const text = str(form, field);
-  if (def.type === 'int') return def.nullable && !flag(form, onKey(field)) ? null : num(text);
-  if (def.type === 'int_list') return list(text);
-  if (def.type === 'e164') {
-    const r = normalizePhone(text);
-    return r.ok ? r.e164 : text;
-  }
-  return text;
-}
+export const rowValue = (key: SettingKey, form: SettingsForm): unknown =>
+  fieldValue(settingDef(key), { form, field: SETTING_FIELD_OF[key] });
 
 const fill = (s: string, v: { min: number; max: number }): string =>
   s.replace('{min}', String(v.min)).replace('{max}', String(v.max));
