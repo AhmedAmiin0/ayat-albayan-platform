@@ -35,7 +35,8 @@ test.describe('siblings group + multi-day series (R-STU-04)', () => {
     for (const d of ['0', '3'] as const) {
       await expect(days.getByText(ar.booking.dayAt.replace('{day}', weekday[d]).replace('{time}', webClock('16:00')))).toBeVisible();
     }
-    await expect(step.getByText(ar.booking.seriesFree)).toBeVisible(); // 0 conflicts over the whole series
+    // 0 conflicts over the whole series
+    await expect(step.getByText(ar.booking.seriesFree)).toBeVisible();
     await next();
     await uploadInvoice(admin);
     await admin.getByRole('button', { name: ar.booking.submit }).click();
