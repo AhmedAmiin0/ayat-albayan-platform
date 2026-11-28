@@ -1,11 +1,12 @@
 import { INTEGRATION_GROUPS, type IntegrationConfigItem } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { use, useState } from 'react';
 import { ConfirmSwitchDialog, Button, FormAlert, t } from '@ab/web-kit';
 import { stripeFeatureQuery } from '@/features/sales/payment-links';
 import { sendGateQuery } from '@/features/messaging/messaging/api';
 import { integrationsQuery, putIntegrationValues } from './integrations-api';
-import { changesOf, draftOf, emptiesAllowList, invalidKeys, matchesIntegration, type IntegrationDraft } from './integrations-form';
+import { changesOf, draftOf, emptiesAllowList, invalidKeys, matchesIntegration } from './integrations-form';
+import { heldDraftOf, IntegrationDraftsContext } from './drafts';
 import { IntegrationGroup } from './rows/IntegrationGroup';
 
 const s = t.integrations;
@@ -19,14 +20,15 @@ interface FormProps {
 /** Secrets save row by row. */
 export function IntegrationsForm({ items, query, onNote }: FormProps) {
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<IntegrationDraft>(() => draftOf(items));
+  const held = use(IntegrationDraftsContext);
+  const draft = heldDraftOf(items, held.values);
   const [invalid, setInvalid] = useState<ReadonlySet<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
   const save = useMutation({
     mutationFn: putIntegrationValues,
     onSuccess: (data) => {
       queryClient.setQueryData(integrationsQuery.queryKey, data);
-      setDraft(draftOf(data));
+      held.putPlain(data, draftOf(data));
       setConfirming(false);
       onNote(s.saved);
       // The chip and the gate note read GET /messages/gate (configured? allow-list?): ask again.
@@ -59,7 +61,7 @@ export function IntegrationsForm({ items, query, onNote }: FormProps) {
             items={rows}
             draft={draft}
             invalid={invalid}
-            onDraft={setDraft}
+            onDraft={(next) => held.putPlain(items, next)}
             onNote={onNote}
           />
         );

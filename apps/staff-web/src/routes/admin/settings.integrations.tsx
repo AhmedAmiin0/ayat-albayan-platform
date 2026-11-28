@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { oauthReturnRedirect, parseOauthReturnSearch } from '@/features/platform/settings/pages/page-search';
-import { IntegrationsPage } from '@/features/platform/settings/pages/IntegrationsPage';
+import { IntegrationsGuardedPage } from '@/features/platform/settings/pages/IntegrationsGuardedPage';
 
 /** The OAuth return (`?google=`) belongs to the Google sync page: redirect with the query. */
 export const Route = createFileRoute('/admin/settings/integrations')({
@@ -9,5 +9,5 @@ export const Route = createFileRoute('/admin/settings/integrations')({
     const to = oauthReturnRedirect(search);
     if (to) throw redirect(to);
   },
-  component: IntegrationsPage,
+  component: IntegrationsGuardedPage,
 });

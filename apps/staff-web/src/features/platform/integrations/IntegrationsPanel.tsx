@@ -7,6 +7,11 @@ import { integrationsMatch } from './integrations-form';
 import { INTEGRATIONS_SECTION } from './integrations-section';
 import { IntegrationsForm } from './IntegrationsForm';
 import { groupsMatch } from './integration-places';
+import {
+  IntegrationDraftsContext,
+  useIntegrationDrafts,
+  type IntegrationDrafts,
+} from './drafts';
 
 const s = t.integrations;
 
@@ -18,6 +23,8 @@ export interface IntegrationsPanelProps {
   title?: string | undefined;
   /** The first line under it (default the integrations intro). */
   intro?: string | undefined;
+  /** Held above a page's tabs so a tab switch keeps the edits; else the panel keeps its own. */
+  drafts?: IntegrationDrafts | undefined;
 }
 
 /** A saved value wins over the server's env and clearing restores it; secrets are write-only. */
@@ -27,8 +34,10 @@ export function IntegrationsPanel({
   groups,
   title,
   intro,
+  drafts,
 }: IntegrationsPanelProps) {
   const list = useQuery(integrationsQuery);
+  const own = useIntegrationDrafts();
   if (!(groups ? groupsMatch(groups)(query) : integrationsMatch(query))) return null;
   const items = groups ? list.data?.filter((i) => groups.includes(i.group)) : list.data;
   const id = groups ? `integrations-${groups.join('-')}` : INTEGRATIONS_SECTION.id;
@@ -37,7 +46,9 @@ export function IntegrationsPanel({
       <p className="text-xs text-ink-3">{intro ?? s.intro}</p>
       <p className="text-xs text-ink-3">{s.secretNote}</p>
       {list.isError && <p className="text-sm text-ink-2">{s.loadError}</p>}
-      {items && <IntegrationsForm items={items} query={query} onNote={onSaved} />}
+      <IntegrationDraftsContext value={drafts ?? own}>
+        {items && <IntegrationsForm items={items} query={query} onNote={onSaved} />}
+      </IntegrationDraftsContext>
     </Section>
   );
 }
