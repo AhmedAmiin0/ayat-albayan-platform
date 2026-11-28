@@ -1,9 +1,4 @@
 {
-  "app/_layout.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/account/screens/AccountScreen/AccountScreen.tsx": {
     "no-nested-ternary": {
       "count": 1

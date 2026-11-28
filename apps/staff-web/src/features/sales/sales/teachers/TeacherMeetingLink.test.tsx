@@ -4,9 +4,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t, publicConfigQuery } from '@ab/web-kit';
 import { TeacherMeetingLink } from './TeacherMeetingLink';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const LINK = 'https://meet.example.org/abrar-fixed';
 const L = t.studentLists;
@@ -38,7 +42,7 @@ describe('TeacherMeetingLink «رابط الحلقة الثابت» (sales drawe
   );
   afterEach(() => {
     writeText.mockReset();
-    apiFetch.mockReset();
+    mockApi.reset('read');
   });
 
   it('shows the URL as an LTR island, copies it and opens it in a new tab', async () => {
