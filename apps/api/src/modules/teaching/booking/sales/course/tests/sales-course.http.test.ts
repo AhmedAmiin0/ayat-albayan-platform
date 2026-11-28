@@ -14,7 +14,6 @@ import { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-c
 import { httpError } from '@/common/http/errors';
 
 const NO_DRAFTS = { held: async () => false, get: async () => null };
-
 // Ownership rule on here (docs/16 row 39): every 403 not_your_student is the course check.
 const A = 'a1000000-0000-4000-8000-00000000000a';
 const B = 'b1000000-0000-4000-8000-00000000000b';
@@ -26,11 +25,8 @@ const USERS: Record<string, AuthUser> = {
   noMoney: { id: C, email: null, role: 'sales' },
   admin: { id: 'ad000000-0000-4000-8000-0000000000ad', email: null, role: 'admin' },
 };
-const verify: TokenVerifier = async (token) => {
-  const user = USERS[token];
-  if (!user) throw new Error('bad token');
-  return user;
-};
+const verify: TokenVerifier = async (token) =>
+  USERS[token] ?? Promise.reject(new Error('bad token'));
 /** C is a salesperson whose role lacks self.sales_money. */
 const resolver: PermissionResolver = async (user) => (user.id === C ? ['self.sales'] : systemResolver(user));
 const OWN_A = { leadIds: [], guardianIds: [], studentIds: [S1], phones: [] };
@@ -46,7 +42,8 @@ describe('/sales/booking — the assistant books the course of her subscription'
   let app: NestFastifyApplication;
   const sales = { ownership: vi.fn() };
   const booking = { book: vi.fn(), check: vi.fn() };
-  const course = { student: vi.fn(), subscription: vi.fn(), rules: vi.fn(), courseRules: vi.fn(), subscriptionBooked: vi.fn(), requested: vi.fn() };
+  const reads = { student: vi.fn(), subscription: vi.fn(), rules: vi.fn(), courseRules: vi.fn() };
+  const course = { ...reads, subscriptionBooked: vi.fn(), requested: vi.fn() };
   const OPTS = { invoiceWaived: true, endsOn: '2026-11-10', course: { package: '8', subscriptionId: SUB.id, follows: null } };
   const call = (o: { method?: 'GET' | 'POST'; url: string; token: string; body?: object }) =>
     app.inject({ method: o.method ?? 'GET', url: o.url, payload: o.body, headers: { authorization: `Bearer ${o.token}` } });
@@ -54,7 +51,8 @@ describe('/sales/booking — the assistant books the course of her subscription'
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [bookingRoot()] })
-      .overrideProvider(PERMISSION_RESOLVER).useValue(resolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+      .overrideProvider(PERMISSION_RESOLVER).useValue(resolver)
+      .overrideProvider(TOKEN_VERIFIER).useValue(verify)
       .overrideProvider(SalesRepo).useValue(sales)
       .overrideProvider(SettingsService).useValue(fakeSettings({ sales_require_assignee: true }))
       .overrideProvider(BookingService).useValue(booking)
@@ -75,15 +73,14 @@ describe('/sales/booking — the assistant books the course of her subscription'
     booking.check.mockResolvedValue([]);
     course.student.mockResolvedValue(STUDENT);
     course.subscription.mockResolvedValue(SUB);
-    course.rules.mockResolvedValue([]);
-    course.courseRules.mockResolvedValue([]);
-    course.subscriptionBooked.mockResolvedValue(false);
-    course.requested.mockResolvedValue(false);
+    for (const read of [course.rules, course.courseRules]) read.mockResolvedValue([]);
+    for (const read of [course.subscriptionBooked, course.requested]) read.mockResolvedValue(false);
   });
 
   it('book: her course → 201 with her id, no invoice and every rule ending on the 8th lesson', async () => {
     expect((await post('salesA', COURSE)).statusCode).toBe(201);
-    expect(booking.book).toHaveBeenCalledWith(expect.objectContaining({ studentIds: [S1] }), A, OPTS);
+    const hers = expect.objectContaining({ studentIds: [S1] });
+    expect(booking.book).toHaveBeenCalledWith(hers, A, OPTS);
   });
 
   it('a retry with the same clientRequestId after a success replays the same rule, not course_exists (m6)', async () => {
@@ -141,7 +138,9 @@ describe('/sales/booking — the assistant books the course of her subscription'
 
   it('GET course: her student → the view with perWeek 2; another’s 403; no self.sales_money or admin 403', async () => {
     const res = await call({ url: `/sales/booking/course?studentId=${S1}`, token: 'salesA' });
-    expect([res.statusCode, res.json()]).toEqual([200, { student: STUDENT, subscription: SUB, perWeek: 2, blocked: null, previous: null, current: null, hold: false, draft: null }]);
+    const rest = { previous: null, current: null, hold: false, draft: null };
+    const view = { student: STUDENT, subscription: SUB, perWeek: 2, blocked: null, ...rest };
+    expect([res.statusCode, res.json()]).toEqual([200, view]);
     expect((await call({ url: `/sales/booking/course?studentId=${S1}`, token: 'salesB' })).json().code).toBe('not_your_student');
     expect((await call({ url: `/sales/booking/course?studentId=${S1}`, token: 'noMoney' })).statusCode).toBe(403);
     expect((await call({ url: `/sales/booking/course?studentId=${S1}`, token: 'admin' })).statusCode).toBe(403);

@@ -40,21 +40,17 @@ const USERS: Record<string, AuthUser> = {
   unlinked: { id: 'p0000000-0000-4000-8000-000000000009', email: null, role: 'teacher' },
   guardian: { id: 'g0000000-0000-4000-8000-000000000003', email: null, role: 'guardian' },
 };
-const verify: TokenVerifier = async (token) => {
-  const user = USERS[token];
-  if (!user) throw new Error('bad token');
-  return user;
-};
+const verify: TokenVerifier = async (token) =>
+  USERS[token] ?? Promise.reject(new Error('bad token'));
 
 type Token = keyof typeof USERS;
 export interface InjectArgs { method: 'GET' | 'POST' | 'PATCH'; url: string; token?: Token; body?: object }
-
 function mocks() {
   return {
     lessons: {
       get: vi.fn(), byIds: vi.fn(), window: vi.fn(), studentPage: vi.fn(), studentExists: vi.fn(),
-      openOfRule: vi.fn(), contacts: vi.fn(), seq: vi.fn(), meetingLinkAuto: vi.fn(), academyAuto: vi.fn(),
-      reportMinutes: vi.fn(),
+      openOfRule: vi.fn(), contacts: vi.fn(), seq: vi.fn(), meetingLinkAuto: vi.fn(),
+      academyAuto: vi.fn(), reportMinutes: vi.fn(),
     },
     writer: { apply: vi.fn(), generate: vi.fn(), retime: vi.fn() },
     teachers: { idByProfile: vi.fn(), get: vi.fn(), loads: vi.fn() },
@@ -88,7 +84,8 @@ function mocks() {
 export async function lessonsApp() {
   const m = mocks();
   const mod = await Test.createTestingModule({ imports: [messagingRoot(LessonsModule)] })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
     .overrideProvider(LessonsRepo).useValue(m.lessons)
     .overrideProvider(LessonWriter).useValue(m.writer)
     .overrideProvider(TeachersRepo).useValue(m.teachers)
@@ -108,7 +105,8 @@ export async function lessonsApp() {
     // LessonEvents → SubscriptionAlerts listener; R-SUB-02 is tested in subscriptions/.
     .overrideProvider(AlertsRepo).useValue({ studentsOfLessons: async () => [] })
     // LessonEvents → StudentTrialStatus listener, tested in subscriptions/.
-    .overrideProvider(StudentTrialRepo).useValue({ studentsOfTrialLessons: async () => [], lessonsOf: async () => [] })
+    .overrideProvider(StudentTrialRepo)
+    .useValue({ studentsOfTrialLessons: async () => [], lessonsOf: async () => [] })
     .overrideProvider(UnpaidFlags).useValue(m.unpaid)
     .overrideProvider(StaffPhotos).useValue(m.photos)
     .overrideProvider(RoomInsideRepo).useValue({ inside: async () => [] })
@@ -130,7 +128,9 @@ export async function lessonsApp() {
     m.lessons.academyAuto.mockResolvedValue(false);
     m.lessons.reportMinutes.mockResolvedValue(30);
     m.lessons.seq.mockResolvedValue(new Map());
-    m.teachers.idByProfile.mockImplementation(async (id: string) => (id === TEACHER.id ? TEACHER_ID : null));
+    m.teachers.idByProfile.mockImplementation(async (id: string) =>
+      id === TEACHER.id ? TEACHER_ID : null,
+    );
     m.settings.all.mockResolvedValue({ ...SETTING_DEFAULTS });
     m.time.payoutStatus.mockResolvedValue(null);
     m.rules.rule.mockResolvedValue(ruleRow());

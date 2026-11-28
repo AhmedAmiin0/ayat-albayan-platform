@@ -32,7 +32,15 @@ import { AuditService } from '@/common/audit/audit.service';
 import { fakeSettings } from '@/common/settings/settings.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
 
-const USERS: Record<string, AuthUser> = { admin: ADMIN, teacher: TEACHER, other: OTHER_TEACHER, assistant: ASSISTANT, sales: SALES, guardian: GUARDIAN };
+const USERS: Record<string, AuthUser> = {
+  admin: ADMIN,
+  teacher: TEACHER,
+  other: OTHER_TEACHER,
+  assistant: ASSISTANT,
+  sales: SALES,
+  guardian: GUARDIAN,
+};
+const TEACHER_IDS = new Map([[TEACHER.id, TEACHER_ID], [OTHER_TEACHER.id, 'other']]);
 const verify: TokenVerifier = async (token) => {
   const user = USERS[token];
   if (!user) throw new Error('bad token');
@@ -76,7 +84,8 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     invites: meetingInviteMocks(),
   };
   const builder = Test.createTestingModule({ imports: [messagingRoot(ClassroomModule)] })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
     .overrideProvider(ClassroomRepo).useValue(m.queries)
     .overrideProvider(AssistantsRepo).useValue(m.assistants)
     .overrideProvider(AssistantLessonsRepo).useValue(m.assistantLessons)
@@ -96,7 +105,9 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     .overrideProvider(InternalMeetingsRepo).useValue(m.meetings)
     .overrideProvider(SettingsService).useValue(fakeSettings());
   const mod = await overrideMeetingInvites(builder, m.invites).compile();
-  const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), { rawBody: true });
+  const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
+    rawBody: true,
+  });
   registerLivekitWebhookParser(app);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
@@ -121,7 +132,7 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     m.storage.signedDownloads.mockImplementation(async (i: { paths: readonly string[] }) =>
       new Map(i.paths.map((p) => [p, 'https://signed.example.test/r.mp4'])),
     );
-    m.teachers.idByProfile.mockImplementation(async (id: string) => (id === TEACHER.id ? TEACHER_ID : id === OTHER_TEACHER.id ? 'other' : null));
+    m.teachers.idByProfile.mockImplementation(async (id: string) => TEACHER_IDS.get(id) ?? null);
     m.templates.approved.mockResolvedValue({ key: 'lesson_join_link', status: 'approved' });
     m.outbox.send.mockResolvedValue({ view: { status: 'queued' }, replayed: false });
     m.assistants.allAssistants.mockResolvedValue([{ profile_id: ASSISTANT.id, full_name: 'نور' }]);

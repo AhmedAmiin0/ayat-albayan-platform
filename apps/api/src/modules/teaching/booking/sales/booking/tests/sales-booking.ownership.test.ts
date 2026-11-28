@@ -28,7 +28,8 @@ const OWN: SalesOwnership = { leadIds: [], guardianIds: [], studentIds: [S1], ph
 const RULE = { teacherId: TEACHER, byday: [0], startTimeLocal: '17:00', tz: 'Asia/Riyadh', durationMin: 45, startsOn: '2026-10-11', package: 'trial' };
 const STRANGER = { name: 'أم ياسمين', phone_e164: '+966559999999', tz: 'Asia/Riyadh' };
 
-const existing = (over: object = {}): BookingRequest => bookingRequestSchema.parse({ ...RULE, studentIds: [S2], ...over });
+const existing = (over: object = {}): BookingRequest =>
+  bookingRequestSchema.parse({ ...RULE, studentIds: [S2], ...over });
 const fresh = (over: object = {}): BookingRequest =>
   bookingRequestSchema.parse({ ...RULE, leadId: OTHER_LEAD, newStudent: { name: 'ياسمين', tz: 'Asia/Riyadh' }, guardian: STRANGER, ...over });
 const code = (fn: () => void): string | null => {
@@ -44,7 +45,8 @@ describe('assertBookingScope with own = null (the rule does not enforce)', () =>
   it('any lead, any typed guardian phone and any student pass', () => {
     expect(code(() => assertBookingScope(fresh(), null))).toBeNull();
     expect(code(() => assertBookingScope(existing(), null))).toBeNull();
-    expect(code(() => assertBookingScope(existing({ studentIds: [S1, S2], leadId: OTHER_LEAD }), null))).toBeNull();
+    const both = existing({ studentIds: [S1, S2], leadId: OTHER_LEAD });
+    expect(code(() => assertBookingScope(both, null))).toBeNull();
   });
 
   it('the trial-only rules still hold: no override, package, makeup, meeting link or invoice', () => {
@@ -107,13 +109,16 @@ describe('SalesBookingService.book: OFF books any lead, ON still refuses it', ()
     sales.ownership.mockResolvedValue(NO_OWNERSHIP);
     const booking = { book: vi.fn(), check: vi.fn() };
     booking.book.mockResolvedValue({ rule_id: 'r1', student_ids: ['n1'], guardian_ids: ['g1'], lessons: [], message_ids: [], invoice_id: null });
-    return { booking, svc: new SalesBookingService(scope, booking as unknown as BookingService, {} as unknown as SalesCourse) };
+    const course = {} as unknown as SalesCourse;
+    const bookingService = booking as unknown as BookingService;
+    return { booking, svc: new SalesBookingService(scope, bookingService, course) };
   };
 
   it('OFF: a lead that is not hers books, with HER id as the actor (brought_by credits her)', async () => {
     const { booking, svc } = run(false);
     await svc.book(fresh(), USER);
-    expect(booking.book).toHaveBeenCalledWith(expect.objectContaining({ leadId: OTHER_LEAD }), USER.id);
+    const asHer = expect.objectContaining({ leadId: OTHER_LEAD });
+    expect(booking.book).toHaveBeenCalledWith(asHer, USER.id);
   });
 
   it('ON: the same request is 403 not_your_lead and nothing is booked', async () => {

@@ -21,20 +21,17 @@ const USERS: Record<string, AuthUser> = {
   admin: { id: 'ad000000-0000-4000-8000-0000000000ad', email: null, role: 'admin' },
   teacher: { id: 'e1000000-0000-4000-8000-0000000000e1', email: null, role: 'teacher' },
 };
-const verify: TokenVerifier = async (token) => {
-  const user = USERS[token];
-  if (!user) throw new Error('bad token');
-  return user;
-};
+const verify: TokenVerifier = async (token) =>
+  USERS[token] ?? Promise.reject(new Error('bad token'));
 const OWN = { leadIds: [], guardianIds: ['g1'], studentIds: [S1], phones: [] };
 const TRIAL = { teacherId: TEACHER, byday: [0], startTimeLocal: '17:00', tz: 'Asia/Riyadh', durationMin: 30, startsOn: '2099-10-11', package: 'trial', studentIds: [S1] };
 const TARGET = { req: TRIAL, old: null };
 const RESULT = { lesson_id: L1, starts_at: '2099-10-11T14:00:00.000Z', ends_at: '2099-10-11T14:30:00.000Z', teacher_id: TEACHER, moved_from_id: null };
-
 describe('«موعد تجريبي جديد» routes: the admin’s from the student file, the assistant’s from the chat', () => {
   let app: NestFastifyApplication;
   const sales = { ownership: vi.fn() };
-  const dates = { history: vi.fn(), target: vi.fn(), check: vi.fn(), pick: vi.fn(), replay: vi.fn() };
+  const dates = { history: vi.fn(), target: vi.fn(), check: vi.fn(), pick: vi.fn(),
+    replay: vi.fn() };
   const slots = { slots: vi.fn() };
   const lessons = { lessonStudents: vi.fn() };
   const call = (o: { method?: 'GET' | 'POST'; url: string; token: string; body?: object }) =>
@@ -43,9 +40,11 @@ describe('«موعد تجريبي جديد» routes: the admin’s from the stud
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [bookingRoot()] })
-      .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+      .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
       .overrideProvider(SalesRepo).useValue(sales)
-      .overrideProvider(SettingsService).useValue(fakeSettings({ sales_require_assignee: true })) // require + auto ON: her own families only
+      // Require and auto on: the assistant reaches her own families only.
+      .overrideProvider(SettingsService).useValue(fakeSettings({ sales_require_assignee: true }))
       .overrideProvider(TrialDates).useValue(dates)
       .overrideProvider(SlotsService).useValue(slots)
       .overrideProvider(TrialDateRepo).useValue(lessons)
@@ -80,7 +79,8 @@ describe('«موعد تجريبي جديد» routes: the admin’s from the stud
   it('admin: 201 with the pick (the admin is the actor); a replay returns the first pick; the history', async () => {
     const res = await post('/booking/trial-date', 'admin', { ...TRIAL, override: { reason: 'طلب ولي الأمر' } });
     expect([res.statusCode, res.json()]).toEqual([201, RESULT]);
-    expect(dates.pick).toHaveBeenCalledWith(expect.objectContaining({ req: expect.objectContaining({ studentIds: [S1] }) }), USERS.admin?.id);
+    const req = expect.objectContaining({ studentIds: [S1] });
+    expect(dates.pick).toHaveBeenCalledWith(expect.objectContaining({ req }), USERS.admin?.id);
     dates.replay.mockResolvedValue(RESULT);
     expect((await post('/booking/trial-date', 'admin')).json()).toEqual(RESULT);
     expect(dates.pick).toHaveBeenCalledTimes(1);

@@ -126,7 +126,7 @@ describe('student recordings routes', () => {
     const patch = await call('PATCH', `/recordings/${REC_ID}/visibility`, { token: 'readOnly', payload: { visible: true } });
     expect(patch.statusCode).toBe(403);
     expect((await call('DELETE', `/recordings/${REC_ID}`, { token: 'readOnly' })).statusCode).toBe(403);
-    expect(admin.byId).not.toHaveBeenCalled(); // refused at the gate, before the service looked at the row
+    expect(admin.byId).not.toHaveBeenCalled(); // refused at the gate, before any row read
   });
 
   it('DELETE is admin only: 204 with an audit row; a teacher is 403 and nothing is removed', async () => {

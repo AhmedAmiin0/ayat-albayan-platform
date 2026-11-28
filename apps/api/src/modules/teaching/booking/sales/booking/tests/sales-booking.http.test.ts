@@ -27,11 +27,8 @@ const USERS: Record<string, AuthUser> = {
   ta: { id: 'f1000000-0000-4000-8000-0000000000f1', email: null, role: 'assistant' },
   guardian: { id: 'a2000000-0000-4000-8000-0000000000a2', email: null, role: 'guardian' },
 };
-const verify: TokenVerifier = async (token) => {
-  const user = USERS[token];
-  if (!user) throw new Error('bad token');
-  return user;
-};
+const verify: TokenVerifier = async (token) =>
+  USERS[token] ?? Promise.reject(new Error('bad token'));
 const OWN_A = { leadIds: [LEAD], guardianIds: ['g1'], studentIds: [S1], phones: ['+966551110000'] };
 const NONE = { leadIds: [], guardianIds: [], studentIds: [], phones: [] };
 const RULE = { teacherId: TEACHER, byday: [0], startTimeLocal: '17:00', tz: 'Asia/Riyadh', durationMin: 45, startsOn: '2026-10-11', package: 'trial' };
@@ -49,7 +46,8 @@ describe('/sales/booking: registration by the assistant, with her as the actor',
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [bookingRoot()] })
-      .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+      .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
       .overrideProvider(SalesRepo).useValue(sales)
       .overrideProvider(SettingsService).useValue(settings)
       .overrideProvider(BookingService).useValue(booking)
@@ -84,7 +82,8 @@ describe('/sales/booking: registration by the assistant, with her as the actor',
   it('book: her own lead and family -> 201, the booking service runs with HER id as the actor (so created_by is her)', async () => {
     const res = await call({ method: 'POST', url: '/sales/booking', token: 'salesA', body: NEW_FAMILY });
     expect(res.statusCode).toBe(201);
-    expect(booking.book).toHaveBeenCalledWith(expect.objectContaining({ leadId: LEAD, teacherId: TEACHER }), A);
+    const ownLead = expect.objectContaining({ leadId: LEAD, teacherId: TEACHER });
+    expect(booking.book).toHaveBeenCalledWith(ownLead, A);
   });
 
   it('book: assistant B cannot use A lead, A students or A family phone; nothing is booked', async () => {
