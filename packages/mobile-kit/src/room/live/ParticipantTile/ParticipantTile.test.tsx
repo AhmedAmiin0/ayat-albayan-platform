@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { fakePlatform, tile } from '../../state/room-test-kit';
 import type { RoomTile } from '../../model/room-types';
-import { ParticipantTile, type TileActions } from './ParticipantTile';
+import type { TileActions } from './ParticipantTile.types';
+import { ParticipantTile } from './ParticipantTile';
 
 const S = t.classroom.stage;
 const { Video } = fakePlatform();
