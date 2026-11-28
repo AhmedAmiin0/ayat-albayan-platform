@@ -12,6 +12,7 @@ export interface SafetyTabProps {
 
 export interface SafetyTabView {
   driver: SafetyDriver;
+  title: string;
   options: SegmentOption<SafetyDriver>[];
   onDriver: (driver: SafetyDriver) => void;
 }

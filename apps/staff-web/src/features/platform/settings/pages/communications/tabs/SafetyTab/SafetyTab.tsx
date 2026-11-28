@@ -27,7 +27,7 @@ export function SafetyTab({ settings, onNote, drafts }: SafetyTabProps) {
           query=""
           onSaved={onNote}
           groups={DRIVER_GROUPS[view.driver]}
-          title={view.options.find((o) => o.value === view.driver)?.label}
+          title={view.title}
           intro={t.communicationsHub.safetyIntro}
           drafts={drafts}
         />

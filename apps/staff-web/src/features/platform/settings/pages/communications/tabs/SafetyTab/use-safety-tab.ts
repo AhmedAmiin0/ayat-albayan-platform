@@ -8,5 +8,5 @@ const OPTIONS = SAFETY_DRIVERS.map((value) => ({ value, label: words[value] }));
 
 export function useSafetyTab(): SafetyTabView {
   const [driver, setDriver] = useState<SafetyDriver>('guard');
-  return { driver, options: OPTIONS, onDriver: setDriver };
+  return { driver, title: words[driver], options: OPTIONS, onDriver: setDriver };
 }
