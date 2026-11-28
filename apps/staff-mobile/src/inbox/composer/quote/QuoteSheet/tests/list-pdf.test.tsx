@@ -6,13 +6,14 @@ import { t } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 const mockCall = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
   call: (mockRequest: unknown) => mockCall(mockRequest),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PHONE = '+966501234567';
@@ -31,12 +32,13 @@ interface Sent {
 const calls = () => mockCall.mock.calls.map(([r]) => r as Sent);
 
 beforeEach(() => {
-  mockApiFetch.mockReset().mockImplementation(async (path: string) =>
-    path.startsWith('/pricing/list') ? LIST : bulkSa,
-  );
-  mockCall.mockReset().mockImplementation(async (r: Sent) =>
-    r.route === pricingRoutes.listPdf ? PDF : { id: 'm1' },
-  );
+  mockApi.reset('read');
+  mockApi.onRead(async ({ path }) => (path.startsWith('/pricing/list') ? LIST : bulkSa));
+  mockCall
+    .mockReset()
+    .mockImplementation(async (r: Sent) =>
+      r.route === pricingRoutes.listPdf ? PDF : { id: 'm1' },
+    );
   openUrl.mockReset().mockResolvedValue(true);
 });
 
@@ -61,7 +63,10 @@ test('creates the PDF for the chosen list, opens it, then sends it into the chat
   await fireEvent.press(button(p.create));
   await screen.findByRole('button', { name: p.open });
   const [made] = calls();
-  expect(made).toMatchObject({ route: pricingRoutes.listPdf, body: { country: 'SA', discount: 0 } });
+  expect(made).toMatchObject({
+    route: pricingRoutes.listPdf,
+    body: { country: 'SA', discount: 0 },
+  });
   await fireEvent.press(button(p.open));
   expect(openUrl).toHaveBeenCalledWith(PDF.url);
   await fireEvent.press(button(p.send));
