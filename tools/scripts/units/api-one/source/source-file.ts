@@ -5,6 +5,7 @@ import { parseFile } from '../../components/model/source.ts';
 import { planCalls } from './calls.ts';
 import { importEdits, leftReferences } from './imports.ts';
 import { importedPair, isPairName } from './pair.ts';
+import { planPairObjects } from './pair-objects.ts';
 import type { CallEdit, FileResult, Found } from './source.types.ts';
 
 const DECLARED_NAME: ((p: ts.Node) => ts.Node | undefined)[] = [
@@ -44,7 +45,8 @@ const references = (sf: ts.SourceFile, edits: readonly CallEdit[]): Found[] =>
 /** One source file with its pair calls rewritten to call()/publicCall()/request(). */
 export function rewriteSource(path: string, text: string): FileResult {
   const sf = parseFile(path, text);
-  const planned = planCalls(sf, blockerOf(sf));
+  const blocked = blockerOf(sf);
+  const planned = [...planCalls(sf, blocked), ...planPairObjects(sf, importedPair(sf), blocked)];
   const edits = planned.flatMap((p) => (p.edit === undefined ? [] : [p.edit]));
   const all = [...edits.map((e) => e.edit), ...importEdits(sf, edits)];
   const found = [...planned.map((p) => p.found), ...references(sf, edits)];
