@@ -14,8 +14,8 @@ const expectOf = (node: ts.Node): ts.CallExpression | undefined => {
   return call?.expression.getText() === 'expect' && call.arguments[0] === node ? call : undefined;
 };
 
-function toEqualArg(node: ts.Node): ts.Expression | undefined {
-  const expected = expectOf(node);
+function toEqualArg(node: ts.Node | undefined): ts.Expression | undefined {
+  const expected = node && expectOf(node);
   const call = narrow(expected && member(expected, 'toEqual')?.parent, ts.isCallExpression);
   return call?.arguments.length === 1 ? call.arguments[0] : undefined;
 }
@@ -36,9 +36,12 @@ const allCounted = (name: string, lists: ts.ArrayLiteralExpression[], total: num
  * `expect(apiSend.mock.calls).toEqual([[m, p, b], …])` → its argument lists, when each is written
  * out with the pair function's own argument count.
  */
-export function callLists(id: ts.Identifier): ts.ArrayLiteralExpression[] | undefined {
-  const calls = member(member(id, 'mock') ?? id, 'calls');
-  const outer = narrow(calls && toEqualArg(calls), ts.isArrayLiteralExpression);
+export function callLists(
+  subject: ts.Expression,
+  name: string,
+): ts.ArrayLiteralExpression[] | undefined {
+  const mock = member(subject, 'mock');
+  const outer = narrow(mock && toEqualArg(member(mock, 'calls')), ts.isArrayLiteralExpression);
   const lists = outer ? argLists(outer) : [];
-  return outer && allCounted(id.text, lists, outer.elements.length) ? lists : undefined;
+  return outer && allCounted(name, lists, outer.elements.length) ? lists : undefined;
 }

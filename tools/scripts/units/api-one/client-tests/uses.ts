@@ -43,13 +43,19 @@ const isBinding = (p: ts.Node, id: ts.Identifier): boolean =>
 const isElement = (p: ts.Node, id: ts.Identifier): boolean =>
   ts.isShorthandPropertyAssignment(p) || isBinding(p, id);
 
-const expectOf = (id: ts.Identifier): ts.CallExpression | undefined => {
-  const call = narrow(id.parent, ts.isCallExpression);
-  return call?.expression.getText() === 'expect' && call.arguments[0] === id ? call : undefined;
+/** `saved.apiSend`, read off a helper's result by a plain name, stands where the mock would. */
+export function subjectOf(id: ts.Identifier): ts.Expression {
+  const access = narrow(id.parent, ts.isPropertyAccessExpression);
+  return access?.name === id && ts.isIdentifier(access.expression) ? access : id;
+}
+
+const expectOf = (node: ts.Expression): ts.CallExpression | undefined => {
+  const call = narrow(node.parent, ts.isCallExpression);
+  return call?.expression.getText() === 'expect' && call.arguments[0] === node ? call : undefined;
 };
 
 const matcherOf = (id: ts.Identifier): ts.Node | undefined => {
-  const access = narrow(expectOf(id)?.parent, ts.isPropertyAccessExpression);
+  const access = narrow(expectOf(subjectOf(id))?.parent, ts.isPropertyAccessExpression);
   return access && ASSERTS.has(access.name.text) ? access.parent : undefined;
 };
 
@@ -68,7 +74,7 @@ const inClient = (p: ts.Node): boolean =>
 function useOf(id: ts.Identifier): Use {
   const p = id.parent;
   const call = assertCall(id);
-  const lists = callLists(id);
+  const lists = callLists(subjectOf(id), id.text);
   if (inClient(p)) return { kind: 'client', id };
   if (isMockDecl(p, id)) return { kind: 'decl', id, decl: p };
   if (call) return { kind: 'assert', id, call };
