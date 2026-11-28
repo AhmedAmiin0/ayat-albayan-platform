@@ -29,10 +29,7 @@ describe('toLessonView — generation clashes and the pending proposal (R-SCH-04
   });
 
   it('only a pending proposal is shown, with ISO instants', () => {
-    const view = toLessonView(
-      lessonRow({ proposals: [proposal('rejected'), proposal('pending')] }),
-      ctx,
-    );
+    const view = toLessonView(lessonRow({ proposals: [proposal('rejected'), proposal('pending')] }), ctx);
     expect(view.pending_proposal).toEqual({
       id: 'p-pending',
       proposed_starts_at: '2026-10-05T15:00:00.000Z',
@@ -40,9 +37,7 @@ describe('toLessonView — generation clashes and the pending proposal (R-SCH-04
       created_at: '2026-10-02T08:00:00.000Z',
       requested_by: 'teacher',
     });
-    expect(
-      toLessonView(lessonRow({ proposals: [proposal('approved')] }), ctx).pending_proposal,
-    ).toBeNull();
+    expect(toLessonView(lessonRow({ proposals: [proposal('approved')] }), ctx).pending_proposal).toBeNull();
   });
 
   it('a lesson cancelled or held since the proposal shows none (approving would 409)', () => {

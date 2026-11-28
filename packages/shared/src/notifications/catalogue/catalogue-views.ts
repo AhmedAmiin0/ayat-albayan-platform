@@ -13,8 +13,7 @@ export const NOTIFICATION_BLOCKERS = [
   'auto_off',
   'row_off',
   'template_not_approved',
-  // v2 only (tagged clients; the frozen v1 shape maps it to row_off): lesson_join_link while the
-  // academy classroom is not in use (LiveKit not configured, or no lesson uses the classroom). PR
-  // #134 item 8.
+  // v2 only (tagged clients; the frozen v1 shape maps it to row_off): lesson_join_link while the academy
+  // classroom is not in use (LiveKit not configured, or no lesson uses the classroom). PR #134 item 8.
   'classroom_off',
 ] as const;

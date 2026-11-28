@@ -7,8 +7,8 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { entriesFixture } from '@/test/entries-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
 import { googleStatus } from '@/features/platform/settings/hub/hub-test-utils';
-import type { ValuesSearch } from './values-search';
-import { ValuesView } from './ValuesView';
+import type { ValuesSearch } from '@/features/platform/settings/values/values-search';
+import { ValuesView } from '@/features/platform/settings/values/ValuesView';
 
 // Shared by the values component tests; each file mocks the api, permissions and router itself.
 

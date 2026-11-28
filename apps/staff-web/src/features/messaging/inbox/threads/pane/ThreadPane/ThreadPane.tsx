@@ -70,16 +70,13 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
   }, [loaded, phone, queryClient]);
 
   if (detail.isPending) return <p className="text-sm text-ink-3">{t.common.loading}</p>;
-  // A failed background poll (data kept) does not blank the chat; the log shows a status line.
+  // A failed background poll (data kept) does not blank the chat: the log shows a status line instead.
   if (detail.isError && !detail.data) return <FormAlert>{readErrorText(detail.error)}</FormAlert>;
   const first = detail.data.pages[0];
-  const lessons = first?.lessons ?? [];
-  if (!th) return <NewThread phone={phone} lessons={lessons} />;
+  if (!th) return <NewThread phone={phone} lessons={first?.lessons ?? []} />;
   const waiting = new Set((templates.data ?? []).filter((x) => x.status !== 'approved').map((x) => x.key));
-  const studentName = lead.data?.qualification.student_name ?? null;
-  const firstStudentName = first?.people.students[0]?.name ?? null;
-  const context = { studentName, firstStudentName, teacherName: th.teacher_name, lessons };
-  // Sales keeps the children for its header line; their packages arrive nulled, so no badge.
+  const context = { studentName: lead.data?.qualification.student_name ?? null, firstStudentName: first?.people.students[0]?.name ?? null, teacherName: th.teacher_name, lessons: first?.lessons ?? [] };
+  // Sales keeps the children for its header line; their packages arrive nulled, so no badge (admin only).
   const people = teacherMode ? null : (first?.people ?? null);
   const family = admin && people?.guardian ? people : null;
   const panel = isLead || !!family;
@@ -101,7 +98,7 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
   );
   // Until /teachers/me answers, a teacher's number counts as their own (no composer).
   const ownThread = teacherMode && !!th.teacher_id && (!me.data || me.data.id === th.teacher_id);
-  const line = mode === 'sales' && people && <SalesFamilyLine phone={phone} people={people} lessons={lessons} />;
+  const line = mode === 'sales' && people && <SalesFamilyLine phone={phone} people={people} lessons={first?.lessons ?? []} />;
   const readOnly = ownThread ? t.inbox.ownThreadReadOnly : access.send ? null : t.inbox.sendNotAllowed;
   const headerProps = { thread: th, listSearch, headingId, badge: admin && people ? threadBadge(people) : null, line, lists: first?.lists, callable: !readOnly };
   const log = (fill: 'shell' | 'phone') => (

@@ -10,7 +10,7 @@ const guestDoor = publicMeetingCalls({ apiFetch: publicApiFetch, apiSend: public
 
 export const MEETINGS_KEY = meetingKeys.all;
 
-/** GET /meetings: the newest (all for an admin, else ones I created or am invited to). */
+/** GET /meetings: the newest (all for an admin, else the ones I created or am invited to). POST: meeting-invites-api. */
 export const meetingsQuery = queryOptions({
   queryKey: meetingKeys.list(),
   queryFn: () => meetings.list(),
@@ -40,7 +40,7 @@ export const publicMeetingQuery = (token: string) =>
 export const joinMeetingAsGuest = (input: { linkToken: string; name: string }) =>
   guestDoor.join(input);
 
-/** Copies to the clipboard; false when the browser refuses (the URL stays on screen to copy). */
+/** Copies to the clipboard; false when the browser refuses (the URL stays on screen to copy by hand). */
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

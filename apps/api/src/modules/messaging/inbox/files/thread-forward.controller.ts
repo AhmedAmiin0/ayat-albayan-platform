@@ -28,9 +28,7 @@ const publicResult = (r: ForwardOutcome): ForwardResult =>
     ? { phone: r.phone, sent: true, message_id: r.message_id }
     : { phone: r.phone, sent: false, reason: r.reason };
 
-/**
- * What this request newly did: a copy that already existed (a retry) was audited the first time.
- */
+/** What this request newly did: a copy that already existed (a retry) was audited the first time. */
 export const freshResults = (results: readonly ForwardOutcome[]): ForwardOutcome[] =>
   results.filter((r) => !(r.sent && r.replayed === true));
 
@@ -39,7 +37,10 @@ export const allReplayed = (results: readonly ForwardOutcome[]): boolean =>
   freshResults(results).length === 0;
 
 /** Who forwarded: a salesperson's id, a teacher's id and name, or nothing for staff. */
-function forwardedBy(sales: SalesScope | null, scope: TeacherScope | null): object {
+export function forwardedBy(
+  sales: Pick<SalesScope, 'salesId'> | null,
+  scope: Pick<TeacherScope, 'teacherId' | 'teacherName'> | null,
+): object {
   const teacher = scope ? { teacher_id: scope.teacherId, teacher_name: scope.teacherName } : {};
   return sales ? { sales_id: sales.salesId } : teacher;
 }

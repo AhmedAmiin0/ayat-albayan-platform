@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DataTable, type DataTableFeatures } from './DataTable';
 import { TableBox, tableBoxClass } from './TableBox';
 
-interface Row {
-  id: string;
-  name: string;
-}
+type Row = { id: string; name: string };
 const col = createColumnHelper<DataTableFeatures, Row>();
 const columns = col.columns([col.accessor('name', { header: () => 'name' })]);
 
@@ -46,9 +43,7 @@ describe('TableBox (a fixed-height table box)', () => {
   });
 
   it('an empty filled table stretches its one row over the box, so the note sits in the middle', () => {
-    const { container } = render(
-      <DataTable fill columns={columns} data={[]} emptyText="لا نتائج" />,
-    );
+    const { container } = render(<DataTable fill columns={columns} data={[]} emptyText="لا نتائج" />);
     expect(container.querySelector('table')?.className).toContain('h-full');
     expect(screen.getByText('لا نتائج')).toBeTruthy();
   });

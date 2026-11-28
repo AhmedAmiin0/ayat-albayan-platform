@@ -32,16 +32,10 @@ const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString(
 const openThread = detail([inbound], { thread: { ...thread, last_inbound_at: minutesAgo(5) } });
 const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
 
-interface Gate {
-  open: boolean;
-  reason: 'switch_off' | 'not_configured' | null;
-  queued: number;
-}
+type Gate = { open: boolean; reason: 'switch_off' | 'not_configured' | null; queued: number };
 
 async function open(gate: Gate = { open: true, reason: null, queued: 0 }) {
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path === '/messages/gate' ? gate : openThread,
-  );
+  mockApiFetch.mockImplementation(async (path: string) => (path === '/messages/gate' ? gate : openThread));
   const client = createTestQueryClient();
   await renderWithQuery(<ThreadScreen />, client);
   await screen.findByText(inbound.body ?? '');

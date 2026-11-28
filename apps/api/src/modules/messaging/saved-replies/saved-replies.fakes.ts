@@ -45,13 +45,13 @@ function memoryReplies(rows: SavedReplyRow[] = []) {
     insert: vi.fn(async (row: ReplyInsert) => {
       const made: SavedReplyRow = {
         id: replyId(++seq + 100),
-        owner_profile_id: orNull(row.owner_profile_id),
+        owner_profile_id: row.owner_profile_id ?? null,
         title: row.title,
         body: row.body,
-        attachment_path: orNull(row.attachment_path),
-        attachment_mime: orNull(row.attachment_mime),
-        attachment_name: orNull(row.attachment_name),
-        attachment_size: orNull(row.attachment_size),
+        attachment_path: row.attachment_path ?? null,
+        attachment_mime: row.attachment_mime ?? null,
+        attachment_name: row.attachment_name ?? null,
+        attachment_size: row.attachment_size ?? null,
         position: row.position ?? 0,
         updated_at: '2026-10-25T00:00:00Z',
       };

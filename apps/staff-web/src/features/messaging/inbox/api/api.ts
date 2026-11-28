@@ -37,10 +37,7 @@ export const threadReads = threadReadCalls({ apiFetch, apiSend });
 
 /** New WhatsApp messages arrive by webhook; the open chat polls for them with a delta (10 s; e2e 1 s). */
 export const INBOX_REFRESH_MS = env.inboxRefreshMs;
-/**
- * The inbox's poll: INBOX_FALLBACK_MS while realtime is connected (its events re-read sooner),
- * else the above.
- */
+/** The inbox's poll: INBOX_FALLBACK_MS while realtime is connected (its events re-read sooner), else the above. */
 export const inboxPollMs = () => liveInterval(inboxLive.isLive(), INBOX_REFRESH_MS);
 
 export const threadsQuery = (s: InboxSearch) => {
@@ -55,9 +52,8 @@ export const threadsQuery = (s: InboxSearch) => {
 
 /** A file in a chat bubble as a signed URL of our own copy (ThreadMediaService.file). */
 /**
- * GET /threads/:phone/messages/:messageId/file: an inbound image or PDF, downloaded from WhatsApp
- * on first use; 410 media_expired when it is gone. Asked only after a click; fresh for half the
- * URL's hour.
+ * GET /threads/:phone/messages/:messageId/file: an inbound image or PDF, downloaded from WhatsApp on
+ * first use; 410 media_expired when it is gone. Asked only after a click; fresh for half the URL's hour.
  */
 export const threadFileQuery = (phone: string, messageId: string) =>
   queryOptions({

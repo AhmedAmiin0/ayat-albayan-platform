@@ -4,8 +4,8 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { detail, message, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 
-// Voice tests' shared fake expo-audio recorder (no native module, nothing recorded) and open chat.
-// Use: `jest.mock('expo-audio', () => require(kit).audioMock())`.
+// Shared by the voice tests: a fake expo-audio recorder (no native module, nothing recorded) and a
+// chat with an open window. Each test file mocks with `jest.mock('expo-audio', () => require(kit).audioMock())`.
 
 interface FakeRecorder {
   isRecording: boolean;
@@ -36,7 +36,7 @@ export const rec: FakeRecorder = {
     isRecording: rec.isRecording,
   })),
 };
-type Perm = Record<'granted' | 'canAskAgain', boolean>;
+type Perm = { granted: boolean; canAskAgain: boolean };
 export const perms: { now: Perm; asked: Perm } = {
   now: { granted: true, canAskAgain: true },
   asked: { granted: true, canAskAgain: true },
@@ -102,9 +102,7 @@ export const voiceRow = message({ id: 'c3333333-3333-4333-8333-333333333333', di
 /** The chat with an open window; `mockApiFetch` answers the gate and the thread. */
 export async function openChat(mockApiFetch: jest.Mock) {
   const data = detail([asked], { thread: { ...thread, last_inbound_at: minutesAgo(5) } });
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path === '/messages/gate' ? { open: true, reason: null, queued: 0 } : data,
-  );
+  mockApiFetch.mockImplementation(async (path: string) => (path === '/messages/gate' ? { open: true, reason: null, queued: 0 } : data));
   await renderWithQuery(<ThreadScreen />, createTestQueryClient());
   await screen.findByText(asked.body ?? '');
 }
@@ -120,16 +118,16 @@ const at = (x: number, y = 500) => ({ nativeEvent: { pageX: x, pageY: y } });
 /** Press the microphone (the finger at x, y). */
 export async function hold(x = 300, y = 500) {
   await act(async () => {
-    await fireEvent(mic(), 'responderGrant', at(x, y));
+    fireEvent(mic(), 'responderGrant', at(x, y));
   });
 }
 export async function moveTo(x: number, y = 500) {
   await act(async () => {
-    await fireEvent(mic(), 'responderMove', at(x, y));
+    fireEvent(mic(), 'responderMove', at(x, y));
   });
 }
 export async function lift() {
   await act(async () => {
-    await fireEvent(mic(), 'responderRelease', at(0));
+    fireEvent(mic(), 'responderRelease', at(0));
   });
 }

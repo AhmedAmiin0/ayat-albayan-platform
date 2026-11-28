@@ -7,34 +7,15 @@ import { sameInstant } from '@/modules/teaching/classroom/meetings/schedule/meet
 import { meetingServices, type MeetingServices } from '@/modules/teaching/classroom/meetings/schedule/meeting-services.fakes';
 
 let s: MeetingServices;
-const fail = async (p: Promise<unknown>) =>
-  (await p.catch((e: unknown) => e)) as HttpException;
-const staff = stored({
-  meeting_id: MEETING_ID,
-  kind: 'staff',
-  profile_id: STAFF_ID,
-  display_name: 'مريم',
-  channel: 'in_app',
-  status: 'sent',
-  tz: 'Asia/Riyadh',
-});
-const family = (phone: string) =>
-  stored({
-    meeting_id: MEETING_ID,
-    kind: 'phone',
-    phone_e164: phone,
-    display_name: phone,
-    channel: 'whatsapp',
-    status: 'sent',
-  });
+const fail = async (p: Promise<unknown>) => (await p.catch((e: HttpException) => e)) as HttpException;
+const staff = stored({ meeting_id: MEETING_ID, kind: 'staff', profile_id: STAFF_ID, display_name: 'مريم', channel: 'in_app', status: 'sent', tz: 'Asia/Riyadh' });
+const family = (phone: string) => stored({ meeting_id: MEETING_ID, kind: 'phone', phone_e164: phone, display_name: phone, channel: 'whatsapp', status: 'sent' });
 
 beforeEach(() => {
   s = meetingServices();
   s.mq.byId.mockResolvedValue(scheduledRow());
   s.m.invitees.forMeeting.mockResolvedValue([staff, family(OPEN_PHONE), family(CLOSED_PHONE)]);
-  s.m.threads.thread.mockImplementation(async (phone: string) =>
-    phone === OPEN_PHONE ? openThread(phone, NOW) : null,
-  );
+  s.m.threads.thread.mockImplementation(async (phone: string) => (phone === OPEN_PHONE ? openThread(phone, NOW) : null));
 });
 
 describe('MeetingScheduleService.update (R-MEET-01)', () => {

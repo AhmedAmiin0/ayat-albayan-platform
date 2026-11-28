@@ -18,7 +18,7 @@ import { useAdminReportScreen } from './use-admin-report-screen';
 
 const back = () => backWithin('/students');
 
-/** A lesson report, read-only, from GET /reports/:id (admin reads any); PDF opens when ready. */
+/** One lesson report, read-only, from GET /reports/:id (admin may read any); its PDF opens when ready. */
 export function AdminReportScreen() {
   const { report, failed, retry, pdfFailed, openPdf } = useAdminReportScreen();
   return (

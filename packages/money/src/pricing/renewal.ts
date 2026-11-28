@@ -7,6 +7,7 @@ import {
   DEFAULT_DURATION,
   PACKAGE_IDS,
   PRICING_DURATIONS,
+  type PricingDuration,
 } from './catalog';
 import { SITE_COUNTRIES } from './currency';
 import type { RenewalPricing } from './renewal-pricing.schemas';

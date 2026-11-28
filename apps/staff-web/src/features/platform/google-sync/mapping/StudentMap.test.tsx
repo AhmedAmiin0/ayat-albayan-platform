@@ -9,7 +9,7 @@ import {
   STUDENT_ONE,
   STUDENT_TWO,
 } from '@/features/platform/google-sync/google.fixture';
-import { renderGoogle } from '@/features/platform/google-sync/google-test-utils';
+import { renderGoogle } from '@/features/platform/google-sync/testing/google-test-utils';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());

@@ -10,14 +10,7 @@ const SRC = API_SRC;
 
 const files = (dir: string): string[] =>
   readdirSync(join(SRC, dir), { recursive: true, encoding: 'utf8' })
-    .filter(
-      (f) =>
-        f.endsWith('.ts') &&
-        !f.endsWith('.test.ts') &&
-        !f.endsWith('.fakes.ts') &&
-        !f.includes('test-util') &&
-        !f.includes('test-app'),
-    )
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts') && !f.endsWith('.fakes.ts') && !f.includes('test-util') && !f.includes('test-app'))
     .map((f) => join(SRC, dir, f));
 
 /** Where a `./`, `../` or `@/` specifier lands, relative to src/ (posix). */
@@ -26,9 +19,7 @@ const target = (file: string, spec: string): string =>
 
 const relImports = (file: string): string[] =>
   [...readFileSync(file, 'utf8').matchAll(/from\s+['"]((?:\.|@\/)[^'"]+)['"]/g)].map((m) =>
-    relative(SRC, target(file, m[1] ?? ''))
-      .split(sep)
-      .join('/'),
+    relative(SRC, target(file, m[1] ?? '')).split(sep).join('/'),
   );
 
 /**
@@ -52,19 +43,14 @@ const TABLE_ACCESS_ALLOWED = [
   'common/settings/settings-meta.repo.ts', // GET /config/meta
   'common/configuration/custom-config/custom-config.service.ts', // until phase 5 folds custom_config in
   'modules/platform/google-sync/google-settings.ts', // fresh Google read + PUT /admin/google/settings
-  // The send gate's uncached primary-key read (docs/26 §5 26-P4), never cached.
-  'modules/messaging/whatsapp/gate/send-gate.repo.ts',
+  'modules/messaging/whatsapp/whatsapp.settings.ts', // the send gate's uncached primary-key read (docs/26 §5 26-P4), never cached
 ];
 
 describe('config-store boundaries (docs/26 §2e)', () => {
   it('config-store imports no consumer module (settings, custom-config, public-config, modules/*)', () => {
     const bad = files('common/configuration/config-store').flatMap((f) =>
       relImports(f)
-        .filter(
-          (t) =>
-            !t.startsWith('common/configuration/config-store/') &&
-            !STORE_MAY_IMPORT.some((re) => re.test(t)),
-        )
+        .filter((t) => !t.startsWith('common/configuration/config-store/') && !STORE_MAY_IMPORT.some((re) => re.test(t)))
         .map((t) => `${relative(SRC, f)} → ${t}`),
     );
     expect(bad).toEqual([]);
@@ -73,11 +59,7 @@ describe('config-store boundaries (docs/26 §2e)', () => {
   it('common/settings imports only config-store among the config folders', () => {
     const bad = files('common/settings').flatMap((f) =>
       relImports(f)
-        .filter((t) =>
-          ['common/configuration/custom-config', 'common/configuration/public-config'].some(
-            (p) => t === p || t.startsWith(`${p}/`),
-          ),
-        )
+        .filter((t) => ['common/configuration/custom-config', 'common/configuration/public-config'].some((p) => t === p || t.startsWith(`${p}/`)))
         .map((t) => `${relative(SRC, f)} → ${t}`),
     );
     expect(bad).toEqual([]);
@@ -86,9 +68,7 @@ describe('config-store boundaries (docs/26 §2e)', () => {
   it(".from('settings') / .from('custom_config') only in the listed files", () => {
     const all = [...files('common'), ...files('modules'), ...files('scripts')];
     const hits = all
-      .filter((f) =>
-        /\.from\(\s*['"](settings|custom_config)['"]\s*\)/.test(readFileSync(f, 'utf8')),
-      )
+      .filter((f) => /\.from\(\s*['"](settings|custom_config)['"]\s*\)/.test(readFileSync(f, 'utf8')))
       .map((f) => relative(SRC, f).split(sep).join('/'));
     expect(hits.sort()).toEqual([...TABLE_ACCESS_ALLOWED].sort());
   });

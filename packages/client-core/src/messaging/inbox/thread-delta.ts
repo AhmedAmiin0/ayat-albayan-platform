@@ -27,25 +27,18 @@ export function deltaQuery(data: ThreadPages | undefined, now: number): ThreadDe
 }
 
 /**
- * A delta folded into the cache: rows it carries replace the cached ones by id on every page (a
- * status moved, a quote arrived), rows the cache does not know join the newest page in time order,
- * and a new inbound row's window lands on pages[0].thread. Older pages never shift. A delta with
- * `has_more` must not be merged (rows in between would be missing): re-read the thread instead
- * (needsFullRead).
+ * A delta folded into the cache: rows it carries replace the cached ones by id on every page (a status
+ * moved, a quote arrived), rows the cache does not know join the newest page in time order, and a new
+ * inbound row's window lands on pages[0].thread. Older pages never shift. A delta with `has_more` must
+ * not be merged (rows in between would be missing): re-read the thread instead (needsFullRead).
  */
-export function mergeDelta<T extends ThreadPages>(
-  data: T | undefined,
-  delta: ThreadDelta,
-): T | undefined {
+export function mergeDelta<T extends ThreadPages>(data: T | undefined, delta: ThreadDelta): T | undefined {
   const head = data?.pages[0];
   if (!data || !head) return data;
   const fresh = new Map([...delta.pending, ...delta.messages].map((m) => [m.id, m]));
   const known = new Set(data.pages.flatMap((p) => p.messages.map((m) => m.id)));
   const added = delta.messages.filter((m) => !known.has(m.id));
-  const pages = data.pages.map((p) => ({
-    ...p,
-    messages: p.messages.map((m) => fresh.get(m.id) ?? m),
-  }));
+  const pages = data.pages.map((p) => ({ ...p, messages: p.messages.map((m) => fresh.get(m.id) ?? m) }));
   const first = pages[0] ?? head;
   const messages = [...first.messages, ...added].sort((a, b) => time(a) - time(b));
   const thread = first.thread && delta.thread ? { ...first.thread, ...delta.thread } : first.thread;

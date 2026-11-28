@@ -7,7 +7,7 @@ import {
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
-import { WindowCounter } from '@/modules/teaching/feedback/public/feedback.rate-limit';
+import { WindowCounter } from '@/modules/teaching/feedback/public/feedback.window-counter';
 import { SalesRegistrationRepo } from './sales-registration.repo';
 
 /** Checks per user per 10 minutes (WindowCounter's default window): plenty for a chat, too few to walk the roll. */
@@ -20,16 +20,9 @@ export class SalesRegistrationService {
 
   constructor(private readonly queries: SalesRegistrationRepo) {}
 
-  async check(
-    user: AuthUser,
-    query: RegistrationCheckQuery,
-    now = Date.now(),
-  ): Promise<RegistrationCheckView> {
+  async check(user: AuthUser, query: RegistrationCheckQuery, now = Date.now()): Promise<RegistrationCheckView> {
     if (!this.limit.allow(user.id, now)) {
-      throw new HttpException(
-        { code: 'too_many_requests', message: 'too_many_requests' },
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
+      throw new HttpException({ code: 'too_many_requests', message: 'too_many_requests' }, HttpStatus.TOO_MANY_REQUESTS);
     }
     const rows = query.by === 'phone' ? await this.queries.byPhone(query.phone) : await this.queries.byName(query.q);
     return asResponse(registrationCheckViewSchema, registrationView(rows));

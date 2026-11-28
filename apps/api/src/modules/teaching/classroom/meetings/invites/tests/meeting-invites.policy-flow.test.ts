@@ -1,21 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ADMIN, ASSISTANT, TEACHER } from '@/modules/teaching/classroom/classroom.fakes';
-import {
-  MEETING_ID,
-  NOW,
-  scheduledRow,
-} from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
-import {
-  CLOSED_PHONE,
-  OPEN_PHONE,
-  openThread,
-  STUDENT_A,
-  stored,
-} from '@/modules/teaching/classroom/meetings/invites/meeting-invites.fakes';
-import {
-  meetingServices,
-  type MeetingServices,
-} from '@/modules/teaching/classroom/meetings/schedule/meeting-services.fakes';
+import { MEETING_ID, NOW, scheduledRow } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
+import { CLOSED_PHONE, OPEN_PHONE, openThread, STUDENT_A, stored } from '@/modules/teaching/classroom/meetings/invites/meeting-invites.fakes';
+import { meetingServices, type MeetingServices } from '@/modules/teaching/classroom/meetings/schedule/meeting-services.fakes';
 
 // The WhatsApp policy of invitations: who may queue a chat text, what the others get.
 let s: MeetingServices;
@@ -30,9 +17,7 @@ beforeEach(() => {
   s.m.picks.teacherStudentIds.mockResolvedValue([STUDENT_A]);
   s.m.picks.assistantStudentIds.mockResolvedValue([STUDENT_A]);
   s.m.picks.students.mockResolvedValue([pick(OPEN_PHONE)]);
-  s.m.threads.thread.mockImplementation(async (phone: string) =>
-    phone === CLOSED_PHONE ? null : openThread(phone, NOW),
-  );
+  s.m.threads.thread.mockImplementation(async (phone: string) => (phone === CLOSED_PHONE ? null : openThread(phone, NOW)));
 });
 
 describe('invitations: who may queue WhatsApp (R-MEET-02)', () => {
@@ -45,11 +30,7 @@ describe('invitations: who may queue WhatsApp (R-MEET-02)', () => {
   it('a family outside the teacher inbox scope: link to copy, nothing queued, not counted', async () => {
     s.m.picks.students.mockResolvedValue([pick(OTHER)]);
     const [r] = await addStudent();
-    expect(r).toMatchObject({
-      status: 'window_closed',
-      channel: 'link',
-      error_code: 'chat_not_allowed',
-    });
+    expect(r).toMatchObject({ status: 'window_closed', channel: 'link', error_code: 'chat_not_allowed' });
     expect(r?.link).toMatch(/\/m\//);
     expect(s.m.threads.enqueue).not.toHaveBeenCalled();
     expect(s.m.invitees.whatsappSince).not.toHaveBeenCalled();
@@ -59,26 +40,14 @@ describe('invitations: who may queue WhatsApp (R-MEET-02)', () => {
     s.mq.byId.mockResolvedValue(scheduledRow({ created_by: ASSISTANT.id }));
     const [r] = await addStudent(ASSISTANT);
     expect(s.m.invitees.insert.mock.calls[0]?.[0]?.[0]).toMatchObject({ channel: 'link' });
-    expect(r).toMatchObject({
-      status: 'window_closed',
-      channel: 'link',
-      error_code: 'chat_not_allowed',
-    });
+    expect(r).toMatchObject({ status: 'window_closed', channel: 'link', error_code: 'chat_not_allowed' });
     expect(r?.invitation_text).toContain(r?.link ?? 'x');
     expect(s.m.threads.enqueue).not.toHaveBeenCalled();
   });
 
   it('resend by a caller without the chat right: a fresh link, no queue lookup, nothing queued', async () => {
     s.mq.byId.mockResolvedValue(scheduledRow({ created_by: ASSISTANT.id }));
-    const fam = stored({
-      meeting_id: MEETING_ID,
-      kind: 'student',
-      student_id: STUDENT_A,
-      phone_e164: OPEN_PHONE,
-      display_name: 'سهيلة',
-      channel: 'link',
-      status: 'window_closed',
-    });
+    const fam = stored({ meeting_id: MEETING_ID, kind: 'student', student_id: STUDENT_A, phone_e164: OPEN_PHONE, display_name: 'سهيلة', channel: 'link', status: 'window_closed' });
     s.m.invitees.byId.mockResolvedValue(fam);
     const r = await s.invites.resend({ user: ASSISTANT, id: MEETING_ID, inviteeId: fam.id, clientRequestId: REQ }, NOW);
     expect(r).toMatchObject({ error_code: 'chat_not_allowed' });

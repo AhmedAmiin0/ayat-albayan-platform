@@ -6,7 +6,7 @@ import {
   throttleMsOf,
   type LiveKey,
 } from '../inbox-live';
-import { createLiveRegistry } from '../live-registry';
+import { createLiveRegistry } from './live-registry';
 import { liveEvent, type LiveRow } from '../live-rows';
 import { createThrottle, type Throttle } from '../throttle';
 

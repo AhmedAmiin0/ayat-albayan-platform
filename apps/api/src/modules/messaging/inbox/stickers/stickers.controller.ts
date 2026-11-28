@@ -4,8 +4,6 @@ import {
   type GifList,
   type MessageView,
   type StickerList,
-  type ThreadGifSend,
-  type ThreadStickerSend,
 } from '@ab/shared';
 import { Controller, HttpCode, Param } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';

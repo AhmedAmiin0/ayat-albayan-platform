@@ -25,20 +25,9 @@ const AFTER_END = z.record(cancelBySchema, z.boolean()).readonly().decode({
   student: true,
 });
 
-interface Move {
-  lessonId: string;
-  body: SalesReschedule;
-  actor: AuthUser;
-}
-interface Cancel {
-  lessonId: string;
-  body: SalesCancel;
-  actor: AuthUser;
-}
-interface Confirm {
-  lessonId: string;
-  actor: AuthUser;
-}
+type Move = { lessonId: string; body: SalesReschedule; actor: AuthUser };
+type Cancel = { lessonId: string; body: SalesCancel; actor: AuthUser };
+type Confirm = { lessonId: string; actor: AuthUser };
 interface Correct {
   lessonId: string;
   body: LessonCorrect;
@@ -74,11 +63,7 @@ export class SalesLessonActions {
     const id = await this.lessons.one.reschedule({ lessonId, body: one, actor });
     const moved = await this.queries.lesson(id);
     if (!moved) throw notFound('lesson_not_found');
-    return {
-      id: moved.id,
-      starts_at: new Date(moved.starts_at).toISOString(),
-      status: moved.status,
-    };
+    return { id: moved.id, starts_at: new Date(moved.starts_at).toISOString(), status: moved.status };
   }
 
   /**
@@ -100,11 +85,7 @@ export class SalesLessonActions {
     if (!lesson) throw notFound('lesson_not_found');
     if (Date.parse(lesson.ends_at) <= now.getTime()) throw conflict('lesson_ended');
     await this.lessons.status.confirm({ lessonId, actor, anyLesson: true });
-    return {
-      id: lesson.id,
-      starts_at: new Date(lesson.starts_at).toISOString(),
-      status: 'confirmed',
-    };
+    return { id: lesson.id, starts_at: new Date(lesson.starts_at).toISOString(), status: 'confirmed' };
   }
 
   /** After the end via OutcomeCorrection; any lesson unless SalesOwnershipRule enforces. */

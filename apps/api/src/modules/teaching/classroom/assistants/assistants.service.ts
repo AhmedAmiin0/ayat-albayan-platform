@@ -5,10 +5,7 @@ import { AssistantLessonsRepo } from './assistants.lessons';
 import { AssistantsRepo } from './assistants.repo';
 import type { AssignInput } from './assistants.types';
 
-/**
- * The admin's assistants manager and the assistant's own list. An assistant never sees another's
- * students.
- */
+/** The admin's assistants manager and the assistant's own list. An assistant never sees another's students. */
 @Injectable()
 export class AssistantsService {
   constructor(

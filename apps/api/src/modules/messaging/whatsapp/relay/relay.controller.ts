@@ -11,6 +11,16 @@ const ME = {
   key: { scopes: ['messages:send'] },
 };
 
+/** The first zod issue as the CRM would word it: «<path>: <message>». */
+function invalid(issues: readonly { path: PropertyKey[]; message: string }[]) {
+  const first = issues[0];
+  const where = first?.path.map(String).join('.');
+  const message = where
+    ? `${where}: ${first?.message ?? ''}`
+    : (first?.message ?? 'invalid request');
+  return relayError({ status: 422, code: 'invalid_request', message });
+}
+
 /**
  * The CRM-compatible relay for the old Apps Script (docs/19 «script relay»). Public like
  * /webhooks/* (no user JWT): authenticated by the notifications line's own CRM API key as a
@@ -35,7 +45,7 @@ export class RelayController {
   ): Promise<{ data: RelaySent }> {
     const line = await this.relay.authorize(auth);
     const parsed = relayRequestSchema.safeParse(body);
-    if (!parsed.success) throw invalidRequest(parsed.error.issues);
+    if (!parsed.success) throw invalid(parsed.error.issues);
     return { data: await this.relay.send(line, parsed.data) };
   }
 }

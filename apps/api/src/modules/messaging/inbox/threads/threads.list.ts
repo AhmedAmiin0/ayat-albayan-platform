@@ -5,8 +5,7 @@ import type { SortSpec } from '@/common/db/list-sort';
 import type { Db } from '@/common/db/db.module';
 import { phoneList } from '@/modules/messaging/numbers';
 
-// H1 list order and filters (R-LEAD-02, R-NFR-08). No `sort` = newest message first (the old
-// order).
+// H1 list order and filters (R-LEAD-02, R-NFR-08). No `sort` = newest message first (the old order).
 
 /** Unnamed numbers sort last; ties go to the newest message. */
 export const THREAD_SORT: SortSpec<ThreadSortKey> = {
@@ -29,9 +28,7 @@ export interface ThreadListFilter extends ListSort<ThreadSortKey> {
   list?: string | undefined;
   /** Teacher mode: only these phones (never empty — the caller answers an empty page itself). */
   phones?: readonly string[];
-  /**
-   * Never these phones: the academy's own numbers (OwnNumbers, set by ThreadReads for every role).
-   */
+  /** Never these phones: the academy's own numbers (OwnNumbers, set by ThreadReads for every role). */
   hide?: readonly string[];
 }
 
@@ -48,10 +45,10 @@ export function teacherListFilter(
   return out;
 }
 
-/** H1 search: a phone in any format → its digits; else the display name. */
-export function threadSearchFilter(term: string): string | null {
-  const digits = searchDigits(term);
-  if (digits) return `phone_e164.ilike.*${digits}*`;
-  const safe = orFilterTerm(term);
-  return safe ? `display_name.ilike.*${safe}*` : null;
+/** Never the academy's own numbers. */
+export function threadsSource(db: Db, f: ThreadListFilter) {
+  const query = f.list
+    ? db.from('v_list_threads').select('*', { count: 'exact' }).eq('list_id', f.list)
+    : db.from('v_threads').select('*', { count: 'exact' });
+  return f.hide?.length ? query.not('phone_e164', 'in', phoneList(f.hide)) : query;
 }

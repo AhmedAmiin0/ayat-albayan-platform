@@ -18,10 +18,7 @@ export const CHAT_TOPIC = 'chat';
 /** Text chat is open unless the join says it is not (an older API, or a meeting, sends nothing). */
 export const chatOpen = (join: { chat?: boolean | undefined }): boolean => join.chat !== false;
 
-/**
- * A data packet on the chat topic while chat is off: not sent, not delivered (the board and
- * requests pass).
- */
+/** A data packet on the chat topic while chat is off: not sent, not delivered (the board and requests pass). */
 export const dropsChat = (chatOn: boolean, topic: string | undefined): boolean =>
   !chatOn && topic === CHAT_TOPIC;
 

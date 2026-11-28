@@ -3,7 +3,7 @@ import { Controller, HttpCode, HttpException, HttpStatus, Ip } from '@nestjs/com
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { asResponse } from '@/common/http/returns';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { WindowCounter } from '@/modules/teaching/feedback/public/feedback.rate-limit';
+import { WindowCounter } from '@/modules/teaching/feedback/public/feedback.window-counter';
 import { CurrentUser, Public, SignedIn } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { ActivityRepo } from './activity.repo';

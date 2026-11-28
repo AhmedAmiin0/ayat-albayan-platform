@@ -21,7 +21,7 @@ export const templatesQuery = queryOptions({
   queryFn: catalog.list,
 });
 
-/** Both numbers as the server env knows them (ids, driver, last sync): no Meta call. */
+/** Both numbers as the server's env knows them (ids, driver, last sync): no Meta call, safe on mount. */
 export const templateLinesQuery = queryOptions({
   queryKey: templateKeys.lines(),
   queryFn: catalog.lines,
@@ -68,7 +68,7 @@ interface CodeInput {
   code: string | undefined;
   /** Meta's own message or code (meta_error). */
   detail: unknown;
-  /** The line the API named (not_configured, needs_app_id, needs_meta_driver); or notifications. */
+  /** The line the API named (not_configured, needs_app_id, needs_meta_driver); notifications when none. */
   line: unknown;
 }
 

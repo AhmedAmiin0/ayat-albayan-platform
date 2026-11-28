@@ -1,6 +1,12 @@
-import { countByKind, type SalesStudentView, type SalesTeacherView } from '@ab/shared';
+import {
+  countByKind,
+  salesTeacherViewSchema,
+  type SalesStudentView,
+  type SalesTeacherView,
+} from '@ab/shared';
 import { meetingModeOf, usesPlatform, type AssistantLessonView } from '@ab/schedule';
 import type { SalesLiveRow, SalesStudentRow, SalesTeacherRow } from './sales-academy.repo';
+import { asResponse } from '@/common/http/returns';
 import type { TeacherDayFacts } from '@/modules/sales/sales/schedule/sales-schedule.mapper';
 
 /**
@@ -30,7 +36,7 @@ export function toSalesTeacher(
   const today = ctx.facts.get(row.id);
   const current = row.students.filter((s) => s.status !== 'churned');
   const counts = countByKind(current);
-  return {
+  return asResponse(salesTeacherViewSchema, {
     id: row.id,
     name: row.display_name_ar,
     name_en: row.display_name_en,
@@ -53,7 +59,7 @@ export function toSalesTeacher(
         next_lesson_at: ctx.next.get(s.id) ?? null,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'ar')),
-  };
+  });
 }
 
 export function toSalesStudent(row: SalesStudentRow): SalesStudentView {

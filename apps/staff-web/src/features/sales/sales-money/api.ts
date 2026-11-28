@@ -14,8 +14,8 @@ import {
 import { myMoneyKeys, salesMoneyKeys, salesSubscriptionKeys } from '@/features/sales/keys';
 
 // The salesperson's money writes from the chat (R-ASST-01/04, docs/16): /sales/money/*,
-// /sales/subscriptions and /sales/payments. Only her students; the price always from the API.
-// `Bind`: the chat's phone for a child not hers (chatBinding, sales.renew_any, docs/16 row 38).
+// /sales/subscriptions and /sales/payments. Only her students; the price always from the API. `Bind`: the chat's
+// phone for a child not hers (chatBinding, sales.renew_any, docs/16 row 38); nothing for hers.
 
 export type Bind = { phone?: string };
 const chatReceipts = salesChatReceiptCalls({ apiFetch, apiSend });
@@ -26,7 +26,7 @@ const payments = salesPaymentCalls({ apiFetch, apiSend });
 /** Every sales money read lives under it (family, chat receipts, quotes). */
 export const SALES_MONEY_KEY = salesMoneyKeys.all;
 
-/** GET /sales/money/family: her students in this chat's family, each with packages still owed. */
+/** GET /sales/money/family: her students in this chat's family, each with its packages still owed. */
 export const salesFamilyQuery = (phone: string) =>
   queryOptions({
     queryKey: salesMoneyKeys.family(phone),

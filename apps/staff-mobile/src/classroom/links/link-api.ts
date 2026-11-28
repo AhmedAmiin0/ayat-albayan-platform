@@ -10,7 +10,7 @@ export const sendJoinLink = (send: JoinLinkSend) => joins.sendLink(send);
 /** Admin or the lesson's teacher: a fresh guest URL, nothing is sent. */
 export const joinLinkUrl = (lessonId: string) => joins.linkUrl(lessonId);
 
-/** A refused send/copy: 409 template gate, 403, 404 and the 503 gate, by their `code`. */
+/** The words for a refused send/copy: 409 template gate, 403, 404 and the 503 gate by their `code`. */
 export function linkError(error: unknown): string {
   const body = error instanceof ApiError ? error.body : null;
   const coded = typeof body === 'object' && body !== null && 'code' in body;

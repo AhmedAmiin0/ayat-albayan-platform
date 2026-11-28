@@ -2,14 +2,6 @@
   "public/sw.js": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "src/auth/code/CodeBoxes/CodeBoxes.tsx": {
-    "typescript/prefer-nullish-coalescing": {
-      "count": 1
     }
   },
   "src/auth/code/code-boxes.test.ts": {
@@ -20,19 +12,11 @@
   "src/auth/code/code-boxes.ts": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/auth/login/PasswordForm/PasswordForm.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/auth/login/auth-api.ts": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/auth/me/me.ts": {
@@ -52,41 +36,10 @@
   "src/auth/reset/ResetFlow/ResetFlow.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/auth/reset/reset-checks.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/auth/sign-in/sign-in.ts": {
     "typescript/no-deprecated": {
-      "count": 1
-    }
-  },
-  "src/auth/use-permissions.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/classroom/api/api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 9
-    }
-  },
-  "src/classroom/api/moderation-api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/classroom/board/BoardToolbar/BoardToolbar.tsx": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -95,11 +48,6 @@
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/classroom/board/model/board-frames.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -114,9 +62,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/classroom/board/model/messages.ts": {
@@ -127,41 +72,22 @@
       "count": 3
     }
   },
-  "src/classroom/board/model/model.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/classroom/board/model/reducer/reducer.ts": {
     "complexity": {
       "count": 1
     },
-    "stylistic/max-len": {
-      "count": 2
-    },
     "typescript/switch-exhaustiveness-check": {
-      "count": 1
-    }
-  },
-  "src/classroom/board/use-board-share.ts": {
-    "typescript/no-confusing-void-expression": {
       "count": 1
     }
   },
   "src/classroom/board/use-board-sync.ts": {
     "ab/no-restricted-syntax": {
       "count": 1
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
     }
   },
   "src/classroom/board/use-board.ts": {
     "ab/no-restricted-syntax": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/classroom/board/use-pen.ts": {
@@ -179,24 +105,11 @@
       "count": 1
     }
   },
-  "src/classroom/room/components/ParticipantGrid/ParticipantGrid.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/classroom/room/components/VideoTile/VideoTile.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/classroom/room/components/room-types.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -211,27 +124,11 @@
     },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/classroom/room/livekit/fake-client.ts": {
-    "typescript/no-confusing-void-expression": {
-      "count": 5
-    }
-  },
-  "src/classroom/room/livekit/livekit-data.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/classroom/room/livekit/livekit-room/livekit-room.ts": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     },
     "typescript/no-unsafe-enum-comparison": {
       "count": 1
@@ -239,16 +136,6 @@
   },
   "src/classroom/room/livekit/snapshot/snapshot.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/classroom/room/livekit/stage.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/classroom/room/livekit/use-room.chat.test.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -285,9 +172,6 @@
     },
     "max-lines-per-function": {
       "count": 1
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 2
     }
   },
   "src/classroom/stage/StageScreen/StageScreen.tsx": {
@@ -301,9 +185,6 @@
   "src/classroom/stage/use-maximize.ts": {
     "ab/no-restricted-syntax": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/components/channel/ChannelThread/tests/live.test.tsx": {
@@ -311,67 +192,13 @@
       "count": 2
     }
   },
-  "src/components/channel/api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
-    }
-  },
-  "src/components/channel/edit/edit-api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
-    }
-  },
   "src/components/ui/display/avatar.tsx": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/components/ui/display/icon.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/display/linked-body.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/display/mark.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 3
-    }
-  },
-  "src/components/ui/display/mark.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/display/status-chip.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 1
-    }
-  },
-  "src/components/ui/display/status-chip.tsx": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
   "src/components/ui/form/Field/Field.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/form/RadioChips/RadioChips.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "typescript/prefer-nullish-coalescing": {
       "count": 1
     }
   },
@@ -380,29 +207,9 @@
       "count": 1
     }
   },
-  "src/components/ui/form/Select/Select.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/layout/button-row.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/layout/page-list.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/components/ui/layout/pager.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/components/ui/layout/running-head.test.tsx": {
-    "typescript/no-floating-promises": {
-      "count": 2
     }
   },
   "src/components/ui/layout/running-head.tsx": {
@@ -424,16 +231,10 @@
     },
     "max-lines-per-function": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
     }
   },
   "src/components/ui/layout/use-narrow.ts": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -445,11 +246,6 @@
       "count": 1
     },
     "jsx-a11y/no-static-element-interactions": {
-      "count": 1
-    }
-  },
-  "src/components/ui/overlay/dialog-header.tsx": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -466,11 +262,6 @@
       "count": 1
     }
   },
-  "src/components/ui/overlay/toast.test.tsx": {
-    "typescript/no-floating-promises": {
-      "count": 3
-    }
-  },
   "src/components/ui/overlay/toast.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -479,23 +270,9 @@
   "src/components/ui/overlay/use-focus-trap.ts": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "src/lib/clock-text.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/lib/http/api/api.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "typescript/unbound-method": {
       "count": 1
     }
@@ -506,12 +283,6 @@
     }
   },
   "src/lib/http/env/env.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/dot-notation": {
-      "count": 4
-    },
     "typescript/no-unsafe-argument": {
       "count": 6
     },
@@ -538,52 +309,14 @@
       "count": 2
     }
   },
-  "src/lib/settings/public-config.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/lib/theme.test.ts": {
-    "typescript/dot-notation": {
-      "count": 2
-    }
-  },
-  "src/lib/utils.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/portal/open-file.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/push/WebPushToggle/WebPushToggle.tsx": {
     "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/push/notifications-api.ts": {
-    "ab/no-untyped-api-calls": {
       "count": 1
     }
   },
   "src/push/sw.test.ts": {
     "typescript/no-implied-eval": {
       "count": 1
-    }
-  },
-  "src/push/use-web-push.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/push/web-push-api.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
     }
   },
   "src/push/web-push-session.ts": {
@@ -616,9 +349,6 @@
     }
   },
   "src/testing/test-setup.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 1
     }

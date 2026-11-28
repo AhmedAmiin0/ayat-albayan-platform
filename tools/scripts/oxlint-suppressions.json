@@ -1,39 +1,6 @@
 {
-  "calendar/calendar-diff.mjs": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "calendar/calendar-ics.mjs": {
-    "ab/no-if-chains": {
-      "count": 6
-    },
-    "complexity": {
-      "count": 2
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
   "calendar/calendar-slots.mjs": {
-    "ab/no-if-chains": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    },
     "no-restricted-properties": {
-      "count": 1
-    }
-  },
-  "calendar/calendar.fixture.mjs": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -42,84 +9,22 @@
       "count": 1
     }
   },
-  "chat-markers/markers-plan.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "ci-checks/compose/compose-pdf.test.mjs": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "ci-checks/compose/compose-roll.test.mjs": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "ci-checks/compose/compose.test.mjs": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "ci-checks/e2e-areas/areas.mjs": {
     "ab/no-shape-checks": {
       "count": 1
     },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "ci-checks/e2e-areas/closure.mjs": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "ci-checks/e2e-areas/fixture.mjs": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "ci-checks/e2e-areas/folders.test.mjs": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "ci-checks/e2e-areas/graph.mjs": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "ci-checks/e2e-areas/guard.mjs": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "ci-checks/e2e-areas/i18n.mjs": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "ci-checks/e2e-areas/parse.mjs": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "ci-checks/e2e-areas/plan.mjs": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "ci-checks/e2e-areas/select-bundle.mjs": {
@@ -130,9 +35,6 @@
   "ci-checks/e2e-shards.mjs": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 9
     }
   },
   "ci-checks/folder-cap.mjs": {
@@ -141,9 +43,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
     }
   },
   "ci-checks/jscpd-gate.mjs": {
@@ -153,14 +52,6 @@
   },
   "ci-checks/knip-gate.mjs": {
     "ab/no-shape-checks": {
-      "count": 2
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
-  "ci-checks/lint/cycles-gate.mjs": {
-    "max-depth": {
       "count": 2
     }
   },
@@ -172,21 +63,10 @@
   "ci-checks/lint/queries-gate.mjs": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
-  "ci-checks/move-module.ts": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "ci-checks/move-module/files.ts": {
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -199,9 +79,6 @@
     },
     "max-depth": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "ci-checks/move-module/map.ts": {
@@ -213,9 +90,6 @@
     },
     "max-depth": {
       "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "ci-checks/move-module/renames.ts": {
@@ -224,9 +98,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 7
     }
   },
   "ci-checks/move-module/resolve.test.ts": {
@@ -237,29 +108,15 @@
   "ci-checks/move-module/resolve.ts": {
     "complexity": {
       "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "ci-checks/move-module/rewrite.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
     "typescript/no-unsafe-enum-assignment": {
       "count": 1
     }
   },
   "ci-checks/move-module/run.ts": {
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "ci-checks/move-module/specifiers.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -272,9 +129,6 @@
     },
     "max-depth": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 15
     },
     "typescript/no-dynamic-delete": {
       "count": 1
@@ -289,34 +143,15 @@
     },
     "max-depth": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 7
     }
   },
   "ci-checks/pure-move-check.mjs": {
     "complexity": {
       "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 12
-    }
-  },
-  "ci-checks/pure-move-ci.test.mjs": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "ci-checks/pure-move-paths.mjs": {
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
-  "ci-checks/pure-move-suppressions.test.mjs": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -332,9 +167,6 @@
     },
     "no-nested-ternary": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 7
     }
   },
   "ci-checks/pure-move/baselines.mjs": {
@@ -346,9 +178,6 @@
     },
     "no-nested-ternary": {
       "count": 4
-    },
-    "stylistic/max-len": {
-      "count": 9
     }
   },
   "ci-checks/pure-move/configs.mjs": {
@@ -360,9 +189,6 @@
     },
     "no-nested-ternary": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 6
     }
   },
   "ci-checks/pure-move/domains.mjs": {
@@ -376,9 +202,6 @@
     },
     "max-depth": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 5
     }
   },
   "ci-checks/pure-move/identifiers.test.mjs": {
@@ -392,50 +215,21 @@
     },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
-  "ci-checks/pure-move/move-e2e.test.mjs": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "ci-checks/release-tags/release-tag.mjs": {
-    "stylistic/max-len": {
-      "count": 8
     }
   },
   "ci-checks/roll-fake.mjs": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
     }
   },
   "ci-checks/roll.test.mjs": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
-  "ci-checks/rollback.test.mjs": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "ci-checks/turbo-inputs.test.mjs": {
     "max-depth": {
       "count": 1
-    }
-  },
-  "ci-checks/workflows-fast.test.mjs": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "ci-checks/workflows.test.mjs": {
@@ -444,9 +238,6 @@
     },
     "max-depth": {
       "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 5
     }
   },
   "env/deploy-baseline.mjs": {
@@ -455,9 +246,6 @@
     },
     "no-restricted-globals": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 8
     }
   },
   "env/write-local-env.mjs": {
@@ -473,36 +261,10 @@
   "seed/clear-demo.fk.test.mjs": {
     "max-depth": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "seed/clear-demo.mjs": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "seed/clear-demo.plan.mjs": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "seed/seed-test-account.auth.mjs": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "seed/seed-test-account.mjs": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "seed/seed-test-account.plan.mjs": {
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   }

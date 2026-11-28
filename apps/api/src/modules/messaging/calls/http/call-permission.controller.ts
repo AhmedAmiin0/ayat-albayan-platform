@@ -37,7 +37,7 @@ export class CallPermissionController {
     @CurrentUser() user: AuthUser,
   ) {
     const actor = await this.access.actor(user);
-    const sent = await this.permissions.request(actor, { phone, clientRequestId });
+    const sent = await this.permissions.request(actor, { phone: phoneParam(raw), clientRequestId });
     return recordSend(this.audit, {
       sent,
       action: 'call_permission_request',

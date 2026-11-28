@@ -3,7 +3,7 @@ import { toTemplateView } from '@/modules/messaging/whatsapp/templates/catalog/t
 import { REMINDER_24H, templateRow } from '@/modules/messaging/whatsapp/whatsapp.fakes';
 import { threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { missingParams, toThreadView } from '@/modules/messaging/inbox/threads/threads.mapper';
-import { threadSearchFilter } from '@/modules/messaging/inbox/threads/threads.list';
+import { threadSearchFilter } from '@/modules/messaging/inbox/threads/threads.mapper';
 
 const AT = new Date('2026-10-02T08:00:00Z');
 const hours = (h: number) => new Date(AT.getTime() + h * 3_600_000);

@@ -99,7 +99,7 @@ export class ThreadsController {
     return this.audited({ sent, action: 'thread_template', user, scope, sales });
   }
 
-  /** Who sends: a salesperson (SalesScope), a teacher (TeacherScope) or the admin (neither). */
+  /** Who is sending: a salesperson (their SalesScope), a teacher (TeacherScope) or the admin (neither). */
   private async scopes(
     user: AuthUser,
   ): Promise<{ scope: TeacherScope | null; sales: SalesScope | null }> {

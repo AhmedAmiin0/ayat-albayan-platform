@@ -36,7 +36,7 @@ export class ThreadFileSendController {
     @CurrentUser() user: AuthUser,
   ): Promise<SignedUpload> {
     const sales = await this.sender(user);
-    return this.files.uploadUrl({ phone, input, actorId: user.id, sales });
+    return this.files.uploadUrl({ phone: phoneParam(raw), input, actorId: user.id, sales });
   }
 
   @Route(routes.send)
@@ -47,7 +47,7 @@ export class ThreadFileSendController {
     @CurrentUser() user: AuthUser,
   ): Promise<MessageView> {
     const sales = await this.sender(user);
-    const sent = await this.files.send({ phone, input, actorId: user.id, sales });
+    const sent = await this.files.send({ phone: phoneParam(raw), input, actorId: user.id, sales });
     const media = { media_mime: sent.view.media_mime, media_name: input.filename };
     return recordSend(this.audit, { sent, action: 'thread_file', user, scope: null, sales, media });
   }

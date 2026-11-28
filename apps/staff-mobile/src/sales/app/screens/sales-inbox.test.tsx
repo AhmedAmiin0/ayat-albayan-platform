@@ -13,7 +13,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-// A salesperson with leads.read still gets no leads list in the sales tree (rows are admin routes).
+// Even a salesperson granted leads.read gets no leads list in the sales tree (its rows are admin routes).
 const ME = { role: 'sales', permissions: ['inbox.read', 'inbox.send', 'messages.read', 'leads.read', 'self.sales'] };
 
 // A family on file whose running package owes money: the payload's flag, as an admin's list carries it.

@@ -42566,11 +42566,6 @@
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
-    "messageId": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-    },
     "phone": {
      "type": "string"
     },
@@ -42720,55 +42715,6 @@
    ]
   }
  },
- "GET /threads/:phone/messages/:messageId/file": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "phone": {
-     "type": "string"
-    },
-    "messageId": {
-     "type": "string"
-    }
-   },
-   "required": [
-    "phone",
-    "messageId"
-   ]
-  },
-  "query": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "download": {
-     "type": "string"
-    }
-   }
-  }
- },
- "GET /threads/:phone/messages/:messageId/pdf/:page": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "phone": {
-     "type": "string"
-    },
-    "messageId": {
-     "type": "string"
-    },
-    "page": {
-     "type": "string"
-    }
-   },
-   "required": [
-    "phone",
-    "messageId",
-    "page"
-   ]
-  }
- },
  "GET /threads/:phone/search": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -42904,18 +42850,6 @@
     "configured",
     "items"
    ]
-  }
- },
- "GET /threads/gifs": {
-  "query": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "q": {
-     "type": "string",
-     "maxLength": 50
-    }
-   }
   }
  },
  "GET /threads/search": {
@@ -55601,22 +55535,6 @@
    ]
   }
  },
- "POST /admin/numbers/:id/templates/sync": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-    }
-   },
-   "required": [
-    "id"
-   ]
-  }
- },
  "POST /admin/numbers/import": {
   "body": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -60744,38 +60662,6 @@
     "duration_seconds",
     "offer_sdp",
     "answer_sdp"
-   ]
-  }
- },
- "POST /calls/:id/end": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-    }
-   },
-   "required": [
-    "id"
-   ]
-  }
- },
- "POST /calls/:id/reject": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-    }
-   },
-   "required": [
-    "id"
    ]
   }
  },
@@ -72922,54 +72808,6 @@
    }
   }
  },
- "POST /messages/:id/hand-off": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-    }
-   },
-   "required": [
-    "id"
-   ]
-  }
- },
- "POST /messages/:id/retry": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-    }
-   },
-   "required": [
-    "id"
-   ]
-  }
- },
- "POST /messages/:id/sent-manually": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-    }
-   },
-   "required": [
-    "id"
-   ]
-  }
- },
  "POST /messaging/templates": {
   "body": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -73846,21 +73684,6 @@
     "submitted_at",
     "line",
     "sales_starter"
-   ]
-  }
- },
- "POST /messaging/templates/:key/submit": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "key": {
-     "type": "string",
-     "pattern": "^[a-z0-9_]{1,512}$"
-    }
-   },
-   "required": [
-    "key"
    ]
   }
  },
@@ -74855,34 +74678,6 @@
     "lines",
     "templates"
    ]
-  }
- },
- "POST /messaging/templates/health": {
-  "query": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "line": {
-     "type": "string",
-     "enum": [
-      "notifications",
-      "chat"
-     ]
-    }
-   }
-  },
-  "body": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "line": {
-     "type": "string",
-     "enum": [
-      "notifications",
-      "chat"
-     ]
-    }
-   }
   }
  },
  "POST /payments": {
@@ -96992,40 +96787,6 @@
    ]
   }
  },
- "POST /threads/:phone/sticker": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "phone": {
-     "type": "string"
-    }
-   },
-   "required": [
-    "phone"
-   ]
-  },
-  "body": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "messageId": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-    },
-    "clientRequestId": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-    }
-   },
-   "required": [
-    "messageId",
-    "clientRequestId"
-   ]
-  }
- },
  "POST /threads/:phone/template": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -101460,47 +101221,6 @@
     "updated_at",
     "secrets",
     "evolution"
-   ]
-  }
- },
- "PUT /admin/numbers/:id/secrets/:name": {
-  "params": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "string",
-     "format": "uuid",
-     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-    },
-    "name": {
-     "type": "string",
-     "enum": [
-      "access_token",
-      "app_secret",
-      "evolution_token",
-      "evolution_cloud_token",
-      "evolution_proxy_password"
-     ]
-    }
-   },
-   "required": [
-    "id",
-    "name"
-   ]
-  },
-  "body": {
-   "$schema": "https://json-schema.org/draft/2020-12/schema",
-   "type": "object",
-   "properties": {
-    "value": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 4096
-    }
-   },
-   "required": [
-    "value"
    ]
   }
  },

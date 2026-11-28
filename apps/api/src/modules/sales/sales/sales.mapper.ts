@@ -1,5 +1,10 @@
-import type { SalesMeetingView, SalesSubscriptionView } from '@ab/shared';
+import {
+  salesMeetingViewSchema,
+  type SalesMeetingView,
+  type SalesSubscriptionView,
+} from '@ab/shared';
 import { DEFAULT_JOIN_WINDOW, joinWindow, type JoinWindowConfig } from '@ab/schedule';
+import { asResponse } from '@/common/http/returns';
 import { ar } from '@/common/infra/i18n/server-text';
 import type { SalesLessonRow } from './schedule/sales-lessons';
 import type { SalesSubscriptionRow } from '@/modules/sales/sales/shared';
@@ -35,7 +40,7 @@ export function toSalesMeeting(
 ): SalesMeetingView {
   const { now, win = DEFAULT_JOIN_WINDOW } = at;
   const students = row.lesson_students.flatMap((s) => (s.student ? [s.student.name] : []));
-  return {
+  return asResponse(salesMeetingViewSchema, {
     lesson_id: row.id,
     starts_at: row.starts_at,
     ends_at: row.ends_at,
@@ -43,5 +48,5 @@ export function toSalesMeeting(
     teacher_name: row.teacher?.display_name_ar ?? null,
     lead_or_student_name: row.rule?.lead?.name ?? (students.join(ar.common.listSeparator) || null),
     joinable_window: joinWindow(row, now, win),
-  };
+  });
 }

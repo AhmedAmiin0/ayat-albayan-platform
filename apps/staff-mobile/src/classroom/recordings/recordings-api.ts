@@ -23,7 +23,7 @@ const recordingsQuery = (source: RecordingSource) =>
 
 export const useRecordings = (source: RecordingSource) => useQuery(recordingsQuery(source));
 
-/** GET /recordings/status: can the server record? Loading or failed is unknown: no warning. */
+/** GET /recordings/status: can the server record at all? Unknown while it loads or fails: no warning. */
 export function useRecordingStatus() {
   return useQuery({
     queryKey: pathKey('/recordings/status'),
@@ -43,7 +43,7 @@ export async function playRecording(
   source: RecordingSource,
   id: string,
 ): Promise<void> {
-  const list = await client.query({ ...recordingsQuery(source), staleTime: 0 });
+  const list = await client.fetchQuery({ ...recordingsQuery(source), staleTime: 0 });
   const url = list.find((r) => r.id === id)?.url;
   if (!url) throw new RecordingUnavailable();
   await Linking.openURL(url);

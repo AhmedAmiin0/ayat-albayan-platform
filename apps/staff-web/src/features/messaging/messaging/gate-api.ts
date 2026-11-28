@@ -5,7 +5,7 @@ import { apiFetch, apiSend } from '@ab/web-kit';
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
 import type { SettingSwitchOptions } from '@/lib/settings/use-setting-switch';
 
-/** One change to the messaging gate: the send switch, auto messages, or the CRM cut-over tick. */
+/** One change to the messaging gate: the sending switch, automatic messages, or the CRM cut-over tick. */
 export type GateChange = { sending: boolean } | { auto: boolean } | { cutover: boolean };
 
 const gate = sendGateCalls({ apiFetch, apiSend });
@@ -16,8 +16,8 @@ function putSwitch(sw: GateSwitch, on: boolean): Promise<AcademySettings> {
 }
 
 /**
- * The only writers of messaging_enabled, auto_messages_enabled and crm_cutover_done (docs/26 §2f,
- * 26-P0; PATCH /settings does not write them). Each answers the full AcademySettings.
+ * The only writers of messaging_enabled, auto_messages_enabled and crm_cutover_done (docs/26 §2f, 26-P0;
+ * PATCH /settings no longer writes them). Each answers the full AcademySettings, like PATCH did.
  */
 export function sendGateChange(change: GateChange): Promise<AcademySettings> {
   if ('sending' in change) return putSwitch('sending', change.sending);
@@ -25,7 +25,7 @@ export function sendGateChange(change: GateChange): Promise<AcademySettings> {
   return gate.cutover({ done: change.cutover });
 }
 
-/** useSettingSwitch for the gate routes: the answer replaces ['settings'], then onSaved. */
+/** useSettingSwitch for the gate routes: the answer replaces ['settings'] in the cache, then onSaved. */
 export function useGateSwitch(opts: SettingSwitchOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation({

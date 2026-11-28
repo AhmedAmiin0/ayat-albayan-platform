@@ -8,7 +8,7 @@ import { hmacSha256Hex } from '@/common/infra/crypto/hmac';
 const KAPSO_SIGNATURE_HEADERS = ['x-webhook-signature', 'x-hub-signature-256'] as const;
 type SignatureHeader = (typeof KAPSO_SIGNATURE_HEADERS)[number];
 
-interface KapsoSignedRequest {
+export interface KapsoSignedRequest {
   /** The exact bytes Kapso sent (req.rawBody); re-serialised JSON would not match. */
   rawBody: Buffer | undefined;
   /** The request's headers (only the two signature headers are read). */

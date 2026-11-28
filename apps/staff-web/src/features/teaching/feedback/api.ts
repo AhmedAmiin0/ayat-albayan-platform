@@ -15,7 +15,7 @@ const feedback = feedbackCalls({ apiFetch, apiSend });
 // The guardian's link has no login: these calls never carry the admin's session token.
 const guardian = publicFeedbackCalls({ apiFetch: publicApiFetch, apiSend: publicApiSend });
 
-/** GET /public/feedback/:token. Any 4xx = a wrong (404) or expired (410) link: no retry. */
+/** GET /public/feedback/:token. Any 4xx = a link that is wrong (404) or expired (410); retrying cannot help. */
 export const publicFeedbackQuery = (token: string) =>
   queryOptions({
     queryKey: feedbackKeys.public(token),
@@ -48,7 +48,7 @@ const listQuery = (s: ServerListState) => ({
   ...Object.fromEntries(sortFilterParams(s.sort, s.filters)),
 });
 
-/** GET /feedback (admin): newest first unless sorted; filtered and paged server-side (R-NFR-08). */
+/** GET /feedback (admin): newest first unless sorted; filtered and paged on the server (R-NFR-08). */
 export const feedbackListQuery = (s: ServerListState) =>
   queryOptions({
     queryKey: feedbackKeys.list(s),
@@ -62,7 +62,7 @@ export const feedbackSummaryQuery = queryOptions({
   queryFn: () => feedback.summary(),
 });
 
-/** GET /teachers/me/feedback: my rows only (sorted, filtered, paged as the admin's), my average. */
+/** GET /teachers/me/feedback: only my rows (sorted, filtered, paged like the admin's) and my own average. */
 export const myFeedbackQuery = (s: ServerListState) =>
   queryOptions({
     queryKey: feedbackKeys.mine(s),

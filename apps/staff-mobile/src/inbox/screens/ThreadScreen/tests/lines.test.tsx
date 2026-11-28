@@ -27,20 +27,12 @@ const minutesAgo = (n: number) => new Date(NOW.getTime() - n * 60_000).toISOStri
 const openWindow = { last_inbound_at: minutesAgo(5) };
 const closedWindow = { last_inbound_at: minutesAgo(25 * 60), session_open: false };
 
-interface Setup {
-  messages: MessageView[];
-  thread?: Partial<ThreadView>;
-  teacher?: boolean;
-}
+type Setup = { messages: MessageView[]; thread?: Partial<ThreadView>; teacher?: boolean };
 
 async function render({ messages, thread: fields = {}, teacher = false }: Setup) {
   const body = detail(messages, { thread: { ...thread, ...fields } });
-  mockApiFetch.mockImplementation(async (p: string) =>
-    p.startsWith('/threads') ? body : { open: true },
-  );
-  const mode = teacher
-    ? ({ kind: 'teacher', teacherId: 't-abrar' } as const)
-    : ({ kind: 'admin' } as const);
+  mockApiFetch.mockImplementation(async (p: string) => (p.startsWith('/threads') ? body : { open: true }));
+  const mode = teacher ? ({ kind: 'teacher', teacherId: 't-abrar' } as const) : ({ kind: 'admin' } as const);
   await renderWithQuery(
     <ThreadModeProvider value={mode}>
       <ThreadScreen />
@@ -72,16 +64,10 @@ test('each bubble names its own line', async () => {
   expect(screen.getAllByText(NOTIFICATIONS)).toHaveLength(1);
 });
 
-test.each(['chat', 'notifications'] as const)(
-  'open window, reply line %s: no «your reply goes via …» note (owner 2026-10-27: «Remove this»)',
-  async (line) => {
-    await render({
-      messages: [{ ...inbound, line: 'chat' }],
-      thread: { ...openWindow, last_inbound_line: line, reply_line: line },
-    });
-    expect(anyReplyFrom()).toHaveLength(0);
-  },
-);
+test.each(['chat', 'notifications'] as const)('open window, reply line %s: no «your reply goes via …» note (owner 2026-10-27: «Remove this»)', async (line) => {
+  await render({ messages: [{ ...inbound, line: 'chat' }], thread: { ...openWindow, last_inbound_line: line, reply_line: line } });
+  expect(anyReplyFrom()).toHaveLength(0);
+});
 
 test('no note when there is no reply line (a single line)', async () => {
   await render({
@@ -92,10 +78,7 @@ test('no note when there is no reply line (a single line)', async () => {
 });
 
 test('no note when the window is closed, even with a line', async () => {
-  await render({
-    messages: [inbound],
-    thread: { ...closedWindow, last_inbound_line: 'chat', reply_line: 'chat' },
-  });
+  await render({ messages: [inbound], thread: { ...closedWindow, last_inbound_line: 'chat', reply_line: 'chat' } });
   expect(await screen.findByText(t.inbox.reopenBar.closed)).toBeTruthy();
   expect(anyReplyFrom()).toHaveLength(0);
 });

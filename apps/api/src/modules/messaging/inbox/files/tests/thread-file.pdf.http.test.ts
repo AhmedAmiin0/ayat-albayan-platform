@@ -11,8 +11,7 @@ import { TeacherThreadsRepo } from '@/modules/messaging/inbox/teacher-threads/te
 import { ADMIN, SALES, TEACHER } from '@/modules/messaging/inbox/test-app';
 import { PdfPreviewRepo } from '@/modules/messaging/inbox/files/pdf/pdf-preview.repo';
 
-// A socket is «there» (no poppler runs: storage.download answers null first), else 503
-// pdf_unavailable.
+// A socket is «there» (storage.download answers null first), else 503 pdf_unavailable.
 vi.mock('@/modules/messaging/inbox/files/pdf/pdf-client', async (orig) => ({ ...(await orig<object>()), sandboxReady: async () => true }));
 
 // No poppler here: every 200 is «already probed, already rendered» (storage.exists true), so
