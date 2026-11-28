@@ -1,18 +1,6 @@
-import type { ReactNode } from 'react';
 import { Pressable } from 'react-native';
 import { shape, useTheme } from '../../../../theme';
-
-interface SquareButtonProps {
-  /** The spoken name. */
-  label: string;
-  /** What it does, for a screen reader (a stepper's field name). */
-  hint?: string;
-  disabled?: boolean;
-  /** Pressed fill: the sunk grey (default) or the lapis wash. */
-  pressed?: 'sunk' | 'wash';
-  onPress: () => void;
-  children: ReactNode;
-}
+import type { SquareButtonProps } from './SquareButton.types';
 
 /**
  * A 44pt outlined square on the raised fill (docs/07 §4): the week arrows of a slot picker or a
