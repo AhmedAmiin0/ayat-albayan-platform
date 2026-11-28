@@ -3740,19 +3740,11 @@
   "src/modules/teaching/classroom/meetings/schedule/meeting-schedule.service.ts": {
     "complexity": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/teaching/classroom/moderation/moderation.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
-    }
-  },
-  "src/modules/teaching/classroom/moderation/moderation.fakes.ts": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/modules/teaching/classroom/moderation/moderation.repo.ts": {
