@@ -51,7 +51,7 @@ export function CodeBoxes({ digits, onDigits, invalid }: Props) {
             inputMode="numeric"
             autoComplete={i === 0 ? 'one-time-code' : 'off'}
             aria-label={t.familyAuth.codeDigit.replace('{n}', String(i + 1))}
-            aria-invalid={invalid || undefined}
+            aria-invalid={invalid ? true : undefined}
             value={digit}
             onChange={(e) => apply(typeInto(digits, i, e.target.value))}
             onKeyDown={(e) => onKeyDown(i, e)}

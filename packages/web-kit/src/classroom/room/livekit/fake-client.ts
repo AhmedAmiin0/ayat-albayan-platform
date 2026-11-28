@@ -43,11 +43,16 @@ export function fakeClient(
   const listeners = new Set<(s: RoomSnapshot) => void>();
   const data = new Set<(p: DataPacketIn) => void>();
   const moderated = new Set<(e: ModeratedEvent) => void>();
+  const update = (patch: Partial<RoomSnapshot>) => {
+    snap = { ...snap, ...patch };
+    listeners.forEach((l) => l(snap));
+  };
+  const pushed = (patch: Partial<RoomSnapshot>) => {
+    update(patch);
+    return Promise.resolve();
+  };
   const client: FakeClient = {
-    push(patch) {
-      snap = { ...snap, ...patch };
-      listeners.forEach((l) => l(snap));
-    },
+    push: update,
     connect: vi.fn<RoomClient['connect']>(() => Promise.resolve(failures)),
     disconnect: vi.fn<RoomClient['disconnect']>(() => client.push({ status: 'ended' })),
     snapshot: () => snap,
@@ -56,10 +61,10 @@ export function fakeClient(
       l(snap);
       return () => void listeners.delete(l);
     },
-    setMic: vi.fn<RoomClient['setMic']>((on) => Promise.resolve(client.push({ micOn: on }))),
-    setCamera: vi.fn<RoomClient['setCamera']>((on) => Promise.resolve(client.push({ camOn: on }))),
-    setShare: vi.fn<RoomClient['setShare']>((on) => Promise.resolve(client.push({ shareOn: on }))),
-    startAudio: vi.fn<RoomClient['startAudio']>(() => Promise.resolve(client.push({ canPlayAudio: true }))),
+    setMic: vi.fn<RoomClient['setMic']>((on) => pushed({ micOn: on })),
+    setCamera: vi.fn<RoomClient['setCamera']>((on) => pushed({ camOn: on })),
+    setShare: vi.fn<RoomClient['setShare']>((on) => pushed({ shareOn: on })),
+    startAudio: vi.fn<RoomClient['startAudio']>(() => pushed({ canPlayAudio: true })),
     attachVideo: () => () => undefined,
     receive: (packet) => data.forEach((l) => l(packet)),
     moderate: (e) => moderated.forEach((l) => l(e)),
@@ -72,7 +77,9 @@ export function fakeClient(
       data.add(l);
       return () => void data.delete(l);
     },
-    setBoardTrack: vi.fn<RoomClient['setBoardTrack']>((track) => Promise.resolve(client.push({ boardShareOn: track !== null }))),
+    setBoardTrack: vi.fn<RoomClient['setBoardTrack']>((track) =>
+      pushed({ boardShareOn: track !== null }),
+    ),
   };
   return client;
 }

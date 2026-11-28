@@ -29,9 +29,13 @@ describe('RunningHead', () => {
 
   it('ticks on the minute boundary', () => {
     render(<RunningHead />);
-    act(() => vi.advanceTimersByTime(30_000));
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
     expect(screen.getByText(t.runningHead.riyadh).textContent).toContain('3:21 م');
-    act(() => vi.advanceTimersByTime(60_000));
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
     expect(screen.getByText(t.runningHead.riyadh).textContent).toContain('3:22 م');
   });
 });

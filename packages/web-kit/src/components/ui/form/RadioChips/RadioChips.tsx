@@ -26,7 +26,7 @@ export interface RadioChipsProps<V extends string> {
 
 export function RadioChips<V extends string>(p: RadioChipsProps<V>) {
   return (
-    <fieldset disabled={p.disabled} aria-invalid={p.invalid || undefined} aria-describedby={p.describedBy} className="grid gap-2">
+    <fieldset disabled={p.disabled} aria-invalid={p.invalid ? true : undefined} aria-describedby={p.describedBy} className="grid gap-2">
       <legend className="mb-1.5 text-sm font-semibold">
         {p.legend}
         {p.required && <RequiredMark />}
