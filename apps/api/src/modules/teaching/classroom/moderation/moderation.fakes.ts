@@ -102,11 +102,10 @@ export function http(answer: { status?: number; body?: object } = {}) {
   return vi.fn<FetchLike>(async () => twirpAnswer(answer.status ?? 200, answer.body));
 }
 
-const teachersFake = () => ({
-  idByProfile: vi.fn(async (id: string) =>
-    id === TEACHER.id ? TEACHER_ID : id === OTHER_TEACHER.id ? 'other' : null,
-  ),
-});
+const teachersFake = () => {
+  const ids = new Map([[TEACHER.id, TEACHER_ID], [OTHER_TEACHER.id, 'other']]);
+  return { idByProfile: vi.fn(async (id: string) => ids.get(id) ?? null) };
+};
 
 interface JoinDeps {
   q: ReturnType<typeof queries>;

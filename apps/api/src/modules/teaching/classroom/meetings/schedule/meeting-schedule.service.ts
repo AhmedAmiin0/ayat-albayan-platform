@@ -121,7 +121,7 @@ export class MeetingScheduleService {
     for (const i of stale) await this.deps.invitees.update(i.id, { status: 'failed', error_code: 'stale', sent_at: null });
   }
 
-  /** The cancellation chat text, only inside an open window (pickSendLine decides; a closed one sends nothing). */
+  /** The cancellation chat text, sent only inside an open window (pickSendLine decides). */
   private async tellFamily(v: {
     row: MeetingRow;
     invitee: StoredInvitee;
