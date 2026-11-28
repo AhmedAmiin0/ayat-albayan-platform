@@ -1,7 +1,7 @@
 import { paymentCalls, settingsCalls } from '@ab/client-core';
 import type { StudentBalanceView } from '@ab/money';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, listKey, pathKey, call } from '@ab/mobile-kit';
+import { listKey, pathKey, call } from '@ab/mobile-kit';
 
 // Money reads (docs/11 §6–7). Keys follow lib/query-keys, so invalidating ['students', id] reaches
 // the balance and ['payments'] reaches every payments list.
@@ -25,7 +25,7 @@ export function useStudentBalance(studentId: string) {
   });
 }
 
-const settings = settingsCalls({ apiFetch, apiSend });
+const settings = settingsCalls(call);
 
 /**
  * settings.renewal_alert_remaining (R-SUB-02); undefined until a valid /settings answer loads
@@ -43,7 +43,7 @@ export function useRenewalThreshold(): number | undefined {
 /** The student's latest payments on the quick view (P1, newest first). */
 const recentParams = (studentId: string) => ({ studentId, pageSize: 5 });
 
-const payments = paymentCalls({ apiFetch, apiSend });
+const payments = paymentCalls(call);
 
 export function useRecentPayments(studentId: string) {
   const params = recentParams(studentId);

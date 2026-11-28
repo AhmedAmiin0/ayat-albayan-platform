@@ -1,8 +1,8 @@
 import { lessonListCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const lists = lessonListCalls({ apiFetch, apiSend });
+const lists = lessonListCalls(call);
 
 /**
  * GET /lessons/overview?from&to (admin, ≤ 31 days): one Riyadh week of every teacher and lesson.

@@ -1,8 +1,8 @@
 import { teacherLessonPaths, teacherStudentFileCalls } from '@ab/client-core';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const studentFile = teacherStudentFileCalls({ apiFetch, apiSend });
+const studentFile = teacherStudentFileCalls(call);
 
 /**
  * GET /teachers/me/students/:id/attendance?month= (docs/46 C5): her own lessons with one of her

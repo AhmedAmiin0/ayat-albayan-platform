@@ -1,8 +1,8 @@
 import { availabilityCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const availability = availabilityCalls({ apiFetch, apiSend });
+const availability = availabilityCalls(call);
 
 /** GET /teachers/:id/availability: the weekly grid (R-TCH-02). */
 export const useWeeklyGrid = (teacherId: string) =>

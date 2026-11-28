@@ -2,9 +2,9 @@ import { reportPageCalls } from '@ab/client-core';
 import { reportPageRoutes } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Linking } from 'react-native';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
-const pages = reportPageCalls({ apiFetch, apiSend });
+const pages = reportPageCalls(call);
 
 /** Which page: a link's public id (ayatalbayan://report/<id>), or a list's report uuid. */
 interface PageParams {

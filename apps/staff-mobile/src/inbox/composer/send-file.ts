@@ -2,19 +2,24 @@ import { CHAT_FILE_MIMES, chatFileProblem, type MessageView } from '@ab/shared';
 import { chatFileCalls } from '@ab/client-core';
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
-import { apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { t, call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 import { markOwnSend } from '@/inbox/thread/anchor/own-send';
 import { ensureCameraPermission, pickReceipt } from '@/payments';
 import { sendError } from '@/inbox/messages/hooks/message-text';
 import { touchInbox } from '@/inbox/thread/hooks/inbox-sync';
 import { refreshSent } from '@/inbox/thread/hooks/use-thread';
-import { appendMessage, removeMessage, type ThreadCache, threadKey } from '@/inbox/thread/hooks/thread-cache';
+import {
+  appendMessage,
+  removeMessage,
+  type ThreadCache,
+  threadKey,
+} from '@/inbox/thread/hooks/thread-cache';
 
 // The assistant sends a photo or a PDF from the chat, inside the 24 h
 // window: the API signs an upload into wa-media, then queues the file as her message.
 
-const chatFiles = chatFileCalls({ apiFetch, apiSend });
+const chatFiles = chatFileCalls(call);
 
 /** A picked file, its bytes ready for the signed upload. */
 export interface ChatFilePick {
@@ -43,20 +48,35 @@ export class ChatFileError extends Error {
  * at most 200 characters.
  */
 export function pdfName(name: string | undefined): string {
-  const clean = (name ?? '').replace(/[/\\\p{Cc}]/gu, '_').trim().slice(0, 200).trim();
+  const clean = (name ?? '')
+    .replace(/[/\\\p{Cc}]/gu, '_')
+    .trim()
+    .slice(0, 200)
+    .trim();
   return clean || 'file.pdf';
 }
 
 async function pickPdf(maxBytes: number): Promise<ChatFilePick | null> {
-  const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
+  const result = await DocumentPicker.getDocumentAsync({
+    type: 'application/pdf',
+    copyToCacheDirectory: true,
+  });
   const asset = result.canceled ? undefined : result.assets[0];
   if (!asset) return null;
   // Refused before the read: a 100 MB scan would otherwise sit in memory only to be refused.
-  const early = asset.size === undefined ? null : chatFileProblem({ mime: asset.mimeType ?? 'application/pdf', size: asset.size, maxBytes });
+  const early =
+    asset.size === undefined
+      ? null
+      : chatFileProblem({ mime: asset.mimeType ?? 'application/pdf', size: asset.size, maxBytes });
   if (early) throw new ChatFileError(early);
   // The cached copy (copyToCacheDirectory) read through fetch: no file-system module in the APK.
   const bytes = await (await fetch(asset.uri)).arrayBuffer();
-  return { mime: asset.mimeType ?? 'application/pdf', bytes, size: bytes.byteLength, filename: pdfName(asset.name) };
+  return {
+    mime: asset.mimeType ?? 'application/pdf',
+    bytes,
+    size: bytes.byteLength,
+    filename: pdfName(asset.name),
+  };
 }
 
 /**

@@ -1,7 +1,7 @@
 import type { LinkKind, PasswordReset, UserCreate, UserUpdate } from '@ab/shared';
 import { userCalls, type UsersView } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
 // users.read lists and opens, users.write does the rest. Every key sits under ['users'], so one
 // invalidation reaches them all.
@@ -10,7 +10,7 @@ export const USERS_PAGE_SIZE = 20;
 
 export const FIRST_VIEW: UsersView = { q: '', role: '', status: '' };
 
-const users = userCalls({ apiFetch, apiSend });
+const users = userCalls(call);
 
 export const roleOptionsQuery = queryOptions({
   queryKey: [...USERS_KEY, 'role-options'],

@@ -1,5 +1,5 @@
 import { priceListQueryOptions, type PriceListChoice } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 /**
@@ -8,7 +8,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
  */
 export function usePriceList(choice: PriceListChoice, enabled: boolean) {
   return useQuery({
-    ...priceListQueryOptions({ apiFetch, apiSend }, choice),
+    ...priceListQueryOptions(call, choice),
     placeholderData: keepPreviousData,
     enabled,
   });

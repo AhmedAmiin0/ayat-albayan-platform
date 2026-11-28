@@ -1,9 +1,9 @@
 import { lessonMoveCalls } from '@ab/client-core';
 import type { RescheduleRequest, SlotsResponse } from '@ab/schedule';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, toQueryString, pathKey, call } from '@ab/mobile-kit';
+import { toQueryString, pathKey, call } from '@ab/mobile-kit';
 
-const moves = lessonMoveCalls({ apiFetch, apiSend });
+const moves = lessonMoveCalls(call);
 
 interface RescheduleSlotsParams {
   teacherId: string;

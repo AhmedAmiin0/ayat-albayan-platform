@@ -6,11 +6,11 @@ import {
 } from '@ab/client-core';
 import type { ShortLinkDetail } from '@ab/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
 // Short links (docs/19).
 
-const client = { apiFetch, apiSend };
+const client = call;
 const queries = shortLinkQueries(client);
 const sends = shortLinkSends(client);
 
