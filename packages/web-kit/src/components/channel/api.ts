@@ -12,12 +12,12 @@ import {
 } from '@ab/client-core';
 import type { ChannelAttachmentInput } from '@ab/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit/lib/http/api';
+import { call } from '@ab/web-kit/lib/http/api';
 import { env } from '@ab/web-kit/lib/http/env';
 
 // The student channel (docs/31 §2). Lists and badges poll while the window has focus; the thread
 // has its socket (use-channel-live) and polls only as the fallback.
-const client = { apiFetch, apiSend };
+const client = call;
 
 /** Each audience's reads of a chat on its own route table. */
 export const channelCalls = channelCallsByAudience(client);
