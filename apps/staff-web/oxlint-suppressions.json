@@ -2709,7 +2709,7 @@
       "count": 2
     }
   },
-  "src/features/teaching/schedule/overview.ts": {
+  "src/features/teaching/schedule/overview/overview.ts": {
     "complexity": {
       "count": 1
     }

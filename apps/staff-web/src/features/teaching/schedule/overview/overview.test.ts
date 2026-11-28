@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FATMA, lesson } from './lesson/lesson-fixture';
+import { FATMA, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import {
   boardRows,
   clipSpans,
@@ -10,7 +10,7 @@ import {
   spanRange,
   teacherDay,
 } from './overview';
-import { T_ABRAR, T_FATMA, T_NOUR } from './overview-fixture';
+import { T_ABRAR, T_FATMA, T_NOUR } from '@/features/teaching/schedule/overview-fixture';
 import { locale } from '@ab/web-kit';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */

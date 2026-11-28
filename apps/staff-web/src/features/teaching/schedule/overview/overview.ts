@@ -2,7 +2,7 @@ import type { LessonView, OverviewTeacher, Span } from '@ab/schedule';
 import { addDays, clockTime, wallInstant } from '@ab/time';
 import type { Range } from '@/features/people/teachers';
 import { t, hhmmText } from '@ab/web-kit';
-import { teacherRows } from './lesson/lessons';
+import { teacherRows } from '@/features/teaching/schedule/lesson/lessons';
 import type { Clock } from '@ab/web-kit';
 import type { BoardRow, ClipOptions, DayInput, TeacherDay, TeacherFilter } from './overview.types';
 
