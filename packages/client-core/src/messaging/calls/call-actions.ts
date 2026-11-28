@@ -15,7 +15,7 @@ export interface CallRuntime {
   attempt: { current: number };
   setSession: (update: (s: CallSession | null) => CallSession | null) => void;
   currentSession: () => CallSession | null;
-  /** The moment the session learnt its server id (endedOnServer and the 45 s timer count from it). */
+  /** When the session learnt its server id (endedOnServer and the 45 s timer count from it). */
   markId: () => void;
   notify: (text: string | null, action?: NoticeAction) => void;
   /** Re-reads /calls/active now. */
@@ -35,14 +35,14 @@ const fresh = (target: CallTarget, direction: CallSession['direction'], id: stri
   ...{ muted: false, speaker: false, minimised: false, ended: false },
 });
 
-/** Closes the media (the mic released) and, if a call routed the audio, gives the app its playback mode back. */
+/** Closes the media (the mic released) and gives back the playback mode a call routed. */
 export function teardown(rt: CallRuntime): void {
   rt.peer.current?.close();
   rt.peer.current = null;
   void rt.platform.audio?.restore();
 }
 
-/** A new attempt: whatever an earlier one left is closed; its token stays current until the next hang-up or attempt. */
+/** A new attempt: an earlier one's leftovers close; its token holds until the next hang-up. */
 function nextAttempt(rt: CallRuntime): () => boolean {
   teardown(rt);
   rt.attempt.current += 1;
@@ -50,7 +50,7 @@ function nextAttempt(rt: CallRuntime): () => boolean {
   return () => rt.attempt.current === token;
 }
 
-/** The microphone and the peer, with the mute and speaker chosen meanwhile; closed at once if cancelled. */
+/** The mic and the peer, with the mute and speaker chosen meanwhile; closed at once on cancel. */
 async function peerFor(rt: CallRuntime, live: () => boolean): Promise<CallPeer | null> {
   if (!rt.makePeer) throw new MicError('unsupported');
   const peer = await rt.makePeer(rt.iceServers);
@@ -70,7 +70,7 @@ async function peerFor(rt: CallRuntime, live: () => boolean): Promise<CallPeer |
   return peer;
 }
 
-/** Cancelled after the peer existed: close ours if the hang-up did not (it closes only the current one). */
+/** Cancelled after the peer existed: close ours if the hang-up did not (it closes the current). */
 function dropLocal(rt: CallRuntime, peer: CallPeer | null): void {
   if (peer && rt.peer.current !== peer) peer.close();
 }
@@ -99,7 +99,8 @@ export async function beginCall(rt: CallRuntime, target: CallTarget): Promise<vo
     const peer = await peerFor(rt, live);
     const sdp = peer ? await peer.offer() : null;
     if (!sdp || !live()) { dropLocal(rt, peer); return; }
-    const view = await sends.startCall({ phone: target.phone, sdp, clientRequestId: rt.platform.requestId() });
+    const clientRequestId = rt.platform.requestId();
+    const view = await sends.startCall({ phone: target.phone, sdp, clientRequestId });
     if (!live()) {
       await dropAndEnd(rt, peer, view.id);
       return;
@@ -112,8 +113,13 @@ export async function beginCall(rt: CallRuntime, target: CallTarget): Promise<vo
   }
 }
 
+interface RingingInput {
+  row: ActiveCallView;
+  name: string;
+}
+
 /** The first one to accept wins. */
-export async function acceptRinging(rt: CallRuntime, input: { row: ActiveCallView; name: string }): Promise<void> {
+export async function acceptRinging(rt: CallRuntime, input: RingingInput): Promise<void> {
   const { row } = input;
   const { sends } = rt.platform;
   const live = nextAttempt(rt);

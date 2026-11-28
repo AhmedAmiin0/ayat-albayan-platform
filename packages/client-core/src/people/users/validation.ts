@@ -5,7 +5,15 @@ import type { EditForm } from './edit-form';
 
 /** The app's `t.users.validation` and `t.common.phoneErrors` (each app injects its own `t`). */
 export interface UserCheckText {
-  validation: { email: string; name: string; passwordBlank: string; passwordShort: string; passwordLong: string; teacherName: string; linkRequired: string };
+  validation: {
+    email: string;
+    name: string;
+    passwordBlank: string;
+    passwordShort: string;
+    passwordLong: string;
+    teacherName: string;
+    linkRequired: string;
+  };
   phoneErrors: { not_a_number: string; invalid_length: string; missing_country_code: string };
 }
 
@@ -14,11 +22,18 @@ export type FormErrors = Partial<Record<FieldKey, string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+type Check = readonly [FieldKey, string | undefined];
+
+const longEnough = (v: string, min: number): boolean => v.trim().length >= min;
+const fits = (v: string, min: number, max: number): boolean =>
+  longEnough(v, min) && v.trim().length <= max;
+const okEmail = (v: string): boolean => EMAIL.test(v.trim()) && fits(v, 0, 254);
+
 /** Messages are read on every call so they follow the app's current language. */
 export function userChecks(text: () => UserCheckText) {
   const V = () => text().validation;
-  const emailError = (v: string): string | undefined => (EMAIL.test(v.trim()) && v.trim().length <= 254 ? undefined : V().email);
-  const nameError = (v: string): string | undefined => (v.trim().length >= 2 && v.trim().length <= 120 ? undefined : V().name);
+  const emailError = (v: string): string | undefined => (okEmail(v) ? undefined : V().email);
+  const nameError = (v: string): string | undefined => (fits(v, 2, 120) ? undefined : V().name);
 
   /** Blank is fine (optional); otherwise the shared normaliser decides. */
   function phoneError(v: string): string | undefined {
@@ -37,13 +52,13 @@ export function userChecks(text: () => UserCheckText) {
 
   function linkErrors(f: CreateForm): FormErrors {
     if (f.role === 'teacher' && f.teacherMode === 'new') {
-      return f.newTeacher.display_name_ar.trim().length >= 2 ? {} : { teacher_name: V().teacherName };
+      return longEnough(f.newTeacher.display_name_ar, 2) ? {} : { teacher_name: V().teacherName };
     }
     const needs = needsExistingRecord(f.role) || f.role === 'teacher';
     return needs && !f.linked ? { linked: V().linkRequired } : {};
   }
 
-  function collect(out: FormErrors, checks: readonly (readonly [FieldKey, string | undefined])[]): FormErrors {
+  function collect(out: FormErrors, checks: readonly Check[]): FormErrors {
     for (const [key, message] of checks) if (message) out[key] = message;
     return out;
   }
