@@ -59,3 +59,14 @@ test('the calls of one kind beside assertions on the other kind leave the file',
     ['apiSend.mock.calls beside reads'],
   );
 });
+
+test('calls of one kind in a test that asserts only that kind are rewritten', () => {
+  const out = rewrite(
+    `${HTTP}const apiFetch = vi.fn(async () => 1);\n` +
+      'const apiSend = vi.fn(async () => 1);\n' +
+      'const client: ApiClient = { apiFetch, apiSend };\n' +
+      "it('reads', () => {\n  expect(apiFetch).toHaveBeenCalledWith('/a');\n});\n" +
+      "it('sends', () => {\n  expect(apiSend.mock.calls).toEqual([['POST', '/a', body]]);\n});\n",
+  );
+  assert.deepEqual(out.found, [{ line: 4, result: 'rewritten', reason: 'client' }]);
+});
