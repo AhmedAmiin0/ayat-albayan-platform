@@ -3,9 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@ab/web-kit';
 import { ROW_DONE } from './feedback-fixture';
 import { feedbackListQuery, myFeedbackQuery, publicProblem } from './api';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const state = {
   page: 2,
@@ -15,29 +19,31 @@ const state = {
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 describe('feedback lists through their routes (R-FBK, R-NFR-08)', () => {
-  afterEach(() => apiFetch.mockReset());
+  afterEach(() => mockApi.reset('read'));
 
   it('reads the admin page with its paging, sort and filters in order', async () => {
     const page = { items: [ROW_DONE], total: 1, page: 2, pageSize: 20 };
-    apiFetch.mockResolvedValue(page);
+    mockApi.onRead(() => page);
     await expect(client().query(feedbackListQuery(state))).resolves.toEqual(page);
-    expect(apiFetch).toHaveBeenCalledWith(
-      '/feedback?page=2&pageSize=20&sort=rating&dir=desc&kind=trial',
-    );
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/feedback?page=2&pageSize=20&sort=rating&dir=desc&kind=trial',
+    });
   });
 
   it('reads my own rows without the teacher block or the contact phone', async () => {
     const own = { items: [ROW_DONE], total: 1, page: 2, pageSize: 20, average: null };
-    apiFetch.mockResolvedValue(own);
+    mockApi.onRead(() => own);
     const view = await client().query(myFeedbackQuery(state));
     expect(view.items[0]).not.toHaveProperty('contact_phone');
-    expect(apiFetch).toHaveBeenCalledWith(
-      '/teachers/me/feedback?page=2&pageSize=20&sort=rating&dir=desc&kind=trial',
-    );
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/teachers/me/feedback?page=2&pageSize=20&sort=rating&dir=desc&kind=trial',
+    });
   });
 
   it('rejects an admin page without its total as a bad answer', async () => {
-    apiFetch.mockResolvedValue({ items: [], page: 1, pageSize: 20 });
+    mockApi.onRead(() => ({ items: [], page: 1, pageSize: 20 }));
     const failure = await client()
       .query(feedbackListQuery(state))
       .catch((e: unknown) => e);

@@ -6,12 +6,16 @@ import { t } from '@ab/web-kit';
 import { openFilters } from '@/test/open-filters';
 import type { ServerListSearch } from '@/lib/list/server-list-search';
 import { MyFeedback } from './MyFeedback';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 function open(data: unknown, search: ServerListSearch = {}) {
-  apiFetch.mockResolvedValue(data);
+  mockApi.onRead(() => data);
   const onSearch = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -22,7 +26,7 @@ function open(data: unknown, search: ServerListSearch = {}) {
 }
 
 describe('MyFeedback (teacher)', () => {
-  afterEach(() => apiFetch.mockReset());
+  afterEach(() => mockApi.reset('read'));
 
   it('shows my own average and my students’ answers — no teacher column, no phone', async () => {
     open({
@@ -34,7 +38,10 @@ describe('MyFeedback (teacher)', () => {
     });
     expect(await screen.findByText('سهيلة')).toBeTruthy();
     expect(screen.getByText('4.5')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/feedback?page=1&pageSize=20');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/teachers/me/feedback?page=1&pageSize=20',
+    });
     expect(screen.queryByRole('columnheader', { name: t.feedback.teacher })).toBeNull();
     expect(document.body.textContent).not.toContain('+201001234567');
   });
@@ -45,12 +52,22 @@ describe('MyFeedback (teacher)', () => {
   });
 
   it('sorts and filters on the server: no teacher filter, the URL state in the request (R-NFR-08)', async () => {
-    const onSearch = open({ items: [ROW_DONE], total: 1, page: 1, pageSize: 20, average: null }, { sort: 'note', f_recommend: 'yes', f_teacher: 'x' });
+    const onSearch = open(
+      { items: [ROW_DONE], total: 1, page: 1, pageSize: 20, average: null },
+      { sort: 'note', f_recommend: 'yes', f_teacher: 'x' },
+    );
     await screen.findByText('سهيلة');
-    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/feedback?page=1&pageSize=20&sort=note&recommend=yes');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/teachers/me/feedback?page=1&pageSize=20&sort=note&recommend=yes',
+    });
     openFilters();
-    expect(screen.queryByLabelText(t.table.filterBy.replace('{col}', t.feedback.teacher))).toBeNull();
-    fireEvent.change(screen.getByLabelText(t.table.filterBy.replace('{col}', t.feedback.kind)), { target: { value: 'trial' } });
+    expect(
+      screen.queryByLabelText(t.table.filterBy.replace('{col}', t.feedback.teacher)),
+    ).toBeNull();
+    fireEvent.change(screen.getByLabelText(t.table.filterBy.replace('{col}', t.feedback.kind)), {
+      target: { value: 'trial' },
+    });
     expect(onSearch).toHaveBeenLastCalledWith({ f_kind: 'trial', page: undefined });
   });
 });

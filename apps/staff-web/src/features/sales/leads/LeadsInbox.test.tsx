@@ -8,9 +8,12 @@ import { openFilters } from '@/test/open-filters';
 import { LeadsInbox } from './LeadsInbox';
 import type { LeadSearch } from './types';
 import type { LeadListItem } from '@ab/shared';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     to,
@@ -44,12 +47,12 @@ function renderInbox(
   opts: { total?: number; items?: LeadListItem[] } = {},
 ) {
   const items = opts.items ?? [ROW];
-  apiFetch.mockResolvedValue({
+  mockApi.onRead(() => ({
     items,
     total: opts.total ?? items.length,
     page: search.page,
     pageSize: 25,
-  });
+  }));
   const onSearch = vi.fn();
   render(
     <QueryClientProvider
@@ -61,7 +64,7 @@ function renderInbox(
   return { onSearch };
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
   it('lists leads under the cartouche with avatar, LTR phone, source and status chip', async () => {
@@ -74,13 +77,18 @@ describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
     expect(row.getByText('أ')).toBeTruthy(); // the one initials rule (avatarInitials): the first word's letter
     const chip = row.getByText(t.enums.leadStatus.interested_no_slot).closest('[data-tone]');
     expect(chip?.getAttribute('data-tone')).toBe('neutral');
-    expect(apiFetch).toHaveBeenCalledWith('/leads?page=1&pageSize=25&status=interested_no_slot');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/leads?page=1&pageSize=25&status=interested_no_slot',
+    });
   });
 
   it('a new lead is the admin’s turn: saffron chip with a hollow nuqta', async () => {
     renderInbox({ page: 1 }, { items: [{ ...ROW, status: 'new' }] });
     await screen.findByText('أم سهيلة');
-    const chip = within(screen.getByRole('listitem')).getByText(t.enums.leadStatus.new).closest('[data-tone]');
+    const chip = within(screen.getByRole('listitem'))
+      .getByText(t.enums.leadStatus.new)
+      .closest('[data-tone]');
     expect(chip?.getAttribute('data-tone')).toBe('act');
     expect(chip?.querySelector('[data-glyph]')?.getAttribute('data-glyph')).toBe('hollow');
   });
@@ -113,7 +121,10 @@ describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
   it('sends source and search to the API', async () => {
     renderInbox({ source: 'instagram_ad', q: '0501', page: 1 });
     await screen.findByText('أم سهيلة');
-    expect(apiFetch).toHaveBeenCalledWith('/leads?page=1&pageSize=25&source=instagram_ad&q=0501');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/leads?page=1&pageSize=25&source=instagram_ad&q=0501',
+    });
   });
 
   it('pages through server-side results', async () => {
@@ -127,7 +138,9 @@ describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
     expect(await screen.findByText(t.leads.count.replace('{n}', '10'))).toBeTruthy();
     cleanup();
     renderInbox({ status: 'new', page: 1 }, { total: 3 });
-    const filtered = t.leads.countStatus.replace('{n}', '3').replace('{status}', t.enums.leadStatus.new);
+    const filtered = t.leads.countStatus
+      .replace('{n}', '3')
+      .replace('{status}', t.enums.leadStatus.new);
     expect(await screen.findByText(filtered)).toBeTruthy();
   });
 
@@ -137,9 +150,18 @@ describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
   });
 
   it('«حجز حلقة تجريبية» opens the wizard with the lead, its phone and name (R-LEAD-06)', async () => {
-    renderInbox({ page: 1 }, { items: [ROW, { ...ROW, id: 'l2', name: 'أم جود', status: 'converted' }] });
-    const book = await screen.findByRole('link', { name: t.booking.trialFor.replace('{name}', 'أم سهيلة') });
-    expect(book.getAttribute('href')).toBe('/admin/book?leadId=l1&phone=%2B966501234567&name=%D8%A3%D9%85+%D8%B3%D9%87%D9%8A%D9%84%D8%A9');
-    expect(screen.queryByRole('link', { name: t.booking.trialFor.replace('{name}', 'أم جود') })).toBeNull();
+    renderInbox(
+      { page: 1 },
+      { items: [ROW, { ...ROW, id: 'l2', name: 'أم جود', status: 'converted' }] },
+    );
+    const book = await screen.findByRole('link', {
+      name: t.booking.trialFor.replace('{name}', 'أم سهيلة'),
+    });
+    expect(book.getAttribute('href')).toBe(
+      '/admin/book?leadId=l1&phone=%2B966501234567&name=%D8%A3%D9%85+%D8%B3%D9%87%D9%8A%D9%84%D8%A9',
+    );
+    expect(
+      screen.queryByRole('link', { name: t.booking.trialFor.replace('{name}', 'أم جود') }),
+    ).toBeNull();
   });
 });

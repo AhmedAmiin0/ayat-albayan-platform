@@ -4,12 +4,19 @@ import { ApiError, t } from '@ab/web-kit';
 import { scheduleLesson } from '@/features/sales/sales/academy.fixtures';
 import { renderWithQuery } from '@/features/sales/sales/academy.test-utils';
 import { SalesLessonDrawer } from './SalesLessonDrawer';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const granted = vi.hoisted(() => ({ confirm: true }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
-  usePermissions: () => ({ permissions: [], can: (p: string) => p === 'lessons.confirm' && granted.confirm }),
+  usePermissions: () => ({
+    permissions: [],
+    can: (p: string) => p === 'lessons.confirm' && granted.confirm,
+  }),
 }));
 
 const NOW = new Date('2026-10-12T14:00:00.000Z');
@@ -28,16 +35,26 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  apiSend.mockReset();
+  mockApi.reset('write');
 });
 
 describe('sales «تأكيد الحلقة» in the lesson drawer', () => {
   it('scheduled, not ended, with lessons.confirm: confirms, then reads «مؤكدة»', async () => {
-    apiSend.mockResolvedValue({ id: 'a1000000-0000-4000-8000-000000000009', starts_at: LESSON.starts_at, status: 'confirmed' });
+    mockApi.onWrite(() => ({
+      id: 'a1000000-0000-4000-8000-000000000009',
+      starts_at: LESSON.starts_at,
+      status: 'confirmed',
+    }));
     const drawer = open();
     expect(within(drawer).queryByText(t.lessons.sheet.readOnly)).toBeNull();
     fireEvent.click(within(drawer).getByRole('button', { name: a.confirm }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/sales/lessons/a1000000-0000-4000-8000-000000000009/confirm', undefined));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: '/sales/lessons/a1000000-0000-4000-8000-000000000009/confirm',
+        body: undefined,
+      }),
+    );
     expect(await within(drawer).findByText(a.confirmed)).toBeTruthy();
     expect(within(drawer).getByText(t.enums.lessonStatus.confirmed)).toBeTruthy();
     expect(within(drawer).queryByRole('button', { name: a.confirm })).toBeNull();
@@ -57,8 +74,8 @@ describe('sales «تأكيد الحلقة» in the lesson drawer', () => {
   it.each([
     ['lesson_ended', a.confirmEnded],
     ['invalid_transition', a.confirmInvalid],
-  ])('a %s refusal reads in the confirm\'s words', async (code, text) => {
-    apiSend.mockRejectedValue(new ApiError(409, { code }));
+  ])("a %s refusal reads in the confirm's words", async (code, text) => {
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code })));
     const drawer = open();
     fireEvent.click(within(drawer).getByRole('button', { name: a.confirm }));
     expect(await within(drawer).findByText(text)).toBeTruthy();

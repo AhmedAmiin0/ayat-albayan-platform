@@ -6,19 +6,18 @@ import { template } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { JOUD, lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { ApiError, t } from '@ab/web-kit';
 import { FeedbackRequestButton } from './FeedbackRequestButton';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const tpl = (status: TemplateStatus) => [template({ key: 'lesson_feedback_request', status })];
 
 function open(l: ReturnType<typeof lesson>, status: TemplateStatus = 'approved') {
-  apiFetch.mockResolvedValue(tpl(status));
+  mockApi.onRead(() => tpl(status));
   render(
     <QueryClientProvider client={new QueryClient()}>
       <FeedbackRequestButton lesson={l} />
@@ -35,8 +34,8 @@ const SENT = {
 
 describe('FeedbackRequestButton «أرسل طلب الرأي»', () => {
   afterEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('is not offered before the lesson took place', () => {
@@ -57,7 +56,7 @@ describe('FeedbackRequestButton «أرسل طلب الرأي»', () => {
   });
 
   it('posts the student to the lesson and then reads «اتبعت»', async () => {
-    apiSend.mockResolvedValue(SENT);
+    mockApi.onWrite(() => SENT);
     open(lesson({ id: 'l-7', status: 'completed', students: [SUHAILA] }));
     const button = await screen.findByRole('button', { name: t.feedback.sendRequest });
     await waitFor(() => expect(button).toHaveProperty('disabled', false));
@@ -66,8 +65,12 @@ describe('FeedbackRequestButton «أرسل طلب الرأي»', () => {
       'disabled',
       true,
     );
-    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-7/feedback-request', {
-      studentId: 's-1',
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/lessons/l-7/feedback-request',
+      body: {
+        studentId: 's-1',
+      },
     });
   });
 
@@ -100,7 +103,7 @@ describe('FeedbackRequestButton «أرسل طلب الرأي»', () => {
   });
 
   it('words a refusal because the template is not approved (409)', async () => {
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'template_not_approved' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'template_not_approved' })));
     open(lesson({ status: 'completed', students: [SUHAILA] }));
     const button = await screen.findByRole('button', { name: t.feedback.sendRequest });
     await waitFor(() => expect(button).toHaveProperty('disabled', false));

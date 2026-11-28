@@ -8,7 +8,7 @@ import type {
 } from '@ab/money';
 import { adminTaskCalls, startDateEditCall, usedBeforeCalls } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { apiFetch, apiSend, call } from '@ab/web-kit';
 import { moneyKeys } from '@/features/finance/keys';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
 
@@ -20,7 +20,12 @@ export type { AdminTaskView, QuoteResponse, StudentBalanceView, SubscriptionView
 export const MONEY_KEY = moneyKeys.all;
 export const PAGE_SIZE = 20;
 
-type SubscriptionsListQuery = { status?: SubscriptionStatus | 'partial' | undefined; page: number; sort?: SortSearch; filters?: FilterSearch };
+interface SubscriptionsListQuery {
+  status?: SubscriptionStatus | 'partial' | undefined;
+  page: number;
+  sort?: SortSearch;
+  filters?: FilterSearch;
+}
 
 /** GET /subscriptions: one page, filtered and (R-NFR-08) sorted server-side; default newest first. */
 export const subscriptionsQuery = (q: SubscriptionsListQuery) =>
@@ -32,7 +37,7 @@ export const subscriptionsQuery = (q: SubscriptionsListQuery) =>
       qs.set('pageSize', String(PAGE_SIZE));
       if (q.status === 'partial') qs.set('paid', 'partial');
       else if (q.status) qs.set('status', q.status);
-      return apiFetch<Page<SubscriptionView>>(`/subscriptions?${qs}`);
+      return call<Page<SubscriptionView>>({ path: `/subscriptions?${qs}` });
     },
     placeholderData: keepPreviousData,
   });
@@ -41,13 +46,14 @@ export const subscriptionsQuery = (q: SubscriptionsListQuery) =>
 export const studentSubscriptionsQuery = (studentId: string) =>
   queryOptions({
     queryKey: moneyKeys.studentSubscriptions(studentId),
-    queryFn: () => apiFetch<Page<SubscriptionView>>(`/subscriptions?studentId=${studentId}&pageSize=100`),
+    queryFn: () =>
+      call<Page<SubscriptionView>>({ path: `/subscriptions?studentId=${studentId}&pageSize=100` }),
   });
 
 export const studentBalanceQuery = (studentId: string) =>
   queryOptions({
     queryKey: moneyKeys.balance(studentId),
-    queryFn: () => apiFetch<StudentBalanceView>(`/students/${studentId}/balance`),
+    queryFn: () => call<StudentBalanceView>({ path: `/students/${studentId}/balance` }),
   });
 
 const taskCalls = adminTaskCalls({ apiFetch, apiSend });
@@ -58,7 +64,7 @@ export const openTasksQuery = queryOptions({
   queryFn: () => taskCalls.list({ open: 'true', pageSize: 50 }),
 });
 
-export type CreateSubscriptionBody = {
+export interface CreateSubscriptionBody {
   studentId: string;
   pricing: SubscriptionPricing;
   startsOn: string;
@@ -69,17 +75,17 @@ export type CreateSubscriptionBody = {
   customPrice?: number;
   /** Rule 8: the same body re-sent (a retry) carries the same id, so the API replays the first package. */
   clientRequestId?: string;
-};
+}
 
 export const quoteSubscription = (body: Pick<CreateSubscriptionBody, 'studentId' | 'pricing'>) =>
-  apiSend<QuoteResponse>('POST', '/subscriptions/quote', body);
+  call<QuoteResponse>({ method: 'POST', path: '/subscriptions/quote', body });
 
 export const createSubscription = (body: CreateSubscriptionBody) =>
-  apiSend<SubscriptionView>('POST', '/subscriptions', body);
+  call<SubscriptionView>({ method: 'POST', path: '/subscriptions', body });
 
 /** 409 has_payments, has_lessons or already_cancelled. */
 export const cancelSubscription = (id: string, body: { reason?: string }) =>
-  apiSend<SubscriptionView>('POST', `/subscriptions/${id}/cancel`, body);
+  call<SubscriptionView>({ method: 'POST', path: `/subscriptions/${id}/cancel`, body });
 
 /** Admins and assistants; 409 once a course is booked. */
 export const editUsedBefore = (id: string, lessonsUsedBefore: number) =>

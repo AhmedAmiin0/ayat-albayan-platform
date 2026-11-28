@@ -10,9 +10,13 @@ import { lessonAt } from './today/today-fixture';
 import { TodayKpis } from './today/TodayKpis';
 import { TodayLessons } from './today/TodayLessons';
 import { configWrapper } from '@ab/web-kit/testing';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async () => ({ Link: (await import('./link-mock')).Link }));
 
 const wrap = (ui: ReactNode) =>
@@ -26,10 +30,21 @@ const wrap = (ui: ReactNode) =>
 
 /** The chat row's other fields, as the shared list route reads a whole row. */
 const QUIET = {
-  last_template_key: null, last_status: 'delivered', last_media_mime: null, last_inbound_at: null,
-  lead_id: null, lead_name: null, lead_status: null, lead_source: null, guardian_id: null,
-  guardian_name: null, guardian_tz: null, teacher_id: null, teacher_name: null,
-  session_open: false, subscribed: false,
+  last_template_key: null,
+  last_status: 'delivered',
+  last_media_mime: null,
+  last_inbound_at: null,
+  lead_id: null,
+  lead_name: null,
+  lead_status: null,
+  lead_source: null,
+  guardian_id: null,
+  guardian_name: null,
+  guardian_tz: null,
+  teacher_id: null,
+  teacher_name: null,
+  session_open: false,
+  subscribed: false,
 } as const;
 
 const thread = (n: number): ThreadView => ({
@@ -49,7 +64,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
-  apiFetch.mockReset();
+  mockApi.reset('read');
 });
 
 describe('TodayKpis', () => {
@@ -60,7 +75,9 @@ describe('TodayKpis', () => {
     );
     expect(container.querySelectorAll('.animate-shimmer')).toHaveLength(4);
     rerender(<TodayKpis today={{ lessons: 5, live: 1 }} needsConfirmation={2} unpaid={0} />);
-    expect(screen.getByRole('link', { name: `${t.dashboard.home.lessonsToday} 5` }).getAttribute('href')).toBe('/admin/classrooms');
+    expect(
+      screen.getByRole('link', { name: `${t.dashboard.home.lessonsToday} 5` }).getAttribute('href'),
+    ).toBe('/admin/classrooms');
     expect(screen.getByText('2').className).toContain('text-act');
     expect(screen.getByText('0').className).not.toContain('text-act');
   });
@@ -85,7 +102,11 @@ describe('TodayLessons', () => {
   });
 
   it('owner 2026-10-18 «responsive bug in todays lesson»: a row folds by the card width, the buttons under the details', () => {
-    const { container } = wrap(<TodayLessons lessons={[lessonAt({ id: 'a', startsAt: '2026-10-05T09:50:00.000Z', student: 'سارة' })]} />);
+    const { container } = wrap(
+      <TodayLessons
+        lessons={[lessonAt({ id: 'a', startsAt: '2026-10-05T09:50:00.000Z', student: 'سارة' })]}
+      />,
+    );
     expect(container.querySelector('section')?.className).toContain('@container');
     const item = screen.getByRole('listitem');
     expect(item.className).toContain('@xl:grid-cols-[6.5rem_minmax(0,1fr)_auto]');
@@ -107,29 +128,31 @@ describe('TodayLessons', () => {
 
 describe('RecentInbox', () => {
   it('the newest five threads, each opening in the inbox, unread in bold', async () => {
-    apiFetch.mockResolvedValue({
+    mockApi.onRead(() => ({
       items: [1, 2, 3, 4, 5, 6, 7].map(thread),
       total: 7,
       page: 1,
       pageSize: 30,
-    });
+    }));
     wrap(<RecentInbox />);
-    const first = await screen.findByRole('link', { name: t.inbox.openThread.replace('{name}', 'ولي أمر 1') });
+    const first = await screen.findByRole('link', {
+      name: t.inbox.openThread.replace('{name}', 'ولي أمر 1'),
+    });
     expect(first.getAttribute('href')).toBe('/admin/inbox?page=1&phone=%2B966500000001');
     expect(screen.getAllByRole('link', { name: /ولي أمر/ })).toHaveLength(5);
     expect(screen.getByText('ولي أمر 1').className).toContain('font-bold');
   });
 
-  it('the link names our last status, since its label replaces the ticks\' own name', async () => {
+  it("the link names our last status, since its label replaces the ticks' own name", async () => {
     const ours: ThreadView = { ...thread(1), last_direction: 'outbound', last_status: 'read' };
-    apiFetch.mockResolvedValue({ items: [ours], total: 1, page: 1, pageSize: 30 });
+    mockApi.onRead(() => ({ items: [ours], total: 1, page: 1, pageSize: 30 }));
     wrap(<RecentInbox />);
     const name = `${t.inbox.openThread.replace('{name}', 'ولي أمر 1')} — ${t.enums.messageStatus.read}`;
     expect(await screen.findByRole('link', { name })).toBeTruthy();
   });
 
   it('an empty inbox says so', async () => {
-    apiFetch.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 30 });
+    mockApi.onRead(() => ({ items: [], total: 0, page: 1, pageSize: 30 }));
     wrap(<RecentInbox />);
     expect(await screen.findByText(t.dashboard.home.inboxEmpty)).toBeTruthy();
   });
@@ -137,11 +160,13 @@ describe('RecentInbox', () => {
 
 describe('QuickActions', () => {
   it('new meeting, add a student (the dialog opens here) and book a lesson', () => {
-    apiFetch.mockResolvedValue([]);
+    mockApi.onRead(() => []);
     wrap(<QuickActions />);
     const group = screen.getByRole('group', { name: t.dashboard.home.quick });
     expect(within(group).getByText(t.meetings.new)).toBeTruthy();
-    expect(within(group).getByRole('link', { name: t.dashboard.home.book }).getAttribute('href')).toBe('/admin/book');
+    expect(
+      within(group).getByRole('link', { name: t.dashboard.home.book }).getAttribute('href'),
+    ).toBe('/admin/book');
     fireEvent.click(within(group).getByRole('button', { name: t.dashboard.home.addStudent }));
     expect(screen.getByRole('dialog')).toBeTruthy();
   });

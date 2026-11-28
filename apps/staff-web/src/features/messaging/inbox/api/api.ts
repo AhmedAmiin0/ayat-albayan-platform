@@ -17,7 +17,7 @@ import {
   threadSendCalls,
 } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, env } from '@ab/web-kit';
+import { apiFetch, apiSend, env, call } from '@ab/web-kit';
 import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { inboxLive } from './live';
 import { threadListKey, threadListQuery } from './thread-list';
@@ -112,7 +112,7 @@ export const leadByPhoneQuery = (phone: string) =>
     queryKey: inboxLeadKeys.byPhone(phone),
     queryFn: async () => {
       const params = new URLSearchParams({ q: phone, page: '1', pageSize: '5' });
-      const page = await apiFetch<Page<InboxLead>>(`/leads?${params}`);
+      const page = await call<Page<InboxLead>>({ path: `/leads?${params}` });
       return page.items.find((l) => l.phone_e164 === phone) ?? null;
     },
   });

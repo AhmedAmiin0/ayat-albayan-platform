@@ -3,34 +3,52 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { conflictsOf, errorCode, lessonErrorText, overviewQuery, slotsQuery } from './api';
 import { overview } from './overview-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-afterEach(() => apiFetch.mockReset());
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+afterEach(() => mockApi.reset('read'));
 
 const FROM = new Date('2026-10-02T21:00:00.000Z');
 const TO = new Date('2026-10-09T21:00:00.000Z');
-const CONFLICT = { kind: 'teacher_busy', startsAt: '2026-10-04T14:00:00Z', endsAt: '2026-10-04T14:45:00Z' };
+const CONFLICT = {
+  kind: 'teacher_busy',
+  startsAt: '2026-10-04T14:00:00Z',
+  endsAt: '2026-10-04T14:45:00Z',
+};
 
 describe('error helpers (docs/10 §3 errors)', () => {
   it('reads the domain code of an ApiError', () => {
-    expect(errorCode(new ApiError(409, { code: 'slot_taken', message: 'slot_taken' }))).toBe('slot_taken');
+    expect(errorCode(new ApiError(409, { code: 'slot_taken', message: 'slot_taken' }))).toBe(
+      'slot_taken',
+    );
     expect(errorCode(new ApiError(400, { message: 'validation_failed' }))).toBeNull();
     expect(errorCode(new Error('network'))).toBeNull();
   });
 
   it('returns the conflicts of a 409 conflict only', () => {
-    const conflict = new ApiError(409, { code: 'conflict', message: 'conflict', conflicts: [CONFLICT] });
+    const conflict = new ApiError(409, {
+      code: 'conflict',
+      message: 'conflict',
+      conflicts: [CONFLICT],
+    });
     expect(conflictsOf(conflict)).toEqual([CONFLICT]);
     expect(conflictsOf(new ApiError(409, { code: 'invalid_transition' }))).toBeNull();
     expect(conflictsOf(new ApiError(409, { code: 'conflict' }))).toEqual([]);
   });
 
   it('words the known codes in Arabic and falls back to the generic error', () => {
-    expect(lessonErrorText(new ApiError(409, { code: 'invalid_transition' }))).toBe(t.lessons.invalidTransition);
+    expect(lessonErrorText(new ApiError(409, { code: 'invalid_transition' }))).toBe(
+      t.lessons.invalidTransition,
+    );
     expect(lessonErrorText(new ApiError(409, { code: 'slot_taken' }))).toBe(t.lessons.slotTaken);
     expect(lessonErrorText(new ApiError(409, { code: 'not_started' }))).toBe(t.lessons.notStarted);
-    expect(lessonErrorText(new ApiError(400, { code: 'no_occurrences' }))).toBe(t.lessons.error.no_occurrences);
+    expect(lessonErrorText(new ApiError(400, { code: 'no_occurrences' }))).toBe(
+      t.lessons.error.no_occurrences,
+    );
     expect(lessonErrorText(new ApiError(500, null))).toBe(t.common.error);
   });
 
@@ -53,18 +71,28 @@ describe('error helpers (docs/10 §3 errors)', () => {
 describe('query keys', () => {
   it('overviewQuery sends the UTC window under the lessons key', () => {
     const q = overviewQuery({ from: FROM, to: TO });
-    expect(q.queryKey).toEqual(['lessons', 'overview', 'from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z']);
+    expect(q.queryKey).toEqual([
+      'lessons',
+      'overview',
+      'from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
+    ]);
   });
 
   it('slotsQuery joins student ids with commas and omits an empty list', () => {
     const base = { teacherId: 't1', from: FROM, to: TO, durationMin: 45 };
-    expect(String(slotsQuery({ ...base, studentIds: ['a', 'b'] }).queryKey.at(-1))).toContain('"studentIds":"a,b"');
-    expect(String(slotsQuery({ ...base, studentIds: [] }).queryKey.at(-1))).not.toContain('studentIds');
+    expect(String(slotsQuery({ ...base, studentIds: ['a', 'b'] }).queryKey.at(-1))).toContain(
+      '"studentIds":"a,b"',
+    );
+    expect(String(slotsQuery({ ...base, studentIds: [] }).queryKey.at(-1))).not.toContain(
+      'studentIds',
+    );
   });
 
   it('slotsQuery sends excludeCourse only when a course is moving («تغيير أيام الحلقات»)', () => {
     const base = { teacherId: 't1', from: FROM, to: TO, durationMin: 45, studentIds: ['a'] };
-    expect(String(slotsQuery({ ...base, excludeCourse: 'sub-1' }).queryKey.at(-1))).toContain('"excludeCourse":"sub-1"');
+    expect(String(slotsQuery({ ...base, excludeCourse: 'sub-1' }).queryKey.at(-1))).toContain(
+      '"excludeCourse":"sub-1"',
+    );
     expect(String(slotsQuery(base).queryKey.at(-1))).not.toContain('excludeCourse');
   });
 });
@@ -73,15 +101,16 @@ describe('GET /lessons/overview through its route object', () => {
   const read = () => new QueryClient().query(overviewQuery({ from: FROM, to: TO }));
 
   it('asks the window and keeps a well-formed answer', async () => {
-    apiFetch.mockResolvedValue(overview([]));
+    mockApi.onRead(() => overview([]));
     await expect(read()).resolves.toEqual(overview([]));
-    expect(apiFetch).toHaveBeenCalledWith(
-      '/lessons/overview?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
-    );
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/lessons/overview?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
+    });
   });
 
   it('rejects an answer that is not an overview', async () => {
-    apiFetch.mockResolvedValue({ teachers: 'none' });
+    mockApi.onRead(() => ({ teachers: 'none' }));
     await expect(read()).rejects.toMatchObject({ body: { code: 'bad_response' } });
   });
 });

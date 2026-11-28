@@ -9,11 +9,12 @@ import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fix
 import { ApiError } from '@ab/web-kit';
 import { useTeacherCancel } from './use-teacher-cancel';
 import { useTeacherConfirm } from './use-teacher-confirm';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 // docs/48 web mutations: confirm is optimistic, cancel is write-through, only her lists change.
@@ -38,12 +39,12 @@ const rowOf = (client: QueryClient, key: string[]) => client.getQueryData<Lesson
 const touchedMe = (invalidate: ReturnType<typeof setup>['invalidate']) =>
   invalidate.mock.calls.some(([f]) => JSON.stringify(f?.queryKey).includes('teachers'));
 
-afterEach(() => apiSend.mockReset());
+afterEach(() => mockApi.reset('write'));
 
 describe('useTeacherConfirm (optimistic)', () => {
   it('patches both of her lists before the answer, re-reads lessons only', async () => {
     let answer: (v: unknown) => void = () => undefined;
-    apiSend.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    mockApi.onWrite(() => new Promise((resolve) => (answer = resolve)));
     const { client, invalidate, wrapper } = setup();
     const { result } = renderHook(() => useTeacherConfirm('b'), { wrapper });
     act(() => result.current.mutate());
@@ -57,7 +58,9 @@ describe('useTeacherConfirm (optimistic)', () => {
   });
 
   it('a refusal puts the lists back', async () => {
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'lesson_started', message: 'x' }));
+    mockApi.onWrite(() =>
+      Promise.reject(new ApiError(409, { code: 'lesson_started', message: 'x' })),
+    );
     const { client, wrapper } = setup();
     const { result } = renderHook(() => useTeacherConfirm('b'), { wrapper });
     act(() => result.current.mutate());
@@ -69,7 +72,7 @@ describe('useTeacherConfirm (optimistic)', () => {
 
 describe('useTeacherCancel (write-through)', () => {
   it('the answer closes the cached row; no /teachers/me refetch', async () => {
-    apiSend.mockResolvedValue(
+    mockApi.onWrite(() =>
       answered({ ...AHEAD, status: 'cancelled_by_teacher', cancel_reason: 'سفر' }),
     );
     const { client, invalidate, wrapper } = setup();
@@ -83,7 +86,9 @@ describe('useTeacherCancel (write-through)', () => {
   });
 
   it('a refusal never flashes a closed row', async () => {
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'lesson_started', message: 'x' }));
+    mockApi.onWrite(() =>
+      Promise.reject(new ApiError(409, { code: 'lesson_started', message: 'x' })),
+    );
     const { client, wrapper } = setup();
     const { result } = renderHook(() => useTeacherCancel('b'), { wrapper });
     act(() => result.current.mutate({ reason: 'سفر' }));
@@ -92,7 +97,7 @@ describe('useTeacherCancel (write-through)', () => {
   });
 
   it('an answer that is no lesson fails and patches nothing', async () => {
-    apiSend.mockResolvedValue({ id: 'b', status: 'cancelled_by_teacher', cancel_reason: 'سفر' });
+    mockApi.onWrite(() => ({ id: 'b', status: 'cancelled_by_teacher', cancel_reason: 'سفر' }));
     const { client, wrapper } = setup();
     const { result } = renderHook(() => useTeacherCancel('b'), { wrapper });
     act(() => result.current.mutate({ reason: 'سفر' }));

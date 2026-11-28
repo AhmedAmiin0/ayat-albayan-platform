@@ -6,10 +6,14 @@ import { message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { MessageLog } from '@/features/messaging/inbox/messages/components/MessageLog';
 import { emojiLabel } from './ReactionRow';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The API is a mock: nothing reaches WhatsApp.
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const base = {
   phone: PHONE,
@@ -40,14 +44,13 @@ function chat(m: typeof TEXT, reactable = true) {
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: t.inbox.reply.menu }));
 
 beforeEach(() => {
-  apiSend
-    .mockReset()
-    .mockImplementation(async (_m: string, _p: string, body: { emoji: string | null }) => ({
-      message: { ...TEXT, reactions: { theirs: null, ours: body.emoji, ours_by: 'هبة' } },
-      status: 'sent',
-      error_code: null,
-      error_text: null,
-    }));
+  mockApi.reset('write');
+  mockApi.onWrite(async ({ method: _m, path: _p, body }) => ({
+    message: { ...TEXT, reactions: { theirs: null, ours: body.emoji, ours_by: 'هبة' } },
+    status: 'sent',
+    error_code: null,
+    error_text: null,
+  }));
 });
 
 describe('the bubble menu’s emoji row', () => {
@@ -55,10 +58,16 @@ describe('the bubble menu’s emoji row', () => {
     chat(TEXT);
     openMenu();
     const row = within(screen.getByRole('group', { name: t.inbox.reactions.bar }));
-    expect(row.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['👍', '❤️', '😂', '😮', '😢', '🙏'].map(emojiLabel));
+    expect(row.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(
+      ['👍', '❤️', '😂', '😮', '😢', '🙏'].map(emojiLabel),
+    );
     fireEvent.click(row.getByRole('button', { name: emojiLabel('❤️') }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
-    expect(apiSend).toHaveBeenCalledWith('PUT', PATH, { emoji: '❤️', clientRequestId: expect.any(String) });
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PUT',
+      path: PATH,
+      body: { emoji: '❤️', clientRequestId: expect.any(String) },
+    });
     expect(screen.queryByRole('group', { name: t.inbox.reactions.bar })).toBeNull();
   });
 
@@ -68,7 +77,13 @@ describe('the bubble menu’s emoji row', () => {
     const ours = screen.getByRole('button', { name: emojiLabel('👍') });
     expect(ours.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(ours);
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', PATH, { emoji: null, clientRequestId: expect.any(String) }));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'PUT',
+        path: PATH,
+        body: { emoji: null, clientRequestId: expect.any(String) },
+      }),
+    );
   });
 
   it('no row on a line that cannot react (the CRM line)', () => {
@@ -78,7 +93,7 @@ describe('the bubble menu’s emoji row', () => {
   });
 
   it('a refused reaction says so', async () => {
-    apiSend.mockRejectedValue(new Error('offline'));
+    mockApi.onWrite(() => Promise.reject(new Error('offline')));
     chat(TEXT);
     openMenu();
     fireEvent.click(screen.getByRole('button', { name: emojiLabel('😂') }));

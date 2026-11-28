@@ -5,9 +5,12 @@ import { t } from '@ab/web-kit';
 import { openFilters } from '@/test/open-filters';
 import type { ListUrlState } from '@/lib/list/list-url';
 import { JobApplicantsList } from './JobApplicantsList';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const ROW = {
   id: 'a1',
@@ -24,7 +27,7 @@ const ROW = {
 };
 
 function renderList(search: ListUrlState, total = 1) {
-  apiFetch.mockResolvedValue({ items: total ? [ROW] : [], total, page: search.page, pageSize: 25 });
+  mockApi.onRead(() => ({ items: total ? [ROW] : [], total, page: search.page, pageSize: 25 }));
   const onSearch = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -37,27 +40,38 @@ function renderList(search: ListUrlState, total = 1) {
 const label = (col: string) => t.table.filterBy.replace('{col}', col);
 const EMPTY: ListUrlState = { page: 2, sort: {}, filters: {} };
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('JobApplicantsList sort + column filters (R-LEAD-04, R-NFR-08)', () => {
   it('sends the sort and filters with the page', () => {
     renderList({ page: 2, sort: { sort: 'created_at' }, filters: { cv: 'yes', status: 'new' } });
-    expect(apiFetch).toHaveBeenCalledWith('/job-applicants?status=new&page=2&pageSize=25&sort=created_at&cv=yes');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/job-applicants?status=new&page=2&pageSize=25&sort=created_at&cv=yes',
+    });
   });
 
   it('every column sorts; a header click goes back to page 1', async () => {
     const onSearch = renderList(EMPTY);
     await screen.findByText('أ. منى');
-    expect(screen.getAllByRole('columnheader').filter((th) => th.hasAttribute('aria-sort'))).toHaveLength(7);
+    expect(
+      screen.getAllByRole('columnheader').filter((th) => th.hasAttribute('aria-sort')),
+    ).toHaveLength(7);
     fireEvent.click(screen.getByRole('button', { name: t.jobApplicants.createdAt }));
-    expect(onSearch).toHaveBeenCalledWith({ page: 1, sort: { sort: 'created_at', dir: 'asc' }, filters: {} });
+    expect(onSearch).toHaveBeenCalledWith({
+      page: 1,
+      sort: { sort: 'created_at', dir: 'asc' },
+      filters: {},
+    });
   });
 
   it('link columns filter by «attached / missing»', async () => {
     const onSearch = renderList(EMPTY);
     await screen.findByText('أ. منى');
     openFilters();
-    fireEvent.change(screen.getByRole('combobox', { name: label(t.jobApplicants.recitation) }), { target: { value: 'no' } });
+    fireEvent.change(screen.getByRole('combobox', { name: label(t.jobApplicants.recitation) }), {
+      target: { value: 'no' },
+    });
     expect(onSearch).toHaveBeenCalledWith({ page: 1, sort: {}, filters: { recitation: 'no' } });
     expect(screen.getAllByRole('option', { name: t.jobApplicants.present })).toHaveLength(2);
   });

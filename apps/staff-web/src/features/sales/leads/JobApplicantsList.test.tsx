@@ -4,9 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { JobApplicantsList } from './JobApplicantsList';
 import type { JobApplicantView } from '@ab/shared';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const row = (over: Partial<JobApplicantView>): JobApplicantView => ({
   id: 'a1',
@@ -26,7 +29,7 @@ const row = (over: Partial<JobApplicantView>): JobApplicantView => ({
 const noRetry = { defaultOptions: { queries: { retry: false } } };
 
 function renderList(items: unknown[]) {
-  apiFetch.mockResolvedValue({ items, total: items.length, page: 1, pageSize: 25 });
+  mockApi.onRead(() => ({ items, total: items.length, page: 1, pageSize: 25 }));
   render(
     <QueryClientProvider client={new QueryClient(noRetry)}>
       <JobApplicantsList search={{ page: 1, sort: {}, filters: {} }} onSearch={vi.fn()} />
@@ -34,7 +37,7 @@ function renderList(items: unknown[]) {
   );
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('JobApplicantsList (R-LEAD-04)', () => {
   it('lists applicants with status label and CV link', async () => {
@@ -44,12 +47,17 @@ describe('JobApplicantsList (R-LEAD-04)', () => {
     expect(screen.getByText(t.jobApplicants.count.replace('{n}', '1'))).toBeTruthy();
     expect(screen.getByText('+20 10 0123 4567').getAttribute('dir')).toBe('ltr');
     // A new applicant is not the admin's turn: neutral, never saffron (docs/07 §6).
-    const chip = within(screen.getByRole('table')).getByText(t.enums.jobApplicantStatus.new).closest('[data-tone]');
+    const chip = within(screen.getByRole('table'))
+      .getByText(t.enums.jobApplicantStatus.new)
+      .closest('[data-tone]');
     expect(chip?.getAttribute('data-tone')).toBe('neutral');
     expect(screen.getByRole('link', { name: t.jobApplicants.cv }).getAttribute('href')).toBe(
       'https://example.com/cv.pdf',
     );
-    expect(apiFetch).toHaveBeenCalledWith('/job-applicants?page=1&pageSize=25');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/job-applicants?page=1&pageSize=25',
+    });
   });
 
   // The answer is parsed strictly (docs/62 Decisions): a status outside the pipeline is refused.

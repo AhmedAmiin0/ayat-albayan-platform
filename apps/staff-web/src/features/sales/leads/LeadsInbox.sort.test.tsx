@@ -7,9 +7,12 @@ import { t } from '@ab/web-kit';
 import { openFilters } from '@/test/open-filters';
 import { LeadsInbox } from './LeadsInbox';
 import type { LeadSearch } from './types';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
 }));
@@ -27,8 +30,10 @@ const ROW = leadListItem({
 const SARA = { id: '22222222-2222-4222-8222-222222222222', name: 'سارة', open_leads: 0 };
 
 function renderInbox(search: LeadSearch) {
-  apiFetch.mockImplementation((path: string) =>
-    Promise.resolve(path.startsWith('/sales/people') ? [SARA] : { items: [ROW], total: 1, page: 1, pageSize: 25 }),
+  mockApi.onRead(({ path }) =>
+    Promise.resolve(
+      path.startsWith('/sales/people') ? [SARA] : { items: [ROW], total: 1, page: 1, pageSize: 25 },
+    ),
   );
   const onSearch = vi.fn();
   render(
@@ -41,13 +46,16 @@ function renderInbox(search: LeadSearch) {
   return onSearch;
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('LeadsInbox order + assignee filter (R-NFR-08, R-LEAD-05)', () => {
   it('sends sort, dir and assignee to GET /leads', async () => {
     renderInbox({ page: 2, sort: 'created_at', dir: 'desc', assignee: 'none' });
     await screen.findByText('أم سهيلة');
-    expect(apiFetch).toHaveBeenCalledWith('/leads?page=2&pageSize=25&assignee=none&sort=created_at&dir=desc');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/leads?page=2&pageSize=25&assignee=none&sort=created_at&dir=desc',
+    });
   });
 
   it('«الترتيب» picks an order on page 1, and back to the default clears it', async () => {
@@ -57,7 +65,12 @@ describe('LeadsInbox order + assignee filter (R-NFR-08, R-LEAD-05)', () => {
     const order = screen.getByRole('combobox', { name: t.leads.sortBy });
     expect((order as HTMLSelectElement).value).toBe('name');
     fireEvent.change(order, { target: { value: 'created_at:desc' } });
-    expect(onSearch).toHaveBeenLastCalledWith({ page: 1, status: 'new', sort: 'created_at', dir: 'desc' });
+    expect(onSearch).toHaveBeenLastCalledWith({
+      page: 1,
+      status: 'new',
+      sort: 'created_at',
+      dir: 'desc',
+    });
     fireEvent.change(order, { target: { value: '' } });
     expect(onSearch).toHaveBeenLastCalledWith({ page: 1, status: 'new' });
   });

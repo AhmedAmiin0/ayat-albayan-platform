@@ -5,10 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { t } from '@ab/web-kit';
 import { LinesCard } from '@/features/messaging/messaging/lines/LinesCard/LinesCard';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 const lang = vi.hoisted(() => ({ en: false }));
 vi.mock('@ab/web-kit/lib/i18n/i18n', async (orig) => {
   const real = await orig<{ t: object }>();
@@ -21,7 +24,11 @@ vi.mock('@ab/web-kit/lib/i18n/i18n', async (orig) => {
 });
 
 const s = t.templates.settings.lines;
-const app = (id: string | null, uri: string | null = null) => ({ id, name: `app-${id ?? 'x'}`, override_callback_uri: uri });
+const app = (id: string | null, uri: string | null = null) => ({
+  id,
+  name: `app-${id ?? 'x'}`,
+  override_callback_uri: uri,
+});
 const view = (patch: Partial<LineCheckView> = {}): LineCheckView => ({
   line: 'notifications',
   configured: true,
@@ -50,33 +57,40 @@ const row = (line: 'notifications' | 'chat') => {
 const toneOf = (el: HTMLElement) => el.closest('[data-tone]')?.getAttribute('data-tone');
 
 async function checkWith(result: LineCheckView[]) {
-  apiSend.mockResolvedValue(result);
+  mockApi.onWrite(() => result);
   renderWithClient(<LinesCard />);
   fireEvent.click(screen.getByRole('button', { name: s.check }));
   await screen.findAllByText(new RegExp(s.checkedAt.replace('{time}', '')));
 }
 
 afterEach(() => {
-  apiSend.mockReset();
-  apiFetch.mockReset();
+  mockApi.reset('write');
+  mockApi.reset('read');
   lang.en = false;
 });
 
 describe('LinesCard (docs/12 §13.9–13.10, R-MSG-05)', () => {
   it('at rest: two rows, «not checked», no request, no role=status or role=alert', () => {
     renderWithClient(<LinesCard />);
-    expect(screen.getAllByTestId('line-row').map((r) => r.getAttribute('data-line'))).toEqual(['notifications', 'chat']);
+    expect(screen.getAllByTestId('line-row').map((r) => r.getAttribute('data-line'))).toEqual([
+      'notifications',
+      'chat',
+    ]);
     expect(screen.getByText(s.notChecked)).toBeTruthy();
     expect(row('chat').getByText(t.enums.waLine.chat)).toBeTruthy();
-    expect(apiSend).not.toHaveBeenCalled();
-    expect(apiFetch).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
+    expect(mockApi.reads()).toHaveLength(0);
     expect(screen.queryAllByRole('status')).toHaveLength(0);
     expect(screen.queryAllByRole('alert')).toHaveLength(0);
   });
 
   it('a check posts once and shows the facts: number in an LTR island, raw Graph words with tones', async () => {
     await checkWith([view(), view({ line: 'chat', configured: false, ...NULLS })]);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/messaging/lines/check', undefined);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/messaging/lines/check',
+      body: undefined,
+    });
     const n = row('notifications');
     expect(n.getByText('+1 555-000-1111').closest('bdi')?.getAttribute('dir')).toBe('ltr');
     expect(n.getByText('2222').closest('bdi')?.getAttribute('dir')).toBe('ltr');
@@ -91,7 +105,10 @@ describe('LinesCard (docs/12 §13.9–13.10, R-MSG-05)', () => {
   });
 
   it('webhook states: none and other app are act, unverified is neutral with the apps listed', async () => {
-    await checkWith([view({ subscribed_apps: [], status: 'FLAGGED' }), view({ line: 'chat', subscribed_apps: [app('crm')] })]);
+    await checkWith([
+      view({ subscribed_apps: [], status: 'FLAGGED' }),
+      view({ line: 'chat', subscribed_apps: [app('crm')] }),
+    ]);
     expect(toneOf(row('notifications').getByText(s.notSubscribed))).toBe('act');
     expect(toneOf(row('notifications').getByText('FLAGGED'))).toBe('act');
     expect(toneOf(row('chat').getByText(s.webhookOtherApp))).toBe('act');
@@ -99,7 +116,10 @@ describe('LinesCard (docs/12 §13.9–13.10, R-MSG-05)', () => {
 
   it('an app the server cannot verify, with an override callback URL in an LTR island', async () => {
     const uri = 'https://crm.example.com/hook';
-    await checkWith([view({ app_id: null, subscribed_apps: [app('crm', uri)] }), view({ line: 'chat', subscribed_apps: null })]);
+    await checkWith([
+      view({ app_id: null, subscribed_apps: [app('crm', uri)] }),
+      view({ line: 'chat', subscribed_apps: null }),
+    ]);
     const n = row('notifications');
     expect(toneOf(n.getByText(s.webhookUnverified))).toBe('neutral');
     expect(n.getByText('app-crm · crm').closest('bdi')?.getAttribute('dir')).toBe('ltr');
@@ -112,11 +132,13 @@ describe('LinesCard (docs/12 §13.9–13.10, R-MSG-05)', () => {
     const errors = [{ step: 'phone' as const, code: 4242, message: 'Invalid OAuth access token' }];
     await checkWith([view({ errors, status: null, quality_rating: null }), view({ line: 'chat' })]);
     const item = row('notifications').getByText('Invalid OAuth access token').closest('li');
-    expect(item?.textContent).toBe(`${s.callFailed.replace('{message}', 'Invalid OAuth access token')}(4242)`);
+    expect(item?.textContent).toBe(
+      `${s.callFailed.replace('{message}', 'Invalid OAuth access token')}(4242)`,
+    );
   });
 
   it('a rejected check shows a Toast and no role=alert', async () => {
-    apiSend.mockRejectedValue(new Error('boom'));
+    mockApi.onWrite(() => Promise.reject(new Error('boom')));
     renderWithClient(<LinesCard />);
     fireEvent.click(screen.getByRole('button', { name: s.check }));
     expect((await screen.findByRole('status')).textContent).toContain(s.checkFailed);

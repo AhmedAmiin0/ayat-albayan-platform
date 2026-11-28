@@ -4,12 +4,13 @@ import { expect, it, vi } from 'vitest';
 import { PAYOUT } from '@/features/finance/subscriptions/money-fixture';
 import { t } from '@ab/web-kit';
 import { PayoutsPage } from '@/features/finance/payouts/list/PayoutsPage/PayoutsPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const downloadCsv = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@/features/reporting/exports/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -20,7 +21,7 @@ vi.mock('@tanstack/react-router', async () => ({
 }));
 
 it("the month's CSV comes from the payouts export route", async () => {
-  apiFetch.mockResolvedValue([PAYOUT]);
+  mockApi.onRead(() => [PAYOUT]);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <PayoutsPage month="2026-09" onMonth={vi.fn()} />
@@ -34,5 +35,8 @@ it("the month's CSV comes from the payouts export route", async () => {
   await waitFor(() => {
     expect(downloadCsv).toHaveBeenCalledWith({ kind: 'payouts', params: { month: '2026-09' } });
   });
-  expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/exports/'));
+  expect(mockApi.reads()).not.toContainEqual({
+    method: 'GET',
+    path: expect.stringContaining('/exports/'),
+  });
 });
