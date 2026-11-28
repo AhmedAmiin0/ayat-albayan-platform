@@ -1,13 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { ApiError, t } from '@ab/web-kit';
 import { clearDraft } from '@/features/messaging/inbox/composer/lib/draft-store';
 import { message, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { TextComposer } from './TextComposer';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: vi.fn(), apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  apiFetch: vi.fn(),
+  apiSend,
+}));
 
 const OTHER = '+966507654321';
 const client = new QueryClient({
@@ -23,8 +28,9 @@ const box = () =>
   screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
 const type = (text: string) => fireEvent.change(box(), { target: { value: text } });
 const send = () => fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.send }));
+const sentBody = z.object({ clientRequestId: z.string() });
 const requestIdOf = (call: number): unknown =>
-  (apiSend.mock.calls[call]?.[2] as { clientRequestId: string }).clientRequestId;
+  sentBody.parse(apiSend.mock.calls[call]?.[2]).clientRequestId;
 
 afterEach(() => {
   apiSend.mockReset();

@@ -21,7 +21,10 @@ export const inboxLive = createInboxLive();
 
 /** Re-renders on a connect / drop, so the queries' refetchInterval functions are read again. */
 export function useInboxLive(): boolean {
-  return useSyncExternalStore(inboxLive.subscribe, inboxLive.isLive);
+  return useSyncExternalStore(
+    (onChange) => inboxLive.subscribe(onChange),
+    () => inboxLive.isLive(),
+  );
 }
 
 /** The open chat: its events re-read it only while this window has focus (a read marks it read). */
@@ -69,7 +72,7 @@ export function useInboxRealtime(enabled: boolean): void {
         // above still run and land as the server sent them.
         rows: (phone, rows) => patchLiveCaches(client, phone, rows),
       });
-    const session = createLiveSession(open, inboxLive.resync);
+    const session = createLiveSession(open, () => inboxLive.resync());
     const shown = () =>
       document.visibilityState === 'hidden'
         ? session.pause(INBOX_HIDDEN_LEAVE_MS)

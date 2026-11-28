@@ -42,7 +42,7 @@ function renderLine(
       <SalesFamilyLine phone={PHONE} people={people} lessons={lessons} />
     </p>,
   );
-  return () => screen.getByTestId('line').textContent ?? '';
+  return () => screen.getByTestId('line').textContent;
 }
 
 describe('SalesFamilyLine: which children a sales chat is about (W3)', () => {

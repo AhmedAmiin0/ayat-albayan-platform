@@ -39,7 +39,7 @@ describe('MessageLog day separators (W10)', () => {
   it('fill shell: «أمس» then «اليوم», each before its day', () => {
     render(<MessageLog {...base} messages={[Y, T1, T2]} fill="shell" />);
     const rows = [...screen.getByRole('log').querySelectorAll('ol > li')].map(
-      (li) => li.textContent ?? '',
+      (li) => li.textContent,
     );
     expect(rows[0]).toBe(t.inbox.dayYesterday);
     expect(rows[1]).toContain('من الأمس');

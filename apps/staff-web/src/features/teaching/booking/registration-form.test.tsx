@@ -91,7 +91,7 @@ describe('registration form wording', () => {
       'النوع',
       'كيف عرفت عنا؟',
     ];
-    const text = document.body.textContent ?? '';
+    const text = document.body.textContent;
     const at = order.map((x) => text.indexOf(x));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
