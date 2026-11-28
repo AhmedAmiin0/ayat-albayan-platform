@@ -31,7 +31,7 @@ test('a read assertion asks for the path, a send one for method, path and body',
     "import type { ApiClient } from '../../../core/http';\n" +
       'const apiFetch = vi.fn(async () => 1);\n' +
       'const client: ApiClient = { apiFetch, apiSend: vi.fn() };\n' +
-      "const { apiFetch: f } = { apiFetch };\n" +
+      'const { apiFetch: f } = { apiFetch };\n' +
       "expect(apiFetch).toHaveBeenCalledWith('/a');\n",
   );
   assert.equal(out.text.includes('apiFetch'), true);

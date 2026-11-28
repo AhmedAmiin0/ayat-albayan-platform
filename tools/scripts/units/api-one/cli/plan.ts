@@ -1,4 +1,5 @@
 import { excludedWhy } from '../../components/cli/discover.ts';
+import { rewriteClientTests } from '../client-tests/client-test-file.ts';
 import { rewriteFactories } from '../factories/factory-file.ts';
 import { rewriteMocks } from '../mocks/mock-file.ts';
 import { rewriteSource } from '../source/source-file.ts';
@@ -18,6 +19,12 @@ const isFactoryFile = ({ path, text }: SourceFile): boolean =>
 const factoriesOf = (file: SourceFile) =>
   isFactoryFile(file) ? rewriteFactories(file.path, file.text) : { text: file.text, found: [] };
 
+const isClientTest = ({ path, text }: SourceFile): boolean =>
+  FACTORY_SCOPE.test(path) && TEST.test(path) && CLIENT.test(text);
+
+const clientTestsOf = (file: SourceFile) =>
+  isClientTest(file) ? rewriteClientTests(file.path, file.text) : { text: file.text, found: [] };
+
 /** The files the codemod reads: client code in apps (not the api) and packages. */
 export const inScope = (path: string): boolean => SCOPE.test(path) && !path.endsWith('.d.ts');
 
@@ -27,13 +34,14 @@ const rowsOf = (path: string, kind: RowKind, found: readonly Found[]): Row[] =>
 function planFile({ path, text }: SourceFile): { rows: Row[]; text: string } {
   const factories = factoriesOf({ path, text });
   const source = rewriteSource(path, factories.text);
+  const clients = clientTestsOf({ path, text: source.text });
   const mocks = TEST.test(path)
-    ? rewriteMocks(path, source.text)
-    : { text: source.text, found: [] };
+    ? rewriteMocks(path, clients.text)
+    : { text: clients.text, found: [] };
   return {
     rows: [
       ...rowsOf(path, 'call', [...factories.found, ...source.found]),
-      ...rowsOf(path, 'test', mocks.found),
+      ...rowsOf(path, 'test', [...clients.found, ...mocks.found]),
     ],
     text: mocks.text,
   };

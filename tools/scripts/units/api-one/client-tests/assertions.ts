@@ -1,0 +1,35 @@
+import type ts from 'typescript';
+import type { TextEdit } from '../../components/model/model.types.ts';
+
+const field = (key: string, arg: ts.Expression): string =>
+  arg.getText() === key ? key : `${key}: ${arg.getText()}`;
+
+const isBody = (arg: ts.Expression | undefined): arg is ts.Expression =>
+  arg !== undefined && arg.getText() !== 'undefined';
+
+/** The fields each pair function's arguments name, in its own argument order. */
+const KEYS: Record<string, readonly string[]> = {
+  apiFetch: ['path'],
+  apiSend: ['method', 'path', 'body'],
+};
+
+/** A pair assertion's arguments as the one request it matches; an undefined body is left out. */
+function matchText(name: string, args: readonly ts.Expression[]): string {
+  const keys = KEYS[name] ?? [];
+  const fields = args.flatMap((arg, i) => {
+    const key = keys[i] ?? '';
+    return key === 'body' && !isBody(arg) ? [] : [field(key, arg)];
+  });
+  return `expect.objectContaining({ ${fields.join(', ')} })`;
+}
+
+/** `expect(apiSend).toHaveBeenCalledWith(m, p, b)` → `expect(request)…(objectContaining)`. */
+export function assertEdits(id: ts.Identifier, call: ts.CallExpression): TextEdit[] {
+  const args = [...call.arguments];
+  const start = args[0]?.getStart() ?? call.getEnd();
+  const end = args.at(-1)?.getEnd() ?? call.getEnd();
+  return [
+    { start: id.getStart(), end: id.getEnd(), value: 'request' },
+    { start, end, value: matchText(id.text, args) },
+  ];
+}
