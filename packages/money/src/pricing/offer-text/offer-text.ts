@@ -1,9 +1,9 @@
 // The calculator's WhatsApp offer text (docs/08 §3); labels come from ar.json `ar.pricing`.
 import { counted, type PluralForm } from '@ab/core';
-import type { PackageId } from './catalog';
-import type { CurrencyIso } from './currency';
-import { amountWithSign } from './money-text';
-import type { Quote } from './quote';
+import type { PackageId } from '../catalog';
+import type { CurrencyIso } from '../currency';
+import { amountWithSign } from '../money-text';
+import type { Quote } from '../quote';
 
 export interface OfferLabels {
   waIntro: string;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { namedBulk, offerLabels } from './labels.fixture';
-import { namesItsSessions, offerText, packageLine } from './offer-text';
-import { quote } from './quote';
+import { namedBulk, offerLabels } from '../../labels.fixture';
+import { namesItsSessions, offerText, packageLine } from '../offer-text';
+import { quote } from '../../quote';
 
-const NBSP = ' ';
+const NBSP = '\u00A0';
 const base = { duration: 30, country: 'SA', students: 1, discount: 0 } as const;
 const named = { ...offerLabels, packages: namedBulk.packages };
 
