@@ -401,11 +401,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/api/live/live.ts": {
-    "typescript/unbound-method": {
-      "count": 3
-    }
-  },
   "src/features/messaging/inbox/api/thread-delta.ts": {
     "ab/no-untyped-api-calls": {
       "count": 1
@@ -465,11 +460,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/composer/components/TextComposer.draft.test.tsx": {
-    "no-unsafe-optional-chaining": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/composer/components/TextComposer.failed.test.tsx": {
     "no-unsafe-optional-chaining": {
       "count": 1
@@ -503,9 +493,6 @@
   },
   "src/features/messaging/inbox/lead/FollowUpLine.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -636,11 +623,6 @@
       "count": 2
     }
   },
-  "src/features/messaging/inbox/messages/components/MessageLog/tests/days.test.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/messages/components/MessageMedia/MessageMedia.tsx": {
     "complexity": {
       "count": 1
@@ -667,11 +649,6 @@
   },
   "src/features/messaging/inbox/messages/lib/day-groups/day-groups.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/messages/lib/day-groups/tests/day-groups.test.ts": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -703,11 +680,6 @@
   },
   "src/features/messaging/inbox/messages/reply-actions/RescheduleLessonDrawer.tsx": {
     "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/sales/SalesFamilyLine.test.tsx": {
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -796,11 +768,6 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/saved-replies/hooks/use-reply-dialogs.tsx": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -931,9 +898,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -1100,9 +1064,6 @@
   },
   "src/features/messaging/numbers/card/NumberTemplateSync.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    },
-    "ab/no-if-chains": {
       "count": 1
     }
   },
@@ -2402,11 +2363,6 @@
       "count": 2
     }
   },
-  "src/features/teaching/booking/registration-form.test.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/steps/package/PackageStep.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -2891,14 +2847,8 @@
     }
   },
   "src/features/teaching/schedule/overview.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/features/teaching/schedule/reschedule/CancelForm.tsx": {
