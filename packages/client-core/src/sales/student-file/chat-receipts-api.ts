@@ -1,5 +1,5 @@
 import { salesChatReceiptRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesChatReceiptCalls } from './chat-receipts-api.types';
 
 /** The receipt files a student's family sent in its chat, on one api client. */

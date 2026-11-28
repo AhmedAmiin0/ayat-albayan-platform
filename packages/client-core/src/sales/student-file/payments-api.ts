@@ -1,5 +1,5 @@
 import { salesPaymentRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesPaymentCalls } from './payments-api.types';
 
 /** Her bank transfer from a sales chat and its receipt files, on one api client. */

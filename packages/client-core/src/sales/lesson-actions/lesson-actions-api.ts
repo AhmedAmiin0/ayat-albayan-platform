@@ -1,5 +1,5 @@
 import { salesLessonActionRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesLessonActionCalls } from './lesson-actions-api.types';
 
 /** A salesperson's move, cancel, confirm and correct of one lesson, on one api client. */

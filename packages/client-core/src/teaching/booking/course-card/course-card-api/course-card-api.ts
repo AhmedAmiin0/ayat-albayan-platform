@@ -1,5 +1,5 @@
 import { courseCardRoutes as routes } from '@ab/shared';
-import { type Call } from '../../../../core/http';
+import type { Call } from '../../../../core/http';
 import type { CourseCardCalls } from './course-card-api.types';
 
 const CARD_ROUTE = { admin: routes.card, sales: routes.salesCard };

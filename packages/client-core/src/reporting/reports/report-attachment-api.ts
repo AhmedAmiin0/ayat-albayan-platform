@@ -1,5 +1,5 @@
 import { reportAttachmentRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { ReportAttachmentCalls } from './report-attachment-api.types';
 
 /** A report's files on one api client (docs/11 §4 R7–R10); answers parsed. */

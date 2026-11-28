@@ -1,5 +1,5 @@
 import { salesTrialDateRoutes, trialDateRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { TrialDateCalls } from './trial-date-api.types';
 
 /** The admin's trial dates of any student; answers parsed strictly. */

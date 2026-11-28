@@ -1,5 +1,5 @@
 import { templateCatalogRoutes, templateEditRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { AdminTemplateCalls } from './templates-api';
 
 /** The template registry for any reader, and a template manager's catalog and edits. */

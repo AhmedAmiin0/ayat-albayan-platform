@@ -1,5 +1,5 @@
 import { channelSalesMessageRoutes, channelSalesRoutes, channelPresenceRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ChannelCalls, ChannelWriteCalls } from './channel-calls.types';
 
 /** The assistant's chat while holding its seat; answers parsed strictly. */

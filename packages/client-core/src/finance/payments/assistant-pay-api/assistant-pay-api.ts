@@ -1,5 +1,5 @@
 import { assistantPayRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { AssistantPayCalls } from './assistant-pay-api.types';
 
 /** An admin's view of the assistants' terms, commission ledger and attribution. */

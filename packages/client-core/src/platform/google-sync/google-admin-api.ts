@@ -1,5 +1,5 @@
 import { googleAdminRoutes } from '@ab/catalog';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { GoogleAdminCalls } from './google-admin-api.types';
 
 /** The Google sync connection, settings and log of the admin, on one api client. */

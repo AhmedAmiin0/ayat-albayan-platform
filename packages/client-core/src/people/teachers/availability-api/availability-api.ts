@@ -1,5 +1,5 @@
 import { availabilityRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { AvailabilityCalls } from './availability-api.types';
 
 /** A teacher's weekly grid and time-off (R-TCH-02) on one api client, paths from routes. */

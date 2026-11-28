@@ -1,5 +1,5 @@
 import { paymentRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { PaymentCalls } from './payments-api.types';
 
 /** Payments and their receipts, admin side, on one api client. */

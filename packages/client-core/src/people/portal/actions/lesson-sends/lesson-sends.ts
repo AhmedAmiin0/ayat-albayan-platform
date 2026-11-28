@@ -1,6 +1,6 @@
 import { routePath } from '@ab/core';
 import { portalLessonRoutes, type PortalSlots } from '@ab/shared';
-import { type Call } from '../../../../core/http';
+import type { Call } from '../../../../core/http';
 import { pathKey } from '../../../../core/keys';
 import type { PortalRead } from '../../portal-api';
 import type { FamilyLessonInput, FamilySlotsInput, PortalLessonSends } from './lesson-sends.types';

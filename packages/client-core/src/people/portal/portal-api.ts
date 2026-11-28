@@ -12,7 +12,7 @@ import {
   type PortalReports,
   type ReportPageView,
 } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import { listKey, pathKey } from '../../core/keys';
 import { portalUnreadPath } from '../../messaging/channels';
 

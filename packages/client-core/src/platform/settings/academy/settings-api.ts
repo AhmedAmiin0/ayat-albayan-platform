@@ -1,5 +1,5 @@
 import { settingsRoutes } from '@ab/settings';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { SettingsCalls } from './settings-api.types';
 
 /** The academy settings (admin), on one api client; a write changes only the fields sent. */

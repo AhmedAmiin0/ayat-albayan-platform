@@ -1,5 +1,5 @@
 import { googleMapRoutes } from '@ab/catalog';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { GoogleMapCalls } from './google-map-api.types';
 
 /** The teacher calendar and student folder mappings of the admin, on one api client. */

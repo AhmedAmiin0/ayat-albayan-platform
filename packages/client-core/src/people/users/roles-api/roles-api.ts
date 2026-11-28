@@ -1,5 +1,5 @@
 import { roleRoutes } from '@ab/catalog';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { RoleCalls } from './roles-api.types';
 
 /** Roles and staff role assignment on one api client, paths and answers from roleRoutes. */

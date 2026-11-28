@@ -1,5 +1,5 @@
 import { paymentLinkRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { PaymentLinkCalls } from './payment-links-api.types';
 
 /** The staff payment links (docs/30) on one api client; paths and answers from the routes. */

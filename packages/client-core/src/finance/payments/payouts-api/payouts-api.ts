@@ -1,5 +1,5 @@
 import { payoutRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { PayoutCalls } from './payouts-api.types';
 
 /** An admin's month of teacher payouts and its moves. */

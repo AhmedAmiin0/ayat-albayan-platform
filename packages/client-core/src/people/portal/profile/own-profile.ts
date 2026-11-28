@@ -1,5 +1,5 @@
 import { accountRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { OwnProfileRead } from './own-profile.types';
 
 /** The key /me/profile is read under (the apps' kits use the same one). */

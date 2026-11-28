@@ -1,5 +1,5 @@
 import { translationRoutes } from '@ab/i18n';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { TranslationCalls } from './translations-api.types';
 
 /** The admin translations editor, on one api client. */

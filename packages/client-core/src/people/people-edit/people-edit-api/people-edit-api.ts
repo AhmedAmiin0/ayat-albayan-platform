@@ -1,5 +1,5 @@
 import { peopleEditRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { PeopleEditCalls } from './people-edit-api.types';
 
 /** The /people edits, moves and switches (R-STU-02, R-STU-04), paths from routes. */

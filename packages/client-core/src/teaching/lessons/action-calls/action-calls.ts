@@ -1,5 +1,5 @@
 import { lessonActionRoutes as routes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { LessonActionCalls } from './action-calls.types';
 
 /** Confirm, outcome, cancel and correction of one lesson; answers parsed strictly. */

@@ -1,5 +1,5 @@
 import { jobApplicantRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { JobApplicantCalls } from './job-applicants-api.types';
 
 /** The job applicants' calls on one api client (R-LEAD-04). */

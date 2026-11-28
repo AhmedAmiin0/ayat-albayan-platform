@@ -1,5 +1,5 @@
 import { chatListRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ChatListCalls } from './chat-lists-api.types';
 
 /** The shared chat lists' calls on one api client (docs/22 §3); answers parsed strictly. */

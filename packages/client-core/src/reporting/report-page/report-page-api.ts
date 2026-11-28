@@ -1,5 +1,5 @@
 import { reportPageRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { ReportPageCalls } from './report-page-api.types';
 
 /** A report's live page for a signed-in reader, by the link's public id or the report's uuid. */

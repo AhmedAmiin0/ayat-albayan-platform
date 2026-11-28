@@ -1,5 +1,5 @@
 import { courseStopRoutes as routes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { CourseStopCalls } from './course-stop-api.types';
 
 /** The stop sheet's preview and the stop on one api client; answers parsed strictly. */

@@ -1,5 +1,5 @@
 import { accountRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { AccountCalls } from './account-api.types';
 
 /** The signed-in caller's own login on one api client; answers parsed strictly. */

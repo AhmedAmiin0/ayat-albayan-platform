@@ -1,7 +1,7 @@
 import { accountRoutes } from '@ab/shared';
 import { LOCALES, type Locale } from '@ab/core';
 import { z } from 'zod';
-import { type Call } from '../http';
+import type { Call } from '../http';
 
 // Locale comes from GET /auth/me or GET /portal/me and is written back with PATCH /me/locale.
 

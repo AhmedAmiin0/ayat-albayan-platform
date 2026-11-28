@@ -1,5 +1,5 @@
 import { coursePauseRoutes as routes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { CoursePauseCalls } from './course-pause-api.types';
 
 /** A student's course pause on one api client; answers parsed strictly. */

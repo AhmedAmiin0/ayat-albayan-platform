@@ -1,5 +1,5 @@
 import { lessonFilesRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { LessonFilesApi } from './lesson-files-api.types';
 
 /**

@@ -3,7 +3,7 @@ import {
   channelTeacherMessageRoutes,
   channelTeacherRoutes,
 } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ChannelWriteCalls, TeacherChannelCalls } from './channel-calls.types';
 
 /** The teacher's chats with the families of their students; answers parsed strictly. */

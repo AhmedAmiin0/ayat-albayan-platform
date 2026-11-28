@@ -1,5 +1,5 @@
 import { meetingRoomRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { MeetingCalls } from './meeting-calls.types';
 
 /** Internal meetings on the signed-in api client; answers parsed strictly. */

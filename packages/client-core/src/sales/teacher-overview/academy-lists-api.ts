@@ -1,5 +1,5 @@
 import { salesAcademyListRoutes, salesAcademyStudentRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesAcademyListCalls } from './academy-lists-api.types';
 
 /** The teachers, every student and a subscription's history for a salesperson. */

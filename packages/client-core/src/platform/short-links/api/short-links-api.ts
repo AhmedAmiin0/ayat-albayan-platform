@@ -1,5 +1,5 @@
 import { shortLinkRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import { listKey, pathKey } from '../../../core/keys';
 import type { ShortLinkQueries } from './short-links-api.types';
 

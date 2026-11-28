@@ -1,5 +1,5 @@
 import { channelPortalMessageRoutes, channelPortalRoutes, channelPresenceRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ChannelCalls, ChannelWriteCalls } from './channel-calls.types';
 
 /** The family's chat with their own student's teacher; answers parsed strictly. */

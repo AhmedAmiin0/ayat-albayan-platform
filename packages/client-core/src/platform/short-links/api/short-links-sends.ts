@@ -1,5 +1,5 @@
 import { shortLinkRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ShortLinkSends } from './short-links-sends.types';
 
 // Each write takes a single input, ready for a TanStack `mutationFn` (docs/19).

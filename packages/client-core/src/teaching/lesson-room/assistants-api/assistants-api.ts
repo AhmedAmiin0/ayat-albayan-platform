@@ -1,5 +1,5 @@
 import { assistantsRoutes as routes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { AssistantsApi } from './assistants-api.types';
 
 /** Teaching assistants; the app keeps its own query keys. */

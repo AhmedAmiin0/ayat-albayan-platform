@@ -1,5 +1,5 @@
 import { bookingRoutes, salesBookingRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { BookingCalls } from './booking-api.types';
 
 /** The admin's booking wizard; answers parsed strictly. */

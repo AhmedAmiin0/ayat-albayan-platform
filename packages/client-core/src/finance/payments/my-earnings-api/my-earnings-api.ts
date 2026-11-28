@@ -1,5 +1,5 @@
 import { myEarningRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { MyEarningCalls } from './my-earnings-api.types';
 
 /** The signed-in teacher's own earnings; the api takes the teacher from the token. */

@@ -1,5 +1,5 @@
 import { teacherPhotoRoutes, userPhotoRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { StaffPhotoCalls } from './staff-photo-api.types';
 
 /** A teacher's photo, with or without a login. */

@@ -1,5 +1,5 @@
 import { pricingRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { PricingCalls } from './pricing-api.types';
 
 /** The staff price calculator (docs/08) on one api client; paths and answers from the routes. */

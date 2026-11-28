@@ -1,5 +1,5 @@
 import { teacherStudentFileRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { TeacherStudentFileCalls } from './teacher-student-api.types';
 
 /** A teacher's own student file (head and attendance log), on one api client. */

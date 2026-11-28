@@ -1,5 +1,5 @@
 import { threadModeRoutes, threadReadRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ThreadReadCalls } from './thread-reads-api.types';
 
 /** The nav badges read the chats list's own unread total through one row (docs/44 BUG4). */

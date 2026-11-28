@@ -1,5 +1,5 @@
 import { integrationRoutes } from '@ab/catalog';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { IntegrationCalls } from './integrations-api.types';
 
 /** Integration keys (admin): a secret is write-only and never in an answer. */

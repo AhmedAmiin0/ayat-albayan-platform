@@ -1,5 +1,5 @@
 import { chatFileRoutes, chatFileSendRoutes, chatMediaRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ChatFileCalls } from './chat-files-api.types';
 
 /** A chat's files on one api client, staff only; every answer parsed strictly. */

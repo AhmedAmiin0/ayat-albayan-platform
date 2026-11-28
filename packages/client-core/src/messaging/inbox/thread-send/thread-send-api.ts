@@ -1,5 +1,5 @@
 import { threadSendRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ThreadSendCalls } from './thread-send-api.types';
 
 /** A chat's text and template sends on one api client; answers parsed strictly. */

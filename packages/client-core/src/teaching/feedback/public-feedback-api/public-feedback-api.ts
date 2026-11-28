@@ -1,5 +1,5 @@
 import { feedbackPublicRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { PublicFeedbackCalls } from './public-feedback-api.types';
 
 /** The guardian's no-login feedback link on a public api client; answers parsed strictly. */

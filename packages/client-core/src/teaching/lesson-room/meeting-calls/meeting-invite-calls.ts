@@ -1,5 +1,5 @@
 import { meetingInviteRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { MeetingInviteCalls } from './meeting-calls.types';
 
 /** Scheduled meetings and their invitees on the signed-in api client; answers parsed strictly. */

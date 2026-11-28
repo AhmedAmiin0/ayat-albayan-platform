@@ -1,5 +1,5 @@
 import { configEntriesRoutes } from '@ab/settings';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ConfigEntryCalls } from './config-entries-api.types';
 
 /** The values page rows (docs/26 §2f): versioned saves and the admin's description. */

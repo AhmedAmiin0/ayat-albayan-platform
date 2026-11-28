@@ -1,5 +1,5 @@
 import { lessonMoveRoutes as routes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { LessonMoveCalls } from './move-calls.types';
 
 /** Reschedule and in-place time edit of one lesson; answers parsed strictly. */

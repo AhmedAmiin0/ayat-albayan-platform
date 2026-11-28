@@ -1,5 +1,5 @@
 import { lessonProposeRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { TeacherProposalCalls } from './proposal-calls.types';
 
 /** The teacher's proposal of another time; the answer is parsed strictly. */

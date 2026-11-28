@@ -1,5 +1,5 @@
 import { studentRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { StudentCalls } from './students-api.types';
 
 /** Staff students (R-STU-01..05) on one api client, paths and answers from the routes. */

@@ -1,5 +1,5 @@
 import { savedReplyRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { SavedReplyCalls } from './saved-replies-api.types';
 
 /** The saved replies' calls on one api client; nothing here sends a message. */

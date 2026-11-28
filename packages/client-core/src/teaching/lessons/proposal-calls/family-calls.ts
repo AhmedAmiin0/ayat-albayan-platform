@@ -1,5 +1,5 @@
 import { familyRequestRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { FamilyRequestCalls } from './proposal-calls.types';
 
 /** Family requests waiting for staff, approve and reject; answers parsed strictly. */

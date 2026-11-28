@@ -1,5 +1,5 @@
 import { roomModerationRoutes as routes } from '@ab/schedule';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { LessonRoomSends } from './lesson-room.types';
 
 /** Room host controls for web and both apps; the API decides who may act. */

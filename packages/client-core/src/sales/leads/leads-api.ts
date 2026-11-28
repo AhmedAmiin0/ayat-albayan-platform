@@ -1,5 +1,5 @@
 import { leadWriteRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { LeadWriteCalls } from './leads-api.types';
 
 /** The admin's writes on one lead, on one api client (R-LEAD-03 to R-LEAD-05). */

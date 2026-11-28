@@ -1,5 +1,5 @@
 import { usedBeforeRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { UsedBeforeCalls } from './used-before-api.types';
 
 /** A package's lessons used before the platform, on one api client. */

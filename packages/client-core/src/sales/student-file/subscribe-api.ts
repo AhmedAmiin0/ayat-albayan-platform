@@ -1,5 +1,5 @@
 import { salesSubscribeRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesSubscribeCalls } from './subscribe-api.types';
 
 /** Her package writes from a sales chat, on one api client. */

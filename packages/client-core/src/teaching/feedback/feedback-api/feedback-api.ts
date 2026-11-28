@@ -1,5 +1,5 @@
 import { feedbackRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { FeedbackCalls } from './feedback-api.types';
 
 /** Lesson feedback lists and the admin's request on one api client; answers parsed strictly. */

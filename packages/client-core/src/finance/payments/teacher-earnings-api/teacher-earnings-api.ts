@@ -1,5 +1,5 @@
 import { teacherEarningRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { TeacherEarningCalls } from './teacher-earnings-api.types';
 
 /** An admin's view of one named teacher's earnings, and the admin's writes. */

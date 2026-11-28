@@ -1,5 +1,5 @@
 import { presenceRoutes, type PresenceSelf, type StaffPresence } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 
 /** GET /presence/me on one api client; the answer is parsed strictly. */
 export function presenceSelfCall(call: Call): () => Promise<PresenceSelf> {

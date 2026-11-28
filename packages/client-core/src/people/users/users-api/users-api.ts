@@ -1,5 +1,5 @@
 import { usersRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { UserCalls } from './users-api.types';
 
 /** The staff directory of logins on one api client, paths and answers from usersRoutes. */

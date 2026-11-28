@@ -1,5 +1,5 @@
 import { salesPackageCancelRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesPackageCancelCalls } from './package-cancel-api.types';
 
 /** The assistant's cancel of any student's unused package, on one api client. */

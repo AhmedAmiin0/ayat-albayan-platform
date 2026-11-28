@@ -1,5 +1,5 @@
 import { messageReactionRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { MessageReactionCalls } from './reaction-calls.types';
 
 /** A staff reaction on one api client; the answer is parsed strictly. */

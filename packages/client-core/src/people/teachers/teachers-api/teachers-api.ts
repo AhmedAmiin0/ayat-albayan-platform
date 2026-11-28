@@ -1,5 +1,5 @@
 import { teacherRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { TeacherCalls } from './teachers-api.types';
 
 /** Teachers (R-TCH-01, admin only) on one api client, paths and answers from routes. */

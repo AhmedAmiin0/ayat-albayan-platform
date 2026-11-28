@@ -1,5 +1,5 @@
 import { startDateEditRoutes, type StartDateEditResult } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 
 /** PATCH /subscriptions/:id/start-date on one api client; the answer is parsed strictly. */
 export function startDateEditCall(

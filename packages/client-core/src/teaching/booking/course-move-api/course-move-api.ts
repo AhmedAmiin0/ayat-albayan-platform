@@ -1,5 +1,5 @@
 import { courseTeacherRoutes, courseTimesRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { CourseTeacherCalls, CourseTimesCalls } from './course-move-api.types';
 
 /** The profile's change of a course's days and times; answers parsed strictly. */

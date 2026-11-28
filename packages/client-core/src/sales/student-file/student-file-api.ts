@@ -1,5 +1,5 @@
 import { salesStudentFileRoutes, studentAttendanceRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesStudentFileCalls, StudentAttendanceCalls } from './student-file-api.types';
 
 /** A student's file as any salesperson reads it, on one api client. */

@@ -1,5 +1,5 @@
 import { evolutionRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { EvolutionCalls } from './evolution-api.types';
 
 /** An Evolution number's live checks and options on one api client. */

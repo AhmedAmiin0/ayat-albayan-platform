@@ -1,5 +1,5 @@
 import { lessonProposalRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ProposalDecisionCalls } from './proposal-calls.types';
 
 /** Pending proposals, approve and reject for staff; answers parsed strictly. */

@@ -1,5 +1,5 @@
 import { communicationsRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { CommunicationsCalls } from './communications-api.types';
 
 /** Legacy vs module parity and the read switch, on one api client. */

@@ -1,5 +1,5 @@
 import { lessonJoinRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { LessonJoinCalls } from './join-calls.types';
 
 /** A lesson's staff room and family link on the signed-in api client; answers parsed strictly. */

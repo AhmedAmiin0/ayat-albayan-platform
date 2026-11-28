@@ -1,5 +1,5 @@
 import { gateRoutes } from '@ab/settings';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { SendGateCalls } from './send-gate-api.types';
 
 /** The send-gate switches and the CRM cut-over tick; each answers the full academy settings. */

@@ -1,6 +1,6 @@
 import { fillRoutePath, type RouteSpec } from '@ab/core';
 import { portalAssetsRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import { pathKey } from '../../../core/keys';
 import type { PortalAssetsApi, PortalRead } from './portal-assets-api.types';
 

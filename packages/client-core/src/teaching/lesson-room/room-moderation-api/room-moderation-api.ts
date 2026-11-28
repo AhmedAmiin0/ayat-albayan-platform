@@ -1,5 +1,5 @@
 import { roomModerationRoutes as routes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { RoomModerationApi } from './room-moderation-api.types';
 
 /** Room recordings and meeting controls; the app keeps its own query keys. */

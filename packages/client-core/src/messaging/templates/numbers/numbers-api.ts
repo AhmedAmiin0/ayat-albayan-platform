@@ -1,5 +1,5 @@
 import { numbersRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { NumbersCalls } from './numbers-api.types';
 
 /** The academy's WhatsApp numbers on one api client; secrets are written, never read. */

@@ -1,5 +1,5 @@
 import { lessonListRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { LessonListCalls } from './list-calls.types';
 
 /** The admin week, day and overview reads; answers parsed strictly. */

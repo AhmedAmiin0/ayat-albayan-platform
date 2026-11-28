@@ -1,5 +1,5 @@
 import { reportFormRoutes, reportRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { ReportCalls } from './report-api.types';
 
 /**

@@ -1,6 +1,6 @@
 import { lessonActionRoutes } from '@ab/schedule';
 import { salesLessonActionRoutes, type ConfirmRoute } from '@ab/shared';
-import { type Call } from '../core/http';
+import type { Call } from '../core/http';
 
 /** Confirms a quick reply's lesson on the viewer's route, as replyRights chose it; no message. */
 export function replyConfirm(

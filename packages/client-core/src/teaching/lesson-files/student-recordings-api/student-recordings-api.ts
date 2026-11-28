@@ -1,5 +1,5 @@
 import { studentRecordingsRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { StudentRecordingsApi } from './student-recordings-api.types';
 
 /** A student's recordings for staff; the app keeps its own query keys and stale times. */

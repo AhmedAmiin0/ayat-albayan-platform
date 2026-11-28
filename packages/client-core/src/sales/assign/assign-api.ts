@@ -1,5 +1,5 @@
 import { salesAssignRoutes } from '@ab/shared';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesAssignCalls } from './assign-api.types';
 
 /** The admin's lead ownership calls, on one api client. */

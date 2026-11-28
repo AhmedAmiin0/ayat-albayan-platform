@@ -1,6 +1,6 @@
 import { portalRoutes, type PortalFileUrl, type PortalRoomLink } from '@ab/shared';
 import type { RoomJoinResult } from '@ab/schedule';
-import { type Call } from '../../core/http';
+import type { Call } from '../../core/http';
 
 // The family portal's writes: the guest admission to our classroom (inside the window only), the
 // signed /join link that opens it in the phone's browser (no second sign-in), and a signed link

@@ -1,5 +1,5 @@
 import { expenseRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ExpenseCategoryCalls } from './expense-categories-api.types';
 
 /** Expense categories on one api client; paths and answers from the routes. */

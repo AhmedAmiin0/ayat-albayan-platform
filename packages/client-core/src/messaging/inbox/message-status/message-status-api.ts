@@ -1,5 +1,5 @@
 import { messageStatusRoutes } from '@ab/shared';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { MessageStatusCalls } from './message-status-api.types';
 
 /** The send gate and what staff do with an outbound message that did not go out. */

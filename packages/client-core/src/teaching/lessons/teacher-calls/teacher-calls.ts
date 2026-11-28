@@ -1,5 +1,5 @@
 import { teacherLessonRoutes, teacherMeRoutes } from '@ab/schedule';
-import { type Call } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { TeacherLessonCalls } from './teacher-calls.types';
 
 /** Her own profile, week, cancel and attendance confirm; every answer is parsed strictly. */
