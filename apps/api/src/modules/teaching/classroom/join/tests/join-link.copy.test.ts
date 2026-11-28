@@ -27,11 +27,8 @@ const url = (user = ADMIN) =>
 
 beforeEach(() => {
   q = queries();
-  teachers = {
-    idByProfile: vi.fn(async (id: string) =>
-      id === TEACHER.id ? TEACHER_ID : id === OTHER_TEACHER.id ? 'other' : null,
-    ),
-  };
+  const ids = new Map([[TEACHER.id, TEACHER_ID], [OTHER_TEACHER.id, 'other']]);
+  teachers = { idByProfile: vi.fn(async (id: string) => ids.get(id) ?? null) };
 });
 
 describe('«انسخ رابط الطالب»', () => {

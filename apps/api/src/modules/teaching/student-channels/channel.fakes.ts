@@ -92,14 +92,10 @@ export async function channelApp() {
     names: vi.fn(async () => new Map([['p-g', 'أم سلمى'], ['p-t1', 'أبرار']])),
     assistantId: vi.fn(async (): Promise<string | null> => 'p-sa'), // the seat holder
   };
-  const own = (contactIsSelf: boolean) => [
-    { id: ST, code: 'AB-0201', name: 'سلمى', tz: 'Asia/Riyadh', contact_is_self: contactIsSelf },
-  ];
-  const scope = {
-    studentsOf: vi.fn(async (id: string) =>
-      id === 'p-g' || id === 'p-c' ? own(false) : id === 'p-s' ? own(true) : [],
-    ),
-  };
+  const SELF_CONTACT = new Map([['p-g', false], ['p-c', false], ['p-s', true]]);
+  const own = (self?: boolean) =>
+    self === undefined ? [] : [{ id: ST, code: 'AB-0201', name: 'سلمى', tz: 'Asia/Riyadh', contact_is_self: self }];
+  const scope = { studentsOf: vi.fn(async (id: string) => own(SELF_CONTACT.get(id))) };
   const teachers = {
     idByProfile: vi.fn(async (id: string) => ({ 'p-t1': 't1', 'p-t2': 't2' })[id] ?? null),
   };

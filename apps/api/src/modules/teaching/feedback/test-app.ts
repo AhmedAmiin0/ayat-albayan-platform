@@ -111,9 +111,8 @@ export async function feedbackApp(secret: string | null = SECRET) {
   const reset = () => {
     vi.resetAllMocks();
     m.templates.approved.mockResolvedValue({ key: 'lesson_feedback_request', status: 'approved' });
-    m.teachers.idByProfile.mockImplementation(async (id: string) =>
-      id === TEACHER.id ? TEACHER_ID : id === OTHER_TEACHER.id ? 'other-teacher' : null,
-    );
+    const ids = new Map([[TEACHER.id, TEACHER_ID], [OTHER_TEACHER.id, 'other-teacher']]);
+    m.teachers.idByProfile.mockImplementation(async (id: string) => ids.get(id) ?? null);
     m.reads.page.mockResolvedValue({ rows: [listRow()], total: 1 });
     m.reads.mine.mockResolvedValue({ rows: [listRow()], total: 1 });
     m.reads.averages.mockResolvedValue([]);

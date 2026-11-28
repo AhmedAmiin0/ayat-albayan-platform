@@ -63,8 +63,7 @@ export function studentQueries() {
   };
 }
 
-export const teachersFake = () => ({
-  idByProfile: vi.fn(async (id: string) =>
-    id === TEACHER.id ? TEACHER_ID : id === OTHER_TEACHER.id ? OTHER_TEACHER_ID : null,
-  ),
-});
+export const teachersFake = () => {
+  const ids = new Map([[TEACHER.id, TEACHER_ID], [OTHER_TEACHER.id, OTHER_TEACHER_ID]]);
+  return { idByProfile: vi.fn(async (id: string) => ids.get(id) ?? null) };
+};

@@ -63,8 +63,12 @@ interface EgressOutcome {
   sizeBytes?: number;
 }
 
-const DONE = new Set(['EGRESS_COMPLETE', 'EGRESS_LIMIT_REACHED', '3', '6']);
-const FAILED = new Set(['EGRESS_FAILED', 'EGRESS_ABORTED', '4', '5']);
+const DONE = ['EGRESS_COMPLETE', 'EGRESS_LIMIT_REACHED', '3', '6'];
+const FAILED = ['EGRESS_FAILED', 'EGRESS_ABORTED', '4', '5'];
+const OUTCOME = new Map<string, EgressOutcome['status']>([
+  ...DONE.map((s) => [s, 'done'] as const),
+  ...FAILED.map((s) => [s, 'failed'] as const),
+]);
 const NS_PER_MS = 1_000_000n;
 
 const str = (v: unknown): string | null =>
@@ -77,8 +81,7 @@ function endedAtOf(v: unknown, now: Date): string {
   return new Date(Number(BigInt(s) / NS_PER_MS)).toISOString();
 }
 
-const kindOf = (status: string): EgressOutcome['status'] | null =>
-  DONE.has(status) ? 'done' : FAILED.has(status) ? 'failed' : null;
+const kindOf = (status: string): EgressOutcome['status'] | null => OUTCOME.get(status) ?? null;
 
 /** The EgressInfo of an egress_ended / egress_updated event, else null. */
 function egressInfoOf(event: unknown): Record<string, unknown> | null {
