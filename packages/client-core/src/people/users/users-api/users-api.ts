@@ -1,10 +1,9 @@
 import { usersRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { UserCalls } from './users-api.types';
 
 /** The staff directory of logins on one api client, paths and answers from usersRoutes. */
-export function userCalls(client: ApiClient): UserCalls {
-  const call = callWith(client);
+export function userCalls(call: Call): UserCalls {
   return {
     list: (query) => call({ route: usersRoutes.list, query }),
     roleOptions: () => call({ route: usersRoutes.roleOptions }),

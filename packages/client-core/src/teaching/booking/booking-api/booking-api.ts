@@ -1,10 +1,9 @@
 import { bookingRoutes, salesBookingRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { BookingCalls } from './booking-api.types';
 
 /** The admin's booking wizard; answers parsed strictly. */
-export function bookingCalls(client: ApiClient): BookingCalls {
-  const call = callWith(client);
+export function bookingCalls(call: Call): BookingCalls {
   return {
     teachers: (query) => call({ route: bookingRoutes.teachers, query }),
     slots: (query) => call({ route: bookingRoutes.slots, query }),
@@ -15,8 +14,7 @@ export function bookingCalls(client: ApiClient): BookingCalls {
 }
 
 /** The sales assistant's booking wizard, scoped to her own leads and students. */
-export function salesBookingCalls(client: ApiClient): BookingCalls {
-  const call = callWith(client);
+export function salesBookingCalls(call: Call): BookingCalls {
   return {
     teachers: (query) => call({ route: salesBookingRoutes.teachers, query }),
     slots: (query) => call({ route: salesBookingRoutes.slots, query }),

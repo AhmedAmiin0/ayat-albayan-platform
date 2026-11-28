@@ -1,10 +1,9 @@
 import { meetingRoomRoutes } from '@ab/schedule';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { MeetingCalls } from './meeting-calls.types';
 
 /** Internal meetings on the signed-in api client; answers parsed strictly. */
-export function meetingCalls(client: ApiClient): MeetingCalls {
-  const call = callWith(client);
+export function meetingCalls(call: Call): MeetingCalls {
   return {
     create: (body) => call({ route: meetingRoomRoutes.create, body }),
     list: () => call({ route: meetingRoomRoutes.list }),

@@ -1,10 +1,9 @@
 import { lessonProposalRoutes } from '@ab/schedule';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { ProposalDecisionCalls } from './proposal-calls.types';
 
 /** Pending proposals, approve and reject for staff; answers parsed strictly. */
-export function proposalDecisionCalls(client: ApiClient): ProposalDecisionCalls {
-  const call = callWith(client);
+export function proposalDecisionCalls(call: Call): ProposalDecisionCalls {
   return {
     pending: () => call({ route: lessonProposalRoutes.pending }),
     approve: (params, body) => call({ route: lessonProposalRoutes.approve, params, body }),

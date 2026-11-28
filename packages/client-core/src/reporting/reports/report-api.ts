@@ -1,13 +1,12 @@
 import { reportFormRoutes, reportRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../core/http';
+import { type Call } from '../../core/http';
 import type { ReportCalls } from './report-api.types';
 
 /**
  * A lesson's report form, and one report's read, autosave, send and PDF on one api client
  * (docs/11 §4); answers parsed.
  */
-export function reportCalls(client: ApiClient): ReportCalls {
-  const call = callWith(client);
+export function reportCalls(call: Call): ReportCalls {
   return {
     form: (params) => call({ route: reportFormRoutes.form, params }),
     get: (params) => call({ route: reportRoutes.get, params }),

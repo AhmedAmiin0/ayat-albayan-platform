@@ -1,10 +1,9 @@
 import { teacherEarningRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { TeacherEarningCalls } from './teacher-earnings-api.types';
 
 /** An admin's view of one named teacher's earnings, and the admin's writes. */
-export function teacherEarningCalls(client: ApiClient): TeacherEarningCalls {
-  const call = callWith(client);
+export function teacherEarningCalls(call: Call): TeacherEarningCalls {
   return {
     summary: () => call({ route: teacherEarningRoutes.summary }),
     balance: (teacherId) => call({ route: teacherEarningRoutes.balance, params: { teacherId } }),

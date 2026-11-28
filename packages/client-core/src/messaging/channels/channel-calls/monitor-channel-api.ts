@@ -3,12 +3,11 @@ import {
   channelMonitorRoutes,
   channelPresenceRoutes,
 } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { ChannelCalls } from './channel-calls.types';
 
 /** A monitor reads any student's chat; only the admin's delete is let through by the API. */
-export function monitorChannelCalls(client: ApiClient): ChannelCalls {
-  const call = callWith(client);
+export function monitorChannelCalls(call: Call): ChannelCalls {
   return {
     page: ({ studentId, before }) =>
       call({ route: channelMonitorRoutes.page, params: { id: studentId }, query: { before } }),

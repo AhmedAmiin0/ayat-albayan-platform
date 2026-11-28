@@ -1,10 +1,9 @@
 import { channelSalesMessageRoutes, channelSalesRoutes, channelPresenceRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { ChannelCalls, ChannelWriteCalls } from './channel-calls.types';
 
 /** The assistant's chat while holding its seat; answers parsed strictly. */
-export function salesChannelCalls(client: ApiClient): ChannelCalls {
-  const call = callWith(client);
+export function salesChannelCalls(call: Call): ChannelCalls {
   return {
     page: ({ studentId, before }) =>
       call({ route: channelSalesRoutes.page, params: { id: studentId }, query: { before } }),
@@ -17,8 +16,7 @@ export function salesChannelCalls(client: ApiClient): ChannelCalls {
 }
 
 /** The assistant's send, read mark, file slot and edit while holding its seat. */
-export function salesChannelWrites(client: ApiClient): ChannelWriteCalls {
-  const call = callWith(client);
+export function salesChannelWrites(call: Call): ChannelWriteCalls {
   return {
     post: ({ studentId, post }) =>
       call({ route: channelSalesRoutes.post, params: { id: studentId }, body: post }),

@@ -1,10 +1,9 @@
 import { accountRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { AccountCalls } from './account-api.types';
 
 /** The signed-in caller's own login on one api client; answers parsed strictly. */
-export function accountCalls(client: ApiClient): AccountCalls {
-  const call = callWith(client);
+export function accountCalls(call: Call): AccountCalls {
   return {
     profile: () => call({ route: accountRoutes.profile }),
     setLocale: (body) => call({ route: accountRoutes.locale, body }),

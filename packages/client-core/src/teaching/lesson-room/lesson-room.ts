@@ -1,10 +1,9 @@
 import { roomModerationRoutes as routes } from '@ab/schedule';
-import { callWith, type ApiClient } from '../../core/http';
+import { type Call } from '../../core/http';
 import type { LessonRoomSends } from './lesson-room.types';
 
 /** Room host controls for web and both apps; the API decides who may act. */
-export function lessonRoomSends(client: ApiClient): LessonRoomSends {
-  const call = callWith(client);
+export function lessonRoomSends(call: Call): LessonRoomSends {
   const mute: LessonRoomSends['mute'] = ({ lessonId, identity, source }) =>
     call({ route: routes.muteInLesson, params: { id: lessonId, identity }, body: { source } });
   return {

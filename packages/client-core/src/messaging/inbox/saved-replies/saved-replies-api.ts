@@ -1,10 +1,9 @@
 import { savedReplyRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { SavedReplyCalls } from './saved-replies-api.types';
 
 /** The saved replies' calls on one api client; nothing here sends a message. */
-export function savedReplyCalls(client: ApiClient): SavedReplyCalls {
-  const call = callWith(client);
+export function savedReplyCalls(call: Call): SavedReplyCalls {
   return {
     all: () => call({ route: savedReplyRoutes.all }),
     create: (body) => call({ route: savedReplyRoutes.create, body }),

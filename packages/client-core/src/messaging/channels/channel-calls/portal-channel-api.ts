@@ -1,10 +1,9 @@
 import { channelPortalMessageRoutes, channelPortalRoutes, channelPresenceRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { ChannelCalls, ChannelWriteCalls } from './channel-calls.types';
 
 /** The family's chat with their own student's teacher; answers parsed strictly. */
-export function portalChannelCalls(client: ApiClient): ChannelCalls {
-  const call = callWith(client);
+export function portalChannelCalls(call: Call): ChannelCalls {
   return {
     page: ({ studentId, before }) =>
       call({ route: channelPortalRoutes.page, params: { id: studentId }, query: { before } }),
@@ -17,8 +16,7 @@ export function portalChannelCalls(client: ApiClient): ChannelCalls {
 }
 
 /** The family's send, read mark, file slot and edit. */
-export function portalChannelWrites(client: ApiClient): ChannelWriteCalls {
-  const call = callWith(client);
+export function portalChannelWrites(call: Call): ChannelWriteCalls {
   return {
     post: ({ studentId, post }) =>
       call({ route: channelPortalRoutes.post, params: { id: studentId }, body: post }),

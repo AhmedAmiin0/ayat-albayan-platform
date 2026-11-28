@@ -1,10 +1,9 @@
 import { lessonJoinRoutes } from '@ab/schedule';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { LessonJoinCalls } from './join-calls.types';
 
 /** A lesson's staff room and family link on the signed-in api client; answers parsed strictly. */
-export function lessonJoinCalls(client: ApiClient): LessonJoinCalls {
-  const call = callWith(client);
+export function lessonJoinCalls(call: Call): LessonJoinCalls {
   return {
     join: (id) => call({ route: lessonJoinRoutes.join, params: { id } }),
     sendLink: ({ lessonId, studentId }) =>

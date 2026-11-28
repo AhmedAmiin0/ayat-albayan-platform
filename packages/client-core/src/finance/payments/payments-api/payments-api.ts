@@ -1,10 +1,9 @@
 import { paymentRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { PaymentCalls } from './payments-api.types';
 
 /** Payments and their receipts, admin side, on one api client. */
-export function paymentCalls(client: ApiClient): PaymentCalls {
-  const call = callWith(client);
+export function paymentCalls(call: Call): PaymentCalls {
   return {
     list: (query) => call({ route: paymentRoutes.list, query }),
     create: (body) => call({ route: paymentRoutes.create, body }),

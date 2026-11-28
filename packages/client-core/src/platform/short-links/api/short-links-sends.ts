@@ -1,11 +1,10 @@
 import { shortLinkRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { ShortLinkSends } from './short-links-sends.types';
 
 // Each write takes a single input, ready for a TanStack `mutationFn` (docs/19).
 
-export function shortLinkSends(client: ApiClient): ShortLinkSends {
-  const call = callWith(client);
+export function shortLinkSends(call: Call): ShortLinkSends {
   return {
     create: (body) => call({ route: shortLinkRoutes.create, body }),
     update: ({ code, body }) => call({ route: shortLinkRoutes.update, params: { code }, body }),

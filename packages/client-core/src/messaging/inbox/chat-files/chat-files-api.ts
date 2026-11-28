@@ -1,10 +1,9 @@
 import { chatFileRoutes, chatFileSendRoutes, chatMediaRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { ChatFileCalls } from './chat-files-api.types';
 
 /** A chat's files on one api client, staff only; every answer parsed strictly. */
-export function chatFileCalls(client: ApiClient): ChatFileCalls {
-  const call = callWith(client);
+export function chatFileCalls(call: Call): ChatFileCalls {
   return {
     file: (params) => call({ route: chatFileRoutes.file, params, query: {} }),
     download: (params) => call({ route: chatFileRoutes.file, params, query: { download: '1' } }),

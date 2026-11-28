@@ -1,4 +1,4 @@
-import type { ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import { pathKey } from '../../../core/keys';
 import { adminTemplateCalls } from '../admin-templates-api';
 import { authoredTemplateCalls } from '../authored-templates-api';
@@ -14,10 +14,10 @@ const LIST_KEYS: Record<TemplateListMode, string[]> = {
   author: pathKey(`${ALL}/authored`),
 };
 
-export function templateQueries(client: ApiClient): TemplateQueries {
+export function templateQueries(call: Call): TemplateQueries {
   const lists = {
-    admin: adminTemplateCalls(client).list,
-    author: authoredTemplateCalls(client).list,
+    admin: adminTemplateCalls(call).list,
+    author: authoredTemplateCalls(call).list,
   };
   return {
     templateListQuery: (mode) => ({ queryKey: LIST_KEYS[mode], queryFn: lists[mode] }),

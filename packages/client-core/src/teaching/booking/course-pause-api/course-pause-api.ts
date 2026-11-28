@@ -1,10 +1,9 @@
 import { coursePauseRoutes as routes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { CoursePauseCalls } from './course-pause-api.types';
 
 /** A student's course pause on one api client; answers parsed strictly. */
-export function coursePauseCalls(client: ApiClient): CoursePauseCalls {
-  const call = callWith(client);
+export function coursePauseCalls(call: Call): CoursePauseCalls {
   const of = (id: string) => ({ id });
   return {
     state: (studentId) => call({ route: routes.state, params: of(studentId) }),

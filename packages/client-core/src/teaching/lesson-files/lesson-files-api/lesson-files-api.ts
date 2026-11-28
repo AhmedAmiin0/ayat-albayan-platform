@@ -1,5 +1,5 @@
 import { lessonFilesRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { LessonFilesApi } from './lesson-files-api.types';
 
 /**
@@ -11,8 +11,7 @@ export const LESSON_FILES_KEY = ['lesson-files'];
 /** The recordings' signed links last an hour: read again well before. */
 const ASSETS_STALE_MS = 30 * 60_000;
 
-export function lessonFilesApi(client: ApiClient): LessonFilesApi {
-  const call = callWith(client);
+export function lessonFilesApi(call: Call): LessonFilesApi {
   return {
     lessonAssetsQuery: (lessonId) => ({
       queryKey: [...LESSON_FILES_KEY, lessonId],

@@ -1,10 +1,9 @@
 import { salesLessonActionRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../core/http';
+import { type Call } from '../../core/http';
 import type { SalesLessonActionCalls } from './lesson-actions-api.types';
 
 /** A salesperson's move, cancel, confirm and correct of one lesson, on one api client. */
-export function salesLessonActionCalls(client: ApiClient): SalesLessonActionCalls {
-  const call = callWith(client);
+export function salesLessonActionCalls(call: Call): SalesLessonActionCalls {
   return {
     reschedule: ({ lessonId, body }) =>
       call({ route: salesLessonActionRoutes.reschedule, params: { id: lessonId }, body }),

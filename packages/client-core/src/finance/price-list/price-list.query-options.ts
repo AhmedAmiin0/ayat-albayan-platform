@@ -1,6 +1,6 @@
 import { siteCountry } from '@ab/money';
 import { pricingRoutes, type PriceListQueryInput } from '@ab/shared';
-import type { ApiClient } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { ListParams } from '../../core/keys';
 import { routeQuery } from '../../core/query';
 import type { PriceListChoice, PriceListQuery } from './price-list.types';
@@ -23,6 +23,6 @@ export function priceListParams(choice: PriceListChoice): ListParams & PriceList
  * `placeholderData: keepPreviousData`, whose `isPlaceholderData` is what blocks sending a stale
  * list while the next one loads.
  */
-export function priceListQueryOptions(client: ApiClient, choice: PriceListChoice): PriceListQuery {
-  return routeQuery(client, pricingRoutes.list, priceListParams(choice));
+export function priceListQueryOptions(call: Call, choice: PriceListChoice): PriceListQuery {
+  return routeQuery(call, pricingRoutes.list, priceListParams(choice));
 }

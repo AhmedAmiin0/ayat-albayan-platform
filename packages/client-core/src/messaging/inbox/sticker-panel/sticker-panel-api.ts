@@ -1,10 +1,9 @@
 import { stickerPanelRoutes, stickerSendRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { StickerPanelCalls } from './sticker-panel-api.types';
 
 /** The emoji panel's stickers and GIFs on one api client; every answer parsed strictly. */
-export function stickerPanelCalls(client: ApiClient): StickerPanelCalls {
-  const call = callWith(client);
+export function stickerPanelCalls(call: Call): StickerPanelCalls {
   return {
     list: () => call({ route: stickerPanelRoutes.list }),
     favourite: (body) => call({ route: stickerPanelRoutes.favourite, body }),

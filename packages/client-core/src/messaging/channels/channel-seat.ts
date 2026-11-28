@@ -1,5 +1,5 @@
 import { CHANNEL_SEAT_TAKEN, channelSeatRoutes, type ChannelSeat } from '@ab/shared';
-import { apiErrorCode, callWith, type ApiClient } from '../../core/http';
+import { apiErrorCode, type Call } from '../../core/http';
 
 // One assistant seat per student chat (any assistant may take it, one at a time; the one who
 // brought the student has priority), the same for web and mobile: plain TanStack Query options
@@ -71,8 +71,7 @@ export const seatErrorText = (e: unknown, words: SeatErrorWords): string =>
   SEAT_ERROR_TEXT[seatError(e)](words);
 
 /** `done` re-reads the seat after a take-over or leave. */
-export function channelSeats(client: ApiClient): ChannelSeats {
-  const call = callWith(client);
+export function channelSeats(call: Call): ChannelSeats {
   const take = (id: string) => call({ route: channelSeatRoutes.take, params: { id } });
   const leave = (id: string) => call({ route: channelSeatRoutes.leave, params: { id } });
   return {

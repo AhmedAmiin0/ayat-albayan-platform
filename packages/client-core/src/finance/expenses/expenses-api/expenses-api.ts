@@ -1,10 +1,9 @@
 import { expenseRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { ExpenseCalls } from './expenses-api.types';
 
 /** Expenses on one api client; paths and answers from the routes. */
-export function expenseCalls(client: ApiClient): ExpenseCalls {
-  const call = callWith(client);
+export function expenseCalls(call: Call): ExpenseCalls {
   return {
     list: (query) => call({ route: expenseRoutes.list, query }),
     year: (year) => call({ route: expenseRoutes.year, query: { year } }),

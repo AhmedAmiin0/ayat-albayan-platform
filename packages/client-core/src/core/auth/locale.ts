@@ -1,7 +1,7 @@
 import { accountRoutes } from '@ab/shared';
 import { LOCALES, type Locale } from '@ab/core';
 import { z } from 'zod';
-import { callWith, type ApiClient } from '../http';
+import { type Call } from '../http';
 
 // Locale comes from GET /auth/me or GET /portal/me and is written back with PATCH /me/locale.
 
@@ -19,8 +19,8 @@ export function meLocaleOf(me: unknown): Locale | null | undefined {
 
 /** Writes the login's language; resolves with the stored one (parsed, rule 12). */
 export const meLocaleSend =
-  (client: ApiClient) =>
+  (call: Call) =>
   async (locale: Locale): Promise<Locale> => {
-    const answer = await callWith(client)({ route: accountRoutes.locale, body: { locale } });
+    const answer = await call({ route: accountRoutes.locale, body: { locale } });
     return answer.locale;
   };

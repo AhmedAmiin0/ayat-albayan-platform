@@ -1,10 +1,9 @@
 import { salesTrialDateRoutes, trialDateRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import { type Call } from '../../../core/http';
 import type { TrialDateCalls } from './trial-date-api.types';
 
 /** The admin's trial dates of any student; answers parsed strictly. */
-export function trialDateCalls(client: ApiClient): TrialDateCalls {
-  const call = callWith(client);
+export function trialDateCalls(call: Call): TrialDateCalls {
   return {
     history: (studentId) => call({ route: trialDateRoutes.history, query: { studentId } }),
     check: (body) => call({ route: trialDateRoutes.check, body }),
@@ -13,8 +12,7 @@ export function trialDateCalls(client: ApiClient): TrialDateCalls {
 }
 
 /** The sales assistant's trial dates of her own students; answers parsed strictly. */
-export function salesTrialDateCalls(client: ApiClient): TrialDateCalls {
-  const call = callWith(client);
+export function salesTrialDateCalls(call: Call): TrialDateCalls {
   return {
     history: (studentId) => call({ route: salesTrialDateRoutes.history, query: { studentId } }),
     check: (body) => call({ route: salesTrialDateRoutes.check, body }),
