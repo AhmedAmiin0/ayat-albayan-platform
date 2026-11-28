@@ -89,5 +89,5 @@ export function publicApiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 
 /** JSON mutation for a signed-link page, without the session (undefined on 204). */
 export function publicApiSend<T>(method: SendMethod, path: string, body?: unknown): Promise<T> {
-  return publicClient.apiSend(method, path, body);
+  return publicClient.request({ method, path, body });
 }
