@@ -1514,16 +1514,6 @@
       "count": 2
     }
   },
-  "src/features/people/users/create/CreateUserFields.tsx": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "src/features/people/users/edit/UserEditFields.tsx": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/features/people/users/edit/UserEditor.tsx": {
     "max-lines-per-function": {
       "count": 1
