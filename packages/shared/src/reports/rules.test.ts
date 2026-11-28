@@ -73,9 +73,16 @@ describe('reportBlock: submit only once the lesson started (R-REP-02 date rule)'
     ['moved', 'rescheduled', '2026-10-02T16:00:00Z', 'lesson_cancelled'],
     ['excused (an outcome, reportable)', 'excused', '2026-10-02T16:00:00Z', null],
   ];
-  const cases = rows.map(([name, lessonStatus, now, expected]) => ({ name, lessonStatus, now, expected }));
+  const cases = rows.map(([name, lessonStatus, now, expected]) => ({
+    name,
+    lessonStatus,
+    now,
+    expected,
+  }));
   it.each(cases)('$name → $expected', (c) => {
-    expect(reportBlock({ lessonStatus: c.lessonStatus, lessonStartsAt: startsAt, now: at(c.now) })).toBe(c.expected);
+    const now = at(c.now);
+    const block = reportBlock({ lessonStatus: c.lessonStatus, lessonStartsAt: startsAt, now });
+    expect(block).toBe(c.expected);
   });
 });
 
@@ -88,9 +95,17 @@ describe('canEditReport (R-REP-02: teacher 30 min from the first submit, admin a
     ['teacher, days after', 'teacher', SUBMITTED, '2026-10-05T10:00:00Z', false],
     ['guardian, never', 'guardian', null, '2026-10-01T10:00:00Z', false],
   ] as const;
-  const cases = rows.map(([name, role, submittedAt, now, expected]) => ({ name, role, submittedAt, now, expected }));
+  const cases = rows.map(([name, role, submittedAt, now, expected]) => ({
+    name,
+    role,
+    submittedAt,
+    now,
+    expected,
+  }));
   it.each(cases)('$name → $expected', (c) => {
-    expect(canEditReport({ role: c.role, submittedAt: c.submittedAt, sentAt: null, now: at(c.now), minutes: 30 })).toBe(c.expected);
+    const { role, submittedAt } = c;
+    const args = { role, submittedAt, sentAt: null, now: at(c.now), minutes: 30 };
+    expect(canEditReport(args)).toBe(c.expected);
   });
 
   it('minutes = 0 closes a submitted report at once for the teacher', () => {

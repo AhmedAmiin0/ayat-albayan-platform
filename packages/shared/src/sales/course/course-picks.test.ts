@@ -12,7 +12,8 @@ const days = [
 describe('WEEK_ORDER', () => {
   it('السبت → الجمعة', () => {
     expect(WEEK_ORDER).toEqual([6, 0, 1, 2, 3, 4, 5]);
-    expect(inWeekOrder([{ weekday: 0 }, { weekday: 6 }, { weekday: 5 }]).map((d) => d.weekday)).toEqual([6, 0, 5]);
+    const days = inWeekOrder([{ weekday: 0 }, { weekday: 6 }, { weekday: 5 }]);
+    expect(days.map((d) => d.weekday)).toEqual([6, 0, 5]);
   });
 });
 

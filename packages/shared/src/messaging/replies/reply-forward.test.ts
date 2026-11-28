@@ -21,8 +21,9 @@ const phones = (n: number) => Array.from({ length: n }, (_, i) => `+2010000000${
 
 describe('threadForwardSchema', () => {
   it('takes one to five distinct E.164 targets', () => {
-    expect(threadForwardSchema.safeParse({ messageId: ID, targets: phones(1), clientRequestId: REQ }).success).toBe(true);
-    expect(threadForwardSchema.safeParse({ messageId: ID, targets: phones(FORWARD_MAX_TARGETS), clientRequestId: REQ }).success).toBe(true);
+    const body = (n: number) => ({ messageId: ID, targets: phones(n), clientRequestId: REQ });
+    expect(threadForwardSchema.safeParse(body(1)).success).toBe(true);
+    expect(threadForwardSchema.safeParse(body(FORWARD_MAX_TARGETS)).success).toBe(true);
   });
 
   it('refuses none, six, a duplicate, a free-text number or no request id', () => {

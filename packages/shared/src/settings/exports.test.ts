@@ -62,8 +62,9 @@ const DEFAULTS_LITERAL = Object.freeze({
   follow_up_slots_from_hours: 12, follow_up_slots_to_days: 7, quick_reply_window_hours: 48, whatsapp_calls_enabled: false, calls_permission_template: '',
   chat_reopen_template: 'welcome_greeting', crm_media_host: '', crm_media_copy_all: false, short_link_base: '',
   short_link_default_days: 7, short_link_purge_days: 30, short_link_extra_hosts: '',
-  booking_horizon_weeks: 5, late_cancel_hours: null, makeup_window_days: 60, teachers_always_available: true,
-  lesson_confirmation_required: true, lesson_outcome_grace_minutes: 30,
+  booking_horizon_weeks: 5, late_cancel_hours: null, makeup_window_days: 60,
+  teachers_always_available: true, lesson_confirmation_required: true,
+  lesson_outcome_grace_minutes: 30,
   join_opens_before_min: 15, join_closes_after_min: 120, default_meeting_title: 'اجتماع', meeting_link_auto: false,
   meetings_in_app: true, meeting_max_minutes: 120,
   report_teacher_edit_minutes: 30, report_teacher_edit_hours: 24, report_form_v2: false, reporting_currency: 'SAR', renewal_alert_remaining: 2, subscription_expiry_days: 7,
@@ -108,7 +109,8 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expectTypeOf<SettingsSectionId>().toEqualTypeOf<
       'messaging' | 'schedule' | 'classroom' | 'reports' | 'accounts' | 'uploads' | 'academy' | 'sales' | 'appearance'
     >();
-    expectTypeOf<JoinWindowConfig>().toEqualTypeOf<{ opensBeforeMin: number; closesAfterMin: number }>();
+    expectTypeOf<JoinWindowConfig>()
+      .toEqualTypeOf<{ opensBeforeMin: number; closesAfterMin: number }>();
   });
 
   it('the public and custom-config types keep their shape', () => {
@@ -133,7 +135,10 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
   });
 
   it('the settings meta types describe GET /config/meta', () => {
-    expectTypeOf<SettingMeta>().toEqualTypeOf<{ updatedAt: string; updatedBy: string | null; updatedByName: string | null }>();
+    expectTypeOf<SettingMeta>()
+      .toEqualTypeOf<{
+        updatedAt: string; updatedBy: string | null; updatedByName: string | null;
+      }>();
     expectTypeOf<SettingsMetaResponse['meta']>().toEqualTypeOf<Record<string, SettingMeta>>();
   });
 

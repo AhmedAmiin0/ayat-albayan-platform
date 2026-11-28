@@ -48,7 +48,7 @@ const SEND_KINDS = z.record(z.string(), waSendKindSchema.exclude(['document'])).
 });
 const sendKindOf = (key: string) => (Object.hasOwn(SEND_KINDS, key) ? SEND_KINDS[key] : undefined);
 
-/** The type a stored file travels as (a forwarded voice note or video too); anything else goes as a document. */
+/** The type a stored file travels as (a forwarded voice note or video too); else a document. */
 export const waSendKind = (mime: string | null): WaSendKind =>
   sendKindOf(baseMime(mime)) ?? 'document';
 
@@ -92,7 +92,7 @@ export interface PdfMetaStrings {
 }
 
 const MB = 1024 * 1024;
-/** First-strong isolate (FSI … PDI): in an Arabic line «1.2» never takes its direction from «PDF» (bidi W7). */
+/** First-strong isolate (FSI … PDI): in an Arabic line «1.2» never takes «PDF»'s direction. */
 const isolate = (s: string): string => `⁨${s}⁩`;
 
 /** Whole KB below 1 MB (at least 1), else MB with one decimal; Western digits. */

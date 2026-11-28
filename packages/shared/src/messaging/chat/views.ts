@@ -1,4 +1,5 @@
-import type { LeadSource, LeadStatus, LessonStatus, MessageDirection, MessageStatus, NumberPurpose, WaLine } from '@ab/catalog';
+import type { LeadSource, LeadStatus, LessonStatus, MessageDirection } from '@ab/catalog';
+import type { MessageStatus, NumberPurpose, WaLine } from '@ab/catalog';
 import type { ChatListRef } from './chat-lists';
 import type { ReplyQuote } from '../replies/reply-forward';
 import type { MessageReactions } from '../reactions/reactions';
@@ -8,7 +9,6 @@ import type { ReopenFields } from './thread-reopen';
 import type { TemplateParams } from '../templates/templates';
 import type { FamilyRingField, SubscriptionBadge, ThreadPeople } from './thread-people';
 
-// Phase 4 responses (docs/12 §4): snake_case rows like every API response; instants ISO-8601 UTC.
 /** GET /threads item: one v_threads row plus the 24 h window at response time. */
 export interface ThreadView extends ThreadNote, FamilyRingField, ReopenFields {
   phone_e164: string;
@@ -20,7 +20,7 @@ export interface ThreadView extends ThreadNote, FamilyRingField, ReopenFields {
   last_template_key: string | null;
   last_status: MessageStatus;
   last_media_mime: string | null;
-  /** The last message is Meta's `unsupported` (its content never reached us, e.g. 131060); absent = no. */
+  /** The last message is Meta's `unsupported`: its content never reached us (e.g. 131060). */
   last_unsupported?: boolean;
   last_message_at: string;
   last_inbound_at: string | null;
@@ -43,15 +43,15 @@ export interface ThreadView extends ThreadNote, FamilyRingField, ReopenFields {
   badge?: SubscriptionBadge | null;
   /** familyUnpaid: a running package still owes money; absent like `badge`. */
   unpaid?: boolean;
-  /** Line of the newest inbound (docs/12 §13; `calls` = the calls number, docs/28 §10); null = history or a single line. Absent in an old cache. */
+  /** Line of the newest inbound (docs/12 §13, docs/28 §10); null = history or a single line. */
   last_inbound_line?: NumberPurpose | null;
   /** Newest inbound on the chat line (docs/12 §13.7). Absent in an old cache. */
   last_chat_inbound_at?: string | null;
-  /** Newest inbound on the notifications line or without a line (history). Absent in an old cache. */
+  /** Newest inbound on the notifications line or without a line (history). */
   last_notifications_inbound_at?: string | null;
   /** replyLine(): the line a session text leaves from; null when closed or on a single line. */
   reply_line?: WaLine | null;
-  /** Thread page only: its send line can react (false on the CRM line or a closed window). Absent = no. */
+  /** Thread page only: its send line can react (not on the CRM line or a closed window). */
   reactable?: boolean;
 }
 
@@ -72,9 +72,9 @@ export interface MessageView extends TemplatedMessage, MessageMarks {
   /** Signed Storage URL (1 h) of a downloaded inbound or outbound file; null until downloaded. */
   media_url: string | null;
   reply_to_wa_id: string | null;
-  /** Our row of the message this one answers (same chat); null when none or not ours. Absent in an old cache. */
+  /** Our row of the message this one answers (same chat); null when none or not ours. */
   reply_to_message_id?: string | null;
-  /** The message this one answers (same chat), or «unavailable» when we lack it (10-31). Absent in an old cache. */
+  /** The message this one answers (same chat), or «unavailable» when we lack it. */
   reply_to?: ReplyQuote | null;
   /** WhatsApp knows it (it has a wamid), so a reply may quote it; absent in an old cache. */
   replyable?: boolean;
@@ -98,17 +98,18 @@ export interface MessageView extends TemplatedMessage, MessageMarks {
   app_send_until?: string | null;
   /** @deprecated Read sender_name (D4); still filled for old mobile builds and cached rows. */
   sent_by_teacher_name?: string | null;
-  media_name?: string | null; // a sent file's name (D2); null for inbound, text and templates
-  /** Staff who sent it: the teacher's display_name_ar, else profiles.full_name; null = automatic, history or inbound (D4). */
+  /** A sent file's name; null for inbound, text and templates. */
+  media_name?: string | null;
+  /** Staff who sent it: teacher display_name_ar, else profiles.full_name; null = automatic. */
   sender_name?: string | null;
-  /** Outbound queued by the platform with no staff behind it (created_by null, dedup_key set). Not send-stale's isAutomatic. */
+  /** Queued by the platform with no staff behind it (created_by null, dedup_key set). */
   automatic?: boolean;
-  /** Line received on / sent from (docs/12 §13; `calls` = the calls number, docs/28 §10); null = history or a single line. Absent in an old cache. */
+  /** Line received on / sent from (docs/12 §13, docs/28 §10); null = history or one line. */
   line?: NumberPurpose | null;
   created_at: string;
   /** R-MSG-03 wa.me link with the fallback text; only on outbound queued / failed rows. */
   click_to_chat: string | null;
-  /** The lesson of lesson_id as it is now (thread pages only; null elsewhere): the reply note's lesson. */
+  /** The lesson of lesson_id as it is now (thread pages only): the reply note's lesson. */
   lesson: MessageLesson | null;
 }
 
