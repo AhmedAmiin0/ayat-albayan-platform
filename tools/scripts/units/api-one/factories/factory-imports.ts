@@ -21,7 +21,9 @@ export function importEdits(sf: ts.SourceFile, edits: readonly TextEdit[]): Text
   const has = new Set(named.elements.map(specifierName));
   const gone = new Set(['ApiClient', 'callWith'].filter((n) => !stillUsed(sf, n, edits)));
   const kept = named.elements.filter((e) => !gone.has(specifierName(e))).map((e) => e.getText());
-  const added = has.has('Call') ? [] : ['type Call'];
+  const typeOnly = named.parent.phaseModifier === ts.SyntaxKind.TypeKeyword;
+  const call = typeOnly ? 'Call' : 'type Call';
+  const added = has.has('Call') ? [] : [call];
   const value = `{ ${[...kept, ...added].join(', ')} }`;
   return [{ start: named.getStart(), end: named.getEnd(), value }];
 }
