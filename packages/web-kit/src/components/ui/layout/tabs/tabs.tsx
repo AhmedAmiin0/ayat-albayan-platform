@@ -18,22 +18,22 @@ export interface TabsProps<V extends string> {
   value: V;
   onChange: (value: V) => void;
   /**
-   * horizontal: profile tabs, the selected one sits on a 2px green underline that fades in (docs/07 .tabs).
+   * horizontal: profile tabs; the selected one sits on a 2px green underline (docs/07 .tabs).
    * vertical: a fihris filter (inbox status) with dotted leaders and counts like page numbers;
    * it turns into horizontal chips below 900px.
    */
   orientation?: 'horizontal' | 'vertical';
   className?: string;
   /**
-   * Gives each tab an id and the selected one `aria-controls` its panel (tabIds), so the panel can be
-   * `aria-labelledby` its tab. Without it the tabs carry no ids (as before).
+   * Gives each tab an id and the selected one `aria-controls` its panel (tabIds), so the panel can
+   * be `aria-labelledby` its tab. Without it the tabs carry no ids.
    */
   idPrefix?: string;
   /** Keeps a sideways strip's selected tab in view (keepInStrip); on by default for horizontal. */
   followSelected?: boolean;
 }
 
-/** The ids of one tab and its panel under an `idPrefix` (the panel: `id={panel} aria-labelledby={tab}`). */
+/** The ids of one tab and its panel under an `idPrefix`: `id={panel} aria-labelledby={tab}`. */
 export function tabIds(prefix: string, value: string): { tab: string; panel: string } {
   return { tab: `${prefix}-tab-${value}`, panel: `${prefix}-panel-${value}` };
 }
@@ -130,7 +130,7 @@ export function Tabs<V extends string>({
             {tab.badge !== undefined && <TabBadge count={tab.badge} />}
             {tab.count !== undefined && (
               <>
-                {/* The dotted leader points at a count; without one there is nothing to lead to. */}
+                {/* The dotted leader points at a count, so it needs one. */}
                 {vertical && (
                   <span
                     aria-hidden="true"

@@ -35,7 +35,7 @@ export function StatusChip({ tone, label, glyph, pips, size = 'md', className }:
       )}
     >
       {pips === undefined ? <NuqtaGlyph shape={glyph ?? 'fill'} /> : <GradePips pips={pips} />}
-      {/* A long label (English «Interested, no time yet» in a 156px column) ends in an ellipsis, whole in the tooltip. */}
+      {/* A long label ends in an ellipsis and shows whole in the tooltip. */}
       <span title={label} className="min-w-0 truncate">
         {label}
       </span>

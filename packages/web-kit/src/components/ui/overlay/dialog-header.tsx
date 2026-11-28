@@ -22,7 +22,8 @@ export interface DialogHeaderProps {
  * The Dialog's title row: glyph tile, title, close button and description. On phones in a sheet
  * it is the top bar (under the notch, a hairline below it); the body scrolls under it.
  */
-export function DialogHeader({ title, titleId, descId, onClose, description, glyph, className }: DialogHeaderProps) {
+export function DialogHeader(props: DialogHeaderProps) {
+  const { title, titleId, descId, onClose, description, glyph, className } = props;
   return (
     <div
       data-dialog-header

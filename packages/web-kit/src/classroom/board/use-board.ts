@@ -7,6 +7,11 @@ import { boardReducer } from './model/reducer';
 import { useBoardSync } from './use-board-sync';
 import { usePen, type BoardTool, type Pen } from './use-pen';
 
+interface BoardArgs {
+  room: RoomController;
+  role: JoinRole;
+}
+
 export interface BoardController {
   state: BoardState;
   /** Shown on this screen: the staff's open/close, unless this viewer toggled it themselves. */
@@ -30,7 +35,7 @@ export interface BoardController {
 }
 
 /** The whiteboard of one room: shared strokes and flags, plus this viewer's pen and view. */
-export function useBoard({ room, role }: { room: RoomController; role: JoinRole }): BoardController {
+export function useBoard({ room, role }: BoardArgs): BoardController {
   const [state, dispatch] = useReducer(boardReducer, EMPTY_BOARD);
   const stateRef = useRef(state);
   useEffect(() => {
