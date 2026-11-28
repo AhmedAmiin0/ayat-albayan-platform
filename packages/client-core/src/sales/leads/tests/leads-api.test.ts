@@ -1,6 +1,6 @@
 import { jobApplicant, leadRow } from '@ab/shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { leadWriteCalls } from '../leads-api';
 
 const LEAD_ROW = leadRow();
@@ -8,30 +8,49 @@ const ID = LEAD_ROW.id;
 const APPLICANT = jobApplicant({ from_lead_id: ID });
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('lead write calls', () => {
   it('sends the status, the qualification patch and the pause on the paths of today', async () => {
-    const { client, apiSend } = clientAnswering(LEAD_ROW);
+    const { client, request } = clientAnswering(LEAD_ROW);
     const calls = leadWriteCalls(client);
     await expect(calls.changeStatus({ id: ID, status: 'lost' })).resolves.toEqual(LEAD_ROW);
     await calls.qualification({ id: ID, patch: { goal: null } });
     await calls.followUp({ id: ID, paused: true });
-    expect(apiSend.mock.calls).toEqual([
-      ['PATCH', `/leads/${ID}/status`, { status: 'lost' }],
-      ['PATCH', `/leads/${ID}/qualification`, { goal: null }],
-      ['PATCH', `/leads/${ID}/follow-up`, { paused: true }],
+    expect(request.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          method: 'PATCH',
+          path: `/leads/${ID}/status`,
+          body: { status: 'lost' },
+        }),
+      ],
+      [
+        expect.objectContaining({
+          method: 'PATCH',
+          path: `/leads/${ID}/qualification`,
+          body: { goal: null },
+        }),
+      ],
+      [
+        expect.objectContaining({
+          method: 'PATCH',
+          path: `/leads/${ID}/follow-up`,
+          body: { paused: true },
+        }),
+      ],
     ]);
   });
 
   it('reclassifies with no body and answers the new applicant', async () => {
-    const { client, apiSend } = clientAnswering(APPLICANT);
+    const { client, request } = clientAnswering(APPLICANT);
     await expect(leadWriteCalls(client).reclassify(ID)).resolves.toEqual(APPLICANT);
-    expect(apiSend).toHaveBeenCalledWith('POST', `/leads/${ID}/reclassify`, undefined);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: `/leads/${ID}/reclassify` }),
+    );
   });
 
   it('throws bad_response for a lead with a status the catalogue does not know', async () => {

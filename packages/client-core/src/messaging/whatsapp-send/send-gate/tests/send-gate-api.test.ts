@@ -1,34 +1,51 @@
 import { GATE_CONFIRM_TEXT, SETTING_DEFAULTS } from '@ab/settings';
 import { describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '../../../../core/http';
+import { callWith } from '../../../../core/http';
 import { sendGateCalls } from '../send-gate-api';
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('send gate calls', () => {
   it('turns a switch on with its confirmation text and answers the settings', async () => {
-    const { client, apiSend } = clientAnswering(SETTING_DEFAULTS);
+    const { client, request } = clientAnswering(SETTING_DEFAULTS);
     const calls = sendGateCalls(client);
     const on = { on: true, confirmText: GATE_CONFIRM_TEXT.sending };
     await expect(calls.sending(on)).resolves.toEqual(SETTING_DEFAULTS);
-    expect(apiSend.mock.calls).toEqual([
-      ['PUT', '/messages/gate/sending', { on: true, confirmText: GATE_CONFIRM_TEXT.sending }],
+    expect(request.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          method: 'PUT',
+          path: '/messages/gate/sending',
+          body: { on: true, confirmText: GATE_CONFIRM_TEXT.sending },
+        }),
+      ],
     ]);
   });
 
   it('sends automatic messages off and the cut-over tick on their own paths', async () => {
-    const { client, apiSend } = clientAnswering(SETTING_DEFAULTS);
+    const { client, request } = clientAnswering(SETTING_DEFAULTS);
     const calls = sendGateCalls(client);
     await calls.auto({ on: false });
     await calls.cutover({ done: true });
-    expect(apiSend.mock.calls).toEqual([
-      ['PUT', '/messages/gate/auto', { on: false }],
-      ['PUT', '/messages/gate/cutover', { done: true }],
+    expect(request.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          method: 'PUT',
+          path: '/messages/gate/auto',
+          body: { on: false },
+        }),
+      ],
+      [
+        expect.objectContaining({
+          method: 'PUT',
+          path: '/messages/gate/cutover',
+          body: { done: true },
+        }),
+      ],
     ]);
   });
 
