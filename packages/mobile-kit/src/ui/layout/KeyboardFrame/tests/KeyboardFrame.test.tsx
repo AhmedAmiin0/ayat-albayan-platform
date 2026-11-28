@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { keyboardAt } from '../../../../testing/keyboard-fake';
-import { KeyboardFrame, keyboardAvoidProps } from '../KeyboardFrame';
+import { KeyboardFrame } from '../KeyboardFrame';
+import { keyboardAvoidProps } from '../keyboard-frame.helpers';
 
 // A 400 × 800 window, 40pt status bar, 24pt navigation bar / home indicator; the frame's parent
 // (the Screen body) starts under the status bar, and the frame ends at 736 = 800 − 24 − 40 in it.

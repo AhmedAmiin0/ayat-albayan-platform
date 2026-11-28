@@ -2,20 +2,39 @@ import { render, screen } from '@testing-library/react-native';
 import { useColorScheme } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { palette } from '../../../theme';
-import { BarCard, barLook } from './BarCard';
+import { BarCard } from './BarCard';
+import { barLook } from './bar-card.helpers';
 
 // The card's shape and its tokens per phase, in light and dark (never a hex in the component).
-jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({ __esModule: true, default: jest.fn(() => 'light') }));
+jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
+  __esModule: true,
+  default: jest.fn(() => 'light'),
+}));
 const scheme = jest.mocked(useColorScheme);
 const c = t.mobile.connection;
 const card = () => screen.getByTestId('connecting-bar');
 
-test.each(['light', 'dark'] as const)('%s: neutral + gold dots, amber + act dots, ok wash', (name) => {
-  const color = palette[name];
-  expect(barLook('connecting', color)).toEqual({ bg: color.neutralSoft, ink: color.ink2, dots: color.gold });
-  expect(barLook('check', color)).toEqual({ bg: color.actSoft, ink: color.ink2, dots: color.act });
-  expect(barLook('connected', color)).toEqual({ bg: color.okSoft, ink: color.coverInk, dots: color.ok });
-});
+test.each(['light', 'dark'] as const)(
+  '%s: neutral + gold dots, amber + act dots, ok wash',
+  (name) => {
+    const color = palette[name];
+    expect(barLook('connecting', color)).toEqual({
+      bg: color.neutralSoft,
+      ink: color.ink2,
+      dots: color.gold,
+    });
+    expect(barLook('check', color)).toEqual({
+      bg: color.actSoft,
+      ink: color.ink2,
+      dots: color.act,
+    });
+    expect(barLook('connected', color)).toEqual({
+      bg: color.okSoft,
+      ink: color.coverInk,
+      dots: color.ok,
+    });
+  },
+);
 
 test('connecting: 12 pt radius, 9 / 14 padding, a centred row, 14 / 22 semibold ink-2', async () => {
   await render(<BarCard phase="connecting" still={false} gutter={16} />);

@@ -1,31 +1,11 @@
 import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText } from '../../primitives/AppText';
-import { shape, type, useTheme, type Palette } from '../../../theme';
-import type { BarPhase } from '../bar-phase';
+import { type, useTheme } from '../../../theme';
 import { CheckBadge } from '../CheckBadge';
 import { ConnectingDots } from '../ConnectingDots';
-
-export type ShownPhase = Exclude<BarPhase, 'hidden'>;
-
-const TITLE = type.size.sm;
-const HINT = type.size.xs;
-/** The dots and the badge sit in a box one title line high, so they centre on the first line. */
-const LINE = type.lineHeight(TITLE);
-
-/** The card's wash and its dots per phase (approved design, 2026-10-26). */
-export function barLook(phase: ShownPhase, color: Palette) {
-  if (phase === 'connected') return { bg: color.okSoft, ink: color.coverInk, dots: color.ok };
-  if (phase === 'check') return { bg: color.actSoft, ink: color.ink2, dots: color.act };
-  return { bg: color.neutralSoft, ink: color.ink2, dots: color.gold };
-}
-
-interface BarCardProps {
-  phase: ShownPhase;
-  still: boolean;
-  /** Side margin: 16 under the safe area; 0 under a title already in the screen's 16 pt column. */
-  gutter: number;
-}
+import type { BarCardProps } from './BarCard.types';
+import { TITLE, HINT, LINE, barLook, cardStyle } from './bar-card.helpers';
 
 export function BarCard({ phase, still, gutter }: BarCardProps) {
   const { color } = useTheme();
@@ -39,20 +19,14 @@ export function BarCard({ phase, still, gutter }: BarCardProps) {
       accessibilityRole="text"
       accessibilityLiveRegion="polite"
       accessibilityLabel={phase === 'check' ? `${title} ${c.checkInternet}` : title}
-      style={{
-        marginTop: 12,
-        marginHorizontal: gutter,
-        borderRadius: shape.radius.lg,
-        paddingVertical: 9,
-        paddingHorizontal: 14,
-        flexDirection: 'row',
-        gap: 10,
-        alignItems: phase === 'check' ? 'flex-start' : 'center',
-        backgroundColor: look.bg,
-      }}
+      style={cardStyle(phase, gutter, look.bg)}
     >
       <View style={{ height: LINE, justifyContent: 'center' }}>
-        {phase === 'connected' ? <CheckBadge still={still} /> : <ConnectingDots color={look.dots} still={still} />}
+        {phase === 'connected' ? (
+          <CheckBadge still={still} />
+        ) : (
+          <ConnectingDots color={look.dots} still={still} />
+        )}
       </View>
       <View style={{ flexShrink: 1 }}>
         <AppText
