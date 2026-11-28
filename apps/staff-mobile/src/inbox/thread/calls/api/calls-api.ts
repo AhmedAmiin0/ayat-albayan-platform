@@ -5,9 +5,7 @@ import { requestId } from '@/core/lib/http/request-id';
 // WhatsApp voice calls (docs/28 §4): the routes and queries live in @ab/client-core, the same as the
 // web's; this module binds them to mobile's API client.
 
-const client = call;
-
 export const { callConfigQuery, activeCallsQuery, callListQuery, callPermissionQuery } =
-  callQueries(client);
+  callQueries(call);
 
-export const callApi = callSends({ client, requestId });
+export const callApi = callSends({ call, requestId });
