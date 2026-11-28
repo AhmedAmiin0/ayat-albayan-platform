@@ -1,1 +1,2 @@
-export { type FilterPill, PillButton } from './PillButton';
+export { PillButton } from './PillButton';
+export type { FilterPill } from './PillButton.types';
