@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { amountWithSign, formatAmount, withSign } from './money-text';
 
-const NBSP = ' ';
+const NBSP = '\u00A0';
 
 describe('withSign', () => {
   it('joins a written amount and its sign with a no-break space', () => {

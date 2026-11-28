@@ -3,7 +3,7 @@ import { listLabels, namedBulk } from '../../labels.fixture';
 import { priceList } from '../price-list';
 import { priceListText } from '../price-list-text';
 
-const NBSP = ' ';
+const NBSP = '\u00A0';
 const base = { country: 'SA', students: 1, discount: 0 };
 const pricedLines = (text: string, sign: string): string[] =>
   text.split('\n').filter((l) => l.endsWith(sign));
