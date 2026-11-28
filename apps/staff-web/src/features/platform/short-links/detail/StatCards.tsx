@@ -34,7 +34,7 @@ function VisitorsStat({ link }: { link: ShortLinkDetail }) {
 
 interface StatCardsProps {
   link: ShortLinkDetail;
-  /** «لم يفتحوا» opens the recipients tab. */
+  /** The not-opened count opens the recipients tab. */
   onRecipients: () => void;
 }
 

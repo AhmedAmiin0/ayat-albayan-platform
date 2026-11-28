@@ -5,6 +5,8 @@ import type { LinkDetailTab } from '@/features/platform/short-links/shared/link-
 
 const words = t.shortLinks.detail.tabs;
 
+export const LINK_TABS_ID = 'link-lists';
+
 /** The recipients tab carries the failed sends as its badge; none when nothing failed. */
 export function linkTabs(link: ShortLinkDetail): TabOption<LinkDetailTab>[] {
   const failed = sendCounts(link.userList).failed;

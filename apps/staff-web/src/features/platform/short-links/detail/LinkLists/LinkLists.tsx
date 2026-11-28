@@ -1,10 +1,8 @@
 import { TabPanel, Tabs, t } from '@ab/web-kit';
 import { UsersTable } from '@/features/platform/short-links/detail/UsersTable';
 import { VisitorsTable } from '@/features/platform/short-links/detail/VisitorsTable';
-import { linkTabs } from './link-tabs';
+import { LINK_TABS_ID, linkTabs } from './link-tabs';
 import type { LinkListsProps } from './LinkLists.types';
-
-export const LINK_TABS_ID = 'link-lists';
 
 /** One list per view: the invited people or the visitor log (docs/66 §1). */
 export function LinkLists({ link, tab, onTab }: LinkListsProps) {
