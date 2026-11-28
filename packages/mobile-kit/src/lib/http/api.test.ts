@@ -1,4 +1,12 @@
 import { ApiError, toQueryString, call } from './api';
+import { defineRoute, routePath } from '@ab/core';
+import { z } from 'zod';
+
+const routes = {
+  authMe: defineRoute({ method: 'GET', path: '/auth/me', response: z.unknown() }),
+  students: defineRoute({ method: 'GET', path: '/students', response: z.unknown() }),
+  leadsStatus: defineRoute({ method: 'PATCH', path: '/leads/1/status', response: z.unknown() }),
+};
 
 jest.mock('./supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } },
@@ -20,7 +28,7 @@ const reply = (status: number, body?: unknown) =>
 
 test('GET sends the bearer token and parses JSON', async () => {
   mockFetch.mockResolvedValue(reply(200, { role: 'admin' }));
-  expect(await call({ path: '/auth/me' })).toEqual({ role: 'admin' });
+  expect(await call({ path: routePath(routes.authMe) })).toEqual({ role: 'admin' });
   const [url, init] = mockFetch.mock.calls[0];
   expect(url).toBe('http://api/auth/me');
   expect(new Headers(init.headers).get('Authorization')).toBe('Bearer tok');
@@ -29,7 +37,7 @@ test('GET sends the bearer token and parses JSON', async () => {
 
 test('non-2xx throws ApiError with status and body', async () => {
   mockFetch.mockResolvedValue(reply(409, { code: 'duplicate_phone' }));
-  const err = await call({ path: '/students' }).catch((e: unknown) => e);
+  const err = await call({ path: routePath(routes.students) }).catch((e: unknown) => e);
   expect(err).toBeInstanceOf(ApiError);
   expect(err).toMatchObject({ status: 409, body: { code: 'duplicate_phone' } });
 });
@@ -37,7 +45,11 @@ test('non-2xx throws ApiError with status and body', async () => {
 test('apiSend PATCHes JSON and resolves undefined on 204', async () => {
   mockFetch.mockResolvedValue(reply(204));
   expect(
-    await call({ method: 'PATCH', path: '/leads/1/status', body: { status: 'contacted' } }),
+    await call({
+      method: 'PATCH',
+      path: routePath(routes.leadsStatus),
+      body: { status: 'contacted' },
+    }),
   ).toBeUndefined();
   const [, init] = mockFetch.mock.calls[0];
   expect(init.method).toBe('PATCH');
