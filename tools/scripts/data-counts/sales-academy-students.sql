@@ -10,4 +10,7 @@ where status is null or starts_on is null or created_at is null
   or (package is not null and package::text not in ('trial', '4', '8', '12', '16', '20', '28'));
 
 -- count: sales_students_balances_negative_used
-select count(*) from public.v_subscription_balance where lessons_used < 0 or lessons_used is null;
+-- The balance view's lessons_used is lessons_used_before plus a non-negative count, so it is null
+-- or negative exactly when lessons_used_before is; the view itself is not readable read-only.
+select count(*) from public.subscriptions
+where status <> 'cancelled' and (lessons_used_before is null or lessons_used_before < 0);

@@ -9,5 +9,8 @@ select count(*) from public.schedule_rules
 where status = 'active' and (duration_min is null or duration_min < 0);
 
 -- count: sales_student_subscriptions_negative_used
-select count(*) from public.v_subscription_balance where lessons_used < 0 or lessons_used is null;
+-- The balance view's lessons_used is lessons_used_before plus a non-negative count, so it is null
+-- or negative exactly when lessons_used_before is; the view itself is not readable read-only.
+select count(*) from public.subscriptions
+where status <> 'cancelled' and (lessons_used_before is null or lessons_used_before < 0);
 
