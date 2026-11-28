@@ -4,20 +4,24 @@ import { t } from '@ab/web-kit';
 import { home, kid } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { TabBar } from './TabBar';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const TABS = t.portal.app.tabs;
 const names = () => screen.getAllByRole('link').map((link) => link.textContent);
 
 beforeEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
 });
 
 describe('the family bar (owner 2026-11-16)', () => {
   it('a student: الرئيسية · الجدول · التقارير · حسابي', async () => {
-    apiFetch.mockResolvedValue(home({ kind: 'student', students: [kid()] }));
+    mockApi.onRead(() => home({ kind: 'student', students: [kid()] }));
     renderAt(<TabBar />, '/portal');
     const reports = await screen.findByRole('link', { name: TABS.reports });
     expect(reports.getAttribute('href')).toBe('/reports');
@@ -25,21 +29,21 @@ describe('the family bar (owner 2026-11-16)', () => {
   });
 
   it('a guardian of one child works as that child: «التقارير» too', async () => {
-    apiFetch.mockResolvedValue(home({ kind: 'guardian', students: [kid()] }));
+    mockApi.onRead(() => home({ kind: 'guardian', students: [kid()] }));
     renderAt(<TabBar />, '/portal');
     await screen.findByRole('link', { name: TABS.reports });
     expect(names()).toEqual([TABS.home, TABS.schedule, TABS.reports, TABS.account]);
   });
 
   it('until the student in view is known, no «التقارير»', async () => {
-    apiFetch.mockReturnValue(new Promise(() => undefined));
+    mockApi.onRead(() => new Promise(() => undefined));
     renderAt(<TabBar />, '/portal');
     await screen.findByRole('link', { name: TABS.home });
     expect(names()).toEqual([TABS.home, TABS.schedule, TABS.account]);
   });
 
   it('the current page is aria-current, «التقارير» also on one report; the tile is placed on it', async () => {
-    apiFetch.mockResolvedValue(home({ kind: 'student', students: [kid()] }));
+    mockApi.onRead(() => home({ kind: 'student', students: [kid()] }));
     const { container } = renderAtWith('/report/r1');
     const reports = await screen.findByRole('link', { name: TABS.reports });
     expect(reports.getAttribute('aria-current')).toBe('page');
@@ -49,7 +53,7 @@ describe('the family bar (owner 2026-11-16)', () => {
   });
 
   it('keeps the fourth slot while /portal/me loads (the bar never jumps)', async () => {
-    apiFetch.mockReturnValue(new Promise(() => undefined));
+    mockApi.onRead(() => new Promise(() => undefined));
     const { container } = renderAtWith('/portal');
     await screen.findByRole('link', { name: TABS.home });
     expect(container.querySelectorAll('nav li')).toHaveLength(4);
