@@ -3,7 +3,7 @@ import { identifiersNamed, lineEnd, narrow } from '../ast.ts';
 import type { UseEdit } from './factories.types.ts';
 
 /** `callWith(id)`: the call expression when the client is its one argument. */
-export const callWithOf = (id: ts.Identifier): ts.CallExpression | undefined => {
+const callWithOf = (id: ts.Identifier): ts.CallExpression | undefined => {
   const call = narrow(id.parent, ts.isCallExpression);
   const callee = narrow(call?.expression, ts.isIdentifier)?.text;
   return callee === 'callWith' && call?.arguments.length === 1 ? call : undefined;
