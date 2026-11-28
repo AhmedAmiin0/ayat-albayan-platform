@@ -9416,7 +9416,12 @@
       "extendHint": "An expired link becomes active again until the new date.",
       "save": "Save",
       "resend": "Resend",
-      "resendFailed": "Resend to failed ({n})",
+      "resendFailed": "Resend to everyone whose send failed ({n})",
+      "tabs": {
+        "label": "Link lists",
+        "recipients": "Recipients",
+        "visitors": "Visitors"
+      },
       "revoke": "Stop link",
       "revokeTitle": "Stop the link?",
       "revokeBody": "The link stops at once for everyone who has it, and cannot be turned on again.",
