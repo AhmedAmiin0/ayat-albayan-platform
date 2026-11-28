@@ -41,14 +41,8 @@
     }
   },
   "src/messaging/calls/call-store.ts": {
-    "typescript/explicit-module-boundary-types": {
-      "count": 4
-    },
     "complexity": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 4
     }
   },
   "src/messaging/calls/call-words.ts": {
@@ -88,11 +82,6 @@
   "src/messaging/inbox/live-connect/live-connect.ts": {
     "stylistic/max-len": {
       "count": 1
-    }
-  },
-  "src/messaging/inbox/live-registry.ts": {
-    "typescript/explicit-module-boundary-types": {
-      "count": 3
     }
   },
   "src/messaging/inbox/live-store/live-store.ts": {
