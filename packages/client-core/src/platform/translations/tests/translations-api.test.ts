@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { translationCalls } from '../translations-api';
 
 const ROW = {
@@ -13,19 +13,18 @@ const ROW = {
 const PAGE = { items: [ROW], total: 1, page: 2, pageSize: 50, sections: ['nav'] };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('translation calls', () => {
   it('reads one page of keys with its filters on the path of today', async () => {
-    const { client, apiFetch } = clientAnswering(PAGE);
+    const { client, request } = clientAnswering(PAGE);
     const query = { page: 2, pageSize: 50, search: 'leads', section: 'nav' };
     await expect(translationCalls(client).keys(query)).resolves.toEqual(PAGE);
-    expect(apiFetch.mock.calls).toEqual([
-      ['/i18n/keys?page=2&pageSize=50&search=leads&section=nav'],
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ path: '/i18n/keys?page=2&pageSize=50&search=leads&section=nav' })],
     ]);
   });
 
@@ -35,13 +34,19 @@ describe('translation calls', () => {
   });
 
   it('saves and restores one override, the key encoded in the path', async () => {
-    const { client, apiSend } = clientAnswering(undefined);
+    const { client, request } = clientAnswering(undefined);
     const calls = translationCalls(client);
     await calls.save({ locale: 'en', key: 'a/b' }, { value: 'Prospects' });
     await calls.restore({ locale: 'ar', key: 'nav.leads' });
-    expect(apiSend.mock.calls).toEqual([
-      ['PUT', '/i18n/en/a%2Fb', { value: 'Prospects' }],
-      ['DELETE', '/i18n/ar/nav.leads', undefined],
+    expect(request.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          method: 'PUT',
+          path: '/i18n/en/a%2Fb',
+          body: { value: 'Prospects' },
+        }),
+      ],
+      [expect.objectContaining({ method: 'DELETE', path: '/i18n/ar/nav.leads' })],
     ]);
   });
 });
