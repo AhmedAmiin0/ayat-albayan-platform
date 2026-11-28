@@ -44,3 +44,18 @@ test('mocks that differ only in unused typed parameters answer alike', () => {
       'const client = callWith({ request });\n',
   );
 });
+
+test('the calls of one kind beside assertions on the other kind leave the file', () => {
+  const text =
+    `${HTTP}const apiFetch = vi.fn(async () => 1);\n` +
+    'const apiSend = vi.fn(async () => 1);\n' +
+    'const client: ApiClient = { apiFetch, apiSend };\n' +
+    "expect(apiFetch).toHaveBeenCalledWith('/a');\n" +
+    "expect(apiSend.mock.calls).toEqual([['POST', '/a', body]]);\n";
+  const out = rewrite(text);
+  assert.equal(out.text, text);
+  assert.deepEqual(
+    out.found.map((f) => f.reason),
+    ['apiSend.mock.calls beside reads'],
+  );
+});
