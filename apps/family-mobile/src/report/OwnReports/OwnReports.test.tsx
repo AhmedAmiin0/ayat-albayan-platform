@@ -3,12 +3,15 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { report, student } from '@/portal/portal.fixtures';
 import { OwnReports } from './OwnReports';
+import { mockCall } from '@ab/testing/mock-call';
 
 const mockReports: { reports: unknown[] } = { reports: [] };
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
+const mockApi = mockCall();
+mockApi.onRead(async () => mockReports);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async () => mockReports),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const R = t.portal.app.reports;

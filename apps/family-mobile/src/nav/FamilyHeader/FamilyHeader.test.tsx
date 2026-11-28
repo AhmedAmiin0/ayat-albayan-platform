@@ -4,11 +4,14 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { student } from '@/portal/portal.fixtures';
 import { FamilyHeader } from './FamilyHeader';
+import { mockCall } from '@ab/testing/mock-call';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
+const mockApi = mockCall();
+mockApi.onRead(async () => ({ items: [], total: 0, page: 1, pageSize: 20, unread: 0 }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async () => ({ items: [], total: 0, page: 1, pageSize: 20, unread: 0 })),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const show = (node: React.ReactElement) => renderWithQuery(node, freshQueryClient());

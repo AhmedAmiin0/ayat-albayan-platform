@@ -5,13 +5,16 @@ import { pathKey, t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { student } from '@/portal/portal.fixtures';
 import { HomeScreen } from './HomeScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 // A guardian of two lands on the child this profile picked; other profiles' picks don't count.
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => mockAnswer(path));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async (path: string) => mockAnswer(path)),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const mockWho = { id: 'g1' };
