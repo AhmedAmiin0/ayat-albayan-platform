@@ -1,1 +1,2 @@
-export { BarCard, type ShownPhase } from './BarCard';
+export { BarCard } from './BarCard';
+export type { ShownPhase } from './BarCard.types';

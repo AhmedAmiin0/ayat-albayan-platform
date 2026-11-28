@@ -310,11 +310,6 @@
       "count": 1
     }
   },
-  "src/ui/layout/KeyboardFrame/KeyboardFrame.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/ui/layout/ListRow/ListRow.tsx": {
     "max-lines-per-function": {
       "count": 1
