@@ -1,5 +1,5 @@
 import { counted } from '@ab/core';
-import { formatAmount, type Quote } from '@ab/money';
+import { amountWithSign, type Quote } from '@ab/money';
 import { formatDate } from '@/features/sales/leads';
 import { t } from '@ab/web-kit';
 import type { FxRate } from './api';
@@ -38,7 +38,7 @@ export function fxLine(fx: FxRate): string {
 
 /** The polite live-region line: the package, its price, and the final total when it differs. */
 export function quoteSummary(q: Quote): string {
-  const money = (n: number) => `${formatAmount(n)} ${t.pricing.currencies[q.currency]}`;
+  const money = (n: number) => amountWithSign(n, t.pricing.currencies[q.currency]);
   const head = `${packageCopy(q.package).name} (${sessionsOf(q)}): ${money(q.price)}`;
   if (q.students === 1 && q.discount === 0) return head;
   const label = q.discount > 0 ? t.pricing.afterDiscount : t.pricing.total;

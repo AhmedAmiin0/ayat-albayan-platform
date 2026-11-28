@@ -48,7 +48,7 @@ test('on: starts from the price after discount; the typed amount is the total', 
   expect(screen.getByText(quoted)).toBeTruthy();
   expect(preview()).toBe(offerText(bulkSa, ar.pricing, 693));
   await fireEvent.changeText(field(), '700');
-  expect(preview()).toContain(`${ar.pricing.total}: 700 ر.س`);
+  expect(preview()).toContain(`${ar.pricing.total}: 700\u00A0ر.س`);
   expect(preview()).not.toContain(ar.pricing.discountLabel);
   expect(disabled(q.send)).toBeFalsy();
 });
