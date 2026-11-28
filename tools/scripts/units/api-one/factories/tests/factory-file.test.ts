@@ -15,7 +15,7 @@ test('a factory binding call from its client takes the bound call instead', () =
   );
   assert.equal(
     out.text,
-    "import { type Call } from '../../core/http';\n" +
+    "import type { Call } from '../../core/http';\n" +
       'export function xCalls(call: Call): XCalls {\n' +
       '  return { list: () => call({ route: r.list }) };\n}\n',
   );
@@ -29,7 +29,7 @@ test('an inline callWith(client) becomes call, and the client handed on is the c
   );
   assert.equal(
     out.text,
-    "import { type Call } from '../../core/http';\n" +
+    "import type { Call } from '../../core/http';\n" +
       'export function yQueries(call: Call, id: string) {\n' +
       '  return { a: () => call({ path: id }), b: zCalls(call) };\n}\n',
   );
@@ -51,7 +51,7 @@ test('an arrow factory is rewritten like a function one', () => {
   );
   assert.equal(
     out.text,
-    "import { type Call } from '../../core/http';\n" +
+    "import type { Call } from '../../core/http';\n" +
       'export const opts = (call: Call, id: string) => ({\n' +
       '  queryFn: () => call({ path: id }),\n});\n',
   );
