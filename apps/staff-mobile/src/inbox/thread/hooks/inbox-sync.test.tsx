@@ -18,13 +18,12 @@ import { refreshInbox, refreshLists, threadListKey, useInboxRead } from './inbox
 import type { ThreadListCache } from './thread-list-cache';
 import { useSendMessage, useThread } from './use-thread';
 import { threadKeys } from '@/core/lib/keys';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
-  apiFetch: (...mockArgs: unknown[]) => mockApiFetch(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const other: ThreadView = { ...thread, phone_e164: '+966500000001', display_name: 'سارة' };
@@ -58,7 +57,7 @@ test('refreshInbox: the thread (and its search window), every chats list, the ta
 
 test('a send moves the chat to the top of every cached list at once, then marks the lists stale', async () => {
   let answer: (row: unknown) => void = () => undefined;
-  mockApiSend.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+  mockApi.onWrite(() => new Promise((resolve) => (answer = resolve)));
   const client = createTestQueryClient();
   client.setQueryData(ALL, listCache([other, thread]));
   client.setQueryData(UNREAD, listCache([other]));
@@ -66,7 +65,9 @@ test('a send moves the chat to the top of every cached list at once, then marks 
   const { result } = await renderHook(() => useSendMessage(PHONE), {
     wrapper: queryWrapper(client),
   });
-  await act(async () => result.current.mutate({ id: uid('p1'), out: { kind: 'text', text: 'وصلت' } }));
+  await act(async () =>
+    result.current.mutate({ id: uid('p1'), out: { kind: 'text', text: 'وصلت' } }),
+  );
   // Before the API answers: on top, with the provisional row as its last message.
   await waitFor(() =>
     expect(top(client, ALL)).toMatchObject({
@@ -90,7 +91,7 @@ function useOpenChat(phone: string) {
 }
 
 test('opening a chat clears its unread badge once the API answered; a refetch with nothing new refetches no list', async () => {
-  mockApiFetch.mockResolvedValue(detail([inbound, delivered]));
+  mockApi.onRead(() => detail([inbound, delivered]));
   const client = createTestQueryClient();
   client.setQueryData(ALL, listCache([other, { ...thread, unread_count: 2 }]));
   const spy = jest.spyOn(client, 'invalidateQueries');
@@ -112,7 +113,7 @@ test('opening a chat clears its unread badge once the API answered; a refetch wi
     body: 'تمام',
     created_at: '2026-10-02T08:20:00Z',
   });
-  mockApiFetch.mockResolvedValue(detail([inbound, delivered, later]));
+  mockApi.onRead(() => detail([inbound, delivered, later]));
   await act(async () => {
     await result.current.refetch();
   });
@@ -120,7 +121,7 @@ test('opening a chat clears its unread badge once the API answered; a refetch wi
 });
 
 test('a saved copy shown before the API answers reads nothing', async () => {
-  mockApiFetch.mockReturnValue(new Promise(() => undefined));
+  mockApi.onRead(() => new Promise(() => undefined));
   const client = createTestQueryClient();
   client.setQueryData(['threads', PHONE], { pages: [detail([inbound])], pageParams: [undefined] });
   client.setQueryData(ALL, listCache([{ ...thread, unread_count: 2 }]));
@@ -129,8 +130,8 @@ test('a saved copy shown before the API answers reads nothing', async () => {
 });
 
 test("a send and an opened chat keep the lists' read time (the mark survives)", async () => {
-  mockApiFetch.mockResolvedValue(detail([inbound, delivered]));
-  mockApiSend.mockReturnValue(new Promise(() => undefined));
+  mockApi.onRead(() => detail([inbound, delivered]));
+  mockApi.onWrite(() => new Promise(() => undefined));
   const client = createTestQueryClient();
   client.setQueryData(ALL, listCache([other, { ...thread, unread_count: 2 }]), { updatedAt: 1000 });
   refreshLists(client); // an earlier change while the list is hidden (a send's settle, an event)

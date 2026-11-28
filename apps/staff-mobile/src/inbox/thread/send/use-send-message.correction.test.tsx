@@ -8,13 +8,14 @@ import { useSendMessage } from '@/inbox/thread/hooks/use-thread';
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { PINS } from './pinned-send';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Review of PR #694 (2, round 4): the API says `replayed` when the pinned id gave back its FIRST
 // row and `same_request` when that row IS this correction; the app never rebuilds the prefix.
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/inbox/thread/hooks/inbox-sync', () => ({
   refreshInbox: jest.fn(async () => undefined),
@@ -45,19 +46,22 @@ beforeEach(() => {
 });
 
 test.each([
-  ['a shortened resend', { body: 'تصحيح: الساعة الخامسة', corrects_id: uid('o1'), same_request: false }],
+  [
+    'a shortened resend',
+    { body: 'تصحيح: الساعة الخامسة', corrects_id: uid('o1'), same_request: false },
+  ],
   ['no word from the API', { body: 'تصحيح: الخامسة', corrects_id: uid('o1') }],
   ['a plain text first, then «تعديل»', { body: 'الخامسة', corrects_id: null }],
   ['the same text on another message', { body: 'تصحيح: الخامسة', corrects_id: uid('o2') }],
 ])('%s: the replayed row is not this correction (note, text back)', async (_, row) => {
-  mockApiSend.mockResolvedValue(answer({ ...row, replayed: true }));
+  mockApi.onWrite(() => answer({ ...row, replayed: true }));
   await sendFix('الخامسة');
   expect(PINS.box.replayed(PHONE)).toBe(true);
   expect(getComposerText(PHONE)).toBe('الخامسة');
 });
 
 test('a retry of this very correction after a lost answer is this send', async () => {
-  mockApiSend.mockResolvedValue(
+  mockApi.onWrite(() =>
     answer({ body: 'تصحيح: الخامسة', corrects_id: uid('o1'), replayed: true, same_request: true }),
   );
   await sendFix('الخامسة');
@@ -66,17 +70,24 @@ test('a retry of this very correction after a lost answer is this send', async (
 });
 
 test('a second correction of the original goes once and is reported sent (round 3)', async () => {
-  mockApiSend.mockResolvedValue(answer({ body: 'تصحيح: السادسة', corrects_id: uid('o1'), replayed: false }));
+  mockApi.onWrite(() =>
+    answer({ body: 'تصحيح: السادسة', corrects_id: uid('o1'), replayed: false }),
+  );
   await sendFix('السادسة');
-  expect(mockApiSend).toHaveBeenCalledTimes(1);
+  expect(mockApi.writes()).toHaveLength(1);
   expect(PINS.box.replayed(PHONE)).toBe(false);
 });
 
 test('a reworded prefix this app never saw: the API says same_request (round 4)', async () => {
   const before = t.inbox.correction.prefix;
   t.inbox.correction.prefix = 'Correction: ';
-  const first = { body: 'تعديل: الخامسة', corrects_id: uid('o1'), replayed: true, same_request: true };
-  mockApiSend.mockResolvedValue(answer(first));
+  const first = {
+    body: 'تعديل: الخامسة',
+    corrects_id: uid('o1'),
+    replayed: true,
+    same_request: true,
+  };
+  mockApi.onWrite(() => answer(first));
   await sendFix('الخامسة');
   t.inbox.correction.prefix = before;
   expect(PINS.box.replayed(PHONE)).toBe(false);

@@ -4,11 +4,12 @@ import { t, palette } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { InboxScreen } from '@/inbox/screens/InboxScreen';
 import { thread, uid } from '@/inbox/shared/thread-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -31,7 +32,7 @@ test('the avatar ring: green subscribed, gray renewal, none for the rest; read a
     family('+966552147732', 'أم ليان', 'renewal'),
     thread,
   ];
-  mockApiFetch.mockResolvedValue({ items, total: 3, page: 1, pageSize: 25 });
+  mockApi.onRead(() => ({ items, total: 3, page: 1, pageSize: 25 }));
   await renderWithQuery(<InboxScreen />);
   await screen.findByText('هدى سالم');
 

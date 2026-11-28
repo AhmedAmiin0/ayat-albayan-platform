@@ -3,14 +3,22 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { t, isolate, money } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { threadKey } from '@/inbox/thread/hooks/thread-cache';
-import { child, CHILD_ID, family, leadOnly, sub, usedUp } from '@/inbox/subscription/people-fixtures';
+import {
+  child,
+  CHILD_ID,
+  family,
+  leadOnly,
+  sub,
+  usedUp,
+} from '@/inbox/subscription/people-fixtures';
 import { detail, PHONE, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen/ThreadScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -33,17 +41,23 @@ const guardianThread: ThreadView = {
 };
 
 async function open(people: ThreadPeople, row: ThreadView = guardianThread) {
-  mockApiFetch.mockResolvedValue(detail([], { thread: row, people }));
+  mockApi.onRead(() => detail([], { thread: row, people }));
   await renderWithQuery(<ThreadScreen />);
 }
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
   mockPush.mockReset();
 });
 
 test.each([
-  { badge: 'subscribed', kids: [child()], word: s.badge.subscribed, chip: 'chip-ok', button: t.subscriptions.new },
+  {
+    badge: 'subscribed',
+    kids: [child()],
+    word: s.badge.subscribed,
+    chip: 'chip-ok',
+    button: t.subscriptions.new,
+  },
   {
     badge: 'expired',
     kids: [child({ subscription: usedUp })],
@@ -73,11 +87,15 @@ test('a family is ONE folded row (the messages get the room); a tap opens a line
     subscription: sub({ due_amount: 0, lessons_used: 2 }),
   });
   await open(family([child(), paid, child({ id: uid('c3'), name: 'علي', subscription: null })]));
-  expect(await screen.findByText(s.subscribedOf.replace('{n}', '2').replace('{total}', '3'))).toBeTruthy();
+  expect(
+    await screen.findByText(s.subscribedOf.replace('{n}', '2').replace('{total}', '3')),
+  ).toBeTruthy();
   // Folded: what needs the admin stays in sight, the rows do not.
   expect(screen.getAllByText(t.enums.subscriptionStatus.unpaid)).toHaveLength(1);
   expect(screen.queryByText('سارة')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${s.showStudents} — `), expanded: false }));
+  await fireEvent.press(
+    screen.getByRole('button', { name: new RegExp(`^${s.showStudents} — `), expanded: false }),
+  );
   expect(screen.getByText('يوسف')).toBeTruthy();
   expect(screen.getAllByText(t.enums.subscriptionStatus.unpaid)).toHaveLength(1);
   expect(screen.getByText(`${t.enums.packageSize['8']} · بقيت حلقتان`)).toBeTruthy();
@@ -85,7 +103,9 @@ test('a family is ONE folded row (the messages get the room); a tap opens a line
   expect(screen.getByText(`${t.enums.packageSize['8']} · بقيت 6 حلقات`)).toBeTruthy();
   expect(screen.getByText(s.noPackage.replace('{names}', isolate('علي')))).toBeTruthy();
   expect(screen.queryByText(t.subscriptions.empty)).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${s.hideStudents} — `), expanded: true }));
+  await fireEvent.press(
+    screen.getByRole('button', { name: new RegExp(`^${s.hideStudents} — `), expanded: true }),
+  );
   expect(screen.queryByText('سارة')).toBeNull();
 });
 
@@ -102,7 +122,10 @@ test('a lost lead: «غير مشترك» but no «اشترك» (as the web); a c
   await open({ ...leadOnly, lead: { id: uid('a1'), status: 'lost' } }, thread);
   expect(await screen.findByText(s.badge.none)).toBeTruthy();
   expect(screen.queryByRole('button', { name: s.subscribe })).toBeNull();
-  await open({ ...leadOnly, lead: { id: uid('a1'), status: 'converted' } }, { ...thread, lead_status: 'converted' });
+  await open(
+    { ...leadOnly, lead: { id: uid('a1'), status: 'converted' } },
+    { ...thread, lead_status: 'converted' },
+  );
   expect(await screen.findByRole('button', { name: s.subscribe })).toBeTruthy();
   expect(screen.queryByText(s.badge.none)).toBeNull();
   expect(screen.queryByText(s.badge.subscribed)).toBeNull();
@@ -125,7 +148,7 @@ test('a teacher’s chat, or a thread saved before `people` existed: no subscrip
   expect(screen.queryByText(s.badge.none)).toBeNull();
 
   const before = { thread, messages: [], has_more: false, lessons: [] };
-  mockApiFetch.mockResolvedValue(before);
+  mockApi.onRead(() => before);
   // The strict parse refuses that answer now, so the old page can only come from the saved cache.
   const client = createTestQueryClient();
   client.setQueryData(threadKey(PHONE), { pages: [before], pageParams: [undefined] });

@@ -4,11 +4,12 @@ import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
 import { useAdminReplyLesson } from './reply-lesson-read';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...a: unknown[]) => mockApiFetch(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const ASKED = answered(lesson({ id: 'l-1', starts_at: '2099-10-04T14:00:00.000Z' }));
@@ -16,7 +17,8 @@ const OTHER = answered(lesson({ id: 'l-2', starts_at: '2099-10-04T14:00:00.000Z'
 const REPLY = { id: ASKED.id, starts_at: ASKED.starts_at, ends_at: ASKED.ends_at, status: null };
 
 async function read(answer: unknown) {
-  mockApiFetch.mockReset().mockResolvedValue(answer);
+  mockApi.reset('read');
+  mockApi.onRead(() => answer);
   const client = createTestQueryClient();
   const useReply = () => useAdminReplyLesson(REPLY);
   const { result } = await renderHook(useReply, { wrapper: queryWrapper(client) });
@@ -26,9 +28,10 @@ async function read(answer: unknown) {
 
 test('reads GET /lessons over the minute the lesson starts and picks it by id', async () => {
   const result = await read([OTHER, ASKED]);
-  expect(mockApiFetch).toHaveBeenCalledWith(
-    '/lessons?from=2099-10-04T14%3A00%3A00.000Z&to=2099-10-04T14%3A01%3A00.000Z',
-  );
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: '/lessons?from=2099-10-04T14%3A00%3A00.000Z&to=2099-10-04T14%3A01%3A00.000Z',
+  });
   expect(result.current.data).toEqual(ASKED);
 });
 

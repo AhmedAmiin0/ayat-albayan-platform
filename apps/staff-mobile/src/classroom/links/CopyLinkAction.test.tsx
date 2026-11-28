@@ -3,11 +3,12 @@ import { Share } from 'react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { CopyLinkAction } from './CopyLinkAction';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 let share: jest.SpyInstance;
@@ -18,18 +19,22 @@ beforeEach(() => {
 const press = () => fireEvent.press(screen.getByRole('button', { name: t.classroom.copyLink }));
 
 test('a tap fetches a fresh URL (POST) and hands exactly it to the share sheet', async () => {
-  mockApiSend.mockResolvedValue({ url: 'https://app/join/abc', expires_at: 'x' });
+  mockApi.onWrite(() => ({ url: 'https://app/join/abc', expires_at: 'x' }));
   await renderWithQuery(<CopyLinkAction lessonId="l-1" />);
   await press();
   expect(await screen.findByText(t.classroom.linkWindow)).toBeTruthy();
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/lessons/l-1/join-link/url', undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/lessons/l-1/join-link/url',
+    body: undefined,
+  });
   expect(share).toHaveBeenCalledWith({ message: 'https://app/join/abc' });
   await press();
-  expect(mockApiSend).toHaveBeenCalledTimes(2);
+  expect(mockApi.writes()).toHaveLength(2);
 });
 
 test('an API refusal shows its message and opens no sheet', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(403, null));
+  mockApi.onWrite(() => Promise.reject(new ApiError(403, null)));
   await renderWithQuery(<CopyLinkAction lessonId="l-1" />);
   await press();
   expect(await screen.findByText(t.mobileClassroom.linkForbidden)).toBeTruthy();
@@ -37,7 +42,7 @@ test('an API refusal shows its message and opens no sheet', async () => {
 });
 
 test('a share sheet that fails says so', async () => {
-  mockApiSend.mockResolvedValue({ url: 'u', expires_at: 'x' });
+  mockApi.onWrite(() => ({ url: 'u', expires_at: 'x' }));
   share.mockRejectedValue(new Error('no sheet'));
   await renderWithQuery(<CopyLinkAction lessonId="l-1" />);
   await press();
@@ -45,7 +50,7 @@ test('a share sheet that fails says so', async () => {
 });
 
 test('a dismissed share sheet is not a success: no «link window» note', async () => {
-  mockApiSend.mockResolvedValue({ url: 'u', expires_at: 'x' });
+  mockApi.onWrite(() => ({ url: 'u', expires_at: 'x' }));
   share.mockResolvedValue({ action: Share.dismissedAction });
   await renderWithQuery(<CopyLinkAction lessonId="l-1" />);
   await press();

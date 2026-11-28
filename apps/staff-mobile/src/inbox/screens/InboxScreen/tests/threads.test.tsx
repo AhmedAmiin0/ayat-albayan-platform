@@ -4,11 +4,12 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { InboxScreen } from '@/inbox/screens/InboxScreen/InboxScreen';
 import { thread, uid } from '@/inbox/shared/thread-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (mockHref: string) => mockPush(mockHref) } }));
@@ -39,7 +40,12 @@ const teacher: ThreadView = {
   teacher_id: uid('t1'),
   teacher_name: 'أ. فاطمة',
 };
-const failedSend: ThreadView = { ...thread, phone_e164: '+966552147732', display_name: 'أم نور', last_status: 'failed' };
+const failedSend: ThreadView = {
+  ...thread,
+  phone_e164: '+966552147732',
+  display_name: 'أم نور',
+  last_status: 'failed',
+};
 
 const threadsPage = (items: ThreadView[]) => ({
   items,
@@ -49,12 +55,12 @@ const threadsPage = (items: ThreadView[]) => ({
 });
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
   mockPush.mockReset();
 });
 
 test('the tab opens on every WhatsApp thread: a guardian and a teacher are reachable, not only by push', async () => {
-  mockApiFetch.mockResolvedValue(threadsPage([guardian, teacher, failedSend]));
+  mockApi.onRead(() => threadsPage([guardian, teacher, failedSend]));
   await renderWithQuery(<InboxScreen />);
   expect(await screen.findByText('أم إيمان')).toBeTruthy();
   expect(screen.getByRole('header', { name: t.nav.conversations })).toBeTruthy();
@@ -63,22 +69,30 @@ test('the tab opens on every WhatsApp thread: a guardian and a teacher are reach
   expect(screen.getByText('أ. فاطمة')).toBeTruthy();
   expect(screen.getByLabelText(t.inbox.unread.one)).toBeTruthy();
   expect(screen.getByText(t.enums.messageStatus.failed)).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith('/threads?page=1&pageSize=25');
+  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/threads?page=1&pageSize=25' });
 
   await fireEvent.press(screen.getByRole('button', { name: /أم إيمان/ }));
   expect(mockPush).toHaveBeenCalledWith(`/inbox/thread/${encodeURIComponent('+966552147731')}`);
 });
 
 test('unread and search go to the API', async () => {
-  mockApiFetch.mockResolvedValue(threadsPage([guardian]));
+  mockApi.onRead(() => threadsPage([guardian]));
   await renderWithQuery(<InboxScreen />);
   await screen.findByText('أم إيمان');
   await fireEvent.press(screen.getByRole('tab', { name: t.inbox.filterUnread }));
-  await waitFor(() => expect(mockApiFetch).toHaveBeenLastCalledWith('/threads?unread=true&page=1&pageSize=25'));
+  await waitFor(() =>
+    expect(mockApi.reads().at(-1)).toEqual({
+      method: 'GET',
+      path: '/threads?unread=true&page=1&pageSize=25',
+    }),
+  );
   const field = screen.getByLabelText(t.inbox.searchPlaceholder);
   await fireEvent.changeText(field, '0552');
   await fireEvent(field, 'submitEditing');
   await waitFor(() =>
-    expect(mockApiFetch).toHaveBeenCalledWith('/threads?search=0552&unread=true&page=1&pageSize=25'),
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/threads?search=0552&unread=true&page=1&pageSize=25',
+    }),
   );
 });

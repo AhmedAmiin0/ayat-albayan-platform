@@ -5,17 +5,22 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { failed, PHONE } from '@/inbox/shared/thread-fixtures';
 import { FailedSheet } from '@/inbox/messages/resend/FailedSheet/FailedSheet';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(async () => ({}));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: async () => ({}),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const onClose = jest.fn();
 const onError = jest.fn();
-const why = (code: string) => t.messages.errorLine.replace('{reason}', (t.messages.errors as Record<string, string>)[code] ?? '');
+const why = (code: string) =>
+  t.messages.errorLine.replace(
+    '{reason}',
+    (t.messages.errors as Record<string, string>)[code] ?? '',
+  );
 
 async function sheet(m: MessageView | null) {
   await renderWithQuery(
@@ -25,7 +30,7 @@ async function sheet(m: MessageView | null) {
 }
 
 beforeEach(() => {
-  mockApiSend.mockReset();
+  mockApi.reset('write');
   onClose.mockReset();
   onError.mockReset();
   jest.restoreAllMocks();
@@ -33,7 +38,9 @@ beforeEach(() => {
 
 test('131042 (WhatsApp Business payment): the honest reason, sending it by hand, never a retry that cannot work', async () => {
   const s = await sheet({ ...failed, error_code: '131042' });
-  expect(within(screen.getByTestId('failed-sheet')).getByLabelText(t.messages.failedMenu)).toBeTruthy();
+  expect(
+    within(screen.getByTestId('failed-sheet')).getByLabelText(t.messages.failedMenu),
+  ).toBeTruthy();
   expect(s.getByText(why('131042'))).toBeTruthy();
   expect(s.queryByRole('button', { name: t.messages.retry })).toBeNull();
   expect(s.getByRole('button', { name: t.messages.clickToChat })).toBeTruthy();
@@ -42,33 +49,45 @@ test('131042 (WhatsApp Business payment): the honest reason, sending it by hand,
 });
 
 test('131056 (too many to one number): «حاول مرة أخرى» first, closes, and puts it back in the queue', async () => {
-  mockApiSend.mockResolvedValue({ ...failed, status: 'queued', error_code: null });
+  mockApi.onWrite(() => ({ ...failed, status: 'queued', error_code: null }));
   const s = await sheet({ ...failed, error_code: '131056' });
   const kind = (b: ReturnType<typeof s.getByRole>) =>
-    within(b).queryByText(t.messages.retry) ? 'retry' : within(b).queryByText(t.messages.clickToChat) ? 'hand' : 'cancel';
+    within(b).queryByText(t.messages.retry)
+      ? 'retry'
+      : within(b).queryByText(t.messages.clickToChat)
+        ? 'hand'
+        : 'cancel';
   expect(s.getAllByRole('button').map(kind)).toEqual(['retry', 'hand', 'cancel']);
   await fireEvent.press(s.getByRole('button', { name: t.messages.retry }));
   expect(onClose).toHaveBeenCalledTimes(1);
-  expect(mockApiSend).toHaveBeenCalledWith('POST', `/messages/${failed.id}/retry`, undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/messages/${failed.id}/retry`,
+    body: undefined,
+  });
 });
 
 test('by hand: the server holds the row first, then WhatsApp opens (after the sheet closed)', async () => {
   const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
   const row = { ...failed, id: 'd4444444-4444-4444-8444-444444444444' };
-  mockApiSend.mockResolvedValue({ ...row, error_code: 'handed_off' });
+  mockApi.onWrite(() => ({ ...row, error_code: 'handed_off' }));
   const s = await sheet(row);
   await fireEvent.press(s.getByRole('button', { name: t.messages.clickToChat }));
   expect(onClose).toHaveBeenCalledTimes(1);
-  expect(mockApiSend).toHaveBeenCalledWith('POST', `/messages/${row.id}/hand-off`, undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/messages/${row.id}/hand-off`,
+    body: undefined,
+  });
   await waitFor(() => expect(openUrl).toHaveBeenCalledWith(row.click_to_chat));
 });
 
 test('refused: «تُرسل الآن» when the sender claimed it (409 not_manual), else the plain error, in the chat notice', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'not_manual' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'not_manual' })));
   const s = await sheet(failed);
   await fireEvent.press(s.getByRole('button', { name: t.messages.clickToChat }));
   await waitFor(() => expect(onError).toHaveBeenCalledWith(t.messages.alreadySending));
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'not_retryable' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'not_retryable' })));
   await fireEvent.press(s.getByRole('button', { name: t.messages.retry }));
   await waitFor(() => expect(onError).toHaveBeenLastCalledWith(t.common.error));
 });

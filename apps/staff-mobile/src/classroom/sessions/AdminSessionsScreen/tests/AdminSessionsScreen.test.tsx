@@ -7,13 +7,13 @@ import { renderWithQuery } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { answered, uuidFor } from '@/today/testing/answered';
 import { AdminSessionsScreen } from '@/classroom/sessions/AdminSessionsScreen/AdminSessionsScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 afterEach(() => jest.useRealTimers());
@@ -36,7 +36,7 @@ async function open() {
 }
 
 test('the day groups its lessons: now, upcoming, ended, each with its count and the actions', async () => {
-  mockApiFetch.mockResolvedValue(rows);
+  mockApi.onRead(() => rows);
   await open();
   expect(
     await screen.findByRole('header', { name: `${t.classroom.admin.groups.now} 1` }),
@@ -52,31 +52,34 @@ test('the day groups its lessons: now, upcoming, ended, each with its count and 
 });
 
 test('«التسجيلات» opens that lesson’s recordings', async () => {
-  mockApiFetch.mockResolvedValue([rows[0]]);
+  mockApi.onRead(() => [rows[0]]);
   await open();
   await fireEvent.press(await screen.findByRole('button', { name: t.classroom.recordings.title }));
   expect(router.push).toHaveBeenCalledWith(`/more/live/recordings/${uuidFor('now')}`);
 });
 
 test('the day switcher asks for the next day, and «اليوم» comes back', async () => {
-  mockApiFetch.mockResolvedValue([]);
+  mockApi.onRead(() => []);
   await open();
   expect(await screen.findByText(t.classroom.admin.empty)).toBeTruthy();
   expect(screen.getByRole('header', { name: dayLabel('2026-10-01') })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.schedule.nextDay }));
   expect(await screen.findByRole('header', { name: dayLabel('2026-10-02') })).toBeTruthy();
   await waitFor(() =>
-    expect(mockApiFetch).toHaveBeenLastCalledWith(expect.stringContaining('date=2026-10-02')),
+    expect(mockApi.reads().at(-1)).toEqual({
+      method: 'GET',
+      path: expect.stringContaining('date=2026-10-02'),
+    }),
   );
   await fireEvent.press(screen.getByRole('button', { name: t.schedule.today }));
   expect(await screen.findByRole('header', { name: dayLabel('2026-10-01') })).toBeTruthy();
 });
 
 test('a failed read with nothing cached shows the error with retry', async () => {
-  mockApiFetch.mockRejectedValue(new Error('offline'));
+  mockApi.onRead(() => Promise.reject(new Error('offline')));
   await open();
   expect(await screen.findByRole('alert')).toBeTruthy();
-  mockApiFetch.mockResolvedValue(rows);
+  mockApi.onRead(() => rows);
   await fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
   expect(
     await screen.findByRole('header', { name: `${t.classroom.admin.groups.now} 1` }),

@@ -4,11 +4,12 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { useSaveValue } from './use-save-value';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...a: unknown[]) => mockApiSend(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const answerOf = (moved: string[]) => ({
@@ -20,7 +21,8 @@ const answerOf = (moved: string[]) => ({
 });
 
 async function save(answer: unknown) {
-  mockApiSend.mockReset().mockResolvedValue(answer);
+  mockApi.reset('write');
+  mockApi.onWrite(() => answer);
   const client = createTestQueryClient();
   const { result } = await renderHook(() => useSaveValue(), { wrapper: queryWrapper(client) });
   await act(async () => result.current.mutate({ key: 'upload_max_mb', value: 7 }));
@@ -30,7 +32,11 @@ async function save(answer: unknown) {
 
 test('one PATCH /settings with the camelCase field; the answer replaces the cached settings', async () => {
   const { client, result } = await save(answerOf([]));
-  expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/settings', { uploadMaxMb: 7 });
+  expect(mockApi.writes()).toContainEqual({
+    method: 'PATCH',
+    path: '/settings',
+    body: { uploadMaxMb: 7 },
+  });
   expect(result.current.data?.outcome).toBe('saved');
   expect(client.getQueryData(pathKey('/settings'))).toEqual(answerOf([]));
 });

@@ -4,17 +4,19 @@ import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { pending } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
 import { useDayLessons } from './use-day-lessons';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...a: unknown[]) => mockApiFetch(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const NOW = new Date('2026-10-01T09:00:00.000Z');
 
 async function read(answer: unknown) {
-  mockApiFetch.mockReset().mockResolvedValue(answer);
+  mockApi.reset('read');
+  mockApi.onRead(() => answer);
   const client = createTestQueryClient();
   const { result } = await renderHook(() => useDayLessons(NOW), { wrapper: queryWrapper(client) });
   await waitFor(() => expect(result.current.isSuccess || result.current.isError).toBe(true));
@@ -23,7 +25,10 @@ async function read(answer: unknown) {
 
 test('reads GET /lessons/day for the Riyadh day and keeps well-formed lessons', async () => {
   const result = await read([answered(pending)]);
-  expect(mockApiFetch).toHaveBeenCalledWith('/lessons/day?date=2026-10-01&tz=Asia%2FRiyadh');
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: '/lessons/day?date=2026-10-01&tz=Asia%2FRiyadh',
+  });
   expect(result.current.data).toEqual([answered(pending)]);
 });
 

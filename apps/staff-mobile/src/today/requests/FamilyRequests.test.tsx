@@ -4,13 +4,12 @@ import { confirmingQueryClient, renderWithQuery } from '@/test/query';
 import { answered } from '@/today/testing/answered';
 import { lesson } from '@/today/testing/fixtures';
 import { FamilyRequests } from './FamilyRequests';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -30,12 +29,10 @@ const MOVED = answered(lesson({ id: 'l2', starts_at: REQUEST.proposed_starts_at 
 const P = t.lessons.proposal;
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiSend.mockReset();
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path === '/family-requests' ? [REQUEST] : [],
-  );
-  mockApiSend.mockResolvedValue(MOVED);
+  mockApi.reset('read');
+  mockApi.reset('write');
+  mockApi.onRead(async ({ path }) => (path === '/family-requests' ? [REQUEST] : []));
+  mockApi.onWrite(() => MOVED);
 });
 
 const openRequest = async (slotsPath?: string) => {
@@ -54,7 +51,11 @@ test('«وافق على الموعد» approves the asked time', async () => {
   await openRequest();
   await fireEvent.press(screen.getByRole('button', { name: P.approve }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', `/family-requests/${REQUEST.id}/approve`, {}),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `/family-requests/${REQUEST.id}/approve`,
+      body: {},
+    }),
   );
 });
 
@@ -65,8 +66,12 @@ test('«ارفض الطلب» asks for the note the family reads, then declines 
   await fireEvent.changeText(screen.getByLabelText(P.decisionNote), 'لا يتوفر وقت آخر');
   await fireEvent.press(screen.getByRole('button', { name: P.rejectRequest }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', `/family-requests/${REQUEST.id}/reject`, {
-      note: 'لا يتوفر وقت آخر',
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `/family-requests/${REQUEST.id}/reject`,
+      body: {
+        note: 'لا يتوفر وقت آخر',
+      },
     }),
   );
 });
@@ -75,13 +80,18 @@ test('«اختر موعدًا آخر» reads the assistant’s own slot grid in 
   await openRequest('/sales/booking/slots');
   await fireEvent.press(screen.getByRole('button', { name: P.pickOther }));
   await waitFor(() =>
-    expect(mockApiFetch).toHaveBeenCalledWith(expect.stringMatching(/^\/sales\/booking\/slots\?/)),
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: expect.stringMatching(/^\/sales\/booking\/slots\?/),
+    }),
   );
 });
 
 test('nothing waiting: no section', async () => {
-  mockApiFetch.mockResolvedValue([]);
+  mockApi.onRead(() => []);
   await renderWithQuery(<FamilyRequests />, confirmingQueryClient());
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalledWith('/family-requests'));
+  await waitFor(() =>
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/family-requests' }),
+  );
   expect(screen.queryByText(P.familyRequests, { exact: false })).toBeNull();
 });

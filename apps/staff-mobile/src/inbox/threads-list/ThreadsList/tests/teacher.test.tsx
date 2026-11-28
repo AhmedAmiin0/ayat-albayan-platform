@@ -5,11 +5,12 @@ import { renderWithQuery } from '@/test/query';
 import { thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { ThreadsList } from '@/inbox/threads-list/ThreadsList/ThreadsList';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (h: string) => mockPush(h) } }));
@@ -28,7 +29,9 @@ const guardian: ThreadView = {
 };
 
 function renderAs(teacher: boolean) {
-  const mode = teacher ? ({ kind: 'teacher', teacherId: 't-abrar' } as const) : ({ kind: 'admin' } as const);
+  const mode = teacher
+    ? ({ kind: 'teacher', teacherId: 't-abrar' } as const)
+    : ({ kind: 'admin' } as const);
   return renderWithQuery(
     <ThreadModeProvider value={mode}>
       <ThreadsList />
@@ -38,7 +41,7 @@ function renderAs(teacher: boolean) {
 
 beforeEach(() => {
   mockPush.mockReset();
-  mockApiFetch.mockResolvedValue({ items: [guardian], total: 1, page: 1, pageSize: 25 });
+  mockApi.onRead(() => ({ items: [guardian], total: 1, page: 1, pageSize: 25 }));
 });
 
 test('teacher mode: her threads with their unread count, no tags, rows open /teacher/chats', async () => {
@@ -47,7 +50,7 @@ test('teacher mode: her threads with their unread count, no tags, rows open /tea
   expect(mockPush).toHaveBeenCalledWith('/teacher/chats/%2B966552147730');
   expect(screen.queryByText(t.inbox.kind.guardian)).toBeNull();
   expect(screen.getByLabelText(t.inbox.unread.two)).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith('/threads?page=1&pageSize=25');
+  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/threads?page=1&pageSize=25' });
 });
 
 test('admin mode: no tags either (owner 2026-11-06), the admin thread route', async () => {

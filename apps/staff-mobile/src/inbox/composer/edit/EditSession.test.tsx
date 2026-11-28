@@ -4,14 +4,13 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { detail, message, sentText, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { setComposerText } from '@/inbox/composer/draft-store';
+import { mockCall } from '@ab/testing/mock-call';
 
 // A sent correction ends only the edit tap it came from and restores the draft held before it.
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -24,7 +23,11 @@ const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString(
 const ME = { id: uid('u1'), role: 'sales', permissions: ['inbox.read', 'inbox.send'] };
 const OWN_ID = uid('o1');
 const own = message({
-  id: OWN_ID, status: 'delivered', body: 'الحلقة غدًا', replyable: true, sent_by_id: uid('u1'),
+  id: OWN_ID,
+  status: 'delivered',
+  body: 'الحلقة غدًا',
+  replyable: true,
+  sent_by_id: uid('u1'),
   created_at: minutesAgo(9),
 });
 const FIX = sentText({ id: uid('c1'), body: 'تصحيح: بعد غد', corrects_id: OWN_ID });
@@ -47,7 +50,7 @@ async function openChat(draft: string) {
     '/auth/me': ME,
     '/messages/gate': { open: true, reason: null, queued: 0 },
   };
-  mockApiFetch.mockImplementation(async (path: string) => answers[path] ?? data);
+  mockApi.onRead(async ({ path }) => answers[path] ?? data);
   await renderWithQuery(<ThreadScreen />, createTestQueryClient({ meFromApi: true }));
   await act(async () => undefined);
 }
@@ -58,7 +61,7 @@ beforeEach(() => {
 });
 
 test('a sent correction gives the empty box its draft from before the edit', async () => {
-  mockApiSend.mockResolvedValue({ ...FIX, replayed: false });
+  mockApi.onWrite(() => ({ ...FIX, replayed: false }));
   await openChat('مسودتي');
   await pickEdit();
   await sendText('بعد غد');
@@ -68,14 +71,14 @@ test('a sent correction gives the empty box its draft from before the edit', asy
 
 test('«تعديل» again while the first correction is in flight: its success keeps the new edit', async () => {
   let answer: (v: unknown) => void = () => undefined;
-  mockApiSend.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+  mockApi.onWrite(() => new Promise((resolve) => (answer = resolve)));
   await openChat('');
   await pickEdit();
   await sendText('بعد غد');
   await pickEdit();
   expect(box().props.value).toBe(own.body);
   await act(async () => answer({ ...FIX, replayed: false }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
   expect(strip()).toBeTruthy();
   expect(box().props.value).toBe(own.body);
 });

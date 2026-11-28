@@ -4,19 +4,18 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { confirmingQueryClient, renderWithQuery } from '@/test/query';
 import { DayScheduleScreen } from '@/calendar/screens/DayScheduleScreen/DayScheduleScreen';
 import { answeredOverview, OVERVIEW, THIS_WEEK } from '@/calendar/overview/overview-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === THIS_WEEK) return answeredOverview(OVERVIEW);
     if (path.startsWith('/lessons/overview')) return answeredOverview({ ...OVERVIEW, lessons: [] });
     throw new ApiError(404);
@@ -43,16 +42,16 @@ test('a tap on the row opens «تفاصيل الحلقة» with the admin’s ac
 });
 
 test('a row’s own button fires its action and does not open the sheet', async () => {
-  mockApiSend.mockResolvedValue({});
+  mockApi.onWrite(() => ({}));
   await renderWithQuery(<DayScheduleScreen />, confirmingQueryClient());
   await fireEvent.press(
     await screen.findByRole('button', { name: `${t.today.confirm} — يوسف أحمد` }),
   );
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/lessons/${uuidFor('l-pending')}/confirm`,
-    undefined,
-  );
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/lessons/${uuidFor('l-pending')}/confirm`,
+    body: undefined,
+  });
   expect(sheetOpen()).toBe(false);
   await fireEvent.press(screen.getByRole('button', { name: `${t.today.cancel} — جنى وليد` }));
   expect(screen.getByText(t.lessons.cancelBy)).toBeTruthy();
@@ -60,22 +59,22 @@ test('a row’s own button fires its action and does not open the sheet', async 
 });
 
 test('«تأكيد» inside the sheet confirms, and the sheet shows the new status at once', async () => {
-  mockApiSend.mockReturnValue(new Promise(() => undefined));
+  mockApi.onWrite(() => new Promise(() => undefined));
   await renderWithQuery(<DayScheduleScreen />, confirmingQueryClient());
   await fireEvent.press(await openRow('يوسف أحمد'));
   const [, inSheet] = screen.getAllByRole('button', { name: `${t.today.confirm} — يوسف أحمد` });
   if (!inSheet) throw new Error('no sheet confirm');
   await fireEvent.press(inSheet);
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/lessons/${uuidFor('l-pending')}/confirm`,
-    undefined,
-  );
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/lessons/${uuidFor('l-pending')}/confirm`,
+    body: undefined,
+  });
   await waitFor(() => expect(screen.getAllByText(t.enums.lessonStatus.confirmed)).toHaveLength(3));
 });
 
 test('«غيّر الميعاد» from the sheet opens the reschedule sheet over it; «إغلاق» closes the details', async () => {
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === THIS_WEEK) return answeredOverview(OVERVIEW);
     if (path.startsWith('/booking/slots'))
       return { teacher_tz: 'Africa/Cairo', step_min: 45, slots: [] };

@@ -3,11 +3,12 @@ import { Linking, StyleSheet } from 'react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { lesson } from '@/today/testing/fixtures';
 import { JoinClassroomButton } from '@/classroom/links/JoinClassroomButton/JoinClassroomButton';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 // Lesson 16:00-16:45 Riyadh (13:00Z): opens 12:45Z, closes 15:45Z.
@@ -59,11 +60,15 @@ test('the minute timer opens it when the time comes, and is cleared on unmount',
 
 test('a press asks the API for this lesson, then opens the web classroom', async () => {
   at('2026-10-01T13:00:00.000Z');
-  mockApiSend.mockResolvedValue(JOIN);
+  mockApi.onWrite(() => JOIN);
   await render(<JoinClassroomButton lesson={row} />);
   await fireEvent.press(button());
   await waitFor(() => expect(openURL).toHaveBeenCalledTimes(1));
-  expect(mockApiSend).toHaveBeenCalledWith('POST', `/lessons/${LESSON_ID}/room/join`, undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/lessons/${LESSON_ID}/room/join`,
+    body: undefined,
+  });
   expect(openURL).toHaveBeenCalledWith(`https://app.ayatalbayan.com/classroom/${LESSON_ID}`);
 });
 
@@ -75,7 +80,7 @@ test.each([
   'lesson_not_found',
 ])('a %s refusal shows its message and opens nothing', async (code) => {
   at('2026-10-01T13:00:00.000Z');
-  mockApiSend.mockRejectedValue(new ApiError(403, { code, message: code }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(403, { code, message: code })));
   await render(<JoinClassroomButton lesson={row} />);
   await fireEvent.press(button());
   const message: Record<string, string> = t.classroom.error;
@@ -87,14 +92,14 @@ test.each([
 test('a double press makes one call', async () => {
   at('2026-10-01T13:00:00.000Z');
   let finish: (answer: typeof JOIN) => void = () => undefined;
-  mockApiSend.mockReturnValue(new Promise<typeof JOIN>((resolve) => (finish = resolve)));
+  mockApi.onWrite(() => new Promise<typeof JOIN>((resolve) => (finish = resolve)));
   await render(<JoinClassroomButton lesson={row} />);
   const press = button().props.onClick as () => void;
   await act(async () => {
     press();
     press();
   });
-  expect(mockApiSend).toHaveBeenCalledTimes(1);
+  expect(mockApi.writes()).toHaveLength(1);
   expect(screen.getByText(t.classroom.joining)).toBeTruthy();
   await act(async () => finish(JOIN));
   await waitFor(() => expect(openURL).toHaveBeenCalledTimes(1));
@@ -109,5 +114,7 @@ test('a cancelled lesson has no button', async () => {
 test('the button takes the full width, so its label is never clipped to «Join the»', async () => {
   at('2026-10-01T12:45:00.000Z');
   await render(<JoinClassroomButton lesson={row} />);
-  expect(StyleSheet.flatten(screen.getByTestId('join-classroom').props.style).alignSelf).toBe('stretch');
+  expect(StyleSheet.flatten(screen.getByTestId('join-classroom').props.style).alignSelf).toBe(
+    'stretch',
+  );
 });

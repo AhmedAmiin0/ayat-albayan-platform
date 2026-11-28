@@ -4,18 +4,24 @@ import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { useWeekLessons } from '@/calendar/lib/queries';
 import { pending } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...a: unknown[]) => mockApiFetch(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const TEACHER = '00000000-0000-4000-8000-000000000001';
-const WEEK = { from: '2026-09-26T21:00:00.000Z', to: '2026-10-03T21:00:00.000Z', teacherId: TEACHER };
+const WEEK = {
+  from: '2026-09-26T21:00:00.000Z',
+  to: '2026-10-03T21:00:00.000Z',
+  teacherId: TEACHER,
+};
 
 async function read(answer: unknown) {
-  mockApiFetch.mockReset().mockResolvedValue(answer);
+  mockApi.reset('read');
+  mockApi.onRead(() => answer);
   const client = createTestQueryClient();
   const useWeek = () => useWeekLessons(WEEK);
   const { result } = await renderHook(useWeek, { wrapper: queryWrapper(client) });
@@ -25,9 +31,10 @@ async function read(answer: unknown) {
 
 test('reads GET /lessons for the teacher week and keeps well-formed lessons', async () => {
   const result = await read([answered(pending)]);
-  expect(mockApiFetch).toHaveBeenCalledWith(
-    `/lessons?from=2026-09-26T21%3A00%3A00.000Z&to=2026-10-03T21%3A00%3A00.000Z&teacherId=${TEACHER}`,
-  );
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/lessons?from=2026-09-26T21%3A00%3A00.000Z&to=2026-10-03T21%3A00%3A00.000Z&teacherId=${TEACHER}`,
+  });
   expect(result.current.data).toEqual([answered(pending)]);
 });
 

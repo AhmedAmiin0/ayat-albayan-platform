@@ -3,10 +3,13 @@ import { QueryClient } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react-native';
 import { queryWrapper } from '@/test/query';
 import { useSummary, useWork, weekRange } from './dashboard-queries';
+import { mockCall } from '@ab/testing/mock-call';
 
+const mockApi = mockCall();
+mockApi.onRead(() => new Promise(() => undefined));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: () => new Promise(() => undefined),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 test('the Riyadh week runs Saturday to Friday', () => {

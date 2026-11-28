@@ -4,6 +4,7 @@ import { screen, within } from '@testing-library/react-native';
 import { renderWithQuery } from '@/test/query';
 import { InboxScreen } from '@/inbox/screens/InboxScreen';
 import { thread, uid } from '@/inbox/shared/thread-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
 // An English run: the native flag is LTR (jest.setup reports RTL, the Arabic default).
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
@@ -11,10 +12,10 @@ jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   const getConstants = () => ({ ...actual.getConstants(), isRTL: false });
   return { __esModule: true, default: { ...actual, isRTL: false, getConstants } };
 });
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -29,8 +30,12 @@ const teacher: ThreadView = {
 test('an LTR run: no tags on the rows, the unread count and the ring in en.json words', async () => {
   const lead: ThreadView = { ...thread, lead_status: 'interested_no_slot', unread_count: 1 };
   const parent: ThreadView = { ...teacher, display_name: 'Umm Ali', teacher_id: null };
-  const items = [lead, teacher, { ...parent, phone_e164: '+201066000002', ring: 'renewal' as const }];
-  mockApiFetch.mockResolvedValue({ items, total: 3, page: 1, pageSize: 25 });
+  const items = [
+    lead,
+    teacher,
+    { ...parent, phone_e164: '+201066000002', ring: 'renewal' as const },
+  ];
+  mockApi.onRead(() => ({ items, total: 3, page: 1, pageSize: 25 }));
   await renderWithQuery(<InboxScreen />);
   await screen.findByText('هدى سالم');
 
@@ -44,7 +49,7 @@ test('an LTR run: no tags on the rows, the unread count and the ring in en.json 
 });
 
 test('an LTR run: the compact top reads «Chats» on one line, a pill search, one row All · Unread', async () => {
-  mockApiFetch.mockResolvedValue({ items: [teacher], total: 1, page: 1, pageSize: 25 });
+  mockApi.onRead(() => ({ items: [teacher], total: 1, page: 1, pageSize: 25 }));
   await renderWithQuery(<InboxScreen />);
   await screen.findByText('Fatma');
   const title = screen.getByRole('header', { name: en.nav.chats });

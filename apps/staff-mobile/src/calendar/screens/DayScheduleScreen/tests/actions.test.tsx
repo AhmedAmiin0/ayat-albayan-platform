@@ -4,19 +4,18 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { confirmingQueryClient, renderWithQuery } from '@/test/query';
 import { DayScheduleScreen } from '@/calendar/screens/DayScheduleScreen/DayScheduleScreen';
 import { answeredOverview, OVERVIEW, THIS_WEEK } from '@/calendar/overview/overview-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === THIS_WEEK) return answeredOverview(OVERVIEW);
     if (path.startsWith('/lessons/overview')) return answeredOverview({ ...OVERVIEW, lessons: [] });
     if (path.startsWith('/booking/slots'))
@@ -34,14 +33,14 @@ const action = (label: string, who: string) =>
 
 test('«تأكيد» is in view on the row: «مؤكدة» at once, then the confirm is sent', async () => {
   let resolve: (v: unknown) => void = () => undefined;
-  mockApiSend.mockReturnValue(new Promise((r) => (resolve = r)));
+  mockApi.onWrite(() => new Promise((r) => (resolve = r)));
   await renderWithQuery(<DayScheduleScreen />, confirmingQueryClient());
   await fireEvent.press(await action(t.today.confirm, 'يوسف أحمد'));
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/lessons/${uuidFor('l-pending')}/confirm`,
-    undefined,
-  );
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/lessons/${uuidFor('l-pending')}/confirm`,
+    body: undefined,
+  });
   // The row shows confirmed before the server answers.
   await waitFor(() => expect(screen.getAllByText(t.enums.lessonStatus.confirmed)).toHaveLength(2));
   resolve({});

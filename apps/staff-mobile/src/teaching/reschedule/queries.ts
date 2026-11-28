@@ -1,7 +1,7 @@
 import { lessonMoveCalls } from '@ab/client-core';
 import type { RescheduleRequest, SlotsResponse } from '@ab/schedule';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, toQueryString, pathKey } from '@ab/mobile-kit';
+import { apiFetch, apiSend, toQueryString, pathKey, call } from '@ab/mobile-kit';
 
 const moves = lessonMoveCalls({ apiFetch, apiSend });
 
@@ -42,7 +42,7 @@ export function useRescheduleSlots(p: RescheduleSlotsParams) {
   const path = p.path ?? '/booking/slots';
   return useQuery({
     queryKey: [...pathKey(path), params],
-    queryFn: () => apiFetch<SlotsResponse>(`${path}${toQueryString(params)}`),
+    queryFn: () => call<SlotsResponse>({ path: `${path}${toQueryString(params)}` }),
   });
 }
 

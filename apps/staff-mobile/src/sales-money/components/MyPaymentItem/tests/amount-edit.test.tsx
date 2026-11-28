@@ -5,13 +5,14 @@ import { myPayment } from '@/sales-money/testing/fixtures';
 import { salesPayment } from '@/sales-subscribe/testing/fixtures';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { MyPaymentItem } from '@/sales-money/components/MyPaymentItem/MyPaymentItem';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Needs subscriptions.edit_terms.
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(async () => ({}));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async () => ({})),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const e = t.payments.editAmount;
@@ -31,18 +32,24 @@ async function editTo(text: string) {
 }
 
 beforeEach(() => {
-  mockApiSend.mockReset();
-  mockApiSend.mockResolvedValue(salesPayment());
+  mockApi.reset('write');
+  mockApi.onWrite(() => salesPayment());
 });
 
 test('with the key: old → new confirm, then PATCH /sales/payments/:id/amount', async () => {
   await show(myPayment());
   await editTo('450');
-  const body = e.confirmBody.replace('{old}', money(500, 'SAR')).replace('{new}', money(450, 'SAR'));
+  const body = e.confirmBody
+    .replace('{old}', money(500, 'SAR'))
+    .replace('{new}', money(450, 'SAR'));
   expect(screen.getByText(body)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: e.confirm }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/sales/payments/p1/amount', { amount: 450 }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/sales/payments/p1/amount',
+      body: { amount: 450 },
+    }),
   );
 });
 
@@ -63,11 +70,11 @@ test('the same amount: no request', async () => {
   await show(myPayment());
   await editTo('500');
   expect(screen.getByText(e.same)).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('the API’s refusal is said in its words', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'stripe_amount_locked' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'stripe_amount_locked' })));
   await show(myPayment());
   await editTo('450');
   await fireEvent.press(screen.getByRole('button', { name: e.confirm }));
@@ -75,7 +82,7 @@ test('the API’s refusal is said in its words', async () => {
 });
 
 test('an answer that is not a payment is not taken as saved', async () => {
-  mockApiSend.mockResolvedValue({ ...salesPayment(), method: 'barter' });
+  mockApi.onWrite(() => ({ ...salesPayment(), method: 'barter' }));
   await show(myPayment());
   await editTo('450');
   await fireEvent.press(screen.getByRole('button', { name: e.confirm }));

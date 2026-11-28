@@ -5,11 +5,12 @@ import { reportRoutes } from '@ab/shared';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { AdminReportScreen } from '@/ops/reports/AdminReportScreen/AdminReportScreen';
 import { report } from '@/ops/shared/fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
@@ -17,7 +18,7 @@ jest.mock('expo-router', () => ({
 }));
 
 test('the whole report read-only; a blank field says so; the PDF opens', async () => {
-  mockApiFetch.mockImplementation(async (p: string) =>
+  mockApi.onRead(async ({ path: p }) =>
     p === '/reports/r1'
       ? report()
       : { url: 'https://x/r1.pdf', expires_at: '2026-10-05T10:00:00Z' },
@@ -35,7 +36,7 @@ test('the whole report read-only; a blank field says so; the PDF opens', async (
 });
 
 test('a PDF still rendering shows its state instead of a button', async () => {
-  mockApiFetch.mockResolvedValue(report({ pdf_status: 'rendering' }));
+  mockApi.onRead(() => report({ pdf_status: 'rendering' }));
   await renderWithQuery(<AdminReportScreen />);
   expect(
     await screen.findByText(`${t.reports.pdfLabel}: ${t.enums.pdfStatus.rendering}`),
@@ -44,27 +45,27 @@ test('a PDF still rendering shows its state instead of a button', async () => {
 });
 
 test('a failed read: error with retry', async () => {
-  mockApiFetch.mockRejectedValue(new Error('offline'));
+  mockApi.onRead(() => Promise.reject(new Error('offline')));
   await renderWithQuery(<AdminReportScreen />);
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
 });
 
 test('an answer that is not a report: error with retry, never a half page', async () => {
-  mockApiFetch.mockResolvedValue({ id: 'r1' });
+  mockApi.onRead(() => ({ id: 'r1' }));
   await renderWithQuery(<AdminReportScreen />);
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
   expect(screen.queryByRole('button', { name: t.reports.downloadPdf })).toBeNull();
 });
 
 test('a PDF link that cannot be read says the PDF is not ready', async () => {
-  mockApiFetch.mockImplementation(async (p: string) => (p === '/reports/r1' ? report() : {}));
+  mockApi.onRead(async ({ path: p }) => (p === '/reports/r1' ? report() : {}));
   await renderWithQuery(<AdminReportScreen />);
   await fireEvent.press(await screen.findByRole('button', { name: t.reports.downloadPdf }));
   expect(await screen.findByText(t.reports.error.pdf_not_ready)).toBeTruthy();
 });
 
 test('the report is cached under its route key', async () => {
-  mockApiFetch.mockResolvedValue(report());
+  mockApi.onRead(() => report());
   const client = createTestQueryClient();
   await renderWithQuery(<AdminReportScreen />, client);
   expect(await screen.findByText('أداء ممتاز')).toBeTruthy();
