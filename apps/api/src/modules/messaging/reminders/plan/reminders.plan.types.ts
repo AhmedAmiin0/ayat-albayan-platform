@@ -31,6 +31,11 @@ export interface ReminderLesson {
   students: { id: string; name: string; code?: string | null; guardian: ReminderGuardian | null }[];
 }
 
+/** A lesson_students embed; PostgREST returns null for a student it cannot resolve. */
+export interface StudentLink {
+  student: ReminderLesson['students'][number] | null;
+}
+
 export interface ReminderPlanInput {
   lessons: readonly ReminderLesson[];
   /** The lesson_reminder rule's minutes_before (legacy: settings.reminder_minutes_before). */

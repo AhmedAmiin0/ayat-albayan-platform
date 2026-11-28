@@ -1014,11 +1014,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/reminders/reminders.repo.ts": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/saved-replies/saved-replies.controller.ts": {
     "ab/zod-inputs": {
       "count": 1
