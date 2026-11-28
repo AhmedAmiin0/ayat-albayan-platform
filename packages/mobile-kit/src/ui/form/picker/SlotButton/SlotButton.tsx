@@ -1,20 +1,9 @@
 import { Pressable } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import { slotTimes, type ViewerClock } from '../../../../lib/time/slots/slot-text';
+import { slotTimes } from '../../../../lib/time/slots/slot-text';
 import { shape, type, useTheme } from '../../../../theme';
 import { AppText } from '../../../primitives/AppText';
-
-export interface SlotButtonProps {
-  startsAt: string;
-  /** The student's zone: the small clock under the viewer's time when it differs. */
-  tz: string;
-  /** The viewer's zone and 12 / 24 h cycle (staff: theirs; the family: the student's clock). */
-  viewer: ViewerClock;
-  selected: boolean;
-  onPick: (startsAt: string) => void;
-  /** One of several (radio, the default), a pick among many (checkbox), or a plain button. */
-  role?: 'radio' | 'checkbox' | 'button';
-}
+import type { SlotButtonProps } from './SlotButton.types';
 
 /** A free start: big viewer time, the student's clock under it; picked = inverse (docs/07 §6). */
 export function SlotButton(props: SlotButtonProps) {
