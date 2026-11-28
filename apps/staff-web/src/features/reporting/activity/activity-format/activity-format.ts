@@ -33,11 +33,17 @@ export const roleLabel = (role: string): string => lookup(t.activity.roles, role
 export const entityLabel = (entity: string): string =>
   lookup(t.activity.entities, entity) ?? entity;
 
+const failed = (status: number): boolean => status >= 400;
+
 export const resultStyle = (status: number): StatusStyle =>
-  status >= 400 ? { tone: 'bad', glyph: 'struck' } : { tone: 'ok', glyph: 'fill' };
+  failed(status) ? { tone: 'bad', glyph: 'struck' } : { tone: 'ok', glyph: 'fill' };
 
 export const resultLabel = (status: number): string =>
-  status >= 400 ? t.activity.error.replace('{status}', String(status)) : t.activity.ok;
+  failed(status) ? t.activity.error.replace('{status}', String(status)) : t.activity.ok;
+
+/** How long a failed request took; a successful one shows none (developer data, UX-R2-97). */
+export const durationText = (row: { status: number; duration_ms: number }): string | null =>
+  failed(row.status) ? t.activity.ms.replace('{n}', String(row.duration_ms)) : null;
 
 /** Profile routes the log can link to; other entities show as text. */
 export type EntityLink =
