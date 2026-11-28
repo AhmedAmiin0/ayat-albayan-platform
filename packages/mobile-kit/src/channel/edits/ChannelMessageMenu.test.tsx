@@ -8,14 +8,13 @@ import { freshQueryClient, renderWithQuery } from '../../testing/query';
 import { palette } from '../../theme';
 import { ChannelThread } from '../ChannelThread';
 import { channelMessage, channelPage } from '../testing/channel-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The sender may edit for 15 min and delete for everyone for 48 h; the admin deletes any.
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('../../lib/http/api', () => ({
   ...jest.requireActual('../../lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const a = t.studentChannel.actions;
@@ -34,15 +33,16 @@ const thread = (audience: Audience) =>
   renderWithQuery(<ChannelThread refs={{ audience, studentId: 's1' }} />, freshQueryClient());
 
 async function hold(audience: Audience, m: ChannelMessageView) {
-  mockApiFetch.mockResolvedValue(page([m], audience === 'admin'));
+  mockApi.onRead(() => page([m], audience === 'admin'));
   await thread(audience);
   await fireEvent(await screen.findByTestId(`channel-bubble-${m.id}`), 'longPress');
   return within(screen.getByTestId('channel-message-menu'));
 }
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiSend.mockReset().mockResolvedValue({});
+  mockApi.reset('read');
+  mockApi.reset('write');
+  mockApi.onWrite(() => ({}));
 });
 
 test('my message within 15 minutes: edit (PATCH, trimmed) and delete', async () => {
@@ -53,7 +53,11 @@ test('my message within 15 minutes: edit (PATCH, trimmed) and delete', async () 
   await fireEvent.press(menu.getByRole('button', { name: a.save }));
   const path = '/teachers/me/channels/s1/messages/m1';
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('PATCH', path, { body: 'الحلقة بعد غد' }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: path,
+      body: { body: 'الحلقة بعد غد' },
+    }),
   );
 });
 
@@ -64,11 +68,13 @@ test('after 15 minutes only delete, asked first (DELETE)', async () => {
   expect(menu.getByText(inText(a.deleteBody))).toBeTruthy();
   await fireEvent.press(menu.getByRole('button', { name: a.deleteConfirm }));
   const path = '/teachers/me/channels/s1/messages/m1';
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('DELETE', path, undefined));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'DELETE', path: path, body: undefined }),
+  );
 });
 
 test('a refusal is said in words (the window just closed)', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(403, { code: 'delete_window_closed' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(403, { code: 'delete_window_closed' })));
   const menu = await hold('teacher', msg({ created_at: ago(60) }));
   await fireEvent.press(menu.getByRole('button', { name: a.deleteForAll }));
   await fireEvent.press(menu.getByRole('button', { name: a.deleteConfirm }));
@@ -81,7 +87,9 @@ test("the admin deletes anyone's message (moderation), asked first", async () =>
   expect(menu.getByText(inText(a.moderateBody))).toBeTruthy();
   await fireEvent.press(menu.getByRole('button', { name: a.deleteConfirm }));
   const path = '/students/s1/channel/messages/m1';
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('DELETE', path, undefined));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'DELETE', path: path, body: undefined }),
+  );
 });
 
 test('the owning assistant edits her own message through her route (owner 2026-11-16)', async () => {
@@ -91,12 +99,16 @@ test('the owning assistant edits her own message through her route (owner 2026-1
   await fireEvent.press(menu.getByRole('button', { name: a.save }));
   const path = '/sales/students/s1/channel/messages/m1';
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('PATCH', path, { body: 'موعد التجديد غدًا' }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: path,
+      body: { body: 'موعد التجديد غدًا' },
+    }),
   );
 });
 
 async function noMenu(audience: 'teacher' | 'sales', m: ChannelMessageView) {
-  mockApiFetch.mockResolvedValue(page([m]));
+  mockApi.onRead(() => page([m]));
   await thread(audience);
   await fireEvent(await screen.findByTestId(`channel-bubble-${m.id}`), 'longPress');
   expect(screen.queryByTestId('channel-message-menu')).toBeNull();
@@ -122,7 +134,7 @@ test('a read-only view offers no edit or delete on my message (the API refuses t
 });
 
 test('a closed chat refusal is said in its own words', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'channel_not_open' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'channel_not_open' })));
   const menu = await hold('teacher', msg({}));
   await fireEvent.press(menu.getByRole('button', { name: a.deleteForAll }));
   await fireEvent.press(menu.getByRole('button', { name: a.deleteConfirm }));
