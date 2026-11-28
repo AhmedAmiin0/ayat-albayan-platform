@@ -23,7 +23,8 @@ import { overviewQuery, proposalsQuery } from '@/features/teaching/schedule/api'
 import { DayBoard } from '@/features/teaching/schedule/grid/DayBoard';
 import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer';
 import { filterLessons } from '@/features/teaching/schedule/lesson/lessons';
-import { boardRows, dayWindow, filterTeachers, type BoardRow } from '@/features/teaching/schedule/overview';
+import { boardRows, dayWindow, filterTeachers } from '@/features/teaching/schedule/overview';
+import type { BoardRow } from '@/features/teaching/schedule/overview.types';
 import { ProposalsPanel } from '@/features/teaching/schedule/reschedule/proposals/ProposalsPanel';
 import { ScheduleCounts } from '@/features/teaching/schedule/ScheduleCounts';
 import { ScheduleFilters } from '@/features/teaching/schedule/filters/ScheduleFilters';

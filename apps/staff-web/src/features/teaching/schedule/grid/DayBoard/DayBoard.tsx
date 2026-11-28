@@ -3,7 +3,8 @@ import { Link } from '@tanstack/react-router';
 import { buttonVariants, t, teacherLabel, cn, useClock, useViewerTz } from '@ab/web-kit';
 import { AXIS_HOURS } from '@/features/people/teachers/availability/track';
 import { LessonChip } from '@/features/teaching/schedule/lesson/LessonChip';
-import { freeText, spanRange, teacherDay, type BoardRow } from '@/features/teaching/schedule/overview';
+import { freeText, spanRange, teacherDay } from '@/features/teaching/schedule/overview';
+import type { BoardRow } from '@/features/teaching/schedule/overview.types';
 import { ScheduleTrack } from '@/features/teaching/schedule/grid/ScheduleTrack';
 import { TeacherCell } from '@/features/teaching/schedule/grid/TeacherCell';
 

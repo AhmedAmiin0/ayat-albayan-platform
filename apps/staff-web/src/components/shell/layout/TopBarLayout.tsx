@@ -24,7 +24,11 @@ export function WideHeader({ clocks }: { clocks?: ReactNode } = {}) {
     <header className="hidden shrink-0 items-center gap-2 px-1.5 pt-4 shell:flex">
       <Logo />
       {/* Inline only from 1340px, where they fit on one line; below it the layout keeps their own row. */}
-      {clocks && <div className="ms-auto hidden min-w-0 overflow-hidden whitespace-nowrap min-[1340px]:block">{clocks}</div>}
+      {clocks && (
+        <div className="ms-auto hidden min-w-0 overflow-hidden whitespace-nowrap min-[1340px]:block">
+          {clocks}
+        </div>
+      )}
       <div className={cn('ms-auto flex items-center gap-1.5', clocks && 'min-[1340px]:ms-0')}>
         <LanguageSwitch />
         <HeadPrefs />

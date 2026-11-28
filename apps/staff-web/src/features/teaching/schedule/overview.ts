@@ -1,15 +1,10 @@
-import type { Gender, Program } from '@ab/catalog';
-import type {
-  LessonView,
-  OverviewTeacher,
-  OverviewTimeOff,
-  Span,
-} from '@ab/schedule';
+import type { LessonView, OverviewTeacher, Span } from '@ab/schedule';
 import { addDays, clockTime, wallInstant } from '@ab/time';
-import type { Range } from '@/features/people/teachers/availability/grid';
+import type { Range } from '@/features/people/teachers';
 import { t, hhmmText } from '@ab/web-kit';
 import { teacherRows } from './lesson/lessons';
 import type { Clock } from '@ab/web-kit';
+import type { BoardRow, ClipOptions, DayInput, TeacherDay, TeacherFilter } from './overview.types';
 
 // All-teachers calendar view logic (R-SCH-01): filters on the one cached overview, and a teacher's
 // spans cut to a day of the viewer's zone (docs/34) as "HH:MM" ranges for the 08–24 track.
@@ -21,28 +16,16 @@ const QUARTER = 15 * MIN;
 const MIN_GAP = 30 * MIN;
 const TRACK_START = 8 * 60 * MIN;
 
-export interface TeacherFilter {
-  program?: Program | undefined;
-  gender?: Gender | undefined;
-  /** Picked teachers; empty or undefined = everyone. */
-  ids?: readonly string[] | undefined;
-}
-
-export function filterTeachers(teachers: readonly OverviewTeacher[], f: TeacherFilter): OverviewTeacher[] {
+export function filterTeachers(
+  teachers: readonly OverviewTeacher[],
+  f: TeacherFilter,
+): OverviewTeacher[] {
   return teachers.filter(
     (x) =>
       (!f.program || x.programs.includes(f.program)) &&
       (!f.gender || x.gender === f.gender) &&
       (!f.ids?.length || f.ids.includes(x.id)),
   );
-}
-
-export interface BoardRow {
-  teacher: OverviewTeacher;
-  /** Viewer's day → that day's lessons by start time. */
-  days: Map<string, LessonView[]>;
-  /** OverviewTeacher.avatar_url (set even with no lessons in the window); null = initials. */
-  photo: string | null;
 }
 
 /** One row per teacher, lessons or not; days in `tz`, the viewer's zone (useViewerTz()). */
@@ -52,21 +35,17 @@ export function boardRows(
   tz: string,
 ): BoardRow[] {
   const byTeacher = new Map(teacherRows(lessons, tz).map((r) => [r.teacher.id, r.days]));
-  return teachers.map((teacher) => ({ teacher, days: byTeacher.get(teacher.id) ?? new Map(), photo: teacher.avatar_url ?? null }));
+  return teachers.map((teacher) => ({
+    teacher,
+    days: byTeacher.get(teacher.id) ?? new Map(),
+    photo: teacher.avatar_url ?? null,
+  }));
 }
 
 /** [from, to) of a day in `tz` (the viewer's), epoch ms. */
 export function dayBounds(day: string, tz: string): { from: number; to: number } {
   const at = (d: string) => wallInstant(d, '00:00', tz).getTime();
   return { from: at(day), to: at(addDays(day, 1)) };
-}
-
-export interface ClipOptions {
-  /** The viewer's day, in `tz` (the viewer's zone, useViewerTz()). */
-  day: string;
-  tz: string;
-  /** Only what is left after this instant (epoch ms). */
-  after?: number | undefined;
 }
 
 const iso = (ms: number): string => new Date(ms).toISOString();
@@ -84,7 +63,10 @@ export function clipSpans(spans: readonly Span[], { day, tz, after }: ClipOption
 
 /** A span of `day` as viewer's "HH:MM" keys; one that runs to midnight ends at "24:00". */
 export function spanRange(span: Span, day: string, tz: string): Range {
-  const end = Date.parse(span.ends_at) >= dayBounds(day, tz).to ? '24:00' : clockTime(new Date(span.ends_at), tz);
+  const end =
+    Date.parse(span.ends_at) >= dayBounds(day, tz).to
+      ? '24:00'
+      : clockTime(new Date(span.ends_at), tz);
   return { start: clockTime(new Date(span.starts_at), tz), end };
 }
 
@@ -94,28 +76,9 @@ export function hoursText(minutes: number): string {
 }
 
 export function freeText(range: Range, clock: Clock): string {
-  return t.schedule.free.replace('{from}', hhmmText(range.start, clock)).replace('{to}', hhmmText(range.end, clock));
-}
-
-export interface TeacherDay {
-  windows: Range[];
-  off: Range[];
-  /** The day's lessons as track ticks. */
-  ticks: Range[];
-  /** Bookable free gaps: from now on, at least 30 min. */
-  gaps: Span[];
-  freeMin: number;
-  /** Time off covering the whole 08-24 track shows one note instead of the track. */
-  dayOff: OverviewTimeOff | null;
-}
-
-export interface DayInput {
-  day: string;
-  /** That teacher's lessons shown on `day`. */
-  lessons: readonly LessonView[];
-  now: Date;
-  /** The viewer's zone (useViewerTz()): `day` is a day of it. */
-  tz: string;
+  return t.schedule.free
+    .replace('{from}', hhmmText(range.start, clock))
+    .replace('{to}', hhmmText(range.end, clock));
 }
 
 const spanMin = (s: Span): number => (Date.parse(s.ends_at) - Date.parse(s.starts_at)) / MIN;
