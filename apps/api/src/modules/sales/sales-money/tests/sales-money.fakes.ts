@@ -29,10 +29,16 @@ export const PAY = {
   receiptPath: RECEIPT,
   clientRequestId: REQ,
 };
-/** No startsOn: the default day (today, Riyadh); explicit days are in sales-money.http.start*.test.ts. */
+/**
+ * No startsOn: the default day (today, Riyadh); explicit days are in
+ * sales-money.http.start*.test.ts.
+ */
 export const CREATE = { studentId: STUDENT_ID, pricing: { tier: 'weekly' }, clientRequestId: REQ };
 
-/** salesA owns STUDENT_ID (her family, +966551110000); salesB owns nothing; the student is still in trial. */
+/**
+ * salesA owns STUDENT_ID (her family, +966551110000); salesB owns nothing; the student is still in
+ * trial.
+ */
 export function salesDefaults(m: Mocks): void {
   m.sales.ownership.mockImplementation(async (id: string) => (id === SALES_A.id ? OWN_A : NONE));
   m.family.familyPhone.mockResolvedValue(FAMILY_PHONE);

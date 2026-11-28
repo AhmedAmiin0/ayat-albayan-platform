@@ -26,7 +26,10 @@ const CONFLICT = [
   'commission_exists',
 ];
 
-/** `raise exception '<code>'` of migrations 20261006000272 / 273 → HTTP; anything else is a plain DB error. */
+/**
+ * `raise exception '<code>'` of migrations 20261006000272 / 273 → HTTP; anything else is a plain DB
+ * error.
+ */
 const ASSISTANT_ERRORS: PgErrorMap = {
   raised: {
     ...raisedAs(BAD, badRequest),

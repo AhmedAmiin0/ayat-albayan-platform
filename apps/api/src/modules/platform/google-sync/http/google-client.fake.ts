@@ -17,7 +17,7 @@ import { MIME } from '@/modules/platform/google-sync/google-format';
 type StoredEvent = GoogleEventBody & { id: string; status: string };
 type StoredFile = GoogleFileMeta & { parentId: string | null; bytes?: Uint8Array };
 
-/** In-memory Google for unit tests: calendars, events, Drive files and one-tab sheets, plus a request log. */
+/** In-memory Google for tests: calendars, events, Drive files, one-tab sheets, a request log. */
 export class FakeGoogle implements GoogleClient {
   readonly calendars = new Map<string, string>([['primary', 'academy@example.test']]);
   readonly events = new Map<string, Map<string, StoredEvent>>();

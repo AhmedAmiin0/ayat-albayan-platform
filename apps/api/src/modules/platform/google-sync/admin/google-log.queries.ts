@@ -26,7 +26,9 @@ interface Raw {
   student_id: string | null;
 }
 
-/** The sync log (GET /admin/google/items): the last 100 rows, each named by its student and date. */
+/**
+ * The sync log (GET /admin/google/items): the last 100 rows, each named by its student and date.
+ */
 @Injectable()
 export class GoogleLogQueries {
   constructor(@Inject(DB) private readonly db: Db) {}

@@ -29,7 +29,8 @@ export const submitError = (error: PostgrestError): Error => pgError(error, SUBM
  */
 export async function callSubmitReport(db: Db, payload: SubmitPayload): Promise<void> {
   const fn = payload.content === undefined ? 'submit_report' : 'submit_report_content';
-  // SubmitPayload is plain JSON (strings, numbers, nulls, arrays); TS cannot see an interface as Json.
+  // SubmitPayload is plain JSON (strings, numbers, nulls, arrays); TS cannot see an interface as
+  // Json.
   const { error } = await db.rpc(fn, { p: payload as unknown as Json });
   if (error) throw submitError(error);
 }

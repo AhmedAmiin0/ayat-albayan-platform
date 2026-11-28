@@ -47,7 +47,10 @@ interface StatusMove {
 export class LeadsRepo {
   constructor(
     @Inject(DB) private readonly db: Db,
-    /** The academy's own numbers: their lead (made before 2026-10-27) is kept but never listed or counted. */
+    /**
+     * The academy's own numbers: their lead (made before 2026-10-27) is kept but never listed or
+     * counted.
+     */
     @Optional() private readonly own?: OwnNumbers,
   ) {}
 

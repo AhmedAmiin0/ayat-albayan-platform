@@ -83,7 +83,7 @@ type FormColumn =
   | 'notes'
   | 'homework'
   | 'next_plan';
-/** The lesson_reports columns the forms write (content: v2 only); identity and state are never client-written. */
+/** The lesson_reports columns forms write (content: v2 only); never identity or state. */
 export type FormColumns = Pick<TablesUpdate<'lesson_reports'>, FormColumn | 'content'>;
 
 type TextField =

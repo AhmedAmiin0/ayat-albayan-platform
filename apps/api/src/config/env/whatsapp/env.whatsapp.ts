@@ -21,7 +21,7 @@ interface LineConn {
 export interface MetaLineEnv extends LineConn {
   provider?: 'meta';
   accessToken: string;
-  /** WA_APP_ID (chat: WA_CHAT_APP_ID); absent = no sample uploads, so a document-header template can't be submitted. */
+  /** WA_APP_ID (chat: WA_CHAT_APP_ID); absent = no sample uploads (no document headers). */
   appId?: string;
 }
 /** A line on Kapso's Meta proxy (docs/19): X-API-Key instead of a bearer, never an app id. */
@@ -30,7 +30,7 @@ export interface KapsoLineEnv extends LineConn {
   apiKey: string;
 }
 /**
- * A line on the academy CRM's REST API (docs/19 «crm driver»): its base and Bearer key only. The number,
+ * A line on the academy CRM's REST API (docs/19 «crm driver»): base and Bearer key only. Number,
  * its WABA and its templates are the CRM's, so there is no phoneNumberId / wabaId / version here.
  */
 export interface CrmLineEnv {
@@ -57,7 +57,7 @@ export interface EvolutionLineEnv {
   /** Never a `delay`: it shows a typing indicator to the family. */
   linkPreview: boolean;
 }
-/** A line the Graph client (graph.ts) can reach: Meta's Cloud API or Kapso's Meta proxy (or the stub). */
+/** A line the Graph client can reach: Meta's Cloud API, Kapso's Meta proxy or the stub. */
 export type GraphEnv = MetaLineEnv | KapsoLineEnv;
 /** What a line's WhatsappClient needs (client-factory.ts picks the client by provider). */
 export type WhatsappEnv = GraphEnv | CrmLineEnv | EvolutionLineEnv;
@@ -73,22 +73,22 @@ export type LineEnvs = Record<WaLine, WhatsappEnv | null>;
 export type LineNumbers = Partial<Record<WaLine, string>>;
 
 /**
- * Set by envFrom only on a config built from the numbers overlay (module mode, docs/23): there a line
+ * Set by envFrom only on a config built from the numbers overlay (docs/23): there a line
  * never borrows another line's credentials, so a chat number without a token is not configured.
  */
 export interface LineMode {
   readonly linesFromNumbers?: true;
 }
 
-/** Each line's driver (docs/19): WA_PROVIDER / WA_CHAT_PROVIDER, meta unless an admin switched it. */
+/** Each line's driver (docs/19): WA_PROVIDER / WA_CHAT_PROVIDER, meta unless an admin switches. */
 export function lineProvider(env: Env, line: WaLine): WaProvider {
   return line === 'chat' ? env.WA_CHAT_PROVIDER : env.WA_PROVIDER;
 }
 
 /**
- * Each line under its own provider. meta: notifications = today's config (appId = WA_APP_ID); chat =
- * its own ids, token fallback (legacy only, chatToken), appId = WA_CHAT_APP_ID (none when unset). kapso: env.kapso.ts
- * kapsoLine (same ids, Kapso base + key). crm: env.crm.ts crmLine (the CRM's base + key, no ids).
+ * Each line under its own provider. meta: notifications uses appId = WA_APP_ID; chat its own ids,
+ * token fallback (legacy only, chatToken), appId = WA_CHAT_APP_ID (none when unset). kapso:
+ * kapsoLine (same ids, Kapso base + key). crm: crmLine (the CRM's base + key, no ids).
  */
 export function lineEnvs(env: Env): LineEnvs {
   const base = env.WA_API_BASE?.replace(/\/+$/, '');
@@ -113,7 +113,7 @@ export function whatsappEnv(env: Env): WhatsappEnv | null {
  * The one send gate (docs/12 §3) for the sender, the schedulers and the inbox: WhatsApp configured
  * and the admin's kill switch (settings.messaging_enabled). There is no env fuse any more (docs/23,
  * owner answer 2): fail-closed, only a stored `true` opens it (a missing or malformed row reads as
- * the registry default, false). Either off → rows stay queued. Notifications line mandatory, chat optional.
+ * the registry default, false). Either off → rows stay queued. Notifications line required.
  */
 export function sendingAllowed(env: Env, messagingEnabledSetting: boolean): boolean {
   return whatsappEnv(env) !== null &&  messagingEnabledSetting;
@@ -125,8 +125,8 @@ export function kapsoWebhookSecret(env: Env): string | undefined {
 }
 
 /**
- * Webhook secrets of the Meta route: distinct, non-blank [WA_APP_SECRET, WA_CHAT_APP_SECRET]. Kept for a
- * line on crm too: its Meta app may still be subscribed (and may sign the chat line), so dropping it would
+ * Meta route webhook secrets: distinct, non-blank [WA_APP_SECRET, WA_CHAT_APP_SECRET]. Kept for a
+ * crm line too: its Meta app may still be subscribed (and sign the chat line), so dropping it would
  * silently lose inbound; a crm line's delivery ticks come via /webhooks/wacrm instead (docs/19).
  */
 export function appSecrets(env: Env): string[] {
@@ -136,7 +136,7 @@ export function appSecrets(env: Env): string[] {
 
 /**
  * The webhook filter. chat = WA_CHAT_PHONE_NUMBER_ID ALONE (no token / WABA / base needed): a
- * half-configured chat line must still receive, since Meta never retries a 200. A line on crm keeps its id
+ * half-configured chat line must still receive: Meta never retries a 200. A crm line keeps its id
  * here (when set): whatever Meta still delivers for that number is stored, never dropped (docs/19).
  */
 export function lineNumbers(env: Env): LineNumbers {

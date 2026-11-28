@@ -22,7 +22,8 @@ export interface RecordResult {
 export type SessionFilter = EarningsListQuery;
 
 // Reads (balance, sessions, allocation) go through the view of migration 183: only sessions of
-// subscribed students (not trial, a student with status 'active'). The table is only written by the DB.
+// subscribed students (not trial, a student with status 'active'). The table is only written by the
+// DB.
 const COUNTABLE = 'v_teacher_countable_earnings';
 const PAYMENT = '*, items:teacher_payment_items(earning_id)';
 const CHUNK = 1000; // PostgREST max-rows
@@ -93,7 +94,10 @@ export class EarningsRepo {
     return data;
   }
 
-  /** record_teacher_payment (migration 178): the payment, its items and the earnings in one transaction. */
+  /**
+   * record_teacher_payment (migration 178): the payment, its items and the earnings in one
+   * transaction.
+   */
   async record(payload: Json): Promise<RecordResult> {
     const { data, error } = await this.db.rpc('record_teacher_payment', { p: payload });
     if (error) throw ledgerError(error);

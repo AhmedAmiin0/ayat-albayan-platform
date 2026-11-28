@@ -3,17 +3,24 @@ import { meetingModeOf, usesPlatform, type AssistantLessonView } from '@ab/sched
 import type { SalesLiveRow, SalesStudentRow, SalesTeacherRow } from './sales-academy.repo';
 import type { TeacherDayFacts } from '@/modules/sales/sales/schedule/sales-schedule.mapper';
 
-/** What the schedule adds to a teacher row: today's facts by teacher id, the next lesson by student id. */
+/**
+ * What the schedule adds to a teacher row: today's facts by teacher id, the next lesson by student
+ * id.
+ */
 interface TeacherContext {
   facts: ReadonlyMap<string, TeacherDayFacts>;
   next: ReadonlyMap<string, string>;
-  /** settings.meeting_link_auto: the default of a teacher whose meeting_mode is null (migration 490). */
+  /**
+   * settings.meeting_link_auto: the default of a teacher whose meeting_mode is null (migration
+   * 490).
+   */
   academyAuto?: boolean;
 }
 
 const NO_CONTEXT: TeacherContext = { facts: new Map(), next: new Map() };
 
-// Whitelists, not omit-lists (docs/16): a column added to teachers or students later never reaches sales.
+// Whitelists, not omit-lists (docs/16): a column added to teachers or students later never reaches
+// sales.
 
 /** A churned student is no longer the teacher's; meeting link null when unset. */
 export function toSalesTeacher(

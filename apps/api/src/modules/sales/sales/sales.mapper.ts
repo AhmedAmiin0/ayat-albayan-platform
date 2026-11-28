@@ -10,7 +10,9 @@ export const KIND_STATUSES = {
   confirmed: ['active'],
 } as const;
 
-/** A whitelist, not a omit-list: a column added to subscriptions later never reaches a salesperson. */
+/**
+ * A whitelist, not a omit-list: a column added to subscriptions later never reaches a salesperson.
+ */
 export function toSalesSubscription(row: SalesSubscriptionRow): SalesSubscriptionView {
   return {
     id: row.id,

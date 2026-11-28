@@ -5,8 +5,8 @@ import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 
 /**
- * Who last changed each stored setting. Rows that were never written have no entry: a missing row, and
- * a row the seeder created (JSON null with no writer; an admin's null save has updated_by set).
+ * Who last changed each stored setting. Rows that were never written have no entry: a missing row,
+ * and a row the seeder created (JSON null with no writer; an admin's null save has updated_by set).
  */
 @Injectable()
 export class SettingsMetaRepo {

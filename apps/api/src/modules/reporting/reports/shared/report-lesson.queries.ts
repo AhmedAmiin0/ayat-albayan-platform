@@ -13,7 +13,10 @@ const MEMORY_DEPTH = 30;
 // students, so the reads stay few and small; a batched read of each student's whole history
 // would grow with it.
 
-/** Lesson numbers, package balances and the v2 memorization history shown on the report form (R-REP-01, R-LES-03, R-SUB-03). */
+/**
+ * Lesson numbers, package balances and the v2 memorization history shown on the report form
+ * (R-REP-01, R-LES-03, R-SUB-03).
+ */
 @Injectable()
 export class ReportLessonQueries {
   constructor(@Inject(DB) private readonly db: Db) {}

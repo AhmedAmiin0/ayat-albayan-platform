@@ -20,7 +20,10 @@ import { DEFAULTS, listKeys, overrideProblem, type OverrideMaps } from './transl
 import { TranslationsQueries, type OverrideRow, type OverrideWrite } from './translations.queries';
 import { assertNotValuesOwned } from './values-owned';
 
-/** Overrides saved on another API copy reach this one within this interval (or at once: kickConfigReload). */
+/**
+ * Overrides saved on another API copy reach this one within this interval (or at once:
+ * kickConfigReload).
+ */
 export const REFRESH_MS = 5 * 60_000;
 /** First load just after boot, not during it: booting touches no network (jobs.wiring test). */
 export const BOOT_LOAD_MS = 1_000;
@@ -44,10 +47,11 @@ const etagOf = (values: FlatStrings): string =>
   `"${createHash('sha1').update(JSON.stringify(values)).digest('base64url')}"`;
 
 /**
- * The admins' translation overrides, held in memory: loaded right after boot (never blocking it), after
- * every save / restore (here, on the worker and on the other API copies), and every REFRESH_MS. Each load re-merges the Arabic overrides into the
- * server's live copy (common/i18n/server-text `ar`), starting from the bundled defaults, so a
- * restored key goes back to its original text.
+ * The admins' translation overrides, held in memory: loaded right after boot (never blocking it),
+ * after every save / restore (here, on the worker and on the other API copies), and every
+ * REFRESH_MS. Each load re-merges the Arabic overrides into the server's live copy
+ * (common/i18n/server-text `ar`), starting from the bundled defaults, so a restored key goes back
+ * to its original text.
  */
 @Injectable()
 export class TranslationsService implements OnApplicationBootstrap, OnModuleDestroy {

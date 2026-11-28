@@ -87,8 +87,9 @@ export class ReportPdfQueries {
   }
 
   /**
-   * rendering → ready | failed | pending (held), only for the version this worker claimed: a resubmit during the
-   * render has set the row back to pending with a new version, and that one renders next tick.
+   * rendering → ready | failed | pending (held), only for the version this worker claimed: a
+   * resubmit during the render has set the row back to pending with a new version, and that one
+   * renders next tick.
    */
   async finish(input: Finish): Promise<boolean> {
     const values =

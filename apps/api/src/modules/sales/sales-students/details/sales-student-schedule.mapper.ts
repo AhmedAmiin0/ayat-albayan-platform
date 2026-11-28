@@ -19,7 +19,9 @@ export function scheduleWindow(now: Date): { from: Date; to: Date; limit: number
   return { from: now, to: new Date(now.getTime() + SCHEDULE_DAYS * DAY_MS), limit: SCHEDULE_LIMIT };
 }
 
-/** The sales schedule's lesson (trial / makeup badges, `mine` on her students) without the way in. */
+/**
+ * The sales schedule's lesson (trial / makeup badges, `mine` on her students) without the way in.
+ */
 function toStudentLesson(row: SalesScheduleRow, own: ReadonlySet<string>): SalesStudentLesson {
   const l = toScheduleLesson(row, false);
   const lesson = {

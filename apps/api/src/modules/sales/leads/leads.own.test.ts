@@ -3,7 +3,8 @@ import { fakeOwnNumbers, OWN_NOT_IN } from '@/modules/messaging/numbers/own/own-
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { LeadsRepo } from './leads.repo';
 
-// The lead made for one of the academy's own numbers before 2026-10-27: kept, never listed or counted.
+// The lead made for one of the academy's own numbers before 2026-10-27: kept, never listed or
+// counted.
 const page = { page: 1, pageSize: 25 };
 
 describe('LeadsQueries.list — the academy’s own numbers', () => {

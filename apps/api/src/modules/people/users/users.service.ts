@@ -54,7 +54,9 @@ export class UsersService {
     return (await this.photos.ofProfiles([row.id])).get(row.id) ?? null;
   }
 
-  /** 403 permission_not_held unless the actor holds that table's write permission (students.write…). */
+  /**
+   * 403 permission_not_held unless the actor holds that table's write permission (students.write…).
+   */
   async candidates(
     input: { kind: LinkKind; q?: string | undefined },
     actor: Actor,

@@ -6,8 +6,8 @@ import { ReportPdfQueue } from './report-pdf.queue';
 /**
  * After a submit commits: the balance alerts hear that the lesson changed (docs/11 §3, R-SUB-02)
  * and the PDF builder is told (R-REP-03), and the admins get report_submitted (R-MOB-01; one push
- * per report id, so an edit never pushes again). All are already safe in the database (the lesson row,
- * pdf_status = pending), so a failure here is logged, never thrown: the sweeps catch up.
+ * per report id, so an edit never pushes again). All are already safe in the database (the lesson
+ * row, pdf_status = pending), so a failure here is logged, never thrown: the sweeps catch up.
  */
 interface SubmittedReport {
   id: string;

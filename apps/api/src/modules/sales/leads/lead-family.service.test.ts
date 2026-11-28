@@ -25,7 +25,8 @@ const pkey = {
   message: 'duplicate key value violates unique constraint "guardian_phones_pkey"',
 };
 
-// The writes, their audit rows and the lead's compare-and-set live in link_family_phone (migration 973).
+// The writes, their audit rows and the lead's compare-and-set live in link_family_phone (migration
+// 973).
 describe('LeadFamilyService.link «ربط بطالب موجود»', () => {
   it('one call of link_family_phone with the lead, the code and the actor; true → linked: true', async () => {
     const t = setup([{ data: true }]);

@@ -7,7 +7,7 @@ import { byHand } from './roles.by-hand.test-util';
 // The migrations seed the system roles' grants by hand; this keeps them equal to the catalog
 // (packages/shared defaultGrantsOf), which the parity test proves equal to the old @Roles table.
 const SQL = readFileSync(join(MIGRATIONS, '20261005000220_roles_permissions.sql'), 'utf8');
-// Keys added later by an idempotent insert: select r.id, '<key>' from public.roles r where ... r.key in ('admin', 'teacher')
+// Keys added later by an idempotent insert of '<key>' for the admin and teacher roles.
 const LATER = [
   '20261005000240_student_recordings.sql',
   '20261006000274_assistant_scope_roles.sql',

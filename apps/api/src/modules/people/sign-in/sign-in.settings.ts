@@ -11,7 +11,10 @@ const KEYS = [
 ] as const satisfies readonly SettingKey[];
 type SignInSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
-/** The academy settings and the env config the sign-in module reads (common/settings/settings-slice.ts). */
+/**
+ * The academy settings and the env config the sign-in module reads
+ * (common/settings/settings-slice.ts).
+ */
 @Injectable()
 export class SignInSettings {
   constructor(

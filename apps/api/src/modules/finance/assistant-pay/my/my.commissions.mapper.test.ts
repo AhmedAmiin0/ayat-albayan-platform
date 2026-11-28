@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { paidVia, toMyCommission, type MyCommissionSource } from './my.commissions.mapper';
 
-/** Staging, 2026-10-29: AB-1022's card payment earned 50 EGP at 16:42:13; the card refund at 16:48:05 voided it. */
+/**
+ * Staging, 2026-10-29: AB-1022's card payment earned 50 EGP at 16:42:13; the card refund at
+ * 16:48:05 voided it.
+ */
 const STAGING: MyCommissionSource = {
   id: 'ca03d8c8',
   kind: 'first',

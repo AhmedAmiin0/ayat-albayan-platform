@@ -60,7 +60,7 @@ const studentsIn = (rows: FakeStudent[], ids: string[]) => ({
 
 /**
  * A minimal supabase-js double: profiles select (eq role / in ids, then .is('disabled_at', null)),
- * push_device_sessions select, rpc push_live_sessions, push_notifications upsert/update, profiles update.
+ * push_device_sessions select, rpc push_live_sessions, push_notifications writes, profiles update.
  */
 export function fakePushDb(profiles: FakeProfile[], opts: FakePushOptions = {}) {
   const writes: { table: string; op: string; value: unknown }[] = [];
@@ -146,5 +146,5 @@ export function pushService(
   );
 }
 
-/** The browser and app pushes run after notify*() returns (off the request path): let them finish. */
+/** Browser and app pushes run after notify*() returns, off the request path: let them finish. */
 export const flushPushes = () => new Promise((resolve) => setTimeout(resolve, 0));

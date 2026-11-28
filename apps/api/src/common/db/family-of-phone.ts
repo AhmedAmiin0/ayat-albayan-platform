@@ -1,7 +1,10 @@
 import { maybe } from '@/common/db/errors';
 import type { Db } from './db.module';
 
-/** A family found by one of its numbers. `phone_e164` is its MAIN number: notifications and password codes go there. */
+/**
+ * A family found by one of its numbers. `phone_e164` is its MAIN number: notifications and password
+ * codes go there.
+ */
 interface FamilyOfPhone {
   id: string;
   name: string;

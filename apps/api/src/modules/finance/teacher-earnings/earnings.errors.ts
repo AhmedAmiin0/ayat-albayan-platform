@@ -2,7 +2,10 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { pgError, raisedAs, type PgErrorMap } from '@/common/db/errors';
 
-/** `raise exception '<code>'` of migrations 178 / 20261005000201 → HTTP; anything else is a plain DB error. */
+/**
+ * `raise exception '<code>'` of migrations 178 / 20261005000201 → HTTP; anything else is a plain DB
+ * error.
+ */
 const LEDGER_ERRORS: PgErrorMap = {
   raised: {
     ...raisedAs(['allocation_mismatch', 'allocation_invalid'], badRequest),

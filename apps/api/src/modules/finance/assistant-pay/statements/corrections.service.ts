@@ -12,8 +12,9 @@ import { toCommissionView } from '@/modules/finance/assistant-pay/commissions/co
 import { CommissionsRepo } from '@/modules/finance/assistant-pay/commissions/commissions.repo';
 
 /**
- * The admin's hands on the money (R-ASST-02, R-ASST-05): the commission ledger, voiding a commission, a
- * manual +/- adjustment and who brought which student. Each write is one RPC (one transaction + audit row).
+ * The admin's hands on the money (R-ASST-02, R-ASST-05): the commission ledger, voiding a
+ * commission, a manual +/- adjustment and who brought which student. Each write is one RPC (one
+ * transaction + audit row).
  */
 @Injectable()
 export class CorrectionsService {
@@ -27,7 +28,10 @@ export class CorrectionsService {
     return (await this.queries.list(q)).map(toCommissionView);
   }
 
-  /** A voided commission stays voided (an admin void is terminal); a paid statement gets a negative adjustment in the next open month. */
+  /**
+   * A voided commission stays voided (an admin void is terminal); a paid statement gets a negative
+   * adjustment in the next open month.
+   */
   async voidCommission(input: {
     commissionId: string;
     reason: string;
@@ -37,7 +41,10 @@ export class CorrectionsService {
     return { id: input.commissionId };
   }
 
-  /** A retry with the same requestId returns the first adjustment instead of adding a second (the RPC's unique key). */
+  /**
+   * A retry with the same requestId returns the first adjustment instead of adding a second (the
+   * RPC's unique key).
+   */
   async adjust(input: AssistantAdjustmentInput & { actorId: string }): Promise<{ id: string }> {
     return { id: await this.rpc.adjust(input) };
   }

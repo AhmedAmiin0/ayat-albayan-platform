@@ -15,7 +15,10 @@ export const synced = (input: {
   parentId: string | null;
   hash: string | null;
 }): ItemResult => ({ state: 'synced', ...input });
-/** Not this item's turn yet (the PDF is still rendering, its sheet not made yet): back in 15 s, no attempt used. */
+/**
+ * Not this item's turn yet (the PDF is still rendering, its sheet not made yet): back in 15 s, no
+ * attempt used.
+ */
 export const later = (item: SyncItem, why: string): ItemResult => ({
   state: 'retry',
   error: why,

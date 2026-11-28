@@ -9,8 +9,8 @@ export function studentRef(s: StudentRef | null, fallbackId: string): Subscripti
 }
 
 /**
- * An unused-cancelled package has no balance row (v_subscription_balance, migration 934) and nothing
- * left; a stopped one keeps its row (its held lessons stay on it, migration 991).
+ * An unused-cancelled package has no balance row (v_subscription_balance, migration 934) and
+ * nothing left; a stopped one keeps its row (its held lessons stay on it, migration 991).
  */
 function balanceView(sub: SubRow, row: BalanceRow | undefined): BalanceView {
   if (!countsForMoney(sub)) return { ...emptyBalance(sub), remaining: 0 };
@@ -57,7 +57,10 @@ export function toSubscriptionView(sub: SubRow, ctx: SubContext): SubscriptionVi
   };
 }
 
-/** GET /students/:id/balance: packages oldest first (FIFO), the newest non-cancelled one is `current`. */
+/**
+ * GET /students/:id/balance: packages oldest first (FIFO), the newest non-cancelled one is
+ * `current`.
+ */
 export function toStudentBalance(
   studentId: string,
   packages: SubscriptionView[],

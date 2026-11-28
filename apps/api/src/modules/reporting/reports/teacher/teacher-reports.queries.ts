@@ -28,7 +28,9 @@ export interface ReportStudent {
 const COLUMNS =
   'id, lesson_id, student_id, attendance, grade_overall, status, submitted_at, pdf_status, sent_at' as const;
 
-/** R-NFR-08: newest submit first by default; empty attendance/grade last; ties by id (stable pages). */
+/**
+ * R-NFR-08: newest submit first by default; empty attendance/grade last; ties by id (stable pages).
+ */
 const TEACHER_REPORT_SORT: SortSpec<TeacherReportSortKey> = {
   columns: {
     submitted: { column: 'submitted_at' },
@@ -38,12 +40,17 @@ const TEACHER_REPORT_SORT: SortSpec<TeacherReportSortKey> = {
   fallback: [{ column: 'submitted_at', ascending: false }],
 };
 
-/** GET /teachers/me/reports reads (R-REP-02, R-TCH-03). Service role; the service scopes by teacher. */
+/**
+ * GET /teachers/me/reports reads (R-REP-02, R-TCH-03). Service role; the service scopes by teacher.
+ */
 @Injectable()
 export class TeacherReportsQueries {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** One page of the teacher's submitted reports: filtered, then sorted (default newest submit first). */
+  /**
+   * One page of the teacher's submitted reports: filtered, then sorted (default newest submit
+   * first).
+   */
   async page(input: {
     teacherId: string;
     filter?: TeacherReportsQuery;

@@ -20,7 +20,9 @@ export interface PaymentCsvFilter {
 const PAYOUT =
   'id, month, lessons_count, amount, currency, status, paid_at, breakdown, teacher:teachers(display_name_ar)';
 
-/** Reads for the CSV exports (service role; admin-only routes). Paged so nothing is cut (R-NFR-08). */
+/**
+ * Reads for the CSV exports (service role; admin-only routes). Paged so nothing is cut (R-NFR-08).
+ */
 @Injectable()
 export class ExportsQueries {
   constructor(@Inject(DB) private readonly db: Db) {}

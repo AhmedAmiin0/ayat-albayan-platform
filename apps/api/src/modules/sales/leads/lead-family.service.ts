@@ -39,7 +39,8 @@ export class LeadFamilyService {
     const call = () =>
       this.db.rpc('link_family_phone', { p_lead: leadId, p_code: code, p_actor: actorId });
     let { data, error } = await call();
-    // Once more after a lost race: the number's new holder answers (this family → false, another → its 409).
+    // Once more after a lost race: the number's new holder answers (this family → false, another →
+    // its 409).
     if (lostRace(error)) ({ data, error } = await call());
     if (error) throw linkError(error);
     return { linked: data === true };

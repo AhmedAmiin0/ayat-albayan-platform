@@ -61,7 +61,9 @@ export interface ReportRow {
   attachments: ReportAttachmentRow[];
 }
 
-/** The lesson a report belongs to: identity for the form (R-REP-01) and the outcome for a submit. */
+/**
+ * The lesson a report belongs to: identity for the form (R-REP-01) and the outcome for a submit.
+ */
 export const REPORT_LESSON_SELECT =
   'id, teacher_id, starts_at, ends_at, status, meeting_link, teacher:teachers(id, display_name_ar, display_name_en, tz), lesson_students(student_id, attendance, chargeable, student:students(id, code, name, tz, program))' as const;
 

@@ -19,7 +19,8 @@ export function isScriptEvent(e: GoogleListedEvent, startsAt: string): boolean {
 
 /**
  * The duplicate guard: before the platform INSERTS an event for an imported lesson, it lists that
- * calendar's events overlapping the lesson start. Read-only: the script's event is never edited or deleted.
+ * calendar's events overlapping the lesson start. Read-only: the script's event is never edited or
+ * deleted.
  */
 export async function scriptEventAt(
   google: GoogleClient,

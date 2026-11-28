@@ -18,7 +18,8 @@ type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
 
 /**
  * The admin side of the assistants' pay (R-ASST-02, R-ASST-03, R-ASST-05): terms per assistant, the
- * commission ledger, voiding, adjustments and attribution. Statements: AssistantStatementsController.
+ * commission ledger, voiding, adjustments and attribution. Statements:
+ * AssistantStatementsController.
  */
 @ApiBearerAuth()
 @Controller()

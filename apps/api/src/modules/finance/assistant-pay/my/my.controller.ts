@@ -18,8 +18,9 @@ import { MyService } from './my.service';
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
 
 /**
- * The assistant's own pages (R-ASST-04, R-ASST-06): the students they brought, their earnings and the
- * payments they recorded. Read-only, each behind its own scope key; nobody but the sales base role holds them.
+ * The assistant's own pages (R-ASST-04, R-ASST-06): the students they brought, their earnings and
+ * the payments they recorded. Read-only, each behind its own scope key; nobody but the sales base
+ * role holds them.
  */
 @ApiBearerAuth()
 @Controller()

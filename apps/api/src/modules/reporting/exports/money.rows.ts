@@ -71,7 +71,9 @@ interface Line {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** breakdown.lines as B3 writes them (PayoutLine[]); anything malformed is skipped, never guessed. */
+/**
+ * breakdown.lines as B3 writes them (PayoutLine[]); anything malformed is skipped, never guessed.
+ */
 export function payoutLines(breakdown: Json): Line[] {
   const lines = isRecord(breakdown) ? breakdown.lines : null;
   if (!Array.isArray(lines)) return [];

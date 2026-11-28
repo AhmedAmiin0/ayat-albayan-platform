@@ -12,7 +12,9 @@ export interface ReportPdfModel {
   tz: string;
   /** R-LES-03: v_lesson_sequence.seq, else completed before plus one. */
   lessonNo: number;
-  /** This lesson's place in the package it consumed, null when it consumed none (trial, excused). */
+  /**
+   * This lesson's place in the package it consumed, null when it consumed none (trial, excused).
+   */
   slot: PackageSlot | null;
   attendance: Attendance;
   recited: string | null;
@@ -44,7 +46,10 @@ export interface PackageSlot {
 export interface SlotPackage {
   id: string;
   lessonsTotal: number;
-  /** Taken before the platform (migration 932): the package holds lessonsTotal − this platform lessons. */
+  /**
+   * Taken before the platform (migration 932): the package holds lessonsTotal − this platform
+   * lessons.
+   */
   lessonsUsedBefore?: number;
   /** A stopped package (migration 991): it holds lessonsUsedAtStop − lessonsUsedBefore, no more. */
   lessonsUsedAtStop?: number | null;
@@ -62,8 +67,8 @@ const byStart = (a: SlotPackage, b: SlotPackage) =>
 /**
  * Which package unit lesson `n` used (n = v_package_lessons.n, the student's nth consuming
  * lesson): packages fill FIFO in (starts_on, created_at, id) order and overflow lands on the
- * newest, exactly as migration 123 allocates them (932: after its lessons used before the platform).
- * Stable: later lessons never change it.
+ * newest, exactly as migration 123 allocates them (932: after its lessons used before the
+ * platform). Stable: later lessons never change it.
  */
 export function packageSlot(
   n: number | null,

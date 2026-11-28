@@ -29,7 +29,9 @@ export function mergeQualification(
   );
 }
 
-/** L1/L2 (docs/12 §4): the in-thread qualification form and the per-lead follow-up pause. Audited. */
+/**
+ * L1/L2 (docs/12 §4): the in-thread qualification form and the per-lead follow-up pause. Audited.
+ */
 @Injectable()
 export class LeadProfileService {
   private readonly log = new Logger(LeadProfileService.name);
@@ -73,8 +75,9 @@ export class LeadProfileService {
   }
 
   /**
-   * The follow_up_slots rule's hours (legacy: settings.follow_up_hours). Only shown on the lead, never a
-   * send: an unreadable rule falls back to the registry default (logged) instead of failing the request.
+   * The follow_up_slots rule's hours (legacy: settings.follow_up_hours). Only shown on the lead,
+   * never a send: an unreadable rule falls back to the registry default (logged) instead of failing
+   * the request.
    */
   private async followUpHours(): Promise<readonly number[]> {
     const timing = validTiming(

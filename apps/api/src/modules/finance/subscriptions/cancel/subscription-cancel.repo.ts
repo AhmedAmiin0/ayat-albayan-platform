@@ -20,7 +20,10 @@ interface LaterOf {
   studentId: string;
   createdAt: string;
 }
-/** The cancelled row; null when it was already cancelled (a race); a block the DB guard raised (934). */
+/**
+ * The cancelled row; null when it was already cancelled (a race); a block the DB guard raised
+ * (934).
+ */
 type CancelResult = { row: SubRow } | { row: null; block: CancelBlock };
 
 /** Reads and the one write (service role; the controllers guard). */
@@ -29,8 +32,9 @@ export class SubscriptionCancelRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /**
-   * What hangs on the package's course (schedule_rules.subscription_id, 470): its lessons not cancelled, plus
-   * its active rules (a course booked beyond the horizon has none yet; the horizon job would book them).
+   * What hangs on the package's course (schedule_rules.subscription_id, 470): its lessons not
+   * cancelled, plus its active rules (a course booked beyond the horizon has none yet; the horizon
+   * job would book them).
    */
   async linkedLessons(subscriptionId: string): Promise<number> {
     const rules = await this.db
@@ -52,8 +56,9 @@ export class SubscriptionCancelRepo {
   }
 
   /**
-   * A later live priced package of the student, by (created_at, id), already has an assistant commission:
-   * it was kinded 'renewal' because of this one, so cancelling would never earn the 'first' (409 has_commission).
+   * A later live priced package of the student, by (created_at, id), already has an assistant
+   * commission: it was kinded 'renewal' because of this one, so cancelling would never earn the
+   * 'first' (409 has_commission).
    */
   async laterCommission(sub: LaterOf): Promise<boolean> {
     const live = this.db
@@ -75,7 +80,10 @@ export class SubscriptionCancelRepo {
     return (count ?? 0) > 0;
   }
 
-  /** Compare-and-set: only a package not cancelled yet; the DB guard re-checks money, lessons and commission. */
+  /**
+   * Compare-and-set: only a package not cancelled yet; the DB guard re-checks money, lessons and
+   * commission.
+   */
   async cancel(w: CancelWrite): Promise<CancelResult> {
     const patch = {
       status: 'cancelled' as const,

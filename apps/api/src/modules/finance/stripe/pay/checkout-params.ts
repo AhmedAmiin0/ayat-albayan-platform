@@ -5,17 +5,21 @@ import { integrationIdentifier } from '@/modules/finance/stripe/links/link-ids';
 import type { LinkRow } from '@/modules/finance/stripe/links/payment-links.repo';
 
 const MIN = 60_000;
-/** Checkout accepts 30 min – 24 h; the session never outlives its link (but always lasts the minimum). */
+/**
+ * Checkout accepts 30 min – 24 h; the session never outlives its link (but always lasts the
+ * minimum).
+ */
 export function sessionExpiry(linkExpiresAt: string, now: Date): number {
   const latest = Math.min(Date.parse(linkExpiresAt), now.getTime() + 23 * 60 * MIN);
   return Math.floor(Math.max(latest, now.getTime() + 31 * MIN) / 1000);
 }
 
 /**
- * One Checkout Session for a link (Stripe best practices): mode payment, the amount inline in minor units in
- * the package currency, NO payment_method_types (dynamic payment methods from the Dashboard), the link and
- * the assistant in metadata (also on the PaymentIntent, so a charge / refund can be traced), the link id as
- * client_reference_id, back to the API's done / cancelled pages (text only: the webhook alone fulfils).
+ * One Checkout Session for a link (Stripe best practices): mode payment, the amount inline in minor
+ * units in the package currency, NO payment_method_types (dynamic payment methods from the
+ * Dashboard), the link and the assistant in metadata (also on the PaymentIntent, so a charge /
+ * refund can be traced), the link id as client_reference_id, back to the API's done / cancelled
+ * pages (text only: the webhook alone fulfils).
  */
 export function checkoutParams(
   link: LinkRow,

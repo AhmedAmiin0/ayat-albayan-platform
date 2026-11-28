@@ -33,7 +33,9 @@ export interface FamilyModel {
   contact?: PdfContact;
 }
 
-/** DB rows → the v2 family report. Throws on a report without attendance or without its v2 reads. */
+/**
+ * DB rows → the v2 family report. Throws on a report without attendance or without its v2 reads.
+ */
 export function toFamilyModel(source: ReportSource, now: Date): FamilyModel {
   const { report, family } = source;
   if (report.attendance === null) throw new Error('report has no attendance');

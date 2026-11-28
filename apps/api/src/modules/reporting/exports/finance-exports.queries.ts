@@ -11,7 +11,9 @@ const SESSION =
 const TPAY =
   'paid_at, amount, method, note, payout_id, voided_at, void_reason, teacher_id, teacher:teachers(display_name_ar)';
 
-/** Reads for the finance CSVs (expenses, teacher ledger). Service role; admin-only routes. Paged. */
+/**
+ * Reads for the finance CSVs (expenses, teacher ledger). Service role; admin-only routes. Paged.
+ */
 @Injectable()
 export class FinanceExportsQueries {
   constructor(@Inject(DB) private readonly db: Db) {}

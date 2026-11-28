@@ -5,8 +5,8 @@ import type { SettingsService } from './settings.service';
  * The reader kernel. Each consuming module declares the settings it reads in one typed reader,
  * `<module>.settings.ts`, next to its code:
  *
- *   const KEYS = ['late_cancel_hours', 'booking_horizon_weeks'] as const satisfies readonly SettingKey[];
- *   export type XSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
+ *   const KEYS = ['late_cancel_hours', 'booking_horizon_weeks'] as const satisfies readonly
+ *   SettingKey[]; export type XSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
  *
  *   @Injectable()
  *   export class XSettings {

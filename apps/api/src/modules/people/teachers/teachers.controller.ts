@@ -10,7 +10,9 @@ import { TeachersRepo, withoutPath, type Teacher } from './teachers.repo';
 import { TeachersSettings } from './teachers.settings';
 import { TeacherUsernames } from './teacher-username';
 
-/** Admin-only teacher CRUD (R-TCH-01); meeting_mode is written only here (teachers.write: admin). */
+/**
+ * Admin-only teacher CRUD (R-TCH-01); meeting_mode is written only here (teachers.write: admin).
+ */
 @ApiBearerAuth()
 @Controller()
 export class TeachersController {

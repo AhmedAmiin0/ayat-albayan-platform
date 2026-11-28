@@ -24,7 +24,10 @@ interface StoredForm {
   content: Json | null;
 }
 
-/** The stored v2 content, re-read through the schema (defaults filled); null on v1 or a row it cannot read. */
+/**
+ * The stored v2 content, re-read through the schema (defaults filled); null on v1 or a row it
+ * cannot read.
+ */
 export function storedContent(row: StoredForm): ReportContent | null {
   if (row.form_version !== 2 || row.content === null) return null;
   const parsed = reportContentSchema.safeParse(row.content);
@@ -36,7 +39,9 @@ export function v2Fields(row: StoredForm): Pick<ReportView, 'form_version' | 'co
   return { form_version: row.form_version === 2 ? 2 : 1, content: storedContent(row) };
 }
 
-/** content is plain JSON (strings, numbers, nulls, arrays); TS cannot see the zod output as Json. */
+/**
+ * content is plain JSON (strings, numbers, nulls, arrays); TS cannot see the zod output as Json.
+ */
 const asJson = (content: ReportContent) => content as unknown as Json;
 
 /**

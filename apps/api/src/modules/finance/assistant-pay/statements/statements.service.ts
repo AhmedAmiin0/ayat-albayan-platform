@@ -12,9 +12,9 @@ import { StatementsRepo } from './statements.repo';
 import { toStatementView, type StatementRow } from './statements.mapper';
 
 /**
- * An assistant's monthly statement (R-ASST-03): salary + commissions + adjustments per currency, draft ->
- * approved -> paid like teacher payouts. Every change is one RPC (one transaction + audit); a repeat
- * answers 409 invalid_transition, so a double click never moves money twice.
+ * An assistant's monthly statement (R-ASST-03): salary + commissions + adjustments per currency,
+ * draft -> approved -> paid like teacher payouts. Every change is one RPC (one transaction +
+ * audit); a repeat answers 409 invalid_transition, so a double click never moves money twice.
  */
 @Injectable()
 export class StatementsService {
@@ -37,7 +37,10 @@ export class StatementsService {
     return this.view(id);
   }
 
-  /** Builds or rebuilds the draft of the month; approved and paid ones answer 409 invalid_transition. */
+  /**
+   * Builds or rebuilds the draft of the month; approved and paid ones answer 409
+   * invalid_transition.
+   */
   async generate(input: {
     assistantId: string;
     month: string;
@@ -52,7 +55,10 @@ export class StatementsService {
     return this.view(id);
   }
 
-  /** approved -> draft. 409 reversal_in_later_statement while a correction of it sits in a later statement. */
+  /**
+   * approved -> draft. 409 reversal_in_later_statement while a correction of it sits in a later
+   * statement.
+   */
   async reopen(id: string, actorId: string): Promise<AssistantStatementView> {
     await this.rpc.reopen(id, actorId);
     return this.view(id);

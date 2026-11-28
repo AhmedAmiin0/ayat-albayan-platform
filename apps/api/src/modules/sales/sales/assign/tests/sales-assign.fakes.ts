@@ -1,4 +1,5 @@
-// In-memory leads + salespeople behind SalesAssignQueries (test-only, excluded from the build by *.fakes.ts).
+// In-memory leads + salespeople behind SalesAssignQueries (test-only, excluded from the build by
+// *.fakes.ts).
 import type { Tables } from '@ab/db';
 import { vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';

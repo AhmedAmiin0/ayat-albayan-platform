@@ -2,7 +2,10 @@
 import type { SalesScheduleRow } from '@/modules/sales/sales';
 import type { WeeklyRuleRow } from '@/modules/sales/sales';
 
-/** An imported-style weekly rule (Sun, Tue, Thu 19:00 Riyadh) carrying a link the payload must never show. */
+/**
+ * An imported-style weekly rule (Sun, Tue, Thu 19:00 Riyadh) carrying a link the payload must never
+ * show.
+ */
 export const ruleRow = (): WeeklyRuleRow & { meeting_link: string } => ({
   id: 'r1',
   byday: [4, 0, 2],

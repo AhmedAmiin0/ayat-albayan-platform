@@ -19,7 +19,10 @@ interface WithReceipt {
   id: string;
   receipt_path: string | null;
 }
-/** paymentId: a path this payment already holds is fine (its own replay / edit); any other owner is 409. */
+/**
+ * paymentId: a path this payment already holds is fine (its own replay / edit); any other owner is
+ * 409.
+ */
 export interface AttachmentCheck {
   subscriptionId: string;
   paths: readonly string[];
@@ -78,7 +81,10 @@ export class PaymentAttachments {
     );
   }
 
-  /** The legacy receipt first (id 'receipt'), then the rows oldest first; each signed for 1 h (a lost object is skipped). */
+  /**
+   * The legacy receipt first (id 'receipt'), then the rows oldest first; each signed for 1 h (a
+   * lost object is skipped).
+   */
   async views(payment: WithReceipt): Promise<PaymentAttachmentView[]> {
     const rows = await this.rows.forPayment(payment.id);
     const legacy = payment.receipt_path
@@ -105,7 +111,10 @@ export class PaymentAttachments {
     return signed.flat();
   }
 
-  /** A salesperson's own payment only (recorded_by = her); 404 payment_not_found otherwise (no existence leak). */
+  /**
+   * A salesperson's own payment only (recorded_by = her); 404 payment_not_found otherwise (no
+   * existence leak).
+   */
   async ownViews(paymentId: string, userId: string): Promise<PaymentAttachmentView[]> {
     const row = await this.payments.get(paymentId);
     if (row?.recorded_by !== userId) throw notFound('payment_not_found');

@@ -11,15 +11,18 @@ import {
 import type { CodeTarget } from '@/modules/people/sign-in/codes/code-issuer';
 import { isStaff } from '@/modules/people/sign-in/sign-in.roles';
 
-/** Whose password a forgot / reset identifier names, and where its code goes (a phone ON FILE only). */
+/**
+ * Whose password a forgot / reset identifier names, and where its code goes (a phone ON FILE only).
+ */
 export type PasswordTarget =
   | { kind: 'staff'; profile: ProfileRec; code: CodeTarget }
   | { kind: 'student'; student: StudentRec; code: CodeTarget };
 
 /**
- * Resolves a typed identifier (email | username | student code | phone) to an account and the phone on
- * file. A typed phone is only a lookup key: the code goes to the account's own phone. Family profiles
- * are reached by student code only (a guardian has no password); a disabled login gets nothing.
+ * Resolves a typed identifier (email | username | student code | phone) to an account and the phone
+ * on file. A typed phone is only a lookup key: the code goes to the account's own phone. Family
+ * profiles are reached by student code only (a guardian has no password); a disabled login gets
+ * nothing.
  */
 @Injectable()
 export class PasswordTargets {

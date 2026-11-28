@@ -14,7 +14,10 @@ type Row = Pick<RegistrationMatch, 'name' | 'status'> & {
   teacher: { display_name_ar: string } | null;
 };
 
-/** Whitelist: the four keys of the answer, whatever else a row carries (the join's phone never leaves). */
+/**
+ * Whitelist: the four keys of the answer, whatever else a row carries (the join's phone never
+ * leaves).
+ */
 export const toMatch = (r: Row): RegistrationMatch => ({
   name: r.name,
   code: r.code ?? '',
@@ -42,9 +45,12 @@ export class SalesRegistrationRepo {
     return data.map(toMatch);
   }
 
-  /** An Arabic-normalised name or a code, as the admin's list searches (studentNameOrCodeFilter). */
+  /**
+   * An Arabic-normalised name or a code, as the admin's list searches (studentNameOrCodeFilter).
+   */
   async byName(q: string): Promise<RegistrationMatch[]> {
-    // `_` is ilike's one-character wildcard: the check would match too much, so it searches it as a space.
+    // `_` is ilike's one-character wildcard: the check would match too much, so it searches it as a
+    // space.
     const filter = studentNameOrCodeFilter(q.replace(/_/g, ' '));
     if (!filter) return [];
     const data = rows(

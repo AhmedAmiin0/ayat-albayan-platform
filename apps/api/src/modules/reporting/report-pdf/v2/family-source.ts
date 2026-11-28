@@ -6,7 +6,10 @@ export interface FamilyExtras {
   content: ReportContent;
   /** Every range of the student's other submitted v2 reports up to this one (juz progress). */
   history: SurahRange[];
-  /** The student's next open lesson after this one and after now (never one already past), if booked. */
+  /**
+   * The student's next open lesson after this one and after now (never one already past), if
+   * booked.
+   */
   nextLessonAt: string | null;
 }
 

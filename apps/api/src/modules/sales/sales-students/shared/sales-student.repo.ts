@@ -33,7 +33,7 @@ export type PriceRow = Pick<
   'id' | 'price' | 'currency' | 'cancel_kind' | 'stop_owed_amount'
 >;
 
-/** A past lesson of the student with every student's attendance (the mapper keeps the student's own). */
+/** A past lesson of the student with every student's attendance (the mapper keeps hers). */
 export interface AttendanceRow {
   id: string;
   starts_at: string;
@@ -51,7 +51,7 @@ export interface LessonFacts {
 }
 
 /**
- * The sales schedule's whitelist (SalesScheduleRow) without the way in: no meeting_link, no meeting_mode.
+ * The sales schedule's whitelist (SalesScheduleRow) without the way in: no meeting_link or mode.
  * `own` keeps only the student's lessons; `lesson_students` still lists every student (for `mine`).
  */
 const UPCOMING_SELECT =
@@ -82,7 +82,7 @@ export class SalesStudentRepo {
     return data;
   }
 
-  /** The price and currency of her student's packages: read ONLY for a viewer with self.sales_money (part_paid). */
+  /** Her student's package price and currency: read ONLY for a viewer with self.sales_money. */
   async prices(studentId: string): Promise<PriceRow[]> {
     const data = rows(
       await this.db
@@ -131,7 +131,7 @@ export class SalesStudentRepo {
     return data.map((r) => r.rule);
   }
 
-  /** The student's open lessons (scheduled / confirmed) starting inside [from, to), by start, at most `limit`. */
+  /** The student's open lessons (scheduled / confirmed) in [from, to), by start, ≤ `limit`. */
   async upcoming(studentId: string, w: Window): Promise<SalesScheduleRow[]> {
     const data = rows(
       await this.db

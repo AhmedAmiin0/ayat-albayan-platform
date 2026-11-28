@@ -14,9 +14,9 @@ const field = (data: Json, key: string): unknown =>
   typeof data === 'object' && data !== null && !Array.isArray(data) ? data[key] : undefined;
 
 /**
- * The RPCs of migrations 20261006000272 / 273 (service role only; each is one transaction with its audit
- * row). P0001 messages become the API error codes (assistantError). The statements' flow is the teacher
- * payouts': generate (draft) -> approve -> pay, with reopen and unpay going back.
+ * The RPCs of migrations 20261006000272 / 273 (service role only; one transaction each, with its
+ * audit row). P0001 messages become API error codes (assistantError). Statements flow like teacher
+ * payouts: generate (draft) -> approve -> pay, with reopen and unpay going back.
  */
 @Injectable()
 export class AssistantRpc {
@@ -74,7 +74,7 @@ export class AssistantRpc {
     if (error) throw assistantError(error);
   }
 
-  /** A retry carries the same requestId (unique per assistant) and gets the first adjustment's id back. */
+  /** A retry carries the same requestId (unique per assistant) and gets the first one's id. */
   async adjust(input: {
     assistantId: string;
     amount: number;
@@ -95,7 +95,7 @@ export class AssistantRpc {
     return data;
   }
 
-  /** Both parts of the terms in one transaction; the start days are checked there (commission_start_in_past, ..._earlier, salary_...). */
+  /** Both parts of the terms in one transaction, which also checks the start days. */
   async setTerms(input: { assistantId: string; columns: Json; actorId: string }): Promise<void> {
     const { error } = await this.db.rpc('set_assistant_terms', {
       p_assistant: input.assistantId,
@@ -118,7 +118,7 @@ export class AssistantRpc {
     if (error) throw assistantError(error);
   }
 
-  /** Attribution of one or many students (null clears it); the commission is evaluated after. Returns how many changed. */
+  /** Attributes students (null clears), then evaluates the commission; returns the count. */
   async broughtBy(input: {
     studentIds: string[];
     assistantId: string | null;
@@ -135,7 +135,7 @@ export class AssistantRpc {
     return Number(field(data, 'changed') ?? 0);
   }
 
-  /** Runs the commission rule for the student of this subscription (safe to repeat: one commission per student). */
+  /** Runs the commission rule for this subscription's student (repeatable: one per student). */
   async evaluate(subscriptionId: string): Promise<void> {
     const { error } = await this.db.rpc('evaluate_assistant_commission', {
       p_subscription: subscriptionId,

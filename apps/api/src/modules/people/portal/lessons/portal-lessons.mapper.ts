@@ -29,8 +29,9 @@ export function externalLink(row: PortalLessonRow, override: string | null): str
 }
 
 /**
- * The reminders' rule (reminders.links.ts roomFor): our room for a platform lesson, or for a lesson with
- * no link of its own, once LiveKit is configured; a platform lesson never falls back to a fixed link.
+ * The reminders' rule (reminders.links.ts roomFor): our room for a platform lesson, or for a lesson
+ * with no link of its own, once LiveKit is configured; a platform lesson never falls back to a
+ * fixed link.
  */
 export function wayIn(
   row: PortalLessonRow,
@@ -42,7 +43,10 @@ export function wayIn(
   return !platform && link ? 'external' : 'none';
 }
 
-/** Whitelist: time, status, the teacher's display names, the way in. The URL only while the room is open. */
+/**
+ * Whitelist: time, status, the teacher's display names, the way in. The URL only while the room is
+ * open.
+ */
 export function toPortalLesson(row: PortalLessonRow, ctx: WayContext): PortalLesson {
   const window = joinWindow(row, ctx.now, ctx.win);
   const way = isOpenLesson(row.status) ? wayIn(row, ctx) : 'none';

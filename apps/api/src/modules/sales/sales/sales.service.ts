@@ -5,7 +5,10 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { KIND_STATUSES, toSalesMeeting, toSalesSubscription } from './sales.mapper';
 import { SalesRepo, SalesSettings } from '@/modules/sales/sales/shared';
 
-/** The sales portal's two lists, scoped by the signed-in profile (the id comes from the login, never a param). */
+/**
+ * The sales portal's two lists, scoped by the signed-in profile (the id comes from the login, never
+ * a param).
+ */
 @Injectable()
 export class SalesService {
   constructor(
@@ -13,7 +16,9 @@ export class SalesService {
     private readonly settings: SalesSettings,
   ) {}
 
-  /** My subscriptions, pending (trial | unpaid | paused) or confirmed (active), without any money. */
+  /**
+   * My subscriptions, pending (trial | unpaid | paused) or confirmed (active), without any money.
+   */
   async subscriptions(
     user: AuthUser,
     kind: keyof typeof KIND_STATUSES,
@@ -26,7 +31,10 @@ export class SalesService {
     return rows.map(toSalesSubscription);
   }
 
-  /** The trial lessons booked from my leads in [from, to]; the window follows the classroom settings. */
+  /**
+   * The trial lessons booked from my leads in [from, to]; the window follows the classroom
+   * settings.
+   */
   async meetings(
     user: AuthUser,
     range: { from: string; to: string },

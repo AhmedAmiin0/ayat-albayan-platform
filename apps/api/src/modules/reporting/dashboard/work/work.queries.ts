@@ -44,7 +44,9 @@ export class WorkQueries {
     );
   }
 
-  /** Packages with status unpaid, oldest first. ponytail: read whole; the list is the admin's queue. */
+  /**
+   * Packages with status unpaid, oldest first. ponytail: read whole; the list is the admin's queue.
+   */
   unpaid() {
     return readAll((from, to) =>
       this.db
@@ -71,7 +73,10 @@ export class WorkQueries {
     );
   }
 
-  /** Student and lesson use of the packages the tasks are about (v_subscription_balance, service role only). */
+  /**
+   * Student and lesson use of the packages the tasks are about (v_subscription_balance, service
+   * role only).
+   */
   async taskSubjects(subscriptionIds: readonly string[]) {
     const ids = [...new Set(subscriptionIds)];
     const [subs, balances] = await Promise.all([

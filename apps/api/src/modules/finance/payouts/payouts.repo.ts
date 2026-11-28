@@ -30,7 +30,7 @@ export class PayoutsRepo {
     return data;
   }
 
-  /** The ONE pay rule (v_teacher_payable_lessons, migration 20261005000200), with ledger amounts. */
+  /** The ONE pay rule (v_teacher_payable_lessons, migration 20261005000200) with ledger amounts. */
   async lessons(w: LessonWindow): Promise<PayoutLesson[]> {
     const data = rows(
       await this.db
@@ -52,7 +52,7 @@ export class PayoutsRepo {
 
   /**
    * (lesson, student) pairs of the teacher's reportable lessons in the window still missing a
-   * submitted report (docs/11 R11's anti-join: the embed keeps submitted reports, `is.null` the rest).
+   * submitted report (docs/11 R11 anti-join: the embed keeps submitted ones, `is.null` the rest).
    */
   async pendingReports(w: LessonWindow): Promise<number> {
     const { count, error } = await this.db
@@ -74,7 +74,7 @@ export class PayoutsRepo {
     return count ?? 0;
   }
 
-  /** The teacher's lessons in the window whose time was edited after `since` (the draft's last calculation). */
+  /** The teacher's lessons in the window whose time changed after `since` (last draft run). */
   async editedSince(w: LessonWindow & { since: string }): Promise<number> {
     const { count, error } = await this.db
       .from('lessons')
@@ -93,7 +93,7 @@ export class PayoutsRepo {
     return data.sort(byTeacherName);
   }
 
-  /** A teacher's own rows, newest month first (Y5); a draft is still the admin's to change, so hidden. */
+  /** A teacher's own rows, newest month first (Y5); a draft is still the admin's, so hidden. */
   async forTeacher(teacherId: string, month?: string): Promise<PayoutRow[]> {
     let q = this.db
       .from('teacher_payouts')

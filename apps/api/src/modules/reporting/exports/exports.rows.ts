@@ -98,7 +98,9 @@ function durationLabel(l: Pick<LessonIn, 'starts_at' | 'ends_at'>): Cell {
   return d === undefined ? minutes : ar.enums.duration[d];
 }
 
-/** One row per (lesson, student), the owner's sheet grain; a lesson without students keeps one row. */
+/**
+ * One row per (lesson, student), the owner's sheet grain; a lesson without students keeps one row.
+ */
 export function lessonRows(rows: readonly LessonIn[]): Cell[][] {
   return [
     lessonHeader(),

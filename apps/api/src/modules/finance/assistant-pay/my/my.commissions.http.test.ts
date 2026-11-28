@@ -3,7 +3,10 @@ import { A, assistantApp, B } from '@/modules/finance/assistant-pay/shared/assis
 
 type App = Awaited<ReturnType<typeof assistantApp>>;
 
-/** A row as a careless select could return it: with the price and the actors the assistant must not get. */
+/**
+ * A row as a careless select could return it: with the price and the actors the assistant must not
+ * get.
+ */
 const dirty = {
   id: 'c1',
   kind: 'first',

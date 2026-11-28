@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { ReportsSettings } from '@/modules/reporting/reports/shared/reports.settings';
 
-/** ReportGate's keys: the edit window (docs/46 B1), the link lifetime, the late-cancel policy, the v2 flag. */
+/**
+ * ReportGate's keys: the edit window (docs/46 B1), the link lifetime, the late-cancel policy, the
+ * v2 flag.
+ */
 const BEFORE = [
   'report_teacher_edit_minutes',
   'report_teacher_edit_hours',

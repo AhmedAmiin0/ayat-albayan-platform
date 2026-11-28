@@ -22,7 +22,10 @@ type AccountPatch = Partial<AccountRow> & { drive_confirmed_by?: string | null }
 const COLUMNS =
   'status, email, scopes, connected_at, connected_by, last_error, discovery, root_folder_id, root_folder_name, summary_sheet_id, drive_confirmed_at, last_run_at';
 
-/** google_account (one row) and the refresh token's Vault functions, with the service role. Never logs a value. */
+/**
+ * google_account (one row) and the refresh token's Vault functions, with the service role. Never
+ * logs a value.
+ */
 @Injectable()
 export class GoogleAccountQueries {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -68,7 +71,9 @@ export class GoogleAccountQueries {
     if (error) throw pgError(error);
   }
 
-  /** Single use: true only for the current, unexpired nonce, which is cleared in the same statement. */
+  /**
+   * Single use: true only for the current, unexpired nonce, which is cleared in the same statement.
+   */
   async consumeNonce(hash: string): Promise<boolean> {
     const { data, error } = await this.db
       .from('google_account')

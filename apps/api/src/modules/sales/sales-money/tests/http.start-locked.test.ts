@@ -8,7 +8,10 @@ import { CREATE, salesDefaults } from './sales-money.fakes';
 
 const NOW = new Date('2026-10-12T10:00:00Z'); // Riyadh today = 2026-10-12
 const URL = '/sales/subscriptions';
-/** The sales role with subscriptions.set_start_date taken away by the admin (an editable system role). */
+/**
+ * The sales role with subscriptions.set_start_date taken away by the admin (an editable system
+ * role).
+ */
 const withoutSetStart: PermissionResolver = async (user) =>
   (await systemResolver(user)).filter((p) => p !== 'subscriptions.set_start_date');
 

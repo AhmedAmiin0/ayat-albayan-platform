@@ -12,7 +12,8 @@ import {
 } from '@/config/env/env';
 import { crmGaps, crmWebhookSecret } from './env.crm';
 
-// docs/19 «crm driver»: a line on the academy CRM's REST API — its base and key only, no ids of ours.
+// docs/19 «crm driver»: a line on the academy CRM's REST API — its base and key only, no ids of
+// ours.
 
 const BASE = { SUPABASE_URL: 'http://127.0.0.1:54321', SUPABASE_SERVICE_ROLE_KEY: 'k' };
 const WA = {

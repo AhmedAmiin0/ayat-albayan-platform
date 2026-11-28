@@ -4,7 +4,9 @@ import { DAY_MS, dayWallToUtc } from '@ab/time';
 import type { z } from 'zod';
 import type { PaymentFilter } from './payments.repo';
 
-/** Ranges are local days in the academy's zone (settings.academy_timezone), inclusive (docs/11 §3). */
+/**
+ * Ranges are local days in the academy's zone (settings.academy_timezone), inclusive (docs/11 §3).
+ */
 const DEFAULT_TZ = SETTING_DEFAULTS.academy_timezone;
 
 /** Local `from`/`to` days → the half-open UTC window [from 00:00, to + 1 day 00:00). */

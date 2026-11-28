@@ -49,7 +49,9 @@ export interface PendingRow {
   lesson_reports: { id: string; status: ReportStatus } | null;
 }
 
-/** Report history (R5, R-REP-05) and pending reports (R11, R-TCH-03). Service role; callers guard. */
+/**
+ * Report history (R5, R-REP-05) and pending reports (R11, R-TCH-03). Service role; callers guard.
+ */
 @Injectable()
 export class ReportHistoryQueries {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -99,7 +101,9 @@ export class ReportHistoryQueries {
     return data;
   }
 
-  /** Is the student in the teacher's scope (teacher_has_student: assigned or a lesson ≤ 90 days)? */
+  /**
+   * Is the student in the teacher's scope (teacher_has_student: assigned or a lesson ≤ 90 days)?
+   */
   async taught(input: { teacherId: string; studentId: string }): Promise<boolean> {
     const { data, error } = await this.db.rpc('teacher_has_student', {
       p_teacher_id: input.teacherId,

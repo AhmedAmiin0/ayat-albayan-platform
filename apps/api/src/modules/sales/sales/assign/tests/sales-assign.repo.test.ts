@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { SalesAssignRepo } from '@/modules/sales/sales/assign/sales-assign.repo';
 
-/** A PostgREST-like builder that records every filter and resolves to `result` when awaited or on maybeSingle(). */
+/**
+ * A PostgREST-like builder that records every filter and resolves to `result` when awaited or on
+ * maybeSingle().
+ */
 function recorder(result: { data: unknown; error: null }) {
   const calls: [string, ...unknown[]][] = [];
   const chain: Record<string, unknown> = {

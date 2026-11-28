@@ -9,7 +9,9 @@ import type {
 
 export const iso = (at: string) => new Date(at).toISOString();
 
-/** code/program are never null in the DB (generated / not null default); the embed types are looser. */
+/**
+ * code/program are never null in the DB (generated / not null default); the embed types are looser.
+ */
 function formStudent(s: ReportLessonStudent): ReportFormEntry['student'] {
   const st = s.student;
   return {

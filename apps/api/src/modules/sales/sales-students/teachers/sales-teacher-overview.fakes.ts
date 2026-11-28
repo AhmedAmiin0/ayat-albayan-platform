@@ -5,7 +5,9 @@ import type { TeacherLessonRow, TeacherRuleRow } from './sales-teacher-overview.
 export const TEACHER = '7c000000-0000-4000-8000-0000000000e1';
 export const NOW = new Date('2026-10-28T10:00:00Z');
 
-/** Sun, Tue 19:00 Cairo (20:00 Riyadh) with two students, a link and a price that must never leave. */
+/**
+ * Sun, Tue 19:00 Cairo (20:00 Riyadh) with two students, a link and a price that must never leave.
+ */
 export const teacherRule = (
   over: Partial<TeacherRuleRow> = {},
 ): TeacherRuleRow & { meeting_link: string; price: number } => ({

@@ -22,7 +22,8 @@ const namesOf = (rows: TeacherLessonRow['lesson_students']): SalesOverviewStuden
 
 /**
  * One row per weekday of a weekly rule from its next start (DST-safe); a trial's one-lesson rule is
- * left out. weekday/time stay Riyadh's for old clients; `at` lets the viewer's zone apply (docs/34).
+ * left out. weekday/time stay Riyadh's for old clients; `at` lets the viewer's zone apply
+ * (docs/34).
  */
 function slotsOf(rule: TeacherRuleRow, now: Date): SalesTeacherSlot[] {
   if (rule.package === 'trial') return [];
@@ -40,7 +41,10 @@ function slotsOf(rule: TeacherRuleRow, now: Date): SalesTeacherSlot[] {
   });
 }
 
-/** Whitelist of GET /sales/teachers/:id/overview: names, codes, times and statuses; never money or a link. */
+/**
+ * Whitelist of GET /sales/teachers/:id/overview: names, codes, times and statuses; never money or a
+ * link.
+ */
 export function toTeacherOverview(
   p: { rules: readonly TeacherRuleRow[]; lessons: readonly TeacherLessonRow[] },
   now: Date,

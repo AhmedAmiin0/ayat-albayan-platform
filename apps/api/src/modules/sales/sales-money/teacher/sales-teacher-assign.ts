@@ -22,7 +22,8 @@ export class SalesTeacherAssign {
 
   /**
    * 400 teacher_not_found BEFORE the package is made: a teacher gone inactive after the cached list
-   * would else leave a saved package and a retry with another pick (a new clientRequestId) a second one.
+   * would else leave a saved package and a retry with another pick (a new clientRequestId) a second
+   * one.
    */
   async ensureActive(teacherId: string): Promise<void> {
     const data = maybe(

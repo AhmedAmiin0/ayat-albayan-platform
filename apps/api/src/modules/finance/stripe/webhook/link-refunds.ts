@@ -62,8 +62,8 @@ export class LinkRefunds {
   }
 
   /**
-   * A refund of a payment the platform has not recorded: its event may still be on its way (async pending, or
-   * within the hour) → fail so Stripe retries; else (the payment was refused) → the admins settle it by hand.
+   * A refund of a payment not recorded yet: its event may still come (async pending, or within the
+   * hour) → fail so Stripe retries; else (the payment was refused) the admins settle it by hand.
    */
   private async unrecorded(link: LinkRow, c: { charge: string; created: number }): Promise<string> {
     if (link.processing || Date.now() - c.created * 1000 < RETRY_MS)
@@ -130,7 +130,7 @@ export class LinkRefunds {
     }
   }
 
-  /** The link of a PaymentIntent: saved when it was paid, else found through its Checkout Session. */
+  /** The link of a PaymentIntent: saved when paid, else found through its Checkout Session. */
   private async linkOfIntent(
     stripe: StripeApi,
     paymentIntent: string | null,

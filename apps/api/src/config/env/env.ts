@@ -40,11 +40,11 @@ const schema = z.object({
   SUPABASE_JWT_SECRET: z.string().min(32).optional(),
   /** Server-only key for the DbModule client (bypasses RLS; Nest guards enforce access). */
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  /** Anon key: re-checks a current password on an isolated client (R-ACC-02..04); unset = service key. */
+  /** Anon key: re-checks a current password on an isolated client (R-ACC-02..04). */
   SUPABASE_ANON_KEY: optionalSecret,
   /** SAR-based latest-rates endpoint (docs/08 §4); a keyed ExchangeRate-API URL also works. */
   FX_API_URL: z.url().default('https://open.er-api.com/v6/latest/SAR'),
-  /** Graph API base. No default: local/e2e = tools/wa-stub; only production names graph.facebook.com. */
+  /** Graph API base, no default: local and e2e use tools/wa-stub; only production names Meta's. */
   WA_API_BASE: z.preprocess(blankIsUnset, z.url().optional()),
   WA_API_VERSION: z.string().regex(/^v\d+\.\d+$/).default('v21.0'),
   WA_PHONE_NUMBER_ID: optionalSecret,
@@ -67,11 +67,11 @@ const schema = z.object({
   WA_CHAT_ACCESS_TOKEN: optionalSecret,
   /** Webhook secret of the chat line's Meta app; signatures may match either secret. */
   WA_CHAT_APP_SECRET: optionalSecret,
-  /** Chat line's Meta app id: its PDF-header sample uploads (chatEnv) and the line check; no fallback to WA_APP_ID. */
+  /** Chat line's Meta app id for PDF-header sample uploads and the line check; never WA_APP_ID. */
   WA_CHAT_APP_ID: optionalSecret,
   /** Staging guard: only these E.164 numbers may receive anything; unset/blank = no restriction. */
   WA_ALLOWED_RECIPIENTS: z.preprocess(blankIsUnset, recipientList.optional()),
-  /** false = the template sync and submit stop (Meta test credentials must not rewrite the registry). */
+  /** false stops template sync and submit: Meta test credentials must not rewrite the registry. */
   WA_TEMPLATE_SYNC: z.preprocess(blankIsUnset, z.stringbool().default(true)),
   ...KAPSO_SHAPE,
   ...CRM_SHAPE, ...EVOLUTION_SHAPE,
@@ -96,13 +96,13 @@ const schema = z.object({
    * e2e sets 0 (its specs write settings rows with SQL).
    */
   SETTINGS_CACHE_MS: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).default(30_000)),
-  /** How often the integration config is re-read (ms; integration-refresh.ts). Unset = SETTINGS_CACHE_MS, at least 60 s. */
+  /** Integration config re-read interval (ms). Unset = SETTINGS_CACHE_MS, at least 60 s. */
   INTEGRATION_REFRESH_MS: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).optional()),
-  /** false = ignore the database's integration config (env only); vitest sets it so no boot reads it. */
+  /** false = ignore the database's integration config (env only); tests set it so boots skip it. */
   INTEGRATION_CONFIG_FROM_DB: z.preprocess(blankIsUnset, z.stringbool().default(true)),
   /**
    * Shortest password an admin may type for a login (POST /users, reset-password); generated ones
-   * are at least as long. Keep it >= the project's Auth setting (supabase config minimum_password_length).
+   * are at least as long. Keep it >= the Auth setting minimum_password_length.
    */
   /** One database call's deadline (ms, default 15 s); a stall fails fast (common/db/db-timeout). */
   DB_TIMEOUT_MS: z.preprocess(
@@ -125,7 +125,7 @@ export function loadEnv(source?: NodeJS.ProcessEnv): Env {
   return envFrom(numbersOverlay()?.values ?? null);
 }
 
-/** loadEnv() with these numbers' line keys (null = legacy; else marked linesFromNumbers); parity compares both. */
+/** loadEnv() with these numbers' line keys (null = legacy, else marked linesFromNumbers). */
 export function envFrom(numbers: Readonly<Record<string, string>> | null): Env {
   for (const candidate of envCandidates(process.env, numbers)) {
     const parsed = schema.safeParse(candidate);

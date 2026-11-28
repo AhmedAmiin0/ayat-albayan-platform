@@ -23,7 +23,8 @@ export class SalesAssignService {
 
   /**
    * A lead that was just CREATED goes to the least loaded salesperson. Never throws (the webhook
-   * must succeed): any failure is logged and the lead stays as it is. Returns the lead as it is now.
+   * must succeed): any failure is logged and the lead stays as it is. Returns the lead as it is
+   * now.
    */
   async autoAssign(lead: Tables<'leads'>): Promise<Tables<'leads'>> {
     try {
@@ -67,7 +68,10 @@ export class SalesAssignService {
     return lead;
   }
 
-  /** POST /leads/assign-unassigned: every lead without an owner, one by one, each to the then least loaded. */
+  /**
+   * POST /leads/assign-unassigned: every lead without an owner, one by one, each to the then least
+   * loaded.
+   */
   async assignUnassigned(): Promise<{ assigned: number }> {
     const ids = await this.queries.unassignedLeadIds();
     let assigned = 0;

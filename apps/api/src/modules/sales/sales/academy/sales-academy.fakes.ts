@@ -1,4 +1,5 @@
-// Test fixtures and HTTP harness for the sales assistant side (test-only, excluded from the build by *.fakes.ts).
+// Test fixtures and HTTP harness for the sales assistant side (test-only, excluded from the build
+// by *.fakes.ts).
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -33,7 +34,10 @@ export const verify: TokenVerifier = async (token) => {
   return user;
 };
 
-/** Rows as the database could return them, with secret columns present, so a test proves they never leave. */
+/**
+ * Rows as the database could return them, with secret columns present, so a test proves they never
+ * leave.
+ */
 export const teacherRow = (): SalesTeacherRow =>
   ({
     id: 'tc1', display_name_ar: 'أبرار', display_name_en: 'Abrar', gender: 'female', programs: ['quran'],

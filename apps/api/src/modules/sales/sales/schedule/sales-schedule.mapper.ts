@@ -27,7 +27,9 @@ export function upcomingRange(now: Date): { from: Date; to: Date } {
   return { from: now, to: new Date(now.getTime() + UPCOMING_DAYS * DAY_MS) };
 }
 
-/** The way in: the trimmed link (blank → null) and whether the teacher holds it in our classroom. */
+/**
+ * The way in: the trimmed link (blank → null) and whether the teacher holds it in our classroom.
+ */
 function wayIn(
   row: SalesScheduleRow,
   academyAuto: boolean,
@@ -65,7 +67,10 @@ export function toScheduleLesson(row: SalesScheduleRow, academyAuto: boolean): S
   };
 }
 
-/** `mine` on each student she owns (docs/16 rows 36–37): her details sheet opens it and she may move or cancel the lesson. */
+/**
+ * `mine` on each student she owns (docs/16 rows 36–37): her details sheet opens it and she may move
+ * or cancel the lesson.
+ */
 export function withMine<L extends { students: { id: string }[] }>(
   lesson: L,
   own: ReadonlySet<string>,

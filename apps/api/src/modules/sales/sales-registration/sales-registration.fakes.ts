@@ -24,7 +24,10 @@ const USERS: Record<string, AuthUser> = {
 };
 export type Who = keyof typeof USERS;
 
-/** `salesOff`: the sales role after the admin switched students.check_registration off in the matrix. */
+/**
+ * `salesOff`: the sales role after the admin switched students.check_registration off in the
+ * matrix.
+ */
 const resolver: PermissionResolver = async (u) => {
   const all = await systemResolver(u);
   return u.id === SALES_OFF ? all.filter((p) => p !== 'students.check_registration') : all;

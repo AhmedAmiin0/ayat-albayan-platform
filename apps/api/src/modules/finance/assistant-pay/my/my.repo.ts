@@ -22,7 +22,9 @@ export type MyCommission = StatementState & {
   currency: string;
   earned_at: string;
 };
-/** kind 'reversal' = a commission voided after its statement was approved or paid (migration 272). */
+/**
+ * kind 'reversal' = a commission voided after its statement was approved or paid (migration 272).
+ */
 export type MyAdjustment = StatementState & {
   id: string;
   kind: string;
@@ -36,8 +38,9 @@ export const MY_PAYMENTS_LIMIT = 500;
 
 /**
  * What the signed-in assistant may read of the money tables (service role). Every method takes the
- * profile id from the login, and every query filters on it: another assistant's rows, and any payment
- * recorded by someone else, never match (rule 9; RLS in migrations 271 and 274 is the second wall).
+ * profile id from the login, and every query filters on it: another assistant's rows, and any
+ * payment recorded by someone else, never match (rule 9; RLS in migrations 271 and 274 is the
+ * second wall).
  */
 /** Index (assistant_id, earned_at); the id breaks ties in the same direction. */
 const COMMISSION_ORDER: SortSpec<never> = {
@@ -64,7 +67,10 @@ export class MyRepo {
     return data;
   }
 
-  /** The guardian's phone of each student this assistant brought (student id → E.164), nothing else of the guardian. */
+  /**
+   * The guardian's phone of each student this assistant brought (student id → E.164), nothing else
+   * of the guardian.
+   */
   async guardianPhones(assistantId: string): Promise<Map<string, string>> {
     const { data, error } = await this.db
       .from('students')
@@ -76,7 +82,10 @@ export class MyRepo {
     );
   }
 
-  /** ONLY the payments this assistant recorded (recorded_by = self); the subscription is reached for the student's name only. */
+  /**
+   * ONLY the payments this assistant recorded (recorded_by = self); the subscription is reached for
+   * the student's name only.
+   */
   async payments(assistantId: string): Promise<MyPaymentSource[]> {
     const { data, error } = await this.db
       .from('payments')

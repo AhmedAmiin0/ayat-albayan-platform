@@ -21,9 +21,10 @@ import {
 } from '@/modules/sales/sales-students/lessons/sales-lesson-actions.service';
 import { fakeCorrection } from '@/modules/teaching/lessons/auto-held/auto-held.fakes';
 
-// The owner's rule (docs/16 row 37): a salesperson's move / cancel has the admin's side effects exactly —
-// the same change set (status changes, new row, confirmation messages queued to the family, audit), only
-// her as the actor; nothing extra, nothing less. Real admin services over the same fake store.
+// The owner's rule (docs/16 row 37): a salesperson's move / cancel has the admin's side effects
+// exactly — the same change set (status changes, new row, confirmation messages queued to the
+// family, audit), only her as the actor; nothing extra, nothing less. Real admin services over the
+// same fake store.
 const SALES: AuthUser = { id: 'a1000000-0000-4000-8000-00000000000a', email: null, role: 'sales' };
 const NOW = new Date('2026-10-03T10:00:00Z'); // before the fixture lesson (2026-10-04 14:00Z)
 const NEW_START = '2026-10-05T14:00:00.000Z';

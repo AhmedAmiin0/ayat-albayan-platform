@@ -58,7 +58,9 @@ export class PortalReportsService {
     });
   }
 
-  /** 404 recording_not_found unless it belongs to one of this student's sent reports and is visible. */
+  /**
+   * 404 recording_not_found unless it belongs to one of this student's sent reports and is visible.
+   */
   async recordingUrl(call: FileCall): Promise<PortalFileUrl> {
     await this.scopes.student(call.user, call.studentId);
     // Every sent report, not the list's newest 60: an old recording still opens.

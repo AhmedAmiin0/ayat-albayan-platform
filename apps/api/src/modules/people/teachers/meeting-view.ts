@@ -8,7 +8,10 @@ interface MeetingFields {
   platform_classroom: boolean;
 }
 
-/** `row` with its raw meeting_mode and platform_classroom = usesPlatform(mode, settings.meeting_link_auto). */
+/**
+ * `row` with its raw meeting_mode and platform_classroom = usesPlatform(mode,
+ * settings.meeting_link_auto).
+ */
 export function withMeeting<T extends { meeting_mode?: string | null }>(
   row: T,
   academyAuto: boolean,

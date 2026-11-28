@@ -7,7 +7,10 @@ import { parseOrThrow } from '@/common/http/http';
 
 const RANGE_CODES = new Set(['invalid_range', 'range_too_large']);
 
-/** 400 `{ code: invalid_range | range_too_large }` (ar.json dashboard.error), else validation_failed. */
+/**
+ * 400 `{ code: invalid_range | range_too_large }` (ar.json dashboard.error), else
+ * validation_failed.
+ */
 export function parseRange(query: unknown): DateRangeQuery {
   const parsed = dateRangeQuery.safeParse(query);
   if (parsed.success) return parsed.data;

@@ -19,7 +19,8 @@ const post = (body: object) => ({
   body: { ...ADMIN_PAY, clientRequestId: REQ, ...body },
 });
 
-// Rule 8: two sends of the same form (same clientRequestId) book one payment, and neither gets an error.
+// Rule 8: two sends of the same form (same clientRequestId) book one payment, and neither gets an
+// error.
 describe('POST /payments: a retry racing the first send', () => {
   let app: NestFastifyApplication;
   let m: Mocks;

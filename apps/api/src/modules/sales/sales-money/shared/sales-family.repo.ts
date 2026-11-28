@@ -13,14 +13,17 @@ export interface FamilyStudentRow {
   teacher_id: string | null;
 }
 
-/** The reads of the salesperson's money endpoints that the admin services do not answer (service role). */
+/**
+ * The reads of the salesperson's money endpoints that the admin services do not answer (service
+ * role).
+ */
 @Injectable()
 export class SalesFamilyRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /**
-   * The children of the family whose number (main or second, familyOfPhone) is this chat, oldest first; [] for
-   * a lead or an unknown number.
+   * The children of the family whose number (main or second, familyOfPhone) is this chat, oldest
+   * first; [] for a lead or an unknown number.
    */
   async studentsOfPhone(phone: string): Promise<FamilyStudentRow[]> {
     const family = await familyOfPhone(this.db, phone);
@@ -35,7 +38,10 @@ export class SalesFamilyRepo {
     return data;
   }
 
-  /** Every number of the student's family (main and second, guardian_phones); [] for an unknown student. */
+  /**
+   * Every number of the student's family (main and second, guardian_phones); [] for an unknown
+   * student.
+   */
   async phonesOf(studentId: string): Promise<string[]> {
     const data = maybe(
       await this.db
@@ -55,7 +61,10 @@ export class SalesFamilyRepo {
     return phone;
   }
 
-  /** guardians.phone_e164 of the student's family; null without one, undefined for an unknown student. */
+  /**
+   * guardians.phone_e164 of the student's family; null without one, undefined for an unknown
+   * student.
+   */
   async phoneOf(studentId: string): Promise<string | null | undefined> {
     const data = maybe(
       await this.db
@@ -77,8 +86,9 @@ export class SalesFamilyRepo {
   }
 
   /**
-   * Of these packages, the ones a payment link is still open for (open, not expired; docs/30): the family pays
-   * them by the link, so the transfer step never offers them too (one package, never paid twice).
+   * Of these packages, the ones a payment link is still open for (open, not expired; docs/30): the
+   * family pays them by the link, so the transfer step never offers them too (one package, never
+   * paid twice).
    */
   async linkPackages(subscriptionIds: readonly string[], now = new Date()): Promise<string[]> {
     if (subscriptionIds.length === 0) return [];

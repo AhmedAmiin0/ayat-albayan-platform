@@ -9,7 +9,10 @@ const KEYS = [
 ] as const satisfies readonly SettingKey[];
 export type DashboardSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
-/** The dashboard's academy settings (docs/25 §4), read by FinanceService and DashboardService. One cached store.all(), only these keys. */
+/**
+ * The dashboard's academy settings (docs/25 §4), read by FinanceService and DashboardService. One
+ * cached store.all(), only these keys.
+ */
 @Injectable()
 export class DashboardSettings {
   constructor(private readonly store: SettingsService) {}

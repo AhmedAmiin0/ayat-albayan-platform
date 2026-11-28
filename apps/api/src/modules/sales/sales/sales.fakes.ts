@@ -1,4 +1,5 @@
-// Test fixtures and HTTP harness for the sales module (test-only, excluded from the build by *.fakes.ts).
+// Test fixtures and HTTP harness for the sales module (test-only, excluded from the build by
+// *.fakes.ts).
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -42,7 +43,10 @@ export const OWN_A: SalesOwnership = {
 };
 export const NONE: SalesOwnership = { leadIds: [], guardianIds: [], studentIds: [], phones: [] };
 
-/** A row as the database returns it: with every money column present, so a test can prove they never leave. */
+/**
+ * A row as the database returns it: with every money column present, so a test can prove they never
+ * leave.
+ */
 export const dirtySubscription = (over: Partial<SalesSubscriptionRow> = {}): SalesSubscriptionRow =>
   ({
     id: 'sub-1',

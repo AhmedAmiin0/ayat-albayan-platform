@@ -120,8 +120,9 @@ export class AlertsRepo {
   }
 
   /**
-   * The guardian's renewal reminder, queued for the Phase 4 sender; deduped per package. Only while the
-   * renewal_due notification rule is on (off or unreadable: nothing queued, logged; the task still stands).
+   * The guardian's renewal reminder, queued for the Phase 4 sender; deduped per package. Only while
+   * the renewal_due notification rule is on (off or unreadable: nothing queued, logged; the task
+   * still stands).
    */
   async queueRenewal(m: RenewalMessage): Promise<void> {
     if (!(await this.policy.isOn('renewal_due'))) {

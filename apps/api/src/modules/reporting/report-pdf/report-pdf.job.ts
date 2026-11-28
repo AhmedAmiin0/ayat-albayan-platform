@@ -26,7 +26,10 @@ export interface RunSummary {
 }
 type Outcome = 'rendered' | 'failed' | 'skipped' | 'held';
 
-/** The notification rules could not be read: hold the report (back to pending), never fail or send it. */
+/**
+ * The notification rules could not be read: hold the report (back to pending), never fail or send
+ * it.
+ */
 export class RulesUnreadError extends Error {
   constructor() {
     super('notification rules unread: report_ready held for the next run');
@@ -119,9 +122,10 @@ export class ReportPdfJob extends TickerJob {
   /**
    * Upload, then queue the message, then `ready`: a crash in between leaves `rendering`, which the
    * stale sweep re-queues; the re-render overwrites the same object and the message insert no-ops.
-   * The message only while the report_ready rule is on (off: the PDF is still ready, logged). Unreadable
-   * rules throw RulesUnreadError before `ready`: process() puts the row back to `pending` (not `failed`),
-   * so a later run renders and sends it once the rules read: an essential row is never dropped.
+   * The message only while the report_ready rule is on (off: the PDF is still ready, logged).
+   * Unreadable rules throw RulesUnreadError before `ready`: process() puts the row back to
+   * `pending` (not `failed`), so a later run renders and sends it once the rules read: an essential
+   * row is never dropped.
    */
   private async publish(id: string, version: number): Promise<void> {
     const { path, messages } = await this.publisher.publish(id, new Date());

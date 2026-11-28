@@ -17,7 +17,10 @@ export interface UserState extends RoleState {
 export const missingFor = (actor: readonly Permission[], wanted: readonly Permission[]): Permission | null =>
   wanted.find((w) => !actor.includes(w)) ?? null;
 
-/** 403 permission_not_held: the actor must hold every grant of the target's current role (no editing "up"). */
+/**
+ * 403 permission_not_held: the actor must hold every grant of the target's current role (no editing
+ * "up").
+ */
 export function assertOutranks(actor: readonly Permission[], state: UserState, target: StaffProfile): void {
   const missing = missingFor(actor, grantsOf(state, target));
   if (missing) throw forbidden('permission_not_held', { permission: missing });
