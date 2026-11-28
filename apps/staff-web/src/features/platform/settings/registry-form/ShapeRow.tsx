@@ -7,15 +7,7 @@ import { str, shapeId } from './settings-form';
 import type { SettingsFormState } from './use-settings-form';
 
 /** An object setting (contact, consent notice): a box per field, one error for the setting. */
-export function ShapeRow({
-  settingKey,
-  state,
-  extras,
-}: {
-  settingKey: SettingKey;
-  state: SettingsFormState;
-  extras: RowExtras;
-}) {
+export function ShapeRow({ settingKey, state, extras }: { settingKey: SettingKey; state: SettingsFormState; extras: RowExtras }) {
   const id = useId();
   const def = settingDef(settingKey);
   const field = SETTING_FIELD_OF[settingKey];
@@ -23,10 +15,7 @@ export function ShapeRow({
   const error = state.errors[field];
   if (def.type !== 'json') return null;
   return (
-    <fieldset
-      aria-describedby={error ? `${id}-error` : undefined}
-      className="grid gap-3 border-b border-rule py-4 last:border-b-0"
-    >
+    <fieldset aria-describedby={error ? `${id}-error` : undefined} className="grid gap-3 border-b border-rule py-4 last:border-b-0">
       <legend className="float-start mb-1 text-sm font-semibold text-ink">{words.label}</legend>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {words.hint && <p className="text-xs text-ink-3">{words.hint}</p>}
@@ -49,21 +38,13 @@ export function ShapeRow({
               <label htmlFor={common.id} className="text-xs text-ink-2">
                 {label}
               </label>
-              {f.kind === 'text' ? (
-                <textarea {...common} rows={3} className={cn(controlClass, 'py-2')} />
-              ) : (
-                <Input {...common} />
-              )}
+              {f.kind === 'text' ? <textarea {...common} rows={3} className={cn(controlClass, 'py-2')} /> : <Input {...common} />}
             </div>
           );
         })}
       </div>
       {error && (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="flex items-center gap-1.5 text-xs text-danger"
-        >
+        <p id={`${id}-error`} role="alert" className="flex items-center gap-1.5 text-xs text-danger">
           <NuqtaGlyph shape="struck" />
           <span>{error}</span>
         </p>

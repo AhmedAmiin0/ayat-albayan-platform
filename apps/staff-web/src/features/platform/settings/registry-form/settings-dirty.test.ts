@@ -10,18 +10,14 @@ describe('settings form: dirty tracking and reset-to-default', () => {
     expect(isDirty('booking_horizon_weeks', saved, saved)).toBe(false);
     const edited = { ...saved, bookingHorizonWeeks: '8' };
     expect(isDirty('booking_horizon_weeks', edited, saved)).toBe(true);
-    expect(isDirty('booking_horizon_weeks', { ...edited, bookingHorizonWeeks: '5' }, saved)).toBe(
-      false,
-    );
+    expect(isDirty('booking_horizon_weeks', { ...edited, bookingHorizonWeeks: '5' }, saved)).toBe(false);
     expect(isDirty('reporting_currency', edited, saved)).toBe(false);
   });
 
   it('a switched-off number ignores its leftover text; switching it on is a change', () => {
     expect(isDirty('late_cancel_hours', { ...saved, lateCancelHours: '99' }, saved)).toBe(false);
     expect(isDirty('late_cancel_hours', { ...saved, lateCancelHoursOn: true }, saved)).toBe(true);
-    expect(
-      isDirty('recording_retention_days', { ...saved, recordingRetentionDaysOn: true }, saved),
-    ).toBe(true);
+    expect(isDirty('recording_retention_days', { ...saved, recordingRetentionDaysOn: true }, saved)).toBe(true);
   });
 
   it('knows which fields stand behind a setting', () => {
@@ -37,9 +33,7 @@ describe('settings form: dirty tracking and reset-to-default', () => {
     expect(isDefault('activity_retention_days', back)).toBe(true);
     const late = { ...saved, lateCancelHoursOn: true, lateCancelHours: '6' };
     expect(isDefault('late_cancel_hours', late)).toBe(false);
-    expect(isDefault('late_cancel_hours', { ...late, ...resetPatch('late_cancel_hours') })).toBe(
-      true,
-    );
+    expect(isDefault('late_cancel_hours', { ...late, ...resetPatch('late_cancel_hours') })).toBe(true);
     expect(resetPatch('academy_contact')).toEqual({
       'academyContact.site': 'ayatalbayan.com',
       'academyContact.email': '',

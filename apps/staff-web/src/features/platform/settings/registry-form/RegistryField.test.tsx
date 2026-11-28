@@ -44,11 +44,7 @@ describe('RegistryField extras', () => {
     expect(screen.queryByText(t.config.dirty)).toBeNull();
     fireEvent.change(input, { target: { value: '45' } });
     expect(screen.getByText(t.config.dirty)).toBeTruthy();
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: t.config.resetFor.replace('{name}', t.config.activityRetentionDays),
-      }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: t.config.resetFor.replace('{name}', t.config.activityRetentionDays) }));
     expect(input.value).toBe('180');
     expect(screen.getByText(t.config.dirty)).toBeTruthy(); // 180 differs from the saved 30
     expect(screen.queryByRole('button', { name: new RegExp(t.config.reset) })).toBeNull(); // already the default
@@ -61,9 +57,7 @@ describe('RegistryField extras', () => {
 
   it('a nullable number keeps its switch: off means keep forever, on shows the starting days', () => {
     render(<Harness k="recording_retention_days" />);
-    const sw = screen.getByRole<HTMLInputElement>('checkbox', {
-      name: t.config.recordingRetentionOn,
-    });
+    const sw = screen.getByRole<HTMLInputElement>('checkbox', { name: t.config.recordingRetentionOn });
     const days = screen.getByLabelText<HTMLInputElement>(t.config.recordingRetentionDays);
     expect(sw.checked).toBe(false);
     expect(days.disabled).toBe(true);
@@ -75,21 +69,13 @@ describe('RegistryField extras', () => {
 
   it('an object setting shows one box per field and edits them', () => {
     render(<Harness k="academy_contact" />);
-    expect(screen.getByLabelText<HTMLInputElement>(t.config.fields.site).value).toBe(
-      'ayatalbayan.com',
-    );
+    expect((screen.getByLabelText<HTMLInputElement>(t.config.fields.site)).value).toBe('ayatalbayan.com');
     fireEvent.change(screen.getByLabelText(t.config.fields.email), { target: { value: 'a@b.co' } });
     expect(screen.getByText(t.config.dirty)).toBeTruthy();
   });
 
   it('says who changed it last and when', () => {
-    const meta = {
-      booking_horizon_weeks: {
-        updatedAt: '2026-10-05T10:00:00Z',
-        updatedBy: 'u1',
-        updatedByName: 'منى',
-      },
-    };
+    const meta = { booking_horizon_weeks: { updatedAt: '2026-10-05T10:00:00Z', updatedBy: 'u1', updatedByName: 'منى' } };
     render(<Harness k="booking_horizon_weeks" meta={meta} />);
     expect(screen.getByText(/منى/)).toBeTruthy();
   });
