@@ -1,8 +1,7 @@
-// Pure-move gate for refactor PRs (docs/27 §4, §6). Usage: node tools/scripts/pure-move-check.mjs <base> [head]
-// Against the merge base it allows only: renames, changed module paths (import/export/require/import()/vi|jest
-// mock strings), identifier renames from the move maps (pure-move/identifiers.mjs), new export-from index.ts
-// barrels, config that only follows moved paths (pure-move/configs.mjs; a DOMAINS entry: pure-move/domains.mjs)
-// and baselines whose entries only follow their moved files (pure-move/baselines.mjs). Anything else fails.
+// Pure-move gate for refactor PRs (docs/27 §4, §6), run with <base> [head]. It allows
+// only renames, changed module paths (imports, require, vi/jest mocks), identifier renames from the
+// move maps, new export-from index.ts barrels, config that only follows moved paths and baselines
+// whose entries only follow their moved files (pure-move/*). Anything else fails.
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { classifyBaseline } from './pure-move/baselines.mjs';
@@ -58,8 +57,8 @@ export function normalize(text) {
 }
 
 /**
- * True when the only differences are module paths that still name the same (moved) file, and literals
- * changed by a rename (`ctx.subs`). `ctx`: { from, to, table, subs } (file paths and rename tables).
+ * True when the only differences are module paths that still name the same (moved) file, and
+ * literals changed by a rename (`ctx.subs`). `ctx`: { from, to, table, subs }.
  */
 export function onlyPathsChanged(before, after, ctx = {}) {
   const a = normalize(before);
@@ -68,8 +67,10 @@ export function onlyPathsChanged(before, after, ctx = {}) {
   const same = (p, q = '') => p === q || samePath(c, p, q);
   const [calls, next] = [a.paths.slice(a.statements.length), b.paths.slice(b.statements.length)];
   if (calls.length !== next.length || !calls.every((p, i) => same(p, next[i]))) return false;
-  if (a.body !== b.body && !sameButRenames(a.raw, b.raw, { subs: ctx.subs ?? new Map(), from: c.from, to: c.to })) return false;
-  const kept = JSON.stringify(a.statements) === JSON.stringify(b.statements) && a.paths.every((p, i) => same(p, b.paths[i]));
+  const renamed = { subs: ctx.subs ?? new Map(), from: c.from, to: c.to };
+  if (a.body !== b.body && !sameButRenames(a.raw, b.raw, renamed)) return false;
+  const sameStatements = JSON.stringify(a.statements) === JSON.stringify(b.statements);
+  const kept = sameStatements && a.paths.every((p, i) => same(p, b.paths[i]));
   return kept || facadeMoved(a, b, { ...c, same, modules: ctx.modules });
 }
 
@@ -82,9 +83,10 @@ export function isBarrel(file, text) {
 }
 
 /** The module paths of a barrel's `export … from` lines (null when the file is not a barrel). */
-export const barrelPaths = (file, text) => (text && isBarrel(file, text) ? normalize(text).paths : null);
+export const barrelPaths = (file, text) =>
+  text && isBarrel(file, text) ? normalize(text).paths : null;
 
-/** Docs and JSON/YAML data: only whole repo paths of moved files may change (as the codemod writes them). */
+/** Docs and JSON/YAML data: only whole repo paths of moved files may change. */
 const TEXT = /(^docs\/.*|\.md|(?<!tsconfig[^/]*|knip)\.json|\.ya?ml)$/;
 export { rewriteText };
 
@@ -129,7 +131,8 @@ function main([base, head = 'HEAD']) {
   const readHead = (file) => (git('ls-tree', '--name-only', head, '--', file).trim() ? read('head', file) : '');
   const ids = identifierTable(entries, read);
   const grep = (re, files = CODE_SPECS) => grepFiles(() => git('grep', '-lE', re, mergeBase, '--', ...files));
-  const ctx = { renames, gone, ids, table: renameTable(renames), subs: substitutions(renames, gone), reexports: reexportsOf(readHead, barrelPaths) };
+  const [table, subs] = [renameTable(renames), substitutions(renames, gone)];
+  const ctx = { renames, gone, ids, table, subs, reexports: reexportsOf(readHead, barrelPaths) };
   ctx.modules = headModules(headTree(git, head), normalize);
   const problems = renameProblems(ids, grep, entries.map((e) => e.from));
   for (const p of problems) console.log(`✗ renames: ${p}`);

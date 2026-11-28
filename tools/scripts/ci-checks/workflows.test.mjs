@@ -145,6 +145,6 @@ test('every secret and environment a workflow names is in the docs «GitHub Acti
   names.delete('GITHUB_TOKEN');
   assert.ok(names.size > 10);
   for (const n of names) assert.ok(section.includes(`\`${n}\``), `secret ${n} missing from the docs table`);
-  const envs = new Set(workflows.flatMap((w) => jobsOf(w).map(([, j]) => j.environment).filter(Boolean)));
+  const envs = new Set(workflows.flatMap(jobsOf).map(([, j]) => j.environment).filter(Boolean));
   for (const e of envs) assert.ok(section.includes(`\`${e}\``), `environment ${e} missing from the docs`);
 });
