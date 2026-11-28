@@ -1,22 +1,24 @@
 import { salesStudentDetails } from '@ab/shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { salesStudentFileCalls } from '../student-file-api';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend: vi.fn() };
-  return { client, apiFetch };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('sales student details call', () => {
   it('reads the student file on the path of today', async () => {
     const answer = salesStudentDetails();
-    const { client, apiFetch } = clientAnswering(answer);
+    const { client, request } = clientAnswering(answer);
     await expect(salesStudentFileCalls(client).details(ID)).resolves.toEqual(answer);
-    expect(apiFetch).toHaveBeenCalledWith(`/sales/students/${ID}`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/sales/students/${ID}` }),
+    );
   });
 
   it('throws bad_response for a student with an unknown status', async () => {

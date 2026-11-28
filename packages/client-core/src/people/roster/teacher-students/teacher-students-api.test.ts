@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { myStudentsCall } from './teacher-students-api';
 
 const student = {
@@ -14,16 +14,18 @@ const student = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend: vi.fn() };
-  return { client, apiFetch };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('myStudentsCall', () => {
   it('reads one kind of my students', async () => {
-    const { client, apiFetch } = clientAnswering([student]);
+    const { client, request } = clientAnswering([student]);
     await expect(myStudentsCall(client)('trial')).resolves.toEqual([student]);
-    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/students?kind=trial');
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/teachers/me/students?kind=trial' }),
+    );
   });
 
   it('refuses a row that carries no program', async () => {
