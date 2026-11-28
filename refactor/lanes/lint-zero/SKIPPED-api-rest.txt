@@ -46,6 +46,8 @@ apps/api/src/modules/sales/sales-students/lessons/sales-lesson-actions.controlle
 apps/api/src/modules/sales/sales-students/lessons/sales-lesson-actions.service.ts #1360
 apps/api/src/modules/sales/sales-students/teachers/sales-teacher-overview.controller.ts #1360
 apps/api/src/modules/sales/sales/academy/sales-academy.controller.ts #1360
+apps/api/src/modules/sales/sales/academy/sales-academy.mapper.ts #1360
 apps/api/src/modules/sales/sales/sales-admin.controller.ts #1360
 apps/api/src/modules/sales/sales/sales.controller.ts #1360
+apps/api/src/modules/sales/sales/sales.mapper.ts #1360
 apps/api/src/modules/sales/sales/schedule/sales-lessons.ts #1360

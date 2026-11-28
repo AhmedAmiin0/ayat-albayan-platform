@@ -1,4 +1,5 @@
 apps/api/src/modules/messaging/inbox/threads/threads.controller.ts #1360
+apps/api/src/modules/messaging/inbox/threads/threads.mapper.ts #1360
 apps/api/src/modules/messaging/notification-rules/rules.controller.ts #1360
 apps/api/src/modules/messaging/numbers/numbers.mapper.ts #1360
 apps/api/src/modules/messaging/saved-replies/saved-replies.controller.ts #1360
