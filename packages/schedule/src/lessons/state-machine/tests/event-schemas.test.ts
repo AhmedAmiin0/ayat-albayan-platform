@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CANCEL_BY,
   CANCEL_STATUS,
-  cancelBySchema,
   LESSON_EVENT_TARGET,
   LESSON_EVENTS,
   lessonEventSchema,
+} from '../state-machine';
+import {
+  CANCEL_BY,
+  cancelBySchema,
   STATUS_ROUTE_EVENTS,
   statusRouteEventSchema,
-} from '../state-machine';
+} from '../../../lesson-events.schemas';
 
 describe('lesson event schemas', () => {
   it('accept each member of their tuple and nothing else', () => {

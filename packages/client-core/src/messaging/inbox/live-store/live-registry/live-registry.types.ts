@@ -1,4 +1,4 @@
-import type { LiveKey } from '../inbox-live';
+import type { LiveKey } from '../../inbox-live';
 
 export interface LiveRegistry {
   /** Keys on screen now. */

@@ -1,4 +1,4 @@
-import type { LiveKey } from '../inbox-live';
+import type { LiveKey } from '../../inbox-live';
 import type { LiveRegistry } from './live-registry.types';
 
 /**

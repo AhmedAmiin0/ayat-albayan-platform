@@ -3,5 +3,6 @@
 export * from './booking';
 export * from './classroom';
 export * from './engine';
+export * from './lesson-events.schemas';
 export * from './lessons';
 export * from './schemas';

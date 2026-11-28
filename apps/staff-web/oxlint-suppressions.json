@@ -2709,11 +2709,6 @@
       "count": 2
     }
   },
-  "src/features/teaching/schedule/overview/overview.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/reschedule/CancelForm.tsx": {
     "max-lines-per-function": {
       "count": 1

@@ -5,8 +5,8 @@ import {
   CANCEL_STATUS,
   isOpenLesson,
   OCCUPYING_LESSON_STATUSES,
-  STATUS_ROUTE_EVENTS,
 } from '../state-machine';
+import { STATUS_ROUTE_EVENTS } from '../../../lesson-events.schemas';
 
 describe('lesson events (R-SCH-03, R-SCH-07, R-SCH-08)', () => {
   it('a scheduled lesson offers every action', () => {
