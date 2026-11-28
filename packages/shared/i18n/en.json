@@ -8346,6 +8346,13 @@
     "ownTrafficError": "Could not read the count.",
     "webOnly": "Numbers, templates and safety are managed on the website.",
     "safetyIntro": "Settings that keep messages from reaching the wrong people while testing.",
+    "safetyDrivers": {
+      "label": "Safety section shown",
+      "guard": "Send guard",
+      "kapso": "Kapso",
+      "wacrm": "CRM",
+      "evolution": "Evolution"
+    },
     "crmTitle": "Moving the number off the CRM",
     "crmDoneState": "Moved off the CRM",
     "crmPendingState": "Not moved yet",

@@ -8346,6 +8346,13 @@
     "ownTrafficError": "تعذّر قراءة العدد.",
     "webOnly": "الأرقام والقوالب والحماية تُدار من الموقع.",
     "safetyIntro": "إعدادات تمنع وصول الرسائل إلى غير المقصودين أثناء التجربة.",
+    "safetyDrivers": {
+      "label": "قسم الحماية المعروض",
+      "guard": "حماية الإرسال",
+      "kapso": "Kapso",
+      "wacrm": "CRM",
+      "evolution": "Evolution"
+    },
     "crmTitle": "نقل الرقم من نظام CRM",
     "crmDoneState": "نُقل الرقم من نظام CRM",
     "crmPendingState": "لم يُنقل الرقم بعد",
