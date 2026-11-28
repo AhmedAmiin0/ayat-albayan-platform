@@ -30,13 +30,27 @@ function answersDiffer(decls: readonly Of<'decl'>[]): Of<'decl'> | undefined {
 const OTHER: Record<string, string> = { apiFetch: 'apiSend', apiSend: 'apiFetch' };
 const KINDS: Record<string, string> = { apiFetch: 'sends', apiSend: 'reads' };
 
+const TESTS = new Set(['it', 'test']);
+
+const isTestCall = (n: ts.Node): boolean =>
+  ts.isCallExpression(n) && TESTS.has(n.expression.getText().split('.')[0] ?? '');
+
+/** The it() or test() a use stands in, or the file. */
+function testOf(node: ts.Node): ts.Node {
+  const up = node.parent;
+  return isTestCall(up) || ts.isSourceFile(up) ? up : testOf(up);
+}
+
+const assertedIn = (uses: readonly Use[], name: string, scope: ts.Node): boolean =>
+  uses.some(
+    (u) =>
+      (u.kind === 'assert' || u.kind === 'calls') && u.id.text === name && testOf(u.id) === scope,
+  );
+
 /** One mock records both kinds, so the calls of one kind cannot be listed beside the other. */
 function mixedCalls(uses: readonly Use[]): Found[] {
-  const asserted = new Set(
-    uses.filter((u) => u.kind === 'assert' || u.kind === 'calls').map((u) => u.id.text),
-  );
   return ofKind(uses, 'calls')
-    .filter((u) => asserted.has(OTHER[u.id.text] ?? ''))
+    .filter((u) => assertedIn(uses, OTHER[u.id.text] ?? '', testOf(u.id)))
     .map((u) => left(u.id, `${u.id.text}.mock.calls beside ${KINDS[u.id.text] ?? ''}`));
 }
 
