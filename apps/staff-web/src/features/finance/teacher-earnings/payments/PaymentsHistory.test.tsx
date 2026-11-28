@@ -1,19 +1,24 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import type { Scope } from '@/features/finance/teacher-earnings/api';
 import { page, PAYMENT } from '@/features/finance/teacher-earnings/fixtures';
 import { PaymentsHistory } from './PaymentsHistory';
 
-const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  apiSend,
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const VOIDED = { ...PAYMENT, id: 'p2', voided_at: '2026-10-05T09:00:00Z', void_reason: 'مبلغ خطأ' };
 
 function show(scope: Scope) {
-  apiFetch.mockResolvedValue(page([PAYMENT, VOIDED]));
+  mockApi.onRead(() => page([PAYMENT, VOIDED]));
   render(
     <QueryClientProvider client={new QueryClient()}>
       <PaymentsHistory scope={scope} />
@@ -23,7 +28,7 @@ function show(scope: Scope) {
 
 describe('PaymentsHistory: voiding a teacher payment', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
+    mockApi.reset();
     apiSend.mockReset();
   });
 
