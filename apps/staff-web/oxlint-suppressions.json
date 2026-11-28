@@ -394,9 +394,6 @@
     },
     "stylistic/max-len": {
       "count": 1
-    },
-    "ab/no-untyped-api-calls": {
-      "count": 1
     }
   },
   "src/features/finance/finance/finance-tables.test.tsx": {
@@ -900,11 +897,6 @@
       "count": 1
     }
   },
-  "src/features/finance/teacher-earnings/MyEarnings.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/finance/teacher-earnings/SessionsPanel.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -938,9 +930,6 @@
     },
     "stylistic/max-len": {
       "count": 3
-    },
-    "ab/no-untyped-api-calls": {
-      "count": 2
     }
   },
   "src/features/finance/teacher-earnings/fixtures.ts": {
