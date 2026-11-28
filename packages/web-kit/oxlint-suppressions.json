@@ -103,9 +103,6 @@
   "src/classroom/board/use-board.ts": {
     "ab/no-restricted-syntax": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/classroom/board/use-pen.ts": {
