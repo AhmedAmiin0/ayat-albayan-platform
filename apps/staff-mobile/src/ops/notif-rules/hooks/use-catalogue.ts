@@ -1,4 +1,5 @@
-import type { NotificationsOverview } from '@ab/shared';
+import { routePath } from '@ab/core';
+import { notificationRuleRoutes, type NotificationsOverview } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 import { useSettings } from '@/ops/settings/use-settings';
@@ -9,7 +10,8 @@ export function useCatalogue() {
   const version = useSettings().dataUpdatedAt;
   return useQuery({
     queryKey: [...CATALOGUE_KEY, version],
-    queryFn: () => call<NotificationsOverview>({ path: '/admin/notifications' }),
+    queryFn: () =>
+      call<NotificationsOverview>({ path: routePath(notificationRuleRoutes.overview) }),
     placeholderData: (previous) => previous,
   });
 }

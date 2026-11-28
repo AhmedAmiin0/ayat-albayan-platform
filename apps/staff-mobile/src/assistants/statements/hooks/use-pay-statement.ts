@@ -1,5 +1,7 @@
 import { uploadOnce } from '@ab/client-core';
+import { routePath } from '@ab/core';
 import type { AssistantStatementView } from '@ab/money';
+import { assistantStatementRoutes } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { payBody, type PayDraft } from '@/finance/payouts/payout-actions';
@@ -21,7 +23,7 @@ export function usePayStatement(statement: Pick<AssistantStatementView, 'id' | '
         : null;
       return call<AssistantStatementView>({
         method: 'POST',
-        path: `/assistant-pay/statements/${statement.id}/pay`,
+        path: routePath(assistantStatementRoutes.pay, { id: statement.id }),
         body: payBody(draft, path, new Date()),
       });
     },

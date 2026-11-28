@@ -1,4 +1,5 @@
-import type { SignedUpload } from '@ab/shared';
+import { routePath } from '@ab/core';
+import { assistantStatementRoutes, type SignedUpload } from '@ab/shared';
 import { call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 import type { Receipt } from '@/core/lib/receipts/receipt';
@@ -14,7 +15,7 @@ export async function uploadStatementReceipt(
 ): Promise<string> {
   const signed = await call<SignedUpload>({
     method: 'POST',
-    path: '/assistant-pay/receipt-upload-url',
+    path: routePath(assistantStatementRoutes.receiptUploadUrl),
     body: {
       assistantId,
       mime: receipt.mime,

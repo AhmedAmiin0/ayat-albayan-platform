@@ -1,5 +1,6 @@
 import { invoiceCalls, receivablesCall } from '@ab/client-core';
-import type { Page } from '@ab/core';
+import { routePath, type Page } from '@ab/core';
+import { invoiceRoutes } from '@ab/shared';
 import type { InvoiceView } from '@ab/schedule';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
@@ -36,7 +37,7 @@ export const invoicesQuery = (q: InvoicesList) =>
       qs.set('pageSize', String(INVOICE_PAGE_SIZE));
       if (q.from) qs.set('from', q.from);
       if (q.to) qs.set('to', q.to);
-      return call<Page<InvoiceView>>({ path: `/invoices/recent?${qs}` });
+      return call<Page<InvoiceView>>({ path: `${routePath(invoiceRoutes.recent)}?${qs}` });
     },
     placeholderData: keepPreviousData,
   });

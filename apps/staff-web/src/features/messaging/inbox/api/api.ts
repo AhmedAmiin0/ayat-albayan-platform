@@ -1,4 +1,5 @@
 import {
+  leadReadRoutes,
   normaliseTemplateParams,
   type FollowUpNote,
   type LeadQualification,
@@ -22,7 +23,7 @@ import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { inboxLive } from './live';
 import { threadListKey, threadListQuery } from './thread-list';
 import type { LeadView } from '@ab/shared';
-import type { Page } from '@ab/core';
+import { routePath, type Page } from '@ab/core';
 import { inboxLeadKeys, threadKeys } from '@/features/messaging/inbox/api/keys';
 
 // Inbox routes (docs/12 §4: H1–H4, M1–M2, L1–L2) plus the existing lead routes.
@@ -112,7 +113,9 @@ export const leadByPhoneQuery = (phone: string) =>
     queryKey: inboxLeadKeys.byPhone(phone),
     queryFn: async () => {
       const params = new URLSearchParams({ q: phone, page: '1', pageSize: '5' });
-      const page = await call<Page<InboxLead>>({ path: `/leads?${params}` });
+      const page = await call<Page<InboxLead>>({
+        path: `${routePath(leadReadRoutes.list)}?${params}`,
+      });
       return page.items.find((l) => l.phone_e164 === phone) ?? null;
     },
   });

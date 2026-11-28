@@ -1,4 +1,5 @@
-import type { SignedDownload, SignedUpload } from '@ab/shared';
+import { routePath } from '@ab/core';
+import { assistantStatementRoutes, type SignedDownload, type SignedUpload } from '@ab/shared';
 import type { PaymentMethod } from '@ab/catalog';
 import type {
   AssistantStatementView,
@@ -75,17 +76,23 @@ export const statementsQuery = (f: StatementFilter) =>
   queryOptions({
     queryKey: assistantPayKeys.statements(f),
     queryFn: () =>
-      call<AssistantStatementView[]>({ path: `/assistant-pay/statements${qs({ ...f })}` }),
+      call<AssistantStatementView[]>({
+        path: `${routePath(assistantStatementRoutes.list)}${qs({ ...f })}`,
+      }),
   });
 
 /** Builds or rebuilds the DRAFT of one assistant's month (idempotent; a frozen one answers invalid_transition). */
 export const generateStatement = (input: { assistantId: string; month: string }) =>
-  call<AssistantStatementView>({ method: 'POST', path: '/assistant-pay/statements', body: input });
-
-const act = (id: string, verb: string, body?: unknown) =>
   call<AssistantStatementView>({
     method: 'POST',
-    path: `/assistant-pay/statements/${id}/${verb}`,
+    path: routePath(assistantStatementRoutes.generate),
+    body: input,
+  });
+
+const act = (id: string, verb: 'approve' | 'reopen' | 'pay' | 'unpay', body?: unknown) =>
+  call<AssistantStatementView>({
+    method: 'POST',
+    path: routePath(assistantStatementRoutes[verb], { id }),
     body,
   });
 
@@ -104,13 +111,13 @@ export const payStatement = (input: { id: string; body: PayStatementBody }) =>
   act(input.id, 'pay', input.body);
 
 export const statementReceiptUrl = (id: string) =>
-  call<SignedDownload>({ path: `/assistant-pay/statements/${id}/receipt` });
+  call<SignedDownload>({ path: routePath(assistantStatementRoutes.receipt, { id }) });
 
 /** Straight to the private bucket through a one-off signed URL; the path is then sent with the pay. */
 export async function uploadStatementReceipt(file: File, assistantId: string): Promise<string> {
   const signed = await call<SignedUpload>({
     method: 'POST',
-    path: '/assistant-pay/receipt-upload-url',
+    path: routePath(assistantStatementRoutes.receiptUploadUrl),
     body: { assistantId, mime: file.type, size: file.size },
   });
   const { error } = await uploadSigned(signed, { body: file, contentType: file.type });

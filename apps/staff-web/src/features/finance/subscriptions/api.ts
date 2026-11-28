@@ -1,5 +1,6 @@
 import type { SubscriptionStatus } from '@ab/catalog';
-import type { Page } from '@ab/core';
+import { routePath, type Page } from '@ab/core';
+import { studentBalanceRoutes, subscriptionRoutes } from '@ab/shared';
 import type {
   QuoteResponse,
   StudentBalanceView,
@@ -37,7 +38,7 @@ export const subscriptionsQuery = (q: SubscriptionsListQuery) =>
       qs.set('pageSize', String(PAGE_SIZE));
       if (q.status === 'partial') qs.set('paid', 'partial');
       else if (q.status) qs.set('status', q.status);
-      return call<Page<SubscriptionView>>({ path: `/subscriptions?${qs}` });
+      return call<Page<SubscriptionView>>({ path: `${routePath(subscriptionRoutes.list)}?${qs}` });
     },
     placeholderData: keepPreviousData,
   });
@@ -47,13 +48,16 @@ export const studentSubscriptionsQuery = (studentId: string) =>
   queryOptions({
     queryKey: moneyKeys.studentSubscriptions(studentId),
     queryFn: () =>
-      call<Page<SubscriptionView>>({ path: `/subscriptions?studentId=${studentId}&pageSize=100` }),
+      call<Page<SubscriptionView>>({
+        path: `${routePath(subscriptionRoutes.list)}?studentId=${studentId}&pageSize=100`,
+      }),
   });
 
 export const studentBalanceQuery = (studentId: string) =>
   queryOptions({
     queryKey: moneyKeys.balance(studentId),
-    queryFn: () => call<StudentBalanceView>({ path: `/students/${studentId}/balance` }),
+    queryFn: () =>
+      call<StudentBalanceView>({ path: routePath(studentBalanceRoutes.get, { id: studentId }) }),
   });
 
 const taskCalls = adminTaskCalls(call);
@@ -78,14 +82,18 @@ export interface CreateSubscriptionBody {
 }
 
 export const quoteSubscription = (body: Pick<CreateSubscriptionBody, 'studentId' | 'pricing'>) =>
-  call<QuoteResponse>({ method: 'POST', path: '/subscriptions/quote', body });
+  call<QuoteResponse>({ method: 'POST', path: routePath(subscriptionRoutes.quote), body });
 
 export const createSubscription = (body: CreateSubscriptionBody) =>
-  call<SubscriptionView>({ method: 'POST', path: '/subscriptions', body });
+  call<SubscriptionView>({ method: 'POST', path: routePath(subscriptionRoutes.create), body });
 
 /** 409 has_payments, has_lessons or already_cancelled. */
 export const cancelSubscription = (id: string, body: { reason?: string }) =>
-  call<SubscriptionView>({ method: 'POST', path: `/subscriptions/${id}/cancel`, body });
+  call<SubscriptionView>({
+    method: 'POST',
+    path: routePath(subscriptionRoutes.cancel, { id }),
+    body,
+  });
 
 /** Admins and assistants; 409 once a course is booked. */
 export const editUsedBefore = (id: string, lessonsUsedBefore: number) =>

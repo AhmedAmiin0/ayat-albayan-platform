@@ -1,4 +1,6 @@
+import { routePath } from '@ab/core';
 import type { AssistantStatementView, AssistantTermsInput } from '@ab/money';
+import { assistantStatementRoutes } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 import { ASSISTANTS_KEY, calls } from './api';
@@ -41,7 +43,7 @@ export function useStatementMove() {
     mutationFn: (m: StatementMove) =>
       call<AssistantStatementView>({
         method: 'POST',
-        path: `/assistant-pay/statements/${m.id}/${m.move}`,
+        path: routePath(assistantStatementRoutes[m.move], { id: m.id }),
         body: m.move === 'unpay' ? { reason: m.reason } : undefined,
       }),
     onSuccess: refresh,
@@ -57,7 +59,7 @@ export function useGenerateStatements() {
         input.assistantIds.map((assistantId) =>
           call<AssistantStatementView>({
             method: 'POST',
-            path: '/assistant-pay/statements',
+            path: routePath(assistantStatementRoutes.generate),
             body: { assistantId, month: input.month },
           }),
         ),

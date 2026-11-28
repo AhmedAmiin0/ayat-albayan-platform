@@ -8,6 +8,8 @@ import {
   subscriptionStatusStyle,
   type SubscriptionView,
 } from '@ab/money';
+import { routePath } from '@ab/core';
+import { subscriptionRoutes } from '@ab/shared';
 import { pushInTab } from '@/core/nav/back-within';
 import { View } from 'react-native';
 import { useTabOpen } from '@/core/auth/use-tab-open';
@@ -55,7 +57,13 @@ function SubscriptionActions({ sub, pay }: { sub: SubscriptionView; pay: boolean
       ) : null}
       {cancel ? (
         <CancelPackage
-          cancel={(body) => call({ method: 'POST', path: `/subscriptions/${sub.id}/cancel`, body })}
+          cancel={(body) =>
+            call({
+              method: 'POST',
+              path: routePath(subscriptionRoutes.cancel, { id: sub.id }),
+              body,
+            })
+          }
           stale={[pathKey('/subscriptions'), ['students', sub.student.id]]}
         />
       ) : null}

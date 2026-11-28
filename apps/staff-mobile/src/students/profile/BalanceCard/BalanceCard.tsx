@@ -1,4 +1,6 @@
+import { routePath } from '@ab/core';
 import { cancelOffered, subscriptionStatusStyle } from '@ab/money';
+import { subscriptionRoutes } from '@ab/shared';
 import { View } from 'react-native';
 import { pathKey, t, shape, type, useTheme, AppText, StatusChip, call } from '@ab/mobile-kit';
 import { CancelPackage } from '@/payments';
@@ -62,7 +64,11 @@ export function BalanceCard({ studentId }: { studentId: string }) {
             {cancelOffered(current) ? (
               <CancelPackage
                 cancel={(body) =>
-                  call({ method: 'POST', path: `/subscriptions/${current.id}/cancel`, body })
+                  call({
+                    method: 'POST',
+                    path: routePath(subscriptionRoutes.cancel, { id: current.id }),
+                    body,
+                  })
                 }
                 stale={[['students', studentId], pathKey('/subscriptions')]}
               />

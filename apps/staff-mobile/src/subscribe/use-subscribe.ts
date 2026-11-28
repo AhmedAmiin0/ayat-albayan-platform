@@ -1,4 +1,6 @@
+import { routePath } from '@ab/core';
 import type { QuoteResponse, SubscriptionPricing, SubscriptionView } from '@ab/money';
+import { subscriptionRoutes } from '@ab/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { call } from '@ab/mobile-kit';
@@ -12,7 +14,7 @@ export function useSubscriptionQuote(studentId: string, pricing: SubscriptionPri
     queryFn: () =>
       call<QuoteResponse>({
         method: 'POST',
-        path: '/subscriptions/quote',
+        path: routePath(subscriptionRoutes.quote),
         body: { studentId, pricing },
       }),
     placeholderData: keepPreviousData,
@@ -42,7 +44,7 @@ export function useCreateSubscription() {
     if (request.current?.body !== body) request.current = { body, id: requestId() };
     return call<SubscriptionView>({
       method: 'POST',
-      path: '/subscriptions',
+      path: routePath(subscriptionRoutes.create),
       body: {
         ...input,
         notes: null,
