@@ -27,12 +27,27 @@ function answersDiffer(decls: readonly Of<'decl'>[]): Of<'decl'> | undefined {
   return groupBy(decls, (d) => d.decl.parent.parent.parent).find((g) => texts(g).size > 1)?.[0];
 }
 
+const OTHER: Record<string, string> = { apiFetch: 'apiSend', apiSend: 'apiFetch' };
+const KINDS: Record<string, string> = { apiFetch: 'sends', apiSend: 'reads' };
+
+/** One mock records both kinds, so the calls of one kind cannot be listed beside the other. */
+function mixedCalls(uses: readonly Use[]): Found[] {
+  const asserted = new Set(
+    uses.filter((u) => u.kind === 'assert' || u.kind === 'calls').map((u) => u.id.text),
+  );
+  return ofKind(uses, 'calls')
+    .filter((u) => asserted.has(OTHER[u.id.text] ?? ''))
+    .map((u) => left(u.id, `${u.id.text}.mock.calls beside ${KINDS[u.id.text] ?? ''}`));
+}
+
 function refusals(uses: readonly Use[], decls: readonly Of<'decl'>[]): Found[] {
   const differ = answersDiffer(decls);
   const others = ofKind(uses, 'other').map((u) =>
     left(u.id, `${u.id.text} at line ${lineOf(u.id)}`),
   );
-  return differ ? [left(differ.id, 'reads and sends answer differently')] : others;
+  return differ
+    ? [left(differ.id, 'reads and sends answer differently')]
+    : [...others, ...mixedCalls(uses)];
 }
 
 /**
