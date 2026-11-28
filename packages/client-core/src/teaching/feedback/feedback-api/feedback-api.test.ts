@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { feedbackCalls } from './feedback-api';
 
 const summary = [
@@ -14,40 +14,49 @@ const sent = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('feedback calls (R-FBK)', () => {
   it('reads the admin page with its paging, sort and filters in order', async () => {
     const page = { items: [], total: 0, page: 2, pageSize: 20 };
-    const { client, apiFetch } = clientAnswering(page);
+    const { client, request } = clientAnswering(page);
     const query = { page: 2, pageSize: 20, sort: 'rating', dir: 'desc', kind: 'trial' } as const;
     await expect(feedbackCalls(client).list(query)).resolves.toEqual(page);
-    expect(apiFetch).toHaveBeenCalledWith(
-      '/feedback?page=2&pageSize=20&sort=rating&dir=desc&kind=trial',
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/feedback?page=2&pageSize=20&sort=rating&dir=desc&kind=trial',
+      }),
     );
   });
 
   it('reads the summary and my own rows', async () => {
-    const { client, apiFetch } = clientAnswering(summary);
+    const { client, request } = clientAnswering(summary);
     await expect(feedbackCalls(client).summary()).resolves.toEqual(summary);
-    expect(apiFetch).toHaveBeenCalledWith('/feedback/summary');
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: '/feedback/summary' }));
     const own = clientAnswering(mine);
     await expect(feedbackCalls(own.client).mine()).resolves.toEqual(mine);
-    expect(own.apiFetch).toHaveBeenCalledWith('/teachers/me/feedback');
+    expect(own.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/teachers/me/feedback' }),
+    );
   });
 
   it('sends the request for one student of one lesson', async () => {
-    const { client, apiSend } = clientAnswering(sent);
+    const { client, request } = clientAnswering(sent);
     await expect(
       feedbackCalls(client).request({ lessonId: 'l-7', studentId: 's-1' }),
     ).resolves.toEqual(sent);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-7/feedback-request', {
-      studentId: 's-1',
-    });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'POST',
+        path: '/lessons/l-7/feedback-request',
+        body: {
+          studentId: 's-1',
+        },
+      }),
+    );
   });
 
   it('throws bad_response for a summary without its count', async () => {

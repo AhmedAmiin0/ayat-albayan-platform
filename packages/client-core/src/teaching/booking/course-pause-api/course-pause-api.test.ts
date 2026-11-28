@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { coursePauseCalls } from './course-pause-api';
 
 const STUDENT = 'e1111111-1111-4111-8111-111111111111';
@@ -18,46 +18,67 @@ const VIEW = {
 const RESULT = { pause: VIEW, cancelled: 1, left: 0, reopened: 0, conflicts: 0 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('course pause calls', () => {
   it('reads the state and the resume preview of the student', async () => {
-    const { client, apiFetch } = clientAnswering({ open: VIEW, history: [] });
+    const { client, request } = clientAnswering({ open: VIEW, history: [] });
     await expect(coursePauseCalls(client).state(STUDENT)).resolves.toEqual({
       open: VIEW,
       history: [],
     });
-    expect(apiFetch).toHaveBeenCalledWith(BASE);
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: BASE }));
     const back = clientAnswering({ back: [], extendDays: 0 });
     await coursePauseCalls(back.client).resumePreview(STUDENT);
-    expect(back.apiFetch).toHaveBeenCalledWith(`${BASE}/resume-preview`);
+    expect(back.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `${BASE}/resume-preview` }),
+    );
   });
 
   it('previews a window, an open-ended one without an until', async () => {
     const preview = { from_date: '2026-12-01', until_date: null, lessons: 0 };
-    const { client, apiFetch } = clientAnswering(preview);
+    const { client, request } = clientAnswering(preview);
     const calls = coursePauseCalls(client);
     await calls.preview({ studentId: STUDENT, from: '2026-12-01', until: null });
-    expect(apiFetch).toHaveBeenCalledWith(`${BASE}/preview?from=2026-12-01`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `${BASE}/preview?from=2026-12-01` }),
+    );
     await calls.preview({ studentId: STUDENT, from: '2026-12-01', until: '2026-12-10' });
-    expect(apiFetch).toHaveBeenLastCalledWith(`${BASE}/preview?from=2026-12-01&until=2026-12-10`);
+    expect(request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ path: `${BASE}/preview?from=2026-12-01&until=2026-12-10` }),
+    );
   });
 
   it('sends the start, the until change and both resumes as before', async () => {
-    const { client, apiSend } = clientAnswering(RESULT);
+    const { client, request } = clientAnswering(RESULT);
     const calls = coursePauseCalls(client);
     await expect(calls.start(STUDENT, { untilDate: null })).resolves.toEqual(RESULT);
-    expect(apiSend).toHaveBeenCalledWith('POST', BASE, { untilDate: null });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: BASE, body: { untilDate: null } }),
+    );
     await calls.until(STUDENT, '2026-12-10');
-    expect(apiSend).toHaveBeenCalledWith('PATCH', `${BASE}/until`, { untilDate: '2026-12-10' });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PATCH',
+        path: `${BASE}/until`,
+        body: { untilDate: '2026-12-10' },
+      }),
+    );
     await calls.resume(STUDENT, SUB);
-    expect(apiSend).toHaveBeenCalledWith('POST', `${BASE}/resume`, { subscriptionId: SUB });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'POST',
+        path: `${BASE}/resume`,
+        body: { subscriptionId: SUB },
+      }),
+    );
     await calls.resume(STUDENT);
-    expect(apiSend).toHaveBeenLastCalledWith('POST', `${BASE}/resume`, {});
+    expect(request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ method: 'POST', path: `${BASE}/resume`, body: {} }),
+    );
   });
 
   it('throws bad_response for a write answer without its pause', async () => {
