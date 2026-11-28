@@ -51,3 +51,17 @@ export function syncResultText(sync: SyncResult): string {
     .replace('{{meta}}', String(sync.meta_count))
     .replace('{{synced}}', String(sync.synced));
 }
+
+interface SyncState {
+  isPending: boolean;
+  isError: boolean;
+  error: unknown;
+  data?: SyncResult | undefined;
+}
+
+/** The line under the sync button: busy, the refusal, the answer, or nothing before a run. */
+export function syncLineText(sync: SyncState): string {
+  if (sync.isPending) return s.busy;
+  if (sync.isError) return syncErrorText(sync.error);
+  return sync.data ? syncResultText(sync.data) : '';
+}

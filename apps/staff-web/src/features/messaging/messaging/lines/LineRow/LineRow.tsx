@@ -96,6 +96,7 @@ function CallErrors({ errors }: { errors: LineCheckView['errors'] }) {
 export function LineRow({ line, view }: { line: WaLine; view: LineCheckView | null }) {
   const s = t.templates.settings.lines;
   const clock = useClock();
+  const required = line === 'notifications';
   return (
     <div data-testid="line-row" data-line={line} className="grid gap-2 border-t border-rule py-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -103,10 +104,13 @@ export function LineRow({ line, view }: { line: WaLine; view: LineCheckView | nu
         {view &&
           (view.configured ? (
             <StatusChip size="sm" tone="ok" glyph="fill" label={s.configured} />
-          ) : line === 'notifications' ? (
-            <StatusChip size="sm" tone="act" glyph="struck" label={s.notConfigured} />
           ) : (
-            <StatusChip size="sm" tone="neutral" glyph="hollow" label={s.notConfigured} />
+            <StatusChip
+              size="sm"
+              tone={required ? 'act' : 'neutral'}
+              glyph={required ? 'struck' : 'hollow'}
+              label={s.notConfigured}
+            />
           ))}
         {view && (
           <span className="ms-auto text-2xs text-ink-3">

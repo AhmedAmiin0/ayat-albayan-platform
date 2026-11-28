@@ -1,10 +1,15 @@
 import type { CallView } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
-import { dayLabel, withDays } from '@/features/messaging/inbox/messages/lib/day-groups/day-groups';
+import {
+  dayLabel,
+  withDays,
+  type LogItem,
+} from '@/features/messaging/inbox/messages/lib/day-groups/day-groups';
 import { message } from '@/features/messaging/inbox/testing/inbox-fixture';
 
 const NOW = new Date(2026, 9, 5, 15, 0);
+const callIdOr = (i: LogItem): string => (i.kind === 'call' ? i.call.id : i.kind);
 const at = (day: number, hour: number) => new Date(2026, 9, day, hour, 0).toISOString();
 
 describe('date separators in the chat log', () => {
@@ -31,7 +36,13 @@ describe('date separators in the chat log', () => {
       ],
       NOW,
     );
-    expect(items.map((i) => (i.kind === 'message' ? i.message.id : i.kind))).toEqual(['day', 'a', 'b', 'day', 'c']);
+    expect(items.map((i) => (i.kind === 'message' ? i.message.id : i.kind))).toEqual([
+      'day',
+      'a',
+      'b',
+      'day',
+      'c',
+    ]);
     expect(items[3]).toMatchObject({ kind: 'day', label: t.inbox.dayToday });
   });
 
@@ -39,15 +50,33 @@ describe('date separators in the chat log', () => {
     expect(withDays([], NOW)).toEqual([]);
   });
 
-  it('merges the chat\'s calls by time (docs/28), leaving out those before the loaded page', () => {
+  it("merges the chat's calls by time (docs/28), leaving out those before the loaded page", () => {
     const call = (id: string, started_at: string): CallView => ({
-      id, phone_e164: '+966501234567', direction: 'outbound', status: 'ended', end_reason: 'completed', display_name: null,
-      staff_id: null, started_at, answered_at: null, ended_at: null, duration_seconds: 10,
+      id,
+      phone_e164: '+966501234567',
+      direction: 'outbound',
+      status: 'ended',
+      end_reason: 'completed',
+      display_name: null,
+      staff_id: null,
+      started_at,
+      answered_at: null,
+      ended_at: null,
+      duration_seconds: 10,
     });
-    const items = withDays([message({ id: 'a', created_at: at(5, 9) }), message({ id: 'b', created_at: at(5, 11) })], NOW, {
-      list: [call('c', at(5, 10)), call('old', at(3, 10))],
-      from: at(5, 9),
-    });
-    expect(items.map((i) => (i.kind === 'message' ? i.message.id : i.kind === 'call' ? i.call.id : i.kind))).toEqual(['day', 'a', 'c', 'b']);
+    const items = withDays(
+      [message({ id: 'a', created_at: at(5, 9) }), message({ id: 'b', created_at: at(5, 11) })],
+      NOW,
+      {
+        list: [call('c', at(5, 10)), call('old', at(3, 10))],
+        from: at(5, 9),
+      },
+    );
+    expect(items.map((i) => (i.kind === 'message' ? i.message.id : callIdOr(i)))).toEqual([
+      'day',
+      'a',
+      'c',
+      'b',
+    ]);
   });
 });

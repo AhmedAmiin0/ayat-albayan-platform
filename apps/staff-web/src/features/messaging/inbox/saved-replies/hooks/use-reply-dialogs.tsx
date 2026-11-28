@@ -20,16 +20,16 @@ export function useReplyDialogs(scope: SavedReplyScope): {
 } {
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
-  const dialogs =
+  const editing =
     open?.kind === 'edit' ? (
       <ReplyEditorDialog reply={open.reply} scope={scope} onClose={close} />
-    ) : open?.kind === 'delete' ? (
-      <DeleteReplyDialog reply={open.reply} onClose={close} />
     ) : null;
+  const deleting =
+    open?.kind === 'delete' ? <DeleteReplyDialog reply={open.reply} onClose={close} /> : null;
   return {
     add: () => setOpen({ kind: 'edit', reply: null }),
     edit: (reply) => setOpen({ kind: 'edit', reply }),
     remove: (reply) => setOpen({ kind: 'delete', reply }),
-    dialogs,
+    dialogs: editing ?? deleting,
   };
 }

@@ -60,6 +60,7 @@ export function FollowUpLine({ lead, onDone }: FollowUpLineProps) {
   });
   const resume = () => pause.mutate({ id: lead.id, paused: false });
   const byLead = lead.follow_up_paused && lead.follow_up_paused_by === 'lead';
+  const resumeOrAsk = () => (byLead ? setConfirming(true) : resume());
   const clock = useClock();
 
   return (
@@ -76,11 +77,7 @@ export function FollowUpLine({ lead, onDone }: FollowUpLineProps) {
         className="justify-self-start"
         disabled={pause.isPending}
         onClick={() =>
-          !lead.follow_up_paused
-            ? pause.mutate({ id: lead.id, paused: true })
-            : byLead
-              ? setConfirming(true)
-              : resume()
+          lead.follow_up_paused ? resumeOrAsk() : pause.mutate({ id: lead.id, paused: true })
         }
       >
         {lead.follow_up_paused ? f.resume : f.pause}
