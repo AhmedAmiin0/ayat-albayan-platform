@@ -3555,7 +3555,7 @@
   },
   "src/features/platform/settings/pages/IntegrationsPage.tsx": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/platform/settings/pages/communications-test-kit.tsx": {
@@ -3614,14 +3614,6 @@
     }
   },
   "src/features/platform/settings/pages/communications/tabs/NumbersTab.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 4
-    }
-  },
-  "src/features/platform/settings/pages/communications/tabs/SafetyTab.tsx": {
     "stylistic/max-len": {
       "count": 1
     },
