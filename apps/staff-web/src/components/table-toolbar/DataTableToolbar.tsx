@@ -2,7 +2,7 @@ import { t } from '@ab/web-kit';
 import { ColumnFilterText } from '@/components/data-table/ColumnFilterText';
 import type { DataTableFilters } from '@/components/data-table/data-table-features';
 import { ControlField, filterByLabel } from './ControlField';
-import { clearPanel, controlChips, splitControls } from './controls';
+import { toolbarParts } from './toolbar-parts';
 import { TableToolbar } from './TableToolbar';
 import type { ColumnFilterControl, TableToolbarOptions } from './types';
 
@@ -22,15 +22,7 @@ export function DataTableToolbar({
   options = {},
   resultCount,
 }: DataTableToolbarProps) {
-  const { search, panel } = splitControls(controls, options.search !== undefined);
-  const { extra } = options;
-  const chips = [...(extra?.chips ?? []), ...controlChips(panel)];
-  const keys = panel.map((c) => c.key);
-  const clearAll = () => {
-    if (extra) extra.onClearAll(keys);
-    else if (filters?.onClear) filters.onClear(keys);
-    else clearPanel(panel);
-  };
+  const { search, panel, chips, clearAll, hasFields } = toolbarParts(controls, options, filters);
   const box = search && (
     <ColumnFilterText
       ariaLabel={filterByLabel(search.label)}
@@ -40,10 +32,9 @@ export function DataTableToolbar({
       className="w-full"
     />
   );
-  const hasFields = panel.length > 0 || extra !== undefined;
   const fields = hasFields ? (
     <>
-      {extra?.fields}
+      {options.extra?.fields}
       {panel.map((c) => (
         <ControlField key={c.id} control={c} />
       ))}
