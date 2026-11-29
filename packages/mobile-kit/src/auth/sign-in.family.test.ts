@@ -1,7 +1,7 @@
 import { t } from '../lib/i18n/i18n';
 import { authApi } from './forgot/auth-api';
 import { signIn, signInWithCode } from './sign-in';
-import { mockCall } from '@ab/testing/mock-call';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 // docs/50 §6: the family app's sign-in finishes the same way as the staff app's; only the role
 // check is the family's (audience).
@@ -15,7 +15,6 @@ jest.mock('./audience', () => ({ audience: () => 'family' }));
 jest.mock('../lib/http/api', () => ({
   ...jest.requireActual('../lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
 }));
 jest.mock('../lib/http/supabase', () => ({
   supabase: {
@@ -33,6 +32,7 @@ const session = { ...tokens, expires_in: 3600, expires_at: null };
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.reset();
+  mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
   mockVerifyOtp.mockResolvedValue({ error: null });
   mockSetSession.mockResolvedValue({ error: null });
 });
