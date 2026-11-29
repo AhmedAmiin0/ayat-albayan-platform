@@ -1251,11 +1251,6 @@
       "count": 1
     }
   },
-  "src/features/platform/custom-config/use-custom-values.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/platform/google-sync/SyncSwitches.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1344,19 +1339,6 @@
     }
   },
   "src/features/platform/settings/pages/communications/overview/OverviewWhat.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/pages/communications/tabs/SavedRepliesTab.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/pages/communications/tabs/SavedRepliesTable.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
@@ -1752,11 +1734,6 @@
   "src/features/sales/sales/schedule/SalesSchedule/SalesSchedule.tsx": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/sales/sales/subscriptions/HistoryEntryCard.tsx": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/features/sales/sales/subscriptions/SalesSubscriptions/SalesSubscriptions.tsx": {
