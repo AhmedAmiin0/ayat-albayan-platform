@@ -23,17 +23,27 @@ export function webPushSupport(env: PushEnv): WebPushSupport {
 
 /** iPadOS reports a Mac user agent; touch points tell it apart. */
 function isIosDevice(nav: Navigator): boolean {
-  return /iPad|iPhone|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+  return (
+    /iPad|iPhone|iPod/.test(nav.userAgent) ||
+    (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)
+  );
 }
 
-function isStandalone(win: Window): boolean {
-  const legacy = 'standalone' in win.navigator && win.navigator.standalone === true;
+/** The window parts read here; an older or embedded browser may lack the optional ones. */
+interface PushWindow {
+  navigator: Navigator & { standalone?: boolean };
+  matchMedia?: Window['matchMedia'];
+  Notification?: Pick<typeof Notification, 'permission'>;
+}
+
+function isStandalone(win: PushWindow): boolean {
+  const legacy = win.navigator.standalone === true;
   return legacy || (win.matchMedia?.('(display-mode: standalone)').matches ?? false);
 }
 
 /** The environment of this window. */
-export function readPushEnv(win: Window = window): PushEnv {
-  const notification: Pick<typeof Notification, 'permission'> | undefined = Reflect.get(win, 'Notification');
+export function readPushEnv(win: PushWindow = window): PushEnv {
+  const notification = win.Notification;
   return {
     hasServiceWorker: 'serviceWorker' in win.navigator,
     hasPushManager: 'PushManager' in win,
