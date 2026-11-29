@@ -34,12 +34,12 @@ export function ProfileUnavailable({ error, onRetry }: ProfileUnavailableProps) 
         />
       )}
       {gap === 'failed' && (
-        <FormAlert>
-          {t.common.loadFailed}{' '}
-          <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+        <div className="grid max-w-lg justify-items-start gap-3">
+          <FormAlert>{t.common.loadFailed}</FormAlert>
+          <Button type="button" variant="secondary" onClick={onRetry}>
             {t.common.retry}
           </Button>
-        </FormAlert>
+        </div>
       )}
     </>
   );

@@ -1,0 +1,1 @@
+export { TeacherTabPanel } from './TeacherTabPanel';

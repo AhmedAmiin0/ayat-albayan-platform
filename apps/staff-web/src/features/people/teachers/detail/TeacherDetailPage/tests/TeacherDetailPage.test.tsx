@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { TeacherDetailPage } from './TeacherDetailPage';
+import { TeacherDetailPage, type TeacherTab } from '@/features/people/teachers/detail/TeacherDetailPage';
 import type { Teacher } from '@ab/shared';
 import { teacherFixture, timeOffFixture } from '@ab/shared/testing';
 
@@ -34,11 +35,17 @@ const RESPONSES: Record<string, unknown> = {
   '/teachers/t1/time-off': [timeOffFixture({ reason: 'سفر' })],
 };
 
+/** The route keeps the tab in ?tab=; here it is local state. */
+function Harness() {
+  const [tab, setTab] = useState<TeacherTab>('availability');
+  return <TeacherDetailPage teacherId="t1" tab={tab} onTab={setTab} />;
+}
+
 function renderPage() {
   apiFetch.mockImplementation((path: string) => Promise.resolve(RESPONSES[path]));
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <TeacherDetailPage teacherId="t1" />
+      <Harness />
     </QueryClientProvider>,
   );
 }
@@ -54,13 +61,26 @@ describe('TeacherDetailPage (R-TCH-01, R-TCH-02, docs/07 §8)', () => {
     expect(screen.getByRole('link', { name: 'meet.google.com/xqa-ngdu-fpe' }).getAttribute('href')).toBe(FATMA.meeting_link);
   });
 
-  it('opens on the availability tab: week editor, time-off and rates in Western digits', async () => {
+  it('opens on the availability tab: the week editor only (UX-R2-74)', async () => {
     renderPage();
     const tab = await screen.findByRole('tab', { name: t.availability.title });
     expect(tab.getAttribute('aria-selected')).toBe('true');
     expect(await screen.findByRole('table', { name: t.availability.title })).toBeTruthy();
+    expect(screen.queryByText(`${t.availability.reason}: سفر`)).toBeNull();
+    expect(screen.queryByRole('heading', { name: t.teachers.rates })).toBeNull();
+  });
+
+  it('«الإجازات» tab: the time off list on its own (UX-R2-74)', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('tab', { name: t.availability.timeOff }));
     expect(await screen.findByText(`${t.availability.reason}: سفر`)).toBeTruthy();
-    const rates = screen.getByRole('heading', { name: t.teachers.rates }).parentElement;
+    expect(screen.queryByRole('table', { name: t.availability.title })).toBeNull();
+  });
+
+  it('«البيانات» tab: the rates sit with the facts, in Western digits (UX-R2-74)', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('tab', { name: t.teachers.tabData }));
+    const rates = (await screen.findByRole('heading', { name: t.teachers.rates })).parentElement;
     if (!rates) throw new Error('rates missing');
     expect(within(rates).getByRole('rowheader', { name: t.teachers.rate30 })).toBeTruthy();
     expect(within(rates).getByText('85')).toBeTruthy();
