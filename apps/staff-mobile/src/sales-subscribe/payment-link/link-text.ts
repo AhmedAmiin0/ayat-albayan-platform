@@ -4,6 +4,7 @@ import {
   type PaymentLinkStatus,
   type PaymentLinkView,
 } from '@ab/shared';
+import { equivalentSlots, linkMessageTemplate } from '@ab/client-core';
 import { formatAmount, parseAmount, type StatusStyle } from '@ab/money';
 import { ApiError, t, ltr, currencyName } from '@ab/mobile-kit';
 import { fill } from '@/sales/sales';
@@ -50,15 +51,41 @@ export function checkAmount(text: string, ref: Reference): AmountCheck {
  * so. An open package keeps its own price and currency, so it has none.
  */
 export const priceNotes = (data: PaymentLinkQuoteView, fresh: boolean): string[] =>
-  fresh ? [planText(data.quote), ...(data.converted_from === null ? [] : [pl.convertedNote])] : [];
+  fresh ? [planText(data.quote), ...convertedNotes(data)] : [];
+
+const format = { amount: (n: number) => ltr(formatAmount(n)), currency: currencyName };
+
+/** Both amounts when the quote carries its original; the bare note from an older API. */
+function convertedNotes(data: PaymentLinkQuoteView): string[] {
+  const { afterDiscount, currency } = data.quote;
+  const slots = equivalentSlots(
+    { amount: afterDiscount, currency, original: data.original },
+    format,
+  );
+  const note = slots ? fill(pl.convertedAmounts, slots) : pl.convertedNote;
+  return data.converted_from === null ? [] : [note];
+}
+
+/** Both amounts of a converted link («11 = 107» in their currencies), else the amount alone. */
+export function amountText(
+  link: Pick<PaymentLinkView, 'amount' | 'currency' | 'original'>,
+): string {
+  const slots = equivalentSlots(link, format);
+  return slots
+    ? fill(pl.equalAmounts, slots)
+    : `${format.amount(link.amount)} ${currencyName(link.currency)}`;
+}
 
 /** The chat text she sends herself: the localized message with the platform link (never sent for her). */
 export function linkMessage(link: PaymentLinkView): string {
-  return fill(pl.message, {
+  const template = linkMessageTemplate(link, { plain: pl.message, converted: pl.messageConverted });
+  const equivalent = equivalentSlots(link, format);
+  return fill(template, {
     student: link.student.name,
     lessons: String(link.lessons),
     amount: formatAmount(link.amount),
     currency: currencyName(link.currency),
+    ...equivalent,
     url: link.url,
   });
 }

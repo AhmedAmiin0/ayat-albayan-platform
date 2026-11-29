@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button, Dialog, Toast, t } from '@ab/web-kit';
 import { Amount } from '@/features/finance/subscriptions';
 import { formatDate } from '@/features/sales/leads';
-import { fillText, linkMessage } from '@/features/sales/payment-links';
+import { equivalentOf, fillText, linkMessage } from '@/features/sales/payment-links';
 import { SendInChat } from './SendInChat';
 import { SessionClosedNote } from './SessionClosedNote';
 
@@ -26,6 +26,7 @@ type Props = {
 export function CreatedLink({ link, phone, canSend, onClose, converted, onBookCourse }: Props) {
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
   const text = linkMessage(link);
+  const equivalent = equivalentOf(link);
   const chat = phone === undefined ? null : { phone, canSend };
   const copy = async () => {
     try {
@@ -58,6 +59,11 @@ export function CreatedLink({ link, phone, canSend, onClose, converted, onBookCo
           <dt className="text-ink-3">{P.web.agreed}</dt>
           <dd data-testid="link-amount" className="font-semibold">
             <Amount amount={link.amount} currency={link.currency} />
+            {equivalent && (
+              <span className="block text-xs font-normal text-ink-2">
+                {fillText(P.equalAmounts, equivalent)}
+              </span>
+            )}
           </dd>
           <dt className="text-ink-3">{P.web.reference}</dt>
           <dd data-testid="link-reference" className="text-ink-2">

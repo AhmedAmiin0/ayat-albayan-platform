@@ -15,6 +15,7 @@ export function OnlinePayFields({ pay }: { pay: LinkPay }) {
         price={price}
         minAmount={pay.minAmount}
         converted={target.pkg ? null : (pay.quote.data?.converted_from ?? null)}
+        original={pay.original}
         fetching={pay.quote.isFetching}
         error={pay.quote.error}
         custom={pay.custom}

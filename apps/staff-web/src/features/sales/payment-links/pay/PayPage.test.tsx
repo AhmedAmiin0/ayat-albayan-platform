@@ -9,7 +9,15 @@ const call = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), call }));
 
 const P = t.paymentLinks.pay;
-const LINK: PublicPaymentLink = { status: 'open', first_name: 'أم سهيلة', amount: 261, currency: 'SAR', package: '8', lessons: 8, sandbox: true };
+const LINK: PublicPaymentLink = {
+  status: 'open',
+  first_name: 'أم سهيلة',
+  amount: 261,
+  currency: 'SAR',
+  package: '8',
+  lessons: 8,
+  sandbox: true,
+};
 
 const show = (link: Partial<PublicPaymentLink>, back = {}) => {
   call.mockResolvedValue({ ...LINK, ...link });
@@ -27,10 +35,35 @@ describe('/pay/:token «الدفع» (public, no login)', () => {
       headers: { Accept: 'application/json' },
     });
     expect(screen.getByRole('heading', { level: 1, name: P.title })).toBeTruthy();
-    expect(screen.getByText(P.amount.replace('{amount}', '261').replace('{currency}', 'ر.س'))).toBeTruthy();
+    expect(
+      screen.getByText(P.amount.replace('{amount}', '261').replace('{currency}', 'ر.س')),
+    ).toBeTruthy();
     expect(screen.getByText(t.paymentLinks.lessons.replace('{count}', '8'))).toBeTruthy();
     expect(screen.getByText(P.testNotice)).toBeTruthy();
-    expect(screen.getByRole('link', { name: P.button }).getAttribute('href')).toBe('http://api.test/pay/tok_1/checkout');
+    expect(screen.getByRole('link', { name: P.button }).getAttribute('href')).toBe(
+      'http://api.test/pay/tok_1/checkout',
+    );
+  });
+
+  it('a converted link: the quoted price, both amounts and one calm line, in riyals', async () => {
+    show({ amount: 107, currency: 'SAR', original: { amount: 11, currency: 'OMR' } });
+    expect(
+      await screen.findByText(P.amount.replace('{amount}', '11').replace('{currency}', 'ر.ع')),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('11 ر.ع = 107 ر.س · يُخصم المبلغ بالريال السعودي بما يعادله'),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(P.amount.replace('{amount}', '107').replace('{currency}', 'ر.س')),
+    ).toBeNull();
+  });
+
+  it('not converted (null or an older answer): the page shows only its amount', async () => {
+    show({ original: null });
+    expect(
+      await screen.findByText(P.amount.replace('{amount}', '261').replace('{currency}', 'ر.س')),
+    ).toBeTruthy();
+    expect(screen.queryByText(/يُخصم المبلغ/)).toBeNull();
   });
 
   it('back from Stripe: ?done=1 thanks with no second button; ?cancelled=1 says so and keeps it', async () => {
