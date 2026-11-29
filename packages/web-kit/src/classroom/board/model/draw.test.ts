@@ -4,29 +4,43 @@ import type { Stroke } from './model';
 
 function stubCtx() {
   const calls: string[] = [];
-  const ctx: CtxLike = {
+  const ctx = {
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 0,
     lineCap: 'butt',
     lineJoin: 'miter',
-    fillRect: (...r: number[]) => void calls.push(`fill ${String(ctx.fillStyle)} ${r.join(',')}`),
+    fillRect: (...r: number[]) => void calls.push(`fill ${ctx.fillStyle} ${r.join(',')}`),
     beginPath: () => void calls.push('begin'),
     moveTo: (x, y) => void calls.push(`move ${x},${y}`),
     lineTo: (x, y) => void calls.push(`line ${x},${y}`),
-    stroke: () => void calls.push(`stroke ${String(ctx.strokeStyle)} ${ctx.lineWidth}`),
-  };
+    stroke: () => void calls.push(`stroke ${ctx.strokeStyle} ${ctx.lineWidth}`),
+  } satisfies CtxLike;
   return { ctx, calls };
 }
 
 const resolve = (token: string) => `var(${token})`;
-const s = (o: Partial<Stroke>): Stroke => ({ id: 'x', by: 'me', color: 'lapis', width: 0.01, erase: false, pts: [], ...o });
+const s = (o: Partial<Stroke>): Stroke => ({
+  id: 'x',
+  by: 'me',
+  color: 'lapis',
+  width: 0.01,
+  erase: false,
+  pts: [],
+  ...o,
+});
 
 describe('paintBoard', () => {
   it('paints the paper first, then each stroke scaled to the board, round caps', () => {
     const { ctx, calls } = stubCtx();
     paintBoard(ctx, [s({ pts: [0.5, 0.5, 1, 1] })], { width: 200, height: 100, resolve });
-    expect(calls).toEqual(['fill var(raised) 0,0,200,100', 'begin', 'move 100,50', 'line 200,100', 'stroke var(lapis) 2']);
+    expect(calls).toEqual([
+      'fill var(raised) 0,0,200,100',
+      'begin',
+      'move 100,50',
+      'line 200,100',
+      'stroke var(lapis) 2',
+    ]);
     expect(ctx.lineCap).toBe('round');
   });
 

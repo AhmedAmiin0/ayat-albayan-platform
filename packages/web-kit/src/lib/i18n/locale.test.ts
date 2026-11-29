@@ -39,7 +39,7 @@ describe('locale (read once at boot)', () => {
 describe('setLocale', () => {
   it('saves the choice and reloads', async () => {
     const reload = vi.fn();
-    vi.stubGlobal('location', { ...location, reload });
+    vi.stubGlobal('location', { reload });
     const { setLocale } = await freshLocale();
     setLocale('en');
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en');
@@ -48,7 +48,7 @@ describe('setLocale', () => {
 
   it('still reloads when storage throws', async () => {
     const reload = vi.fn();
-    vi.stubGlobal('location', { ...location, reload });
+    vi.stubGlobal('location', { reload });
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });

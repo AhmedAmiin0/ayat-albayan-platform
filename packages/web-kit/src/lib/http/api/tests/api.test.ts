@@ -24,7 +24,7 @@ afterEach(() => {
 function lastCall(): [string, RequestInit] {
   const call = fetchMock.mock.calls.at(-1);
   if (!call) throw new Error('fetch not called');
-  return [String(call[0]), call[1] ?? {}];
+  return [new Request(call[0]).url, call[1] ?? {}];
 }
 
 describe('apiSend / apiFetch', () => {
