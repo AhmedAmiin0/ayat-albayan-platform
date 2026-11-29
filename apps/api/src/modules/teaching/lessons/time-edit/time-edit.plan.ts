@@ -3,6 +3,7 @@ import { MINUTE_MS } from '@ab/time';
 import type { LessonStatus, PayoutStatus } from '@ab/catalog';
 import type { ConflictKind, TimeEditMode } from '@ab/schedule';
 import { badRequest } from '@/common/http/errors';
+import { timeEditEffects } from './time-edit.effects';
 // Pure time-edit decisions (R-SCH-11, docs/10 §10): effects and payout-month blocking.
 
 export interface TimeEditInput {
@@ -83,10 +84,7 @@ export function planTimeEdit(input: TimeEditInput): TimeEditPlan {
     startChanged,
     durationChanged,
     reason,
-    retimeOpen: mode === 'move' && startChanged,
-    refreshPdf: mode === 'correct' && (startChanged || durationChanged),
-    notify: mode === 'move' && startChanged && request.notify !== false,
-    ignoredConflicts: mode === 'correct' ? ['outside_availability', 'time_off'] : [],
+    ...timeEditEffects(mode, { startChanged, durationChanged, notifyOn: request.notify !== false }),
   };
 }
 

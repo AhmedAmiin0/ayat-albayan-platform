@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
+import { payoutFlag } from './time-edit.effects';
 import { isPayoutLocked, payoutScope, type TimeEditPlan } from './time-edit.plan';
 import { TimeEditRepo } from './time-edit.repo';
 
@@ -29,7 +30,7 @@ export class TimeEditPayout {
     if (!scope) return 'none';
     const status = await this.queries.payoutStatus(row.teacher_id, scope.month);
     if (isPayoutLocked(status)) throw conflict('payout_locked', { month: scope.month, status });
-    return plan.mode === 'correct' && status === 'draft' ? 'draft_stale' : 'none';
+    return payoutFlag(plan.mode, status);
   }
 
   /** Only a correction depends on which statuses are paid; a move never reads the settings. */
