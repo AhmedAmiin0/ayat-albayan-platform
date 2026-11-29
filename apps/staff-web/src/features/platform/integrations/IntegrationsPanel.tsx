@@ -26,6 +26,9 @@ export interface IntegrationsPanelProps {
   intro?: string | undefined;
   /** Held above a page's tabs so a tab switch keeps the edits; else the panel keeps its own. */
   drafts?: IntegrationDrafts | undefined;
+  /** Of `groups`, only these render while the save covers all of them (a page's open tab). */
+  shown?: readonly IntegrationGroup[] | undefined;
+  onReveal?: ((group: IntegrationGroup) => void) | undefined;
 }
 
 /** A saved value wins over the server's env and clearing restores it; secrets are write-only. */
@@ -36,6 +39,8 @@ export function IntegrationsPanel({
   title,
   intro,
   drafts,
+  shown,
+  onReveal,
 }: IntegrationsPanelProps) {
   const list = useQuery(integrationsQuery);
   const own = useIntegrationDrafts();
@@ -48,7 +53,13 @@ export function IntegrationsPanel({
       <IntegrationDraftsContext value={drafts ?? own}>
         <QueryState query={list} quiet errorText={s.loadError}>
           {(all) => (
-            <IntegrationsForm items={inGroups(all, groups)} query={query} onNote={onSaved} />
+            <IntegrationsForm
+              items={inGroups(all, groups)}
+              query={query}
+              onNote={onSaved}
+              shown={shown}
+              onReveal={onReveal}
+            />
           )}
         </QueryState>
       </IntegrationDraftsContext>

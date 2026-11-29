@@ -3413,14 +3413,6 @@
       "count": 1
     }
   },
-  "src/features/platform/integrations/IntegrationsForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/platform/integrations/IntegrationsPanel.provider.test.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -3532,11 +3524,6 @@
     }
   },
   "src/features/platform/settings/pages/GooglePage.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/pages/IntegrationsPage.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }

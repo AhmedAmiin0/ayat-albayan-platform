@@ -6681,6 +6681,17 @@
       "stripe": "Online payments (Stripe)",
       "evolution": "Evolution API (self-hosted WhatsApp server)"
     },
+    "tabs": {
+      "label": "Integration sections",
+      "live": "Live lessons",
+      "notifications": "Notifications",
+      "fx": "Exchange rates",
+      "google": "Google",
+      "media": "Media",
+      "storage": "Storage",
+      "payment": "Payments",
+      "fixOther": "Check the marked value in this section before saving"
+    },
     "source": {
       "db": "From settings",
       "env": "From the server",
