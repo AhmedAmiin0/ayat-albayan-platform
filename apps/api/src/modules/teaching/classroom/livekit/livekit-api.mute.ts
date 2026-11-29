@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { MuteSource } from '@ab/schedule';
 import type { LivekitApi } from './livekit-api';
 import { ignoredAnswer, participantAnswer } from './livekit-twirp';
@@ -15,13 +16,14 @@ interface MuteTrackInput {
 }
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null;
+const trackSchema = z.object({ source: z.unknown(), sid: z.unknown() });
+const tracksSchema = z.array(trackSchema.nullable().catch(null)).catch([]);
 
 /** The sid of the participant's published track of `source`, or null when they publish none. */
 export function trackSidOf(participant: Obj, source: MuteSource): string | null {
   const want = SOURCE[source];
-  const tracks = Array.isArray(participant.tracks) ? participant.tracks.filter(isObj) : [];
-  const hit = tracks.find((t) => t.source === want.name || t.source === want.num);
+  const tracks = tracksSchema.parse(participant.tracks);
+  const hit = tracks.find((t) => t?.source === want.name || t?.source === want.num);
   return typeof hit?.sid === 'string' ? hit.sid : null;
 }
 

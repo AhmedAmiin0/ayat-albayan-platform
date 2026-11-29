@@ -4,6 +4,7 @@ import {
   classroomConfigOf,
   type ClassroomConfigSource,
 } from '@/modules/teaching/classroom/classroom.config';
+import { parseJson } from '@/common/infra/cache/cache-store';
 import { egressOutcome, verifyWebhook } from './livekit-webhook';
 import { participantEventOf, type ParticipantEvent } from './livekit-webhook.room';
 import { RoomPresenceService } from '@/modules/teaching/classroom/live/room-presence.service';
@@ -15,6 +16,8 @@ interface WebhookPost {
   rawBody: Buffer | undefined;
   authorization: string | undefined;
 }
+
+const bodyOf = (raw: Buffer | undefined): unknown => parseJson(raw?.toString('utf8') ?? '')?.value;
 
 /** 401 unless signed by our API secret; other events are acknowledged so LiveKit won't retry. */
 @Injectable()
@@ -29,9 +32,13 @@ export class LivekitWebhookService {
   async handle(post: WebhookPost, now = new Date()): Promise<void> {
     const config = classroomConfigOf(this.source);
     if (!config || !verifyWebhook({ ...post, config, now })) throw new UnauthorizedException();
-    const event = parse(post.rawBody);
+    const event = bodyOf(post.rawBody);
     const moved = participantEventOf(event);
     if (moved) return this.participant(moved, now);
+    return this.egressEnded(event, now);
+  }
+
+  private async egressEnded(event: unknown, now: Date): Promise<void> {
     const outcome = egressOutcome(event, now);
     if (!outcome) return;
     const { egressId, status, endedAt, error, sizeBytes } = outcome;
@@ -48,13 +55,5 @@ export class LivekitWebhookService {
   private async participant(moved: ParticipantEvent, now: Date): Promise<void> {
     await this.presence.record(moved, now);
     if (moved.kind === 'left') await this.lifecycle.afterLeft(moved);
-  }
-}
-
-function parse(raw: Buffer | undefined): unknown {
-  try {
-    return JSON.parse(raw?.toString('utf8') ?? '');
-  } catch {
-    return null;
   }
 }

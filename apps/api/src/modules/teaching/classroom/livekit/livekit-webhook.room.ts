@@ -33,9 +33,7 @@ const participantEventSchema = z.object({
   createdAt: createdAtSchema.optional(),
 });
 
-const obj = (v: unknown): Record<string, unknown> | null =>
-  v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
-const text = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
+const personSchema = z.object({ identity: z.string().min(1), kind: z.unknown() });
 
 function isoOf(seconds: string | number | undefined): string | null {
   const s = Number(seconds ?? 0);
@@ -55,17 +53,10 @@ export function participantEventOf(event: unknown): ParticipantEvent | null {
 const RECORDER_KINDS: ReadonlySet<unknown> = new Set(['EGRESS', 2]);
 
 function personOf(p: unknown, except: string): string | null {
-  const x = obj(p);
-  const identity = text(x?.identity);
-  if (
-    !x ||
-    !identity ||
-    identity === except ||
-    identity.startsWith('EG_') ||
-    RECORDER_KINDS.has(x.kind)
-  )
-    return null;
-  return identity;
+  const parsed = personSchema.safeParse(p);
+  if (!parsed.success || RECORDER_KINDS.has(parsed.data.kind)) return null;
+  const { identity } = parsed.data;
+  return identity === except || identity.startsWith('EG_') ? null : identity;
 }
 
 /** The people in a ListParticipants answer (recorders and `except`, who just left, left out). */

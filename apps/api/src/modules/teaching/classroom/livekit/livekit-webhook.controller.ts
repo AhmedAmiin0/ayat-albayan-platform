@@ -1,6 +1,8 @@
-import { Controller, Headers, HttpCode, Req } from '@nestjs/common';
+import { Controller, HttpCode, Req } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { z } from 'zod';
 import { Route } from '@/common/http/route';
+import { ZodHeaders } from '@/common/http/zod-inputs';
 import { livekitWebhookRoutes as routes } from './livekit-webhook.routes';
 import { LivekitWebhookService } from './livekit-webhook.service';
 
@@ -21,6 +23,8 @@ export function registerLivekitWebhookParser(app: NestFastifyApplication): void 
     );
 }
 
+const webhookHeaders = z.object({ authorization: z.string().optional().catch(undefined) });
+
 interface RawRequest {
   /**
    * A Buffer for application/webhook+json; parsed JSON otherwise (then rawBody holds the bytes).
@@ -38,7 +42,7 @@ export class LivekitWebhookController {
   @HttpCode(200)
   async receive(
     @Req() req: RawRequest,
-    @Headers('authorization') authorization?: string,
+    @ZodHeaders(webhookHeaders) { authorization }: z.infer<typeof webhookHeaders>,
   ): Promise<void> {
     const rawBody = Buffer.isBuffer(req.body) ? req.body : req.rawBody;
     await this.webhook.handle({ rawBody, authorization });

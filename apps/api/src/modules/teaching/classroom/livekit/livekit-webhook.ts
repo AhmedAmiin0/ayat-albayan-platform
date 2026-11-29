@@ -1,5 +1,7 @@
 import { createHash, createHmac } from 'node:crypto';
+import { z } from 'zod';
 import type { LivekitEnv } from '@/config/env/env';
+import { parseJson } from '@/common/infra/cache/cache-store';
 import { safeEqual } from '@/common/infra/crypto/safe-equal';
 
 // LiveKit signs every webhook POST with a JWT in the Authorization header (no "Bearer"): HS256
@@ -14,39 +16,50 @@ interface WebhookCheck {
   now: Date;
 }
 
-function claimsOf(part: string): Record<string, unknown> | null {
-  try {
-    const v: unknown = JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
-    return v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
+const signedHeader = z.object({ alg: z.literal('HS256') });
+
+const webhookClaims = z.object({
+  iss: z.string(),
+  sha256: z.string(),
+  exp: z.number().catch(Infinity),
+  nbf: z.number().catch(-Infinity),
+});
+type WebhookClaims = z.infer<typeof webhookClaims>;
+
+const jwtParts = z.tuple([z.string(), z.string(), z.string()]).rest(z.string());
+
+const jsonOf = (part: string): unknown =>
+  parseJson(Buffer.from(part, 'base64url').toString('utf8'))?.value;
 
 /** The claims of an HS256 token signed with `secret`; null when the signature does not hold. */
-function signedClaims(token: string, secret: string): Record<string, unknown> | null {
-  const [head = '', body = '', sig = ''] = token.split('.');
-  if (claimsOf(head)?.alg !== 'HS256') return null;
+function signedClaims(token: string, secret: string): WebhookClaims | null {
+  const parts = jwtParts.safeParse(token.split('.'));
+  if (!parts.success) return null;
+  const [head, body, sig] = parts.data;
   const expected = createHmac('sha256', secret).update(`${head}.${body}`).digest('base64url');
-  return safeEqual(sig, expected) ? claimsOf(body) : null;
+  const signed = signedHeader.safeParse(jsonOf(head)).success && safeEqual(sig, expected);
+  const claims = webhookClaims.safeParse(signed ? jsonOf(body) : null);
+  return claims.success ? claims.data : null;
 }
 
 /** Within nbf..exp (a minute of clock skew either way); absent bounds do not bind. */
-function fresh(claims: Record<string, unknown>, now: Date): boolean {
+function fresh(claims: WebhookClaims, now: Date): boolean {
   const nowS = Math.floor(now.getTime() / 1000);
-  const exp = typeof claims.exp === 'number' ? claims.exp : Infinity;
-  const nbf = typeof claims.nbf === 'number' ? claims.nbf : -Infinity;
-  return exp + SKEW_S >= nowS && nbf - SKEW_S <= nowS;
+  return claims.exp + SKEW_S >= nowS && claims.nbf - SKEW_S <= nowS;
+}
+
+function matches(claims: WebhookClaims, body: Buffer, input: WebhookCheck): boolean {
+  const digest = createHash('sha256').update(body).digest('base64');
+  const trusted = claims.iss === input.config.apiKey && fresh(claims, input.now);
+  return trusted && safeEqual(claims.sha256, digest);
 }
 
 /** Is this POST really from our LiveKit, about exactly these bytes, and still fresh? */
 export function verifyWebhook(input: WebhookCheck): boolean {
-  const token = input.authorization?.replace(/^Bearer\s+/i, '').trim();
-  if (!input.rawBody || !token) return false;
+  const token = input.authorization?.replace(/^Bearer\s+/i, '').trim() ?? '';
   const claims = signedClaims(token, input.config.apiSecret);
-  if (claims?.iss !== input.config.apiKey || !fresh(claims, input.now)) return false;
-  const digest = createHash('sha256').update(input.rawBody).digest('base64');
-  return typeof claims.sha256 === 'string' && safeEqual(claims.sha256, digest);
+  if (!input.rawBody || !claims) return false;
+  return matches(claims, input.rawBody, input);
 }
 
 /** What an egress event means for its lesson_recordings row; null = nothing to change. */
@@ -55,9 +68,7 @@ interface EgressOutcome {
   status: 'done' | 'failed';
   endedAt: string;
   error: string | null;
-  /**
-   * The egress' room (`lesson-<id>` / `meeting-<id>`), to record again if people are still in it.
-   */
+  /** The egress' room (`lesson-<id>` / `meeting-<id>`), recorded again if people remain. */
   room: string | null;
   /** The uploaded file's size in bytes, when the egress result carries it. */
   sizeBytes?: number;
@@ -71,55 +82,68 @@ const OUTCOME = new Map<string, EgressOutcome['status']>([
 ]);
 const NS_PER_MS = 1_000_000n;
 
+const infoRecord = z.record(z.string(), z.unknown());
+type EgressInfo = z.infer<typeof infoRecord>;
+
+const egressEvent = z.object({
+  event: z.enum(['egress_ended', 'egress_updated']),
+  egressInfo: infoRecord.nullish(),
+  egress_info: infoRecord.nullish(),
+});
+
+const fileResults = z.tuple([z.object({ size: z.unknown() })]).rest(z.unknown());
+const DIGITS = /^\d+$/;
+
 const str = (v: unknown): string | null =>
   typeof v === 'string' || typeof v === 'number' ? String(v) : null;
 
+/** LiveKit sends camelCase; the snake_case twin is read when the camelCase key is absent. */
+const field = (info: EgressInfo, [camel, snake]: [string, string]): string | null =>
+  str(info[camel] ?? info[snake]);
+
 /** endedAt is Unix nanoseconds (a JSON string); falls back to `now`. */
-function endedAtOf(v: unknown, now: Date): string {
-  const s = str(v);
-  if (!s || !/^\d+$/.test(s) || s === '0') return now.toISOString();
+function endedAtOf(info: EgressInfo, now: Date): string {
+  const s = field(info, ['endedAt', 'ended_at']);
+  if (!s || !DIGITS.test(s) || s === '0') return now.toISOString();
   return new Date(Number(BigInt(s) / NS_PER_MS)).toISOString();
 }
 
-const kindOf = (status: string): EgressOutcome['status'] | null => OUTCOME.get(status) ?? null;
-
-/** The EgressInfo of an egress_ended / egress_updated event, else null. */
-function egressInfoOf(event: unknown): Record<string, unknown> | null {
-  if (!event || typeof event !== 'object') return null;
-  const e = event as Record<string, unknown>;
-  if (e.event !== 'egress_ended' && e.event !== 'egress_updated') return null;
-  const info = e.egressInfo ?? e.egress_info;
-  return info && typeof info === 'object' ? (info as Record<string, unknown>) : null;
+/** The EgressInfo of an egress_ended / egress_updated event, else an empty one. */
+function egressInfoOf(event: unknown): EgressInfo {
+  const parsed = egressEvent.safeParse(event);
+  return parsed.success ? (parsed.data.egressInfo ?? parsed.data.egress_info ?? {}) : {};
 }
 
-/** The first file result's size (LiveKit sends int64 as a JSON string); undefined when absent. */
-function sizeOf(info: Record<string, unknown>): { sizeBytes: number } | Record<string, never> {
-  const files = info.fileResults ?? info.file_results;
-  const first: unknown = Array.isArray(files) ? files[0] : undefined;
-  const raw =
-    first && typeof first === 'object' ? str((first as Record<string, unknown>).size) : null;
-  return raw !== null && /^\d+$/.test(raw) && Number.isSafeInteger(Number(raw))
+/** The first file result's size (LiveKit sends int64 as a JSON string); absent when unusable. */
+function sizeOf(info: EgressInfo): { sizeBytes: number } | Record<string, never> {
+  const files = fileResults.safeParse(info.fileResults ?? info.file_results);
+  const raw = files.success ? str(files.data[0].size) : null;
+  return raw !== null && DIGITS.test(raw) && Number.isSafeInteger(Number(raw))
     ? { sizeBytes: Number(raw) }
     : {};
 }
+
+type Detail = (info: EgressInfo, status: string) => Pick<EgressOutcome, 'error' | 'sizeBytes'>;
+
+const DETAIL: Record<EgressOutcome['status'], Detail> = {
+  done: (info) => ({ error: null, ...sizeOf(info) }),
+  failed: (info, status) => ({ error: (str(info.error) ?? status).slice(0, 500) }),
+};
 
 /**
  * egress_ended / egress_updated with a terminal status; camelCase (LiveKit) and snake_case read.
  */
 export function egressOutcome(event: unknown, now: Date): EgressOutcome | null {
-  const info = egressInfoOf(event) ?? {};
-  const egressId = str(info.egressId ?? info.egress_id);
+  const info = egressInfoOf(event);
+  const egressId = field(info, ['egressId', 'egress_id']);
   const status = str(info.status) ?? '';
-  const kind = kindOf(status);
+  const kind = OUTCOME.get(status);
   if (!egressId || !kind) return null;
-  const error = kind === 'failed' ? (str(info.error) ?? status).slice(0, 500) : null;
-  const room = str(info.roomName ?? info.room_name);
   return {
     egressId,
     status: kind,
-    endedAt: endedAtOf(info.endedAt ?? info.ended_at, now),
-    error,
-    room,
-    ...(kind === 'done' ? sizeOf(info) : {}),
+    endedAt: endedAtOf(info, now),
+    room: field(info, ['roomName', 'room_name']),
+    ...DETAIL[kind](info, status),
   };
 }
