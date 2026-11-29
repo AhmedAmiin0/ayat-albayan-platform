@@ -132,37 +132,9 @@
       "count": 1
     }
   },
-  "src/features/finance/payments/record/RecordPaymentDialog.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 5
-    }
-  },
   "src/features/finance/payments/record/SubscriptionPicker.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/features/finance/payouts/list/PayoutsPage/PayoutsPage.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/features/finance/payouts/list/payout-columns.tsx": {
@@ -1025,20 +997,6 @@
       "count": 1
     }
   },
-  "src/features/people/students/profile/StudentProfileForm/StudentProfileForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/people/students/profile/StudentProfilePage/StudentProfilePage.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1511,11 +1469,6 @@
       "count": 1
     }
   },
-  "src/features/sales/leads/list/LeadAssignSelect.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/sales/leads/list/LeadListItem.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1583,17 +1536,6 @@
     },
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/sales/sales-money/use-sales-family-actions.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 10
     }
   },
   "src/features/sales/sales/money/links/PaymentLinksSection.tsx": {
