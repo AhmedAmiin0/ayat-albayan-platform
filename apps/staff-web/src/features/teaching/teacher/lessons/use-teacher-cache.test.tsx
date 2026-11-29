@@ -10,8 +10,9 @@ import { ApiError } from '@ab/web-kit';
 import { useTeacherCancel } from './use-teacher-cancel';
 import { useTeacherConfirm } from './use-teacher-confirm';
 import { mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   call: (request: unknown) => mockApi.call(request),

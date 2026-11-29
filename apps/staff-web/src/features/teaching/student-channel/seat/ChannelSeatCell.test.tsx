@@ -60,7 +60,7 @@ describe('ChannelSeatCell', () => {
       return mine;
     });
     fireEvent.click(await screen.findByRole('button', { name: S.take }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', SEAT, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', SEAT));
     expect(await screen.findByRole('button', { name: t.studentChannel.open })).toBeTruthy();
   });
 
@@ -77,7 +77,7 @@ describe('ChannelSeatCell', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.studentChannel.open }));
     expect(await screen.findByText('غدًا إن شاء الله')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: S.leave }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', SEAT, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', SEAT));
   });
 
   it('my own student, held by a colleague: who, and «انقل المحادثة إليك» (PUT)', async () => {
@@ -85,7 +85,7 @@ describe('ChannelSeatCell', () => {
     apiSend.mockResolvedValue(mine);
     expect(await screen.findByText(S.heldBy.replace('{name}', 'هدى'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: S.takeOver }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', SEAT, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', SEAT));
   });
 
   it('taken over since the row was read: opening re-reads the seat and says who follows it', async () => {

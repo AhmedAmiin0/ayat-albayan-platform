@@ -86,6 +86,6 @@ describe('«تعديل البيانات»', () => {
     expect(apiSend).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: E.confirm }));
     const path = '/people/guardians/g1/phones/%2B201000000002';
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path));
   });
 });

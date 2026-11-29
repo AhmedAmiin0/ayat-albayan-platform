@@ -77,11 +77,7 @@ describe('«تعديل ولي الأمر»: the family’s second number (owner 
     expect(apiSend).not.toHaveBeenCalled();
     fireEvent.click(confirm.getByRole('button', { name: G.removePhone }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(G.phoneRemoved));
-    expect(apiSend).toHaveBeenCalledWith(
-      'DELETE',
-      '/guardians/g1/phones/%2B966552220000',
-      undefined,
-    );
+    expect(apiSend).toHaveBeenCalledWith('DELETE', '/guardians/g1/phones/%2B966552220000');
     expect(invalidate.mock.calls.map(([f]) => f?.queryKey)).toEqual([
       ['guardians'],
       ['students'],

@@ -8,8 +8,9 @@ import { ABRAR } from '@/features/teaching/booking/wizard-fixture';
 import { OtherTime } from './OtherTime';
 import { OutsideNote } from '@/features/teaching/booking/steps/slots/other-time/OutsideNote';
 import { mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   call: (request: unknown) => mockApi.call(request),
