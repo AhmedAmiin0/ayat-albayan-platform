@@ -65,20 +65,21 @@ export const crowded = (counts) =>
  * needed.
  */
 export function check(counts, allow) {
-  const problems = [];
-  for (const [folder, c] of Object.entries(crowded(counts))) {
-    const ok = allow[folder];
-    if (ok === undefined)
-      problems.push(`new: ${folder} has ${c.files} code files, ${c.dirs} folders (max ${MAX})`);
-    else if (c.files > ok.files || c.dirs > ok.dirs)
-      problems.push(`grew: ${folder} ${ok.files}/${ok.dirs} → ${c.files}/${c.dirs}`);
-  }
-  for (const folder of Object.keys(allow)) {
-    const c = counts[folder];
-    if (c === undefined || (c.files <= MAX && c.dirs <= MAX))
-      problems.push(`stale: ${folder} is within the cap; remove it from the allow-list`);
-  }
-  return problems;
+  const crowdedNow = Object.entries(crowded(counts));
+  return [
+    ...crowdedNow.flatMap(([folder, c]) => crowdedProblem(folder, c, allow[folder])),
+    ...Object.keys(allow)
+      .filter((folder) => withinCap(counts[folder]))
+      .map((folder) => `stale: ${folder} is within the cap; remove it from the allow-list`),
+  ];
+}
+
+const withinCap = (c) => c === undefined || (c.files <= MAX && c.dirs <= MAX);
+const grew = (c, ok) => c.files > ok.files || c.dirs > ok.dirs;
+
+function crowdedProblem(folder, c, ok) {
+  if (ok === undefined) return [`new: ${folder} has ${c.files} code files, ${c.dirs} folders (max ${MAX})`];
+  return grew(c, ok) ? [`grew: ${folder} ${ok.files}/${ok.dirs} → ${c.files}/${c.dirs}`] : [];
 }
 
 const allowFile = (root, app) => join(root, 'refactor', 'folder-cap', `${app}.json`);

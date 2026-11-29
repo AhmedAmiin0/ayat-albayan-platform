@@ -53,7 +53,8 @@ test('first switch: LB pulled and Caddyfile validated, copies up, then `stop <le
   const rm = at(r.log, 'rm id-ayat-api');
   const lbUp = at(r.log, 'up -d --no-deps ayat-lb');
   const worker = at(r.log, 'up -d --no-deps ayat-worker');
-  assert.ok(pull >= 0 && pull < valid && valid < sandbox && sandbox < a && a < b && b < stop && stop < rm && rm < lbUp && lbUp < worker, r.log.join('\n'));
+  const order = [pull, valid, sandbox, a, b, stop, rm, lbUp, worker];
+  assert.ok(pull >= 0 && order.every((i, n) => n === 0 || i > order[n - 1]), r.log.join('\n'));
 });
 
 test('an invalid Caddyfile fails the roll: no reload, no forced LB recreate, the old sum kept', () => {

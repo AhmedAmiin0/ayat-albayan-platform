@@ -23,7 +23,7 @@ test('loads the @/ alias of an app tsconfig with comments', () => {
   ]);
 });
 
-test('resolves bare, .js-for-.ts, exact, directory index and alias specifiers', () => {
+test('resolves bare, .js-for-.ts, exact and directory index specifiers', () => {
   const from = 'apps/staff-web/src/features/a.ts';
   assert.equal(resolveSpec(r(), from, '../lib/api')?.style, 'bare');
   assert.equal(resolveSpec(r(), from, '../lib/api.js')?.style, 'js');
@@ -32,6 +32,10 @@ test('resolves bare, .js-for-.ts, exact, directory index and alias specifiers', 
     file: 'apps/staff-web/src/ui/index.tsx',
     style: 'index',
   });
+});
+
+test('resolves alias specifiers in their own app, and nothing for packages', () => {
+  const from = 'apps/staff-web/src/features/a.ts';
   assert.equal(resolveSpec(r(), from, '@/lib/api')?.alias?.prefix, '@/');
   assert.equal(
     resolveSpec(r(), 'apps/api/src/a.ts', '@/lib/api'),

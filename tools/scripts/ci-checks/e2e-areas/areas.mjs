@@ -22,15 +22,16 @@ export function loadAreas(root) {
   return checkAreas(map);
 }
 
+const isStringList = (v) => Array.isArray(v) && v.every((s) => typeof s === 'string');
+const isFilledList = (v) => isStringList(v) && v.length > 0 && v.every(Boolean);
+const lacksLists = ([, a]) => !isFilledList(a?.paths) || !isFilledList(a?.specs);
+
 export function checkAreas(map) {
-  const strings = (v) =>
-    Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === 'string' && s);
   const areas = Object.entries(map?.areas ?? {});
   if (!areas.length) throw new Error(`${AREAS_FILE}: no areas`);
-  for (const [name, a] of areas)
-    if (!strings(a?.paths) || !strings(a?.specs))
-      throw new Error(`${AREAS_FILE}: area «${name}» needs paths and specs`);
-  if (!Array.isArray(map.developOnly) || !map.developOnly.every((s) => typeof s === 'string'))
+  const [name] = areas.find(lacksLists) ?? [];
+  if (name !== undefined) throw new Error(`${AREAS_FILE}: area «${name}» needs paths and specs`);
+  if (!isStringList(map.developOnly))
     throw new Error(`${AREAS_FILE}: developOnly must be a list of spec files`);
   return map;
 }

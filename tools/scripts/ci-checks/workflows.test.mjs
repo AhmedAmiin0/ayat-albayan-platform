@@ -69,19 +69,19 @@ test('the flag guard catches every server-only messaging switch, as whole words 
   assert.ok(!FLAGS.test('WA_ALLOWED_RECIPIENTS_LIST WA_TEMPLATE_SYNC WA_CHAT_WABA_ID'));
 });
 
+const FLAG_PLACES = {
+  'env key': (s) => Object.keys(s.env ?? {}).join(' '),
+  'env value': (s) => Object.values(s.env ?? {}).map(String).join(' '),
+  'run script': (s) => s.run ?? '',
+  with: (s) => JSON.stringify(s.with ?? {}),
+  if: (s) => (s.if ? String(s.if) : ''),
+};
 /** Where a workflow sets a flag: workflow, job and step env (keys AND values), run, with, if. */
 function flagHits(w) {
   const jobSteps = jobsOf(w).flatMap(([, j]) => [{ env: j.env }, ...(j.steps ?? [])]);
   const steps = [{ env: w.doc.env }, ...jobSteps];
-  const hits = [];
-  for (const s of steps) {
-    if (FLAGS.test(Object.keys(s.env ?? {}).join(' '))) hits.push(`${w.file}: env key`);
-    if (FLAGS.test(Object.values(s.env ?? {}).map(String).join(' '))) hits.push(`${w.file}: env value`);
-    if (FLAGS.test(s.run ?? '')) hits.push(`${w.file}: run script`);
-    if (FLAGS.test(JSON.stringify(s.with ?? {}))) hits.push(`${w.file}: with`);
-    if (s.if && FLAGS.test(String(s.if))) hits.push(`${w.file}: if`);
-  }
-  return hits;
+  const places = Object.entries(FLAG_PLACES);
+  return steps.flatMap((s) => places.filter(([, at]) => FLAGS.test(at(s))).map(([p]) => `${w.file}: ${p}`));
 }
 
 test('no workflow sets or reads WA_PHONE_NUMBER_ID, WA_CHAT_PHONE_NUMBER_ID or WA_ALLOWED_RECIPIENTS', () => {
@@ -113,10 +113,9 @@ test('secrets are only used in jobs that bind an environment (or call a workflow
   for (const w of workflows) {
     const top = secretsIn({ env: w.doc.env });
     assert.deepEqual(top, [], `${w.file}: workflow-level secret`);
-    for (const [name, j] of jobsOf(w)) {
-      const used = secretsIn(j);
-      if (j.environment || j.uses || used.length === 0) continue;
-      assert.deepEqual(used.filter((n) => !(allowed[w.file] ?? []).includes(n)), [], `${w.file}/${name}`);
+    for (const [name, j] of jobsOf(w).filter(([, j]) => !j.environment && !j.uses)) {
+      const extra = secretsIn(j).filter((n) => !(allowed[w.file] ?? []).includes(n));
+      assert.deepEqual(extra, [], `${w.file}/${name}`);
     }
   }
 });
@@ -131,11 +130,10 @@ test('db apply needs staging-db, mobile jobs need mobile, claude-tasks binds no 
 });
 
 test('third-party actions are pinned to a full commit SHA', () => {
+  const thirdParty = (s) => s.uses && !/^(actions|pnpm)\/|^\.\/\.github\/actions\//.test(s.uses);
   for (const w of workflows) {
-    for (const [, j] of jobsOf(w)) for (const s of j.steps ?? []) {
-      if (!s.uses || /^(actions|pnpm)\/|^\.\/\.github\/actions\//.test(s.uses)) continue;
-      assert.match(s.uses, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/, `${w.file}: ${s.uses}`);
-    }
+    const steps = jobsOf(w).flatMap(([, j]) => j.steps ?? []).filter(thirdParty);
+    for (const s of steps) assert.match(s.uses, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/, `${w.file}: ${s.uses}`);
   }
 });
 

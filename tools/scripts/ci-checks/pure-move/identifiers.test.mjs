@@ -28,7 +28,8 @@ test('an edited map adds only its new renames; the older ones stay off', () => {
 });
 
 test('a rename must be fresh: new name nowhere in base, old one declared in a file of the diff', () => {
-  const grep = (re, files) => (re.includes('Repo') ? ['a.ts'] : files?.includes('m/widget.queries.ts') ? ['m/widget.queries.ts'] : []);
+  const inDiff = (files) => files?.filter((f) => f === 'm/widget.queries.ts') ?? [];
+  const grep = (re, files) => (re.includes('Repo') ? ['a.ts'] : inDiff(files));
   assert.deepEqual(renameProblems(T, grep, ['m/widget.queries.ts']), ['WidgetRepo already exists in the base tree']);
   assert.deepEqual(renameProblems(T, () => [], ['x.ts']), ['WidgetQueries is not declared in a file of this diff']);
   assert.deepEqual(renameProblems(T, (re) => (re.includes('Repo') ? [] : ['p.ts']), ['p.ts']), []);

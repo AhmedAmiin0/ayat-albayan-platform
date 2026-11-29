@@ -50,49 +50,65 @@ const quoteEnd = (sql, i, q) => {
  * plpgsql `update public.settings … 'messaging_enabled'` is one statement of its body.
  */
 export function statements(sql) {
-  const out = [];
-  let cur = '';
-  let i = 0;
-  const flush = () => {
-    if (cur.trim()) out.push(cur.trim());
-    cur = '';
-  };
-  while (i < sql.length) {
-    if (sql.startsWith('--', i)) {
-      const e = sql.indexOf('\n', i);
-      i = e < 0 ? sql.length : e;
-    } else if (sql.startsWith('/*', i)) {
-      const e = sql.indexOf('*/', i + 2);
-      i = e < 0 ? sql.length : e + 2;
-      cur += ' ';
-    } else if (sql[i] === "'" || sql[i] === '"') {
-      const e = quoteEnd(sql, i, sql[i]);
-      cur += sql.slice(i, e);
-      i = e;
-    } else {
-      const tag = /^\$([A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i, i + 64));
-      if (tag) {
-        const e = sql.indexOf(tag[0], i + tag[0].length);
-        const end = e < 0 ? sql.length : e;
-        out.push(...statements(sql.slice(i + tag[0].length, end)));
-        cur += ' BODY ';
-        i = e < 0 ? sql.length : end + tag[0].length;
-      } else if (sql[i] === ';') {
-        flush();
-        i += 1;
-      } else {
-        cur += sql[i];
-        i += 1;
-      }
-    }
+  const s = { out: [], cur: '', i: 0 };
+  while (s.i < sql.length) {
+    const step = SQL_STEPS.find(([starts]) => starts(sql, s.i))?.[1] ?? plainChar;
+    step(sql, s);
   }
-  flush();
-  return out;
+  flush(s);
+  return s.out;
 }
 
-/**
- * The owned keys a statement writes: a write to settings that names the key as a quoted literal.
- */
+const flush = (s) => {
+  if (s.cur.trim()) s.out.push(s.cur.trim());
+  s.cur = '';
+};
+const endOr = (sql, e, skip) => (e < 0 ? sql.length : e + skip);
+const dollarTag = (sql, i) => /^\$([A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i, i + 64));
+
+function lineComment(sql, s) {
+  s.i = endOr(sql, sql.indexOf('\n', s.i), 0);
+}
+
+function blockComment(sql, s) {
+  s.i = endOr(sql, sql.indexOf('*/', s.i + 2), 2);
+  s.cur += ' ';
+}
+
+function quoted(sql, s) {
+  const e = quoteEnd(sql, s.i, sql[s.i]);
+  s.cur += sql.slice(s.i, e);
+  s.i = e;
+}
+
+function dollarBody(sql, s) {
+  const [tag] = dollarTag(sql, s.i);
+  const e = sql.indexOf(tag, s.i + tag.length);
+  const end = e < 0 ? sql.length : e;
+  s.out.push(...statements(sql.slice(s.i + tag.length, end)));
+  s.cur += ' BODY ';
+  s.i = endOr(sql, e, tag.length);
+}
+
+function semicolon(sql, s) {
+  flush(s);
+  s.i += 1;
+}
+
+function plainChar(sql, s) {
+  s.cur += sql[s.i];
+  s.i += 1;
+}
+
+const SQL_STEPS = [
+  [(sql, i) => sql.startsWith('--', i), lineComment],
+  [(sql, i) => sql.startsWith('/*', i), blockComment],
+  [(sql, i) => sql[i] === "'" || sql[i] === '"', quoted],
+  [(sql, i) => dollarTag(sql, i) !== null, dollarBody],
+  [(sql, i) => sql[i] === ';', semicolon],
+];
+
+/** The owned keys a statement writes: a settings write naming the key as a quoted literal. */
 export function writtenKeys(stmt) {
   if (COPY.test(stmt)) return ['<copy into settings>'];
   if (!WRITE.test(stmt)) return [];
