@@ -16,11 +16,17 @@ export const looksLikeMeetingToken = (token: string): boolean => TOKEN_RE.test(t
 
 export const hashMeetingToken = hashLinkToken;
 
+const isCreator = (user: Pick<AuthUser, 'id'>, meeting: { created_by: string | null }) =>
+  meeting.created_by !== null && meeting.created_by === user.id;
+
+/** Staff logins that join a meeting with their own role. */
+const STAFF_JOIN_ROLES = ['teacher', 'assistant', 'sales'] as const satisfies readonly JoinRole[];
+
 /** The creator or any admin may end the meeting and issue a new link. */
 export const canManageMeeting = (
   user: Pick<AuthUser, 'id' | 'role'>,
   meeting: { created_by: string | null },
-): boolean => isAdmin(user) || (meeting.created_by !== null && meeting.created_by === user.id);
+): boolean => isAdmin(user) || isCreator(user, meeting);
 
 /**
  * A staff login's role in a meeting's room: an admin stays admin; the creator hosts as `teacher`
@@ -32,10 +38,8 @@ export function meetingRoleOf(
   meeting: { created_by: string | null },
 ): JoinRole | null {
   if (isAdmin(user)) return 'admin';
-  if (meeting.created_by !== null && meeting.created_by === user.id) return 'teacher';
-  if (user.role === 'teacher' || user.role === 'assistant' || user.role === 'sales')
-    return user.role;
-  return null;
+  if (isCreator(user, meeting)) return 'teacher';
+  return STAFF_JOIN_ROLES.find((r) => r === user.role) ?? null;
 }
 
 /**

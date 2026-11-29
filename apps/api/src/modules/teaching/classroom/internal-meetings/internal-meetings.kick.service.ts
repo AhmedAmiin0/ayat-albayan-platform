@@ -1,4 +1,4 @@
-import { canRemove, meetingRoomName } from '@ab/schedule';
+import { canRemove, meetingRoomName, type JoinRole } from '@ab/schedule';
 import {
   BadGatewayException,
   ForbiddenException,
@@ -12,6 +12,17 @@ import { InternalMeetingsRepo } from './internal-meetings.repo';
 import { meetingRoleOf, roleOfIdentity } from './internal-meetings.token';
 import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
 import { LivekitApi, LivekitError } from '@/modules/teaching/classroom/livekit/livekit-api';
+
+/** 404 participant_not_found for an identity none of ours, 403 cannot_remove above the role. */
+function assertRemovable(role: JoinRole, identity: string): void {
+  const target = roleOfIdentity(identity);
+  if (!target) throw notFound('participant_not_found');
+  if (!canRemove(role, target))
+    throw new HttpException(
+      { code: 'cannot_remove', message: 'cannot_remove' },
+      HttpStatus.FORBIDDEN,
+    );
+}
 
 /** Removal has no persistent block: the guest link is shared, so a removed guest may return. */
 @Injectable()
@@ -28,18 +39,13 @@ export class InternalMeetingKickService {
     if (!meeting) throw notFound('meeting_not_found');
     const role = meetingRoleOf(input.user, meeting);
     if (!role) throw new ForbiddenException();
-    const target = roleOfIdentity(input.identity);
-    if (!target) throw notFound('participant_not_found');
-    if (!canRemove(role, target))
-      throw new HttpException(
-        { code: 'cannot_remove', message: 'cannot_remove' },
-        HttpStatus.FORBIDDEN,
-      );
+    assertRemovable(role, input.identity);
+    await this.kick(meetingRoomName(meeting.id), input.identity);
+  }
+
+  private async kick(room: string, identity: string): Promise<void> {
     try {
-      await this.livekit.removeParticipant({
-        room: meetingRoomName(meeting.id),
-        identity: input.identity,
-      });
+      await this.livekit.removeParticipant({ room, identity });
     } catch (e) {
       if (e instanceof LivekitError)
         throw new BadGatewayException({ code: 'livekit_error', message: e.message });
