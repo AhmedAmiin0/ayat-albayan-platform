@@ -31,7 +31,8 @@ export function SecretIntegrationRow({
   const done = (data: unknown, message: string) => {
     if (Array.isArray(data)) queryClient.setQueryData(integrationsQuery.queryKey, data);
     else void queryClient.invalidateQueries({ queryKey: integrationsQuery.queryKey });
-    void queryClient.invalidateQueries({ queryKey: sendGateQuery.queryKey }); // a token decides «configured»
+    // A token decides «configured».
+    void queryClient.invalidateQueries({ queryKey: sendGateQuery.queryKey });
     // A Stripe key decides whether online payment is ready (GET /stripe/feature).
     void queryClient.invalidateQueries({ queryKey: stripeFeatureQuery.queryKey });
     onNote(message);
