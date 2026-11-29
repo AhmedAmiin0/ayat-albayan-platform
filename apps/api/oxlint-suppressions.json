@@ -962,26 +962,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/webhook/providers/webhook.wacrm.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/webhook/webhook.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 2
-    }
-  },
-  "src/modules/messaging/webhook/webhook.kapso.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/whatsapp/lines/lines.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/whatsapp/relay/relay.controller.ts": {
     "ab/zod-inputs": {
       "count": 3
