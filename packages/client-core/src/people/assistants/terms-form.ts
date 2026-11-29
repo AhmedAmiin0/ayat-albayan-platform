@@ -107,27 +107,38 @@ export function termsToInput(
   f: TermsForm,
   rules?: TermsRules,
 ): { value: AssistantTermsInput } | { errors: TermsErrors } {
-  const salary =
-    f.salaryAmount.trim() === ''
-      ? null
-      : { amount: num(f.salaryAmount), currency: f.salaryCurrency, startsOn: f.salaryStartsOn };
-  const commission =
-    f.commType === ''
-      ? null
-      : {
-          type: f.commType,
-          value: num(f.commValue),
-          currency: f.commType === 'fixed' ? f.commCurrency : null,
-          startsOn: f.commStartsOn,
-        };
-  const parsed = assistantTermsSchema.safeParse({ salary, commission });
+  const parsed = assistantTermsSchema.safeParse({
+    salary: salaryOf(f),
+    commission: commissionOf(f),
+  });
   const errors: TermsErrors = rules ? startErrors(f, rules) : {};
   if (parsed.success && Object.keys(errors).length === 0) return { value: parsed.data };
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      const field = FIELD_OF[issue.path.join('.')];
-      if (field && !errors[field]) errors[field] = issue.message;
-    }
-  }
+  if (!parsed.success) addIssues(errors, parsed.error.issues);
   return { errors };
+}
+
+const salaryOf = (f: TermsForm) =>
+  f.salaryAmount.trim() === ''
+    ? null
+    : { amount: num(f.salaryAmount), currency: f.salaryCurrency, startsOn: f.salaryStartsOn };
+
+const commissionOf = (f: TermsForm) =>
+  f.commType === ''
+    ? null
+    : {
+        type: f.commType,
+        value: num(f.commValue),
+        currency: f.commType === 'fixed' ? f.commCurrency : null,
+        startsOn: f.commStartsOn,
+      };
+
+/** Each schema issue under its field; a start-day error already there wins. */
+function addIssues(
+  errors: TermsErrors,
+  issues: readonly { path: PropertyKey[]; message: string }[],
+) {
+  for (const issue of issues) {
+    const field = FIELD_OF[issue.path.join('.')];
+    if (field && !errors[field]) errors[field] = issue.message;
+  }
 }
