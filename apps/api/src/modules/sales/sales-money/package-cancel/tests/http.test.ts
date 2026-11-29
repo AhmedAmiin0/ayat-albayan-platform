@@ -23,19 +23,18 @@ describe('POST /sales/packages/:id/cancel', () => {
     salesDefaults(m);
     m.settings.all.mockResolvedValue(SETTING_DEFAULTS); // Ownership rule off: any student.
     m.subs.get.mockReset().mockResolvedValueOnce(subRow()).mockResolvedValue(cancelled);
-    m.cancels.cancel.mockResolvedValue({ row: cancelled });
+    m.cancels.cancel.mockResolvedValue({ cancelled: [] });
   });
 
   it('an assistant cancels ANY student’s unused package (salesB owns none)', async () => {
     const body = { reason: 'أُنشئت بالخطأ' };
     const res = await call({ method: 'POST', url, token: 'salesB', body });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ id: SUB_ID, status: 'cancelled' });
+    expect(res.json()).toEqual({ id: SUB_ID, status: 'cancelled', cancelledLessons: 0 });
     const write = {
       id: SUB_ID,
       actorId: SALES_B.id,
       reason: 'أُنشئت بالخطأ',
-      now: expect.any(Date),
     };
     expect(m.cancels.cancel).toHaveBeenCalledWith(write);
     const audit = {
@@ -49,6 +48,13 @@ describe('POST /sales/packages/:id/cancel', () => {
     expect(m.alerts.closeTasks).toHaveBeenCalledWith(tasks);
     expect(m.subs.forStudent).toHaveBeenCalledWith(STUDENT_ID);
     expect(m.sales.ownership).not.toHaveBeenCalled();
+  });
+
+  it('8 booked lessons go with it: the answer says how many', async () => {
+    m.cancels.lessonCounts.mockResolvedValue({ booked: 8, held: 0 });
+    m.cancels.cancel.mockResolvedValue({ cancelled: Array.from({ length: 8 }, (_, i) => `l${i}`) });
+    const res = await call({ method: 'POST', url, token: 'salesB' });
+    expect([res.statusCode, res.json().cancelledLessons]).toEqual([200, 8]);
   });
 
   it('no body: the reason is null', async () => {
@@ -65,7 +71,7 @@ describe('POST /sales/packages/:id/cancel', () => {
   });
 
   it('409 has_lessons: a lesson on its course', async () => {
-    m.cancels.linkedLessons.mockResolvedValue(1);
+    m.cancels.lessonCounts.mockResolvedValue({ booked: 0, held: 1 });
     const res = await call({ method: 'POST', url, token: 'salesA' });
     expect([res.statusCode, res.json().code]).toEqual([409, 'has_lessons']);
     expect(m.cancels.cancel).not.toHaveBeenCalled();
@@ -84,7 +90,7 @@ describe('POST /sales/packages/:id/cancel', () => {
       'already_cancelled',
     );
     m.subs.get.mockReset().mockResolvedValue(subRow());
-    m.cancels.cancel.mockResolvedValue({ row: null, block: 'already_cancelled' });
+    m.cancels.cancel.mockResolvedValue({ block: 'already_cancelled' });
     const res = await call({ method: 'POST', url, token: 'salesA' });
     expect([res.statusCode, res.json().code]).toEqual([409, 'already_cancelled']);
     expect(m.audit.record).not.toHaveBeenCalled();

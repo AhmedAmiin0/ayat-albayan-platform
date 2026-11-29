@@ -17,6 +17,8 @@ export const salesPackageIdSchema = z.uuid();
 export const salesPackageCancelCheckSchema = z.object({
   subscriptionId: z.string(),
   block: z.enum(BLOCKS).nullable(),
+  /** Booked future lessons the cancel would cancel with the package. */
+  lessons: z.number().int().min(0),
 });
 export type SalesPackageCancelCheck = z.infer<typeof salesPackageCancelCheckSchema>;
 
@@ -24,5 +26,6 @@ export type SalesPackageCancelCheck = z.infer<typeof salesPackageCancelCheckSche
 export const salesPackageCancelledSchema = z.object({
   id: z.string(),
   status: z.literal('cancelled'),
+  cancelledLessons: z.number().int().min(0),
 });
 export type SalesPackageCancelled = z.infer<typeof salesPackageCancelledSchema>;
