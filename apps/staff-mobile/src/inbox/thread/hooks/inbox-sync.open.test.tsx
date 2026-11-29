@@ -1,0 +1,101 @@
+import type { ThreadView } from '@ab/shared';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+
+import { createTestQueryClient, queryWrapper } from '@/test/query';
+import {
+  delivered,
+  detail,
+  inbound,
+  listCache,
+  message,
+  PHONE,
+  thread,
+  uid,
+} from '@/inbox/shared/thread-fixtures';
+import { missedChange } from '@/inbox/thread/live';
+import { refreshLists, threadListKey, useInboxRead } from './inbox-sync';
+import type { ThreadListCache } from './thread-list-cache';
+import { useSendMessage, useThread } from './use-thread';
+import { threadKeys } from '@/core/lib/keys';
+import { mockCall } from '@ab/testing/mock-call';
+
+const mockApi = mockCall();
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+
+const other: ThreadView = { ...thread, phone_e164: '+966500000001', display_name: 'سارة' };
+const ALL = ['threads', 'list', { search: '', unread: false }];
+const HIDDEN_LISTS = { queryKey: threadListKey, refetchType: 'none' };
+const top = (client: ReturnType<typeof createTestQueryClient>, key: unknown[]) =>
+  client.getQueryData<ThreadListCache>(key)?.pages[0]?.items[0];
+
+beforeEach(() => jest.clearAllMocks());
+
+function useOpenChat(phone: string) {
+  const query = useThread(phone);
+  useInboxRead(phone, query);
+  return query;
+}
+
+test('opening a chat clears its unread badge once the API answered; a refetch with nothing new refetches no list', async () => {
+  mockApi.onRead(() => detail([inbound, delivered]));
+  const client = createTestQueryClient();
+  client.setQueryData(ALL, listCache([other, { ...thread, unread_count: 2 }]));
+  const spy = jest.spyOn(client, 'invalidateQueries');
+  const { result } = await renderHook(() => useOpenChat(PHONE), { wrapper: queryWrapper(client) });
+  await waitFor(() =>
+    expect(client.getQueryData<ThreadListCache>(ALL)?.pages[0]?.items[1]?.unread_count).toBe(0),
+  );
+  expect(spy).toHaveBeenCalledWith({ queryKey: threadKeys.navCount });
+  // The thread is not fetched twice.
+  expect(spy).not.toHaveBeenCalledWith({ queryKey: threadKeys.chat(PHONE) });
+  spy.mockClear();
+  await act(async () => {
+    await result.current.refetch();
+  });
+  expect(spy).not.toHaveBeenCalled();
+  // A newer received message in the open chat reads it again.
+  const later = message({
+    id: uid('m4'),
+    direction: 'inbound',
+    body: 'تمام',
+    created_at: '2026-10-02T08:20:00Z',
+  });
+  mockApi.onRead(() => detail([inbound, delivered, later]));
+  await act(async () => {
+    await result.current.refetch();
+  });
+  await waitFor(() => expect(spy).toHaveBeenCalledWith(HIDDEN_LISTS));
+});
+
+test('a saved copy shown before the API answers reads nothing', async () => {
+  mockApi.onRead(() => new Promise(() => undefined));
+  const client = createTestQueryClient();
+  client.setQueryData(['threads', PHONE], { pages: [detail([inbound])], pageParams: [undefined] });
+  client.setQueryData(ALL, listCache([{ ...thread, unread_count: 2 }]));
+  await renderHook(() => useOpenChat(PHONE), { wrapper: queryWrapper(client) });
+  expect(top(client, ALL)?.unread_count).toBe(2);
+});
+
+test("a send and an opened chat keep the lists' read time (the mark survives)", async () => {
+  mockApi.onRead(() => detail([inbound, delivered]));
+  mockApi.onWrite(() => new Promise(() => undefined));
+  const client = createTestQueryClient();
+  client.setQueryData(ALL, listCache([other, { ...thread, unread_count: 2 }]), { updatedAt: 1000 });
+  refreshLists(client); // an earlier change while the list is hidden (a send's settle, an event)
+  const wrapper = queryWrapper(client);
+  await renderHook(() => useOpenChat(PHONE), { wrapper });
+  const unread = () => client.getQueryData<ThreadListCache>(ALL)?.pages[0]?.items[1]?.unread_count;
+  await waitFor(() => expect(unread()).toBe(0));
+  const send = await renderHook(() => useSendMessage(PHONE), { wrapper });
+  await act(async () =>
+    send.result.current.mutate({ id: uid('p2'), out: { kind: 'text', text: 'تم' } }),
+  );
+  await waitFor(() =>
+    expect(top(client, ALL)).toMatchObject({ phone_e164: PHONE, last_body: 'تم' }),
+  );
+  expect(client.getQueryState(ALL)?.dataUpdatedAt).toBe(1000);
+  expect(missedChange(client, ALL)).toBe(true); // back on screen it still reads again
+});

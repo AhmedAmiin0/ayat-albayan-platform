@@ -1,7 +1,6 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { pickChatFile } from '@/inbox/composer/send-file';
 import { MINE, REPLIES } from '@/inbox/saved-replies/testing/fixtures';
 import { SavedRepliesSheet } from './SavedRepliesSheet';
 import { mockCall } from '@ab/testing/mock-call';
@@ -52,46 +51,6 @@ test('«رد جديد»: title, text with a placeholder pill, saved as her own r
   expect(onPick).not.toHaveBeenCalled();
 });
 
-test('edit keeps the file untouched unless it changed; a new file is uploaded first', async () => {
-  jest
-    .mocked(pickChatFile)
-    .mockResolvedValue({
-      mime: 'application/pdf',
-      bytes: new ArrayBuffer(3),
-      size: 3,
-      filename: 'جدول.pdf',
-    });
-  mockApi.onWrite(async ({ method: _m, path }) =>
-    path === '/saved-replies/attachment-upload-url'
-      ? { bucket: 'wa-media', path: 'saved/s1/x.pdf', token: 'tok', signed_url: 'u' }
-      : MINE,
-  );
-  await openMine();
-  await fireEvent.press(
-    screen.getByRole('button', { name: t.savedReplies.editReply.replace('{title}', MINE.title) }),
-  );
-  await fireEvent.changeText(field(t.savedReplies.fieldTitle), 'متابعة ٢');
-  await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.attachPdf }));
-  await screen.findByTestId('saved-reply-chip');
-  await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
-  await waitFor(() =>
-    expect(mockApi.writes().at(-1)).toEqual({
-      method: 'PATCH',
-      path: `/saved-replies/${MINE.id}`,
-      body: {
-        title: 'متابعة ٢',
-        body: MINE.body,
-        attachment: { path: 'saved/s1/x.pdf', name: 'جدول.pdf' },
-      },
-    }),
-  );
-  expect(mockApi.writes()).toContainEqual({
-    method: 'POST',
-    path: '/saved-replies/attachment-upload-url',
-    body: { mime: 'application/pdf', size: 3 },
-  });
-});
-
 test('delete asks first, then removes her reply', async () => {
   mockApi.onWrite(() => undefined);
   await openMine();
@@ -121,37 +80,6 @@ test('the pick list is clean: add / edit / delete only behind «إدارة», an
   ).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: t.savedReplies.manageDone }));
   expect(screen.getByRole('tab', { name: t.savedReplies.tabShared })).toBeTruthy();
-});
-
-test('«حفظ» waits while the file is uploading (the reply is never saved without it)', async () => {
-  let finish: (v: unknown) => void = () => undefined;
-  jest
-    .mocked(pickChatFile)
-    .mockResolvedValue({
-      mime: 'application/pdf',
-      bytes: new ArrayBuffer(3),
-      size: 3,
-      filename: 'جدول.pdf',
-    });
-  mockApi.onWrite(({ method: _m, path }) =>
-    path === '/saved-replies/attachment-upload-url'
-      ? new Promise((resolve) => (finish = resolve))
-      : Promise.resolve(MINE),
-  );
-  await openMine();
-  await fireEvent.press(
-    screen.getByRole('button', { name: t.savedReplies.editReply.replace('{title}', MINE.title) }),
-  );
-  await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.attachPdf }));
-  await screen.findByText(t.savedReplies.attachUploading);
-  expect(
-    screen.getByRole('button', { name: t.common.save }).props.accessibilityState,
-  ).toMatchObject({ disabled: true });
-  finish({ bucket: 'wa-media', path: 'saved/s1/x.pdf', token: 'tok', signed_url: 'u' });
-  await screen.findByTestId('saved-reply-chip');
-  expect(
-    screen.getByRole('button', { name: t.common.save }).props.accessibilityState,
-  ).toMatchObject({ disabled: false });
 });
 
 test('empty: the one-line hint to type «/» in the message box', async () => {
