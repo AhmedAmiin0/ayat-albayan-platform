@@ -1,6 +1,5 @@
 import {
   allowedLessonEvents,
-  isClosedLesson,
   isOpenLesson,
   meetingModeOf,
   usesPlatform,
@@ -8,14 +7,13 @@ import {
   type Conflict,
   type LessonEvent,
   timeEditMode,
-  type LessonStudentView,
   type LessonTimeEditView,
   type LessonView,
 } from '@ab/schedule';
 import { z } from 'zod';
 import type { Role } from '@/common/auth/verify-token';
 import type { LessonRow } from './store/lesson-row';
-import { lessonReport, readerWindow } from './store/lesson-report';
+import { toLessonStudents } from './lesson-students.view';
 import type { ViewContext } from './lessons.mapper.types';
 import { iso, pendingProposal } from './proposals/proposal-view';
 import { isAdmin } from '@/common/auth/roles';
@@ -37,47 +35,24 @@ function eventsFor(row: Pick<LessonRow, 'status'>, role: Role | null): LessonEve
 
 /** DB row → API view (snake_case, instants ISO UTC). R-LES-01, R-LES-03, R-SCH-03. */
 export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
-  const reports = readerWindow(ctx);
-  const students: LessonStudentView[] = row.lesson_students
-    .map((s) => ({
-      id: s.student_id,
-      code: s.student?.code ?? '',
-      name: s.student?.name ?? '',
-      tz: s.student?.tz ?? '',
-      attendance: s.attendance,
-      chargeable: s.chargeable,
-      seq: ctx.seq.get(`${row.id}:${s.student_id}`) ?? null,
-      makeup: activeMakeup(row, s.student_id),
-      report: lessonReport(s.report, reports),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
   return {
     id: row.id,
     rule_id: row.rule_id,
-    rule_byday: row.rule?.byday ?? null,
-    trial: row.rule?.package === 'trial',
-    course_subscription_id: row.rule?.subscription_id ?? null,
-    makeup: (row.makeup_of_id ?? null) !== null,
-    makeup_of: row.original
-      ? { id: row.original.id, starts_at: iso(row.original.starts_at) }
-      : null,
+    ...seriesFields(row),
+    ...makeupFields(row),
     teacher: teacherOf(row),
     starts_at: iso(row.starts_at),
     ends_at: iso(row.ends_at),
     status: row.status,
     meeting_link: row.meeting_link,
-    // The lesson's own teacher decides (a substitute's mode applies), migration 490.
-    platform_classroom: usesPlatform(
-      meetingModeOf(row.teacher?.meeting_mode),
-      ctx.academyAuto ?? false,
-    ),
+    platform_classroom: platformOf(row, ctx),
     cancel_reason: row.cancel_reason,
     override_reason: row.override_reason,
     confirmed_at: row.confirmed_at === null ? null : iso(row.confirmed_at),
     teacher_confirmed_at: row.teacher_confirmed_at ? iso(row.teacher_confirmed_at) : null,
     rescheduled_from_id: row.rescheduled_from_id,
     ...roomFields(row),
-    students,
+    students: toLessonStudents(row, ctx),
     allowed_events: eventsFor(row, ctx.role),
     conflicts: storedConflicts(row.conflicts),
     // A proposal on a lesson that was cancelled / held meanwhile is moot (approving would 409).
@@ -96,6 +71,25 @@ function teacherOf(row: LessonRow): LessonView['teacher'] {
     ? { id: t.id, display_name_ar: t.display_name_ar, display_name_en: t.display_name_en, tz: t.tz }
     : { id: row.teacher_id, display_name_ar: '', tz: '' };
 }
+
+type SeriesFields = 'rule_byday' | 'trial' | 'course_subscription_id';
+
+/** The series the lesson belongs to (null fields for a one-off). */
+const seriesFields = (row: LessonRow): Pick<LessonView, SeriesFields> => ({
+  rule_byday: row.rule?.byday ?? null,
+  trial: row.rule?.package === 'trial',
+  course_subscription_id: row.rule?.subscription_id ?? null,
+});
+
+/** The miss this lesson makes up for, if it is a makeup. */
+const makeupFields = (row: LessonRow): Pick<LessonView, 'makeup' | 'makeup_of'> => ({
+  makeup: (row.makeup_of_id ?? null) !== null,
+  makeup_of: row.original ? { id: row.original.id, starts_at: iso(row.original.starts_at) } : null,
+});
+
+/** The lesson's own teacher decides (a substitute's mode applies), migration 490. */
+const platformOf = (row: LessonRow, ctx: ViewContext): boolean =>
+  usesPlatform(meetingModeOf(row.teacher?.meeting_mode), ctx.academyAuto ?? false);
 
 /** Migration 190: room opened early and instant lesson. */
 const roomFields = (row: LessonRow): Pick<LessonView, 'room_opened_at' | 'instant'> => ({
@@ -118,14 +112,6 @@ function timeEdit(row: LessonRow, role: ViewContext['role']): LessonTimeEditView
     reason: role === 'admin' ? (row.time_edit_reason ?? null) : null,
     was: { starts_at: iso(starts_at), ends_at: iso(ends_at) },
   };
-}
-
-/** The makeup booked for this student's miss: not cancelled, not moved (lessons_makeup_of_key). */
-function activeMakeup(row: LessonRow, studentId: string): LessonStudentView['makeup'] {
-  const m = row.makeups?.find(
-    (x) => x.makeup_student_id === studentId && !isClosedLesson(x.status),
-  );
-  return m ? { lesson_id: m.id, starts_at: iso(m.starts_at) } : null;
 }
 
 const conflictList = z.array(conflictSchema);
