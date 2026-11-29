@@ -1,5 +1,5 @@
 import type { ChatFileProblem, ThreadView } from '@ab/shared';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon, IconButton, t, cn, useClock, type Clock } from '@ab/web-kit';
 import { useNoneAllowed } from '@/features/messaging/inbox/composer/lib/allowed-templates';
 import { ReopenBar } from '@/features/messaging/inbox/composer/reopen';
@@ -17,6 +17,7 @@ import { TextComposer } from './TextComposer';
 import type { PrefillContext } from '@/features/messaging/inbox/composer/lib/template-params';
 import { useChatAccess } from '@/features/messaging/inbox/shared/use-chat-access';
 import { useTriesAfterWindow } from '@/features/messaging/inbox/shared/may-send';
+import { firstState } from '@/lib/state/first-state';
 
 export type ComposerMode = 'text' | 'template';
 
@@ -109,22 +110,26 @@ export function ComposerPhone({
       onProblem={setProblem}
     />
   );
-
+  const phone = thread.phone_e164;
+  const leading = <>{toggle}{attach}{quote}</>;
+  const shown = firstState(
+    [[!typing && !!noneAllowed, 'none'], [template, 'template'], [!!file, 'file'], [replies, 'replies']],
+    'text',
+  );
+  const composer: Record<typeof shown, ReactNode> = {
+    none: null,
+    template: <TemplateComposer phone={phone} context={context} teacher={teacher} />,
+    file: file && <FileComposer phone={phone} file={file} onDone={() => setPicked(null)} />,
+    replies: <ReplyComposer thread={thread} context={context} leading={leading} />,
+    text: <TextComposer phone={phone} leading={leading} />,
+  };
   return (
     <div className="grid shrink-0 gap-1.5 border-t border-rule bg-page px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] max-shell:max-h-[70dvh] max-shell:overflow-y-auto">
       <Notices notes={notes} />
       {!open && <ReopenBar {...{ thread, context, noneAllowed, trying, teacher }} />}
       {!open && <SendRatingButton thread={thread} />}
       {template && (toggle || locked || quote) && <div className="flex gap-1.5">{toggle}{locked}{quote}</div>}
-      {!typing && noneAllowed ? null : template ? (
-        <TemplateComposer phone={thread.phone_e164} context={context} teacher={teacher} />
-      ) : file ? (
-        <FileComposer phone={thread.phone_e164} file={file} onDone={() => setPicked(null)} />
-      ) : replies ? (
-        <ReplyComposer thread={thread} context={context} leading={<>{toggle}{attach}{quote}</>} />
-      ) : (
-        <TextComposer phone={thread.phone_e164} leading={<>{toggle}{attach}{quote}</>} />
-      )}
+      {composer[shown]}
       {problem && !template && (
         <p role="alert" className="px-1 text-xs text-danger">
           {t.inbox.error[problem]}

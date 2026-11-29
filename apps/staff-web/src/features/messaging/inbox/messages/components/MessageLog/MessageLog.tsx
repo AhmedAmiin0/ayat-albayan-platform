@@ -97,6 +97,24 @@ function LogView({ phone, messages, hasMore, loadingOlder, onOlder, waitingKeys,
   const unseen = seen < 0 ? 0 : messages.length - 1 - seen;
   const corrected = correctionsOf(messages);
 
+  const bubble = (m: MessageView) =>
+    m.hidden ? (
+      <HiddenBubble key={m.id} message={m} />
+    ) : (
+      <MessageBubble
+        key={m.id}
+        message={m}
+        now={now}
+        correctedBy={corrected.get(m.id)}
+        waitingTemplate={m.status === 'queued' && !!m.template_key && waitingKeys.has(m.template_key)}
+      />
+    );
+  const mark = (item: Exclude<LogItem, { kind: 'message' }>) =>
+    item.kind === 'day' ? (
+      <Day key={item.key} label={item.label} />
+    ) : (
+      <CallEntry key={item.call.id} call={item.call} canCall={canCall} />
+    );
   return (
     <div
       ref={box}
@@ -118,23 +136,7 @@ function LogView({ phone, messages, hasMore, loadingOlder, onOlder, waitingKeys,
       <div role="log" aria-label={t.messages.log}>
         {/* minmax(0,1fr): a long unbroken link never widens the column past the chat. */}
         <ol className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
-          {items.map((item) =>
-            item.kind === 'day' ? (
-              <Day key={item.key} label={item.label} />
-            ) : item.kind === 'call' ? (
-              <CallEntry key={item.call.id} call={item.call} canCall={canCall} />
-            ) : item.message.hidden ? (
-              <HiddenBubble key={item.message.id} message={item.message} />
-            ) : (
-              <MessageBubble
-                key={item.message.id}
-                message={item.message}
-                now={now}
-                correctedBy={corrected.get(item.message.id)}
-                waitingTemplate={item.message.status === 'queued' && !!item.message.template_key && waitingKeys.has(item.message.template_key)}
-              />
-            ),
-          )}
+          {items.map((item) => (item.kind === 'message' ? bubble(item.message) : mark(item)))}
         </ol>
       </div>
       {(anchor !== undefined || awayAt !== null) && (

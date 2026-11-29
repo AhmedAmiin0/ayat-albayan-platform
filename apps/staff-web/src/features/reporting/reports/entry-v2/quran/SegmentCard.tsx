@@ -1,6 +1,8 @@
 import { fillSlots } from '@ab/client-core';
 import { MAX_SEGMENTS, segmentsOf, withSegment, type ReportContent, type SegmentKind } from '@ab/shared';
 import { Button, t } from '@ab/web-kit';
+import type { ReactNode } from 'react';
+import { firstState } from '@/lib/state/first-state';
 import type { ReportEntryV2State } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
 import { CARD, CARD_TITLE } from '@/features/reporting/reports/entry-v2/v2-classes';
 import { SegmentPart } from './SegmentPart';
@@ -23,6 +25,20 @@ export function SegmentCard({ s, kind, onPick }: SegmentCardProps) {
   const parts = segmentsOf(content, kind);
   const room = content.segments.length < MAX_SEGMENTS;
   const missing = s.problem === 'missing_segments';
+  const add = firstState([[!room, 'full'], [parts.length === 0, 'first']], 'more');
+  const addRow: Record<typeof add, ReactNode> = {
+    full: <p className="text-xs text-ink-3">{fillSlots(v2.segmentsFull, { max: MAX_SEGMENTS })}</p>,
+    first: (
+      <Button type="button" variant="secondary" className="justify-self-start" aria-invalid={missing || undefined} onClick={() => onPick(-1)}>
+        {v2.pickRange}
+      </Button>
+    ),
+    more: (
+      <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => onPick(-1)}>
+        {v2.addSegment}
+      </Button>
+    ),
+  };
   return (
     <section aria-label={v2.segment[kind]} className={CARD}>
       <h3 className={CARD_TITLE}>{v2.segment[kind]}</h3>
@@ -37,17 +53,7 @@ export function SegmentCard({ s, kind, onPick }: SegmentCardProps) {
           invalid={s.problem === 'missing_grades'}
         />
       ))}
-      {!room ? (
-        <p className="text-xs text-ink-3">{fillSlots(v2.segmentsFull, { max: MAX_SEGMENTS })}</p>
-      ) : parts.length === 0 ? (
-        <Button type="button" variant="secondary" className="justify-self-start" aria-invalid={missing || undefined} onClick={() => onPick(-1)}>
-          {v2.pickRange}
-        </Button>
-      ) : (
-        <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => onPick(-1)}>
-          {v2.addSegment}
-        </Button>
-      )}
+      {addRow[add]}
     </section>
   );
 }

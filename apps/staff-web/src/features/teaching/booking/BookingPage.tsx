@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Cartouche, PageHead, t } from '@ab/web-kit';
 import type { BookSearch } from './api';
 import { LeadBooking, StudentBooking } from './booking-entries';
 import { emptyDraft, type BookingDraft } from './draft/draft';
 import { bookHint } from './hint';
 import { KeptBookingWizard, keptKey } from './kept';
+import { firstState } from '@/lib/state/first-state';
 
 export { draftFromLead, draftFromStudent } from './booking-entries';
 
@@ -32,29 +33,34 @@ export function BookingPage({ search, onOpenStudent, onUnfinished }: BookingPage
   const hint = bookHint(search);
   const hintKey = [hint?.teacherId, hint?.startsAt].join('-');
   const entry = { onOpenStudent, hint, onChoice, onUnfinished };
+  const studentId = search.studentId ?? '';
+  const from = firstState([[!!studentId, 'student'], [!!search.leadId, 'lead']], 'bare');
+  const body: Record<typeof from, ReactNode> = {
+    student: <StudentBooking search={search} studentId={studentId} {...entry} />,
+    lead: (
+      <LeadBooking
+        key={`${search.leadId ?? ''}-${search.pkg ?? 'trial'}-${hintKey}`}
+        search={search}
+        {...entry}
+      />
+    ),
+    bare: (
+      <KeptBookingWizard
+        key={`bare-${hintKey}`}
+        keepKey={keptKey(search)}
+        initial={emptyDraft()}
+        primary={null}
+        siblings={[]}
+        {...entry}
+      />
+    ),
+  };
   return (
     <>
       <PageHead>
         <Cartouche>{kind === 'makeup' ? t.booking.makeup.title : newTitle(trial)}</Cartouche>
       </PageHead>
-      {search.studentId ? (
-        <StudentBooking search={search} studentId={search.studentId} {...entry} />
-      ) : search.leadId ? (
-        <LeadBooking
-          key={`${search.leadId}-${search.pkg ?? 'trial'}-${hintKey}`}
-          search={search}
-          {...entry}
-        />
-      ) : (
-        <KeptBookingWizard
-          key={`bare-${hintKey}`}
-          keepKey={keptKey(search)}
-          initial={emptyDraft()}
-          primary={null}
-          siblings={[]}
-          {...entry}
-        />
-      )}
+      {body[from]}
     </>
   );
 }

@@ -4,7 +4,6 @@ import type { LessonView } from '@ab/schedule';
 import { sameClockAt } from '@ab/time';
 import {
   Avatar,
-  buttonVariants,
   Ltr,
   StatusChip,
   t,
@@ -21,6 +20,7 @@ import { durationMin, studentTimes, timeInCity } from '@/features/teaching/sched
 import { DetailRow } from '@/features/teaching/schedule/lesson/DetailRow';
 import { LessonTags } from '@/features/teaching/schedule/lesson/LessonTags';
 import { TeacherConfirmedTag } from '@/features/teaching/schedule/lesson/TeacherConfirmedTag';
+import { JoinLink } from './JoinLink';
 
 /** Times in the viewer's zone plus differing clocks; job-found clashes shown (R-SCH-04). */
 export function LessonDetails({
@@ -80,19 +80,7 @@ export function LessonDetails({
           ))}
         </DetailRow>
         <DetailRow label={t.lessons.joinLink}>
-          {platform ? (
-            <span className="text-ink-2">{t.lessons.viaClassroom}</span>
-          ) : lesson.meeting_link ? (
-            // docs/07: the URL on its own one-line selectable row, then the full-width link button.
-            <span className="grid gap-1.5">
-              <Ltr className="block max-w-full truncate text-xs text-ink-3">{lesson.meeting_link.replace(/^https?:\/\//, '')}</Ltr>
-              <a href={lesson.meeting_link} target="_blank" rel="noreferrer" className={buttonVariants({ variant: 'secondary' })}>
-                {t.lessons.join}
-              </a>
-            </span>
-          ) : (
-            <span className="text-ink-3">{t.lessons.noLink}</span>
-          )}
+          <JoinLink platform={platform} link={lesson.meeting_link} />
         </DetailRow>
         {lesson.override_reason && (
           <DetailRow label={t.booking.overrideReason}>{lesson.override_reason}</DetailRow>
