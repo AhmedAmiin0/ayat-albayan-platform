@@ -16,8 +16,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 const words = t.subscriptions.cancel;
 const URL = '/sales/packages/sub1/cancel';
 
-function show(block: string | null) {
-  apiFetch.mockResolvedValue({ subscriptionId: 'sub1', block });
+function show(block: string | null, lessons = 0) {
+  apiFetch.mockResolvedValue({ subscriptionId: 'sub1', block, lessons });
   const onDone = vi.fn();
   client = renderWithClient(
     <SalesPackageCancel
@@ -45,13 +45,25 @@ describe('SalesPackageCancel «إلغاء الباقة» of the assistant (owner
     fireEvent.click(await action());
     const dialog = within(screen.getByRole('dialog', { name: words.title }));
     fireEvent.change(dialog.getByLabelText(words.reason), { target: { value: ' خطأ ' } });
-    apiSend.mockResolvedValueOnce({ id: 'sub1', status: 'cancelled' });
+    apiSend.mockResolvedValueOnce({ id: 'sub1', status: 'cancelled', cancelledLessons: 0 });
     fireEvent.click(dialog.getByRole('button', { name: words.confirm }));
     await vi.waitFor(() => expect(onDone).toHaveBeenCalledWith(words.done));
     expect(apiFetch).toHaveBeenCalledWith(URL);
     expect(apiSend).toHaveBeenCalledWith('POST', URL, { reason: 'خطأ' });
     for (const queryKey of [['course-actions', 's1'], ['students'], ['money'], ['sales']])
       expect(invalidate).toHaveBeenCalledWith({ queryKey });
+  });
+
+  it('booked lessons: the line in the confirmation and the count in the done message', async () => {
+    const onDone = show(null, 8);
+    fireEvent.click(await action());
+    const dialog = within(screen.getByRole('dialog', { name: words.title }));
+    expect(await dialog.findByText(words.lessons.replace('{n}', '8'))).toBeTruthy();
+    apiSend.mockResolvedValueOnce({ id: 'sub1', status: 'cancelled', cancelledLessons: 8 });
+    fireEvent.click(dialog.getByRole('button', { name: words.confirm }));
+    await vi.waitFor(() =>
+      expect(onDone).toHaveBeenCalledWith(words.doneLessons.replace('{n}', '8')),
+    );
   });
 
   it.each(['has_lessons', 'has_payments', 'already_cancelled', 'has_commission'])(

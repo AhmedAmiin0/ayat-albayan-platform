@@ -75,7 +75,7 @@ export const createSalesSubscription = (body: SalesSubscriptionBody) => subscrib
 
 /** Cancels a package made by mistake: only when nothing is paid and no lessons. */
 export const cancelSalesSubscription = (id: string, body: { reason?: string }) =>
-  subscribe.cancel({ subscriptionId: id, body });
+  subscribe.cancel({ subscriptionId: id, body }).then((done) => done.cancelledLessons);
 
 /** Never kind, method or invoiceId (always a bank payment); 0 to 5 optional attachment paths. */
 export type SalesPaymentBody = Bind & {

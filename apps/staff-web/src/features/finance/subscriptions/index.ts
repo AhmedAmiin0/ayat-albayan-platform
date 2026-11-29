@@ -17,6 +17,7 @@ export {
 export { Amount } from './balance/Amount';
 export { BalanceCard } from './balance/BalanceCard';
 export { type CancelBody, CancelPackageDialog } from './cancel/CancelPackageDialog';
+export { cancelPackageWithLessons, packageCancelCheckQuery } from './cancel/package-cancel-check';
 export { CreateSubscriptionDialog } from './create/CreateSubscriptionDialog';
 export { useFormRequestId } from './create/use-form-request-id';
 export { OpenPackageAlert } from './create/OpenPackageAlert';
@@ -34,7 +35,13 @@ export { type PickedStudent, StudentPicker } from './create/StudentPicker';
 export { UsedBeforeField } from './create/UsedBeforeField';
 export { EditUsedBeforeAction } from './used-before/EditUsedBeforeAction';
 export { EditStartDateAction } from './start-date/EditStartDateAction';
-export { INITIAL_PRICING, pricingBody, type PricingForm, pricingLessons, todayIn } from './create/pricing-form';
+export {
+  INITIAL_PRICING,
+  pricingBody,
+  type PricingForm,
+  pricingLessons,
+  todayIn,
+} from './create/pricing-form';
 export {
   apiErrorText,
   currencySymbol,

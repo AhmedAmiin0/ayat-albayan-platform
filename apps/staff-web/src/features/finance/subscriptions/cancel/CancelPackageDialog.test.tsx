@@ -9,7 +9,11 @@ import { balanceOf, WEEKLY } from '@/features/finance/subscriptions/money-fixtur
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  apiFetch,
+  apiSend,
+}));
 
 const STUDENT = { id: 'stu-1', name: 'سهيلة', code: 'AB-0183' };
 // A package made by mistake: nothing paid and no lesson used (WEEKLY has used 2).
@@ -42,10 +46,16 @@ describe('CancelPackageDialog from the BalanceCard', () => {
     renderCard();
     const dialog = await openDialog();
     expect(dialog.textContent).toContain(t.subscriptions.cancel.body);
-    fireEvent.change(within(dialog).getByLabelText(t.subscriptions.cancel.reason), { target: { value: '  أُنشئت بالخطأ ' } });
-    apiSend.mockResolvedValue({ ...WEEKLY, status: 'cancelled' });
+    fireEvent.change(within(dialog).getByLabelText(t.subscriptions.cancel.reason), {
+      target: { value: '  أُنشئت بالخطأ ' },
+    });
+    apiSend.mockResolvedValue({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 });
     fireEvent.click(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
-    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, { reason: 'أُنشئت بالخطأ' }));
+    await vi.waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, {
+        reason: 'أُنشئت بالخطأ',
+      }),
+    );
     expect(await screen.findByText(t.subscriptions.cancel.done)).toBeTruthy();
   });
 

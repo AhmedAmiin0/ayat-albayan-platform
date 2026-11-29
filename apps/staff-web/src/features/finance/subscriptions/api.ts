@@ -3,6 +3,7 @@ import type { Page } from '@ab/core';
 import type {
   QuoteResponse,
   StudentBalanceView,
+  SubscriptionCancelled,
   SubscriptionPricing,
   SubscriptionView,
 } from '@ab/money';
@@ -20,7 +21,12 @@ export type { AdminTaskView, QuoteResponse, StudentBalanceView, SubscriptionView
 export const MONEY_KEY = moneyKeys.all;
 export const PAGE_SIZE = 20;
 
-type SubscriptionsListQuery = { status?: SubscriptionStatus | 'partial' | undefined; page: number; sort?: SortSearch; filters?: FilterSearch };
+type SubscriptionsListQuery = {
+  status?: SubscriptionStatus | 'partial' | undefined;
+  page: number;
+  sort?: SortSearch;
+  filters?: FilterSearch;
+};
 
 /** GET /subscriptions: one page, filtered and (R-NFR-08) sorted server-side; default newest first. */
 export const subscriptionsQuery = (q: SubscriptionsListQuery) =>
@@ -41,7 +47,8 @@ export const subscriptionsQuery = (q: SubscriptionsListQuery) =>
 export const studentSubscriptionsQuery = (studentId: string) =>
   queryOptions({
     queryKey: moneyKeys.studentSubscriptions(studentId),
-    queryFn: () => apiFetch<Page<SubscriptionView>>(`/subscriptions?studentId=${studentId}&pageSize=100`),
+    queryFn: () =>
+      apiFetch<Page<SubscriptionView>>(`/subscriptions?studentId=${studentId}&pageSize=100`),
   });
 
 export const studentBalanceQuery = (studentId: string) =>
@@ -77,9 +84,11 @@ export const quoteSubscription = (body: Pick<CreateSubscriptionBody, 'studentId'
 export const createSubscription = (body: CreateSubscriptionBody) =>
   apiSend<SubscriptionView>('POST', '/subscriptions', body);
 
-/** 409 has_payments, has_lessons or already_cancelled. */
+/** The booked lessons cancelled with it; 409 has_payments, has_lessons or already_cancelled. */
 export const cancelSubscription = (id: string, body: { reason?: string }) =>
-  apiSend<SubscriptionView>('POST', `/subscriptions/${id}/cancel`, body);
+  apiSend<SubscriptionCancelled>('POST', `/subscriptions/${id}/cancel`, body).then(
+    (done) => done.cancelled_lessons,
+  );
 
 /** Admins and assistants; 409 once a course is booked. */
 export const editUsedBefore = (id: string, lessonsUsedBefore: number) =>
