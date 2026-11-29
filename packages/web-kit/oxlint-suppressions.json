@@ -139,14 +139,6 @@
       "count": 1
     }
   },
-  "src/classroom/share/use-grant-notices.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
   "src/classroom/share/use-share-requests.ts": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -249,20 +241,6 @@
   "src/lib/i18n/locale-strings.ts": {
     "ab/no-shape-checks": {
       "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    },
-    "typescript/no-unsafe-argument": {
-      "count": 1
-    }
-  },
-  "src/push/WebPushToggle/WebPushToggle.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/push/sw.test.ts": {

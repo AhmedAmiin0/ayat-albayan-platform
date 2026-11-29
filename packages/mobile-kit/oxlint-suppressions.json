@@ -5,12 +5,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "typescript/no-unsafe-assignment": {
-      "count": 1
     }
   },
   "src/account/password-checks.ts": {
@@ -75,16 +69,6 @@
     },
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/room/model/cam-mic.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/room/model/room-grid.ts": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/ui/connecting/ConnectingBar/ConnectingBar.tsx": {

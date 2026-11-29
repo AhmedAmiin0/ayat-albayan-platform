@@ -37,11 +37,6 @@
       "count": 1
     }
   },
-  "src/people/students/status-flow/tests/status-flow.test.ts": {
-    "max-depth": {
-      "count": 1
-    }
-  },
   "src/people/students/student-lists.ts": {
     "ab/module-boundaries": {
       "count": 1
