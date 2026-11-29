@@ -18,12 +18,22 @@ export class LinkPackages {
     private readonly cancels: SubscriptionCancel,
   ) {}
 
+  /** The package a link was made for (404); the cancel view carries its status, money and student. */
+  subscription(subscriptionId: string) {
+    return this.cancels.view(subscriptionId);
+  }
+
   async release(subscriptionId: string, actorId: string): Promise<void> {
     try {
       const before = await this.cancels.view(subscriptionId);
-      if (before.status !== 'cancelled' && before.paid === 0) await this.cancels.cancel(before, { actorId, reason: 'payment_link_unused' });
+      const { booked } = await this.cancels.check(before);
+      // Booked lessons mean someone is working with the package: only a person cancels that one.
+      if (before.status !== 'cancelled' && before.paid === 0 && booked === 0)
+        await this.cancels.cancel(before, { actorId, reason: 'payment_link_unused' });
     } catch (e) {
-      this.log.warn(`payment link package not cancelled: ${e instanceof Error ? e.message : String(e)}`);
+      this.log.warn(
+        `payment link package not cancelled: ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
   }
 
@@ -44,6 +54,7 @@ export class LinkPackages {
       if (
         (status === 'expired' || status === 'cancelled') &&
         link.subscription_id &&
+        link.owns_package &&
         !link.paid_payment_id &&
         !link.processing
       )

@@ -9,6 +9,7 @@ import { StripeEnabledGuard } from '@/modules/finance/stripe/gate/stripe-gate';
 import { LinkCancel } from './link-cancel';
 import { LinkCreate } from './link-create';
 import { LinkDeps } from './link-deps';
+import { LinkForPackage } from './link-for-package';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
 
@@ -19,6 +20,7 @@ type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
 export class PaymentLinksController {
   constructor(
     private readonly creates: LinkCreate,
+    private readonly forPackage: LinkForPackage,
     private readonly cancels: LinkCancel,
     private readonly deps: LinkDeps,
   ) {}
@@ -32,6 +34,11 @@ export class PaymentLinksController {
   @Route(routes.create)
   create(@RouteInput() { body }: In<'create'>, @CurrentUser() user: AuthUser): Promise<PaymentLinkView> {
     return this.creates.create(body, user);
+  }
+
+  @Route(routes.forPackage)
+  forExisting(@RouteInput() { body }: In<'forPackage'>, @CurrentUser() user: AuthUser): Promise<PaymentLinkView> {
+    return this.forPackage.create(body, user);
   }
 
   @Route(routes.list)

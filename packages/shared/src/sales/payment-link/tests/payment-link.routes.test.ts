@@ -42,6 +42,7 @@ describe('paymentLinkRoutes', () => {
     expect(Object.values(paymentLinkRoutes).map(line)).toEqual([
       'POST /sales/payment-links/quote',
       'POST /sales/payment-links',
+      'POST /sales/payment-links/for-package',
       'GET /sales/payment-links',
       'POST /sales/payment-links/:id/cancel',
     ]);
@@ -59,6 +60,7 @@ describe('paymentLinkRoutes', () => {
   it('answers a link and a quote as the api builds them', () => {
     expect(paymentLinkRoutes.list.response.parse([link])).toEqual([link]);
     expect(paymentLinkRoutes.create.response.parse(link)).toEqual(link);
+    expect(paymentLinkRoutes.forPackage.response.parse(link)).toEqual(link);
     expect(paymentLinkRoutes.cancel.response.parse({ ...link, status: 'cancelled' })).toEqual({
       ...link,
       status: 'cancelled',
