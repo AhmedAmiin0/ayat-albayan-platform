@@ -2,7 +2,7 @@ import { salesPackageCancelKey } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { z } from 'zod';
-import { ApiError, t } from '@ab/mobile-kit';
+import { ApiError, t, type, useTheme } from '@ab/mobile-kit';
 import { packageCancelCheck } from '@/payments/lib/cancel-api';
 import { cancelledCount } from './cancelled-count';
 import type { CancelPackageProps } from './CancelPackage.types';
@@ -18,6 +18,7 @@ function cancelErrorText(error: unknown): string {
 
 export function useCancelPackage({ subscriptionId, cancel, stale, onDone }: CancelPackageProps) {
   const client = useQueryClient();
+  const { color } = useTheme();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   // Same key as the student file's check: one read serves both; a failed one only drops the line.
@@ -36,13 +37,17 @@ export function useCancelPackage({ subscriptionId, cancel, stale, onDone }: Canc
     },
   });
   const text = reason.trim();
+  const lessons = check.data?.lessons ?? 0;
   return {
+    c: t.subscriptions.cancel,
+    warn: { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.bad },
+    lessonsText:
+      lessons > 0 ? t.subscriptions.cancel.lessons.replace('{n}', String(lessons)) : null,
     open,
     setOpen,
     reason,
     setReason,
     run,
-    lessons: check.data?.lessons ?? 0,
     errorText: run.isError ? cancelErrorText(run.error) : null,
     confirm: () => (run.isPending ? undefined : run.mutate(text ? { reason: text } : {})),
   };
