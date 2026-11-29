@@ -12,13 +12,18 @@ export const meetingRoomName = (meetingId: string): string => `${MEETING_PREFIX}
 export const JOIN_ROLES = ['teacher', 'admin', 'assistant', 'sales', 'guest'] as const;
 export type JoinRole = (typeof JOIN_ROLES)[number];
 
-/** The data topic of the in-room text chat: never sent, and dropped on arrival, while chat is off. */
+/**
+ * The data topic of the in-room text chat: never sent, and dropped on arrival, while chat is off.
+ */
 export const CHAT_TOPIC = 'chat';
 
 /** Text chat is open unless the join says it is not (an older API, or a meeting, sends nothing). */
 export const chatOpen = (join: { chat?: boolean | undefined }): boolean => join.chat !== false;
 
-/** A data packet on the chat topic while chat is off: not sent, not delivered (the board and requests pass). */
+/**
+ * A data packet on the chat topic while chat is off: not sent, not delivered (the board and
+ * requests pass).
+ */
 export const dropsChat = (chatOn: boolean, topic: string | undefined): boolean =>
   !chatOn && topic === CHAT_TOPIC;
 

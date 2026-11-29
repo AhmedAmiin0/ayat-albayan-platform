@@ -2,14 +2,6 @@
   "src/classroom/internal-meetings.ts": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/classroom/meeting-invites.ts": {
-    "stylistic/max-len": {
-      "count": 5
     }
   },
   "src/classroom/meetings.ts": {
@@ -22,21 +14,8 @@
       "count": 1
     }
   },
-  "src/classroom/room.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/classroom/student-recordings/student-recordings.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "typescript/no-deprecated": {
-      "count": 1
-    }
-  },
-  "src/lessons/makeup-offer.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },

@@ -1,11 +1,11 @@
 import { clientRequestId } from '@ab/core';
 import { z } from 'zod';
 
-// Scheduled meetings and invitations (R-MEET-01..03, migrations 410–419). Staff are
-// invited in the app (the bell, kind meeting_invite); a family (picked from the students: the guardian's
-// phone is resolved by the API, never sent to a client) or any typed phone gets a WhatsApp CHAT message
-// inside its 24 h window only (no template). A closed window is not an error: that recipient's result
-// says so and the creator copies the personal link and the invitation text instead.
+// Scheduled meetings and invitations (R-MEET-01..03, migrations 410–419). Staff are invited in the
+// app (the bell, kind meeting_invite); a family (picked from the students: the guardian's phone is
+// resolved by the API, never sent to a client) or any typed phone gets a WhatsApp CHAT message
+// inside its 24 h window only (no template). A closed window is not an error: that recipient's
+// result says so and the creator copies the personal link and the invitation text instead.
 
 export const MEETING_INVITEE_KINDS = ['staff', 'student', 'phone'] as const;
 export const meetingInviteeKindSchema = z.enum(MEETING_INVITEE_KINDS);
@@ -15,7 +15,13 @@ export const MEETING_INVITE_CHANNELS = ['in_app', 'whatsapp', 'link'] as const;
 export const meetingInviteChannelSchema = z.enum(MEETING_INVITE_CHANNELS);
 export type MeetingInviteChannel = z.infer<typeof meetingInviteChannelSchema>;
 
-export const MEETING_INVITE_STATUSES = ['pending', 'sent', 'window_closed', 'failed', 'cancelled'] as const;
+export const MEETING_INVITE_STATUSES = [
+  'pending',
+  'sent',
+  'window_closed',
+  'failed',
+  'cancelled',
+] as const;
 export const meetingInviteStatusSchema = z.enum(MEETING_INVITE_STATUSES);
 export type MeetingInviteStatus = z.infer<typeof meetingInviteStatusSchema>;
 
@@ -30,9 +36,12 @@ export const DEFAULT_MEETING_DURATION = 60;
 export const MEETING_MAX_AHEAD_DAYS = 90;
 
 /** Only admin and sales may invite any phone and see every student; others get 403. */
-export const mayInvitePhones = (role: string | null | undefined): boolean => role === 'admin' || role === 'sales';
+export const mayInvitePhones = (role: string | null | undefined): boolean =>
+  role === 'admin' || role === 'sales';
 
-/** One invitee as the client picks it: a staff profile, a student (→ the guardian) or a typed phone. */
+/**
+ * One invitee as the client picks it: a staff profile, a student (→ the guardian) or a typed phone.
+ */
 export const meetingInviteeInputSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('staff'), profileId: z.uuid() }),
   z.object({ kind: z.literal('student'), studentId: z.uuid() }),
@@ -53,7 +62,9 @@ export const updateMeetingSchema = z
     startsAt: z.iso.datetime({ offset: true }).optional(),
     durationMin: meetingDurationSchema.optional(),
   })
-  .refine((v) => v.title !== undefined || v.startsAt !== undefined || v.durationMin !== undefined, { message: 'empty' });
+  .refine((v) => v.title !== undefined || v.startsAt !== undefined || v.durationMin !== undefined, {
+    message: 'empty',
+  });
 export type UpdateMeeting = z.output<typeof updateMeetingSchema>;
 
 /** POST /meetings/:id/invitees: more invitees on an existing meeting. */
@@ -69,7 +80,9 @@ export const meetingInviteeOptionsQuerySchema = z.object({
   q: z.string().trim().max(60).optional(),
 });
 
-/** GET /meetings/invitee-options: staff by name and role, students by name and code. Never a phone. */
+/**
+ * GET /meetings/invitee-options: staff by name and role, students by name and code. Never a phone.
+ */
 export const meetingInviteeOptionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('staff'), id: z.uuid(), name: z.string(), role: z.string() }),
   z.object({ kind: z.literal('student'), id: z.uuid(), name: z.string(), code: z.string() }),

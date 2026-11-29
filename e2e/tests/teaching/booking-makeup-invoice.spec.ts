@@ -6,8 +6,8 @@ import { addDays, nextWeekSaturday, resetAbrar, riyadh, seedFamily, seedLesson, 
 import { fillLessonRow } from '../../support/teaching/lesson-rows';
 import { STUB_URL, stubInbound, stubReset } from '../../support/core/wa-stub';
 import { sidePanel } from '../../support/messaging/thread-panel';
-// Booking types and the invoice (R-SCH-10, R-PAY-03, R-MSG-06): a trial needs none; a package and a makeup do
-// (uploaded, or saved from the family's chat); only the admin sees it. «Meta» = wa-stub.
+// Booking types and the invoice (R-SCH-10, R-PAY-03, R-MSG-06): a trial needs none; a package
+// and a makeup do (uploaded, or saved from the family's chat); only the admin sees it.
 const API = 'http://localhost:3100';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const digits = (plus = 0) => `9665${String(Date.now() + plus).slice(-8)}`;
@@ -26,7 +26,7 @@ async function openLead(admin: Page, o: { name: string; from: string }): Promise
   await admin.goto('/admin/inbox');
   await admin.getByRole('link', { name: ar.inbox.openThread.replace('{name}', o.name) }).click({ timeout: 30_000 });
 }
-/** A guardian sends a photo per caption (stubInbound has no media option: the same control endpoint). */
+/** A guardian sends a photo per caption (stubInbound has no media option). */
 async function sendPhotos(from: string, name: string, captions: string[]): Promise<void> {
   for (const caption of captions) {
     const media = { kind: 'image', mime: 'image/png', caption, base64: PNG.toString('base64') };

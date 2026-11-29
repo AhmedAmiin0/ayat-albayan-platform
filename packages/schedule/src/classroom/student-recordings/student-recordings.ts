@@ -77,7 +77,9 @@ export function mediaOfPath(path: string): StudentRecordingMedia {
   return /\.(mp3|m4a|aac|ogg|wav)$/i.test(path) ? 'audio' : 'video';
 }
 
-/** Whole seconds between the start and the end of a recording; null while it runs or on bad dates. */
+/**
+ * Whole seconds between the start and the end of a recording; null while it runs or on bad dates.
+ */
 export function durationSeconds(startedAt: string, endedAt: string | null): number | null {
   if (!endedAt) return null;
   const ms = new Date(endedAt).getTime() - new Date(startedAt).getTime();

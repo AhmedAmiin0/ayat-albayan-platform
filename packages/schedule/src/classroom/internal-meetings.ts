@@ -1,7 +1,16 @@
 import { clientRequestId } from '@ab/core';
 import { z } from 'zod';
-import { DEFAULT_JOIN_WINDOW, joinWindow, type JoinWindow, type JoinWindowConfig } from './join-window';
-import { MAX_MEETING_INVITEES, meetingDurationSchema, meetingInviteeInputSchema } from './meeting-invites';
+import {
+  DEFAULT_JOIN_WINDOW,
+  joinWindow,
+  type JoinWindow,
+  type JoinWindowConfig,
+} from './join-window';
+import {
+  MAX_MEETING_INVITEES,
+  meetingDurationSchema,
+  meetingInviteeInputSchema,
+} from './meeting-invites';
 import type { MeetingState } from './meeting-rooms/meeting-views.schemas';
 
 // Internal meeting (migration 193): no lesson or teacher; schedulable since migration 410.
@@ -27,7 +36,10 @@ export interface MeetingTimes {
   planned_end_at?: string | null | undefined;
 }
 
-/** A scheduled meeting's window (the lesson rules: opens N min before, closes M min after); null if instant. */
+/**
+ * A scheduled meeting's window (the lesson rules: opens N min before, closes M min after); null if
+ * instant.
+ */
 export function meetingWindow(
   row: MeetingTimes,
   now: Date,
@@ -62,7 +74,11 @@ export function canJoinMeeting(
 const DAY_MS = 86_400_000;
 
 /** null when fine; else the 400 code: starts_in_past | too_far_ahead. */
-export function scheduleProblem(startsAt: string, now: Date, maxDays: number): 'starts_in_past' | 'too_far_ahead' | null {
+export function scheduleProblem(
+  startsAt: string,
+  now: Date,
+  maxDays: number,
+): 'starts_in_past' | 'too_far_ahead' | null {
   const t = Date.parse(startsAt);
   if (t <= now.getTime()) return 'starts_in_past';
   return t - now.getTime() > maxDays * DAY_MS ? 'too_far_ahead' : null;

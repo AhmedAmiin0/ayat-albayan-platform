@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  "src/core/errors/chat-list-errors.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/core/http/api-client/tests/api-client.test.ts": {
     "typescript/no-base-to-string": {
       "count": 2
@@ -70,17 +65,9 @@
       "count": 1
     }
   },
-  "src/messaging/inbox/thread-delta.test.ts": {
-    "stylistic/max-len": {
-      "count": 6
-    }
-  },
   "src/messaging/inbox/thread-delta.ts": {
     "complexity": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 6
     }
   },
   "src/people/assistants/terms-form.ts": {

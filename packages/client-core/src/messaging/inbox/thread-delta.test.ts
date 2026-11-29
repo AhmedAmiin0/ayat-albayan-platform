@@ -9,9 +9,11 @@ function msg(n: number, over: Partial<MessageView> = {}): MessageView {
   return {
     ...{ id: id(n), direction: 'inbound', status: 'delivered', phone_e164: '+966500000000', lead_id: null, guardian_id: null },
     ...{ lesson_id: null, template_key: null, template_params: null, body: `m${n}`, media_mime: null, media_url: null },
-    ...{ reply_to_wa_id: null, interactive_payload: null, error_code: null, error_text: null, attempts: 0 },
-    ...{ next_attempt_at: null, scheduled_for: null, sent_at: null, delivered_at: null, read_at: null, sent_manually_at: null },
-    ...{ created_at: new Date(NOW - (100 - n) * 60_000).toISOString(), click_to_chat: null, lesson: null },
+    ...{ reply_to_wa_id: null, interactive_payload: null, error_code: null, error_text: null },
+    ...{ attempts: 0, next_attempt_at: null, scheduled_for: null, sent_at: null },
+    ...{ delivered_at: null, read_at: null, sent_manually_at: null },
+    ...{ created_at: new Date(NOW - (100 - n) * 60_000).toISOString() },
+    ...{ click_to_chat: null, lesson: null },
     ...over,
   };
 }
@@ -25,7 +27,12 @@ const page = (messages: MessageView[], has_more = false): ThreadDetail => ({
   people: { guardian: null, lead: null, students: [] },
 });
 const cache = (...pages: ThreadDetail[]): ThreadPages => ({ pages, pageParams: pages.map(() => '') });
-const delta = (over: Partial<ThreadDelta> = {}): ThreadDelta => ({ messages: [], has_more: false, pending: [], ...over });
+const delta = (over: Partial<ThreadDelta> = {}): ThreadDelta => ({
+  messages: [],
+  has_more: false,
+  pending: [],
+  ...over,
+});
 
 describe('deltaQuery: the delta request of an open chat', () => {
   it('after = the newest row held; pending = outgoing rows still moving, failed / read / old ones left out', () => {
@@ -76,8 +83,16 @@ describe('mergeDelta: a delta folded into the cached pages', () => {
 
   it('a new inbound row’s window lands on the thread; no window keeps the thread as it was', () => {
     const data = cache(page([msg(90)]));
-    const window = { last_inbound_at: msg(93).created_at, session_open: true, unread_count: 0, reply_line: null };
-    const opened = mergeDelta(data, delta({ messages: [msg(93)], thread: { ...window, last_inbound_line: null, last_chat_inbound_at: null, last_notifications_inbound_at: null } }));
+    const window = {
+      last_inbound_at: msg(93).created_at,
+      session_open: true,
+      unread_count: 0,
+      reply_line: null,
+      last_inbound_line: null,
+      last_chat_inbound_at: null,
+      last_notifications_inbound_at: null,
+    };
+    const opened = mergeDelta(data, delta({ messages: [msg(93)], thread: window }));
     expect(opened?.pages[0]?.thread).toMatchObject({ phone_e164: '+966500000000', session_open: true, last_inbound_at: msg(93).created_at });
     expect(mergeDelta(data, delta())?.pages[0]?.thread).toBe(thread);
   });

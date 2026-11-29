@@ -207,9 +207,6 @@
     "ab/no-unchecked-json": {
       "count": 1
     },
-    "stylistic/max-len": {
-      "count": 2
-    },
     "typescript/restrict-template-expressions": {
       "count": 1
     }
