@@ -8994,6 +8994,12 @@
       "micDenied": "The microphone is not allowed. Allow it in the browser settings, then try again.",
       "closePhoto": "Close the photo",
       "download": "Download the file"
+    },
+    "portalTabUnread": {
+      "one": "Chat with the teacher, 1 unread message",
+      "two": "Chat with the teacher, 2 unread messages",
+      "few": "Chat with the teacher, {n} unread messages",
+      "other": "Chat with the teacher, {n} unread messages"
     }
   },
   "packagePayment": {
