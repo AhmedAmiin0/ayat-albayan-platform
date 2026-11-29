@@ -11,6 +11,7 @@ import { PaymentFields, type PaymentForm } from './PaymentFields';
 import { ReceiptField, receiptProblem } from '@/features/finance/payments/attachments/ReceiptField';
 import { ShortfallNote } from './ShortfallNote';
 import { SubscriptionPicker } from './SubscriptionPicker';
+import { amountProblem } from './amount-problem';
 import { useRecordPayment } from './use-record-payment';
 
 interface Props {
@@ -57,7 +58,7 @@ export function RecordPaymentDialog({ subscription, invoiceId, kind = 'payment',
     const bad = receiptProblem(file, maxBytes);
     setProblem(bad && t.payments.error[bad]);
     const amountOk = parseAmount(form.amount) !== null;
-    setAmountError(amountOk ? null : form.amount.trim() ? t.payments.mobile.amountInvalid : t.common.required);
+    setAmountError(amountProblem(amountOk, form.amount));
     if (!bad && amountOk && picked) save.mutate({ sub: picked, form, file, attachments, currency: currency || picked.currency, kind, ...(invoiceId ? { invoiceId } : {}) });
   };
   const refund = kind === 'refund';

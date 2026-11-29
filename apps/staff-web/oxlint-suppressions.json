@@ -165,26 +165,18 @@
       "count": 1
     }
   },
-  "src/features/finance/payments/record/EditPaymentDialog.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    }
-  },
   "src/features/finance/payments/record/RecordPaymentDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "no-nested-ternary": {
-      "count": 3
+      "count": 2
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/features/finance/payments/record/SubscriptionPicker.tsx": {
@@ -1175,9 +1167,6 @@
   "src/features/people/students/recordings/StudentRecordings.tsx": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/features/people/teachers/TeachersPage/TeachersPage.tsx": {
