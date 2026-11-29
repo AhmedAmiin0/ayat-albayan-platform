@@ -38,7 +38,7 @@ function HubRow({ destination }: { destination: HubDestination }) {
           <Icon name={ICON[destination]} className="text-lapis" />
           <span>{NAME[destination]}</span>
         </HubLink>
-        <span className="block max-w-[60ch] truncate text-[13px] text-ink-3 max-sm:hidden">{H.desc[destination]}</span>
+        <span className="block max-w-prose truncate text-xs text-ink-3 max-sm:hidden">{H.desc[destination]}</span>
       </th>
       <td className={CELL}>
         <HubStatus destination={destination} />

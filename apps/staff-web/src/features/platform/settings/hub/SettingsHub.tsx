@@ -1,5 +1,5 @@
 import { counted } from '@ab/core';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Cartouche, PageHead, SearchInput, t } from '@ab/web-kit';
 import { HUB_DESTINATIONS } from './hub-paths';
 import { searchHub } from './hub-search';
@@ -18,7 +18,7 @@ const H = t.settingsHub;
 export function SettingsHub() {
   const redirecting = useLegacySettingsRedirect();
   const [query, setQuery] = useState('');
-  const hits = useMemo(() => searchHub(query), [query]);
+  const hits = searchHub(query);
   if (redirecting) return null;
   const searching = query.trim() !== '';
   return (
@@ -27,7 +27,7 @@ export function SettingsHub() {
         <Cartouche>{t.settings.title}</Cartouche>
         <span className="text-sm text-ink-3 tabular-nums">{counted(H.sectionsCount, HUB_DESTINATIONS.length)}</span>
       </PageHead>
-      <div role="search" className="mb-4 grid max-w-[560px] gap-1">
+      <div role="search" className="mb-4 grid max-w-xl gap-1">
         <label className="sr-only" htmlFor="settings-hub-q">
           {t.config.search.label}
         </label>
