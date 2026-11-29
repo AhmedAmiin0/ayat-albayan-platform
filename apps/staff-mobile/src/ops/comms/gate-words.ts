@@ -14,13 +14,18 @@ export function gateChip(gate: Pick<SendGateView, 'open' | 'restricted'>): { ton
 /** Separates the reason from the queue in the one line beside the chip. */
 export const GATE_LINE_SEPARATOR = ' · ';
 
+function closedReason(gate: SendGateView): string | null {
+  if (gate.open) return null;
+  return gate.reason === 'switch_off' ? t.inbox.messagingOff : t.inbox.messagingOffServer;
+}
+
 /**
  * One line beside the chip: why it is closed (the admin's switch or WhatsApp not set up), then the
  * queue. The allow-list is in the chip's own words, so it needs no line of its own.
  */
 export function gateLine(gate: SendGateView): string {
   const s = t.templates.settings;
-  const reason = gate.open ? null : gate.reason === 'switch_off' ? t.inbox.messagingOff : t.inbox.messagingOffServer;
+  const reason = closedReason(gate);
   const queued = gate.queued === 0 ? s.queued.zero : counted(s.queued, gate.queued);
   return reason ? `${reason}${GATE_LINE_SEPARATOR}${queued}` : queued;
 }

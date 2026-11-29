@@ -38,8 +38,10 @@ export function resultLabel(r: Outcome): string {
 }
 
 /** Why nothing went out on WhatsApp (a window_closed result), or null. */
-export const notSentHint = (r: Outcome): string | null =>
-  r.status !== 'window_closed' ? null : linkOnly(r) ? L.results.linkOnlyHint : L.results.windowClosedHint;
+export function notSentHint(r: Outcome): string | null {
+  if (r.status !== 'window_closed') return null;
+  return linkOnly(r) ? L.results.linkOnlyHint : L.results.windowClosedHint;
+}
 
 /** A refused invite call: the API's `code` in words when there is one, else `fallback`. */
 export function inviteError(error: unknown, fallback: string = L.error): string {

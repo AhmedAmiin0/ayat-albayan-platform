@@ -58,7 +58,9 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   payment_received: toStudent,
 };
 
-const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
+const PREFIX_TABS = ['inbox', 'students'] as const satisfies readonly TabRoute[];
+const tabOf = (href: string): TabRoute =>
+  PREFIX_TABS.find((tab) => href.startsWith(`/${tab}`)) ?? 'today';
 
 /** More is always there; its rows need their own permission. */
 function adminOpens(href: string, can: Can): boolean {

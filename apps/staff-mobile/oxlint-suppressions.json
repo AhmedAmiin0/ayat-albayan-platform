@@ -404,20 +404,12 @@
       "count": 1
     }
   },
-  "src/classroom/sessions/sessions.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/core/lib/clipboard.ts": {
     "typescript/no-deprecated": {
       "count": 1
     }
   },
   "src/core/lib/money/paid-day/paid-day.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -471,9 +463,6 @@
     }
   },
   "src/core/push/notification-route/notification-route.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -1047,9 +1036,6 @@
   "src/inbox/qualification/lib/follow-up-text.ts": {
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/inbox/rating/SendRating.tsx": {
@@ -1392,9 +1378,6 @@
     "complexity": {
       "count": 2
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -1589,11 +1572,6 @@
     }
   },
   "src/ops/comms/WhatIsSent.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/ops/comms/gate-words.ts": {
     "no-nested-ternary": {
       "count": 1
     }
