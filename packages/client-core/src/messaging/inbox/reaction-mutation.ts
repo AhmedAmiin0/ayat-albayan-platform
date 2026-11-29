@@ -20,22 +20,29 @@ export interface ReactionPorts {
   fail: (error: unknown) => void;
 }
 
+interface ReactionMutation {
+  mutationFn: ReactionPorts['send'];
+  onMutate: (input: ReactInput) => Promise<void>;
+  onSuccess: (r: ReactionResult) => void;
+  onError: (e: unknown, input: ReactInput) => void;
+}
+
 /**
  * Ours at once; the server's answer wins; a refusal or a failed send puts the bubble back and says
  * so.
  */
-export function reactionMutation(p: ReactionPorts) {
+export function reactionMutation(p: ReactionPorts): ReactionMutation {
   return {
     mutationFn: p.send,
-    onMutate: async ({ message, emoji }: ReactInput) => {
+    onMutate: async ({ message, emoji }: ReactInput): Promise<void> => {
       await p.cancel();
       p.patch(message.id, withOurs(message.reactions, { emoji, by: null }));
     },
-    onSuccess: (r: ReactionResult) => {
+    onSuccess: (r: ReactionResult): void => {
       p.patch(r.message.id, r.message.reactions);
       if (r.status === 'failed') p.fail(null);
     },
-    onError: (e: unknown, { message }: ReactInput) => {
+    onError: (e: unknown, { message }: ReactInput): void => {
       p.patch(message.id, message.reactions);
       p.fail(e);
     },

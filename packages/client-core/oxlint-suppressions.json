@@ -50,11 +50,6 @@
       "count": 2
     }
   },
-  "src/messaging/calls/calls-ui.ts": {
-    "typescript/explicit-module-boundary-types": {
-      "count": 1
-    }
-  },
   "src/messaging/channels/teacher-pick.ts": {
     "complexity": {
       "count": 1
@@ -73,11 +68,6 @@
   "src/messaging/inbox/live-store/live-store.ts": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/messaging/inbox/reaction-mutation.ts": {
-    "typescript/explicit-module-boundary-types": {
-      "count": 4
     }
   },
   "src/messaging/inbox/thread-delta.test.ts": {
@@ -99,9 +89,6 @@
     },
     "max-depth": {
       "count": 1
-    },
-    "typescript/explicit-module-boundary-types": {
-      "count": 1
     }
   },
   "src/people/users/create-form.ts": {
@@ -117,9 +104,6 @@
   "src/people/users/errors.ts": {
     "ab/no-shape-checks": {
       "count": 2
-    },
-    "typescript/explicit-module-boundary-types": {
-      "count": 1
     }
   },
   "src/people/users/teacher-username.ts": {
@@ -132,9 +116,6 @@
   },
   "src/people/users/validation.ts": {
     "complexity": {
-      "count": 1
-    },
-    "typescript/explicit-module-boundary-types": {
       "count": 1
     }
   },

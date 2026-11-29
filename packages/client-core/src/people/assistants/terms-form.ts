@@ -68,7 +68,10 @@ export interface TermsRules {
  * The earliest start day each part accepts now: its saved day, or today for a part that is not set
  * yet.
  */
-export const termStartMins = ({ current, today }: TermsRules) => ({
+export const termStartMins = ({
+  current,
+  today,
+}: TermsRules): { salary: string; commission: string } => ({
   salary: earliestTermStart(current?.salary?.starts_on, today),
   commission: earliestTermStart(current?.commission?.starts_on, today),
 });

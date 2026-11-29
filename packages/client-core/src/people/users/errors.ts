@@ -8,13 +8,20 @@ export interface UserErrorText {
 }
 
 function codeOf(error: unknown): string | null {
-  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null) return null;
+  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null)
+    return null;
   const code: unknown = Reflect.get(error.body, 'code');
   return typeof code === 'string' ? code : null;
 }
 
+interface UserErrors {
+  userErrorText: (error: unknown) => string;
+  historyReferences: (error: unknown) => UserReference[] | null;
+  tableLabel: (table: string) => string;
+}
+
 /** The API's `code` → the app's words (read on every call, so a language switch applies). */
-export function userErrors(text: () => UserErrorText) {
+export function userErrors(text: () => UserErrorText): UserErrors {
   /** The message of an API error by its `code`; the generic one for anything unknown. */
   function userErrorText(error: unknown): string {
     const code = codeOf(error);
@@ -24,7 +31,10 @@ export function userErrors(text: () => UserErrorText) {
   /** The tables holding rows of a user (409 users_has_history), or null for any other error. */
   function historyReferences(error: unknown): UserReference[] | null {
     if (!(error instanceof ApiError) || codeOf(error) !== 'users_has_history') return null;
-    const refs: unknown = typeof error.body === 'object' && error.body !== null ? Reflect.get(error.body, 'references') : null;
+    const refs: unknown =
+      typeof error.body === 'object' && error.body !== null
+        ? Reflect.get(error.body, 'references')
+        : null;
     return Array.isArray(refs) ? (refs as UserReference[]) : [];
   }
 

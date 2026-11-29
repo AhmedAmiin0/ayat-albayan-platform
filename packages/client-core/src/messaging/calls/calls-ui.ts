@@ -38,7 +38,13 @@ export function ringWhile(
  * The call timer's clock for useSyncExternalStore: Date.now() re-read every second, and only while
  * someone listens (`subscribe`; a stopped timer passes `still`); the snapshot is the last tick.
  */
-export function secondClock() {
+interface SecondClock {
+  read: () => number;
+  still: () => () => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+export function secondClock(): SecondClock {
   let now = Date.now();
   return {
     read: (): number => now,

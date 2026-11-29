@@ -74,10 +74,15 @@ export interface BlobClient {
 export interface ApiClient {
   apiFetch<S extends z.ZodType>(path: string, init: SchemaInit<S>): Promise<z.output<S>>;
   apiFetch<T>(path: string, init?: RequestInit): Promise<T>;
-  apiSend<S extends z.ZodType>(
+  apiSend: ApiSend;
+}
+
+/** A standalone function, so the apps can export it as is. */
+export interface ApiSend {
+  <S extends z.ZodType>(
     method: SendMethod,
     path: string,
     options: SendOptions<S>,
   ): Promise<z.output<S>>;
-  apiSend<T = void>(method: SendMethod, path: string, body?: unknown): Promise<T>;
+  <T = void>(method: SendMethod, path: string, body?: unknown): Promise<T>;
 }

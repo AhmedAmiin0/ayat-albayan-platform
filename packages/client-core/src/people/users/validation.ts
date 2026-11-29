@@ -29,8 +29,17 @@ const fits = (v: string, min: number, max: number): boolean =>
   longEnough(v, min) && v.trim().length <= max;
 const okEmail = (v: string): boolean => EMAIL.test(v.trim()) && fits(v, 0, 254);
 
+interface UserChecks {
+  emailError: (v: string) => string | undefined;
+  nameError: (v: string) => string | undefined;
+  phoneError: (v: string) => string | undefined;
+  passwordError: (v: string, min?: number) => string | undefined;
+  createErrors: (f: CreateForm) => FormErrors;
+  editErrors: (f: EditForm) => FormErrors;
+}
+
 /** Messages are read on every call so they follow the app's current language. */
-export function userChecks(text: () => UserCheckText) {
+export function userChecks(text: () => UserCheckText): UserChecks {
   const V = () => text().validation;
   const emailError = (v: string): string | undefined => (okEmail(v) ? undefined : V().email);
   const nameError = (v: string): string | undefined => (fits(v, 2, 120) ? undefined : V().name);
@@ -39,7 +48,9 @@ export function userChecks(text: () => UserCheckText) {
   function phoneError(v: string): string | undefined {
     if (v.trim() === '') return undefined;
     const r = normalizePhone(v);
-    return r.ok ? undefined : text().phoneErrors[r.reason === 'empty' ? 'invalid_length' : r.reason];
+    return r.ok
+      ? undefined
+      : text().phoneErrors[r.reason === 'empty' ? 'invalid_length' : r.reason];
   }
 
   /** A typed password against the API's minimum (shared rule). */
@@ -47,7 +58,9 @@ export function userChecks(text: () => UserCheckText) {
     const problem = passwordProblem(v, min);
     if (!problem) return undefined;
     if (problem === 'blank') return V().passwordBlank;
-    return problem === 'too_short' ? V().passwordShort.replace('{n}', String(min)) : V().passwordLong;
+    return problem === 'too_short'
+      ? V().passwordShort.replace('{n}', String(min))
+      : V().passwordLong;
   }
 
   function linkErrors(f: CreateForm): FormErrors {
