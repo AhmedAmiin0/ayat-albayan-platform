@@ -1,0 +1,1 @@
+export { TabTail } from './TabTail';
