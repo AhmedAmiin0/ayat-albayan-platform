@@ -20,11 +20,6 @@
       "count": 1
     }
   },
-  "src/components/data-table/TableBox.test.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    }
-  },
   "src/components/data-table/client-sort.ts": {
     "ab/no-shape-checks": {
       "count": 1
