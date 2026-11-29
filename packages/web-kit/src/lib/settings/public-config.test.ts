@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { publicConfigQuery } from './public-config';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),

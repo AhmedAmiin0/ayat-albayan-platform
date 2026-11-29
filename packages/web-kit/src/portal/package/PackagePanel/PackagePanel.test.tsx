@@ -9,7 +9,7 @@ import { kid, packageView } from '@ab/web-kit/portal/portal.fixtures';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
