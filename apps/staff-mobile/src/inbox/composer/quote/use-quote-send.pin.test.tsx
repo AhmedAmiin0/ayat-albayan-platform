@@ -4,13 +4,16 @@ import { PHONE, sentText, uid } from '@/inbox/shared/thread-fixtures';
 import { clearChatMemory } from '@/inbox/thread/anchor';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { useQuoteSend } from './use-quote-sheet';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 // docs/44 BUG7: one id per chat is kept after no answer, across sheet reopen, until answered.
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((method, path, body) => mockApiSend(method, path, body)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/inbox/thread/hooks/inbox-sync', () => ({
   refreshInbox: jest.fn(async () => undefined),
