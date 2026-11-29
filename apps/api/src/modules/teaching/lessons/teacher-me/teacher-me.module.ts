@@ -5,7 +5,8 @@ import { TeacherCancelPush } from './teacher-cancel.push';
 import { TeacherCancelRepo } from './teacher-cancel.repo';
 import { TeacherConfirmRepo } from './teacher-confirm.repo';
 import { TeacherLessonController } from './teacher-lesson.controller';
-import { TeacherLessonDeps, TeacherLessonService } from './teacher-lesson.service';
+import { TeacherLessonService } from './teacher-lesson.service';
+import { TeacherLessonDeps } from './teacher-lesson.deps';
 import { TeacherMeController } from './teacher-me.controller';
 import { TeacherMeRepo } from './teacher-me.repo';
 

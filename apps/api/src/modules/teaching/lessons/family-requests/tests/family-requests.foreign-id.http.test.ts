@@ -5,7 +5,7 @@ import { messagingRoot } from '@/common/infra/test-root';
 import { FamilyRequestsModule } from '@/modules/teaching/lessons/family-requests/family-requests.module';
 import { bootWith, ROLE_SALES, ROLE_USERS } from '@/common/auth/auth.fakes';
 import { LESSON_ID, lessonRow, STUDENT_ID } from '@/modules/teaching/lessons/lessons.fakes';
-import { ProposalDecisionService } from '@/modules/teaching/lessons/proposals/lesson-proposals.service';
+import { ProposalDecisionService } from '@/modules/teaching/lessons/proposals/proposal-decision.service';
 import { LessonProposalRepo } from '@/modules/teaching/lessons/proposals/lesson-proposals.repo';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';

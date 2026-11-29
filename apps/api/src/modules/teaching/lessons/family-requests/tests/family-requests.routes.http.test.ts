@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { messagingRoot } from '@/common/infra/test-root';
 import { FamilyRequestsModule } from '@/modules/teaching/lessons/family-requests/family-requests.module';
 import { bootWith, ROLE_USERS } from '@/common/auth/auth.fakes';
-import { ProposalDecisionService } from '@/modules/teaching/lessons/proposals/lesson-proposals.service';
+import { ProposalDecisionService } from '@/modules/teaching/lessons/proposals/proposal-decision.service';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';
 
 const ID = '00000000-0000-4000-8000-0000000000f7';

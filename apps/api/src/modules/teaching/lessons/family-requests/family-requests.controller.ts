@@ -4,7 +4,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { ProposalDecisionService } from '@/modules/teaching/lessons/proposals/lesson-proposals.service';
+import { ProposalDecisionService } from '@/modules/teaching/lessons/proposals/proposal-decision.service';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';
 import { FamilyRequestAccess } from './family-request.access';
 import { familyRequests } from './family-request.mapper';

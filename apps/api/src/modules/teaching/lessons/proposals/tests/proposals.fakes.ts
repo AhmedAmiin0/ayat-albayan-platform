@@ -1,10 +1,8 @@
 import { vi } from 'vitest';
 import type { LessonAccess } from '@/modules/teaching/lessons/store/lesson-access';
 import type { LessonProposalRepo } from '@/modules/teaching/lessons/proposals/lesson-proposals.repo';
-import {
-  LessonProposeService,
-  ProposalDecisionService,
-} from '@/modules/teaching/lessons/proposals/lesson-proposals.service';
+import { LessonProposeService } from '@/modules/teaching/lessons/proposals/lesson-proposals.service';
+import { ProposalDecisionService } from '@/modules/teaching/lessons/proposals/proposal-decision.service';
 import { fakeStore, LESSON_ID, lessonRow } from '@/modules/teaching/lessons/lessons.fakes';
 import type { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/reschedule-one.service';
 import type { RequestDeclinePush } from '@/modules/teaching/lessons/proposals/request-decline.push';

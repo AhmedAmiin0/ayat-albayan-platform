@@ -3,7 +3,8 @@ import { LessonRescheduleModule } from '@/modules/teaching/lessons/reschedule';
 import { LessonStoreModule } from '@/modules/teaching/lessons/store';
 import { LessonProposalsController } from './lesson-proposals.controller';
 import { LessonProposalRepo } from './lesson-proposals.repo';
-import { LessonProposeService, ProposalDecisionService } from './lesson-proposals.service';
+import { LessonProposeService } from './lesson-proposals.service';
+import { ProposalDecisionService } from './proposal-decision.service';
 import { RequestDeclinePush } from './request-decline.push';
 
 @Module({
