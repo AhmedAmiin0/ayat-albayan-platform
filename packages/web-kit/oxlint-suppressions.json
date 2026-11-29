@@ -23,9 +23,6 @@
     "ab/no-untyped-api-calls": {
       "count": 1
     },
-    "typescript/no-deprecated": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 1
     },
@@ -35,11 +32,6 @@
   },
   "src/auth/reset/ResetFlow/ResetFlow.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/auth/sign-in/sign-in.ts": {
-    "typescript/no-deprecated": {
       "count": 1
     }
   },
@@ -74,9 +66,6 @@
   },
   "src/classroom/board/model/reducer/reducer.ts": {
     "complexity": {
-      "count": 1
-    },
-    "typescript/switch-exhaustiveness-check": {
       "count": 1
     }
   },
@@ -187,11 +176,6 @@
       "count": 1
     }
   },
-  "src/components/channel/ChannelThread/tests/live.test.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
   "src/components/ui/display/avatar.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -199,11 +183,6 @@
   },
   "src/components/ui/form/Field/Field.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/ui/form/SearchInput/SearchInput.test.tsx": {
-    "typescript/restrict-template-expressions": {
       "count": 1
     }
   },
@@ -272,21 +251,8 @@
       "count": 1
     }
   },
-  "src/lib/http/api/api.ts": {
-    "typescript/unbound-method": {
-      "count": 1
-    }
-  },
   "src/lib/http/api/tests/api.test.ts": {
     "typescript/no-base-to-string": {
-      "count": 1
-    }
-  },
-  "src/lib/http/env/env.ts": {
-    "typescript/no-unsafe-argument": {
-      "count": 6
-    },
-    "typescript/no-unsafe-assignment": {
       "count": 1
     }
   },
@@ -321,11 +287,6 @@
   },
   "src/push/web-push-session.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/push/web-push-support.test.ts": {
-    "no-empty-function": {
       "count": 1
     }
   },

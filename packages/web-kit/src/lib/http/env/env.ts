@@ -23,18 +23,27 @@ export function optionalOrigin(raw: string | undefined): string {
   return parsed.success ? new URL(parsed.data).origin : '';
 }
 
-/** The other app's origin, one per build (rule 12: the build env parsed, never trusted). */
-const otherApp = z
-  .object({ VITE_FAMILY_ORIGIN: z.string().optional(), VITE_STAFF_ORIGIN: z.string().optional() })
+const optional = z.string().optional();
+
+/** The build env, parsed (rule 12): never trusted. */
+const vite = z
+  .object({
+    VITE_SUPABASE_URL: optional,
+    VITE_SUPABASE_ANON_KEY: optional,
+    VITE_API_URL: optional,
+    VITE_INBOX_REFRESH_MS: optional,
+    VITE_FAMILY_ORIGIN: optional,
+    VITE_STAFF_ORIGIN: optional,
+  })
   .parse(import.meta.env);
 
 /** One override for every inbox interval (e2e: 1 s). */
-const REFRESH = import.meta.env.VITE_INBOX_REFRESH_MS;
+const REFRESH = vite.VITE_INBOX_REFRESH_MS;
 
 export const env = {
-  supabaseUrl: required('VITE_SUPABASE_URL', import.meta.env.VITE_SUPABASE_URL),
-  supabaseAnonKey: required('VITE_SUPABASE_ANON_KEY', import.meta.env.VITE_SUPABASE_ANON_KEY),
-  apiUrl: required('VITE_API_URL', import.meta.env.VITE_API_URL),
+  supabaseUrl: required('VITE_SUPABASE_URL', vite.VITE_SUPABASE_URL),
+  supabaseAnonKey: required('VITE_SUPABASE_ANON_KEY', vite.VITE_SUPABASE_ANON_KEY),
+  apiUrl: required('VITE_API_URL', vite.VITE_API_URL),
   /**
    * The open chat's delta poll (default 10 s); e2e sets 1 s so a status chip shows without a 10 s
    * wait.
@@ -45,7 +54,7 @@ export const env = {
   /** The open chat's full re-read (default 60 s; the e2e value when set). */
   threadFullRefreshMs: intervalMs(REFRESH, THREAD_FULL_MS),
   /** The staff build: the family web app (family.…), where families are sent once it is live. */
-  familyOrigin: optionalOrigin(otherApp.VITE_FAMILY_ORIGIN),
+  familyOrigin: optionalOrigin(vite.VITE_FAMILY_ORIGIN),
   /** The family build: the staff app (app.…), for a staff account's «wrongApp» link. */
-  staffOrigin: optionalOrigin(otherApp.VITE_STAFF_ORIGIN),
+  staffOrigin: optionalOrigin(vite.VITE_STAFF_ORIGIN),
 };

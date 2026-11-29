@@ -98,7 +98,7 @@ export async function signInWithCode(
  */
 async function finishSignIn(queryClient: QueryClient): Promise<SignInResult> {
   queryClient.removeQueries({ queryKey: meQuery.queryKey });
-  const me = await queryClient.fetchQuery(meQuery).catch((error: unknown) => {
+  const me = await queryClient.query(meQuery).catch((error: unknown) => {
     if (isAccountDisabled(error)) return 'disabled' as const;
     throw error;
   });

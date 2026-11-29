@@ -7,14 +7,23 @@ import { ChannelThread } from '@ab/web-kit/components/channel/ChannelThread/Chan
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  apiFetch,
+  apiSend,
+}));
 /** A fake Supabase Realtime channel: the test fires the join and an insert. */
 const rt = vi.hoisted(() => {
   const fired: { status?: (s: string) => void; insert?: () => void; filter?: unknown } = {};
   const ch = {
-    on: (_t: string, filter: unknown, cb: () => void) =>
-      Object.assign(fired, { filter, insert: cb }) && ch,
-    subscribe: (cb: (s: string) => void) => Object.assign(fired, { status: cb }) && ch,
+    on: (_t: string, filter: unknown, cb: () => void) => {
+      Object.assign(fired, { filter, insert: cb });
+      return ch;
+    },
+    subscribe: (cb: (s: string) => void) => {
+      Object.assign(fired, { status: cb });
+      return ch;
+    },
   };
   return { fired, channel: vi.fn(() => ch), removeChannel: vi.fn(async () => 'ok') };
 });

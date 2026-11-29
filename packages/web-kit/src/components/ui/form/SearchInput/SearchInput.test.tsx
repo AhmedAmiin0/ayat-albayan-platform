@@ -11,7 +11,9 @@ describe('SearchInput', () => {
     expect(glyph?.getAttribute('aria-hidden')).toBe('true');
     expect(glyph?.getAttribute('class')).toContain('start-3');
     expect(box.className).toContain('ps-10');
-    expect(`${glyph?.getAttribute('class')} ${box.className}`).not.toMatch(/\b(?:pl|pr|left|right)-/);
+    expect(`${glyph?.getAttribute('class') ?? ''} ${box.className}`).not.toMatch(
+      /\b(?:pl|pr|left|right)-/,
+    );
   });
 
   it('has the stock control height, the same as the Button beside it (no smaller override)', () => {
@@ -22,9 +24,17 @@ describe('SearchInput', () => {
     expect(cls).not.toContain('sm:min-h-9');
   });
 
-  it('forwards the ref and keeps the caller\'s classes on the input', () => {
+  it("forwards the ref and keeps the caller's classes on the input", () => {
     let el: HTMLInputElement | null = null;
-    render(<SearchInput aria-label="بحث" className="w-full" ref={(n) => { el = n; }} />);
+    render(
+      <SearchInput
+        aria-label="بحث"
+        className="w-full"
+        ref={(n) => {
+          el = n;
+        }}
+      />,
+    );
     expect(el).toBe(screen.getByRole('searchbox'));
     expect(screen.getByRole('searchbox').className).toContain('w-full');
   });

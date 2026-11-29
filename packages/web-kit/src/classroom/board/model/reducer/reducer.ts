@@ -1,6 +1,12 @@
 import type { JoinRole } from '@ab/shared';
 import type { BoardMessage } from '@ab/web-kit/classroom/board/model/messages';
-import { canAllowStudents, canDraw, canManageBoard, type BoardState, type Stroke } from '@ab/web-kit/classroom/board/model/model';
+import {
+  canAllowStudents,
+  canDraw,
+  canManageBoard,
+  type BoardState,
+  type Stroke,
+} from '@ab/web-kit/classroom/board/model/model';
 
 /**
  * A message and who sent it (the local person for their own actions). Roles come from the token.
@@ -77,7 +83,7 @@ export function boardReducer(state: BoardState, { msg, from }: BoardInput): Boar
       return canManageBoard(from.role) ? allowOne(state, msg) : state;
     case 'sync':
       return sync(state, { msg, from });
-    default:
+    case 'sync-request':
       return state;
   }
 }

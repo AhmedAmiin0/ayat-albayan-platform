@@ -63,10 +63,12 @@ export async function requireRole(
   role: UserRole | readonly UserRole[],
   back?: string,
 ): Promise<Me> {
-  const me = await queryClient.ensureQueryData(meQuery).catch((error: unknown) => {
-    if (isAccountDisabled(error)) throw redirect({ to: '/login' });
-    throw error;
-  });
+  const me = await queryClient
+    .query({ ...meQuery, staleTime: 'static' })
+    .catch((error: unknown) => {
+      if (isAccountDisabled(error)) throw redirect({ to: '/login' });
+      throw error;
+    });
   const allowed: readonly UserRole[] = typeof role === 'string' ? [role] : role;
   const search = me ? {} : returnSearchOf(back);
   if (!me?.role || !allowed.includes(me.role)) throw redirect({ to: '/login', search });
