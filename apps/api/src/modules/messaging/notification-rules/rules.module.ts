@@ -23,8 +23,8 @@ import { RulesWriter } from './store/rules.writer';
  * The notification rules (docs/23 §2c, phase 4; contract docs/23b). Global: every producer injects
  * NotificationPolicy (backed by DbRulesReader through the RulesReader port); CommunicationsService
  * injects RulesParity; the settings controller reaches the rules through SettingsRulesPort.
- * SendGate and LineHealthStore come from the global WhatsappModule; settings, DB and audit from the
- * global modules; ActivityWriter from ActivityModule.
+ * RulesGate and RulesLineHealth come from the global WhatsappModule; settings, DB and audit
+ * from the global modules; ActivityWriter from ActivityModule.
  */
 @Global()
 @Module({

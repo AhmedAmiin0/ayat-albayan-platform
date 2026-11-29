@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { integrationItems } from './integrations.fixture';
 import { t } from '@ab/web-kit';
-import { changesOf, draftOf, enumEmptyLabel, integrationsMatch, invalidKeys } from './integrations-form';
+import {
+  changesOf,
+  draftOf,
+  emptiesAllowList,
+  enumEmptyLabel,
+  integrationsMatch,
+  invalidKeys,
+} from './integrations-form';
 
 describe('integrations form logic', () => {
   it('the draft holds plain keys only, prefilled with the value in use', () => {
@@ -34,5 +41,13 @@ describe('integrations form logic', () => {
     expect(enumEmptyLabel({ source: 'unset', value: null }, 'meta')).toBe(s.enumDefault.replace('{value}', s.options.meta));
     expect(enumEmptyLabel({ source: 'db', value: 'kapso' }, 'meta')).toBe(s.enumServerOrDefault.replace('{value}', s.options.meta));
     expect(enumEmptyLabel({ source: 'env', value: 'meta' }, 'meta')).not.toBe(s.enumDefault.replace('{value}', s.options.meta));
+  });
+});
+
+describe('emptiesAllowList', () => {
+  it('is true only when the save clears the allow-list', () => {
+    expect(emptiesAllowList({ WA_ALLOWED_RECIPIENTS: null })).toBe(true);
+    expect(emptiesAllowList({ WA_ALLOWED_RECIPIENTS: 'listed' })).toBe(false);
+    expect(emptiesAllowList({})).toBe(false);
   });
 });

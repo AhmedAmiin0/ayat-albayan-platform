@@ -4,6 +4,7 @@ import { HttpException } from '@nestjs/common';
 import { z } from 'zod';
 import { forbidden } from '@/common/http/errors';
 import type { SalesOwnership } from '@/modules/sales/sales';
+import { isLeadBooking } from '@/modules/teaching/booking/core/request';
 
 const all = (ids: readonly string[], allowed: readonly string[]): boolean =>
   ids.every((id) => allowed.includes(id));
@@ -68,7 +69,7 @@ export function assertBookingScope(
  * complexity cap (10).
  */
 function assertCourse(req: BookingRequest, own: BookingOwnership, grant: CourseGrant): void {
-  if (!('studentIds' in req) || req.studentIds.length !== 1 || req.leadId)
+  if (isLeadBooking(req) || req.studentIds.length !== 1 || req.leadId)
     throw forbidden('course_one_student');
   assertOwnStudents(req.studentIds, grant === 'any' ? null : own);
 }
@@ -76,7 +77,7 @@ function assertCourse(req: BookingRequest, own: BookingOwnership, grant: CourseG
 // Split from assertBookingScope to stay under the complexity cap (10).
 function assertOwned(req: BookingRequest, own: SalesOwnership): void {
   if (req.leadId && !own.leadIds.includes(req.leadId)) throw forbidden('not_your_lead');
-  if ('studentIds' in req) {
+  if (!isLeadBooking(req)) {
     if (!all(req.studentIds, own.studentIds)) throw forbidden('not_your_student');
     return;
   }

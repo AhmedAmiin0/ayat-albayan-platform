@@ -12,14 +12,9 @@ export { BusyRepo } from './conflicts/busy.repo';
 export { type CheckInput, ConflictChecker } from './conflicts/conflict-checker';
 export { type LinkSources, resolveMeetingLink } from './meeting-link';
 export { OccurrenceGenerator } from './occurrences/occurrence-generator';
-export {
-  type GeneratedLesson,
-  type GenerateInput,
-  LessonWriter,
-  type OccurrenceRow,
-} from './occurrences/lesson-writer';
+export { type GeneratedLesson, LessonWriter } from './occurrences/lesson-writer.repo';
 export { IN_CHUNK, MAX_ROWS, readAll, readChunked } from '@/common/db/read-all';
-export { callRpc, rpcError } from './rpc';
+export { callRpc, rpcError } from './rpc.repo';
 export { RuleExtendService } from './rules/rule-extend.service';
 export { type ProjectionQuery, RuleProjectionRepo } from './rules/rule-projection.repo';
 export {

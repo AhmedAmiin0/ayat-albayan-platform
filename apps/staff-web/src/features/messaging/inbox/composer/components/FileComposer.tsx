@@ -1,6 +1,6 @@
 import { WA_CAPTION_MAX } from '@ab/shared';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Icon, IconButton, controlClass, t, cn } from '@ab/web-kit';
 import { errorCode } from '@/features/teaching/schedule';
 import { sizeText } from '@/features/people/students';
@@ -10,6 +10,7 @@ import { ReplyStrip } from './ReplyStrip';
 import { sendErrorCode, sendErrorCodeText } from '@/features/messaging/inbox/composer/lib/send-error';
 import { sendStart, settleOwnSend } from '@/features/messaging/inbox/composer/lib/send-start';
 import { useReplyTarget } from '@/features/messaging/inbox/composer/lib/use-reply-target';
+import { useObjectUrl } from '@/features/messaging/inbox/composer/lib/use-object-url';
 import { rereadSentChat, showAnswer } from '@/features/messaging/inbox/api/send-cache';
 
 interface FileSend {
@@ -35,13 +36,7 @@ const fileErrorText = (e: unknown): string =>
 
 /** An image's thumbnail (an object URL, revoked on unmount) or the PDF's name and size. */
 function Chip({ file }: { file: File }) {
-  const url = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
-  useEffect(
-    () => () => {
-      if (url) URL.revokeObjectURL(url);
-    },
-    [url],
-  );
+  const url = useObjectUrl(file);
   if (url) return <img src={url} alt={file.name} className="h-11 w-auto max-w-24 rounded-md border border-rule object-cover" />;
   return (
     <span className="flex min-w-0 items-center gap-1.5 rounded-md border border-rule bg-sunk px-2 py-1 text-xs text-ink-2">

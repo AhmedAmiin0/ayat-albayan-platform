@@ -32,3 +32,5 @@ export { SalesMeetings } from './live/SalesMeetings';
 export { SalesLive } from './live/SalesLive';
 export { SalesStudents } from './students/SalesStudents';
 export { registerRedirect } from './registration/register-redirect';
+export { SALES_NAV_ITEMS, SalesNav } from './SalesNav';
+export { useSalesUnread } from './use-sales-unread';

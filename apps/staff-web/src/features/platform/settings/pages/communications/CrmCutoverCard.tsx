@@ -6,14 +6,24 @@ import { useGateSwitch } from '@/features/messaging/messaging';
 const h = t.communicationsHub;
 
 /** The question before the change: marking it moved hides the warning, unmarking brings it back. */
-const ask = (done: boolean) =>
-  done
-    ? { title: h.crmUnmarkTitle, description: h.crmUnmarkConfirm, yes: h.crmUnmarkYes }
-    : { title: h.crmMarkTitle, description: h.crmMarkConfirm, yes: h.crmMarkYes };
+const DONE = {
+  ask: { title: h.crmUnmarkTitle, description: h.crmUnmarkConfirm, yes: h.crmUnmarkYes },
+  chip: { tone: 'ok', glyph: 'fill', label: h.crmDoneState },
+  variant: 'ghost',
+  action: h.crmUnmark,
+} as const;
+
+const PENDING = {
+  ask: { title: h.crmMarkTitle, description: h.crmMarkConfirm, yes: h.crmMarkYes },
+  chip: { tone: 'act', glyph: 'hollow', label: h.crmPendingState },
+  variant: 'secondary',
+  action: h.crmMark,
+} as const;
 
 /** Asks first both ways with cancel focused (docs/09 step 3, docs/26b §6a 1.2-1.3). */
 export function CrmCutoverCard({ settings }: { settings: AcademySettings }) {
   const done = settings.crm_cutover_done;
+  const look = done ? DONE : PENDING;
   const [asking, setAsking] = useState(false);
   const save = useGateSwitch({ onSaved: () => setAsking(false) });
   return (
@@ -23,27 +33,23 @@ export function CrmCutoverCard({ settings }: { settings: AcademySettings }) {
       </h2>
       {/* The chip changes after a save: polite, no role=status (the page's toast has it). */}
       <div aria-live="polite" data-testid="crm-state">
-        <StatusChip
-          tone={done ? 'ok' : 'act'}
-          glyph={done ? 'fill' : 'hollow'}
-          label={done ? h.crmDoneState : h.crmPendingState}
-        />
+        <StatusChip {...look.chip} />
       </div>
       <Button
         size="sm"
-        variant={done ? 'ghost' : 'secondary'}
+        variant={look.variant}
         disabled={save.isPending}
         onClick={() => {
           save.reset(); // an earlier failure must not greet the new question
           setAsking(true);
         }}
       >
-        {done ? h.crmUnmark : h.crmMark}
+        {look.action}
       </Button>
       {save.isError && !asking && <FormAlert>{t.common.error}</FormAlert>}
       {asking && (
         <ConfirmSwitchDialog
-          {...ask(done)}
+          {...look.ask}
           onYes={() => save.mutate({ cutover: !done })}
           onClose={() => setAsking(false)}
           pending={save.isPending}

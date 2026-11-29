@@ -1,4 +1,4 @@
-import type { TemplateKey } from '@ab/shared';
+import { REMINDER_KEYS, type TemplateKey } from '@ab/shared';
 import type { PushKind } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
@@ -9,24 +9,16 @@ import type { QueuedMessage } from './queued-row';
 import type { RoomCandidate } from './plan/reminders.links';
 import { REMINDER_LESSON_STATUSES } from './plan/reminders.plan';
 import type { ReminderLesson, StudentLink } from './plan/reminders.plan.types';
-import { roomLinkRows } from './plan/reminders.room';
+import { roomLinkRows } from './plan/reminders.room.repo';
 
 const LESSON_SELECT =
   'id, starts_at, ends_at, status, meeting_link, teacher:teachers(id, display_name_ar, phone_e164, tz, meeting_mode, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students(student:students(id, name, code, guardian:guardians(id, phone_e164, tz)))' as const;
 
+/** Rows of a cancelled lesson for these keys are dropped, manual join links included. */
+export { REMINDER_KEYS };
+
 const linkedStudents = (links: readonly StudentLink[]): ReminderLesson['students'] =>
   links.flatMap((ls) => (ls.student ? [ls.student] : []));
-
-/** Rows of a cancelled lesson for these keys are dropped, manual join links included. */
-export const REMINDER_KEYS = [
-  'lesson_reminder',
-  'lesson_reminder_meet',
-  'lesson_reminder_plain',
-  'lesson_reminder_24h',
-  'teacher_lesson_reminder',
-  'teacher_lesson_reminder_meet',
-  'lesson_join_link',
-] as const satisfies readonly TemplateKey[];
 
 /** Registry keys among `keys` that Meta approved (message_templates.status). */
 export async function approvedTemplates(
@@ -88,7 +80,7 @@ export class RemindersRepo {
 
   /**
    * lesson_join_link rows for the candidates not queued yet, each token saved first
-   * (reminders.room.ts).
+   * (reminders.room.repo.ts).
    */
   roomLinks(candidates: readonly RoomCandidate[], now: Date): Promise<QueuedMessage[]> {
     return roomLinkRows(this.db, candidates, now);

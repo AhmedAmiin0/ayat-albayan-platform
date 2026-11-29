@@ -9,6 +9,7 @@ import { missedLesson } from '@/modules/teaching/booking/core/makeup/booking.mak
 import { BookingRepo } from './booking.repo';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { httpError } from '@/common/http/errors';
+import { isLeadBooking } from './request';
 
 /** Who is booked: existing rows (conflict-checked) and, on the lead path, the student to create. */
 export type Resolved = Pick<BookingPayload, 'student_ids' | 'new_guardian' | 'new_student'> & {
@@ -63,7 +64,7 @@ export class BookingParties {
    */
   async missed(req: BookingRequest): Promise<string> {
     const lessonId = req.makeupOfLessonId;
-    const studentId = 'studentIds' in req ? req.studentIds[0] : undefined;
+    const studentId = isLeadBooking(req) ? undefined : req.studentIds[0];
     if (!lessonId || !studentId) throw httpError(HttpStatus.BAD_REQUEST, 'makeup_student');
     const { makeup_window_days: windowDays } = await this.settings.read();
     return missedLesson(this.queries, { lessonId, studentId, now: new Date(), windowDays });
@@ -76,7 +77,7 @@ export class BookingParties {
    * qualification fills what the client left empty (withLeadFacts).
    */
   async resolve(req: BookingRequest, lead: LeadFacts | null = null): Promise<Resolved> {
-    if ('studentIds' in req) return this.existing(req.studentIds);
+    if (!isLeadBooking(req)) return this.existing(req.studentIds);
     const { guardian, newStudent } = withLeadFacts(req, lead);
     const existing = await this.queries.guardianByPhone(guardian.phone_e164);
     if (!req.force) assertNoDuplicate(newStudent.name, existing);

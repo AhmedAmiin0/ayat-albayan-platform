@@ -4,7 +4,7 @@ import { fakeDb } from '@/common/db/testing/fake-db';
 import type { Db } from '@/common/db/db.module';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
-import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change.writer';
+import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change-writer.repo';
 import type { CourseChangeNotices } from '@/modules/teaching/booking/course-change/notices/course-change.notices';
 
 const DUPLICATE = { status: 409, body: { message: 'duplicate' } };

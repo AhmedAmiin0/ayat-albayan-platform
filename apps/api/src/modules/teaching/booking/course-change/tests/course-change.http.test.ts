@@ -12,7 +12,7 @@ import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflic
 import { BODY, CLASH, RULE_A, RULE_B, S1, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/course-change.fakes';
 import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-lesson.repo';
 import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
-import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change.writer';
+import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change-writer.repo';
 
 const A = 'a1000000-0000-4000-8000-00000000000a';
 const C = 'c1000000-0000-4000-8000-00000000000c';

@@ -21,6 +21,7 @@ import { movedFrom, movedTrial } from './trial-date.moved';
 import { TrialDateRepo } from './trial-date.repo';
 import { assertCanPick, targetOf, trialStudentId, type TrialTarget } from './trial-date.target';
 import { httpError } from '@/common/http/errors';
+import { isLeadBooking } from '@/modules/teaching/booking/core/request';
 
 /** R-SCH-06/07, R-STU-05: one transaction; a replay returns the first pick. */
 @Injectable()
@@ -138,7 +139,7 @@ function asBooking(r: TrialDateResult, o: Alerted): BookingResult {
     starts_at: l.starts_at,
     ends_at: l.ends_at,
   }));
-  const studentIds = 'studentIds' in o.req ? o.req.studentIds : [];
+  const studentIds = isLeadBooking(o.req) ? [] : o.req.studentIds;
   const none = { guardian_ids: [], message_ids: [], invoice_id: null };
   return { rule_id: r.lesson_id, student_ids: studentIds, lessons, ...none };
 }

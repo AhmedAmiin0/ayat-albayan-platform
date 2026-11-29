@@ -1,17 +1,11 @@
 import type { LineCheckView, LineHealthView } from '@ab/shared';
 import { isWaLine } from '@ab/catalog';
-import { normalizePhone } from '@ab/core';
+import { displayE164 } from '@ab/core';
 import { Injectable, Logger } from '@nestjs/common';
 import { lineNumbers, loadEnv } from '@/config/env/env';
 import { LineHealthRepo } from './line-health.repo';
 
-/** Meta's display number («+966 55 123 4567», sometimes without the +) as E.164, or null. */
-export function displayE164(display: string | null): string | null {
-  if (!display) return null;
-  const digits = display.replace(/[^0-9]/g, '');
-  const result = normalizePhone(`+${digits}`);
-  return result.ok ? result.e164 : null;
-}
+export { displayE164 };
 
 /**
  * The rows worth keeping from a check: a configured line whose phone call answered with a number.

@@ -47,44 +47,9 @@
       "count": 2
     }
   },
-  "src/assistants/commission/CommissionFacts.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/assistants/commission/CommissionItem.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/assistants/commission/CommissionLedger.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/assistants/commission/CurrencyTotalsLine.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/assistants/commission/MonthFilter.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/assistants/list/AssistantItem.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/assistants/list/AssistantsList.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/assistants/screens/AssistantDetailScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/assistants/statements/components/GenerateBar.tsx": {
@@ -94,13 +59,10 @@
   },
   "src/assistants/statements/components/PayStatementForm.tsx": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/assistants/statements/components/StatementActionBar.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     },
@@ -108,19 +70,9 @@
       "count": 1
     }
   },
-  "src/assistants/statements/components/StatementItem.tsx": {
-    "ab/module-boundaries": {
-      "count": 4
-    }
-  },
-  "src/assistants/statements/components/StatementTotals.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/assistants/statements/components/StatementsPanel.tsx": {
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     },
     "stylistic/max-len": {
       "count": 2
@@ -139,11 +91,6 @@
   "src/assistants/terms/TermsEditor.tsx": {
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/assistants/terms/TermsView.tsx": {
-    "ab/module-boundaries": {
-      "count": 4
     }
   },
   "src/assistants/terms/terms-form/terms-form.ts": {

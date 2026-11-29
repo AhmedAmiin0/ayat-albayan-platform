@@ -20,7 +20,7 @@ async function expectOrder(scope: Locator, titles: string[]): Promise<void> {
 }
 
 const optionTexts = (select: Locator) => select.locator('option').allInnerTexts();
-const radioNames = (scope: Locator) => scope.getByRole('radio').evaluateAll((els) => els.map((e) => e.closest('label')?.textContent?.trim()));
+const radioNames = (scope: Locator) => scope.getByRole('radio').evaluateAll((els) => els.map((e) => e.closest('label')?.textContent.trim()));
 
 test.describe('forms parity (owner’s three Google Forms)', () => {
   test('1 · «إضافة طالب»: name, WhatsApp, age, gender, teacher, source', async ({ asRole }) => {
@@ -54,7 +54,7 @@ test.describe('forms parity (owner’s three Google Forms)', () => {
     // Booking kind goes beyond the form: trial, subscription or makeup; trial left packages.
     const kinds = admin.getByRole('group', { name: ar.booking.kind.label });
     await expect(kinds).toBeVisible();
-    expect(await kinds.getByRole('radio').evaluateAll((els) => els.map((e) => e.closest('label')?.textContent?.trim()))).toEqual([
+    expect(await kinds.getByRole('radio').evaluateAll((els) => els.map((e) => e.closest('label')?.textContent.trim()))).toEqual([
       ar.booking.kind.trial,
       ar.booking.kind.package,
       ar.booking.kind.makeup,
@@ -70,7 +70,7 @@ test.describe('forms parity (owner’s three Google Forms)', () => {
     const pkg = admin.getByRole('group', { name: 'الباقة المطلوبة' });
     await expect(pkg.locator('legend')).toHaveText(/الباقة المطلوبة\s*\*/);
     // The first span of each option is its name; the price follows in the next one.
-    expect(await pkg.locator('label').evaluateAll((els) => els.map((e) => e.querySelector('span')?.textContent?.trim()))).toEqual([
+    expect(await pkg.locator('label').evaluateAll((els) => els.map((e) => e.querySelector('span')?.textContent.trim()))).toEqual([
       '4 حلقات في الشهر',
       '8 حلقات',
       '12 حلقة',

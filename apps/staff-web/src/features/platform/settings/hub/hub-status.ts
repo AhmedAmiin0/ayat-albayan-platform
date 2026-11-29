@@ -9,6 +9,7 @@ import {
 } from '@ab/settings';
 import { accountStyle, fill } from '@/features/platform/google-sync';
 import { t } from '@ab/web-kit';
+import { z } from 'zod';
 
 // docs/26b §1.
 
@@ -21,15 +22,29 @@ export interface HubChip {
   label: string;
 }
 
+const keyed = z.union([
+  z
+    .array(z.unknown())
+    .transform((list) => ({ list: true, entries: Object.fromEntries(list.entries()) })),
+  z.record(z.string(), z.unknown()).transform((entries) => ({ list: false, entries })),
+]);
+
 /** Same value? Objects compared key by key (the API may order an object's keys differently). */
 export function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  const ra = a as Record<string, unknown>;
-  const rb = b as Record<string, unknown>;
-  const keys = new Set([...Object.keys(ra), ...Object.keys(rb)]);
-  return [...keys].every((k) => sameValue(ra[k], rb[k]));
+  const ka = keyed.safeParse(a);
+  const kb = keyed.safeParse(b);
+  return (
+    ka.success &&
+    kb.success &&
+    ka.data.list === kb.data.list &&
+    sameEntries(ka.data.entries, kb.data.entries)
+  );
+}
+
+function sameEntries(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].every((k) => sameValue(a[k], b[k]));
 }
 
 const PUBLIC: ReadonlySet<string> = new Set(PUBLIC_SETTING_KEYS);
@@ -47,7 +62,12 @@ export function valuesSummary(settings: AcademySettings): string {
 }
 
 /** docs/26b §1. */
-export const HUB_SERVICES = ['livekit', 'expo', 'web_push', 'fx'] as const satisfies readonly IntegrationGroup[];
+export const HUB_SERVICES = [
+  'livekit',
+  'expo',
+  'web_push',
+  'fx',
+] as const satisfies readonly IntegrationGroup[];
 
 /** Set up = every secret of the service is set (a service without a secret: every key). */
 function serviceSet(items: readonly IntegrationConfigItem[], group: IntegrationGroup): boolean {
@@ -64,22 +84,33 @@ export function integrationChips(items: readonly IntegrationConfigItem[]): HubCh
   if (ok > 0) chips.push({ tone: 'ok', glyph: 'fill', label: counted(H.servicesOk, ok) });
   const [only] = missing;
   if (missing.length === 1 && only) {
-    chips.push({ tone: 'neutral', glyph: 'hollow', label: fill(H.serviceUnset, { name: t.integrations.groups[only] }) });
+    chips.push({
+      tone: 'neutral',
+      glyph: 'hollow',
+      label: fill(H.serviceUnset, { name: t.integrations.groups[only] }),
+    });
   } else if (missing.length > 1) {
-    chips.push({ tone: 'neutral', glyph: 'hollow', label: counted(H.servicesUnset, missing.length) });
+    chips.push({
+      tone: 'neutral',
+      glyph: 'hollow',
+      label: counted(H.servicesUnset, missing.length),
+    });
   }
   return chips;
 }
 
 export function googleChips(status: GoogleStatusView): HubChip[] {
-  if (!status.configured) return [{ tone: 'neutral', glyph: 'hollow', label: H.googleNotConfigured }];
+  if (!status.configured)
+    return [{ tone: 'neutral', glyph: 'hollow', label: H.googleNotConfigured }];
   const account = status.connection.status;
   const chips: HubChip[] = [
     { ...accountStyle[account], label: t.googleSync.connection.status[account] },
   ];
   const sw = t.googleSync.switches;
-  if (!status.settings.enabled) chips.push({ tone: 'neutral', glyph: 'struck', label: H.googleOff });
-  else if (status.settings.mode === 'live') chips.push({ tone: 'ok', glyph: 'fill', label: sw.live });
+  if (!status.settings.enabled)
+    chips.push({ tone: 'neutral', glyph: 'struck', label: H.googleOff });
+  else if (status.settings.mode === 'live')
+    chips.push({ tone: 'ok', glyph: 'fill', label: sw.live });
   else chips.push({ tone: 'neutral', glyph: 'half', label: H.googleDryRun });
   return chips;
 }

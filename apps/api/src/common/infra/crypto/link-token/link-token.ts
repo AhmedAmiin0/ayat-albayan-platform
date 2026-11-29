@@ -1,0 +1,15 @@
+import { createHash, randomBytes } from 'node:crypto';
+
+// The family's one-lesson guest link: a random 192-bit token (32 chars, it rides in the WhatsApp
+// URL button), of which only the sha256 is stored (lesson_join_links.token_hash), so a database
+// leak holds no usable link and a row can be revoked.
+
+const TOKEN_RE = /^[A-Za-z0-9_-]{32}$/;
+
+export const newLinkToken = (): string => randomBytes(24).toString('base64url');
+
+/** False for anything that cannot be one of ours: no database call is made for it. */
+export const looksLikeLinkToken = (token: string): boolean => TOKEN_RE.test(token);
+
+export const hashLinkToken = (token: string): string =>
+  createHash('sha256').update(token).digest('hex');

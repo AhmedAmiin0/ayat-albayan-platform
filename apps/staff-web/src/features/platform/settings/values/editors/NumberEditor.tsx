@@ -1,11 +1,11 @@
 import { SETTING_FIELD_OF, settingDef } from '@ab/settings';
 import { settingText } from '@/components/settings/search/setting-text';
 import { Input, cn } from '@ab/web-kit';
-import { flag, onKey, str } from '@/features/platform/settings/registry-form/settings-form';
-import { boundsText } from '@/features/platform/settings/values/lib/value-format';
+import { onKey, str } from '@/features/platform/settings/registry-form/settings-form';
 import { unitWord } from '@/features/platform/settings/values/lib/value-units';
 import { useValues } from '@/features/platform/settings/values/values-context';
-import { denseClass, describedBy, type EditorProps } from './editor-props';
+import { editorAria, numberSwitch, typedAmount } from './editor-input';
+import { denseClass, type EditorProps } from './editor-props';
 import { ValueSwitch } from './ValueSwitch';
 
 // The browser's arrows cover the digits of a narrow box: hidden (the keyboard still steps).
@@ -24,10 +24,8 @@ export function NumberEditor({ settingKey, ids, sheet }: EditorProps) {
   const form = api.drafts.form(settingKey);
   const saving = api.status(settingKey).state === 'saving';
   const error = api.error(settingKey);
-  const nullable = def.type === 'int' && def.nullable === true;
-  const on = !nullable || flag(form, onKey(field));
-  const typed = str(form, field).trim();
-  const unit = unitWord(settingKey, def.type === 'int' && typed !== '' ? Number(typed) : undefined);
+  const { nullable, on } = numberSwitch(def, form, field);
+  const unit = unitWord(settingKey, typedAmount(def, form, field));
   const words = settingText(settingKey);
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -48,8 +46,7 @@ export function NumberEditor({ settingKey, ids, sheet }: EditorProps) {
           min={def.min}
           max={def.max}
           aria-labelledby={ids.label}
-          aria-describedby={describedBy(boundsText(settingKey) && ids.bounds, error && ids.error)}
-          aria-invalid={error ? true : undefined}
+          {...editorAria({ settingKey, ids, error })}
           disabled={saving || !on}
           value={str(form, field)}
           onChange={(e) => api.drafts.edit(settingKey, { [field]: e.target.value })}

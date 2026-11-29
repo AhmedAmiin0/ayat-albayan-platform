@@ -13,7 +13,7 @@ export { graphHttp, graphSend } from './drivers/meta/graph';
 export { DEFAULT_TIMEOUT_MS } from './whatsapp.client';
 export { SendGate } from './gate/send-gate';
 export { WaError } from './whatsapp.types';
-export { currentRows, displayE164, healthRows, LineHealthStore } from './lines/line-health.store';
+export { currentRows, healthRows, LineHealthStore } from './lines/line-health.store';
 export {
   type CachedMedia,
   InboundMediaRepo,

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { Env } from '@/config/env/env';
 import type { MetaLineEnv } from './env.whatsapp';
 
@@ -12,6 +13,14 @@ const CHAT_KEYS = [
   'WA_CHAT_APP_ID',
 ] as const;
 
+const filled = z.string().min(1);
+const META_PARTS = z.object({
+  base: filled,
+  phoneNumberId: filled,
+  wabaId: filled,
+  accessToken: filled,
+});
+
 /**
  * The chat token: its own; under legacy only, WA_ACCESS_TOKEN when unset (the PR #142 item 15
  * rule).
@@ -22,12 +31,14 @@ const chatToken = (env: Env): string | undefined =>
     : (env.WA_CHAT_ACCESS_TOKEN ?? env.WA_ACCESS_TOKEN);
 
 export function chatEnv(env: Env, base: string | undefined): MetaLineEnv | null {
-  const phoneNumberId = env.WA_CHAT_PHONE_NUMBER_ID;
-  const wabaId = env.WA_CHAT_WABA_ID;
-  const accessToken = chatToken(env);
-  if (!base || !phoneNumberId || !wabaId || !accessToken) return null;
-  if (phoneNumberId === env.WA_PHONE_NUMBER_ID) return null;
-  const conn = { base, version: env.WA_API_VERSION, phoneNumberId, wabaId, accessToken };
+  const parts = META_PARTS.safeParse({
+    base,
+    phoneNumberId: env.WA_CHAT_PHONE_NUMBER_ID,
+    wabaId: env.WA_CHAT_WABA_ID,
+    accessToken: chatToken(env),
+  });
+  if (!parts.success || parts.data.phoneNumberId === env.WA_PHONE_NUMBER_ID) return null;
+  const conn = { version: env.WA_API_VERSION, ...parts.data };
   // Sample uploads belong to the app that owns the chat WABA's token (a document template on chat).
   return env.WA_CHAT_APP_ID ? { ...conn, appId: env.WA_CHAT_APP_ID } : conn;
 }

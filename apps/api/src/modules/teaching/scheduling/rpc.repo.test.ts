@@ -3,7 +3,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/common/db/db.module';
 import { errorCode } from '@/common/http/errors';
-import { callRpc, rpcError } from './rpc';
+import { callRpc, rpcError } from './rpc.repo';
 
 const pgError = (code: string, message: string): PostgrestError =>
   ({ code, message, details: '', hint: '', name: 'PostgrestError' }) as PostgrestError;

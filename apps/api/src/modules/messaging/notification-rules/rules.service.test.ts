@@ -8,7 +8,6 @@ import type {
 import { describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { AUTOMATIC_KEYS } from '@/modules/messaging/whatsapp/sender/send-stale';
-import type { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
 import { NotificationRulesSettings } from './notification-rules.settings';
 import { fakePolicy, type FakePolicyInput } from './policy/policy.fakes';
 import { RulesFacts } from './policy/rules.facts';
@@ -42,7 +41,7 @@ function service(opts: Setup = {}) {
   const gate = { state: vi.fn(async () => ({ open: reason === null, reason })) };
   const facts = new RulesFacts(
     readerOf(NotificationRulesSettings, settings),
-    gate as unknown as SendGate,
+    gate,
     queries as unknown as RulesRepo,
   );
   const rules: FakePolicyInput = {

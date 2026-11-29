@@ -20,3 +20,4 @@ export { invalidPhone, phoneParam, phoneText } from './threads/phone-param';
 export { type ThreadListFilter, ThreadsRepo } from './threads/threads.repo';
 export { ThreadMessagesRepo, ThreadReadsRepo } from './threads/store';
 export { recordSend } from './send/send-audit';
+export { refused } from './send/refusal';

@@ -1,6 +1,7 @@
 import { counted } from '@ab/core';
 import { Button, Cartouche, Icon, NuqtaGlyph, PageHead, t } from '@ab/web-kit';
 import { Tag } from './cells/NameCell';
+import { valuesHeadSummary } from './lib/values-summary';
 
 const v = t.settingsValues;
 
@@ -22,12 +23,7 @@ export function ValuesHead({
   onAdd,
   phone,
 }: ValuesHeadProps) {
-  const summary =
-    counts &&
-    v.summary
-      .replace('{total}', counted(v.count, counts.total))
-      .replace('{modified}', String(counts.modified))
-      .replace('{public}', String(counts.public));
+  const summary = valuesHeadSummary(counts);
   return (
     <>
       <PageHead className="mb-3">

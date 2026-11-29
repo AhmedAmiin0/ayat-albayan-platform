@@ -18,12 +18,19 @@ const ask = (on: boolean) =>
     ? { title: s.autoDisable, description: s.autoDisableConfirm, yes: s.autoDisableYes }
     : { title: s.autoEnable, description: s.autoEnableConfirm, yes: s.autoEnableYes };
 
+/** The switch's words and button look while it is on or off. */
+const viewOf = (on: boolean) =>
+  on
+    ? { label: s.autoOn, action: s.autoDisable, variant: 'danger-quiet' as const }
+    : { label: s.autoOff, action: s.autoEnable, variant: 'secondary' as const };
+
 /** OFF by default until the old Apps Script reminders stop (migration 162, docs/09 cut-over). */
 export function AutoMessagesSwitch({ settings }: { settings: AcademySettings }) {
   const on = settings.auto_messages_enabled;
   // On before the cut-over is ticked: families may also get the old Apps Script reminder.
   const risky = on && !settings.crm_cutover_done;
   const chip = chipOf(on, risky);
+  const view = viewOf(on);
   const [confirming, setConfirming] = useState(false);
   const save = useGateSwitch({ onSaved: () => setConfirming(false) });
 
@@ -31,17 +38,17 @@ export function AutoMessagesSwitch({ settings }: { settings: AcademySettings }) 
     <div className="grid gap-3 border-t border-rule pt-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold">{s.autoMessages}</span>
-        <StatusChip {...chip} label={on ? s.autoOn : s.autoOff} />
+        <StatusChip {...chip} label={view.label} />
         <Button
           size="sm"
-          variant={on ? 'danger-quiet' : 'secondary'}
+          variant={view.variant}
           disabled={save.isPending}
           onClick={() => {
             save.reset();
             setConfirming(true);
           }}
         >
-          {on ? s.autoDisable : s.autoEnable}
+          {view.action}
         </Button>
       </div>
       {risky && (

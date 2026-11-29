@@ -1,6 +1,6 @@
 import type { OutboundTemplate } from '@ab/shared';
 import type { Db } from '@/common/db/db.module';
-import { hashLinkToken, newLinkToken } from '@/modules/teaching/classroom/join/join-link.token';
+import { hashLinkToken, newLinkToken } from '@/common/infra/crypto/link-token';
 import { isUniqueViolation, maybe, pgError } from '@/common/db/errors';
 import { queuedRow, type QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import type { RoomCandidate } from './reminders.links';

@@ -6,8 +6,7 @@ import { AppShell } from '@/components/shell/layout/AppShell';
 import { CallProvider, useInboxRealtime } from '@/features/messaging/inbox';
 import { usePermissions, t } from '@ab/web-kit';
 import { PortalHome } from '@/features/people/portal';
-import { SALES_NAV_ITEMS, SalesNav } from '@/features/sales/sales/SalesNav';
-import { useSalesUnread } from '@/features/sales/sales/use-sales-unread';
+import { SALES_NAV_ITEMS, SalesNav, useSalesUnread } from '@/features/sales/sales';
 import { TEACHER_NAV_ITEMS, TeacherNav } from '@/features/teaching/teacher';
 import { NavSkeleton } from '@/components/shell/nav/NavSkeleton';
 import { useNavCounts } from '@/components/shell/nav/use-nav-counts';
@@ -17,8 +16,16 @@ import { useNavCounts } from '@/components/shell/nav/use-nav-counts';
 const ACCOUNT_TITLE = { to: '/account', label: t.account.title };
 
 /** The booking wizard opens from several pages, so it needs its own title. */
-const ADMIN_TITLES = [...ADMIN_NAV_ITEMS, { to: '/admin/book', label: t.booking.title }, ACCOUNT_TITLE];
-const TEACHER_TITLES = [...TEACHER_NAV_ITEMS, { to: '/teacher/report', label: t.reports.formTitle }, ACCOUNT_TITLE];
+const ADMIN_TITLES = [
+  ...ADMIN_NAV_ITEMS,
+  { to: '/admin/book', label: t.booking.title },
+  ACCOUNT_TITLE,
+];
+const TEACHER_TITLES = [
+  ...TEACHER_NAV_ITEMS,
+  { to: '/teacher/report', label: t.reports.formTitle },
+  ACCOUNT_TITLE,
+];
 const SALES_TITLES = [...SALES_NAV_ITEMS, ACCOUNT_TITLE];
 
 /** One permission-filtered nav for sidebar and sheet; a skeleton until /auth/me (docs/27 E2). */
@@ -40,7 +47,12 @@ export function TeacherShell() {
   const nav = loaded ? <TeacherNav can={can} /> : <NavSkeleton layout="row" />;
   return (
     <CallProvider showsPhone={false}>
-      <AppShell title={t.teacher.dashboardTitle} home="/teacher" titles={TEACHER_TITLES} topNav={nav} />
+      <AppShell
+        title={t.teacher.dashboardTitle}
+        home="/teacher"
+        titles={TEACHER_TITLES}
+        topNav={nav}
+      />
     </CallProvider>
   );
 }
@@ -53,19 +65,34 @@ export function SalesShell() {
   const nav = loaded ? <SalesNav can={can} unread={unread} /> : <NavSkeleton layout="row" />;
   return (
     <CallProvider>
-      <AppShell title={t.assistantPortal.title} home="/sales" titles={SALES_TITLES} topNav={nav} wide />
+      <AppShell
+        title={t.assistantPortal.title}
+        home="/sales"
+        titles={SALES_TITLES}
+        topNav={nav}
+        wide
+      />
     </CallProvider>
   );
 }
 
 /** A teaching assistant's own page (no nav: one list). */
 export function AssistantShell() {
-  return <AppShell title={t.classroom.assistants.homeTitle} home="/assistant" titles={[ACCOUNT_TITLE]} />;
+  return (
+    <AppShell title={t.classroom.assistants.homeTitle} home="/assistant" titles={[ACCOUNT_TITLE]} />
+  );
 }
 
 /** Guardian and student portal (docs/31); the account page is its only other page. */
 export function PortalShell() {
-  return <AppShell title={t.portal.dashboardTitle} home="/portal" titles={[ACCOUNT_TITLE]} homePage={<PortalHome />} />;
+  return (
+    <AppShell
+      title={t.portal.dashboardTitle}
+      home="/portal"
+      titles={[ACCOUNT_TITLE]}
+      homePage={<PortalHome />}
+    />
+  );
 }
 
 /** The shell a base role gets (the role decides the app; pages inside are gated by permission). */

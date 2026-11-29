@@ -13,7 +13,7 @@ import { EVOLUTION_MODES, WA_PROVIDERS, type WaProvider } from '@ab/catalog';
 import type { Json } from '@ab/db';
 import { asResponse } from '@/common/http/returns';
 import { evolutionHookOf } from '@/config/env/whatsapp/env.evolution';
-import { displayE164 } from '@/modules/messaging/whatsapp/lines/line-health.store';
+import { displayE164 } from '@ab/core';
 import type { NumberRow } from './numbers.repo';
 import type { SecretStatus } from './config/numbers.secrets';
 

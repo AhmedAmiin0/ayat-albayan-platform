@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../support/edit-time';
 import { bookPayload, movePayload, seedTrial } from '../../support/sales/trial-date';
 import { errorMessage } from '../../support/core/db-error';
+import { one } from '../../support/sales/assistant';
 
 // pick_trial_date's guards (migration 20261025000661, PR #164 review): an imported trial stays a
 // trial when moved, a booking never adds a second upcoming trial, and a request id can only
@@ -49,11 +50,10 @@ test.describe('pick_trial_date guards (R-SCH-12)', () => {
       const s = await seedTrial(tx);
       expect(await refused(tx, movePayload(s, s.lesson))).toBe('trial_date_invalid');
       const p = movePayload(s);
-      const [row] = await pick(tx, p);
-      const id = row?.r.lesson_id ?? '';
+      const id = one(await pick(tx, p)).r.lesson_id;
       const replay = (student: string) => tx<{ r: { lesson_id: string } | null }[]>`select public.trial_date_replay(${id}, ${student}) as r`;
-      expect((await replay(s.student))[0]?.r?.lesson_id).toBe(id);
-      expect((await replay(s.students[1] ?? ''))[0]?.r).toBeNull();
+      expect(one(await replay(s.student)).r?.lesson_id).toBe(id);
+      expect(one(await replay(s.students[1] ?? '')).r).toBeNull();
     });
   });
 });

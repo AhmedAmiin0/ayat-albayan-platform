@@ -38,17 +38,9 @@
     },
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "src/common/configuration/config-store/io/config-entries.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/common/configuration/config-store/store/config-decode.ts": {
     "complexity": {
       "count": 1
     }
@@ -61,16 +53,6 @@
   "src/common/configuration/custom-config/custom-config.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/common/configuration/integrations/integration-config.service.ts": {
-    "max-depth": {
-      "count": 1
-    }
-  },
-  "src/common/configuration/integrations/integration-config.view.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/common/db/testing/fake-db.ts": {
@@ -200,11 +182,6 @@
       "count": 1
     }
   },
-  "src/common/telemetry/activity/activity.entry.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/common/telemetry/activity/activity.repo.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -232,26 +209,6 @@
   "src/common/telemetry/activity/activity.writer.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/common/telemetry/client-usage/client-tag.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/config/env/whatsapp/env.kapso.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/config/env/whatsapp/env.meta.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/config/role/app-role.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/main.ts": {
@@ -616,39 +573,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/notification-rules/policy/rules.facts.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/notification-rules/rules.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/numbers/numbers.mapper.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/reminders/plan/reminders.links.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/reminders/plan/reminders.room.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/reminders/reminders.job.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/people/guardians/guardian-phones.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -770,26 +694,13 @@
       "count": 1
     }
   },
-  "src/modules/people/teachers/own-teacher.guard.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/people/teachers/teacher-username.ts": {
     "ab/forbidden-imports": {
       "count": 2
     }
   },
-  "src/modules/people/teachers/teachers.list.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/people/users/audit/users.redact.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
@@ -844,9 +755,6 @@
   "src/modules/platform/google-sync/google-settings.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    },
-    "max-depth": {
-      "count": 2
     }
   },
   "src/modules/platform/google-sync/http/tests/google-http.client.test.ts": {
@@ -888,14 +796,6 @@
     },
     "complexity": {
       "count": 1
-    }
-  },
-  "src/modules/platform/google-sync/sync/google-sync.processor.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 2
     }
   },
   "src/modules/platform/google-sync/sync/google-sync.source.ts": {
@@ -1299,41 +1199,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/core/booking.parties.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/core/booking.payload.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/course-change/course-change.writer.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/sales/booking/sales-booking.scope.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/sales/course/sales-course.service.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/trial-date/trial-date.service.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/trial-date/trial-date.target.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/classroom.public.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
@@ -1344,16 +1209,6 @@
       "count": 2
     }
   },
-  "src/modules/teaching/classroom/meetings/invites/meeting-invite.sender.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/moderation/moderation.repo.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/student-link/student-link.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
@@ -1362,16 +1217,6 @@
   "src/modules/teaching/feedback/public/feedback.public.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
-    }
-  },
-  "src/modules/teaching/scheduling/occurrences/lesson-writer.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/scheduling/rpc.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
     }
   }
 }

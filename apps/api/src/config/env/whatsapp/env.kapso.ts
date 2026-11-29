@@ -54,6 +54,14 @@ export const duplicateChatPhone = (env: Env): boolean =>
   env.WA_CHAT_PHONE_NUMBER_ID === env.WA_PHONE_NUMBER_ID;
 const sameNumber = (env: Env, line: KapsoLine) => line === 'chat' && duplicateChatPhone(env);
 
+const filled = z.string().min(1);
+const KAPSO_PARTS = z.object({
+  base: filled,
+  phoneNumberId: filled,
+  wabaId: filled,
+  apiKey: filled,
+});
+
 /**
  * A line on kapso: Kapso's base and version, the line's own ids, the project key; never an app id
  * or a Meta token. null (refuses every call, rows stay queued) while any piece is missing.
@@ -61,9 +69,9 @@ const sameNumber = (env: Env, line: KapsoLine) => line === 'chat' && duplicateCh
 export function kapsoLine(env: Env, line: KapsoLine): KapsoLineEnv | null {
   const [phoneNumberId, wabaId] = Object.values(idsOf(env, line));
   const base = env.KAPSO_API_BASE?.replace(/\/+$/, '');
-  const apiKey = env.KAPSO_API_KEY;
-  if (!base || !phoneNumberId || !wabaId || !apiKey || sameNumber(env, line)) return null;
-  return { provider: 'kapso', base, version: env.KAPSO_API_VERSION, phoneNumberId, wabaId, apiKey };
+  const parts = KAPSO_PARTS.safeParse({ base, phoneNumberId, wabaId, apiKey: env.KAPSO_API_KEY });
+  if (!parts.success || sameNumber(env, line)) return null;
+  return { provider: 'kapso', version: env.KAPSO_API_VERSION, ...parts.data };
 }
 
 /**

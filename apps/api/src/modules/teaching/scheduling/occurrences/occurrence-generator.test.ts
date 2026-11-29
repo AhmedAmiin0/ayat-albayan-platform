@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
-import { LessonWriter } from './lesson-writer';
+import { LessonWriter } from './lesson-writer.repo';
 import { OccurrenceGenerator } from './occurrence-generator';
 import { fakeAudit, fakeLessonsDb, ruleRow, STUDENT_ID } from '@/modules/teaching/scheduling/scheduling.fakes';
 

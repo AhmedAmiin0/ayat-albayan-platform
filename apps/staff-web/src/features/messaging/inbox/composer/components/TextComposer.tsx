@@ -1,9 +1,10 @@
 import { CORRECTION_PREFIX_ROOM, stripCorrectionPrefix, WA_TEXT_MAX } from '@ab/shared';
 import { useIsMutating } from '@tanstack/react-query';
-import { useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useId, useSyncExternalStore, type ReactNode } from 'react';
 import { Icon, IconButton, controlClass, usePhone, t, cn } from '@ab/web-kit';
 import type { ComposerExtras } from '@/features/messaging/inbox/composer/lib/composer-extras';
 import { sendsOnKey } from '@/features/messaging/inbox/composer/lib/composer-keys';
+import { useAutoGrow } from '@/features/messaging/inbox/composer/lib/use-auto-grow';
 import { ComposerError } from './ComposerError';
 import {
   draftGeneration,
@@ -43,9 +44,9 @@ export interface TextComposerProps {
 /** A failed send keeps its clientRequestId; only the same text resent reuses it (rule 8). */
 export function TextComposer({ phone, leading, extras }: TextComposerProps) {
   const errorId = useId();
-  const area = useRef<HTMLTextAreaElement>(null);
   const desktop = !usePhone();
   const draft = useSyncExternalStore(subscribeDrafts, () => getDraft(phone));
+  const area = useAutoGrow(draft.text, COMPACT_MAX_PX);
   const reply = useReplyTarget(area);
   const fix = useEditTarget(area);
   const text = draft.text;
@@ -60,13 +61,6 @@ export function TextComposer({ phone, leading, extras }: TextComposerProps) {
     settled: () => area.current?.focus(),
   });
   const pending = useIsMutating({ mutationKey }) > 0;
-  // The box grows with its text (1 line → about 5), also where `field-sizing` is missing.
-  useLayoutEffect(() => {
-    const el = area.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, COMPACT_MAX_PX)}px`;
-  }, [text]);
   // A correction leaves room for the API's correction prefix: the same limit as threadTextSchema.
   const tooLong = text.length > WA_TEXT_MAX - (fix.correctsId ? CORRECTION_PREFIX_ROOM : 0);
   // The failure's line follows the draft (a box mounted since the send still says why), else

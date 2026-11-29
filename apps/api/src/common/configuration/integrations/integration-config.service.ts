@@ -74,12 +74,10 @@ export class IntegrationConfigService implements OnModuleInit, OnModuleDestroy {
       const bad: string[] = [];
       setIntegrationOverlay(validOverlay(raw, (key) => bad.push(key)));
       // One warning per bad key, not one per refresh.
-      for (const key of bad) {
-        if (!this.badKeys.has(key))
-          this.log.warn(
-            `integration config ${key}: invalid value in the database ignored, the env value applies`,
-          );
-      }
+      for (const key of bad.filter((k) => !this.badKeys.has(k)))
+        this.log.warn(
+          `integration config ${key}: invalid value in the database ignored, the env value applies`,
+        );
       this.badKeys = new Set(bad);
       return true;
     } catch (e) {

@@ -85,8 +85,6 @@
   "apps/api/src/modules/teaching/lessons/time-edit/time-edit.fakes.ts exports ADMIN",
   "apps/api/src/modules/teaching/scheduling/conflicts/conflict-checker.ts types CheckInput",
   "apps/api/src/modules/teaching/scheduling/meeting-link.ts types LinkSources",
-  "apps/api/src/modules/teaching/scheduling/occurrences/lesson-writer.ts types GenerateInput",
-  "apps/api/src/modules/teaching/scheduling/occurrences/lesson-writer.ts types OccurrenceRow",
   "apps/api/src/modules/teaching/scheduling/rules/rule-projection.repo.ts types ProjectionQuery",
   "apps/api/src/modules/teaching/scheduling/rules/rule-projection.ts types ProjectionInput",
   "apps/staff-mobile/src/account/index.ts types AccountScreenProps",

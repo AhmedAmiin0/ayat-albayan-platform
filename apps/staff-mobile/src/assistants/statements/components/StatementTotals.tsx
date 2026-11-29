@@ -2,8 +2,7 @@ import type { CurrencyTotals } from '@ab/money';
 import { View } from 'react-native';
 import { t, money } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { AmountText } from '@/sales-money/components/AmountText';
-import { byCurrency } from '@/sales-money/lib/money-text';
+import { AmountText, byCurrency } from '@/sales-money';
 
 /** Per currency, as the statement froze them. */
 export function StatementTotals({ totals }: { totals: Readonly<Record<string, CurrencyTotals>> }) {
