@@ -20,6 +20,7 @@ import { activeFilterCount, leadListParams, NO_FILTERS, type LeadFilters } from 
 import { LeadsFilterBar } from '@/inbox/leads/list/LeadsFilterBar';
 import { LeadRow } from '@/inbox/leads/list/LeadRow';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
+import { queryPhase, type QueryPhase } from '@/core/lib/query-phase';
 
 type Filter = 'all' | LeadStatus;
 
@@ -29,6 +30,17 @@ const filterPills = (): FilterPill<Filter>[] => [
   { value: 'all', label: t.leads.filterAll },
   ...LEAD_STATUSES.map((s) => ({ value: s, label: t.enums.leadStatus[s], ...leadStatusStyle[s] })),
 ];
+
+/** Nothing while the first page loads; a failed first load offers a retry. */
+const emptySlots = (o: { filtersOn: boolean; retry: () => void }) => {
+  const empty = () => <EmptyState title={o.filtersOn ? t.mobileLeads.noMatch : t.leads.empty} />;
+  return {
+    loading: () => null,
+    error: () => <ErrorState onRetry={o.retry} />,
+    empty,
+    ready: empty,
+  } satisfies Record<QueryPhase, () => ReactNode>;
+};
 
 /** R-MOB-02, R-MOB-03: the API returns only the selected filter's total, so only it counts. */
 export function LeadsList({ switcher }: { switcher: ReactNode }) {
@@ -45,7 +57,11 @@ export function LeadsList({ switcher }: { switcher: ReactNode }) {
     [now]);
   const filtersOn = q !== '' || status !== 'all' || activeFilterCount(filters) > 0;
   const loaded = list.data !== undefined;
-  const pills = filterPills().map((p) => (loaded && p.value === status ? { ...p, count: list.total } : p));
+  const slots = emptySlots({ filtersOn, retry: list.refresh });
+  const phase = queryPhase({ isError: list.isError, hasData: loaded, empty: true });
+  const pills = filterPills().map((p) =>
+    loaded && p.value === status ? { ...p, count: list.total } : p,
+  );
   // Offline (no NetInfo): the refetch failed but the saved list is on screen; say how old it is.
   const stale = list.isError && loaded;
   const subtitle = stale ? t.mobile.lastUpdated.replace('{time}', clockAt(list.dataUpdatedAt, cycle, tz)) : undefined;
@@ -68,9 +84,7 @@ export function LeadsList({ switcher }: { switcher: ReactNode }) {
         keyExtractor={keyOf}
         renderItem={renderRow}
         extraData={now}
-        ListEmptyComponent={
-          list.isPending ? null : loaded ? <EmptyState title={filtersOn ? t.mobileLeads.noMatch : t.leads.empty} /> : <ErrorState onRetry={list.refresh} />
-        }
+        ListEmptyComponent={slots[phase]()}
       />
     </View>
   );

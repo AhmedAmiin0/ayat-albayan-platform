@@ -829,15 +829,6 @@
     }
   },
   "src/inbox/leads/list/LeadsList/LeadsList.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     }
