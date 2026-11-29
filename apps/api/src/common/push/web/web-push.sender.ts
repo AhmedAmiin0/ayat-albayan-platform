@@ -8,7 +8,7 @@ import { encryptPayload } from './web-push.crypto';
 import { liveSessions } from '@/common/push/dispatch/push.sessions';
 import { vapidAuthorization, type VapidKeys } from './web-push.vapid';
 
-/** One POST to a push service; the status is all we read. Injectable: tests never reach the network. */
+/** One POST to a push service; only the status is read. Injectable: tests stay off the network. */
 export type WebPushTransport = (req: {
   url: string;
   headers: Record<string, string>;
@@ -61,9 +61,9 @@ const GONE: ReadonlySet<number> = new Set([400, 403, 404, 410, 413]);
 const clip = (text: string) => clipText(text, WEB_PUSH_BODY_MAX);
 
 /**
- * Browser push (R-NOT-02): one encrypted POST per subscription of the profile bound to a live session. Off (no call at all)
- * until the three WEB_PUSH_* values are set. A GONE status: the row is deleted;
- * an endpoint off the allow-list is deleted unsent. Never throws.
+ * Browser push (R-NOT-02): one encrypted POST per subscription of the profile bound to a live
+ * session. Off (no call at all) until the three WEB_PUSH_* values are set. A GONE status: the row
+ * is deleted; an endpoint off the allow-list is deleted unsent. Never throws.
  */
 @Injectable()
 export class WebPushSender {
@@ -85,7 +85,7 @@ export class WebPushSender {
         .select('id, endpoint, p256dh, auth, session_id')
         .eq('profile_id', profileId);
       if (error) throw pgError(error);
-      // Only browsers bound to a live session of this profile (migration 700; null = not yet re-bound).
+      // Only browsers bound to a live session of this profile (migration 700; null = not re-bound).
       const live = await liveSessions(
         this.db,
         data.map((s) => s.session_id),

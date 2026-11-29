@@ -24,7 +24,7 @@ export const invalidTransition = (from: string, to: string) =>
 
 @Injectable()
 export class LeadsService {
-  /** Property-injected (the constructor is at the 3-parameter limit); absent in plain unit tests = no assignment. */
+  /** Property-injected (the constructor is at its parameter limit); absent in unit tests: none. */
   @Optional() @Inject(SalesAssignService) private readonly sales?: SalesAssignService;
 
   constructor(
@@ -53,7 +53,7 @@ export class LeadsService {
         source: c.source,
         last_inbound_at: contact.at.toISOString(),
       });
-      // Only a lead created right here is handed to a salesperson; an existing one never is (above, and the winner below).
+      // Only a lead created right here goes to a salesperson; an existing one never does.
       return await this.assigned(created);
     } catch (e) {
       // Two first messages from one phone at once: the other insert won, so update it instead.

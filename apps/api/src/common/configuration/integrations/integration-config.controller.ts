@@ -51,7 +51,7 @@ export class IntegrationConfigController {
     return asResponse(routes.list.response, await this.config.items());
   }
 
-  /** Plain keys only; null or blank clears a key (the env value applies again). 400 names the key. */
+  /** Plain keys only; null or blank clears a key (the env value applies again); 400 names it. */
   @Route(routes.saveValues)
   async put(
     @RouteInput() { body }: RouteInputOf<typeof routes.saveValues>,

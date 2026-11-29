@@ -50,7 +50,7 @@ function patchOf(r: ItemResult): ItemUpdate {
 }
 
 
-/** The outbox: claim with a token, finish only that claim (a re-queue meanwhile wins), list, retry. */
+/** The outbox: claim with a token, finish only that claim (a re-queue meanwhile wins), retry. */
 @Injectable()
 export class GoogleItemsQueries {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -65,7 +65,7 @@ export class GoogleItemsQueries {
 
   /**
    * Records this claim's outcome (the Google id first, always). When the subject changed while the
-   * worker held it (dirty), the row goes back to the queue with the id kept (dropped if gone: §2.4).
+   * worker held it (dirty), the row is queued again with the id kept (dropped if gone: §2.4).
    */
   async finish(item: Pick<SyncItem, 'id' | 'claim_token'>, result: ItemResult): Promise<boolean> {
     if (!item.claim_token) return false;
@@ -80,7 +80,7 @@ export class GoogleItemsQueries {
     return data.length === 1;
   }
 
-  /** A report's PDF reached Drive: its attendance and summary rows that waited or failed go again. */
+  /** A report's PDF reached Drive: its waiting or failed attendance and summary rows go again. */
   async requeueReportRows(input: { reportId: string; studentId: string | null }): Promise<void> {
     const subjects = [input.reportId, ...(input.studentId ? [input.studentId] : [])];
     const { error } = await this.db.from('google_sync_items')
@@ -91,7 +91,7 @@ export class GoogleItemsQueries {
     if (error) throw pgError(error);
   }
 
-  /** Keeps this claim fresh while a slow pass works through its batch: no second worker takes it over. */
+  /** Keeps this claim fresh while a slow pass works through its batch: no other worker takes it. */
   async touch(item: Pick<SyncItem, 'id' | 'claim_token'>): Promise<void> {
     if (item.claim_token) await this.db.from('google_sync_items').update({ claimed_at: new Date().toISOString() }).eq('id', item.id).eq('claim_token', item.claim_token);
   }

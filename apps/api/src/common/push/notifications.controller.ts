@@ -32,7 +32,7 @@ export class NotificationsController {
     return this.queries.list(user.id, query);
   }
 
-  /** `{ ids }` marks those; no body / `{}` marks every unread row. Ids of others' rows change nothing. */
+  /** `{ ids }` marks those; no body / `{}` marks every unread row. Others' ids change nothing. */
   @Route(meNotificationRoutes.read)
   @HttpCode(204)
   read(@RouteInput() { body }: BellInput<'read'>, @CurrentUser() user: AuthUser): Promise<void> {
@@ -46,7 +46,7 @@ export class NotificationsController {
 export class WebPushController {
   constructor(private readonly queries: NotificationsRepo) {}
 
-  /** The VAPID public key the browser subscribes with; null = browser push is off on this server. */
+  /** The VAPID public key the browser subscribes with; null = browser push is off here. */
   @Route(webPushRoutes.key)
   key(): WebPushKey {
     return { publicKey: webPushEnv(loadEnv())?.publicKey ?? null };

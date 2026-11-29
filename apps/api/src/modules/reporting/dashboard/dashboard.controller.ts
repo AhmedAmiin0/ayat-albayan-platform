@@ -5,7 +5,7 @@ import { Route } from '@/common/http/route';
 import { DashboardService } from './dashboard.service';
 import { parseRange } from './range';
 
-/** The /admin home (R-RPT-01, R-RPT-02). Admin only: it reads every teacher's and family's numbers. */
+/** The /admin home (R-RPT-01, R-RPT-02). Admin only: it reads every teacher's and family's data. */
 @ApiBearerAuth()
 @Controller()
 export class DashboardController {
