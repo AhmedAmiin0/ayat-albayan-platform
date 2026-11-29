@@ -1,7 +1,7 @@
 import { createUpdateChecker } from '@ab/client-core';
 import { useState } from 'react';
-import { logWarning } from '../lib/log/log';
-import { useOnAppActive } from '../lib/presence/use-on-app-active';
+import { logWarning } from '../../lib/log/log';
+import { useOnAppActive } from '../../lib/presence/use-on-app-active';
 import type { UpdatesPort } from './updates.port';
 
 interface UpdateReady {

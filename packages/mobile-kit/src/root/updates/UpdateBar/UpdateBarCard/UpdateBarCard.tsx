@@ -1,11 +1,9 @@
 import { View } from 'react-native';
-import { t } from '../../lib/i18n/i18n';
-import { shape, space, type, useTheme } from '../../theme';
-import { AppText } from '../../ui/primitives/AppText';
-import { Button } from '../../ui/primitives/Button';
-import type { UpdateBarCardProps } from './UpdateBar.types';
-
-const U = t.mobile.updates;
+import { t } from '../../../../lib/i18n/i18n';
+import { shape, space, type, useTheme } from '../../../../theme';
+import { AppText } from '../../../../ui/primitives/AppText';
+import { Button } from '../../../../ui/primitives/Button';
+import type { UpdateBarCardProps } from './UpdateBarCard.types';
 
 /** The message and its one action: the update waits for the person, it never restarts the app. */
 export function UpdateBarCard({ onRestart }: UpdateBarCardProps) {
@@ -33,12 +31,12 @@ export function UpdateBarCard({ onRestart }: UpdateBarCardProps) {
           lineHeight: type.lineHeight(type.size.sm),
         }}
       >
-        {U.ready}
+        {t.mobile.updates.ready}
       </AppText>
       <Button
         variant="secondary"
-        label={U.restart}
-        accessibilityLabel={`${U.restart}. ${U.restartHint}`}
+        label={t.mobile.updates.restart}
+        accessibilityLabel={`${t.mobile.updates.restart}. ${t.mobile.updates.restartHint}`}
         onPress={onRestart}
       />
     </View>

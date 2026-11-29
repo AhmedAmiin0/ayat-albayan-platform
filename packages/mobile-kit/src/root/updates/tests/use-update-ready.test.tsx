@@ -1,10 +1,10 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
-import { logWarning } from '../../lib/log/log';
+import { logWarning } from '../../../lib/log/log';
 import type { UpdatesPort } from '../updates.port';
 import { useUpdateReady } from '../use-update-ready';
 
-jest.mock('../../lib/log/log', () => ({ logWarning: jest.fn() }));
+jest.mock('../../../lib/log/log', () => ({ logWarning: jest.fn() }));
 
 let change: (state: AppStateStatus) => void = () => undefined;
 const remove = jest.fn();

@@ -1,7 +1,6 @@
 export * from './ui';
 export * from './ui/form/player';
 export * from './root';
-export * from './updates';
 export * from './push';
 export * from './lib';
 export * from './auth';

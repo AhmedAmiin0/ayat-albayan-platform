@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { palette, shape } from '../../../theme';
+import { palette, shape } from '../../../../theme';
 import type { UpdatesPort } from '../../updates.port';
 import { UpdateBar } from '../UpdateBar';
 

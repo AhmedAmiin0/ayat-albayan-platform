@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { space } from '../../theme';
+import { space } from '../../../theme';
 import type { UpdatesPort } from '../updates.port';
 import { BuildInfo } from './BuildInfo';
 

@@ -1,8 +1,8 @@
 import { runningBuild } from '@ab/client-core';
 import { dateText } from '@ab/time';
-import { phoneTz } from '../../lib/clock/phone-tz';
-import { locale } from '../../lib/i18n/locale';
-import { useTheme } from '../../theme';
+import { phoneTz } from '../../../lib/clock/phone-tz';
+import { locale } from '../../../lib/i18n/locale';
+import { useTheme } from '../../../theme';
 import { buildLines } from '../build-lines';
 import { updatesPort } from '../updates.registry';
 import type { BuildInfoProps } from './BuildInfo.types';

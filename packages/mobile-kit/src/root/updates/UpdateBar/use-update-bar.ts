@@ -1,5 +1,5 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../theme';
+import { useTheme } from '../../../theme';
 import { updatesPort } from '../updates.registry';
 import { useUpdateReady } from '../use-update-ready';
 import type { UpdateBarProps } from './UpdateBar.types';

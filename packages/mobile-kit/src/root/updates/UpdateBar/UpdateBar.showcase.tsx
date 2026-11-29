@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { space } from '../../theme';
+import { space } from '../../../theme';
 import { UpdateBarCard } from './UpdateBarCard';
 
 const DIRS = ['rtl', 'ltr'] as const;

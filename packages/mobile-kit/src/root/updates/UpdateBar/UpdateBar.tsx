@@ -1,9 +1,8 @@
 import { View } from 'react-native';
+import { space } from '../../../theme';
 import { UpdateBarCard } from './UpdateBarCard';
 import type { UpdateBarProps } from './UpdateBar.types';
 import { useUpdateBar } from './use-update-bar';
-
-const GUTTER = 16;
 
 /**
  * A card under the top safe area (as the reconnecting bar): it pushes the screen down, never covers
@@ -18,8 +17,8 @@ export function UpdateBar(props: UpdateBarProps) {
       testID="update-bar-frame"
       style={{
         paddingTop: inset,
-        paddingBottom: GUTTER / 2,
-        paddingHorizontal: GUTTER,
+        paddingBottom: space[2],
+        paddingHorizontal: space[4],
         backgroundColor: background,
       }}
     >

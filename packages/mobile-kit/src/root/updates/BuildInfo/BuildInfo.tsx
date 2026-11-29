@@ -1,6 +1,6 @@
-import { t } from '../../lib/i18n/i18n';
-import { type } from '../../theme';
-import { AppText } from '../../ui/primitives/AppText';
+import { t } from '../../../lib/i18n/i18n';
+import { type } from '../../../theme';
+import { AppText } from '../../../ui/primitives/AppText';
 import type { BuildInfoProps } from './BuildInfo.types';
 import { useBuildInfo } from './use-build-info';
 
