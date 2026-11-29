@@ -41,7 +41,8 @@ describe('Google connection card', () => {
 
   it('connect asks the API for the consent URL and goes there', async () => {
     const assign = vi.fn();
-    vi.stubGlobal('location', { ...window.location, assign, search: '' });
+    const { pathname, hash } = window.location;
+    vi.stubGlobal('location', { pathname, hash, assign, search: '' });
     renderGoogle({ apiFetch, status: googleStatus({ connection: { ...disconnected } }), routes: [['/admin/google/connect', { url: 'https://consent.example.test/auth' }]] });
     fireEvent.click(await screen.findByRole('button', { name: s.connect }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://consent.example.test/auth'));

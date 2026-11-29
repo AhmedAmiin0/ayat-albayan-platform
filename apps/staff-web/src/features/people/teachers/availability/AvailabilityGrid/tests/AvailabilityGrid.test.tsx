@@ -19,7 +19,7 @@ function renderGrid(rows = ROWS) {
   );
 }
 const save = () => screen.getByRole('button', { name: t.availability.save });
-const note = () => screen.getByText((_, el) => el?.tagName === 'P' && !!el.textContent?.startsWith(hint));
+const note = () => screen.getByText((_, el) => el?.tagName === 'P' && el.textContent.startsWith(hint));
 const hint = t.availability.tzHint.replace('{tz}', t.tz[CAIRO]);
 
 describe('AvailabilityGrid (R-TCH-02)', () => {
