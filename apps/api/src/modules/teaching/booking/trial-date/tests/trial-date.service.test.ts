@@ -1,7 +1,7 @@
 import { HttpException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDS, NOW } from '@/modules/teaching/booking/booking.fakes';
-import { ACTOR, fakeTrialDates, OLD, OTHER_TEACHER, REQUEST, trialRequest, trialRow } from '@/modules/teaching/booking/trial-date/trial-date.fakes';
+import { ACTOR, fakeTrialDates, firstPick, OLD, OTHER_TEACHER, REQUEST, trialRequest, trialRow } from '@/modules/teaching/booking/trial-date/trial-date.fakes';
 
 const code = async (p: Promise<unknown>) => {
   const e = await p.catch((err: unknown) => err);
@@ -9,7 +9,6 @@ const code = async (p: Promise<unknown>) => {
     ? [e.getStatus(), (e.getResponse() as { code: string }).code]
     : e;
 };
-const pickOf = (s: ReturnType<typeof fakeTrialDates>) => s.trialQueries.pick.mock.calls[0]?.[0];
 
 describe('TrialDates: a new trial date for an existing student (owner 2026-10-25)', () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW, toFake: ['Date'] }));
@@ -18,21 +17,21 @@ describe('TrialDates: a new trial date for an existing student (owner 2026-10-25
   it('an upcoming trial MOVES: old → rescheduled, the new row on its rule with rescheduled_from_id, id = the request id', async () => {
     const s = fakeTrialDates({ rows: [trialRow()] });
     const result = await s.service.pick(await s.service.target(trialRequest()), ACTOR);
-    const p = pickOf(s);
-    expect(p?.booking).toBeUndefined();
-    expect(p?.change?.changes).toEqual([{ id: OLD, from_status: 'scheduled', to_status: 'rescheduled', chargeable: false }]);
-    expect(p?.change?.lessons).toEqual([
+    const p = firstPick(s);
+    expect(p.booking).toBeUndefined();
+    expect(p.change?.changes).toEqual([{ id: OLD, from_status: 'scheduled', to_status: 'rescheduled', chargeable: false }]);
+    expect(p.change?.lessons).toEqual([
       expect.objectContaining({ id: REQUEST, rule_id: 'rule-old', rescheduled_from_id: OLD, starts_at: '2026-10-04T14:00:00.000Z', ends_at: '2026-10-04T14:30:00.000Z', student_ids: [IDS.s1] }),
     ]);
-    expect(p?.change?.audit).toMatchObject({ entity: 'lessons', entity_id: OLD, action: 'trial_new_date' });
-    expect(p?.student_ids).toEqual([IDS.s1]);
+    expect(p.change?.audit).toMatchObject({ entity: 'lessons', entity_id: OLD, action: 'trial_new_date' });
+    expect(p.student_ids).toEqual([IDS.s1]);
     expect(result).toMatchObject({ lesson_id: REQUEST, moved_from_id: OLD });
   });
 
   it('the guardian gets the booking confirmation of the NEW lesson (dedup on the new id)', async () => {
     const s = fakeTrialDates({ rows: [trialRow()] });
     await s.service.pick(await s.service.target(trialRequest()), ACTOR);
-    expect(pickOf(s)?.change?.messages).toEqual([
+    expect(firstPick(s).change?.messages).toEqual([
       expect.objectContaining({ guardian_id: IDS.g1, lesson_id: REQUEST, dedup_key: `booking_confirmation:${REQUEST}:${IDS.g1}` }),
     ]);
   });
@@ -42,16 +41,16 @@ describe('TrialDates: a new trial date for an existing student (owner 2026-10-25
     const target = await s.service.target(trialRequest());
     expect(target.old).toBeNull();
     const result = await s.service.pick(target, ACTOR);
-    const p = pickOf(s);
-    expect(p?.change).toBeUndefined();
-    expect(p?.booking).toMatchObject({ student_ids: [IDS.s1], rule: { package: 'trial', client_request_id: REQUEST }, audit: { after: { via: 'trial_new_date', kind: 'trial' } } });
+    const p = firstPick(s);
+    expect(p.change).toBeUndefined();
+    expect(p.booking).toMatchObject({ student_ids: [IDS.s1], rule: { package: 'trial', client_request_id: REQUEST }, audit: { after: { via: 'trial_new_date', kind: 'trial' } } });
     expect(result.moved_from_id).toBeNull();
   });
 
   it('the status move to trial is the RPC’s (one transaction); the booking’s idempotent re-check runs after', async () => {
     const s = fakeTrialDates({ status: 'new' });
     await s.service.pick(await s.service.target(trialRequest()), ACTOR);
-    expect(pickOf(s)?.student_ids).toEqual([IDS.s1]);
+    expect(firstPick(s).student_ids).toEqual([IDS.s1]);
     expect(s.alert.trial.evaluate).toHaveBeenCalledWith([IDS.s1], ACTOR);
   });
 
@@ -112,6 +111,6 @@ describe('TrialDates: a new trial date for an existing student (owner 2026-10-25
     const target = await s.service.target(trialRequest());
     expect(target.req.studentIds).toEqual([IDS.s1, IDS.s2]);
     await s.service.pick(target, ACTOR);
-    expect(pickOf(s)?.change?.lessons?.[0]?.student_ids).toEqual([IDS.s1, IDS.s2]);
+    expect(firstPick(s).change?.lessons?.[0]?.student_ids).toEqual([IDS.s1, IDS.s2]);
   });
 });

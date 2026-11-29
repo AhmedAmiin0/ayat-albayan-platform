@@ -131,3 +131,10 @@ export const appliedChange = (writer: { apply: ReturnType<typeof vi.fn> }, n = 0
   // Required: tests index the lists they expect without re-checking each one exists.
   return rest as Omit<Required<ChangeSet>, 'audit'>;
 };
+
+/** Like `appliedChange`, for a test that expects the write: throws when the writer applied none. */
+export function changeApplied(writer: { apply: ReturnType<typeof vi.fn> }) {
+  const change = appliedChange(writer);
+  if (!change) throw new Error('the writer applied no change set');
+  return change;
+}

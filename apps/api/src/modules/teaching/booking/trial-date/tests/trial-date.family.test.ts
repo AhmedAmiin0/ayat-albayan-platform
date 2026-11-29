@@ -3,6 +3,7 @@ import { NOW } from '@/modules/teaching/booking/booking.fakes';
 import {
   ACTOR,
   fakeTrialDates,
+  firstPick,
   REQUEST,
   trialRequest,
   trialRow,
@@ -15,8 +16,8 @@ async function pick(usable: boolean, rows = [trialRow()]) {
   const s = fakeTrialDates({ rows });
   s.family.open = usable;
   await s.service.pick(await s.service.target(trialRequest()), ACTOR);
-  const p = s.trialQueries.pick.mock.calls[0]?.[0];
-  return { s, messages: p?.change?.messages ?? p?.booking?.messages };
+  const p = firstPick(s);
+  return { s, messages: p.change?.messages ?? p.booking?.messages };
 }
 
 describe('TrialDates: one family message per move', () => {

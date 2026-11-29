@@ -5,7 +5,7 @@ import { ruleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
 import type { ScheduleRepo } from '@/modules/teaching/scheduling/schedule.repo';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
-import { ADMIN, appliedChange, fakeStore, LESSON_ID, lessonRow, RULE_ID, STUDENT_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
+import { ADMIN, appliedChange, changeApplied, fakeStore, LESSON_ID, lessonRow, RULE_ID, STUDENT_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { RescheduleRuleService } from '@/modules/teaching/lessons/reschedule/reschedule-rule.service';
 import { RulePlanner } from '@/modules/teaching/lessons/reschedule/rule-planner';
@@ -46,14 +46,14 @@ describe('RescheduleRuleService — move the whole rule (R-SCH-07, docs/10 route
     const firstId = await run(service);
     // The tapped lesson is Sun 4 Oct (17:00 Riyadh): cut from its day, not from the new start.
     expect(queries.openOfRule).toHaveBeenCalledWith(RULE_ID, new Date('2026-10-03T21:00:00Z'));
-    const change = appliedChange(writer);
-    expect(change?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-03' });
-    expect(change?.changes).toEqual([{ id: 'old-1', from_status: 'scheduled', to_status: 'rescheduled', chargeable: false }]);
-    expect(change?.new_rule).toMatchObject({ teacher_id: TEACHER_ID, byday: [1, 3], starts_on: '2026-10-12', package: '8', student_ids: [STUDENT_ID] });
-    expect(change?.lessons.map((l: { starts_at: string }) => l.starts_at)).toEqual(['2026-10-12T15:30:00.000Z', '2026-10-14T15:30:00.000Z']);
-    expect(change?.lessons[0]).toMatchObject({ id: firstId, rule_id: change?.new_rule.id, meeting_link: 'https://meet.jit.si/abrar' });
-    expect(change?.messages).toHaveLength(1);
-    expect(change?.messages[0]?.lesson_id).toBe(firstId);
+    const change = changeApplied(writer);
+    expect(change.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-03' });
+    expect(change.changes).toEqual([{ id: 'old-1', from_status: 'scheduled', to_status: 'rescheduled', chargeable: false }]);
+    expect(change.new_rule).toMatchObject({ teacher_id: TEACHER_ID, byday: [1, 3], starts_on: '2026-10-12', package: '8', student_ids: [STUDENT_ID] });
+    expect(change.lessons.map((l: { starts_at: string }) => l.starts_at)).toEqual(['2026-10-12T15:30:00.000Z', '2026-10-14T15:30:00.000Z']);
+    expect(change.lessons[0]).toMatchObject({ id: firstId, rule_id: change.new_rule.id, meeting_link: 'https://meet.jit.si/abrar' });
+    expect(change.messages).toHaveLength(1);
+    expect(change.messages[0]?.lesson_id).toBe(firstId);
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ entity: 'schedule_rules', action: 'reschedule' }));
   });
 

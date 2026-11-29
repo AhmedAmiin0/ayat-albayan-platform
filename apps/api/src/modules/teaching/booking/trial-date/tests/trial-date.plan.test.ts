@@ -42,6 +42,12 @@ const OLD: MovedTrial = {
   student_ids: ['s1', 's2'],
 };
 
+function moveOf(lessonId: string) {
+  const p = movePick({ payload: PAYLOAD, actorId: 'a1', old: OLD, lessonId });
+  if (!p?.change) throw new Error('the trial did not move');
+  return { p, change: p.change };
+}
+
 describe('the write of a new trial date', () => {
   it('no upcoming trial: the booking payload itself, audited as a new trial date', () => {
     const p = bookPick({ payload: PAYLOAD, actorId: 'a1' });
@@ -55,11 +61,11 @@ describe('the write of a new trial date', () => {
   });
 
   it('a move: compare-and-set from the status read, the lesson keeps the plan’s link, the old row’s rule and students', () => {
-    const p = movePick({ payload: PAYLOAD, actorId: 'a1', old: OLD, lessonId: 'new' });
-    expect(p?.change?.changes).toEqual([
+    const { p, change } = moveOf('new');
+    expect(change.changes).toEqual([
       { id: 'old', from_status: 'confirmed', to_status: 'rescheduled', chargeable: false },
     ]);
-    expect(p?.change?.lessons).toEqual([
+    expect(change.lessons).toEqual([
       {
         id: 'new',
         rule_id: 'r1',
@@ -72,7 +78,7 @@ describe('the write of a new trial date', () => {
         student_ids: ['s1', 's2'],
       },
     ]);
-    expect(p?.change?.audit).toEqual({
+    expect(change.audit).toEqual({
       entity: 'lessons',
       entity_id: 'old',
       action: 'trial_new_date',
@@ -84,7 +90,7 @@ describe('the write of a new trial date', () => {
         override_reason: null,
       },
     });
-    expect(p?.student_ids).toEqual(['s1', 's2']);
+    expect(p.student_ids).toEqual(['s1', 's2']);
   });
 
   it('a move queues the confirmation of the new lesson per known guardian only', () => {

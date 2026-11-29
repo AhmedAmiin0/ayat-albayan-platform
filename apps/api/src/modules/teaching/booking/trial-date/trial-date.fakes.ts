@@ -106,3 +106,10 @@ export function fakeTrialDates(o: TrialSetup = {}) {
   );
   return { ...deps, trialQueries: queries, alert, events, service, family: family.gate };
 }
+
+/** The plan the service handed to the pick write; throws when the service wrote nothing. */
+export function firstPick(s: ReturnType<typeof fakeTrialDates>): TrialPick {
+  const [call] = s.trialQueries.pick.mock.calls;
+  if (!call) throw new Error('the pick write was not called');
+  return call[0];
+}
