@@ -56,21 +56,28 @@ export function toEntry(input: EntryInput): ActivityInsert | null {
   const { req, route, status } = input;
   const method = req.method.toUpperCase();
   if (!req.user && status === TOO_MANY) return null;
-  const ref = entityOf(route, req.params);
-  const created = method === 'POST' && status < 400 ? responseId(input.response) : null;
-  const fields = method === 'DELETE' ? [] : fieldNames(req.body);
   return {
     actor_id: req.user?.id ?? null,
     actor_role: role(req.user),
     action: input.action,
     method,
     route: route.slice(0, 200),
-    entity: ref.entity?.slice(0, 60) ?? null,
-    entity_id: ref.entityId ?? created,
+    ...refOf(input, method),
     status,
     duration_ms: Math.max(0, Math.round(input.durationMs)),
     ip: clientIp(req.ip),
     user_agent: userAgent(req),
-    meta: { ...(fields.length > 0 ? { fields } : {}), ...refusal(input) },
+    meta: metaOf(input, method),
   };
+}
+
+function refOf(input: EntryInput, method: string): Pick<ActivityInsert, 'entity' | 'entity_id'> {
+  const ref = entityOf(input.route, input.req.params);
+  const created = method === 'POST' && input.status < 400 ? responseId(input.response) : null;
+  return { entity: ref.entity?.slice(0, 60) ?? null, entity_id: ref.entityId ?? created };
+}
+
+function metaOf(input: EntryInput, method: string): ActivityInsert['meta'] {
+  const fields = method === 'DELETE' ? [] : fieldNames(input.req.body);
+  return { ...(fields.length > 0 ? { fields } : {}), ...refusal(input) };
 }

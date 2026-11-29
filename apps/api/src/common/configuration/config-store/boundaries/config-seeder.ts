@@ -37,10 +37,14 @@ function report(out: SeedOutcome, log: SeedLog): void {
     log.log(`config seed skipped: ${out.skipped}${stored}`);
     return;
   }
+  reportApplied(out, log);
+}
+
+function reportApplied(out: SeedOutcome, log: SeedLog): void {
   const failed = out.failed ?? [];
-  if (failed.length > 0)
-    log.warn(`config seed applied ${out.applied ?? 0}, failed: ${failed.join(', ')}`);
-  else log.log(`config seed applied ${out.applied ?? 0}, failed none`);
+  const applied = out.applied ?? 0;
+  if (failed.length > 0) log.warn(`config seed applied ${applied}, failed: ${failed.join(', ')}`);
+  else log.log(`config seed applied ${applied}, failed none`);
 }
 
 /**

@@ -40,11 +40,23 @@ export function decodeValue(
 ): Decoded {
   const v = row?.value ?? null;
   if (v === null) return ok(defaultOf(def));
-  if (GATE_KEYS.has(key)) return { value: v === true, malformed: typeof v !== 'boolean' };
-  if (key === 'comms_source') return decodeCommsSource(v);
+  return decoderOf(key)(v, def);
+}
+
+const decodeGate = (v: unknown): Decoded => ({
+  value: v === true,
+  malformed: typeof v !== 'boolean',
+});
+
+function decodeStored(v: unknown, def: SettingDef): Decoded {
   const parsed = settingZod(def).safeParse(v);
   if (parsed.success && isDeepStrictEqual(parsed.data, v)) return ok(v);
   return { value: defaultOf(def), malformed: true };
+}
+
+function decoderOf(key: string): (v: unknown, def: SettingDef) => Decoded {
+  if (GATE_KEYS.has(key)) return decodeGate;
+  return key === 'comms_source' ? decodeCommsSource : decodeStored;
 }
 
 /** Every known key (registry ∪ google) → its effective value; `onMalformed` hears each bad key. */
