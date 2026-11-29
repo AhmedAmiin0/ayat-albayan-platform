@@ -5,12 +5,13 @@ import {
   type ThreadView,
 } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Button, Dialog, FormAlert, SearchInput, t } from '@ab/web-kit';
 import { useDebounced } from '@/features/finance/pricing/use-debounced';
 import { threadsQuery } from '@/features/messaging/inbox/api/api';
 import { forwardMessage } from '@/features/messaging/inbox/api/api.forward';
 import { ForwardList } from './ForwardList';
+import { forwardListState, type ForwardListState } from './forward-list-state';
 import { refreshSentLists } from '@/features/messaging/inbox/api/send-cache';
 
 export interface ForwardDialogProps {
@@ -59,6 +60,17 @@ export function ForwardDialog({ message, from, onClose, onDone }: ForwardDialogP
     .replace('{count}', String(picked.size))
     .replace('{max}', max);
 
+  const state = forwardListState({
+    isPending: list.isPending,
+    isError: list.isError,
+    count: threads.length,
+  });
+  const body: Record<ForwardListState, ReactNode> = {
+    loading: <p className="text-sm text-ink-3">{t.inbox.forward.loading}</p>,
+    error: <FormAlert>{t.common.error}</FormAlert>,
+    empty: <p className="text-sm text-ink-3">{t.inbox.forward.empty}</p>,
+    list: <ForwardList threads={threads} picked={picked} full={full} onToggle={toggle} />,
+  };
   return (
     <Dialog
       title={t.inbox.forward.title}
@@ -94,15 +106,7 @@ export function ForwardDialog({ message, from, onClose, onDone }: ForwardDialogP
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        {list.isPending ? (
-          <p className="text-sm text-ink-3">{t.inbox.forward.loading}</p>
-        ) : list.isError ? (
-          <FormAlert>{t.common.error}</FormAlert>
-        ) : threads.length === 0 ? (
-          <p className="text-sm text-ink-3">{t.inbox.forward.empty}</p>
-        ) : (
-          <ForwardList threads={threads} picked={picked} full={full} onToggle={toggle} />
-        )}
+        {body[state]}
       </div>
     </Dialog>
   );

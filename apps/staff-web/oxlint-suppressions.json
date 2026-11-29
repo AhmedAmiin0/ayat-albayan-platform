@@ -542,9 +542,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 2
-    },
     "ab/module-boundaries": {
       "count": 1
     }
