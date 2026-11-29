@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { NuqtaGlyph, cn } from '@ab/web-kit';
 import { controlProps } from './control-props';
-import type { SettingControl } from './control-props.types';
+import type { SettingControl } from './control-props';
 
 /** What the settings page adds to a row: a notes line, a reset button and danger styling. */
 export interface RowExtras {
