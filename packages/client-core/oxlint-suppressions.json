@@ -27,9 +27,6 @@
   "src/messaging/calls/call-phase.ts": {
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/messaging/calls/call-store.ts": {
@@ -45,29 +42,14 @@
       "count": 2
     }
   },
-  "src/messaging/channels/teacher-pick.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/messaging/inbox/inbox-live.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/messaging/inbox/live-connect/live-connect.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
   "src/messaging/inbox/live-store/live-store.ts": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/messaging/inbox/thread-delta.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/people/assistants/terms-form.ts": {
@@ -120,11 +102,6 @@
     "ab/no-shape-checks": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/teaching/reports/v2-lines.ts": {
     "complexity": {
       "count": 1
     }
