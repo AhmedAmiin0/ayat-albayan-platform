@@ -42,6 +42,7 @@ export type StatusReason =
   | 'trial_missed'
   | 'payment'
   | 'payment_deleted'
+  | 'package_created'
   | 'subscription_ended'
   | 'subscription_expired';
 
@@ -86,6 +87,17 @@ export function trialMove(current: StudentStatus, facts: TrialFacts): StatusMove
 /** Transition 4: a positive payment. */
 export function paymentMove(current: StudentStatus): StatusMovePlan | null {
   return isActivating(current) ? { from: current, to: 'active', reason: 'payment' } : null;
+}
+
+/**
+ * A new package (not cancelled) for a stopped student: churned → pending_subscription, then the
+ * payment rule (4) makes it active once paid. Every other status keeps its own rules; churned set
+ * by hand is also left by a new package, since the family is subscribing again.
+ */
+export function packageMove(current: StudentStatus): StatusMovePlan | null {
+  return current === 'churned'
+    ? { from: current, to: 'pending_subscription', reason: 'package_created' }
+    : null;
 }
 
 export interface StatusExpiryInput {

@@ -5,6 +5,7 @@ import {
   isActivating,
   isNotSubscribed,
   isPackageEnded,
+  packageMove,
   paymentMove,
   registrationStatus,
   revertMove,
@@ -84,5 +85,12 @@ describe('payments', () => {
     expect(revertMove('pending_renewal', 'trial')).toBeNull();
     expect(revertMove('active', 'active')).toBeNull();
     expect(revertMove('active', 'churned')).toBeNull();
+  });
+});
+
+describe('packageMove: a new package takes a stopped student off churned', () => {
+  it('churned → pending_subscription; every other status is left to its own rules', () => {
+    expect(packageMove('churned')).toEqual({ from: 'churned', to: 'pending_subscription', reason: 'package_created' });
+    for (const s of STUDENT_STATUSES.filter((x) => x !== 'churned')) expect(packageMove(s)).toBeNull();
   });
 });

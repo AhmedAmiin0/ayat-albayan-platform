@@ -34,6 +34,7 @@ const quote = {
   },
   max_discount_pct: 20,
   min_amount: 116,
+  converted_from: null,
 };
 
 describe('paymentLinkRoutes', () => {

@@ -30,3 +30,15 @@ test('a past time keeps «التالي» shut', () => {
   const later = new Date('2026-10-04T15:00:00Z'); // Sunday 18:00 Riyadh: 17:00 has passed
   expect(rowsView([sun, thu], { fixed: true, tz: TZ, now: later }).ready).toBe(false);
 });
+
+test('Sunday + Tuesday 16:30 in Muscat on Sunday 18:30: Sunday rolls to next week and next opens', () => {
+  const now = new Date('2026-11-29T14:30:00Z');
+  const rows = [{ date: '2026-12-06', time: '16:30' }, { date: '2026-12-01', time: '16:30' }];
+  expect(rowsView(rows, { fixed: true, tz: 'Asia/Muscat', now })).toMatchObject({
+    ready: true,
+    repeated: [],
+    picks: ['2026-12-01T12:30:00.000Z', '2026-12-06T12:30:00.000Z'],
+  });
+  const passed = [{ date: '2026-11-29', time: '16:30' }, rows[1] ?? sun];
+  expect(rowsView(passed, { fixed: true, tz: 'Asia/Muscat', now }).ready).toBe(false);
+});
