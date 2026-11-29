@@ -85892,6 +85892,11 @@
     "reason": {
      "type": "string",
      "maxLength": 500
+    },
+    "lessons": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
     }
    },
    "additionalProperties": false
@@ -86756,6 +86761,11 @@
     "reason": {
      "type": "string",
      "maxLength": 500
+    },
+    "lessons": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
     }
    },
    "additionalProperties": false
@@ -91077,6 +91087,11 @@
     "reason": {
      "type": "string",
      "maxLength": 500
+    },
+    "lessons": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
     }
    },
    "additionalProperties": false
