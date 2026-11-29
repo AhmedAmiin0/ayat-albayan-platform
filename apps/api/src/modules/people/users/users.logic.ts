@@ -1,11 +1,19 @@
 import { isLinkedRole } from '@ab/shared';
 import { USER_ROLES, type Permission, type UserRole } from '@ab/catalog';
 import { z } from 'zod';
-import { grantsOf, heldRole, isSystemAdmin, permissionsOf, roleView, type RoleState } from '@/modules/people/roles/roles.logic';
-import type { RoleRecord } from '@/modules/people/roles/roles.store';
+import {
+  grantsOf,
+  heldRole,
+  isSystemAdmin,
+  permissionsOf,
+  type RoleRecord,
+  roleView,
+  type RoleState,
+} from '@/modules/people/roles';
 import { forbidden } from '@/common/http/errors';
 import type { ProfilePatch, StaffProfile } from './store/users.store';
 import { isAdmin } from '@/common/auth/roles';
+import type { AdminProblem, Chosen, Grants, RoleMove, Roles } from './users.logic.types';
 
 // Pure rules: who may touch whom, and the academy always keeps an active admin.
 
@@ -14,26 +22,26 @@ export interface UserState extends RoleState {
 }
 
 /** First of `wanted` the actor does not hold (null = all held). */
-export const missingFor = (actor: readonly Permission[], wanted: readonly Permission[]): Permission | null =>
+export const missingFor = (actor: Grants, wanted: Grants): Permission | null =>
   wanted.find((w) => !actor.includes(w)) ?? null;
 
 /**
  * 403 permission_not_held: the actor must hold every grant of the target's current role (no editing
  * "up").
  */
-export function assertOutranks(actor: readonly Permission[], state: UserState, target: StaffProfile): void {
+export function assertOutranks(actor: Grants, state: UserState, target: StaffProfile): void {
   const missing = missingFor(actor, grantsOf(state, target));
   if (missing) throw forbidden('permission_not_held', { permission: missing });
 }
 
 /** 403 permission_not_held: nobody is given a role beyond what they hold themselves. */
-export function assertRoleAssignable(actor: readonly Permission[], state: UserState, role: RoleRecord): void {
+export function assertRoleAssignable(actor: Grants, state: UserState, role: RoleRecord): void {
   const missing = missingFor(actor, roleView(state, role).permissions);
   if (missing) throw forbidden('permission_not_held', { permission: missing });
 }
 
 /** The held role's grants the actor lacks: drives `assignable` in the role options. */
-export const isAssignable = (actor: readonly Permission[], state: UserState, role: RoleRecord): boolean =>
+export const isAssignable = (actor: Grants, state: UserState, role: RoleRecord): boolean =>
   missingFor(actor, roleView(state, role).permissions) === null;
 
 const active = (p: StaffProfile): boolean => p.disabled_at === null;
@@ -43,8 +51,6 @@ export const isSystemAdminProfile = (state: UserState, p: StaffProfile): boolean
   const role = heldRole(state, p);
   return isAdmin(p) && role !== null && isSystemAdmin(role);
 };
-
-type AdminProblem = 'last_admin' | 'self_lockout';
 
 /**
  * After a change (already applied to `after`): an ACTIVE system admin must remain and somebody
@@ -63,7 +69,10 @@ export function lockedOutOfUsers(after: UserState, actorId: string): boolean {
   return me ? !permissionsOf(after, me).includes('users.write') : false;
 }
 
-export const without = (state: UserState, id: string): UserState => ({ ...state, profiles: state.profiles.filter((p) => p.id !== id) });
+export const without = (state: UserState, id: string): UserState => ({
+  ...state,
+  profiles: state.profiles.filter((p) => p.id !== id),
+});
 
 export const replaced = (state: UserState, next: StaffProfile): UserState => ({
   ...state,
@@ -71,10 +80,6 @@ export const replaced = (state: UserState, next: StaffProfile): UserState => ({
 });
 
 export const disabledCopy = (p: StaffProfile): StaffProfile => ({ ...p, disabled_at: p.disabled_at ?? 'now' });
-
-interface RoleChoice { role: UserRole; role_id: string | null }
-type Roles = readonly RoleRecord[];
-type Chosen = { choice: RoleChoice; record: RoleRecord } | 'unknown_role' | 'role_mismatch' | null;
 
 const chosen = (record: RoleRecord): Chosen => ({
   choice: { role: record.base_role, role_id: record.is_system ? null : record.id },
@@ -98,7 +103,8 @@ function byBase(roles: Roles, role: UserRole): Chosen {
 const roleRequest = z.union([
   z.object({ role_id: z.string().min(1), role: z.enum(USER_ROLES).optional() })
     .transform((ask) => (roles: Roles) => byId(roles, ask)),
-  z.object({ role: z.enum(USER_ROLES) }).transform(({ role }) => (roles: Roles) => byBase(roles, role)),
+  z.object({ role: z.enum(USER_ROLES) })
+    .transform(({ role }) => (roles: Roles) => byBase(roles, role)),
   z.object({}).transform(() => (): Chosen => null),
 ]);
 
@@ -126,18 +132,12 @@ export function sentOnly<T extends object, K extends keyof T>(
 }
 
 /** The profile columns a PATCH names (only what was sent). */
-export const profilePatch = (input: { [K in ProfileKey]?: ProfilePatch[K] | undefined }): ProfilePatch =>
-  sentOnly(input, PROFILE_KEYS);
+export const profilePatch = (
+  input: { [K in ProfileKey]?: ProfilePatch[K] | undefined },
+): ProfilePatch => sentOnly(input, PROFILE_KEYS);
 
-interface RoleMove {
-  from: UserRole;
-  to: UserRole;
-  linked: boolean;
-  /** The request names the record (linked_id or new_teacher). */
-  named: boolean;
-}
-
-const touchesRecord = (m: RoleMove): boolean => m.linked || isLinkedRole(m.from) || isLinkedRole(m.to);
+const touchesRecord = (m: RoleMove): boolean =>
+  m.linked || isLinkedRole(m.from) || isLinkedRole(m.to);
 
 /** An unlinked login of a staff role may take a record-backed role when it names the record. */
 export const opensRecord = (m: RoleMove): boolean =>
