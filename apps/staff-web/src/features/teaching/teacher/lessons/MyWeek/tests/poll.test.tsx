@@ -23,7 +23,7 @@ const lessonCalls = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .filter(([p]) => String(p).startsWith('/teachers/me/lessons')).length;
+    .filter(([p]) => p.startsWith('/teachers/me/lessons')).length;
 
 // docs/48: the schedule re-reads her lessons every 30 s, and a failed poll never blanks the grid.
 describe('«جدولي» poll', () => {

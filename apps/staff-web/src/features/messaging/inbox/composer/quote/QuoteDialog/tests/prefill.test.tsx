@@ -32,7 +32,7 @@ const quotePath = () =>
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .find(([path]) => String(path).startsWith('/pricing/quote'))?.[0],
+      .find(([path]) => path.startsWith('/pricing/quote'))?.[0],
   );
 
 afterEach(() => {

@@ -17,8 +17,7 @@ vi.mock('@ab/web-kit/auth/use-permissions', () => ({
 const lastListPath = () =>
   mockApi
     .reads()
-    .map((r): [string] => [r.path])
-    .map((c) => String(c[0]))
+    .map((r) => r.path)
     .filter((p) => p.startsWith('/users?'))
     .at(-1) ?? '';
 

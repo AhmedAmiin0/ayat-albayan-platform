@@ -79,10 +79,7 @@ describe('ShortLinksPage', () => {
     const chips = screen.getByRole('group', { name: L.status });
     fireEvent.click(await within(chips).findByRole('button', { name: /فعّال/ }));
     expect(onSearch).toHaveBeenCalledWith({ status: 'active', page: 1 });
-    const paths = mockApi
-      .reads()
-      .map((r): [string] => [r.path])
-      .map(([p]) => String(p));
+    const paths = mockApi.reads().map((r) => r.path);
     const statuses = paths.filter((p) => p.includes('status='));
     expect(statuses.length).toBe(3);
   });
