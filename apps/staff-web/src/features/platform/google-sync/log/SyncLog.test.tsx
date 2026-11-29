@@ -48,7 +48,7 @@ describe('sync log', () => {
     apiSend.mockResolvedValue({ ...googleItems()[0], state: 'pending' });
     fireEvent.click(within(row).getByRole('button', { name: s.retry }));
     const retried = `/admin/google/items/${FAILING_ITEM_ID}/retry`;
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', retried, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', retried));
     await waitFor(() => expect(onNote).toHaveBeenCalledWith(s.retried));
     await waitFor(() =>
       expect(apiFetch.mock.calls.filter(([p]) => p === '/admin/google/items')).toHaveLength(2),
@@ -61,9 +61,7 @@ describe('sync log', () => {
     await rowOf('Student One 2026-10-22');
     apiSend.mockResolvedValue({ queued: 4 });
     fireEvent.click(screen.getByRole('button', { name: s.reconcile }));
-    await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', '/admin/google/reconcile', undefined),
-    );
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/admin/google/reconcile'));
     await waitFor(() => expect(onNote).toHaveBeenCalledWith(s.reconciled.replace('{n}', '4')));
   });
 

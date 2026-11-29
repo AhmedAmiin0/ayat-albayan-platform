@@ -98,7 +98,7 @@ describe('«التواصل» → «الردود السريعة»', () => {
     expect(apiSend).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: S.deleteYes }));
     const path = `/saved-replies/${PRICES.id}`;
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path));
   });
 
   it('without saved_replies.manage: read-only (no add, reorder, edit or delete)', async () => {

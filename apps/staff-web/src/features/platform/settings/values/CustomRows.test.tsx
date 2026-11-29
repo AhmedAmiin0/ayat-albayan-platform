@@ -81,7 +81,7 @@ describe('«قيم مخصصة» rows in «القيم»', () => {
     apiSend.mockResolvedValue(undefined);
     fireEvent.click(within(dialog).getByRole('button', { name: c.deleteYes }));
     const removed = '/config/custom/promo.banner';
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', removed, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', removed));
   });
 
   it('an edit that makes a private value public asks first; yes saves it', async () => {

@@ -87,7 +87,7 @@ describe('student ↔ folder mapping', () => {
     apiSend.mockResolvedValue({ ...googleStudents()[1], confirmed_at: null });
     fireEvent.click(within(row).getByRole('button', { name: s.unmap }));
     const path = `/admin/google/students/${STUDENT_TWO}`;
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path));
   });
 
   it('the search asks the server with the typed text (debounced)', async () => {

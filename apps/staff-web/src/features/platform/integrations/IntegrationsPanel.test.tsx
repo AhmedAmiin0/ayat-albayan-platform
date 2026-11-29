@@ -113,7 +113,6 @@ describe('«التكاملات» panel', () => {
       expect(apiSend).toHaveBeenCalledWith(
         'DELETE',
         '/settings/integrations/secrets/WA_ACCESS_TOKEN',
-        undefined,
       ),
     );
   });
