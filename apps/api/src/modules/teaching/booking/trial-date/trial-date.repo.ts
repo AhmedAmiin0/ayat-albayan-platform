@@ -4,7 +4,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import type { Json } from '@ab/db';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, pgError, rows } from '@/common/db/errors';
+import { maybe, pgError, raisedAs, rows, type PgErrorMap } from '@/common/db/errors';
 import type { TrialPick } from './trial-date.plan';
 import type { TrialLessonRead } from './trial-date.history';
 import { httpError } from '@/common/http/errors';
@@ -35,6 +35,15 @@ const result = z.object({
  * (trial_changed).
  */
 const STALE = ['invalid_transition', 'trial_changed'];
+
+/** pick_trial_date's raised codes; a stale one means the upcoming trial changed meanwhile. */
+const PICK_ERRORS: PgErrorMap = {
+  raised: {
+    trial_date_subscribed: () => httpError(HttpStatus.CONFLICT, 'trial_date_subscribed'),
+    ...raisedAs(STALE, () => httpError(HttpStatus.CONFLICT, 'trial_changed')),
+    trial_date_invalid: () => httpError(HttpStatus.BAD_REQUEST, 'trial_date_invalid'),
+  },
+};
 const iso = (t: string) => new Date(t).toISOString();
 
 /** pick_trial_date / trial_date_result's jsonb → TrialDateResult with UTC ISO instants. */
@@ -121,14 +130,7 @@ export class TrialDateRepo {
    */
   async pick(p: TrialPick): Promise<TrialDateResult> {
     const { data, error } = await this.db.rpc('pick_trial_date', { p: p as unknown as Json });
-    if (error?.code === 'P0001' && error.message === 'trial_date_subscribed')
-      throw httpError(HttpStatus.CONFLICT, 'trial_date_subscribed');
-    // The upcoming trial changed meanwhile (moved or cancelled by someone else): pick again.
-    if (error?.code === 'P0001' && STALE.includes(error.message))
-      throw httpError(HttpStatus.CONFLICT, 'trial_changed');
-    if (error?.code === 'P0001' && error.message === 'trial_date_invalid')
-      throw httpError(HttpStatus.BAD_REQUEST, 'trial_date_invalid');
-    if (error) throw pgError(error);
+    if (error) throw pgError(error, PICK_ERRORS);
     return toTrialDateResult(data);
   }
 }

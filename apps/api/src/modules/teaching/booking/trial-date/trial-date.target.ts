@@ -21,11 +21,17 @@ export interface TrialTarget {
  * id.
  */
 export function trialStudentId(req: BookingRequest): string {
-  const one = 'studentIds' in req && req.studentIds.length === 1 ? req.studentIds[0] : undefined;
-  if (!one || bookingKindOf(req) !== 'trial' || req.leadId || req.invoice)
-    throw httpError(HttpStatus.BAD_REQUEST, 'trial_date_invalid');
+  const one = onlyStudent(req);
+  if (!one || !isPlainTrial(req)) throw httpError(HttpStatus.BAD_REQUEST, 'trial_date_invalid');
   return one;
 }
+
+const onlyStudent = (req: BookingRequest) =>
+  'studentIds' in req && req.studentIds.length === 1 ? req.studentIds[0] : undefined;
+
+/** A trial with no lead and no invoice. */
+const isPlainTrial = (req: BookingRequest) =>
+  bookingKindOf(req) === 'trial' && !req.leadId && !req.invoice;
 
 /**
  * 404 student_not_found; 409 trial_date_subscribed for a running subscription (they change their

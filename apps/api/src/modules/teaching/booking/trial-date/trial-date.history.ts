@@ -91,9 +91,14 @@ export function trialHistory(input: HistoryInput): TrialHistory {
     items,
     upcoming_id: upcomingTrial(lessons, input.now)?.id ?? null,
     student_tz: student.tz,
-    ...(student.program ? { program: student.program } : {}),
-    ...(student.teacher_gender_pref !== undefined
-      ? { teacher_gender_pref: student.teacher_gender_pref }
-      : {}),
+    ...wizardPrefill(student),
   };
 }
+
+/** What the booking wizard prefills, only when the student row has it. */
+const wizardPrefill = (student: HistoryInput['student']) => ({
+  ...(student.program ? { program: student.program } : {}),
+  ...(student.teacher_gender_pref !== undefined
+    ? { teacher_gender_pref: student.teacher_gender_pref }
+    : {}),
+});
