@@ -32,6 +32,15 @@ export function scheduleTimes(
   };
 }
 
+const changesTimes = (patch: { startsAt?: string | undefined; durationMin?: number | undefined }) =>
+  patch.startsAt !== undefined || patch.durationMin !== undefined;
+
+/** The scheduled meeting's length in minutes, null when it has no planned times. */
+const lengthOf = (m: { starts_at: string | null; planned_end_at: string | null }) =>
+  m.starts_at && m.planned_end_at
+    ? (Date.parse(m.planned_end_at) - Date.parse(m.starts_at)) / MIN_MS
+    : null;
+
 /**
  * PATCH /meetings/:id: the new times from what is sent and what the meeting has. A new start keeps
  * the current length unless a duration is sent; a duration alone needs a scheduled meeting (400
@@ -42,11 +51,8 @@ export function rescheduleTimes(
   patch: { startsAt?: string | undefined; durationMin?: number | undefined },
   now: Date,
 ): ScheduleTimes | null {
-  if (patch.startsAt === undefined && patch.durationMin === undefined) return null;
-  const length =
-    current.starts_at && current.planned_end_at
-      ? (Date.parse(current.planned_end_at) - Date.parse(current.starts_at)) / MIN_MS
-      : null;
+  if (!changesTimes(patch)) return null;
+  const length = lengthOf(current);
   const startsAt = patch.startsAt ?? current.starts_at;
   if (!startsAt) throw new BadRequestException({ code: 'not_scheduled', message: 'not_scheduled' });
   return scheduleTimes({ startsAt, durationMin: patch.durationMin ?? length ?? undefined }, now);

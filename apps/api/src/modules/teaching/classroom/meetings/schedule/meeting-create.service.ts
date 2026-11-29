@@ -35,7 +35,7 @@ export class MeetingCreateService {
     const { user, body } = input;
     const times = scheduleTimes(body, now);
     const requestId = body.clientRequestId ?? null;
-    const prior = requestId ? await this.queries.byRequest(user.id, requestId) : null;
+    const prior = await this.priorOf(user.id, requestId);
     if (prior) return this.replay(prior, user);
     const invitees = await this.deps.resolver.resolve({ user, invitees: body.invitees ?? [] });
     const policy = await this.deps.resolver.policy(user);
@@ -45,7 +45,7 @@ export class MeetingCreateService {
       adding: chatCount(invitees, policy),
     });
     const token = newMeetingToken();
-    const title = body.title ?? (await this.queries.defaultTitle());
+    const title = await this.titleOf(body);
     const row = await this.queries.insert({
       title,
       createdBy: user.id,
@@ -80,8 +80,17 @@ export class MeetingCreateService {
   }
 
   private async byRequestOrFail(userId: string, requestId: string | null): Promise<MeetingRow> {
-    const row = requestId ? await this.queries.byRequest(userId, requestId) : null;
+    const row = await this.priorOf(userId, requestId);
     if (!row) throw new Error('meeting insert returned no row');
     return row;
+  }
+
+  private async titleOf(body: CreateMeeting): Promise<string> {
+    return body.title ?? (await this.queries.defaultTitle());
+  }
+
+  /** The meeting an earlier send of the same request created. */
+  private priorOf(userId: string, requestId: string | null): Promise<MeetingRow | null> {
+    return requestId ? this.queries.byRequest(userId, requestId) : Promise.resolve(null);
   }
 }
