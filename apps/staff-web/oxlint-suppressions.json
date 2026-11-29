@@ -692,9 +692,6 @@
     }
   },
   "src/features/platform/custom-config/custom-form.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -715,48 +712,12 @@
       "count": 1
     }
   },
-  "src/features/platform/google-sync/connection/DriveCard.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/platform/google-sync/google-format.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/features/platform/google-sync/mapping/TeacherRow.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/platform/integrations/integrations-form.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/features/platform/integrations/rows/SecretIntegrationRow.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
   },
   "src/features/platform/settings/hub/hub-search.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/hub/hub-status.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/features/platform/settings/pages/communications/CrmCutoverCard.tsx": {
     "complexity": {
       "count": 1
     }
@@ -769,21 +730,6 @@
   "src/features/platform/settings/pages/communications/overview/OverviewWhat.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/platform/settings/pages/page-search.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/features/platform/settings/registry-form/row-form.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/registry-form/settings-scope.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
     }
   },
   "src/features/platform/settings/registry-form/use-settings-form.ts": {
@@ -799,11 +745,6 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/ValuesHead.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/ValuesView.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -812,45 +753,9 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/cells/NameCell.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/description/DescriptionEditor.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/platform/settings/values/description/description.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/editors/NumberEditor.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/editors/TextEditor.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/hooks/entry-save-result.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 3
-    }
-  },
-  "src/features/platform/settings/values/hooks/save-result.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 5
     }
   },
   "src/features/platform/settings/values/hooks/use-values-controller.ts": {
@@ -879,11 +784,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/values-search.ts": {
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
