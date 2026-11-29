@@ -20,7 +20,7 @@ const pageAsked = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .some(([p]) => String(p).includes('cursor='));
+    .some(([p]) => p.includes('cursor='));
 
 beforeEach(() => jest.clearAllMocks());
 
