@@ -1,9 +1,9 @@
-import { routePath } from '@ab/core';
 import type { AssistantStatementView, AssistantTermsInput } from '@ab/money';
-import { assistantStatementRoutes } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 import { ASSISTANTS_KEY, calls } from './api';
+import { routePath } from '@ab/core';
+import { assistantStatementRoutes } from '@ab/shared';
 
 // The admin's writes (web api.ts + the dialogs): each re-reads everything under ['assistant-pay'] on success.
 
