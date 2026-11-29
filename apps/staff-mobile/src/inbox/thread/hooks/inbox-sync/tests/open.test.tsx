@@ -13,9 +13,9 @@ import {
   uid,
 } from '@/inbox/shared/thread-fixtures';
 import { missedChange } from '@/inbox/thread/live';
-import { refreshLists, threadListKey, useInboxRead } from './inbox-sync';
-import type { ThreadListCache } from './thread-list-cache';
-import { useSendMessage, useThread } from './use-thread';
+import { refreshLists, threadListKey, useInboxRead } from '@/inbox/thread/hooks/inbox-sync/inbox-sync';
+import type { ThreadListCache } from '@/inbox/thread/hooks/thread-list-cache';
+import { useSendMessage, useThread } from '@/inbox/thread/hooks/use-thread';
 import { threadKeys } from '@/core/lib/keys';
 import { mockCall } from '@ab/testing/mock-call';
 

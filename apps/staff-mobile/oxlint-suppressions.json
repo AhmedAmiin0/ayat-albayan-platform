@@ -2132,7 +2132,7 @@
       "count": 1
     }
   },
-  "src/inbox/saved-replies/components/SavedRepliesSheet.tsx": {
+  "src/inbox/saved-replies/components/SavedRepliesSheet/SavedRepliesSheet.tsx": {
     "max-lines-per-function": {
       "count": 1
     },

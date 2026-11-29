@@ -10,7 +10,7 @@ import {
 import { t } from '@ab/web-kit';
 import { PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
-import { registerDrafts } from './register-drafts';
+import { registerDrafts } from '@/features/messaging/inbox/sales/register-drafts';
 import { SalesChatActions } from '@/features/sales/sales-money/SalesChatActions';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';

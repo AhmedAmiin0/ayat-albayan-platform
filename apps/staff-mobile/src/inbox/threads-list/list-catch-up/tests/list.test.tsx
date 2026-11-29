@@ -13,7 +13,7 @@ import {
   thread,
 } from '@/inbox/shared/thread-fixtures';
 import { threadKey } from '@/inbox/thread/hooks/thread-cache';
-import { useThreadList } from './use-thread-list';
+import { useThreadList } from '@/inbox/threads-list/use-thread-list';
 import { mockCall } from '@ab/testing/mock-call';
 
 // docs/43 §2 (the owner's «pending in the list»): the list row follows the tick its chat merged.

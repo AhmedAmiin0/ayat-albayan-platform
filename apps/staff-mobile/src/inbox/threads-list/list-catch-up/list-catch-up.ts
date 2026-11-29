@@ -3,7 +3,7 @@ import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react
 import { useEffect, useRef } from 'react';
 import { missedChange, rereadList, showList } from '@/inbox/thread/live';
 import type { ThreadListCache } from '@/inbox/thread/hooks/thread-list-cache';
-import { chatTicks, updatedAt } from './list-select';
+import { chatTicks, updatedAt } from '@/inbox/threads-list/list-select';
 
 /** The chats' ticks written into this list's cache, keeping its time (it was not read again). */
 function liftTicks(client: QueryClient, queryKey: QueryKey): void {

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Dialog, FormAlert, t } from '@ab/web-kit';
 import { roleOptionsQuery, userQuery } from '@/features/people/users/api';
-import { UserEditor } from './UserEditor';
+import { UserEditor } from '@/features/people/users/edit/UserEditor';
 
 export interface UserDetailDialogProps {
   userId: string;

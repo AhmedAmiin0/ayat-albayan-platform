@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { ListSkeleton, Field, FormAlert, Select, useClock, t } from '@ab/web-kit';
-import { attendanceColumns } from './attendance-columns';
-import { monthLabel, totalsLine } from './attendance-text';
-import { useTeacherAttendance } from './use-teacher-attendance';
+import { attendanceColumns } from '@/features/teaching/teacher-board/attendance/attendance-columns';
+import { monthLabel, totalsLine } from '@/features/teaching/teacher-board/attendance/attendance-text';
+import { useTeacherAttendance } from '@/features/teaching/teacher-board/attendance/use-teacher-attendance';
 
 export interface AttendanceLogProps {
   studentId: string;

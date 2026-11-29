@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { AdminSessions } from './AdminSessions';
-import { ID, lesson } from './AdminSessions.fixture';
+import { AdminSessions } from '@/features/teaching/classroom/sessions/AdminSessions/AdminSessions';
+import { ID, lesson } from '@/features/teaching/classroom/sessions/AdminSessions.fixture';
 import { mockCall } from '@ab/testing/mock-call';
 import { parseResponse } from '@ab/client-core';
 

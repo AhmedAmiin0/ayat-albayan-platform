@@ -6,9 +6,9 @@ import { pathKey } from '@ab/mobile-kit';
 import { listsKey } from '@/inbox/lists/lib/use-chat-lists';
 import { changeLists } from '@/inbox/thread/live/list-marks';
 import { nudgeInboxStore } from '@/inbox/thread/local/store-session';
-import { type ThreadCache, threadKey } from './thread-cache';
-import { editLists } from './list-edits';
-import { clearUnread, newestInbound, touchList } from './thread-list-cache';
+import { type ThreadCache, threadKey } from '@/inbox/thread/hooks/thread-cache';
+import { editLists } from '@/inbox/thread/hooks/list-edits';
+import { clearUnread, newestInbound, touchList } from '@/inbox/thread/hooks/thread-list-cache';
 import { threadKeys } from '@/core/lib/keys';
 
 // One shared key reaches every tree's chats list (useThreadList) after any send or receive.

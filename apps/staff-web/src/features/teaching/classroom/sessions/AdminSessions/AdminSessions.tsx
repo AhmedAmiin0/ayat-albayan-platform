@@ -22,8 +22,8 @@ import {
 } from '@ab/web-kit';
 import { InternalMeetingsList } from '@/features/teaching/meetings/internal/InternalMeetingsList';
 import { NewMeetingMenu } from '@/features/teaching/meetings/NewMeetingMenu';
-import { SessionCard } from './SessionCard';
-import { groupSessions } from './sessions';
+import { SessionCard } from '@/features/teaching/classroom/sessions/SessionCard';
+import { groupSessions } from '@/features/teaching/classroom/sessions/sessions';
 
 // The day in the UI language with Western digits, not English.
 const DAY = { weekday: 'long', day: 'numeric', month: 'long' } as const;

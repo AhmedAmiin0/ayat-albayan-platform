@@ -3,9 +3,9 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { listCache, PHONE, sentText, thread, uid } from '@/inbox/shared/thread-fixtures';
-import { refreshInbox, threadListKey } from './inbox-sync';
-import type { ThreadListCache } from './thread-list-cache';
-import { useSendMessage } from './use-thread';
+import { refreshInbox, threadListKey } from '@/inbox/thread/hooks/inbox-sync/inbox-sync';
+import type { ThreadListCache } from '@/inbox/thread/hooks/thread-list-cache';
+import { useSendMessage } from '@/inbox/thread/hooks/use-thread';
 import { threadKeys } from '@/core/lib/keys';
 import { mockCall } from '@ab/testing/mock-call';
 

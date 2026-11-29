@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { MINE, REPLIES } from '@/inbox/saved-replies/testing/fixtures';
-import { SavedRepliesSheet } from './SavedRepliesSheet';
+import { SavedRepliesSheet } from '@/inbox/saved-replies/components/SavedRepliesSheet/SavedRepliesSheet';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

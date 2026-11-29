@@ -27,7 +27,7 @@ jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
     storage: { from: () => ({ uploadToSignedUrl: async () => ({ data: {}, error: null }) }) },
   },
 }));
-jest.mock('./inbox-sync', () => ({
+jest.mock('./inbox-sync/inbox-sync', () => ({
   refreshInbox: jest.fn(async () => undefined),
   refreshLists: jest.fn(),
   touchInbox: jest.fn(async () => undefined),

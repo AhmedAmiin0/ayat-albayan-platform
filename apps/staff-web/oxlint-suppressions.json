@@ -1537,7 +1537,7 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/sales/SalesRegisterAction.tsx": {
+  "src/features/messaging/inbox/sales/SalesRegisterAction/SalesRegisterAction.tsx": {
     "stylistic/max-len": {
       "count": 1
     },
@@ -5163,7 +5163,7 @@
       "count": 1
     }
   },
-  "src/features/teaching/classroom/sessions/AdminSessions.tsx": {
+  "src/features/teaching/classroom/sessions/AdminSessions/AdminSessions.tsx": {
     "react/purity": {
       "count": 1
     },

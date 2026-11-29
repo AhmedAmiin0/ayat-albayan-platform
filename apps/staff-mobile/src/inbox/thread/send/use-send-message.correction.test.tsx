@@ -17,7 +17,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('@/inbox/thread/hooks/inbox-sync', () => ({
+jest.mock('@/inbox/thread/hooks/inbox-sync/inbox-sync', () => ({
   refreshInbox: jest.fn(async () => undefined),
   refreshLists: jest.fn(),
   touchInbox: jest.fn(async () => undefined),

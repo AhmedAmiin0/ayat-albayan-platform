@@ -15,7 +15,7 @@ import {
 import { refreshLists, threadListKey } from '@/inbox/thread/hooks/inbox-sync';
 import { threadKey } from '@/inbox/thread/hooks/thread-cache';
 import type { ThreadListCache } from '@/inbox/thread/hooks/thread-list-cache';
-import { useListCatchUp } from './list-catch-up';
+import { useListCatchUp } from '@/inbox/threads-list/list-catch-up/list-catch-up';
 import { mockCall } from '@ab/testing/mock-call';
 
 // docs/43 §2 (the owner's «pending in the list»): the list row follows the tick its chat merged.

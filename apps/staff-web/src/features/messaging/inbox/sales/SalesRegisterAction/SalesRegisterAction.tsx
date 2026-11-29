@@ -6,8 +6,8 @@ import { BookingWizard, type BookingWizardProps } from '@/features/teaching/book
 import { BookingModeContext, ChatReturnContext } from '@/features/teaching/booking/mode';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { leadKeys } from '@/features/sales/keys';
-import { registerDrafts, resumable } from './register-drafts';
-import { draftFromThread } from './sales-register';
+import { registerDrafts, resumable } from '@/features/messaging/inbox/sales/register-drafts';
+import { draftFromThread } from '@/features/messaging/inbox/sales/sales-register';
 
 const noop = () => undefined;
 

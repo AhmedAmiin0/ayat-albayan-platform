@@ -4,9 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { AttendanceLog } from './AttendanceLog';
+import { AttendanceLog } from '@/features/teaching/teacher-board/attendance/AttendanceLog/AttendanceLog';
 import { byPath, mockCall } from '@ab/testing/mock-call';
-import { ID, LOG_47 } from './attendance-log.fixture';
+import { ID, LOG_47 } from '@/features/teaching/teacher-board/attendance/attendance-log.fixture';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
