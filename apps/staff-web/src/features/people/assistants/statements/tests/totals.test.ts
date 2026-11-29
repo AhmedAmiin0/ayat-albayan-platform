@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { broughtAtOf } from '@/features/people/assistants/students/brought-at';
-import { generateTargets } from './generate-targets';
+import { generateTargets } from '@/features/people/assistants/statements/generate-targets';
 
 describe('generateTargets', () => {
   const st = (id: string, status: 'draft' | 'approved' | 'paid') => ({ assistant: { id }, status });

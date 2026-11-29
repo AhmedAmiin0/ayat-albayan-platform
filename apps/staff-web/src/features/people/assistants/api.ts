@@ -1,4 +1,9 @@
-import type { SignedDownload, SignedUpload } from '@ab/shared';
+import { routePath } from '@ab/core';
+import {
+  assistantStatementRoutes as statementRoutes,
+  type SignedDownload,
+  type SignedUpload,
+} from '@ab/shared';
 import type { PaymentMethod } from '@ab/catalog';
 import type {
   AssistantStatementView,
@@ -15,7 +20,7 @@ import {
   type StatementFilter,
 } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { apiFetch, apiSend, call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import { assistantPayKeys } from '@/features/people/keys';
 
@@ -74,34 +79,49 @@ export const voidCommission = (input: { id: string; reason: string }) =>
 export const statementsQuery = (f: StatementFilter) =>
   queryOptions({
     queryKey: assistantPayKeys.statements(f),
-    queryFn: () => apiFetch<AssistantStatementView[]>(`/assistant-pay/statements${qs({ ...f })}`),
+    queryFn: () =>
+      call<AssistantStatementView[]>({
+        path: `${routePath(statementRoutes.list)}${qs({ ...f })}`,
+      }),
   });
 
 /** Builds or rebuilds the DRAFT of one assistant's month (idempotent; a frozen one answers invalid_transition). */
 export const generateStatement = (input: { assistantId: string; month: string }) =>
-  apiSend<AssistantStatementView>('POST', '/assistant-pay/statements', input);
+  call<AssistantStatementView>({
+    method: 'POST',
+    path: routePath(statementRoutes.generate),
+    body: input,
+  });
 
-const act = (id: string, verb: string, body?: unknown) =>
-  apiSend<AssistantStatementView>('POST', `/assistant-pay/statements/${id}/${verb}`, body);
+type StatementAction = (typeof statementRoutes)['approve' | 'reopen' | 'pay' | 'unpay'];
 
-export const approveStatement = (id: string) => act(id, 'approve');
-export const reopenStatement = (id: string) => act(id, 'reopen');
-export const unpayStatement = (input: { id: string; reason: string }) => act(input.id, 'unpay', { reason: input.reason });
+const act = (route: StatementAction, id: string, body?: unknown) =>
+  call<AssistantStatementView>({ method: 'POST', path: routePath(route, { id }), body });
 
-export type PayStatementBody = {
+export const approveStatement = (id: string) => act(statementRoutes.approve, id);
+export const reopenStatement = (id: string) => act(statementRoutes.reopen, id);
+export const unpayStatement = (input: { id: string; reason: string }) =>
+  act(statementRoutes.unpay, input.id, { reason: input.reason });
+
+export interface PayStatementBody {
   paidAt: string;
   method: PaymentMethod;
   note: string | null;
   receiptPath: string | null;
-};
+}
 export const payStatement = (input: { id: string; body: PayStatementBody }) =>
-  act(input.id, 'pay', input.body);
+  act(statementRoutes.pay, input.id, input.body);
 
-export const statementReceiptUrl = (id: string) => apiFetch<SignedDownload>(`/assistant-pay/statements/${id}/receipt`);
+export const statementReceiptUrl = (id: string) =>
+  call<SignedDownload>({ path: routePath(statementRoutes.receipt, { id }) });
 
 /** Straight to the private bucket through a one-off signed URL; the path is then sent with the pay. */
 export async function uploadStatementReceipt(file: File, assistantId: string): Promise<string> {
-  const signed = await apiSend<SignedUpload>('POST', '/assistant-pay/receipt-upload-url', { assistantId, mime: file.type, size: file.size });
+  const signed = await call<SignedUpload>({
+    method: 'POST',
+    path: routePath(statementRoutes.receiptUploadUrl),
+    body: { assistantId, mime: file.type, size: file.size },
+  });
   const { error } = await uploadSigned(signed, { body: file, contentType: file.type });
   if (error) throw error;
   return signed.path;
