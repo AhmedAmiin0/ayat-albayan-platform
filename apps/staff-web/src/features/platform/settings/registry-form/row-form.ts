@@ -66,7 +66,8 @@ export function rowUpdate(key: SettingKey, form: SettingsForm): RowResult {
   const field = SETTING_FIELD_OF[key];
   const value = rowValue(key, form);
   const parsed = settingsUpdateSchema.safeParse({ [field]: value });
-  if (parsed.success && field in parsed.data) return { ok: true, body: parsed.data, value };
+  if (parsed.success && Object.hasOwn(parsed.data, field))
+    return { ok: true, body: parsed.data, value };
   const message = parsed.success ? '' : (parsed.error.issues[0]?.message ?? '');
   return { ok: false, error: rowError(settingDef(key), message) };
 }

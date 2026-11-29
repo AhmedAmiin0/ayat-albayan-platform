@@ -1,6 +1,7 @@
 import type { ConfigEntryConflict } from '@ab/settings';
 import { ApiError } from '@ab/web-kit';
 import { serverMessage } from './save-result';
+import { conflictSchema, errorCodeSchema } from './save-result.schemas';
 
 // How a refused PATCH reads (docs/26 §2f): 409 conflict or owned_by_module, 428, else failed save.
 
@@ -16,15 +17,10 @@ export type SaveEnd = 'saved' | 'moved' | 'failed' | 'conflict' | 'confirm';
 
 export const IDLE: RowStatus = { state: 'idle' };
 
-const codeOf = (body: unknown): unknown =>
-  body !== null && typeof body === 'object' ? (body as Record<string, unknown>).code : undefined;
+const codeOf = (body: unknown): unknown => errorCodeSchema.safeParse(body).data?.code;
 
 /** Is this a 409 `conflict` body with the newer facts? */
-export function isConflict(body: unknown): body is ConfigEntryConflict {
-  if (codeOf(body) !== 'conflict') return false;
-  const b = body as Record<string, unknown>;
-  return typeof b.version === 'number' && 'current' in b;
-}
+export const isConflict = (body: unknown): boolean => conflictSchema.safeParse(body).success;
 
 export interface FailureInput {
   /** The value this save sent, shown on the conflict row. */
@@ -33,25 +29,35 @@ export interface FailureInput {
   typed: boolean;
 }
 
+interface SaveFailure {
+  status: RowStatus;
+  end: SaveEnd;
+}
+
+type Refusal = (error: ApiError, input: FailureInput) => SaveFailure | undefined;
+
+const conflictRefusal: Refusal = (error, input) => {
+  const conflict = conflictSchema.safeParse(error.body).data;
+  if (error.status !== 409 || !conflict) return undefined;
+  return { status: { state: 'conflict', conflict, mine: input.mine }, end: 'conflict' };
+};
+
+const ownedRefusal: Refusal = (error) =>
+  error.status === 409 && codeOf(error.body) === 'owned_by_module'
+    ? { status: { state: 'moved' }, end: 'moved' }
+    : undefined;
+
+const confirmRefusal: Refusal = (error, input) =>
+  error.status === 428 && !input.typed ? { status: IDLE, end: 'confirm' } : undefined;
+
+const REFUSALS: readonly Refusal[] = [conflictRefusal, ownedRefusal, confirmRefusal];
+
 /** The row's status and the save's end for a refused save. */
-export function saveFailure(
-  error: unknown,
-  input: FailureInput,
-): { status: RowStatus; end: SaveEnd } {
-  const failed = {
-    status: { state: 'failed', message: serverMessage(error) } as RowStatus,
-    end: 'failed' as const,
+export function saveFailure(error: unknown, input: FailureInput): SaveFailure {
+  const failed: SaveFailure = {
+    status: { state: 'failed', message: serverMessage(error) },
+    end: 'failed',
   };
   if (!(error instanceof ApiError)) return failed;
-  const code = codeOf(error.body);
-  if (error.status === 409 && isConflict(error.body)) {
-    return {
-      status: { state: 'conflict', conflict: error.body, mine: input.mine },
-      end: 'conflict',
-    };
-  }
-  if (error.status === 409 && code === 'owned_by_module')
-    return { status: { state: 'moved' }, end: 'moved' };
-  if (error.status === 428 && !input.typed) return { status: IDLE, end: 'confirm' };
-  return failed;
+  return REFUSALS.map((refusal) => refusal(error, input)).find(Boolean) ?? failed;
 }
