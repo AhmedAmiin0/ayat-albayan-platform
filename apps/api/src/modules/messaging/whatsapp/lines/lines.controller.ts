@@ -2,7 +2,7 @@ import { lineCheckRoutes as routes, type LineCheckView } from '@ab/shared';
 import { Controller, HttpCode, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Route } from '@/common/http/route';
-import { NumbersHealth } from '@/modules/messaging/numbers/lines/numbers.health';
+import { NumbersHealth } from '@/modules/messaging/numbers';
 import { LineHealthStore } from './line-health.store';
 import { LinesCheck } from './lines.check';
 import { TemplateManagerGuard } from '@/modules/messaging/whatsapp/templates/catalog/template-manager.guard';
