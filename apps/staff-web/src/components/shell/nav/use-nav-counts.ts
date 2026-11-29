@@ -47,13 +47,26 @@ export function useNavCounts(
       unreadCountQuery(can('inbox.read')),
     ],
   });
-  const counts: NonNullable<AdminNavProps['counts']> = {};
-  if (students.data !== undefined) counts.students = { text: String(students.data) };
-  if (teachers.data !== undefined) counts.teachers = { text: String(teachers.data) };
-  if (applicants.data !== undefined) counts.jobApplicants = { text: String(applicants.data) };
-  if (newLeads.data)
-    counts.leads = { text: t.nav.newLeads.replace('{n}', String(newLeads.data)), act: true };
-  if (unread.data)
-    counts.inbox = { text: t.nav.unread.replace('{n}', String(unread.data)), act: true };
+  return {
+    ...totals({ students: students.data, teachers: teachers.data, applicants: applicants.data }),
+    ...turns(newLeads.data, unread.data),
+  };
+}
+
+type NavCounts = NonNullable<AdminNavProps['counts']>;
+
+function totals(data: { students?: number; teachers?: number; applicants?: number }): NavCounts {
+  const counts: NavCounts = {};
+  if (data.students !== undefined) counts.students = { text: String(data.students) };
+  if (data.teachers !== undefined) counts.teachers = { text: String(data.teachers) };
+  if (data.applicants !== undefined) counts.jobApplicants = { text: String(data.applicants) };
+  return counts;
+}
+
+/** New leads and unread chats are the admin's turn: saffron, and only when > 0. */
+function turns(newLeads: number | undefined, unread: number | undefined): NavCounts {
+  const counts: NavCounts = {};
+  if (newLeads) counts.leads = { text: t.nav.newLeads.replace('{n}', String(newLeads)), act: true };
+  if (unread) counts.inbox = { text: t.nav.unread.replace('{n}', String(unread)), act: true };
   return counts;
 }

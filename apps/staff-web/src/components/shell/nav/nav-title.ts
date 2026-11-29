@@ -4,6 +4,11 @@ export interface NavTitleItem {
   label: string;
 }
 
+const covers = (pathname: string, item: NavTitleItem) =>
+  pathname === item.to || pathname.startsWith(`${item.to}/`);
+const longer = (item: NavTitleItem, best: NavTitleItem | undefined) =>
+  !best || item.to.length > best.to.length;
+
 /**
  * The phone/tablet top bar's page title (one compact bar): the label of the nav
  * item whose path is the longest prefix of `pathname`; the section home (`home`) otherwise.
@@ -14,10 +19,8 @@ export function titleFor(
   home: string,
 ): string {
   if (!pathname) return home;
-  let best: NavTitleItem | undefined;
-  for (const item of items) {
-    const hit = pathname === item.to || pathname.startsWith(`${item.to}/`);
-    if (hit && (!best || item.to.length > best.to.length)) best = item;
-  }
+  const best = items
+    .filter((item) => covers(pathname, item))
+    .reduce<NavTitleItem | undefined>((top, item) => (longer(item, top) ? item : top), undefined);
   return best?.label ?? home;
 }
