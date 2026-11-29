@@ -949,22 +949,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/calls/store/calls.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/inbox/delta/thread-delta.service.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 6
-    },
-    "typescript/consistent-type-definitions": {
-      "count": 2
-    }
-  },
   "src/modules/messaging/inbox/files/thread-file-send.controller.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -973,43 +957,9 @@
       "count": 2
     }
   },
-  "src/modules/messaging/inbox/files/thread-forward.controller.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/inbox/stickers/stickers.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
-    }
-  },
-  "src/modules/messaging/inbox/threads/tests/threads.trial.http.test.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "src/modules/messaging/inbox/threads/threads.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/inbox/threads/threads.list.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/modules/messaging/inbox/threads/threads.mapper.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
     }
   },
   "src/modules/messaging/notification-rules/policy/rules.facts.ts": {
@@ -1027,22 +977,11 @@
       "count": 1
     }
   },
-  "src/modules/messaging/numbers/communications/communications.service.test.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "typescript/dot-notation": {
-      "count": 2
-    }
-  },
   "src/modules/messaging/numbers/numbers.mapper.ts": {
     "ab/module-boundaries": {
       "count": 1
     },
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -1064,17 +1003,9 @@
       "count": 1
     }
   },
-  "src/modules/messaging/saved-replies/saved-replies.fakes.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/webhook/providers/webhook.wacrm.controller.ts": {
     "ab/zod-inputs": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
     }
   },
   "src/modules/messaging/webhook/webhook.controller.ts": {
@@ -1085,43 +1016,16 @@
   "src/modules/messaging/webhook/webhook.kapso.controller.ts": {
     "ab/zod-inputs": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/whatsapp/gate/gate.controller.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    },
-    "typescript/consistent-type-definitions": {
-      "count": 1
     }
   },
   "src/modules/messaging/whatsapp/lines/lines.controller.ts": {
     "ab/module-boundaries": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "src/modules/messaging/whatsapp/messages/wa-json.ts": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/modules/messaging/whatsapp/relay/relay.controller.ts": {
     "ab/zod-inputs": {
       "count": 3
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/whatsapp/templates/catalog/templates.controller.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/people/guardians/guardian-phones.service.ts": {
