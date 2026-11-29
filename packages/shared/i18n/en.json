@@ -5806,7 +5806,7 @@
     "becameSubscribed": "The student is now subscribed",
     "openMyPayments": "My payments",
     "done": "Done",
-    "startsOnDefault": "The package starts today ({date}).",
+    "startsOnDefault": "The package starts today ({date}); a renewal starts the day after the current package's last lesson.",
     "alreadyStarted": "Subscription already started",
     "alreadyStartedHint": "For a student who subscribed before the platform: a past date up to one year back is allowed.",
     "attachments": "Attachments",
@@ -5840,7 +5840,10 @@
       "used_before_not_allowed": "You are not allowed to record lessons already used from the package.",
       "used_before_needs_past_start": "Used lessons are recorded only with «Subscription already started» and a past start date.",
       "used_before_too_many": "At least one lesson must stay in the package.",
-      "teacher_not_found": "The chosen teacher is not available now. Choose another."
+      "teacher_not_found": "The chosen teacher is not available now. Choose another.",
+      "renewal_overlaps_current": "A new package cannot start before the current one ends. Keep today's date and it starts the day after the last lesson.",
+      "used_before_on_renewal": "A renewal carries no lessons used before; the new package starts full.",
+      "duplicate_open_package": "This student already has this package open."
     },
     "usedBefore": "Lessons already used from the package",
     "usedBeforeHint": "Counted from the package; only the rest is booked",
@@ -8838,7 +8841,10 @@
     "error": {
       "used_before_not_allowed": "You are not allowed to record lessons already used from the package.",
       "used_before_needs_past_start": "Used lessons are recorded only with «Subscription already started» and a past start date.",
-      "used_before_too_many": "At least one lesson must stay in the package."
+      "used_before_too_many": "At least one lesson must stay in the package.",
+      "renewal_overlaps_current": "A new package cannot start before the current one ends. Keep today's date and it starts the day after the last lesson.",
+      "used_before_on_renewal": "A renewal carries no lessons used before; the new package starts full.",
+      "duplicate_open_package": "This student already has this package open."
     }
   },
   "paymentLinks": {
@@ -9987,5 +9993,9 @@
         }
       }
     }
+  },
+  "openPackage": {
+    "duplicate": "This student already has this package open.",
+    "open": "Open the package"
   }
 }
