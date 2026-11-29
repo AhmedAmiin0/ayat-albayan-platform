@@ -40,6 +40,7 @@ test.describe('roles and permissions («الأدوار والصلاحيات»)',
     await expect(dialog).toBeHidden();
     await expect(admin.getByRole('button', { name: `${P.edit} ${ROLE_NAME}` })).toBeVisible();
 
+    await admin.getByRole('tab', { name: new RegExp(P.users) }).click();
     const select = admin.getByRole('combobox', { name: `${P.role}: ${STAFF.fullName}` });
     await select.selectOption({ label: ROLE_NAME });
     await expect.poll(async () => {
