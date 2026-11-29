@@ -1,0 +1,1 @@
+export { ReplyIcon } from './ReplyIcon';

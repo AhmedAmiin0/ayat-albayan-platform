@@ -1,6 +1,10 @@
 import { render, screen } from '@testing-library/react-native';
-import { CloseIcon, MicIcon, PauseIcon, PlayIcon, ReplyIcon } from '../chat-glyphs';
-import { IconLine } from '../icon-line';
+import { CloseIcon } from '../CloseIcon';
+import { MicIcon } from '../MicIcon';
+import { PauseIcon } from '../PauseIcon';
+import { PlayIcon } from '../PlayIcon';
+import { ReplyIcon } from '../ReplyIcon';
+import { IconLine } from '../IconLine';
 
 const drawn = () => JSON.stringify(screen.toJSON());
 

@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { CloseIcon } from '../../../chat-ui/icons/chat-glyphs';
+import { CloseIcon } from '../../../chat-ui/icons/CloseIcon';
 import { mediaTime } from '../../../chat-ui/voice/media-time';
 import { RecDot } from '../../../chat-ui/voice/RecDot';
 import { t } from '../../../lib/i18n/i18n';

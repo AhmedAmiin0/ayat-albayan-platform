@@ -2,7 +2,7 @@ import type { ChannelMessageView } from '@ab/shared';
 import { useState, type ReactNode } from 'react';
 import { t } from '../../lib/i18n/i18n';
 import { View } from 'react-native';
-import { ReplyIcon } from '../../chat-ui/icons/chat-glyphs';
+import { ReplyIcon } from '../../chat-ui/icons/ReplyIcon';
 import type { ChannelRef } from '../channel-api';
 import { ChannelDeleteStep } from './ChannelDeleteStep';
 import { ChannelEditForm } from './ChannelEditForm';

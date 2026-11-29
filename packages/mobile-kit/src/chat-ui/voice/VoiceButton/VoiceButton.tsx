@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable } from 'react-native';
 import { shape, useTheme } from '../../../theme';
 import { pressScale } from '../../../ui/primitives/Button';
-import { PauseIcon, PlayIcon } from '../../icons/chat-glyphs';
+import { PauseIcon } from '../../icons/PauseIcon';
+import { PlayIcon } from '../../icons/PlayIcon';
 import { Spinner } from '../Spinner';
 import type { VoiceButtonProps, Glyph } from './VoiceButton.types';
 
