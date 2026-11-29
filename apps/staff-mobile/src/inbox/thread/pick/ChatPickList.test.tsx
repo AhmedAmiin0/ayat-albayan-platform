@@ -28,7 +28,9 @@ test('the newest chats from GET /threads, without the excluded one', async () =>
   );
   expect(await screen.findByText('Umm Sara')).toBeTruthy();
   expect(screen.queryByText('Abu Khalid')).toBeNull();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/threads?page=1&pageSize=25' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/threads?page=1&pageSize=25' }),
+  );
 });
 
 test('searching asks the server by name or number', async () => {

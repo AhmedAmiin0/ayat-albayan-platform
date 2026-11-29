@@ -47,11 +47,15 @@ beforeEach(() => {
 test('admin mode: the student’s name, no teacher read, any report opens the read-only view', async () => {
   await renderWithQuery(<AdminStudentReportsScreen />);
   expect(await screen.findByRole('header', { name: 'يوسف أحمد' })).toBeTruthy();
-  expect(mockApi.reads()).not.toContainEqual({ method: 'GET', path: '/teachers/me' });
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/students/s1/reports?page=1&pageSize=10',
-  });
+  expect(mockApi.reads()).not.toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/teachers/me' }),
+  );
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/students/s1/reports?page=1&pageSize=10',
+    }),
+  );
   await fireEvent.press(await screen.findByText(new RegExp(t.enums.grade.excellent)));
   expect(mockPush).toHaveBeenCalledWith('/students/reports/view/r1');
 });

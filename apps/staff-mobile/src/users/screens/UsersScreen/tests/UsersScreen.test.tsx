@@ -27,7 +27,9 @@ test('rows in Arabic: name, role, linked record, status, LTR email and phone; 20
   mockApi.onRead(byPath(usersGet()));
   await renderWithQuery(<UsersScreen can={all} />);
   expect(await screen.findByText('سارة أحمد')).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/users?page=1&pageSize=20' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/users?page=1&pageSize=20' }),
+  );
   // The total sits on the title's line, with no separate count line.
   expect(screen.getByRole('header', { name: `${t.users.title} · 2` })).toBeTruthy();
   expect(screen.getByText(ltr('sara@ab.co'))).toBeTruthy();
@@ -48,24 +50,30 @@ test('search, role and status call GET /users with the same query as the web', a
   await screen.findByText('سارة أحمد');
   await fireEvent.changeText(screen.getByLabelText(t.users.searchPlaceholder), ' sara ');
   await waitFor(() =>
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: '/users?q=sara&page=1&pageSize=20',
-    }),
+    expect(mockApi.reads()).toContainEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: '/users?q=sara&page=1&pageSize=20',
+      }),
+    ),
   );
   await fireEvent.press(screen.getByRole('tab', { name: t.activity.roles.admin }));
   await waitFor(() =>
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: '/users?q=sara&role=admin&page=1&pageSize=20',
-    }),
+    expect(mockApi.reads()).toContainEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: '/users?q=sara&role=admin&page=1&pageSize=20',
+      }),
+    ),
   );
   await fireEvent.press(screen.getByRole('tab', { name: t.users.status.disabled }));
   await waitFor(() =>
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: '/users?q=sara&role=admin&status=disabled&page=1&pageSize=20',
-    }),
+    expect(mockApi.reads()).toContainEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: '/users?q=sara&role=admin&status=disabled&page=1&pageSize=20',
+      }),
+    ),
   );
 });
 
@@ -75,7 +83,9 @@ test('the next page loads at the end of the list', async () => {
   await screen.findByText('سارة أحمد');
   await fireEvent(screen.getByTestId('users-list'), 'onEndReached');
   await waitFor(() =>
-    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/users?page=2&pageSize=20' }),
+    expect(mockApi.reads()).toContainEqual(
+      expect.objectContaining({ method: 'GET', path: '/users?page=2&pageSize=20' }),
+    ),
   );
 });
 

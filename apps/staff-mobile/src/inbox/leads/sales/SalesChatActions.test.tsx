@@ -26,7 +26,11 @@ test('a family chat without self.sales_money: no strip at all', async () => {
     <SalesChatActions thread={familyThread} />,
     createTestQueryClient({ meFromApi: true }),
   );
-  await waitFor(() => expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/auth/me' }));
+  await waitFor(() =>
+    expect(mockApi.reads()).toContainEqual(
+      expect.objectContaining({ method: 'GET', path: '/auth/me' }),
+    ),
+  );
   expect(screen.queryByTestId('sales-chat-actions')).toBeNull();
 });
 
@@ -56,10 +60,16 @@ test('a lead: no strip at all («تسجيل طالب جديد» is in the header
     <SalesChatActions thread={thread} />,
     createTestQueryClient({ meFromApi: true }),
   );
-  await waitFor(() => expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/auth/me' }));
+  await waitFor(() =>
+    expect(mockApi.reads()).toContainEqual(
+      expect.objectContaining({ method: 'GET', path: '/auth/me' }),
+    ),
+  );
   expect(screen.queryByTestId('sales-chat-actions')).toBeNull();
-  expect(mockApi.reads()).not.toContainEqual({
-    method: 'GET',
-    path: expect.stringContaining('/sales/money/family'),
-  });
+  expect(mockApi.reads()).not.toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: expect.stringContaining('/sales/money/family'),
+    }),
+  );
 });

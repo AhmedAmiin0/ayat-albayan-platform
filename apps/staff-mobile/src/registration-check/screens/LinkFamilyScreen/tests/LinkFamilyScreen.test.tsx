@@ -6,6 +6,8 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { LinkFamilyScreen } from '@/registration-check/screens/LinkFamilyScreen/LinkFamilyScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
+const aRead = (path: string) => expect.objectContaining({ method: 'GET', path });
+
 // Linking to an existing student: search by name or code, pick, confirm, POST { code }.
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -125,10 +127,9 @@ test('a one-letter name says it is too short and asks nothing; a search in fligh
   await fireEvent.changeText(field, 'س');
   await fireEvent(field, 'submitEditing');
   expect(await screen.findByText(t.registrationCheck.error.query_too_short)).toBeTruthy();
-  expect(mockApi.reads()).not.toContainEqual({
-    method: 'GET',
-    path: expect.stringContaining('/sales/registration-check'),
-  });
+  expect(mockApi.reads()).not.toContainEqual(
+    aRead(expect.stringContaining('/sales/registration-check')),
+  );
   await fireEvent.changeText(field, 'سلمى');
   await fireEvent(field, 'submitEditing');
   expect(await screen.findByText(t.registrationCheck.checking)).toBeTruthy();
@@ -143,6 +144,6 @@ test('without leads.link_family: the title only, no search', async () => {
   );
   await renderWithQuery(<LinkFamilyScreen />, createTestQueryClient({ meFromApi: true }));
   expect(await screen.findByRole('header', { name: lf.title })).toBeTruthy();
-  await waitFor(() => expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/auth/me' }));
+  await waitFor(() => expect(mockApi.reads()).toContainEqual(aRead('/auth/me')));
   expect(screen.queryByLabelText(t.registrationCheck.query)).toBeNull();
 });

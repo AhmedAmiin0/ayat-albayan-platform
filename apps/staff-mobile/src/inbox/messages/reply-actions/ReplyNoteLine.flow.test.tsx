@@ -85,10 +85,12 @@ test('«تأجيل الحلقة», admin: «تغيير الموعد» opens the 
   expect(screen.getByText(t.inbox.quickReply.reschedule)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: /^تغيير موعد حلقة/ }));
   await fireEvent.press(await screen.findByText(`admin ${ROW.id}`));
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/lessons?from=2099-10-04T14%3A00%3A00.000Z&to=2099-10-04T14%3A01%3A00.000Z',
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/lessons?from=2099-10-04T14%3A00%3A00.000Z&to=2099-10-04T14%3A01%3A00.000Z',
+    }),
+  );
   expect(await screen.findByText(t.inbox.quickReply.rescheduled)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /^تغيير موعد حلقة/ })).toBeNull();
 });
@@ -98,10 +100,12 @@ test('«تأجيل الحلقة», sales: her one-lesson sheet, the lesson read 
   await renderNote(ASK, SALES);
   await fireEvent.press(screen.getByRole('button', { name: /^تغيير موعد حلقة/ }));
   expect(await screen.findByText(`sales ${ROW.id}`)).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/sales/schedule?date=2099-10-04',
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/sales/schedule?date=2099-10-04',
+    }),
+  );
 });
 
 test('«تأجيل الحلقة», sales: a day answer outside its schema opens no sheet', async () => {

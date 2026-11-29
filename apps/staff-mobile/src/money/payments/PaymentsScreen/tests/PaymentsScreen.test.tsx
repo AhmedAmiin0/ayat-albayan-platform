@@ -8,6 +8,8 @@ import { PaymentsScreen } from '@/money/payments/PaymentsScreen/PaymentsScreen';
 import { monthLabel, monthRange, recentMonths } from '@/money/shared/months';
 import { mockCall } from '@ab/testing/mock-call';
 
+const aRead = (path: string) => expect.objectContaining({ method: 'GET', path });
+
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -53,7 +55,7 @@ test('rows: student, amount, method, day, recorder; the refund says «استرد
   backend();
   await renderWithQuery(<PaymentsScreen />);
   expect(await screen.findByText('يوسف')).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/payments?page=1&pageSize=25' });
+  expect(mockApi.reads()).toContainEqual(aRead('/payments?page=1&pageSize=25'));
   expect(screen.getByText(money(250, 'SAR'))).toBeTruthy();
   expect(
     screen.getByText(t.mobileMoney.refundsOf.replace('{amount}', money(20, 'SAR'))),
@@ -69,10 +71,7 @@ test('type and month chips filter on the server', async () => {
   await screen.findByText('يوسف');
   await fireEvent.press(screen.getByRole('tab', { name: t.enums.paymentKind.refund }));
   await waitFor(() =>
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: '/payments?kind=refund&page=1&pageSize=25',
-    }),
+    expect(mockApi.reads()).toContainEqual(aRead('/payments?kind=refund&page=1&pageSize=25')),
   );
   const month = recentMonths(riyadhToday(new Date()))[1] ?? '';
   const { from, to } = monthRange(month);
@@ -89,7 +88,7 @@ test('«عرض الإيصال» fetches the signed URL only then, and shows the 
   backend([slip]);
   await renderWithQuery(<PaymentsScreen />);
   await screen.findByText('هدى');
-  expect(mockApi.reads()).not.toContainEqual({ method: 'GET', path: '/payments/p1/receipt' });
+  expect(mockApi.reads()).not.toContainEqual(aRead('/payments/p1/receipt'));
   await fireEvent.press(
     screen.getByRole('button', { name: new RegExp(t.mobileMoney.viewReceipt) }),
   );

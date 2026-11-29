@@ -27,7 +27,9 @@ test('counts the follow-ups of GET /settings, read under its path key', async ()
   const settings = { ...SETTING_DEFAULTS, follow_up_hours: [24, 72, 168] };
   const { client, result } = await total(settings);
   await waitFor(() => expect(result.current).toBe(3));
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/settings' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/settings' }),
+  );
   expect(client.getQueryData(pathKey('/settings'))).toEqual(settings);
 });
 

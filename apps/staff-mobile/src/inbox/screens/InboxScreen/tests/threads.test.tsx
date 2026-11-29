@@ -69,7 +69,9 @@ test('the tab opens on every WhatsApp thread: a guardian and a teacher are reach
   expect(screen.getByText('أ. فاطمة')).toBeTruthy();
   expect(screen.getByLabelText(t.inbox.unread.one)).toBeTruthy();
   expect(screen.getByText(t.enums.messageStatus.failed)).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/threads?page=1&pageSize=25' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/threads?page=1&pageSize=25' }),
+  );
 
   await fireEvent.press(screen.getByRole('button', { name: /أم إيمان/ }));
   expect(mockPush).toHaveBeenCalledWith(`/inbox/thread/${encodeURIComponent('+966552147731')}`);
@@ -90,9 +92,11 @@ test('unread and search go to the API', async () => {
   await fireEvent.changeText(field, '0552');
   await fireEvent(field, 'submitEditing');
   await waitFor(() =>
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: '/threads?search=0552&unread=true&page=1&pageSize=25',
-    }),
+    expect(mockApi.reads()).toContainEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: '/threads?search=0552&unread=true&page=1&pageSize=25',
+      }),
+    ),
   );
 });

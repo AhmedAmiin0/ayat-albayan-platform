@@ -8,6 +8,8 @@ import { LessonDetailsSheet } from './LessonDetailsSheet';
 import type { DetailsRole } from './details-text';
 import { mockCall } from '@ab/testing/mock-call';
 
+const aRead = (path: string) => expect.objectContaining({ method: 'GET', path });
+
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -104,7 +106,7 @@ test('teacher: her students’ reports page and one report button; no package re
     screen.getByRole('button', { name: t.lessons.sheet.openStudent.replace('{name}', 'جنى وليد') }),
   );
   expect(router.push).toHaveBeenCalledWith('/teacher/reports/student/s2', { withAnchor: true });
-  expect(mockApi.reads()).not.toContainEqual({ method: 'GET', path: '/students/s2/balance' });
+  expect(mockApi.reads()).not.toContainEqual(aRead('/students/s2/balance'));
   // Admin-only today: the unpaid flag, the override reason and the generated clashes.
   for (const word of [
     t.subscriptions.unpaidFlag,
@@ -121,7 +123,7 @@ test('sales: read-only, the lesson link (owner 2026-10-26), no report, no packag
   expect(screen.getByText(t.lessons.joinLink)).toBeTruthy();
   expect(screen.getByText('https://meet.example/abc')).toBeTruthy();
   expect(screen.queryByText(t.lessons.sheet.report.submitted)).toBeNull();
-  expect(mockApi.reads()).not.toContainEqual({ method: 'GET', path: '/students/s2/balance' });
+  expect(mockApi.reads()).not.toContainEqual(aRead('/students/s2/balance'));
   // Outside the sales tree it opens the admin's student file; studentHref covers the sales tree.
   await fireEvent.press(
     screen.getByRole('button', { name: t.lessons.sheet.openStudent.replace('{name}', 'جنى وليد') }),

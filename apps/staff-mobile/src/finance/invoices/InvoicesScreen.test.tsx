@@ -27,10 +27,12 @@ test('each invoice shows its students, date, kind and whether a payment was reco
   );
   await renderWithQuery(<InvoicesScreen />);
   expect(await screen.findByText('سهيلة')).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: expect.stringMatching(/^\/invoices\/recent\?/),
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: expect.stringMatching(/^\/invoices\/recent\?/),
+    }),
+  );
   expect(screen.getByText(t.mobileFinance.invoices.notRecorded)).toBeTruthy();
   expect(screen.getByText(t.finance.invoicePaid)).toBeTruthy();
   expect(screen.getByText(/حلقة تعويضية/)).toBeTruthy();

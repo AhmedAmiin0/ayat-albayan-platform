@@ -27,7 +27,9 @@ test('reads the renewal threshold of GET /settings under its path key', async ()
   const settings = { ...SETTING_DEFAULTS, renewal_alert_remaining: 3 };
   const { client, result } = await threshold(settings);
   await waitFor(() => expect(result.current).toBe(3));
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/settings' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/settings' }),
+  );
   expect(client.getQueryData(pathKey('/settings'))).toEqual(settings);
 });
 

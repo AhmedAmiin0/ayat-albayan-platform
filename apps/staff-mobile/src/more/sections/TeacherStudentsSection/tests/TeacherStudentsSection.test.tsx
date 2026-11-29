@@ -53,14 +53,18 @@ test('opens on «مشترك» with the API counts; «الكل» is every status'
   serve();
   await renderWithQuery(<TeacherStudentsSection teacherId="t1" />);
   expect(await screen.findByText('هدى')).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/students?teacher=t1&status=active&page=1&pageSize=50',
-  });
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/students/status-counts?teacher=t1',
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/students?teacher=t1&status=active&page=1&pageSize=50',
+    }),
+  );
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/students/status-counts?teacher=t1',
+    }),
+  );
   expect(screen.getByRole('header', { name: L.section })).toBeTruthy();
   await waitFor(() => expect(tab(L.all, 7)).toBeTruthy());
   expect(tab(L.active, 2).props.accessibilityState).toMatchObject({ selected: true });
@@ -68,10 +72,12 @@ test('opens on «مشترك» with the API counts; «الكل» is every status'
   expect(screen.queryByText('مريم')).toBeNull();
   await fireEvent.press(tab(L.all, 7));
   expect(await screen.findByText('سلمى')).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/students?teacher=t1&page=1&pageSize=50',
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/students?teacher=t1&page=1&pageSize=50',
+    }),
+  );
 });
 
 test('the `status` param presets the switch; a row opens the student', async () => {
@@ -80,10 +86,12 @@ test('the `status` param presets the switch; a row opens the student', async () 
   await fireEvent.press(await screen.findByText('مريم'));
   expect(mockPush).toHaveBeenCalledWith('/students/s3');
   expect(screen.queryByText('هدى')).toBeNull();
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/students?teacher=t1&status=new%2Ctrial%2Cpending_subscription&page=1&pageSize=50',
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/students?teacher=t1&status=new%2Ctrial%2Cpending_subscription&page=1&pageSize=50',
+    }),
+  );
 });
 
 test('a kind with nobody says so; an unknown status param falls back to «مشترك»', async () => {

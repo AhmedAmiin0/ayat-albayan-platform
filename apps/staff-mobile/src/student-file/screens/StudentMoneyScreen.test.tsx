@@ -58,10 +58,12 @@ test('payments of the student with the net, from GET /payments?studentId=', asyn
   serve();
   await renderWithQuery(<StudentMoneyScreen />, createTestQueryClient({ meFromApi: true }));
   expect((await screen.findAllByText(money(145, 'SAR'))).length).toBe(2);
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/payments?studentId=s1&page=1&pageSize=25',
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/payments?studentId=s1&page=1&pageSize=25',
+    }),
+  );
   expect(screen.getByRole('header', { name: M.title })).toBeTruthy();
 });
 

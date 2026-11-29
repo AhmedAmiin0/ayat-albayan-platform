@@ -35,7 +35,9 @@ const rowFor = (label: string) =>
 test('the admin reads /teacher-earnings/:id and sees the balance of that teacher', async () => {
   await renderWithQuery(<TeacherEarningsScreen />);
   expect(await screen.findByText(/أبرار/)).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/teacher-earnings/t1' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/teacher-earnings/t1' }),
+  );
   expect(await screen.findByText(t.earnings.statusName.partially_paid)).toBeTruthy();
 });
 

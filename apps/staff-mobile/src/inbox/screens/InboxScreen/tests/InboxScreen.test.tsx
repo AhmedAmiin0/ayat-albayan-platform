@@ -39,7 +39,9 @@ test('rows: name, isolated phone, source, status chip; an unnamed lead is titled
   expect(
     screen.queryByText(t.common.showing.replace('{shown}', '2').replace('{total}', '2')),
   ).toBeNull();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/leads?page=1&pageSize=25' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/leads?page=1&pageSize=25' }),
+  );
 });
 
 test('a status pill filters server-side and only the selected pill carries the API total', async () => {

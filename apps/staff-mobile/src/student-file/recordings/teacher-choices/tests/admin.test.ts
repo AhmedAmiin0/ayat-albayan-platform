@@ -23,7 +23,9 @@ test('an admin chooses among every teacher of GET /students/teacher-options', as
   mockApi.onRead(() => [teacherOptionFixture({ id: 't1', display_name_ar: 'أبرار' })]);
   const { result } = await renderChoices();
   await waitFor(() => expect(result.current).toEqual([{ id: 't1', name: 'أبرار' }]));
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/students/teacher-options' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/students/teacher-options' }),
+  );
 });
 
 test('options that break the route answer are refused, so no teacher is offered', async () => {

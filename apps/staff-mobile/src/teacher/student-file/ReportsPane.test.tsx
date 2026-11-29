@@ -57,15 +57,19 @@ test('sent reports newest first, lesson no. + grade, the PDF once ready', async 
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
   await renderWithQuery(<ReportsPane id="s1" who={mine} />);
   expect(await screen.findByText(`${lessonNo('12')} · ${t.enums.grade.excellent}`)).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/students/s1/reports?page=1&pageSize=10',
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/students/s1/reports?page=1&pageSize=10',
+    }),
+  );
   expect(screen.getByText(`${lessonNo('11')} · ${t.enums.attendance.absent}`)).toBeTruthy();
   expect(screen.getAllByText(t.reports.downloadPdf)).toHaveLength(1);
   await fireEvent.press(screen.getByText(t.reports.downloadPdf));
   await waitFor(() => expect(open).toHaveBeenCalledWith('https://x/r1.pdf'));
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/reports/r1/pdf' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/reports/r1/pdf' }),
+  );
   open.mockRestore();
 });
 

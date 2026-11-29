@@ -83,10 +83,12 @@ test('sent: newest first from /teachers/me/reports, edit inside the window, else
   await renderWithQuery(<TeacherReportsScreen />);
   await fireEvent.press(await screen.findByRole('tab', { name: t.reports.submittedTitle }));
   expect(await screen.findByText('سلمى')).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: '/teachers/me/reports?page=1&pageSize=25',
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/teachers/me/reports?page=1&pageSize=25',
+    }),
+  );
   expect(screen.getByText(t.reports.edit)).toBeTruthy();
   expect(screen.getByText(t.reports.view)).toBeTruthy();
   expect(screen.getAllByText(new RegExp(t.enums.grade.excellent))).toHaveLength(2);

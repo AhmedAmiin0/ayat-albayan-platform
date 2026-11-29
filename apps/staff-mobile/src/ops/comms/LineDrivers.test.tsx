@@ -125,7 +125,9 @@ test('an unreadable list (no settings.read): nothing shown', async () => {
   });
   await renderWithQuery(<LineDrivers />, createTestQueryClient({ meFromApi: true }));
   await waitFor(() =>
-    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/settings/integrations' }),
+    expect(mockApi.reads()).toContainEqual(
+      expect.objectContaining({ method: 'GET', path: '/settings/integrations' }),
+    ),
   );
   expect(screen.queryByText(h.driverTitle)).toBeNull();
 });

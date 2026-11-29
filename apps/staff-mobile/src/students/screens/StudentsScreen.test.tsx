@@ -28,7 +28,9 @@ test('rows: name, LTR code, guardian, status word; «يحتاج معلم/ة» on
   mockApi.onRead(() => page(rows));
   await renderWithQuery(<StudentsScreen />);
   expect(await screen.findByText('هدى')).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/students?page=1&pageSize=25' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/students?page=1&pageSize=25' }),
+  );
   // The total sits on the title's line, with no separate count line.
   expect(screen.getByRole('header', { name: `${t.nav.students} · 3` })).toBeTruthy();
   expect(screen.queryByText(t.students.count.replace('{n}', '3'))).toBeNull();

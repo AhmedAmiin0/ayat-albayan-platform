@@ -27,7 +27,7 @@ const wrapper = (): (({ children }: { children: ReactNode }) => ReactNode) =>
 test('shows the unread threads only: a new lead is already one of them (no double count)', async () => {
   const { result } = await renderHook(() => useInboxBadge(() => true), { wrapper: wrapper() });
   await waitFor(() => expect(result.current).toBe('3'));
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: THREADS });
+  expect(mockApi.reads()).toContainEqual(expect.objectContaining({ method: 'GET', path: THREADS }));
   expect(mockApi.reads()).toHaveLength(1);
 });
 
