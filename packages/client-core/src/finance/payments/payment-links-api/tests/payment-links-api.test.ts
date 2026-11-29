@@ -64,7 +64,7 @@ describe('paymentLinkCalls', () => {
       afterDiscount: 145,
       perLesson: 36.25,
     };
-    const answer = { quote: { ...quote, price: 145 }, max_discount_pct: null, min_amount: null };
+    const answer = { quote: { ...quote, price: 145 }, max_discount_pct: null, min_amount: null, converted_from: null };
     const { client, apiSend } = clientAnswering(answer);
     const asked = { studentId: ID, pricing: body.pricing };
     await expect(paymentLinkCalls(client).quote(asked)).resolves.toEqual({ ...answer, quote });

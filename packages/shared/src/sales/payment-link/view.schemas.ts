@@ -44,6 +44,8 @@ export const paymentLinkQuoteViewSchema = z.object({
   max_discount_pct: z.number().nullable(),
   /** The lowest amount allowed; null = anything above 0. */
   min_amount: z.number().nullable(),
+  /** The package currency the quote was converted from to SAR (cards cannot charge it); else null. */
+  converted_from: z.string().nullable(),
 });
 export type PaymentLinkQuoteView = z.infer<typeof paymentLinkQuoteViewSchema>;
 

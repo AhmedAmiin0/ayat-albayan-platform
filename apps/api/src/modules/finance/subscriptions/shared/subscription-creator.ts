@@ -1,4 +1,4 @@
-import type { QuoteResponse, SubscriptionCreate, SubscriptionView } from '@ab/money';
+import type { ChargeQuote, QuoteResponse, SubscriptionCreate, SubscriptionView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { PricingService } from '@/modules/finance/pricing/pricing.service';
 import { notFound } from '@/common/http/errors';
@@ -17,6 +17,7 @@ import { RenewalStart } from '@/modules/finance/subscriptions/renewal-start';
  * (assertUsedBefore); its bound needs the quote's size. `price`: only a Stripe payment link's
  * agreed amount (docs/30), so paying the link in full makes the package paid. The start day is
  * RenewalStart's (after the current package; 409 duplicate_open_package for an identical open one).
+ * `quote`: a card link's quote already converted to the charge currency (the original is kept in it).
  */
 @Injectable()
 export class SubscriptionCreator {
@@ -30,11 +31,11 @@ export class SubscriptionCreator {
   async create(
     input: SubscriptionCreate,
     actorId: string,
-    opts: { price?: number; now?: Date } = {},
+    opts: { price?: number; now?: Date; quote?: ChargeQuote } = {},
   ): Promise<SubscriptionView> {
     const replay = await this.replay(input.clientRequestId);
     if (replay) return replay;
-    const quote = await this.quote(input);
+    const quote = opts.quote ?? (await this.quote(input));
     assertUsedBeforeFits(input.lessonsUsedBefore, quote.lessons);
     const quoted = subscriptionRow(input, quote, actorId);
     const row = { ...quoted, starts_on: await this.starts.startsOn(quoted, opts.now) };

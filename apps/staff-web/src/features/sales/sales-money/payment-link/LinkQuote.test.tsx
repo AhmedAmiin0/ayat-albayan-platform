@@ -1,0 +1,20 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { t } from '@ab/web-kit';
+import { LinkQuote } from './LinkQuote';
+import { LINK_QUOTE } from './link.fixture';
+
+const show = (converted_from: string | null) =>
+  render(<LinkQuote quote={{ ...LINK_QUOTE, converted_from }} fetching={false} error={null} custom={false} />);
+
+describe('«رابط دفع»: the price shown before the link is made', () => {
+  it('a package converted to SAR says the link is paid in Saudi riyals', () => {
+    show('OMR');
+    expect(screen.getByText(t.paymentLinks.convertedNote)).toBeTruthy();
+  });
+
+  it('a package in a currency the card can charge has no note', () => {
+    show(null);
+    expect(screen.queryByText(t.paymentLinks.convertedNote)).toBeNull();
+  });
+});
