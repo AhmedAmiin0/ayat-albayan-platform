@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
+import { z } from 'zod';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { CHILD, saved } from './fixtures';
@@ -15,8 +16,9 @@ const input: SubscribeInput = {
   pricing: { duration: 45, discount: 0, tier: 'standard' },
   startsOn: '2026-10-03',
 };
+const SentOptions = z.object({ clientRequestId: z.string() });
 const keyOf = (call: number) =>
-  (mockApiSend.mock.calls[call]?.[2] as { clientRequestId: string }).clientRequestId;
+  SentOptions.parse(mockApiSend.mock.calls[call]?.[2]).clientRequestId;
 
 const setup = () =>
   renderHook(() => useCreateSubscription(), { wrapper: queryWrapper(createTestQueryClient()) });
@@ -31,7 +33,11 @@ test('a double tap joins the save in flight: one POST /subscriptions with a key'
   );
   expect(both.map((s) => s.id)).toEqual(['new-sub', 'new-sub']);
   expect(mockApiSend).toHaveBeenCalledTimes(1);
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/subscriptions', { ...input, notes: null, clientRequestId: keyOf(0) });
+  expect(mockApiSend).toHaveBeenCalledWith('POST', '/subscriptions', {
+    ...input,
+    notes: null,
+    clientRequestId: keyOf(0),
+  });
   expect(keyOf(0)).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4/);
 });
 

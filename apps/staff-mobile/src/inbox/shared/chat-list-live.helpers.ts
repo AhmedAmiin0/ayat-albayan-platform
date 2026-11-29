@@ -51,7 +51,12 @@ export function withOlderChat(rows: ThreadView[]): void {
   const base = rows.find((r) => r.phone_e164 === GUARDIAN_PHONE);
   if (!base) throw new Error('no guardian row');
   const old = new Date(Date.now() - 72 * 3_600_000).toISOString();
-  rows.push({ ...base, phone_e164: '+966501112299', display_name: 'أم سارة', last_message_at: old });
+  rows.push({
+    ...base,
+    phone_e164: '+966501112299',
+    display_name: 'أم سارة',
+    last_message_at: old,
+  });
 }
 
 /** The guardian (second) writes: her chat moves to the top with a new preview and 3 unread. */
@@ -67,7 +72,8 @@ export function guardianWrites(rows: ThreadView[]): void {
 function roundedTop(name: RegExp): boolean {
   let node = screen.getByRole('button', { name }).parent;
   while (node && node.props.testID !== 'inset-cell') node = node.parent;
-  return (node?.props.style as { borderTopLeftRadius?: number }).borderTopLeftRadius !== 0;
+  if (!node) throw new Error('no inset cell around the row');
+  return (node.props.style as { borderTopLeftRadius?: number }).borderTopLeftRadius !== 0;
 }
 
 /** The chats list's own page reads so far (not the badge's pageSize=1 count). */

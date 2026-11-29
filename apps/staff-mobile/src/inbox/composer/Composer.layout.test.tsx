@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
+import { z } from 'zod';
 import { t, shape, type } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
@@ -18,6 +19,11 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
+const InputBox = z.looseObject({
+  lineHeight: z.number(),
+  paddingVertical: z.number(),
+  minHeight: z.number(),
+});
 const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
 const OPEN = { ...thread, last_inbound_at: minutesAgo(5), reply_line: 'chat' as const };
 const CLOSED = { ...thread, last_inbound_at: minutesAgo(3 * 24 * 60) };
@@ -76,7 +82,7 @@ test('the box: text and placeholder centred vertically, 12pt from the pill’s i
 
 test('open window: one line of text makes the pill exactly 44pt (26 line + 8 + 8 + the pill’s border)', async () => {
   await open(OPEN);
-  const { style } = screen.getByLabelText(t.inbox.composer.placeholder).props;
+  const style = InputBox.parse(screen.getByLabelText(t.inbox.composer.placeholder).props.style);
   const pill = StyleSheet.flatten(screen.getByTestId('composer-pill').props.style);
   expect(style.borderWidth).toBeUndefined();
   expect(style.lineHeight).toBe(type.lineHeight(type.size.base));

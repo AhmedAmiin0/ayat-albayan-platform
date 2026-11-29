@@ -87,8 +87,8 @@ export class FakeBackend {
       const [m = '', pattern = ''] = route.split(' ');
       const params = m === method ? match(pattern, path) : null;
       if (!params) continue;
-      const queued = this.failures.get(route);
-      if (queued?.length) return Promise.reject(queued.shift());
+      const failure = this.failures.get(route)?.shift();
+      if (failure) return Promise.reject(failure);
       return handler({ method, path, params, query, body });
     }
     throw new Error(`fake backend: unexpected ${method} ${url}`);
