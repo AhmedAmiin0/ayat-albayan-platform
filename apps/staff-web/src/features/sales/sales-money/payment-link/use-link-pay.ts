@@ -1,49 +1,19 @@
-import {
-  linkAmountProblem,
-  type PaymentLinkCreate,
-  type PaymentLinkQuoteView,
-  type PaymentLinkView,
-} from '@ab/shared';
-import type { SubscriptionPricing } from '@ab/money';
+import { linkPrice, useLinkTarget } from '@ab/client-core';
+import { minLinkAmount } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useDebounced } from '@/features/finance/pricing';
 import { createPaymentLink, quotePaymentLink } from '@/features/sales/payment-links';
-import { t } from '@ab/web-kit';
 import { paymentLinkKeys } from '@/features/sales/keys';
+import { useLinkAmount } from './use-link-amount';
+import type { LinkExtra, LinkPayOpts } from './use-link-pay.types';
 
-/** What the subscribe step adds: the start day, the used lessons, the teacher (API: the kind). */
-type LinkExtra = Omit<
-  PaymentLinkCreate,
-  'studentId' | 'pricing' | 'amount' | 'currency' | 'clientRequestId' | 'kind'
->;
-
-interface Opts {
-  /** Empty while online payment is not picked: nothing is asked. */
-  studentId: string;
-  /** One object per form (the step keeps it): the debounce settles on this very object. */
-  pricing: SubscriptionPricing;
-  onCreated: (link: PaymentLinkView) => Promise<void>;
-}
-
-const positive = (text: string, amount: number) =>
-  text.trim() !== '' && Number.isFinite(amount) && amount > 0;
-
-/** The amount's problem, as text: > 0, and not below the admin's cap (linkAmountProblem). */
-function amountProblem(text: string, q: PaymentLinkQuoteView): string | null {
-  const amount = Number(text);
-  if (!positive(text, amount)) return t.paymentLinks.web.amountPositive;
-  const reference = q.quote.afterDiscount;
-  const problem = linkAmountProblem({ amount, reference, maxDiscountPct: q.max_discount_pct });
-  return problem ? t.paymentLinks.error[problem] : null;
-}
-
-/** One clientRequestId per form; the API makes the unpaid package with the link (docs/30). */
-export function useLinkPay({ studentId, pricing, onCreated }: Opts) {
+/**
+ * One clientRequestId per form; the API makes the unpaid package with the link, or the link
+ * pays the student's open unpaid package as it is (docs/30).
+ */
+export function useLinkPay({ studentId, pricing, onCreated }: LinkPayOpts) {
   const queryClient = useQueryClient();
-  const [typed, setTyped] = useState<{ key: string; text: string } | null>(null);
-  const [custom, setCustomOn] = useState(false);
-  const [tried, setTried] = useState(false);
   const [requestId] = useState(() => crypto.randomUUID());
   const settled = useDebounced(pricing, 300);
   const quote = useQuery({
@@ -58,35 +28,32 @@ export function useLinkPay({ studentId, pricing, onCreated }: Opts) {
       await onCreated(link);
     },
   });
-  const key = `${studentId}|${JSON.stringify(pricing)}`;
   const q = quote.data;
-  const reference = q ? String(q.quote.afterDiscount) : '';
-  // Without a custom amount, always the calculator price; a typed one counts only when on.
-  const amount = custom && typed?.key === key ? typed.text : reference;
-  const problem = q ? amountProblem(amount, q) : null;
+  const target = useLinkTarget(studentId, q);
+  const price = q ? linkPrice(q, target.pkg) : null;
+  const key = `${studentId}|${JSON.stringify(pricing)}|${target.value}`;
+  const cap = q?.max_discount_pct ?? null;
+  const amount = useLinkAmount({ key, price, maxDiscountPct: cap });
+  const minAmount = price ? minLinkAmount(price.reference, cap) : null;
   const ready = !!q && settled === pricing && !quote.isFetching && !create.isPending;
   return {
     quote,
-    amount,
-    amountError: tried ? problem : null,
+    target,
+    price,
+    minAmount,
+    amount: amount.text,
+    amountError: amount.error,
     ready,
     create,
-    custom,
-    setAmount: (text: string) => setTyped({ key, text }),
-    /** Toggling either way restarts the amount from the calculator price. */
-    toggle: {
-      on: custom,
-      onChange: (on: boolean) => {
-        setCustomOn(on);
-        setTyped(null);
-      },
-    },
+    custom: amount.custom,
+    setAmount: amount.set,
+    toggle: amount.toggle,
     submit: (extra: LinkExtra) => {
-      setTried(true);
-      if (!q || !ready || problem) return;
-      const currency = q.quote.currency;
-      const body = { studentId, pricing: settled, amount: Number(amount), currency };
-      create.mutate({ ...body, clientRequestId: requestId, ...extra });
+      amount.tried();
+      if (!price || !ready || amount.problem) return;
+      const pays = target.pkg ? { subscriptionId: target.pkg.id } : {};
+      const body = { studentId, pricing: settled, amount: Number(amount.text), ...pays };
+      create.mutate({ ...body, currency: price.currency, clientRequestId: requestId, ...extra });
     },
   };
 }

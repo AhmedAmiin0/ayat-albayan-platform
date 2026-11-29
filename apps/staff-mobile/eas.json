@@ -15,6 +15,7 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "autoIncrement": true,
       "android": {
         "buildType": "apk"
       },
@@ -29,6 +30,7 @@
     "stripe-test": {
       "distribution": "internal",
       "channel": "stripe-test",
+      "autoIncrement": true,
       "android": {
         "buildType": "apk"
       },

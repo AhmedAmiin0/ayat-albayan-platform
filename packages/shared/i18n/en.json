@@ -398,6 +398,19 @@
         "lesson_not_completed": "A feedback request is sent after the lesson is finished"
       }
     },
+    "updates": {
+      "ready": "Update ready",
+      "restart": "Restart",
+      "restartHint": "Restarts the app to apply the new update"
+    },
+    "build": {
+      "title": "App version",
+      "version": "Version",
+      "buildNumber": "Build number",
+      "update": "Update",
+      "embedded": "Original version",
+      "updatedAt": "Update date"
+    },
     "connection": {
       "connecting": "Connecting…",
       "startupConnecting": "Connecting",
@@ -9043,6 +9056,13 @@
       "stripe_not_configured": "The Stripe keys are not saved in the settings yet.",
       "stripe_unavailable": "Stripe could not be reached; the link was not cancelled. Try again.",
       "currency_not_supported": "A payment link cannot be made in this package's currency ({currency}). Record the payment as a bank transfer.",
+      "subscription_not_found": "This package no longer exists for this student. Refresh and pick the package again.",
+      "package_not_unpaid": "This package is no longer unpaid (it was paid or cancelled). Send a link for a new package instead.",
+      "has_payments": "A payment is already recorded on this package, so no link can be sent for it. Record the rest as a bank transfer or ask the admin.",
+      "link_already_open": "This package already has an open payment link. Send that link to the family, or cancel it and create a new one.",
+      "duplicate_open_package": "This student already has an unpaid package with these terms. Choose «Pay this package» to send the link for that package.",
+      "renewal_overlaps_current": "This student has a package that has not ended, so a new one cannot start before it. If it is unpaid, choose «Pay this package»; otherwise keep today's date.",
+      "used_before_on_renewal": "A renewal carries no lessons used before. If the student has an unpaid package, choose «Pay this package»; otherwise set the used lessons to zero.",
       "generic": "Could not create the link; try again."
     },
     "web": {
@@ -9097,6 +9117,12 @@
       "ready": "Online payments are working.",
       "missing": "Online payments will not work until you save: {keys}. Keys are saved in «Integrations» on the web.",
       "failed": "Could not save the change. Try again."
+    },
+    "target": {
+      "label": "What does the link pay for?",
+      "existing": "Pay this package",
+      "fresh": "A new package",
+      "package": "{lessons} lessons · {amount} {currency} · starts {date}"
     }
   },
   "courseActions": {

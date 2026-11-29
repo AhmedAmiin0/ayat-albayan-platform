@@ -11,6 +11,7 @@ import appConfig from '../app.config';
 
 interface Profile {
   channel?: string;
+  autoIncrement?: boolean;
   environment?: string;
   distribution?: string;
   env?: Record<string, string>;
@@ -57,6 +58,7 @@ test('the stripe-test profile: the flag and its variant; an internal APK on its 
   expect(profiles['stripe-test']).toEqual({
     distribution: 'internal',
     channel: 'stripe-test',
+    autoIncrement: true,
     android: { buildType: 'apk' },
     environment: 'preview',
     env: {
@@ -71,6 +73,12 @@ test('the stripe-test profile: the flag and its variant; an internal APK on its 
     ([, p]) => p.env?.EXPO_PUBLIC_FEATURE_STRIPE !== undefined,
   );
   expect(flagged.map(([name]) => name)).toEqual(['preview', 'stripe-test']);
+});
+
+test('preview and stripe-test builds get their own Android versionCode', () => {
+  expect(profiles.preview?.autoIncrement).toBe(true);
+  expect(profiles['stripe-test']?.autoIncrement).toBe(true);
+  expect(eas.cli.appVersionSource).toBe('remote');
 });
 
 test('APP_VARIANT=stripetest: .stripetest ids, the test name, no share target; nothing else', () => {

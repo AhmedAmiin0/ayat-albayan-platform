@@ -1,7 +1,5 @@
 apps/staff-mobile/app/(sales-chat)/sales/inbox/student/[id].tsx #1413
 apps/staff-mobile/app/sales/students/[id].tsx #1413
-apps/staff-mobile/src/account/screens/AccountScreen/AccountScreen.tsx #1409
-apps/staff-mobile/src/app-config.stripe.test.ts #1409
 apps/staff-mobile/src/assistants/api/mutations.ts #1415
 apps/staff-mobile/src/assistants/statements/hooks/use-pay-statement.ts #1415
 apps/staff-mobile/src/core/lib/keys/sales.keys.ts #1413

@@ -7,10 +7,7 @@ const SELECT = '*, student:students(id, code, name)';
 
 const fail = (what: string, message: string): Error => new Error(`payment_links ${what} failed: ${message}`);
 
-/**
- * payment_links with the service role (the API is its only writer; RLS keeps clients to their own
- * rows).
- */
+/** payment_links via the service role: the API is its only writer; RLS keeps clients to theirs. */
 @Injectable()
 export class PaymentLinksRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -58,10 +55,7 @@ export class PaymentLinksRepo {
     return this.change(id, { status: 'cancelled' }, (q) => q.eq('status', 'open'));
   }
 
-  /**
-   * Compare-and-set of the Checkout Session (null clears it): false when another request changed it
-   * first.
-   */
+  /** Compare-and-set of the Checkout Session (null clears it); false when another request won. */
   async setSession(input: {
     id: string;
     prev: string | null;
@@ -82,10 +76,7 @@ export class PaymentLinksRepo {
     await this.change(id, { processing });
   }
 
-  /**
-   * The paid link (whatever its status was: the money is real, a late payment of an expired link
-   * included).
-   */
+  /** The paid link, whatever its status: the money is real, an expired link's late payment too. */
   async markPaid(
     id: string,
     paid: { paymentId: string; paidAt: string; paymentIntent: string | null },
@@ -108,6 +99,17 @@ export class PaymentLinksRepo {
     if (error) throw fail('student', error.message);
     if (!data) return null;
     return { broughtBy: data.brought_by, priced: data.subscriptions.filter((s) => s.price > 0 && s.status !== 'cancelled').map((s) => s.id) };
+  }
+
+  /** The form id the package was made with: a link made its package when it is the link's own. */
+  async packageRequestId(subscriptionId: string): Promise<string | null> {
+    const { data, error } = await this.db
+      .from('subscriptions')
+      .select('client_request_id')
+      .eq('id', subscriptionId)
+      .maybeSingle();
+    if (error) throw fail('package', error.message);
+    return data?.client_request_id ?? null;
   }
 
   /** set_student_brought_by (migration 751): the attribution the first-package commission needs. */

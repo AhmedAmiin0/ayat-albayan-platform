@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { changedFiles, readAt } from './native/renames.mjs';
+import { removedDependencies, removedInfo } from './native/removed.mjs';
 
 const MOBILE = /^apps\/[a-z][a-z-]*$/.exec(process.env.APP_DIR ?? '')?.[0] ?? 'apps/staff-mobile';
 // runtimeVersion.policy is appVersion, so `version` decides which builds an update reaches.
@@ -16,19 +17,17 @@ const NATIVE_KEYS = ['version', 'sdkVersion', 'plugins', 'android', 'ios', 'sche
   'jsEngine', 'runtimeVersion', 'owner', 'slug', 'name', 'icon', 'splash', 'orientation', 'userInterfaceStyle',
   'notification', 'androidStatusBar', 'updates'];
 // Bundled into the binary (app.json icon/adaptive icon/splash = top-level assets) or deciding how
-// it is built: a change needs an APK. Images in assets/<folder>/ (tabs, brand) are imported from JS
-// and travel inside the OTA bundle, so they are not native (family-mobile's app.json uses
-// staff-mobile's).
+// it is built: a change needs an APK. Images in assets/<folder>/ are imported from JS and travel in
+// the OTA bundle, so they are not native (family-mobile's app.json uses staff-mobile's).
 const ASSETS = [...new Set([`${MOBILE}/assets`, 'apps/staff-mobile/assets'])];
 const NATIVE_PATHS = [...ASSETS, `${MOBILE}/eas.json`, `${MOBILE}/plugins`, 'patches'];
 const isNativeAsset = (f) => new RegExp(`^(${MOBILE}|apps/staff-mobile)/assets/[^/]+$`).test(f);
 // docs/38: config plugins write native code at prebuild, pnpm patches native sources (not tests).
 const isNativeSource = (f) =>
   new RegExp(`^(${MOBILE}/plugins|patches)/`).test(f) && !/(\.test\.|__snapshots__)/.test(f);
-// eas.json profiles that never build the normal app (docs/30 Stripe test app; docs/50 family-*, now
-// apps/family-mobile): editing one is no reason for a new preview / production APK. Every other
-// part of eas.json still is. For a side profile's own OTA it is the reverse: only that profile (and
-// the non-build parts) decide.
+// eas.json profiles that never build the normal app (docs/30 Stripe test app; docs/50 family-*):
+// editing one needs no new preview / production APK; the rest of eas.json still does. For a side
+// profile's own OTA it is the reverse: only that profile (and the non-build parts) decide.
 export const SIDE_PROFILES = ['stripe-test', 'family-preview', 'family-production'];
 // A profile's EXPO_PUBLIC_* env is inlined into the JS bundle, never the binary: an OTA brings
 // its own value (mobile.yml's EAS update step), so changing one needs no APK (docs/30).
@@ -37,7 +36,9 @@ const nativeBuild = (build, profile) => {
   const side = SIDE_PROFILES.includes(profile);
   const counts = (p) => (side ? p === profile : !SIDE_PROFILES.includes(p));
   const kept = Object.entries(build).filter(([p]) => counts(p));
-  return Object.fromEntries(kept.map(([p, v]) => [p, { ...v, env: nativeEnv(v.env) }]));
+  // autoIncrement only bumps the store versionCode; the runtime version is the app version.
+  const core = (v) => ({ ...v, env: nativeEnv(v.env), autoIncrement: undefined });
+  return Object.fromEntries(kept.map(([p, v]) => [p, core(v)]));
 };
 const easCore = (text, profile) => {
   try {
@@ -67,8 +68,7 @@ export function nativeChanges(before, after, { files: changedFiles = [], profile
   const a = JSON.parse(before.appJson || '{}').expo ?? {};
   const b = JSON.parse(after.appJson || '{}').expo ?? {};
   for (const k of NATIVE_KEYS) if (!same(a[k], b[k])) found.push(`app.json: expo.${k}`);
-  // configOut: the target app's evaluated config (configOut below); unknown on either side → the
-  // text decides.
+  // configOut: the target app's evaluated config; unknown on either side → the text decides.
   const evaluated = typeof before.configOut === 'string' && typeof after.configOut === 'string';
   const configSame =
     before.appConfig === after.appConfig || (evaluated && before.configOut === after.configOut);
@@ -76,8 +76,10 @@ export function nativeChanges(before, after, { files: changedFiles = [], profile
   const [pa, pb] = [JSON.parse(before.pkg || '{}'), JSON.parse(after.pkg || '{}')];
   const da = pa.dependencies ?? {};
   const db = pb.dependencies ?? {};
+  const gone = new Set(removedDependencies(before, after));
   for (const name of new Set([...Object.keys(da), ...Object.keys(db)])) {
-    if (da[name] === db[name] || jsOnly(name, db[name] ?? da[name])) continue;
+    const unchanged = da[name] === db[name] || gone.has(name);
+    if (unchanged || jsOnly(name, db[name] ?? da[name])) continue;
     found.push(`dependency ${name}: ${da[name] ?? '(none)'} -> ${db[name] ?? '(removed)'}`);
   }
   // package.json "expo": autolinking (buildFromSource: a module compiled from its patched source).
@@ -90,10 +92,9 @@ export function nativeChanges(before, after, { files: changedFiles = [], profile
 }
 
 /**
- * app.config.ts evaluated as EAS evaluates it for one app (variant = its APP_VARIANT; undefined =
- * the normal app), from the same app.json on both sides, so only its own logic is compared: a
- * change that only touches a side variant (docs/30) leaves the normal app's equal. null when it
- * cannot be evaluated (the text decides then).
+ * app.config.ts evaluated as EAS does for one app (variant = its APP_VARIANT; undefined = the
+ * normal app), from the same app.json on both sides, so a change that only touches a side variant
+ * (docs/30) leaves the normal app's equal. null when it cannot be evaluated (the text decides).
  */
 export async function configOut(source, appJson, variant) {
   if (!source) return null;
@@ -140,6 +141,7 @@ async function main() {
     after.configOut = await configOut(after.appConfig, after.appJson, variant);
   }
   const found = nativeChanges(before, after, { files: changedSince(last), profile });
+  removedInfo(before, after).forEach((line) => console.log(line));
   for (const f of found) console.log(`native change since ${last.slice(0, 7)}: ${f}`);
   if (!found.length) console.log(`no native change (${profile}): an OTA update is enough`);
   process.exit(found.length ? 1 : 0);
