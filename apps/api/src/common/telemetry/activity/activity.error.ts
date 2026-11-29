@@ -19,7 +19,7 @@ const textBody = z
 const bodySchema = z.union([objectBody, textBody]);
 
 /** What activity_log.meta keeps of a refused request: the answer's code and the zod issues. */
-export interface ErrorMeta {
+interface ErrorMeta {
   error_code: string;
   issues?: { path: string; code: string }[];
 }
