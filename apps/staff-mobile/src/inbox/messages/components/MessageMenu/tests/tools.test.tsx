@@ -5,7 +5,7 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvider';
 import { ChatNotice } from '@/inbox/thread/components/ChatNotice';
-import { MessageBubble } from './MessageBubble';
+import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { message, PHONE, thread } from '@/inbox/shared/thread-fixtures';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -71,7 +71,6 @@ test('a text message: «نسخ النص» after «رد», no «تنزيل»; it 
     t.inbox.copy.label,
     t.inbox.forward.action,
     t.inbox.hide.action,
-    t.common.cancel,
   ]);
   await fireEvent.press(menu.getByRole('button', { name: t.inbox.copy.label }));
   await act(async () => jest.runOnlyPendingTimers());
@@ -85,7 +84,7 @@ test('a text message: «نسخ النص» after «رد», no «تنزيل»; it 
 test('a file: «تنزيل» last, no «نسخ النص»; it asks a fresh download URL and hands it to the browser', async () => {
   const menu = await longPress(pdf);
   const name = t.inbox.download.label.replace('{name}', 'خطة الحفظ.pdf');
-  expect(labels(menu)).toEqual([name, t.inbox.hide.action, t.common.cancel]);
+  expect(labels(menu)).toEqual([name, t.inbox.hide.action]);
   await fireEvent.press(menu.getByRole('button', { name }));
   expect(mockApi.reads()).toContainEqual({ method: 'GET', path: DOWNLOAD });
   await waitFor(() => expect(openURL).toHaveBeenCalledWith(SIGNED));

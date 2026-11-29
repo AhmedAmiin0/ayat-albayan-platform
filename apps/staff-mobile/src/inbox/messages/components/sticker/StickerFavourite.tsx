@@ -1,6 +1,7 @@
 import { isStickerMessage, type MessageView } from '@ab/shared';
-import { t, Button } from '@ab/mobile-kit';
+import { HoldMenuItem, t } from '@ab/mobile-kit';
 import { useStickerFavourite } from '@/inbox/composer/emoji/panel-api';
+import { StarIcon } from '@/inbox/shared/chat-icons';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
 
 interface StickerFavouriteProps {
@@ -12,8 +13,8 @@ interface StickerFavouriteProps {
 function FavouriteButton({ message, onClose }: StickerFavouriteProps) {
   const { saved, toggle } = useStickerFavourite(message);
   return (
-    <Button
-      variant="secondary"
+    <HoldMenuItem
+      icon={StarIcon}
       label={saved ? t.inbox.sticker.unfavourite : t.inbox.sticker.favourite}
       onPress={() => {
         toggle.mutate();
