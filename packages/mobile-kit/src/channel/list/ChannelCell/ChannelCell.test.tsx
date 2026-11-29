@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import type { ChannelRow } from '@ab/client-core';
 import { channelMessage } from '../../testing/channel-fixtures';
-import { CellFrames, ChannelCell } from './ChannelCell';
+import { CellFrames } from './channel-cell.context';
+import { ChannelCell } from './ChannelCell';
 
 const row = (id: string): ChannelRow => ({
   message: channelMessage({ id }),
