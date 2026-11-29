@@ -1,10 +1,10 @@
 import { GENDERS, PROGRAMS, type Gender, type Program } from '@ab/catalog';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
 import { FormAlert, SegmentedControl, t } from '@ab/web-kit';
 import { bookingTeachersQuery } from '@/features/teaching/booking/api';
 import { useBookingMode } from '@/features/teaching/booking/mode';
+import { usePickOnce } from '@/lib/state/use-pick-once';
 import { TeacherOption } from './TeacherOption';
 
 export interface TeacherStepProps {
@@ -25,14 +25,13 @@ function useHintedTeacher(
   p: TeacherStepProps,
   options: readonly BookingTeacherOption[] | undefined,
 ): void {
-  const done = useRef(false);
   const { hintId, teacher, onChange } = p;
-  useEffect(() => {
-    if (done.current || !hintId || teacher || !options) return;
-    done.current = true;
-    const match = options.find((o) => o.id === hintId && o.has_availability);
-    if (match) onChange({ teacher: match });
-  }, [hintId, teacher, options, onChange]);
+  usePickOnce({
+    wanted: Boolean(hintId) && !teacher,
+    items: options,
+    match: (o) => o.id === hintId && o.has_availability,
+    onPick: (match) => onChange({ teacher: match }),
+  });
 }
 
 type GenderChip = Gender | 'any';

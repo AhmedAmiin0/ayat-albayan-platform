@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { meQuery, type Me, t } from '@ab/web-kit';
 import { isStaffRole } from './staff-link';
+import { useGoTo } from './use-go-to';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 
 interface Props {
@@ -28,10 +29,7 @@ export function StaffLinkGate({ linkKey, resolve, children, who, go = replace }:
     retry: false,
     staleTime: Infinity,
   });
-  const path = target.data;
-  useEffect(() => {
-    if (path) go(path);
-  }, [path, go]);
+  useGoTo(target.data, go);
 
   const waiting = me.isPending || (staff && !target.isError);
   if (!waiting) return <>{children}</>;

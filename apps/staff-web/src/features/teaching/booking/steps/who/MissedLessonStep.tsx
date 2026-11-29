@@ -1,6 +1,5 @@
 import { DURATIONS, type LessonStatus } from '@ab/catalog';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
 import {
   FormAlert,
   RequiredMark,
@@ -16,6 +15,7 @@ import { makeupCandidatesQuery } from '@/features/teaching/booking/invoice/api.i
 import type { MakeupCandidate } from '@/features/teaching/booking/draft/contract';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { pickedText } from '@/features/teaching/booking/steps/slots/SlotStep';
+import { usePickOnce } from '@/lib/state/use-pick-once';
 
 export interface MissedLessonStepProps {
   draft: Pick<BookingDraft, 'students' | 'missed' | 'tz' | 'teacher'>;
@@ -53,14 +53,13 @@ export function MissedLessonStep({ draft, preselectId, onChange }: MissedLessonS
   const clock = { ...useClock(), tz: useViewerTz() };
   const studentId = draft.students[0]?.id ?? '';
   const list = useQuery({ ...makeupCandidatesQuery(studentId), enabled: studentId !== '' });
-  const done = useRef(false);
   const { teacher, missed } = draft;
-  useEffect(() => {
-    if (done.current || !preselectId || missed || !list.data) return;
-    done.current = true;
-    const match = list.data.find((c) => c.lesson_id === preselectId);
-    if (match) onChange(pickPatch(match, teacher));
-  }, [preselectId, missed, teacher, list.data, onChange]);
+  usePickOnce({
+    wanted: Boolean(preselectId) && !missed,
+    items: list.data,
+    match: (c) => c.lesson_id === preselectId,
+    onPick: (c) => onChange(pickPatch(c, teacher)),
+  });
 
   return (
     <fieldset className="grid gap-2">
