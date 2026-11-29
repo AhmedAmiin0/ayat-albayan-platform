@@ -1,3 +1,0 @@
-apps/api/src/modules/finance/subscriptions/money/balance.repo.ts #1384
-apps/api/src/modules/finance/subscriptions/shared/subscription-creator.ts #1384
-apps/api/src/modules/finance/subscriptions/tests/test-app.fakes.ts #1384

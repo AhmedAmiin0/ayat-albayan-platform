@@ -22,26 +22,9 @@
       "count": 1
     }
   },
-  "src/common/auth/parity/permissions.parity.test.ts": {
-    "max-depth": {
-      "count": 1
-    },
-    "typescript/restrict-template-expressions": {
-      "count": 2
-    }
-  },
   "src/common/auth/parity/route-walk.test-util.ts": {
-    "max-depth": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
-    },
-    "typescript/no-unsafe-return": {
-      "count": 1
-    },
-    "typescript/no-unsafe-assignment": {
-      "count": 1
     }
   },
   "src/common/configuration/config-store/boundaries/config-seeder.test.ts": {
@@ -543,23 +526,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/stripe/links/payment-links.repo.ts": {
-    "typescript/no-unsafe-return": {
-      "count": 2
-    },
-    "typescript/no-unsafe-call": {
-      "count": 3
-    },
-    "typescript/no-unsafe-member-access": {
-      "count": 4
-    },
-    "typescript/no-unsafe-assignment": {
-      "count": 1
-    },
-    "typescript/no-unsafe-argument": {
-      "count": 1
-    }
-  },
   "src/modules/finance/stripe/links/tests/payment-links.http.test.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -739,11 +705,6 @@
   },
   "src/modules/finance/teacher-earnings/earnings.module.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/teacher-earnings/earnings.service.test.ts": {
-    "typescript/use-unknown-in-catch-callback-variable": {
       "count": 1
     }
   },
@@ -1055,9 +1016,6 @@
   "src/modules/platform/google-sync/http/tests/google-http.client.test.ts": {
     "complexity": {
       "count": 2
-    },
-    "typescript/no-misused-promises": {
-      "count": 1
     }
   },
   "src/modules/platform/google-sync/map/discovery.ts": {
@@ -1162,9 +1120,6 @@
     },
     "stylistic/max-len": {
       "count": 5
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 2
     }
   },
   "src/modules/platform/google-sync/writers/sheets/a1-range.ts": {
@@ -1520,9 +1475,6 @@
   },
   "src/modules/sales/sales-students/lessons/tests/sales-lesson-actions.parity.test.ts": {
     "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
