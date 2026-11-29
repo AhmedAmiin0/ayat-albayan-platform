@@ -1,22 +1,12 @@
-import type { RoomPresence } from '@ab/schedule';
 import { View } from 'react-native';
 import { RemoveIcon } from '../../live/room-icons';
-import type { RoomTile } from '../../model/room-types';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Avatar, IconButton } from '../../../ui';
 import { type, useTheme } from '../../../theme';
 import { CameraOffIcon, MicOffIcon } from '../../../ui';
 import { roleWord } from '../role-word';
-import type { useHostPanel } from '../use-host-panel';
-
-const M = t.classroom.mute;
-type Panel = ReturnType<typeof useHostPanel>;
-
-interface PersonRowProps {
-  person: RoomTile;
-  panel: Pick<Panel, 'canMute' | 'canKick' | 'mute' | 'askKick'>;
-  presence: readonly RoomPresence[];
-}
+import type { PersonRowProps } from './PersonRow.types';
+import { M } from './person-row.helpers';
 
 /** Named as on the web. */
 function HostActions({ person, panel }: Omit<PersonRowProps, 'presence'>) {

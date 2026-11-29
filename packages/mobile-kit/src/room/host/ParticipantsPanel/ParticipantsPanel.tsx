@@ -1,23 +1,9 @@
-import type { RoomPresence } from '@ab/schedule';
 import { ScrollView, View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { Button, InlineConfirm, Notice, Sheet } from '../../../ui';
 import { PersonRow } from '../PersonRow';
-import type { useHostPanel } from '../use-host-panel';
-
-const H = t.mobileRoom.host;
-const K = t.classroom.kick;
-
-interface ParticipantsPanelProps {
-  panel: ReturnType<typeof useHostPanel>;
-  onClose: () => void;
-  /** Who the lesson says is inside: a family-link guest's role in words. */
-  presence: readonly RoomPresence[];
-  /** Here while in the room because the header has no space for it. */
-  onBrowser: (() => void) | null;
-  /** The sheet is up (kept mounted, so it slides in and out). */
-  open: boolean;
-}
+import type { ParticipantsPanelProps } from './ParticipantsPanel.types';
+import { H, K } from './participants-panel.helpers';
 
 function KickConfirm({ panel }: Pick<ParticipantsPanelProps, 'panel'>) {
   const who = panel.kick;
