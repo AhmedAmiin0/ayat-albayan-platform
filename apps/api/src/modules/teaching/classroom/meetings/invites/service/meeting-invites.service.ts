@@ -8,23 +8,19 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
-import { MeetingInviteFlow } from './meeting-invite.flow';
-import { visibleView } from './meeting-invite.policy';
-import { inviteSubject, resendDedupKey } from './meeting-invite.text';
-import { MeetingInviteeRepo } from './meeting-invitee.repo';
-import { MeetingInviteeResolver } from './meeting-invitee.resolver';
-import { MeetingInviteesRepo } from './meeting-invitees.repo';
-import { toInviteeOptions, toInviteeView } from './meeting-invites.mapper';
+import { MeetingInviteFlow } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.flow';
+import { visibleView } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.policy';
+import {
+  inviteSubject,
+  resendDedupKey,
+} from '@/modules/teaching/classroom/meetings/invites/meeting-invite.text';
+import {
+  toInviteeOptions,
+  toInviteeView,
+} from '@/modules/teaching/classroom/meetings/invites/meeting-invites.mapper';
+import { MeetingInvitesDeps } from './meeting-invites.deps';
 
-/** What MeetingInvitesService reads (one injectable, so constructors stay at ≤ 3 params). */
-@Injectable()
-export class MeetingInvitesDeps {
-  constructor(
-    readonly resolver: MeetingInviteeResolver,
-    readonly picks: MeetingInviteeRepo,
-    readonly invitees: MeetingInviteesRepo,
-  ) {}
-}
+type PersonalSend = Parameters<MeetingInviteFlow['personal']>[0] & { dedupKey: string };
 
 interface Target {
   user: AuthUser;
@@ -86,16 +82,21 @@ export class MeetingInvitesService {
       });
     }
     const v = { meetingId: row.id, phone: invitee.phone_e164 ?? '', startsAt: row.starts_at };
-    const dedupKey = resendDedupKey(v, clientRequestId);
-    if (!policy.mayChat(v.phone)) return this.flow.personal({ run, invitee, dedupKey });
+    return this.resendPersonal({ run, invitee, dedupKey: resendDedupKey(v, clientRequestId) });
+  }
+
+  /** A chat resend counts towards the daily limit; one already queued under its key is a no-op. */
+  private async resendPersonal(send: PersonalSend): Promise<MeetingInviteResult> {
+    const { run, invitee, dedupKey } = send;
+    if (!run.policy.mayChat(invitee.phone_e164 ?? '')) return this.flow.personal(send);
     if (await this.deps.invitees.queued(dedupKey))
       return {
-        ...visibleView(toInviteeView(invitee), policy.seesAll),
+        ...visibleView(toInviteeView(invitee), run.policy.seesAll),
         link: null,
         invitation_text: null,
       };
-    await this.flow.assertDailyLimit({ actorId: t.user.id, now, adding: 1 });
-    const result = await this.flow.personal({ run, invitee, dedupKey });
+    await this.flow.assertDailyLimit({ actorId: run.actorId, now: run.now, adding: 1 });
+    const result = await this.flow.personal(send);
     this.flow.kickIfSent([result]);
     return result;
   }

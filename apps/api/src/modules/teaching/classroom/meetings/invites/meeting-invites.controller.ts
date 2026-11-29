@@ -4,7 +4,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { MeetingInvitesService } from './meeting-invites.service';
+import { MeetingInvitesService } from './service';
 import { MeetingScheduleService } from '@/modules/teaching/classroom/meetings/schedule/meeting-schedule.service';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;

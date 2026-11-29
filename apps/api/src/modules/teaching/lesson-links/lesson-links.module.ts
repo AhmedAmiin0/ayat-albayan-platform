@@ -3,7 +3,7 @@ import { RateLimitRepo } from '@/common/http/rate-limit.repo';
 import { ReportsSharedModule } from '@/modules/reporting/reports';
 import { TeacherJoin } from './join.service';
 import { LegacyReportLinks } from './legacy.service';
-import { LegacyReportLinkController, TeacherJoinController } from './lesson-links.controller';
+import { LegacyReportLinkController, TeacherJoinController } from './controllers';
 import { LessonLinksLimit } from './lesson-links.limit';
 import { LessonLinksRepo } from './lesson-links.repo';
 import { LessonLinksSettings } from './lesson-links.settings';

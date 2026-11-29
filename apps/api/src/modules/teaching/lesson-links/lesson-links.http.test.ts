@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TeacherJoin } from './join.service';
 import { LegacyReportLinks } from './legacy.service';
-import { LegacyReportLinkController, TeacherJoinController } from './lesson-links.controller';
+import { LegacyReportLinkController, TeacherJoinController } from './controllers';
 import { LessonLinksLimit } from './lesson-links.limit';
 
 const INVALID = 'هذا الرابط غير صالح أو انتهت صلاحيته.';

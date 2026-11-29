@@ -21,7 +21,7 @@ import { meetingInviteMocks } from '@/modules/teaching/classroom/meetings/invite
 import {
   MeetingInvitesDeps,
   MeetingInvitesService,
-} from '@/modules/teaching/classroom/meetings/invites/meeting-invites.service';
+} from '@/modules/teaching/classroom/meetings/invites/service';
 import type { MeetingListRepo } from './meeting-list.repo';
 import { MeetingListService } from './meeting-list.service';
 import { MeetingScheduleDeps } from './meeting-schedule.deps';

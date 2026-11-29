@@ -6,16 +6,13 @@ import {
   type ChannelPage,
   type ChannelPost,
   type ChannelUnread,
-  type TeacherChannelRow,
 } from '@ab/shared';
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
-import type { AuthUser } from '@/common/auth/verify-token';
-import { conflict, notFound } from '@/common/http/errors';
+import { conflict } from '@/common/http/errors';
 import type { ChannelActor } from './channel-access';
 import { ChannelPeopleRepo } from './channel-people.repo';
-import { toPage, toTeacherRows, UNREAD_COUNT_ROLES } from './channel.mapper';
+import { toPage, UNREAD_COUNT_ROLES } from './channel.mapper';
 import { ChannelRepo } from './channel.repo';
-import { TeachersRepo } from '@/modules/people/teachers';
 import { ChannelSender } from '@/modules/teaching/student-channels/send/channel-sender';
 import { ChannelViews } from '@/modules/teaching/student-channels/views/channel-views.service';
 
@@ -81,27 +78,5 @@ export class ChannelService {
       countRoles,
     });
     return { unread: sum?.unread ?? 0 };
-  }
-}
-
-/** GET /teachers/me/channels: the teacher's current students, newest activity first. */
-@Injectable()
-export class TeacherChannelList {
-  constructor(
-    private readonly teachers: TeachersRepo,
-    private readonly queries: ChannelRepo,
-    private readonly people: ChannelPeopleRepo,
-  ) {}
-
-  async list(user: AuthUser): Promise<TeacherChannelRow[]> {
-    const teacherId = await this.teachers.idByProfile(user.id);
-    if (!teacherId) throw notFound('teacher_not_linked');
-    const ids = await this.queries.teacherStudentIds(teacherId);
-    const counts = { profileId: user.id, studentIds: ids, countRoles: UNREAD_COUNT_ROLES };
-    const [students, summaries] = await Promise.all([
-      this.people.students(ids),
-      this.queries.summaries(counts),
-    ]);
-    return toTeacherRows(students, summaries);
   }
 }

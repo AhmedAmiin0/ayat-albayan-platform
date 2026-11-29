@@ -11,7 +11,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { ChannelAccess, requireAdmin } from '@/modules/teaching/student-channels/channel-access';
-import { ChannelEdits } from '@/modules/teaching/student-channels/channel-edits.service';
+import { ChannelEdits } from '@/modules/teaching/student-channels/edits';
 
 type Teacher<K extends keyof typeof channelTeacherMessageRoutes> = RouteInputOf<
   (typeof channelTeacherMessageRoutes)[K]

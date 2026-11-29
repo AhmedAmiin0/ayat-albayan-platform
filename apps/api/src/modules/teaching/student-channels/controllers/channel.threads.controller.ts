@@ -10,10 +10,8 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { ChannelAccess } from '@/modules/teaching/student-channels/channel-access';
-import {
-  ChannelService,
-  TeacherChannelList,
-} from '@/modules/teaching/student-channels/channel.service';
+import { ChannelService } from '@/modules/teaching/student-channels/channel.service';
+import { TeacherChannelList } from '@/modules/teaching/student-channels/teacher-channel-list.service';
 
 type Teacher<K extends keyof typeof channelTeacherRoutes> = RouteInputOf<
   (typeof channelTeacherRoutes)[K]

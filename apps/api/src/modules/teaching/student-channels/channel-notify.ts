@@ -10,7 +10,7 @@ import {
   ChannelMembers,
   type ChannelMember,
 } from '@/modules/teaching/student-channels/reads/channel-members';
-import { TeacherChatSettings } from './family-chat.settings';
+import { TeacherChatSettings } from './settings';
 
 /** Everyone in the chat but the sender; a teacher only while the teacher's page is on. */
 const hears = (m: ChannelMember, ctx: { sender: string; teachersOn: boolean }): boolean =>

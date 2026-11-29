@@ -14,7 +14,7 @@ import { PresenceRepo, PresenceSettings } from '@/modules/people/presence';
 import { fakePresence } from '@/modules/people/presence/presence.fakes';
 import { ChannelPeopleRepo } from './channel-people.repo';
 import { type ChannelMessageRow, type ChannelSummaryRow, ChannelRepo } from './channel.repo';
-import { FamilyChatSettings, TeacherChatSettings } from './family-chat.settings';
+import { FamilyChatSettings, TeacherChatSettings } from './settings';
 import { channelExtras } from './testing/channel-extras.fakes';
 import { ChannelBellRepo } from './notify/channel-bell.repo';
 import { ChannelReadsRepo } from './reads/channel-reads.repo';

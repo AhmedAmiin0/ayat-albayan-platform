@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { FamilyChatSettings, TeacherChatSettings } from './family-chat.settings';
+import { FamilyChatSettings } from './family-chat.settings';
+import { TeacherChatSettings } from './teacher-chat.settings';
 
 // The two chat switches read from the cached settings (default off: docs/50 §2).
 describe('the chat switches', () => {

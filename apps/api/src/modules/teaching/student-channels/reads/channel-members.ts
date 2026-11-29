@@ -2,7 +2,7 @@ import { channelSenderRoleSchema, type ChannelSenderRole } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PresenceRepo } from '@/modules/people/presence';
 import { ChannelPeopleRepo } from '@/modules/teaching/student-channels/channel-people.repo';
-import { FamilyChatSettings } from '@/modules/teaching/student-channels/family-chat.settings';
+import { FamilyChatSettings } from '@/modules/teaching/student-channels/settings';
 
 export interface ChannelMember {
   profileId: string;

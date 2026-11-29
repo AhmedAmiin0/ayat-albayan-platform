@@ -1912,11 +1912,6 @@
       "count": 2
     }
   },
-  "src/modules/teaching/classroom/meetings/invites/meeting-invites.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/meetings/schedule/meeting-create.service.ts": {
     "complexity": {
       "count": 1

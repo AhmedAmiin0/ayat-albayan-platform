@@ -3,11 +3,9 @@ import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { isAdmin } from '@/common/auth/roles';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { forbidden, notFound } from '@/common/http/errors';
-import { PortalScopes } from '@/modules/people/portal';
-import { TeachersRepo } from '@/modules/people/teachers';
 import { ChannelPeopleRepo } from './channel-people.repo';
 import { ChannelRepo } from './channel.repo';
-import { FamilyChatSettings } from './family-chat.settings';
+import { AccessDeps } from './channel-access.deps';
 
 /**
  * Who is in a channel and how: a participant writes and has read marks; a monitor only reads.
@@ -29,16 +27,6 @@ export type ChannelActor =
       open: boolean;
     }
   | { mode: 'monitor'; studentId: string; profileId: string; open: boolean };
-
-/** ChannelAccess's people lookups and the family chat switch, grouped (max-params). */
-@Injectable()
-export class AccessDeps {
-  constructor(
-    @Inject(TeachersRepo) readonly teachers: TeachersRepo,
-    @Inject(PortalScopes) readonly portal: PortalScopes,
-    @Inject(FamilyChatSettings) readonly familyChat: FamilyChatSettings,
-  ) {}
-}
 
 /**
  * docs/31 §2, rule 9 server-side. Participants: the student's current teacher(s)

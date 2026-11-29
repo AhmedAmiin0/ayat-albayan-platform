@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { IS_PUBLIC, OWN_PUBLIC } from '@/common/auth/decorators';
 import { routeOf } from '@/common/http/route';
 import { lessonLinkRoutes } from './http';
-import { LegacyReportLinkController, TeacherJoinController } from './lesson-links.controller';
+import { LegacyReportLinkController, TeacherJoinController } from './controllers';
 
 const links = [
   ['teacher join', TeacherJoinController, lessonLinkRoutes.join],

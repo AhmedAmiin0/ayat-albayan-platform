@@ -4,7 +4,6 @@ import { readSlice } from '@/common/settings/settings-slice';
 import { SettingsService } from '@/common/settings/settings.service';
 
 const KEYS = ['family_chat_enabled'] as const satisfies readonly SettingKey[];
-const TEACHER_KEYS = ['teacher_student_messages_enabled'] as const satisfies readonly SettingKey[];
 
 /**
  * settings.family_chat_enabled (docs/50 §2, default off): while off every family channel route is
@@ -17,15 +16,5 @@ export class FamilyChatSettings {
 
   async enabled(): Promise<boolean> {
     return (await readSlice(this.store, KEYS)).family_chat_enabled;
-  }
-}
-
-/** Default off: while off the teacher has no chat page, so chat sends teachers no push or bell. */
-@Injectable()
-export class TeacherChatSettings {
-  constructor(@Inject(SettingsService) private readonly store: SettingsService) {}
-
-  async enabled(): Promise<boolean> {
-    return (await readSlice(this.store, TEACHER_KEYS)).teacher_student_messages_enabled;
   }
 }

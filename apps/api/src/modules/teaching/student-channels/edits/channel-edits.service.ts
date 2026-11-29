@@ -1,13 +1,15 @@
 import { CHANNEL_NOT_OPEN, channelActions, type ChannelMessageView } from '@ab/shared';
 import { Inject, Injectable, type HttpException } from '@nestjs/common';
-import { AuditService } from '@/common/audit/audit.service';
 import { conflict, forbidden, notFound } from '@/common/http/errors';
-import type { ChannelActor } from './channel-access';
-import { ChannelEditsRepo } from './channel-edits.repo';
-import { ChannelRepo, type ChannelMessageRow } from './channel.repo';
-import { ChannelBell } from '@/modules/teaching/student-channels/notify/channel-bell';
+import type { ChannelActor } from '@/modules/teaching/student-channels/channel-access';
+import { ChannelEditsRepo } from '@/modules/teaching/student-channels/channel-edits.repo';
+import {
+  ChannelRepo,
+  type ChannelMessageRow,
+} from '@/modules/teaching/student-channels/channel.repo';
 import { ChannelViews } from '@/modules/teaching/student-channels/views/channel-views.service';
 import { toMessageView } from '@/modules/teaching/student-channels/views/message-view';
+import { ChannelEditsAfter } from './channel-edits.after';
 
 interface ChannelEditInput {
   actor: ChannelActor;
@@ -17,15 +19,6 @@ interface ChannelEditInput {
 }
 
 type Op = 'edit' | 'delete';
-
-/** What follows a change: the audit trail and the recipients' bell rows (max-params). */
-@Injectable()
-export class ChannelEditsAfter {
-  constructor(
-    @Inject(AuditService) readonly audit: AuditService,
-    @Inject(ChannelBell) readonly bell: ChannelBell,
-  ) {}
-}
 
 /** Who may change nothing here: a monitor (read only), a closed channel's participant. */
 function actorRefusal(actor: ChannelActor, moderator: boolean): HttpException | null {

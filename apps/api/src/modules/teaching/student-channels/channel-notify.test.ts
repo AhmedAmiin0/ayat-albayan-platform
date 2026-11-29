@@ -5,7 +5,7 @@ import type { PresenceRepo } from '@/modules/people/presence';
 import type { ChannelActor } from './channel-access';
 import { ChannelNotify } from './channel-notify';
 import type { ChannelPeopleRepo } from './channel-people.repo';
-import type { FamilyChatSettings, TeacherChatSettings } from './family-chat.settings';
+import type { FamilyChatSettings, TeacherChatSettings } from './settings';
 import { ChannelMembers } from './reads/channel-members';
 
 // Everyone in the chat but the sender; the family only while family_chat_enabled is on; the
