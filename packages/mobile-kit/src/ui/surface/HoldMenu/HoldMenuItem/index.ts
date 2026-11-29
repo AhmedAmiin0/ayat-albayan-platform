@@ -1,2 +1,2 @@
 export { HoldMenuItem } from './HoldMenuItem';
-export type { HoldMenuIconProps, HoldMenuItemProps, HoldMenuTone } from './HoldMenuItem.types';
+export type { HoldMenuItemProps } from './HoldMenuItem.types';

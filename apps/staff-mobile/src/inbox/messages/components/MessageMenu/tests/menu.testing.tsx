@@ -5,10 +5,10 @@ import { ChatActionsContext, type ChatActions } from '@/inbox/thread/hooks/chat-
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { seedFullAccess } from '@/test/staff-me';
-import { PHONE } from '@/inbox/shared/thread-fixtures';
+import { PHONE, thread } from '@/inbox/shared/thread-fixtures';
 import { MessageMenu } from '@/inbox/messages/components/MessageMenu';
 
-export interface MenuSpies {
+interface MenuSpies {
   actions: ChatActions;
   onClose: jest.Mock;
   onMoreEmoji: jest.Mock;
@@ -27,7 +27,8 @@ function spies({ canSend = true, reactable = true }: Setup): MenuSpies {
   const actions: ChatActions = {
     ...{ enabled: true, reply: null, setReply: jest.fn(), editing: null, editSession: null },
     ...{ startEdit: jest.fn(), cancelEdit: jest.fn(), editSent: jest.fn(), canSend },
-    ...{ threadName: 'هدى', openMenu: jest.fn(), openForward: jest.fn(), showCopy: jest.fn() },
+    ...{ threadName: thread.display_name, openMenu: jest.fn(), openForward: jest.fn() },
+    ...{ showCopy: jest.fn() },
     ...{ notice: null, say: jest.fn(), reactable: () => reactable, react: jest.fn() },
     ...{ openReactors: jest.fn(), openFailed: jest.fn() },
   };

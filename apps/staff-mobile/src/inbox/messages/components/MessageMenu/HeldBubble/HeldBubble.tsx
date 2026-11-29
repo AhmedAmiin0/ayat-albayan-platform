@@ -1,10 +1,6 @@
 import { BubbleShell, type, useTheme } from '@ab/mobile-kit';
 import { ContentText } from '@/core/ui/primitives/ContentText';
-
-interface HeldBubbleProps {
-  ours: boolean;
-  quote: string;
-}
+import type { HeldBubbleProps } from './HeldBubble.types';
 
 /** The held message's copy, on its own side, so the menu never hides what it acts on. */
 export function HeldBubble({ ours, quote }: HeldBubbleProps) {
