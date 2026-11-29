@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { NuqtaGlyph, cn } from '@ab/web-kit';
+import { controlProps } from './control-props';
+import type { SettingControl } from './control-props.types';
 
 /** What the settings page adds to a row: a notes line, a reset button and danger styling. */
 export interface RowExtras {
@@ -15,7 +17,7 @@ export interface SettingRowProps extends RowExtras {
   hint?: string;
   error?: string;
   /** Renders the control with its id and the hint/error wiring. */
-  children: (control: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }) => ReactNode;
+  children: (control: SettingControl) => ReactNode;
 }
 
 /**
@@ -32,7 +34,6 @@ export function SettingRow({
   children,
 }: SettingRowProps) {
   const id = useId();
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
   return (
     <div
       data-danger={danger ? 'true' : undefined}
@@ -60,7 +61,7 @@ export function SettingRow({
       </div>
       <div className="flex items-center gap-2 sm:justify-self-end">
         {actions}
-        {children({ id, ...(describedBy ? { 'aria-describedby': describedBy } : {}), ...(error ? { 'aria-invalid': true as const } : {}) })}
+        {children(controlProps(id, hint, error))}
       </div>
     </div>
   );
