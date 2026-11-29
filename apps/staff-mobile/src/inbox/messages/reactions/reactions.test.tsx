@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { MessageView, ThreadDetail } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
@@ -63,10 +64,12 @@ async function chat(m: MessageView, th = open) {
 const hold = async (id = ID) => fireEvent(screen.getByTestId(`bubble-${id}`), 'longPress');
 const bar = () => within(screen.getByTestId('reaction-bar'));
 
+const emojiOf = (body: unknown) => z.object({ emoji: z.string() }).parse(body).emoji;
+
 beforeEach(() => {
   mockApi.reset('write');
-  mockApi.onWrite(async ({ method: _m, path: _p, body }) => ({
-    message: { ...text, reactions: { theirs: null, ours: body.emoji, ours_by: 'هبة' } },
+  mockApi.onWrite(async ({ body }) => ({
+    message: { ...text, reactions: { theirs: null, ours: emojiOf(body), ours_by: 'هبة' } },
     status: 'sent',
     error_code: null,
     error_text: null,
