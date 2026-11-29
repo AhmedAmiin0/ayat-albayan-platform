@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { controlChips, pickSearch, splitControls, valueText } from './controls';
+import { clearPanel, controlChips, pickSearch, splitControls, valueText } from './controls';
 import type { ColumnFilterControl } from './types';
 
 const ctl = (id: string, patch: Partial<ColumnFilterControl> = {}): ColumnFilterControl => ({
@@ -39,5 +39,13 @@ describe('table toolbar controls', () => {
     expect(chips.map((c) => [c.label, c.value])).toEqual([['name', 'هدى']]);
     chips[0]?.onRemove();
     expect(name.onChange).toHaveBeenCalledWith('');
+  });
+
+  it('clearing the panel empties only the set controls', () => {
+    const set = ctl('code', { value: 'AB-1' });
+    const empty = ctl('name');
+    clearPanel([set, empty]);
+    expect(set.onChange).toHaveBeenCalledExactlyOnceWith('');
+    expect(empty.onChange).not.toHaveBeenCalled();
   });
 });

@@ -29,3 +29,8 @@ export function splitControls(controls: ColumnFilterControl[], ownSearch: boolea
   const search = ownSearch ? undefined : pickSearch(controls);
   return { search, panel: controls.filter((c) => c !== search) };
 }
+
+/** Empties every set control, one change each; an empty one is left alone. */
+export function clearPanel(controls: ColumnFilterControl[]): void {
+  controls.filter((c) => c.value !== '').forEach((c) => c.onChange(''));
+}

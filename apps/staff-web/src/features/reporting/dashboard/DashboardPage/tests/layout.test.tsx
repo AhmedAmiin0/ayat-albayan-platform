@@ -31,6 +31,11 @@ const answer = (path: string): unknown => {
 };
 
 const hasBaseColumns = (el: Element) => [...el.classList].some((c) => c.startsWith('grid-cols-'));
+const boxesBetween = (table: Element, page: Element): Element[] => {
+  const boxes: Element[] = [];
+  for (let el = table.parentElement; el && el !== page; el = el.parentElement) boxes.push(el);
+  return boxes;
+};
 
 async function renderPage(): Promise<HTMLElement> {
   const { container } = render(
@@ -59,13 +64,11 @@ describe('dashboard layout never grows past the page', () => {
     const page = await renderPage();
     const tables = page.querySelectorAll('table');
     expect(tables.length).toBeGreaterThanOrEqual(5);
-    const loose = new Set<string>();
-    for (const table of tables) {
-      for (let el = table.parentElement; el && el !== page; el = el.parentElement) {
-        if (el.classList.contains('grid') && !hasBaseColumns(el)) loose.add(el.className);
-      }
-    }
-    expect([...loose]).toEqual([]);
+    const loose = [...tables]
+      .flatMap((table) => boxesBetween(table, page))
+      .filter((el) => el.classList.contains('grid') && !hasBaseColumns(el))
+      .map((el) => el.className);
+    expect([...new Set(loose)]).toEqual([]);
   });
 
   it('the wide tables (by month, by source, teacher load) scroll inside their own box', async () => {

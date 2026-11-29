@@ -64,15 +64,13 @@ export function CallProvider({ children, showsPhone = true, rtc }: CallProviderP
   const ui: CallsUi | null = config
     ? { config, busy: s.session !== null, call: (target) => void call(target) }
     : null;
+  const onAsk = (next: 'closed' | 'sent') => {
+    setAsk(null);
+    setSent(next === 'sent');
+  };
   const overlay = (
     <>
-      <CallOverlay
-        s={s}
-        showsPhone={showsPhone}
-        ask={ask}
-        onAsk={(next) => (setAsk(null), setSent(next === 'sent'))}
-        onSilence={setSilenced}
-      />
+      <CallOverlay s={s} showsPhone={showsPhone} ask={ask} onAsk={onAsk} onSilence={setSilenced} />
       {sent && <Toast message={t.calls.permission.requestSent} onDismiss={() => setSent(false)} />}
       {s.notice && <Toast tone="error" message={s.notice} onDismiss={() => s.store.notify(null)} />}
       {/* The family's voice (the device's output; the web has no speaker switch). */}

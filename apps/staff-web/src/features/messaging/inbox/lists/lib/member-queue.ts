@@ -62,6 +62,15 @@ export function overlayIntents(
 /** Every toggle's number per box, so a toggle during the refetch is never lost. */
 const seqs = new Map<string, number>();
 
+async function trySend(deps: MemberQueueDeps, intent: MemberIntent): Promise<boolean> {
+  try {
+    await deps.send(intent);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Saves until the server holds the box's latest intent; sends nothing while a save of that box is
  * in flight.
@@ -74,16 +83,11 @@ async function drain(key: string, intent: MemberIntent, deps: MemberQueueDeps) {
     done = seqs.get(key);
     const want = wanted.get(key) ?? intent.member;
     if (want !== saved) {
-      try {
-        await deps.send({ ...intent, member: want });
-        saved = want;
-        failed = false;
-      } catch {
-        // The server's state is unknown: a newer intent is always sent; otherwise the box
-        // follows the refetch.
-        saved = null;
-        failed = true;
-      }
+      const sent = await trySend(deps, { ...intent, member: want });
+      // On a failure the server's state is unknown: a newer intent is always sent; otherwise the
+      // box follows the refetch.
+      saved = sent ? want : null;
+      failed = !sent;
     }
     if (seqs.get(key) === done) await deps.settle().catch(() => undefined);
   }

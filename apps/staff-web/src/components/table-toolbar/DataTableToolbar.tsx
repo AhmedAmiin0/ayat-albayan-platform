@@ -2,7 +2,7 @@ import { t } from '@ab/web-kit';
 import { ColumnFilterText } from '@/components/data-table/ColumnFilterText';
 import type { DataTableFilters } from '@/components/data-table/data-table-features';
 import { ControlField, filterByLabel } from './ControlField';
-import { controlChips, splitControls } from './controls';
+import { clearPanel, controlChips, splitControls } from './controls';
 import { TableToolbar } from './TableToolbar';
 import type { ColumnFilterControl, TableToolbarOptions } from './types';
 
@@ -29,7 +29,7 @@ export function DataTableToolbar({
   const clearAll = () => {
     if (extra) extra.onClearAll(keys);
     else if (filters?.onClear) filters.onClear(keys);
-    else for (const c of panel) if (c.value !== '') c.onChange('');
+    else clearPanel(panel);
   };
   const box = search && (
     <ColumnFilterText

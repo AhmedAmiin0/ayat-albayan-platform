@@ -49,8 +49,9 @@ export function ScheduledMeetingDialog({ onClose, tz: pinned }: Props) {
       </Button>
     </>
   );
+  const head = { title: L.scheduleTitle, description: L.scheduleHint };
   return (
-    <Dialog title={L.scheduleTitle} description={L.scheduleHint} onClose={onClose} actions={actions}>
+    <Dialog {...head} onClose={onClose} actions={actions}>
       {made ? (
         <CreatedMeeting made={made} />
       ) : (
