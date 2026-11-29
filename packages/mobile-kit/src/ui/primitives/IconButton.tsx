@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable } from 'react-native';
-import { shape, useTheme } from '../../theme';
+import { shape, useTheme, type Palette } from '../../theme';
 import { pressScale } from './Button';
 
 interface IconButtonProps {
@@ -16,6 +16,16 @@ interface IconButtonProps {
   size?: number;
   testID?: string;
   children: ReactNode;
+}
+
+type Variant = NonNullable<IconButtonProps['variant']>;
+
+function fillOf(color: Palette, variant: Variant, pressed: boolean): string {
+  const fills: Readonly<Record<Variant, readonly [string, string]>> = {
+    filled: [color.lapisFill, color.lapisHover],
+    ghost: ['transparent', color.lapisWash],
+  };
+  return fills[variant][pressed ? 1 : 0];
 }
 
 /** A 44pt square (circle when filled) holding one drawn icon, for rows with no room for a label. */
@@ -40,13 +50,7 @@ export function IconButton({ label, onPress, variant = 'ghost', ...p }: IconButt
         alignItems: 'center',
         justifyContent: 'center',
         opacity: off ? 0.45 : 1,
-        backgroundColor: filled
-          ? pressed
-            ? color.lapisHover
-            : color.lapisFill
-          : pressed
-            ? color.lapisWash
-            : 'transparent',
+        backgroundColor: fillOf(color, variant, pressed),
         transform: [{ scale: pressScale(pressed, off) }],
       })}
     >
