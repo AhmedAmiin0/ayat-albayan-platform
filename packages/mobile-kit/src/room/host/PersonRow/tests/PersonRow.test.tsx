@@ -46,3 +46,8 @@ test('the mic and camera powers are asked per source', async () => {
   expect(screen.queryByRole('button', { name: of(C.mute.micOf) })).toBeNull();
   expect(screen.getByRole('button', { name: of(C.mute.camOf) })).toBeTruthy();
 });
+
+test('a person with no known role has no role line', async () => {
+  await render(<PersonRow person={tile({ role: null })} panel={fakeHostPanel()} presence={[]} />);
+  expect(screen.queryByText(C.roles.guest)).toBeNull();
+});

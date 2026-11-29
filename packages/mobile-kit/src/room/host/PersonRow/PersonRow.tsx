@@ -1,52 +1,11 @@
 import { View } from 'react-native';
-import { RemoveIcon } from '../../live/room-icons';
 import { t } from '../../../lib/i18n/i18n';
-import { AppText, Avatar, IconButton } from '../../../ui';
 import { type, useTheme } from '../../../theme';
-import { CameraOffIcon, MicOffIcon } from '../../../ui';
+import { AppText, Avatar } from '../../../ui';
 import { roleWord } from '../role-word';
+import { HostActions } from './HostActions';
 import type { PersonRowProps } from './PersonRow.types';
-import { M } from './person-row.helpers';
-
-/** Named as on the web. */
-function HostActions({ person, panel }: Omit<PersonRowProps, 'presence'>) {
-  const { color } = useTheme();
-  const of = (line: string) => line.replace('{name}', person.name);
-  return (
-    <>
-      {panel.canMute(person, 'microphone') ? (
-        <IconButton label={of(M.micOf)} onPress={() => panel.mute(person, 'microphone')}>
-          <MicOffIcon color={color.ink} />
-        </IconButton>
-      ) : null}
-      {panel.canMute(person, 'camera') ? (
-        <IconButton label={of(M.camOf)} onPress={() => panel.mute(person, 'camera')}>
-          <CameraOffIcon color={color.ink} />
-        </IconButton>
-      ) : null}
-      {panel.canKick(person) ? (
-        <IconButton label={of(t.classroom.kick.actionOf)} onPress={() => panel.askKick(person)}>
-          <RemoveIcon color={color.bad} />
-        </IconButton>
-      ) : null}
-    </>
-  );
-}
-
-function StateIcons({ person }: Pick<PersonRowProps, 'person'>) {
-  const { color } = useTheme();
-  return (
-    <>
-      {person.speaking ? (
-        <AppText style={{ fontSize: type.size.xs, color: color.ok }}>
-          {t.classroom.speaking}
-        </AppText>
-      ) : null}
-      {person.micOn ? null : <MicOffIcon color={color.ink3} size={18} />}
-      {person.camOn ? null : <CameraOffIcon color={color.ink3} size={18} />}
-    </>
-  );
-}
+import { StateIcons } from './StateIcons';
 
 export function PersonRow({ person, panel, presence }: PersonRowProps) {
   const { color } = useTheme();
