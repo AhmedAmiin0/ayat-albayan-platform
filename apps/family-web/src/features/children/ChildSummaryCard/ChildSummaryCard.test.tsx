@@ -100,10 +100,7 @@ describe('a child on «اختر الطالب» (owner 2026-11-19)', () => {
     show({ kind: 'student' });
     await pickButton();
     expect(screen.queryByText(t.portal.packageTab)).toBeNull();
-    const reads = mockApi
-      .reads()
-      .map((r): [string] => [r.path])
-      .map(([path]) => String(path));
+    const reads = mockApi.reads().map((r) => r.path);
     expect(reads.some((path) => path.endsWith('/package'))).toBe(false);
   });
 

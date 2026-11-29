@@ -12,11 +12,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const reads = () =>
-  mockApi
-    .reads()
-    .map((r): [string] => [r.path])
-    .map(([path]) => String(path));
+const reads = () => mockApi.reads().map((r) => r.path);
 
 beforeEach(() => {
   mockApi.reset('read');
