@@ -5,6 +5,11 @@ import { tabIds, Toast, t } from '@ab/web-kit';
 import { useRuleDrafts, type RuleDrafts } from '@/features/messaging/notification-rules';
 import { RulesSection } from '@/features/messaging/notification-rules';
 import type { CommunicationsTab } from '@/features/platform/settings/pages/page-search';
+import {
+  integrationText,
+  useIntegrationDrafts,
+  type IntegrationDrafts,
+} from '@/features/platform/integrations';
 import { NumbersTab } from './tabs/NumbersTab';
 import { OverviewTab } from './overview/OverviewTab';
 import { SafetyTab } from './tabs/SafetyTab';
@@ -26,24 +31,31 @@ interface TabBodyProps {
   audience: NotificationAudience | undefined;
   settings: AcademySettings;
   drafts: RuleDrafts;
+  integrations: IntegrationDrafts;
   onNote: (message: string) => void;
 }
 
-function TabBody({ tab, audience, settings, drafts, onNote }: TabBodyProps) {
-  if (tab === 'numbers') return <NumbersTab onNote={onNote} />;
+function TabBody({ tab, audience, settings, drafts, integrations, onNote }: TabBodyProps) {
+  if (tab === 'numbers') return <NumbersTab onNote={onNote} drafts={integrations} />;
   if (tab === 'catalogue') return <RulesSection onSaved={onNote} drafts={drafts} audience={audience} />;
   if (tab === 'templates') return <TemplatesTab />;
   if (tab === 'savedReplies') return <SavedRepliesTab />;
-  if (tab === 'safety') return <SafetyTab settings={settings} onNote={onNote} />;
+  if (tab === 'safety') {
+    return <SafetyTab settings={settings} onNote={onNote} drafts={integrations} />;
+  }
   return <OverviewTab settings={settings} />;
 }
 
-/** Row drafts are held here so they outlive a tab switch (docs/26b §6a 1.16, 1.19). */
+/** Rule and integration drafts live here to outlive a tab switch (docs/26b §6a 1.16, 1.19). */
 export function CommunicationsBody({ tab, audience, settings, renderGuard }: BodyProps) {
   const [note, setNote] = useState<string | null>(null);
   const drafts = useRuleDrafts();
+  const integrations = useIntegrationDrafts();
   const ids = tabIds(COMMUNICATIONS_TABS_ID, tab);
-  const names = drafts.keys.map((k) => t.notificationCatalogue.entries[k].name);
+  const names = [
+    ...drafts.keys.map((k) => t.notificationCatalogue.entries[k].name),
+    ...integrations.keys.map((k) => integrationText(k).label),
+  ];
   return (
     <>
       <div role="tabpanel" id={ids.panel} aria-labelledby={ids.tab} className="min-w-0">
@@ -52,6 +64,7 @@ export function CommunicationsBody({ tab, audience, settings, renderGuard }: Bod
           audience={audience}
           settings={settings}
           drafts={drafts}
+          integrations={integrations}
           onNote={setNote}
         />
       </div>

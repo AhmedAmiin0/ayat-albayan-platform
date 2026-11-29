@@ -1,6 +1,7 @@
-import { fillSlots } from '@ab/client-core';
+import { fillSlots, notOpenedCount } from '@ab/client-core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { counted } from '@ab/core';
 import { ApiError, t, renderWithClient } from '@ab/web-kit';
 import { linkDetail } from '@/features/platform/short-links/shared/short-links.fixtures';
 import { ShortLinkDetailPage } from './ShortLinkDetailPage';
@@ -18,16 +19,20 @@ vi.mock('@tanstack/react-router', async () => ({
 
 const D = t.shortLinks.detail;
 
+const onTab = vi.fn();
+
 async function open(link = linkDetail()) {
   apiFetch.mockResolvedValue(link);
-  renderWithClient(<ShortLinkDetailPage section="admin" code={link.code} />);
+  renderWithClient(
+    <ShortLinkDetailPage section="admin" code={link.code} tab="recipients" onTab={onTab} />,
+  );
   await screen.findByRole('heading', { level: 1, name: link.title });
 }
 
 afterEach(() => vi.clearAllMocks());
 
 describe('ShortLinkDetailPage', () => {
-  it('shows the QR, the short URL, the users with their sends and the visitors', async () => {
+  it('shows the QR, the short URL and the recipients with their sends', async () => {
     await open();
     const back = screen.getByRole('link', { name: D.back });
     expect(back.getAttribute('href')).toBe('/admin/short-links');
@@ -39,11 +44,16 @@ describe('ShortLinkDetailPage', () => {
     expect(within(users).getByText('عمر سعيد')).toBeTruthy();
     expect(within(users).getByText(D.sendErrors.template_not_approved)).toBeTruthy();
     expect(within(users).getByText(D.notOpenedYet)).toBeTruthy();
-    const visitors = screen.getByRole('table', { name: D.visitorLog });
-    expect(within(visitors).getByText(D.via.whatsapp)).toBeTruthy();
+    expect(screen.queryByRole('table', { name: D.visitorLog })).toBeNull();
   });
 
-  it('«أعد الإرسال لمن فشل» resends and reports the counts', async () => {
+  it('«لم يفتحوا» opens the recipients tab instead of jumping to an anchor', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: counted(D.notOpened, notOpenedCount(linkDetail())) }));
+    expect(onTab).toHaveBeenCalledWith('recipients');
+  });
+
+  it('the one head resend names how many failed, resends and reports the counts', async () => {
     apiSend.mockResolvedValue({ ...linkDetail(), send: { queued: 0, failed: 1 } });
     await open();
     fireEvent.click(screen.getByRole('button', { name: fillSlots(D.resendFailed, { n: 1 }) }));
@@ -109,7 +119,9 @@ describe('ShortLinkDetailPage', () => {
 
   it('a missing link says so', async () => {
     apiFetch.mockRejectedValue(new ApiError(404, { code: 'short_link_not_found' }));
-    renderWithClient(<ShortLinkDetailPage section="sales" code="Nope1234" />);
+    renderWithClient(
+      <ShortLinkDetailPage section="sales" code="Nope1234" tab="recipients" onTab={onTab} />,
+    );
     expect(await screen.findByText(D.errors.not_found)).toBeTruthy();
   });
 });

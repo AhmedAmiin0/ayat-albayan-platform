@@ -1,12 +1,11 @@
 import type { CustomConfigView } from '@ab/settings';
 import { useId } from 'react';
 import { formatDateTime } from '@/features/sales/leads';
-import { t, useClock } from '@ab/web-kit';
+import { t, useClock, RowMenu } from '@ab/web-kit';
 import { DefaultCell } from '@/features/platform/settings/values/cells/InfoCells';
 import { keyItem } from '@/features/platform/settings/values/cells/key-item';
 import { NameCell } from '@/features/platform/settings/values/cells/NameCell';
-import { RowMenu } from '@/features/platform/settings/values/sheet/RowMenu';
-import { cellClass, headClass, rowClass } from './row-classes';
+import { cellClass, sideCellClass, headClass, rowClass } from './row-classes';
 
 const c = t.config.custom;
 const v = t.settingsValues;
@@ -65,10 +64,10 @@ export function CustomValueRow({ entry, canWrite, onEdit, onDelete, announce, gr
       </td>
       {!phone && (
         <>
-          <td className={cellClass}>
+          <td className={sideCellClass}>
             <DefaultCell text="—" />
           </td>
-          <td className={cellClass}>
+          <td className={sideCellClass}>
             <small className="text-xs text-ink-2">{formatDateTime(entry.updatedAt, clock)}</small>
           </td>
           <td className={cellClass}>{menu}</td>

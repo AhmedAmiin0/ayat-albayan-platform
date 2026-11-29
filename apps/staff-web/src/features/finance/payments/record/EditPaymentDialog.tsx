@@ -1,21 +1,41 @@
-import { useId } from 'react';
+import { amountFromStripe } from '@ab/money';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
-import { studentLabel } from '@/features/finance/subscriptions';
-import { apiErrorText } from '@/features/finance/subscriptions';
-import type { PaymentView } from '@/features/finance/payments/api';
+import { MONEY_KEY } from '@/features/finance/subscriptions/api';
+import { apiErrorText, studentLabel } from '@/features/finance/subscriptions';
+import { paidAtFor, updatePayment, type PaymentView } from '@/features/finance/payments/api';
 import { paidAtDay } from './pay-day';
-import { PaymentFields } from './PaymentFields';
-import { useEditPayment } from './use-edit-payment';
+import { PaymentFields, type PaymentForm } from './PaymentFields';
 
-interface EditPaymentProps {
-  payment: PaymentView;
-  onClose: () => void;
-}
-
-/** Audited, and the package status follows; a card payment's amount is Stripe's and never sent. */
-export function EditPaymentDialog({ payment, onClose }: EditPaymentProps) {
+/**
+ * Audited, and the package status follows. The amount is never sent from here: a card's is
+ * Stripe's, any other changes only through «Edit amount», which asks first (UX-7, docs/65).
+ */
+export function EditPaymentDialog({ payment, onClose }: { payment: PaymentView; onClose: () => void }) {
   const formId = useId();
-  const { form, set, amountError, locked, save, submit } = useEditPayment(payment, onClose);
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState<PaymentForm>({
+    amount: String(payment.amount),
+    method: payment.method,
+    day: paidAtDay(new Date(payment.paid_at)),
+    note: payment.note ?? '',
+  });
+  const amountHint = amountFromStripe(payment.method)
+    ? t.payments.editAmount.fromStripe
+    : t.payments.editAmount.elsewhere;
+  const save = useMutation({
+    mutationFn: () =>
+      updatePayment(payment.id, { method: form.method, paidAt: paidAtFor(form.day), note: form.note.trim() || null }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: MONEY_KEY });
+      onClose();
+    },
+  });
+  const submit = (e: SubmitEvent) => {
+    e.preventDefault();
+    save.mutate();
+  };
   return (
     <Dialog
       title={t.finance.editPayment}
@@ -33,19 +53,8 @@ export function EditPaymentDialog({ payment, onClose }: EditPaymentProps) {
       }
     >
       <form id={formId} className="grid gap-4" onSubmit={submit} noValidate>
-        <PaymentFields
-          form={form}
-          set={set}
-          currency={payment.currency}
-          today={paidAtDay()}
-          amountError={amountError}
-          amountLocked={locked}
-        />
-        {save.isError && (
-          <FormAlert>
-            {apiErrorText(save.error, { ...t.payments.error, ...t.finance.error })}
-          </FormAlert>
-        )}
+        <PaymentFields form={form} set={(patch) => setForm((f) => ({ ...f, ...patch }))} currency={payment.currency} today={paidAtDay()} amountLockedReason={amountHint} />
+        {save.isError && <FormAlert>{apiErrorText(save.error, { ...t.payments.error, ...t.finance.error })}</FormAlert>}
       </form>
     </Dialog>
   );

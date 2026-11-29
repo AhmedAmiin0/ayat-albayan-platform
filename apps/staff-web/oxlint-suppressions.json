@@ -125,6 +125,22 @@
   "src/features/finance/payments/payment-columns.tsx": {
     "max-lines-per-function": {
       "count": 1
+    },
+    "ab/module-boundaries": {
+      "count": 1
+    }
+  },
+  "src/features/finance/payments/record/EditPaymentDialog.tsx": {
+    "stylistic/max-len": {
+      "count": 4
+    },
+    "ab/module-boundaries": {
+      "count": 1
+    }
+  },
+  "src/features/finance/payments/record/PaymentFields.tsx": {
+    "typescript/consistent-type-definitions": {
+      "count": 1
     }
   },
   "src/features/finance/payments/record/SubscriptionPicker.tsx": {
@@ -1103,16 +1119,6 @@
       "count": 1
     }
   },
-  "src/features/platform/integrations/IntegrationsForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/integrations/IntegrationsPanel.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/platform/integrations/integrations-form.ts": {
     "complexity": {
       "count": 1
@@ -1123,11 +1129,6 @@
   },
   "src/features/platform/integrations/rows/SecretIntegrationRow.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/hub/SettingsHub.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1144,6 +1145,11 @@
       "count": 2
     }
   },
+  "src/features/platform/settings/pages/GooglePage.tsx": {
+    "ab/module-boundaries": {
+      "count": 1
+    }
+  },
   "src/features/platform/settings/pages/communications/CrmCutoverCard.tsx": {
     "complexity": {
       "count": 1
@@ -1157,6 +1163,14 @@
   "src/features/platform/settings/pages/communications/overview/OverviewWhat.tsx": {
     "max-lines-per-function": {
       "count": 1
+    }
+  },
+  "src/features/platform/settings/pages/communications/tabs/NumbersTab.tsx": {
+    "stylistic/max-len": {
+      "count": 1
+    },
+    "ab/module-boundaries": {
+      "count": 2
     }
   },
   "src/features/platform/settings/pages/page-search.ts": {
@@ -1179,11 +1193,6 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/GroupNav.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/ValuesBody.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1202,6 +1211,11 @@
       "count": 1
     },
     "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/platform/settings/values/cells/ActionCell.tsx": {
+    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -1293,14 +1307,6 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/sheet/RowMenu.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/sheet/UndoToast.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -1331,11 +1337,6 @@
     },
     "ab/no-shape-checks": {
       "count": 5
-    }
-  },
-  "src/features/platform/translations/TranslationsPage.tsx": {
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "src/features/reporting/activity/activity-format/activity-format.ts": {

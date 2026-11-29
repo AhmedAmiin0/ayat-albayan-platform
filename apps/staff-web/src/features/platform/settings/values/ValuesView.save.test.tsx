@@ -51,8 +51,8 @@ describe('«القيم» — each row saves on its own', () => {
     expect((within(b).getByLabelText<HTMLInputElement>(MAKEUP)).value).toBe('30');
     expect(apiSend).toHaveBeenCalledTimes(1);
     const nav = screen.getByRole('navigation', { name: v.groupsNav });
-    fireEvent.click(within(nav).getByRole('button', { name: new RegExp(t.settings.sections.reports) }));
-    fireEvent.click(within(nav).getByRole('button', { name: new RegExp(t.settings.sections.schedule) }));
+    fireEvent.click(within(nav).getByRole('tab', { name: new RegExp(t.settings.sections.reports) }));
+    fireEvent.click(within(nav).getByRole('tab', { name: new RegExp(t.settings.sections.schedule) }));
     const again = await findRow(MAKEUP);
     expect((within(again).getByLabelText<HTMLInputElement>(MAKEUP)).value).toBe('30');
     expect(screen.getByRole('button', { name: new RegExp(v.unsaved.one) })).toBeTruthy();

@@ -20,7 +20,7 @@ afterEach(() => {
 
 describe('sync log', () => {
   it('each item: kind, state, error / skip reason / planned request, attempts', async () => {
-    renderGoogle({ apiFetch });
+    renderGoogle({ tab: 'log', apiFetch });
     const failed = await rowOf('Student One 2026-10-22');
     expect(within(failed).getByText(s.kind.teacher_event)).toBeTruthy();
     expect(within(failed).getByText(s.state.failed)).toBeTruthy();
@@ -35,7 +35,7 @@ describe('sync log', () => {
 
   it('«إعادة المحاولة» posts the retry and reloads the log', async () => {
     const onNote = vi.fn();
-    renderGoogle({ apiFetch, onNote });
+    renderGoogle({ tab: 'log', apiFetch, onNote });
     const row = await rowOf('Student One 2026-10-22');
     apiSend.mockResolvedValue({ ...googleItems()[0], state: 'pending' });
     fireEvent.click(within(row).getByRole('button', { name: s.retry }));
@@ -47,7 +47,7 @@ describe('sync log', () => {
 
   it('«زامن الآن» says how many were queued', async () => {
     const onNote = vi.fn();
-    renderGoogle({ apiFetch, onNote });
+    renderGoogle({ tab: 'log', apiFetch, onNote });
     await rowOf('Student One 2026-10-22');
     apiSend.mockResolvedValue({ queued: 4 });
     fireEvent.click(screen.getByRole('button', { name: s.reconcile }));
@@ -56,14 +56,14 @@ describe('sync log', () => {
   });
 
   it('shows the counts summary, the known gap, and the empty state', async () => {
-    renderGoogle({ apiFetch, routes: [['/admin/google/items', []]] });
+    renderGoogle({ tab: 'log', apiFetch, routes: [['/admin/google/items', []]] });
     expect(await screen.findByText(s.empty)).toBeTruthy();
     expect(screen.getByText(t.googleSync.counts.title)).toBeTruthy();
     expect(screen.getByRole('note').textContent).toBe(t.googleSync.gap);
   });
 
   it('a failed log load offers a retry', async () => {
-    renderGoogle({ apiFetch, routes: [['/admin/google/items', failing]] });
+    renderGoogle({ tab: 'log', apiFetch, routes: [['/admin/google/items', failing]] });
     const retry = await screen.findAllByRole('button', { name: t.googleSync.retry });
     expect(retry.length).toBeGreaterThan(0);
   });
