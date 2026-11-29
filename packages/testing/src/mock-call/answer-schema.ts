@@ -2,13 +2,14 @@ import { z } from 'zod';
 import type { AnswerParser } from './mock-call.types';
 
 const schema = z.instanceof(z.ZodType);
+const responseSchema = z.union([schema, z.literal('empty').transform(() => z.undefined())]);
 
 /**
- * The schema the real call() parses an answer with; a route without a JSON body takes its answer
- * as given.
+ * The schema the real call() parses an answer with: an `empty` route takes no body, and a request
+ * with neither a route nor a schema takes its answer as given.
  */
 const answerSchemaOf = z.union([
-  z.object({ route: z.object({ response: schema }) }).transform(({ route }) => route.response),
+  z.object({ route: z.object({ response: responseSchema }) }).transform(({ route }) => route.response),
   z.object({ schema }).transform((request) => request.schema),
   z.unknown().transform(() => z.unknown()),
 ]);
