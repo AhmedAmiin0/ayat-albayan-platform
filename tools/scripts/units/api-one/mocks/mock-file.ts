@@ -6,8 +6,18 @@ import type { FileResult } from '../source/source.types.ts';
 import { mockDeclarations, namesOf } from './declarations.ts';
 import { clearAllUses } from './clear-all.ts';
 import { bindingOf, kitMocks } from './kit-mock.ts';
+import { forwardEdits } from './forward.ts';
 import { declaredHandlers, importEdit, objectEdit, statementEdits } from './mock-statements.ts';
-import type { Binding, Bound, Declared, Inline, KitMock, Plan, Use } from './mocks.types.ts';
+import type {
+  Binding,
+  Bound,
+  Declared,
+  Handler,
+  Inline,
+  KitMock,
+  Plan,
+  Use,
+} from './mocks.types.ts';
 import { MOCK, useEdit } from './uses.ts';
 
 type Span = [number, number];
@@ -61,19 +71,46 @@ const refusedUse = (uses: readonly Use[]): string | undefined =>
 const statementOf = (sf: ts.SourceFile, n: ts.Node): ts.Statement | undefined =>
   sf.statements.find((s) => s.getStart() <= n.getStart() && n.getEnd() <= s.getEnd());
 
-function planMocks(sf: ts.SourceFile, mocks: readonly KitMock[], first: ts.Statement): Plan {
-  const g = gather(sf, mocks);
+const lostHandler = (handlers: readonly Handler[]): string | undefined =>
+  handlers.some((h) => h.handler === null) ? 'a handler it cannot move' : undefined;
+
+interface Planned {
+  sf: ts.SourceFile;
+  mocks: readonly KitMock[];
+  g: Gathered;
+  first: ts.Statement;
+}
+
+/** Moved to mockCall, or, when a use or handler cannot move, kept and forwarded to. */
+function movedOrForwarded({ sf, mocks, g, first }: Planned): Plan {
   const uses = [
     ...g.locals.flatMap((b) => usesOf(sf, b.local, g.skip).map((id) => useEdit(id, b.kind))),
     ...clearAllUses(sf),
   ];
   const handlers = declaredHandlers(g.declared, g.locals);
-  const lost = handlers.some((h) => h.handler === null) ? 'a handler it cannot move' : undefined;
-  const refusal = refusalOf(sf, g) ?? refusedUse(uses) ?? lost;
-  if (refusal !== undefined) return { ok: false, refused: refusal };
-  const statements = statementEdits({ declared: g.declared, handlers, inlines: g.inlines, first });
-  const edits = [...uses.flatMap((u) => (u.ok ? [u.edit] : [])), ...statements];
-  return { ok: true, edits: [...edits, ...mocks.map(objectEdit), ...importEdit(sf, edits)] };
+  const unmovable = refusedUse(uses) ?? lostHandler(handlers);
+  if (unmovable === undefined) {
+    const statements = statementEdits({
+      declared: g.declared,
+      handlers,
+      inlines: g.inlines,
+      first,
+    });
+    const edits = [...uses.flatMap((u) => (u.ok ? [u.edit] : [])), ...statements];
+    const all = [...edits, ...mocks.map(objectEdit), ...importEdit(sf, edits)];
+    return { ok: true, reason: 'mocks', edits: all };
+  }
+  return g.inlines.length === 0
+    ? { ok: true, reason: 'mocks: forwarded', edits: forwardEdits({ sf, mocks, ...g }) }
+    : { ok: false, refused: unmovable };
+}
+
+function planMocks(sf: ts.SourceFile, mocks: readonly KitMock[], first: ts.Statement): Plan {
+  const g = gather(sf, mocks);
+  const refusal = refusalOf(sf, g);
+  return refusal === undefined
+    ? movedOrForwarded({ sf, mocks, g, first })
+    : { ok: false, refused: refusal };
 }
 
 /** A test file's kit mocks of the pair moved to mockCall(), or listed with why they stay. */
@@ -88,7 +125,7 @@ export function rewriteMocks(path: string, text: string): FileResult {
   return plan.ok
     ? {
         text: applyEdits(text, plan.edits),
-        found: [{ line, result: 'rewritten', reason: 'mocks' }],
+        found: [{ line, result: 'rewritten', reason: plan.reason }],
       }
     : { text, found: [{ line, result: 'left', reason: `mocks: ${plan.refused}` }] };
 }
