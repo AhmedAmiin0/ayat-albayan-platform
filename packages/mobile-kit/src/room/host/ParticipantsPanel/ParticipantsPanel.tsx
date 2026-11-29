@@ -18,6 +18,7 @@ export function ParticipantsPanel(props: ParticipantsPanelProps) {
       label={title}
       title={title}
       testID="room-people"
+      scroll={false}
     >
       {panel.notice ? <Notice message={panel.notice} /> : null}
       {panel.canMuteAll ? (
