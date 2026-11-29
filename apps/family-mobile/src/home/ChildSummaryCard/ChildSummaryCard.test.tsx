@@ -92,6 +92,6 @@ test("a child's own login: no lessons left, no bar, never a package request", as
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .some(([p]) => String(p).endsWith('/package')),
+      .some(([p]) => p.endsWith('/package')),
   ).toBe(false);
 });

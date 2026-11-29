@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { ApiError, t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { LessonOptions } from './LessonOptions';
@@ -100,11 +100,7 @@ test('«اطلب موعدًا آخر»: a free start of the week, a note, «أر
 });
 
 test('a refused action says why, in the family’s words', async () => {
-  mockApi.onWrite(() =>
-    Promise.reject(
-      new (jest.requireActual('@ab/mobile-kit').ApiError)(409, { code: 'lesson_started' }),
-    ),
-  );
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'lesson_started' })));
   await show();
   await fireEvent.press(screen.getByRole('button', { name: A.menuTitle }));
   await fireEvent.press(screen.getByRole('button', { name: A.confirm }));

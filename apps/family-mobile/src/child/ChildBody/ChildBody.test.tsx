@@ -38,7 +38,7 @@ const channelReads = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .filter(([p]) => String(p).includes('/channel'));
+    .filter(([p]) => p.includes('/channel'));
 const unreadOnly = () => [[`/portal/students/${student().id}/channel/unread`]];
 const chatPill = t.portal.app.child.chatUnread.replace('{n}', '3');
 
@@ -76,7 +76,7 @@ test("a child's own login: «حضرتها» / «غبت عنها», never the pac
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .some(([p]) => String(p).endsWith('/package')),
+      .some(([p]) => p.endsWith('/package')),
   ).toBe(false);
 });
 
