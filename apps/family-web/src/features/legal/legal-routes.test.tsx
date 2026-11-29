@@ -43,7 +43,7 @@ it.each([
       mockApi
         .reads()
         .map((r): [string] => [r.path])
-        .map((call) => String(call[0])),
+        .map((call) => call[0]),
     ).toEqual(['/settings/public']);
   },
 );

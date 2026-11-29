@@ -71,7 +71,7 @@ describe('«المحادثة» on a child’s page (docs/51 §1a)', () => {
     const reads = mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .map(([path]) => String(path));
+      .map(([path]) => path);
     expect(reads.some((path) => path.includes('/channel/'))).toBe(false);
   });
 });
