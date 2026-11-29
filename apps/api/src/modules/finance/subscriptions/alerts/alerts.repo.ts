@@ -1,11 +1,10 @@
-import type { AdminTaskKind } from '@ab/catalog';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
 import { readAll, readChunked } from '@/common/db/read-all';
 import { wakeOn } from '@/common/jobs';
 import { maybe, pgError, rows } from '@/common/db/errors';
-import type { OpenTask, Recipient, RenewalMessage } from './alerts.types';
+import type { ClosedTasks, OpenTask, RaisedTask, Recipient, RenewalMessage } from './alerts.types';
 
 /** Reads and idempotent writes for the R-SUB-02 alerts (dedup keys, rule 8). */
 @Injectable()
@@ -40,7 +39,7 @@ export class AlertsRepo {
    * insert … on conflict (dedup_key) do nothing; true when the task is new. `title` keeps the
    * balance line when it was raised: the UI fills {left} of dashboard.task.renewal_due with it.
    */
-  async raiseTask(task: { kind: AdminTaskKind; subjectId: string; dedupKey: string; title: string }): Promise<boolean> {
+  async raiseTask(task: RaisedTask): Promise<boolean> {
     const data = rows(await this.db.from('admin_tasks').upsert(
       {
         kind: task.kind,
@@ -60,7 +59,7 @@ export class AlertsRepo {
    * still queued or held (auto_off) under a closed key (`renewal_due:{sub}`, the same key) is no
    * longer true — the package was renewed or paid — so it is failed as stale and never sent.
    */
-  async closeTasks(input: { subjectIds: readonly string[]; keep: readonly string[]; now: Date }): Promise<void> {
+  async closeTasks(input: ClosedTasks): Promise<void> {
     if (input.subjectIds.length === 0) return;
     let q = this.db
       .from('admin_tasks')
@@ -116,7 +115,8 @@ export class AlertsRepo {
       .eq('id', studentId)
       .maybeSingle());
     if (!data?.guardian) return null;
-    return { studentName: data.name, guardianId: data.guardian.id, phone: data.guardian.phone_e164 };
+    const { guardian } = data;
+    return { studentName: data.name, guardianId: guardian.id, phone: guardian.phone_e164 };
   }
 
   /**
