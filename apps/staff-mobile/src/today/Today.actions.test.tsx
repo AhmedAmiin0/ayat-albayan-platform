@@ -11,8 +11,6 @@ const summary = (n: number) =>
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  call: (r: { method?: string; path: string; body?: unknown }) =>
-    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
   call: (request: unknown) => mockApi.call(request),
 }));
 // The bell reads its own API (notifications/BellButton.test); here it would take the day's mocked answers.

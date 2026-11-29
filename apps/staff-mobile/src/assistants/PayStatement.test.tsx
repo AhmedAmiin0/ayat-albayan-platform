@@ -9,8 +9,6 @@ import { byPath, mockCall } from '@ab/testing/mock-call';
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  call: (r: { method?: string; path: string; body?: unknown }) =>
-    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockUpload = jest.fn();

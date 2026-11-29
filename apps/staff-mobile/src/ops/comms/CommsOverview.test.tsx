@@ -11,7 +11,6 @@ import { byPath, mockCall } from '@ab/testing/mock-call';
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  call: ({ path }: { path: string }) => mockApiFetch(path),
   call: (request: unknown) => mockApi.call(request),
 }));
 
