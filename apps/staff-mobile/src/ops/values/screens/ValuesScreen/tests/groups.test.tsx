@@ -15,18 +15,31 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   apiFetch: (p: string) => mockApiFetch(p),
   apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
 }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+}));
 
-const answer = (permissions: string[], role = 'admin') => (p: string) =>
-  Promise.resolve(
-    p === '/auth/me' ? { role, permissions } : p === '/config/meta' ? meta : p === '/admin/google/status' ? googleLive : settings,
-  );
-const googleChip = () => screen.queryByRole('radio', { name: new RegExp(t.mobileValues.groups.google.replace(/[()]/g, '.')) });
+const answer =
+  (permissions: string[], role = 'admin') =>
+  (p: string) => {
+    const reads: Record<string, unknown> = {
+      '/auth/me': { role, permissions },
+      '/config/meta': meta,
+      '/admin/google/status': googleLive,
+    };
+    return Promise.resolve(reads[p] ?? settings);
+  };
+const googleChip = () =>
+  screen.queryByRole('radio', {
+    name: new RegExp(t.mobileValues.groups.google.replace(/[()]/g, '.')),
+  });
 
 beforeEach(() => jest.clearAllMocks());
 
 test('D19: while GET /settings has not answered, «القيم» shows a busy loading region', async () => {
-  mockApiFetch.mockImplementation((p: string) => (p === '/settings' ? new Promise(() => undefined) : answer(WRITER)(p)));
+  mockApiFetch.mockImplementation((p: string) =>
+    p === '/settings' ? new Promise(() => undefined) : answer(WRITER)(p),
+  );
   await renderWithQuery(<ValuesScreen />, createTestQueryClient({ meFromApi: true }));
   const loading = screen.getByLabelText(t.common.loading);
   expect(loading.props.accessibilityState).toEqual({ busy: true });
@@ -83,6 +96,8 @@ test('D31: a row being saved says «جارٍ الحفظ…» on its second line'
   await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`«${label}»`) }));
   await fireEvent.changeText(screen.getByLabelText(label), '8');
   await fireEvent.press(screen.getByRole('button', { name: t.config.custom.save }));
-  await waitFor(() => expect(screen.getByRole('button', { name: new RegExp(t.settingsValues.saving) })).toBeTruthy());
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: new RegExp(t.settingsValues.saving) })).toBeTruthy(),
+  );
   expect(screen.getAllByText(t.settingsValues.saving).length).toBeGreaterThan(0);
 });

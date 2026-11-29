@@ -11,17 +11,25 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   apiFetch: (p: string) => mockApiFetch(p),
   apiSend: (...a: unknown[]) => mockApiSend(...a),
 }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() }, useLocalSearchParams: () => ({ id: 't1' }) }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn() },
+  useLocalSearchParams: () => ({ id: 't1' }),
+}));
 jest.mock('@/core/ui/form/ReceiptPicker', () => ({ ReceiptPicker: () => null }));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  const reads: [string, unknown][] = [
+    ['/sessions', page(SESSIONS)],
+    ['/payments', page([PAYMENT])],
+  ];
   mockApiFetch.mockImplementation((p: string) =>
-    Promise.resolve(p.includes('/sessions') ? page(SESSIONS) : p.includes('/payments') ? page([PAYMENT]) : BALANCE),
+    Promise.resolve(reads.find(([part]) => p.includes(part))?.[1] ?? BALANCE),
   );
 });
 
-const rowFor = (label: string) => screen.getByLabelText(new RegExp(`^${t.earnings.selectRow.split('{date}')[0] ?? ''}${label}`));
+const rowFor = (label: string) =>
+  screen.getByLabelText(new RegExp(`^${t.earnings.selectRow.split('{date}')[0] ?? ''}${label}`));
 
 test('the admin reads /teacher-earnings/:id and sees the balance of that teacher', async () => {
   await renderWithQuery(<TeacherEarningsScreen />);
@@ -52,7 +60,11 @@ test('paying the ticked lesson: the form defaults to what it owes and posts its 
   await fireEvent.press(screen.getByText(t.enums.paymentMethod.cash));
   await fireEvent.press(screen.getByText(t.earnings.confirm));
   await waitFor(() => expect(mockApiSend).toHaveBeenCalled());
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/teacher-earnings/t1/payments', expect.objectContaining({ amount: 25.5, method: 'cash', earningIds: ['e2'] }));
+  expect(mockApiSend).toHaveBeenCalledWith(
+    'POST',
+    '/teacher-earnings/t1/payments',
+    expect.objectContaining({ amount: 25.5, method: 'cash', earningIds: ['e2'] }),
+  );
   expect(await screen.findByText(t.earnings.saved)).toBeTruthy();
 });
 
@@ -62,8 +74,12 @@ test('more than the ticked lesson owes is refused on the form and nothing is sen
   await fireEvent.press(screen.getAllByRole('checkbox')[1] as never);
   await fireEvent.press(screen.getByText(t.earnings.payChosen.replace('{count}', '1')));
   await fireEvent.changeText(screen.getByDisplayValue('60'), '60.01');
-  await fireEvent.press(screen.getByText(t.payments.mobile.takePhoto === '' ? '' : t.enums.paymentMethod.bank));
+  await fireEvent.press(
+    screen.getByText(t.payments.mobile.takePhoto === '' ? '' : t.enums.paymentMethod.bank),
+  );
   await fireEvent.press(screen.getByText(t.earnings.confirm));
-  expect(await screen.findByText(t.earnings.overpayment.replace('{amount}', '⁦60⁩ ج.م'))).toBeTruthy();
+  expect(
+    await screen.findByText(t.earnings.overpayment.replace('{amount}', '⁦60⁩ ج.م')),
+  ).toBeTruthy();
   expect(mockApiSend).not.toHaveBeenCalled();
 });

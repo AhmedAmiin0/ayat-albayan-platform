@@ -29,9 +29,14 @@ const people = { guardian: null, lead: null, students: [student] };
 
 async function open(last = minutesAgo(5), teacher = false) {
   const th = detail([inbound], { thread: { ...thread, last_inbound_at: last }, people });
-  mockApiFetch.mockImplementation(async (p: string) =>
-    p === '/saved-replies' ? REPLIES : p === '/me/profile' ? ME : p === '/messages/gate' ? { open: true, reason: null, queued: 0 } : th,
-  );
+  mockApiFetch.mockImplementation(async (p: string) => {
+    const reads: Record<string, unknown> = {
+      '/saved-replies': REPLIES,
+      '/me/profile': ME,
+      '/messages/gate': { open: true, reason: null, queued: 0 },
+    };
+    return reads[p] ?? th;
+  });
   const ui = <ThreadScreen />;
   await renderWithQuery(teacher ? <ThreadModeProvider value={{ kind: 'teacher', teacherId: 't1' }}>{ui}</ThreadModeProvider> : ui, createTestQueryClient());
   await screen.findByText(inbound.body ?? '');

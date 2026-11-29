@@ -45,7 +45,13 @@ const PDF_1 = '/threads/%2B966552147730/messages/f1/pdf/1';
 const noPreview = () => Promise.reject(new ApiError(422, { code: 'pdf_no_preview' }));
 /** W6 answers `file`; the bubble's other reads (/auth/me for its actions) get nothing. */
 const serve = (file: () => Promise<unknown>) =>
-  mockApiFetch.mockImplementation((path: string) => (path === PATH ? file() : path === PDF_1 ? noPreview() : Promise.resolve(null)));
+  mockApiFetch.mockImplementation((path: string) => {
+    const reads = new Map<string, () => Promise<unknown>>([
+      [PATH, file],
+      [PDF_1, noPreview],
+    ]);
+    return (reads.get(path) ?? (() => Promise.resolve(null)))();
+  });
 /** The PDF card has no preview of its own, so the existing opener stays. */
 const pdfOpener = () => screen.findByRole('button', { name: t.inbox.viewMedia.replace('{kind}', kind.document) });
 

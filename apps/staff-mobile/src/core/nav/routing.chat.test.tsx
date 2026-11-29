@@ -27,7 +27,10 @@ const mockTeacher = { id: 't1', display_name_ar: 'أبرار', tz: 'Africa/Cairo
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   apiFetch: async (path: string) =>
-    path === '/auth/me' ? mockMe.answer : path === '/teachers/me' ? mockTeacher : { total: 0 },
+    new Map<string, unknown>([
+      ['/auth/me', mockMe.answer],
+      ['/teachers/me', mockTeacher],
+    ]).get(path) ?? { total: 0 },
 }));
 jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({ useAuthGate: () => (globalThis as { gate?: string }).gate ?? 'out' }));
 

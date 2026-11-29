@@ -73,7 +73,10 @@ test('cancel asks first, then POSTs /cancel; a refusal reads its line', async ()
 test('an instant meeting can invite too: a team member found by search', async () => {
   const staff = { kind: 'staff', id: '7b0c5f1e-1111-4a1a-8a1a-000000000001', name: 'أبرار', role: 'teacher' };
   const student = { kind: 'student', id: '7b0c5f1e-2222-4a1a-8a1a-000000000002', name: 'يوسف', code: 'AB-0182' };
-  mockApiFetch.mockImplementation(async (path: string) => (path.startsWith('/meetings/invitee-options') ? [staff, student] : path === '/meetings' ? [] : {}));
+  const rest = (path: string) => (path === '/meetings' ? [] : {});
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path.startsWith('/meetings/invitee-options') ? [staff, student] : rest(path),
+  );
   mockApiSend.mockResolvedValue({ id: 'm9', url: 'https://app/m/new', invitees: [], replayed: false });
   await renderWithQuery(<MeetingsScreen />); // full-access staff: this mock serves no /auth/me
   await screen.findByText(t.meetings.internal.empty);

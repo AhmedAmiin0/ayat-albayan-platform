@@ -22,9 +22,13 @@ const kid = (over: Partial<SalesFamilyStudent>): SalesFamilyStudent => ({
 });
 
 function serve(student: SalesFamilyStudent, permissions = ['self.sales', 'self.sales_money']) {
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path === '/auth/me' ? { permissions } : path === FAMILY ? { students: [student] } : details(),
-  );
+  mockApiFetch.mockImplementation(async (path: string) => {
+    const reads: Record<string, unknown> = {
+      '/auth/me': { permissions },
+      [FAMILY]: { students: [student] },
+    };
+    return reads[path] ?? details();
+  });
 }
 
 const open = () =>
@@ -71,9 +75,13 @@ test('without self.sales_money the family is never read and nothing shows', asyn
 // sales.renew_any: ANY student, whoever brought it (or nobody); else hers.
 function serveOther(permissions: string[]) {
   const other = kid({ renew_due: true, mine: false });
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path === '/auth/me' ? { permissions } : path === FAMILY ? { students: [other] } : details({ mine: false }),
-  );
+  mockApiFetch.mockImplementation(async (path: string) => {
+    const reads: Record<string, unknown> = {
+      '/auth/me': { permissions },
+      [FAMILY]: { students: [other] },
+    };
+    return reads[path] ?? details({ mine: false });
+  });
 }
 
 test('not hers, with sales.renew_any: «تجديد» opens the subscribe screen for that child', async () => {

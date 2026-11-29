@@ -26,8 +26,11 @@ const MINE = scheduleLesson({
 const OTHERS = scheduleLesson({ id: 'l3', starts_at: '2026-10-01T16:00:00.000Z', ends_at: '2026-10-01T16:45:00.000Z' });
 
 beforeEach(() => {
+  const day = { date: '2026-10-01', lessons: [MINE, OTHERS] };
+  const rest = (path: string) => (path.startsWith('/sales/booking/slots') ? SLOTS : day);
   mockApiFetch.mockReset().mockImplementation(async (path: string) =>
-    path === '/sales/teachers' ? [teacher()] : path.startsWith('/sales/booking/slots') ? SLOTS : { date: '2026-10-01', lessons: [MINE, OTHERS] });
+    path === '/sales/teachers' ? [teacher()] : rest(path),
+  );
   mockApiSend.mockReset();
   fakeNow(NOW);
 });

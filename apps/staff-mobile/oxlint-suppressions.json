@@ -374,9 +374,6 @@
     }
   },
   "src/calendar/overview/tests/overview.test.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     }
@@ -504,11 +501,6 @@
       "count": 1
     }
   },
-  "src/core/nav/routing.chat.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/core/nav/routing.permissions.test.tsx": {
     "stylistic/max-len": {
       "count": 5
@@ -598,17 +590,7 @@
       "count": 1
     }
   },
-  "src/earnings/screens/MyEarningsScreen.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/earnings/screens/MyEarningsScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/earnings/screens/TeacherEarningsScreen.test.tsx": {
     "no-nested-ternary": {
       "count": 1
     }
@@ -801,11 +783,6 @@
       "count": 1
     }
   },
-  "src/finance/summary/SummaryScreen.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/finance/summary/summary-cards.ts": {
     "complexity": {
       "count": 1
@@ -849,11 +826,6 @@
   },
   "src/inbox/composer/pill/ComposerPill.tsx": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/inbox/composer/quote/QuoteButton.access.test.tsx": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -1004,11 +976,8 @@
     }
   },
   "src/inbox/messages/components/MessageFile/tests/MessageFile.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/inbox/messages/components/MessageList/MessageList.tsx": {
@@ -1147,11 +1116,6 @@
       "count": 1
     }
   },
-  "src/inbox/messages/resend/FailedSheet/tests/FailedSheet.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/inbox/messages/resend/ResendSheet/ResendSheet.tsx": {
     "stylistic/max-len": {
       "count": 3
@@ -1199,21 +1163,6 @@
       "count": 1
     },
     "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/inbox/saved-replies/SavedReplies.composer.test.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/inbox/saved-replies/SavedReplies.fill.test.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/inbox/saved-replies/SavedReplies.slash.test.tsx": {
-    "no-nested-ternary": {
       "count": 2
     }
   },
@@ -1513,11 +1462,6 @@
       "count": 1
     }
   },
-  "src/inbox/threads-list/ThreadsList/tests/filters.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/inbox/threads-list/chat-filter.ts": {
     "complexity": {
       "count": 1
@@ -1596,11 +1540,6 @@
   },
   "src/meetings/screens/MeetingsScreen/MeetingsScreen.tsx": {
     "ab/no-if-chains": {
-      "count": 1
-    }
-  },
-  "src/meetings/screens/MeetingsScreen/tests/list.test.tsx": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -1856,11 +1795,6 @@
       "count": 2
     }
   },
-  "src/ops/numbers/NumbersList.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/ops/numbers/NumbersList.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -1902,11 +1836,6 @@
       "count": 1
     }
   },
-  "src/ops/values/lib/google-values.ts": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/ops/values/lib/value-draft.ts": {
     "complexity": {
       "count": 1
@@ -1931,16 +1860,6 @@
       "count": 2
     }
   },
-  "src/ops/values/screens/ValuesScreen/tests/groups.test.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/ops/values/screens/ValuesScreen/tests/sheet.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/ops/values/sheet/SheetNotes.tsx": {
     "complexity": {
       "count": 1
@@ -1956,11 +1875,6 @@
   },
   "src/ops/values/table/ValueRow.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/ops/values/testing/values-fixtures.ts": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -2049,11 +1963,6 @@
     },
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/registration-check/screens/entry.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/sales-course/change/CourseChangeFlow.tsx": {
@@ -2286,21 +2195,6 @@
       "count": 2
     }
   },
-  "src/sales-subscribe/screens/SalesSubscribeScreen/tests/custom.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/screens/SalesSubscribeScreen/tests/method.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/screens/SalesSubscribeScreen/tests/online.test.tsx": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen.tsx": {
     "complexity": {
       "count": 1
@@ -2315,21 +2209,6 @@
   "src/sales/app/screens/SalesMoreScreen/SalesMoreScreen.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/sales/app/screens/sales-inbox.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/sales/app/screens/sales-thread.actions.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/sales/app/screens/sales-thread.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/sales/sales/attendance/AttendanceLogRow.tsx": {
@@ -2400,11 +2279,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/lesson-actions/SalesLessonActions/tests/flow.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/sales/sales/lesson-actions/SalesRescheduleForm.tsx": {
     "complexity": {
       "count": 1
@@ -2440,11 +2314,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/sales/sales/screens/AllStudentsScreen/tests/mine.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/sales/sales/screens/SalesLiveScreen.tsx": {
@@ -2514,11 +2383,6 @@
   "src/sales/sales/student/SalesStudentScreen/SalesStudentScreen.tsx": {
     "stylistic/max-len": {
       "count": 3
-    }
-  },
-  "src/sales/sales/student/SalesStudentScreen/tests/money.test.tsx": {
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/sales/sales/student/TrialSection.tsx": {
@@ -2722,15 +2586,7 @@
       "count": 1
     }
   },
-  "src/subscribe/SubscribeScreen/tests/used.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/subscribe/flow-backend.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 5
     }
@@ -2907,11 +2763,6 @@
       "count": 1
     }
   },
-  "src/teacher/screens/TeacherReportsScreen/tests/TeacherReportsScreen.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/teacher/screens/TeacherStudentsScreen.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -2976,11 +2827,6 @@
   },
   "src/today/hero/HeroActions.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/today/lib/lesson-text/lesson-text.ts": {
-    "no-nested-ternary": {
       "count": 1
     }
   },

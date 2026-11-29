@@ -9,13 +9,24 @@ interface GoogleValue {
   value: string;
 }
 
+const NONE = '—';
+
+function shown(s: GoogleSyncSettings): string[] {
+  const gs = t.googleSync.switches;
+  return [
+    s.enabled ? gs.on : gs.off,
+    s.mode === 'live' ? gs.live : gs.dryRun,
+    t.settingsValues.units.days.other.replace('{n}', String(s.window_days)),
+  ];
+}
+
 /** Read-only, edited on its own page; a dash shows before the status loads. */
 export function googleValues(s: GoogleSyncSettings | undefined): GoogleValue[] {
   const gs = t.googleSync.switches;
-  const none = '—';
+  const [enabled = NONE, mode = NONE, window = NONE] = s ? shown(s) : [];
   return [
-    { label: gs.enabled, value: s ? (s.enabled ? gs.on : gs.off) : none },
-    { label: gs.mode, value: s ? (s.mode === 'live' ? gs.live : gs.dryRun) : none },
-    { label: gs.window, value: s ? t.settingsValues.units.days.other.replace('{n}', String(s.window_days)) : none },
+    { label: gs.enabled, value: enabled },
+    { label: gs.mode, value: mode },
+    { label: gs.window, value: window },
   ];
 }

@@ -1,16 +1,28 @@
 import { t, ltr } from '@ab/mobile-kit';
 import { formatTimeOff } from '@/more/schedule';
-import { dayCounts, teacherAgendas, type AgendaItem, type TeacherFilter } from '@/calendar/overview/overview';
+import {
+  dayCounts,
+  teacherAgendas,
+  type AgendaItem,
+  type TeacherFilter,
+} from '@/calendar/overview/overview';
 import { abrar, omar, OVERVIEW, sara } from '@/calendar/overview/overview-fixtures';
-import { freeLabel, spanClock, teacherMeta, timeOffLine, windowsLine } from '@/calendar/overview/overview-text';
+import {
+  freeLabel,
+  spanClock,
+  teacherMeta,
+  timeOffLine,
+  windowsLine,
+} from '@/calendar/overview/overview-text';
 
 const ALL: TeacherFilter = { program: 'all', gender: 'all' };
 const THU = '2026-10-01';
 const SAT = '2026-09-26';
-const show = (items: AgendaItem[]) =>
-  items.map((i) =>
-    i.kind === 'lesson' ? i.lesson.id : i.kind === 'day' ? i.date : `free ${i.span.starts_at}`,
-  );
+const label = (i: AgendaItem): string => {
+  if (i.kind === 'lesson') return i.lesson.id;
+  return i.kind === 'day' ? i.date : `free ${i.span.starts_at}`;
+};
+const show = (items: AgendaItem[]) => items.map(label);
 
 test('a day: every teacher by name, even with nothing booked; lessons and free gaps by time', () => {
   const day = teacherAgendas(OVERVIEW, { start: THU, tz: 'Asia/Riyadh', view: 'day', filter: ALL });
@@ -44,7 +56,12 @@ test('another day keeps the teachers but not Thursday’s lessons, gaps or time 
 });
 
 test('a week: each teacher’s lessons under their Riyadh day, no free gaps', () => {
-  const week = teacherAgendas(OVERVIEW, { start: SAT, tz: 'Asia/Riyadh', view: 'week', filter: ALL });
+  const week = teacherAgendas(OVERVIEW, {
+    start: SAT,
+    tz: 'Asia/Riyadh',
+    view: 'week',
+    filter: ALL,
+  });
   expect(show(week[0]?.items ?? [])).toEqual([SAT, 'sat', THU, 'l-done', 'l-pending', 'l-muscat']);
   expect(week[2]?.items).toEqual([]);
   expect(week[1]?.timeOff).toHaveLength(1);
@@ -52,13 +69,21 @@ test('a week: each teacher’s lessons under their Riyadh day, no free gaps', ()
 
 test('program and gender narrow the teachers; the day pills count only theirs', () => {
   const names = (filter: TeacherFilter) =>
-    teacherAgendas(OVERVIEW, { start: THU, tz: 'Asia/Riyadh', view: 'day', filter }).map((a) => a.teacher.id);
+    teacherAgendas(OVERVIEW, { start: THU, tz: 'Asia/Riyadh', view: 'day', filter }).map(
+      (a) => a.teacher.id,
+    );
   expect(names({ program: 'arabic', gender: 'all' })).toEqual([sara.id]);
   expect(names({ program: 'quran', gender: 'male' })).toEqual([omar.id]);
   expect(names({ program: 'islamic_studies', gender: 'female' })).toEqual([]);
-  expect(dayCounts(OVERVIEW, { start: SAT, tz: 'Asia/Riyadh' }, ALL).map((d) => d.count)).toEqual([1, 0, 0, 0, 0, 3, 0]);
+  expect(dayCounts(OVERVIEW, { start: SAT, tz: 'Asia/Riyadh' }, ALL).map((d) => d.count)).toEqual([
+    1, 0, 0, 0, 0, 3, 0,
+  ]);
   expect(
-    dayCounts(OVERVIEW, { start: SAT, tz: 'Asia/Riyadh' }, { program: 'arabic', gender: 'all' }).every((d) => d.count === 0),
+    dayCounts(
+      OVERVIEW,
+      { start: SAT, tz: 'Asia/Riyadh' },
+      { program: 'arabic', gender: 'all' },
+    ).every((d) => d.count === 0),
   ).toBe(true);
 });
 

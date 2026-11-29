@@ -63,14 +63,13 @@ export function studentNames(lesson: TodayLesson): string {
   return lesson.students.map((s) => s.name).join(t.common.listSeparator);
 }
 
+const trialTag = (lesson: TodayLesson): string | undefined =>
+  lesson.trial ? t.schedule.trialTag : undefined;
+
 /** The kind leads (docs/29 §4), so a one-line cut never drops the trial or makeup tag. */
 export function rowSubtitle(lesson: TodayLesson): string {
   const teacher = t.today.teacherTitled.replace('{teacher}', teacherName(lesson.teacher, locale));
-  const kind = lesson.makeup
-    ? t.booking.makeup.tag
-    : lesson.trial
-      ? t.schedule.trialTag
-      : undefined;
+  const kind = lesson.makeup ? t.booking.makeup.tag : trialTag(lesson);
   return [kind, teacher, durationLabel(lesson)]
     .filter((part): part is string => part !== undefined)
     .join(' · ');

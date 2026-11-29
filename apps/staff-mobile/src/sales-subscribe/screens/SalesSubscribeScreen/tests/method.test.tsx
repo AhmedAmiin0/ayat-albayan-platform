@@ -34,13 +34,13 @@ const serve = (child = kid()) =>
 beforeEach(() => {
   jest.clearAllMocks();
   serve();
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
-    path === '/sales/payment-links/quote'
-      ? linkQuote()
-      : path === '/sales/subscriptions/quote'
-        ? salesQuote
-        : openSub(),
-  );
+  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+    const sends: Record<string, () => unknown> = {
+      '/sales/payment-links/quote': linkQuote,
+      '/sales/subscriptions/quote': () => salesQuote,
+    };
+    return (sends[path] ?? openSub)();
+  });
 });
 
 test('her own child: two methods, «تحويل بنكي» first and picked; saving is today’s package, then its weekly days', async () => {

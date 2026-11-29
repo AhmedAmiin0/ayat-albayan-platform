@@ -6,13 +6,18 @@ import { AllStudentsScreen } from '@/sales/sales/screens/AllStudentsScreen';
 import { student } from '@/sales/sales/testing/fixtures';
 
 const mockApiFetch = jest.fn();
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiFetch: (p: string) => mockApiFetch(p) }));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  apiFetch: (p: string) => mockApiFetch(p),
+}));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 
 const S = t.assistantPortal.students;
 const page = (items: unknown[]) => ({ items, total: items.length, page: 1, pageSize: 25 });
+const settle = (rows: unknown) =>
+  rows instanceof Error ? Promise.reject(rows) : Promise.resolve(rows);
 const mine = (rows: unknown) => (path: string) =>
-  path === '/sales/me/students' ? (rows instanceof Error ? Promise.reject(rows) : Promise.resolve(rows)) : Promise.resolve(page([student()]));
+  path === '/sales/me/students' ? settle(rows) : Promise.resolve(page([student()]));
 
 beforeEach(() => mockApiFetch.mockReset());
 
@@ -25,7 +30,18 @@ test('«كل الطلاب» is the default and never asks for /sales/me/students
 });
 
 test('«طلابي» filters to GET /sales/me/students: paid or not and my commission, never a price', async () => {
-  mockApiFetch.mockImplementation(mine([myStudent(), myStudent({ id: 's2', name: 'جنى', code: 'AB-1002', first_subscription_paid: false, commission: null })]));
+  mockApiFetch.mockImplementation(
+    mine([
+      myStudent(),
+      myStudent({
+        id: 's2',
+        name: 'جنى',
+        code: 'AB-1002',
+        first_subscription_paid: false,
+        commission: null,
+      }),
+    ]),
+  );
   await renderWithQuery(<AllStudentsScreen />);
   await fireEvent.press(screen.getByRole('tab', { name: t.assistantPortal.nav.students }));
   expect(await screen.findByText('سهيلة')).toBeTruthy();

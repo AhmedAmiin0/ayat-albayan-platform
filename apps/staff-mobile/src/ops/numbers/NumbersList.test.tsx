@@ -13,8 +13,13 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 
 const n = t.numbers;
-const answer = (list: unknown, parity: unknown) => async (p: string) =>
-  p === NUMBERS_PATH ? list : p === PARITY_PATH ? parity : Promise.reject(new Error(`unexpected ${p}`));
+const answer = (list: unknown, parity: unknown) => async (p: string) => {
+  const reads = new Map<string, unknown>([
+    [NUMBERS_PATH, list],
+    [PARITY_PATH, parity],
+  ]);
+  return reads.has(p) ? reads.get(p) : Promise.reject(new Error(`unexpected ${p}`));
+};
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -24,7 +29,9 @@ test('two numbers with parity ok: source, parity, rows with role, phone, chips a
   expect(await screen.findByText('Main line')).toBeTruthy();
   expect(screen.getByText(n.source.current.replace('{{source}}', n.source.legacy))).toBeTruthy();
   expect(screen.getByText(n.mobile.parityOk)).toBeTruthy();
-  expect(screen.getByText(`${n.purpose.notifications} · ${ltr(formatPhone('+15550001111'))}`)).toBeTruthy();
+  expect(
+    screen.getByText(`${n.purpose.notifications} · ${ltr(formatPhone('+15550001111'))}`),
+  ).toBeTruthy();
   expect(screen.getByText(`${n.purpose.chat} · ${n.chips.notChecked}`)).toBeTruthy();
   expect(screen.getByText(n.chips.enabled)).toBeTruthy();
   expect(screen.getByText(n.chips.disabled)).toBeTruthy();

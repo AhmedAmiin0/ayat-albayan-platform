@@ -33,13 +33,13 @@ beforeEach(() => {
   mockApiFetch.mockImplementation(async (path: string) =>
     path === '/stripe/feature' ? { stripe: true } : familyOf(kid()),
   );
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
-    path === '/sales/payment-links/quote'
-      ? linkQuote()
-      : path === '/sales/subscriptions/quote'
-        ? salesQuote
-        : paymentLink(),
-  );
+  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+    const sends: Record<string, () => unknown> = {
+      '/sales/payment-links/quote': linkQuote,
+      '/sales/subscriptions/quote': () => salesQuote,
+    };
+    return (sends[path] ?? paymentLink)();
+  });
 });
 
 async function online() {

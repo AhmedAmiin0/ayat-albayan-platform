@@ -35,25 +35,25 @@ const created = () =>
     | Record<string, unknown>
     | undefined;
 const serve = (child = kid({ teacher_id: TEACHER })) =>
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path === '/stripe/feature'
-      ? { stripe: true }
-      : path === '/sales/subscriptions/teachers'
-        ? [{ id: TEACHER, name: 'أبرار' }]
-        : familyOf(child),
-  );
+  mockApiFetch.mockImplementation(async (path: string) => {
+    const reads: Record<string, unknown> = {
+      '/stripe/feature': { stripe: true },
+      '/sales/subscriptions/teachers': [{ id: TEACHER, name: 'أبرار' }],
+    };
+    return reads[path] ?? familyOf(child);
+  });
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockWindow.open = true;
   serve();
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
-    path === '/sales/payment-links/quote'
-      ? linkQuote()
-      : path === '/sales/subscriptions/quote'
-        ? salesQuote
-        : paymentLink(),
-  );
+  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+    const sends: Record<string, () => unknown> = {
+      '/sales/payment-links/quote': linkQuote,
+      '/sales/subscriptions/quote': () => salesQuote,
+    };
+    return (sends[path] ?? paymentLink)();
+  });
 });
 
 async function createLink(amount?: string, client = createTestQueryClient()) {

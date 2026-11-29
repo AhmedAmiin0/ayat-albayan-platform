@@ -19,7 +19,10 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const SALES_ME = { role: 'sales', permissions: ['inbox.read', 'inbox.send', 'messages.read', 'self.sales', 'self.sales_academy'] };
+const SALES_ME = {
+  role: 'sales',
+  permissions: ['inbox.read', 'inbox.send', 'messages.read', 'self.sales', 'self.sales_academy'],
+};
 const family = {
   ...thread,
   guardian_id: uid('gd1'),
@@ -30,7 +33,8 @@ const family = {
 
 async function open(th: typeof thread) {
   const body = detail([inbound], { thread: th });
-  mockApiFetch.mockImplementation(async (p: string) => (p.startsWith('/threads') ? body : p === '/auth/me' ? SALES_ME : []));
+  const rest = (p: string) => (p === '/auth/me' ? SALES_ME : []);
+  mockApiFetch.mockImplementation(async (p: string) => (p.startsWith('/threads') ? body : rest(p)));
   const client = createTestQueryClient();
   client.setQueryData(pathKey('/auth/me'), SALES_ME);
   await renderWithQuery(
@@ -59,8 +63,14 @@ test('a lead’s chat: «⋮» → «تسجيل طالب جديد» opens the sa
     expect(screen.queryByText(word)).toBeNull();
   }
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.chatMenu }));
-  await fireEvent.press(within(screen.getByTestId('thread-menu')).getByRole('button', { name: t.inbox.registerNew }));
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/sales/inbox/book' })));
+  await fireEvent.press(
+    within(screen.getByTestId('thread-menu')).getByRole('button', { name: t.inbox.registerNew }),
+  );
+  await waitFor(() =>
+    expect(router.push).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: '/sales/inbox/book' }),
+    ),
+  );
 });
 
 test('a family’s chat: no packages or money, no «إرسال تقييم الحلقة» (feedback.write is not a sales grant)', async () => {

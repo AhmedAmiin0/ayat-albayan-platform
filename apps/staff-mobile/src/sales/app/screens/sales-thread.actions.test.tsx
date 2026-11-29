@@ -19,11 +19,15 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const SALES_ME = { role: 'sales', permissions: ['inbox.read', 'inbox.send', 'messages.read', 'self.sales', 'self.sales_academy'] };
+const SALES_ME = {
+  role: 'sales',
+  permissions: ['inbox.read', 'inbox.send', 'messages.read', 'self.sales', 'self.sales_academy'],
+};
 
 test('a failed send in the sales tree: its status word, but no retry / click-to-chat and no POST', async () => {
   const body = detail([inbound, failed]);
-  mockApiFetch.mockImplementation(async (p: string) => (p.startsWith('/threads') ? body : p === '/auth/me' ? SALES_ME : []));
+  const rest = (p: string) => (p === '/auth/me' ? SALES_ME : []);
+  mockApiFetch.mockImplementation(async (p: string) => (p.startsWith('/threads') ? body : rest(p)));
   const client = createTestQueryClient();
   client.setQueryData(pathKey('/auth/me'), SALES_ME);
   await renderWithQuery(

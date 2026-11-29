@@ -15,7 +15,11 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 
 const onClose = jest.fn();
 const onError = jest.fn();
-const why = (code: string) => t.messages.errorLine.replace('{reason}', (t.messages.errors as Record<string, string>)[code] ?? '');
+const why = (code: string) =>
+  t.messages.errorLine.replace(
+    '{reason}',
+    (t.messages.errors as Record<string, string>)[code] ?? '',
+  );
 
 async function sheet(m: MessageView | null) {
   await renderWithQuery(
@@ -33,7 +37,9 @@ beforeEach(() => {
 
 test('131042 (WhatsApp Business payment): the honest reason, sending it by hand, never a retry that cannot work', async () => {
   const s = await sheet({ ...failed, error_code: '131042' });
-  expect(within(screen.getByTestId('failed-sheet')).getByLabelText(t.messages.failedMenu)).toBeTruthy();
+  expect(
+    within(screen.getByTestId('failed-sheet')).getByLabelText(t.messages.failedMenu),
+  ).toBeTruthy();
   expect(s.getByText(why('131042'))).toBeTruthy();
   expect(s.queryByRole('button', { name: t.messages.retry })).toBeNull();
   expect(s.getByRole('button', { name: t.messages.clickToChat })).toBeTruthy();
@@ -44,8 +50,12 @@ test('131042 (WhatsApp Business payment): the honest reason, sending it by hand,
 test('131056 (too many to one number): «حاول مرة أخرى» first, closes, and puts it back in the queue', async () => {
   mockApiSend.mockResolvedValue({ ...failed, status: 'queued', error_code: null });
   const s = await sheet({ ...failed, error_code: '131056' });
+  const labels = [
+    ['retry', t.messages.retry],
+    ['hand', t.messages.clickToChat],
+  ] as const;
   const kind = (b: ReturnType<typeof s.getByRole>) =>
-    within(b).queryByText(t.messages.retry) ? 'retry' : within(b).queryByText(t.messages.clickToChat) ? 'hand' : 'cancel';
+    labels.find(([, text]) => within(b).queryByText(text))?.[0] ?? 'cancel';
   expect(s.getAllByRole('button').map(kind)).toEqual(['retry', 'hand', 'cancel']);
   await fireEvent.press(s.getByRole('button', { name: t.messages.retry }));
   expect(onClose).toHaveBeenCalledTimes(1);

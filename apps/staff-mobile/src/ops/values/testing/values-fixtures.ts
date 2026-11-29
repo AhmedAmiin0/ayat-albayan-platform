@@ -11,10 +11,13 @@ export const meta: SettingsMetaResponse = {
   },
 };
 
-export const valuesAnswer = (permissions: string[]) => (path: string) =>
-  Promise.resolve(
-    path === '/auth/me' ? { role: 'admin', permissions } : path === '/config/meta' ? meta : settings,
-  );
+export const valuesAnswer = (permissions: string[]) => (path: string) => {
+  const reads: Record<string, unknown> = {
+    '/auth/me': { role: 'admin', permissions },
+    '/config/meta': meta,
+  };
+  return Promise.resolve(reads[path] ?? settings);
+};
 
 export const WRITER = ['settings.read', 'settings.write'];
 export const READER = ['settings.read'];

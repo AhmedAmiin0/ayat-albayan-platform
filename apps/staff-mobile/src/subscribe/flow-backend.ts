@@ -21,7 +21,10 @@ export function subscribeBackend({ hold = false } = {}) {
   const booking = fakeBookingApi();
 
   const people = (phone: string): ThreadPeople | undefined =>
-    phone === GUARDIAN_PHONE ? family([state.child]) : phone === PHONE ? leadOnly : undefined;
+    new Map([
+      [GUARDIAN_PHONE, family([state.child])],
+      [PHONE, leadOnly],
+    ]).get(phone);
   backend
     .on('GET /threads/:phone', ({ params }) => {
       const phone = params.phone ?? '';

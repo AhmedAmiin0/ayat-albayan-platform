@@ -5,14 +5,21 @@ import { BALANCE, page, PAYMENT, SESSIONS } from '@/earnings/testing/fixtures';
 import { MyEarningsScreen } from './MyEarningsScreen';
 
 const mockApiFetch = jest.fn();
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiFetch: (p: string) => mockApiFetch(p) }));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  apiFetch: (p: string) => mockApiFetch(p),
+}));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: (p: string) => mockPush(p) } }));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  const reads: [string, unknown][] = [
+    ['/sessions', page(SESSIONS)],
+    ['/payments', page([PAYMENT])],
+  ];
   mockApiFetch.mockImplementation((p: string) =>
-    Promise.resolve(p.includes('/sessions') ? page(SESSIONS) : p.includes('/payments') ? page([PAYMENT]) : BALANCE),
+    Promise.resolve(reads.find(([part]) => p.includes(part))?.[1] ?? BALANCE),
   );
 });
 
@@ -21,7 +28,9 @@ test('«مستحقاتي»: the three cards and every lesson with its status, fr
   expect(await screen.findByText(t.earnings.outstanding)).toBeTruthy();
   expect(await screen.findByText(t.earnings.statusName.partially_paid)).toBeTruthy();
   expect(screen.getByText(t.earnings.statusName.paid)).toBeTruthy();
-  expect(mockApiFetch.mock.calls.every(([p]) => String(p).startsWith('/teachers/me/earnings'))).toBe(true);
+  expect(
+    mockApiFetch.mock.calls.every(([p]) => String(p).startsWith('/teachers/me/earnings')),
+  ).toBe(true);
 });
 
 test('read only: no ticks, no pay button; the monthly statements are one tap away', async () => {

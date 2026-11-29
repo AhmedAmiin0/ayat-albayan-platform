@@ -18,15 +18,22 @@ jest.mock('expo-router', () => ({
 }));
 
 const m = t.salesMoney;
-const posted = () => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === '/subscriptions').at(-1)?.[2];
+const posted = () =>
+  mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === '/subscriptions').at(-1)?.[2];
 const save = async () =>
-  fireEvent.press(await screen.findByRole('button', { name: t.inbox.subscription.make, disabled: false }));
+  fireEvent.press(
+    await screen.findByRole('button', { name: t.inbox.subscription.make, disabled: false }),
+  );
 
 beforeEach(() => {
   jest.useFakeTimers({ now: new Date('2026-10-02T09:00:00Z'), advanceTimers: true });
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(async (path: string) => (path.endsWith('/balance') ? balance(null) : profile));
-  mockApiSend.mockImplementation(async (_m: string, path: string) => (path === '/subscriptions/quote' ? quote : saved('s-1')));
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path.endsWith('/balance') ? balance(null) : profile,
+  );
+  mockApiSend.mockImplementation(async (_m: string, path: string) =>
+    path === '/subscriptions/quote' ? quote : saved('s-1'),
+  );
 });
 afterEach(() => jest.useRealTimers());
 
@@ -44,11 +51,16 @@ test('a booked first day already past: the stepper (0 … every lesson but one),
   await renderWithQuery(<SubscribeScreen />);
   await screen.findByText(money(180, 'SAR'));
   expect(screen.getByText(m.usedBeforeHint)).toBeTruthy();
-  for (let i = 0; i < 12; i += 1) await fireEvent.press(screen.getByRole('button', { name: m.usedBeforeMore }));
+  for (let i = 0; i < 12; i += 1)
+    await fireEvent.press(screen.getByRole('button', { name: m.usedBeforeMore }));
   expect(screen.getByLabelText(`${m.usedBefore}: 11`)).toBeTruthy();
-  expect(screen.getByRole('button', { name: m.usedBeforeMore }).props.accessibilityState).toMatchObject({ disabled: true });
+  expect(
+    screen.getByRole('button', { name: m.usedBeforeMore }).props.accessibilityState,
+  ).toMatchObject({ disabled: true });
   await save();
-  await waitFor(() => expect(posted()).toMatchObject({ startsOn: '2026-09-28', lessonsUsedBefore: 11 }));
+  await waitFor(() =>
+    expect(posted()).toMatchObject({ startsOn: '2026-09-28', lessonsUsedBefore: 11 }),
+  );
 });
 
 test('the API’s used-lessons refusal in words', async () => {
@@ -67,8 +79,9 @@ test('the API’s used-lessons refusal in words', async () => {
 test('without subscriptions.set_start_date: no stepper, even for a past day', async () => {
   mockParams.mockReturnValue({ studentId: profile.id, startsOn: '2026-09-28' });
   // A custom admin role without the key (the default test client holds every permission).
+  const fallback = (path: string) => (path.endsWith('/balance') ? balance(null) : profile);
   mockApiFetch.mockImplementation(async (path: string) =>
-    path === '/auth/me' ? { role: 'admin', permissions: [] } : path.endsWith('/balance') ? balance(null) : profile,
+    path === '/auth/me' ? { role: 'admin', permissions: [] } : fallback(path),
   );
   await renderWithQuery(<SubscribeScreen />, createTestQueryClient({ meFromApi: true }));
   await screen.findByText(money(180, 'SAR'));

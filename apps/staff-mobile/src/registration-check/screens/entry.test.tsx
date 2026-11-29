@@ -31,9 +31,8 @@ const action = () => screen.queryByRole('button', { name: t.registrationCheck.ac
 function asSales(permissions: string[]) {
   const me = { role: 'sales', permissions };
   const body = detail([inbound]);
-  mockApiFetch.mockImplementation(async (p: string) =>
-    p === '/auth/me' ? me : p.startsWith('/threads') ? body : { items: [], total: 0 },
-  );
+  const lists = (p: string) => (p.startsWith('/threads') ? body : { items: [], total: 0 });
+  mockApiFetch.mockImplementation(async (p: string) => (p === '/auth/me' ? me : lists(p)));
   const client = createTestQueryClient();
   client.setQueryData(pathKey('/auth/me'), me);
   return client;

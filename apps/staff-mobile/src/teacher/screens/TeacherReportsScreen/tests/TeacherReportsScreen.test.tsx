@@ -5,7 +5,10 @@ import { renderWithQuery } from '@/test/query';
 import { TeacherReportsScreen } from '@/teacher/screens/TeacherReportsScreen/TeacherReportsScreen';
 
 const mockApiFetch = jest.fn();
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiFetch: (p: string) => mockApiFetch(p) }));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  apiFetch: (p: string) => mockApiFetch(p),
+}));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (h: string) => mockPush(h) } }));
 
@@ -13,13 +16,29 @@ const YUSUF = '00000000-0000-4000-8000-0000000000c1';
 const student = { id: YUSUF, code: 'AB-0182', name: 'يوسف أحمد' };
 const me = {
   id: '00000000-0000-4000-8000-0000000000a1',
-  display_name_ar: 'أبرار', gender: 'female', programs: ['quran'], tz: 'Africa/Cairo',
-  meeting_link: null, meeting_mode: null,
+  display_name_ar: 'أبرار',
+  gender: 'female',
+  programs: ['quran'],
+  tz: 'Africa/Cairo',
+  meeting_link: null,
+  meeting_mode: null,
   students: [{ ...student, tz: 'Asia/Riyadh', status: 'active' }],
 };
 const pending: PendingReportView[] = [
-  { lesson_id: 'l-new', starts_at: '2026-10-01T13:00:00Z', status: 'scheduled', student, report_id: null },
-  { lesson_id: 'l-draft', starts_at: '2026-09-30T13:00:00Z', status: 'scheduled', student: { ...student, id: 's2', name: 'جنى وليد' }, report_id: 'r-d' },
+  {
+    lesson_id: 'l-new',
+    starts_at: '2026-10-01T13:00:00Z',
+    status: 'scheduled',
+    student,
+    report_id: null,
+  },
+  {
+    lesson_id: 'l-draft',
+    starts_at: '2026-09-30T13:00:00Z',
+    status: 'scheduled',
+    student: { ...student, id: 's2', name: 'جنى وليد' },
+    report_id: 'r-d',
+  },
 ];
 const sent = (over: Partial<TeacherReportView>): TeacherReportView => ({
   id: 'r1',
@@ -37,7 +56,10 @@ const sent = (over: Partial<TeacherReportView>): TeacherReportView => ({
   sent_at: null,
   ...over,
 });
-const submitted = [sent({}), sent({ id: 'r2', lesson_id: 'l-2', student: { ...student, name: 'سلمى' }, can_edit: false })];
+const submitted = [
+  sent({}),
+  sent({ id: 'r2', lesson_id: 'l-2', student: { ...student, name: 'سلمى' }, can_edit: false }),
+];
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -76,9 +98,9 @@ test('my students: each opens their «سجل التقارير»', async () => {
 });
 
 test('nothing pending and nothing sent yet: each list says so', async () => {
-  mockApiFetch.mockImplementation(async (p: string) =>
-    p === '/teachers/me' ? me : p.endsWith('pending-reports') ? [] : { items: [], total: 0, page: 1, pageSize: 25 },
-  );
+  const lists = (p: string) =>
+    p.endsWith('pending-reports') ? [] : { items: [], total: 0, page: 1, pageSize: 25 };
+  mockApiFetch.mockImplementation(async (p: string) => (p === '/teachers/me' ? me : lists(p)));
   await renderWithQuery(<TeacherReportsScreen />);
   expect(await screen.findByText(t.reports.noPending)).toBeTruthy();
   await fireEvent.press(screen.getByRole('tab', { name: t.reports.submittedTitle }));
