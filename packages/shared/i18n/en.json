@@ -9016,6 +9016,8 @@
     "customAmount": "Custom amount",
     "minAmount": "Lowest allowed amount: {amount} {currency}",
     "create": "Create link",
+    "forPackage": "Card payment link",
+    "forPackageNote": "The link is made for this package at its own price; no new package is created.",
     "creating": "Creating the link…",
     "created": "Payment link created; it expires {when}.",
     "sendInChat": "Send in the chat",
@@ -9045,6 +9047,11 @@
       "stripe_not_configured": "The Stripe keys are not saved in the settings yet.",
       "stripe_unavailable": "Stripe could not be reached; the link was not cancelled. Try again.",
       "currency_not_supported": "A payment link cannot be made in this package's currency ({currency}). Record the payment as a bank transfer.",
+      "not_unpaid": "This package is not unpaid, so it needs no payment link.",
+      "already_paid": "Part of this package is paid, so no payment link can be made for it.",
+      "subscription_cancelled": "This package is cancelled, so no payment link can be made for it.",
+      "open_link_exists": "This package already has an open payment link. Copy it or cancel it first.",
+      "not_your_student": "This student is not one of yours.",
       "generic": "Could not create the link; try again."
     },
     "web": {

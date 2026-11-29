@@ -8,6 +8,7 @@ export function paymentLinkCalls(client: ApiClient): PaymentLinkCalls {
   return {
     quote: (body) => call({ route: paymentLinkRoutes.quote, body }),
     create: (body) => call({ route: paymentLinkRoutes.create, body }),
+    forPackage: (body) => call({ route: paymentLinkRoutes.forPackage, body }),
     list: (query = {}) => call({ route: paymentLinkRoutes.list, query }),
     cancel: (id) => call({ route: paymentLinkRoutes.cancel, params: { id } }),
   };
