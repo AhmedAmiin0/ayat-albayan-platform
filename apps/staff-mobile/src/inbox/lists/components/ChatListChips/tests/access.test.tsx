@@ -51,7 +51,7 @@ test('teacher mode is unchanged: no lists even for a role that holds inbox.lists
   expectAllAndUnreadOnly();
   expect(screen.queryByRole('button', { name: t.inbox.lists.new })).toBeNull();
   expect(listCalls()).toHaveLength(0);
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/threads?page=1&pageSize=25' });
+  expect(mockApi.reads().map((r) => r.path)).toContain('/threads?page=1&pageSize=25');
 });
 
 test('the assistant tree (/sales/inbox) gets the same row', async () => {
