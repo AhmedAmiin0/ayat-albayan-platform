@@ -10,6 +10,8 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   apiFetch: (p: string) => mockApiFetch(p),
   apiSend: (...a: unknown[]) => mockApiSend(...a),
+  call: (r: { method?: string; path: string; body?: unknown }) =>
+    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
 }));
 
 const onNotice = jest.fn();
