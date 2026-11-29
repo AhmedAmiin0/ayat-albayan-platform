@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { IconLine } from '../../../chat-ui/icons/icon-line';
+import { IconLine } from '../../../chat-ui/icons/IconLine';
 import { type, useTheme } from '../../../theme';
 import { AppText } from '../../../ui/primitives/AppText';
 import type { StepMarkProps } from './StepMark.types';

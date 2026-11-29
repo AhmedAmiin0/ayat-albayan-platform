@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { Pressable } from 'react-native';
-import type { ChatIconProps } from '../../chat-ui/icons/icon-line';
+import type { ChatIconProps } from '../../chat-ui/icons/IconLine';
 import { type, useTheme } from '../../theme';
 import { AppText } from '../../ui/primitives/AppText';
 

@@ -3,7 +3,7 @@ import { t } from '../../../lib/i18n/i18n';
 import { type, useTheme } from '../../../theme';
 import { AppText } from '../../../ui/primitives/AppText';
 import { IconButton } from '../../../ui/primitives/IconButton';
-import { CloseIcon } from '../../icons/chat-glyphs';
+import { CloseIcon } from '../../icons/CloseIcon';
 import { quoteLabel } from '../quote-style';
 import { QuoteText } from '../QuoteText';
 import type { QuoteBarProps } from './QuoteBar.types';

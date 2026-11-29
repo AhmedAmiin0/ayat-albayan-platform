@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Animated, View } from 'react-native';
 import { useTheme } from '../../../theme';
-import { ReplyIcon } from '../../icons/chat-glyphs';
+import { ReplyIcon } from '../../icons/ReplyIcon';
 import { SWIPE_MAX as MAX } from '../swipe';
 import { useSwipeReply } from '../use-swipe-reply';
 

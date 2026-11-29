@@ -1,4 +1,4 @@
-import { type ChatIconProps, IconLine } from '../../chat-ui/icons/icon-line';
+import { type ChatIconProps, IconLine } from '../../chat-ui/icons/IconLine';
 
 // Row icons drawn with IconLine; reply uses the chat's ReplyIcon.
 
