@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Icon, SearchInput, t, cn } from '@ab/web-kit';
+import { SearchInput, SegmentedControl, t, type SegmentOption } from '@ab/web-kit';
 import type { ValuesFilter } from './values-search';
 
 const v = t.settingsValues;
@@ -14,39 +14,44 @@ export interface ValuesToolbarProps {
   counts: Record<ValuesFilter, number>;
 }
 
+type Segment = ValuesFilter | 'all';
+
+const segments = (counts: Record<ValuesFilter, number>): SegmentOption<Segment>[] => [
+  { value: 'all', label: v.all },
+  { value: 'modified', label: v.filterModified, count: counts.modified },
+  { value: 'public', label: v.filterPublic, count: counts.public },
+];
+
+/** The «all» segment and a second press of the picked filter both clear it. */
+const nextFilter = (picked: Segment, current: ValuesFilter | undefined) =>
+  picked === 'all' || picked === current ? undefined : picked;
+
 export function ValuesToolbar({ q, filter, onQ, onFilter, phone, counts }: ValuesToolbarProps) {
   const id = useId();
-  const chip = (f: ValuesFilter, label: string) => (
-    <button
-      type="button"
-      aria-pressed={filter === f}
-      onClick={() => onFilter(filter === f ? undefined : f)}
-      className={cn(
-        'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm sm:min-h-9',
-        filter === f ? 'border-lapis bg-lapis-wash font-semibold text-ink' : 'border-rule text-ink-2 hover:bg-sunk',
-      )}
-    >
-      {filter === f && <Icon name="check" />}
-      {label}
-      <span className="text-xs text-ink-3 tabular-nums">{counts[f]}</span>
-    </button>
-  );
   return (
     <div role="search" className="mb-4 flex flex-wrap items-center gap-3">
       <label htmlFor={id} className="sr-only">
         {v.searchLabel}
       </label>
-      <div className="min-w-0 flex-1 sm:max-w-[420px]">
-        <SearchInput id={id} value={q} placeholder={v.searchPlaceholder} aria-describedby={`${id}-hint`} onChange={(e) => onQ(e.target.value)} />
+      <div className="min-w-0 flex-1 sm:max-w-md">
+        <SearchInput
+          id={id}
+          value={q}
+          placeholder={v.searchPlaceholder}
+          aria-describedby={`${id}-hint`}
+          onChange={(e) => onQ(e.target.value)}
+        />
         <span id={`${id}-hint`} className="sr-only">
           {v.searchHint}
         </span>
       </div>
       {!phone && (
-        <div role="group" aria-label={v.filters} className="flex flex-wrap gap-2">
-          {chip('modified', v.filterModified)}
-          {chip('public', v.filterPublic)}
-        </div>
+        <SegmentedControl
+          label={v.filters}
+          options={segments(counts)}
+          value={filter ?? 'all'}
+          onChange={(picked) => onFilter(nextFilter(picked, filter))}
+        />
       )}
     </div>
   );

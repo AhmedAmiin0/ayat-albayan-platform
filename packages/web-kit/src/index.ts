@@ -76,6 +76,7 @@ export * from './components/ui/layout/rail';
 export * from './components/ui/layout/running-head';
 export * from './components/ui/layout/scroll-x';
 export * from './components/ui/layout/tabs';
+export * from './components/ui/layout/tab-panel/TabPanel';
 export * from './components/ui/layout/ThemeToggle';
 export * from './components/ui/layout/use-narrow';
 export * from './components/ui/overlay/ConfirmSwitchDialog';

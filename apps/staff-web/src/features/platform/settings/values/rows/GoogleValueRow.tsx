@@ -8,7 +8,7 @@ import { describeItem, rowDescription } from '@/features/platform/settings/value
 import { GOOGLE_DEFAULTS, rowKey, rowWords, type GoogleField } from '@/features/platform/settings/values/lib/value-rows';
 import { useValues } from '@/features/platform/settings/values/values-context';
 import { OwnedValue } from './OwnedValue';
-import { cellClass, headClass, rowClass } from './row-classes';
+import { cellClass, sideCellClass, headClass, rowClass } from './row-classes';
 
 const gs = t.googleSync.switches;
 
@@ -64,10 +64,10 @@ export function GoogleValueRow({ field, google, groupName, phone }: GoogleValueR
         {name}
       </th>
       <td className={cellClass}>{value}</td>
-      <td className={cellClass}>
+      <td className={sideCellClass}>
         <DefaultCell text={googleText(field, GOOGLE_DEFAULTS)} />
       </td>
-      <td className={cellClass}>
+      <td className={sideCellClass}>
         <LastCell meta={api.meta[rowKey(row)]} />
       </td>
       <td className={cellClass}>

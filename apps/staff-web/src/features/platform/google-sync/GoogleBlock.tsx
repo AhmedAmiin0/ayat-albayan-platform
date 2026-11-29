@@ -16,9 +16,9 @@ export function GoogleBlock({ title, hint, actions, children, className }: Block
   return (
     <section aria-labelledby={id} className={cn('grid min-w-0 gap-3 rounded-lg border border-rule bg-raised px-4 py-4', className)}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h4 id={id} className="text-sm font-bold">
+        <h2 id={id} className="text-sm font-bold">
           {title}
-        </h4>
+        </h2>
         {actions && <div className="ms-auto flex flex-wrap gap-2">{actions}</div>}
       </div>
       {hint && <p className="max-w-[70ch] text-xs text-ink-2">{hint}</p>}
