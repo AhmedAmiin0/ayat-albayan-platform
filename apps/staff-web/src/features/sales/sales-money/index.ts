@@ -19,5 +19,3 @@ export {
 } from './api';
 export { LinkedCourseContext } from './course/linked-course';
 export { LinkedCourseDialog } from './course/LinkedCourseDialog';
-export { PackageLinkAction } from './payment-link/PackageLinkAction';
-export { payByCardOffered } from './payment-link/pay-by-card';
