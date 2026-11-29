@@ -810,24 +810,9 @@
       "count": 1
     }
   },
-  "src/modules/messaging/calls/http/call-permission.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 2
-    }
-  },
   "src/modules/messaging/calls/http/calls.controller.ts": {
     "ab/zod-inputs": {
       "count": 1
-    }
-  },
-  "src/modules/messaging/inbox/files/thread-file-send.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 2
-    }
-  },
-  "src/modules/messaging/inbox/stickers/stickers.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 2
     }
   },
   "src/modules/messaging/notification-rules/policy/rules.facts.ts": {
@@ -837,7 +822,7 @@
   },
   "src/modules/messaging/notification-rules/rules.controller.ts": {
     "ab/zod-inputs": {
-      "count": 5
+      "count": 2
     }
   },
   "src/modules/messaging/notification-rules/rules.repo.ts": {
@@ -870,7 +855,7 @@
   },
   "src/modules/messaging/whatsapp/relay/relay.controller.ts": {
     "ab/zod-inputs": {
-      "count": 3
+      "count": 1
     }
   },
   "src/modules/people/guardians/guardian-phones.service.ts": {
