@@ -1,3 +1,4 @@
+import { callWith, type ApiRequest } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
@@ -7,9 +8,11 @@ import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
 mockApi.onRead(() => new Promise(() => undefined));
+// The real call() over the fake: a route's params and answer are checked as in the app.
+const mockRouteCall = callWith({ request: (sent: ApiRequest) => mockApi.call(sent) });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  call: (request: unknown) => mockApi.call(request),
+  call: (request: ApiRequest) => mockRouteCall(request),
 }));
 
 const F = t.lessonFiles;

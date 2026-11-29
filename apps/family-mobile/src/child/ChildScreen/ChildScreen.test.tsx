@@ -1,3 +1,4 @@
+import { parseResponse } from '@ab/client-core';
 import { PUBLIC_CONFIG_PATH, PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
 import { screen } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -7,7 +8,7 @@ import { student } from '@/portal/portal.fixtures';
 import { ChildScreen } from './ChildScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
   useLocalSearchParams: jest.fn(),

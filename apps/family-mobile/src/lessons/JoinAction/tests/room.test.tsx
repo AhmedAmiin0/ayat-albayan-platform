@@ -1,3 +1,4 @@
+import { parseResponse } from '@ab/client-core';
 import { PUBLIC_CONFIG_QUERY_KEY, PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -10,7 +11,7 @@ import { mockCall } from '@ab/testing/mock-call';
 
 // Join opens our classroom while settings.family_meetings_in_app is on and LiveKit is built in.
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 const mockHandOff = jest.fn();
 let mockNative: object | null = {};
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
@@ -41,6 +42,7 @@ async function press(over: Parameters<typeof lesson>[2], inApp: boolean) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockNative = {};
+  mockApi.reset();
   mockApi.onWrite(async ({ method: _m, path }) => (path.endsWith('/join') ? JOIN : LINK));
   jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
   jest.spyOn(Vibration, 'vibrate').mockImplementation(() => undefined);

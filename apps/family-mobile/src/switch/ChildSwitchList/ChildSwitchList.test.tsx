@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react-native';
-import { PICKED_CHILD_KEY } from '@ab/client-core';
+import { parseResponse, PICKED_CHILD_KEY } from '@ab/client-core';
 import { pathKey, t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { closeChildSwitch, openChildSwitch, useChildSwitch } from '@/nav';
@@ -10,7 +10,7 @@ import { mockCall } from '@ab/testing/mock-call';
 
 // The children sheet (canvas SwitchSheet, SwitchDone, Adult).
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 mockApi.onRead(async ({ path }) => mockAnswers[path.split('?')[0] ?? ''] ?? {});
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),

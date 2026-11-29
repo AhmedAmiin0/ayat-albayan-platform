@@ -1,3 +1,4 @@
+import { parseResponse } from '@ab/client-core';
 import type { PortalKind } from '@ab/shared';
 import { PUBLIC_CONFIG_PATH, PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
 import { screen, waitFor } from '@testing-library/react-native';
@@ -8,7 +9,7 @@ import { StudentHome } from './StudentHome';
 import { mockCall } from '@ab/testing/mock-call';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 mockApi.onRead(async ({ path }) => mockAnswers[path.split('?')[0] ?? ''] ?? {});
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
