@@ -64,8 +64,17 @@ function refusalOf(sf: ts.SourceFile, g: Gathered): string | undefined {
   return checks.find(([failed]) => failed)?.[1];
 }
 
+const editsOf = (uses: readonly Use[]) => uses.flatMap((u) => (u.ok ? [u.edit] : []));
+const holds = (a: Span, b: Span): boolean => a !== b && a[0] <= b[0] && b[1] <= a[1];
+
+/** One use inside another (a mock set within another mock's answer) cannot be edited twice. */
+const nestedUse = (uses: readonly Use[]): string | undefined => {
+  const spans = editsOf(uses).map((e): Span => [e.start, e.end]);
+  return spans.some((a) => spans.some((b) => holds(a, b))) ? 'a use inside another' : undefined;
+};
+
 const refusedUse = (uses: readonly Use[]): string | undefined =>
-  uses.flatMap((u) => (u.ok ? [] : [u.refused]))[0];
+  uses.flatMap((u) => (u.ok ? [] : [u.refused]))[0] ?? nestedUse(uses);
 
 /** The top-level statement a node sits in. */
 const statementOf = (sf: ts.SourceFile, n: ts.Node): ts.Statement | undefined =>
@@ -96,7 +105,7 @@ function movedOrForwarded({ sf, mocks, g, first }: Planned): Plan {
       inlines: g.inlines,
       first,
     });
-    const edits = [...uses.flatMap((u) => (u.ok ? [u.edit] : [])), ...statements];
+    const edits = [...editsOf(uses), ...statements];
     const all = [...edits, ...mocks.map(objectEdit), ...importEdit(sf, edits)];
     return { ok: true, reason: 'mocks', edits: all };
   }
