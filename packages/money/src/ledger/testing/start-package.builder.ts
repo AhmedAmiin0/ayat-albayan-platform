@@ -1,4 +1,4 @@
-import type { StartPackage } from '../renewal/renewal-start.types';
+import type { StartPackage } from '../renewal-start/renewal-start.types';
 
 const BASE: StartPackage = {
   id: 'p2',

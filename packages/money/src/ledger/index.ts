@@ -27,4 +27,4 @@ export * from './payments/payment-view.schemas';
 export * from './payouts/payout-view.schemas';
 export type * from './family-views';
 export * from './edit/payment-amount';
-export * from './renewal';
+export * from './renewal-start';
