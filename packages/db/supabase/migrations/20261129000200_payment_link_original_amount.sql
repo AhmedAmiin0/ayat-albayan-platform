@@ -6,6 +6,8 @@
 -- Additive, nullable, no default rewrite: a metadata-only ALTER with a short lock.
 -- RLS / grants: unchanged (the API reads it with the service role, clients see it only through the view).
 -- MANUAL ROLLBACK (after the code rollback): alter table public.payment_links drop column original_amount, drop column original_currency;
+set local lock_timeout = '5s';
+
 alter table public.payment_links
   add column if not exists original_amount numeric(12, 2) check (original_amount is null or original_amount > 0),
   add column if not exists original_currency text check (original_currency is null or original_currency ~ '^[A-Z]{3}$');
