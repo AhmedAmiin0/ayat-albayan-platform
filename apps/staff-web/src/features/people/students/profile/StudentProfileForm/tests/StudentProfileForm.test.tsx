@@ -70,7 +70,7 @@ describe('StudentProfileForm (R-STU-05)', () => {
     await screen.findByText(t.students.updated);
     expect(api.updateStudent).toHaveBeenCalledWith(
       's1',
-      expect.objectContaining({ level: 'جزء عم', status: 'active', teacher_id: TEACHER_ID, tz: 'Africa/Cairo', memorized: null }),
+      { level: 'جزء عم', status: 'active', expected_status: 'trial', teacher_id: TEACHER_ID, tz: 'Africa/Cairo' },
     );
   });
 
