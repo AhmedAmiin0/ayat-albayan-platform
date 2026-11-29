@@ -5,8 +5,9 @@ import { pending } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
 import { useDayLessons } from './use-day-lessons';
 import { mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),

@@ -4,8 +4,9 @@ import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { answeredOverview, OVERVIEW } from '@/calendar/overview/overview-fixtures';
 import { useOverview } from '@/calendar/overview/use-overview';
 import { mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
