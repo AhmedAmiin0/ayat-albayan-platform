@@ -5,30 +5,34 @@ import { answer, evening, held, later, NOW, saturday } from '@/teacher/today/tes
 import { counted } from '@ab/core';
 import { shortDate } from '@/today';
 import { TeacherTodayScreen } from '@/teacher/screens/TeacherTodayScreen/TeacherTodayScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b?: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 const mockNavigate = jest.fn();
 jest.mock('expo-router', () => ({
   router: { push: (h: string) => mockPush(h), navigate: (h: string) => mockNavigate(h) },
 }));
-jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({ useNow: () => new Date('2026-10-01T14:00:00Z') }));
+jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({
+  useNow: () => new Date('2026-10-01T14:00:00Z'),
+}));
 
 const DAY = 86_400_000;
 const lessonGets = () =>
-  mockApiFetch.mock.calls
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
     .map(([p]) => String(p))
     .filter((p) => p.startsWith('/teachers/me/lessons'));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(answer([later, held, evening, saturday]));
+  mockApi.clear();
+  mockApi.onRead(byPath(answer([later, held, evening, saturday])));
 });
 
 test('the short date, no zone line, the hero and one row; no due block (2026-11-14)', async () => {
@@ -39,7 +43,10 @@ test('the short date, no zone line, the hero and one row; no due block (2026-11-
   expect(hero.getByRole('button', { name: t.teacherBoard.confirm })).toBeTruthy();
   expect(hero.getByRole('button', { name: t.teacherDash.join })).toBeTruthy();
   expect(screen.queryByTestId('due-reports')).toBeNull();
-  expect(mockApiFetch).not.toHaveBeenCalledWith('/teachers/me/pending-reports');
+  expect(mockApi.reads()).not.toContainEqual({
+    method: 'GET',
+    path: '/teachers/me/pending-reports',
+  });
   expect(within(screen.getByTestId('today-rest')).getByText('سلمى علي')).toBeTruthy();
   // Cancel lives in the sheet, never on a row; tomorrow's lesson is not shown.
   expect(screen.queryByText('جلسات مباشرة')).toBeNull();
@@ -66,20 +73,20 @@ test('an ended row keeps its report lead; it opens the form in «اليوم»’
 });
 
 test('«سأحضر» on the hero is optimistic: «حضورك مؤكَّد» before the answer', async () => {
-  mockApiSend.mockReturnValue(new Promise(() => undefined));
+  mockApi.onWrite(() => new Promise(() => undefined));
   await renderWithQuery(<TeacherTodayScreen />, confirmingQueryClient());
   const hero = within(await screen.findByTestId('teacher-hero-actions'));
   await fireEvent.press(hero.getByRole('button', { name: t.teacherBoard.confirm }));
   expect(await screen.findByText(t.teacherBoard.confirmedChip)).toBeTruthy();
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/teachers/me/lessons/${later.id}/confirm-attendance`,
-    undefined,
-  );
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/teachers/me/lessons/${later.id}/confirm-attendance`,
+    body: undefined,
+  });
 });
 
 test('no lessons today: «لا توجد حلقات اليوم», the next one, and «افتح جدولي»', async () => {
-  mockApiFetch.mockImplementation(answer([saturday], []));
+  mockApi.onRead(byPath(answer([saturday], [])));
   await renderWithQuery(<TeacherTodayScreen />, confirmingQueryClient());
   const end = within(await screen.findByTestId('teacher-day-end'));
   expect(end.getByText(t.teacherDash.noLessonsToday)).toBeTruthy();
@@ -89,7 +96,7 @@ test('no lessons today: «لا توجد حلقات اليوم», the next one, a
 });
 
 test('every lesson ended and nothing ahead: «انتهت حلقات اليوم» and «لا توجد حلقات…»', async () => {
-  mockApiFetch.mockImplementation(answer([held]));
+  mockApi.onRead(byPath(answer([held])));
   await renderWithQuery(<TeacherTodayScreen />, confirmingQueryClient());
   const end = within(await screen.findByTestId('teacher-day-end'));
   expect(end.getByText(t.today.quietTitle)).toBeTruthy();
@@ -97,7 +104,7 @@ test('every lesson ended and nothing ahead: «انتهت حلقات اليوم»
 });
 
 test('the lessons read failed with nothing saved: the error with a retry', async () => {
-  mockApiFetch.mockImplementation(async (p: string) => {
+  mockApi.onRead(async ({ path: p }) => {
     if (p.startsWith('/teachers/me/lessons')) throw new Error('down');
     return [];
   });

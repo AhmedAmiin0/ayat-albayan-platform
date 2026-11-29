@@ -5,11 +5,12 @@ import { currencyName, t } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const LIST = { ...priceList({ country: 'SA', students: 1, discount: 0 }), fx: null };
@@ -19,7 +20,11 @@ const p = t.pricing;
 const q = t.inbox.quote;
 const c = t.subscriptions.customPrice;
 
-const paths = (): string[] => mockApiFetch.mock.calls.map(([path]) => String(path));
+const paths = (): string[] =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([path]) => String(path));
 const lastPath = (): string => paths().at(-1) ?? '';
 const press = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
 const on = (name: string) => screen.getByRole('radio', { name, checked: true });
@@ -32,7 +37,8 @@ const sendOff = () =>
 
 beforeEach(() => {
   const answer = async (path: string) => (path.startsWith('/pricing/list') ? LIST : bulkSa);
-  mockApiFetch.mockReset().mockImplementation(answer);
+  mockApi.reset('read');
+  mockApi.onRead(byPath(answer));
 });
 
 async function sheet() {

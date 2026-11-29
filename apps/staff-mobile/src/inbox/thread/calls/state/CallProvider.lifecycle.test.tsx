@@ -4,34 +4,40 @@ import { t } from '@ab/mobile-kit';
 import { callConfigQuery } from '@/inbox/thread/calls/api/calls-api';
 import { ON, OUT_ID, routes } from './call-test-kit';
 import { mountCalls as mount, placed } from './call-test-mount';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockFetch = jest.fn();
-const mockSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...a: unknown[]) => mockFetch(...a),
-  apiSend: (...a: unknown[]) => mockSend(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   jest.spyOn(Vibration, 'vibrate').mockImplementation(() => undefined);
   jest.spyOn(Vibration, 'cancel').mockImplementation(() => undefined);
-  mockFetch.mockImplementation(routes({ config: ON }));
-  mockSend.mockImplementation(async () => placed);
+  mockApi.onRead(byPath(routes({ config: ON })));
+  mockApi.onWrite(async () => placed);
 });
 
 describe('the app and the setting around a live call', () => {
   it('calls switched off mid-call: the call is hung up', async () => {
-    mockFetch.mockImplementation(routes({ config: ON, active: [placed] }));
+    mockApi.onRead(byPath(routes({ config: ON, active: [placed] })));
     const { client } = await mount();
     await fireEvent.press(await screen.findByTestId('call-button'));
     await screen.findByTestId('call-screen');
-    mockFetch.mockImplementation(routes({ config: { ...ON, enabled: false }, active: [] }));
+    mockApi.onRead(byPath(routes({ config: { ...ON, enabled: false }, active: [] })));
     await act(async () => {
       await client.refetchQueries({ queryKey: callConfigQuery.queryKey });
     });
-    await waitFor(() => expect(mockSend).toHaveBeenCalledWith('POST', `/calls/${OUT_ID}/end`, undefined));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: `/calls/${OUT_ID}/end`,
+        body: undefined,
+      }),
+    );
   });
 
   it('back from the background during a call: a calm notice that the call may have been silent', async () => {
@@ -42,7 +48,7 @@ describe('the app and the setting around a live call', () => {
       handlers.push(handler);
       return { remove: () => undefined };
     });
-    mockFetch.mockImplementation(routes({ config: ON, active: [placed] }));
+    mockApi.onRead(byPath(routes({ config: ON, active: [placed] })));
     await mount();
     await fireEvent.press(await screen.findByTestId('call-button'));
     await screen.findByTestId('call-screen');

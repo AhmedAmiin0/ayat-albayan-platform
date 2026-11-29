@@ -4,22 +4,23 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { usersGet } from '@/users/shared/fixtures';
 import { UsersScreen } from '@/users/screens/UsersScreen/UsersScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   const actual = jest.requireActual('react-native/Libraries/ReactNative/I18nManager').default;
   const getConstants = () => ({ ...actual.getConstants(), isRTL: false });
   return { __esModule: true, default: { ...actual, isRTL: false, getConstants } };
 });
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 
 test('an English run reads en.json: title, count, new, filters, status', async () => {
   expect(t).toEqual(en);
-  mockApiFetch.mockImplementation(usersGet());
+  mockApi.onRead(byPath(usersGet()));
   await renderWithQuery(<UsersScreen can={() => true} />);
   expect(await screen.findByRole('header', { name: `${en.users.title} · 2` })).toBeTruthy();
   expect(screen.getByRole('button', { name: en.users.new })).toBeTruthy();

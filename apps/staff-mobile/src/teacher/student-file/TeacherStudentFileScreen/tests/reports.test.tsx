@@ -4,11 +4,12 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { fileAnswers, LESSON, STUDENT_ID, TEACHER_ID } from '@/teacher/student-file/file-fixtures';
 import { TeacherStudentFileScreen } from '@/teacher/student-file/TeacherStudentFileScreen/TeacherStudentFileScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -20,7 +21,9 @@ jest.mock('expo-router', () => ({
   },
   useLocalSearchParams: () => ({ id: '30000000-0000-4000-8000-000000000008' }),
 }));
-jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({ useNow: () => new Date('2026-11-11T12:00:00Z') }));
+jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({
+  useNow: () => new Date('2026-11-11T12:00:00Z'),
+}));
 jest.mock('@ab/mobile-kit/lib/clock/device-clock', () => ({ deviceUses24: () => true }));
 
 const report: ReportSummaryView = {
@@ -39,8 +42,9 @@ const report: ReportSummaryView = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   const file = fileAnswers();
-  mockApiFetch.mockImplementation(async (p: string) =>
+  mockApi.onRead(async ({ path: p }) =>
     p.startsWith(`/students/${STUDENT_ID}/reports`)
       ? { items: [report], total: 1, page: 1, pageSize: 10, series: [] }
       : file(p),
@@ -50,11 +54,18 @@ beforeEach(() => {
 test('«التقارير»: read only once chosen; her own report opens its form', async () => {
   await renderWithQuery(<TeacherStudentFileScreen />);
   const tab = await screen.findByRole('tab', { name: t.teacherBoard.reportsTab });
-  const reads = () => mockApiFetch.mock.calls.filter(([p]) => String(p).startsWith('/students/'));
+  const reads = () =>
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .filter(([p]) => String(p).startsWith('/students/'));
   expect(reads()).toHaveLength(0);
   await fireEvent.press(tab);
   await fireEvent.press(await screen.findByText(new RegExp(t.enums.grade.excellent)));
-  expect(mockApiFetch).toHaveBeenCalledWith(`/students/${STUDENT_ID}/reports?page=1&pageSize=10`);
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/students/${STUDENT_ID}/reports?page=1&pageSize=10`,
+  });
   expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/${LESSON.edit}`);
   expect(screen.getByText(t.mobileStudentFile.recordings.button)).toBeTruthy();
 });

@@ -6,12 +6,13 @@ import { cachedList, huda, unnamed } from '@/inbox/shared/fixtures';
 import { LeadDetailScreen } from './LeadDetailScreen';
 import { answer, hudaProfile } from '@/inbox/qualification/lib/fixtures';
 import { leadListItem } from '@ab/shared/testing';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // GET /leads?q=phone (the fresh row under the facts) and /settings; huda answers for any phone.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockBack = jest.fn();
 const mockPush = jest.fn();
@@ -36,7 +37,7 @@ async function openLead() {
 }
 
 beforeEach(() => {
-  mockApiFetch.mockImplementation(answer(hudaProfile));
+  mockApi.onRead(byPath(answer(hudaProfile)));
   mockBack.mockReset();
   mockPush.mockReset();
   mockParams.id = 'a1';
@@ -53,7 +54,9 @@ test('the lead comes from the cached inbox: name, isolated phone, source, status
 
 test('an unnamed lead is titled by its isolated phone and has no last-message line', async () => {
   mockParams.id = 'b2';
-  mockApiFetch.mockImplementation(answer(leadListItem({ ...unnamed, status: 'no_reply', follow_up_stage: 1 })));
+  mockApi.onRead(
+    byPath(answer(leadListItem({ ...unnamed, status: 'no_reply', follow_up_stage: 1 }))),
+  );
   await openLead();
   expect(screen.getByRole('header', { name: ltr('+20 10 1234 5678') })).toBeTruthy();
   expect(screen.queryByText(t.leads.lastInboundAt)).toBeNull();
@@ -87,14 +90,17 @@ test('«حجز حلقة تجريبية» opens the quick trial booking for this 
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/inbox/book', params: { leadId: 'a1' } });
 });
 
-test.each(['converted', 'lost'] as const)('a %s lead books no trial here (its number may be a family\'s now)', async (status) => {
-  mockApiFetch.mockImplementation(answer({ ...hudaProfile, status }));
-  const client = createTestQueryClient();
-  client.setQueryData(listKey('/leads', { q: '' }), cachedList([{ ...huda, status }, unnamed]));
-  await renderWithQuery(<LeadDetailScreen />, client);
-  expect(await screen.findByRole('button', { name: t.mobile.openWhatsapp })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'حجز حلقة تجريبية لهدى سالم' })).toBeNull();
-});
+test.each(['converted', 'lost'] as const)(
+  "a %s lead books no trial here (its number may be a family's now)",
+  async (status) => {
+    mockApi.onRead(byPath(answer({ ...hudaProfile, status })));
+    const client = createTestQueryClient();
+    client.setQueryData(listKey('/leads', { q: '' }), cachedList([{ ...huda, status }, unnamed]));
+    await renderWithQuery(<LeadDetailScreen />, client);
+    expect(await screen.findByRole('button', { name: t.mobile.openWhatsapp })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'حجز حلقة تجريبية لهدى سالم' })).toBeNull();
+  },
+);
 
 test('«رجوع» pops back to the inbox', async () => {
   await openLead();

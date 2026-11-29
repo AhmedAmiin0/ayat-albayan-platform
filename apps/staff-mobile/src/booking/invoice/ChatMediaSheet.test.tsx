@@ -3,11 +3,12 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { ChatMediaSheet } from './ChatMediaSheet';
 import type { ThreadMediaItem } from '@/booking/shared/contract';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PHONE = '+966552147730';
@@ -19,19 +20,40 @@ const photo: ThreadMediaItem = {
   caption: null,
   expired: false,
 };
-const pdf: ThreadMediaItem = { ...photo, message_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', mime: 'application/pdf', caption: 'تحويل بنكي' };
-const old: ThreadMediaItem = { ...photo, message_id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', created_at: '2026-09-05T10:00:00.000Z', expired: true };
+const pdf: ThreadMediaItem = {
+  ...photo,
+  message_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  mime: 'application/pdf',
+  caption: 'تحويل بنكي',
+};
+const old: ThreadMediaItem = {
+  ...photo,
+  message_id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  created_at: '2026-09-05T10:00:00.000Z',
+  expired: true,
+};
 
-const asked = () => mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0]));
+const asked = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map((c: unknown[]) => String(c[0]));
 
 function serve(items: ThreadMediaItem[]) {
-  mockApiFetch.mockImplementation((path: string) => {
+  mockApi.onRead(({ path }) => {
     if (path === base) return Promise.resolve(items);
-    return Promise.resolve({ url: `https://files.test${path}`, mime: 'image/jpeg', expires_at: '2026-10-03T12:00:00.000Z' });
+    return Promise.resolve({
+      url: `https://files.test${path}`,
+      mime: 'image/jpeg',
+      expires_at: '2026-10-03T12:00:00.000Z',
+    });
   });
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('an image asks for its thumbnail as it shows; a PDF is a file tile and asks for nothing', async () => {
   serve([photo, pdf]);
@@ -60,13 +82,20 @@ test('a file past WhatsApp’s 30 days is disabled and says to ask again; nothin
   serve([old]);
   const onPick = jest.fn();
   await renderWithQuery(<ChatMediaSheet phone={PHONE} onPick={onPick} onClose={jest.fn()} />);
-  const card = await screen.findByRole('button', { name: new RegExp(t.booking.invoice.expiredBadge) });
+  const card = await screen.findByRole('button', {
+    name: new RegExp(t.booking.invoice.expiredBadge),
+  });
   // the one long sentence sits above the grid, not cut off inside a 104pt card
   expect(screen.getByText(t.booking.invoice.expired)).toBeTruthy();
   expect(card.props.accessibilityState).toMatchObject({ disabled: true });
   await fireEvent.press(card);
   expect(onPick).not.toHaveBeenCalled();
-  expect(mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0]))).toEqual([base]);
+  expect(
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .map((c: unknown[]) => String(c[0])),
+  ).toEqual([base]);
 });
 
 test('nothing in 30 days: the empty line; a failed list can retry; «إلغاء» closes', async () => {
@@ -79,7 +108,7 @@ test('nothing in 30 days: the empty line; a failed list can retry; «إلغاء�
 });
 
 test('a failed list shows the error with a retry (a teacher would get 403 the same way)', async () => {
-  mockApiFetch.mockRejectedValue(new Error('403'));
+  mockApi.onRead(() => Promise.reject(new Error('403')));
   await renderWithQuery(<ChatMediaSheet phone={PHONE} onPick={jest.fn()} onClose={jest.fn()} />);
   expect(await screen.findByText(t.common.error)).toBeTruthy();
 });

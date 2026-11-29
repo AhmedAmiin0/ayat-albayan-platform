@@ -10,14 +10,14 @@ import { fakeCourseApi, isDisabled, press } from '@/sales-course/testing/course-
 import { CourseContinue } from './CourseContinue';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView } from '@/sales-course/testing/fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() },
@@ -27,17 +27,25 @@ jest.mock('expo-router', () => ({
 /** The course view as usual; the teacher list answers `teachers` instead. */
 function serve(teachers: () => Promise<unknown>) {
   const api = fakeCourseApi(courseView({ previous: bookedCourse() }));
-  mockApiFetch.mockImplementation((path: string) => (path.startsWith('/sales/booking/teachers') ? teachers() : api.fetch(path)));
+  mockApi.onRead(({ path }) =>
+    path.startsWith('/sales/booking/teachers') ? teachers() : api.fetch(path),
+  );
 }
-const teachersRead = () => mockApiFetch.mock.calls.some((c: unknown[]) => String(c[0]).startsWith('/sales/booking/teachers'));
+const teachersRead = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .some((c: unknown[]) => String(c[0]).startsWith('/sales/booking/teachers'));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   fakeNow(new Date('2026-10-01T00:00:00Z'));
 });
 afterEach(() => jest.useRealTimers());
 
-const busy = (name: string) => screen.getByRole('button', { name }).props.accessibilityState?.busy === true;
+const busy = (name: string) =>
+  screen.getByRole('button', { name }).props.accessibilityState?.busy === true;
 
 test('the teacher list still loading: «تابِع بنفس الأيام» waits, shown busy, nothing said yet', async () => {
   serve(() => new Promise(() => undefined));
@@ -53,7 +61,9 @@ test('the teacher list still loading: «تابِع بنفس الأيام» waits
 test('the teacher list failed: the error with a retry, never «unavailable»; the retry brings «تابِع» back', async () => {
   const api = fakeCourseApi(courseView({ previous: bookedCourse() }));
   let fails = true;
-  serve(() => (fails ? Promise.reject(new Error('offline')) : api.fetch('/sales/booking/teachers')));
+  serve(() =>
+    fails ? Promise.reject(new Error('offline')) : api.fetch('/sales/booking/teachers'),
+  );
   await renderWithQuery(<CourseScreen />);
   expect(await screen.findByText(t.common.error)).toBeTruthy();
   expect(screen.queryByText(t.booking.courseChange.teacherUnavailable)).toBeNull();
@@ -75,9 +85,19 @@ const teacher = {
 };
 const adjustHint = async (days: BookedCourse['days'], adjustTo: number) => {
   const previous = bookedCourse({ days, perWeek: days.length });
-  const props = { previous, opensOn: '2026-10-11', teacher, adjustTo, onSame: jest.fn(), onOther: jest.fn() };
+  const props = {
+    previous,
+    opensOn: '2026-10-11',
+    teacher,
+    adjustTo,
+    onSame: jest.fn(),
+    onOther: jest.fn(),
+  };
   await renderWithQuery(<CourseContinue {...props} />);
-  return counted(t.booking.courseChange.continueAdjust, adjustTo).replace('{days}', daysText(days, previous.tz, R24));
+  return counted(t.booking.courseChange.continueAdjust, adjustTo).replace(
+    '{days}',
+    daysText(days, previous.tz, R24),
+  );
 };
 
 test('1 → 3 days a week: the target count, never «add or remove one day»', async () => {
@@ -96,10 +116,23 @@ test('3 → 1 day a week: one day, in the singular', async () => {
 
 test('the days saved before the payment: their own line and «عدّل الأيام المحفوظة»', async () => {
   const previous = bookedCourse();
-  const props = { previous, opensOn: '2026-10-11', teacher, adjustTo: null, onSame: jest.fn(), onOther: jest.fn() };
+  const props = {
+    previous,
+    opensOn: '2026-10-11',
+    teacher,
+    adjustTo: null,
+    onSame: jest.fn(),
+    onOther: jest.fn(),
+  };
   await renderWithQuery(<CourseContinue {...props} saved />);
   const days = daysText(previous.days, previous.tz, R24);
-  expect(screen.getByText(t.booking.courseChange.draftHint.replace('{days}', days).replace('{date}', localDay('2026-10-11')))).toBeTruthy();
+  expect(
+    screen.getByText(
+      t.booking.courseChange.draftHint
+        .replace('{days}', days)
+        .replace('{date}', localDay('2026-10-11')),
+    ),
+  ).toBeTruthy();
   expect(screen.getByText(t.booking.courseChange.draftEdit)).toBeTruthy();
   expect(screen.queryByText(t.booking.courseChange.continueSameDays)).toBeNull();
 });

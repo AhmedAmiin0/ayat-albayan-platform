@@ -4,14 +4,13 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { detail, message, sentText, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { setComposerText } from '@/inbox/composer/draft-store';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The edit menu starts edit mode; send delivers a correction of that message.
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -43,7 +42,7 @@ async function editOwn() {
     '/auth/me': ME,
     '/messages/gate': { open: true, reason: null, queued: 0 },
   };
-  mockApiFetch.mockImplementation(async (path: string) => answers[path] ?? data);
+  mockApi.onRead(async ({ path }) => answers[path] ?? data);
   await renderWithQuery(<ThreadScreen />, createTestQueryClient({ meFromApi: true }));
   await act(async () => undefined);
   await menuButton(t.inbox.correction.action);
@@ -51,6 +50,7 @@ async function editOwn() {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   setComposerText('+966552147730', '');
 });
 
@@ -64,12 +64,20 @@ test('the box takes the old text under the edit bar and its note', async () => {
 });
 
 test('«أرسل» sends correctsId without a reply nor a prefix; its answer ends edit mode', async () => {
-  mockApiSend.mockResolvedValue(sentText({ id: uid('c1'), body: 'تصحيح: الحلقة بعد غد', corrects_id: OWN_ID }));
+  mockApi.onWrite(() =>
+    sentText({ id: uid('c1'), body: 'تصحيح: الحلقة بعد غد', corrects_id: OWN_ID }),
+  );
   await editOwn();
   await fireEvent.changeText(box(), 'الحلقة بعد غد');
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.send }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalled());
-  const [method, path, body] = mockApiSend.mock.calls[0] as [string, string, object];
+  await waitFor(() => expect(mockApi.writes()).not.toHaveLength(0));
+  const [method, path, body] = mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])[0] as [
+    string,
+    string,
+    object,
+  ];
   expect([method, path]).toEqual(['POST', PATH]);
   expect(body).toMatchObject({ text: 'الحلقة بعد غد', correctsId: OWN_ID });
   expect(body).not.toHaveProperty('replyToMessageId');
@@ -77,7 +85,7 @@ test('«أرسل» sends correctsId without a reply nor a prefix; its answer end
 });
 
 test('a refused correction keeps edit mode and says why', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(403, { code: 'not_your_message' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(403, { code: 'not_your_message' })));
   await editOwn();
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.send }));
   expect(await screen.findByText(t.inbox.correction.errors.not_your_message)).toBeTruthy();
@@ -103,5 +111,5 @@ test('only «تصحيح:» in the box: «أرسل» is off, nothing is sent (rou
   const send = screen.getByRole('button', { name: t.inbox.composer.send });
   expect(send.props.accessibilityState?.disabled).toBe(true);
   await fireEvent.press(send);
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
