@@ -73,7 +73,7 @@ describe('LanguageSwitch (no saved choice: Arabic UI)', () => {
 
   it('waits while the choice is written and keeps the language on the way', async () => {
     session.current = { access_token: 'tok' };
-    apiSend.mockReturnValue(new Promise(() => undefined));
+    mockApi.onWrite(() => new Promise(() => undefined));
     render(<LanguageSwitch />);
     press();
     const button = screen.getByRole('button', { name: new RegExp(t.language.label) });
@@ -84,7 +84,7 @@ describe('LanguageSwitch (no saved choice: Arabic UI)', () => {
   it('the failure notice goes away on its own', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     session.current = { access_token: 'tok' };
-    apiSend.mockRejectedValue(new Error('down'));
+    mockApi.onWrite(() => Promise.reject(new Error('down')));
     render(<LanguageSwitch />);
     press();
     await screen.findByText(t.common.error);

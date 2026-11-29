@@ -3,12 +3,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { PhoneSignIn } from './PhoneSignIn';
+import { mockCall } from '@ab/testing/mock-call';
 
 const signInWithCode = vi.hoisted(() => vi.fn());
 const land = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/auth/sign-in', () => ({ signInWithCode }));
 vi.mock('@ab/web-kit/auth/use-return-to', () => ({ useLandAfterSignIn: () => land }));
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch: vi.fn(), apiSend: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const F = t.familyAuth;
 const codes = { request: vi.fn(() => Promise.resolve()), verify: vi.fn() };

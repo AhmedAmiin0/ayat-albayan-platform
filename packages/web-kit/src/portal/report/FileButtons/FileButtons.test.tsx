@@ -3,9 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { FileButtons } from './FileButtons';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const stubTab = () => {
   const tab = { location: { href: '' }, close: vi.fn(), opener: null };
@@ -41,7 +47,11 @@ describe('FileButtons', () => {
     renderPortal(<FileButtons studentId="s1" files={[report]} icons />);
     fireEvent.click(screen.getByRole('button', { name: t.portal.openPdf }));
     await vi.waitFor(() => expect(tab.location.href).toBe('https://files.example.org/r1'));
-    expect(apiSend).toHaveBeenCalledWith('POST', '/portal/students/s1/reports/r1/url', undefined);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/portal/students/s1/reports/r1/url',
+      body: undefined,
+    });
   });
 
   it('a failed link closes the tab and says so', async () => {

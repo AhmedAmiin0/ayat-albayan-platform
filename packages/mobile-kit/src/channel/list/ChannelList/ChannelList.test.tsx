@@ -4,13 +4,16 @@ import { freshQueryClient, renderWithQuery } from '../../../testing/query';
 import { type ChannelRef, useChannel } from '../../channel-api';
 import { channelMessage, channelPage } from '../../testing/channel-fixtures';
 import { ChannelList } from './ChannelList';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
+mockApi.onWrite(() => ({}));
 jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
 jest.mock('../../../lib/http/api', () => ({
   ...jest.requireActual('../../../lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: jest.fn(async () => ({})),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const refs: ChannelRef = { audience: 'portal', studentId: 's1' };

@@ -118,7 +118,7 @@ test('a load error offers a retry', async () => {
   mockApi.onRead(() => Promise.reject(new Error('down')));
   await thread({ audience: 'teacher', studentId: 's1' });
   expect(await screen.findByText(c.loadFailed)).toBeTruthy();
-  mockApiFetch.mockResolvedValue(page());
+  mockApi.onRead(() => page());
   await fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
   expect(await screen.findByText(/متى الحلقة؟/)).toBeTruthy();
 });

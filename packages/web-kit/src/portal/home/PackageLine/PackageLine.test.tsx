@@ -6,9 +6,15 @@ import { PackageLine } from './PackageLine';
 import { packageView } from '@ab/web-kit/portal/portal.fixtures';
 import { portalApi } from '@ab/web-kit/portal/portal.api-fixture';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 describe('PackageLine', () => {
   afterEach(() => apiFetch.mockReset());
