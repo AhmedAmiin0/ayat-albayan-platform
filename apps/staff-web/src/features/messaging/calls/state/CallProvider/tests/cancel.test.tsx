@@ -72,9 +72,7 @@ describe('ending a call that is still starting', () => {
     answer(
       activeRow({ id: PLACED_ID, direction: 'outbound', status: 'connecting', offer_sdp: null }),
     );
-    await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/calls/${PLACED_ID}/end`, undefined),
-    );
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/calls/${PLACED_ID}/end`));
   });
 
   it('lost media: says so and ends the call', async () => {
@@ -91,9 +89,7 @@ describe('ending a call that is still starting', () => {
     rtc.pc.connectionState = 'failed';
     rtc.pc.dispatchEvent(new Event('connectionstatechange'));
     expect(await screen.findByText(t.calls.errors.media_failed)).toBeTruthy();
-    await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/calls/${PLACED_ID}/end`, undefined),
-    );
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/calls/${PLACED_ID}/end`));
   });
 });
 

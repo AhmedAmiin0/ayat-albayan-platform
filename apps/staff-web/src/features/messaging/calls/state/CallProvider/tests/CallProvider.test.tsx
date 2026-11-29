@@ -83,7 +83,7 @@ describe('an incoming call', () => {
     apiSend.mockResolvedValue(activeRow({ status: 'ended', end_reason: 'declined' }));
     fireEvent.click(screen.getByRole('button', { name: t.calls.controls.decline }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(apiSend).toHaveBeenCalledWith('POST', `/calls/${CALL_ID}/reject`, undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', `/calls/${CALL_ID}/reject`);
   });
 });
 
