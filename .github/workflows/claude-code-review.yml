@@ -18,9 +18,12 @@ concurrency:
 
 jobs:
   claude-review:
-    # A comment-only branch is proven code-unchanged by guard:comments in ci.yml.
+    # A comment-only branch is proven code-unchanged by guard:comments in ci.yml. A push by the lane's
+    # bot (lane-automerge's branch update) is skipped: claude-code-action refuses a bot actor, and a
+    # failed review would block the merge of a PR whose ci is green.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'github-actions[bot]' &&
       !github.event.pull_request.draft &&
       !startsWith(github.head_ref, 'chore/comments-')
     runs-on: ubuntu-latest
