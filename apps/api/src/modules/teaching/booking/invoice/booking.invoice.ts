@@ -24,6 +24,16 @@ import { httpError } from '@/common/http/errors';
 const bad = (code: string) => httpError(HttpStatus.BAD_REQUEST, code);
 type Kind = InvoiceRow['kind'];
 type Saved = Pick<InvoiceRow, 'path' | 'mime' | 'size_bytes'>;
+
+/** The invoice to store with its request id; null for a trial or a waived booking without one. */
+function dueInvoice(req: BookingRequest, waived: boolean | undefined) {
+  const kind = bookingKindOf(req);
+  const input = req.invoice;
+  if (kind === 'trial' || (!input && waived)) return null;
+  if (!input) throw bad('invoice_required');
+  if (!req.clientRequestId) throw bad('request_id_required');
+  return { input, requestId: req.clientRequestId, kind };
+}
 /**
  * The booked families' phones, and settings.upload_max_mb in bytes. `waived`: the caller's
  * server-side option (BookingPlanner PrepareOptions.invoiceWaived, the assistant's course): no
@@ -62,17 +72,14 @@ export class BookingInvoices {
    * copies nothing.
    */
   async resolve(req: BookingRequest, scope: InvoiceScope): Promise<InvoiceRow | null> {
-    const kind = bookingKindOf(req);
-    if (kind === 'trial') return null;
-    if (!req.invoice && scope.waived) return null;
-    if (!req.invoice) throw bad('invoice_required');
-    const requestId = req.clientRequestId;
-    if (!requestId) throw bad('request_id_required');
+    const due = dueInvoice(req, scope.waived);
+    if (!due) return null;
+    const { input, requestId, kind } = due;
     const stored = await this.queries.invoiceByRequest(requestId);
     if (stored) return stored;
-    return req.invoice.source === 'upload'
-      ? this.fromUpload({ input: req.invoice, requestId, kind, maxBytes: scope.maxBytes })
-      : this.fromChat({ input: req.invoice, requestId, kind, ...scope });
+    return input.source === 'upload'
+      ? this.fromUpload({ input, requestId, kind, maxBytes: scope.maxBytes })
+      : this.fromChat({ input, requestId, kind, ...scope });
   }
 
   private async fromUpload(a: {
