@@ -1,10 +1,15 @@
-import { Body, Controller, HttpCode, UseGuards } from '@nestjs/common';
+import { Controller, HttpCode, UseGuards } from '@nestjs/common';
 import { Route } from '@/common/http/route';
-import { ZodHeaders } from '@/common/http/zod-inputs';
+import { ZodBody, ZodHeaders } from '@/common/http/zod-inputs';
 import { invalidRequest } from './relay.errors';
 import { RelayLimit } from './relay.limit';
 import { relayRoutes as routes } from './relay.routes';
-import { relayHeadersSchema, relayRequestSchema, type RelayHeaders } from './relay.schema';
+import {
+  relayBodySchema,
+  relayHeadersSchema,
+  type RelayBody,
+  type RelayHeaders,
+} from './relay.schema';
 import { RelayService, type RelaySent } from './relay.service';
 
 const ME = {
@@ -31,11 +36,10 @@ export class RelayController {
   @Route(routes.send)
   @HttpCode(201)
   async send(
-    @Body() body: unknown,
+    @ZodBody(relayBodySchema) parsed: RelayBody,
     @ZodHeaders(relayHeadersSchema) headers: RelayHeaders,
   ): Promise<{ data: RelaySent }> {
     const line = await this.relay.authorize(headers.authorization);
-    const parsed = relayRequestSchema.safeParse(body);
     if (!parsed.success) throw invalidRequest(parsed.error.issues);
     return { data: await this.relay.send(line, parsed.data) };
   }

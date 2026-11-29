@@ -72,7 +72,11 @@ export const relayHeadersSchema = z.object({
   authorization: z.string().optional().catch(undefined),
 });
 
+/** Never a 400: the bearer check answers 401 before this parse's failure answers 422. */
+export const relayBodySchema = z.unknown().transform((body) => relayRequestSchema.safeParse(body));
+
 export type RelayHeaders = z.infer<typeof relayHeadersSchema>;
+export type RelayBody = z.infer<typeof relayBodySchema>;
 export type RelayRequest = z.infer<typeof relayRequestSchema>;
 export type RelayType = RelayRequest['type'];
 export type RelayOf<T extends RelayType> = Extract<RelayRequest, { type: T }>;
