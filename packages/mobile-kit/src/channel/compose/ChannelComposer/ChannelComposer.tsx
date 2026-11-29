@@ -1,48 +1,16 @@
-import type { ChannelMessageView } from '@ab/shared';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { ComposerBar } from '../../../chat-ui/composer/ComposerBar';
 import { EmojiGrid } from '../../../chat-ui/emoji/EmojiGrid';
 import { shape } from '../../../theme';
-import type { ChannelRef } from '../../channel-api';
 import { AttachSheet } from '../AttachSheet';
 import { ComposerAbove } from '../ComposerAbove';
 import { ComposerAction } from '../ComposerAction';
 import { ComposerPill } from '../ComposerPill';
-import { useAttach } from '../use-attach';
-import { useComposer } from '../use-composer';
-import { useEmojiPanel } from '../use-emoji-panel';
-import { useRecording } from '../use-recording';
+import type { ChannelComposerProps } from './ChannelComposer.types';
+import { useChannelComposer } from './use-channel-composer';
 
-interface ChannelComposerProps {
-  refs: ChannelRef;
-  replyTo: ChannelMessageView | null;
-  onReplyDone: () => void;
-}
-
-/** Attach and the microphone show only where the app gives the port. */
-export function ChannelComposer({ refs, replyTo, onReplyDone }: ChannelComposerProps) {
-  const [sheet, setSheet] = useState(false);
-  const reply = { id: replyTo?.id ?? null, done: onReplyDone };
-  const box = useComposer(refs, reply);
-  const files = useAttach(refs, reply);
-  const voice = useRecording(files.sendFile);
-  const emoji = useEmojiPanel();
-  const pill = (
-    <ComposerPill
-      input={emoji.input}
-      text={box.text}
-      onText={box.setText}
-      onSelection={box.setSelection}
-      emoji={emoji.open}
-      onEmoji={emoji.toggle}
-      onFocus={emoji.close}
-      recording={voice.on}
-      recordedMs={voice.ms}
-      onCancelRecording={voice.cancel}
-      onAttach={files.any ? () => setSheet(true) : undefined}
-    />
-  );
+export function ChannelComposer(p: ChannelComposerProps) {
+  const { sheet, openSheet, closeSheet, box, files, voice, emoji } = useChannelComposer(p);
   return (
     <>
       <ComposerBar
@@ -52,11 +20,25 @@ export function ChannelComposer({ refs, replyTo, onReplyDone }: ChannelComposerP
             problem={box.note ?? files.error}
             uploading={files.uploading}
             recording={voice.on}
-            replyTo={replyTo}
-            onCancelReply={onReplyDone}
+            replyTo={p.replyTo}
+            onCancelReply={p.onReplyDone}
           />
         }
-        pill={pill}
+        pill={
+          <ComposerPill
+            input={emoji.input}
+            text={box.text}
+            onText={box.setText}
+            onSelection={box.setSelection}
+            emoji={emoji.open}
+            onEmoji={emoji.toggle}
+            onFocus={emoji.close}
+            recording={voice.on}
+            recordedMs={voice.ms}
+            onCancelRecording={voice.cancel}
+            onAttach={openSheet}
+          />
+        }
         action={<ComposerAction box={box} voice={voice} />}
       />
       {emoji.open ? (
@@ -64,7 +46,7 @@ export function ChannelComposer({ refs, replyTo, onReplyDone }: ChannelComposerP
           <EmojiGrid onPick={box.insert} />
         </View>
       ) : null}
-      <AttachSheet open={sheet} sources={files.sources} onClose={() => setSheet(false)} />
+      <AttachSheet open={sheet} sources={files.sources} onClose={closeSheet} />
     </>
   );
 }
