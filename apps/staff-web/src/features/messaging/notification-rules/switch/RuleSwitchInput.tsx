@@ -19,6 +19,7 @@ export function RuleSwitchInput({ checked, label, disabled, onChange }: RuleSwit
         <input
           type="checkbox"
           role="switch"
+          aria-checked={checked}
           checked={checked}
           disabled={disabled}
           aria-label={label}

@@ -46,6 +46,7 @@ export function ReplyOptions({
           <div
             id={optionId(id, i)}
             role="option"
+            tabIndex={-1}
             aria-selected={i === active}
             onMouseEnter={() => onActive(i)}
             // mousedown, not click: the composer keeps its focus (and the «/» trigger its text).
