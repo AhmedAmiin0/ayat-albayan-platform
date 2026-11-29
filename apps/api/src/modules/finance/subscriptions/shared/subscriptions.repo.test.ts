@@ -30,3 +30,18 @@ describe('SubscriptionsRepo.withStudentFor', () => {
     expect(argsOf('subscriptions', 'in')).toEqual(['student_id', ['s1', 's2']]);
   });
 });
+
+describe('SubscriptionsRepo.update: a payment recorded before the currency changed', () => {
+  it('the trigger’s package_not_unpaid is 409', async () => {
+    const error = { code: 'P0001', message: 'package_not_unpaid' };
+    const { db } = fakeDb({ subscriptions: [{ error }] });
+    const still = { status: 'unpaid', currency: 'OMR' } as const;
+    const answer = await answerOfRejection(
+      new SubscriptionsRepo(db).update('s1', { currency: 'SAR' }, still),
+    );
+    expect(answer).toEqual({
+      status: 409,
+      body: { code: 'package_not_unpaid', message: 'package_not_unpaid' },
+    });
+  });
+});

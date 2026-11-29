@@ -75,13 +75,16 @@ describe('without subscriptions.stop (a role it was switched off for)', () => {
 
   beforeAll(async () => ({ app, m, call } = await salesMoneyApp(withoutStop)));
   afterAll(() => app.close());
-  beforeEach(() => resetMocks(m));
+  beforeEach(() => {
+    resetMocks(m);
+    salesDefaults(m);
+    m.settings.all.mockResolvedValue(SETTING_DEFAULTS);
+  });
 
-  it('403 for GET and POST; nothing read or written', async () => {
-    for (const method of ['GET', 'POST'] as const) {
-      expect((await call({ method, url, token: 'salesA' })).statusCode).toBe(403);
-    }
-    expect(m.subs.get).not.toHaveBeenCalled();
+  it('the POST is 403 and nothing is written; the check stays open to her own students', async () => {
+    expect((await call({ method: 'POST', url, token: 'salesA' })).statusCode).toBe(403);
     expect(m.cancels.cancel).not.toHaveBeenCalled();
+    expect((await call({ method: 'GET', url, token: 'teacher' })).statusCode).toBe(403);
+    expect((await call({ method: 'GET', url, token: 'salesA' })).statusCode).toBe(200);
   });
 });

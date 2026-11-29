@@ -68,6 +68,11 @@ describe('CancelPackageDialog from the BalanceCard', () => {
   it('no reason sends an empty body; a 409 has_lessons reads in Arabic and the dialog stays', async () => {
     renderCard();
     const dialog = await openDialog();
+    apiFetch.mockImplementation(async (path: string) =>
+      path.startsWith('/sales/packages/')
+        ? { subscriptionId: WEEKLY.id, block: 'has_lessons', lessons: 0 }
+        : balanceOf([FRESH]),
+    );
     apiSend.mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
     await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
     expect(await within(dialog).findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
