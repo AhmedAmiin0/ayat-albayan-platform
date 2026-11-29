@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, type ApiClient, callWith } from '../../../core/http';
 import { jobApplicantCalls } from '../job-applicants-api';
 
 const ID = 'a1111111-1111-4111-8111-111111111111';
@@ -30,7 +30,7 @@ describe('job applicant calls', () => {
     const page = { items: [APPLICANT], total: 1, page: 2, pageSize: 25 };
     const { client, apiFetch } = clientAnswering(page);
     const query = { page: 2, pageSize: 25, sort: 'name', dir: 'desc', cv: 'yes' } as const;
-    await expect(jobApplicantCalls(client).list(query)).resolves.toEqual(page);
+    await expect(jobApplicantCalls(callWith(client)).list(query)).resolves.toEqual(page);
     expect(apiFetch).toHaveBeenCalledWith(
       '/job-applicants?page=2&pageSize=25&sort=name&dir=desc&cv=yes',
     );
@@ -38,7 +38,7 @@ describe('job applicant calls', () => {
 
   it('reads, creates and edits an applicant on the paths of today', async () => {
     const { client, apiFetch, apiSend } = clientAnswering(APPLICANT);
-    const calls = jobApplicantCalls(client);
+    const calls = jobApplicantCalls(callWith(client));
     await expect(calls.get(ID)).resolves.toEqual(APPLICANT);
     expect(apiFetch).toHaveBeenCalledWith(PATH);
     await calls.create({ phone_e164: '+201001234567' });
@@ -53,13 +53,13 @@ describe('job applicant calls', () => {
 
   it('deletes an applicant with no body', async () => {
     const { client, apiSend } = clientAnswering(undefined);
-    await jobApplicantCalls(client).remove(ID);
+    await jobApplicantCalls(callWith(client)).remove(ID);
     expect(apiSend).toHaveBeenCalledWith('DELETE', PATH, undefined);
   });
 
   it('throws bad_response for an applicant outside the pipeline', async () => {
     const { client } = clientAnswering({ ...APPLICANT, status: 'contacted' });
-    const failure = await jobApplicantCalls(client)
+    const failure = await jobApplicantCalls(callWith(client))
       .get(ID)
       .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);

@@ -1,6 +1,6 @@
 import type { ChannelSeat } from '@ab/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../core/http';
+import { ApiError, callWith } from '../../core/http';
 import { channelSeatKey, channelSeats, seatError, seatErrorText, seatState } from './channel-seat';
 
 // One assistant seat per chat, the one who brought the student first: the seat both apps read
@@ -17,7 +17,7 @@ const apiSend = vi.fn(async (_method: string, _path: string): Promise<unknown> =
   ...HELD,
   mine: true,
 }));
-const seats = channelSeats({ apiFetch, apiSend });
+const seats = channelSeats(callWith({ apiFetch, apiSend }));
 
 describe('channelSeats', () => {
   it('reads one seat per student under its own key, parsed', async () => {
@@ -39,13 +39,17 @@ describe('channelSeats', () => {
     expect(apiSend).toHaveBeenCalledWith('PUT', '/sales/students/s1/channel/seat', undefined);
     apiSend.mockResolvedValueOnce(undefined);
     await expect(leave.mutationFn()).resolves.toBeUndefined();
-    expect(apiSend).toHaveBeenLastCalledWith('DELETE', '/sales/students/s1/channel/seat', undefined);
+    expect(apiSend).toHaveBeenLastCalledWith(
+      'DELETE',
+      '/sales/students/s1/channel/seat',
+      undefined,
+    );
     expect([take.onSettled, leave.onSettled]).toEqual([done, done]);
   });
 });
 
 describe('seatState and seatError', () => {
-  it('mine → the chat; free → take; my student held → take over; another\'s → held', () => {
+  it("mine → the chat; free → take; my student held → take over; another's → held", () => {
     expect(seatState({ ...HELD, holder: { id: 'me', name: 'سارة' }, mine: true })).toBe('mine');
     expect(seatState({ ...HELD, holder: null, canTake: true })).toBe('take');
     expect(seatState({ ...HELD, holder: null, bringer: true, canTake: true })).toBe('take');
@@ -59,9 +63,11 @@ describe('seatState and seatError', () => {
     expect(seatError(new TypeError('offline'))).toBe('failed');
   });
 
-  it('seatErrorText: the app\'s words for «taken» or for a failed write', () => {
+  it("seatErrorText: the app's words for «taken» or for a failed write", () => {
     const words = { seat: { taken: 'taken first' }, actions: { failed: 'try again' } };
-    expect(seatErrorText(new ApiError(409, { code: 'channel_seat_taken' }), words)).toBe('taken first');
+    expect(seatErrorText(new ApiError(409, { code: 'channel_seat_taken' }), words)).toBe(
+      'taken first',
+    );
     expect(seatErrorText(new TypeError('offline'), words)).toBe('try again');
   });
 });

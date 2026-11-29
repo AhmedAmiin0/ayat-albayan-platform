@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '../../../../core/http';
 import { customConfigCalls } from '..';
+import { callWith } from '../../../../core/http';
 
 const VIEW = {
   key: 'promo',
@@ -19,13 +20,13 @@ const clientAnswering = (answer: unknown): ApiClient => ({
 describe('custom config calls', () => {
   it('reads every entry on the path of today', async () => {
     const client = clientAnswering([VIEW]);
-    await expect(customConfigCalls(client).list()).resolves.toEqual([VIEW]);
+    await expect(customConfigCalls(callWith(client)).list()).resolves.toEqual([VIEW]);
     expect(client.apiFetch).toHaveBeenCalledWith('/config/custom');
   });
 
   it('saves and deletes one entry by its key', async () => {
     const client = clientAnswering(VIEW);
-    const calls = customConfigCalls(client);
+    const calls = customConfigCalls(callWith(client));
     await expect(calls.put({ key: 'promo', body: { value: 'hi' } })).resolves.toEqual(VIEW);
     vi.mocked(client.apiSend).mockResolvedValueOnce(undefined);
     await calls.remove('promo.banner');
@@ -37,7 +38,7 @@ describe('custom config calls', () => {
 
   it('refuses an answer outside the shared schema', async () => {
     const client = clientAnswering([{ ...VIEW, updatedAt: 'yesterday' }]);
-    await expect(customConfigCalls(client).list()).rejects.toMatchObject({
+    await expect(customConfigCalls(callWith(client)).list()).rejects.toMatchObject({
       body: { code: 'bad_response' },
     });
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { teacherChannelCalls } from '..';
 import {
   BEFORE,
@@ -24,13 +24,13 @@ describe('teacherChannelCalls (docs/31 §2)', () => {
       unread: 2,
     };
     const { client, apiFetch } = clientAnswering([row]);
-    await expect(teacherChannelCalls(client).list()).resolves.toEqual([row]);
+    await expect(teacherChannelCalls(callWith(client)).list()).resolves.toEqual([row]);
     expect(apiFetch).toHaveBeenCalledWith('/teachers/me/channels');
   });
 
   it('reads the newest page with no cursor, then an older one', async () => {
     const { client, apiFetch } = clientAnswering(page);
-    const calls = teacherChannelCalls(client);
+    const calls = teacherChannelCalls(callWith(client));
     await calls.page({ studentId: STUDENT });
     await calls.page({ studentId: STUDENT, before: BEFORE });
     expect(apiFetch.mock.calls).toEqual([
@@ -41,7 +41,7 @@ describe('teacherChannelCalls (docs/31 §2)', () => {
 
   it('reads the presence, the read info, and deletes for everyone', async () => {
     const { client, apiFetch, apiSend } = clientAnswering(presence);
-    const calls = teacherChannelCalls(client);
+    const calls = teacherChannelCalls(callWith(client));
     await expect(calls.presence(STUDENT)).resolves.toEqual(presence);
     apiFetch.mockResolvedValueOnce(reads);
     await expect(calls.reads({ studentId: STUDENT, messageId: MESSAGE })).resolves.toEqual(reads);
@@ -54,7 +54,7 @@ describe('teacherChannelCalls (docs/31 §2)', () => {
 
   it('throws bad_response on a page the schema refuses', async () => {
     const { client } = clientAnswering({ ...page, has_more: 'yes' });
-    const failure = await teacherChannelCalls(client)
+    const failure = await teacherChannelCalls(callWith(client))
       .page({ studentId: STUDENT })
       .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);

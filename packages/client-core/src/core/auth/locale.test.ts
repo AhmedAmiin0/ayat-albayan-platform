@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { meLocaleOf, meLocaleSend } from './locale';
+import { callWith } from '../http';
 
 const client = (answer: unknown) => ({
   apiFetch: vi.fn(),
@@ -26,11 +27,11 @@ describe('meLocaleOf', () => {
 describe('meLocaleSend', () => {
   it('PATCHes /me/locale with the language and answers the stored one', async () => {
     const c = client({ locale: 'en' });
-    await expect(meLocaleSend(c)('en')).resolves.toBe('en');
+    await expect(meLocaleSend(callWith(c))('en')).resolves.toBe('en');
     expect(c.apiSend).toHaveBeenCalledWith('PATCH', '/me/locale', { locale: 'en' });
   });
 
   it('refuses an answer that is not a language', async () => {
-    await expect(meLocaleSend(client({ ok: true }))('ar')).rejects.toThrow();
+    await expect(meLocaleSend(callWith(client({ ok: true })))('ar')).rejects.toThrow();
   });
 });

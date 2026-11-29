@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '../../core/http';
 import { PORTAL_KEY, PORTAL_REFRESH_MS, portalQueries } from './portal-api';
 import { portalSends } from './portal-sends';
+import { callWith } from '../../core/http';
 
 const answers: Record<string, unknown> = {
   '/portal/me': { kind: 'guardian', students: [], renew_url: null },
@@ -12,9 +13,12 @@ const answers: Record<string, unknown> = {
   '/portal/students/s1/history?status=absent&cursor=c1': { rows: [], next_cursor: null },
 };
 const apiFetch = vi.fn(async (path: string) => answers[path]);
-const apiSend = vi.fn(async (): Promise<unknown> => ({ url: 'https://x.example.org', expires_at: 'z' }));
+const apiSend = vi.fn(async (): Promise<unknown> => ({
+  url: 'https://x.example.org',
+  expires_at: 'z',
+}));
 const client = { apiFetch, apiSend } as unknown as ApiClient;
-const q = portalQueries(client);
+const q = portalQueries(callWith(client));
 
 describe('portal reads', () => {
   it('keys are the path segments under ["portal"]; the lessons poll every 30 s', async () => {
@@ -28,7 +32,9 @@ describe('portal reads', () => {
 
   it('the package view fills the defaults of an older API', async () => {
     await expect(q.portalPackageQuery('s1').queryFn()).resolves.toEqual({
-      package: null, payments: [], payment_instructions: '',
+      package: null,
+      payments: [],
+      payment_instructions: '',
     });
   });
 
@@ -39,7 +45,14 @@ describe('portal reads', () => {
 
   it('history pages walk the cursor until null', async () => {
     const pages = q.portalHistoryQuery({ studentId: 's1', status: 'absent' });
-    expect(pages.queryKey).toEqual(['portal', 'students', 's1', 'history', 'list', { status: 'absent' }]);
+    expect(pages.queryKey).toEqual([
+      'portal',
+      'students',
+      's1',
+      'history',
+      'list',
+      { status: 'absent' },
+    ]);
     const first = await pages.queryFn({ pageParam: pages.initialPageParam });
     expect(pages.getNextPageParam(first)).toBe('c1');
     const last = await pages.queryFn({ pageParam: 'c1' });
@@ -58,7 +71,7 @@ describe('portal reads', () => {
 const LESSON = '/portal/students/s1/lessons/l1';
 
 describe('portal sends', () => {
-  const sends = portalSends(client);
+  const sends = portalSends(callWith(client));
   it('mints a signed file link per tap', async () => {
     await sends.fileUrl({ studentId: 's1', kind: 'recordings', id: 'rec1' });
     const sent = '/portal/students/s1/recordings/rec1/url';

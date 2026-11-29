@@ -21,8 +21,7 @@ describe('apiFetch as the pair has it', () => {
   it('sends a method given in init, with the caller signal and no body', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
     const abort = new AbortController();
-    const report = client().request({
-      path: '/activity/session/start',
+    const report = client().apiFetch('/activity/session/start', {
       method: 'POST',
       signal: abort.signal,
     });
@@ -35,7 +34,7 @@ describe('apiFetch as the pair has it', () => {
   it('hands the caller signal and headers to fetch on a read', async () => {
     fetchMock.mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
     const abort = new AbortController();
-    await client().request({ path: '/x', signal: abort.signal, headers: { Accept: 'text/plain' } });
+    await client().apiFetch('/x', { signal: abort.signal, headers: { Accept: 'text/plain' } });
     expect(sent().signal).toBe(abort.signal);
     expect(new Headers(sent().headers).get('Accept')).toBe('text/plain');
     expect(new Headers(sent().headers).get('Authorization')).toBe('Bearer tok');
@@ -43,6 +42,6 @@ describe('apiFetch as the pair has it', () => {
 
   it('resolves undefined when a read answers 204', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
-    await expect(client().request({ path: '/x' })).resolves.toBeUndefined();
+    await expect(client().apiFetch('/x')).resolves.toBeUndefined();
   });
 });

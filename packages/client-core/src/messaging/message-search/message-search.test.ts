@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { inboxSearchCalls } from '../inbox';
 import { messageHits, messageSearchKey, messageSearchPages } from './message-search';
+import { callWith } from '../../core/http';
 
 const ID = 'b1111111-1111-4111-8111-111111111111';
 const HIT = {
@@ -38,7 +39,7 @@ describe('messageSearchPages', () => {
 
   it('a malformed answer surfaces as an error', async () => {
     const apiFetch = vi.fn().mockResolvedValue({ items: [{ id: 'x' }], next_cursor: null });
-    const calls = inboxSearchCalls({ apiFetch, apiSend: vi.fn() });
+    const calls = inboxSearchCalls(callWith({ apiFetch, apiSend: vi.fn() }));
     await expect(
       messageSearchPages('درس', calls).queryFn({ pageParam: undefined }),
     ).rejects.toThrow();

@@ -1,6 +1,6 @@
 import type { UserCreate } from '@ab/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, type ApiClient, callWith } from '../../../core/http';
 import { userCalls } from './users-api';
 
 const ID = '6f1c2b8e-0d0a-4c8e-9a51-2a6b0f6d9e11';
@@ -39,25 +39,25 @@ describe('user calls', () => {
     const page = { items: [view], total: 1, page: 2, pageSize: 20 };
     const { client, apiFetch } = clientAnswering(page);
     const query = { page: 2, pageSize: 20, q: '', role: 'sales', status: undefined };
-    await expect(userCalls(client).list(query)).resolves.toEqual(page);
+    await expect(userCalls(callWith(client)).list(query)).resolves.toEqual(page);
     expect(apiFetch).toHaveBeenCalledWith('/users?page=2&pageSize=20&role=sales');
   });
 
   it('reads the role options, the link candidates and one user', async () => {
     const options = clientAnswering([]);
-    await userCalls(options.client).roleOptions();
+    await userCalls(callWith(options.client)).roleOptions();
     expect(options.apiFetch).toHaveBeenCalledWith('/users/role-options');
     const found = clientAnswering([{ kind: 'student', id: ID, name: 'أحمد', code: 'AB-0001' }]);
-    await userCalls(found.client).linkCandidates({ kind: 'student', q: 'أ' });
+    await userCalls(callWith(found.client)).linkCandidates({ kind: 'student', q: 'أ' });
     expect(found.apiFetch).toHaveBeenCalledWith('/users/link-candidates?kind=student&q=%D8%A3');
     const one = clientAnswering(detail);
-    await expect(userCalls(one.client).read(ID)).resolves.toEqual(detail);
+    await expect(userCalls(callWith(one.client)).read(ID)).resolves.toEqual(detail);
     expect(one.apiFetch).toHaveBeenCalledWith(`/users/${ID}`);
   });
 
   it('sends create, update, disable and reset with their bodies', async () => {
     const { client, apiSend } = clientAnswering(issued);
-    const calls = userCalls(client);
+    const calls = userCalls(callWith(client));
     await expect(calls.create(create)).resolves.toEqual(issued);
     await calls.resetPassword(ID, { credential: 'link' });
     apiSend.mockResolvedValue(detail);
@@ -75,8 +75,8 @@ describe('user calls', () => {
 
   it('answers nothing for sign-out and delete', async () => {
     const { client, apiSend } = clientAnswering(undefined);
-    await expect(userCalls(client).signOut(ID)).resolves.toBeUndefined();
-    await expect(userCalls(client).remove(ID)).resolves.toBeUndefined();
+    await expect(userCalls(callWith(client)).signOut(ID)).resolves.toBeUndefined();
+    await expect(userCalls(callWith(client)).remove(ID)).resolves.toBeUndefined();
     expect(apiSend.mock.calls).toEqual([
       ['POST', `/users/${ID}/sign-out`, undefined],
       ['DELETE', `/users/${ID}`, undefined],
@@ -85,7 +85,7 @@ describe('user calls', () => {
 
   it('throws bad_response for a user with an unknown role', async () => {
     const { client } = clientAnswering({ ...detail, role: 'owner' });
-    const error = await userCalls(client)
+    const error = await userCalls(callWith(client))
       .read(ID)
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { lessonRoomSends } from './lesson-room';
+import { callWith } from '../../core/http';
 
 const LESSON = '00000000-0000-4000-8000-000000000001';
 const WHO = 'guest-0123456789ab';
@@ -9,7 +10,7 @@ const make = (answer: (path: string) => Promise<unknown>) => {
   const apiSend = vi.fn((_m: string, path: string, _body?: unknown) => answer(path));
   return {
     apiSend,
-    sends: lessonRoomSends({ apiFetch: vi.fn(), apiSend }),
+    sends: lessonRoomSends(callWith({ apiFetch: vi.fn(), apiSend })),
   };
 };
 
@@ -34,7 +35,7 @@ describe('lessonRoomSends (R-CLS)', () => {
     ]);
   });
 
-  it('allows or stops one guest\'s screen share', async () => {
+  it("allows or stops one guest's screen share", async () => {
     const { apiSend, sends } = make(async () => undefined);
     await sends.share({ lessonId: LESSON, identity: WHO, allow: true });
     await sends.share({ lessonId: LESSON, identity: WHO, allow: false });

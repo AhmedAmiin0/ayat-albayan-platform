@@ -1,6 +1,6 @@
 import { priceList } from '@ab/money';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { priceListParams, priceListQueryOptions } from '../price-list.query-options';
 import type { PriceListChoice } from '../price-list.types';
 
@@ -33,7 +33,7 @@ describe('priceListParams', () => {
 describe('priceListQueryOptions', () => {
   it('asks GET /pricing/list with the choice and keys the cache by it', async () => {
     const client = clientAnswering(answer);
-    const query = priceListQueryOptions(client, choice);
+    const query = priceListQueryOptions(callWith(client), choice);
     expect(query.queryKey).toEqual(['pricing', 'list', priceListParams(choice)]);
     await expect(query.queryFn()).resolves.toEqual(answer);
     expect(client.apiFetch).toHaveBeenCalledTimes(1);
@@ -46,7 +46,7 @@ describe('priceListQueryOptions', () => {
     const usd = { ...priceList({ students: 1, discount: 12.5, usdRate: 0.25 }), fx: null };
     const client = clientAnswering(usd);
     const other = { country: 'other', students: 1, discount: 12.5, rounding: 'nearest' } as const;
-    await priceListQueryOptions(client, other).queryFn();
+    await priceListQueryOptions(callWith(client), other).queryFn();
     expect(client.apiFetch).toHaveBeenCalledWith(
       '/pricing/list?students=1&discount=12.5&rounding=nearest',
     );
@@ -54,10 +54,14 @@ describe('priceListQueryOptions', () => {
 
   it('two choices never share a cache entry', () => {
     const client = clientAnswering(answer);
-    const a = priceListQueryOptions(client, choice).queryKey;
-    expect(priceListQueryOptions(client, { ...choice, students: 3 }).queryKey).not.toEqual(a);
-    expect(priceListQueryOptions(client, { ...choice, rounding: 'up' }).queryKey).not.toEqual(a);
-    expect(priceListQueryOptions(client, { ...choice }).queryKey).toEqual(a);
+    const a = priceListQueryOptions(callWith(client), choice).queryKey;
+    expect(
+      priceListQueryOptions(callWith(client), { ...choice, students: 3 }).queryKey,
+    ).not.toEqual(a);
+    expect(
+      priceListQueryOptions(callWith(client), { ...choice, rounding: 'up' }).queryKey,
+    ).not.toEqual(a);
+    expect(priceListQueryOptions(callWith(client), { ...choice }).queryKey).toEqual(a);
   });
 
   it('refuses an answer that is not a price list, naming the path without the choice', async () => {
@@ -65,7 +69,7 @@ describe('priceListQueryOptions', () => {
       ...answer,
       weekly: { ...answer.weekly, afterDiscount: '261' },
     });
-    const failure = await priceListQueryOptions(client, choice)
+    const failure = await priceListQueryOptions(callWith(client), choice)
       .queryFn()
       .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);
@@ -76,6 +80,8 @@ describe('priceListQueryOptions', () => {
 
   it('lets a failed request through as it is', async () => {
     const client = { apiFetch: vi.fn().mockRejectedValue(new ApiError(403)), apiSend: vi.fn() };
-    await expect(priceListQueryOptions(client, choice).queryFn()).rejects.toThrow('API 403');
+    await expect(priceListQueryOptions(callWith(client), choice).queryFn()).rejects.toThrow(
+      'API 403',
+    );
   });
 });

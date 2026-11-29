@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ownProfileQuery } from './own-profile';
 import { profileFacts } from './profile-facts';
 import { ownStudent, whoLine } from './who-line';
+import { callWith } from '../../../core/http';
 
 const P = ar.portal.app.profile;
 const A = ar.portal.app.account;
@@ -54,7 +55,7 @@ describe('ownProfileQuery', () => {
   it('reads GET /me/profile through its route and parses it with the shared schema', async () => {
     const answer = { id: ID, ...profile, avatar_url: null, role };
     const { apiFetch, client } = clientAnswering(answer);
-    const query = ownProfileQuery(client);
+    const query = ownProfileQuery(callWith(client));
     expect(query.queryKey).toEqual(['me', 'profile']);
     expect(await query.queryFn()).toEqual(answer);
     expect(apiFetch).toHaveBeenCalledWith('/me/profile');
@@ -62,11 +63,11 @@ describe('ownProfileQuery', () => {
 
   it('refuses an answer without a name', async () => {
     const { client } = clientAnswering({ id: ID, role });
-    await expect(ownProfileQuery(client).queryFn()).rejects.toThrow();
+    await expect(ownProfileQuery(callWith(client)).queryFn()).rejects.toThrow();
   });
 
   it('refuses an id that is not a uuid', async () => {
     const { client } = clientAnswering({ id: 'p1', ...profile, avatar_url: null, role });
-    await expect(ownProfileQuery(client).queryFn()).rejects.toThrow();
+    await expect(ownProfileQuery(callWith(client)).queryFn()).rejects.toThrow();
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '../../../core/http';
 import { googleMapCalls } from '../google-map-api';
+import { callWith } from '../../../core/http';
 
 const ID = '5d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d6';
 const FOLDER = '1AbCdEfGhIjKlMnOpQrStUv';
@@ -15,7 +16,7 @@ const clientAnswering = (answer: unknown) => {
 describe('google sync mapping calls', () => {
   it('reads the teachers, the students and the calendar owner on the paths of today', async () => {
     const { client, apiFetch } = clientAnswering([]);
-    const calls = googleMapCalls(client);
+    const calls = googleMapCalls(callWith(client));
     await expect(calls.teachers()).resolves.toEqual([]);
     await expect(calls.students({ q: 'AB-0002' })).resolves.toEqual([]);
     await expect(calls.calendarOwner({ id: ID })).rejects.toMatchObject({
@@ -31,7 +32,7 @@ describe('google sync mapping calls', () => {
 
   it('sends the mapping changes with their bodies', async () => {
     const { client, apiSend } = clientAnswering([]);
-    const calls = googleMapCalls(client);
+    const calls = googleMapCalls(callWith(client));
     const files = { folder_id: FOLDER, attendance_sheet_id: null };
     await expect(calls.setTeacher({ id: ID }, { calendar_id: null })).resolves.toEqual([]);
     await Promise.allSettled([

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '../../../../core/http';
 import { evolutionCalls } from '../evolution-api';
+import { callWith } from '../../../../core/http';
 
 const ID = '6f1c2a40-0b7e-4c2f-9d1a-3e5b7c9d1f20';
 const AT = '2026-11-27T10:00:00.000Z';
@@ -21,12 +22,12 @@ const clientAnswering = (answer: unknown) => {
 describe('evolution calls', () => {
   it('reads the state and the qr of one number on the paths of today', async () => {
     const state = clientAnswering({ state: 'open', checked_at: AT });
-    await expect(evolutionCalls(state.client).state(ID)).resolves.toEqual({
+    await expect(evolutionCalls(callWith(state.client)).state(ID)).resolves.toEqual({
       state: 'open',
       checked_at: AT,
     });
     const qr = clientAnswering({ state: 'close', qr: null, pairing_code: null });
-    await evolutionCalls(qr.client).qr(ID);
+    await evolutionCalls(callWith(qr.client)).qr(ID);
     expect([...state.apiFetch.mock.calls, ...qr.apiFetch.mock.calls]).toEqual([
       [`${BASE}/state`],
       [`${BASE}/qr`],
@@ -35,7 +36,7 @@ describe('evolution calls', () => {
 
   it('saves the config, pushes with no body and reads the sync back', async () => {
     const { client, apiFetch, apiSend } = clientAnswering(SYNC);
-    const calls = evolutionCalls(client);
+    const calls = evolutionCalls(callWith(client));
     const config = { proxy: { enabled: false } };
     await expect(calls.saveConfig({ id: ID, config })).resolves.toEqual(SYNC);
     await calls.push(ID);
@@ -49,6 +50,6 @@ describe('evolution calls', () => {
 
   it('refuses an answer that is not a sync view', async () => {
     const { client } = clientAnswering({ synced: 'yes' });
-    await expect(evolutionCalls(client).verify(ID)).rejects.toThrow();
+    await expect(evolutionCalls(callWith(client)).verify(ID)).rejects.toThrow();
   });
 });

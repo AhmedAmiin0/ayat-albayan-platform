@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '../../../../core/http';
 import { configEntryCalls } from '..';
+import { callWith } from '../../../../core/http';
 
 const ENTRY = {
   key: 'upload_max_mb',
@@ -33,13 +34,13 @@ const clientAnswering = (answer: unknown): ApiClient => ({
 describe('config entry calls', () => {
   it('reads every row on the path of today', async () => {
     const client = clientAnswering({ entries: [ENTRY] });
-    await expect(configEntryCalls(client).list()).resolves.toEqual({ entries: [ENTRY] });
+    await expect(configEntryCalls(callWith(client)).list()).resolves.toEqual({ entries: [ENTRY] });
     expect(client.apiFetch).toHaveBeenCalledWith('/config/entries');
   });
 
   it('saves a value and a description by key', async () => {
     const client = clientAnswering({ entry: ENTRY });
-    const calls = configEntryCalls(client);
+    const calls = configEntryCalls(callWith(client));
     const body = { value: 4, expectedVersion: 7 };
     await expect(calls.patch({ key: 'upload_max_mb', body })).resolves.toEqual({ entry: ENTRY });
     await calls.describe({ key: 'upload_max_mb', text: null });
@@ -51,7 +52,7 @@ describe('config entry calls', () => {
 
   it('refuses an answer outside the shared schema', async () => {
     const client = clientAnswering({ entries: [{ ...ENTRY, version: -1 }] });
-    await expect(configEntryCalls(client).list()).rejects.toMatchObject({
+    await expect(configEntryCalls(callWith(client)).list()).rejects.toMatchObject({
       body: { code: 'bad_response' },
     });
   });

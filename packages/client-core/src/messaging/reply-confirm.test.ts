@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { replyConfirm } from './reply-confirm';
+import { callWith } from '../core/http';
 
 const ID = 'a1000000-0000-4000-8000-000000000003';
 const MOVED = { id: ID, starts_at: '2099-10-04T14:00:00.000Z', status: 'confirmed' };
 
 function confirmWith(answer: unknown) {
   const apiSend = vi.fn().mockResolvedValue(answer);
-  return { apiSend, confirm: replyConfirm({ apiFetch: vi.fn(), apiSend }) };
+  return { apiSend, confirm: replyConfirm(callWith({ apiFetch: vi.fn(), apiSend })) };
 }
 
 describe('replyConfirm', () => {

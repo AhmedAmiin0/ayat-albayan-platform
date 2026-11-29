@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { callsKeys } from '../calls.keys';
 import { ACTIVE_POLL_MS, callQueries, LIVE_POLL_MS } from '../calls.query-options';
 import { answering, CALL } from './calls.test-util';
+import { callWith } from '../../../../core/http';
 
 const { api: client, apiFetch: polled } = answering([]);
 
 describe('activeCallsQuery (mobile: foreground only, docs/28 §9)', () => {
-  const { activeCallsQuery } = callQueries(client);
+  const { activeCallsQuery } = callQueries(callWith(client));
   it('polls only while on (and in the foreground); faster during my call', () => {
     const interval = (input: Parameters<typeof activeCallsQuery>[0]) =>
       activeCallsQuery(input).refetchInterval;
@@ -29,14 +30,14 @@ describe('activeCallsQuery (mobile: foreground only, docs/28 §9)', () => {
 
 describe('the call routes', () => {
   it('reads one chat of the log by its encoded number', async () => {
-    await callQueries(client).callListQuery({ enabled: true, phone: '+1' }).queryFn();
+    await callQueries(callWith(client)).callListQuery({ enabled: true, phone: '+1' }).queryFn();
     expect(polled).toHaveBeenCalledWith('/calls?phone=%2B1&limit=50');
   });
 });
 
 describe('the calls queries', () => {
   it('keys each query from the calls key factory', () => {
-    const queries = callQueries(client);
+    const queries = callQueries(callWith(client));
     expect(queries.callConfigQuery.queryKey).toEqual(callsKeys.config);
     expect(queries.activeCallsQuery({ enabled: true, live: false }).queryKey).toEqual(
       callsKeys.active,
@@ -48,14 +49,14 @@ describe('the calls queries', () => {
   });
 
   it('polls the log only while calls are on', () => {
-    const { callListQuery } = callQueries(client);
+    const { callListQuery } = callQueries(callWith(client));
     expect(callListQuery({ enabled: true, phone: null }).refetchInterval).toBe(10_000);
     expect(callListQuery({ enabled: false, phone: null }).refetchInterval).toBe(false);
   });
 
   it('reads the config, the log of one chat or of all, and a number permission', async () => {
     const { api, apiFetch } = answering([CALL]);
-    const queries = callQueries(api);
+    const queries = callQueries(callWith(api));
     const all = queries.callListQuery({ enabled: true, phone: null });
     await expect(all.queryFn()).resolves.toEqual([CALL]);
     await queries.callListQuery({ enabled: true, phone: '+966501234567' }).queryFn();

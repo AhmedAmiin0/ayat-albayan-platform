@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '../../../../core/http';
 import { integrationCalls } from '..';
+import { callWith } from '../../../../core/http';
 
 const ITEM = {
   key: 'WA_WABA_ID',
@@ -20,13 +21,13 @@ const clientAnswering = (answer: unknown): ApiClient => ({
 describe('integration calls', () => {
   it('reads every key on the path of today', async () => {
     const client = clientAnswering([ITEM]);
-    await expect(integrationCalls(client).list()).resolves.toEqual([ITEM]);
+    await expect(integrationCalls(callWith(client)).list()).resolves.toEqual([ITEM]);
     expect(client.apiFetch).toHaveBeenCalledWith('/settings/integrations');
   });
 
   it('saves plain values, sets and clears a secret, and probes storage', async () => {
     const client = clientAnswering([ITEM]);
-    const calls = integrationCalls(client);
+    const calls = integrationCalls(callWith(client));
     await calls.saveValues({ values: { WA_WABA_ID: 'w2', FX_API_URL: null } });
     await calls.saveSecret({ key: 'WA_APP_SECRET', value: 'tok' });
     await calls.clearSecret('LIVEKIT_API_SECRET');
@@ -40,7 +41,7 @@ describe('integration calls', () => {
 
   it('probes storage and reads its round trip time', async () => {
     const client = clientAnswering({ data: { ok: true, ms: 12 } });
-    await expect(integrationCalls(client).probeStorage()).resolves.toEqual({
+    await expect(integrationCalls(callWith(client)).probeStorage()).resolves.toEqual({
       data: { ok: true, ms: 12 },
     });
     const path = '/settings/integrations/storage-probe';
@@ -49,7 +50,7 @@ describe('integration calls', () => {
 
   it('refuses an answer outside the shared schema', async () => {
     const client = clientAnswering([{ ...ITEM, source: 'vault' }]);
-    await expect(integrationCalls(client).list()).rejects.toMatchObject({
+    await expect(integrationCalls(callWith(client)).list()).rejects.toMatchObject({
       body: { code: 'bad_response' },
     });
   });

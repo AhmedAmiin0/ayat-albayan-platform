@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '../http';
+import { ApiError, callWith } from '../http';
 import { isEmailIdentifier, signInApi, signInError } from './sign-in';
 import { signInErrorSchema } from './sign-in-errors.schemas';
 
@@ -12,7 +12,7 @@ describe('signInApi (docs/30 §6)', () => {
       '/auth/login': { access_token: 'a', refresh_token: 'r', expires_in: 60, expires_at: null },
     };
     const apiSend = vi.fn().mockImplementation(async (_m: string, path: string) => answers[path]);
-    const api = signInApi({ apiFetch, apiSend });
+    const api = signInApi(callWith({ apiFetch, apiSend }));
     // An API without `staff` yet reads as «no staff codes».
     await expect(api.codeStatus()).resolves.toEqual({ available: true, staff: false });
     await api.requestCode('+966500000001');
@@ -82,7 +82,7 @@ describe('signInApi (docs/30 §6)', () => {
 describe('verify answers are parsed (rule 12)', () => {
   it('refuses anything but a token hash of type magiclink', async () => {
     const apiSend = vi.fn().mockResolvedValue({ action_link: 'https://example.com' });
-    const api = signInApi({ apiFetch: vi.fn(), apiSend });
+    const api = signInApi(callWith({ apiFetch: vi.fn(), apiSend }));
     await expect(
       api.staffCodes.verify({ phone: '+966500000002', code: '123456' }),
     ).rejects.toThrow();
@@ -90,7 +90,7 @@ describe('verify answers are parsed (rule 12)', () => {
 
   it('refuses a login answer without its refresh token', async () => {
     const apiSend = vi.fn().mockResolvedValue({ access_token: 'a', expires_in: 60 });
-    const api = signInApi({ apiFetch: vi.fn(), apiSend });
+    const api = signInApi(callWith({ apiFetch: vi.fn(), apiSend }));
     const login = api.login({ username: 'omar', password: 'secret-1' });
     await expect(login).rejects.toMatchObject({ body: { code: 'bad_response' } });
   });

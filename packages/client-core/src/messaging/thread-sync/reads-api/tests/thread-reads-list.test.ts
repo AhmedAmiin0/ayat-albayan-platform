@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { ApiError, type ApiClient, callWith } from '../../../../core/http';
 import { threadReadCalls } from '../thread-reads-api';
 
 const ID = 'c0000000-0000-4000-8000-000000000001';
@@ -40,7 +40,9 @@ describe('thread read calls: list', () => {
     const { client, apiFetch } = clientAnswering(PAGE);
     const abort = new AbortController();
     const query = { search: 'أم', unread: 'true', page: 2, pageSize: 25 } as const;
-    await expect(threadReadCalls(client).list(query, abort.signal)).resolves.toEqual(PAGE);
+    await expect(threadReadCalls(callWith(client)).list(query, abort.signal)).resolves.toEqual(
+      PAGE,
+    );
     expect(apiFetch.mock.calls).toEqual([
       ['/threads?search=%D8%A3%D9%85&unread=true&page=2&pageSize=25', { signal: abort.signal }],
     ]);
@@ -48,13 +50,15 @@ describe('thread read calls: list', () => {
 
   it('leaves out the filters that are not set', async () => {
     const { client, apiFetch } = clientAnswering(PAGE);
-    await threadReadCalls(client).list({ list: undefined, page: 1, pageSize: 25 });
+    await threadReadCalls(callWith(client)).list({ list: undefined, page: 1, pageSize: 25 });
     expect(apiFetch.mock.calls).toEqual([['/threads?page=1&pageSize=25']]);
   });
 
   it('refuses a page whose chat has no last message', async () => {
     const { last_message_id: _id, ...bare } = VIEW;
     const { client } = clientAnswering({ ...PAGE, items: [bare] });
-    await expect(threadReadCalls(client).list({ page: 1 })).rejects.toBeInstanceOf(ApiError);
+    await expect(threadReadCalls(callWith(client)).list({ page: 1 })).rejects.toBeInstanceOf(
+      ApiError,
+    );
   });
 });
