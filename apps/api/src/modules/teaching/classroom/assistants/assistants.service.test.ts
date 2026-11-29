@@ -1,15 +1,20 @@
-import type { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AssistantLessonsRepo } from './assistants.lessons';
 import type { AssistantsRepo } from './assistants.repo';
 import { AssistantsService } from './assistants.service';
-import { ADMIN, ASSISTANT, LESSON_ID, STUDENT_ID } from '@/modules/teaching/classroom/classroom.fakes';
+import {
+  ADMIN,
+  ASSISTANT,
+  httpFailure as fail,
+  LESSON_ID,
+  STUDENT_ID,
+} from '@/modules/teaching/classroom/classroom.fakes';
 
 const A = { profile_id: ASSISTANT.id, full_name: 'نور' };
 let q: Record<keyof AssistantsRepo, ReturnType<typeof vi.fn>>;
 let lessons: { between: ReturnType<typeof vi.fn> };
-const svc = () => new AssistantsService(q as unknown as AssistantsRepo, lessons as unknown as AssistantLessonsRepo);
-const fail = async (p: Promise<unknown>) => (await p.catch((e: HttpException) => e)) as HttpException;
+const svc = () =>
+  new AssistantsService(q as unknown as AssistantsRepo, lessons as unknown as AssistantLessonsRepo);
 
 beforeEach(() => {
   q = {
@@ -27,13 +32,21 @@ beforeEach(() => {
 
 describe('assign and remove (admin)', () => {
   it('assigns an assistant login to a student and answers with the updated list', async () => {
-    expect(await svc().assign({ studentId: STUDENT_ID, profileId: ASSISTANT.id, actorId: ADMIN.id })).toEqual([A]);
-    expect(q.assign).toHaveBeenCalledWith({ studentId: STUDENT_ID, profileId: ASSISTANT.id, actorId: ADMIN.id });
+    expect(
+      await svc().assign({ studentId: STUDENT_ID, profileId: ASSISTANT.id, actorId: ADMIN.id }),
+    ).toEqual([A]);
+    expect(q.assign).toHaveBeenCalledWith({
+      studentId: STUDENT_ID,
+      profileId: ASSISTANT.id,
+      actorId: ADMIN.id,
+    });
   });
 
   it('400 not_an_assistant for a login whose role is not assistant', async () => {
     q.isAssistant.mockResolvedValue(false);
-    const err = await fail(svc().assign({ studentId: STUDENT_ID, profileId: ADMIN.id, actorId: ADMIN.id }));
+    const err = await fail(
+      svc().assign({ studentId: STUDENT_ID, profileId: ADMIN.id, actorId: ADMIN.id }),
+    );
     expect(err.getStatus()).toBe(400);
     expect(err.getResponse()).toMatchObject({ code: 'not_an_assistant' });
     expect(q.assign).not.toHaveBeenCalled();
@@ -41,7 +54,9 @@ describe('assign and remove (admin)', () => {
 
   it('404 for an unknown student', async () => {
     q.studentExists.mockResolvedValue(false);
-    const err = await fail(svc().assign({ studentId: STUDENT_ID, profileId: ASSISTANT.id, actorId: 'x' }));
+    const err = await fail(
+      svc().assign({ studentId: STUDENT_ID, profileId: ASSISTANT.id, actorId: 'x' }),
+    );
     expect(err.getStatus()).toBe(404);
   });
 
@@ -59,7 +74,10 @@ describe('an assistant reads only their own sessions', () => {
     await svc().mine({ profileId: ASSISTANT.id, day });
     expect(q.studentIdsOf).toHaveBeenCalledWith(ASSISTANT.id);
     expect(q.lessonRefs).toHaveBeenCalledWith([STUDENT_ID]);
-    expect(lessons.between).toHaveBeenCalledWith([{ lesson_id: LESSON_ID, student_id: STUDENT_ID }], day);
+    expect(lessons.between).toHaveBeenCalledWith(
+      [{ lesson_id: LESSON_ID, student_id: STUDENT_ID }],
+      day,
+    );
   });
 
   it('with no assigned students nothing is asked for', async () => {

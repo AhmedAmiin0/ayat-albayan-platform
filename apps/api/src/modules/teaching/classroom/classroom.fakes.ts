@@ -1,5 +1,6 @@
 // Test fixtures for the classroom tests (not shipped; excluded from the build by *.fakes.ts).
 import { DEFAULT_JOIN_WINDOW } from '@ab/schedule';
+import { HttpException } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
 import { vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -95,7 +96,12 @@ export function queries() {
 }
 
 interface Claims {
-  iss: string; sub: string; name: string; nbf: number; exp: number; metadata?: string;
+  iss: string;
+  sub: string;
+  name: string;
+  nbf: number;
+  exp: number;
+  metadata?: string;
   video: {
     roomJoin: boolean;
     room: string;
@@ -116,3 +122,10 @@ export function decode(
   const claims: Claims = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
   return { ...claims, validSignature: sig === expected };
 }
+
+/** The HttpException a call rejects with; anything else fails the test. */
+export const httpFailure = async (p: Promise<unknown>): Promise<HttpException> => {
+  const e: unknown = await p.catch((err: unknown) => err);
+  if (!(e instanceof HttpException)) throw new Error('expected an HttpException');
+  return e;
+};

@@ -1,12 +1,14 @@
+import type { Tables } from '@ab/db';
 import type { TeacherMe } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { withMeeting } from '@/modules/people/teachers/meeting-view';
+import { withMeeting } from '@/modules/people/teachers';
 import { maybe, pgError } from '@/common/db/errors';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { toTeacherMe } from './teacher-me.mapper';
 
 type MyStudent = TeacherMe['students'][number];
+type StudentRow = Pick<Tables<'students'>, 'id' | 'code' | 'name' | 'tz' | 'status'>;
 const STUDENT = 'id, code, name, tz, status' as const;
 
 /** GET /teachers/me data (R-TCH-03): the teacher's own row and students. */
@@ -49,7 +51,10 @@ export class TeacherMeRepo {
     ]);
     if (assigned.error) throw pgError(assigned.error);
     if (rules.error) throw pgError(rules.error);
-    const onRules = rules.data.flatMap((r) => r.schedule_rule_students.map((s) => s.student));
+    // RLS answers null for an embedded student the teacher may not read.
+    const onRules: (StudentRow | null)[] = rules.data.flatMap((r) =>
+      r.schedule_rule_students.map((s) => s.student),
+    );
     const byId = new Map<string, MyStudent>();
     for (const s of [...assigned.data, ...onRules])
       if (s) byId.set(s.id, { ...s, code: s.code ?? '' });

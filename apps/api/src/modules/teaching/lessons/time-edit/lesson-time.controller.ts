@@ -18,7 +18,7 @@ export class LessonTimeController {
     private readonly views: LessonViews,
   ) {}
 
-  /** The edited lesson plus what it set in motion (notice queued, payout draft stale, PDF refresh). */
+  /** The edited lesson and what it set off: notice queued, payout draft stale, PDF refresh. */
   @Route(lessonMoveRoutes.editTime)
   @HttpCode(200)
   async edit(@RouteInput() { params, body }: EditIn, @CurrentUser() user: AuthUser) {
