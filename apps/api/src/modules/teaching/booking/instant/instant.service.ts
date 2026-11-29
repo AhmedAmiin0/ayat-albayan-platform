@@ -18,6 +18,11 @@ const firstLesson = (r: BookingResult): InstantLessonResult => {
   return { lessonId: first.id };
 };
 
+const requestFields = (req: InstantLessonRequest) => ({
+  reason: req.override?.reason ?? null,
+  clientRequestId: req.clientRequestId ?? null,
+});
+
 /** Via create_booking so it counts like any lesson; never uses a package unit; rule 8. */
 @Injectable()
 export class InstantLessonService {
@@ -28,13 +33,9 @@ export class InstantLessonService {
   ) {}
 
   async create({ req, actorId }: InstantInput, now = new Date()): Promise<InstantLessonResult> {
-    const first = req.clientRequestId ? await this.booking.replay(req.clientRequestId) : null;
+    const first = await this.replay(req);
     if (first) return firstLesson(first);
-    const teacher = await this.booking.teacher(req.teacherId);
-    if (!teacher) throw httpError(HttpStatus.NOT_FOUND, 'teacher_not_found');
-    const students = await this.booking.students(req.studentIds);
-    if (students.length !== req.studentIds.length)
-      throw httpError(HttpStatus.NOT_FOUND, 'student_not_found');
+    const { teacher, students } = await this.parties(req);
     const plan = instantPlan({ now, tz: teacher.tz, durationMin: req.durationMin });
     const conflicts = await this.checker.check({
       teacherId: teacher.id,
@@ -53,10 +54,24 @@ export class InstantLessonService {
       teacherId: teacher.id,
       studentIds: req.studentIds,
       conflicts,
-      reason: req.override?.reason ?? null,
       meetingLink,
-      clientRequestId: req.clientRequestId ?? null,
+      ...requestFields(req),
     });
     return firstLesson(await this.writes.create(payload, actorId));
+  }
+
+  /** The booking an earlier send of the same request made (rule 8). */
+  private async replay(req: InstantLessonRequest): Promise<BookingResult | null> {
+    return req.clientRequestId ? this.booking.replay(req.clientRequestId) : null;
+  }
+
+  /** 404 teacher_not_found / student_not_found. */
+  private async parties(req: InstantLessonRequest) {
+    const teacher = await this.booking.teacher(req.teacherId);
+    if (!teacher) throw httpError(HttpStatus.NOT_FOUND, 'teacher_not_found');
+    const students = await this.booking.students(req.studentIds);
+    if (students.length !== req.studentIds.length)
+      throw httpError(HttpStatus.NOT_FOUND, 'student_not_found');
+    return { teacher, students };
   }
 }
