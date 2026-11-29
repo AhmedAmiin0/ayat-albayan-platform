@@ -12,7 +12,10 @@ const pg = (code: string, message: string) => new PostgrestError({ message, deta
 const asError = (e: unknown): Error => (e instanceof Error ? e : new Error('not an error'));
 const thrown = (p: Promise<unknown>): Promise<Error> => p.then(() => new Error('did not throw'), asError);
 const err = (message: string, code = 'P0001') => ({ error: { code, message } });
-const status = (e: Error): [number, unknown] => (e instanceof HttpException ? [e.getStatus(), (e.getResponse() as { code?: string }).code] : [0, e.message]);
+const status = (e: Error): [number, unknown] =>
+  e instanceof HttpException
+    ? [e.getStatus(), (e.getResponse() as { code?: string }).code]
+    : [0, e.message];
 
 describe('assistantError: the RPC codes of migrations 272 / 273 become HTTP', () => {
   it.each([
