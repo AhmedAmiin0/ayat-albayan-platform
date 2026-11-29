@@ -22,7 +22,8 @@ export function usePackageCancelCheck(subscriptionId: string) {
   const check = useQuery(packageCancelCheckQuery(subscriptionId));
   return {
     booked: check.data?.lessons ?? null,
-    allowed: check.data?.block === null,
+    // A check that failed to refresh still holds its old answer, which clears nothing.
+    allowed: !check.isError && check.data?.block === null,
     loading: check.isLoading,
     refetch: check.refetch,
   };

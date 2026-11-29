@@ -79,6 +79,25 @@ describe('CancelPackageDialog from the BalanceCard', () => {
     expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, {});
   });
 
+  it('a 409 has_lessons whose check cannot be read again keeps the refusal', async () => {
+    renderCard();
+    apiFetch.mockImplementation(async (path: string) =>
+      path.startsWith('/sales/packages/')
+        ? { subscriptionId: WEEKLY.id, block: null, lessons: 8 }
+        : balanceOf([FRESH]),
+    );
+    const dialog = await openDialog();
+    await within(dialog).findByText(t.subscriptions.cancel.lessons.replace('{n}', '8'));
+    apiFetch.mockImplementation(async (path: string) => {
+      if (path.startsWith('/sales/packages/')) throw new ApiError(500, {});
+      return balanceOf([FRESH]);
+    });
+    apiSend.mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
+    await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    expect(await within(dialog).findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
+    expect(within(dialog).queryByText(t.subscriptions.cancel.lessonsChanged)).toBeNull();
+  });
+
   it('a package with money paid offers no cancel', async () => {
     renderCard(balanceOf([{ ...FRESH, paid: 50 }]));
     expect(await screen.findByRole('button', { name: t.payments.record })).toBeTruthy();

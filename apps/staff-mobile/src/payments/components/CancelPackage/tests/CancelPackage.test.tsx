@@ -83,6 +83,17 @@ test('a failed check sends no count; a 409 has_lessons reads the check again', a
   expect(await screen.findByText(lessonsLine(9))).toBeTruthy();
 });
 
+test('a 409 has_lessons whose check cannot be read again keeps the refusal', async () => {
+  serve(8);
+  const cancel = jest.fn().mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
+  await open(cancel);
+  expect(await screen.findByText(lessonsLine(8))).toBeTruthy();
+  mockApiFetch.mockRejectedValue(new Error('down'));
+  await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
+  expect(await screen.findByText(c.errors.has_lessons)).toBeTruthy();
+  expect(screen.queryByText(c.lessonsChanged)).toBeNull();
+});
+
 test('a 409 has_lessons with the refetched check free says the count changed', async () => {
   serve(8);
   const cancel = jest.fn().mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));

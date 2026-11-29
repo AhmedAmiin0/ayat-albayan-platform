@@ -23,6 +23,15 @@ describe('migration 20261130000100: cancel_unused_package', () => {
   });
 });
 
+describe('migration 20261130000100: lessons an open pause holds', () => {
+  it('are released before the rules end, so a resume cannot reopen them', () => {
+    const held = fn.indexOf('delete from public.course_pause_lessons pl');
+    expect(held).toBeGreaterThan(fn.indexOf('cp.rule_ids && v_rules'));
+    expect(fn.indexOf("set status = 'ended'")).toBeGreaterThan(held);
+    expect(fn.slice(held)).toMatch(/^[^;]+cp\.resumed_at is null[^;]+r\.subscription_id = v_sub;/);
+  });
+});
+
 describe('migration 20261130000100: subscriptions_currency_unpaid', () => {
   it('a currency change raises package_not_unpaid (P0001) when a payment exists', () => {
     expect(sql).toMatch(/before update of currency on public\.subscriptions/);

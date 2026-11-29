@@ -4,6 +4,7 @@ import {
   booked,
   cancelUnused,
   moved,
+  pauseTook,
   refusal,
   startedPause,
   stateOf,
@@ -106,6 +107,16 @@ test.describe('cancel_unused_package (20261129000100)', () => {
       const r = await cancelUnused(tx, b);
       expect(r.ended_rules).toEqual([b.rule]);
       expect(await stateOf(tx, b)).toMatchObject({ sub: 'cancelled', rule: 'ended', cancelled: 8 });
+    });
+  });
+
+  test('a lesson an open pause took stays cancelled when that pause is resumed', async () => {
+    await rolledBack(async (tx) => {
+      const b = await booked(tx, { phone: '+966500001108', days: WEEK });
+      const pause = await pauseTook(tx, b);
+      await cancelUnused(tx, b);
+      await tx`select public.course_pause_restore(${pause}, now())`;
+      expect(await stateOf(tx, b)).toMatchObject({ open: 0, cancelled: 8 });
     });
   });
 });

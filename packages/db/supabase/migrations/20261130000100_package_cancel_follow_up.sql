@@ -9,6 +9,9 @@
 -- What: cancel_unused_package is re-created (CREATE OR REPLACE) with the open-pause check repeated right
 -- after the rule locks (same 'has_lessons: subscription %', 23514) and with active and paused rules taken
 -- (a paused rule that reaches that point has no open pause: the check before it refused the rest).
+-- An open pause takes lessons by student, not by rule, so it can hold lessons of a rule it does not
+-- list (a rule booked after the pause was made, or one left 'paused'): the cancel drops those
+-- course_pause_lessons rows, otherwise a resume set them back to scheduled on the cancelled package.
 -- subscription_cancel_guard is untouched. New trigger subscriptions_currency_unpaid: changing currency of
 -- a package that has a payment raises 'package_not_unpaid' (P0001). payments_refuse_cancelled takes the
 -- package row FOR SHARE on insert, which conflicts with the row lock of the update, so the update waits
@@ -65,6 +68,10 @@ begin
               where rs.rule_id = any(v_rules) and rs.student_id <> s.student_id) then
     raise exception 'course_unattributed' using errcode = 'P0001';
   end if;
+  delete from public.course_pause_lessons pl
+   using public.course_pauses cp, public.lessons l, public.schedule_rules r
+   where pl.pause_id = cp.id and cp.student_id = s.student_id and cp.resumed_at is null
+     and l.id = pl.lesson_id and r.id = l.rule_id and r.subscription_id = v_sub;
 
   select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'status', l.status) order by l.id), '[]'::jsonb)
     into v_lessons
