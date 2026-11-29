@@ -20,7 +20,7 @@ import {
 } from '@/features/teaching/booking/wizard-fixture';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
-const C24 = { cycle: '24', locale } as const;
+const C12 = { cycle: '12', locale } as const;
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
@@ -38,7 +38,7 @@ const MISSED: MakeupCandidate = {
   duration_min: 45,
   teacher: { id: ABRAR.id, display_name_ar: 'أبرار' },
 };
-const PHOTO = { message_id: 'm-photo', created_at: '2026-10-02T10:00:00.000Z', mime: 'image/jpeg', caption: null, expired: false };
+const PHOTO = { message_id: 'a1111111-1111-4111-8111-111111111111', created_at: '2026-10-02T10:00:00.000Z', mime: 'image/jpeg', caption: null, expired: false };
 const RESULT = {
   rule_id: 'e7777777-7777-4777-8777-777777777771',
   student_ids: [STUDENT_ID],
@@ -98,7 +98,7 @@ describe('BookingWizard: makeup and trial for a registered student (R-SCH-10, R-
     fireEvent.click(screen.getByRole('button', { name: t.booking.invoice.fromChat }));
     expect(apiFetch).toHaveBeenCalledWith('/threads/%2B966501234567/media');
     const dialog = await screen.findByRole('dialog', { name: t.booking.invoice.chatTitle });
-    fireEvent.click(await within(dialog).findByRole('button', { name: mediaCardLabel(PHOTO, C24) }));
+    fireEvent.click(await within(dialog).findByRole('button', { name: mediaCardLabel(PHOTO, C12) }));
     next();
 
     expect(screen.getByText(t.booking.makeup.missedLabel, { selector: 'dt' })).toBeTruthy();
@@ -115,7 +115,7 @@ describe('BookingWizard: makeup and trial for a registered student (R-SCH-10, R-
       startsOn: '2026-10-04',
       kind: 'makeup',
       makeupOfLessonId: MISSED.lesson_id,
-      invoice: { source: 'whatsapp', messageId: 'm-photo' },
+      invoice: { source: 'whatsapp', messageId: 'a1111111-1111-4111-8111-111111111111' },
       meetingLink: null,
       clientRequestId: expect.any(String),
       startsAt: SLOT,

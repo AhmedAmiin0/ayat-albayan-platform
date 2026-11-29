@@ -1,5 +1,6 @@
 export * from './catalog';
 export * from './currency';
+export * from './money-text';
 export * from './offer-text';
 export * from './price/price';
 export * from './quote/quote';
@@ -7,4 +8,5 @@ export * from './quote/quote.schemas';
 export * from './quote/rounding.schemas';
 export * from './price-list';
 export * from './renewal';
+export * from './renewal-pricing.schemas';
 export * from './phone-country';

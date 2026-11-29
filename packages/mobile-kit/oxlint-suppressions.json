@@ -49,11 +49,6 @@
       "count": 1
     }
   },
-  "src/auth/sign-in.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 1
-    }
-  },
   "src/auth/sign-in.username.test.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -117,11 +112,6 @@
   },
   "src/lib/http/api.connectivity.test.ts": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/lib/http/api.test.ts": {
-    "typescript/no-confusing-void-expression": {
       "count": 1
     }
   },
@@ -195,11 +185,6 @@
   },
   "src/lib/query/query-keys.ts": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/notifications/use-notifications.ts": {
-    "ab/no-untyped-api-calls": {
       "count": 1
     }
   },
@@ -332,17 +317,6 @@
     }
   },
   "src/ui/feedback/StatusChip/StatusChip.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/ui/form/Field/Field.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 2
     }

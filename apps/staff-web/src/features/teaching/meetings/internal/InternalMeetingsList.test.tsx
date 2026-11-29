@@ -44,10 +44,10 @@ describe('InternalMeetingsList «الاجتماعات الداخلية»', () =>
     open([row()]);
     fireEvent.click(await screen.findByRole('button', { name: L.newLink }));
     await waitFor(() => expect((screen.getByLabelText<HTMLInputElement>(L.link)).value).toBe('https://app.example.test/m/new'));
-    expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/link');
+    expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/link', undefined);
     api.send.mockResolvedValueOnce(undefined);
     fireEvent.click(screen.getByRole('button', { name: L.end }));
-    await waitFor(() => expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/end'));
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/end', undefined));
   });
 
   it('a scheduled meeting shows its time on the viewer clock, the invitees, «يُفتح الدخول» and no enter before the window', async () => {
@@ -59,8 +59,8 @@ describe('InternalMeetingsList «الاجتماعات الداخلية»', () =>
       invitees_count: 3,
     });
     open([early]);
-    expect(await screen.findByText(new RegExp(`^${M.scheduledFor.replace('{when}', '.*15:00')}$`))).toBeTruthy();
-    expect(screen.getByText(new RegExp(`^${M.opensAt.replace('{when}', '.*14:45')}$`))).toBeTruthy();
+    expect(await screen.findByText(new RegExp(`^${M.scheduledFor.replace('{when}', '.*3:00 م')}$`))).toBeTruthy();
+    expect(screen.getByText(new RegExp(`^${M.opensAt.replace('{when}', '.*2:45 م')}$`))).toBeTruthy();
     expect(screen.getByText(M.inviteesCount.replace('{n}', '3'))).toBeTruthy();
     expect(screen.queryByRole('link', { name: M.enter })).toBeNull();
     expect(screen.getByRole('button', { name: M.reschedule })).toBeTruthy();

@@ -27,13 +27,13 @@ describe('StaffClassroomPage', () => {
     apiSend.mockResolvedValue(JOIN);
     const client = open();
     await waitFor(() => expect(client.connect).toHaveBeenCalledWith('wss://lk', 'staff'));
-    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-9/room/join');
+    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-9/room/join', undefined);
   });
 
   it('too early: «تُفتح الساعة …» and a retry that asks again', async () => {
     apiSend.mockRejectedValueOnce(new ApiError(403, { code: 'join_not_open_yet', opens_at: '2026-10-03T15:45:00.000Z' }));
     const client = open();
-    expect((await screen.findByRole('alert')).textContent).toMatch(/\d{2}:\d{2}/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/\d{1,2}:\d{2} [صم]/);
     apiSend.mockResolvedValue(JOIN);
     fireEvent.click(screen.getByRole('button', { name: t.classroom.retry }));
     await waitFor(() => expect(client.connect).toHaveBeenCalled());

@@ -2,7 +2,6 @@
 // is closed, a slow poll as the fallback). The database broadcasts ONE event per changed phone on a
 // private topic; a client never reads data from it, it only re-reads the same API routes sooner.
 
-import { z } from 'zod';
 import { THREAD_FULL_MS } from '../channels';
 
 /** The private Broadcast topic (realtime.messages policy: admin and sales with inbox.read). */
@@ -13,9 +12,10 @@ export const INBOX_LIVE_EVENT = 'thread_changed';
 /**
  * While the channel is SUBSCRIBED the open chat, the chats list and the badge still re-read this
  * often: a safety net for a socket that died quietly (mobile networks) while it still reads
- * SUBSCRIBED (60 s left a chat up to a minute late). Events re-read sooner.
+ * SUBSCRIBED, or a broadcast the server dropped. No slower than the offline poll, so a lost
+ * event never costs more than being offline. Events re-read sooner.
  */
-export const INBOX_FALLBACK_MS = 20_000;
+export const INBOX_FALLBACK_MS = 10_000;
 /** A burst of events becomes one fetch now and one at the end: an open chat once a second… */
 export const LIVE_CHAT_THROTTLE_MS = 1_000;
 /** …the chats list and the unread badge once every 3 s (GET /threads is the costliest read). */
@@ -62,18 +62,8 @@ export function catchUpPlan(key: LiveKey): LiveKey[] {
   return key === 'list' ? ['list', 'badge'] : [key];
 }
 
-/**
- * The unread badge (web nav, sales title, mobile tab) reads the chats list's own summary: GET
- * /threads (v_threads over thread_summaries, migration 20261106001100) filtered to unread, one row.
- */
-export const UNREAD_COUNT_PATH = '/threads?unread=true&page=1&pageSize=1';
 /** Its one cache key, under ['threads', 'nav-count']: a send, an open chat, an event refresh it. */
 export const UNREAD_COUNT_KEY = ['threads', 'nav-count', 'unread'] as const;
-
-const unreadPage = z.object({ total: z.number().int().min(0) });
-
-/** The badge's number from its GET answer (zod: a malformed answer throws, the query errors). */
-export const unreadTotal = (raw: unknown): number => unreadPage.parse(raw).total;
 
 /** A refresh interval: the slow fallback while realtime is up, else the caller's poll. */
 export function liveInterval(live: boolean, offline: number): number {

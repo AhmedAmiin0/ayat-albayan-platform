@@ -9,7 +9,7 @@ import type { InvoiceDraft } from '@/features/teaching/booking/draft/draft';
 import { InvoiceField } from '@/features/teaching/booking/invoice/InvoiceField/InvoiceField';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
-const C24 = { cycle: '24', locale } as const;
+const C12 = { cycle: '12', locale } as const;
 
 const apiSend = vi.hoisted(() => vi.fn());
 const apiFetch = vi.hoisted(() => vi.fn());
@@ -19,7 +19,7 @@ vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { storage: { from: (
 
 const PHONE = '+966501234567';
 const GOOD: InvoiceDraft = { source: 'upload', path: 'req-1/a.png', name: 'first.png', mime: 'image/png', preview: 'blob:first' };
-const PHOTO: ThreadMediaItem = { message_id: 'm-1', created_at: '2026-10-02T10:00:00.000Z', mime: 'image/jpeg', caption: null, expired: false };
+const PHOTO: ThreadMediaItem = { message_id: 'a1111111-1111-4111-8111-111111111111', created_at: '2026-10-02T10:00:00.000Z', mime: 'image/jpeg', caption: null, expired: false };
 const file = (type: string, name = 'inv.png') => new File([new Uint8Array(10)], name, { type });
 
 /** The field with its value held by a parent, as the wizard does; `seen` records every onChange. */
@@ -46,7 +46,7 @@ describe('InvoiceField: replacing and removing (R-PAY-03)', () => {
     URL.createObjectURL = vi.fn(() => 'blob:second');
     apiSend.mockResolvedValue({ bucket: 'invoices', path: 'req-1/b.png', token: 'tok', signed_url: 'https://x' });
     apiFetch.mockImplementation(async (path: string) =>
-      path.endsWith('/media') ? [PHOTO] : { url: 'https://signed/m-1', mime: 'image/jpeg', expires_at: '2026-10-03T10:00:00.000Z' },
+      path.endsWith('/media') ? [PHOTO] : { url: 'https://signed/photo', mime: 'image/jpeg', expires_at: '2026-10-03T10:00:00.000Z' },
     );
   });
   afterEach(() => {
@@ -90,7 +90,7 @@ describe('InvoiceField: replacing and removing (R-PAY-03)', () => {
     fireEvent.change(screen.getByLabelText(t.booking.invoice.upload), { target: { files: [file('image/png')] } });
     await screen.findByRole('alert');
     fireEvent.click(screen.getByRole('button', { name: t.booking.invoice.fromChat }));
-    fireEvent.click(await screen.findByRole('button', { name: mediaCardLabel(PHOTO, C24) }));
+    fireEvent.click(await screen.findByRole('button', { name: mediaCardLabel(PHOTO, C12) }));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(screen.getByText(t.booking.invoice.sourceWhatsapp)).toBeTruthy();
   });

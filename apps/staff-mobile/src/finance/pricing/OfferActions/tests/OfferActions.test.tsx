@@ -19,11 +19,11 @@ test('«أرسله على واتساب» opens wa.me with the site’s offer tex
   expect(url).toBe(`https://wa.me/?text=${encodeURIComponent(offerText(bulkSa, p))}`);
   const text = decodeURIComponent(url.split('?text=')[1] ?? '');
   expect(text.split('\n')).toEqual([
-    `${p.waIntro} ${p.packages.bulk.name} (${p.packages.bulk.sessions} - ${p.durations['45']} ${p.perCircle})`,
+    `${p.waIntro} ${p.packages.bulk.name} (${p.durations['45']} ${p.perCircle})`,
     `${p.studentsLabel}: 2`,
-    `${p.total}: 770 ${p.currencies.SAR}`,
+    `${p.total}: 770\u00A0${p.currencies.SAR}`,
     `${p.discountLabel}: 10%`,
-    `${p.afterDiscount}: 693 ${p.currencies.SAR}`,
+    `${p.afterDiscount}: 693\u00A0${p.currencies.SAR}`,
     p.trialNote,
   ]);
 });
@@ -33,7 +33,7 @@ test('«انسخ العرض للعميل» opens the share sheet (it has Copy) w
   await render(<OfferActions quote={starterUsd} stale={false} />);
   await fireEvent.press(screen.getByRole('button', { name: p.cta }));
   expect(share).toHaveBeenCalledWith({ message: offerText(starterUsd, p) });
-  expect(offerText(starterUsd, p)).toContain(`32 ${p.currencies.USD}`);
+  expect(offerText(starterUsd, p)).toContain(`32\u00A0${p.currencies.USD}`);
 });
 
 test('while the card still shows the previous choice nothing can be sent', async () => {
