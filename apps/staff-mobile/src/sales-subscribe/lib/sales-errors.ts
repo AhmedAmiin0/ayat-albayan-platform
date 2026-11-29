@@ -1,6 +1,7 @@
 import { ApiError, t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
 import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
+import { salesErrorBodySchema, type SalesErrorBody } from './sales-error-body.schemas';
 
 // The custom package price is below the admin's lowest amount.
 const messages: Record<string, string | undefined> = {
@@ -8,19 +9,20 @@ const messages: Record<string, string | undefined> = {
   discount_too_large: t.paymentLinks.error.discount_too_large,
 };
 
-function bodyOf(error: unknown): { code?: unknown; currency?: unknown; issues?: unknown } {
-  if (!(error instanceof ApiError)) return {};
-  const body = error.body;
-  return typeof body === 'object' && body !== null ? body : {};
+const NO_BODY: SalesErrorBody = { issues: [] };
+
+function bodyOf(error: unknown): SalesErrorBody {
+  return (
+    salesErrorBodySchema.safeParse(error instanceof ApiError ? error.body : null).data ?? NO_BODY
+  );
 }
 
 /** `{ code }`, else the first known zod issue of `validation_failed` (too_many_attachments…). */
-function codeOf(body: { code?: unknown; issues?: unknown }): string | undefined {
-  if (typeof body.code === 'string') return body.code;
-  const issues: unknown[] = Array.isArray(body.issues) ? body.issues : [];
-  return issues
-    .map((i) => (typeof i === 'object' && i !== null ? Reflect.get(i, 'message') : undefined))
-    .find((m): m is string => typeof m === 'string' && messages[m] !== undefined);
+function codeOf(body: SalesErrorBody): string | undefined {
+  return (
+    body.code ??
+    body.issues.map((i) => i?.message).find((m) => m !== undefined && messages[m] !== undefined)
+  );
 }
 
 /**
@@ -36,5 +38,5 @@ export function salesErrorText(error: unknown): string {
   const code = codeOf(body);
   const text = code === undefined ? undefined : messages[code];
   if (text === undefined) return t.salesMoney.error.generic;
-  return typeof currency === 'string' ? text.replace('{currency}', currency) : text;
+  return currency === undefined ? text : text.replace('{currency}', currency);
 }

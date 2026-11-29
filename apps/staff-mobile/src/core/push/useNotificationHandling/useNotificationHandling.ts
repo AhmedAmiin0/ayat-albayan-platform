@@ -9,6 +9,7 @@ import { refreshInbox, refreshLists } from '@/inbox/thread/hooks/inbox-sync';
 import { pushKind, pushPhone, routeIn, type PushTree } from '@/core/push/notification-route';
 import { refreshForPush } from '@/core/push/push-refresh';
 import { tapRouter } from '@/core/push/tap-route';
+import { tapResponseSchema } from './tap-response.schemas';
 
 /** An admin push in the foreground still shows: banner, notification list and sound. */
 export const FOREGROUND: Notifications.NotificationBehavior = {
@@ -76,8 +77,8 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
   useEffect(() => {
     const taps = tapRouter(nav);
     const open = (response: Notifications.NotificationResponse | null) => {
-      // Read defensively: the native module hands over plain JSON.
-      const href = routeIn(tree, response?.notification?.request?.content?.data, canRef.current);
+      const tap = tapResponseSchema.safeParse(response).data;
+      const href = routeIn(tree, tap?.notification.request.content.data, canRef.current);
       if (href) taps.open(href);
     };
     open(takeLastResponse()); // the tap that started the app, if any

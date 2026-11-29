@@ -43,7 +43,7 @@ export async function playRecording(
   source: RecordingSource,
   id: string,
 ): Promise<void> {
-  const list = await client.fetchQuery({ ...recordingsQuery(source), staleTime: 0 });
+  const list = await client.query({ ...recordingsQuery(source), staleTime: 0 });
   const url = list.find((r) => r.id === id)?.url;
   if (!url) throw new RecordingUnavailable();
   await Linking.openURL(url);

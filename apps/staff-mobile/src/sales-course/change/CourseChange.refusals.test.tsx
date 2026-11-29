@@ -9,6 +9,7 @@ import { renderWithQuery } from '@/test/query';
 import { isDisabled, press } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView } from '@/sales-course/testing/fixtures';
+import { z } from 'zod';
 import { changeApi, changeSundayToMonday, NOW, rowTime, runningCourse, timeLabel, TZ, windowed } from './change-test-setup';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;
@@ -81,7 +82,8 @@ test('a course booked ahead (a renewal) is changed from its own first week: the 
   expect(new URLSearchParams(read?.split('?')[1]).get('from')).toBe('2026-10-10T21:00:00.000Z'); // 11 Oct 00:00 Riyadh
   await changeSundayToMonday({ row: 0, monday: '2026-10-12' }); // Sunday 11 Oct → Monday 12 Oct 19:00
   const [check] = mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === `${CHANGE}/check`);
-  expect((check?.[2] as { startsOn: string }).startsOn >= ahead.startsOn).toBe(true);
+  const { startsOn } = z.object({ startsOn: z.string() }).parse(check?.[2]);
+  expect(startsOn >= ahead.startsOn).toBe(true);
 });
 
 const slotsFrom = () => {

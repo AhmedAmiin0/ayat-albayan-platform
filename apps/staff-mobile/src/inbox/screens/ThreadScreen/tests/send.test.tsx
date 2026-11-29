@@ -13,6 +13,7 @@ import {
 } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen/ThreadScreen';
 import { ticksLabel } from '@/inbox/shared/ticks.helpers';
+import { z } from 'zod';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
@@ -32,10 +33,16 @@ const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString(
 const openThread = detail([inbound], { thread: { ...thread, last_inbound_at: minutesAgo(5) } });
 const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
 
-interface Gate { open: boolean; reason: 'switch_off' | 'not_configured' | null; queued: number }
+interface Gate {
+  open: boolean;
+  reason: 'switch_off' | 'not_configured' | null;
+  queued: number;
+}
 
 async function open(gate: Gate = { open: true, reason: null, queued: 0 }) {
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/messages/gate' ? gate : openThread));
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path === '/messages/gate' ? gate : openThread,
+  );
   const client = createTestQueryClient();
   await renderWithQuery(<ThreadScreen />, client);
   await screen.findByText(inbound.body ?? '');
@@ -64,8 +71,13 @@ test('inside 24 h: free text shows at once as queued, then becomes the API row',
   expect(screen.getByLabelText(ticksLabel(t.enums.messageStatus.queued))).toBeTruthy();
   expect(box().props.value).toBe('');
 
-  const after = detail([inbound, message({ id: uid('srv'), body: 'أهلًا يا أم سلمى', status: 'sent' })]);
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/messages/gate' ? { open: true, reason: null, queued: 0 } : after));
+  const after = detail([
+    inbound,
+    message({ id: uid('srv'), body: 'أهلًا يا أم سلمى', status: 'sent' }),
+  ]);
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path === '/messages/gate' ? { open: true, reason: null, queued: 0 } : after,
+  );
   answer(sentText({ id: uid('srv'), body: 'أهلًا يا أم سلمى', status: 'sent' }));
   await waitFor(() => expect(cached(client).map((m) => m.id)).toEqual([inbound.id, uid('srv')]));
   expect(await screen.findByLabelText(ticksLabel(t.enums.messageStatus.sent))).toBeTruthy();
@@ -96,9 +108,8 @@ test('a refused text sent again keeps its clientRequestId; an edited one gets a 
   await fireEvent.changeText(box(), 'تمام كده');
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.send }));
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(3));
-  expect((mockApiSend.mock.calls[2]?.[2] as { clientRequestId: string }).clientRequestId).not.toBe(
-    ids[0],
-  );
+  const body = z.object({ clientRequestId: z.string() }).parse(mockApiSend.mock.calls[2]?.[2]);
+  expect(body.clientRequestId).not.toBe(ids[0]);
 });
 
 test('sending switched off: the box says messages wait in the queue', async () => {

@@ -373,11 +373,6 @@
       "count": 1
     }
   },
-  "src/calendar/overview/spans.ts": {
-    "max-depth": {
-      "count": 1
-    }
-  },
   "src/calendar/overview/tests/overview.test.ts": {
     "no-nested-ternary": {
       "count": 1
@@ -456,9 +451,6 @@
   "src/classroom/recordings/recordings-api.ts": {
     "stylistic/max-len": {
       "count": 2
-    },
-    "typescript/no-deprecated": {
-      "count": 1
     }
   },
   "src/classroom/sessions/AdminSessionsScreen/AdminSessionsScreen.tsx": {
@@ -566,9 +558,6 @@
   "src/core/push/useNotificationHandling/useNotificationHandling.ts": {
     "ab/module-boundaries": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 3
     }
   },
   "src/core/ui/connecting/bar-placement.test.tsx": {
@@ -906,14 +895,6 @@
       "count": 1
     }
   },
-  "src/inbox/composer/voice/use-voice-recorder.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/voice/use-voice.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -923,9 +904,6 @@
     },
     "stylistic/max-len": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 2
     }
   },
   "src/inbox/composer/voice/voice-machine.ts": {
@@ -1089,9 +1067,6 @@
   "src/inbox/messages/days/use-day-band.ts": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "typescript/unbound-method": {
-      "count": 5
     }
   },
   "src/inbox/messages/hooks/bubble-actions.ts": {
@@ -1172,14 +1147,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/messages/reactions/use-react.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    },
-    "typescript/no-unsafe-assignment": {
       "count": 1
     }
   },
@@ -1348,11 +1315,6 @@
       "count": 1
     }
   },
-  "src/inbox/screens/ThreadScreen/tests/send.test.tsx": {
-    "no-unsafe-optional-chaining": {
-      "count": 1
-    }
-  },
   "src/inbox/screens/privacy.helpers.ts": {
     "complexity": {
       "count": 1
@@ -1376,11 +1338,6 @@
   },
   "src/inbox/shared/format.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/shared/line-words.ts": {
-    "typescript/no-redundant-type-constituents": {
       "count": 1
     }
   },
@@ -1562,16 +1519,6 @@
       "count": 1
     }
   },
-  "src/inbox/thread/live/inbox-live.ts": {
-    "typescript/unbound-method": {
-      "count": 2
-    }
-  },
-  "src/inbox/thread/share/send-shared.test.ts": {
-    "no-unsafe-optional-chaining": {
-      "count": 1
-    }
-  },
   "src/inbox/threads-list/InboxHeaderActions.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -1588,9 +1535,6 @@
     },
     "no-nested-ternary": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 2
     }
   },
   "src/inbox/threads-list/ThreadRow.tsx": {
@@ -2134,17 +2078,6 @@
       "count": 2
     }
   },
-  "src/registration-check/lib/registration-check.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 3
-    },
-    "typescript/no-unsafe-return": {
-      "count": 1
-    }
-  },
   "src/registration-check/screens/LinkFamilyScreen/LinkFamilyScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -2175,11 +2108,6 @@
   },
   "src/registration-check/screens/entry.test.tsx": {
     "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/sales-course/change/CourseChange.refusals.test.tsx": {
-    "no-unsafe-optional-chaining": {
       "count": 1
     }
   },
@@ -2374,14 +2302,6 @@
   },
   "src/sales-subscribe/lib/family.test.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/lib/sales-errors.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "typescript/no-unsafe-return": {
       "count": 1
     }
   },
@@ -2670,9 +2590,6 @@
     },
     "stylistic/max-len": {
       "count": 3
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
     }
   },
   "src/student-file/components/JoinLinkCard.tsx": {

@@ -6,6 +6,7 @@ const QUARTER = 15 * 60_000;
 /** Bookable free gaps are at least 30 min (the web board's rule). */
 const MIN_GAP = 30 * 60_000;
 const ms = (iso: string) => Date.parse(iso);
+const later = (a: string, b: string) => (ms(b) > ms(a) ? b : a);
 
 export function clip(span: Span, from: number, to: number): Span | null {
   const a = Math.max(ms(span.starts_at), from);
@@ -23,9 +24,8 @@ export function joined(spans: readonly Span[]): Span[] {
   const out: Span[] = [];
   for (const s of [...spans].sort((a, b) => ms(a.starts_at) - ms(b.starts_at))) {
     const prev = out.at(-1);
-    if (prev && ms(s.starts_at) <= ms(prev.ends_at)) {
-      if (ms(s.ends_at) > ms(prev.ends_at)) prev.ends_at = s.ends_at;
-    } else out.push({ ...s });
+    if (prev && ms(s.starts_at) <= ms(prev.ends_at)) prev.ends_at = later(prev.ends_at, s.ends_at);
+    else out.push({ ...s });
   }
   return out;
 }

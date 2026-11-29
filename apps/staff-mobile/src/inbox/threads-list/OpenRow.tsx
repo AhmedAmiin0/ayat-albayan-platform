@@ -40,15 +40,19 @@ function Row({ p, voice }: { p: OpenRowProps; voice: Voice }) {
       <MicHold voice={ui}>
         <RoundAction mode="mic" />
       </MicHold>
-    ) : bar && ui ? (
-      <RoundAction mode="send" disabled={p.sending || state.kind === 'sending'} onSend={() => void ui.finish()} />
+    ) : bar ? (
+      <RoundAction
+        mode="send"
+        disabled={p.sending || state.kind === 'sending'}
+        onSend={() => void ui.finish()}
+      />
     ) : (
       <RoundAction mode="send" disabled={p.sending || empty} onSend={p.onSend} />
     );
   return (
     <ComposerBar
       above={ui ? <VoiceNoteLine note={ui.note} /> : null}
-      pill={bar && ui ? <RecordingBar voice={ui} /> : <PillContents {...p} />}
+      pill={bar ? <RecordingBar voice={ui} /> : <PillContents {...p} />}
       action={round}
     />
   );

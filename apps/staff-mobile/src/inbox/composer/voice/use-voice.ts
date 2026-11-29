@@ -81,7 +81,8 @@ export function useVoice({ phone, onError, busy }: VoiceInput) {
     await rec.stop();
     if (spoken) say(t.inbox.composer.voice.cancelled);
   };
-
+  /** Read after an await: a lift during it may have set the flag. */
+  const isAborted = () => aborted.current;
   /** The press (locked = a screen reader's tap): permission, then record. */
   const press = async (locked: boolean) => {
     if (now.current.kind !== 'idle' || busy) return;
@@ -97,10 +98,10 @@ export function useVoice({ phone, onError, busy }: VoiceInput) {
     }
     // Lifted while the recorder was getting ready (a tap), or the touch was taken, the app left or
     // a call started (keep): never a live recording that a later tap on the mic would send.
-    if (aborted.current || (!locked && !down.current)) {
+    if (isAborted() || (!locked && !down.current)) {
       await rec.stop();
       go({ type: 'reset' });
-      if (!aborted.current) setNote('hint');
+      if (!isAborted()) setNote('hint');
       return;
     }
     startedAt.current = Date.now();

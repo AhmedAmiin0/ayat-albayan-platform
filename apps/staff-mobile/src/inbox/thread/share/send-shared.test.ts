@@ -1,6 +1,7 @@
 import { sendChatFile } from '@/inbox/composer/send-file';
 import type { SharedFile } from './read-share';
 import { sendSharedFiles } from './send-shared';
+import { z } from 'zod';
 
 jest.mock('@/inbox/composer/send-file', () => ({
   ...jest.requireActual('@/inbox/composer/send-file'),
@@ -82,7 +83,11 @@ test('a tall photo is resized by its height; a small one is not resized', async 
 });
 
 test('a failure on file 2 still sends file 3; a retry passes the same ids', async () => {
-  const items = [item(1, 'application/pdf'), item(2, 'application/pdf'), item(3, 'application/pdf')];
+  const items = [
+    item(1, 'application/pdf'),
+    item(2, 'application/pdf'),
+    item(3, 'application/pdf'),
+  ];
   send
     .mockReset()
     .mockResolvedValueOnce({ id: 'a' } as never)
@@ -121,6 +126,7 @@ test('a PDF of unknown size is measured as a Blob, refused over the limit unread
   mockFetch(async () => ({ blob, arrayBuffer }));
   const pdf = { ...item(1, 'application/pdf'), size: null };
   const [result] = await sendSharedFiles({ phone: PHONE, items: [pdf], maxBytes: MAX }, jest.fn());
-  expect(result?.ok ? 'ok' : (result?.error as { code?: string }).code).toBe('file_too_large');
+  const refusal = z.object({ code: z.string().optional() });
+  expect(result?.ok ? 'ok' : refusal.parse(result?.error).code).toBe('file_too_large');
   expect(arrayBuffer).not.toHaveBeenCalled();
 });

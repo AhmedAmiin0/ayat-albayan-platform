@@ -18,6 +18,15 @@ interface Recorded {
   ms: number;
 }
 
+/** Null when recording is allowed; else whether the prompt was shown or only Settings can allow. */
+async function refusal(): Promise<'asked' | 'blocked' | null> {
+  const now = await getRecordingPermissionsAsync();
+  if (now.granted) return null;
+  if (!now.canAskAgain) return 'blocked';
+  const asked = await requestRecordingPermissionsAsync();
+  return asked.granted || asked.canAskAgain ? 'asked' : 'blocked';
+}
+
 /**
  * expo-audio's recorder for one chat's composer. The order matters on Android (AudioRecorder.kt):
  * the permission first, then prepare (it silently skips configuring without it), then canRecord,
@@ -34,12 +43,8 @@ export function useVoiceRecorder(onInterrupt: () => void) {
 
   const start = async (): Promise<StartResult> => {
     try {
-      const now = await getRecordingPermissionsAsync();
-      if (!now.granted) {
-        if (!now.canAskAgain) return 'blocked';
-        const asked = await requestRecordingPermissionsAsync();
-        return asked.granted || asked.canAskAgain ? 'asked' : 'blocked';
-      }
+      const refused = await refusal();
+      if (refused) return refused;
       // Pauses a voice note that is playing; a note started later stops this recording.
       claimPlayback(OWNER, () => interrupt.current());
       await recorder.prepareToRecordAsync();

@@ -50,7 +50,7 @@ export class FakeBackend {
   /** Receipt files that reached Storage (the supabase stub records them). */
   readonly uploads: { bucket: string; path: string }[] = [];
   private readonly handlers: [string, Handler][] = [];
-  private readonly failures = new Map<string, unknown[]>();
+  private readonly failures = new Map<string, Error[]>();
 
   on(route: string, handler: Handler): this {
     this.handlers.unshift([route, handler]);
@@ -69,7 +69,7 @@ export class FakeBackend {
   }
 
   /** The next `route` call rejects with `error` (then it behaves normally again). */
-  failOnce(route: string, error: unknown): this {
+  failOnce(route: string, error: Error): this {
     this.failures.set(route, [...(this.failures.get(route) ?? []), error]);
     return this;
   }

@@ -5,6 +5,7 @@ import type { RegistrationCheckBy, RegistrationCheckQuery } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, apiFetch, apiSend, t } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
+import { refusalBodySchema } from '@/core/lib/http/refusal-body.schemas';
 
 // The registration check (docs/16 row 23): is this family / child already a student?
 // GET /sales/registration-check by the guardian's phone (E.164) or a name / code. The checks the
@@ -31,24 +32,14 @@ const registration = registrationCheckCalls({ apiFetch, apiSend });
 const queryOf = (search: RegistrationCheckQuery) =>
   search.by === 'phone' ? { phone: search.phone } : { q: search.q };
 
-const known = (code: unknown): code is CheckErrorCode =>
-  typeof code === 'string' && Object.prototype.hasOwnProperty.call(t.registrationCheck.error, code);
+const known = (code: string | undefined): code is CheckErrorCode =>
+  code !== undefined && Object.prototype.hasOwnProperty.call(t.registrationCheck.error, code);
 
 /** The API's `{ code }` or a `validation_failed` issue in her words; anything else is generic. */
 export function checkErrorText(error: unknown): string {
-  const body =
-    error instanceof ApiError && typeof error.body === 'object' && error.body !== null
-      ? error.body
-      : {};
-  const code: unknown = Reflect.get(body, 'code');
-  const issues: unknown = Reflect.get(body, 'issues');
-  const issue = Array.isArray(issues)
-    ? issues
-        .map((i: unknown) =>
-          typeof i === 'object' && i !== null ? Reflect.get(i, 'message') : undefined,
-        )
-        .find(known)
-    : undefined;
+  const body = refusalBodySchema.safeParse(error instanceof ApiError ? error.body : null).data;
+  const code = body?.code;
+  const issue = body?.issues.map((i) => i?.message).find(known);
   const key = known(code) ? code : issue;
   return t.registrationCheck.error[key ?? 'generic'];
 }

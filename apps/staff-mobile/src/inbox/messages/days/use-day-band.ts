@@ -69,27 +69,27 @@ export function useDayBand(rows: readonly DayRow[], more: boolean) {
     };
     return {
       check,
-      viewable(tokens: readonly ViewToken<DayRow>[]): string | null {
+      viewable: (tokens: readonly ViewToken<DayRow>[]): string | null => {
         live.current.tokens = tokens;
         check();
         const top = topmost(tokens);
         return top ? dayLabel(top.created_at) : null;
       },
-      scroll({ nativeEvent: { contentOffset, layoutMeasurement } }: Scroll) {
+      scroll: ({ nativeEvent: { contentOffset, layoutMeasurement } }: Scroll) => {
         live.current.view = { offset: contentOffset.y, length: layoutMeasurement.height };
         check();
       },
       /** The list's own size (before any scroll, or the keyboard shrinking it at rest). */
-      layout({ height }: LayoutRectangle) {
+      layout: ({ height }: LayoutRectangle) => {
         live.current.view = { offset: live.current.view?.offset ?? 0, length: height };
         check();
       },
-      frame(key: string, frame: LayoutRectangle | null) {
+      frame: (key: string, frame: LayoutRectangle | null) => {
         if (frame) live.current.frames.set(key, { y: frame.y, height: frame.height });
         else live.current.frames.delete(key);
         check();
       },
-      chip({ height }: LayoutRectangle) {
+      chip: ({ height }: LayoutRectangle) => {
         live.current.chip = Math.max(0, height - 2 * CHIP_MARGIN);
         check();
       },

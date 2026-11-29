@@ -5,14 +5,16 @@ import {
   withReactions,
 } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { errorCode } from '@/core/lib/http/error-code';
 import { requestId } from '@/core/lib/http/request-id';
 import { threadKey, type ThreadCache } from '@/inbox/thread/hooks/thread-cache';
 
 /** Why a reaction did not go (the CRM line has no reaction call: 409 reaction_unsupported). */
 function reactionError(e: unknown): string {
-  const code = e instanceof ApiError && typeof e.body === 'object' && e.body !== null ? Reflect.get(e.body, 'code') : undefined;
-  return code === 'reaction_unsupported' ? t.inbox.reactions.unsupported : t.inbox.reactions.failed;
+  return errorCode(e) === 'reaction_unsupported'
+    ? t.inbox.reactions.unsupported
+    : t.inbox.reactions.failed;
 }
 
 const reactions = messageReactionCalls({ apiFetch, apiSend });

@@ -8,9 +8,12 @@ import { useEffect, useSyncExternalStore } from 'react';
  */
 export const inboxLive = createInboxLive({ chatOwnsBadge: true });
 
+const subscribeLive = (listener: () => void) => inboxLive.subscribe(listener);
+const isLive = () => inboxLive.isLive();
+
 /** Whether the realtime channel is SUBSCRIBED: the polls slow to INBOX_FALLBACK_MS while it is. */
 export function useInboxLive(): boolean {
-  return useSyncExternalStore(inboxLive.subscribe, inboxLive.isLive);
+  return useSyncExternalStore(subscribeLive, isLive);
 }
 
 /**

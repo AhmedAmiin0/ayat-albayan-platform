@@ -42,7 +42,7 @@ export function TrialSection({ trial, student }: { trial: readonly SalesTrialLes
           <StatusChip {...trialOutcomeStyle[l.outcome]} label={t.trialDate.outcome[l.outcome]} size="sm" />
         </View>
       ))}
-      {may && student ? (
+      {may ? (
         <Button
           variant="secondary"
           label={words.label}
