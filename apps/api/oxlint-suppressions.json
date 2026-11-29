@@ -1691,11 +1691,8 @@
     "typescript/consistent-type-definitions": {
       "count": 2
     },
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 6
+      "count": 4
     }
   },
   "src/modules/finance/subscriptions/list/subscription-row.ts": {
