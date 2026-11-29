@@ -1,6 +1,7 @@
 import { teacherCreateSchema, type TeacherCreate } from '@ab/shared';
 import type { Gender, Program, TeacherStatus } from '@ab/catalog';
 import type { TeacherMeetingMode } from '@ab/schedule';
+import { z } from 'zod';
 import { ApiError, t } from '@ab/web-kit';
 import type { Teacher } from '@ab/shared';
 
@@ -96,24 +97,45 @@ export function validateTeacher(form: TeacherForm): FormResult {
   };
 }
 
-const PHONE_ERRORS: Record<string, string | undefined> = t.common.phoneErrors;
+/** Message-specific texts win over field ones (a phone reason, a bad time zone). */
+const MESSAGE_TEXT: Readonly<Record<string, string | undefined>> = {
+  ...t.common.phoneErrors,
+  invalid_time_zone: t.common.invalidTimeZone,
+};
+
+const PATH_TEXT: Readonly<Record<string, string | undefined>> = {
+  programs: t.teachers.programsRequired,
+  meeting_link: t.teachers.invalidLink,
+  display_name_ar: t.common.required,
+  ...Object.fromEntries(NUMBER_KEYS.map((key) => [key, t.teachers.invalidNumber])),
+};
 
 export function issueMessage(issue: Issue): string {
-  const phone = PHONE_ERRORS[issue.message];
-  if (phone) return phone;
-  if (issue.message === 'invalid_time_zone') return t.common.invalidTimeZone;
-  if (issue.path === 'programs') return t.teachers.programsRequired;
-  if (issue.path === 'meeting_link') return t.teachers.invalidLink;
-  if (issue.path === 'display_name_ar') return t.common.required;
-  if (NUMBER_KEYS.some((k) => k === issue.path)) return t.teachers.invalidNumber;
-  return t.common.error;
+  return MESSAGE_TEXT[issue.message] || PATH_TEXT[issue.path] || t.common.error;
 }
+
+const firstIssueBody = z.object({
+  issues: z
+    .tuple([z.object({ path: z.string().catch(''), message: z.string().catch('') })])
+    .rest(z.unknown()),
+});
+
+/** The first validation issue of a 400 body, or null when the body has none. */
+function firstIssue(body: unknown): Issue | null {
+  const read = firstIssueBody.safeParse(body);
+  return read.success ? read.data.issues[0] : null;
+}
+
+const STATUS_TEXT: Readonly<Record<number, ((body: unknown) => string) | undefined>> = {
+  409: () => t.teachers.phoneTaken,
+  400: (body) => {
+    const issue = firstIssue(body);
+    return issue ? issueMessage(issue) : t.common.error;
+  },
+};
 
 /** API failure → Arabic message (409 = duplicate phone, 400 = first validation issue). */
 export function apiErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return t.common.error;
-  if (error.status === 409) return t.teachers.phoneTaken;
-  const body = error.body as { issues?: Issue[] } | null;
-  const first = body?.issues?.[0];
-  return error.status === 400 && first ? issueMessage(first) : t.common.error;
+  return STATUS_TEXT[error.status]?.(error.body) ?? t.common.error;
 }

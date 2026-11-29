@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { apiErrorMessage, emptyTeacherForm, toTeacherForm, validateTeacher } from './teacher-form';
+import {
+  apiErrorMessage,
+  emptyTeacherForm,
+  issueMessage,
+  toTeacherForm,
+  validateTeacher,
+} from './teacher-form';
 import type { Teacher } from '@ab/shared';
 import { teacherFixture } from '@ab/shared/testing';
 
@@ -80,5 +86,22 @@ describe('teacher form (R-TCH-01)', () => {
     );
     expect(apiErrorMessage(new ApiError(500))).toBe(t.common.error);
     expect(apiErrorMessage(new Error('network'))).toBe(t.common.error);
+  });
+
+  it('issueMessage: message texts win, then the field, else the generic line', () => {
+    expect(issueMessage({ path: 'tz', message: 'invalid_time_zone' })).toBe(t.common.invalidTimeZone);
+    expect(issueMessage({ path: 'programs', message: 'x' })).toBe(t.teachers.programsRequired);
+    expect(issueMessage({ path: 'meeting_link', message: 'x' })).toBe(t.teachers.invalidLink);
+    expect(issueMessage({ path: 'display_name_ar', message: 'x' })).toBe(t.common.required);
+    expect(issueMessage({ path: 'max_students', message: 'x' })).toBe(t.teachers.invalidNumber);
+    expect(issueMessage({ path: 'other', message: 'x' })).toBe(t.common.error);
+  });
+
+  it('apiErrorMessage: a 400 without a readable first issue is the generic line', () => {
+    expect(apiErrorMessage(new ApiError(400, { issues: [] }))).toBe(t.common.error);
+    expect(apiErrorMessage(new ApiError(400, null))).toBe(t.common.error);
+    expect(apiErrorMessage(new ApiError(400, { issues: [{ path: 'programs' }] }))).toBe(
+      t.teachers.programsRequired,
+    );
   });
 });

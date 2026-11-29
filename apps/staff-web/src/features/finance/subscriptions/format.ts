@@ -1,4 +1,5 @@
 import { counted } from '@ab/core';
+import { z } from 'zod';
 import {
   livePackages,
   packageProgress,
@@ -64,16 +65,30 @@ export function unpaidFlagged(current: SubscriptionView | null, remaining: numbe
 
 type ErrorTable = Readonly<Record<string, string>>;
 
+const optionalText = z.string().optional().catch(undefined);
+
+const errorBody = z.object({
+  code: optionalText,
+  issues: z
+    .tuple([z.object({ message: optionalText })])
+    .rest(z.unknown())
+    .optional()
+    .catch(undefined),
+  currency: optionalText,
+});
+
+const withCurrency = (text: string, currency: string | undefined): string =>
+  currency === undefined ? text : text.replace('{currency}', currency);
+
 /**
  * An API failure as Arabic: the domain `code`, else the first zod issue (paid_at_future,
  * receipt_type…), looked up in the feature's `error` table; anything else is the generic line.
  */
 export function apiErrorText(e: unknown, table: ErrorTable): string {
-  if (!(e instanceof ApiError) || typeof e.body !== 'object' || e.body === null)
-    return t.common.error;
-  const body = e.body as { code?: unknown; issues?: { message?: unknown }[]; currency?: unknown };
-  const key = typeof body.code === 'string' ? body.code : body.issues?.[0]?.message;
-  const text = typeof key === 'string' ? table[key] : undefined;
-  if (!text) return t.common.error;
-  return typeof body.currency === 'string' ? text.replace('{currency}', body.currency) : text;
+  const read = errorBody.safeParse(e instanceof ApiError ? e.body : null);
+  if (!read.success) return t.common.error;
+  const { code, issues, currency } = read.data;
+  const key = code ?? issues?.[0].message;
+  const text = key === undefined ? undefined : table[key];
+  return text ? withCurrency(text, currency) : t.common.error;
 }
