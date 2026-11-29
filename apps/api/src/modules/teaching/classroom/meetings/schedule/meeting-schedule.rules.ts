@@ -5,6 +5,7 @@ import {
   scheduleProblem,
 } from '@ab/schedule';
 import { BadRequestException } from '@nestjs/common';
+import type { InvitePolicy } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.policy';
 import type { StoredInvitee } from '@/modules/teaching/classroom/meetings/invites/meeting-invitees.repo';
 
 // R-MEET-01: a scheduled meeting starts in the future, at most 90 days ahead, and lasts 15..240
@@ -31,6 +32,10 @@ export function scheduleTimes(
     plannedEndAt: plannedEnd(startsAt, v.durationMin ?? DEFAULT_MEETING_DURATION),
   };
 }
+
+/** The planned-time columns a reschedule writes: both of them, or none. */
+export const timesPatch = (t: ScheduleTimes | null) =>
+  t?.startsAt && t.plannedEndAt ? { starts_at: t.startsAt, planned_end_at: t.plannedEndAt } : {};
 
 const changesTimes = (patch: { startsAt?: string | undefined; durationMin?: number | undefined }) =>
   patch.startsAt !== undefined || patch.durationMin !== undefined;
@@ -66,3 +71,13 @@ export function rescheduleTimes(
  */
 export const mayTell = (i: StoredInvitee, delivered: ReadonlySet<string>): boolean =>
   i.status === 'window_closed' || delivered.has(i.phone_e164 ?? '');
+
+/** A family the cancellation chat text goes to: mayTell, with a phone the caller may write to. */
+export function familyMayHear(
+  i: StoredInvitee,
+  delivered: ReadonlySet<string>,
+  policy: Pick<InvitePolicy, 'mayChat'>,
+): boolean {
+  const phone = i.phone_e164 ?? '';
+  return mayTell(i, delivered) && phone !== '' && policy.mayChat(phone);
+}
