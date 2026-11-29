@@ -1,5 +1,6 @@
 import { act } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
+import type { ApiRequest } from '@ab/client-core';
 import type { FakeBackend } from '@/test/fake-backend';
 
 // Resume flows (a chat must update after a push): AppState is
@@ -32,14 +33,17 @@ export async function backgroundThenActive(): Promise<void> {
   await switchTo('active');
 }
 
+const isRead = (sent: ApiRequest): boolean => (sent.method ?? 'GET') === 'GET';
+
 /** Matching GETs hang (no answer, no error) while held; `release` answers new ones again. */
 export function stallReads(backend: FakeBackend, match: (url: string) => boolean) {
-  const real = backend.fetch;
+  const real = backend.request;
   let held = true;
   const stalled: string[] = [];
-  backend.fetch = (url: string) => {
-    if (!held || !match(url)) return real(url);
-    stalled.push(url);
+  backend.request = (sent: ApiRequest) => {
+    const stalls = held && isRead(sent) && match(sent.path);
+    if (!stalls) return real(sent);
+    stalled.push(sent.path);
     return new Promise<never>(() => undefined);
   };
   return {
@@ -55,8 +59,10 @@ export const isListRead = (url: string): boolean =>
   url.startsWith('/threads?') && url.includes('pageSize=25');
 
 /** A chat's own read (GET /threads/:phone, any page). */
-export const isThreadRead = (phone: string) => (url: string): boolean =>
-  url.startsWith(`/threads/${encodeURIComponent(phone)}`);
+export const isThreadRead =
+  (phone: string) =>
+  (url: string): boolean =>
+    url.startsWith(`/threads/${encodeURIComponent(phone)}`);
 
 /** A push about this chat as it arrives with the app in the foreground (refreshInbox runs). */
 export const pushArrives = (phone: string) => ({
