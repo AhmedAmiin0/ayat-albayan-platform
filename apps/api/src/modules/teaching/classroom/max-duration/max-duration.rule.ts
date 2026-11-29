@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   targetOfRoom,
   type RoomTarget,
@@ -63,16 +64,17 @@ function createdAtOf(room: Record<string, unknown>): Date | null {
   return s === null ? null : new Date(s * 1000);
 }
 
+const listRoomsSchema = z.object({ rooms: z.array(z.unknown()) });
+/** Loose: createdAtOf reads the creation time keys as LiveKit sent them. */
+const liveRoomSchema = z.object({ name: z.string() }).loose();
+
 /** The rooms of a ListRooms answer (anything malformed is left out). */
 export function liveRooms(answer: Record<string, unknown>): LiveRoom[] {
-  const rooms = Array.isArray(answer.rooms) ? (answer.rooms as unknown[]) : [];
-  const out: LiveRoom[] = [];
-  for (const r of rooms) {
-    if (!r || typeof r !== 'object') continue;
-    const room = r as Record<string, unknown>;
-    if (typeof room.name === 'string') out.push({ name: room.name, createdAt: createdAtOf(room) });
-  }
-  return out;
+  const rooms = listRoomsSchema.safeParse(answer).data?.rooms ?? [];
+  return rooms.flatMap((r) => {
+    const room = liveRoomSchema.safeParse(r).data;
+    return room ? [{ name: room.name, createdAt: createdAtOf(room) }] : [];
+  });
 }
 
 /** Only the rooms the API named; a room it cannot attribute is never touched. */
