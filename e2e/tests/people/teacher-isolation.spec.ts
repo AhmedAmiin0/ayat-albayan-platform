@@ -21,6 +21,12 @@ async function call(page: Page, req: Call): Promise<{ status: number; json: unkn
   return { status: res.status(), json: await res.json().catch(() => null) };
 }
 
+/** The other teacher's ids and phone never show in a scoped list. */
+function expectNoneOf(h: HibaSeed, list: { text: string; path: string }): void {
+  for (const secret of [h.studentId, h.lessonId, h.reportId, h.phone])
+    expect(list.text, list.path).not.toContain(secret);
+}
+
 /** Everything of the other teacher that a teacher request must answer 403 to. */
 function refused(h: HibaSeed): Call[] {
   const phone = encodeURIComponent(h.phone);
@@ -78,9 +84,7 @@ test.describe('teacher isolation (R-NFR-02, rule 9)', () => {
       for (const path of lists) {
         const { status, json } = await call(teacher, { method: 'GET', path });
         expect(status, path).toBe(200);
-        const text = JSON.stringify(json);
-        for (const secret of [hiba.studentId, hiba.lessonId, hiba.reportId, hiba.phone])
-          expect(text, path).not.toContain(secret);
+        expectNoneOf(hiba, { text: JSON.stringify(json), path });
       }
       // The same month holds both teachers' approved rows: she gets hers only.
       const payouts = await call(teacher, { method: 'GET', path: `/teachers/me/payouts?month=${HIBA_MONTH.slice(0, 7)}` });
