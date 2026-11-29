@@ -1,6 +1,6 @@
-import { useRouter } from '@tanstack/react-router';
 import type { MouseEvent, ReactNode } from 'react';
 import { buttonVariants, cn } from '@ab/web-kit';
+import { useOptionalRouter } from '@/features/platform/router';
 
 export interface ReportLinkProps {
   href: string;
@@ -19,7 +19,7 @@ export function isPlainClick(e: Pick<MouseEvent, 'button' | 'metaKey' | 'ctrlKey
 /** A real anchor so lesson cards also render without a router in their unit tests. */
 export function ReportLink(props: ReportLinkProps) {
   const { href, children, size = 'sm', variant = 'secondary', className } = props;
-  const router = useRouter({ warn: false });
+  const router = useOptionalRouter();
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!router || !isPlainClick(e)) return;
     e.preventDefault();
