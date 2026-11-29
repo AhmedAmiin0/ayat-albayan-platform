@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { openFilters } from '@/test/open-filters';
-import { renderPage as renderHarness } from './SubscriptionsPage.harness';
+import { renderPage as renderHarness } from './SubscriptionsPage.testing';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
