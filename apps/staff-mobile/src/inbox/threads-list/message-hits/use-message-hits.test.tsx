@@ -21,7 +21,7 @@ const HIT = {
   display_name: null,
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => mockApi.reset());
 
 test('3 characters ask the API; the query carries meta.noPersist; a cursor means more', async () => {
   mockApi.onRead(() => ({ items: [HIT], next_cursor: 'c' }));
@@ -31,10 +31,12 @@ test('3 characters ask the API; the query carries meta.noPersist; a cursor means
   });
   await waitFor(() => expect(result.current.hits).toHaveLength(1));
   expect(result.current.more).toBe(true);
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: `/threads/search?q=${encodeURIComponent('درس')}`,
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: `/threads/search?q=${encodeURIComponent('درس')}`,
+    }),
+  );
   expect(client.getQueryCache().find({ queryKey: messageSearchKey('درس') })?.meta).toEqual({
     noPersist: true,
   });

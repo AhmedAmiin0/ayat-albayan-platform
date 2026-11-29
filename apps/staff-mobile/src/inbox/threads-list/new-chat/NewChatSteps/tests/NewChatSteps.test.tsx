@@ -54,7 +54,7 @@ test('a new number: its templates, the params, «أرسل» sends once and opens
   serve(EMPTY);
   mockApi.onWrite(() => ROW);
   await typeNumber();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: THREAD });
+  expect(mockApi.reads()).toContainEqual(expect.objectContaining({ method: 'GET', path: THREAD }));
   await fireEvent.press(await screen.findByText(t.templates.names.follow_up_slots));
   await fireEvent.changeText(
     screen.getByLabelText(t.inbox.composer.paramNames.student_name),

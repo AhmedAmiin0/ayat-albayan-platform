@@ -8,6 +8,7 @@ import { ThreadsList } from '@/inbox/threads-list/ThreadsList/ThreadsList';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
+mockApi.answer('GET', '/chat-lists', []);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
@@ -50,7 +51,9 @@ test('teacher mode: her threads with their unread count, no tags, rows open /tea
   expect(mockPush).toHaveBeenCalledWith('/teacher/chats/%2B966552147730');
   expect(screen.queryByText(t.inbox.kind.guardian)).toBeNull();
   expect(screen.getByLabelText(t.inbox.unread.two)).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/threads?page=1&pageSize=25' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/threads?page=1&pageSize=25' }),
+  );
 });
 
 test('admin mode: no tags either (owner 2026-11-06), the admin thread route', async () => {

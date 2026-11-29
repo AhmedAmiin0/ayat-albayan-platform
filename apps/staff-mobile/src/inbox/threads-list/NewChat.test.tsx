@@ -82,7 +82,9 @@ test('«محادثة جديدة»: a bad number is refused in words; a local Sau
   expect(mockApi.reads()).toHaveLength(0);
   await fireEvent.changeText(box, '0501234567');
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.newChat.next }));
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/threads/%2B966501234567' });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/threads/%2B966501234567' }),
+  );
   await waitFor(() => expect(router.push).toHaveBeenCalledWith('/inbox/thread/%2B966501234567'));
 });
 

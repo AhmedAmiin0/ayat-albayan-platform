@@ -8,6 +8,7 @@ import { threadKeys } from '@/core/lib/keys';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
+mockApi.answer('GET', '/chat-lists', []);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
