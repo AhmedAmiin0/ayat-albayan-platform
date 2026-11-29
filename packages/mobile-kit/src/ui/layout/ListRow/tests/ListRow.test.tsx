@@ -1,10 +1,10 @@
 import { studentStatusStyle } from '@ab/money';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { t } from '../../../lib/i18n/i18n';
-import { ListRow } from './ListRow';
-import { ltr } from '../../primitives/Ltr';
-import { StatusChip } from '../../feedback/StatusChip';
-import { InsetGroup } from '../../surface/Inset';
+import { t } from '../../../../lib/i18n/i18n';
+import { ListRow } from '../ListRow';
+import { ltr } from '../../../primitives/Ltr';
+import { StatusChip } from '../../../feedback/StatusChip';
+import { InsetGroup } from '../../../surface/Inset';
 
 test('title, isolated LTR code, subtitle and trailing chip', async () => {
   await render(
@@ -74,4 +74,15 @@ test('alone the row keeps its own fill and hairline; in an inset group the group
     </InsetGroup>,
   );
   expect(screen.getByRole('button')).not.toHaveStyle({ borderBottomWidth: 1 });
+});
+
+test('a second tap reaches the newest handler the row was given', async () => {
+  const first = jest.fn();
+  const second = jest.fn();
+  await render(<ListRow title="سلمى" onPress={first} />);
+  await fireEvent.press(screen.getByText('سلمى'));
+  await screen.rerender(<ListRow title="سلمى" onPress={second} />);
+  await fireEvent.press(screen.getByText('سلمى'));
+  expect(first).toHaveBeenCalledTimes(1);
+  expect(second).toHaveBeenCalledTimes(1);
 });

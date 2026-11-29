@@ -305,14 +305,6 @@
       "count": 1
     }
   },
-  "src/ui/layout/ListRow/ListRow.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
   "src/ui/motion/use-pulse.ts": {
     "stylistic/max-len": {
       "count": 1
