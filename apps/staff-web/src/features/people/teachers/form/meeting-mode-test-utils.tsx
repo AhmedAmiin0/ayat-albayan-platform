@@ -18,7 +18,7 @@ function Harness({ start, teacher }: { start: Partial<TeacherForm>; teacher: Tea
 }
 
 export interface ShowOptions {
-  /** settings.meeting_link_auto; 'pending' = GET /settings/public never answers, 'error' = it fails. */
+  /** settings.meeting_link_auto; 'pending': /settings/public never answers; 'error': it fails. */
   auto?: boolean | 'pending' | 'error';
   /** lesson_join_link's row status; null = the list has no such row; 'error' = the list fails. */
   status?: TemplateStatus | null | 'error';
@@ -30,7 +30,8 @@ export interface ShowOptions {
 const fail = () => Promise.reject(new Error('403'));
 
 function answer(path: string, o: Required<ShowOptions>): Promise<unknown> {
-  if (path === '/settings/public') return o.auto === 'pending' ? new Promise(() => undefined) : fail();
+  if (path === '/settings/public')
+    return o.auto === 'pending' ? new Promise(() => undefined) : fail();
   if (path === '/messaging/templates') {
     if (o.status === 'error') return fail();
     const row = (status: TemplateStatus) => aTemplateView({ key: 'lesson_join_link', status });
