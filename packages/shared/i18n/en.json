@@ -9313,7 +9313,8 @@
         "other": "{n} lessons booked"
       },
       "clashes": "Some new lessons clash with other lessons; check them in the schedule"
-    }
+    },
+    "allUpcoming": "All upcoming lessons ({n})"
   },
   "coursePause": {
     "action": "Pause",

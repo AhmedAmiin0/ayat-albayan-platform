@@ -100,4 +100,13 @@ describe('CourseCardPanel', () => {
     expect(await screen.findByRole('button', { name: t.courseActions.stop.action })).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.courseActions.teacher.action })).toBeNull();
   });
+
+  it('a failed card read offers a retry, not an empty card (UX-R2-30)', async () => {
+    apiFetch.mockImplementation(async (at: unknown) =>
+      String(at).endsWith('/course-card') ? Promise.reject(new Error('offline')) : [],
+    );
+    renderWithClient(<CourseCardPanel studentId="s1" />);
+    expect(await screen.findByRole('button', { name: t.common.retry }, { timeout: 3000 })).toBeTruthy();
+    expect(screen.getByText(t.common.loadFailed)).toBeTruthy();
+  });
 });
