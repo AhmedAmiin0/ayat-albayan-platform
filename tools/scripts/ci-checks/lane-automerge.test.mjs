@@ -39,6 +39,14 @@ test('lane-automerge: only PR ci runs, the label on a same-repo PR, or the sched
   assert.equal(job.steps[0].with['persist-credentials'], false);
 });
 
+test('lane-automerge: the ci run it dispatches on an updated branch starts the next decision', () => {
+  // Without it the merge waits for the 30-minute schedule: a dispatched run is no pull_request run.
+  assert.match(job.if, /github\.event\.workflow_run\.event == 'workflow_dispatch'/);
+  assert.match(job.if, /github\.event\.workflow_run\.head_branch != 'develop'/);
+  assert.match(job.if, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/);
+  assert.deepEqual(lane.on.workflow_run, { workflows: ['ci'], types: ['completed'] });
+});
+
 test('lane-automerge: re-checks, squashes on the checked head and dispatches ci on develop', () => {
   assert.match(script, new RegExp(`--label ${LABEL}`));
   assert.match(script, /node tools\/scripts\/automerge\/cli\.ts "\$2"/);
