@@ -1083,17 +1083,6 @@
       "count": 1
     }
   },
-  "src/inbox/saved-replies/quick-list/ReplySheetFrame.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/inbox/saved-replies/quick-list/SlashSuggestions.tsx": {
     "no-nested-ternary": {
       "count": 2
@@ -1610,14 +1599,6 @@
   "src/ops/notif-rules/components/EssentialOffSheet.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/ops/notif-rules/hooks/use-catalogue-toggles.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/ops/notif-rules/hooks/use-catalogue.ts": {
@@ -2631,11 +2612,6 @@
   "src/users/create/LinkPicker.tsx": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/users/edit/UserEditFields.tsx": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/users/edit/UserEditor.tsx": {
