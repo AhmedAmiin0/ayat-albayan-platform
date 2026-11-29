@@ -31,7 +31,8 @@ describe('«التكاملات» page', () => {
     renderWithClient(<IntegrationsPage tab="live" onTab={vi.fn()} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(s.title);
     expect(await screen.findByRole('button', { name: s.saveValues })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: t.googleSync.title })).toBeNull();
+    expect(screen.queryByRole('tablist', { name: t.googleSync.tabs.label })).toBeNull();
+    expect(screen.queryByText(t.googleSync.intro)).toBeNull();
   });
 
   it('only the services that are not messaging; WhatsApp, Kapso and the guards are on «التواصل» › «الحماية»', async () => {
