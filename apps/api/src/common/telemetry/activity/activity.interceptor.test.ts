@@ -12,10 +12,14 @@ const ADMIN = { id: 'a0000000-0000-4000-8000-000000000001', email: null, role: '
 @Controller('expenses')
 class ExpensesController {
   @Post()
-  create(): void {}
+  create(): Promise<void> {
+    return Promise.resolve();
+  }
   @Delete(':id')
   @HttpCode(204)
-  remove(): void {}
+  remove(): Promise<void> {
+    return Promise.resolve();
+  }
 }
 
 type Handler = 'create' | 'remove';

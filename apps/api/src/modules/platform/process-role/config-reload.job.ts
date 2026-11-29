@@ -23,7 +23,9 @@ export class ConfigReloadJob implements OnApplicationBootstrap {
 
   constructor(private readonly refs: ModuleRef) {}
 
-  onApplicationBootstrap(): void {}
+  onApplicationBootstrap(): Promise<void> {
+    return Promise.resolve();
+  }
 
   /** The worker's kick (in an `api` process @BackgroundJob sends it to the worker). */
   reload(): Promise<void> {

@@ -16,7 +16,9 @@ const kickOf = (name: string, query: KickQuery = {}) => ({
 @BackgroundJob({ name: 'test-kick-route', kick: 'kick' })
 class KickedJob {
   kicked = 0;
-  onApplicationBootstrap(): void {}
+  onApplicationBootstrap(): Promise<void> {
+    return Promise.resolve();
+  }
   async kick(): Promise<void> {
     await Promise.resolve();
     this.kicked += 1;
