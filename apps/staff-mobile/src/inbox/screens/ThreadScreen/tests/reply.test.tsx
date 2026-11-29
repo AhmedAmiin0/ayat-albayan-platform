@@ -1,7 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { asked, menu, minutesAgo, openChat, ours, replyTo, strip } from './reply.testing';
+import { menu, openChat, replyTo, strip } from './reply.testing';
+import { asked, minutesAgo, ours } from './reply.data';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

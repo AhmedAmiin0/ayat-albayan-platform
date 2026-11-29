@@ -4,7 +4,8 @@ import { t } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
 import { confirmingQueryClient } from '@/test/query';
 import { mockCall } from '@ab/testing/mock-call';
-import { flowRead, NOW, openSheet } from './sales-lesson.fixtures';
+import { flowRead, openSheet } from './sales-lesson.fixtures';
+import { NOW } from './sales-lesson.data';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

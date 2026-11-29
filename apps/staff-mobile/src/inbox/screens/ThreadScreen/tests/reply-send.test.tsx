@@ -2,7 +2,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react-nativ
 import { ApiError, t } from '@ab/mobile-kit';
 import { sentText, uid } from '@/inbox/shared/thread-fixtures';
 import { mockCall } from '@ab/testing/mock-call';
-import { asked, box, forwarded, minutesAgo, openChat, replyTo, strip } from './reply.testing';
+import { box, openChat, replyTo, strip } from './reply.testing';
+import { asked, forwarded, minutesAgo } from './reply.data';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

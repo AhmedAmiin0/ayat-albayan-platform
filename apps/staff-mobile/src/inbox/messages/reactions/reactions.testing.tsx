@@ -7,21 +7,8 @@ import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvid
 import { ChatNotice } from '@/inbox/thread/components/ChatNotice';
 import { threadKey, type ThreadCache } from '@/inbox/thread/hooks/thread-cache';
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
-import { message, PHONE, thread } from '@/inbox/shared/thread-fixtures';
-
-export const ID = 'b1111111-1111-4111-8111-111111111111';
-export const PATH = `/threads/${encodeURIComponent(PHONE)}/messages/${ID}/reaction`;
-const now = new Date().toISOString();
-export const open = { ...thread, reactable: true, session_open: true, last_inbound_at: now };
-export const text = message({
-  id: ID,
-  lead_id: null,
-  direction: 'inbound',
-  status: 'delivered',
-  body: 'السلام عليكم',
-  replyable: true,
-  created_at: now,
-});
+import { PHONE } from '@/inbox/shared/thread-fixtures';
+import { ID, open } from './reactions.data';
 
 /** The bubble as the chat screen draws it: from the thread cache, so an optimistic change shows. */
 function Cached({ id }: { id: string }) {

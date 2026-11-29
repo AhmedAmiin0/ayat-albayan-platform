@@ -5,7 +5,8 @@ import { confirmingQueryClient } from '@/test/query';
 import { SAT_17 } from '@/teaching/reschedule/fixtures';
 import { teacher } from '@/sales/sales/testing/fixtures';
 import { mockCall } from '@ab/testing/mock-call';
-import { flowRead, MINE, NOW, openSheet } from './sales-lesson.fixtures';
+import { flowRead, openSheet } from './sales-lesson.fixtures';
+import { MINE, NOW } from './sales-lesson.data';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

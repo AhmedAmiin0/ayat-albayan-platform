@@ -5,7 +5,8 @@ import { fakeNow } from '@/test/fake-now';
 import { noConfirmQueryClient } from '@/test/query';
 import { teacher } from '@/sales/sales/testing/fixtures';
 import { mockCall } from '@ab/testing/mock-call';
-import { ENDED, HELD, LATER, NOW, openSheet } from './sales-lesson.fixtures';
+import { openSheet } from './sales-lesson.fixtures';
+import { ENDED, HELD, LATER, NOW } from './sales-lesson.data';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

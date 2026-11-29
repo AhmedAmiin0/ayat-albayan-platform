@@ -2,7 +2,8 @@ import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { emojiLabel } from './ReactionBar';
 import { mockCall } from '@ab/testing/mock-call';
-import { bar, chat, emojiOf, hold, ID, open, PATH, text } from './reactions.testing';
+import { bar, chat, emojiOf, hold } from './reactions.testing';
+import { ID, open, PATH, text } from './reactions.data';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

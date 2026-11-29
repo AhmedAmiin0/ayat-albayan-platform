@@ -3,7 +3,8 @@ import { t } from '@ab/mobile-kit';
 import { thread } from '@/inbox/shared/thread-fixtures';
 import { emojiLabel } from './ReactionBar';
 import { mockCall } from '@ab/testing/mock-call';
-import { bar, chat, emojiOf, hold, ID, PATH, text } from './reactions.testing';
+import { bar, chat, emojiOf, hold } from './reactions.testing';
+import { ID, PATH, text } from './reactions.data';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
