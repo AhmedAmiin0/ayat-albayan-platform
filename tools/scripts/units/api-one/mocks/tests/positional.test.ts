@@ -32,7 +32,9 @@ test('an arrow answer still becomes a request handler with the plain import', ()
   assert.match(out, /import \{ mockCall \} from '@ab\/testing\/mock-call';/);
 });
 
-test('an arrow that reads more than the pair passed stays', () => {
+test('an arrow reading more than the pair passed stays on its forwarded mock', () => {
   const text = BEFORE.replace('portalApi({ rows: [] })', '(path, init, extra) => init');
-  assert.equal(rewriteMocks('a.test.ts', text).found[0]?.result, 'left');
+  const out = rewriteMocks('a.test.ts', text);
+  assert.equal(out.found[0]?.reason, 'mocks: forwarded');
+  assert.match(out.text, /apiFetch\.mockImplementation\(\(path, init, extra\) => init\);/);
 });

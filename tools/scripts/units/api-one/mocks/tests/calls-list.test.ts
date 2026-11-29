@@ -41,10 +41,11 @@ test('a write mock call list keeps method, path and body at their places', () =>
   );
 });
 
-test('the mock object itself, not its call list, still leaves the file', () => {
+test('the mock object itself, not its call list, keeps the mock and forwards to it', () => {
   const out = rewriteMocks('a.test.ts', `${HEAD}const m = mockApiSend.mock;\n`);
   assert.deepEqual(
-    out.found.map((f) => f.result),
-    ['left'],
+    out.found.map((f) => f.reason),
+    ['mocks: forwarded'],
   );
+  assert.ok(out.text.endsWith('const m = mockApiSend.mock;\n'));
 });

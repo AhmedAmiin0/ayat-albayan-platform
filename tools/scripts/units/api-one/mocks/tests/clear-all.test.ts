@@ -15,7 +15,10 @@ test('clearAllMocks also forgets the requests mockCall saw', () => {
 });
 `;
   const out = rewriteMocks('a.test.tsx', text).text;
-  assert.match(out, /beforeEach\(\(\) => \{\n {2}jest\.clearAllMocks\(\);\n {2}mockApi\.clear\(\);\n\}\);/);
+  assert.match(
+    out,
+    /beforeEach\(\(\) => \{\n {2}jest\.clearAllMocks\(\);\n {2}mockApi\.clear\(\);\n\}\);/,
+  );
 });
 
 test('resetAllMocks as an arrow body also resets mockCall', () => {
@@ -23,7 +26,8 @@ test('resetAllMocks as an arrow body also resets mockCall', () => {
   assert.match(out, /afterEach\(\(\) => \{ vi\.resetAllMocks\(\); mockApi\.reset\(\); \}\);/);
 });
 
-test('a clearAllMocks used as a value keeps the file on the pair', () => {
-  const found = rewriteMocks('a.test.tsx', `${head}const x = [jest.clearAllMocks()];\n`).found;
-  assert.equal(found[0]?.result, 'left');
+test('a clearAllMocks used as a value keeps the mocks, and call() forwards to them', () => {
+  const out = rewriteMocks('a.test.tsx', `${head}const x = [jest.clearAllMocks()];\n`);
+  assert.equal(out.found[0]?.reason, 'mocks: forwarded');
+  assert.ok(out.text.endsWith('const x = [jest.clearAllMocks()];\n'));
 });

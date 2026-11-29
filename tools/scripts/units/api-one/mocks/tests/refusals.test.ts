@@ -19,16 +19,6 @@ const leftFor = (body: string, head = HEAD): string => {
   return out.found.map((f) => f.reason).join('');
 };
 
-test('a use with no mockCall twin leaves the file and names it', () => {
-  assert.match(
-    leftFor('const [m] = mockApiSend.mock.results[0];\n'),
-    /mockApiSend: mockApiSend\.mock\.results/,
-  );
-  assert.match(leftFor('mockApiSend.mockResolvedValueOnce(1);\n'), /mockResolvedValueOnce/);
-  assert.match(leftFor('jest.mocked(mockApiSend);\n'), /mockApiSend: jest\.mocked/);
-  assert.match(leftFor('mockApiSend.mockImplementation((...a) => a);\n'), /mockImplementation/);
-});
-
 test('a factory value that is not a forwarded mock leaves the file', () => {
   const head = `jest.mock('@ab/mobile-kit/lib/http/api', () => ({ apiFetch: respond }));\n`;
   assert.match(leftFor('', head), /forwards to no mock function/);
