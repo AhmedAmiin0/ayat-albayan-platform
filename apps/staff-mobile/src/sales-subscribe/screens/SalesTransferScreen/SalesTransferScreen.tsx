@@ -22,7 +22,7 @@ import { OpenPackagePicker } from '@/sales-subscribe/components/OpenPackagePicke
 import { TransferDone } from '@/sales-subscribe/components/TransferDone';
 import { TransferForm } from '@/sales-subscribe/components/TransferForm';
 
-type Params = { phone?: string; subscriptionId?: string };
+type Params = Partial<Record<'phone' | 'subscriptionId', string>>;
 
 /** Bank transfer for her owed package (R-ASST-04); a paid trial makes the student subscribed. */
 export function SalesTransferScreen() {

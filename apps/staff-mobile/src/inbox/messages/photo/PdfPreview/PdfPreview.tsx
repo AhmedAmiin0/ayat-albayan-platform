@@ -1,6 +1,6 @@
-import { type MessageView, pdfBubbleName, pdfMetaLine } from '@ab/shared';
+import { pdfBubbleName, pdfMetaLine } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import {
   t,
@@ -21,16 +21,7 @@ import { useSeen } from '@/inbox/messages/hooks/seen-rows';
 import { MediaNote, problemText } from '@/inbox/messages/photo/MediaNote';
 import { mediaProblem } from '@/inbox/messages/photo/media-problem';
 import { ThreadPdfViewer } from '@/inbox/messages/photo/ThreadPdfViewer';
-
-interface PdfPreviewProps {
-  message: MessageView;
-  phone: string;
-  kind: string;
-  /** The card takes the touch, so it also opens the bubble menu. */
-  onLongPress?: () => void;
-  /** Today's opener, for a 4xx only: a PDF with no preview (422), a bad request (400). */
-  fallback: ReactNode;
-}
+import type { PdfPreviewProps } from './PdfPreview.types';
 
 /** The card's width: page 1 fills it from its top (as WhatsApp). */
 const WIDTH = 240;
@@ -63,7 +54,10 @@ export function PdfPreview({ message: m, phone, kind, onLongPress, fallback }: P
   // Never the name twice («File / File»): «PDF» until page 1 tells the count and size.
   const meta = doc ? pdfMetaLine(doc, t.inbox.pdf) : t.inbox.pdf.type;
   const onError = () => {
-    if (resigned.has(m.id)) return setNoThumb(true);
+    if (resigned.has(m.id)) {
+      setNoThumb(true);
+      return;
+    }
     resigned.add(m.id);
     void client.invalidateQueries({ queryKey: query.queryKey, exact: true });
   };

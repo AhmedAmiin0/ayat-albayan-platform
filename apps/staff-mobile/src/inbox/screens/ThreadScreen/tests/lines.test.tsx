@@ -27,7 +27,7 @@ const minutesAgo = (n: number) => new Date(NOW.getTime() - n * 60_000).toISOStri
 const openWindow = { last_inbound_at: minutesAgo(5) };
 const closedWindow = { last_inbound_at: minutesAgo(25 * 60), session_open: false };
 
-type Setup = { messages: MessageView[]; thread?: Partial<ThreadView>; teacher?: boolean };
+interface Setup { messages: MessageView[]; thread?: Partial<ThreadView>; teacher?: boolean }
 
 async function render({ messages, thread: fields = {}, teacher = false }: Setup) {
   const body = detail(messages, { thread: { ...thread, ...fields } });

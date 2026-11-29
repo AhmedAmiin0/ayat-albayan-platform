@@ -40,8 +40,8 @@ test('pull to refresh asks the API again', async () => {
   mockApiFetch.mockResolvedValue([pending].map(answered));
   const { container } = await renderWithQuery(<TodayRoute />);
   await screen.findByText('يوسف أحمد');
-  const [scroll] = container.queryAll((node) => node.props['refreshControl'] !== undefined);
-  const control = scroll?.props['refreshControl'] as
+  const [scroll] = container.queryAll((node) => node.props.refreshControl !== undefined);
+  const control = scroll?.props.refreshControl as
     | { props: { onRefresh: () => void } }
     | undefined;
   if (!control) throw new Error('no pull-to-refresh on the list');

@@ -433,9 +433,6 @@
     }
   },
   "src/calendar/testing/flow-backend.ts": {
-    "typescript/dot-notation": {
-      "count": 9
-    },
     "typescript/restrict-template-expressions": {
       "count": 1
     }
@@ -953,9 +950,6 @@
     "stylistic/max-len": {
       "count": 1
     },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 2
     }
@@ -981,9 +975,6 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/consistent-type-definitions": {
       "count": 1
     },
     "typescript/no-floating-promises": {
@@ -1235,9 +1226,6 @@
     },
     "no-nested-ternary": {
       "count": 1
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
     }
   },
   "src/inbox/messages/photo/PhotoPreview.tsx": {
@@ -1419,11 +1407,6 @@
       "count": 2
     }
   },
-  "src/inbox/screens/ThreadScreen/tests/lines.test.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    }
-  },
   "src/inbox/screens/ThreadScreen/tests/read.test.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -1431,9 +1414,6 @@
   },
   "src/inbox/screens/ThreadScreen/tests/send.test.tsx": {
     "no-unsafe-optional-chaining": {
-      "count": 1
-    },
-    "typescript/consistent-type-definitions": {
       "count": 1
     }
   },
@@ -2373,9 +2353,6 @@
     },
     "complexity": {
       "count": 3
-    },
-    "typescript/consistent-type-definitions": {
-      "count": 1
     }
   },
   "src/sales-money/components/EarningsTermsCard.tsx": {
@@ -2555,9 +2532,6 @@
     },
     "stylistic/max-len": {
       "count": 3
-    },
-    "typescript/consistent-type-definitions": {
-      "count": 1
     }
   },
   "src/sales/app/screens/SalesMoreScreen/SalesMoreScreen.tsx": {
@@ -3219,9 +3193,6 @@
   "src/today/Today.offline.test.tsx": {
     "stylistic/max-len": {
       "count": 1
-    },
-    "typescript/dot-notation": {
-      "count": 2
     }
   },
   "src/today/components/CancelLesson.tsx": {

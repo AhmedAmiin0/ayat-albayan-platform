@@ -54,10 +54,9 @@ export function useVoice({ phone, onError, busy }: VoiceInput) {
   });
   const send = async (take: Take) => {
     if (now.current.kind === 'sending') return;
-    // Another send of this chat is under way: the recording waits in the bar, never lost.
-    if (busy) return go({ type: 'keep', take });
-    go({ type: 'send', take });
-    if ((now.current as VoiceState).kind !== 'sending') return; // cancelled or deleted meanwhile: never sent
+    // While another send of this chat is under way, the recording waits in the bar, never lost.
+    go({ type: busy ? 'keep' : 'send', take });
+    if ((now.current as VoiceState).kind !== 'sending') return; // kept, cancelled or deleted
     onError(null);
     try {
       await sender.sendTake(take);

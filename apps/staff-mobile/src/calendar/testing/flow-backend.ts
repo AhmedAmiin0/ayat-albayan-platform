@@ -55,19 +55,19 @@ export function calendarBackend() {
     .on('GET /settings', () => ({ ...SETTING_DEFAULTS, follow_up_hours: [2, 24, 72] }))
     .on('GET /lessons', ({ query }) =>
       state.lessons
-        .filter((l) => l.teacher.id === query['teacherId'] && within(l, query['from'], query['to']))
+        .filter((l) => l.teacher.id === query.teacherId && within(l, query.from, query.to))
         .map(answered),
     )
     .on('GET /lessons/overview', ({ query }) =>
       answeredOverview({
-        from: query['from'] ?? '',
-        to: query['to'] ?? '',
+        from: query.from ?? '',
+        to: query.to ?? '',
         teachers: TEACHERS,
-        lessons: state.lessons.filter((l) => within(l, query['from'], query['to'])),
+        lessons: state.lessons.filter((l) => within(l, query.from, query.to)),
       }),
     )
     .on('GET /lessons/day', ({ query }) =>
-      state.lessons.filter((l) => riyadhDate(l.starts_at) === query['date']).map(answered),
+      state.lessons.filter((l) => riyadhDate(l.starts_at) === query.date).map(answered),
     )
     .on('GET /booking/slots', () => state.slots)
     .on('POST /lessons/:id/reschedule', ({ params, body }) => {
@@ -77,7 +77,7 @@ export function calendarBackend() {
         newRule?: { startsOn: string; startTimeLocal: string };
       };
       const startsAt = move.startsAt ?? `${move.newRule?.startsOn}T14:00:00.000Z`;
-      const asked = params['id'];
+      const asked = params.id;
       const old = state.lessons.find((l) => answered(l).id === asked);
       if (!old) throw new Error('no such lesson');
       const moved: LessonView = {

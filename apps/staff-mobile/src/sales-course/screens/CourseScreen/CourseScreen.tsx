@@ -22,7 +22,7 @@ import { CurrentCourse } from '@/sales-course/change/CurrentCourse';
 import { CourseWizard } from '@/sales-course/components/CourseWizard';
 import { useCourseView, type CourseViewState } from '@/sales-course/hooks/use-course-view';
 
-type Params = { studentId?: string; phone?: string; subscriptionId?: string };
+type Params = Partial<Record<'studentId' | 'phone' | 'subscriptionId', string>>;
 
 /** R-ASST-01: a blocked student shows why; an existing course offers the change flow instead. */
 export function CourseScreen() {

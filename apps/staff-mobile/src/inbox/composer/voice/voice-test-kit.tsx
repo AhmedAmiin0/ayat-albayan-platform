@@ -36,7 +36,7 @@ export const rec: FakeRecorder = {
     isRecording: rec.isRecording,
   })),
 };
-type Perm = { granted: boolean; canAskAgain: boolean };
+interface Perm { granted: boolean; canAskAgain: boolean }
 export const perms: { now: Perm; asked: Perm } = {
   now: { granted: true, canAskAgain: true },
   asked: { granted: true, canAskAgain: true },
