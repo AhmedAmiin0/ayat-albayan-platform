@@ -268,11 +268,6 @@
       "count": 1
     }
   },
-  "src/features/finance/subscriptions/cancel/CancelPackageDialog.tsx": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1032,22 +1027,6 @@
       "count": 1
     }
   },
-  "src/features/people/account/sections/AvatarSection.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/features/people/account/sections/PhoneSection.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/features/people/account/use-picked-file.ts": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -1060,12 +1039,6 @@
   },
   "src/features/people/assistants/commissions/CommissionLedger.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1105,11 +1078,6 @@
   },
   "src/features/people/assistants/students/BulkAssign.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/people/assistants/students/FilterBar.tsx": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -1403,11 +1371,6 @@
   "src/features/platform/google-sync/google-format.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    }
-  },
-  "src/features/platform/google-sync/log/SyncLog.tsx": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/features/platform/google-sync/mapping/TeacherRow.tsx": {

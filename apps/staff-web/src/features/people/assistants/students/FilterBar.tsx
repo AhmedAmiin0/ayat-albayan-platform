@@ -18,7 +18,8 @@ interface Props<S extends string> {
 const L = t.assistants.ledger;
 
 /** Assistant, month and status selects (native, rule 6) shared by the ledger and the statements. */
-export function FilterBar<S extends string>({ value, onChange, statuses, assistants, anyMonth, label }: Props<S>) {
+export function FilterBar<S extends string>(props: Props<S>) {
+  const { value, onChange, statuses, assistants, anyMonth, label } = props;
   const set = (patch: Partial<Filter<S>>) => onChange({ ...value, ...patch });
   const latest = currentMonth();
   return (

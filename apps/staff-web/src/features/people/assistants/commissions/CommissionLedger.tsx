@@ -1,15 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
 import { EmptyState, FormAlert, ListSkeleton, t } from '@ab/web-kit';
-import { sumByCurrency } from '@ab/core';
 import { ASSISTANT_COMMISSION_STATUSES } from '@ab/money';
-import { commissionsQuery, type AssistantCommissionView } from '@/features/people/assistants/api';
-import { commissionColumns } from './commission-columns';
 import { CurrencyList } from './CurrencyList';
-import { FilterBar, type Filter } from '@/features/people/assistants/students/FilterBar';
+import { FilterBar } from '@/features/people/assistants/students/FilterBar';
 import { VoidCommissionDialog } from './VoidCommissionDialog';
+import { useCommissionLedger } from './use-commission-ledger';
 import type { AssistantRow } from '@ab/client-core';
 
 interface Props {
@@ -19,21 +15,25 @@ interface Props {
   canWrite: boolean;
 }
 
-const STATUSES = ASSISTANT_COMMISSION_STATUSES.map((value) => ({ value, label: t.assistants.ledger.status[value] }));
+const STATUSES = ASSISTANT_COMMISSION_STATUSES.map((value) => ({
+  value,
+  label: t.assistants.ledger.status[value],
+}));
 
 /** Totals are per currency (R-ASST-02, R-ASST-05). */
 export function CommissionLedger({ assistants, assistantId = '', canWrite }: Props) {
-  const [filter, setFilter] = useState<Filter<'earned' | 'voided'>>({ assistantId, month: '', status: '' });
-  const list = useQuery(commissionsQuery({ ...filter, assistantId: assistantId || filter.assistantId }));
-  const [voiding, setVoiding] = useState<AssistantCommissionView | null>(null);
-  const columns = useMemo(() => commissionColumns({ canWrite, onVoid: setVoiding }), [canWrite]);
-  const rows = list.data ?? [];
-  // Voided commissions are history: the total counts what is still earned.
-  const totals = sumByCurrency(rows, (r) => r.status === 'earned');
-
+  const { filter, setFilter, list, voiding, setVoiding, columns, rows, totals } =
+    useCommissionLedger(assistantId, canWrite);
   return (
     <>
-      <FilterBar label={t.assistants.ledger.filters} value={filter} onChange={setFilter} statuses={STATUSES} assistants={assistantId ? undefined : assistants} anyMonth />
+      <FilterBar
+        label={t.assistants.ledger.filters}
+        value={filter}
+        onChange={setFilter}
+        statuses={STATUSES}
+        assistants={assistantId ? undefined : assistants}
+        anyMonth
+      />
       {list.isError && <FormAlert>{t.common.error}</FormAlert>}
       {list.isPending && <ListSkeleton />}
       {list.isSuccess && rows.length === 0 && (
@@ -43,7 +43,15 @@ export function CommissionLedger({ assistants, assistantId = '', canWrite }: Pro
       )}
       {rows.length > 0 && (
         <>
-          <DataTable fill stacked clientSort clientFilter columns={columns} data={rows} getRowId={(r) => r.id} />
+          <DataTable
+            fill
+            stacked
+            clientSort
+            clientFilter
+            columns={columns}
+            data={rows}
+            getRowId={(r) => r.id}
+          />
           <div className="mt-3 flex items-baseline justify-end gap-3 text-sm">
             <span className="text-ink-3">{t.assistants.ledger.total}</span>
             <CurrencyList totals={totals} />

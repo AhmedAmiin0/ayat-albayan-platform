@@ -1,10 +1,8 @@
 import { GOOGLE_SYNC_STATES, type GoogleStatusView } from '@ab/catalog';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, FormAlert, t } from '@ab/web-kit';
 import { BlockSkeleton, GoogleBlock, LoadError } from '@/features/platform/google-sync/GoogleBlock';
-import { googleItemsQuery, googleStatusQuery, reconcileGoogle } from '@/features/platform/google-sync/google-api';
-import { fill } from '@/features/platform/google-sync/google-format';
 import { SyncLogRow } from './SyncLogRow';
+import { useSyncLog } from './use-sync-log';
 
 const s = t.googleSync.log;
 
@@ -25,23 +23,20 @@ function Counts({ counts }: { counts: GoogleStatusView['counts'] }) {
   );
 }
 
-export function SyncLog({ status, onNote }: { status: GoogleStatusView; onNote: (message: string) => void }) {
-  const queryClient = useQueryClient();
-  const list = useQuery(googleItemsQuery);
-  const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: googleItemsQuery.queryKey }),
-      queryClient.invalidateQueries({ queryKey: googleStatusQuery.queryKey }),
-    ]);
-  const reconcile = useMutation({
-    mutationFn: reconcileGoogle,
-    onSuccess: async ({ queued }) => {
-      onNote(fill(s.reconciled, { n: queued }));
-      await refresh();
-    },
-  });
+interface SyncLogProps {
+  status: GoogleStatusView;
+  onNote: (message: string) => void;
+}
+
+export function SyncLog({ status, onNote }: SyncLogProps) {
+  const { list, refresh, reconcile } = useSyncLog(onNote);
   const now = (
-    <Button size="sm" variant="secondary" disabled={reconcile.isPending} onClick={() => reconcile.mutate()}>
+    <Button
+      size="sm"
+      variant="secondary"
+      disabled={reconcile.isPending}
+      onClick={() => reconcile.mutate()}
+    >
       {s.reconcile}
     </Button>
   );
@@ -53,12 +48,19 @@ export function SyncLog({ status, onNote }: { status: GoogleStatusView; onNote: 
       <Counts counts={status.counts} />
       {reconcile.isError && <FormAlert>{t.googleSync.common.saveError}</FormAlert>}
       {list.isPending && <BlockSkeleton rows={4} />}
-      {list.isError && <LoadError message={t.googleSync.loadError} onRetry={() => void list.refetch()} />}
+      {list.isError && (
+        <LoadError message={t.googleSync.loadError} onRetry={() => void list.refetch()} />
+      )}
       {list.data?.length === 0 && <p className="text-sm text-ink-3">{s.empty}</p>}
       {list.data && list.data.length > 0 && (
         <ul aria-label={s.title} className="grid divide-y divide-rule border-y border-rule">
           {list.data.map((item) => (
-            <SyncLogRow key={item.id} item={item} onRetried={() => onNote(s.retried)} onChanged={refresh} />
+            <SyncLogRow
+              key={item.id}
+              item={item}
+              onRetried={() => onNote(s.retried)}
+              onChanged={refresh}
+            />
           ))}
         </ul>
       )}

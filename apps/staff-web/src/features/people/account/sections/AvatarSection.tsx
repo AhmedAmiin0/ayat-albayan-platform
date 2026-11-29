@@ -1,13 +1,9 @@
-import { useState, type ChangeEvent } from 'react';
 import { Avatar, FormAlert, t } from '@ab/web-kit';
 import { AccountSection } from './AccountSection';
-import { removeAvatar, uploadAvatar } from '@/features/people/account/api';
 import { AvatarActions } from './AvatarActions';
-import { avatarFileProblem, avatarSeed } from '@/features/people/account/avatar-file';
-import { accountMessage } from '@/features/people/account/errors';
+import { avatarSeed } from '@/features/people/account/avatar-file';
 import type { SectionProps } from './section-props';
-import { useAccountSave } from '@/features/people/account/use-account-save';
-import { usePickedFile } from '@/features/people/account/use-picked-file';
+import { useAvatarSection } from './use-avatar-section';
 
 const A = t.account.avatar;
 
@@ -16,23 +12,7 @@ const A = t.account.avatar;
  * or remove the saved one. Without a photo the initials show. The saved photo's alt names the user.
  */
 export function AvatarSection({ profile, onDone }: SectionProps) {
-  const [picked, setPicked] = usePickedFile();
-  const [problem, setProblem] = useState<string | null>(null);
-  const upload = useAccountSave({ save: uploadAvatar, toast: t.account.toast.avatar, onDone, onSaved: () => setPicked(null) });
-  const remove = useAccountSave({ save: removeAvatar, toast: t.account.toast.avatarRemoved, onDone });
-  const pick = (e: ChangeEvent<HTMLInputElement>) => {
-    const chosen = e.target.files?.[0];
-    e.target.value = ''; // the same file can be picked again
-    if (!chosen) return;
-    const code = avatarFileProblem(chosen);
-    setProblem(code && accountMessage(code));
-    upload.setErrors({});
-    remove.setErrors({});
-    setPicked(code ? null : chosen);
-  };
-  const failed = { ...remove.errors, ...upload.errors };
-  const error = problem ?? failed.avatar ?? failed.form;
-  const pending = upload.pending ? 'upload' : remove.pending ? 'remove' : null;
+  const { picked, setPicked, upload, remove, pick, error, pending } = useAvatarSection(onDone);
   return (
     <AccountSection title={A.title}>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
