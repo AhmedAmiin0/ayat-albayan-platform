@@ -2,8 +2,11 @@ import type { GoogleFound, GoogleTeacherMapRow } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, FormAlert, t } from '@ab/web-kit';
-import { googleTeachersQuery, putTeacherCalendar } from '@/features/platform/google-sync/google-api';
-import { NO_CALENDAR as NONE } from '@/features/platform/google-sync/google-input';
+import {
+  googleTeachersQuery,
+  putTeacherCalendar,
+} from '@/features/platform/google-sync/google-api';
+import { initialCalendar, pickedCalendar } from '@/features/platform/google-sync/google-input';
 import { CalendarSelect, TeacherState } from './TeacherCalendarSelect';
 import { googleKeys } from '@/features/platform/keys';
 
@@ -15,7 +18,7 @@ interface Props {
 
 export function TeacherRow({ row, calendars, onNote }: Props) {
   const queryClient = useQueryClient();
-  const initial = row.confirmed_at ? (row.calendar_id ?? NONE) : (row.suggestion?.id ?? '');
+  const initial = initialCalendar(row);
   const [pick, setPick] = useState(initial);
   const save = useMutation({
     mutationFn: putTeacherCalendar,
@@ -39,13 +42,13 @@ export function TeacherRow({ row, calendars, onNote }: Props) {
         size="sm"
         variant="secondary"
         disabled={pick === '' || unchanged || save.isPending}
-        onClick={() =>
-          save.mutate({ teacherId: row.teacher_id, calendarId: pick === NONE ? null : pick })
-        }
+        onClick={() => save.mutate({ teacherId: row.teacher_id, calendarId: pickedCalendar(pick) })}
       >
         {t.googleSync.common.confirm}
       </Button>
-      {save.isError && <FormAlert className="sm:col-span-3">{t.googleSync.common.saveError}</FormAlert>}
+      {save.isError && (
+        <FormAlert className="sm:col-span-3">{t.googleSync.common.saveError}</FormAlert>
+      )}
     </li>
   );
 }

@@ -2,6 +2,7 @@ import type { GoogleFound, GoogleStatusView } from '@ab/catalog';
 import { Button, FormAlert, StatusChip, t, useClock, useViewerTz } from '@ab/web-kit';
 import { GoogleBlock } from '@/features/platform/google-sync/GoogleBlock';
 import { fill, formatAt } from '@/features/platform/google-sync/google-format';
+import { driveToConfirm } from './drive-confirm';
 import { useDriveActions } from './use-drive-actions';
 
 const s = t.googleSync.drive;
@@ -15,7 +16,9 @@ function FoundLine({ label, found }: { label: string; found: GoogleFound | null 
   return (
     <div className="grid gap-0.5">
       <dt className="text-xs font-semibold text-ink-2">{label}</dt>
-      <dd className="min-w-0 text-sm break-words">{found ? found.name : <span className="text-ink-3">{s.notFound}</span>}</dd>
+      <dd className="min-w-0 text-sm break-words">
+        {found ? found.name : <span className="text-ink-3">{s.notFound}</span>}
+      </dd>
     </div>
   );
 }
@@ -28,7 +31,9 @@ function ConfirmedDrive({ drive }: { drive: GoogleStatusView['drive'] }) {
     <div className="flex flex-wrap items-center gap-2">
       <StatusChip tone="ok" glyph="fill" label={t.googleSync.common.confirmed} />
       <span className="min-w-0 text-sm break-words">{drive.root_folder_name}</span>
-      <span className="text-xs text-ink-3">{fill(s.confirmed, { at: formatAt(drive.confirmed_at, clock) })}</span>
+      <span className="text-xs text-ink-3">
+        {fill(s.confirmed, { at: formatAt(drive.confirmed_at, clock) })}
+      </span>
     </div>
   );
 }
@@ -37,7 +42,9 @@ function DriveFound({ found }: { found: GoogleStatusView['discovery'] }) {
   const clock = { ...useClock(), tz: useViewerTz() };
   return (
     <>
-      <p className="text-xs text-ink-3">{found ? fill(s.discovered, { at: formatAt(found.at, clock) }) : s.never}</p>
+      <p className="text-xs text-ink-3">
+        {found ? fill(s.discovered, { at: formatAt(found.at, clock) }) : s.never}
+      </p>
       {found && (
         <dl className="grid gap-3 sm:grid-cols-2">
           <FoundLine label={s.rootFolder} found={found.root_folder} />
@@ -49,17 +56,21 @@ function DriveFound({ found }: { found: GoogleStatusView['discovery'] }) {
 }
 
 /** Shown while the found root differs from the confirmed one. */
-function ConfirmButton({ status, confirm }: { status: GoogleStatusView; confirm: ReturnType<typeof useDriveActions>['confirm'] }) {
-  const root = status.discovery?.root_folder ?? null;
-  const sheetId = status.discovery?.summary_sheet?.id ?? null;
-  if (!root || (status.drive.confirmed_at !== null && status.drive.root_folder_id === root.id))
-    return null;
+function ConfirmButton({
+  status,
+  confirm,
+}: {
+  status: GoogleStatusView;
+  confirm: ReturnType<typeof useDriveActions>['confirm'];
+}) {
+  const body = driveToConfirm(status);
+  if (!body) return null;
   return (
     <Button
       variant="secondary"
       className="justify-self-start"
       disabled={confirm.isPending}
-      onClick={() => confirm.mutate({ root_folder_id: root.id, summary_sheet_id: sheetId })}
+      onClick={() => confirm.mutate(body)}
     >
       {s.confirm}
     </Button>
@@ -70,7 +81,12 @@ function ConfirmButton({ status, confirm }: { status: GoogleStatusView; confirm:
 export function DriveCard({ status, onNote }: Props) {
   const { discover, confirm, failed } = useDriveActions(onNote);
   const search = (
-    <Button size="sm" variant="secondary" disabled={status.connection.status !== 'connected' || discover.isPending} onClick={() => discover.mutate()}>
+    <Button
+      size="sm"
+      variant="secondary"
+      disabled={status.connection.status !== 'connected' || discover.isPending}
+      onClick={() => discover.mutate()}
+    >
       {discover.isPending ? s.discovering : s.discover}
     </Button>
   );
