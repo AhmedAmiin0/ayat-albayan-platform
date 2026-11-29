@@ -27,7 +27,11 @@ function renderField(initial: InvoiceDraft | null) {
   const seen: (InvoiceDraft | null)[] = [];
   function Host() {
     const [value, setValue] = useState(initial);
-    return <InvoiceField value={value} requestId="req-1" chatPhone={PHONE} onChange={(v) => (seen.push(v), setValue(v))} />;
+    const onChange = (v: InvoiceDraft | null) => {
+      seen.push(v);
+      setValue(v);
+    };
+    return <InvoiceField value={value} requestId="req-1" chatPhone={PHONE} onChange={onChange} />;
   }
   render(
     <QueryClientProvider
