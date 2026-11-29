@@ -26,6 +26,9 @@ jobs:
     if: >-
       github.event_name == 'schedule'
       || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch'
+          && github.event.workflow_run.head_branch != 'develop'
+          && github.event.workflow_run.head_repository.full_name == github.repository)
       || (github.event_name == 'pull_request'
           && (github.event.label.name == 'auto-merge' || github.event.label.name == 'priority')
           && github.event.pull_request.head.repo.full_name == github.repository)
@@ -122,7 +125,9 @@ jobs:
             decide "$n" "$d"
             if [ "$action" = comment ]; then gh pr comment "$n" --repo "$REPO" --body-file "$d/comment.txt"; fi
             # A green priority PR behind develop: merge develop into it on the checked head. That push,
-            # made with the built-in token, starts no workflow, so ci is dispatched on the branch.
+            # made with the built-in token, starts no workflow we can rely on (GitHub holds the
+            # pull_request runs it does create for approval), so ci is dispatched on the branch; its
+            # completion starts this workflow again (job if) and its checks stand for the held runs.
             if [ "$action" = update ]; then
               gh api -X PUT "repos/$REPO/pulls/$n/update-branch" -f expected_head_sha="$sha" --silent \
                 && gh workflow run ci.yml --repo "$REPO" --ref "$(jq -r .headRefName "$d/pr.json")" \
