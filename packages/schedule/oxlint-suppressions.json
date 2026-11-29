@@ -1,9 +1,4 @@
 {
-  "src/classroom/internal-meetings.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/classroom/meetings.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -11,11 +6,6 @@
   },
   "src/classroom/moderation/moderation.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/classroom/student-recordings/student-recordings.ts": {
-    "typescript/no-deprecated": {
       "count": 1
     }
   },

@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/messaging/chat/ticks.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/messaging/lesson/meeting-link.ts": {
     "complexity": {
       "count": 1
@@ -75,20 +70,12 @@
       "count": 1
     }
   },
-  "src/messaging/templates/template-block/template-block.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/notifications/catalogue/catalogue-state/catalogue-state.ts": {
     "ab/no-shape-checks": {
       "count": 1
     },
     "complexity": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 2
+      "count": 1
     },
     "typescript/no-unnecessary-boolean-literal-compare": {
       "count": 2
@@ -106,11 +93,6 @@
   },
   "src/people/presence/presence-rules.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/people/schemas/student-filters.ts": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -191,14 +173,6 @@
   },
   "src/sales/start-date.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales/student/student-attendance.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
