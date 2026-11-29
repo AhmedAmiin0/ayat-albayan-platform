@@ -2,11 +2,9 @@ import { ChannelEditsController } from './channel.edits.controller';
 import { ChannelFilesController } from './channel.files.controller';
 import { ChannelPresenceController } from './channel.presence.controller';
 import { SalesChannelController } from './channel.sales.controller';
-import {
-  MonitorChannelController,
-  PortalChannelController,
-  TeacherChannelsController,
-} from './channel.threads.controller';
+import { TeacherChannelsController } from './channel.threads.controller';
+import { MonitorChannelController } from './channel.monitor.controller';
+import { PortalChannelController } from './channel.portal.controller';
 
 /**
  * Every controller of the student channel: participants (teacher, family, the seated assistant),
