@@ -1,0 +1,1 @@
+export { RegistryReset } from './RegistryReset';
