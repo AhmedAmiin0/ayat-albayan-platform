@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { BiometricGate, RootFrame, useTheme } from '@ab/mobile-kit';
+import { BiometricGate, RootFrame, UpdateBar, useTheme } from '@ab/mobile-kit';
 import { ObserveInteractiveMarker } from 'expo-observe';
 import { ROOM_CHAT_SCREEN, ROOM_SCREEN } from '@/root/room-screen';
 import { screenAnimation } from '@/root/screen-animation';
@@ -11,6 +11,7 @@ export function FamilyStack({ gate, boot }: FamilyStackProps) {
   const { signedIn, ready } = useFamilyStack({ gate, boot });
   return (
     <RootFrame ready={ready} fontsLoaded={boot.fontsLoaded}>
+      <UpdateBar />
       {ready ? <ObserveInteractiveMarker /> : null}
       <BiometricGate signedIn={signedIn}>
         <Stack

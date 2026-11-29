@@ -32,6 +32,9 @@ export const quotePaymentLink = (body: { studentId: string; pricing: Subscriptio
 
 export const createPaymentLink = (body: PaymentLinkCreate) => links.create(body);
 
+/** The card link of one existing unpaid package; no new package is made. */
+export const createPackageLink = (body: PaymentLinkCreate) => links.create(body);
+
 export const cancelPaymentLink = (id: string) => links.cancel(id);
 
 /** GET /pay/:token (public) as JSON: without the Accept header the API answers its HTML page. */

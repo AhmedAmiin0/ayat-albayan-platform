@@ -1,0 +1,1 @@
+export { StudentContact } from './StudentContact';

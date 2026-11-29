@@ -40,7 +40,10 @@ export class LinkCancel {
     });
     const same = row.stripe_session_id === link.stripe_session_id;
     if (row.subscription_id && same && (await this.closed(found)))
-      await this.packages.release(row.subscription_id, user.id);
+      await this.packages.release(
+        { subscriptionId: row.subscription_id, requestId: row.client_request_id },
+        user.id,
+      );
     return this.deps.views.one(row);
   }
 

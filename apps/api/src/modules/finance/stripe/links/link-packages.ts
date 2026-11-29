@@ -1,14 +1,22 @@
+import type { SubscriptionView } from '@ab/money';
 import { effectiveLinkStatus } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { SubscriptionCancel } from '@/modules/finance/subscriptions';
 import { statusOf } from './payment-links.mapper';
 import { PaymentLinksRepo } from './payment-links.repo';
 
+/** The link's package and the form id the link was made with. */
+interface Released {
+  subscriptionId: string;
+  requestId: string;
+}
+
 /**
  * The unpaid package of a link nobody will pay (cancelled, or expired) is cancelled with the
  * admin's rules (SubscriptionCancel: nothing paid, no lesson), so it is never owed and never makes
- * the student's next package read as a renewal (subscription_commission_kind orders by creation). A
- * failure is logged.
+ * the student's next package read as a renewal (subscription_commission_kind orders by creation).
+ * Only a package the link made (the same client_request_id): one that existed before the link
+ * stays. A failure is logged.
  */
 @Injectable()
 export class LinkPackages {
@@ -19,16 +27,24 @@ export class LinkPackages {
     private readonly cancels: SubscriptionCancel,
   ) {}
 
-  async release(subscriptionId: string, actorId: string): Promise<void> {
+  async release(link: Released, actorId: string): Promise<void> {
     try {
-      const before = await this.cancels.view(subscriptionId);
-      if (before.status !== 'cancelled' && before.paid === 0)
+      const made = await this.links.packageRequestId(link.subscriptionId);
+      if (made !== link.requestId) return;
+      const before = await this.cancels.view(link.subscriptionId);
+      if (await this.unused(before))
         await this.cancels.cancel(before, { actorId, reason: 'payment_link_unused' });
     } catch (e) {
       this.log.warn(
         `payment link package not cancelled: ${e instanceof Error ? e.message : String(e)}`,
       );
     }
+  }
+
+  /** Open, nothing paid and no lesson booked: booked lessons mean only a person cancels it. */
+  private async unused(before: SubscriptionView): Promise<boolean> {
+    if (before.status === 'cancelled' || before.paid !== 0) return false;
+    return (await this.cancels.check(before)).booked === 0;
   }
 
   /** Blocked when cancelled or partly paid, so the link is never paid twice. */
@@ -51,7 +67,10 @@ export class LinkPackages {
         !link.paid_payment_id &&
         !link.processing
       )
-        await this.release(link.subscription_id, actorId);
+        await this.release(
+          { subscriptionId: link.subscription_id, requestId: link.client_request_id },
+          actorId,
+        );
     }
   }
 }

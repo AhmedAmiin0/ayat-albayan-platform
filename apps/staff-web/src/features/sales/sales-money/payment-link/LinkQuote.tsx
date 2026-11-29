@@ -1,17 +1,20 @@
-import type { PaymentLinkQuoteView } from '@ab/shared';
 import { FormAlert, t } from '@ab/web-kit';
 import { fillText, moneySlots, paymentLinkErrorText } from '@/features/sales/payment-links';
 
 interface Props {
-  quote: PaymentLinkQuoteView | undefined;
+  /** The price the agreed amount starts from: the open package's own, or the calculator's. */
+  price: { reference: number; currency: string } | null;
+  /** The admin's lowest amount for that price; null = no cap. */
+  minAmount: number | null;
+  /** The currency a new package was converted to SAR from; null when none or an open package. */
+  converted: string | null;
   fetching: boolean;
   error: unknown;
   /** With a custom amount, the admin's lowest amount is shown too. */
   custom: boolean;
 }
 
-/** The calculator price is the reference the agreed amount starts from. */
-export function LinkQuote({ quote, fetching, error, custom }: Props) {
+export function LinkQuote({ price, minAmount, converted, fetching, error, custom }: Props) {
   if (error) return <FormAlert>{paymentLinkErrorText(error)}</FormAlert>;
   return (
     <figure
@@ -19,23 +22,17 @@ export function LinkQuote({ quote, fetching, error, custom }: Props) {
       aria-busy={fetching}
       className="grid gap-1 border-y border-rule py-3"
     >
-      {quote ? (
+      {price ? (
         <>
           <p className="text-sm font-semibold text-ink">
-            {fillText(
-              t.paymentLinks.referencePrice,
-              moneySlots(quote.quote.afterDiscount, quote.quote.currency),
-            )}
+            {fillText(t.paymentLinks.referencePrice, moneySlots(price.reference, price.currency))}
           </p>
-          {quote.converted_from !== null && (
+          {converted !== null && (
             <p className="text-xs text-ink-3">{t.paymentLinks.convertedNote}</p>
           )}
-          {custom && quote.min_amount !== null && (
+          {custom && minAmount !== null && (
             <p className="text-xs text-ink-3">
-              {fillText(
-                t.paymentLinks.minAmount,
-                moneySlots(quote.min_amount, quote.quote.currency),
-              )}
+              {fillText(t.paymentLinks.minAmount, moneySlots(minAmount, price.currency))}
             </p>
           )}
         </>

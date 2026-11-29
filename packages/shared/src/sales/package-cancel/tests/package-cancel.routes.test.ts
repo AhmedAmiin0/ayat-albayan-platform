@@ -26,11 +26,12 @@ describe('salesPackageCancelRoutes', () => {
   });
 
   it('answers the block or null, and the cancelled package without a price', () => {
-    expect(routes.check.response.parse({ subscriptionId: ID, block: null }).block).toBeNull();
+    const check = routes.check.response.parse({ subscriptionId: ID, block: null, lessons: 8 });
+    expect([check.block, check.lessons]).toEqual([null, 8]);
     expect(routes.check.response.safeParse({ subscriptionId: ID, block: 'other' }).success).toBe(
       false,
     );
-    const done = { id: ID, status: 'cancelled' };
+    const done = { id: ID, status: 'cancelled', cancelledLessons: 8 };
     expect(routes.cancel.response.parse(done)).toEqual(done);
   });
 });

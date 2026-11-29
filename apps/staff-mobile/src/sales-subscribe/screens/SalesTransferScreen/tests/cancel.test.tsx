@@ -23,14 +23,20 @@ beforeEach(() => mockApiSend.mockReset().mockResolvedValue({}));
 
 test('nothing paid: «إلغاء الباقة» → confirm → POST /sales/subscriptions/:id/cancel', async () => {
   const sub = openSub({ paid: 0 });
-  mockApiFetch.mockResolvedValue(familyOf(kid({ open: [sub] })));
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path.startsWith('/sales/packages/')
+      ? { subscriptionId: sub.id, block: null, lessons: 0 }
+      : familyOf(kid({ open: [sub] })),
+  );
   await renderWithQuery(<SalesTransferScreen />);
   await screen.findByText(t.subscriptions.cancel.action);
   await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.action }));
-  await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.confirm }));
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', `/sales/subscriptions/${sub.id}/cancel`, {}),
-  );
+  const url = `/sales/subscriptions/${sub.id}/cancel`;
+  await waitFor(async () => {
+    const confirm = screen.queryByRole('button', { name: t.subscriptions.cancel.confirm });
+    if (confirm) await fireEvent.press(confirm);
+    expect(mockApiSend).toHaveBeenCalledWith('POST', url, { lessons: 0 });
+  });
 });
 
 test('part paid: no cancel offered', async () => {

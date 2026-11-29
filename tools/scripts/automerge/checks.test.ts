@@ -21,7 +21,8 @@ test('a pending, failed or cancelled run blocks the merge', () => {
     [aRun('verify (web)', { conclusion: 'timed_out' }), /not green/],
     [aRun('verify (web)', { conclusion: 'action_required' }), /not green/],
   ];
-  for (const [run, reason] of cases) assert.match(verdict({ checks: [...base, run] }) ?? '', reason);
+  for (const [run, reason] of cases)
+    assert.match(verdict({ checks: [...base, run] }) ?? '', reason);
 });
 
 test('a commit status that is not success blocks the merge', () => {
@@ -65,4 +66,27 @@ test('the title check is left to the live title rule, whatever its runs say', ()
   assert.equal(verdict({ checks: [...base, failed] }), null);
   const running = aRun('pr title', { status: 'in_progress', conclusion: null });
   assert.equal(verdict({ checks: [...base, running] }), null);
+});
+
+test('a run still waiting for approval is superseded by the same check passing on the head', () => {
+  const waiting = [aRun('check', { conclusion: 'action_required' }), aRun('owned-keys')];
+  const pending = [aRun('owned-keys', { conclusion: 'action_required' }), aRun('owned-keys')];
+  assert.equal(verdict({ checks: [...base, ...pending] }), null);
+  assert.equal(verdict({ checks: [...base, ...waiting] }), null);
+});
+
+test('a run waiting for approval with no passing twin still blocks the merge', () => {
+  const alone = [aRun('claude-review', { conclusion: 'action_required' })];
+  assert.match(
+    verdict({ checks: [...base, ...alone] }) ?? '',
+    /not green: claude-review action_required/,
+  );
+});
+
+test('an approved run that then failed stays red even beside a waiting twin', () => {
+  const runs = [
+    aRun('claude-review', { conclusion: 'action_required' }),
+    aRun('claude-review', { conclusion: 'failure' }),
+  ];
+  assert.match(verdict({ checks: [...base, ...runs] }) ?? '', /claude-review failure/);
 });

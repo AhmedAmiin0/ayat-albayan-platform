@@ -5,6 +5,7 @@ import {
   useTheme,
   AppText,
   BackButton,
+  BuildInfo,
   ErrorState,
   Screen,
   ScreenHeader,
@@ -49,6 +50,7 @@ export function AccountScreen({ home }: AccountScreenProps) {
           <PhoneSection key={`phone-${data.id}`} profile={data} />
           <EmailSection key={`email-${data.id}`} profile={data} />
           <PasswordSection key={`password-${data.id}`} />
+          <BuildInfo />
         </KeyboardScroll>
       ) : profile.isError ? (
         <ErrorState message={t.account.loadError} onRetry={() => void profile.refetch()} />

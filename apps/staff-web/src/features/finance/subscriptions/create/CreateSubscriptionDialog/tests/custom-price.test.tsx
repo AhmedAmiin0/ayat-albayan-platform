@@ -8,14 +8,20 @@ import { RenewSubscriptionButton } from '@/features/finance/subscriptions/create
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  apiFetch,
+  apiSend,
+}));
 
 const C = t.subscriptions.customPrice;
 const QUOTE = WEEKLY.price_source;
 const STUDENT = { id: 'stu-1', name: 'سهيلة', code: 'AB-0183' };
 const boxName = C.label.replace('{currency}', 'ر.س');
 const posts = () =>
-  apiSend.mock.calls.filter((c) => c[1] === '/subscriptions').map((c) => c[2] as Record<string, unknown>);
+  apiSend.mock.calls
+    .filter((c) => c[1] === '/subscriptions')
+    .map((c) => c[2] as Record<string, unknown>);
 
 function answer() {
   const reply = (path: string) => (path === '/subscriptions/quote' ? QUOTE : WEEKLY);
@@ -43,7 +49,8 @@ function dialogOf(el: HTMLElement) {
   const dialog = within(el);
   return {
     dialog,
-    toggle: () => fireEvent.click(dialog.getByRole('button', { name: t.paymentLinks.customAmount })),
+    toggle: () =>
+      fireEvent.click(dialog.getByRole('button', { name: t.paymentLinks.customAmount })),
     save: () => fireEvent.click(dialog.getByRole('button', { name: t.common.save })),
     box: () => dialog.findByRole<HTMLInputElement>('textbox', { name: boxName }),
   };

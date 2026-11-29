@@ -1,4 +1,9 @@
-import type { QuoteResponse, SubscriptionPage, SubscriptionView } from '@ab/money';
+import type {
+  QuoteResponse,
+  SubscriptionCancelled,
+  SubscriptionPage,
+  SubscriptionView,
+} from '@ab/money';
 import { subscriptionRoutes as routes } from '@ab/shared';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
@@ -60,9 +65,13 @@ export class SubscriptionsController {
   async cancel(
     @RouteInput() { params, body }: RouteInputOf<typeof routes.cancel>,
     @CurrentUser() user: AuthUser,
-  ): Promise<SubscriptionView> {
+  ): Promise<SubscriptionCancelled> {
     const view = await this.cancels.view(params.id);
-    return this.cancels.cancel(view, { ...body, actorId: user.id });
+    const { subscription, cancelledLessons } = await this.cancels.cancel(view, {
+      ...body,
+      actorId: user.id,
+    });
+    return { ...subscription, cancelled_lessons: cancelledLessons };
   }
 
   @Route(routes.remove)

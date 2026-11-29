@@ -5,8 +5,9 @@ import { LinkQuote } from './LinkQuote';
 import { LINK_QUOTE } from './link.fixture';
 
 const show = (converted_from: string | null) => {
-  const quote = { ...LINK_QUOTE, converted_from };
-  return render(<LinkQuote quote={quote} fetching={false} error={null} custom={false} />);
+  const price = { reference: LINK_QUOTE.quote.afterDiscount, currency: 'SAR' };
+  const shown = { price, minAmount: null, converted: converted_from };
+  return render(<LinkQuote {...shown} fetching={false} error={null} custom={false} />);
 };
 
 describe('«رابط دفع»: the price shown before the link is made', () => {
