@@ -8,7 +8,7 @@ import { threadHref } from '@/inbox';
 import { useLinkForPackage, useLinkQuote } from '@/sales-subscribe/payment-link/link-api';
 import { linkErrorText } from '@/sales-subscribe/payment-link/link-text';
 import { useStripeOn } from '@/sales-subscribe/payment-link/use-stripe';
-import { payableOf, unpaidPackageOf, wantsLink } from './unpaid-package';
+import { payableOf, showsLink, unpaidPackageOf, wantsLink } from './unpaid-package';
 import type { PackagePayLinkProps } from './PackagePayLink.types';
 
 export function usePackagePayLink({ data, phone, mine }: PackagePayLinkProps) {
@@ -25,7 +25,7 @@ export function usePackagePayLink({ data, phone, mine }: PackagePayLinkProps) {
     if (open) create.mutate({ ...open, studentId: data.student.id }, { onSuccess: setLink });
   };
   return {
-    shown: wanted && open !== undefined,
+    shown: showsLink({ wanted, open, busy: create.isPending, link }),
     link,
     phone: phone ?? '',
     label: t.paymentLinks.forPackage,
