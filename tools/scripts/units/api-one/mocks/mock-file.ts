@@ -4,6 +4,7 @@ import { applyEdits } from '../../components/model/edits.ts';
 import { parseFile } from '../../components/model/source.ts';
 import type { FileResult } from '../source/source.types.ts';
 import { mockDeclarations, namesOf } from './declarations.ts';
+import { clearAllUses } from './clear-all.ts';
 import { bindingOf, kitMocks } from './kit-mock.ts';
 import { declaredHandlers, importEdit, objectEdit, statementEdits } from './mock-statements.ts';
 import type { Binding, Bound, Declared, Inline, KitMock, Plan, Use } from './mocks.types.ts';
@@ -62,9 +63,10 @@ const statementOf = (sf: ts.SourceFile, n: ts.Node): ts.Statement | undefined =>
 
 function planMocks(sf: ts.SourceFile, mocks: readonly KitMock[], first: ts.Statement): Plan {
   const g = gather(sf, mocks);
-  const uses = g.locals.flatMap((b) =>
-    usesOf(sf, b.local, g.skip).map((id) => useEdit(id, b.kind)),
-  );
+  const uses = [
+    ...g.locals.flatMap((b) => usesOf(sf, b.local, g.skip).map((id) => useEdit(id, b.kind))),
+    ...clearAllUses(sf),
+  ];
   const handlers = declaredHandlers(g.declared, g.locals);
   const lost = handlers.some((h) => h.handler === null) ? 'a handler it cannot move' : undefined;
   const refusal = refusalOf(sf, g) ?? refusedUse(uses) ?? lost;
