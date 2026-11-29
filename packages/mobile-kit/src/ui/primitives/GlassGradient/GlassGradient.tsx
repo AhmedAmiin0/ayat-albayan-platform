@@ -1,14 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import type { GlassStop } from '../../theme';
-
-interface GlassGradientProps {
-  /** Unique within its Svg root. */
-  id: string;
-  color: string;
-  stops: readonly GlassStop[];
-  radius?: number;
-}
+import type { GlassGradientProps } from './GlassGradient.types';
 
 /**
  * A top-to-bottom gradient of one colour filling its parent, drawn with react-native-svg (in the
@@ -17,7 +9,7 @@ interface GlassGradientProps {
  *
  * The Svg sits in a 0-inset absolute View: insets reach the parent's edges, but a "100%" size on an
  * absolute child is taken from the parent's content box, so an Svg of its own in a padded parent
- * (the tab capsule's 4pt) came out 8pt short and drew a second, off-centre capsule (2026-10-26).
+ * (the tab capsule's 4pt) came out 8pt short and drew a second, off-centre capsule.
  */
 export function GlassGradient({ id, color, stops, radius = 0 }: GlassGradientProps) {
   return (

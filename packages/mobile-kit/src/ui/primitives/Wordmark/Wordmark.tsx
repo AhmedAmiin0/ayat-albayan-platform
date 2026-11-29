@@ -1,20 +1,8 @@
 import { View } from 'react-native';
-import { type } from '../../theme';
-import { AppText } from './AppText';
-
-/** The Latin wordmark: large, tight tracking and leading (an Apple-style title); Arabic: never. */
-const TITLE = { fontSize: 30, lineHeight: 34, letterSpacing: -0.6 };
-const SUBTITLE = type.size.lg;
-
-interface WordmarkProps {
-  /** «Ayat Al-Bayan». */
-  title: string;
-  /** Arabic gets no letter spacing, which would break the joins. */
-  subtitle: string;
-  color: string;
-  /** Noto Sans Arabic is registered (the startup cover can come before it). */
-  fontsLoaded?: boolean;
-}
+import { type } from '../../../theme';
+import { AppText } from '../AppText';
+import { WORDMARK_SUBTITLE, WORDMARK_TITLE } from './wordmark.styles';
+import type { WordmarkProps } from './Wordmark.types';
 
 /**
  * The app's name as a lockup: the Latin wordmark in the platform's bold face (Noto Sans Arabic has
@@ -28,13 +16,15 @@ export function Wordmark({ title, subtitle, color, fontsLoaded = true }: Wordmar
       accessibilityLabel={`${title}، ${subtitle}`}
       style={{ alignItems: 'center' }}
     >
-      <AppText style={{ ...TITLE, fontWeight: '700', color, textAlign: 'center' }}>{title}</AppText>
+      <AppText style={{ ...WORDMARK_TITLE, fontWeight: '700', color, textAlign: 'center' }}>
+        {title}
+      </AppText>
       <AppText
         style={{
           marginTop: 2,
           fontFamily: fontsLoaded ? type.display : undefined,
-          fontSize: SUBTITLE,
-          lineHeight: type.lineHeight(SUBTITLE, true),
+          fontSize: WORDMARK_SUBTITLE,
+          lineHeight: type.lineHeight(WORDMARK_SUBTITLE, true),
           color,
           opacity: 0.86,
           textAlign: 'center',
