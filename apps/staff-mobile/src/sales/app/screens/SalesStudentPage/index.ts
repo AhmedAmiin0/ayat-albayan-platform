@@ -1,0 +1,1 @@
+export { SalesStudentPage } from './SalesStudentPage';

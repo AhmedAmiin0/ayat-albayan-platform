@@ -3,9 +3,11 @@ import type { PaymentLinkView } from '@ab/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
-import { useTreeBase } from '@/core/nav/tree-base';
-import { familyChatHref } from '@/sales/sales/lib/sales-href';
-import { linkErrorText, useLinkForPackage, useLinkQuote, useStripeOn } from '@/sales-subscribe';
+import { inTree, useTreeBase } from '@/core/nav/tree-base';
+import { threadHref } from '@/inbox';
+import { useLinkForPackage, useLinkQuote } from '@/sales-subscribe/payment-link/link-api';
+import { linkErrorText } from '@/sales-subscribe/payment-link/link-text';
+import { useStripeOn } from '@/sales-subscribe/payment-link/use-stripe';
 import { payableOf, unpaidPackageOf, wantsLink } from './unpaid-package';
 import type { PackagePayLinkProps } from './PackagePayLink.types';
 
@@ -32,6 +34,6 @@ export function usePackagePayLink({ data, phone, mine }: PackagePayLinkProps) {
     busy: create.isPending,
     error: create.isError ? linkErrorText(create.error) : null,
     press,
-    toChat: () => (phone ? router.push(familyChatHref(base, phone)) : undefined),
+    toChat: () => (phone ? router.push(inTree(base, threadHref(phone))) : undefined),
   };
 }

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { linkQuote, paymentLink } from '@/sales-subscribe/testing/link-fixtures';
-import { PackagePayLink } from '@/sales/sales/student/PackagePayLink';
+import { PackagePayLink } from '@/sales-subscribe/PackagePayLink';
 import { unpaidSub } from './fixtures';
 
 const mockFlag = { on: true };

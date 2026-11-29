@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Button, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/more';
-import { LinkCreated } from '@/sales-subscribe';
+import { LinkCreated } from '@/sales-subscribe/payment-link/LinkCreated';
 import type { PackagePayLinkProps } from './PackagePayLink.types';
 import { usePackagePayLink } from './use-package-pay-link';
 
