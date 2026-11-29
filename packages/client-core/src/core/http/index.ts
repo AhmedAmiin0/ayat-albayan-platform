@@ -6,17 +6,14 @@ export {
   parseResponse,
   sendParts,
   type ApiBlob,
-  type ApiClient,
   type ApiClientOptions,
   type ApiRequest,
   type ReadBound,
   type BlobClient,
   type Requester,
   type RequestMethod,
-  type SchemaInit,
   type SchemaRequest,
   type SendMethod,
-  type SendOptions,
 } from './api-client';
 export { callWith, routeUrl, type Call, type CallInput, type CallableRoute } from './call';
 export { CLIENT_HEADER } from './client-header';

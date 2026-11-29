@@ -13,7 +13,7 @@ const ignore = (): void => undefined;
 /**
  * The read deadline around a transport (web and mobile, docs/43 AU9): a read (GET) that has not
  * settled within the deadline, token included, rejects as no answer (`TypeError`) and calls
- * `onTimeout` once; the caller's signal (TanStack's) still cancels it. Writes pass through (apiSend
+ * `onTimeout` once; the caller's signal (TanStack's) still cancels it. Writes pass through (a write
  * has its own deadline).
  */
 export function withReadDeadline<T>(

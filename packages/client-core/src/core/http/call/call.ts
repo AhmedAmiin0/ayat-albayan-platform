@@ -1,14 +1,7 @@
 import { fillRoutePath, type RouteResult } from '@ab/core';
 import { z } from 'zod';
-import {
-  parseResponse,
-  type ApiClient,
-  type ApiRequest,
-  type Requester,
-  type SchemaRequest,
-} from '../api-client';
+import { parseResponse, type ApiRequest, type Requester, type SchemaRequest } from '../api-client';
 import { toQueryString } from '../query-string';
-import { askVia } from './ask';
 import type {
   AnyCallRequest,
   Ask,
@@ -63,8 +56,8 @@ async function askPath(ask: Ask, { schema = ANY_BODY, ...request }: ApiRequest):
  * each call takes one request object. The route form takes its path from the route and parses
  * the answer strictly with the route's own schema; the path form parses with `schema` when given.
  */
-export function callWith(api: ApiClient | Requester): Call {
-  const ask = askVia(api);
+export function callWith(api: Requester): Call {
+  const ask: Ask = (request) => api.request(request);
   function call<R extends CallableRoute>(request: CallRequest<R>): Promise<RouteResult<R>>;
   function call<S extends z.ZodType>(request: SchemaRequest<S>): Promise<z.output<S>>;
   function call<T = unknown>(request: ApiRequest): Promise<T>;
