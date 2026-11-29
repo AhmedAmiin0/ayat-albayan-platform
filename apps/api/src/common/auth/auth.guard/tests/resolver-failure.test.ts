@@ -1,10 +1,10 @@
 import type { ExecutionContext } from '@nestjs/common';
 import type { Reflector } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
-import { AuthGuard } from './auth.guard';
-import { PERMISSION, SIGNED_IN } from './decorators';
-import { AccountDisabledError, type PermissionResolver } from './permissions';
-import type { AuthUser } from './verify-token';
+import { AuthGuard } from '@/common/auth/auth.guard/auth.guard';
+import { PERMISSION, SIGNED_IN } from '@/common/auth/decorators';
+import { AccountDisabledError, type PermissionResolver } from '@/common/auth/permissions';
+import type { AuthUser } from '@/common/auth/verify-token';
 
 // The permission lookup is a DB read: when it fails, GET /auth/me (SignedIn) must still answer a
 // non-admin (no permissions), while an admin, and any permission-guarded route, fail loudly.

@@ -1,6 +1,6 @@
 import type { Permission } from '@ab/catalog';
 import { describe, expect, it, vi } from 'vitest';
-import { PERMISSION_TTL_MS, PermissionCache } from './permission.cache';
+import { PERMISSION_TTL_MS, PermissionCache } from '@/common/auth/permission.cache/permission.cache';
 
 const perms = (...p: Permission[]) => async () => p;
 
