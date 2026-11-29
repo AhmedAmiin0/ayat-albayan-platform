@@ -6,17 +6,18 @@ import { stubInbound, stubReset } from '../../support/core/wa-stub';
 // On a phone a form dialog fills the screen; from 640px it is a full-height inline-end panel.
 
 const PHONE = { width: 390, height: 844 } as const;
+const NO_BOX = { x: -1, y: -1, width: 0, height: 0 };
 
 
 async function expectFullScreen(dialog: Locator): Promise<void> {
   await expect(dialog).toBeVisible();
   await settled(dialog);
   // Polled: on a slow runner the entrance can still be starting when the box is first read.
-  await expect.poll(async () => (await dialog.boundingBox())?.y ?? -1).toBeLessThanOrEqual(1);
-  const box = await dialog.boundingBox();
-  expect(box?.x ?? -1).toBeLessThanOrEqual(1);
-  expect(box?.width ?? 0).toBeGreaterThanOrEqual(PHONE.width - 2);
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(PHONE.height - 2);
+  await expect.poll(async () => ((await dialog.boundingBox()) ?? NO_BOX).y).toBeLessThanOrEqual(1);
+  const box = (await dialog.boundingBox()) ?? NO_BOX;
+  expect(box.x).toBeLessThanOrEqual(1);
+  expect(box.width).toBeGreaterThanOrEqual(PHONE.width - 2);
+  expect(box.height).toBeGreaterThanOrEqual(PHONE.height - 2);
 }
 
 test.describe('forms on a phone open as full-screen sheets', () => {
@@ -30,18 +31,18 @@ test.describe('forms on a phone open as full-screen sheets', () => {
     await expectFullScreen(dialog);
     const save = dialog.getByRole('button', { name: ar.common.save });
     await expect(save).toBeInViewport({ ratio: 1 });
-    const saveBox = await save.boundingBox();
-    expect((saveBox?.y ?? 0) + (saveBox?.height ?? 0)).toBeGreaterThan(PHONE.height / 2);
+    const saveBox = (await save.boundingBox()) ?? { ...NO_BOX, y: 0 };
+    expect(saveBox.y + saveBox.height).toBeGreaterThan(PHONE.height / 2);
     await expect(dialog.getByRole('button', { name: ar.common.close })).toBeInViewport({ ratio: 1 });
 
     // From 640px the same dialog is an aside: full height, 520px wide, at the inline-end (left).
     await page.setViewportSize({ width: 1024, height: 768 });
     await settled(dialog);
-    const aside = await dialog.boundingBox();
-    expect(aside?.x ?? -1).toBeLessThanOrEqual(1);
-    expect(aside?.y ?? -1).toBeLessThanOrEqual(1);
-    expect(aside?.height ?? 0).toBeGreaterThanOrEqual(766);
-    expect(aside?.width ?? 0).toBeLessThanOrEqual(530);
+    const aside = (await dialog.boundingBox()) ?? NO_BOX;
+    expect(aside.x).toBeLessThanOrEqual(1);
+    expect(aside.y).toBeLessThanOrEqual(1);
+    expect(aside.height).toBeGreaterThanOrEqual(766);
+    expect(aside.width).toBeLessThanOrEqual(530);
     await expect(save).toBeInViewport({ ratio: 1 });
     await expect(dialog.getByRole('button', { name: ar.common.close })).toBeInViewport({ ratio: 1 });
   });

@@ -1,7 +1,7 @@
 import type { AssistantCommissionView } from '@ab/money';
 import { useState } from 'react';
 import { t, Button, ErrorLine, money } from '@ab/mobile-kit';
-import { MoneyCard } from '@/sales-money/components/MoneyCard';
+import { MoneyCard } from '@/sales-money';
 import { assistantsErrorText } from '@/assistants/api/errors';
 import { CommissionFacts } from './CommissionFacts';
 import { useVoidCommission } from '@/assistants/api/mutations';

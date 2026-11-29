@@ -32,6 +32,8 @@ export const runsJobs = (role: AppRole): boolean => role !== 'api';
 /** The public routes (everything but /health and the internal kick route) are served. */
 export const servesPublicHttp = (role: AppRole): boolean => role !== 'worker';
 
+const validHops = (hops: number): boolean => Number.isInteger(hops) && hops >= 0 && hops <= 5;
+
 /**
  * How many proxies in front of the API Fastify trusts for req.ip (X-Forwarded-For). 1 = the host
  * Caddy alone (one process, as before); 2 = the host Caddy and the staging load balancer
@@ -42,7 +44,7 @@ export function trustProxyHops(source: NodeJS.ProcessEnv = process.env): number 
   const raw = (source.TRUST_PROXY_HOPS ?? '').trim();
   if (raw === '') return 1;
   const hops = Number(raw);
-  if (!Number.isInteger(hops) || hops < 0 || hops > 5)
+  if (!validHops(hops))
     throw new Error(`TRUST_PROXY_HOPS must be 0..5 (got "${raw.slice(0, 20)}")`);
   return hops;
 }

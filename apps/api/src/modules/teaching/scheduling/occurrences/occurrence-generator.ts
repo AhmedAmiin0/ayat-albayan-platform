@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { horizonWindow, ruleOccurrences } from '@ab/schedule';
-import { LessonWriter, type GeneratedLesson } from './lesson-writer';
+import { LessonWriter, type GeneratedLesson } from './lesson-writer.repo';
 import { resolveMeetingLink } from '@/modules/teaching/scheduling/meeting-link';
 import { ruleStudents, type RuleWithLinks } from '@/modules/teaching/scheduling/schedule.repo';
 

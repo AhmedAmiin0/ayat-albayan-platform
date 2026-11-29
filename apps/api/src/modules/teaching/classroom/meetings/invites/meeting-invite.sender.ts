@@ -1,7 +1,7 @@
 import type { MeetingInviteChannel, MeetingInviteStatus } from '@ab/schedule';
 import { Injectable, Logger } from '@nestjs/common';
 import { PushService } from '@/common/push/push.service';
-import { pickSend, ThreadMessagesRepo, ThreadsRepo } from '@/modules/messaging/inbox';
+import { pickSend, refused, ThreadMessagesRepo, ThreadsRepo } from '@/modules/messaging/inbox';
 import { MessageSender } from '@/modules/messaging/whatsapp';
 import type { StoredInvitee } from './meeting-invitees.repo';
 import { whenText } from './meeting-invite.text';
@@ -89,7 +89,7 @@ export class MeetingInviteSender {
       now: s.now,
       windows: () => this.threads.numberWindows(s.phone),
     });
-    if ('code' in picked)
+    if (refused(picked))
       return { status: 'window_closed', channel: 'link', error_code: picked.code };
     await this.messages.enqueue({
       direction: 'outbound',

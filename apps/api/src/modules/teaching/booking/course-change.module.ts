@@ -8,7 +8,7 @@ import { CourseChangePlanner } from './course-change/course-change.planner';
 import { CourseChangeRepo } from './course-change/course-change.repo';
 import { CourseChange } from './course-change/course-change.service';
 import { CourseChangeViews } from './course-change/course-change.view';
-import { CourseChangeWriter } from './course-change/course-change.writer';
+import { CourseChangeWriter } from './course-change/course-change-writer.repo';
 import { CourseChangeDeps } from '@/modules/teaching/booking/course-change/course-change.deps';
 import { CourseChangeNotices } from './course-change/notices/course-change.notices';
 

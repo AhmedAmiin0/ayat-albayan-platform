@@ -2,7 +2,7 @@ import type { AssistantStatementView } from '@ab/money';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { t, ErrorLine } from '@ab/mobile-kit';
-import { statementMonth } from '@/sales-money/lib/money-text';
+import { statementMonth } from '@/sales-money';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 import { assistantsErrorText } from '@/assistants/api/errors';
 import { useStatementMove } from '@/assistants/api/mutations';

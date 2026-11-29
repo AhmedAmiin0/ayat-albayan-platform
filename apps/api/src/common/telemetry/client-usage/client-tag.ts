@@ -5,8 +5,7 @@
 export const CLIENT_HEADER = 'x-ab-client';
 export const UNTAGGED = 'untagged';
 
-const PLATFORM_RE = /^[a-z]{2,16}(-[a-z]{2,16})?$/;
-const BUILD_RE = /^[A-Za-z0-9._+-]{1,40}$/;
+const TAG_RE = /^[a-z]{2,16}(-[a-z]{2,16})?\/[A-Za-z0-9._+-]{1,40}$/;
 
 /**
  * The header value → `platform/build`, or 'untagged' when it is missing, repeated or malformed
@@ -14,8 +13,6 @@ const BUILD_RE = /^[A-Za-z0-9._+-]{1,40}$/;
  */
 export function parseClientTag(value: string | string[] | undefined): string {
   if (typeof value !== 'string') return UNTAGGED;
-  const parts = value.trim().split('/');
-  if (parts.length !== 2) return UNTAGGED;
-  const [platform = '', build = ''] = parts;
-  return PLATFORM_RE.test(platform) && BUILD_RE.test(build) ? `${platform}/${build}` : UNTAGGED;
+  const tag = value.trim();
+  return TAG_RE.test(tag) ? tag : UNTAGGED;
 }

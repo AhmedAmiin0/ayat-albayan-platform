@@ -1,5 +1,6 @@
 import type { Tables, TablesInsert } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
+import { z } from 'zod';
 import { AuditService } from '@/common/audit/audit.service';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
@@ -9,11 +10,15 @@ export type ParticipantRow = Tables<'classroom_participants'>;
 /** Who is (or was) let in: a staff login, or the guest link a family came by. */
 export type Principal = { userId: string } | { joinLinkId: string };
 
+const staffShape = z.looseObject({ userId: z.string() });
+
+const byStaff = (p: Principal): p is { userId: string } => staffShape.safeParse(p).success;
+
 /** classroom_participants / classroom_blocks columns of a principal. */
 export const principalColumns = (
   p: Principal,
 ): { user_id: string | null; join_link_id: string | null } =>
-  'userId' in p
+  byStaff(p)
     ? { user_id: p.userId, join_link_id: null }
     : { user_id: null, join_link_id: p.joinLinkId };
 

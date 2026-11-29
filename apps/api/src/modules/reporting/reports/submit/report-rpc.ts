@@ -4,7 +4,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import type { Db } from '@/common/db/db.module';
 import { pgError, raisedAs, type PgErrorMap } from '@/common/db/errors';
 import { conflict } from '@/common/http/errors';
-import { LESSON_RPC_ERRORS } from '@/modules/teaching/scheduling/rpc';
+import { LESSON_RPC_ERRORS } from '@/modules/teaching/scheduling/rpc.repo';
 import type { SubmitPayload } from './submit-plan';
 
 /** submit_report's raised codes (migration 130); the rest as the lesson RPCs map them. */

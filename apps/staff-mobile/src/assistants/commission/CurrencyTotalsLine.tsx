@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 import { Note } from '@/core/ui/feedback/Note';
-import { AmountText } from '@/sales-money/components/AmountText';
-import { byCurrency } from '@/sales-money/lib/money-text';
+import { AmountText, byCurrency } from '@/sales-money';
 
 /** One amount per currency; never summed across currencies. */
 export function CurrencyTotalsLine({

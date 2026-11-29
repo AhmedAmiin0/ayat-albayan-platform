@@ -15,7 +15,7 @@ import { StaffPhotos } from '@/common/storage/avatars/staff-photos';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
 import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
-import { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer';
+import { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer.repo';
 import { ruleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
 import { ScheduleRepo } from '@/modules/teaching/scheduling/schedule.repo';
 import { AlertsRepo } from '@/modules/finance/subscriptions/alerts/alerts.repo';

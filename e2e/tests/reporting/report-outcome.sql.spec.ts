@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { TransactionSql } from 'postgres';
 import { withSql } from '../../support/core/schedule';
 import { USERS } from '../../support/core/users';
+import { one } from '../../support/sales/assistant';
 
 // submit_report (migrations 130, 131) re-derives the outcome from all attendance (R-REP-03).
 
@@ -24,24 +25,21 @@ async function rolledBack(run: (tx: Tx) => Promise<void>): Promise<void> {
 
 /** A lesson that started an hour ago with `students` and one draft report per student. */
 async function seed(tx: Tx, students: number) {
-  const [teacher] = await tx<{ id: string; profile_id: string }[]>`
+  const teacher = one(await tx<{ id: string; profile_id: string }[]>`
     select t.id, t.profile_id from public.teachers t join auth.users u on u.id = t.profile_id
-    where u.email = ${USERS.teacher.email}`;
-  if (!teacher) throw new Error('e2e teacher missing (global setup)');
-  const [g] = await tx<{ id: string }[]>`insert into public.guardians (name, phone_e164, country, tz)
-    values ('ولي أمر SQL', '+966500000999', 'SA', 'Asia/Riyadh') returning id`;
-  const [lesson] = await tx<{ id: string }[]>`insert into public.lessons (teacher_id, starts_at, ends_at)
-    values (${teacher.id}, now() - interval '1 hour', now() - interval '15 minutes') returning id`;
-  if (!g || !lesson) throw new Error('seed failed');
+    where u.email = ${USERS.teacher.email}`);
+  const g = one(await tx<{ id: string }[]>`insert into public.guardians (name, phone_e164, country, tz)
+    values ('ولي أمر SQL', '+966500000999', 'SA', 'Asia/Riyadh') returning id`);
+  const lesson = one(await tx<{ id: string }[]>`insert into public.lessons (teacher_id, starts_at, ends_at)
+    values (${teacher.id}, now() - interval '1 hour', now() - interval '15 minutes') returning id`);
   const reports: { id: string; student: string }[] = [];
   for (let i = 0; i < students; i++) {
-    const [s] = await tx<{ id: string }[]>`insert into public.students (guardian_id, name, name_normalized, tz)
-      values (${g.id}, ${`طالب ${i}`}, ${`طالب ${i}`}, 'Asia/Riyadh') returning id`;
-    if (!s) throw new Error('student not written');
+    const s = one(await tx<{ id: string }[]>`insert into public.students (guardian_id, name, name_normalized, tz)
+      values (${g.id}, ${`طالب ${i}`}, ${`طالب ${i}`}, 'Asia/Riyadh') returning id`);
     await tx`insert into public.lesson_students (lesson_id, student_id) values (${lesson.id}, ${s.id})`;
-    const [r] = await tx<{ id: string }[]>`insert into public.lesson_reports (lesson_id, student_id, teacher_id)
-      values (${lesson.id}, ${s.id}, ${teacher.id}) returning id`;
-    if (r) reports.push({ id: r.id, student: s.id });
+    const r = one(await tx<{ id: string }[]>`insert into public.lesson_reports (lesson_id, student_id, teacher_id)
+      values (${lesson.id}, ${s.id}, ${teacher.id}) returning id`);
+    reports.push({ id: r.id, student: s.id });
   }
   return { actor: teacher.profile_id, lessonId: lesson.id, reports };
 }

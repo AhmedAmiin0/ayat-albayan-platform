@@ -27,6 +27,12 @@ interface PassSummary {
   stopped: boolean;
 }
 
+type StopReason = 'switched' | 'auth' | 'config';
+
+function emptySummary(): PassSummary {
+  return { claimed: 0, synced: 0, skipped: 0, gone: 0, failed: 0, retried: 0, stopped: false };
+}
+
 /**
  * One outbox pass (docs/24 §3): nothing while sync is OFF; dry_run plans every item with NO Google
  * call; live writes through the connected client. 429/5xx retry with jittered backoff (5 attempts),
@@ -43,52 +49,68 @@ export class GoogleSyncProcessor {
     private readonly writers: GoogleWriters,
   ) {}
 
+  private readonly onStop: Record<StopReason, () => Promise<void>> = {
+    switched: () => Promise.resolve(),
+    auth: () => this.connection.authFailed(),
+    config: () => this.connection.configFailed(),
+  };
+
   async runOnce(): Promise<PassSummary> {
-    const out: PassSummary = {
-      claimed: 0,
-      synced: 0,
-      skipped: 0,
-      gone: 0,
-      failed: 0,
-      retried: 0,
-      stopped: false,
-    };
-    const s = await this.data.settings.read();
-    if (!s.enabled) return out;
-    let ctx: WriteCtx = { live: false };
-    if (s.mode === 'live') {
-      const google = await this.connection.client();
-      if (!google) return out;
-      ctx = { live: true, google };
-    }
+    const out = emptySummary();
+    const ctx = await this.context();
+    if (!ctx) return out;
     const claimed = await this.data.items.claim(BATCH);
     out.claimed = claimed.length;
+    await this.pass(claimed, { ctx, out });
+    await this.recordRun(ctx, out);
+    return out;
+  }
+
+  private async context(): Promise<WriteCtx | null> {
+    const s = await this.data.settings.read();
+    if (!s.enabled) return null;
+    if (s.mode !== 'live') return { live: false };
+    const google = await this.connection.client();
+    return google ? { live: true, google } : null;
+  }
+
+  private async pass(claimed: SyncItem[], run: { ctx: WriteCtx; out: PassSummary }): Promise<void> {
     for (const [i, item] of claimed.entries()) {
       // An OFF or a switch to dry_run applies at once (uncached, raw SQL too), not after the rest
       // of a 25-item batch.
-      const result = (await this.sameMode(ctx.live)) ? await this.one(item, ctx) : 'switched';
+      const result = (await this.sameMode(run.ctx.live))
+        ? await this.one(item, run.ctx)
+        : 'switched';
       if (typeof result === 'string') {
-        out.stopped = true;
-        for (const rest of claimed.slice(i)) await this.data.items.release(rest);
-        if (result !== 'switched')
-          await (result === 'auth' ? this.connection.authFailed() : this.connection.configFailed());
-        break;
+        run.out.stopped = true;
+        return this.stop(claimed.slice(i), result);
       }
-      await this.data.items.finish(item, result);
-      if (item.kind === 'report_pdf' && result.state === 'synced')
-        await this.data.items.requeueReportRows({
-          reportId: item.subject_id,
-          studentId: item.student_id,
-        });
-      out[result.state === 'retry' ? 'retried' : result.state] += 1;
+      await this.settle(item, result);
+      run.out[result.state === 'retry' ? 'retried' : result.state] += 1;
     }
+  }
+
+  private async stop(rest: SyncItem[], reason: StopReason): Promise<void> {
+    for (const item of rest) await this.data.items.release(item);
+    await this.onStop[reason]();
+  }
+
+  private async settle(item: SyncItem, result: ItemResult): Promise<void> {
+    await this.data.items.finish(item, result);
+    if (item.kind !== 'report_pdf' || result.state !== 'synced') return;
+    await this.data.items.requeueReportRows({
+      reportId: item.subject_id,
+      studentId: item.student_id,
+    });
+  }
+
+  private async recordRun(ctx: WriteCtx, out: PassSummary): Promise<void> {
     const ok = ctx.live && !out.stopped && out.claimed > 0;
     await this.data.account.update({
       last_run_at: new Date().toISOString(),
       ...(ok ? { last_error: null } : {}),
     });
     if (out.claimed) this.log.log(`google sync pass: ${JSON.stringify(out)}`);
-    return out;
   }
 
   private async sameMode(live: boolean): Promise<boolean> {

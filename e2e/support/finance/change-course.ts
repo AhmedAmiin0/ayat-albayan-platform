@@ -110,7 +110,7 @@ export function changeOf(c: Course, o: ChangeOptions) {
   };
 }
 
-type Move = { id: string; from_status: string; to_status: string; chargeable: boolean };
+type Move = ReturnType<typeof changeOf>['end_rules'][number]['changes'][number];
 interface ChangeResult { rule_ids: string[]; ends_on: string | null }
 
 export async function change(

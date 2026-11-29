@@ -4,7 +4,7 @@ import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import type { Db } from '@/common/db/db.module';
 import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
-import { LessonWriter } from './lesson-writer';
+import { LessonWriter } from './lesson-writer.repo';
 
 const DUPLICATE = { status: 409, body: { message: 'duplicate' } };
 const FAILED = { status: 500, body: 'db error XX000: boom' };

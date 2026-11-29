@@ -4,6 +4,7 @@ import { HttpStatus } from '@nestjs/common';
 import type { MovedTrial } from './trial-date.plan';
 import type { TrialStudent } from './trial-date.repo';
 import { httpError } from '@/common/http/errors';
+import { isLeadBooking } from '@/modules/teaching/booking/core/request';
 
 // A new trial date is for one existing student with no invoice and no running subscription.
 
@@ -27,7 +28,7 @@ export function trialStudentId(req: BookingRequest): string {
 }
 
 const onlyStudent = (req: BookingRequest) =>
-  'studentIds' in req && req.studentIds.length === 1 ? req.studentIds[0] : undefined;
+  !isLeadBooking(req) && req.studentIds.length === 1 ? req.studentIds[0] : undefined;
 
 /** A trial with no lead and no invoice. */
 const isPlainTrial = (req: BookingRequest) =>

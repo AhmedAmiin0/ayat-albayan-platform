@@ -5,11 +5,11 @@ import { DB, type Db } from '@/common/db/db.module';
 import { gateConfirmations } from '@/common/rules/confirmations';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import type { ChangeSet, TimeEditChange } from '@/modules/teaching/scheduling/change-set';
-import { callRpc } from '@/modules/teaching/scheduling/rpc';
+import { callRpc } from '@/modules/teaching/scheduling/rpc.repo';
 import { done } from '@/common/db/errors';
 
 /** One occurrence to persist for a rule (UTC ISO instants + the link copied onto the lesson). */
-export interface OccurrenceRow {
+interface OccurrenceRow {
   starts_at: string;
   ends_at: string;
   meeting_link: string | null;
@@ -19,7 +19,7 @@ export interface GeneratedLesson {
   starts_at: string;
   ends_at: string;
 }
-export interface GenerateInput {
+interface GenerateInput {
   ruleId: string;
   lessons: readonly OccurrenceRow[];
   actorId: string | null;

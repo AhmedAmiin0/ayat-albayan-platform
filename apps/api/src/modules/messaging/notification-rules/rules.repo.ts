@@ -6,7 +6,7 @@ import {
 import { isWaLine, type TemplateStatus, type WaLine } from '@ab/catalog';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { LineHealthStore } from '@/modules/messaging/whatsapp/lines/line-health.store';
+import { RulesLineHealth } from './policy/rules-line-health.port';
 import { pgError } from '@/common/db/errors';
 import type { PostgrestError } from '@supabase/supabase-js';
 
@@ -35,7 +35,7 @@ export class RulesRepo {
 
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly health: LineHealthStore,
+    private readonly health: RulesLineHealth,
     @Inject(RULES_CLASSROOM) private readonly classroomOn: ClassroomOn,
   ) {}
 

@@ -10,10 +10,10 @@ import type {
   QueuedMessage,
   TimeEditChange,
 } from '@/modules/teaching/scheduling/change-set';
-import { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer';
+import { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer.repo';
 import type { BookingPayload } from '@/modules/teaching/booking/core/booking.mapper';
 import { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
-import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change.writer';
+import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change-writer.repo';
 import { CourseChangeNotices } from '@/modules/teaching/booking/course-change/notices/course-change.notices';
 import type { TeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.service';
 import { fakeFamilyMove } from '@/modules/teaching/schedule-notices/schedule-notices.fakes';

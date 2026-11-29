@@ -14,6 +14,7 @@ import { confirmationDrafts } from './booking.messages';
 import type { Resolved } from './booking.parties';
 import type { Plan } from '@/modules/teaching/booking/plan/booking.plan';
 import type { BookingTeacher } from './types';
+import { isLeadBooking } from './request';
 
 export type { CourseLabel } from './booking.course-label';
 
@@ -59,7 +60,7 @@ function newStudentRow(who: Resolved, kind: BookingKind): Resolved['new_student'
  * sent by anyone but an admin becomes the registration status (both POST /booking controllers).
  */
 export function clientRequest(req: BookingRequest, role: string | null): BookingRequest {
-  if (role === 'admin' || !('newStudent' in req)) return req;
+  if (role === 'admin' || !isLeadBooking(req)) return req;
   return {
     ...req,
     newStudent: { ...req.newStudent, status: registrationStatus(bookingKindOf(req) === 'trial') },

@@ -3,8 +3,7 @@ import { View } from 'react-native';
 import { t, Ltr, StatusChip, money } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { instantDay } from '@/core/lib/money/format';
-import { AmountText } from '@/sales-money/components/AmountText';
-import { CardTitle } from '@/sales-money/components/CardTitle';
+import { AmountText, CardTitle } from '@/sales-money';
 import { commissionStatusStyle } from './commission-style';
 import { useViewerTz } from '@/core/lib/clock';
 

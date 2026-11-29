@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { t, ListRow } from '@ab/mobile-kit';
-import { commissionText, salaryText } from '@/sales-money/lib/money-text';
+import { commissionText, salaryText } from '@/sales-money';
 import type { AssistantRow } from '@ab/client-core';
 
 /** One salesperson (web assistant-columns): name, salary and commission; taps open their page. */

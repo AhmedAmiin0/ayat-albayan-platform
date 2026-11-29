@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
-import type { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer';
+import type { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer.repo';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import type { LessonsRepo } from '@/modules/teaching/lessons/lessons.repo';
 import { fakeFamilyMove } from '@/modules/teaching/schedule-notices/schedule-notices.fakes';
