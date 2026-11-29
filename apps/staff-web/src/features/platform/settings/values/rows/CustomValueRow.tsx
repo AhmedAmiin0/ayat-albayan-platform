@@ -1,6 +1,7 @@
 import type { CustomConfigView } from '@ab/settings';
 import { useId } from 'react';
-import { t, RowMenu } from '@ab/web-kit';
+import { formatDateTime } from '@/features/sales/leads';
+import { t, useClock, RowMenu } from '@ab/web-kit';
 import { keyItem } from '@/features/platform/settings/values/cells/key-item';
 import { NameCell } from '@/features/platform/settings/values/cells/NameCell';
 import { CustomSideCells } from './CustomSideCells';
@@ -35,6 +36,7 @@ export function CustomValueRow({
   groupName,
   phone,
 }: CustomValueRowProps) {
+  const clock = useClock();
   const labelId = useId();
   const label = entry.description ?? entry.key;
   const value = (
@@ -70,7 +72,7 @@ export function CustomValueRow({
           value
         )}
       </td>
-      {!phone && <CustomSideCells updatedAt={entry.updatedAt} menu={menu} />}
+      {!phone && <CustomSideCells updated={formatDateTime(entry.updatedAt, clock)} menu={menu} />}
     </tr>
   );
 }
