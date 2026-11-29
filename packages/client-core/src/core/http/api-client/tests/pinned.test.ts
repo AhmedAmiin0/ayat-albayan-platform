@@ -17,19 +17,21 @@ const client = () =>
 
 const sent = (): RequestInit => fetchMock.mock.calls.at(-1)?.[1] ?? {};
 
-describe('apiFetch as the pair has it', () => {
-  it('sends a method given in init, with the caller signal and no body', async () => {
-    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+describe('request as the pair had it', () => {
+  it('sends a write with no body, and the caller signal aborts it', async () => {
+    fetchMock.mockImplementation(() => new Promise<Response>(() => undefined));
     const abort = new AbortController();
     const report = client().request({
       path: '/activity/session/start',
       method: 'POST',
       signal: abort.signal,
     });
-    await expect(report).resolves.toBeUndefined();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(sent().method).toBe('POST');
-    expect(sent().signal).toBe(abort.signal);
     expect(sent().body).toBeUndefined();
+    abort.abort();
+    await expect(report).rejects.toMatchObject({ name: 'AbortError' });
+    expect(sent().signal?.aborted).toBe(true);
   });
 
   it('hands the caller signal and headers to fetch on a read', async () => {
