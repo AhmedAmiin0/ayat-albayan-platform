@@ -9,22 +9,22 @@ import { useListRow } from './use-list-row';
  * hairline below.
  */
 export function ListRow(props: ListRowProps) {
-  const { row, pressStyle } = useListRow();
-  if (!props.onPress) {
+  const { row, pressStyle, onPress, accessibilityHint, body } = useListRow(props);
+  if (!onPress) {
     return (
       <View style={row}>
-        <ListRowBody {...props} />
+        <ListRowBody {...body} />
       </View>
     );
   }
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint={props.accessibilityHint}
-      onPress={props.onPress}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
       style={pressStyle}
     >
-      <ListRowBody {...props} />
+      <ListRowBody {...body} />
     </Pressable>
   );
 }

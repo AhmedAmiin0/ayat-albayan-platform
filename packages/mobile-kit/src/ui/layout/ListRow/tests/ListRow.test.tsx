@@ -75,3 +75,14 @@ test('alone the row keeps its own fill and hairline; in an inset group the group
   );
   expect(screen.getByRole('button')).not.toHaveStyle({ borderBottomWidth: 1 });
 });
+
+test('a second tap reaches the newest handler the row was given', async () => {
+  const first = jest.fn();
+  const second = jest.fn();
+  await render(<ListRow title="سلمى" onPress={first} />);
+  await fireEvent.press(screen.getByText('سلمى'));
+  await screen.rerender(<ListRow title="سلمى" onPress={second} />);
+  await fireEvent.press(screen.getByText('سلمى'));
+  expect(first).toHaveBeenCalledTimes(1);
+  expect(second).toHaveBeenCalledTimes(1);
+});
