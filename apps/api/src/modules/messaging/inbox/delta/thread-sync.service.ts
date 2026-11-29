@@ -13,7 +13,7 @@ import { syncScan, type SyncScan } from './sync-scan';
 import { syncScope, visibleTo, type SyncScope } from './sync-scope';
 import { SyncThreads } from './sync-threads';
 import { SyncViews } from './sync-views';
-import type { DeltaCaller } from './thread-delta.service';
+import type { DeltaCaller } from './thread-delta.types';
 
 const EMPTY_SCAN: SyncScan = { rows: [], deleted: [], last: null, more: false };
 /** The last scanned row's stamp; nothing scanned = the asked cursor back (null on a first sync). */

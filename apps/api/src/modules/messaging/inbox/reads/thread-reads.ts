@@ -7,18 +7,16 @@ import { OwnNumbers } from '@/modules/messaging/numbers';
 import { SalesScopes, type SalesScope } from '@/modules/sales/sales';
 import { listFilter, withLists } from '@/modules/messaging/inbox/threads/chat-list-filter';
 import { SalesThreadsService } from '@/modules/messaging/inbox/sales-threads/sales-threads.service';
-import {
-  ThreadDeltaService,
-  type DeltaCaller,
-  type ThreadDeltaQuery,
-} from '@/modules/messaging/inbox/delta/thread-delta.service';
+import { ThreadDeltaService } from '@/modules/messaging/inbox/delta/thread-delta.service';
+import type {
+  DeltaCaller,
+  ThreadDeltaQuery,
+} from '@/modules/messaging/inbox/delta/thread-delta.types';
 import {
   TeacherScopes,
   type TeacherScope,
 } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
-import {
-  TeacherThreadsService,
-} from '@/modules/messaging/inbox/teacher-threads/teacher-threads.service';
+import { TeacherThreadsService } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.service';
 import { ThreadQuotes } from '@/modules/messaging/inbox/threads/thread-quotes';
 import { ThreadsRepo, type ThreadListFilter } from '@/modules/messaging/inbox/threads/threads.repo';
 import { threadReactable } from '@/modules/messaging/inbox/reactions/reaction-line';

@@ -7,7 +7,7 @@ import {
 } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.service';
 import type { ThreadListFilter } from '@/modules/messaging/inbox/threads/threads.repo';
 import { ThreadsService } from '@/modules/messaging/inbox/threads/threads.service';
-import type { DeltaCaller } from './thread-delta.service';
+import type { DeltaCaller } from './thread-delta.types';
 
 type Kind = DeltaCaller['kind'];
 type Lister = (f: ThreadListFilter, caller: DeltaCaller) => Promise<Page<ThreadView>>;

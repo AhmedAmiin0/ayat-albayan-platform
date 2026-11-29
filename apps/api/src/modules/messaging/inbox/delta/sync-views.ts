@@ -3,7 +3,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { MessageViews, type ThreadMessageRow } from '@/modules/messaging/whatsapp';
 import { withoutLinks } from '@/modules/messaging/inbox/sales-threads/sales-threads';
 import { ThreadQuotes } from '@/modules/messaging/inbox/threads/thread-quotes';
-import type { DeltaCaller } from './thread-delta.service';
+import type { DeltaCaller } from './thread-delta.types';
 
 type Kind = DeltaCaller['kind'];
 
