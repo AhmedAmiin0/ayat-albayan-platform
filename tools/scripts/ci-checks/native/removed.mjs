@@ -15,8 +15,15 @@ const PackageText = z
   .pipe(z.looseObject({ dependencies: Versions, devDependencies: Versions }));
 const packageOf = (text) => PackageText.parse(text);
 
+const Runtime = z.looseObject({ policy: z.string().optional() }).optional();
+const AppText = z
+  .string()
+  .min(1)
+  .catch('{}')
+  .transform(JSON.parse)
+  .pipe(z.looseObject({ expo: z.looseObject({ runtimeVersion: Runtime }).optional() }));
 const followsFingerprint = (appJson) =>
-  JSON.parse(appJson || '{}').expo?.runtimeVersion?.policy === 'fingerprint';
+  AppText.parse(appJson).expo?.runtimeVersion?.policy === 'fingerprint';
 
 /** Dependencies the package.json dropped for good, in an app an OTA can still reach. */
 export function removedDependencies(before, after) {
