@@ -2,7 +2,7 @@ import { chatBinding, type SalesFamilyStudent } from '@ab/shared';
 import { RIYADH_TZ } from '@ab/time';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { useHolds, t, Button, ErrorLine } from '@ab/mobile-kit';
+import { useHolds, t, Button } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { CustomAmountPill } from '@/payments';
 import { CustomPriceField, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
@@ -96,7 +96,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
   };
   const openTransfer = openTransferOf(base, phone);
   const busy = online ? pay.create.isPending : save.isPending;
-  const failed = online ? pay.create.error : save.error;
+  const failed = online ? pay.error : save.error;
 
   return (
     <>
@@ -126,16 +126,14 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         error={tried && !starts.ok ? starts.error : undefined}
         lessonsTotal={lessonsTotal}
       />
-      {failed && online ? (
-        <ErrorLine message={linkErrorText(failed, salesErrorText(failed))} />
-      ) : null}
-      {failed && !online ? (
+      {failed ? (
         <OpenPackageError
           error={failed}
-          text={salesErrorText(failed)}
+          text={online ? linkErrorText(failed, salesErrorText(failed)) : salesErrorText(failed)}
           onOpen={openTransfer}
           {...(canSet ? { onStartFrom: startFrom(setStart) } : {})}
-          cancelUnpaid={salesCancelUnpaid(phone, save.reset)}
+          {...(online ? { onLink: pay.forExisting } : {})}
+          cancelUnpaid={salesCancelUnpaid(phone, online ? pay.reset : save.reset)}
         />
       ) : null}
       <Button

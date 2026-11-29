@@ -3,7 +3,7 @@ import type { SubscriptionPricing } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { refreshFamily } from '@/sales-subscribe/lib/family';
-import { useCreateLink, useLinkQuote } from './link-api';
+import { useCreateLink, useLinkForPackage, useLinkQuote } from './link-api';
 import { checkAmount } from './link-text';
 
 /** What the subscribe form adds: the start day, the used lessons, the teacher (API: the kind). */
@@ -43,17 +43,19 @@ export function useLinkPay({ studentId, pricing, phone }: LinkPayInput) {
   const amountText = custom && typed?.key === key ? typed.text : reference;
   const check = checkOf(amountText, priced);
   const create = useCreateLink();
+  const existing = useLinkForPackage();
+  const made = {
+    onSuccess: (view: PaymentLinkView) => {
+      setLink(view);
+      refreshFamily(client, phone);
+    },
+  };
   const submit = (extra: LinkExtra) => {
     setTried(true);
     if (!priced || !check?.ok) return;
     const currency = priced.quote.currency;
     const body = { studentId, pricing, amount: check.amount, currency, ...extra };
-    create.mutate(body, {
-      onSuccess: (made) => {
-        setLink(made);
-        refreshFamily(client, phone);
-      },
-    });
+    create.mutate(body, made);
   };
   return {
     quote,
@@ -68,6 +70,14 @@ export function useLinkPay({ studentId, pricing, phone }: LinkPayInput) {
     },
     amountError: tried && check?.ok === false ? check.error : undefined,
     create,
+    /** The card link for the open twin the create collided with (duplicate_open_package). */
+    forExisting: (subscriptionId: string) => existing.mutate(subscriptionId, made),
+    /** The failed create, or the failed link for the twin. */
+    error: existing.error ?? create.error,
+    reset: () => {
+      create.reset();
+      existing.reset();
+    },
     submit,
     link,
   };

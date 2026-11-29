@@ -32,6 +32,24 @@ export function useCreateLink() {
   });
 }
 
+/** One request key per package, kept while the form lives: a retry of the same package replays. */
+const keyFor = (issued: Map<string, string>, subscriptionId: string): string => {
+  const known = issued.get(subscriptionId) ?? requestId();
+  issued.set(subscriptionId, known);
+  return known;
+};
+
+/** POST /sales/payment-links/for-package: a card link for an existing unpaid package. */
+export function useLinkForPackage() {
+  const client = useQueryClient();
+  const [issued] = useState(() => new Map<string, string>());
+  return useMutation({
+    mutationFn: (subscriptionId: string) =>
+      links.forPackage({ subscriptionId, clientRequestId: keyFor(issued, subscriptionId) }),
+    onSettled: () => client.invalidateQueries({ queryKey: salesKeys.linkList() }),
+  });
+}
+
 /** GET /sales/payment-links: hers, newest first. */
 export function useLinks() {
   return useQuery({
@@ -75,8 +93,7 @@ export function useLinkByToken(token: string, wait: boolean) {
 export function useCancelLink() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      links.cancel(id),
+    mutationFn: (id: string) => links.cancel(id),
     onSettled: () => client.invalidateQueries({ queryKey: salesKeys.linkList() }),
   });
 }

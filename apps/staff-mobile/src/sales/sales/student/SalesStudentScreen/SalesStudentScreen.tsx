@@ -23,6 +23,7 @@ import { fill } from '@/sales/sales/lib/sales-text';
 import { MoneyActionButton } from '@/sales/sales/money-action';
 import { AttendanceSection } from '@/sales/sales/student/AttendanceSection';
 import { FamilySection } from '@/sales/sales/family/FamilySection';
+import { PackagePayLink } from '@/sales/sales/student/PackagePayLink';
 import { PackageCancelAction } from '@/sales/sales/student/PackageCancelAction';
 import { ReportsSection } from '@/sales/sales/student/ReportsSection';
 import { ScheduleSection } from '@/sales/sales/student/ScheduleSection';
@@ -82,6 +83,7 @@ export function SalesStudentScreen() {
           />
           <PeopleEditSection studentId={data.student.id} onRemoved={() => router.back()} />
           <PackageCancelAction studentId={data.student.id} subscriptionId={data.current_id} />
+          <PackagePayLink subscriptions={data.subscriptions} phone={phone} mine={mine} />
           <TrialSection trial={data.trial} student={mine ? data.student : null} />
           <SubscriptionSection data={data} />
           <ScheduleSection schedule={data.schedule} />
