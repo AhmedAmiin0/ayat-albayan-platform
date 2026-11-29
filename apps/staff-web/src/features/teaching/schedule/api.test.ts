@@ -4,8 +4,9 @@ import { ApiError, t } from '@ab/web-kit';
 import { conflictsOf, errorCode, lessonErrorText, overviewQuery, slotsQuery } from './api';
 import { overview } from './overview-fixture';
 import { mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),

@@ -39,6 +39,7 @@ function renderPage() {
 describe('/account-setup «أكمل حسابك» (docs/46 A4, A6)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mockApi.clear();
     search.value = {};
     auth.signInWithPassword.mockResolvedValue({ error: null });
     auth.getSession.mockResolvedValue({ data: { session: { access_token: 'tok' } } });

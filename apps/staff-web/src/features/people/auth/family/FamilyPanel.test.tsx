@@ -42,6 +42,7 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 describe('FamilyPanel (docs/30 §1, §7)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mockApi.clear();
     auth.getSession.mockResolvedValue({ data: { session: { access_token: 'tok' } } });
   });
 

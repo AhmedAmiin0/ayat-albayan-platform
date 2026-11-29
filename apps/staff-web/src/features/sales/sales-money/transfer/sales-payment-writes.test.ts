@@ -7,10 +7,11 @@ import {
   uploadSalesReceipt,
 } from '@/features/sales/sales-money/api';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 mockApi.onRead(byPath((path: string) => apiFetch(path)));
 mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 const uploadToSignedUrl = vi.hoisted(() => vi.fn());

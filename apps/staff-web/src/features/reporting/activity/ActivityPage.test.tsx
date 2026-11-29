@@ -121,8 +121,9 @@ describe('ActivityPage «سجل النشاط»', () => {
   });
 
   it('a failed load says so with a retry that loads again', async () => {
-    apiFetch.mockRejectedValueOnce(new Error('down'));
-    apiFetch.mockResolvedValue({ items: [row({})], total: 1, page: 1, pageSize: 25 });
+    const loaded = { items: [row({})], total: 1, page: 1, pageSize: 25 };
+    const answers = [() => Promise.reject(new Error('down'))];
+    mockApi.onRead(() => (answers.shift() ?? (() => loaded))());
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
