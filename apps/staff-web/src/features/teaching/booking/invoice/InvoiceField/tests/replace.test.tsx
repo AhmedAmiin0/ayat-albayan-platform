@@ -10,7 +10,7 @@ import {
   resetInvoiceApi,
   stubInvoiceApi,
   uploadToSignedUrl,
-} from './invoice-field.fixtures';
+} from './invoice-field-fixture';
 
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
