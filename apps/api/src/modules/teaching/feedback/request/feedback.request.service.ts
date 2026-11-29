@@ -16,10 +16,25 @@ interface RequestInput {
   body: FeedbackRequest;
   actorId: string;
 }
+interface LiveLinkInput {
+  existing: FeedbackRow | null;
+  secret: string;
+  now: Date;
+  pair: { lessonId: string; studentId: string };
+}
 interface Link {
   row: FeedbackRow;
   token: string;
   exp: number;
+}
+
+/** The unanswered row's link while it lives, rebuilt (same HMAC); null when expired or changed. */
+function liveLink(o: LiveLinkInput): Link | null {
+  const row = o.existing;
+  if (!row || Date.parse(row.expires_at) <= o.now.getTime()) return null;
+  const exp = Math.floor(Date.parse(row.expires_at) / 1000);
+  const token = signToken(o.secret, { ...o.pair, exp });
+  return hashToken(token) === row.token_hash ? { row, token, exp } : null;
 }
 
 /** Explicit admin send, never a job; dedup key carries link expiry so a re-press replays. */
@@ -65,12 +80,9 @@ export class FeedbackRequestService {
     const { lessonId, ctx, secret } = input;
     const existing = await this.queries.find(lessonId, ctx.student.id);
     if (existing?.submitted_at) throw conflict('already_submitted');
-    if (existing && !input.resend && Date.parse(existing.expires_at) > now.getTime()) {
-      const exp = Math.floor(Date.parse(existing.expires_at) / 1000);
-      const token = signToken(secret, { lessonId, studentId: ctx.student.id, exp });
-      if (hashToken(token) === existing.token_hash) return { row: existing, token, exp };
-    }
     const pair = { lessonId, studentId: ctx.student.id };
+    const kept = input.resend ? null : liveLink({ existing, secret, now, pair });
+    if (kept) return kept;
     const made = await issueLink(this.queries, { secret, pair, ctx }, now);
     if (!made) throw conflict('already_submitted');
     return made;
