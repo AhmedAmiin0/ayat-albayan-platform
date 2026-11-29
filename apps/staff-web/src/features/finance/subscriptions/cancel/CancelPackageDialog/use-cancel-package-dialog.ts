@@ -31,6 +31,7 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
   };
   const c = t.subscriptions.cancel;
   return {
+    c,
     formId,
     reason,
     setReason,

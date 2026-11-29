@@ -4,29 +4,27 @@ import { useCancelPackageDialog } from './use-cancel-package-dialog';
 
 /** Cancelled, never deleted; the API refuses a package with money or lessons (409). */
 export function CancelPackageDialog(props: CancelPackageDialogProps) {
-  const { label, onClose } = props;
   const d = useCancelPackageDialog(props);
-  const c = t.subscriptions.cancel;
   return (
     <Dialog
-      title={c.title}
-      onClose={onClose}
+      title={d.c.title}
+      onClose={props.onClose}
       actions={
         <>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={props.onClose}>
             {t.common.back}
           </Button>
           <Button type="submit" form={d.formId} variant="danger" disabled={d.pending}>
-            {c.confirm}
+            {d.c.confirm}
           </Button>
         </>
       }
     >
       <form id={d.formId} className="grid gap-4" onSubmit={d.submit} noValidate>
-        <p className="text-sm font-semibold text-ink">{label}</p>
-        <p className="text-sm text-ink-2">{c.body}</p>
+        <p className="text-sm font-semibold text-ink">{props.label}</p>
+        <p className="text-sm text-ink-2">{d.c.body}</p>
         {d.lessonsText && <p className="text-sm font-semibold text-danger">{d.lessonsText}</p>}
-        <Field label={c.reason}>
+        <Field label={d.c.reason}>
           {(p) => (
             <Input
               {...p}
