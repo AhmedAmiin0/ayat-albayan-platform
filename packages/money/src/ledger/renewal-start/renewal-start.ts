@@ -33,6 +33,12 @@ const latest = (days: readonly string[]): string | null => days.toSorted().at(-1
 
 const laterOf = (a: string, b: string | null): string => (b !== null && b > a ? b : a);
 
+/** The current package that sets the floor: the one ending last. */
+function blockingPackage(packages: readonly StartPackage[]): StartPackage | undefined {
+  const byLastDay = (a: StartPackage, b: StartPackage) => dayAfter(b).localeCompare(dayAfter(a));
+  return packages.filter(isCurrentPackage).toSorted(byLastDay)[0];
+}
+
 /** The first day a new package may start on: the day after every current package, or null. */
 export function renewalFloor(packages: readonly StartPackage[]): string | null {
   return latest(packages.filter(isCurrentPackage).map(dayAfter));
@@ -54,6 +60,7 @@ interface StartFacts {
   today: string;
   twin: StartPackage | undefined;
   floor: string | null;
+  blocking: StartPackage | undefined;
   lessonsUsedBefore: number;
 }
 
@@ -64,11 +71,18 @@ const refused = (
 
 type Problem = (f: StartFacts) => RenewalStartResult | null;
 
+/** The overlap's details: where to start, and which package is in the way, until when. */
+function overlapDetails(f: StartFacts): Record<string, string> {
+  const from = { from: laterOf(f.today, f.floor) };
+  const b = f.blocking;
+  return b ? { ...from, id: b.id, status: b.status, until: b.ends_on ?? b.starts_on } : from;
+}
+
 const PROBLEMS: readonly Problem[] = [
   (f) => (f.twin ? refused('duplicate_open_package', { id: f.twin.id }) : null),
   (f) =>
     f.floor !== null && f.startsOn < f.floor
-      ? refused('renewal_overlaps_current', { from: laterOf(f.today, f.floor) })
+      ? refused('renewal_overlaps_current', overlapDetails(f))
       : null,
   (f) => (f.floor !== null && f.lessonsUsedBefore > 0 ? refused('used_before_on_renewal') : null),
 ];
@@ -85,6 +99,7 @@ export function renewalStart(input: RenewalStartInput): RenewalStartResult {
     today: input.today,
     twin: twins.find((p) => p.starts_on === startsOn),
     floor: renewalFloor(input.packages),
+    blocking: blockingPackage(input.packages),
     lessonsUsedBefore: input.lessonsUsedBefore,
   };
   const problem = PROBLEMS.map((check) => check(facts)).find((r) => r !== null);

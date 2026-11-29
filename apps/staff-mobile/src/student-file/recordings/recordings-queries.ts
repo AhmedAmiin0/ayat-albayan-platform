@@ -1,13 +1,13 @@
 import type { StudentRecordingFilters, StudentRecordingsPage } from '@ab/schedule';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { apiFetch, apiSend, listKey } from '@ab/mobile-kit';
+import { listKey, call } from '@ab/mobile-kit';
 import { usePagedActions, withTracked } from '@/core/lib/query/paged-result';
 import { flattenPages, nextPageParam, studentRecordingsApi } from '@ab/client-core';
 
 const PAGE_SIZE = 10;
 
-export const recordingsApi = studentRecordingsApi({ apiFetch, apiSend });
+export const recordingsApi = studentRecordingsApi(call);
 
 /** The key prefix of one student's recordings, for invalidation after a visibility change or delete. */
 export const recordingsKey = (studentId: string) => ['students', studentId, 'recordings'];

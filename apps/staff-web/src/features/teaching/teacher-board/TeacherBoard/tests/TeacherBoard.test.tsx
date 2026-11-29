@@ -1,11 +1,24 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { FACTS, kid, ME, MISSED, NEXT, renderBoard, rowOf, when } from '@/features/teaching/teacher-board/board-fixture';
+import {
+  FACTS,
+  kid,
+  ME,
+  MISSED,
+  NEXT,
+  renderBoard,
+  rowOf,
+  when,
+} from '@/features/teaching/teacher-board/board-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const navigate = vi.hoisted(() => vi.fn());
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
   useNavigate: () => navigate,
@@ -18,7 +31,8 @@ const segment = (label: string, n: number) =>
 describe('TeacherBoard «طلابي» (docs/46 C1, docs/48)', () => {
   beforeEach(() => {
     navigate.mockReset();
-    apiFetch.mockReset().mockImplementation(FACTS);
+    mockApi.reset('read');
+    mockApi.onRead(byPath(FACTS));
   });
 
   it('one row per current student with her lessons grouped from the one window', () => {
@@ -63,9 +77,14 @@ describe('TeacherBoard «طلابي» (docs/46 C1, docs/48)', () => {
 
   it('a row opens the student file; the name is a link to it', () => {
     renderBoard();
-    expect(screen.getByRole('link', { name: 'جود' }).getAttribute('href')).toBe('/teacher/students/s-2');
+    expect(screen.getByRole('link', { name: 'جود' }).getAttribute('href')).toBe(
+      '/teacher/students/s-2',
+    );
     fireEvent.click(rowOf('سهيلة'));
-    expect(navigate).toHaveBeenCalledWith({ to: '/teacher/students/$studentId', params: { studentId: 's-1' } });
+    expect(navigate).toHaveBeenCalledWith({
+      to: '/teacher/students/$studentId',
+      params: { studentId: 's-1' },
+    });
   });
 
   it('an empty segment says so with one hint sentence; no window caption', () => {

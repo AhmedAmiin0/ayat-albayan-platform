@@ -4,11 +4,15 @@ import { t } from '@ab/web-kit';
 import { home, portalApi } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { PickChildPage } from './PickChildPage';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const pick = vi.hoisted(() => vi.fn());
 const state = vi.hoisted(() => ({ now: 'choose' }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@/features/shell', () => ({
   usePickChild: () => pick,
   useFamilyPick: () => ({ state: state.now }),
@@ -18,8 +22,8 @@ const P = t.portal.app.pick;
 const openName = (name: string) => t.portal.app.home.open.replace('{name}', name);
 
 beforeEach(() => {
-  apiFetch.mockReset();
-  apiFetch.mockImplementation(portalApi());
+  mockApi.reset('read');
+  mockApi.onRead(byPath(portalApi()));
   pick.mockReset();
   state.now = 'choose';
 });

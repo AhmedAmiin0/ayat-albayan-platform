@@ -1,15 +1,14 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { ApiError, t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { LessonOptions } from './LessonOptions';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockSend = jest.fn();
-const mockFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockSend(...args),
-  apiFetch: (path: string) => mockFetch(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const now = new Date('2026-11-16T10:00:00.000Z');
@@ -31,7 +30,8 @@ const RESULT = { lesson_id: 'l', status: 'confirmed', counts: false };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockSend.mockResolvedValue(RESULT);
+  mockApi.clear();
+  mockApi.onWrite(() => RESULT);
 });
 
 test('«سأحضر» confirms from the menu, and the card says so', async () => {
@@ -39,7 +39,9 @@ test('«سأحضر» confirms from the menu, and the card says so', async () => 
   await fireEvent.press(screen.getByRole('button', { name: A.menuTitle }));
   await fireEvent.press(screen.getByRole('button', { name: A.confirm }));
   await waitFor(() => expect(onNotice).toHaveBeenCalledWith(A.confirmedNotice));
-  expect(mockSend.mock.calls[0]?.[1]).toMatch(/\/lessons\/.+\/confirm$/);
+  expect(
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[1],
+  ).toMatch(/\/lessons\/.+\/confirm$/);
 });
 
 test('«أعتذر»: the package line first, then the excuse with its reason', async () => {
@@ -52,7 +54,9 @@ test('«أعتذر»: the package line first, then the excuse with its reason', 
   await fireEvent.changeText(screen.getByLabelText(A.reasonLabel), 'سفر مع الأسرة');
   await fireEvent.press(screen.getByRole('button', { name: A.declineConfirm }));
   await waitFor(() => expect(onNotice).toHaveBeenCalledWith(A.declinedNotice));
-  expect(mockSend.mock.calls[0]?.[2]).toEqual({ reason: 'سفر مع الأسرة' });
+  expect(
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2],
+  ).toEqual({ reason: 'سفر مع الأسرة' });
 });
 
 test('a waiting request offers «سحب الطلب» instead of asking again', async () => {
@@ -75,11 +79,11 @@ test('a waiting request offers «سحب الطلب» instead of asking again', a
 
 test('«اطلب موعدًا آخر»: a free start of the week, a note, «أرسل الطلب»', async () => {
   const free = '2026-11-18T14:30:00.000Z';
-  mockFetch.mockResolvedValue({
+  mockApi.onRead(() => ({
     tz: 'Asia/Riyadh',
     step_min: 45,
     slots: [{ starts_at: free, ends_at: free }],
-  });
+  }));
   await show();
   await fireEvent.press(screen.getByRole('button', { name: A.menuTitle }));
   await fireEvent.press(screen.getByRole('button', { name: A.request }));
@@ -87,14 +91,16 @@ test('«اطلب موعدًا آخر»: a free start of the week, a note, «أر
   await fireEvent.changeText(screen.getByLabelText(A.noteLabel), 'اختبار');
   await fireEvent.press(screen.getByRole('button', { name: A.send }));
   await waitFor(() => expect(onNotice).toHaveBeenCalledWith(A.sentNotice));
-  expect(mockSend.mock.calls[0]?.[2]).toEqual({ startsAt: free, note: 'اختبار' });
-  expect(mockFetch.mock.calls[0]?.[0]).toMatch(/\/lessons\/.+\/slots\?from=/);
+  expect(
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2],
+  ).toEqual({ startsAt: free, note: 'اختبار' });
+  expect(mockApi.reads().map((r): [string] => [r.path])[0]?.[0]).toMatch(
+    /\/lessons\/.+\/slots\?from=/,
+  );
 });
 
 test('a refused action says why, in the family’s words', async () => {
-  mockSend.mockRejectedValue(
-    new (jest.requireActual('@ab/mobile-kit').ApiError)(409, { code: 'lesson_started' }),
-  );
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'lesson_started' })));
   await show();
   await fireEvent.press(screen.getByRole('button', { name: A.menuTitle }));
   await fireEvent.press(screen.getByRole('button', { name: A.confirm }));
@@ -124,5 +130,5 @@ test('closing the menu (a drag down, the scrim or back) sends nothing and shows 
   await fireEvent(screen.getByTestId('lesson-options'), 'dismiss');
   expect(screen.queryByRole('button', { name: A.confirm })).toBeNull();
   expect(screen.getByRole('button', { name: A.menuTitle })).toBeTruthy();
-  expect(mockSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });

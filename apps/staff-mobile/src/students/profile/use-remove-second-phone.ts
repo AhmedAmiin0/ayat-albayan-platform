@@ -1,8 +1,8 @@
 import { guardianCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const guardians = guardianCalls({ apiFetch, apiSend });
+const guardians = guardianCalls(call);
 
 /** Only the second number; then the file, the families and the chats refetch. */
 export function useRemoveSecondPhone(guardianId: string) {

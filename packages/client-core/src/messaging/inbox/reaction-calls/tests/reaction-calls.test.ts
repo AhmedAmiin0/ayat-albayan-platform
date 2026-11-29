@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { messageReactionCalls } from '../reaction-calls';
 
 const ID = 'b1111111-1111-4111-8111-111111111111';
@@ -37,28 +37,35 @@ const MESSAGE = {
 const RESULT = { message: MESSAGE, status: 'sent', error_code: null, error_text: null };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('message reaction calls', () => {
   it('puts the emoji and the request id on the path of today and reads the answer', async () => {
-    const { client, apiSend } = clientAnswering(RESULT);
+    const { client, request } = clientAnswering(RESULT);
     const body = { emoji: '👍', clientRequestId: ID };
     const answer = messageReactionCalls(client).react({ params: { phone: PHONE, id: ID }, body });
     await expect(answer).resolves.toEqual(RESULT);
-    expect(apiSend.mock.calls).toEqual([
-      ['PUT', `/threads/${encodeURIComponent(PHONE)}/messages/${ID}/reaction`, body],
+    expect(request.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          method: 'PUT',
+          path: `/threads/${encodeURIComponent(PHONE)}/messages/${ID}/reaction`,
+          body,
+        }),
+      ],
     ]);
   });
 
   it('removes ours with a null emoji', async () => {
-    const { client, apiSend } = clientAnswering(RESULT);
+    const { client, request } = clientAnswering(RESULT);
     const body = { emoji: null, clientRequestId: ID };
     await messageReactionCalls(client).react({ params: { phone: PHONE, id: ID }, body });
-    expect(apiSend).toHaveBeenCalledWith('PUT', expect.any(String), body);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'PUT', path: expect.any(String), body }),
+    );
   });
 
   it('refuses an answer without the message', async () => {

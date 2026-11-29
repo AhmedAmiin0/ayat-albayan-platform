@@ -1,12 +1,11 @@
 import { callsRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { CallReads, CallsApiDeps, CallSends } from './calls-api.types';
 
 // WhatsApp voice calls (docs/28 §4), the routes both apps use.
 
 /** The steps of a call (each sent once: a failed connect is never retried). */
-export function callSends({ client, requestId }: CallsApiDeps): CallSends {
-  const call = callWith(client);
+export function callSends({ call, requestId }: CallsApiDeps): CallSends {
   return {
     startCall: (body) => call({ route: callsRoutes.start, body }),
     acceptCall: (id, sdp) => call({ route: callsRoutes.accept, params: { id }, body: { sdp } }),
@@ -21,8 +20,7 @@ export function callSends({ client, requestId }: CallsApiDeps): CallSends {
   };
 }
 
-export function callReads(client: ApiClient): CallReads {
-  const call = callWith(client);
+export function callReads(call: Call): CallReads {
   return {
     config: () => call({ route: callsRoutes.config }),
     active: () => call({ route: callsRoutes.active }),

@@ -3,9 +3,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { CopyLinkButton } from './CopyLinkButton';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const show = (status = 'confirmed') =>
   render(
@@ -21,30 +25,39 @@ describe('CopyLinkButton («انسخ رابط الطالب»)', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
   });
   afterEach(() => {
-    apiSend.mockReset();
+    mockApi.reset('write');
     writeText.mockReset();
   });
 
   it('asks for a fresh link, copies it and shows it', async () => {
-    apiSend.mockResolvedValue({ url: 'https://app.example.test/join/abc', expires_at: '2026-10-05T19:00:00Z' });
+    mockApi.onWrite(() => ({
+      url: 'https://app.example.test/join/abc',
+      expires_at: '2026-10-05T19:00:00Z',
+    }));
     show();
     fireEvent.click(screen.getByRole('button', { name: t.classroom.copyLink }));
     expect(await screen.findByText(t.classroom.copied)).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-1/join-link/url', undefined);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/lessons/l-1/join-link/url',
+      body: undefined,
+    });
     expect(writeText).toHaveBeenCalledWith('https://app.example.test/join/abc');
-    expect((screen.getByLabelText<HTMLInputElement>(t.classroom.linkShown)).value).toBe('https://app.example.test/join/abc');
+    expect(screen.getByLabelText<HTMLInputElement>(t.classroom.linkShown).value).toBe(
+      'https://app.example.test/join/abc',
+    );
   });
 
   it('still shows the URL when the clipboard is blocked', async () => {
     writeText.mockRejectedValue(new Error('denied'));
-    apiSend.mockResolvedValue({ url: 'https://app.example.test/join/xyz', expires_at: 'x' });
+    mockApi.onWrite(() => ({ url: 'https://app.example.test/join/xyz', expires_at: 'x' }));
     show();
     fireEvent.click(screen.getByRole('button', { name: t.classroom.copyLink }));
     expect(await screen.findByDisplayValue('https://app.example.test/join/xyz')).toBeTruthy();
   });
 
   it('shows the error when the API refuses', async () => {
-    apiSend.mockRejectedValue(new Error('x'));
+    mockApi.onWrite(() => Promise.reject(new Error('x')));
     show();
     fireEvent.click(screen.getByRole('button', { name: t.classroom.copyLink }));
     expect(await screen.findByRole('alert')).toBeTruthy();

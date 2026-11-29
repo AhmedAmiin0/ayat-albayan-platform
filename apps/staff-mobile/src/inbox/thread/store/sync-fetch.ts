@@ -1,8 +1,8 @@
 import { parseThreadSync, threadReadCalls } from '@ab/client-core';
 import { SYNC_LIMIT_DEFAULT, type ThreadSync } from '@ab/shared';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
-const reads = threadReadCalls({ apiFetch, apiSend });
+const reads = threadReadCalls(call);
 
 /**
  * One page from `since` (none on a first sync): the route reads the envelope, parseThreadSync

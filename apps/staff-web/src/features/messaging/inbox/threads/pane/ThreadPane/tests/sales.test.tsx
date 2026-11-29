@@ -3,14 +3,26 @@ import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { detail, message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { threadTitle } from '@/features/messaging/inbox/format';
-import { InboxModeContext, inboxBase, type InboxMode } from '@/features/messaging/inbox/shared/mode';
+import {
+  InboxModeContext,
+  inboxBase,
+  type InboxMode,
+} from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
 import { ThreadRow } from '@/features/messaging/inbox/threads/list/ThreadRow';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const GROUPED = '+966 50 123 4567';
 const page = (): ThreadDetail => ({
@@ -19,7 +31,11 @@ const page = (): ThreadDetail => ({
 });
 
 function renderPane(mode: InboxMode) {
-  routeFetch(apiFetch, [['/threads/%2B966501234567', page()], ['/messaging/templates', []], ['/teachers/me', {}]]);
+  routeFetch(apiFetch, [
+    ['/threads/%2B966501234567', page()],
+    ['/messaging/templates', []],
+    ['/teachers/me', {}],
+  ]);
   renderWithClient(
     <InboxModeContext.Provider value={mode}>
       <ThreadPane phone={PHONE} listSearch={{ page: 1 }} />
@@ -30,7 +46,14 @@ function renderPane(mode: InboxMode) {
 function renderRow(mode: InboxMode) {
   renderWithClient(
     <InboxModeContext.Provider value={mode}>
-      <ul><ThreadRow thread={thread({ display_name: 'أم سهيلة' })} search={{ page: 1 }} active={false} now={new Date()} /></ul>
+      <ul>
+        <ThreadRow
+          thread={thread({ display_name: 'أم سهيلة' })}
+          search={{ page: 1 }}
+          active={false}
+          now={new Date()}
+        />
+      </ul>
     </InboxModeContext.Provider>,
   );
 }

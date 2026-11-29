@@ -1,13 +1,13 @@
 import { accountCalls, type PhotoSteps } from '@ab/client-core';
 import { avatarUploadSchema } from '@ab/shared';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 
 /** Every /me call acts on the signed-in caller only (R-ACC-01..05). */
 export const PROFILE_KEY = ['me', 'profile'] as const;
 
-const account = accountCalls({ apiFetch, apiSend });
+const account = accountCalls(call);
 
 /** R-ACC-01: name, email, phone, photo and role of the signed-in user. */
 export const profileQuery = queryOptions({

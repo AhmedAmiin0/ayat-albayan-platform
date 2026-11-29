@@ -9,14 +9,14 @@ import {
 import type { CourseStopRequest } from '@ab/shared';
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ApiError, apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { ApiError, pathKey, call } from '@ab/mobile-kit';
 import { currentSource, readCurrentPackage } from './move-calls';
 
 // The same routes in the admin and sales trees, each with its own key; shared with web.
 
-const stops = courseStopCalls({ apiFetch, apiSend });
-const teacherMoves = courseTeacherCalls({ apiFetch, apiSend });
-const moves = { teacher: teacherMoves, times: courseTimesCalls({ apiFetch, apiSend }) };
+const stops = courseStopCalls(call);
+const teacherMoves = courseTeacherCalls(call);
+const moves = { teacher: teacherMoves, times: courseTimesCalls(call) };
 
 export interface SubRef {
   studentId: string;

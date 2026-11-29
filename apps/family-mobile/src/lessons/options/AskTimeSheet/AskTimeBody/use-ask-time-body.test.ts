@@ -2,10 +2,13 @@ import { renderHook } from '@testing-library/react-native';
 import { freshQueryClient, queryWrapper } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { useAskTimeBody } from './use-ask-time-body';
+import { mockCall } from '@ab/testing/mock-call';
 
+const mockApi = mockCall();
+mockApi.onRead(() => Promise.resolve({ tz: 'Asia/Riyadh', step_min: 45, slots: [] }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: () => Promise.resolve({ tz: 'Asia/Riyadh', step_min: 45, slots: [] }),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 test('sending before a slot is picked sends nothing', async () => {

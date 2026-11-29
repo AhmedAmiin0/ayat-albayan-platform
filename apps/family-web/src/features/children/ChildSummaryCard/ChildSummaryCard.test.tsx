@@ -5,23 +5,31 @@ import { t } from '@ab/web-kit';
 import { portalApi, type Answers, kid, lesson } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { ChildSummaryCard } from './ChildSummaryCard';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // lesson(): 16:00Z on 27 Oct, its join window 15:50–16:45.
 const OPEN = new Date('2026-10-27T15:55:00.000Z');
 const EARLY = new Date('2026-10-27T12:00:00.000Z');
 const LESSONS = { lessons: [lesson()], month: { attended: 6, absent: 1 } };
 const REPORT = {
-  id: 'r1', lesson_id: 'h1', lesson_starts_at: '2026-10-20T16:00:00.000Z',
-  sent_at: '2026-10-20T17:00:00.000Z', teacher: null, recording_id: null,
+  id: 'r1',
+  lesson_id: 'h1',
+  lesson_starts_at: '2026-10-20T16:00:00.000Z',
+  sent_at: '2026-10-20T17:00:00.000Z',
+  teacher: null,
+  recording_id: null,
 };
 const openName = (name: string) => t.portal.app.home.open.replace('{name}', name);
 
 function show(opts: { kind?: PortalKind; student?: PortalStudent; answers?: Answers } = {}) {
   const { kind = 'guardian', student = kid(), answers = {} } = opts;
-  apiFetch.mockImplementation(portalApi({ lessons: LESSONS, ...answers }));
+  mockApi.onRead(byPath(portalApi({ lessons: LESSONS, ...answers })));
   const onChoose = vi.fn();
   renderAt(<ChildSummaryCard student={student} kind={kind} onChoose={onChoose} />);
   return onChoose;
@@ -35,7 +43,7 @@ async function pickButton() {
 }
 
 beforeEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(EARLY);
 });
@@ -81,8 +89,9 @@ describe('a child on «اختر الطالب» (owner 2026-11-19)', () => {
     await pickButton();
     const due = await screen.findByText(t.portal.amountDue, { exact: false });
     expect(due.getAttribute('data-tone')).toBe('act');
-    expect(screen.getByText(t.portal.usedOf.replace('{used}', '8').replace('{total}', '12')))
-      .toBeTruthy();
+    expect(
+      screen.getByText(t.portal.usedOf.replace('{used}', '8').replace('{total}', '12')),
+    ).toBeTruthy();
     const open = screen.getByRole('link', { name: new RegExp(t.portal.packageTab) });
     expect(open.getAttribute('href')).toBe(`/package/${kid().id}`);
   });
@@ -91,7 +100,7 @@ describe('a child on «اختر الطالب» (owner 2026-11-19)', () => {
     show({ kind: 'student' });
     await pickButton();
     expect(screen.queryByText(t.portal.packageTab)).toBeNull();
-    const reads = apiFetch.mock.calls.map(([path]) => String(path));
+    const reads = mockApi.reads().map((r) => r.path);
     expect(reads.some((path) => path.endsWith('/package'))).toBe(false);
   });
 

@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { SUB_ID } from '@/sales-course/testing/fixtures';
 import { ApiError } from '@ab/mobile-kit';
 import { serve, stopPreview, SUB } from './fixtures';
@@ -10,10 +12,12 @@ import {
 
 const mockApiSend = jest.fn();
 const mockApiFetch = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const STUDENT = '0b6a7c1e-2222-4a8e-9b00-000000000002';

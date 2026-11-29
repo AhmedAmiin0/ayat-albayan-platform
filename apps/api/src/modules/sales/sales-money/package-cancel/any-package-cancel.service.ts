@@ -17,13 +17,14 @@ export class AnyPackageCancel {
   /** 404 subscription_not_found; else what the POST would refuse (null: it may). */
   async check(id: string, user: AuthUser): Promise<SalesPackageCancelCheck> {
     const before = await this.allowed(id, user);
-    return { subscriptionId: before.id, block: await this.cancels.block(before) };
+    const { block, booked } = await this.cancels.check(before);
+    return { subscriptionId: before.id, block, lessons: booked };
   }
 
   async cancel(id: string, input: CancelBody, user: AuthUser): Promise<SalesPackageCancelled> {
     const before = await this.allowed(id, user);
-    const after = await this.cancels.cancel(before, { ...input, actorId: user.id });
-    return { id: after.id, status: 'cancelled' };
+    const done = await this.cancels.cancel(before, { ...input, actorId: user.id });
+    return { id: done.subscription.id, status: 'cancelled', cancelledLessons: done.cancelledLessons };
   }
 
   /** The package (404), then the ownership rule for an assistant (403) before anything is read. */

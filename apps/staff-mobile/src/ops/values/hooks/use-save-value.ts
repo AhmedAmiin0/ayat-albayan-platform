@@ -1,12 +1,12 @@
 import { settingsCalls, settingsMetaCalls } from '@ab/client-core';
 import { SETTING_FIELD_OF, type SettingKey } from '@ab/settings';
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
 const SETTINGS = '/settings';
 const META = '/config/meta';
-const metaCalls = settingsMetaCalls({ apiFetch, apiSend });
-const calls = settingsCalls({ apiFetch, apiSend });
+const metaCalls = settingsMetaCalls(call);
+const calls = settingsCalls(call);
 
 type SaveOutcome = 'saved' | 'moved' | 'invalid';
 

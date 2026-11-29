@@ -1,5 +1,6 @@
+import { givenAnswer, parseWith } from './answer-schema';
 import { kindOf, pathWithoutQuery, seenCall } from './seen-call';
-import type { CallHandler, CallKind, MockCall, SeenCall } from './mock-call.types';
+import type { CallHandler, CallKind, MockCall, MockCallOptions, SeenCall } from './mock-call.types';
 
 const keyOf = (method: string, path: string): string => `${method} ${path}`;
 const methodOfKey = (key: string): string => key.split(' ', 1)[0] ?? '';
@@ -8,9 +9,12 @@ const KINDS: CallKind[] = ['read', 'write'];
 /**
  * A fake call() for a test (docs/62 part 3 §3b) that runs under vitest and jest alike: set the
  * answers per method and path, read back the requests it saw. A request nothing answers resolves
- * undefined, as a bare mock function did.
+ * undefined, as a bare mock function did. With `strict`, a given answer is parsed with the route's
+ * response schema (or a path request's `schema`), as the real call() parses it; `parse` does the
+ * same with the client's own parser.
  */
-export function mockCall(): MockCall {
+export function mockCall({ strict = false, parse }: MockCallOptions = {}): MockCall {
+  const settle = strict || parse ? parseWith(parse) : givenAnswer;
   let seen: SeenCall[] = [];
   const answers = new Map<string, unknown>();
   const handlers = new Map<CallKind, CallHandler>();
@@ -22,12 +26,16 @@ export function mockCall(): MockCall {
     const key = keys.find((k) => answers.has(k));
     return key === undefined ? handlers.get(kindOf(request))?.(request) : answers.get(key);
   };
-  const see = (request: unknown): unknown => {
+  const see = (request: unknown): SeenCall => {
     const parsed = seenCall.parse(request);
     seen.push(parsed);
-    return answerFor(parsed);
+    return parsed;
   };
-  const call = (request: unknown): Promise<unknown> => Promise.resolve(request).then(see);
+  // Seen at once, as a mock function records its call; the answer still settles later.
+  const call = async (request: unknown): Promise<unknown> => {
+    const sent = see(request);
+    return settle(request, await answerFor(sent), sent.path);
+  };
   const clear = (kind?: CallKind): void => {
     seen = kind === undefined ? [] : seen.filter((r) => kindOf(r) !== kind);
   };

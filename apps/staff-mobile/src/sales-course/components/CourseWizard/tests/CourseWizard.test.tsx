@@ -5,19 +5,24 @@ import { dayLine } from '@/booking/shared/picks';
 import { t } from '@ab/mobile-kit';
 import { localDay } from '@/core/lib/money/format';
 import { renderWithQuery } from '@/test/query';
-import { isDisabled, fakeCourseApi, pickLesson, press, walkToReview } from '@/sales-course/testing/course-test-utils';
+import {
+  isDisabled,
+  fakeCourseApi,
+  pickLesson,
+  press,
+  walkToReview,
+} from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView, STUDENT_ID } from '@/sales-course/testing/fixtures';
 import { fakeNow } from '@/test/fake-now';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockParams: { current: Record<string, string> } = { current: {} };
 jest.mock('expo-router', () => ({
@@ -25,25 +30,33 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams.current,
 }));
 
-const sent = (path: string) => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === path);
+const sent = (path: string) =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter((c: unknown[]) => c[1] === path);
 
 // The picked lessons (from Sunday 4 Oct 2026) lie ahead: «now» is Friday 2 Oct.
 beforeEach(() => {
   fakeNow(new Date('2026-10-02T06:00:00Z'));
   jest.clearAllMocks();
+  mockApi.clear();
   mockParams.current = { studentId: STUDENT_ID };
-  mockApiFetch.mockImplementation(fakeCourseApi().fetch);
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
+  mockApi.onRead(byPath(fakeCourseApi().fetch));
+  mockApi.onWrite(async ({ method: _m, path }) =>
     path === '/sales/booking/check' ? { conflicts: [] } : booked(SUN_17),
   );
 });
 afterEach(() => jest.useRealTimers());
 
 test('a course she cannot book says why, and offers no wizard', async () => {
-  mockApiFetch.mockImplementation(fakeCourseApi(courseView({ blocked: 'course_exists' })).fetch);
+  mockApi.onRead(byPath(fakeCourseApi(courseView({ blocked: 'course_exists' })).fetch));
   await renderWithQuery(<CourseScreen />);
   expect(await screen.findByText(t.booking.courseBlocked.course_exists)).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith(`/sales/booking/course?studentId=${STUDENT_ID}`);
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/sales/booking/course?studentId=${STUDENT_ID}`,
+  });
   expect(screen.queryByText(maryam.display_name_ar)).toBeNull();
 });
 
@@ -51,7 +64,11 @@ test('teacher → exactly the plan’s days, each with its time → review → �
   await renderWithQuery(<CourseScreen />);
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
   expect(await screen.findByText(t.booking.pickNDays.two)).toBeTruthy();
-  const slots = mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0])).find((p) => p.startsWith('/sales/booking/slots'));
+  const slots = mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map((c: unknown[]) => String(c[0]))
+    .find((p) => p.startsWith('/sales/booking/slots'));
   expect(slots).toContain('durationMin=45'); // the subscription's length
   await pickLesson(0, { date: '2026-10-04', time: '17:00' }); // Sunday, Riyadh
   expect(isDisabled(t.booking.next)).toBe(true); // one day of two
@@ -81,13 +98,22 @@ test('teacher → exactly the plan’s days, each with its time → review → �
     package: '8',
   };
   expect(check?.[2]).toMatchObject(body);
-  expect(post?.[2]).toMatchObject({ ...body, clientRequestId: expect.stringMatching(/^[0-9a-f-]{36}$/) });
+  expect(post?.[2]).toMatchObject({
+    ...body,
+    clientRequestId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+  });
   expect(post?.[2]).not.toHaveProperty('invoice');
 });
 
 test('a clash in any week keeps «احجز» disabled (no override for the assistant)', async () => {
-  mockApiSend.mockImplementation(async () => ({
-    conflicts: [{ kind: 'teacher_busy', startsAt: '2026-10-22T15:00:00.000Z', endsAt: '2026-10-22T15:45:00.000Z' }],
+  mockApi.onWrite(async () => ({
+    conflicts: [
+      {
+        kind: 'teacher_busy',
+        startsAt: '2026-10-22T15:00:00.000Z',
+        endsAt: '2026-10-22T15:45:00.000Z',
+      },
+    ],
   }));
   await renderWithQuery(<CourseScreen />);
   await walkToReview();
@@ -103,7 +129,10 @@ test('opened after «احفظ الاشتراك»: the transfer can come first, a
   // The wizard first: the loading screen's own transfer button unmounts once the course is read.
   await screen.findByText(maryam.display_name_ar);
   await press('button', t.salesMoney.stepTransfer);
-  const transfer = { pathname: '/inbox/sales-transfer', params: { phone: '+966501112223', subscriptionId: 'sub-1' } };
+  const transfer = {
+    pathname: '/inbox/sales-transfer',
+    params: { phone: '+966501112223', subscriptionId: 'sub-1' },
+  };
   expect(router.replace).toHaveBeenLastCalledWith(transfer);
   router.replace.mockClear();
   await walkToReview();

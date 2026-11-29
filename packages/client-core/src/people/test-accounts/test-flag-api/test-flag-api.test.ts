@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { testFlagCalls } from './test-flag-api';
 
 const ID = '0b6a0b8e-6d1a-4c3e-9a51-6f1c7f0a2b11';
 
 const clientAnswering = (answer: unknown) => {
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch: vi.fn(), apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('testFlagCalls (docs/56)', () => {
@@ -15,10 +15,12 @@ describe('testFlagCalls (docs/56)', () => {
     ['user', `/admin/users/${ID}/test`],
     ['student', `/students/${ID}/test`],
   ] as const)('PATCHes the %s switch at %s', async (target, path) => {
-    const { client, apiSend } = clientAnswering({ id: ID, is_test: true });
+    const { client, request } = clientAnswering({ id: ID, is_test: true });
     const flip = testFlagCalls(client)[target];
     await expect(flip({ id: ID, isTest: true })).resolves.toEqual({ id: ID, is_test: true });
-    expect(apiSend).toHaveBeenCalledWith('PATCH', path, { is_test: true });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'PATCH', path, body: { is_test: true } }),
+    );
   });
 
   it('throws bad_response for an answer without the flag', async () => {

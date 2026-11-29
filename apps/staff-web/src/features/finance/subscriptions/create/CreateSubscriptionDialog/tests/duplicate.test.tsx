@@ -5,11 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog';
 import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: (p: { to: string; search: Record<string, string>; children: ReactNode }) => (
@@ -18,10 +19,11 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 const OPEN_ID = '5b000000-0000-4000-8000-0000000000d1';
-const posts = () => apiSend.mock.calls.filter((c) => c[1] === '/subscriptions');
+const posts = () => mockApi.writes().filter((r) => r.path === '/subscriptions');
 
 function open(answer: () => Promise<unknown>) {
-  apiSend.mockImplementation(async (_m: string, path: string) =>
+  mockApi.reset();
+  mockApi.onWrite(async ({ path }) =>
     path === '/subscriptions/quote' ? WEEKLY.price_source : answer(),
   );
   render(

@@ -4,14 +4,13 @@ import { t } from '../../../lib/i18n/i18n';
 import { freshQueryClient, renderWithQuery } from '../../../testing/query';
 import { ChannelThread } from '../ChannelThread';
 import { channelMessage, channelPage } from '../../testing/channel-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/31 §2 bugs: clear only what was sent; one client_id per send, reused by its retry; replies.
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('../../../lib/http/api', () => ({
   ...jest.requireActual('../../../lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const c = t.studentChannel;
@@ -19,7 +18,11 @@ const PATH = '/teachers/me/channels/s1/messages';
 const page: ChannelPage = channelPage({
   messages: [channelMessage({ body: 'الواجب: سورة النبأ', sender_name: 'فاطمة' })],
 });
-const posts = () => mockApiSend.mock.calls.filter(([m, p]) => m === 'POST' && p === PATH);
+const posts = () =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter(([m, p]) => m === 'POST' && p === PATH);
 const lastPost = () => posts().at(-1)?.[2] as Record<string, unknown>;
 
 /** The API's answers: the stored message for a send, nothing (204) for a read mark. */
@@ -27,8 +30,10 @@ const stored = channelMessage({ id: 'm2', body: 'السلام عليكم', mine:
 const answerOf = (path: string) => Promise.resolve(path === PATH ? stored : undefined);
 
 beforeEach(() => {
-  mockApiFetch.mockReset().mockResolvedValue(page);
-  mockApiSend.mockReset().mockImplementation((_m: string, path: string) => answerOf(path));
+  mockApi.reset('read');
+  mockApi.onRead(() => page);
+  mockApi.reset('write');
+  mockApi.onWrite(({ method: _m, path }) => answerOf(path));
 });
 
 const open = async () => {
@@ -41,7 +46,7 @@ const open = async () => {
 
 test('words typed while a send is on its way stay in the box', async () => {
   let answer: (v: unknown) => void = () => undefined;
-  mockApiSend.mockImplementation((_m: string, path: string) =>
+  mockApi.onWrite(({ method: _m, path }) =>
     path === PATH ? new Promise((r) => (answer = r)) : answerOf(path),
   );
   const box = await open();
@@ -54,7 +59,7 @@ test('words typed while a send is on its way stay in the box', async () => {
 
 test('a retry of the failed text reuses its client_id', async () => {
   let failed = false;
-  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+  mockApi.onWrite(async ({ method: _m, path }) => {
     if (path !== PATH || failed) return {};
     failed = true;
     throw new Error('down');

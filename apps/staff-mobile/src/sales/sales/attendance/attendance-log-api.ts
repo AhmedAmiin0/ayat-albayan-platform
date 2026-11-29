@@ -1,7 +1,7 @@
 import { salesStudentFileCalls, studentAttendanceCalls } from '@ab/client-core';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { type Href, router } from 'expo-router';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import type { TreeBase } from '@/core/nav/tree-base';
 import { openStudentReportPdf } from '@/sales/sales/student/student-api';
 import { salesKeys } from '@/core/lib/keys';
@@ -10,8 +10,8 @@ import { salesKeys } from '@/core/lib/keys';
 export const attendancePath = (base: TreeBase, id: string): string =>
   base === '/sales' ? `/sales/students/${id}/attendance` : `/students/${id}/attendance`;
 
-const salesFile = salesStudentFileCalls({ apiFetch, apiSend });
-const adminFile = studentAttendanceCalls({ apiFetch, apiSend });
+const salesFile = salesStudentFileCalls(call);
+const adminFile = studentAttendanceCalls(call);
 
 const readerOf = (base: TreeBase) => (base === '/sales' ? salesFile.attendance : adminFile.table);
 

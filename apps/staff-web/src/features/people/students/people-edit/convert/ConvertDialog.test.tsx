@@ -6,10 +6,17 @@ import {
   renderActions,
   VIEW,
 } from '@/features/people/students/people-edit/people-edit.test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const E = t.peopleEdit;
 
@@ -49,7 +56,7 @@ describe('«تحويل إلى طالب / ولي أمر»', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: E.confirm }));
     expect(await screen.findByText(E.toStudentDone.replace('{code}', 'AB-0300'))).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/people/guardians/g1/to-student', undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', '/people/guardians/g1/to-student');
   });
 
   it('student → guardian: refused with its history in MSA; blocked with a login', async () => {

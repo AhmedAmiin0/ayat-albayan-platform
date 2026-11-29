@@ -1,10 +1,10 @@
 import { lessonMoveCalls } from '@ab/client-core';
 import type { LessonTimeEdit } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { isStale } from './edit-time-errors';
 
-const moves = lessonMoveCalls({ apiFetch, apiSend });
+const moves = lessonMoveCalls(call);
 
 /**
  * PATCH /lessons/:id/time (R-SCH-11): the same lesson, a new start and length. On success every

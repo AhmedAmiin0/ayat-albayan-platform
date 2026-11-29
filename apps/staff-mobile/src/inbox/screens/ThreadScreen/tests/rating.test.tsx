@@ -6,11 +6,12 @@ import { renderWithQuery } from '@/test/query';
 import { detail, inbound, meetReminder, NOW, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen/ThreadScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -20,10 +21,14 @@ jest.mock('expo-router', () => ({
 
 const rating: TemplateView = { ...meetReminder, key: 'lesson_rating', status: 'approved' };
 const guardianThread = { ...thread, guardian_id: uid('g1'), lead_id: null, lead_status: null };
-const closedThread = { ...guardianThread, last_inbound_at: '2026-10-01T08:00:00Z', session_open: false };
+const closedThread = {
+  ...guardianThread,
+  last_inbound_at: '2026-10-01T08:00:00Z',
+  session_open: false,
+};
 
 function backend(row: ThreadView = guardianThread) {
-  mockApiFetch.mockImplementation(async (p: string) => {
+  mockApi.onRead(async ({ path: p }) => {
     if (p.startsWith('/auth/me')) return { permissions: ['feedback.write'] };
     if (p.startsWith('/messaging/templates')) return [rating];
     return p.startsWith('/threads') ? detail([inbound], { thread: row }) : { open: true };
@@ -32,7 +37,7 @@ function backend(row: ThreadView = guardianThread) {
 
 beforeEach(() => {
   fakeNow(NOW);
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
 });
 
 test('the admin’s guardian thread offers «إرسال تقييم الحلقة» once the 24 h window is closed', async () => {

@@ -5,9 +5,15 @@ import { ApiError, t } from '@ab/web-kit';
 import { clearDraft } from '@/features/messaging/inbox/composer/lib/draft-store';
 import { message, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { TextComposer } from './TextComposer';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: vi.fn(), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const OTHER = '+966507654321';
 const client = new QueryClient({

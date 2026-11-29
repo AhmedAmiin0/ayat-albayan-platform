@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { threadForwardCalls } from '../thread-forward-api';
 
 const ID = 'b1111111-1111-4111-8111-111111111111';
@@ -13,17 +13,18 @@ const ANSWER = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('thread forward calls', () => {
   it('posts the forward on the path of today and answers each target', async () => {
-    const { client, apiSend } = clientAnswering(ANSWER);
+    const { client, request } = clientAnswering(ANSWER);
     await expect(threadForwardCalls(client).forward(BODY)).resolves.toEqual(ANSWER);
-    expect(apiSend.mock.calls).toEqual([['POST', '/threads/forward', BODY]]);
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ method: 'POST', path: '/threads/forward', body: BODY })],
+    ]);
   });
 
   it('refuses an answer whose skip reason it does not know', async () => {

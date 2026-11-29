@@ -4,11 +4,13 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { InboxScreen } from '@/inbox/screens/InboxScreen';
 import { thread, uid } from '@/inbox/shared/thread-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.answer('GET', '/chat-lists', []);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -50,12 +52,12 @@ const TAG_WORDS = () => [
 ];
 
 test('no row carries a tag: no status, source, role, package or money chip, no phone', async () => {
-  mockApiFetch.mockResolvedValue({
+  mockApi.onRead(() => ({
     items: [noReply, guardian, converted],
     total: 3,
     page: 1,
     pageSize: 25,
-  });
+  }));
   await renderWithQuery(<InboxScreen />);
   await screen.findByText('هدى سالم');
 

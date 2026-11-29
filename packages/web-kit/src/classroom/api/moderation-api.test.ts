@@ -1,13 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { kickScope, lessonIdOfRoom, meetingIdOfRoom, recordingSourceOf, recordingsQuery, removeParticipant } from './moderation-api';
+import {
+  kickScope,
+  lessonIdOfRoom,
+  meetingIdOfRoom,
+  recordingSourceOf,
+  recordingsQuery,
+  removeParticipant,
+} from './moderation-api';
+import { mockCall } from '@ab/testing/mock-call';
 
-const api = vi.hoisted(() => ({ fetch: vi.fn(), send: vi.fn() }));
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch: api.fetch, apiSend: api.send }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 describe('moderation api', () => {
   beforeEach(() => {
-    api.fetch.mockResolvedValue([]);
-    api.send.mockResolvedValue(undefined);
+    mockApi.reset();
+    mockApi.onRead(() => []);
   });
 
   it('reads the lesson id off the room name, null for anything else', () => {
@@ -18,7 +28,8 @@ describe('moderation api', () => {
 
   it('removes by identity (url-encoded)', async () => {
     await removeParticipant({ lessonId: 'L1', identity: 'guest:a b' });
-    expect(api.send).toHaveBeenCalledWith('POST', '/lessons/L1/room/participants/guest%3Aa%20b/remove', undefined);
+    const path = '/lessons/L1/room/participants/guest%3Aa%20b/remove';
+    expect(mockApi.writes()).toContainEqual({ method: 'POST', path });
   });
 
   it('an internal meeting room: its id, and «إخراج» through the meeting route', async () => {
@@ -31,16 +42,16 @@ describe('moderation api', () => {
     expect(kickScope('lesson-9').remove).toBeUndefined();
     await scope.remove?.({ lessonId: '7', identity: 'guest-0123456789ab' });
     const path = '/meetings/7/participants/guest-0123456789ab/remove';
-    expect(api.send).toHaveBeenCalledWith('POST', path, undefined);
+    expect(mockApi.writes()).toContainEqual({ method: 'POST', path });
   });
 
   it('lists the recordings of a lesson or of a meeting', async () => {
     const q = recordingsQuery({ kind: 'lesson', id: 'L1' });
     expect(q.queryKey).toEqual(['classroom', 'recordings', 'lesson', 'L1']);
     await (q.queryFn as () => Promise<unknown>)();
-    expect(api.fetch).toHaveBeenCalledWith('/lessons/L1/recordings');
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/lessons/L1/recordings' });
     await (recordingsQuery({ kind: 'meeting', id: 'M1' }).queryFn as () => Promise<unknown>)();
-    expect(api.fetch).toHaveBeenCalledWith('/meetings/M1/recordings');
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/meetings/M1/recordings' });
   });
 
   it('reads the recording source off the room name', () => {

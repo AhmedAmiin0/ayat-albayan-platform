@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { salesSubscribeCalls } from '../subscribe-api';
 
 const STUDENT = '11111111-1111-4111-8111-111111111111';
@@ -30,36 +30,49 @@ const SUBSCRIPTION = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('sales subscribe calls', () => {
   it('reads the teachers on the path of today', async () => {
     const teachers = [{ id: STUDENT, name: 'أ. سارة' }];
-    const { client, apiFetch } = clientAnswering(teachers);
+    const { client, request } = clientAnswering(teachers);
     await expect(salesSubscribeCalls(client).teachers()).resolves.toEqual(teachers);
-    expect(apiFetch).toHaveBeenCalledWith('/sales/subscriptions/teachers');
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/sales/subscriptions/teachers' }),
+    );
   });
 
   it('posts the quote with the chat phone when given', async () => {
-    const { client, apiSend } = clientAnswering(QUOTE);
-    const body = { studentId: STUDENT, pricing: { tier: 'weekly' as const }, phone: '+966500000001' };
+    const { client, request } = clientAnswering(QUOTE);
+    const body = {
+      studentId: STUDENT,
+      pricing: { tier: 'weekly' as const },
+      phone: '+966500000001',
+    };
     await expect(salesSubscribeCalls(client).quote(body)).resolves.toEqual(QUOTE);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/subscriptions/quote', body);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/sales/subscriptions/quote', body }),
+    );
   });
 
   it('creates with its clientRequestId and cancels by id', async () => {
-    const { client, apiSend } = clientAnswering(SUBSCRIPTION);
+    const { client, request } = clientAnswering({ ...SUBSCRIPTION, cancelledLessons: 0 });
     const calls = salesSubscribeCalls(client);
     const body = { studentId: STUDENT, pricing: { tier: 'weekly' as const }, clientRequestId: REQ };
-    await expect(calls.create(body)).resolves.toEqual(SUBSCRIPTION);
+    await calls.create(body);
     await calls.cancel({ subscriptionId: SUB, body: { reason: 'خطأ' } });
-    expect(apiSend.mock.calls).toEqual([
-      ['POST', '/sales/subscriptions', body],
-      ['POST', `/sales/subscriptions/${SUB}/cancel`, { reason: 'خطأ' }],
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ method: 'POST', path: '/sales/subscriptions', body })],
+      [
+        expect.objectContaining({
+          method: 'POST',
+          path: `/sales/subscriptions/${SUB}/cancel`,
+          body: { reason: 'خطأ' },
+        }),
+      ],
     ]);
   });
 

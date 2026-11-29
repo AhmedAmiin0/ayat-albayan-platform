@@ -5,16 +5,17 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lessonPage, SARA } from '@/recordings/recordings.fixtures';
 import { LessonScreen } from '@/recordings/LessonScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
   useLocalSearchParams: () => ({ id: 'L1', student: 's1' }),
 }));
-const mockSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => mockAnswer(path));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async (path: string) => mockAnswer(path)),
-  apiSend: (...args: unknown[]) => mockSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const mockAnswer = (path: string): unknown =>
@@ -27,7 +28,8 @@ const mockAnswer = (path: string): unknown =>
 const F = t.lessonFiles;
 
 beforeEach(() => {
-  mockSend.mockReset().mockResolvedValue({ url: 'https://files.example/x', expires_at: 'x' });
+  mockApi.reset('write');
+  mockApi.onWrite(() => ({ url: 'https://files.example/x', expires_at: 'x' }));
   jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
 });
 
@@ -40,7 +42,11 @@ test('the recording plays in the app; the report PDF and the files are listed', 
   expect(screen.getByText(/^سارة · .+$/)).toBeTruthy();
   expect(screen.getByText(F.kinds.voice_note)).toBeTruthy();
   expect(await screen.findByRole('button', { name: t.audioPlayer.play })).toBeTruthy();
-  expect(mockSend).toHaveBeenCalledWith('POST', '/portal/students/s1/recordings/A/url', undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/portal/students/s1/recordings/A/url',
+    body: undefined,
+  });
 });
 
 test('a signed link never reaches the disk cache (noPersist)', async () => {
@@ -55,6 +61,8 @@ test('a picture opens in the phone’s viewer from a fresh link', async () => {
   await renderWithQuery(<LessonScreen />, freshQueryClient());
   await fireEvent.press(await screen.findByText('صفحة الواجب'));
   const link = '/portal/students/s1/lesson-files/f1/url';
-  await waitFor(() => expect(mockSend).toHaveBeenCalledWith('POST', link, undefined));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'POST', path: link, body: undefined }),
+  );
   expect(Linking.openURL).toHaveBeenCalledWith('https://files.example/x');
 });

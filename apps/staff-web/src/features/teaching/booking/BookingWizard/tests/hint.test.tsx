@@ -4,11 +4,27 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BookSearch } from '@/features/teaching/booking/api';
 import { BookingPage } from '@/features/teaching/booking/BookingPage';
-import { ABRAR, next, NOOR, respond, routeSend, rowInputs, SLOT, STUDENT_ID } from '@/features/teaching/booking/wizard-fixture';
+import {
+  ABRAR,
+  next,
+  NOOR,
+  respond,
+  routeSend,
+  rowInputs,
+  SLOT,
+  STUDENT_ID,
+} from '@/features/teaching/booking/wizard-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
 }));
@@ -56,7 +72,9 @@ describe('booking from a calendar free gap (R-SCH-06)', () => {
   it('picking another teacher drops the hinted start', async () => {
     renderBooking({ teacherId: ABRAR.id, startsAt: SLOT });
     const noor = { ...NOOR, has_availability: true };
-    apiFetch.mockImplementation((path: string) => (path.startsWith('/booking/teachers') ? Promise.resolve([ABRAR, noor]) : respond(path)));
+    apiFetch.mockImplementation((path: string) =>
+      path.startsWith('/booking/teachers') ? Promise.resolve([ABRAR, noor]) : respond(path),
+    );
     await toTeacherStep();
     fireEvent.click(screen.getByRole('radio', { name: new RegExp(NOOR.display_name_ar) }));
     next();

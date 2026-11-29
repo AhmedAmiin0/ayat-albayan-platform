@@ -1,18 +1,15 @@
 import { lessonRoomSends, roomModerationApi } from '@ab/client-core';
 import type { MuteSource } from '@ab/schedule';
-import { apiFetch, apiSend } from '@ab/web-kit/lib/http/api';
-import {
-  recordingSourceOf,
-  type RecordingSource,
-} from '@ab/web-kit/classroom/api/moderation-api';
+import { call } from '@ab/web-kit/lib/http/api';
+import { recordingSourceOf, type RecordingSource } from '@ab/web-kit/classroom/api/moderation-api';
 
 /** Mute one participant's mic or camera: 204, or an ApiError. */
 export type MuteCall = (input: { identity: string; source: MuteSource }) => Promise<void>;
 
 type RoomMute = (input: { id: string; identity: string; source: MuteSource }) => Promise<void>;
 
-const lessonRoom = lessonRoomSends({ apiFetch, apiSend });
-const meetings = roomModerationApi({ apiFetch, apiSend });
+const lessonRoom = lessonRoomSends(call);
+const meetings = roomModerationApi(call);
 
 /** The mute route by room kind. */
 const MUTE: Record<RecordingSource['kind'], RoomMute> = {

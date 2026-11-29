@@ -8,7 +8,10 @@ import type { Bound, Inline, KitMock, MockKind } from './mocks.types.ts';
 // The kit modules a test mocks to stand in for the pair (docs/62 part 3 §3b).
 const KIT_MODULE =
   /^@ab\/(?:web|mobile)-kit(?:\/lib\/http\/api(?:\/api)?)?$|(?:^|\/)http\/api$|^\.\/api$/;
-const KIND_OF: Readonly<Partial<Record<string, MockKind>>> = { apiFetch: 'read', apiSend: 'write' };
+const KIND_OF = new Map<string, MockKind>([
+  ['apiFetch', 'read'],
+  ['apiSend', 'write'],
+]);
 const MOCKER = /^(?:vi|jest)\.mock$/;
 
 const isMockCall = (n: ts.Node): n is ts.CallExpression =>
@@ -17,7 +20,7 @@ const isMockCall = (n: ts.Node): n is ts.CallExpression =>
 const factoryObject = (factory: ts.Node | undefined): ts.ObjectLiteralExpression | undefined =>
   narrow(unwrap(narrow(factory, ts.isArrowFunction)?.body), ts.isObjectLiteralExpression);
 
-const isPairKey = (p: ts.ObjectLiteralElementLike): boolean => KIND_OF[propKey(p)] !== undefined;
+const isPairKey = (p: ts.ObjectLiteralElementLike): boolean => KIND_OF.has(propKey(p));
 
 const kitObject = (call: ts.CallExpression): ts.ObjectLiteralExpression | undefined =>
   KIT_MODULE.test(narrow(call.arguments[0], ts.isStringLiteral)?.text ?? '')
@@ -66,7 +69,7 @@ function inlineOf(value: ts.Node | undefined, key: string, kind: MockKind): Inli
 /** The mock behind each pair key: shorthand `{ apiFetch }`, a forwarding arrow, or inline. */
 export function bindingOf(p: ts.ObjectLiteralElementLike): Bound | undefined {
   const key = propKey(p);
-  const kind = KIND_OF[key];
+  const kind = KIND_OF.get(key);
   if (kind === undefined) return undefined;
   const value = narrow(p, ts.isPropertyAssignment)?.initializer;
   const local = narrow(p, ts.isShorthandPropertyAssignment)?.name.text ?? forwardedTo(value);

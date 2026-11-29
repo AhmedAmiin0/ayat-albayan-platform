@@ -8,14 +8,25 @@ import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fix
 import { t } from '@ab/web-kit';
 import { reloadHomePrefs } from '@/features/teaching/teacher/alerts/home-prefs';
 import { TeacherDashboard } from '@/features/teaching/teacher/TeacherDashboard/TeacherDashboard';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const TEACHER = '00000000-0000-4000-8000-0000000000a1';
 const ME: TeacherMe = {
-  id: TEACHER, display_name_ar: 'أبرار', gender: 'female', programs: ['quran'], tz: 'Africa/Cairo',
-  meeting_link: null, meeting_mode: null, platform_classroom: false, students: [],
+  id: TEACHER,
+  display_name_ar: 'أبرار',
+  gender: 'female',
+  programs: ['quran'],
+  tz: 'Africa/Cairo',
+  meeting_link: null,
+  meeting_mode: null,
+  platform_classroom: false,
+  students: [],
 };
 // Saturday 3 Oct, 12:00 Cairo: one lesson at 16:00 (the hero) and one ended at 10:00.
 const NEXT = answered(lesson({ id: 'h', starts_at: '2026-10-03T13:00:00.000Z' }));
@@ -28,7 +39,7 @@ const ANSWERS: [string, unknown][] = [
 
 function renderDash(saved: object) {
   localStorage.setItem(HOME_PREFS_KEY, JSON.stringify({ ...DEFAULT_HOME_PREFS, ...saved }));
-  apiFetch.mockImplementation((path: string) =>
+  mockApi.onRead(({ path }) =>
     Promise.resolve(ANSWERS.find(([p]) => path.startsWith(p))?.[1] ?? []),
   );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

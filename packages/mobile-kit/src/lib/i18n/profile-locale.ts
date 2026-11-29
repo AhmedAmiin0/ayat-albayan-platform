@@ -3,14 +3,14 @@ import { LOCALE_STORAGE_KEY, LOCALES, type Locale } from '@ab/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { z } from 'zod';
 import { accessToken } from '../http/access-token';
-import { apiFetch, apiSend } from '../http/api';
+import { call } from '../http/api';
 import { locale } from './locale';
 import { setLocale } from './locale-switch';
 
 // Language lives on the login; the phone caches it only for the synchronous boot flag.
 
 /** PATCH /me/locale. Built per call: the client's helpers are read when used, never at import. */
-const sendLocale = (next: Locale) => meLocaleSend({ apiFetch, apiSend })(next);
+const sendLocale = (next: Locale) => meLocaleSend(call)(next);
 
 const cachedSchema = z.enum(LOCALES).nullable().catch(null);
 

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { studentCalls } from '@ab/client-core';
 import type { TeacherOptionView } from '@ab/shared';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { studentKeys } from '@/core/lib/keys';
 import { teacherLabel } from '@/student-file/recordings/recording-format';
 import type { TeacherChoice } from '@/student-file/recordings/RecordingFiltersBar';
@@ -12,7 +12,7 @@ type Option = Pick<TeacherOptionView, 'id' | 'display_name_ar'> & {
   display_name_en?: string | null;
 };
 
-const students = studentCalls({ apiFetch, apiSend });
+const students = studentCalls(call);
 
 /**
  * The teachers to filter by: every active teacher for the admin

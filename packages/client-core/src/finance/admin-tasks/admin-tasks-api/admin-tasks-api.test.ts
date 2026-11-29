@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { adminTaskCalls } from './admin-tasks-api';
 
 const ID = '5a000000-0000-4000-8000-000000000001';
@@ -16,26 +16,29 @@ const task = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('adminTaskCalls', () => {
   it('reads the open tasks', async () => {
     const page = { items: [task], total: 1, page: 1, pageSize: 50 };
-    const { client, apiFetch } = clientAnswering(page);
+    const { client, request } = clientAnswering(page);
     await expect(adminTaskCalls(client).list({ open: 'true', pageSize: 50 })).resolves.toEqual(
       page,
     );
-    expect(apiFetch).toHaveBeenCalledWith('/admin-tasks?open=true&pageSize=50');
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/admin-tasks?open=true&pageSize=50' }),
+    );
   });
 
   it('marks one done', async () => {
-    const { client, apiSend } = clientAnswering(task);
+    const { client, request } = clientAnswering(task);
     await expect(adminTaskCalls(client).done(ID)).resolves.toEqual(task);
-    expect(apiSend).toHaveBeenCalledWith('POST', `/admin-tasks/${ID}/done`, undefined);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: `/admin-tasks/${ID}/done` }),
+    );
   });
 
   it('refuses a done answer that is not a task', async () => {

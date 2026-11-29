@@ -3,6 +3,12 @@ import { salesKeys, subscriptionKeys } from '@/core/lib/keys';
 
 const PRICING = { months: 1 };
 
+it('the payment-links root covers the list and the link quote; the student file has its own key', () => {
+  expect(salesKeys.linkList().slice(0, 2)).toEqual(salesKeys.links);
+  expect(salesKeys.linkQuote('s1', PRICING).slice(0, 2)).toEqual(salesKeys.links);
+  expect(salesKeys.student('s1')).toEqual(['sales', 'students', 's1']);
+});
+
 it('keeps the key shapes the sales screens already cache under', () => {
   expect(salesKeys.quote('s1', PRICING, {})).toEqual([
     'sales',

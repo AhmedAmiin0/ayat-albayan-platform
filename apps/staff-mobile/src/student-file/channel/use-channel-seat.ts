@@ -1,5 +1,5 @@
 import { CHANNEL_REFRESH_MS, channelSeatKey, channelSeats } from '@ab/client-core';
-import { apiFetch, apiSend, useScreenFocused } from '@ab/mobile-kit';
+import { useScreenFocused, call } from '@ab/mobile-kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 // The assistant seat of a student chat on the phone (any assistant,
@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 // the same as the web's. Re-read while the screen is shown, so a takeover by the student's
 // bringer (who has priority) turns the chat into the card.
 
-const seats = channelSeats({ apiFetch, apiSend });
+const seats = channelSeats(call);
 
 export function useChannelSeat(studentId: string) {
   const focused = useScreenFocused();

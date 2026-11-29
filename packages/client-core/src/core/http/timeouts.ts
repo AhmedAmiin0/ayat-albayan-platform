@@ -54,6 +54,6 @@ export const sendTimeoutFor = (path: string): number =>
 
 const READS = new Set(['GET', 'HEAD']);
 
-/** GET or HEAD (fetch's default): the only requests apiFetch puts a read deadline on. */
+/** GET or HEAD (fetch's default): the only requests that get a read deadline. */
 export const isRead = (init: RequestInit = {}): boolean =>
   READS.has((init.method ?? 'GET').toUpperCase());

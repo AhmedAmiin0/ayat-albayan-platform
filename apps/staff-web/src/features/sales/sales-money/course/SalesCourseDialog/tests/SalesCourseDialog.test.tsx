@@ -3,14 +3,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ABRAR, next, pickSlot, pickWednesday } from '@/features/teaching/booking/wizard-fixture';
 import { t } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
-import { COURSE_STUDENT_ID, COURSE_VIEW, routeCourse, routeCourseSend } from '@/features/sales/sales-money/course/course-fixture';
-import { courseTitle, subscriptionStartsText } from '@/features/sales/sales-money/course/course-draft';
+import {
+  COURSE_STUDENT_ID,
+  COURSE_VIEW,
+  routeCourse,
+  routeCourseSend,
+} from '@/features/sales/sales-money/course/course-fixture';
+import {
+  courseTitle,
+  subscriptionStartsText,
+} from '@/features/sales/sales-money/course/course-draft';
 import { SalesCourseDialog } from '@/features/sales/sales-money/course/SalesCourseDialog/SalesCourseDialog';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const openDialog = () =>
   renderWithClient(<SalesCourseDialog studentId={COURSE_STUDENT_ID} onClose={vi.fn()} />);
@@ -38,7 +55,12 @@ describe('«أيام الحلقات» dialog (owner 2026-10-18, R-ASST-01)', () 
   });
 
   it('no subscription: «سجّل اشتراك الطالب أولًا»', async () => {
-    routeCourse(apiFetch, { ...COURSE_VIEW, subscription: null, perWeek: null, blocked: 'subscription_required' });
+    routeCourse(apiFetch, {
+      ...COURSE_VIEW,
+      subscription: null,
+      perWeek: null,
+      blocked: 'subscription_required',
+    });
     openDialog();
     expect(await screen.findByText(t.booking.courseBlocked.subscription_required)).toBeTruthy();
   });
@@ -48,9 +70,19 @@ describe('«أيام الحلقات» dialog (owner 2026-10-18, R-ASST-01)', () 
     openDialog();
     // Named for the child (name · code), with the subscription's start.
     const dialog = within(await screen.findByRole('dialog', { name: courseTitle(COURSE_VIEW) }));
-    expect(await dialog.findByText(t.booking.courseFixed.replace('{package}', t.enums.packageSize['8']).replace('{minutes}', '45'))).toBeTruthy();
-    expect(dialog.getByText(subscriptionStartsText(COURSE_VIEW.subscription ?? { starts_on: '' }))).toBeTruthy();
-    expect(dialog.getByText(t.booking.stepOf.replace('{n}', '1').replace('{total}', '3'))).toBeTruthy();
+    expect(
+      await dialog.findByText(
+        t.booking.courseFixed
+          .replace('{package}', t.enums.packageSize['8'])
+          .replace('{minutes}', '45'),
+      ),
+    ).toBeTruthy();
+    expect(
+      dialog.getByText(subscriptionStartsText(COURSE_VIEW.subscription ?? { starts_on: '' })),
+    ).toBeTruthy();
+    expect(
+      dialog.getByText(t.booking.stepOf.replace('{n}', '1').replace('{total}', '3')),
+    ).toBeTruthy();
     const abrar = await dialog.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
     await waitFor(() => expect(abrar).toHaveProperty('checked', true));
     expect(apiFetch).toHaveBeenCalledWith('/sales/booking/teachers?program=quran&gender=female');

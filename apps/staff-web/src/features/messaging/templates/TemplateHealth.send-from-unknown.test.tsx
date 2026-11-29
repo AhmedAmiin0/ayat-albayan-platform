@@ -6,10 +6,16 @@ import { numberView } from '@/features/messaging/numbers/numbers.fixture';
 import { t } from '@ab/web-kit';
 import { LINES } from './lines/template-lines-fixture';
 import { TemplateHealth } from './TemplateHealth';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
 const perms = vi.hoisted(() => ({ list: ['settings.read'] }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: perms.list, can: (p: string) => perms.list.includes(p) }),
 }));
@@ -48,14 +54,26 @@ describe('template health — «يُرسل من» with an unknown number', () =>
 
   it('editable: the missing number is its own disabled option, selected; a stopped number is marked', async () => {
     perms.list = ['settings.read', 'templates.manage'];
-    renderWith([numberView(), numberView({ id: '00000000-0000-4000-8000-0000000000f1', label: 'Off line', enabled: false, is_default: false })]);
-    const select = await screen.findByRole('combobox', { name: s.labelFor.replace('{name}', NAME) });
+    renderWith([
+      numberView(),
+      numberView({
+        id: '00000000-0000-4000-8000-0000000000f1',
+        label: 'Off line',
+        enabled: false,
+        is_default: false,
+      }),
+    ]);
+    const select = await screen.findByRole('combobox', {
+      name: s.labelFor.replace('{name}', NAME),
+    });
     const options = await within(select).findAllByRole('option');
     const texts = options.map((o) => o.textContent);
     expect(texts[1]).toBe(s.unknownNumber);
     expect((options[1] as HTMLOptionElement).disabled).toBe(true);
     expect((select as HTMLSelectElement).value).toBe('00000000-0000-4000-8000-0000000000f0');
-    const off = s.option.replace('{label}', 'Off line').replace('{role}', t.numbers.purpose.notifications);
+    const off = s.option
+      .replace('{label}', 'Off line')
+      .replace('{role}', t.numbers.purpose.notifications);
     expect(texts).toContain(`${off} ${s.disabledMark}`);
     expect(screen.getAllByText(`${s.header}:`, { exact: false }).length).toBeGreaterThan(0);
   });

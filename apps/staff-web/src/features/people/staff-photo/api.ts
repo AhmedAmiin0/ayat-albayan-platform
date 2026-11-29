@@ -1,10 +1,10 @@
 import { teacherPhotoCalls, userPhotoCalls, type StaffPhotoCalls } from '@ab/client-core';
 import { z } from 'zod';
 import { uploadPhoto } from '@/features/people/account';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { staffPhotoKindSchema, type StaffPhotoTarget } from './staff-photo.schemas';
 
-const client = { apiFetch, apiSend };
+const client = call;
 const CALLS = z
   .record(staffPhotoKindSchema, z.custom<StaffPhotoCalls>())
   .readonly()

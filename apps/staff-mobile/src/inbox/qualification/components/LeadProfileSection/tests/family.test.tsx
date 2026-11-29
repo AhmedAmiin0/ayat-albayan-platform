@@ -4,20 +4,20 @@ import { renderWithQuery } from '@/test/query';
 import { huda } from '@/inbox/shared/fixtures';
 import { answer, hudaProfile, QUALIFICATION, hudaRow } from '@/inbox/qualification/lib/fixtures';
 import { LeadProfileSection } from '@/inbox/qualification/components/LeadProfileSection/LeadProfileSection';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const STORED = { ...QUALIFICATION, city: 'جدة', filled_by: 'guardian', group_kind: 'individual' };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(answer({ ...hudaProfile, qualification: STORED }));
+  mockApi.clear();
+  mockApi.onRead(byPath(answer({ ...hudaProfile, qualification: STORED })));
 });
 
 const group = (label: string) => within(screen.getByLabelText(label));
@@ -64,18 +64,22 @@ test('«حفظ» sends the family answers; the other number goes as E.164, a bad
   await fireEvent.changeText(screen.getByLabelText(t.leads.altPhone), '0101234');
   await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
   expect(screen.getByText(t.common.phoneErrors.missing_country_code)).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 
-  mockApiSend.mockResolvedValue(hudaRow());
+  mockApi.onWrite(() => hudaRow());
   await fireEvent.changeText(screen.getByLabelText(t.leads.altPhone), '01012345678');
   await fireEvent.changeText(screen.getByLabelText(t.guardians.name), 'أبو سهيلة');
   await fireEvent.press(
     group(t.leads.groupKind).getByRole('radio', { name: t.leads.groupKindOption.group }),
   );
   await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
-  expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/leads/a1/qualification', {
-    alt_phone: '+201012345678',
-    guardian_name: 'أبو سهيلة',
-    group_kind: 'group',
+  expect(mockApi.writes()).toContainEqual({
+    method: 'PATCH',
+    path: '/leads/a1/qualification',
+    body: {
+      alt_phone: '+201012345678',
+      guardian_name: 'أبو سهيلة',
+      group_kind: 'group',
+    },
   });
 });

@@ -9,13 +9,26 @@ import { detail, message, PHONE, thread } from '@/features/messaging/inbox/testi
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
 import { windowText } from '@/features/messaging/inbox/threads/pane/window-state';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend: vi.fn() }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const CHAT = thread({ last_inbound_line: 'chat' });
-const OLD = thread({ phone_e164: '+201001234567', display_name: 'أم عمر', lead_name: 'أم عمر', last_inbound_line: null });
+const OLD = thread({
+  phone_e164: '+201001234567',
+  display_name: 'أم عمر',
+  lead_name: 'أم عمر',
+  last_inbound_line: null,
+});
 const replyFrom = t.inbox.line.replyFrom.replace('{line}', t.enums.waLine.chat);
 const fresh = new Date(Date.now() - 3_600_000).toISOString();
 
@@ -25,9 +38,13 @@ describe('two WhatsApp lines in the inbox (docs/12 §13.10, R-LEAD-02 / R-MSG-05
   it('a thread row draws no line badge (owner 2026-11-06: no tags); its label names the line', async () => {
     routeFetch(apiFetch, [['/threads?', { items: [CHAT, OLD], total: 2, page: 1, pageSize: 30 }]]);
     renderWithClient(<InboxPage search={{ page: 1 }} onSearch={vi.fn()} />);
-    const chat = await screen.findByRole('link', { name: new RegExp(t.inbox.openThread.replace('{name}', 'أم سهيلة')) });
+    const chat = await screen.findByRole('link', {
+      name: new RegExp(t.inbox.openThread.replace('{name}', 'أم سهيلة')),
+    });
     expect(within(chat).queryByTestId('line-badge')).toBeNull();
-    const old = screen.getByRole('link', { name: new RegExp(t.inbox.openThread.replace('{name}', 'أم عمر')) });
+    const old = screen.getByRole('link', {
+      name: new RegExp(t.inbox.openThread.replace('{name}', 'أم عمر')),
+    });
     expect(within(old).queryByTestId('line-badge')).toBeNull();
     // Screen readers hear the line too (review W6): appended, the «open thread» prefix unchanged.
     const label = chat.getAttribute('aria-label') ?? '';
@@ -39,10 +56,23 @@ describe('two WhatsApp lines in the inbox (docs/12 §13.10, R-LEAD-02 / R-MSG-05
   it('bubbles carry their own line, the composer names the reply line, the window banner is unchanged', async () => {
     const messages = [
       message({ id: uid('m-chat'), body: 'من خط المحادثات', line: 'chat', created_at: fresh }),
-      message({ id: uid('m-old'), body: 'رسالة قديمة', line: null, created_at: '2026-10-01T09:00:00Z' }),
+      message({
+        id: uid('m-old'),
+        body: 'رسالة قديمة',
+        line: null,
+        created_at: '2026-10-01T09:00:00Z',
+      }),
     ];
     routeFetch(apiFetch, [
-      [`/threads/${encodeURIComponent(PHONE)}`, detail(messages, { last_inbound_line: 'chat', reply_line: 'chat', last_inbound_at: fresh, session_open: true })],
+      [
+        `/threads/${encodeURIComponent(PHONE)}`,
+        detail(messages, {
+          last_inbound_line: 'chat',
+          reply_line: 'chat',
+          last_inbound_at: fresh,
+          session_open: true,
+        }),
+      ],
       ['/messaging/templates', []],
       ['/messages/gate', { open: true, reason: null, queued: 0 }],
       ['/settings', SETTINGS],
@@ -66,7 +96,10 @@ describe('two WhatsApp lines in the inbox (docs/12 §13.10, R-LEAD-02 / R-MSG-05
 
   it('a single-line thread (no line anywhere) renders no badge and no reply note', async () => {
     routeFetch(apiFetch, [
-      [`/threads/${encodeURIComponent(PHONE)}`, detail([message({ created_at: fresh })], { last_inbound_at: fresh, session_open: true })],
+      [
+        `/threads/${encodeURIComponent(PHONE)}`,
+        detail([message({ created_at: fresh })], { last_inbound_at: fresh, session_open: true }),
+      ],
       ['/messaging/templates', []],
       ['/messages/gate', { open: true, reason: null, queued: 0 }],
       ['/settings', SETTINGS],
@@ -80,8 +113,19 @@ describe('two WhatsApp lines in the inbox (docs/12 §13.10, R-LEAD-02 / R-MSG-05
 
   it('phones: the reply line joins the composer notices', () => {
     routeFetch(apiFetch, [['/messaging/templates', []]]);
-    const props = { context: {} as never, gateNote: null, mode: 'text' as const, onMode: vi.fn(), teacher: false };
-    renderWithClient(<ComposerPhone thread={thread({ last_inbound_line: 'chat', reply_line: 'chat', last_inbound_at: fresh })} {...props} />);
+    const props = {
+      context: {} as never,
+      gateNote: null,
+      mode: 'text' as const,
+      onMode: vi.fn(),
+      teacher: false,
+    };
+    renderWithClient(
+      <ComposerPhone
+        thread={thread({ last_inbound_line: 'chat', reply_line: 'chat', last_inbound_at: fresh })}
+        {...props}
+      />,
+    );
     const notices = screen.getByRole('button', { name: new RegExp(replyFrom) });
     fireEvent.click(notices);
     expect(within(notices).getByText(replyFrom)).toBeTruthy();

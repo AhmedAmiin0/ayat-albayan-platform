@@ -7,22 +7,27 @@ import { entriesAnswer, entryOf } from '@/ops/values/testing/entries-fixtures';
 import { labelOf } from '@/ops/values/lib/value-text';
 import { WRITER } from '@/ops/values/testing/values-fixtures';
 import { ValuesScreen } from '@/ops/values/screens/ValuesScreen/ValuesScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/lib/i18n/i18n-overrides', () => ({ refreshOverrides: jest.fn() }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+}));
 
 const d = t.mobileValues.description;
 const HORIZON = labelOf('booking_horizon_weeks');
 
 const openEditor = async () => {
-  const entry = entryOf('booking_horizon_weeks', { description: 'وصف كتبه المدير', descriptionEdited: true });
-  mockApiFetch.mockImplementation(entriesAnswer({ permissions: WRITER, entries: [entry] }));
+  const entry = entryOf('booking_horizon_weeks', {
+    description: 'وصف كتبه المدير',
+    descriptionEdited: true,
+  });
+  mockApi.onRead(byPath(entriesAnswer({ permissions: WRITER, entries: [entry] })));
   await renderWithQuery(<ValuesScreen />);
   await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`«${HORIZON}»`) }));
   const sheet = screen.getByTestId('value-sheet');
@@ -30,7 +35,10 @@ const openEditor = async () => {
   return sheet;
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('describing: the title is «تعديل الوصف» with the value name under it, and focus moves to it', async () => {
   const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
@@ -46,5 +54,7 @@ test('the box caps the text at the limit and reads the counter as its hint', asy
   expect(box.props.maxLength).toBe(DESCRIPTION_MAX);
   expect(box.props.accessibilityHint).toBe(`15 / ${DESCRIPTION_MAX}`);
   await fireEvent.changeText(box, 'نص');
-  expect(within(sheet).getByLabelText(d.label).props.accessibilityHint).toBe(`2 / ${DESCRIPTION_MAX}`);
+  expect(within(sheet).getByLabelText(d.label).props.accessibilityHint).toBe(
+    `2 / ${DESCRIPTION_MAX}`,
+  );
 });

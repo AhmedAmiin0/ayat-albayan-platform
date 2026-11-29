@@ -10,12 +10,15 @@ import {
   SHARE_TOPIC,
   type ShareMessage,
 } from '@ab/web-kit/classroom/share/share-messages';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import type * as ApiModule from '@ab/web-kit/lib/http/api/api';
 
 const apiSend = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<typeof ApiModule>()),
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const S = t.classroom.shareRequest;

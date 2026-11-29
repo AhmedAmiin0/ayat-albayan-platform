@@ -1,12 +1,12 @@
 import { leadFamilyCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend, t, pathKey } from '@ab/mobile-kit';
+import { ApiError, t, pathKey, call } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
 
 // Linking to an existing student: the lead chat's number becomes the second number of an existing
 // student's family. POST /leads/:id/link-family { code } → 200 { linked }; never an id or a phone.
 
-const leadFamily = leadFamilyCalls({ apiFetch, apiSend });
+const leadFamily = leadFamilyCalls(call);
 
 type LinkErrorCode = keyof typeof t.inbox.linkFamily.errors;
 

@@ -3,13 +3,17 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { ApiError } from '@ab/mobile-kit';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
-import { useTeacherCancel, useTeacherConfirm } from '@/teacher/lesson-actions/teacher-lesson-api/teacher-lesson-api';
+import {
+  useTeacherCancel,
+  useTeacherConfirm,
+} from '@/teacher/lesson-actions/teacher-lesson-api/teacher-lesson-api';
 import { answered } from '@/today/testing/answered';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (m: string, p: string, b?: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 // Attendance confirm is optimistic with rollback; cancel writes through (docs/48).
@@ -35,7 +39,7 @@ beforeEach(() => jest.clearAllMocks());
 
 test('«سأحضر» patches her rows before the answer', async () => {
   let answer: (v: unknown) => void = () => undefined;
-  mockApiSend.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+  mockApi.onWrite(() => new Promise((resolve) => (answer = resolve)));
   const { client, wrapper } = setup();
   const { result } = await renderHook(() => useTeacherConfirm('l1'), { wrapper });
   await act(async () => result.current.mutate());
@@ -47,7 +51,7 @@ test('«سأحضر» patches her rows before the answer', async () => {
 });
 
 test('a refused «سأحضر» rolls the rows back', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'lesson_started' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'lesson_started' })));
   const { client, wrapper } = setup();
   const { result } = await renderHook(() => useTeacherConfirm('l1'), { wrapper });
   await act(async () => result.current.mutate());
@@ -57,7 +61,7 @@ test('a refused «سأحضر» rolls the rows back', async () => {
 });
 
 test('a landed cancel closes the row and re-reads lessons and /teachers/me', async () => {
-  mockApiSend.mockResolvedValue(
+  mockApi.onWrite(() =>
     answered({ ...ahead, status: 'cancelled_by_teacher', cancel_reason: 'سفر' }),
   );
   const { client, invalidate, wrapper } = setup();
@@ -71,7 +75,7 @@ test('a landed cancel closes the row and re-reads lessons and /teachers/me', asy
 });
 
 test('a refused cancel never flashes a closed row', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'lesson_started' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'lesson_started' })));
   const { client, wrapper } = setup();
   const { result } = await renderHook(() => useTeacherCancel('l1'), { wrapper });
   await act(async () => result.current.mutate({ reason: 'سفر' }));
@@ -80,7 +84,7 @@ test('a refused cancel never flashes a closed row', async () => {
 });
 
 test('a cancel answer that is no lesson fails and closes nothing', async () => {
-  mockApiSend.mockResolvedValue({ id: 'l1', status: 'cancelled_by_teacher', cancel_reason: 'سفر' });
+  mockApi.onWrite(() => ({ id: 'l1', status: 'cancelled_by_teacher', cancel_reason: 'سفر' }));
   const { client, wrapper } = setup();
   const { result } = await renderHook(() => useTeacherCancel('l1'), { wrapper });
   await act(async () => result.current.mutate({ reason: 'سفر' }));

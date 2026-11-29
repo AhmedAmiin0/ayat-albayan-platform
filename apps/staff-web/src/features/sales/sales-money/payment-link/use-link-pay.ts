@@ -40,6 +40,7 @@ export function useLinkPay({ studentId, pricing, onCreated }: LinkPayOpts) {
     quote,
     target,
     price,
+    original: q?.original,
     minAmount,
     amount: amount.text,
     amountError: amount.error,

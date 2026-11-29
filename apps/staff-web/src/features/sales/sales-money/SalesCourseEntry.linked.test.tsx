@@ -9,9 +9,15 @@ import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
 import { LinkedCourseContext } from './course/linked-course';
 import { COURSE_VIEW } from './course/course-fixture';
 import { student } from './sales-money-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can: () => false }),
 }));

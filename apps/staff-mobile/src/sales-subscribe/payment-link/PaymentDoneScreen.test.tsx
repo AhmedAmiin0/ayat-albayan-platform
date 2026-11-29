@@ -8,12 +8,13 @@ import { seedFullAccess } from '@/test/staff-me';
 import { KID } from '@/sales-subscribe/testing/fixtures';
 import { paymentLink } from '@/sales-subscribe/testing/link-fixtures';
 import { PaymentDoneScreen } from './PaymentDoneScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 jest.mock('./flag', () => ({ STRIPE_FEATURE: true }));
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockParams = { token: '', r: 'done' };
 const mockRouter = {
@@ -34,13 +35,18 @@ jest.mock('expo-router', () => ({
 
 const pl = t.paymentLinks;
 const TOKEN = 'p'.repeat(32);
-const mine = (fields: Partial<PaymentLinkView> = {}) => paymentLink({ url: `https://api.example.test/pay/${TOKEN}`, ...fields });
-const listCalls = () => mockApiFetch.mock.calls.filter((c: unknown[]) => c[0] === '/sales/payment-links').length;
+const mine = (fields: Partial<PaymentLinkView> = {}) =>
+  paymentLink({ url: `https://api.example.test/pay/${TOKEN}`, ...fields });
+const listCalls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter((c: unknown[]) => c[0] === '/sales/payment-links').length;
 
 /** GET /sales/payment-links answers each list in turn (the last one from then on). */
 function answer(...lists: PaymentLinkView[][]) {
   let next = 0;
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === '/stripe/feature') return { stripe: true };
     if (path !== '/sales/payment-links') return null;
     next += 1;
@@ -50,6 +56,7 @@ function answer(...lists: PaymentLinkView[][]) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   Object.assign(mockParams, { token: TOKEN, r: 'done' });
   mockRouter.canDismiss.mockReturnValue(true);
 });
@@ -117,14 +124,17 @@ test('back from a cancelled checkout: «لم يتم الدفع» on the open lin
 test.each<[UserRole, string]>([
   ['admin', ''],
   ['sales', '/sales'],
-])('%s: «فتح ملف الطالب» opens the student in her tree (it reaches the chat); after a cold start «رجوع» opens her inbox', async (role, base) => {
-  mockRouter.canDismiss.mockReturnValue(false);
-  answer([mine({ status: 'paid' })]);
-  const client = createTestQueryClient({ meFromApi: true });
-  seedFullAccess(client, role);
-  await renderWithQuery(<PaymentDoneScreen />, client);
-  await fireEvent.press(await screen.findByRole('button', { name: pl.mobile.openStudent }));
-  expect(mockRouter.push).toHaveBeenCalledWith(`${base}/inbox/student/${KID}`);
-  await fireEvent.press(screen.getByRole('button', { name: t.common.back }));
-  expect(mockRouter.replace).toHaveBeenCalledWith(`${base}/inbox`);
-});
+])(
+  '%s: «فتح ملف الطالب» opens the student in her tree (it reaches the chat); after a cold start «رجوع» opens her inbox',
+  async (role, base) => {
+    mockRouter.canDismiss.mockReturnValue(false);
+    answer([mine({ status: 'paid' })]);
+    const client = createTestQueryClient({ meFromApi: true });
+    seedFullAccess(client, role);
+    await renderWithQuery(<PaymentDoneScreen />, client);
+    await fireEvent.press(await screen.findByRole('button', { name: pl.mobile.openStudent }));
+    expect(mockRouter.push).toHaveBeenCalledWith(`${base}/inbox/student/${KID}`);
+    await fireEvent.press(screen.getByRole('button', { name: t.common.back }));
+    expect(mockRouter.replace).toHaveBeenCalledWith(`${base}/inbox`);
+  },
+);

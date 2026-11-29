@@ -1,13 +1,13 @@
 import { salesMoneyFamilyCalls } from '@ab/client-core';
 import type { SalesFamilyView, SalesMoneySubscriptionView } from '@ab/shared';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
 
 // GET /sales/money/family?phone (R-ASST-01): HER students in this chat's family, each with the
 // packages still owed. Only hers: an empty list means nothing of the family is hers to sell.
 
-const families = salesMoneyFamilyCalls({ apiFetch, apiSend });
+const families = salesMoneyFamilyCalls(call);
 
 export function useSalesFamily(phone: string, enabled = true) {
   return useQuery({

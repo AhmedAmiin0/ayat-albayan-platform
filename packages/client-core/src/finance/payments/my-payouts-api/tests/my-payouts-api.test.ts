@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { myPayoutCalls } from '../my-payouts-api';
 
 const payout = {
@@ -16,22 +16,23 @@ const payout = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('myPayoutCalls: the signed-in teacher', () => {
   it('reads the teacher own payouts under /teachers/me/payouts', async () => {
-    const { client, apiFetch } = clientAnswering([payout]);
+    const { client, request } = clientAnswering([payout]);
     await expect(myPayoutCalls(client).list()).resolves.toEqual([payout]);
-    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/payouts');
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: '/teachers/me/payouts' }));
   });
 
   it('throws bad_response for a payout in another currency', async () => {
     const { client } = clientAnswering([{ ...payout, currency: 'USD' }]);
-    const error: unknown = await myPayoutCalls(client).list().catch((e: unknown) => e);
+    const error: unknown = await myPayoutCalls(client)
+      .list()
+      .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ body: { code: 'bad_response' } });
   });

@@ -7,12 +7,18 @@ import { PHONE, pupil } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesFamilyLine } from './SalesFamilyLine';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 /** The web reads every time in 12 h. */
 const C12 = { cycle: '12', locale } as const;
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // What sales gets in pages[0].people: the children, their packages nulled.
 const PEOPLE: ThreadPeople = {
@@ -57,7 +63,11 @@ describe('SalesFamilyLine: which children a sales chat is about (W3)', () => {
     expect(screen.getByText('جود')).toBeTruthy();
     expect(screen.getByText(t.enums.studentStatus.trial)).toBeTruthy();
     expect(text()).toContain(t.inbox.nextLesson.replace('{when}', fullTime(LESSON.starts_at, C12)));
-    await vi.waitFor(() => expect(apiFetch).toHaveBeenCalledWith(`/sales/money/family?phone=${encodeURIComponent(PHONE)}`));
+    await vi.waitFor(() =>
+      expect(apiFetch).toHaveBeenCalledWith(
+        `/sales/money/family?phone=${encodeURIComponent(PHONE)}`,
+      ),
+    );
     expect(text()).not.toContain(t.inbox.salesNotYours);
   });
 

@@ -8,12 +8,22 @@ import { message, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture
 import { MessageMedia } from '@/features/messaging/inbox/messages/components/MessageMedia/MessageMedia';
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const SIGNED = 'https://storage.test/wa-media/m-1.png?token=x';
-const IMAGE = message({ id: 'm-1', body: 'صورة الاستمارة', media_mime: 'image/png' }) satisfies MessageView;
+const IMAGE = message({
+  id: 'm-1',
+  body: 'صورة الاستمارة',
+  media_mime: 'image/png',
+}) satisfies MessageView;
 const viewName = t.inbox.viewMedia.replace('{kind}', t.inbox.media.image);
 const imgName = t.inbox.openMedia.replace('{kind}', t.inbox.media.image);
 
@@ -43,7 +53,11 @@ describe('MessageMedia: who may open a file (m9) and a failed refetch (m15)', ()
 
   it('a loaded thumbnail stays when a background refetch fails', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    apiFetch.mockResolvedValueOnce({ url: SIGNED, expires_at: '2026-10-19T12:00:00Z', mime: 'image/png' });
+    apiFetch.mockResolvedValueOnce({
+      url: SIGNED,
+      expires_at: '2026-10-19T12:00:00Z',
+      mime: 'image/png',
+    });
     render(
       <QueryClientProvider client={client}>
         <MessageMedia message={IMAGE} />

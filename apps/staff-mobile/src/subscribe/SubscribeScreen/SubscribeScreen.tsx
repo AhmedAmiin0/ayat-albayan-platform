@@ -5,6 +5,7 @@ import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import {
+  pathKey,
   t,
   Button,
   BackButton,
@@ -15,7 +16,7 @@ import {
 } from '@ab/mobile-kit';
 import { studentProfileQuery } from '@/students';
 import { localDate } from '@/today';
-import { CustomAmountPill } from '@/payments';
+import { adminCancelPackage, CustomAmountPill } from '@/payments';
 import { CustomPriceField } from '@/subscribe/custom-price/CustomPriceField';
 import { useCustomPrice } from '@/subscribe/custom-price/use-custom-price';
 import { NoCommissionNote } from '@/subscribe/NoCommissionNote';
@@ -100,7 +101,17 @@ export function SubscribeScreen() {
         />
         {used.field}
         {save.isError ? (
-          <OpenPackageError error={save.error} text={subscribeErrorText(save.error, 'save')} onOpen={openPackages} />
+          <OpenPackageError
+            error={save.error}
+            text={subscribeErrorText(save.error, 'save')}
+            onOpen={openPackages}
+            onStartFrom={setPicked}
+            cancelUnpaid={{
+              cancel: adminCancelPackage,
+              stale: [['students', studentId], pathKey('/subscriptions')],
+              onDone: save.reset,
+            }}
+          />
         ) : null}
         {save.isSuccess ? (
           <SavedPanel onBack={back} />

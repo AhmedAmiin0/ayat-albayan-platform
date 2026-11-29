@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { ApiError, t } from '@ab/mobile-kit';
@@ -7,9 +9,11 @@ import type { TeacherListRow } from '@ab/shared';
 import { teacherRowFixture } from '@ab/shared/testing';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -36,7 +40,9 @@ beforeEach(() => jest.clearAllMocks());
 
 test('rows with name + status chip, the API total as the count; tap opens the teacher', async () => {
   mockApiFetch.mockImplementation(
-    byPage(page([teacher('t1'), teacher('t2', { display_name_ar: 'أ. محمود', status: 'inactive' })], 31)),
+    byPage(
+      page([teacher('t1'), teacher('t2', { display_name_ar: 'أ. محمود', status: 'inactive' })], 31),
+    ),
   );
   await renderWithQuery(<TeachersScreen />);
   expect(await screen.findByText('أ. فاطمة الزهراء')).toBeTruthy();
@@ -67,7 +73,8 @@ test('each row shows «مشترك n · تجريبي n»; a count opens the teach
   await renderWithQuery(<TeachersScreen />);
   expect(await screen.findByText(`${t.studentLists.active} 7`)).toBeTruthy();
   expect(screen.getByText(`${t.studentLists.trial} 2`)).toBeTruthy();
-  const label = (text: string, n: number) => text.replace('{name}', 'أ. فاطمة الزهراء').replace('{n}', String(n));
+  const label = (text: string, n: number) =>
+    text.replace('{name}', 'أ. فاطمة الزهراء').replace('{n}', String(n));
   await fireEvent.press(screen.getByRole('button', { name: label(t.studentLists.activeLink, 7) }));
   expect(router.push).toHaveBeenLastCalledWith('/more/teachers/t1?status=active');
   await fireEvent.press(screen.getByRole('button', { name: label(t.studentLists.trialLink, 2) }));

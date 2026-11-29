@@ -4,13 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t, renderWithClient } from '@ab/web-kit';
 import { linkDetail, USER_ID } from '@/features/platform/short-links/shared/short-links.fixtures';
 import { CreateLinkDialog } from './CreateLinkDialog';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const F = t.shortLinks.form;
@@ -39,6 +38,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.clearAllMocks();
+  mockApi.clear();
   Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
 });
 
@@ -48,7 +48,7 @@ describe('CreateLinkDialog', () => {
     submit();
     expect(await screen.findByText(E.title_invalid)).toBeTruthy();
     expect(screen.getByText(E.target_invalid)).toBeTruthy();
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 
   it('a refused submit scrolls to the first wrong field and focuses it', async () => {
@@ -62,20 +62,21 @@ describe('CreateLinkDialog', () => {
   });
 
   it('defaults to 7 days, anyone, unlimited; a created link hands its code on', async () => {
-    apiSend.mockResolvedValue({ ...linkDetail(), send: null });
+    mockApi.onWrite(() => ({ ...linkDetail(), send: null }));
     const onCreated = open();
     const week = screen.getByRole('radio', { name: F.days.few.replace('{n}', '7') });
     expect(week).toHaveProperty('checked', true);
     fillValid();
     submit();
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith('K7q2M9xT'));
-    const [method, path, body] = apiSend.mock.calls[0] ?? [];
+    const [method, path, body] =
+      mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0] ?? [];
     expect([method, path]).toEqual(['POST', '/short-links']);
     expect(body).toMatchObject({ audience: 'anyone', maxUsers: null, sendWhatsapp: false });
   });
 
   it("shows the API's allow-list refusal on the target", async () => {
-    apiSend.mockRejectedValue(new ApiError(400, { code: 'target_not_allowed' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(400, { code: 'target_not_allowed' })));
     open();
     fillValid();
     submit();
@@ -83,8 +84,8 @@ describe('CreateLinkDialog', () => {
   });
 
   it('listed people: picked from the search, sent by WhatsApp', async () => {
-    apiFetch.mockResolvedValue([{ id: USER_ID, name: 'مريم خالد', role: 'student', phone: null }]);
-    apiSend.mockResolvedValue({ ...linkDetail(), send: { queued: 0, failed: 1 } });
+    mockApi.onRead(() => [{ id: USER_ID, name: 'مريم خالد', role: 'student', phone: null }]);
+    mockApi.onWrite(() => ({ ...linkDetail(), send: { queued: 0, failed: 1 } }));
     const onCreated = open();
     fillValid();
     fireEvent.click(screen.getByRole('radio', { name: t.shortLinks.audience.listed }));
@@ -99,7 +100,9 @@ describe('CreateLinkDialog', () => {
     fireEvent.click(screen.getByRole('switch', { name: F.sendWhatsapp }));
     submit(F.createAndSend);
     await waitFor(() => expect(onCreated).toHaveBeenCalled());
-    expect(apiSend.mock.calls[0]?.[2]).toMatchObject({
+    expect(
+      mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2],
+    ).toMatchObject({
       audience: 'listed',
       profileIds: [USER_ID],
       sendWhatsapp: true,

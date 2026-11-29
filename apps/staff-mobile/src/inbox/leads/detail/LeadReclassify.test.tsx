@@ -4,17 +4,18 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { LeadReclassify } from './LeadReclassify';
 import { leadKeys } from '@/core/lib/keys';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({ router: { back: () => mockBack() } }));
 
 beforeEach(() => {
-  mockApiSend.mockReset();
+  mockApi.reset('write');
   mockBack.mockReset();
 });
 
@@ -30,27 +31,31 @@ test('asks first, in today’s words', async () => {
   await ask();
   expect(screen.getByText(t.leads.reclassifyConfirm)).toBeTruthy();
   expect(screen.getByRole('button', { name: t.leads.keepHere })).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('«أبقِها هنا» closes the question without a request', async () => {
   await ask();
   await fireEvent.press(screen.getByRole('button', { name: t.leads.keepHere }));
   expect(screen.queryByText(t.leads.reclassifyConfirm)).toBeNull();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('confirm: POST reclassify, pop back, refetch every lead list', async () => {
-  mockApiSend.mockResolvedValue(jobApplicant({ id: 'j1' }));
+  mockApi.onWrite(() => jobApplicant({ id: 'j1' }));
   const { invalidate } = await ask();
   await fireEvent.press(screen.getByRole('button', { name: t.leads.reclassifyAsApplicant }));
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/leads/a1/reclassify', undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/leads/a1/reclassify',
+    body: undefined,
+  });
   await waitFor(() => expect(mockBack).toHaveBeenCalled());
   expect(invalidate).toHaveBeenCalledWith({ queryKey: leadKeys.all });
 });
 
 test('a failed move stays on the screen with the error', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(500));
+  mockApi.onWrite(() => Promise.reject(new ApiError(500)));
   await ask();
   await fireEvent.press(screen.getByRole('button', { name: t.leads.reclassifyAsApplicant }));
   expect(await screen.findByText(t.common.error)).toBeTruthy();

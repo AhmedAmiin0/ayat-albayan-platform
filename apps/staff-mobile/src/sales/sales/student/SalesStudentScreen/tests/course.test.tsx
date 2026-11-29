@@ -6,12 +6,13 @@ import { bookedCourse, courseView } from '@/sales-course/testing/fixtures';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { details } from '@/sales/sales/student/fixtures';
 import { SalesStudentScreen } from '@/sales/sales/student/SalesStudentScreen/SalesStudentScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Course moves need her own student or sales.renew_any and an existing course.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
@@ -22,10 +23,14 @@ const KEYS = ['self.sales', 'self.sales_academy', 'students.change_teacher', 'co
 const c = t.courseActions;
 const RUNNING = courseView({ blocked: 'course_exists', current: bookedCourse() });
 
-interface Show { mine: boolean; extra?: string[]; course?: SalesCourseView }
+interface Show {
+  mine: boolean;
+  extra?: string[];
+  course?: SalesCourseView;
+}
 
 async function show({ mine, extra = [], course = RUNNING }: Show) {
-  mockApiFetch.mockImplementation(async (path: string) =>
+  mockApi.onRead(async ({ path }) =>
     path.startsWith('/sales/booking/course') ? course : details({ mine }),
   );
   const client = createTestQueryClient({ meFromApi: true });
@@ -39,9 +44,13 @@ async function show({ mine, extra = [], course = RUNNING }: Show) {
   return view;
 }
 
-const calls = () => mockApiFetch.mock.calls.map((call: unknown[]) => String(call[0]));
+const calls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map((call: unknown[]) => String(call[0]));
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('her student: the teacher and the times change from here', async () => {
   await show({ mine: true });
@@ -69,7 +78,9 @@ test('not hers while the rule holds: no move (the API would refuse), the stop st
   expect(screen.queryByRole('button', { name: c.times.action })).toBeNull();
   expect(screen.queryByRole('button', { name: t.booking.courseDays })).toBeNull();
   const reads = calls();
-  expect(reads.some((p) => p.includes('/course-times') || p.includes('/course-teacher'))).toBe(false);
+  expect(reads.some((p) => p.includes('/course-times') || p.includes('/course-teacher'))).toBe(
+    false,
+  );
   expect(reads.some((p) => p.startsWith('/sales/booking/course'))).toBe(false);
 });
 

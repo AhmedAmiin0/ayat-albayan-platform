@@ -6,18 +6,21 @@ import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { PHONE } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { PATH, photo, SIGNED, signed } from './photo-test-kit';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const serve = (file: () => Promise<unknown>) =>
-  mockApiFetch.mockImplementation((path: string) =>
-    path === PATH ? file() : Promise.resolve(null),
-  );
-const fileCalls = () => mockApiFetch.mock.calls.filter(([path]) => path === PATH).length;
+  mockApi.onRead(({ path }) => (path === PATH ? file() : Promise.resolve(null)));
+const fileCalls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([path]) => path === PATH).length;
 const show = (m = photo(), client = createTestQueryClient()) =>
   renderWithQuery(<MessageBubble message={m} phone={PHONE} />, client);
 const fail = (status: number, code?: string) =>
@@ -25,7 +28,7 @@ const fail = (status: number, code?: string) =>
     throw new ApiError(status, code ? { code } : null);
   });
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('a photo shows its thumbnail as the bubble renders, in the fixed 220 box, with «تنزيل» under it', async () => {
   serve(async () => signed());
@@ -85,7 +88,9 @@ test('an image that fails to load is re-signed once, then says so', async () => 
   serve(async () => signed(`${SIGNED}&n=${++n}`));
   await show();
   await fireEvent(await screen.findByTestId('photo-image-p1'), 'error');
-  await waitFor(() => expect(screen.getByTestId('photo-image-p1').props.source).toEqual({ uri: `${SIGNED}&n=2` }));
+  await waitFor(() =>
+    expect(screen.getByTestId('photo-image-p1').props.source).toEqual({ uri: `${SIGNED}&n=2` }),
+  );
   await fireEvent(screen.getByTestId('photo-image-p1'), 'error');
   expect(await screen.findByText(t.inbox.photoFailed)).toBeTruthy();
   expect(fileCalls()).toBe(2);
@@ -104,7 +109,9 @@ test('a teacher: the label only, and no request at all', async () => {
 
 test('HEIC keeps «عرض صورة» and signs nothing on render', async () => {
   await show(photo({ media_mime: 'image/heic' }));
-  expect(screen.getByRole('button', { name: t.inbox.viewMedia.replace('{kind}', t.inbox.media.image) })).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: t.inbox.viewMedia.replace('{kind}', t.inbox.media.image) }),
+  ).toBeTruthy();
   expect(screen.queryByTestId('photo-p1')).toBeNull();
   expect(fileCalls()).toBe(0);
 });

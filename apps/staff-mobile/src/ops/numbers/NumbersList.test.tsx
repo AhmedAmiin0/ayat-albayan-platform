@@ -5,11 +5,14 @@ import { renderWithQuery } from '@/test/query';
 import { numbers, parityDiff, parityOk } from './numbers-fixtures';
 import { NumbersList } from './NumbersList';
 import { NUMBERS_PATH, PARITY_PATH } from './use-numbers';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((p: string) => mockApiFetch(p)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const n = t.numbers;

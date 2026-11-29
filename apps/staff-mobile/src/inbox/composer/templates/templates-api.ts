@@ -1,14 +1,18 @@
 import type { TemplateView } from '@ab/shared';
 import {
-  adminTemplateCalls, authoredTemplateCalls, TEMPLATES_KEY, templateErrorWords, templateQueries,
+  adminTemplateCalls,
+  authoredTemplateCalls,
+  TEMPLATES_KEY,
+  templateErrorWords,
+  templateQueries,
   type TemplateListMode,
 } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useHolds, useIsAdmin, apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { useHolds, useIsAdmin, t, call } from '@ab/mobile-kit';
 
 // Routes live in @ab/client-core; every write refreshes all template lists.
 
-const client = { apiFetch, apiSend };
+const client = call;
 const { templateListQuery } = templateQueries(client);
 export const adminTemplates = adminTemplateCalls(client);
 export const authoredTemplates = authoredTemplateCalls(client);
@@ -32,4 +36,7 @@ export function useTemplateSave<I>(run: (input: I) => Promise<TemplateView>) {
 }
 
 /** The refused create / edit in the app's language (templates.error), else the API's MSA reason. */
-export const templateErrorText = templateErrorWords(() => t.templates.error, () => t.common.error);
+export const templateErrorText = templateErrorWords(
+  () => t.templates.error,
+  () => t.common.error,
+);

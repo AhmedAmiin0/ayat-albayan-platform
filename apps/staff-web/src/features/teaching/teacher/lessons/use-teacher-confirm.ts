@@ -1,14 +1,14 @@
 import { teacherLessonCalls } from '@ab/client-core';
 import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import { LESSONS_KEY } from '@/features/teaching/schedule';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import {
   holdMyLessons,
   patchMyLesson,
   restoreMyLessons,
 } from '@/features/teaching/teacher/patch-my-lesson';
 
-const lessons = teacherLessonCalls({ apiFetch, apiSend });
+const lessons = teacherLessonCalls(call);
 
 /** One key per lesson so the row and the drawer read the same confirm refusal. */
 const confirmKey = (lessonId: string) => ['teacher-confirm', lessonId] as const;

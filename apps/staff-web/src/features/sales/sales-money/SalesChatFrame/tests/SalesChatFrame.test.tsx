@@ -8,13 +8,27 @@ import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { SalesChatFrame } from '@/features/sales/sales-money/SalesChatFrame/SalesChatFrame';
 import { OPEN_SUB, SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
-const FAMILY = thread({ guardian_id: 'g-1', lead_id: null, lead_status: null, guardian_name: 'أم سهيلة' });
+const FAMILY = thread({
+  guardian_id: 'g-1',
+  lead_id: null,
+  lead_status: null,
+  guardian_name: 'أم سهيلة',
+});
 const JUD = 'f7c1a0de-3333-4a8e-9b00-000000000003';
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -48,7 +62,15 @@ afterEach(() => {
 describe('SalesChatFrame: crossing 900px keeps an open sales dialog (m13)', () => {
   it('a renewal dialog with a changed child stays open, the same node, after the width flips', async () => {
     routeFetch(apiFetch, [
-      ['/sales/money/family', { students: [student({ status: 'expired', open: [OPEN_SUB], renew_due: true }), student({ id: JUD, name: 'جود', status: 'pending_renewal', renew_due: true })] }],
+      [
+        '/sales/money/family',
+        {
+          students: [
+            student({ status: 'expired', open: [OPEN_SUB], renew_due: true }),
+            student({ id: JUD, name: 'جود', status: 'pending_renewal', renew_due: true }),
+          ],
+        },
+      ],
       ['/settings', {}],
       ['/sales/money/chat-receipts', []],
     ]);
@@ -56,12 +78,17 @@ describe('SalesChatFrame: crossing 900px keeps an open sales dialog (m13)', () =
     const view = render(pane(false));
     fireEvent.click(await screen.findByRole('button', { name: t.students.renew }));
     const dialog = await screen.findByRole('dialog', { name: t.students.renew });
-    const child = within(dialog).getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.pickChild });
+    const child = within(dialog).getByRole<HTMLSelectElement>('combobox', {
+      name: t.salesMoney.pickChild,
+    });
     fireEvent.change(child, { target: { value: JUD } });
 
     view.rerender(pane(true));
     expect(screen.getByRole('dialog', { name: t.students.renew })).toBe(dialog);
-    expect(within(dialog).getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.pickChild }).value).toBe(JUD);
+    expect(
+      within(dialog).getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.pickChild })
+        .value,
+    ).toBe(JUD);
     // The phone header got the icon button.
     expect(screen.getByRole('button', { name: t.students.renew }).textContent).toBe('');
   });
@@ -80,6 +107,9 @@ describe('SalesChatFrame: crossing 900px keeps an open sales dialog (m13)', () =
     expect(screen.getByText('الرسائل')).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.salesMoney.newSubscription })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t.common.more }));
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['', t.inbox.lists.title]);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      '',
+      t.inbox.lists.title,
+    ]);
   });
 });

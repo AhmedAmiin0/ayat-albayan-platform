@@ -6,13 +6,16 @@ import { ChatActionsProvider } from '@/features/messaging/inbox/shared/ChatActio
 import { message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { MessageLog } from '@/features/messaging/inbox/messages/components/MessageLog';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const M = message({
@@ -84,9 +87,9 @@ describe('«إعادة توجيه» (owner 2026-10-25)', () => {
     fireEvent.change(within(dialog).getByRole('searchbox', { name: t.inbox.forward.search }), {
       target: { value: 'خالد' },
     });
-    const search = expect.stringContaining(`search=${encodeURIComponent('خالد')}`);
-    const signal = { signal: expect.any(AbortSignal) };
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledWith(search, signal));
+    const path = expect.stringContaining(`search=${encodeURIComponent('خالد')}`);
+    const read = { method: 'GET', path, signal: expect.any(AbortSignal) };
+    await waitFor(() => expect(mockApi.reads()).toContainEqual(read));
   });
 
   it('sends the POST body in pick order and toasts sent / skipped with the reason', async () => {

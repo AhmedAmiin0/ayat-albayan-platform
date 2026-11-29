@@ -2,12 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { ApiError } from '../lib/http/api';
 import { DEVICE_KEY, registerPush, TOKEN_KEY, unregisterPush } from './registerPush';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 // Migration 720: the API hands each device a key that proves a later PUT comes from that same
 // phone (a token bound to someone else's live session moves only with it).
 const TOKEN = 'ExponentPushToken[x]';
 const KEY = 'k'.repeat(43);
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 const mockSilence = jest.fn();
 const mockSettled = jest.fn(async () => undefined);
 jest.mock('./silence-push', () => ({
@@ -28,7 +31,7 @@ jest.mock('expo-notifications', () => ({
 jest.mock('./permission', () => ({ ensurePushPermission: jest.fn(async () => true) }));
 jest.mock('../lib/http/api', () => ({
   ...jest.requireActual('../lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 beforeEach(async () => {

@@ -2,6 +2,7 @@ import en from '@ab/shared/i18n/en.json';
 import { screen, waitFor } from '@testing-library/react-native';
 import { hold, lift, moveTo, openChat, rec, resetVoice, tick, voiceRow } from '@/inbox/composer/voice/voice-test-kit';
 import type * as mockVoiceTestKit from '@/inbox/composer/voice/voice-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // An English phone (LTR): the start is on the LEFT, so the slide to cancel goes left (dx < 0).
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
@@ -11,10 +12,12 @@ jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
 });
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
   supabase: {

@@ -7,13 +7,16 @@ import { NUMBERS_QUERY_KEYS } from '@/lib/settings/query-keys';
 import { evolutionPart, evolutionView } from '@/features/messaging/numbers/numbers.fixture';
 import { EvolutionSyncPanel } from './EvolutionSyncPanel';
 import { syncView } from './sync.fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const s = t.numbers.evolution.sync;
@@ -53,7 +56,7 @@ describe('«المزامنة مع Evolution» on the card', () => {
     apiSend.mockResolvedValue(syncView({ synced: true }));
     fireEvent.click(screen.getByRole('button', { name: s.push }));
     expect(await screen.findByText(s.synced)).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', SYNC_PATH, undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', SYNC_PATH);
   });
 
   it('«تحقق» only reads back (GET)', async () => {

@@ -1,12 +1,12 @@
 import type { MessageView } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { chatFileCalls } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { fileSendSteps } from '@/inbox/composer/send-file';
 import { savedReplies } from './api';
 import type { StagedFile } from './use-saved-reply';
 
-const chatFiles = chatFileCalls({ apiFetch, apiSend });
+const chatFiles = chatFileCalls(call);
 
 /**
  * A picked reply's attachment, sent after its text: POST /saved-replies/:id/stage copies it as this

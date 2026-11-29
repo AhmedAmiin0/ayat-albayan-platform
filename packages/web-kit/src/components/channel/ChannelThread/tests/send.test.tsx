@@ -6,10 +6,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { channelMessage, channelPage } from '@ab/web-kit/components/channel/channel.fixtures';
 import { ChannelThread } from '@ab/web-kit/components/channel/ChannelThread/ChannelThread';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const c = t.studentChannel;
 const MESSAGES = '/portal/students/s1/channel/messages';
@@ -71,15 +78,17 @@ describe('ChannelThread send: client_id and the draft per chat (review 2026-11-1
     const live = channelMessage({ id: 'live', body: 'وصلت الآن' });
     const withLive = (p: ChannelPage, i: number) =>
       i ? p : { ...p, messages: [...p.messages, live] };
-    qc.setQueryData<InfiniteData<ChannelPage>>(channelKey('portal', 's1'), (d) =>
-      d && { ...d, pages: d.pages.map(withLive) },
+    qc.setQueryData<InfiniteData<ChannelPage>>(
+      channelKey('portal', 's1'),
+      (d) => d && { ...d, pages: d.pages.map(withLive) },
     );
     await waitFor(() => expect(send.fail).toBeDefined());
     send.fail?.(new Error('offline'));
     // The cache right after the failure (the re-read after it never answers here).
     const ids = () =>
-      qc.getQueryData<InfiniteData<ChannelPage>>(channelKey('portal', 's1'))?.pages[0]?.messages
-        .map((m) => m.id);
+      qc
+        .getQueryData<InfiniteData<ChannelPage>>(channelKey('portal', 's1'))
+        ?.pages[0]?.messages.map((m) => m.id);
     await waitFor(() => expect(ids()?.some((id) => id.startsWith('pending:'))).toBe(false));
     expect(ids()).toContain('live');
     expect(screen.getByText('وصلت الآن')).toBeTruthy();

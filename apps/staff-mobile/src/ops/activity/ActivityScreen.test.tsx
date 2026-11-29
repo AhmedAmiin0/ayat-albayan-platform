@@ -3,11 +3,12 @@ import { t, isolate } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { ActivityScreen } from './ActivityScreen';
 import { activityRow } from '@/ops/shared/fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
@@ -19,11 +20,18 @@ const page = (items: unknown[], total = items.length, n = 1) => ({
   page: n,
   pageSize: 25,
 });
-const lastUrl = () => String(mockApiFetch.mock.calls.at(-1)?.[0]);
+const lastUrl = () =>
+  String(
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .at(-1)?.[0],
+  );
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockResolvedValue(
+  mockApi.clear();
+  mockApi.onRead(() =>
     page([
       activityRow(),
       activityRow({
@@ -43,7 +51,9 @@ test('rows: action, actor with role, item, Riyadh time and the result', async ()
   expect(await screen.findByText(t.activity.actions.expenses.create)).toBeTruthy();
   expect(
     screen.getByText(
-      new RegExp(`${isolate('منى')} · ${t.activity.roles.admin} · ${t.activity.entities.expenses} · .*16:30`),
+      new RegExp(
+        `${isolate('منى')} · ${t.activity.roles.admin} · ${t.activity.entities.expenses} · .*16:30`,
+      ),
     ),
   ).toBeTruthy();
   expect(screen.getByText(t.activity.ok)).toBeTruthy();
@@ -60,7 +70,9 @@ test('role and item pills filter on the server and reset to page 1', async () =>
   await fireEvent.press(screen.getAllByRole('tab', { name: t.activity.roles.teacher })[0] as never);
   await waitFor(() => expect(lastUrl()).toBe('/activity?role=teacher&page=1&pageSize=25'));
   // The student label is also a role; the item pills come last.
-  await fireEvent.press(screen.getAllByRole('tab', { name: t.activity.entities.students }).at(-1) as never);
+  await fireEvent.press(
+    screen.getAllByRole('tab', { name: t.activity.entities.students }).at(-1) as never,
+  );
   await waitFor(() => expect(lastUrl()).toContain('entity=students'));
 });
 
@@ -77,24 +89,24 @@ test('dates: a valid day is sent, a half-typed one shows the hint and is not sen
 test('filtered with no match: the filtered empty state, and «مسح التصفية» undoes it', async () => {
   await renderWithQuery(<ActivityScreen />);
   await screen.findByText(t.activity.actions.expenses.create);
-  mockApiFetch.mockResolvedValue(page([]));
+  mockApi.onRead(() => page([]));
   await fireEvent.press(screen.getByRole('tab', { name: t.activity.roles.sales }));
   expect(
     await screen.findByRole('header', { name: t.mobileAdmin.activity.emptyFiltered }),
   ).toBeTruthy();
-  mockApiFetch.mockResolvedValue(page([activityRow()]));
+  mockApi.onRead(() => page([activityRow()]));
   await fireEvent.press(screen.getByRole('button', { name: t.mobileAdmin.activity.clear }));
   expect(await screen.findByText(t.activity.actions.expenses.create)).toBeTruthy();
 });
 
 test('no activity at all: the honest empty state', async () => {
-  mockApiFetch.mockResolvedValue(page([]));
+  mockApi.onRead(() => page([]));
   await renderWithQuery(<ActivityScreen />);
   expect(await screen.findByRole('header', { name: t.activity.empty })).toBeTruthy();
 });
 
 test('403 or offline with nothing loaded: the error state', async () => {
-  mockApiFetch.mockRejectedValue(new Error('offline'));
+  mockApi.onRead(() => Promise.reject(new Error('offline')));
   await renderWithQuery(<ActivityScreen />);
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
 });

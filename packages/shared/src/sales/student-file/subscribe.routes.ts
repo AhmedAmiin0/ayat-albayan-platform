@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { salesQuoteSchema, salesSubscriptionCreateSchema } from '../money';
 import { packageCancelBodySchema } from '../package-cancel';
 import {
+  salesMoneyCancelledSchema,
   salesMoneySubscriptionViewSchema,
   salesQuoteViewSchema,
   salesTeacherOptionSchema,
@@ -44,6 +45,6 @@ export const salesSubscribeRoutes = {
     path: '/sales/subscriptions/:id/cancel',
     params: z.object({ id: id() }),
     body: packageCancelBodySchema,
-    response: salesMoneySubscriptionViewSchema,
+    response: salesMoneyCancelledSchema,
   }),
 };

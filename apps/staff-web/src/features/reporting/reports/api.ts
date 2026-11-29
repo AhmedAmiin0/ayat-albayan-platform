@@ -14,7 +14,7 @@ import {
   TEACHER_REFRESH_MS,
 } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend, t } from '@ab/web-kit';
+import { ApiError, t, call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import { reportKeys } from '@/features/reporting/keys';
 
@@ -22,8 +22,8 @@ import { reportKeys } from '@/features/reporting/keys';
 
 export const REPORTS_KEY = reportKeys.all;
 
-const history = reportHistoryCalls({ apiFetch, apiSend });
-const reports = reportCalls({ apiFetch, apiSend });
+const history = reportHistoryCalls(call);
+const reports = reportCalls(call);
 
 /** R1: GET /lessons/:id/report-form — creates the drafts on first open. */
 export const reportFormQuery = (lessonId: string) =>
@@ -66,7 +66,7 @@ export const retryPdf = (id: string) => reports.retryPdf({ id });
 
 export const pdfUrl = (id: string) => reports.pdf({ id });
 
-const attachments = reportAttachmentCalls({ apiFetch, apiSend });
+const attachments = reportAttachmentCalls(call);
 
 export const attachmentUrl = (params: { id: string; attachmentId: string }) =>
   attachments.url(params);

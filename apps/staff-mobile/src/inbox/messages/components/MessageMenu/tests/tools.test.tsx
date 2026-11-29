@@ -7,12 +7,13 @@ import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvid
 import { ChatNotice } from '@/inbox/thread/components/ChatNotice';
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { message, PHONE, thread } from '@/inbox/shared/thread-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Copy and download are JS only: no clipboard module.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const BODY = 'السلام عليكم\nموعد الحلقة غدًا الساعة ٥';
@@ -55,11 +56,10 @@ const labels = (menu: ReturnType<typeof within>) =>
 
 beforeEach(() => {
   jest.useFakeTimers();
-  mockApiFetch
-    .mockReset()
-    .mockImplementation(async (path: string) =>
-      path === DOWNLOAD ? { url: SIGNED, mime: 'application/pdf', expires_at: '' } : null,
-    );
+  mockApi.reset('read');
+  mockApi.onRead(async ({ path }) =>
+    path === DOWNLOAD ? { url: SIGNED, mime: 'application/pdf', expires_at: '' } : null,
+  );
   openURL.mockReset().mockResolvedValue(true);
 });
 afterEach(() => jest.useRealTimers());
@@ -86,12 +86,12 @@ test('a file: «تنزيل» last, no «نسخ النص»; it asks a fresh downl
   const name = t.inbox.download.label.replace('{name}', 'خطة الحفظ.pdf');
   expect(labels(menu)).toEqual([name, t.inbox.hide.action]);
   await fireEvent.press(menu.getByRole('button', { name }));
-  expect(mockApiFetch).toHaveBeenCalledWith(DOWNLOAD);
+  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: DOWNLOAD });
   await waitFor(() => expect(openURL).toHaveBeenCalledWith(SIGNED));
 });
 
 test('a refused download keeps today’s «غير مسموح» text, in the chat notice', async () => {
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === DOWNLOAD) throw new ApiError(403, { code: 'media_forbidden' });
     return null;
   });

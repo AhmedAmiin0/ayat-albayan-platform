@@ -2,12 +2,13 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { StudentSignIn } from './StudentSignIn';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(async () => undefined);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: jest.fn(async () => undefined),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-haptics', () => ({
   NotificationFeedbackType: { Success: 'success', Error: 'error' },
@@ -20,7 +21,7 @@ const show = (codes: boolean) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockResolvedValue({ available: true, staff: false });
+  mockApi.onRead(() => ({ available: true, staff: false }));
 });
 
 test('codes off: the password form alone, no first-time or forgot buttons', async () => {

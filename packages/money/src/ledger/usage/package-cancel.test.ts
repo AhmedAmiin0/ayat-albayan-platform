@@ -3,21 +3,21 @@ import { cancelBlock, cancelOffered, COUNTS_FOR_MONEY, countsForMoney, currentPa
 
 describe('cancelBlock («إلغاء الباقة», owner 2026-10-28)', () => {
   it('a package with nothing paid and no lesson may be cancelled', () => {
-    expect(cancelBlock({ status: 'unpaid', paid: 0, lessons: 0 })).toBeNull();
-    expect(cancelBlock({ status: 'active', paid: 0, lessons: 0 })).toBeNull();
+    expect(cancelBlock({ status: 'unpaid', paid: 0, held: 0 })).toBeNull();
+    expect(cancelBlock({ status: 'active', paid: 0, held: 0 })).toBeNull();
   });
   it('already_cancelled wins, then has_payments, then has_lessons', () => {
-    expect(cancelBlock({ status: 'cancelled', paid: 50, lessons: 3 })).toBe('already_cancelled');
-    expect(cancelBlock({ status: 'unpaid', paid: 50, lessons: 3 })).toBe('has_payments');
-    expect(cancelBlock({ status: 'unpaid', paid: 0, lessons: 1 })).toBe('has_lessons');
+    expect(cancelBlock({ status: 'cancelled', paid: 50, held: 3 })).toBe('already_cancelled');
+    expect(cancelBlock({ status: 'unpaid', paid: 50, held: 3 })).toBe('has_payments');
+    expect(cancelBlock({ status: 'unpaid', paid: 0, held: 1 })).toBe('has_lessons');
   });
   it('has_commission after money and lessons', () => {
-    expect(cancelBlock({ status: 'unpaid', paid: 0, lessons: 0, laterCommission: true })).toBe('has_commission');
-    expect(cancelBlock({ status: 'unpaid', paid: 0, lessons: 2, laterCommission: true })).toBe('has_lessons');
-    expect(cancelBlock({ status: 'unpaid', paid: 0, lessons: 0, laterCommission: false })).toBeNull();
+    expect(cancelBlock({ status: 'unpaid', paid: 0, held: 0, laterCommission: true })).toBe('has_commission');
+    expect(cancelBlock({ status: 'unpaid', paid: 0, held: 2, laterCommission: true })).toBe('has_lessons');
+    expect(cancelBlock({ status: 'unpaid', paid: 0, held: 0, laterCommission: false })).toBeNull();
   });
   it('a net negative (refund over payment) still counts as money moved', () => {
-    expect(cancelBlock({ status: 'unpaid', paid: -10, lessons: 0 })).toBe('has_payments');
+    expect(cancelBlock({ status: 'unpaid', paid: -10, held: 0 })).toBe('has_payments');
   });
 });
 
@@ -44,6 +44,12 @@ describe('subscriptionCancelSchema', () => {
     expect(subscriptionCancelSchema.parse({ reason: '  خطأ  ' })).toEqual({ reason: 'خطأ' });
     expect(subscriptionCancelSchema.safeParse({ reason: 'x'.repeat(501) }).success).toBe(false);
     expect(subscriptionCancelSchema.safeParse({ status: 'active' }).success).toBe(false);
+  });
+  it('lessons is the optional booked count the person saw: a whole number from 0', () => {
+    expect(subscriptionCancelSchema.parse({ reason: 'x', lessons: 8 })).toEqual({ reason: 'x', lessons: 8 });
+    expect(subscriptionCancelSchema.parse({ lessons: 0 })).toEqual({ lessons: 0 });
+    expect(subscriptionCancelSchema.safeParse({ lessons: -1 }).success).toBe(false);
+    expect(subscriptionCancelSchema.safeParse({ lessons: 1.5 }).success).toBe(false);
   });
 });
 

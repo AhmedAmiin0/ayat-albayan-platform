@@ -1,4 +1,4 @@
-import type { SalesMoneySubscriptionView } from '@ab/shared';
+import type { SalesMoneyCancelled } from '@ab/shared';
 import type { SubscriptionCancel as CancelBody } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -13,9 +13,10 @@ export class SalesPackageCancel {
     private readonly cancels: SubscriptionCancel,
   ) {}
 
-  async cancel(id: string, input: CancelBody, user: AuthUser): Promise<SalesMoneySubscriptionView> {
+  async cancel(id: string, input: CancelBody, user: AuthUser): Promise<SalesMoneyCancelled> {
     const before = await this.cancels.view(id);
     await this.scope.assertOwns(user, before.student.id);
-    return toSalesSubscription(await this.cancels.cancel(before, { ...input, actorId: user.id }));
+    const done = await this.cancels.cancel(before, { ...input, actorId: user.id });
+    return { ...toSalesSubscription(done.subscription), cancelledLessons: done.cancelledLessons };
   }
 }

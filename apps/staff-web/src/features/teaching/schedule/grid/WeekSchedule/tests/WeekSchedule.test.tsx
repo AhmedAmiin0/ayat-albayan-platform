@@ -9,21 +9,32 @@ import { overview } from '@/features/teaching/schedule/overview-fixture';
 import type { ScheduleSearch } from '@/features/teaching/schedule/filters/search';
 import { WeekSchedule } from '@/features/teaching/schedule/grid/WeekSchedule/WeekSchedule';
 import { setConfirmationRequired } from '@ab/web-kit/testing';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => (
-    <a href={to} className={className}>{children}</a>
+    <a href={to} className={className}>
+      {children}
+    </a>
   ),
 }));
 
 const SUNDAY = lesson({ id: 'a', status: 'scheduled' }); // Sun 4 Oct 5:00 PM Riyadh, Abrar
-const MONDAY = lesson({ id: 'b', status: 'confirmed', teacher: FATMA, starts_at: '2026-10-05T10:00:00.000Z' });
+const MONDAY = lesson({
+  id: 'b',
+  status: 'confirmed',
+  teacher: FATMA,
+  starts_at: '2026-10-05T10:00:00.000Z',
+});
 const MOVED = lesson({ id: 'c', status: 'rescheduled', starts_at: '2026-10-06T10:00:00.000Z' });
 
 function renderWeek(search: ScheduleSearch = {}) {
-  apiFetch.mockImplementation((path: string) =>
+  mockApi.onRead(({ path }) =>
     Promise.resolve(path.startsWith('/lessons/overview') ? overview([SUNDAY, MONDAY, MOVED]) : []),
   );
   const onSearch = vi.fn();
@@ -41,7 +52,9 @@ function renderWeek(search: ScheduleSearch = {}) {
 }
 
 const rowNames = (grid: HTMLElement) =>
-  within(grid).getAllByRole('rowheader').map((r) => within(r).getByRole('link').lastElementChild?.textContent);
+  within(grid)
+    .getAllByRole('rowheader')
+    .map((r) => within(r).getByRole('link').lastElementChild?.textContent);
 
 describe('WeekSchedule (R-SCH-01, R-SCH-03)', () => {
   beforeEach(() => {
@@ -50,17 +63,24 @@ describe('WeekSchedule (R-SCH-01, R-SCH-03)', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
-    apiFetch.mockReset();
+    mockApi.reset('read');
   });
 
   it('loads the Riyadh week in UTC and gives every teacher a row, lessons or not', async () => {
     renderWeek();
     const grid = await screen.findByRole('table', { name: t.schedule.grid });
-    expect(apiFetch).toHaveBeenCalledWith('/lessons/overview?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/lessons/overview?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
+    });
     expect(rowNames(grid)).toEqual(['أبرار', FATMA.display_name_ar, 'نور']);
     const abrar = within(grid).getAllByRole('row')[1] as HTMLElement;
-    expect(within(abrar).getByRole('button', { name: /5:00 م/ }).textContent).toContain(t.enums.lessonStatus.scheduled);
-    expect(within(abrar).getByText(t.dashboard.ofMax.replace('{n}', '4').replace('{max}', '10'))).toBeTruthy();
+    expect(within(abrar).getByRole('button', { name: /5:00 م/ }).textContent).toContain(
+      t.enums.lessonStatus.scheduled,
+    );
+    expect(
+      within(abrar).getByText(t.dashboard.ofMax.replace('{n}', '4').replace('{max}', '10')),
+    ).toBeTruthy();
     expect(within(abrar).getByText(t.schedule.freeTotal.replace('{h}', '3:15'))).toBeTruthy();
   });
 
@@ -76,7 +96,9 @@ describe('WeekSchedule (R-SCH-01, R-SCH-03)', () => {
     const grid = await screen.findByRole('table', { name: t.schedule.grid });
     expect(within(grid).queryByText(t.enums.lessonStatus.rescheduled)).toBeNull();
     expect(screen.getByText(t.schedule.lessonCount.two)).toBeTruthy();
-    expect(screen.getByText(t.schedule.needsConfirmCount.replace('{n}', '1')).className).toContain('text-act');
+    expect(screen.getByText(t.schedule.needsConfirmCount.replace('{n}', '1')).className).toContain(
+      'text-act',
+    );
   });
 
   it('shows closed lessons with the toggle on, and sends filter changes to the URL', async () => {
@@ -86,7 +108,9 @@ describe('WeekSchedule (R-SCH-01, R-SCH-03)', () => {
     fireEvent.click(screen.getByRole('button', { name: t.schedule.nextWeek }));
     expect(onSearch).toHaveBeenCalledWith({ closed: true, week: '2026-10-10' });
     openFilters();
-    fireEvent.change(screen.getByLabelText(t.schedule.statusFilter), { target: { value: 'confirmed' } });
+    fireEvent.change(screen.getByLabelText(t.schedule.statusFilter), {
+      target: { value: 'confirmed' },
+    });
     expect(onSearch).toHaveBeenLastCalledWith({ closed: true, status: 'confirmed' });
     fireEvent.change(screen.getByLabelText(t.teachers.gender), { target: { value: 'male' } });
     expect(onSearch).toHaveBeenLastCalledWith({ closed: true, gender: 'male' });
@@ -96,7 +120,10 @@ describe('WeekSchedule (R-SCH-01, R-SCH-03)', () => {
     renderWeek({ teachers: [guidOf('t-abrar'), guidOf('t-nour')], program: 'quran' });
     const grid = await screen.findByRole('table', { name: t.schedule.grid });
     expect(rowNames(grid)).toEqual(['أبرار']);
-    expect(apiFetch).toHaveBeenCalledWith(expect.not.stringContaining('teacherId'));
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: expect.not.stringContaining('teacherId'),
+    });
   });
 
   it('filters that leave no teacher say so', async () => {
@@ -108,8 +135,14 @@ describe('WeekSchedule (R-SCH-01, R-SCH-03)', () => {
     renderWeek();
     fireEvent.click(await screen.findByRole('button', { name: /5:00 م/ }));
     const drawer = screen.getByRole('dialog', { name: 'سهيلة' });
-    expect(within(drawer).getByText(new RegExp(t.schedule.viewerTime)).textContent).toContain('5:00 م');
+    expect(within(drawer).getByText(new RegExp(t.schedule.viewerTime)).textContent).toContain(
+      '5:00 م',
+    );
     expect(within(drawer).getByRole('button', { name: t.lessons.event.confirm })).toBeTruthy();
-    expect(within(drawer).getByRole('link', { name: new RegExp(t.lessons.join) }).getAttribute('href')).toBe(SUNDAY.meeting_link);
+    expect(
+      within(drawer)
+        .getByRole('link', { name: new RegExp(t.lessons.join) })
+        .getAttribute('href'),
+    ).toBe(SUNDAY.meeting_link);
   });
 });

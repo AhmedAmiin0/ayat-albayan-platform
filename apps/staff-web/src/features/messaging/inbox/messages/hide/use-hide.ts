@@ -1,10 +1,10 @@
 import { messageHideCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { threadQuery } from '@/features/messaging/inbox/api/thread-query';
 import { refreshAnchored } from '@/features/messaging/inbox/api/anchored';
 
-const hides = messageHideCalls({ apiFetch, apiSend });
+const hides = messageHideCalls(call);
 
 /**
  * Hiding and showing again; the open chat re-reads after either. Nothing goes to WhatsApp.

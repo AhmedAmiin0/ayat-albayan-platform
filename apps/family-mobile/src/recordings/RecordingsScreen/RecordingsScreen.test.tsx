@@ -4,14 +4,17 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { rec, SARA } from '@/recordings/recordings.fixtures';
 import { RecordingsScreen } from './RecordingsScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
   useLocalSearchParams: () => ({ id: 's1' }),
 }));
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => mockAnswer(path));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async (path: string) => mockAnswer(path)),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 let mockItems: unknown[] = [];

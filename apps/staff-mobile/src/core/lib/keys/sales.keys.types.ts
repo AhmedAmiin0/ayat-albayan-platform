@@ -12,6 +12,8 @@ export interface SalesKeys {
   chatReceipt: (studentId: string, messageId: string) => StaffKey;
   registrationCheck: (search: unknown) => StaffKey;
   attendance: (path: string, month: string | null) => StaffKey;
+  links: StaffKey;
+  student: (id: string) => StaffKey;
   linkList: () => StaffKey;
   linkQuote: (studentId: string, pricing: unknown) => StaffKey;
 }

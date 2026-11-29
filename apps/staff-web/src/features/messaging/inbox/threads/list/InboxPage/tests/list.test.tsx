@@ -5,12 +5,14 @@ import { InboxPage } from '@/features/messaging/inbox/threads/list/InboxPage/Inb
 import { thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend: vi.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -57,7 +59,11 @@ describe('InboxPage thread list (R-LEAD-02)', () => {
     expect(guardian.queryByText(t.inbox.kind.guardian)).toBeNull();
     expect(guardian.queryByText(t.inbox.subscription.badge.subscribed)).toBeNull();
     const list = expect.stringMatching(/^\/threads\?page=1&pageSize=30&search=/);
-    expect(apiFetch).toHaveBeenCalledWith(list, { signal: expect.any(AbortSignal) });
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: list,
+      signal: expect.any(AbortSignal),
+    });
     expect(screen.getByText(t.leads.count.replace('{n}', '2'))).toBeTruthy();
   });
 

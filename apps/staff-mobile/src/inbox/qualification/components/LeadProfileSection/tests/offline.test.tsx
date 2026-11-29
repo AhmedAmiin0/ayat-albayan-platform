@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { lessonWhenText } from '@ab/shared';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
@@ -9,10 +11,12 @@ import { LeadProfileSection } from '@/inbox/qualification/components/LeadProfile
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 let online = true;
@@ -65,7 +69,9 @@ test('a save that gets no answer says offline and keeps the edit; a refused one,
   await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
   expect(await screen.findByText(t.common.error)).toBeTruthy();
   expect(mockApiSend).toHaveBeenCalledTimes(2);
-  expect(mockApiSend).toHaveBeenLastCalledWith('PATCH', '/leads/a1/qualification', { goal: 'ختم جزء عم' });
+  expect(mockApiSend).toHaveBeenLastCalledWith('PATCH', '/leads/a1/qualification', {
+    goal: 'ختم جزء عم',
+  });
 });
 
 test('a fresh row outside its schema is not taken: the cached one stays, not offline', async () => {

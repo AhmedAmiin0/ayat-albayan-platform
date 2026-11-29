@@ -1,11 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderRouter } from 'expo-router/testing-library';
-import type { AccessToken as Token, ReadWithin as Within } from '@ab/mobile-kit/testing';
+import type { ApiRequest } from '@ab/client-core';
 import { queryClient, pathKey } from '@ab/mobile-kit';
-import type { ZodType } from 'zod';
 import type { NavState } from '@/core/nav/chat-groups';
 import { currentBackend, type FakeBackend, setBackend } from './fake-backend';
-import type * as Backend from './fake-backend';
+import { fakeCall as mockFakeCall } from './fake-call';
 import { resetNative } from './native-mocks';
 import { routes } from './app-routes';
 import { fullAccessMe } from './staff-me';
@@ -20,39 +19,10 @@ jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-device', () => jest.requireActual('./native-mocks').deviceMock());
 jest.mock('expo-notifications', () => jest.requireActual('./native-mocks').notificationsMock());
 jest.mock('expo-image-picker', () => jest.requireActual('./native-mocks').imagePickerMock());
-
-/** The path form of a call() request, as this harness answers it. */
-interface HarnessCall {
-  method?: string;
-  path: string;
-  body?: unknown;
-  schema?: ZodType;
-}
-
-jest.mock('@ab/mobile-kit/lib/http/api', () => {
-  const backend = () => jest.requireActual<typeof Backend>('./fake-backend').currentBackend();
-  // The real read deadline and token read around the fake answer (stuck reads).
-  const apiFetch = (url: string, init: RequestInit & { schema?: ZodType | undefined } = {}) => {
-    const token = jest.requireActual<typeof Token>('@ab/mobile-kit/lib/http/access-token');
-    const within = jest.requireActual<typeof Within>('@ab/mobile-kit/lib/http/read-within');
-    const { schema, ...rest } = init;
-    const read = async () => {
-      await token.accessToken();
-      return backend().fetch(url, schema);
-    };
-    return within.withReadDeadline(read, rest);
-  };
-  const apiSend = (method: string, url: string, options?: unknown) =>
-    backend().send(method, url, options);
-  return {
-    ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-    apiFetch,
-    apiSend,
-    // call() answers through the same fake reads and writes as the pair.
-    call: ({ method = 'GET', path, body, schema }: HarnessCall) =>
-      method === 'GET' ? apiFetch(path, { schema }) : apiSend(method, path, body),
-  };
-});
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: ApiRequest) => mockFakeCall(request),
+}));
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
   supabase: {
     auth: {

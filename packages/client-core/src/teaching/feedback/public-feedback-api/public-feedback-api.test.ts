@@ -1,30 +1,33 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { publicFeedbackCalls } from './public-feedback-api';
 
 const form = { teacherName: 'أبرار', kind: 'trial', contactPhone: '', alreadySubmitted: false };
 const answer = { rating: 5, recommend: 'yes', note: 'جزاكم الله خيرًا' } as const;
 
 const clientAnswering = (reply: unknown) => {
-  const apiFetch = vi.fn(async () => reply);
-  const apiSend = vi.fn(async () => reply);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => reply);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('public feedback calls (R-FBK, no login)', () => {
   it('reads the form of one link, its token encoded in the path', async () => {
-    const { client, apiFetch } = clientAnswering(form);
+    const { client, request } = clientAnswering(form);
     await expect(publicFeedbackCalls(client).form('tok/1.sig')).resolves.toEqual(form);
-    expect(apiFetch).toHaveBeenCalledWith('/public/feedback/tok%2F1.sig');
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/public/feedback/tok%2F1.sig' }),
+    );
   });
 
   it('sends the answer to the same link', async () => {
-    const { client, apiSend } = clientAnswering({ submitted: true });
+    const { client, request } = clientAnswering({ submitted: true });
     await expect(publicFeedbackCalls(client).submit('tok.sig', answer)).resolves.toEqual({
       submitted: true,
     });
-    expect(apiSend).toHaveBeenCalledWith('POST', '/public/feedback/tok.sig', answer);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/public/feedback/tok.sig', body: answer }),
+    );
   });
 
   it('throws bad_response for a form without the teacher', async () => {

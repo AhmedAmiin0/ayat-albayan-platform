@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { anchoredThreadPrefix } from '@ab/client-core';
-import { ApiError, apiSend, t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { message } from '@/features/messaging/inbox/testing/inbox-fixture';
 import {
@@ -11,11 +11,14 @@ import {
   HELD_ID,
   renderBubble,
 } from '@/features/messaging/inbox/messages/whatsapp-send/whatsapp-send.test-util';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
+const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch: vi.fn(),
-  apiSend: vi.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const refused = (status: string, error_code: string | null = null) =>
@@ -40,7 +43,7 @@ describe('«أرسل عبر واتساب» in the web bubble: app-send, then ope
     renderBubble({});
     fireEvent.click(action() as HTMLElement);
     await waitFor(() => expect(tab.location.replace).toHaveBeenCalled());
-    expect(apiSend).toHaveBeenCalledExactlyOnceWith('POST', `/messages/${HELD_ID}/app-send`, undefined);
+    expect(apiSend).toHaveBeenCalledExactlyOnceWith('POST', `/messages/${HELD_ID}/app-send`);
     const started = vi.mocked(apiSend).mock.invocationCallOrder[0] ?? Infinity;
     expect(started).toBeLessThan(tab.location.replace.mock.invocationCallOrder[0] ?? 0);
     const url = new URL(String(tab.location.replace.mock.calls[0]?.[0]));

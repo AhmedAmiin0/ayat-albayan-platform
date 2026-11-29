@@ -6,13 +6,16 @@ import { template } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { JOUD, lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { ApiError, t } from '@ab/web-kit';
 import { SendLinkButton } from './SendLinkButton';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 function open(l: ReturnType<typeof lesson>, status: TemplateStatus = 'approved') {
-  apiFetch.mockResolvedValue([template({ key: 'lesson_join_link', status })]);
+  mockApi.onRead(() => [template({ key: 'lesson_join_link', status })]);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <SendLinkButton lesson={l} />
@@ -22,8 +25,8 @@ function open(l: ReturnType<typeof lesson>, status: TemplateStatus = 'approved')
 
 describe('SendLinkButton «أرسل رابط الحلقة»', () => {
   afterEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('is not offered on a cancelled lesson', () => {
@@ -46,17 +49,21 @@ describe('SendLinkButton «أرسل رابط الحلقة»', () => {
   });
 
   it('posts the student, then reads «أُرسل الرابط»', async () => {
-    apiSend.mockResolvedValue({ expires_at: 'x', replayed: false, message_status: 'queued' });
+    mockApi.onWrite(() => ({ expires_at: 'x', replayed: false, message_status: 'queued' }));
     open(lesson({ id: 'l-7', status: 'confirmed', students: [SUHAILA] }));
     const button = await screen.findByRole('button', { name: t.classroom.sendLink });
     await waitFor(() => expect(button).toHaveProperty('disabled', false));
     fireEvent.click(button);
     expect((await screen.findAllByText(t.classroom.linkSent)).length).toBeGreaterThan(0);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-7/join-link', { studentId: 's-1' });
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/lessons/l-7/join-link',
+      body: { studentId: 's-1' },
+    });
   });
 
   it('a replay reads «اتبعت قبل كده»', async () => {
-    apiSend.mockResolvedValue({ expires_at: 'x', replayed: true, message_status: 'sent' });
+    mockApi.onWrite(() => ({ expires_at: 'x', replayed: true, message_status: 'sent' }));
     open(lesson({ status: 'confirmed', students: [SUHAILA] }));
     const button = await screen.findByRole('button', { name: t.classroom.sendLink });
     await waitFor(() => expect(button).toHaveProperty('disabled', false));
@@ -66,17 +73,20 @@ describe('SendLinkButton «أرسل رابط الحلقة»', () => {
 
   it('a group lesson gets one named button per student', async () => {
     open(lesson({ status: 'confirmed', students: [SUHAILA, JOUD] }));
-    const name = (n: string) => `${t.classroom.sendLink} ${t.classroom.sendLinkTo.replace('{name}', n)}`;
+    const name = (n: string) =>
+      `${t.classroom.sendLink} ${t.classroom.sendLinkTo.replace('{name}', n)}`;
     expect(await screen.findByRole('button', { name: name('جود') })).toBeTruthy();
     expect(screen.getByRole('button', { name: name('سهيلة') })).toBeTruthy();
   });
 
   it('words a 409 template_not_approved', async () => {
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'template_not_approved' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'template_not_approved' })));
     open(lesson({ status: 'confirmed', students: [SUHAILA] }));
     const button = await screen.findByRole('button', { name: t.classroom.sendLink });
     await waitFor(() => expect(button).toHaveProperty('disabled', false));
     fireEvent.click(button);
-    expect((await screen.findByRole('alert')).textContent).toContain(t.classroom.error.template_not_approved);
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      t.classroom.error.template_not_approved,
+    );
   });
 });
