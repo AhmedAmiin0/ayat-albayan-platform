@@ -4,9 +4,13 @@ import { t } from '@ab/web-kit';
 import { kid, portalApi } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { StudentReportsPage } from './StudentReportsPage';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const R = t.portal.app.reports;
 const report = (id: string, startsAt: string) => ({
@@ -19,8 +23,8 @@ const report = (id: string, startsAt: string) => ({
 });
 
 beforeEach(() => {
-  apiFetch.mockReset();
-  apiFetch.mockImplementation(portalApi());
+  mockApi.reset('read');
+  mockApi.onRead(byPath(portalApi()));
 });
 
 describe('StudentReportsPage', () => {
@@ -42,7 +46,7 @@ describe('StudentReportsPage', () => {
       report('r2', '2026-10-06T16:00:00.000Z'),
       report('r1', '2026-09-15T16:00:00.000Z'),
     ];
-    apiFetch.mockImplementation(portalApi({ reports: { reports } }));
+    mockApi.onRead(byPath(portalApi({ reports: { reports } })));
     renderAt(<StudentReportsPage student={kid()} kind="guardian" />);
     await screen.findAllByRole('listitem');
     const months = screen.getAllByRole('region').filter((r) => r.hasAttribute('aria-label'));
