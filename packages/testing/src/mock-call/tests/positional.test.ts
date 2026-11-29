@@ -16,6 +16,14 @@ describe('positional handlers', () => {
     await expect(sent).resolves.toEqual(['PATCH', '/a', { n: 1 }]);
   });
 
+  it('bySend hands a write without a body only its method and path', async () => {
+    const api = mockCall();
+    const seen: unknown[][] = [];
+    api.onWrite(bySend((...args: unknown[]) => seen.push(args)));
+    await api.call({ method: 'DELETE', path: '/a' });
+    expect(seen).toEqual([['DELETE', '/a']]);
+  });
+
   it('keeps a rejection the function returns', async () => {
     const api = mockCall();
     api.onRead(byPath(() => Promise.reject(new Error('down'))));
