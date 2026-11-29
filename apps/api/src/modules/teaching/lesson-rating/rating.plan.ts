@@ -37,6 +37,13 @@ export const ratingDedupKey = (lessonId: string, guardianId: string): string =>
 /** Attendance was recorded, never on a lesson only held automatically. */
 const recorded = (ls: RatingLessonStudent): boolean => ls.attendance !== null;
 
+/** A student who attended, with their guardian; null when this child is not asked. */
+const askedChild = (status: LessonStatus, ls: RatingLessonStudent) => {
+  const guardian = ls.student?.guardian;
+  const asked = recorded(ls) && feedbackEligible(status, ls.attendance);
+  return ls.student && guardian && asked ? { guardian, name: ls.student.name } : null;
+};
+
 /**
  * The guardians of the students who attended (feedbackEligible), each with their children's names.
  */
@@ -45,12 +52,11 @@ export function ratingFamilies(
 ): { guardian: RatingGuardian; names: string[] }[] {
   const byGuardian = new Map<string, { guardian: RatingGuardian; names: string[] }>();
   for (const ls of lesson.lesson_students) {
-    const guardian = ls.student?.guardian;
-    const asked = recorded(ls) && feedbackEligible(lesson.status, ls.attendance);
-    if (!ls.student || !guardian || !asked) continue;
-    const family = byGuardian.get(guardian.id) ?? { guardian, names: [] };
-    family.names.push(ls.student.name);
-    byGuardian.set(guardian.id, family);
+    const child = askedChild(lesson.status, ls);
+    if (!child) continue;
+    const family = byGuardian.get(child.guardian.id) ?? { guardian: child.guardian, names: [] };
+    family.names.push(child.name);
+    byGuardian.set(child.guardian.id, family);
   }
   return [...byGuardian.values()];
 }
