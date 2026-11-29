@@ -1,12 +1,12 @@
-import { useId } from 'react';
 import { t } from '@ab/web-kit';
 import { Money } from '@/features/finance/pricing/Money';
 import type { QuotePriceProps } from './QuotePrice.types';
 import { Savings } from './Savings';
+import { useQuotePrice } from './use-quote-price';
 
 /** The package price, per student when several share it, and its saving. */
 export function QuotePrice({ quote: q }: QuotePriceProps) {
-  const captionId = useId();
+  const { captionId } = useQuotePrice();
   return (
     <figure aria-labelledby={captionId} className="grid gap-2 border-y border-rule py-3.5">
       <figcaption id={captionId} className="text-xs font-semibold text-ink-3">

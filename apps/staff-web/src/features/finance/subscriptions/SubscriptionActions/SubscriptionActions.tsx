@@ -1,9 +1,11 @@
 import { cancelOffered, countsForMoney, isCancelled, owesMore } from '@ab/money';
 import { Button, t } from '@ab/web-kit';
+import { pauseToggle } from './subscription-actions.helpers';
 import type { SubscriptionActionsProps } from './SubscriptionActions.types';
 
 export function SubscriptionActions({ subscription: s, handlers: h }: SubscriptionActionsProps) {
   const paused = s.status === 'paused';
+  const togglePause = pauseToggle(h, paused);
   // An unused cancel is history only; a stopped one (991) still takes payments
   // and refunds (countsForMoney), never a pause.
   if (!countsForMoney(s)) return null;
@@ -21,12 +23,7 @@ export function SubscriptionActions({ subscription: s, handlers: h }: Subscripti
         </Button>
       )}
       {h.canPause && !isCancelled(s) && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => (paused ? h.onResume(s) : h.onPause(s))}
-        >
+        <Button type="button" variant="ghost" size="sm" onClick={() => togglePause(s)}>
           {paused ? t.coursePause.resume : t.coursePause.action}
         </Button>
       )}

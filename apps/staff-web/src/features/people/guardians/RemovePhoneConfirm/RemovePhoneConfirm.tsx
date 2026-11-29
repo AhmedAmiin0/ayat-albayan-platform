@@ -2,10 +2,6 @@ import { formatPhone } from '@ab/core';
 import { Button, Ltr, t } from '@ab/web-kit';
 import type { RemovePhoneConfirmProps } from './RemovePhoneConfirm.types';
 
-const G = t.guardians;
-// The number is an LTR island inside the Arabic sentence.
-const [confirmBefore, confirmAfter] = G.removePhoneConfirm.split('{phone}');
-
 /** Asks before the second number is removed. */
 export function RemovePhoneConfirm({
   phone,
@@ -13,6 +9,9 @@ export function RemovePhoneConfirm({
   onCancel,
   onConfirm,
 }: RemovePhoneConfirmProps) {
+  const G = t.guardians;
+  // The number is an LTR island inside the Arabic sentence.
+  const [confirmBefore, confirmAfter] = G.removePhoneConfirm.split('{phone}');
   return (
     <div
       role="group"

@@ -7,16 +7,14 @@ import { usePayPayoutDialog } from './use-pay-payout-dialog';
 
 /** Cash due is the amount minus per-session payments; one request settles ledger and payout. */
 export function PayPayoutDialog(props: PayPayoutDialogProps) {
-  const { payout, onClose } = props;
   const d = usePayPayoutDialog(props);
-  const errors = { ...t.payouts.error, ...t.earnings.error };
   return (
     <Dialog
-      title={t.finance.payPayoutTitle.replace('{teacher}', teacherLabel(payout.teacher))}
-      onClose={onClose}
+      title={t.finance.payPayoutTitle.replace('{teacher}', teacherLabel(props.payout.teacher))}
+      onClose={props.onClose}
       actions={
         <>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={props.onClose}>
             {t.common.cancel}
           </Button>
           <Button type="submit" form={d.formId} disabled={d.save.isPending}>
@@ -28,12 +26,12 @@ export function PayPayoutDialog(props: PayPayoutDialogProps) {
       <form id={d.formId} className="grid gap-4" onSubmit={d.submit} noValidate>
         <p className="text-sm text-ink-2">
           {t.finance.payPayoutDue
-            .replace('{month}', payout.month)
+            .replace('{month}', props.payout.month)
             .replace('{amount}', moneyText(d.due, 'EGP'))}
         </p>
         <PayoutPayFields form={d.form} set={d.patch} />
         <ReceiptField file={d.file} onChange={d.setFile} error={d.problem} />
-        {d.save.isError && <FormAlert>{apiErrorText(d.save.error, errors)}</FormAlert>}
+        {d.save.isError && <FormAlert>{apiErrorText(d.save.error, d.errors)}</FormAlert>}
       </form>
     </Dialog>
   );

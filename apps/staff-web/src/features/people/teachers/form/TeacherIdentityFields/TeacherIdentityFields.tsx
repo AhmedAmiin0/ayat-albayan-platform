@@ -1,5 +1,6 @@
 import { GENDERS } from '@ab/catalog';
 import { Field, Input, Select, t } from '@ab/web-kit';
+import { genderOr } from './gender-or';
 import type { TeacherIdentityFieldsProps } from './TeacherIdentityFields.types';
 
 /** Arabic and English display names and gender (R-TCH-01). */
@@ -32,9 +33,7 @@ export function TeacherIdentityFields({ form, set }: TeacherIdentityFieldsProps)
           <Select
             {...p}
             value={form.gender}
-            onChange={(e) =>
-              set('gender', GENDERS.find((g) => g === e.target.value) ?? form.gender)
-            }
+            onChange={(e) => set('gender', genderOr(e.target.value, form.gender))}
           >
             {GENDERS.map((g) => (
               <option key={g} value={g}>

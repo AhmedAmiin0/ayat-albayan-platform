@@ -2,10 +2,9 @@ import { Button, Field, Input, Select, t } from '@ab/web-kit';
 import { paidAtDay } from '@/features/finance/payments';
 import type { BroughtByEditorProps } from './BroughtByEditor.types';
 
-const B = t.assistants.brought;
-
 /** The admin's pick of the assistant and the day the student was brought. */
 export function BroughtByEditor(props: BroughtByEditorProps) {
+  const B = t.assistants.brought;
   const { value, setPick, options, day, setDay, changed, pending, submit, saved } = props;
   return (
     <div className="flex flex-wrap items-end gap-3">

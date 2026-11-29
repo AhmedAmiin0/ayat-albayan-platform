@@ -72,5 +72,6 @@ export function useExpenseDialog(props: ExpenseDialogProps) {
     problem,
     save,
     submit,
+    errors: { ...t.expenses.error, ...t.finance.error, ...t.payments.error },
   };
 }

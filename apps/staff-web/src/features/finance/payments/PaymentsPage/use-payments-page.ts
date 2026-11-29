@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { t } from '@ab/web-kit';
 import { downloadCsv } from '@/features/reporting/exports';
 import { usePermissions } from '@/features/people/auth';
 import {
@@ -34,7 +35,12 @@ export function usePaymentsPage({ search, onSearch }: PaymentsPageProps) {
     studentName: items[0]?.student.name,
     onChange: reset,
   });
+  const onSaved = () => {
+    setRecording(false);
+    setToast(t.payments.saved);
+  };
   return {
+    onSaved,
     list,
     items,
     columns: paymentColumns({ onAction, canWrite }),

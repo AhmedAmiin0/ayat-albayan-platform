@@ -11,15 +11,6 @@ import { usePaymentsPage } from './use-payments-page';
 /** /admin/payments (R-PAY-01): filters, sort, period total, CSV, record, edit, delete. */
 export function PaymentsPage(props: PaymentsPageProps) {
   const p = usePaymentsPage(props);
-  const empty = (
-    <TableBox center>
-      <EmptyState title={t.payments.empty} />
-    </TableBox>
-  );
-  const saved = () => {
-    p.setRecording(false);
-    p.setToast(t.payments.saved);
-  };
   return (
     <>
       <PaymentsHead
@@ -29,10 +20,20 @@ export function PaymentsPage(props: PaymentsPageProps) {
       />
       {p.list.data && <PeriodTotals totals={p.list.data.totals} />}
       {p.csv.isError && <FormAlert>{t.common.error}</FormAlert>}
-      <QueryState query={p.list} isEmpty={() => p.bare} empty={empty}>
+      <QueryState
+        query={p.list}
+        isEmpty={() => p.bare}
+        empty={
+          <TableBox center>
+            <EmptyState title={t.payments.empty} />
+          </TableBox>
+        }
+      >
         {(data) => <PaymentsTable view={p} data={data} />}
       </QueryState>
-      {p.recording && <RecordPaymentDialog onClose={() => p.setRecording(false)} onSaved={saved} />}
+      {p.recording && (
+        <RecordPaymentDialog onClose={() => p.setRecording(false)} onSaved={p.onSaved} />
+      )}
       {p.open && (
         <PaymentDialogs
           payment={p.open.payment}

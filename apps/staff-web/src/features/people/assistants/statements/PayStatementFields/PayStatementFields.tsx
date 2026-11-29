@@ -1,6 +1,7 @@
 import { PAYMENT_METHODS } from '@ab/catalog';
 import { Field, Input, Select, t } from '@ab/web-kit';
 import { paidAtDay } from '@/features/finance/payments';
+import { methodOr } from './method-or';
 import type { PayStatementFieldsProps } from './PayStatementFields.types';
 
 /** How and when the statement was paid, with an optional note. */
@@ -13,7 +14,7 @@ export function PayStatementFields(props: PayStatementFieldsProps) {
           <Select
             {...p}
             value={method}
-            onChange={(e) => setMethod(PAYMENT_METHODS.find((m) => m === e.target.value) ?? method)}
+            onChange={(e) => setMethod(methodOr(e.target.value, method))}
           >
             {PAYMENT_METHODS.map((m) => (
               <option key={m} value={m}>

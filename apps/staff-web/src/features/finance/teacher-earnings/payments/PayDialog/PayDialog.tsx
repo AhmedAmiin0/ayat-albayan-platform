@@ -6,15 +6,14 @@ import { usePayDialog } from './use-pay-dialog';
 
 /** The amount defaults to what the ticked sessions owe. */
 export function PayDialog(props: PayDialogProps) {
-  const { teacher, selected, onClose } = props;
   const d = usePayDialog(props);
   return (
     <Dialog
-      title={t.earnings.payFor.replace('{teacher}', teacher.name)}
-      onClose={onClose}
+      title={t.earnings.payFor.replace('{teacher}', props.teacher.name)}
+      onClose={props.onClose}
       actions={
         <>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={props.onClose}>
             {t.common.cancel}
           </Button>
           <Button type="submit" form={d.formId} disabled={d.save.isPending || d.ceiling <= 0}>
@@ -24,7 +23,7 @@ export function PayDialog(props: PayDialogProps) {
       }
     >
       <form id={d.formId} className="grid gap-5" onSubmit={d.submit} noValidate>
-        <p className="text-sm text-ink-2">{paySummary(selected, d.ceiling)}</p>
+        <p className="text-sm text-ink-2">{paySummary(props.selected, d.ceiling)}</p>
         <PaymentFields
           form={d.form}
           set={d.patch}

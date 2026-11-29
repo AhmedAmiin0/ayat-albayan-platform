@@ -1,9 +1,6 @@
 import { Field, Input, SegmentedControl, t } from '@ab/web-kit';
 import type { DiscountFieldProps } from './DiscountField.types';
-
-const discountNames = new Map(Object.entries(t.pricing.discounts));
-
-const discountLabel = (d: number) => discountNames.get(`${d}`) ?? `${d}%`;
+import { discountOptions } from './discount-options';
 
 /** The discount as pills when `discounts` is set, else a free 0–100 number. */
 export function DiscountField({ form, set, discounts, extra }: DiscountFieldProps) {
@@ -29,7 +26,7 @@ export function DiscountField({ form, set, discounts, extra }: DiscountFieldProp
       <div className="flex flex-wrap items-center gap-2">
         <SegmentedControl
           label={t.subscriptions.discount}
-          options={discounts.map((d) => ({ value: String(d), label: discountLabel(d) }))}
+          options={discountOptions(discounts)}
           value={String(form.discount)}
           onChange={(v) => set({ discount: Number(v) })}
         />

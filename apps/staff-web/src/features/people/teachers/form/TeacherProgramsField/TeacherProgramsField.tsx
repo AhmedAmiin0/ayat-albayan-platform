@@ -1,13 +1,10 @@
 import { PROGRAMS } from '@ab/catalog';
 import { t } from '@ab/web-kit';
-import type { TeacherForm } from '@/features/people/teachers/form/teacher-form';
+import { toggledPrograms } from './toggled-programs';
 import type { TeacherProgramsFieldProps } from './TeacherProgramsField.types';
 
 /** The programs a teacher teaches, as checkboxes. */
 export function TeacherProgramsField({ form, set }: TeacherProgramsFieldProps) {
-  const toggleProgram = (program: TeacherForm['programs'][number], on: boolean) =>
-    set('programs', on ? [...form.programs, program] : form.programs.filter((p) => p !== program));
-
   return (
     <fieldset className="grid content-start gap-1.5">
       <legend className="mb-1.5 text-xs font-semibold text-ink-2">{t.teachers.programs}</legend>
@@ -18,7 +15,7 @@ export function TeacherProgramsField({ form, set }: TeacherProgramsFieldProps) {
               type="checkbox"
               className="size-4 accent-primary"
               checked={form.programs.includes(p)}
-              onChange={(e) => toggleProgram(p, e.target.checked)}
+              onChange={(e) => set('programs', toggledPrograms(form.programs, p, e.target.checked))}
             />
             {t.enums.program[p]}
           </label>

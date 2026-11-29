@@ -1,9 +1,7 @@
-import { PAYOUT_STATUSES } from '@ab/catalog';
 import { Button, t } from '@ab/web-kit';
 import { FilterBar } from '@/features/people/assistants/students/FilterBar';
+import { STATUSES } from './statement-statuses';
 import type { StatementsToolbarProps } from './StatementsToolbar.types';
-
-const STATUSES = PAYOUT_STATUSES.map((value) => ({ value, label: t.enums.payoutStatus[value] }));
 
 /** The statement filters and, with write access, (re)generating the month's statements. */
 export function StatementsToolbar(props: StatementsToolbarProps) {

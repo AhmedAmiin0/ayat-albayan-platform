@@ -9,7 +9,6 @@ import { useExpenseDialog } from './use-expense-dialog';
 /** Add or edit an expense (R-RPT-02). */
 export function ExpenseDialog(props: ExpenseDialogProps) {
   const d = useExpenseDialog(props);
-  const errors = { ...t.expenses.error, ...t.finance.error, ...t.payments.error };
   return (
     <Dialog
       title={props.expense ? t.common.edit : t.expenses.add}
@@ -34,7 +33,7 @@ export function ExpenseDialog(props: ExpenseDialogProps) {
         />
         <AddCategory onAdded={(key) => d.patch({ category: key })} />
         <ReceiptField file={d.file} onChange={d.setFile} error={d.problem} />
-        {d.save.isError && <FormAlert>{apiErrorText(d.save.error, errors)}</FormAlert>}
+        {d.save.isError && <FormAlert>{apiErrorText(d.save.error, d.errors)}</FormAlert>}
       </form>
     </Dialog>
   );

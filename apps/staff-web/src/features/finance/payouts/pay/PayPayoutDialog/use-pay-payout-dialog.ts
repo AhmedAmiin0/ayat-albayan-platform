@@ -24,5 +24,6 @@ export function usePayPayoutDialog({ payout, onSaved }: PayPayoutDialogProps) {
     if (!bad) save.mutate({ ...form, file });
   };
   const patch = (p: Partial<PayoutPayForm>) => setForm((f) => ({ ...f, ...p }));
-  return { formId, due, form, patch, file, setFile, problem, save, submit };
+  const errors = { ...t.payouts.error, ...t.earnings.error };
+  return { formId, due, form, patch, file, setFile, problem, save, submit, errors };
 }
