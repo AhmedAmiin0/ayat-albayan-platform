@@ -41,7 +41,7 @@ function open(mode: InboxMode, permissions = ALL) {
   const me: Me = {
     id: 'u-1',
     email: null,
-    role: mode === 'teacher' ? 'teacher' : mode === 'admin' ? 'admin' : 'sales',
+    role: mode,
     permissions,
   };
   client.setQueryData(meQuery.queryKey, me);

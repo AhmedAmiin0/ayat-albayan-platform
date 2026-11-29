@@ -24,8 +24,12 @@ const PROPOSED = lesson({
 });
 
 function renderWeek(week: LessonView[]) {
+  const routes: [string, () => unknown][] = [
+    ['/lessons/overview', () => overview(week)],
+    ['/lesson-proposals', () => [answered(PROPOSED)]],
+  ];
   apiFetch.mockImplementation((path: string) =>
-    Promise.resolve(path.startsWith('/lessons/overview') ? overview(week) : path.startsWith('/lesson-proposals') ? [answered(PROPOSED)] : []),
+    Promise.resolve(routes.find(([prefix]) => path.startsWith(prefix))?.[1]() ?? []),
   );
   render(
     <QueryClientProvider

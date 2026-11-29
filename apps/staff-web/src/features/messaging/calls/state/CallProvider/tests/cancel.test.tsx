@@ -26,7 +26,8 @@ const placed = activeRow({ id: PLACED_ID, direction: 'outbound', status: 'ringin
 function mount(rtc = fakeRtc(), live = { value: false }) {
   routeFetch(apiFetch, [['/calls/config', CONFIG], ['/calls/permission/', { state: 'granted', expires_at: null }]]);
   const routed = apiFetch.getMockImplementation();
-  apiFetch.mockImplementation(async (path: string) => (path === '/calls/active' ? (live.value ? [placed] : []) : routed?.(path)));
+  const active = () => (live.value ? [placed] : []);
+  apiFetch.mockImplementation(async (path: string) => (path === '/calls/active' ? active() : routed?.(path)));
   renderWithClient(
     <CallProvider rtc={rtc}>
       <CallProbe />

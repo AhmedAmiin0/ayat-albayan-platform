@@ -43,13 +43,15 @@ const INVOICE: InvoiceView = {
 };
 
 function renderDrawer(l: LessonView, invoices: InvoiceView[] = []) {
-  apiFetch.mockImplementation(async (path: string) =>
-    path.startsWith('/invoices?')
-      ? invoices
-      : path === '/messaging/templates'
-        ? []
-        : { url: 'https://signed/inv', expires_at: '2026-10-03T10:00:00.000Z' },
-  );
+  const signed = { url: 'https://signed/inv', expires_at: '2026-10-03T10:00:00.000Z' };
+  const routes: [(path: string) => boolean, unknown][] = [
+    [(path) => path.startsWith('/invoices?'), invoices],
+    [(path) => path === '/messaging/templates', []],
+  ];
+  apiFetch.mockImplementation(async (path: string) => {
+    const hit = routes.find(([matches]) => matches(path));
+    return hit ? hit[1] : signed;
+  });
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
