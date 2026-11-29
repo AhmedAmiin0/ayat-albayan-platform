@@ -1,17 +1,8 @@
-import { t } from '../../lib/i18n/i18n';
-import { type, useTheme } from '../../theme';
-import { InlineConfirm } from '../../ui/feedback/InlineConfirm';
-import { AppText } from '../../ui/primitives/AppText';
-
-interface ChannelDeleteStepProps {
-  /** The admin deletes any message: the question says it is moderation. */
-  admin: boolean;
-  busy: boolean;
-  /** The API's refusal in words (a window that just passed), or null. */
-  problem: string | null;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
+import { t } from '../../../lib/i18n/i18n';
+import { type, useTheme } from '../../../theme';
+import { InlineConfirm } from '../../../ui/feedback/InlineConfirm';
+import { AppText } from '../../../ui/primitives/AppText';
+import type { ChannelDeleteStepProps } from './ChannelDeleteStep.types';
 
 /** Asked first; a refusal is shown in words under the question. */
 export function ChannelDeleteStep(props: ChannelDeleteStepProps) {

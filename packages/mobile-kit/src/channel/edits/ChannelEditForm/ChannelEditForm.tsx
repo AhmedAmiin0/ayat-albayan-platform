@@ -1,21 +1,12 @@
-import { CHANNEL_BODY_MAX } from '@ab/shared';
-import { useState } from 'react';
 import { TextInput, View } from 'react-native';
-import { t } from '../../lib/i18n/i18n';
-import { type, useTheme } from '../../theme';
-import { ButtonRow } from '../../ui/layout/ButtonRow';
-import { AppText } from '../../ui/primitives/AppText';
-import { Button } from '../../ui/primitives/Button';
-import { channelInputStyle } from './channel-input-style';
-
-interface ChannelEditFormProps {
-  initial: string;
-  busy: boolean;
-  /** The API's refusal in words, or null. */
-  problem: string | null;
-  onSave: (body: string) => void;
-  onCancel: () => void;
-}
+import { t } from '../../../lib/i18n/i18n';
+import { type, useTheme } from '../../../theme';
+import { ButtonRow } from '../../../ui/layout/ButtonRow';
+import { AppText } from '../../../ui/primitives/AppText';
+import { Button } from '../../../ui/primitives/Button';
+import { channelInputStyle } from '../channel-input-style';
+import type { ChannelEditFormProps } from './ChannelEditForm.types';
+import { useChannelEditForm } from './use-channel-edit-form';
 
 /** Prefilled up to CHANNEL_BODY_MAX; the API trims and checks again. */
 export function ChannelEditForm({
@@ -26,11 +17,7 @@ export function ChannelEditForm({
   onCancel,
 }: ChannelEditFormProps) {
   const { color } = useTheme();
-  const [text, setText] = useState(initial);
-  const body = text.trim();
-  const tooLong = body.length > CHANNEL_BODY_MAX;
-  const over = tooLong ? t.studentChannel.tooLong.replace('{n}', String(CHANNEL_BODY_MAX)) : null;
-  const note = problem ?? over;
+  const { text, setText, body, tooLong, note } = useChannelEditForm({ initial, problem });
   return (
     <View style={{ gap: 8 }}>
       {note ? (

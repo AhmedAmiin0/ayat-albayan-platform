@@ -1,15 +1,7 @@
-import type { ComponentType } from 'react';
 import { Pressable } from 'react-native';
-import type { ChatIconProps } from '../../chat-ui/icons/IconLine';
-import { type, useTheme } from '../../theme';
-import { AppText } from '../../ui/primitives/AppText';
-
-interface MenuRowProps {
-  label: string;
-  Icon: ComponentType<ChatIconProps>;
-  danger?: boolean;
-  onPress: () => void;
-}
+import { type, useTheme } from '../../../theme';
+import { AppText } from '../../../ui/primitives/AppText';
+import type { MenuRowProps } from './MenuRow.types';
 
 /** One row of the message menu (ChatXMenu): 48pt, a 20pt icon, then its word at 15/500. */
 export function MenuRow({ label, Icon, danger = false, onPress }: MenuRowProps) {

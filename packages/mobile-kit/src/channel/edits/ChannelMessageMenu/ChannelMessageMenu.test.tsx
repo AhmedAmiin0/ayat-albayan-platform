@@ -1,19 +1,19 @@
 import type { ChannelMessageView, ChannelPage } from '@ab/shared';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { ApiError } from '../../lib/http/api';
-import { t } from '../../lib/i18n/i18n';
-import { keyboardAt, laidOut } from '../../testing/keyboard-fake';
-import { freshQueryClient, renderWithQuery } from '../../testing/query';
-import { palette } from '../../theme';
-import { ChannelThread } from '../ChannelThread';
-import { channelMessage, channelPage } from '../testing/channel-fixtures';
+import { ApiError } from '../../../lib/http/api';
+import { t } from '../../../lib/i18n/i18n';
+import { keyboardAt, laidOut } from '../../../testing/keyboard-fake';
+import { freshQueryClient, renderWithQuery } from '../../../testing/query';
+import { palette } from '../../../theme';
+import { ChannelThread } from '../../ChannelThread';
+import { channelMessage, channelPage } from '../../testing/channel-fixtures';
 
 // The sender may edit for 15 min and delete for everyone for 48 h; the admin deletes any.
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
-jest.mock('../../lib/http/api', () => ({
-  ...jest.requireActual('../../lib/http/api'),
+jest.mock('../../../lib/http/api', () => ({
+  ...jest.requireActual('../../../lib/http/api'),
   apiFetch: (mockPath: string) => mockApiFetch(mockPath),
   apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
 }));
