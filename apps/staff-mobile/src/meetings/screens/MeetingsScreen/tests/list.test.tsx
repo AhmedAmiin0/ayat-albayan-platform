@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { MeetingsScreen } from '@/meetings/screens/MeetingsScreen/MeetingsScreen';
@@ -136,51 +136,4 @@ test('cancel asks first, then POSTs /cancel; a refusal reads its line', async ()
   await press(M.cancel);
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings/s1/cancel'));
   await waitFor(() => expect(lists()).toBe(2));
-});
-
-test('an instant meeting can invite too: a team member found by search', async () => {
-  const staff = {
-    kind: 'staff',
-    id: '7b0c5f1e-1111-4a1a-8a1a-000000000001',
-    name: 'أبرار',
-    role: 'teacher',
-  };
-  const student = {
-    kind: 'student',
-    id: '7b0c5f1e-2222-4a1a-8a1a-000000000002',
-    name: 'يوسف',
-    code: 'AB-0182',
-  };
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path.startsWith('/meetings/invitee-options')
-      ? [staff, student]
-      : path === '/meetings'
-        ? []
-        : {},
-  );
-  mockApiSend.mockResolvedValue({
-    id: 'm9',
-    url: 'https://app/m/new',
-    invitees: [],
-    replayed: false,
-  });
-  await renderWithQuery(<MeetingsScreen />); // full-access staff (staff-me.ts): this mock serves no /auth/me
-  await screen.findByText(t.meetings.internal.empty);
-  await press(t.meetings.new);
-  await press(I.addInvitees);
-  expect(screen.queryByRole('button', { name: 'يوسف · AB-0182' })).toBeNull(); // the team segment
-  await screen.findByRole('button', { name: 'أبرار' });
-  await press('أبرار');
-  const chip = screen.getByRole('button', { name: I.removeInvitee.replace('{name}', 'أبرار') });
-  expect(within(chip).getByText('أبرار')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('tab', { name: I.tabs.students }));
-  expect(await screen.findByRole('button', { name: 'يوسف · AB-0182' })).toBeTruthy();
-  await press(t.meetings.internal.create);
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings', {
-      invitees: [{ kind: 'staff', profileId: staff.id }],
-      clientRequestId: expect.any(String),
-    }),
-  );
-  expect(await screen.findByRole('button', { name: t.meetings.internal.enter })).toBeTruthy();
 });

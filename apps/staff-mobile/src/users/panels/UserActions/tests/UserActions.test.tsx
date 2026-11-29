@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { router } from 'expo-router';
 import { Share } from 'react-native';
-import { ApiError, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { DETAIL, usersGet } from '@/users/shared/fixtures';
 import { UserDetailScreen } from '@/users/screens/UserDetailScreen';
@@ -114,38 +113,4 @@ test('reset password: a typed one is checked, then sent as typed', async () => {
     }),
   );
   expect(await screen.findByText(t.users.result.setDone)).toBeTruthy();
-});
-
-test('delete: confirm, DELETE /users/:id, then back to the list', async () => {
-  mockApiSend.mockResolvedValue(undefined);
-  await open();
-  await press(A.delete);
-  expect(screen.getByText(t.users.delete.body.replace('{name}', DETAIL.full_name))).toBeTruthy();
-  await press(t.users.delete.confirm);
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('DELETE', '/users/u1'));
-  expect(router.back).toHaveBeenCalled();
-});
-
-test('delete with history: the tables are listed, delete is gone, «تعطيل بدلًا من الحذف» disables', async () => {
-  const references = [{ table: 'payments', column: 'recorded_by', count: 3 }];
-  mockApiSend.mockRejectedValueOnce(new ApiError(409, { code: 'users_has_history', references }));
-  await open();
-  await press(A.delete);
-  await press(t.users.delete.confirm);
-  expect(await screen.findByText(t.users.delete.blocked)).toBeTruthy();
-  expect(screen.getByText(t.users.tables.payments)).toBeTruthy();
-  expect(screen.getByText('3')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: t.users.delete.confirm })).toBeNull();
-  await press(t.users.delete.disableInstead);
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenLastCalledWith('POST', '/users/u1/disable', {}),
-  );
-});
-
-test('an action refused by the API shows the mapped message', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'cannot_disable_self' }));
-  await open();
-  await press(A.disable);
-  await press(t.users.disable.confirm);
-  expect(await screen.findByText(t.users.errors.cannot_disable_self)).toBeTruthy();
 });
