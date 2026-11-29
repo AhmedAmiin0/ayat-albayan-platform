@@ -28,9 +28,7 @@ export interface V2Values {
   nextPlan: string | null;
 }
 
-/**
- * A stored value equal to one of the content's suggestions: the teacher never changed it (null).
- */
+/** A stored value equal to one of the content's suggestions: never changed (null). */
 const untouched = <T>(stored: T | null, suggestions: readonly (T | null)[]): T | null =>
   stored !== null && suggestions.includes(stored) ? null : stored;
 
@@ -72,10 +70,14 @@ export function effective(
   const quran = v.program === 'quran';
   return {
     overall: v.overall ?? suggestOverall(v.program, v.content),
-    homework: v.homework ?? (quran ? suggestHomework(v.content, words) : null) ?? '',
-    nextPlan: v.nextPlan ?? (quran ? suggestNextPlan(v.content, words) : null) ?? '',
+    homework: shownText(v.homework, () => (quran ? suggestHomework(v.content, words) : null)),
+    nextPlan: shownText(v.nextPlan, () => (quran ? suggestNextPlan(v.content, words) : null)),
   };
 }
+
+/** The teacher's text, else the suggestion, else blank. */
+const shownText = (stored: string | null, suggest: () => string | null): string =>
+  stored ?? suggest() ?? '';
 
 /** Autosave: the whole form as the teacher left it (the suggestions are not saved until sent). */
 export function v2DraftBody(v: V2Values): ReportV2DraftBody {

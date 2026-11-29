@@ -16,19 +16,24 @@ const RECENT = 4;
 
 /** History (submitted v2 contents, newest first) → MemoryView. Old (v1) reports are never read. */
 export function memoryOf(contents: readonly ReportContent[]): MemoryView {
-  const last = Object.fromEntries(SEGMENT_KINDS.map((k) => [k, null])) as MemoryView['last'];
-  const recent: number[] = [];
-  for (const content of contents) {
-    for (const kind of SEGMENT_KINDS) {
-      const mine = content.segments.filter((s) => s.kind === kind);
-      const seg = mine[mine.length - 1];
-      if (seg && last[kind] === null) last[kind] = { surah: seg.surah, from: seg.from, to: seg.to };
-    }
-    for (const s of content.segments)
-      if (!recent.includes(s.surah) && recent.length < RECENT) recent.push(s.surah);
-  }
-  return { last, recent_surahs: recent };
+  const last = Object.fromEntries(
+    SEGMENT_KINDS.map((k) => [k, lastRangeOf(contents, k)]),
+  ) as MemoryView['last'];
+  return { last, recent_surahs: recentSurahs(contents) };
 }
+
+/** The last range of this track in the newest report that has one. */
+function lastRangeOf(contents: readonly ReportContent[], kind: SegmentKind): SurahRange | null {
+  for (const content of contents) {
+    const mine = content.segments.filter((s) => s.kind === kind);
+    const seg = mine[mine.length - 1];
+    if (seg) return { surah: seg.surah, from: seg.from, to: seg.to };
+  }
+  return null;
+}
+
+const recentSurahs = (contents: readonly ReportContent[]): number[] =>
+  [...new Set(contents.flatMap((c) => c.segments.map((s) => s.surah)))].slice(0, RECENT);
 
 /**
  * Where the picker opens for a track: right after the last saved ayah, as long as the last range

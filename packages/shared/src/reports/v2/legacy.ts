@@ -25,10 +25,14 @@ export function legacyTexts(
     recited: rangesOf(content, 'recited'),
     newMemorization: rangesOf(content, 'new'),
     revision: rangesOf(content, 'revision'),
-    theory:
-      (content.tajweed ? tajweedLabel(content.tajweed) : null) ??
-      content.arabic?.topic ??
-      content.islamic?.topic ??
-      null,
+    theory: tajweedText(content, tajweedLabel) ?? topicText(content),
   };
 }
+
+const tajweedText = (
+  content: ReportContent,
+  tajweedLabel: (topic: TajweedTopic) => string,
+): string | null => (content.tajweed ? tajweedLabel(content.tajweed) : null);
+
+const topicText = (content: ReportContent): string | null =>
+  content.arabic?.topic ?? content.islamic?.topic ?? null;

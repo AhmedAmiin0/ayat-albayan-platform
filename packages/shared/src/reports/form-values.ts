@@ -57,19 +57,21 @@ export function textRequired(key: TextKey, attendance: Attendance | null, versio
 /** Typing pause before a draft is saved (R-REP-02 «drafts auto-saved»). */
 export const AUTOSAVE_MS = 800;
 
+const text = (value: string | null): string => value ?? '';
+
 export function valuesOf(report: ReportView): FormValues {
   return {
     attendance: report.attendance,
     program: report.program,
-    recited: report.recited ?? '',
-    newMemorization: report.new_memorization ?? '',
-    revision: report.revision ?? '',
-    theory: report.theory ?? '',
+    recited: text(report.recited),
+    newMemorization: text(report.new_memorization),
+    revision: text(report.revision),
+    theory: text(report.theory),
     grades: { ...report.grades },
     overall: report.grade_overall,
-    notes: report.notes ?? '',
-    homework: report.homework ?? '',
-    nextPlan: report.next_plan ?? '',
+    notes: text(report.notes),
+    homework: text(report.homework),
+    nextPlan: text(report.next_plan),
   };
 }
 

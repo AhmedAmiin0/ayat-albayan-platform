@@ -52,21 +52,31 @@ export const REPORT_REQUIRED_TEXT = [
 export const reportSubmitSchema = reportDraftSchema
   .extend({ expectedVersion: z.int().min(0) })
   .superRefine((r, ctx) => {
-    if (!r.attendance) {
-      ctx.addIssue({ code: 'custom', path: ['attendance'], message: 'missing_attendance' });
-      return;
-    }
-    if (!attended(r.attendance)) return;
-    const missing = REPORT_RUBRICS.filter((k) => !r.grades?.[k]);
-    if (missing.length > 0 || !r.overall) {
-      ctx.addIssue({ code: 'custom', path: ['grades'], message: 'missing_grades' });
-      return;
-    }
-    if (r.expectedVersion > 0) return;
-    const blank = REPORT_REQUIRED_TEXT.filter((k) => !r[k]);
-    if (blank.length > 0)
-      ctx.addIssue({ code: 'custom', path: [blank[0] ?? 'recited'], message: 'missing_text' });
+    const issue = submitIssue(r);
+    if (issue) ctx.addIssue({ code: 'custom', ...issue });
   });
+
+interface SubmitIssue {
+  path: string[];
+  message: 'missing_attendance' | 'missing_grades' | 'missing_text';
+}
+
+type SubmitInput = z.output<typeof reportDraftSchema> & { expectedVersion: number };
+
+const gradesMissing = (r: SubmitInput): boolean =>
+  REPORT_RUBRICS.some((k) => !r.grades?.[k]) || !r.overall;
+
+function textIssue(r: SubmitInput): SubmitIssue | null {
+  const blank = REPORT_REQUIRED_TEXT.find((k) => !r[k]);
+  return blank === undefined ? null : { path: [blank], message: 'missing_text' };
+}
+
+function submitIssue(r: SubmitInput): SubmitIssue | null {
+  if (!r.attendance) return { path: ['attendance'], message: 'missing_attendance' };
+  if (!attended(r.attendance)) return null;
+  if (gradesMissing(r)) return { path: ['grades'], message: 'missing_grades' };
+  return r.expectedVersion > 0 ? null : textIssue(r);
+}
 
 /** POST /reports/:id/attachments/upload-url: the file the teacher picked (R-REP-02). */
 export const ATTACHMENT_MIMES = [
