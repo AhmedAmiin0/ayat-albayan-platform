@@ -71,12 +71,14 @@ test.describe('assistants — terms → commission → monthly statement (R-ASST
     // The brought student pays 500 SAR in full: 10 % = 50 SAR in the ledger, totalled in its own currency.
     await seedPaidStudent(assistantId);
     await admin.reload();
+    await admin.getByRole('tab', { name: ar.assistants.tabs.commissions }).click();
     const ledger = admin.getByRole('table').first();
     await expect(ledger).toContainText('سهيلة الاختبار');
     await expect(ledger).toContainText(ar.assistants.ledger.status.earned);
     await expect(admin.getByText(ar.assistants.ledger.total).locator('..')).toContainText(/50\s*ر\.س/);
 
     // The month's statement: salary in EGP, commission in SAR, side by side, never added together.
+    await admin.getByRole('tab', { name: ar.assistants.tabs.statements }).click();
     await admin.getByRole('button', { name: ar.assistants.statements.generate }).click();
     // Only the statements table has a details button, so this stays the same row across statuses.
     const statement = admin.getByRole('row').filter({ has: admin.getByRole('button', { name: ar.assistants.statements.details }) });
