@@ -14,9 +14,14 @@ const OK = new Set(['success', 'skipped', 'neutral']);
 const pending = (r: CheckRun): boolean => r.status !== 'completed';
 const passed = (runs: readonly CheckRun[], name: string): boolean =>
   runs.some((r) => r.name === name && r.conclusion === 'success');
-/** A run cancelled by a newer one (a `concurrency` group) is moot once the same check passed. */
+/**
+ * Moot once the same check passed on the head: a run cancelled by a newer one (a `concurrency`
+ * group), or one GitHub holds for approval because the lane's own branch update (a bot push) made
+ * the head. The dispatched ci run carries the real result under the same job names.
+ */
+const MOOT = new Set(['cancelled', 'action_required']);
 const superseded = (r: CheckRun, runs: readonly CheckRun[]): boolean =>
-  r.conclusion === 'cancelled' && passed(runs, r.name);
+  MOOT.has(r.conclusion ?? '') && passed(runs, r.name);
 const failed = (r: CheckRun, runs: readonly CheckRun[]): boolean =>
   !OK.has(r.conclusion ?? '') && !superseded(r, runs);
 const names = (runs: readonly CheckRun[]): string => runs.map((r) => r.name).join(', ');
