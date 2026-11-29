@@ -14,7 +14,10 @@ export interface Booked {
 }
 
 /** An unpaid package with a weekly rule of its own and `days` booked lessons (UTC offsets). */
-export async function booked(tx: Tx, input: { phone: string; days: readonly number[] }): Promise<Booked> {
+export async function booked(
+  tx: Tx,
+  input: { phone: string; days: readonly number[] },
+): Promise<Booked> {
   const actor = await assistant(tx, `cancel-${input.phone.slice(-4)}`);
   const s = await student(tx, { phone: input.phone });
   const sub = await subscription(tx, s, { price: 145 });
@@ -30,7 +33,10 @@ export async function booked(tx: Tx, input: { phone: string; days: readonly numb
 }
 
 /** cancel_unused_package as the API calls it. */
-export async function cancelUnused(tx: Tx, b: Booked): Promise<{ cancelled_lessons: string[]; ended_rules: string[] }> {
+export async function cancelUnused(
+  tx: Tx,
+  b: Booked,
+): Promise<{ cancelled_lessons: string[]; ended_rules: string[] }> {
   const p = { subscription_id: b.sub, actor: b.actor, reason: 'باقة خاطئة', request: randomUUID() };
   const rows = await tx<{ r: { cancelled_lessons: string[]; ended_rules: string[] } }[]>`
     select public.cancel_unused_package(${tx.json(p)}) as r`;
@@ -39,10 +45,14 @@ export async function cancelUnused(tx: Tx, b: Booked): Promise<{ cancelled_lesso
 
 /** What a cancel changes, as one comparable row. */
 export const stateOf = async (tx: Tx, b: Booked) =>
-  one(await tx<{ sub: string; rule: string; open: number; cancelled: number; student: string }[]>`select
+  one(
+    await tx<
+      { sub: string; rule: string; open: number; cancelled: number; student: string }[]
+    >`select
     (select status::text from public.subscriptions where id = ${b.sub}) as sub,
     (select status::text from public.schedule_rules where id = ${b.rule}) as rule,
     (select count(*)::int from public.lessons where rule_id = ${b.rule} and status = 'scheduled') as open,
     (select count(*)::int from public.lessons where rule_id = ${b.rule}
        and status = 'cancelled_by_admin') as cancelled,
-    (select status::text from public.students where id = ${b.student}) as student`);
+    (select status::text from public.students where id = ${b.student}) as student`,
+  );

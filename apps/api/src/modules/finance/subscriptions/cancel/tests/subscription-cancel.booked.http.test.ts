@@ -2,7 +2,12 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { SUB_ID, subRow } from '@/modules/finance/subscriptions/money/tests/money.fakes';
-import { ADMIN, moneyApp, resetMocks, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
+import {
+  ADMIN,
+  moneyApp,
+  resetMocks,
+  type Mocks,
+} from '@/modules/finance/subscriptions/tests/test-app';
 
 // A package made by mistake with its lessons booked (AB-1092): cancelled with them, in one RPC.
 
@@ -29,7 +34,11 @@ describe('POST /subscriptions/:id/cancel with booked lessons', () => {
     const changed = vi.spyOn(events, 'changed');
     const notice = vi.spyOn(events, 'scheduleChanged');
     const res = await call({ method: 'POST', url, body: { reason: 'باقة خاطئة' } });
-    expect([res.statusCode, res.json().status, res.json().cancelled_lessons]).toEqual([200, 'cancelled', 8]);
+    expect([res.statusCode, res.json().status, res.json().cancelled_lessons]).toEqual([
+      200,
+      'cancelled',
+      8,
+    ]);
     expect(m.cancels.cancel).toHaveBeenCalledTimes(1);
     expect(changed).toHaveBeenCalledWith(LESSONS);
     expect(notice).toHaveBeenCalledTimes(8);
@@ -42,7 +51,11 @@ describe('POST /subscriptions/:id/cancel with booked lessons', () => {
     expect(m.audit.record).toHaveBeenCalledWith(
       expect.objectContaining({ after: { status: 'cancelled', cancelled_lessons: LESSONS } }),
     );
-    expect(m.statuses.move).not.toHaveBeenCalledWith(expect.anything(), 'churned', expect.anything());
+    expect(m.statuses.move).not.toHaveBeenCalledWith(
+      expect.anything(),
+      'churned',
+      expect.anything(),
+    );
   });
 
   it('a lesson held or past is not booked: 409 has_lessons, nothing cancelled or told', async () => {
@@ -56,7 +69,19 @@ describe('POST /subscriptions/:id/cancel with booked lessons', () => {
     m.cancels.lessonCounts.mockResolvedValue({ booked: 0, held: 0 });
     m.subs.get.mockReset().mockResolvedValue(subRow({ lessons_used_before: 2 }));
     m.balances.forSubscriptions.mockResolvedValue(
-      new Map([[SUB_ID, { subscription_id: SUB_ID, lessons_total: 8, lessons_used: 2, remaining: 6, ended_at: null, projected_end_at: null }]]),
+      new Map([
+        [
+          SUB_ID,
+          {
+            subscription_id: SUB_ID,
+            lessons_total: 8,
+            lessons_used: 2,
+            remaining: 6,
+            ended_at: null,
+            projected_end_at: null,
+          },
+        ],
+      ]),
     );
     const res = await call({ method: 'POST', url });
     expect([res.statusCode, res.json().code]).toEqual([409, 'has_lessons']);

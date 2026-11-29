@@ -58,7 +58,7 @@ export class SubscriptionCancel {
     if (block) throw conflict(block);
     const write = { id: before.id, actorId: input.actorId, reason: input.reason ?? null };
     const result = await this.queries.cancel(write);
-    if ('block' in result) throw conflict(result.block);
+    if (result.block) throw conflict(result.block);
     const lessons = result.cancelled;
     const was = {
       status: before.status,

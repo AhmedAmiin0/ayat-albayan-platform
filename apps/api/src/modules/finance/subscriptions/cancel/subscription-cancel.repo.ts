@@ -32,8 +32,11 @@ type CancelWrite = { id: string; actorId: string; reason: string | null };
 /** The package being cancelled, as ordered by subscription_commission_kind: (created_at, id). */
 type LaterOf = { id: string; studentId: string; createdAt: string };
 /** The ids of the cancelled lessons; or the block the function or the DB guard raised (934). */
-type CancelResult = { cancelled: string[] } | { block: CancelBlock };
-export type LessonCounts = { booked: number; held: number };
+type CancelResult = { block: CancelBlock; cancelled?: never } | { block: null; cancelled: string[] };
+export interface LessonCounts {
+  booked: number;
+  held: number;
+}
 
 /** Reads and the one write (service role; the controllers guard). */
 @Injectable()
@@ -91,6 +94,6 @@ export class SubscriptionCancelRepo {
     const block = error ? blockOf(error) : null;
     if (block) return { block };
     if (error) throw pgError(error, CANCEL_ERRORS);
-    return { cancelled: cancelledLessons(data) };
+    return { block: null, cancelled: cancelledLessons(data) };
   }
 }

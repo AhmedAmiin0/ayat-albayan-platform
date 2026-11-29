@@ -23,12 +23,16 @@ describe('migration 20261129000100: cancel_unused_package', () => {
   });
 
   it('only open future lessons of its own rules are cancelled, never chargeable', () => {
-    expect(sql).toMatch(/r\.subscription_id = v_sub and l\.status in \('scheduled', 'confirmed'\) and l\.starts_at >= v_at/);
+    expect(sql).toMatch(
+      /r\.subscription_id = v_sub and l\.status in \('scheduled', 'confirmed'\) and l\.starts_at >= v_at/,
+    );
     expect(sql).toMatch(/'chargeable', false/);
   });
 
   it('a rule shared with another student is refused, and the student status is never written', () => {
-    expect(sql).toMatch(/rs\.student_id <> s\.student_id\) then\s+raise exception 'course_unattributed'/);
+    expect(sql).toMatch(
+      /rs\.student_id <> s\.student_id\) then\s+raise exception 'course_unattributed'/,
+    );
     expect(sql).not.toMatch(/update public\.students/);
   });
 
@@ -38,8 +42,12 @@ describe('migration 20261129000100: cancel_unused_package', () => {
   });
 
   it('service role only, with a manual rollback note', () => {
-    expect(sql).toMatch(/revoke execute on function public\.cancel_unused_package\(jsonb\) from public, anon, authenticated;/);
-    expect(sql).toMatch(/grant execute on function public\.cancel_unused_package\(jsonb\) to service_role;/);
+    expect(sql).toMatch(
+      /revoke execute on function public\.cancel_unused_package\(jsonb\) from public, anon, authenticated;/,
+    );
+    expect(sql).toMatch(
+      /grant execute on function public\.cancel_unused_package\(jsonb\) to service_role;/,
+    );
     expect(raw).toMatch(/MANUAL ROLLBACK.+drop function public\.cancel_unused_package\(jsonb\)/);
   });
 });
