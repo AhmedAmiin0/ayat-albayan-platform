@@ -6,7 +6,7 @@ import {
   type StudentRecordingView,
 } from '@ab/schedule';
 import { addCalendarDays } from '@ab/time';
-import type { RecordingRow } from '@/modules/teaching/classroom/recordings/recording.repo';
+import type { RecordingRow } from '@/modules/teaching/classroom';
 
 /** A recording with the lesson it belongs to, as the student file's query selects it. */
 export type RecordingJoinRow = RecordingRow & {

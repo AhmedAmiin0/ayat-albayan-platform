@@ -1,6 +1,6 @@
 import { feedbackEligible, lessonRatingMessage, RATING_TEMPLATE } from '@ab/shared';
 import type { Attendance, LessonStatus } from '@ab/catalog';
-import { queuedRow, type QueuedMessage } from '@/modules/messaging/reminders/queued-row';
+import { queuedRow, type QueuedMessage } from '@/modules/messaging/reminders';
 
 // Which lesson_rating rows to queue after lessons took place (pure; migration 195, docs/12 §7).
 

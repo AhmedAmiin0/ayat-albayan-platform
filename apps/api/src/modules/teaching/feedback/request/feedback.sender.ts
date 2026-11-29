@@ -1,7 +1,7 @@
 import type { TablesInsert } from '@ab/db';
 import { Injectable } from '@nestjs/common';
-import { Outbox, type Sent } from '@/modules/messaging/inbox/send/outbox';
-import { TemplateRegistry } from '@/modules/messaging/whatsapp/templates/catalog/template.registry';
+import { Outbox, type Sent } from '@/modules/messaging/inbox';
+import { TemplateRegistry } from '@/modules/messaging/whatsapp';
 import { httpError } from '@/common/http/errors';
 
 export const FEEDBACK_TEMPLATE = 'lesson_feedback_request';

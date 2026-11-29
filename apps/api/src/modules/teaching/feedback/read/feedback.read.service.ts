@@ -9,7 +9,7 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import type { PageQuery } from '@/common/http/http';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import {
   peopleOf,
   toRowView,

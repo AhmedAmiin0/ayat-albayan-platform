@@ -6,7 +6,7 @@ import {
   type TrialHistory,
 } from '@ab/shared';
 import type { Attendance, LessonStatus, PackageSize } from '@ab/catalog';
-import { isTrialLesson } from '@/modules/finance/subscriptions/trial/student-trial.plan';
+import { isTrialLesson } from '@/modules/finance/subscriptions';
 import type { TrialStudent } from './trial-date.repo';
 
 // Pure: newest pick first, with what became of each.

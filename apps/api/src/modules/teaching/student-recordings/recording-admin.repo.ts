@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import type { RecordingRow } from '@/modules/teaching/classroom/recordings/recording.repo';
+import type { RecordingRow } from '@/modules/teaching/classroom';
 import { done, maybe, pgError, rows } from '@/common/db/errors';
 
 /** One recording with the teacher of its lesson (null for a meeting's recording). */

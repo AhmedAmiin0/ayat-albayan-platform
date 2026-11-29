@@ -1,7 +1,7 @@
 import { lessonRatingMessage, RATING_TEMPLATE } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
-import { Outbox, type Sent } from '@/modules/messaging/inbox/send/outbox';
-import { TemplateRegistry } from '@/modules/messaging/whatsapp/templates/catalog/template.registry';
+import { Outbox, type Sent } from '@/modules/messaging/inbox';
+import { TemplateRegistry } from '@/modules/messaging/whatsapp';
 import { ratingFamilies } from './rating.plan';
 import { RatingRepo } from './rating.repo';
 import { httpError } from '@/common/http/errors';

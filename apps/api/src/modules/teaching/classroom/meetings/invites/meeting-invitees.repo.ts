@@ -1,7 +1,7 @@
 import type { TablesInsert, TablesUpdate } from '@ab/db';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { SENDING } from '@/modules/messaging/whatsapp/sender/send-plan';
+import { SENDING } from '@/modules/messaging/whatsapp';
 import { done, maybe, pgError } from '@/common/db/errors';
 import type { InviteeRow } from './meeting-invites.mapper';
 

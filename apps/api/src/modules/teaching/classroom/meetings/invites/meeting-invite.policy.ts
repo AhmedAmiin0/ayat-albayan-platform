@@ -2,11 +2,7 @@ import { systemPermissionsOf } from '@ab/catalog';
 import { mayInvitePhones, type MeetingInviteeView } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
-import {
-  assertCanSend,
-  TeacherScopes,
-  type TeacherScope,
-} from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
+import { assertCanSend, TeacherScopes, type TeacherScope } from '@/modules/messaging/inbox';
 
 /**
  * Who may send WhatsApp through meeting invitations (owner policy 2026-10-13, R-MEET-02):

@@ -6,7 +6,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, type RouteInputOf } from '@/common/http/route';
 import { ZodBody, ZodParam } from '@/common/http/zod-inputs';
-import { invalidPhone } from '@/modules/messaging/inbox/threads/phone-param';
+import { invalidPhone } from '@/modules/messaging/inbox';
 import { RatingSendService } from './rating.send.service';
 
 type Body = RouteInputOf<typeof routes.send>['body'];

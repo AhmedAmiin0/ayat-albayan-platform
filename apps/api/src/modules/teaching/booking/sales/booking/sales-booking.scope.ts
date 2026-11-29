@@ -3,7 +3,7 @@ import { bookingKindOf } from '@ab/schedule';
 import { HttpException } from '@nestjs/common';
 import { z } from 'zod';
 import { forbidden } from '@/common/http/errors';
-import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership';
+import type { SalesOwnership } from '@/modules/sales/sales';
 
 const all = (ids: readonly string[], allowed: readonly string[]): boolean =>
   ids.every((id) => allowed.includes(id));

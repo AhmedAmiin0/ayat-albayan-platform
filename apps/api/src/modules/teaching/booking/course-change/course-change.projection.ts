@@ -1,6 +1,6 @@
 import { localDateOf, startOfLocalDay, ruleOccurrences } from '@ab/schedule';
 import { addDays } from '@ab/time';
-import { generatedKey } from '@/modules/teaching/scheduling/rules/rule-projection';
+import { generatedKey } from '@/modules/teaching/scheduling';
 import type { ChangeRule } from './course-change.repo';
 
 // REMAINING's lessons that do not exist yet (review fix 2b): an old active rule stays active until

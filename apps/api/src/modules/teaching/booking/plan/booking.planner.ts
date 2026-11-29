@@ -9,7 +9,7 @@ import {
 } from '@ab/schedule';
 import { uploadMaxBytes } from '@ab/settings';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
+import { ConflictChecker } from '@/modules/teaching/scheduling';
 import { meetingLinkFor } from '@/modules/teaching/booking/core/booking.mapper';
 import { bookingPayload } from '@/modules/teaching/booking/core/booking.payload';
 import { BookingParties } from '@/modules/teaching/booking/core/booking.parties';

@@ -1,6 +1,6 @@
 import { bookingKindOf } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
-import { StudentTrialStatus } from '@/modules/finance/subscriptions/trial/student-trial-status';
+import { StudentTrialStatus } from '@/modules/finance/subscriptions';
 import {
   TeacherAlert,
   type BookedEvent,

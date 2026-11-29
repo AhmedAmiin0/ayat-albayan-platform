@@ -3,9 +3,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { AuthUser } from '@/common/auth/verify-token';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
-import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
+import { ConflictChecker } from '@/modules/teaching/scheduling';
 import { conflict } from '@/common/http/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import {
   confirmationMessages,
   forMessages,

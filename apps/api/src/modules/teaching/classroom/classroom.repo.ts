@@ -3,7 +3,7 @@ import { joinWindowConfig, type JoinWindowConfig } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { ClassroomSettings } from './classroom.settings';
-import { isSalesLesson } from '@/modules/sales/sales/schedule/sales-lessons';
+import { isSalesLesson } from '@/modules/sales/sales';
 import { done, maybe, one, pgError, rows } from '@/common/db/errors';
 
 export type JoinLesson = Pick<

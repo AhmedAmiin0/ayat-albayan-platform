@@ -2,7 +2,7 @@ import type { JoinRole } from '@ab/schedule';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import { ClassroomRepo, type JoinLesson } from '@/modules/teaching/classroom/classroom.repo';
 import { isAdmin, isSales } from '@/common/auth/roles';
 

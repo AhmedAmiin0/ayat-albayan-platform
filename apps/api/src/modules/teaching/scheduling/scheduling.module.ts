@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { TeachersModule } from '@/modules/people/teachers/teachers.module';
+import { TeachersModule } from '@/modules/people/teachers';
 import { BusyRepo } from './conflicts/busy.repo';
 import { ConflictChecker } from './conflicts/conflict-checker';
 import { HorizonJob } from './occurrences/horizon.job';

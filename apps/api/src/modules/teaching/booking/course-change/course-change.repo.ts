@@ -2,7 +2,7 @@ import type { LessonStatus, PackageSize } from '@ab/catalog';
 import { meetingModeOf, type TeacherMeetingMode } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import type { Contact } from '@/modules/teaching/lessons/status/confirmation-messages';
+import type { Contact } from '@/modules/teaching/lessons';
 import { notFound } from '@/common/http/errors';
 import { maybe, pgError, rows } from '@/common/db/errors';
 

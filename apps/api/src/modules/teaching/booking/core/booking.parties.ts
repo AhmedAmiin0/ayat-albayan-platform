@@ -1,7 +1,7 @@
 import type { BookingRequest } from '@ab/shared';
 import { normalizeArabic } from '@ab/core';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { detectDuplicates } from '@/modules/people/students/duplicate-detector';
+import { detectDuplicates } from '@/modules/people/students';
 import type { BookingPayload } from './booking.mapper';
 import type { BookedStudent } from './booking.messages';
 import { withLeadFacts, type LeadFacts } from './booking.lead-merge';

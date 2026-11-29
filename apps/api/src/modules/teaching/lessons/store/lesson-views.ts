@@ -2,7 +2,7 @@ import type { LessonStatus } from '@ab/catalog';
 import { CORRECT_TO, lessonViewListSchema, type LessonView } from '@ab/schedule';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { Role } from '@/common/auth/verify-token';
-import { UnpaidFlags } from '@/modules/finance/subscriptions/alerts/unpaid-flags.service';
+import { UnpaidFlags } from '@/modules/finance/subscriptions';
 import type { PageQuery } from '@/common/http/http';
 import { asResponse } from '@/common/http/returns';
 import type { LessonRow } from './lesson-row';

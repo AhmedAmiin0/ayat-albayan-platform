@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import { gateConfirmations } from '@/common/rules/confirmations';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
+import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import type { ChangeSet, TimeEditChange } from '@/modules/teaching/scheduling/change-set';
 import { callRpc } from '@/modules/teaching/scheduling/rpc';
 import { done } from '@/common/db/errors';

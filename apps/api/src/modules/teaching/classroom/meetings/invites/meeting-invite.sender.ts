@@ -2,7 +2,7 @@ import type { MeetingInviteChannel, MeetingInviteStatus } from '@ab/schedule';
 import { Injectable, Logger } from '@nestjs/common';
 import { PushService } from '@/common/push/push.service';
 import { pickSend, ThreadMessagesRepo, ThreadsRepo } from '@/modules/messaging/inbox';
-import { MessageSender } from '@/modules/messaging/whatsapp/sender/message.sender';
+import { MessageSender } from '@/modules/messaging/whatsapp';
 import type { StoredInvitee } from './meeting-invitees.repo';
 import { whenText } from './meeting-invite.text';
 

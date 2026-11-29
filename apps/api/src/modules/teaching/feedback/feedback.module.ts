@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { loadEnv } from '@/config/env/env';
-import { InboxModule } from '@/modules/messaging/inbox/inbox.module';
-import { TeachersModule } from '@/modules/people/teachers/teachers.module';
+import { InboxModule } from '@/modules/messaging/inbox';
+import { TeachersModule } from '@/modules/people/teachers';
 import { FEEDBACK_CONFIG, type FeedbackConfig } from './feedback.config';
 import { FeedbackController } from './feedback.controller';
 import { FeedbackPublicController } from './public/feedback.public.controller';

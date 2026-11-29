@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
+import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { LessonRatingSettings } from './lesson-rating.settings';
 
 /**

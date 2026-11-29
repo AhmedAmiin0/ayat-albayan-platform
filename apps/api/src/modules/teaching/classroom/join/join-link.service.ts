@@ -1,8 +1,8 @@
 import type { JoinLinkRequest, JoinLinkResult } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
-import { Outbox } from '@/modules/messaging/inbox/send/outbox';
+import { Outbox } from '@/modules/messaging/inbox';
 import { httpError, notFound } from '@/common/http/errors';
-import { TemplateRegistry } from '@/modules/messaging/whatsapp/templates/catalog/template.registry';
+import { TemplateRegistry } from '@/modules/messaging/whatsapp';
 import { ClassroomRepo } from '@/modules/teaching/classroom/classroom.repo';
 import { hashLinkToken, linkExpiry, newLinkToken } from './join-link.token';
 

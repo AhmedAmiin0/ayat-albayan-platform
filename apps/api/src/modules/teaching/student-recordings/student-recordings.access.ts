@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import type { ManageRule } from './student-recordings.mapper';
 import { StudentRecordingRepo } from './student-recordings.repo';
 import { isAdmin } from '@/common/auth/roles';

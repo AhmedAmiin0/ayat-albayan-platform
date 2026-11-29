@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { InboxModule } from '@/modules/messaging/inbox/inbox.module';
+import { InboxModule } from '@/modules/messaging/inbox';
 import { LessonRatingSettings } from './lesson-rating.settings';
 import { RatingController } from './rating.controller';
 import { RatingJob } from './queue/rating.job';

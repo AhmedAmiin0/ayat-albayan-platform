@@ -8,7 +8,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import type { TeacherOptionsQuery } from '@ab/schedule';
 import { TeacherOptionsRepo, type TeacherFilter } from './teacher-options.repo';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import { httpError } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
 

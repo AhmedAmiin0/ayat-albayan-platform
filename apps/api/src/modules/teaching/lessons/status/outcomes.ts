@@ -6,7 +6,7 @@ import {
   type StatusRouteEvent,
 } from '@ab/schedule';
 import { z } from 'zod';
-import type { LessonChange } from '@/modules/teaching/scheduling/change-set';
+import type { LessonChange } from '@/modules/teaching/scheduling';
 
 /** Attendance recorded by each outcome event (docs/10 route 7). */
 export const ATTENDANCE = z.record(statusRouteEventSchema, attendanceSchema).readonly().decode({

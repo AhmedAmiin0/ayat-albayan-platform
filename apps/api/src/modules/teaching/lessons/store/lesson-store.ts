@@ -3,13 +3,8 @@ import type { LessonEvent } from '@ab/schedule';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { AuditEntry } from '@/common/audit/audit.service';
 import { LessonEvents, type ScheduleChange } from '@/common/infra/events/lesson-events';
-import type {
-  ChangeSet,
-  QueuedMessage,
-  TimeEditChange,
-} from '@/modules/teaching/scheduling/change-set';
 import { errorCode } from '@/common/http/errors';
-import { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer';
+import { type ChangeSet, LessonWriter, type QueuedMessage, type TimeEditChange } from '@/modules/teaching/scheduling';
 import type { LessonRow } from './lesson-row';
 import { LessonsRepo } from '@/modules/teaching/lessons/lessons.repo';
 import { FamilyMoveNotice } from '@/modules/teaching/schedule-notices';

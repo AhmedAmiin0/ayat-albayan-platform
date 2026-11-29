@@ -3,7 +3,7 @@ import { OPEN_LESSON_STATUSES } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readAll } from '@/common/db/read-all';
-import { generatedKey } from '@/modules/teaching/scheduling/rules/rule-projection';
+import { generatedKey } from '@/modules/teaching/scheduling';
 import type { OpenCourseLesson } from './course-change.repo';
 
 export type MovedLesson = OpenCourseLesson & { rule_id: string | null; starts_at: string };

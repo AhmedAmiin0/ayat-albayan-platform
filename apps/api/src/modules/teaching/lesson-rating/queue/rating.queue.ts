@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ruleOf } from '@/common/rules/rule-of';
-import { MessageSender } from '@/modules/messaging/whatsapp/sender/message.sender';
+import { MessageSender } from '@/modules/messaging/whatsapp';
 import { planRatings, type RatingLesson } from '@/modules/teaching/lesson-rating/rating.plan';
 import { RatingRepo } from '@/modules/teaching/lesson-rating/rating.repo';
 import { RatingReads } from '@/modules/teaching/lesson-rating/rating.reads';

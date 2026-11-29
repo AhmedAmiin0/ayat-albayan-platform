@@ -15,10 +15,7 @@ import {
   uploadName,
 } from '@/common/storage/storage.paths';
 import { StorageService } from '@/common/storage/storage.service';
-import {
-  baseMime,
-  InboundMedia,
-} from '@/modules/messaging/whatsapp/messages/inbound-media/inbound-media.service';
+import { baseMime, InboundMedia } from '@/modules/messaging/whatsapp';
 import { SNIFF_BYTES, sniffMime } from './invoice-sniff';
 import type { InvoiceRow } from '@/modules/teaching/booking/core/booking.mapper';
 import { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';

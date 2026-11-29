@@ -2,9 +2,8 @@ import { isOpenLesson, type RescheduleRequest, localDateOf, startOfLocalDay } fr
 import { addDays } from '@ab/time';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
+import { ConflictChecker, ruleStudents } from '@/modules/teaching/scheduling';
 import { badRequest, conflict } from '@/common/http/errors';
-import { ruleStudents } from '@/modules/teaching/scheduling/schedule.repo';
 import {
   confirmationMessages,
   forMessages,

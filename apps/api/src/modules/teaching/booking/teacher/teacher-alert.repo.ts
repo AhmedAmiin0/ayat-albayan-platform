@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import type { QueuedMessage } from '@/modules/messaging/reminders/queued-row';
-import { queueMessages } from '@/modules/messaging/reminders/reminders.repo';
+import { type QueuedMessage, queueMessages } from '@/modules/messaging/reminders';
 import { sendableTemplates } from '@/modules/messaging/whatsapp';
 import { pgError } from '@/common/db/errors';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ClassroomModule } from '@/modules/teaching/classroom/classroom.module';
-import { TeachersModule } from '@/modules/people/teachers/teachers.module';
+import { ClassroomModule } from '@/modules/teaching/classroom';
+import { TeachersModule } from '@/modules/people/teachers';
 import { LessonFilesModule } from './lesson-files';
 import { RecordingAdminRepo } from './recording-admin.repo';
 import { RecordingDeleteService } from './retention/recording-delete.service';

@@ -8,7 +8,7 @@ import {
   type LessonEvent,
 } from '@ab/schedule';
 import { z } from 'zod';
-import type { LessonChange } from '@/modules/teaching/scheduling/change-set';
+import type { LessonChange } from '@/modules/teaching/scheduling';
 import { conflict } from '@/common/http/errors';
 
 /** 409 `{ code: 'invalid_transition', from, event }` (docs/10 §3). */

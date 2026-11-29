@@ -1,6 +1,6 @@
 import type { ScheduleOverview } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';
 import type { LessonWindow } from '@/modules/teaching/lessons/lessons.repo';
 import { toOverview } from './overview.mapper';

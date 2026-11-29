@@ -1,5 +1,5 @@
 import type { LessonStatus } from '@ab/catalog';
-import type { ChangeSet, QueuedMessage } from '@/modules/teaching/scheduling/change-set';
+import type { ChangeSet, QueuedMessage } from '@/modules/teaching/scheduling';
 import type { BookingPayload } from '@/modules/teaching/booking/core/booking.mapper';
 import type { MessageDraft } from '@/modules/teaching/booking/core/booking.messages';
 

@@ -1,6 +1,6 @@
 import type { BookingResult, InstantLessonRequest, InstantLessonResult } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
+import { ConflictChecker } from '@/modules/teaching/scheduling';
 import { meetingLinkFor } from '@/modules/teaching/booking/core/booking.mapper';
 import { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { instantPayload, instantPlan } from './instant.plan';

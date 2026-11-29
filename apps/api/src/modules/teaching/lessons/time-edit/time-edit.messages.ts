@@ -1,4 +1,4 @@
-import type { QueuedMessage } from '@/modules/teaching/scheduling/change-set';
+import type { QueuedMessage } from '@/modules/teaching/scheduling';
 import {
   confirmationMessages,
   type ConfirmedLesson,

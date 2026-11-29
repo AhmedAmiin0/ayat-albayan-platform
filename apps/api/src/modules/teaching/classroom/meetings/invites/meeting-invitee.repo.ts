@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { familyOfPhone } from '@/common/db/family-of-phone';
 import { orFilterTerm } from '@/common/db/or-filter';
-import { studentNameOrCodeFilter } from '@/modules/people/students/students.mapper';
+import { studentNameOrCodeFilter } from '@/modules/people/students';
 import { maybe, pgError, rows } from '@/common/db/errors';
 
 /** Who may be invited as staff (base roles; never a guardian or a student login). */
