@@ -99,8 +99,8 @@ test.describe('Google sync alongside the old script (docs/24)', () => {
     const summary = after.files.find((f) => f.name === 'سجل الطلاب المشتركين');
     await expect.poll(async () => ((await stubState()).sheets[summary?.id ?? ''] ?? []).map((r) => r[0]), WAIT).toContain('طالب Google');
 
-    // The log shows it.
-    await admin.reload();
+    // The log tab shows it.
+    await admin.goto('/admin/settings/google?tab=log');
     await expect(admin.getByRole('list', { name: g.log.title })).toContainText(g.log.kind.report_pdf);
   });
 });

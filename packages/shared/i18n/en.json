@@ -7011,6 +7011,13 @@
     "intro": "The platform writes its lessons and reports into the same teacher calendars, student folders and attendance sheets the old script uses, one way only, and never edits anything the old script created.",
     "loadError": "Could not load the Google status.",
     "retry": "Try again",
+    "tabs": {
+      "label": "Google page sections",
+      "connection": "Connection",
+      "teachers": "Teacher calendars",
+      "students": "Student folders",
+      "log": "Sync log"
+    },
     "gap": "Known gap: if a sheet student's schedule is changed in the platform, the platform writes the new times while the sheet row keeps the old ones until someone edits it.",
     "connection": {
       "title": "Connected account",
