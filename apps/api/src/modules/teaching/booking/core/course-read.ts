@@ -25,6 +25,26 @@ const opensFrom = (rows: readonly CourseRuleRow[], today: string): string =>
     .map((r) => (r.starts_on > today ? r.starts_on : today))
     .sort()[0] ?? today;
 
+/** The rules ending on the course's last day, led by the one without first_rule_id. */
+function latestSet(rows: readonly CourseRuleRow[]) {
+  const endsOn = rows
+    .map((r) => r.ends_on)
+    .filter((d): d is string => d !== null)
+    .sort()
+    .at(-1);
+  if (!endsOn) return null;
+  const latest = rows.filter((r) => r.ends_on === endsOn);
+  const head = latest.find((r) => r.first_rule_id === null) ?? latest[0];
+  return head ? { endsOn, latest, head } : null;
+}
+
+function durationOf(head: CourseRuleRow) {
+  const durationMin = DURATIONS.find((d) => d === head.duration_min);
+  if (durationMin === undefined)
+    throw new Error(`rule ${head.id} has duration ${head.duration_min}`);
+  return durationMin;
+}
+
 /**
  * A course from its rules: the latest set (the rules ending on its last day; a rescheduled or
  * changed rule ended earlier), led by the first one (no first_rule_id); `running` when one of its
@@ -32,15 +52,10 @@ const opensFrom = (rows: readonly CourseRuleRow[], today: string): string =>
  * from opensFrom. null without a capped rule.
  */
 export function bookedCourse(rows: readonly CourseRuleRow[], now: Date): BookedCourse | null {
-  const ends = rows.map((r) => r.ends_on).filter((d): d is string => d !== null);
-  const endsOn = ends.sort().at(-1);
-  if (!endsOn) return null;
-  const latest = rows.filter((r) => r.ends_on === endsOn);
-  const head = latest.find((r) => r.first_rule_id === null) ?? latest[0];
-  if (!head) return null;
-  const durationMin = DURATIONS.find((d) => d === head.duration_min);
-  if (durationMin === undefined)
-    throw new Error(`rule ${head.id} has duration ${head.duration_min}`);
+  const set = latestSet(rows);
+  if (!set) return null;
+  const { endsOn, latest, head } = set;
+  const durationMin = durationOf(head);
   const today = dayIn(now, head.tz);
   const days: DayTime[] = latest
     .flatMap((r) =>
