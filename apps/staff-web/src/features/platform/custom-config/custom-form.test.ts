@@ -42,3 +42,18 @@ describe('custom entry draft', () => {
     expect(matchesCustom(e, '')).toBe(true);
   });
 });
+
+describe('parseDraft with two bad boxes', () => {
+  it('reports the key and the value together', () => {
+    const draft = { key: 'Bad Key', value: '{', description: '', isPublic: false };
+    expect(parseDraft(draft)).toEqual({
+      ok: false,
+      errors: { key: c.invalidKey, value: c.invalidJson },
+    });
+  });
+
+  it('reports only the value when the key is fine', () => {
+    const draft = { key: 'brand_motto', value: 'not json', description: '', isPublic: false };
+    expect(parseDraft(draft)).toStrictEqual({ ok: false, errors: { value: c.invalidJson } });
+  });
+});

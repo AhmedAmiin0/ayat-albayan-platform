@@ -631,11 +631,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/numbers/numbers.mapper.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/reminders/plan/reminders.links.ts": {
     "ab/module-boundaries": {
       "count": 1

@@ -25,6 +25,7 @@ export * from './chat/linkify';
 export * from './chat/sender';
 export * from './chat/status-style';
 export * from './templates/templates';
+export * from './templates/reminder-keys';
 export * from './templates/template-number';
 export * from './templates/template-create';
 export * from './templates/free-text/free-text';

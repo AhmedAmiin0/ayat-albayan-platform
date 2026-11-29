@@ -29,10 +29,5 @@ export {
 export { RemindersJob } from './reminders.job';
 export type { ReminderSummary } from './reminders.job.types';
 export { RemindersModule } from './reminders.module';
-export {
-  approvedTemplates,
-  queueMessages,
-  REMINDER_KEYS,
-  RemindersRepo,
-} from './reminders.repo';
+export { approvedTemplates, queueMessages, RemindersRepo } from './reminders.repo';
 export { RemindersSettings, type RemindersSettingsValues } from './reminders.settings';

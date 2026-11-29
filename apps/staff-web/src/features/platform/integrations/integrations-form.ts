@@ -23,9 +23,13 @@ export function optionText(value: string): string {
  * the one in use (source env), the built-in default when the server has none (source unset), and
  * either one when a saved value hides what the server has (source db).
  */
-export function enumEmptyLabel(item: Pick<IntegrationConfigItem, 'source' | 'value'>, fallback: string): string {
+export function enumEmptyLabel(
+  item: Pick<IntegrationConfigItem, 'source' | 'value'>,
+  fallback: string,
+): string {
   const s = t.integrations;
-  if (item.source === 'env' && item.value) return s.enumServer.replace('{value}', optionText(item.value));
+  if (item.source === 'env' && item.value)
+    return s.enumServer.replace('{value}', optionText(item.value));
   if (item.source === 'db') return s.enumServerOrDefault.replace('{value}', optionText(fallback));
   return s.enumDefault.replace('{value}', optionText(fallback));
 }
@@ -51,16 +55,21 @@ export function draftOf(items: readonly IntegrationConfigItem[]): IntegrationDra
   return out;
 }
 
+const isPlainItem = (
+  i: IntegrationConfigItem,
+): i is IntegrationConfigItem & { key: IntegrationPlainKey } => isIntegrationPlainKey(i.key);
+
+const emptyToNull = (typed: string): string | null => (typed === '' ? null : typed);
+
 /** Only the fields the admin changed; an emptied field is null (back to the server's value). */
 export function changesOf(
   items: readonly IntegrationConfigItem[],
   draft: IntegrationDraft,
 ): IntegrationChanges {
   const out: IntegrationChanges = {};
-  for (const i of items) {
-    if (!isIntegrationPlainKey(i.key)) continue;
+  for (const i of items.filter(isPlainItem)) {
     const typed = (draft[i.key] ?? '').trim();
-    if (typed !== (i.value ?? '')) out[i.key] = typed === '' ? null : typed;
+    if (typed !== (i.value ?? '')) out[i.key] = emptyToNull(typed);
   }
   return out;
 }
@@ -77,4 +86,4 @@ export function invalidKeys(changes: IntegrationChanges): IntegrationPlainKey[] 
  * real families included, unless the server has its own list: the form asks first (docs/23a §E H5).
  */
 export const emptiesAllowList = (changes: IntegrationChanges): boolean =>
-  'WA_ALLOWED_RECIPIENTS' in changes && changes.WA_ALLOWED_RECIPIENTS === null;
+  changes.WA_ALLOWED_RECIPIENTS === null;

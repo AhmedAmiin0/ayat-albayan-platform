@@ -23,7 +23,7 @@ export const listOf = (names: readonly string[]): string => LIST.format(names);
 
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) =>
-    key in vars ? String(vars[key]) : whole,
+    Object.hasOwn(vars, key) ? String(vars[key]) : whole,
   );
 }
 

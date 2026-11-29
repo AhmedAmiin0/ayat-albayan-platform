@@ -1,10 +1,12 @@
-import { normalizePhone } from '@ab/core';
 import { SETTING_FIELD_OF, settingDef } from '@ab/settings';
 import { Input, t } from '@ab/web-kit';
 import { str } from '@/features/platform/settings/registry-form/settings-form';
-import { boundsText } from '@/features/platform/settings/values/lib/value-format';
 import { useValues } from '@/features/platform/settings/values/values-context';
-import { denseClass, describedBy, type EditorProps } from './editor-props';
+import { editorAria, phonePreview } from './editor-input';
+import { denseClass, type EditorProps } from './editor-props';
+
+const PHONE_INPUT = { type: 'tel', dir: 'ltr', inputMode: 'tel' } as const;
+const TEXT_INPUT = { type: 'text' } as const;
 
 /** Free text, or an E.164 phone (`type=tel`, LTR) with the form it will be saved in (rule 7). */
 export function TextEditor({ settingKey, ids, sheet }: EditorProps) {
@@ -14,23 +16,15 @@ export function TextEditor({ settingKey, ids, sheet }: EditorProps) {
   const value = str(api.drafts.form(settingKey), field);
   const error = api.error(settingKey);
   const phone = def.type === 'e164';
-  const normal = phone ? normalizePhone(value) : null;
   const previewId = `${ids.editor}-preview`;
-  const preview = normal?.ok && normal.e164 !== value ? normal.e164 : null;
+  const preview = phonePreview(value, phone);
   return (
     <span className="grid gap-1">
       <Input
         id={ids.editor}
-        type={phone ? 'tel' : 'text'}
-        dir={phone ? 'ltr' : undefined}
-        inputMode={phone ? 'tel' : undefined}
+        {...(phone ? PHONE_INPUT : TEXT_INPUT)}
         aria-labelledby={ids.label}
-        aria-describedby={describedBy(
-          boundsText(settingKey) && ids.bounds,
-          preview !== null && previewId,
-          error && ids.error,
-        )}
-        aria-invalid={error ? true : undefined}
+        {...editorAria({ settingKey, ids, error, extra: preview !== null && previewId })}
         disabled={api.status(settingKey).state === 'saving'}
         value={value}
         onChange={(e) => api.drafts.edit(settingKey, { [field]: e.target.value })}

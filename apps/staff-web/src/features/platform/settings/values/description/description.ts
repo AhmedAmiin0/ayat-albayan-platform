@@ -1,20 +1,18 @@
 import type { Permission } from '@ab/catalog';
 import type { Locale } from '@ab/core';
 import type { ConfigEntry, SettingOwner } from '@ab/settings';
+import { z } from 'zod';
+
+const branch = z.record(z.string(), z.unknown());
+const text = z.string().refine((v) => v.trim() !== '');
 
 // A value's description (docs/26 §3): what the row's muted line shows, and who may edit it.
 
 /** A dotted ar.json / en.json path → its string in `bundle`; undefined when it is not a string. */
 export function textIn(bundle: object, path: string | null | undefined): string | undefined {
   if (!path) return undefined;
-  const v = path
-    .split('.')
-    .reduce<unknown>(
-      (node, k) =>
-        node && typeof node === 'object' ? (node as Record<string, unknown>)[k] : undefined,
-      bundle,
-    );
-  return typeof v === 'string' && v.trim() !== '' ? v : undefined;
+  const v = path.split('.').reduce<unknown>((node, k) => branch.safeParse(node).data?.[k], bundle);
+  return text.safeParse(v).data;
 }
 
 /** The first value that is set (an empty string counts as set, as with `??`). */

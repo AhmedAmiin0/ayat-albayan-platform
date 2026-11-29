@@ -1,5 +1,8 @@
 import { SETTING_FIELD_OF, type SettingKey } from '@ab/settings';
-import { isSaveOutcome } from '@/features/platform/settings/values/hooks/save-result';
+import {
+  invalidListSchema,
+  saveOutcomeSchema,
+} from '@/features/platform/settings/values/hooks/save-answer.schemas';
 import { fieldIds, isDirty } from './settings-dirty';
 import { FORM_KEYS, type SettingsForm } from './settings-form';
 
@@ -19,21 +22,19 @@ export const changedKeys = (keys: readonly SettingKey[], pair: FormPair): Settin
 /** The form fields behind these keys, as they are in `form`. */
 export function fieldsOf(keys: readonly SettingKey[], form: SettingsForm): SettingsForm {
   const out: SettingsForm = {};
-  for (const id of keys.flatMap(fieldIds)) if (id in form) out[id] = form[id] ?? '';
+  for (const id of keys.flatMap(fieldIds)) if (Object.hasOwn(form, id)) out[id] = form[id] ?? '';
   return out;
 }
 
 /** Sent keys the API refused as owned by another page (`{saved, moved}`, by row key or field). */
 export function movedKeys(res: unknown, sent: readonly SettingKey[]): SettingKey[] {
-  if (!isSaveOutcome(res)) return [];
-  return sent.filter((k) => res.moved.includes(k) || res.moved.includes(SETTING_FIELD_OF[k]));
+  const moved = saveOutcomeSchema.safeParse(res).data?.moved ?? [];
+  return sent.filter((k) => moved.includes(k) || moved.includes(SETTING_FIELD_OF[k]));
 }
 
 /** Sent keys the API skipped as invalid (`invalid`, never a 400). */
 export function invalidKeys(res: unknown, sent: readonly SettingKey[]): SettingKey[] {
-  const list: unknown =
-    typeof res === 'object' && res !== null ? Reflect.get(res, 'invalid') : undefined;
-  if (!Array.isArray(list)) return [];
+  const list = invalidListSchema.safeParse(res).data?.invalid ?? [];
   return sent.filter((k) => list.includes(k) || list.includes(SETTING_FIELD_OF[k]));
 }
 
