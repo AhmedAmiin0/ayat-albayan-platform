@@ -5,7 +5,8 @@ import type { TextKey, UserEditFieldsProps } from './UserEditFields.types';
 
 const city = (id: string): string | undefined => (t.tz as Record<string, string | undefined>)[id];
 
-export function useUserEditFields({ form, onChange, errors, readOnly }: UserEditFieldsProps) {
+/** The option lists and one text field's binding: error, editable, value and change. */
+export function userEditFields({ form, onChange, errors, readOnly }: UserEditFieldsProps) {
   const set = (patch: Partial<EditForm>) => onChange({ ...form, ...patch });
   const text = (key: TextKey) => ({
     error: errors[key],

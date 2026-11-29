@@ -3,11 +3,11 @@ import { Choice } from '@/users/shared/Choice';
 import { RoleFields } from '@/users/edit/RoleFields';
 import { TextField } from '@/users/shared/TextField';
 import type { UserEditFieldsProps } from './UserEditFields.types';
-import { useUserEditFields } from './use-user-edit-fields';
+import { userEditFields } from './user-edit-fields.helpers';
 
 /** Identity, language, zone (picked, never typed) and role; all disabled without users.write. */
 export function UserEditFields(props: UserEditFieldsProps) {
-  const { set, text, locales, zones } = useUserEditFields(props);
+  const { set, text, locales, zones } = userEditFields(props);
   const { form, errors, options, readOnly, roleLocked } = props;
   const F = t.users.form;
   return (

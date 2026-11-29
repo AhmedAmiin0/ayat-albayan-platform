@@ -1,4 +1,4 @@
-import { t } from '@ab/mobile-kit';
+import { shape, t } from '@ab/mobile-kit';
 import type { SheetLook, SheetName } from './ReplySheetFrame.types';
 
 const LOOKS = {
@@ -11,3 +11,10 @@ export function sheetLook(tall: boolean, name?: SheetName): SheetLook {
   const look = LOOKS[tall ? 'tall' : 'short'];
   return { ...look, ...name };
 }
+
+/** The frame's fixed layout: the sheet sits at the bottom, under a drag grip. */
+export const SHEET_LAYOUT = {
+  frame: { flex: 1, justifyContent: 'flex-end' },
+  grip: { alignItems: 'center', paddingTop: 10, paddingBottom: 14 },
+  corner: shape.radius.lg + 4,
+} as const;

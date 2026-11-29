@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { askOf } from '@/ops/notif-rules/lib/rule-words';
 import { afterFailure, savedLine } from '@/ops/notif-rules/lib/toggle-outcome';
-import type { OpenAsk, RuleKey as Key } from '@/ops/notif-rules/lib/toggle-outcome.types';
+import type { OpenAsk, RuleKey as Key } from '@/ops/notif-rules/lib/toggle-outcome';
 import { useToggleRule } from './use-toggle-rule';
 
 /** Announced here once (no live region repeats it); the same line also shows above the list. */

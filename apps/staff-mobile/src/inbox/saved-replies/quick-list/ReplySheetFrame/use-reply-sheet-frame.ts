@@ -3,9 +3,10 @@ import { Animated, PanResponder, useWindowDimensions } from 'react-native';
 import { useA11yPref } from '@ab/mobile-kit';
 import { dragClaims, dragCloses, dragOffset } from '@/inbox/saved-replies/quick-list/sheet-drag';
 import type { ReplySheetFrameProps } from './ReplySheetFrame.types';
-import { sheetLook } from './sheet-look';
+import { SHEET_LAYOUT, sheetLook } from './sheet-look';
 
-export function useReplySheetFrame({ onClose, tall = false, name }: ReplySheetFrameProps) {
+export function useReplySheetFrame(props: ReplySheetFrameProps) {
+  const { onClose, children, tall = false, name } = props;
   const { height } = useWindowDimensions();
   const still = useA11yPref('reduceMotion');
   const [y] = useState(() => new Animated.Value(0));
@@ -18,6 +19,9 @@ export function useReplySheetFrame({ onClose, tall = false, name }: ReplySheetFr
   });
   const look = sheetLook(tall, name);
   return {
+    onClose,
+    children,
+    layout: SHEET_LAYOUT,
     y,
     pan,
     look,

@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { nameOf, needsTypedWord, ruleErrorText } from './rule-words';
+import { nameOf, needsTypedWord, ruleErrorText } from '@/ops/notif-rules/lib/rule-words';
 import type { FailureOutcome, RuleKey, ToggleFailure } from './toggle-outcome.types';
 
 /** The line announced after a save: the row's name, switched on or off. */
