@@ -1,7 +1,7 @@
 import { confirmReplyLesson } from './reply-confirm-api';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
