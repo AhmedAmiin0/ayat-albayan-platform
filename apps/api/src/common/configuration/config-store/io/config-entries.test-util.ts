@@ -48,7 +48,7 @@ export interface Call {
 /** Boots AppModule over a fake ConfigStore (mutable rows) and a fake audit. */
 export async function configEntriesApp() {
   const store = fakeConfigStore();
-  const audit = { record: vi.fn(async () => undefined) };
+  const audit = { record: vi.fn(() => Promise.resolve(undefined)) };
   const mod = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(PERMISSION_RESOLVER)
     .useValue(resolver)

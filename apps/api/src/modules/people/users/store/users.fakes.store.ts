@@ -46,29 +46,31 @@ export class FakeUserStore implements UserStore {
     public links: Link[] = [],
   ) {}
 
-  async list() {
-    return { rows: this.rows, total: this.rows.length };
+  list() {
+    return Promise.resolve({ rows: this.rows, total: this.rows.length });
   }
 
-  async get(id: string) {
+  get(id: string) {
     const r = this.rows.find((x) => x.id === id);
-    if (!r) return null;
+    if (!r) return Promise.resolve(null);
     const l = this.links.find((x) => x.profile_id === id);
-    return { ...r, linked: l ? { kind: l.kind, id: l.id, name: l.name, code: l.code } : null };
+    return Promise.resolve({ ...r, linked: l ? { kind: l.kind, id: l.id, name: l.name, code: l.code } : null });
   }
 
-  async staff(): Promise<StaffProfile[]> {
-    return this.rows.filter((r) => r.role !== 'guardian' && r.role !== 'student').map((r) => this.prof(r));
+  staff(): Promise<StaffProfile[]> {
+    const staff = this.rows.filter((r) => r.role !== 'guardian' && r.role !== 'student');
+    return Promise.resolve(staff.map((r) => this.prof(r)));
   }
 
-  async profile(id: string) {
+  profile(id: string) {
     const r = this.rows.find((x) => x.id === id);
-    return r ? this.prof(r) : null;
+    return Promise.resolve(r ? this.prof(r) : null);
   }
 
-  async upsertProfile(p: NewProfile) {
+  upsertProfile(p: NewProfile) {
     const next = row(p.id, p.role, { ...p, email: `${p.id}@example.com` });
     this.rows = [...this.rows.filter((r) => r.id !== p.id), next];
+    return Promise.resolve();
   }
 
   async updateProfile(id: string, patch: ProfilePatch) {
@@ -77,37 +79,39 @@ export class FakeUserStore implements UserStore {
     this.rows = this.rows.map((r) => (r.id === id ? { ...r, ...patch } : r));
   }
 
-  async setDisabled(id: string, value: { by: string; reason: string | null } | null) {
-    if (this.guardLost && value) throw conflict('last_admin');
+  setDisabled(id: string, value: { by: string; reason: string | null } | null) {
+    if (this.guardLost && value) return Promise.reject(conflict('last_admin'));
     this.rows = this.rows.map((r) => (r.id === id ? { ...r, disabled_at: value ? 'now' : null, disabled_reason: value?.reason ?? null } : r));
+    return Promise.resolve();
   }
 
-  async forgetBrowsers(id: string) {
+  forgetBrowsers(id: string) {
     this.browsersForgotten.push(id);
+    return Promise.resolve();
   }
 
-  async phoneTaken(phone: string, exceptProfile: string) {
-    return this.rows.some((r) => r.phone_e164 === phone && r.id !== exceptProfile) || this.otherTeacherPhones.includes(phone);
+  phoneTaken(phone: string, exceptProfile: string) {
+    return Promise.resolve(this.rows.some((r) => r.phone_e164 === phone && r.id !== exceptProfile) || this.otherTeacherPhones.includes(phone));
   }
 
-  async linkTarget(kind: LinkKind, id: string): Promise<LinkTarget | null> {
+  linkTarget(kind: LinkKind, id: string): Promise<LinkTarget | null> {
     const l = this.links.find((x) => x.kind === kind && x.id === id);
-    return l ? { id, name: l.name, hasLogin: l.profile_id !== null } : null;
+    return Promise.resolve(l ? { id, name: l.name, hasLogin: l.profile_id !== null } : null);
   }
 
-  async link(kind: LinkKind, id: string, profileId: string) {
+  link(kind: LinkKind, id: string, profileId: string) {
     const l = this.links.find((x) => x.kind === kind && x.id === id);
-    if (!l || l.profile_id || this.failLink) return false;
+    if (!l || l.profile_id || this.failLink) return Promise.resolve(false);
     l.profile_id = profileId;
-    return true;
+    return Promise.resolve(true);
   }
 
-  async createTeacher(t: NewTeacher) {
+  createTeacher(t: NewTeacher) {
     const held = t.phone_e164 && this.otherTeacherPhones.includes(t.phone_e164);
-    if (held) throw conflict('phone_taken');
+    if (held) return Promise.reject(conflict('phone_taken'));
     this.teachers.push(t);
     this.links.push({ kind: 'teacher', id: `t-${this.teachers.length}`, name: t.display_name_ar, code: null, profile_id: t.profile_id });
-    return `t-${this.teachers.length}`;
+    return Promise.resolve(`t-${this.teachers.length}`);
   }
 
   teacherPhoneHeld(phone: string): Promise<boolean> {
@@ -122,16 +126,18 @@ export class FakeUserStore implements UserStore {
     return Promise.resolve();
   }
 
-  async syncTeacher(profileId: string, patch: object) {
+  syncTeacher(profileId: string, patch: object) {
     this.synced.push({ profileId, patch });
+    return Promise.resolve();
   }
 
-  async candidates(kind: LinkKind): Promise<LinkCandidate[]> {
-    return this.links.filter((l) => l.kind === kind && !l.profile_id).map((l) => ({ kind, id: l.id, name: l.name, code: l.code }));
+  candidates(kind: LinkKind): Promise<LinkCandidate[]> {
+    const open = this.links.filter((l) => l.kind === kind && !l.profile_id);
+    return Promise.resolve(open.map((l) => ({ kind, id: l.id, name: l.name, code: l.code })));
   }
 
-  async references(id: string) {
-    return this.refs[id] ?? [];
+  references(id: string) {
+    return Promise.resolve(this.refs[id] ?? []);
   }
 
   private prof(r: UserRow): StaffProfile {
