@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
-import { Button, FormAlert, Icon, Skeleton, usePermissions, t } from '@ab/web-kit';
+import { usePermissions, t } from '@ab/web-kit';
 import { savedRepliesQuery } from '@/features/messaging/inbox';
 import { useReplyDialogs } from '@/features/messaging/inbox';
+import { SavedRepliesHeader } from './SavedRepliesHeader';
+import { SavedRepliesStatus } from './SavedRepliesStatus';
 import { SavedRepliesTable } from './SavedRepliesTable';
 
 const S = t.savedReplies;
@@ -14,42 +16,26 @@ export function SavedRepliesTab() {
   const dialogs = useReplyDialogs('shared');
   const headingId = useId();
   const shared = (replies.data ?? []).filter((r) => r.scope === 'shared');
+  const hasShared = shared.length > 0;
   return (
     <section aria-labelledby={headingId} className="grid min-w-0 gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="grid gap-1">
-          <h2 id={headingId} className="text-h4 font-bold">
-            {S.title}
-          </h2>
-          <p className="text-sm text-ink-2">{S.manageIntro}</p>
-        </div>
-        {manage && (
-          <Button type="button" onClick={dialogs.add}>
-            <Icon name="plus" />
-            {S.add}
-          </Button>
-        )}
-      </div>
+      <SavedRepliesHeader headingId={headingId} manage={manage} onAdd={dialogs.add} />
       {!manage && <p className="text-sm text-ink-2">{S.readOnly}</p>}
-      {replies.isPending && (
-        <div aria-busy="true" className="grid gap-2 py-2">
-          <span className="sr-only">{t.common.loading}</span>
-          <Skeleton className="w-2/3" />
-          <Skeleton className="w-1/2" />
-        </div>
+      <SavedRepliesStatus
+        pending={replies.isPending}
+        failed={replies.isError}
+        empty={replies.data !== undefined && !hasShared}
+        onRetry={() => void replies.refetch()}
+      />
+      {hasShared && (
+        <SavedRepliesTable
+          labelledBy={headingId}
+          replies={shared}
+          manage={manage}
+          onEdit={dialogs.edit}
+          onDelete={dialogs.remove}
+        />
       )}
-      <div aria-live="polite">
-        {replies.isError && (
-          <div className="grid justify-items-start gap-2">
-            <FormAlert>{S.loadError}</FormAlert>
-            <Button size="sm" variant="secondary" onClick={() => void replies.refetch()}>
-              {S.retry}
-            </Button>
-          </div>
-        )}
-        {replies.data && shared.length === 0 && <p className="text-sm text-ink-2">{S.emptyShared}</p>}
-      </div>
-      {shared.length > 0 && <SavedRepliesTable labelledBy={headingId} replies={shared} manage={manage} onEdit={dialogs.edit} onDelete={dialogs.remove} />}
       {dialogs.dialogs}
     </section>
   );
