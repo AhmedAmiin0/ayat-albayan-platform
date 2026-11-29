@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ThreadMessageRow } from '@/modules/messaging/whatsapp';
 import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
-import { inboundSeen } from '@/modules/messaging/inbox/delta/delta-window';
+import { inboundSeen } from '@/modules/messaging/inbox/delta/thread-delta/delta-window';
 import type { TeacherScope } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
 
 const AFTER = '2026-10-02T08:00:00Z';

@@ -55,7 +55,9 @@ export class DeltaRepo {
     since: string;
   }): Promise<ThreadMessageRow[]> {
     const moving = `and(direction.eq.outbound,status.in.(queued,sent,delivered),created_at.gt."${q.since}")`;
-    const marked = ['edited_at', 'deleted_at', 'our_reaction_at'].map((c) => `${c}.gt."${q.since}"`);
+    const marked = ['edited_at', 'deleted_at', 'our_reaction_at'].map(
+      (c) => `${c}.gt."${q.since}"`,
+    );
     const ids = q.ids.length > 0 ? [`id.in.(${q.ids.join(',')})`] : [];
     const filter = [...ids, moving, ...marked].join(',');
     const { data, error } = await this.db

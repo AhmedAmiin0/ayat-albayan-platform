@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { NOT_A_REACTION } from '@/modules/messaging/whatsapp';
-import { DeltaRepo } from '@/modules/messaging/inbox/delta/delta.repo';
+import { DeltaRepo } from '@/modules/messaging/inbox/delta/thread-delta/delta.repo';
 
 const PHONE = '+966500000001';
 const ID = 'c0000000-0000-4000-8000-0000000000a1';

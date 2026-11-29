@@ -9,7 +9,12 @@ import { messagingRoot } from '@/common/infra/test-root';
 import { InboxModule } from './inbox.module';
 import { LessonRatingModule } from '@/modules/teaching/lesson-rating';
 import { AuditService } from '@/common/audit/audit.service';
-import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard';
+import {
+  PERMISSION_RESOLVER,
+  systemResolver,
+  TOKEN_VERIFIER,
+  type TokenVerifier,
+} from '@/common/auth/auth.guard';
 import type { PermissionResolver } from '@/common/auth/permissions';
 import { ChatListsRepo } from '@/modules/messaging/chat-lists/chat-lists.repo';
 import { SalesRepo } from '@/modules/sales/sales/shared';
@@ -22,7 +27,7 @@ import { WHATSAPP_CLIENT, WHATSAPP_LINES } from '@/modules/messaging/whatsapp/wh
 import { TeacherThreadsRepo } from './teacher-threads/teacher-threads.repo';
 import { ThreadsRepo } from './threads/threads.repo';
 import { ThreadMessagesRepo, ThreadReadsRepo } from './threads/store';
-import { DeltaRepo } from './delta/delta.repo';
+import { DeltaRepo } from '@/modules/messaging/inbox/delta/thread-delta';
 import { SyncRepo } from './delta/sync.repo';
 import { MessageHideRepo } from './hide/message-hide.repo';
 import { StickerRepo } from '@/modules/messaging/inbox/stickers/sticker.repo';
@@ -61,7 +66,6 @@ const verify: TokenVerifier = async (token) => {
   return user;
 };
 
-
 /**
  * `resolve`: the system roles as seeded by default; a test may grant a role more (a DB-edited
  * role).
@@ -73,29 +77,52 @@ export async function inboxApp(resolve: PermissionResolver = systemResolver) {
   const templates = { ...m.templates, cached: (key: string) => m.templates.get(key) };
   const root = messagingRoot(InboxModule, LessonRatingModule);
   const mod = await Test.createTestingModule({ imports: [root] })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(resolve)
-    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
-    .overrideProvider(ThreadsRepo).useValue(m.queries)
-    .overrideProvider(ThreadMessagesRepo).useValue(m.queries)
-    .overrideProvider(ThreadReadsRepo).useValue(m.queries)
-    .overrideProvider(TeacherThreadsRepo).useValue(m.teacher)
-    .overrideProvider(SalesRepo).useValue(m.sales)
-    .overrideProvider(ChatListsRepo).useValue(m.lists)
-    .overrideProvider(TemplatesRepo).useValue(templates)
-    .overrideProvider(WHATSAPP_CLIENT).useValue(m.client)
-    .overrideProvider(WHATSAPP_LINES).useValue({ notifications: m.client, chat: m.chatClient })
-    .overrideProvider(SendGate).useValue(m.gate)
-    .overrideProvider(MessageSender).useValue(m.sender)
-    .overrideProvider(AuditService).useValue(m.audit)
-    .overrideProvider(ReopenRequest).useValue(m.reopenRequest)
-    .overrideProvider(ReopenPick).useValue(m.reopenPick)
-    .overrideProvider(InboxSettings).useValue(inboxSettings())
-    .overrideProvider(MessageHideRepo).useValue(m.hides)
-    .overrideProvider(DeltaRepo).useValue(m.delta)
-    .overrideProvider(SyncRepo).useValue(m.sync)
-    .overrideProvider(StickerRepo).useValue(m.stickers)
-    .overrideProvider(ChatSearchRepo).useValue(m.search)
-    .overrideProvider(MessageSearchRepo).useValue(m.messageSearch)
+    .overrideProvider(PERMISSION_RESOLVER)
+    .useValue(resolve)
+    .overrideProvider(TOKEN_VERIFIER)
+    .useValue(verify)
+    .overrideProvider(ThreadsRepo)
+    .useValue(m.queries)
+    .overrideProvider(ThreadMessagesRepo)
+    .useValue(m.queries)
+    .overrideProvider(ThreadReadsRepo)
+    .useValue(m.queries)
+    .overrideProvider(TeacherThreadsRepo)
+    .useValue(m.teacher)
+    .overrideProvider(SalesRepo)
+    .useValue(m.sales)
+    .overrideProvider(ChatListsRepo)
+    .useValue(m.lists)
+    .overrideProvider(TemplatesRepo)
+    .useValue(templates)
+    .overrideProvider(WHATSAPP_CLIENT)
+    .useValue(m.client)
+    .overrideProvider(WHATSAPP_LINES)
+    .useValue({ notifications: m.client, chat: m.chatClient })
+    .overrideProvider(SendGate)
+    .useValue(m.gate)
+    .overrideProvider(MessageSender)
+    .useValue(m.sender)
+    .overrideProvider(AuditService)
+    .useValue(m.audit)
+    .overrideProvider(ReopenRequest)
+    .useValue(m.reopenRequest)
+    .overrideProvider(ReopenPick)
+    .useValue(m.reopenPick)
+    .overrideProvider(InboxSettings)
+    .useValue(inboxSettings())
+    .overrideProvider(MessageHideRepo)
+    .useValue(m.hides)
+    .overrideProvider(DeltaRepo)
+    .useValue(m.delta)
+    .overrideProvider(SyncRepo)
+    .useValue(m.sync)
+    .overrideProvider(StickerRepo)
+    .useValue(m.stickers)
+    .overrideProvider(ChatSearchRepo)
+    .useValue(m.search)
+    .overrideProvider(MessageSearchRepo)
+    .useValue(m.messageSearch)
     .compile();
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();

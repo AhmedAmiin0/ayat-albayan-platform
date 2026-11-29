@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { toMessageView, type ThreadMessageRow } from '@/modules/messaging/whatsapp';
 import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
-import { hasGap, readNow, windowOf } from '@/modules/messaging/inbox/delta/delta-window';
+import {
+  hasGap,
+  readNow,
+  windowOf,
+} from '@/modules/messaging/inbox/delta/thread-delta/delta-window';
 import { threadRow } from '@/modules/messaging/inbox/inbox.fakes';
 import { toThreadView } from '@/modules/messaging/inbox/threads/threads.mapper';
 

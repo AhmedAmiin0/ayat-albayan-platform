@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { isHiddenPayload } from '@ab/shared';
 import type { ThreadMessageRow } from '@/modules/messaging/whatsapp';
 import { visibleToSales } from '@/modules/messaging/inbox/sales-threads/sales-threads';
-import type { DeltaCaller } from './thread-delta.types';
+import type { DeltaCaller } from '@/modules/messaging/inbox/delta/thread-delta';
 
 /** What one caller's sync covers, resolved per request (rule 9). */
 export interface SyncScope {
