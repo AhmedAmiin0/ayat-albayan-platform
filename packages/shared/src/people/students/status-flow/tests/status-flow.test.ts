@@ -67,8 +67,10 @@ describe('registration and the trial lesson', () => {
 
   it('never touches any other status (a manual status wins)', () => {
     const others = STUDENT_STATUSES.filter((s) => s !== 'new' && s !== 'trial');
-    for (const s of others) for (const open of [true, false]) for (const attended of [true, false])
-      expect(trialMove(s, { open, attended, paid: false })).toBeNull();
+    const flags = [true, false].flatMap((open) =>
+      [true, false].map((attended) => ({ open, attended, paid: false })),
+    );
+    for (const s of others) for (const f of flags) expect(trialMove(s, f)).toBeNull();
   });
 });
 
