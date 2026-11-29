@@ -28,7 +28,6 @@ export * from './sales/teacher-overview';
 export * from './sales/family-link';
 export * from './sales/student-file';
 export * from './sales/package-cancel';
-export * from './sales/link-equivalent';
 export * from './sales/portal';
 export * from './sales/assign';
 export * from './sales/teacher-student';

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { CURRENCY_ISOS } from '../currency';
-import { sarEquivalent } from './charge-currency';
+import { CURRENCY_ISOS } from '../../currency';
+import { sarEquivalent } from '../charge-currency';
 import type { OriginalAmount, OriginalInput } from './original-amount.types';
 
 const convertedSchema = z.object({

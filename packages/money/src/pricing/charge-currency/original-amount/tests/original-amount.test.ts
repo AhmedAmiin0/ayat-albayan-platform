@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { originalOfLink } from './original-amount';
+import { originalOfLink } from '../original-amount';
 
 const fromQuote = { currency: 'OMR', quote: { afterDiscount: 8 } };
 const fromPackage = { currency: 'OMR', price: 11 };
