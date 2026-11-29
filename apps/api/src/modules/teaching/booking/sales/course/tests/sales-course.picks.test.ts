@@ -1,4 +1,9 @@
-import type { BookedCourse, BookingRequest, CourseSubscription } from '@ab/shared';
+import {
+  bookedCourseSchema,
+  type BookedCourse,
+  type BookingRequest,
+  type CourseSubscription,
+} from '@ab/shared';
 import { HttpException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { VIEW } from '@/modules/teaching/booking/course-change/course-change.fakes';
@@ -16,7 +21,7 @@ const SUB: CourseSubscription = {
   lessons_total: 8,
   starts_on: '2026-10-10',
 };
-const PREVIOUS: BookedCourse = { ...VIEW.course, endsOn: '2026-10-28' };
+const PREVIOUS: BookedCourse = bookedCourseSchema.parse({ ...VIEW.course, endsOn: '2026-10-28' });
 const NOW = new Date('2026-10-12T10:00:00Z');
 const pick = (startsAt?: string) => ({ startsAt }) as unknown as BookingRequest;
 
