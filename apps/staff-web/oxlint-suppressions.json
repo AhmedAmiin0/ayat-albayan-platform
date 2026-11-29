@@ -3716,11 +3716,6 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/GroupNav.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/ValuesBody.tsx": {
     "max-lines-per-function": {
       "count": 1
