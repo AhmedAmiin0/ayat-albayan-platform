@@ -1,4 +1,4 @@
-import type { Palette } from '../../../theme';
+import type { Palette } from '../../../../theme';
 import type { StepState } from '@ab/client-core';
 
 /** Each state's circle and ink: done green, current brand, pending sunk. */

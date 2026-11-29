@@ -1,6 +1,6 @@
 import type { ChannelRef } from '../channel-api';
 import type { ChannelMediaPort } from '../media-port';
-import type { ThreadFrame } from '../ThreadBody';
+import type { ThreadFrame } from './ThreadBody';
 
 export interface ChannelThreadProps {
   refs: ChannelRef;

@@ -1,17 +1,17 @@
 import type { ChannelPresence } from '@ab/shared';
 import { act, screen, waitFor } from '@testing-library/react-native';
-import { t } from '../lib/i18n/i18n';
-import { freshQueryClient, renderWithQuery } from '../testing/query';
+import { t } from '../../lib/i18n/i18n';
+import { freshQueryClient, renderWithQuery } from '../../testing/query';
 import { realtime } from '@ab/testing/presence-realtime';
 import { ChannelPresenceLine } from './ChannelPresenceLine';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
-jest.mock('../lib/http/api', () => ({
-  ...jest.requireActual('../lib/http/api'),
+jest.mock('../../lib/http/api', () => ({
+  ...jest.requireActual('../../lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('../lib/http/supabase', () =>
+jest.mock('../../lib/http/supabase', () =>
   jest.requireActual('@ab/testing/presence-realtime').realtime.module(),
 );
 

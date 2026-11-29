@@ -1,15 +1,15 @@
 import type { ChannelMessageView, ChannelPage } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { t } from '../lib/i18n/i18n';
-import { Note } from '../ui/feedback/Note';
-import { KeyboardFrame } from '../ui/layout/KeyboardFrame';
-import type { ChannelRef, useChannel } from './channel-api';
-import { ChannelComposer } from './compose/ChannelComposer';
-import { ChannelMessageMenu } from './edits/ChannelMessageMenu';
+import { t } from '../../lib/i18n/i18n';
+import { Note } from '../../ui/feedback/Note';
+import { KeyboardFrame } from '../../ui/layout/KeyboardFrame';
+import type { ChannelRef, useChannel } from '../channel-api';
+import { ChannelComposer } from '../compose/ChannelComposer';
+import { ChannelMessageMenu } from '../edits/ChannelMessageMenu';
 import type { MenuOffers } from '@ab/client-core';
-import { ChannelList } from './list/ChannelList';
-import { ReadsSheet } from './reads/ReadsSheet';
+import { ChannelList } from '../list/ChannelList';
+import { ReadsSheet } from '../reads/ReadsSheet';
 
 interface ThreadBodyProps {
   refs: ChannelRef;

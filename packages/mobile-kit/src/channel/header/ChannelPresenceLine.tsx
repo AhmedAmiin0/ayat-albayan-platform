@@ -1,6 +1,6 @@
-import { PresenceLabel } from '../ui/feedback/PresenceLabel';
-import type { ChannelRef } from './channel-api';
-import { useChannelPresence } from './use-channel-presence';
+import { PresenceLabel } from '../../ui/feedback/PresenceLabel';
+import type { ChannelRef } from '../channel-api';
+import { useChannelPresence } from '../use-channel-presence';
 
 export function ChannelPresenceLine({ refs }: { refs: ChannelRef }) {
   const { online, text } = useChannelPresence(refs);
