@@ -26,6 +26,10 @@ export function target(file, spec) {
   return null;
 }
 
+const indexDir = (path) => (path.endsWith('/index') ? path.slice(0, -'/index'.length) : path);
+const barrelHas = (reexports, path, expected) =>
+  reexports?.(indexDir(path))?.has(expected) ?? false;
+
 /**
  * True when `newSpec` in `to` names the file that `oldSpec` named in `from`, or a folder whose
  * index barrel re-exports that file (`reexports(dir)`: the files the head's `dir/index` barrel
@@ -39,8 +43,7 @@ export function samePath({ from, to, table, reexports }, oldSpec, newSpec) {
   const key = strip(was);
   const expected = table.get(key) ?? key;
   const got = strip(now);
-  const dir = got.endsWith('/index') ? got.slice(0, -'/index'.length) : got;
-  return got === expected || `${got}/index` === expected || (reexports?.(dir)?.has(expected) ?? false);
+  return got === expected || `${got}/index` === expected || barrelHas(reexports, got, expected);
 }
 
 /**

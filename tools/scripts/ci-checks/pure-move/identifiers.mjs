@@ -17,19 +17,25 @@ const parse = (text) => {
   }
 };
 
+const repoRename = (from, to) => to === `${D2.exec(from)?.[1] ?? '\0'}Repo`;
+
+function addedRenames(entry, read) {
+  const was = entry.status === 'A' ? {} : parse(read('base', entry.from));
+  const now = Object.entries(parse(read('head', entry.to)));
+  return now.filter(([from, to]) => was[from] !== to);
+}
+
 /**
  * `{ old → new }` from the renames each move map of the diff ADDS (an edited map's older ones stay
  * off).
  */
 export function identifierTable(entries, read) {
   const table = new Map();
-  for (const e of entries.filter((x) => MAP.test(x.to) && /^[AMR]/.test(x.status))) {
-    const was = e.status === 'A' ? {} : parse(read('base', e.from));
-    for (const [from, to] of Object.entries(parse(read('head', e.to)))) {
-      if (was[from] === to) continue;
-      if (to !== `${D2.exec(from)?.[1] ?? '\0'}Repo`) throw new Error(`rename ${from} → ${to}: only <X>Queries → <X>Repo (D2)`);
-      table.set(from, to);
-    }
+  const maps = entries.filter((x) => MAP.test(x.to) && /^[AMR]/.test(x.status));
+  for (const [from, to] of maps.flatMap((e) => addedRenames(e, read))) {
+    if (!repoRename(from, to))
+      throw new Error(`rename ${from} → ${to}: only <X>Queries → <X>Repo (D2)`);
+    table.set(from, to);
   }
   return table;
 }

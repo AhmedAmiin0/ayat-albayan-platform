@@ -23,19 +23,21 @@ const renamesIn = (text) => {
   return r !== null && typeof r === 'object' && !Array.isArray(r) ? Object.keys(r).length : 1;
 };
 
+const isRename = (e) => e.status.startsWith('R');
+const ENTRY_CHECKS = [
+  (e) => [e.from, e.to].some((f) => STARTUP.test(f)) && `${e.to} is read when e2e starts`,
+  (e) =>
+    isRename(e) && posix.basename(e.from) !== posix.basename(e.to) && `${e.from} changes its name`,
+  (e) => isRename(e) && [e.from, e.to].some((f) => ROUTES.test(f)) && `route ${e.from} moves`,
+];
+const entryReason = (e) => ENTRY_CHECKS.map((check) => check(e)).find(Boolean);
+
 /** `{ skip, reason }` for name-status entries; `readMap(file)` reads a map at head. */
 export function moveVerdict(entries, readMap) {
   const maps = entries.filter((e) => MAP.test(e.to) && /^[AMR]/.test(e.status));
   if (maps.length === 0) return { skip: false, reason: 'no move map in the diff' };
-  for (const e of entries) {
-    const files = [e.from, e.to];
-    if (files.some((f) => STARTUP.test(f)))
-      return { skip: false, reason: `${e.to} is read when e2e starts` };
-    if (e.status.startsWith('R') && posix.basename(e.from) !== posix.basename(e.to))
-      return { skip: false, reason: `${e.from} changes its name` };
-    if (e.status.startsWith('R') && files.some((f) => ROUTES.test(f)))
-      return { skip: false, reason: `route ${e.from} moves` };
-  }
+  const blocked = entries.map(entryReason).find(Boolean);
+  if (blocked !== undefined) return { skip: false, reason: blocked };
   const renames = maps.reduce((n, e) => n + renamesIn(readMap(e.to)), 0);
   if (renames > 0) return { skip: false, reason: `${renames} identifier rename(s)` };
   return { skip: true, reason: 'plain folder moves' };

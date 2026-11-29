@@ -110,11 +110,6 @@
       "count": 3
     }
   },
-  "ci-checks/pure-move-paths.mjs": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "ci-checks/pure-move/baselines.mjs": {
     "ab/no-shape-checks": {
       "count": 3
@@ -123,22 +118,11 @@
   "ci-checks/pure-move/configs.mjs": {
     "ab/no-shape-checks": {
       "count": 2
-    },
-    "complexity": {
-      "count": 2
-    }
-  },
-  "ci-checks/pure-move/domains.mjs": {
-    "complexity": {
-      "count": 1
     }
   },
   "ci-checks/pure-move/identifiers.mjs": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "max-depth": {
-      "count": 2
     }
   },
   "ci-checks/pure-move/identifiers.test.mjs": {
@@ -149,9 +133,6 @@
   "ci-checks/pure-move/move-e2e.mjs": {
     "ab/no-shape-checks": {
       "count": 2
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "ci-checks/roll-fake.mjs": {

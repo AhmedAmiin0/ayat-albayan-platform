@@ -78,26 +78,37 @@ const MAPS = /^refactor\/moves\/[^/]+\.json$/;
 const ok = { kind: 'config' };
 const bad = (why) => ({ kind: 'bad', why });
 
+const verdict = (passes, why) => (passes ? ok : bad(why));
+const IN_PLACE = [
+  {
+    is: (to) => COUNTS.test(to),
+    passes: (_to, texts) => countsNotRaised(parse(texts.base), parse(texts.head)),
+    why: 'a baseline count rose or gained a key',
+  },
+  {
+    is: (to) => /(^|\/)knip\.json$/.test(to) && !to.startsWith('refactor/'),
+    passes: (_to, texts, renames) => knipConfigMoved(texts, renames),
+    why: 'knip.json changes more than moved file paths',
+  },
+  {
+    is: (to) => /^\.github\/workflows\//.test(to) || /(^|\/)tsconfig[^/]*\.json$/.test(to),
+    passes: (to, texts, renames) =>
+      rewritePaths(texts.base, [...renames, ...relativePairs(posix.dirname(to), renames)]) ===
+      texts.head,
+    why: 'changes more than moved file paths',
+  },
+];
+
 /** The verdict for a config file edited in place: what its kind lets a move change. */
 function editedInPlace(to, texts, renames) {
-  if (COUNTS.test(to)) {
-    return countsNotRaised(parse(texts.base), parse(texts.head))
-      ? ok
-      : bad('a baseline count rose or gained a key');
-  }
-  if (/(^|\/)knip\.json$/.test(to) && !to.startsWith('refactor/')) {
-    return knipConfigMoved(texts, renames)
-      ? ok
-      : bad('knip.json changes more than moved file paths');
-  }
-  if (/^\.github\/workflows\//.test(to) || /(^|\/)tsconfig[^/]*\.json$/.test(to)) {
-    const pairs = [...renames, ...relativePairs(posix.dirname(to), renames)];
-    return rewritePaths(texts.base, pairs) === texts.head
-      ? ok
-      : bad('changes more than moved file paths');
-  }
-  return bad('config a move may not change');
+  const rule = IN_PLACE.find((r) => r.is(to));
+  if (rule === undefined) return bad('config a move may not change');
+  return verdict(rule.passes(to, texts, renames), rule.why);
 }
+
+const isDoc = (to) => /\.md$/.test(to);
+const docMoved = ({ status, from, to }, read, renames) =>
+  status === 'M' && rewritePaths(read('base', from), renames) === read('head', to);
 
 /**
  * The verdict for a non-code config file of a move PR (`.md`: free under refactor/, paths only
@@ -105,15 +116,11 @@ function editedInPlace(to, texts, renames) {
  */
 export function classifyConfig(entry, read, renames) {
   const { status, from, to } = entry;
-  if (/\.md$/.test(to) && to.startsWith('refactor/')) return ok;
-  if (/\.md$/.test(to))
-    return status === 'M' && rewritePaths(read('base', from), renames) === read('head', to)
-      ? ok
-      : bad('a doc changes more than moved file paths');
+  if (isDoc(to) && to.startsWith('refactor/')) return ok;
+  if (isDoc(to))
+    return verdict(docMoved(entry, read, renames), 'a doc changes more than moved file paths');
   if (MAPS.test(to))
-    return status === 'A' || status === 'M'
-      ? ok
-      : bad(`${status}: move maps are only added or extended`);
+    return verdict(status === 'A' || status === 'M', `${status}: move maps are only added or extended`);
   if (status !== 'M') return bad(`${status}: a move only edits config in place`);
   return editedInPlace(to, { base: read('base', from), head: read('head', to) }, renames);
 }
