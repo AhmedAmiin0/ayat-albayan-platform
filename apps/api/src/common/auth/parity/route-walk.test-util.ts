@@ -38,8 +38,14 @@ export interface RouteAccess {
  */
 export type BeforeAccess = 'public' | 'signed-in' | string[];
 
+const beforeTable = z.record(
+  z.string(),
+  z.union([z.literal('public'), z.literal('signed-in'), z.array(z.string())]),
+);
+
 export function accessBefore(): Record<string, BeforeAccess> {
-  return JSON.parse(readFileSync(join(__dirname, 'access-before.json'), 'utf8'));
+  const raw: unknown = JSON.parse(readFileSync(join(__dirname, 'access-before.json'), 'utf8'));
+  return beforeTable.parse(raw);
 }
 
 function pathOf(target: object): string {
@@ -108,6 +114,18 @@ function isHandler(value: unknown): value is (...args: unknown[]) => unknown {
   return typeof value === 'function' && Reflect.getMetadata(METHOD_METADATA, value) !== undefined;
 }
 
+function controllerRoutes(
+  tools: { reflector: Reflector; scanner: MetadataScanner },
+  metatype: unknown,
+): RouteAccess[] {
+  const proto: unknown = typeof metatype === 'function' ? Reflect.get(metatype, 'prototype') : null;
+  if (typeof metatype !== 'function' || !(proto instanceof Object)) return [];
+  return tools.scanner.getAllMethodNames(proto).flatMap((name) => {
+    const handler: unknown = Reflect.get(proto, name);
+    return isHandler(handler) ? [accessOf(tools.reflector, { cls: metatype, name, handler })] : [];
+  });
+}
+
 /** Boots AppModule (no network) and lists every routed handler of every controller. */
 export async function walkRoutes(): Promise<RouteAccess[]> {
   const mod = await Test.createTestingModule({ imports: [AppModule, DiscoveryModule] })
@@ -116,17 +134,10 @@ export async function walkRoutes(): Promise<RouteAccess[]> {
     .compile();
   const reflector = mod.get(Reflector);
   const scanner = new MetadataScanner();
-  const out: RouteAccess[] = [];
-  for (const wrapper of mod.get(DiscoveryService).getControllers()) {
-    const cls: unknown = wrapper.metatype;
-    if (typeof cls !== 'function') continue;
-    const proto: object = cls.prototype;
-    for (const name of scanner.getAllMethodNames(proto)) {
-      const handler: unknown = Reflect.get(proto, name);
-      if (!isHandler(handler)) continue;
-      out.push(accessOf(reflector, { cls, name, handler }));
-    }
-  }
+  const out = mod
+    .get(DiscoveryService)
+    .getControllers()
+    .flatMap((wrapper) => controllerRoutes({ reflector, scanner }, wrapper.metatype));
   await mod.close();
   return out;
 }

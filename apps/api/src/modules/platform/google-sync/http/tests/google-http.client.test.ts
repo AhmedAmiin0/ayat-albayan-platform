@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { GoogleEnv } from '@/config/env/env';
@@ -22,13 +22,15 @@ const body = async (req: IncomingMessage) => {
   return s;
 };
 
+const answer = async (req: IncomingMessage, res: ServerResponse) => {
+  const r = { method: req.method ?? '', url: req.url ?? '', auth: req.headers.authorization ?? '', type: req.headers['content-type'] ?? '', body: await body(req) };
+  seen.push(r);
+  const [status, json] = r.url === '/token' && !r.body.includes('refresh_token=dead') ? [200, { access_token: 'fake-access', expires_in: 3600, token_type: 'Bearer' }] : reply(r);
+  res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
+};
+
 beforeAll(async () => {
-  server = createServer(async (req, res) => {
-    const r = { method: req.method ?? '', url: req.url ?? '', auth: req.headers.authorization ?? '', type: req.headers['content-type'] ?? '', body: await body(req) };
-    seen.push(r);
-    const [status, json] = r.url === '/token' && !r.body.includes('refresh_token=dead') ? [200, { access_token: 'fake-access', expires_in: 3600, token_type: 'Bearer' }] : reply(r);
-    res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
-  });
+  server = createServer((req, res) => void answer(req, res));
   await new Promise<void>((r) => server.listen(0, r));
   const base = `http://localhost:${(server.address() as AddressInfo).port}`;
   env = { clientId: '1-x.apps.googleusercontent.com', clientSecret: 'fake-secret', redirectUri: 'http://localhost:3100/integrations/google/callback', endpoints: googleEndpoints(base) };

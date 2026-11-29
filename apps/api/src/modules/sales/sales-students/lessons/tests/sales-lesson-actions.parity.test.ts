@@ -66,7 +66,7 @@ function rig() {
 /** The change set with the generated new-lesson id and the actor replaced, so two paths compare. */
 function normalised(writer: ReturnType<typeof fakeStore>['writer']) {
   const change = appliedChange(writer);
-  const newId = change?.lessons?.[0]?.id ?? 'none';
+  const newId = change?.lessons[0]?.id ?? 'none';
   return JSON.parse(JSON.stringify({ ...change, actor: 'ACTOR' }).replaceAll(newId, 'NEW'));
 }
 

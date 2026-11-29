@@ -53,7 +53,7 @@ describe('report PDF + attendance + summary (docs/24 §3, §2.5, §2.6)', () => 
     expect(folder?.parentId).toBe(ROOT);
     const sheet = [...s.google.files.values()].find((f) => f.name === 'سجل حضور — طالب تجربة');
     expect(s.map.recordCreated).toHaveBeenCalledTimes(2);
-    expect(s.google.files.get(pdf.state === 'synced' ? (pdf.googleId ?? '') : '')).toMatchObject({ name: 'طالب تجربة — 2026-10-21.pdf', appProperties: { ab_source: 'platform', ab_report_id: REPORT_ID } });
+    expect(s.google.files.get(pdf.googleId ?? '')).toMatchObject({ name: 'طالب تجربة — 2026-10-21.pdf', appProperties: { ab_source: 'platform', ab_report_id: REPORT_ID } });
     const rows = s.google.sheets.get(sheet?.id ?? '') ?? [];
     expect(rows[0]).toHaveLength(13);
     expect(rows[1]?.[0]).toBe('2026-10-21');
@@ -68,7 +68,7 @@ describe('report PDF + attendance + summary (docs/24 §3, §2.5, §2.6)', () => 
     s.google.files.set('Folder_ABCDEFGHIJ', { id: 'Folder_ABCDEFGHIJ', name: 'طالب تجربة', mimeType: 'folder', trashed: false, appProperties: {}, parentId: ROOT });
     s.google.sheets.set('Sheet_ABCDEFGHIJ', [['تاريخ الحلقة'], ['2026-10-21', 4, '', '', '', '', '', '', '', '', '', '', 'https://drive.google.com/file/d/Script_ABCDEFGHIJ/view']]);
     const { pdf, att } = await runAll();
-    expect(s.google.files.get(pdf.state === 'synced' ? (pdf.googleId ?? '') : '')?.name).toBe('طالب تجربة — 2026-10-21 (المنصة).pdf');
+    expect(s.google.files.get(pdf.googleId ?? '')?.name).toBe('طالب تجربة — 2026-10-21 (المنصة).pdf');
     expect(att).toEqual({ state: 'skipped', reason: 'already_in_sheet' });
     expect(s.google.sheets.get('Sheet_ABCDEFGHIJ')).toHaveLength(2);
   });

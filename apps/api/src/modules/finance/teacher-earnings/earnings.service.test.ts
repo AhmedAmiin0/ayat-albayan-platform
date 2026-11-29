@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { conflict } from '@/common/http/errors';
 import { ACTOR, earning, eid, OTHER_TEACHER, PAYMENT, paymentRow, REQUEST, TEACHER } from './earnings.fakes';
 import { EarningsService } from './earnings.service';
@@ -11,7 +12,9 @@ const receipts = { check: vi.fn(), uploadUrl: vi.fn(), download: vi.fn() };
 const service = () => new EarningsService(queries as never, receipts as never);
 const ctx = { teacherId: TEACHER, actorId: ACTOR };
 const base = { amount: 100, method: 'bank' as const, paidAt: '2026-10-01T09:00:00Z', clientRequestId: REQUEST };
-const code = (p: Promise<unknown>) => p.then(() => 'ok', (e: { response?: { code?: string } }) => e.response?.code);
+const Failure = z.object({ response: z.object({ code: z.string().optional() }).optional() });
+const code = (p: Promise<unknown>) =>
+  p.then(() => 'ok', (e: unknown) => Failure.safeParse(e).data?.response?.code);
 
 beforeEach(() => {
   for (const fn of [...Object.values(queries), ...Object.values(receipts)]) fn.mockReset();

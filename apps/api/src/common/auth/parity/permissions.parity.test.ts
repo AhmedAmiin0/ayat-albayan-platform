@@ -26,6 +26,15 @@ function allowedAfter(route: RouteAccess, who: Who): boolean {
   return [route.permission ?? []].flat().some(held);
 }
 
+function roleDiffs(route: RouteAccess, was: BeforeAccess | undefined): string[] {
+  if (was === undefined) return [];
+  return WHO.flatMap((who) => {
+    const a = allowedBefore(was, who);
+    const b = allowedAfter(route, who);
+    return a === b ? [] : [`${route.key} ${String(who)}: before ${String(a)}, after ${String(b)}`];
+  });
+}
+
 describe('system-role parity with the old @Roles table', () => {
   const before = accessBefore();
   let routes: RouteAccess[];
@@ -42,16 +51,7 @@ describe('system-role parity with the old @Roles table', () => {
   });
 
   it('admits and refuses each system role exactly as before, on every endpoint', () => {
-    const diffs: string[] = [];
-    for (const route of routes) {
-      const was = before[route.key];
-      if (was === undefined) continue;
-      for (const who of WHO) {
-        const a = allowedBefore(was, who);
-        const b = allowedAfter(route, who);
-        if (a !== b) diffs.push(`${route.key} ${String(who)}: before ${a}, after ${b}`);
-      }
-    }
+    const diffs = routes.flatMap((route) => roleDiffs(route, before[route.key]));
     expect(diffs).toEqual([]);
   });
 
