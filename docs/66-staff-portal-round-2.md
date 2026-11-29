@@ -244,7 +244,7 @@ One open PR of this plan at a time. Kit first, then the shell, then one area per
 | 2 fix/portal-r2-2 | merged (#1345); its root index exports, the dashboard Bar swap and the «رسم / جدول» strings follow #1325 in a later PR of this plan |
 | 3 fix/portal-r2-3 | merged (#1361): tall: variant, TableBox flows below it, rail observer removed, composer scroll phone-only, teacher, link and surah lists flow in their dialog, bare bell panel in the menu sheet, thread side panel as a sheet below a 48rem thread |
 | 4 fix/portal-r2-4 | PR open: UX-R2-1, 9, 10, 11, 12, 13, 16, 92 (activity, translations, integrations), 93 (hub tokens and memo, values filter as SegmentedControl, value groups as kit vertical Tabs, StatCards), 95, 97, the §5 values table width and the kit TabPanel root export; left for PR 11: 14 (needs an `owners` field on the short-link list) and HubLink (needs a kit in-app anchor) |
-| 5 fix/portal-r2-5 | building on wip/fix/portal-r2-5: UX-R2-2, 18, 20, 21, 23, 25, 30, 77, 78, 79 done; next 3, 17, 19, 22, 24, 74, 75, 76 and the §5 rows of this area |
+| 5 fix/portal-r2-5 | building on wip/fix/portal-r2-5: UX-R2-2, 17 (student file tabs, one sibling list), 18, 20, 21, 23, 25, 30, 74 (teacher file; the /admin/assistants list keeps local tabs: its layout route shares `?tab=` with the assistant detail child), 77, 78, 79 done; next 3, 19, 22, 24, 75, 76, the assistants list `?tab=` and the §5 rows of this area |
 | 6 fix/portal-r2-6 | open |
 | 7 fix/portal-r2-7 | open |
 | 8 fix/portal-r2-8 | open |
