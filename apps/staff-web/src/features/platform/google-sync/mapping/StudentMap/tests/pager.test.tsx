@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { googleStudents } from '@/features/platform/google-sync/google.fixture';
 import { renderGoogle } from '@/features/platform/google-sync/google-test-utils';
-import { STUDENT_PAGE_SIZE } from './StudentMap';
+import {
+  pageOf,
+  STUDENT_PAGE_SIZE,
+} from '@/features/platform/google-sync/mapping/StudentMap/student-pages';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
@@ -57,5 +60,14 @@ describe('student folders: paged (UX-R2-9)', () => {
     expect(
       within(screen.getByRole('navigation', { name: t.common.pages })).queryAllByRole('button'),
     ).toHaveLength(0);
+  });
+});
+
+describe('pageOf', () => {
+  const list = Array.from({ length: STUDENT_PAGE_SIZE + 3 }, (_, i) => i);
+  it('clamps a page past the end or below 1, and an empty list to page 1', () => {
+    expect(pageOf(list, 9)).toEqual({ shown: 2, rows: [20, 21, 22] });
+    expect(pageOf(list, 0).shown).toBe(1);
+    expect(pageOf([], 3)).toEqual({ shown: 1, rows: [] });
   });
 });
