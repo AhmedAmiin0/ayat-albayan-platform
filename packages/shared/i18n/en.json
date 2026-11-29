@@ -398,6 +398,19 @@
         "lesson_not_completed": "A feedback request is sent after the lesson is finished"
       }
     },
+    "updates": {
+      "ready": "Update ready",
+      "restart": "Restart",
+      "restartHint": "Restarts the app to apply the new update"
+    },
+    "build": {
+      "title": "App version",
+      "version": "Version",
+      "buildNumber": "Build number",
+      "update": "Update",
+      "embedded": "Original version",
+      "updatedAt": "Update date"
+    },
     "connection": {
       "connecting": "Connecting…",
       "startupConnecting": "Connecting",

@@ -398,6 +398,19 @@
         "lesson_not_completed": "يُرسل طلب الرأي بعد انتهاء الحلقة"
       }
     },
+    "updates": {
+      "ready": "تحديث جاهز",
+      "restart": "إعادة التشغيل",
+      "restartHint": "يعيد تشغيل التطبيق لتطبيق التحديث الجديد"
+    },
+    "build": {
+      "title": "نسخة التطبيق",
+      "version": "الإصدار",
+      "buildNumber": "رقم البناء",
+      "update": "التحديث",
+      "embedded": "النسخة الأصلية",
+      "updatedAt": "تاريخ التحديث"
+    },
     "connection": {
       "connecting": "جارٍ الاتصال…",
       "startupConnecting": "جارٍ الاتصال",

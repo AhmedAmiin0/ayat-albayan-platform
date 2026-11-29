@@ -86,6 +86,7 @@ jobs:
       # A runner build has no expo.dev page: the release links its artifact instead.
       eas_url: ${{ steps.eas.outputs.url }}
       artifact_url: ${{ steps.upload.outputs.artifact-url }}
+      artifact_name: ${{ steps.runner.outputs.artifact }}
       sha256: ${{ steps.runner.outputs.sha256 }}
     steps:
       - name: Develop only
@@ -363,6 +364,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Tag the APK
+        id: tag_apk
         if: ${{ needs.build.result == 'success' && !(inputs.app == 'family' && inputs.profile == 'production') }}
         env:
           KIND: apk
@@ -372,6 +374,21 @@ jobs:
           ARTIFACT_URL: ${{ needs.build.outputs.artifact_url }}
           SHA256: ${{ needs.build.outputs.sha256 }}
         run: VERSION=$(jq -r .expo.version "$APP_DIR/app.json") node tools/scripts/ci-checks/release-tags/release-tag.mjs
+      # A runner build is the run's artifact, which expires after 30 days: the release keeps the file itself.
+      # tag is empty when the commit already had its tag (a re-run), then nothing is uploaded.
+      - name: Download the built APK
+        id: apk_file
+        if: ${{ steps.tag_apk.outputs.tag != '' && needs.build.outputs.artifact_name != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: ${{ runner.temp }}/apk
+      - name: Attach the APK to its release
+        if: ${{ steps.apk_file.outcome == 'success' }}
+        env:
+          TAG: ${{ steps.tag_apk.outputs.tag }}
+          APK_DIR: ${{ runner.temp }}/apk
+        run: gh release upload "$TAG" "$APK_DIR"/*.apk --clobber
       # The family Google Play bundle: aab-family-production-v<version>-b<run>, never a mobile-… APK tag.
       - name: Tag the AAB
         if: ${{ needs.build.result == 'success' && inputs.app == 'family' && inputs.profile == 'production' }}
