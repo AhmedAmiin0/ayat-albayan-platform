@@ -22,7 +22,11 @@ export type ValueRow =
   | { kind: 'custom'; entry: CustomConfigView; group: 'custom' };
 
 /** The seeded Google values (migration 20261022000610). */
-export const GOOGLE_DEFAULTS: GoogleSyncSettings = { enabled: false, mode: 'dry_run', window_days: 60 };
+export const GOOGLE_DEFAULTS: GoogleSyncSettings = {
+  enabled: false,
+  mode: 'dry_run',
+  window_days: 60,
+};
 const GOOGLE_FIELDS: readonly GoogleField[] = ['enabled', 'mode', 'window_days'];
 const gs = t.googleSync.switches;
 const GOOGLE_WORDS: Record<GoogleField, { label: string; hint: string }> = {
@@ -49,7 +53,12 @@ export function rowWords(row: ValueRow): { label: string; hint?: string | undefi
 export function groupRows(group: ValuesGroupId, custom: readonly CustomConfigView[]): ValueRow[] {
   if (group === 'custom') return custom.map((entry) => ({ kind: 'custom', entry, group }));
   if (group === 'google') return GOOGLE_FIELDS.map((field) => ({ kind: 'google', field, group }));
-  return groupKeys(group).map((key) => ({ kind: 'setting', key, group, owned: isOwnedGroup(group) }));
+  return groupKeys(group).map((key) => ({
+    kind: 'setting',
+    key,
+    group,
+    owned: isOwnedGroup(group),
+  }));
 }
 
 export interface RowQuery {
@@ -61,13 +70,21 @@ export interface RowQuery {
 
 function modified(row: ValueRow, query: RowQuery): boolean {
   if (row.kind === 'setting') return isModified(row.key, query.settings);
-  if (row.kind === 'google') return query.google !== undefined && query.google[row.field] !== GOOGLE_DEFAULTS[row.field];
+  if (row.kind === 'google')
+    return query.google !== undefined && query.google[row.field] !== GOOGLE_DEFAULTS[row.field];
   return false;
 }
 
 function isPublic(row: ValueRow): boolean {
   if (row.kind === 'setting') return settingDef(row.key).public === true;
   return row.kind === 'custom' && row.entry.isPublic;
+}
+
+/** The words a non-settings row is searched by: label, hint, key and a custom row's description. */
+export function rowText(row: ValueRow): string {
+  const words = rowWords(row);
+  const description = row.kind === 'custom' ? row.entry.description : '';
+  return [words.label, words.hint, rowKey(row), description].filter(Boolean).join(' ');
 }
 
 /**
@@ -78,9 +95,7 @@ export function rowMatches(row: ValueRow, query: RowQuery): boolean {
   if (query.filter === 'modified' && !modified(row, query)) return false;
   if (query.filter === 'public' && !isPublic(row)) return false;
   if (row.kind === 'setting') return matchesSetting(row.key, query.q);
-  const words = rowWords(row);
-  const text = [words.label, words.hint, rowKey(row), row.kind === 'custom' ? row.entry.description : ''].filter(Boolean).join(' ');
-  return matchesText(text, query.q);
+  return matchesText(rowText(row), query.q);
 }
 
 /** All matches from every group, in list order. */

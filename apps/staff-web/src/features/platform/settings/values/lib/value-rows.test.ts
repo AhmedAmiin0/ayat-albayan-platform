@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { settingText } from '@/components/settings/search/setting-text';
 import { t } from '@ab/web-kit';
 import { SETTINGS } from '@/test/settings-fixture';
-import { allRows, groupRows, rowKey, rowMatches, rowWords, valueCounts, type ValueRow } from './value-rows';
+import {
+  allRows,
+  groupRows,
+  rowKey,
+  rowMatches,
+  rowText,
+  rowWords,
+  valueCounts,
+  type ValueRow,
+} from './value-rows';
 
 const ENTRY = { key: 'promo.banner', value: 'x', description: 'نص الترحيب للتجربة', isPublic: true, updatedAt: 'T', updatedBy: null };
 const q = (over: object = {}) => ({ q: '', settings: SETTINGS, ...over });
@@ -23,6 +32,13 @@ describe('«القيم» rows', () => {
     const custom: ValueRow = { kind: 'custom', entry: ENTRY, group: 'custom' };
     expect(rowWords(custom).label).toBe('نص الترحيب للتجربة');
     expect(rowWords({ ...custom, entry: { ...ENTRY, description: null } }).label).toBe('promo.banner');
+  });
+
+  it('rowText joins the label, key and description, skipping empty parts', () => {
+    const custom: ValueRow = { kind: 'custom', entry: ENTRY, group: 'custom' };
+    expect(rowText(custom)).toBe('نص الترحيب للتجربة promo.banner نص الترحيب للتجربة');
+    const bare: ValueRow = { ...custom, entry: { ...ENTRY, description: null } };
+    expect(rowText(bare)).toBe('promo.banner promo.banner');
   });
 
   it('search matches label, key and description across every group', () => {

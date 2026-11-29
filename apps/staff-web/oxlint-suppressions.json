@@ -1181,11 +1181,6 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/lib/value-rows.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/rows/SettingValueRow.tsx": {
     "max-lines-per-function": {
       "count": 1
