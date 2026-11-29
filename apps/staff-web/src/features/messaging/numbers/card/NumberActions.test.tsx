@@ -77,7 +77,7 @@ describe('a number’s buttons', () => {
     apiSend.mockResolvedValue(undefined);
     fireEvent.click(within(dialog).getByRole('button', { name: a.delete }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('DELETE', '/admin/numbers/num-2', undefined),
+      expect(apiSend).toHaveBeenCalledWith('DELETE', '/admin/numbers/num-2'),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });

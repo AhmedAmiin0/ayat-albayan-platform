@@ -121,7 +121,6 @@ describe('template health (R-MSG-01, issue C1)', () => {
       expect(apiSend).toHaveBeenCalledWith(
         'POST',
         '/messaging/templates/renewal_due/submit',
-        undefined,
       ),
     );
     expect((await screen.findByRole('status')).textContent).toContain(t.templates.submitted);
@@ -138,7 +137,6 @@ describe('template health (R-MSG-01, issue C1)', () => {
       expect(apiSend).toHaveBeenCalledWith(
         'POST',
         '/messaging/templates/report_ready/submit',
-        undefined,
       ),
     );
     expect((await screen.findByRole('status')).textContent).toContain(

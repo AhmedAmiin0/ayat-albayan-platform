@@ -50,7 +50,6 @@ describe('a number’s template sync', () => {
       expect(apiSend).toHaveBeenCalledWith(
         'POST',
         '/admin/numbers/num-1/templates/sync',
-        undefined,
       ),
     );
     const status = card.getByRole('status');

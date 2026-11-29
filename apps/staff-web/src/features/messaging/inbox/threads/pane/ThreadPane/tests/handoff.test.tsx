@@ -69,7 +69,7 @@ describe('«أرسلها بنفسك من واتساب» (R-MSG-03)', () => {
   it('tells the server first, then opens wa.me in the tab (the row is held: no second send)', async () => {
     apiSend.mockResolvedValue({ ...FAILED, error_code: 'handed_off' });
     await clickToChat();
-    expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${FAILED.id}/hand-off`, undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${FAILED.id}/hand-off`);
     await waitFor(() => expect(tab.location.replace).toHaveBeenCalledWith(LINK));
     expect(tab.close).not.toHaveBeenCalled();
   });

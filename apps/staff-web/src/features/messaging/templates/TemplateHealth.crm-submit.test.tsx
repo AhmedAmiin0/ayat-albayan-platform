@@ -80,7 +80,6 @@ describe('template health: «إرسال إلى ميتا» on a crm line', () => 
       expect(apiSend).toHaveBeenCalledWith(
         'POST',
         '/messaging/templates/renewal_due/submit',
-        undefined,
       ),
     );
     expect(apiSend).toHaveBeenCalledTimes(1);

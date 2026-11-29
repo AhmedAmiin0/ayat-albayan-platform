@@ -56,7 +56,7 @@ describe('«المزامنة مع Evolution» on the card', () => {
     apiSend.mockResolvedValue(syncView({ synced: true }));
     fireEvent.click(screen.getByRole('button', { name: s.push }));
     expect(await screen.findByText(s.synced)).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', SYNC_PATH, undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', SYNC_PATH);
   });
 
   it('«تحقق» only reads back (GET)', async () => {

@@ -111,7 +111,7 @@ describe('reply note actions (owner 2026-10-28)', () => {
     expect(screen.queryByText(NO)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^تأكيد حلقة/ }));
     const path = '/sales/lessons/l-1/confirm';
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', path, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', path));
   });
 
   it('«ايوة» without the right to confirm: no button and no «not confirmed»; a confirmed lesson: «تم تأكيد حلقة …»', () => {

@@ -63,7 +63,7 @@ describe('a number’s secrets (write-only)', () => {
     apiSend.mockResolvedValue(numberView());
     fireEvent.click(within(dialog).getByRole('button', { name: n.secret.clear }));
     const path = '/admin/numbers/num-1/secrets/access_token';
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

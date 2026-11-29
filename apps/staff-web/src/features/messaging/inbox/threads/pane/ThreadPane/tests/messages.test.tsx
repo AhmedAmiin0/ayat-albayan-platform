@@ -126,7 +126,7 @@ describe('message log (R-MSG-05, R-MSG-03)', () => {
     apiSend.mockResolvedValue({ ...FAILED, status: 'queued' });
     fireEvent.click(failed.getByRole('button', { name: t.messages.retry }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${FAILED.id}/retry`, undefined),
+      expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${FAILED.id}/retry`),
     );
     expect(await screen.findByText(t.messages.retryQueued)).toBeTruthy();
   });
@@ -144,7 +144,6 @@ describe('message log (R-MSG-05, R-MSG-03)', () => {
       expect(apiSend).toHaveBeenCalledWith(
         'POST',
         `/messages/${HANDED.id}/sent-manually`,
-        undefined,
       ),
     );
     await waitFor(() =>
@@ -159,7 +158,7 @@ describe('message log (R-MSG-05, R-MSG-03)', () => {
     apiSend.mockResolvedValue({ ...HANDED, status: 'queued' });
     fireEvent.click(within(ask).getByRole('button', { name: t.messages.undoHandOff }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HANDED.id}/retry`, undefined),
+      expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HANDED.id}/retry`),
     );
   });
 
