@@ -6,24 +6,35 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { detail, message, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { rereadChat } from '@/features/messaging/inbox/api/reread/reread';
 import { useLiveThread } from '@/features/messaging/inbox/api/thread-delta';
+import { mockCall } from '@ab/testing/mock-call';
 
 // A live event on the open chat reads the delta (~2 rows), not every loaded page; the whole
 // thread is read again only when the delta leaves a gap (needsFullRead) or no row anchors it.
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@/features/messaging/inbox/api/api', async (orig) => ({ ...(await orig<object>()), inboxPollMs: () => 3_600_000 }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@/features/messaging/inbox/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  inboxPollMs: () => 3_600_000,
+}));
 
 const PATH = '/threads/%2B966501234567';
 const first = message({ id: uid('m1'), created_at: '2026-11-07T10:00:00Z' });
 const quiet = { messages: [], has_more: false, pending: [] };
-const paths = () => apiFetch.mock.calls.map(([p]) => String(p));
+const paths = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]) => String(p));
 const deltaReads = () => paths().filter((p) => p.startsWith(`${PATH}?after=`)).length;
 const fullReads = () => paths().filter((p) => p === PATH).length;
 
 function open(rows = [first], delta: unknown = quiet) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  apiFetch.mockImplementation(async (p: string) => (p === PATH ? detail(rows) : delta));
+  mockApi.onRead(async ({ path: p }) => (p === PATH ? detail(rows) : delta));
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
@@ -33,7 +44,7 @@ function open(rows = [first], delta: unknown = quiet) {
 
 beforeEach(() => vi.spyOn(document, 'hasFocus').mockReturnValue(true));
 afterEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
   vi.restoreAllMocks();
 });
 
@@ -54,7 +65,10 @@ it('an event whose delta merges: the new row lands in the chat', async () => {
   await waitFor(() => expect(hook.result.current.isSuccess).toBe(true));
   rereadChat(client, PHONE);
   await waitFor(() =>
-    expect(hook.result.current.data?.pages[0]?.messages.map((m) => m.id)).toEqual([uid('m1'), uid('m2')]),
+    expect(hook.result.current.data?.pages[0]?.messages.map((m) => m.id)).toEqual([
+      uid('m1'),
+      uid('m2'),
+    ]),
   );
 });
 

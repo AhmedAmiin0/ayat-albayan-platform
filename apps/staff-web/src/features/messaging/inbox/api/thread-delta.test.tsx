@@ -6,9 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { detail, message, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { inboxLive } from './live';
 import { useLiveThread } from './thread-delta';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 // A fast delta tick for the test; the real one is 10 s down / 20 s live (inboxPollMs).
 vi.mock('./api', async (orig) => ({
   ...(await orig<object>()),
@@ -18,11 +22,16 @@ vi.mock('./api', async (orig) => ({
 
 const PATH = '/threads/%2B966501234567';
 const first = message({ id: uid('m1'), created_at: '2026-10-27T10:00:00Z' });
-const sent = message({ id: 'c0000000-0000-4000-8000-0000000000a1', direction: 'outbound', status: 'queued', created_at: new Date().toISOString() });
+const sent = message({
+  id: 'c0000000-0000-4000-8000-0000000000a1',
+  direction: 'outbound',
+  status: 'queued',
+  created_at: new Date().toISOString(),
+});
 
 function setup(delta: unknown) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  apiFetch.mockImplementation(async (path: string) =>
+  mockApi.onRead(async ({ path }) =>
     path === PATH ? detail([first, sent], { session_open: true }) : delta,
   );
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -32,18 +41,31 @@ function setup(delta: unknown) {
   return { client, hook };
 }
 
-const deltaCalls = () => apiFetch.mock.calls.map(([p]) => String(p)).filter((p) => p.startsWith(`${PATH}?after=`));
+const deltaCalls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]) => String(p))
+    .filter((p) => p.startsWith(`${PATH}?after=`));
 
 afterEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
   vi.restoreAllMocks();
 });
 
 describe('useLiveThread: the open chat polls a delta between full reads', () => {
   it('asks for rows after the newest held with the moving sends, and merges new rows and ticks into the page', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
-    const fresh = message({ id: uid('m2'), body: 'جديد', created_at: new Date(Date.now() + 1000).toISOString() });
-    const { hook } = setup({ messages: [fresh], has_more: false, pending: [{ ...sent, status: 'sent' }] });
+    const fresh = message({
+      id: uid('m2'),
+      body: 'جديد',
+      created_at: new Date(Date.now() + 1000).toISOString(),
+    });
+    const { hook } = setup({
+      messages: [fresh],
+      has_more: false,
+      pending: [{ ...sent, status: 'sent' }],
+    });
     await waitFor(() => expect(deltaCalls().length).toBeGreaterThan(0));
     const q = new URLSearchParams(deltaCalls()[0]?.split('?')[1]);
     expect(q.get('after')).toBe(new Date(sent.created_at).toISOString());
@@ -56,14 +78,24 @@ describe('useLiveThread: the open chat polls a delta between full reads', () => 
       ]),
     );
     // The full read ran once (on open); everything after was a delta.
-    expect(apiFetch.mock.calls.filter(([p]) => p === PATH)).toHaveLength(1);
+    expect(
+      mockApi
+        .reads()
+        .map((r): [string] => [r.path])
+        .filter(([p]) => p === PATH),
+    ).toHaveLength(1);
   });
 
   it('a delta with a gap re-reads the whole thread instead of merging', async () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
     setup({ messages: [], has_more: true, pending: [] });
     await waitFor(() =>
-      expect(apiFetch.mock.calls.filter(([p]) => p === PATH).length).toBeGreaterThan(1),
+      expect(
+        mockApi
+          .reads()
+          .map((r): [string] => [r.path])
+          .filter(([p]) => p === PATH).length,
+      ).toBeGreaterThan(1),
     );
   });
 

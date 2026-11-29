@@ -9,15 +9,22 @@ import { message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ResendAsk } from './ResendAsk';
 import { sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: vi.fn(), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // Meta's 131060 on a new number's first message.
 const unavailable = message({
   direction: 'inbound',
   body: null,
-  interactive_payload: { type: 'unsupported', errors: [{ code: 131060, title: 'This message is unavailable.' }] },
+  interactive_payload: {
+    type: 'unsupported',
+    errors: [{ code: 131060, title: 'This message is unavailable.' }],
+  },
 });
 
 function show(m: MessageView, opts: { enabled?: boolean; open?: boolean } = {}) {
@@ -33,7 +40,7 @@ function show(m: MessageView, opts: { enabled?: boolean; open?: boolean } = {}) 
 const ask = () => screen.queryByRole('button', { name: t.inbox.resend.action });
 
 beforeEach(() => {
-  apiSend.mockReset();
+  mockApi.reset('write');
 });
 
 describe('ResendAsk', () => {
@@ -45,39 +52,47 @@ describe('ResendAsk', () => {
   it('hidden in teacher mode, with the window closed, and for another unsupported or a normal row', () => {
     show(unavailable, { enabled: false });
     show(unavailable, { open: false });
-    show({ ...unavailable, interactive_payload: { type: 'unsupported', errors: [{ code: 131051 }] } });
+    show({
+      ...unavailable,
+      interactive_payload: { type: 'unsupported', errors: [{ code: 131051 }] },
+    });
     show(message({ direction: 'inbound', body: 'السلام عليكم' }));
     expect(ask()).toBeNull();
   });
 
   it('the dialog shows the exact Arabic text; «أرسل» sends it once, a double click included', async () => {
     let answer: (row: unknown) => void = () => undefined;
-    apiSend.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    mockApi.onWrite(() => new Promise((resolve) => (answer = resolve)));
     show(unavailable);
     fireEvent.click(ask() ?? document.body);
     expect(screen.getByTestId('resend-text').textContent).toBe(ar.inbox.resend.text);
     fireEvent.click(screen.getByRole('button', { name: t.inbox.resend.send }));
     fireEvent.click(await screen.findByRole('button', { name: t.inbox.resend.sending }));
-    expect(apiSend).toHaveBeenCalledTimes(1);
-    expect(apiSend).toHaveBeenCalledWith('POST', `/threads/${encodeURIComponent(PHONE)}/text`, {
-      text: ar.inbox.resend.text,
-      clientRequestId: expect.any(String),
+    expect(mockApi.writes()).toHaveLength(1);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `/threads/${encodeURIComponent(PHONE)}/text`,
+      body: {
+        text: ar.inbox.resend.text,
+        clientRequestId: expect.any(String),
+      },
     });
     answer(sentText({ id: uid('srv'), body: ar.inbox.resend.text }));
     await waitFor(() => expect(screen.queryByTestId('resend-text')).toBeNull());
   });
 
   it('a refused send keeps the dialog with the reason, and the same clientRequestId on «أرسل» again', async () => {
-    apiSend.mockRejectedValue(new ApiError(422, null));
+    mockApi.onWrite(() => Promise.reject(new ApiError(422, null)));
     show(unavailable);
     fireEvent.click(ask() ?? document.body);
     fireEvent.click(screen.getByRole('button', { name: t.inbox.resend.send }));
     expect(await screen.findByText(t.inbox.error.send_failed)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.inbox.resend.send }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(2));
-    const ids = apiSend.mock.calls.map(
-      (c) => (c[2] as { clientRequestId: string }).clientRequestId,
-    );
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(2));
+    const ids = mockApi
+      .writes()
+      .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+      .map((c) => (c[2] as { clientRequestId: string }).clientRequestId);
     expect(ids[0]).toBe(ids[1]);
   });
 });

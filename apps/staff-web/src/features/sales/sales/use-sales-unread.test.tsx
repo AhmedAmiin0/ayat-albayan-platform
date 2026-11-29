@@ -5,29 +5,34 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { unreadTitle, useSalesUnread } from './use-sales-unread';
 import { pathKey } from '@ab/client-core';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 let client: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>{children}</QueryClientProvider>
 );
-const total = (n: number) =>
-  apiFetch.mockResolvedValue({ items: [], total: n, page: 1, pageSize: 1 });
+const total = (n: number) => mockApi.onRead(() => ({ items: [], total: n, page: 1, pageSize: 1 }));
 
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   document.title = t.app.name;
 });
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('useSalesUnread (W8)', () => {
   it('returns the unread total and puts it in the tab title; back to the base title at 0', async () => {
     total(3);
     const { result } = renderHook(() => useSalesUnread(() => true), { wrapper });
     await waitFor(() => expect(result.current).toBe(3));
-    expect(apiFetch.mock.calls[0]?.[0]).toBe('/threads?unread=true&page=1&pageSize=1');
+    expect(mockApi.reads().map((r): [string] => [r.path])[0]?.[0]).toBe(
+      '/threads?unread=true&page=1&pageSize=1',
+    );
     expect(document.title).toBe(`(3) ${t.app.name}`);
     total(0);
     await act(() => client.invalidateQueries({ queryKey: pathKey('/threads') }));
@@ -39,7 +44,7 @@ describe('useSalesUnread (W8)', () => {
     total(5);
     const { result } = renderHook(() => useSalesUnread((p) => p !== 'inbox.read'), { wrapper });
     await act(async () => {});
-    expect(apiFetch).not.toHaveBeenCalled();
+    expect(mockApi.reads()).toHaveLength(0);
     expect(result.current).toBe(0);
     expect(document.title).toBe(t.app.name);
   });
@@ -47,7 +52,10 @@ describe('useSalesUnread (W8)', () => {
   it('inbox.read lost mid-session: the cached count leaves the title at once', async () => {
     total(4);
     let reads = true;
-    const { result, rerender } = renderHook(() => useSalesUnread((p) => p !== 'inbox.read' || reads), { wrapper });
+    const { result, rerender } = renderHook(
+      () => useSalesUnread((p) => p !== 'inbox.read' || reads),
+      { wrapper },
+    );
     await waitFor(() => expect(result.current).toBe(4));
     expect(document.title).toBe(`(4) ${t.app.name}`);
     reads = false;

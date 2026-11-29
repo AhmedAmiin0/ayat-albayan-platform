@@ -6,14 +6,13 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { PAYMENT } from '@/features/finance/subscriptions/money-fixture';
 import { PaymentsPage } from '@/features/finance/payments/PaymentsPage';
 import { EditPaymentDialog } from '@/features/finance/payments/record/EditPaymentDialog';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const granted = vi.hoisted(() => ({ keys: ['payments.read', 'payments.write'] as string[] }));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({
@@ -27,7 +26,7 @@ const amountName = `${t.payments.amount} (ر.س)`;
 
 function page(rows: PaymentView[]) {
   const body = { items: rows, total: rows.length, page: 1, pageSize: 20, totals: [] };
-  apiFetch.mockResolvedValue(body);
+  mockApi.onRead(() => body);
   renderWithClient(<PaymentsPage search={{}} onSearch={vi.fn()} />);
 }
 
@@ -37,8 +36,8 @@ const actionFor = (row: HTMLElement) =>
 describe('«تعديل المبلغ» never for a card payment: its amount is Stripe’s', () => {
   afterEach(() => {
     granted.keys = ['payments.read', 'payments.write'];
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('the row action shows for a bank payment and not for a card one', async () => {
@@ -57,32 +56,33 @@ describe('«تعديل المبلغ» never for a card payment: its amount is St
   });
 
   it('«تعديل الدفعة» of a card payment: the amount is disabled, said, and never sent', async () => {
-    apiSend.mockResolvedValue(CARD);
+    mockApi.onWrite(() => CARD);
     renderWithClient(<EditPaymentDialog payment={CARD} onClose={vi.fn()} />);
     const box = screen.getByRole<HTMLInputElement>('textbox', { name: amountName });
     expect(box.disabled).toBe(true);
     expect(screen.getByText(t.payments.editAmount.fromStripe)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.common.save }));
-    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
-    const [method, path, body] = apiSend.mock.calls[0] ?? [];
+    await vi.waitFor(() => expect(mockApi.writes()).toHaveLength(1));
+    const [method, path, body] =
+      mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0] ?? [];
     expect([method, path]).toEqual(['PATCH', '/payments/pay-2']);
     expect(body).toHaveProperty('method');
     expect(body).not.toHaveProperty('amount');
   });
 
   it('a bank payment edit still sends its amount', async () => {
-    apiSend.mockResolvedValue(PAYMENT);
+    mockApi.onWrite(() => PAYMENT);
     renderWithClient(<EditPaymentDialog payment={PAYMENT} onClose={vi.fn()} />);
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: amountName }).disabled).toBe(
       false,
     );
     fireEvent.click(screen.getByRole('button', { name: t.common.save }));
     await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith(
-        'PATCH',
-        '/payments/pay-1',
-        expect.objectContaining({ amount: 145 }),
-      ),
+      expect(mockApi.writes()).toContainEqual({
+        method: 'PATCH',
+        path: '/payments/pay-1',
+        body: expect.objectContaining({ amount: 145 }),
+      }),
     );
   });
 });

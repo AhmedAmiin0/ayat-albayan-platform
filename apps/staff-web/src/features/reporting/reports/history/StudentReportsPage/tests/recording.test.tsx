@@ -4,10 +4,16 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { StudentReportsPage } from '@/features/reporting/reports/history/StudentReportsPage/StudentReportsPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+}));
 
 const item = (id: string): ReportSummaryView => ({
   id,
@@ -23,10 +29,16 @@ const item = (id: string): ReportSummaryView => ({
   sent_at: null,
 });
 const LINK = new RegExp(t.studentRecordings.reportLinkOf.split(' {')[0] ?? '');
-const DATA: StudentReportsResponse = { items: [item('a'), item('b')], total: 2, page: 1, pageSize: 10, series: [] };
+const DATA: StudentReportsResponse = {
+  items: [item('a'), item('b')],
+  total: 2,
+  page: 1,
+  pageSize: 10,
+  series: [],
+};
 
 function renderPage(role: 'admin' | 'teacher', recordings: unknown) {
-  apiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path.includes('/recorded-lesson-ids')) {
       if (recordings instanceof Error) throw recordings;
       return recordings;
@@ -42,7 +54,7 @@ function renderPage(role: 'admin' | 'teacher', recordings: unknown) {
   );
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('report history → the lesson’s recording', () => {
   it('only the report whose lesson has a finished recording links to it (admin: the student profile)', async () => {
@@ -61,7 +73,13 @@ describe('report history → the lesson’s recording', () => {
   it('asks only for the ids: no signed recording list is requested', async () => {
     renderPage('admin', ['l-a']);
     await screen.findByRole('link', { name: LINK });
-    expect(apiFetch.mock.calls.map(([p]) => String(p)).filter((p) => p.includes('/recordings'))).toEqual([]);
+    expect(
+      mockApi
+        .reads()
+        .map((r): [string] => [r.path])
+        .map(([p]) => String(p))
+        .filter((p) => p.includes('/recordings')),
+    ).toEqual([]);
   });
 
   it('no recordings, or a refused request: no links and the history still shows', async () => {

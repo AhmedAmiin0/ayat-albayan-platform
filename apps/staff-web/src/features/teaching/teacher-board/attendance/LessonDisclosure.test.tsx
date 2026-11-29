@@ -3,9 +3,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { LessonDisclosure } from './LessonDisclosure';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/report', async (orig) => ({
   ...(await orig<object>()),
   LessonReportView: ({ reportId }: { reportId: string }) => <p>report {reportId}</p>,
@@ -25,21 +29,26 @@ function show(row: typeof ROW | { lesson_id: string; starts_at: string; report_i
       <LessonDisclosure row={row} studentId="s-1" />
     </QueryClientProvider>,
   );
-  const settled = () => client.isFetching() === 0 && apiFetch.mock.calls.length > 0;
+  const settled = () =>
+    client.isFetching() === 0 && mockApi.reads().map((r): [string] => [r.path]).length > 0;
   return { ...view, settled };
 }
 
 const byReportCalls = () =>
-  apiFetch.mock.calls.map(([p]) => String(p)).filter((p) => p.includes('by-report'));
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]) => String(p))
+    .filter((p) => p.includes('by-report'));
 
 afterEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
   window.location.hash = '';
 });
 
 describe('LessonDisclosure: the report and recording inside the lesson row (docs/49)', () => {
   it('closed: nothing mounts and no report is read until the summary is opened', async () => {
-    apiFetch.mockResolvedValue([]);
+    mockApi.onRead(() => []);
     show(ROW);
     const summary = await screen.findByText(t.reports.view);
     expect(summary.tagName).toBe('SUMMARY');
@@ -51,7 +60,7 @@ describe('LessonDisclosure: the report and recording inside the lesson row (docs
   });
 
   it('a recording only: «تسجيل الحلقة», and it opens the recording', async () => {
-    apiFetch.mockResolvedValue(['l-9']);
+    mockApi.onRead(() => ['l-9']);
     show({ ...ROW, report_id: null });
     fireEvent.click(await screen.findByText(t.studentRecordings.reportLink));
     expect(await screen.findByText('recording l-9')).toBeTruthy();
@@ -60,14 +69,14 @@ describe('LessonDisclosure: the report and recording inside the lesson row (docs
 
   it('an old #recording-<id> link lands on its row open', async () => {
     window.location.hash = '#recording-l-9';
-    apiFetch.mockResolvedValue(['l-9']);
+    mockApi.onRead(() => ['l-9']);
     show(ROW);
     expect(await screen.findByText('report r-9')).toBeTruthy();
     expect(await screen.findByText('recording l-9')).toBeTruthy();
   });
 
   it('no report and no recording: nothing at all', async () => {
-    apiFetch.mockResolvedValue([]);
+    mockApi.onRead(() => []);
     const { container, settled } = show({ ...ROW, report_id: null });
     await vi.waitFor(() => expect(settled()).toBe(true));
     expect(container.textContent).toBe('');

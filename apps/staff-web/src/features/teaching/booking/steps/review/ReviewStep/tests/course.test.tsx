@@ -8,9 +8,13 @@ import { emptyDraft, withPicks, type BookingDraft } from '@/features/teaching/bo
 import { BookingModeContext } from '@/features/teaching/booking/mode';
 import { ReviewStep } from '@/features/teaching/booking/steps/review/ReviewStep/ReviewStep';
 import { ABRAR, SLOT, STUDENT_ID, WED_SLOT } from '@/features/teaching/booking/wizard-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch: vi.fn(), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const BASE: BookingDraft = {
   ...emptyDraft(),
@@ -18,7 +22,10 @@ const BASE: BookingDraft = {
   teacher: ABRAR,
   ...withPicks([SLOT, WED_SLOT]),
 };
-const COURSE: BookingDraft = { ...BASE, course: { perWeek: 2, lessonsTotal: 8, package: '8', startsOn: '2026-10-03' } };
+const COURSE: BookingDraft = {
+  ...BASE,
+  course: { perWeek: 2, lessonsTotal: 8, package: '8', startsOn: '2026-10-03' },
+};
 const CLASH = { kind: 'teacher_busy', startsAt: SLOT, endsAt: SLOT };
 
 /** Own link state so typing the link re-renders like the wizard does. */
@@ -51,20 +58,28 @@ function renderReview(draft: BookingDraft, mode: BookingMode) {
   return onChangeSlot;
 }
 
-const checks = () => apiSend.mock.calls.filter(([, path]) => String(path).endsWith('/check'));
+const checks = () =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter(([, path]) => String(path).endsWith('/check'));
 
-afterEach(() => apiSend.mockReset());
+afterEach(() => mockApi.reset('write'));
 
 describe('the review step’s series check (owner 2026-10-18)', () => {
   it('the admin’s review never asks POST /booking/check, not on mount nor while typing the link', () => {
     renderReview(BASE, 'admin');
-    fireEvent.change(screen.getByLabelText(new RegExp(t.booking.meetingLink)), { target: { value: 'https://meet.example/a' } });
+    fireEvent.change(screen.getByLabelText(new RegExp(t.booking.meetingLink)), {
+      target: { value: 'https://meet.example/a' },
+    });
     expect(checks()).toHaveLength(0);
-    expect(screen.getByRole('button', { name: t.booking.submit }).hasAttribute('disabled')).toBe(false);
+    expect(screen.getByRole('button', { name: t.booking.submit }).hasAttribute('disabled')).toBe(
+      false,
+    );
   });
 
   it('a course with a clash lists it with only «اختر موعدًا آخر»: no «احجز», no reason, no override', async () => {
-    apiSend.mockResolvedValue({ conflicts: [CLASH] });
+    mockApi.onWrite(() => ({ conflicts: [CLASH] }));
     const onChangeSlot = renderReview(COURSE, 'sales');
     fireEvent.click(await screen.findByRole('button', { name: t.booking.changeSlot }));
     expect(onChangeSlot).toHaveBeenCalled();
@@ -75,14 +90,14 @@ describe('the review step’s series check (owner 2026-10-18)', () => {
   });
 
   it('a course whose check failed says why, with «اختر موعدًا آخر» and no «احجز»', async () => {
-    apiSend.mockRejectedValue(new ApiError(500, { code: 'internal' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(500, { code: 'internal' })));
     renderReview(COURSE, 'sales');
     expect(await screen.findByRole('button', { name: t.booking.changeSlot })).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.booking.submit })).toBeNull();
   });
 
   it('a clean course check enables «احجز»', async () => {
-    apiSend.mockResolvedValue({ conflicts: [] });
+    mockApi.onWrite(() => ({ conflicts: [] }));
     renderReview(COURSE, 'sales');
     const submit = await screen.findByRole('button', { name: t.booking.submit });
     await vi.waitFor(() => expect(submit.hasAttribute('disabled')).toBe(false));
