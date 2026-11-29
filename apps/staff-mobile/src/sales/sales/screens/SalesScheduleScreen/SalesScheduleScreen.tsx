@@ -3,7 +3,7 @@ import { localizedName } from '@ab/core';
 import { useViewerTz, zoneNote } from '@/core/lib/clock';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { useLessonDetails, riyadhToday } from '@/calendar';
 import { SchedulePeriod } from '@/calendar/overview/SchedulePeriod';
 import {
@@ -18,7 +18,6 @@ import {
   t,
   useNow,
   usePullRefresh,
-  useTheme,
 } from '@ab/mobile-kit';
 import { useFollowingDay } from '@/core/lib/time/use-following-day';
 import { useSalesSchedule, useSalesTeachers } from '@/sales/sales/lib/sales-api';
@@ -32,6 +31,7 @@ import {
   type ScheduleStatus,
 } from '@/sales/sales/lib/schedule-status';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -44,7 +44,6 @@ function emptyTitle(filteredOut: boolean, teacherId: string): string {
 
 /** She may move or cancel any lesson not over, one at a time (docs/16 row 37). */
 export function SalesScheduleScreen({ asTab = false }: { asTab?: boolean }) {
-  const { color } = useTheme();
   const params = useLocalSearchParams<{ teacherId?: string; date?: string }>();
   const now = useNow();
   // academy day (docs/34 b): GET /sales/schedule `?date` is a Riyadh day.
@@ -120,17 +119,12 @@ export function SalesScheduleScreen({ asTab = false }: { asTab?: boolean }) {
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
         ListEmptyComponent={
-          day.data ? (
-            <EmptyState title={emptyTitle(status !== 'all' && all.length > 0, teacherId)} />
-          ) : day.isError ? (
-            <ErrorState message={t.sales.loadFailed} onRetry={() => void day.refetch()} />
-          ) : (
-            <ActivityIndicator
-              accessibilityLabel={t.common.loading}
-              color={color.lapis}
-              style={{ paddingVertical: 32 }}
-            />
-          )
+          <ListEmptySlot
+            loaded={day.data !== undefined}
+            failed={day.isError}
+            empty={<EmptyState title={emptyTitle(status !== 'all' && all.length > 0, teacherId)} />}
+            error={<ErrorState message={t.sales.loadFailed} onRetry={() => void day.refetch()} />}
+          />
         }
       />
       <SalesLessonSheet lesson={details.lesson} onClose={details.close} />

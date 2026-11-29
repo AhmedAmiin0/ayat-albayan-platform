@@ -2,7 +2,6 @@ import type { PaymentKind } from '@ab/catalog';
 import type { PaymentView } from '@ab/money';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 import {
   AppText,
   BackButton,
@@ -21,6 +20,7 @@ import { PaymentFilters } from '@/money/payments/PaymentFilters';
 import { PaymentItem } from '@/money/payments/PaymentItem';
 import { PaymentTotals } from '@/money/payments/PaymentTotals';
 import { periodTotals } from '@/money/shared/queries';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 const keyOf = (p: PaymentView) => p.id;
 // Keyed by payment: receipt viewers hold state (open, loading) a recycled row must not keep.
@@ -60,14 +60,12 @@ export function PaymentsScreen() {
           ) : null
         }
         ListEmptyComponent={
-          list.data ? (
-            <EmptyState title={t.mobileMoney.paymentsEmpty} />
-          ) : list.isError ? (
-            <ErrorState onRetry={list.refresh} />
-          ) : (
-            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
-              style={{ paddingVertical: 32 }} />
-          )
+          <ListEmptySlot
+            loaded={list.data !== undefined}
+            failed={list.isError}
+            empty={<EmptyState title={t.mobileMoney.paymentsEmpty} />}
+            error={<ErrorState onRetry={list.refresh} />}
+          />
         }
       />
     </Screen>

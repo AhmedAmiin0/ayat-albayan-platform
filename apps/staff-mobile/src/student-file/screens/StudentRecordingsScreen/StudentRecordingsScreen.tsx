@@ -2,7 +2,6 @@ import type { StudentRecordingView } from '@ab/schedule';
 import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 import {
   BackButton,
   EmptyState,
@@ -12,7 +11,6 @@ import {
   ScreenHeader,
   t,
   usePermissions,
-  useTheme,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { useStudentName } from '@/ops/reports/use-student-name';
@@ -22,6 +20,7 @@ import { RecordingFiltersBar } from '@/student-file/recordings/RecordingFiltersB
 import { useRecordingRow } from '@/student-file/recordings/RecordingRow';
 import { useRecordings } from '@/student-file/recordings/recordings-queries';
 import { useTeacherChoices } from '@/student-file/recordings/teacher-choices';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 const R = t.mobileStudentFile.recordings;
 const keyOf = (r: StudentRecordingView) => r.id;
@@ -29,7 +28,6 @@ const keyOf = (r: StudentRecordingView) => r.id;
 /** Teachers see their own tz and no delete; controls follow recordings.manage, as the API. */
 export function StudentRecordingsScreen({ admin = true }: { admin?: boolean }) {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
-  const { color } = useTheme();
   const can = usePermissions();
   const me = useTeacherMe(!admin);
   const adminName = useStudentName(id, admin);
@@ -62,14 +60,12 @@ export function StudentRecordingsScreen({ admin = true }: { admin?: boolean }) {
             ListHeaderComponent={<Note>{R.hint}</Note>}
             ListFooterComponent={list.isFetchingNextPage ? <Note>{R.loadingMore}</Note> : null}
             ListEmptyComponent={
-              list.data ? (
-                <EmptyState title={isFiltered(filters) ? R.emptyFiltered : R.empty} />
-              ) : list.isError ? (
-                <ErrorState onRetry={list.refresh} message={R.error} />
-              ) : (
-                <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
-                  style={{ paddingVertical: 32 }} />
-              )
+              <ListEmptySlot
+                loaded={list.data !== undefined}
+                failed={list.isError}
+                empty={<EmptyState title={isFiltered(filters) ? R.emptyFiltered : R.empty} />}
+                error={<ErrorState onRetry={list.refresh} message={R.error} />}
+              />
             }
           />
         </>

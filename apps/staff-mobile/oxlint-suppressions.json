@@ -1443,15 +1443,7 @@
       "count": 1
     }
   },
-  "src/money/payments/PaymentsScreen/PaymentsScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/money/receivables/ReceivablesScreen/ReceivablesScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     }
@@ -1471,9 +1463,6 @@
     }
   },
   "src/money/subscriptions/SubscriptionsList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     },
@@ -2176,9 +2165,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -2233,15 +2219,7 @@
       "count": 1
     }
   },
-  "src/student-file/money/StudentInvoicesList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/student-file/money/StudentPaymentsList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 3
     }
@@ -2284,9 +2262,6 @@
   },
   "src/student-file/screens/StudentRecordingsScreen/StudentRecordingsScreen.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     },
     "ab/module-boundaries": {

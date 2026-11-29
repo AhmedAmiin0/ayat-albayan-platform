@@ -1,7 +1,6 @@
 import type { ReceivableRow } from '@ab/money';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 import {
   BackButton,
   EmptyState,
@@ -10,19 +9,18 @@ import {
   Screen,
   ScreenHeader,
   t,
-  useTheme,
 } from '@ab/mobile-kit';
 import { SearchField } from '@/core/ui/form/SearchField';
 import { useReceivables } from '@/money/shared/queries';
 import { ReceivableItem } from '@/money/receivables/ReceivableItem';
 import { filterReceivables } from '@/money/receivables/receivables';
 import { ReceivablesSummary } from '@/money/receivables/ReceivablesSummary';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 const renderRow = ({ item }: { item: ReceivableRow }) => <ReceivableItem row={item} />;
 
 /** Sorted by the API, biggest debt first; the list is one answer so search filters locally. */
 export function ReceivablesScreen() {
-  const { color } = useTheme();
   const [search, setSearch] = useState('');
   const q = useReceivables();
   const all = q.data?.rows;
@@ -46,17 +44,12 @@ export function ReceivablesScreen() {
         onRefresh={() => void q.refetch()}
         ListHeaderComponent={q.data ? <ReceivablesSummary view={q.data} /> : null}
         ListEmptyComponent={
-          q.data ? (
-            <EmptyState title={empty} />
-          ) : q.isError ? (
-            <ErrorState onRetry={() => void q.refetch()} />
-          ) : (
-            <ActivityIndicator
-              accessibilityLabel={t.common.loading}
-              color={color.lapis}
-              style={{ paddingVertical: 32 }}
-            />
-          )
+          <ListEmptySlot
+            loaded={q.data !== undefined}
+            failed={q.isError}
+            empty={<EmptyState title={empty} />}
+            error={<ErrorState onRetry={() => void q.refetch()} />}
+          />
         }
       />
     </Screen>
