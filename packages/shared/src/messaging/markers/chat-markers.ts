@@ -66,6 +66,11 @@ const markerMessage = z.looseObject({
   context: z.looseObject({ id: lenientText }).catch({}),
 });
 
+const targetOf = (
+  part: z.infer<typeof markerPart>,
+  m: z.infer<typeof markerMessage>,
+): string | null => part.original_message_id ?? part.message_id ?? part.id ?? m.context.id ?? null;
+
 /** The marker of a Meta message (echo, history item or inbound); null for an ordinary message. */
 export function chatMarkerOf(message: unknown): ChatMarker | null {
   const m = parseOrNull(markerMessage, message);
@@ -73,7 +78,7 @@ export function chatMarkerOf(message: unknown): ChatMarker | null {
   const part = markerPart.parse(m[m.type]);
   return {
     type: m.type,
-    target: part.original_message_id ?? part.message_id ?? part.id ?? m.context.id ?? null,
+    target: targetOf(part, m),
     text: m.type === 'edit' ? editedText(part) : null,
     emoji: m.type === 'reaction' ? (part.emoji ?? null) : null,
   };

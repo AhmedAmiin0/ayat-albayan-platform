@@ -19,8 +19,13 @@ const HOSTS: Record<string, MeetingHost> = {
 const LINK = /^https?:\/\/([^/?#]+)\/([^?#]*)/i;
 
 /** meet.jit.si/<slug> → jitsi, meet.google.com/<code> → meet (query and trailing / ignored). */
-export function meetingLinkParts(link: string | null | undefined): MeetingLinkParts {
+function hostAndPath(link: string | null | undefined): [string, string] {
   const [, host = '', path = ''] = LINK.exec(link?.trim() ?? '') ?? [];
+  return [host, path];
+}
+
+export function meetingLinkParts(link: string | null | undefined): MeetingLinkParts {
+  const [host, path] = hostAndPath(link);
   const known = HOSTS[host.toLowerCase()];
   const slug = path.replace(/\/+$/, '');
   return known && slug ? { host: known, slug } : { host: null, slug: null };

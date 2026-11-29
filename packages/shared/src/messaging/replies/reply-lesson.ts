@@ -86,14 +86,18 @@ export function replyRights(
   flow: 'sales' | 'admin' | null,
 ): ReplyRights {
   if (!flow) return NO_REPLY_RIGHTS;
-  const sheet =
-    flow === 'sales'
-      ? can('self.sales') && can('self.sales_academy')
-      : can('lessons.write') && can('lessons.read') && can('booking.write');
-  const confirm = can('lessons.confirm')
-    ? 'sales'
-    : flow === 'admin' && can('lessons.status')
-      ? 'admin'
-      : null;
-  return { reschedule: can('lessons.reschedule') && sheet, confirm };
+  const sheet = SHEET_RIGHT[flow](can);
+  return { reschedule: can('lessons.reschedule') && sheet, confirm: confirmRoute(can, flow) };
+}
+
+type Can = (key: Permission) => boolean;
+
+const SHEET_RIGHT: Record<ConfirmRoute, (can: Can) => boolean> = {
+  sales: (can) => can('self.sales') && can('self.sales_academy'),
+  admin: (can) => can('lessons.write') && can('lessons.read') && can('booking.write'),
+};
+
+function confirmRoute(can: Can, flow: ConfirmRoute): ConfirmRoute | null {
+  if (can('lessons.confirm')) return 'sales';
+  return flow === 'admin' && can('lessons.status') ? 'admin' : null;
 }

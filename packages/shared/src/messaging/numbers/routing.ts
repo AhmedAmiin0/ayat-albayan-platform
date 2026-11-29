@@ -78,10 +78,13 @@ export function routeSession(
   numbers: readonly RoutableNumber[],
   at: { numberId: string | null; line: WaLine },
 ): string | null {
-  const id =
-    at.numberId ??
-    numbers.find((n) => n.purpose === at.line && n.is_default && n.enabled)?.id ??
-    null;
+  const id = at.numberId ?? lineDefault(numbers, at.line);
   const n = id === null ? undefined : numbers.find((x) => x.id === id);
-  return n?.enabled && n.sendable ? n.id : null;
+  return sendableId(n);
 }
+
+const lineDefault = (numbers: readonly RoutableNumber[], line: WaLine): string | null =>
+  numbers.find((n) => n.purpose === line && n.is_default && n.enabled)?.id ?? null;
+
+const sendableId = (n: RoutableNumber | undefined): string | null =>
+  n?.enabled && n.sendable ? n.id : null;

@@ -52,34 +52,47 @@ function whenOf({ lesson, clock = DEFAULT_CLOCK }: ReplyNoteContext): string | n
   return lessonWhenAt(new Date(lesson.starts_at), { ...clock, tz: clock.tz ?? RIYADH_TZ });
 }
 
+const OPEN_STATUSES: ReadonlySet<ReplyLesson['status']> = new Set([null, 'scheduled', 'confirmed']);
+
+const wasMoved = (ctx: ReplyNoteContext): boolean =>
+  ctx.moved === true || ctx.lesson?.status === 'rescheduled';
+
+function movableLesson({ lesson, rights, now }: ReplyNoteContext): ReplyLesson | null {
+  if (!lesson) return null;
+  const movable = OPEN_STATUSES.has(lesson.status) && rights.reschedule;
+  return movable && lessonNotEnded(lesson, now) ? lesson : null;
+}
+
 function rescheduleNote(ctx: ReplyNoteContext, when: string | null): ReplyNote {
-  const { lesson } = ctx;
-  if (ctx.moved || lesson?.status === 'rescheduled')
-    return { key: 'rescheduled', when: null, action: null };
-  const open =
-    lesson &&
-    (lesson.status === null || lesson.status === 'scheduled' || lesson.status === 'confirmed');
-  if (open && ctx.rights.reschedule && lessonNotEnded(lesson, ctx.now)) {
-    return { key: 'reschedule', when, action: { kind: 'reschedule', lesson } };
-  }
+  if (wasMoved(ctx)) return { key: 'rescheduled', when: null, action: null };
+  const lesson = movableLesson(ctx);
+  if (lesson) return { key: 'reschedule', when, action: { kind: 'reschedule', lesson } };
   return { key: 'rescheduleNoLesson', when: null, action: null };
 }
 
-function confirmNote(ctx: ReplyNoteContext, when: string | null): ReplyNote | null {
-  const { lesson } = ctx;
-  if (lesson?.status === 'confirmed') return { key: 'confirmed', when, action: null };
-  if (lesson?.status === 'scheduled' && ctx.rights.confirm && lessonNotEnded(lesson, ctx.now)) {
-    return { key: null, when, action: { kind: 'confirm', lesson } };
-  }
-  return null;
+function confirmableLesson({ lesson, rights, now }: ReplyNoteContext): ReplyLesson | null {
+  if (lesson?.status !== 'scheduled') return null;
+  return rights.confirm && lessonNotEnded(lesson, now) ? lesson : null;
 }
+
+function confirmNote(ctx: ReplyNoteContext, when: string | null): ReplyNote | null {
+  if (ctx.lesson?.status === 'confirmed') return { key: 'confirmed', when, action: null };
+  const lesson = confirmableLesson(ctx);
+  return lesson ? { key: null, when, action: { kind: 'confirm', lesson } } : null;
+}
+
+const inboundBody = (m: NoteInput): string | null =>
+  m.direction === 'inbound' && m.body ? m.body : null;
+
+const stopNote = (m: NoteInput): ReplyNote | null =>
+  m.guardian_id || m.lead_id ? { key: 'stop', when: null, action: null } : null;
 
 /** A reschedule ask offers a move, a yes offers confirm, if the viewer may; else null. */
 export function replyNote(m: NoteInput, ctx: ReplyNoteContext): ReplyNote | null {
-  if (m.direction !== 'inbound' || !m.body) return null;
-  const intent = quickReplyIntent(m.body);
-  if (intent === 'stop')
-    return m.guardian_id || m.lead_id ? { key: 'stop', when: null, action: null } : null;
+  const body = inboundBody(m);
+  if (body === null) return null;
+  const intent = quickReplyIntent(body);
+  if (intent === 'stop') return stopNote(m);
   if (!m.guardian_id) return null;
   const when = whenOf(ctx);
   if (intent === 'reschedule') return rescheduleNote(ctx, when);

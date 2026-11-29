@@ -77,15 +77,22 @@ export interface TrialFacts {
  * attended trial lesson (no_show, excused, cancelled and nothing else booked) → new. Anything else:
  * null. Attended but already paid: no move; the payment rules own that student.
  */
+const inTrialStage = (s: StudentStatus): boolean => s === 'new' || s === 'trial';
+const paidAfterTrial = (facts: TrialFacts): boolean => facts.attended && facts.paid;
+
+const trialBooked = (current: StudentStatus): StatusMovePlan | null =>
+  current === 'new' ? { from: current, to: 'trial', reason: 'trial_booked' } : null;
+
+const trialMissed = (current: StudentStatus): StatusMovePlan | null =>
+  current === 'trial' ? { from: current, to: 'new', reason: 'trial_missed' } : null;
+
 export function trialMove(current: StudentStatus, facts: TrialFacts): StatusMovePlan | null {
-  if (current !== 'new' && current !== 'trial') return null;
-  if (facts.attended && facts.paid) return null;
+  if (!inTrialStage(current) || paidAfterTrial(facts)) return null;
   // A trial date still ahead wins over an older attended one.
-  if (facts.open)
-    return current === 'new' ? { from: current, to: 'trial', reason: 'trial_booked' } : null;
+  if (facts.open) return trialBooked(current);
   if (facts.attended)
     return { from: current, to: 'pending_subscription', reason: 'trial_attended' };
-  return current === 'trial' ? { from: current, to: 'new', reason: 'trial_missed' } : null;
+  return trialMissed(current);
 }
 
 /** Transition 4: a positive payment. */

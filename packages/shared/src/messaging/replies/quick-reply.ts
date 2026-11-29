@@ -120,10 +120,17 @@ function hasPhrase(tokens: readonly string[], phrase: string): boolean {
   return tokens.some((_, i) => p.every((w, j) => tokens[i + j] === w));
 }
 
+const isLoneConfirm = (tokens: readonly string[]): boolean =>
+  tokens.length === 1 && tokens[0] === CONFIRM_ALONE;
+
+const outsideConfirmLength = (tokens: readonly string[]): boolean =>
+  tokens.length === 0 || tokens.length > MAX_CONFIRM_WORDS;
+
+const hasBlocker = (tokens: readonly string[]): boolean => tokens.some((t) => BLOCKERS.has(t));
+
 function confirms(tokens: readonly string[]): boolean {
-  if (tokens.length === 1 && tokens[0] === CONFIRM_ALONE) return true;
-  if (tokens.length === 0 || tokens.length > MAX_CONFIRM_WORDS) return false;
-  if (tokens.some((t) => BLOCKERS.has(t))) return false;
+  if (isLoneConfirm(tokens)) return true;
+  if (outsideConfirmLength(tokens) || hasBlocker(tokens)) return false;
   return tokens.some((t) => CONFIRM.has(t)) || GOD_WILLING.includes(tokens.join(' '));
 }
 

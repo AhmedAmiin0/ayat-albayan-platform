@@ -42,12 +42,15 @@ export function familyUnpaid(students: readonly BadgeStudent[]): boolean {
 }
 
 /** A paid package that only ran out stays `unpaid` in the DB but must not read unpaid. */
-export function packageChip(
-  sub: Pick<ThreadSubscriptionView, 'status' | 'lessons_remaining' | 'due_amount'>,
-): SubscriptionStatus {
-  if (sub.status === 'paused' || sub.status === 'trial' || sub.status === 'cancelled')
-    return sub.status;
-  if (sub.status === 'expired' || sub.lessons_remaining <= 0) return 'expired';
+const OWN_CHIP: ReadonlySet<SubscriptionStatus> = new Set(['paused', 'trial', 'cancelled']);
+
+type ChipSub = Pick<ThreadSubscriptionView, 'status' | 'lessons_remaining' | 'due_amount'>;
+
+const ranOut = (sub: ChipSub): boolean => sub.status === 'expired' || sub.lessons_remaining <= 0;
+
+export function packageChip(sub: ChipSub): SubscriptionStatus {
+  if (OWN_CHIP.has(sub.status)) return sub.status;
+  if (ranOut(sub)) return 'expired';
   return sub.due_amount > 0 ? 'unpaid' : 'active';
 }
 
