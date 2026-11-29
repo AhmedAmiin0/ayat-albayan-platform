@@ -1,5 +1,6 @@
 export {
   cancelPaymentLink,
+  createPackageLink,
   createPaymentLink,
   PAYMENT_LINKS_KEY,
   paymentLinksQuery,

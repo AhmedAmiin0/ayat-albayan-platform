@@ -16,8 +16,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 const words = t.subscriptions.cancel;
 const URL = '/sales/packages/sub1/cancel';
 
-function show(block: string | null) {
-  apiFetch.mockResolvedValue({ subscriptionId: 'sub1', block });
+function show(block: string | null, lessons = 0) {
+  apiFetch.mockResolvedValue({ subscriptionId: 'sub1', block, lessons });
   const onDone = vi.fn();
   client = renderWithClient(
     <SalesPackageCancel
@@ -45,13 +45,29 @@ describe('SalesPackageCancel «إلغاء الباقة» of the assistant (owner
     fireEvent.click(await action());
     const dialog = within(screen.getByRole('dialog', { name: words.title }));
     fireEvent.change(dialog.getByLabelText(words.reason), { target: { value: ' خطأ ' } });
-    apiSend.mockResolvedValueOnce({ id: 'sub1', status: 'cancelled' });
-    fireEvent.click(dialog.getByRole('button', { name: words.confirm }));
+    apiSend.mockResolvedValueOnce({ id: 'sub1', status: 'cancelled', cancelledLessons: 0 });
+    const confirmButton = dialog.getByRole('button', { name: words.confirm });
+    await vi.waitFor(() => expect(confirmButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(confirmButton);
     await vi.waitFor(() => expect(onDone).toHaveBeenCalledWith(words.done));
     expect(apiFetch).toHaveBeenCalledWith(URL);
-    expect(apiSend).toHaveBeenCalledWith('POST', URL, { reason: 'خطأ' });
+    expect(apiSend).toHaveBeenCalledWith('POST', URL, { reason: 'خطأ', lessons: 0 });
     for (const queryKey of [['course-actions', 's1'], ['students'], ['money'], ['sales']])
       expect(invalidate).toHaveBeenCalledWith({ queryKey });
+  });
+
+  it('booked lessons: the line in the confirmation and the count in the done message', async () => {
+    const onDone = show(null, 8);
+    fireEvent.click(await action());
+    const dialog = within(screen.getByRole('dialog', { name: words.title }));
+    expect(await dialog.findByText(words.lessons.replace('{n}', '8'))).toBeTruthy();
+    apiSend.mockResolvedValueOnce({ id: 'sub1', status: 'cancelled', cancelledLessons: 8 });
+    const confirmButton = dialog.getByRole('button', { name: words.confirm });
+    await vi.waitFor(() => expect(confirmButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(confirmButton);
+    await vi.waitFor(() =>
+      expect(onDone).toHaveBeenCalledWith(words.doneLessons.replace('{n}', '8')),
+    );
   });
 
   it.each(['has_lessons', 'has_payments', 'already_cancelled', 'has_commission'])(
@@ -69,7 +85,9 @@ describe('SalesPackageCancel «إلغاء الباقة» of the assistant (owner
     fireEvent.click(await action());
     const dialog = within(screen.getByRole('dialog', { name: words.title }));
     apiSend.mockRejectedValueOnce(new ApiError(409, { code: 'has_payments' }));
-    fireEvent.click(dialog.getByRole('button', { name: words.confirm }));
+    const confirmButton = dialog.getByRole('button', { name: words.confirm });
+    await vi.waitFor(() => expect(confirmButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(confirmButton);
     expect(await dialog.findByText(words.errors.has_payments)).toBeTruthy();
   });
 

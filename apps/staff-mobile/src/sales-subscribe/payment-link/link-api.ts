@@ -1,4 +1,4 @@
-import { paymentLinkCalls } from '@ab/client-core';
+import { existingLinkBody, paymentLinkCalls, type ExistingLinkPackage } from '@ab/client-core';
 import type { PaymentLinkCreate, PaymentLinkView } from '@ab/shared';
 import type { SubscriptionPricing } from '@ab/money';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -29,6 +29,31 @@ export function useCreateLink() {
     mutationFn: (body: Omit<PaymentLinkCreate, 'clientRequestId'>) =>
       links.create({ ...body, clientRequestId }),
     onSettled: () => client.invalidateQueries({ queryKey: salesKeys.linkList() }),
+  });
+}
+
+/** One request key per package, kept while the form lives: a retry of the same package replays. */
+const keyFor = (issued: Map<string, string>, subscriptionId: string): string => {
+  const known = issued.get(subscriptionId) ?? requestId();
+  issued.set(subscriptionId, known);
+  return known;
+};
+
+/** POST /sales/payment-links with a subscriptionId: a card link for an existing unpaid package. */
+export function useLinkForPackage() {
+  const client = useQueryClient();
+  const [issued] = useState(() => new Map<string, string>());
+  return useMutation({
+    mutationFn: (pkg: ExistingLinkPackage) =>
+      links.create(existingLinkBody(pkg, keyFor(issued, pkg.id))),
+    // The link may have converted the package to SAR: its quote, the student file and the family's
+    // owed packages are stale with it.
+    onSettled: (_made, _error, pkg) =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: salesKeys.links }),
+        client.invalidateQueries({ queryKey: salesKeys.student(pkg.studentId) }),
+        client.invalidateQueries({ queryKey: salesKeys.families }),
+      ]),
   });
 }
 
@@ -75,8 +100,7 @@ export function useLinkByToken(token: string, wait: boolean) {
 export function useCancelLink() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      links.cancel(id),
+    mutationFn: (id: string) => links.cancel(id),
     onSettled: () => client.invalidateQueries({ queryKey: salesKeys.linkList() }),
   });
 }

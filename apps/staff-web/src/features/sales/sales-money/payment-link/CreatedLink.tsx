@@ -4,32 +4,29 @@ import { Button, Dialog, Toast, t } from '@ab/web-kit';
 import { Amount } from '@/features/finance/subscriptions';
 import { formatDate } from '@/features/sales/leads';
 import { fillText, linkMessage } from '@/features/sales/payment-links';
-import { getDraft, keptFailed, setDraft } from '@/features/messaging/inbox';
-import { fillComposer } from '@/features/messaging/inbox';
+import { SendInChat } from './SendInChat';
+import { SessionClosedNote } from './SessionClosedNote';
 
 const P = t.paymentLinks;
 
 type Props = {
   link: PaymentLinkView;
-  /** The chat whose box gets the message. */
-  phone: string;
+  /** The chat whose box gets the message; absent outside a chat (copy only). */
+  phone?: string | undefined;
   /** A text may go in this chat now (useMaySend): the same rule as the box itself. */
   canSend: boolean;
   onClose: () => void;
+  /** The server charged this link in SAR because cards do not take the package's currency. */
+  converted?: boolean | undefined;
   /** Opens the course dialog over this one; the picks are kept until paid. */
   onBookCourse?: (() => void) | undefined;
 };
 
 /** She sends the message herself; the course picks wait as a draft and are booked once paid. */
-export function CreatedLink({ link, phone, canSend, onClose, onBookCourse }: Props) {
+export function CreatedLink({ link, phone, canSend, onClose, converted, onBookCourse }: Props) {
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null);
   const text = linkMessage(link);
-  const insert = () => {
-    const now = getDraft(phone);
-    // An unconfirmed send keeps its id for the box's retry (docs/44 BUG7).
-    setDraft(phone, { text: fillComposer(now.text, text), failed: keptFailed(now.failed) });
-    onClose();
-  };
+  const chat = phone === undefined ? null : { phone, canSend };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link.url);
@@ -48,9 +45,7 @@ export function CreatedLink({ link, phone, canSend, onClose, onBookCourse }: Pro
       <Button variant="secondary" onClick={() => void copy()}>
         {P.copy}
       </Button>
-      <Button disabled={!canSend} onClick={insert}>
-        {P.sendInChat}
-      </Button>
+      <SendInChat chat={chat} text={text} onSent={onClose} />
     </>
   );
   return (
@@ -69,10 +64,14 @@ export function CreatedLink({ link, phone, canSend, onClose, onBookCourse }: Pro
             <Amount amount={link.reference_price} currency={link.currency} />
           </dd>
         </dl>
-        <p dir="ltr" className="break-all rounded-md border border-rule bg-sunk p-3 text-start text-sm">
+        <p
+          dir="ltr"
+          className="break-all rounded-md border border-rule bg-sunk p-3 text-start text-sm"
+        >
           {link.url}
         </p>
-        {!canSend && <p className="rounded-md bg-gold-wash px-3 py-2 text-xs text-ink">{t.inbox.sessionClosed}</p>}
+        {converted && <p className="text-xs text-ink-3">{P.convertedNote}</p>}
+        <SessionClosedNote chat={chat} />
       </div>
       {copied && (
         <Toast

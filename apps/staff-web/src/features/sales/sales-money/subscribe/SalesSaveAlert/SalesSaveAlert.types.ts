@@ -7,4 +7,8 @@ export interface SalesSaveAlertProps {
   students: SalesFamilyStudent[];
   /** Continues the flow with a package, as after a save. */
   onSaved: (sub: SalesMoneySubscriptionView) => void;
+  /** Puts the first allowed day into the start date; absent without set_start_date. */
+  onStartFrom?: ((from: string) => void) | undefined;
+  /** Opens the cancel of the unpaid package in the way. */
+  onCancelUnpaid: (id: string) => void;
 }

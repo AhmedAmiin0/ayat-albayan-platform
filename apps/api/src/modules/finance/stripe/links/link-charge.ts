@@ -1,4 +1,11 @@
-import { chargeQuote, sarEquivalent, type ChargeQuote, type CurrencyIso } from '@ab/money';
+import {
+  chargePackage,
+  chargeQuote,
+  sarEquivalent,
+  type ChargeQuote,
+  type CurrencyIso,
+  type PackageCharge,
+} from '@ab/money';
 import { isLinkCurrency, type PaymentLinkCreate, type PaymentLinkQuote } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { badRequest } from '@/common/http/errors';
@@ -40,6 +47,23 @@ export class LinkCharge {
     if (input.currency === quote.currency) return input.amount;
     if (original && input.currency === original) return this.converted(input.amount, original);
     throw badRequest('currency_mismatch', { currency: quote.currency });
+  }
+
+  /**
+   * An existing package's charge: null when the card charges it in its own currency, else its price
+   * in SAR at the same pegs (the original stays in price_source). 400 currency_not_supported.
+   */
+  async forPackage(pkg: {
+    price: number;
+    currency: string;
+    price_source: Record<string, unknown>;
+  }): Promise<PackageCharge | null> {
+    const refused = badRequest('currency_not_supported', { currency: pkg.currency });
+    if (!isLinkCurrency(pkg.currency)) throw refused;
+    if (await this.currencies.canCharge(pkg.currency)) return null;
+    const converted = chargePackage(pkg);
+    if (!converted) throw refused;
+    return converted;
   }
 
   private converted(amount: number, from: CurrencyIso): number {

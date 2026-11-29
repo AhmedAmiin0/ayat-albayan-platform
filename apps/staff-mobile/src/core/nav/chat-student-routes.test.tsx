@@ -1,6 +1,7 @@
 import { AdminReportScreen, AdminStudentReportsScreen } from '@/ops';
 import { PaymentScreen } from '@/payments';
-import { AttendanceLogScreen, SalesStudentScreen } from '@/sales/sales';
+import { SalesStudentPage } from '@/sales/app';
+import { AttendanceLogScreen } from '@/sales/sales';
 import {
   AdminChannelScreen,
   SalesChannelScreen,
@@ -38,7 +39,7 @@ test.each([
   ['/students/recordings/s1', '/inbox/student/recordings/s1', [AdminRecordings, StudentRecordingsScreen]],
   ['/students/subscribe', '/inbox/student/subscribe', [AdminSubscribe, SubscribeScreen]],
   ['/students/trial-date/s1', '/inbox/student/trial-date/s1', [AdminTrialDate, TrialDateScreen]],
-  ['/sales/students/s1', '/sales/inbox/student/s1', [SalesFile, SalesStudentScreen]],
+  ['/sales/students/s1', '/sales/inbox/student/s1', [SalesFile, SalesStudentPage]],
   ['/sales/students/s1/attendance', '/sales/inbox/student/s1/attendance', [SalesAttendance, AttendanceLogScreen]],
   ['/sales/students/channel/s1', '/sales/inbox/student/channel/s1', [SalesChannel, SalesChannelScreen]],
 ] as const)('%s from a chat opens %s, the same screen', (tab, chat, [copy, screen]) => {
