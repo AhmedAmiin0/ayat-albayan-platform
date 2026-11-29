@@ -5,10 +5,16 @@ import { t } from '@ab/web-kit';
 import { AssistantDetailPage } from './AssistantDetailPage';
 import { AssistantsPage } from './AssistantsPage';
 import { ASSISTANT, COMMISSION, STATEMENT, termsRowOf } from './fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const held = vi.hoisted(() => ({ list: [] as string[] }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: held.list, can: (p: string) => held.list.includes(p) }),
 }));
@@ -16,18 +22,22 @@ vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features
 
 const NEW = { id: 'a2', name: 'سارة', terms: { assistant_id: 'a2', salary: null, commission: { type: 'fixed' as const, value: 50, currency: 'SAR', starts_on: '2026-10-01' }, renewal_share_percent: 50 } };
 
+const STATEMENTS_OF_A1 = /^\/assistant-pay\/statements\?assistantId=a1&month=/;
+
 function wrap(ui: React.ReactNode) {
   apiFetch.mockImplementation(async (path: string) => {
     if (path.startsWith('/assistant-pay/terms')) return [ASSISTANT, NEW].map(termsRowOf);
     if (path.startsWith('/assistant-pay/commissions')) return [COMMISSION];
     return [STATEMENT];
   });
+  mockApi.onRead(() => [STATEMENT]);
   render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 }
 
 describe('AssistantsPage (R-ASST-05)', () => {
   beforeEach(() => {
     apiFetch.mockReset();
+    mockApi.reset();
     held.list = ['assistantpay.read', 'assistantpay.write', 'assistantpay.approve'];
   });
 
@@ -56,6 +66,7 @@ describe('AssistantsPage (R-ASST-05)', () => {
 describe('AssistantDetailPage', () => {
   beforeEach(() => {
     apiFetch.mockReset();
+    mockApi.reset();
     held.list = ['assistantpay.read', 'assistantpay.write'];
   });
 
@@ -65,7 +76,7 @@ describe('AssistantDetailPage', () => {
     await screen.findByText('سهيلة');
     expect(apiFetch).toHaveBeenCalledWith('/assistant-pay/commissions?assistantId=a1');
     await vi.waitFor(() =>
-      expect(apiFetch.mock.calls.some(([p]) => /^\/assistant-pay\/statements\?assistantId=a1&month=/.test(String(p)))).toBe(true),
+      expect(mockApi.reads().some(({ path }) => STATEMENTS_OF_A1.test(path))).toBe(true),
     );
   });
 

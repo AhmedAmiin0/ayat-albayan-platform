@@ -1,6 +1,6 @@
 import { RIYADH_TZ } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
@@ -12,7 +12,6 @@ import {
   ltr,
   Screen,
   ScreenHeader,
-  ErrorLine,
 } from '@ab/mobile-kit';
 import { studentProfileQuery } from '@/students';
 import { localDate } from '@/today';
@@ -20,6 +19,7 @@ import { CustomAmountPill } from '@/payments';
 import { CustomPriceField } from '@/subscribe/custom-price/CustomPriceField';
 import { useCustomPrice } from '@/subscribe/custom-price/use-custom-price';
 import { NoCommissionNote } from '@/subscribe/NoCommissionNote';
+import { OpenPackageError } from '@/subscribe/OpenPackageError';
 import { PricingInputs } from '@/subscribe/PricingInputs';
 import { formFrom, type FormPrefill } from '@/subscribe/form-prefill';
 import { pricingOf, startDays, subscribeErrorText } from '@/subscribe/subscribe-form';
@@ -31,6 +31,8 @@ import type { StudentProfileView, StudentRef } from '@ab/shared';
 type Params = FormPrefill & { studentId?: string; startsOn?: string; renew?: string };
 
 const back = () => backWithin('/inbox');
+/** The academy's packages list: the open package is there to pay or cancel. */
+const openPackages = () => router.push('/more/money/subscriptions');
 
 /** GET /students/:id (the student screen's key): name, code, zone and the siblings to pick from. */
 function useProfile(id: string) {
@@ -97,7 +99,9 @@ export function SubscribeScreen() {
           now={now}
         />
         {used.field}
-        {save.isError ? <ErrorLine message={subscribeErrorText(save.error, 'save')} /> : null}
+        {save.isError ? (
+          <OpenPackageError error={save.error} text={subscribeErrorText(save.error, 'save')} onOpen={openPackages} />
+        ) : null}
         {save.isSuccess ? (
           <SavedPanel onBack={back} />
         ) : (

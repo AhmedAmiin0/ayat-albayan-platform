@@ -22,3 +22,9 @@ export const subscriptionQuoteSchema = z.object({
   pricing: subscriptionPricingSchema,
 });
 export type SubscriptionQuote = z.output<typeof subscriptionQuoteSchema>;
+
+/** The 409 of a create that finds the same package already open and unpaid (docs/65 DATA-5). */
+export const duplicateOpenPackageSchema = z.object({
+  code: z.literal('duplicate_open_package'),
+  id: z.uuid(),
+});
