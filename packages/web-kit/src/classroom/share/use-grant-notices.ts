@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { REQUEST_TEXT } from './request-text';
+import { applyFlip } from './grant-flip';
 import type { RequestKind, ShareInput, ShareState } from './share-messages';
 
 export interface GrantFlags {
@@ -30,14 +30,8 @@ export function useGrantNotices({ flags, mine, dispatch, setNotice }: Options): 
   const { screen, draw, open } = flags;
   useEffect(() => {
     const now: GrantFlags = { screen, draw, open };
-    for (const what of KINDS) {
-      const was = before.current[what];
-      if (now[what] && !was) {
-        if (what === 'screen' || asked.current[what] === 'pending') setNotice(REQUEST_TEXT[what].allowed);
-        dispatch({ kind: 'granted', what });
-      }
-      if (!now[what] && was && what !== 'open') setNotice(null);
-    }
+    const fx = { asked: asked.current, dispatch, setNotice };
+    for (const what of KINDS) applyFlip({ what, now: now[what], was: before.current[what] }, fx);
     before.current = now;
   }, [screen, draw, open, dispatch, setNotice]);
 }
