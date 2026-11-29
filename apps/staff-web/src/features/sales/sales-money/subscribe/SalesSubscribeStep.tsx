@@ -1,6 +1,6 @@
 import { chatBinding, type PaymentLinkView } from '@ab/shared';
 import { DISCOUNTS } from '@ab/money';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, FormAlert, SegmentedControl, t } from '@ab/web-kit';
 import {
@@ -12,11 +12,13 @@ import {
   usePricingBody,
 } from '@/features/finance/subscriptions';
 import { useStripeFeature } from '@/features/sales/payment-links';
-import { createSalesSubscription, refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
+import { refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
 import { ChildPicker } from './ChildPicker';
 import { linkStepErrorText } from '@/features/sales/sales-money/errors';
 import { OnlinePayFields } from '@/features/sales/sales-money/payment-link/OnlinePayFields';
 import { useLinkPay } from '@/features/sales/sales-money/payment-link/use-link-pay';
+import { PAY_METHODS } from './pay-methods';
+import { SalesCancelUnpaid } from './SalesCancelUnpaid';
 import { SalesQuotePreview } from './SalesQuotePreview';
 import { SalesSaveAlert } from './SalesSaveAlert';
 import { SalesStartField } from './SalesStartField';
@@ -24,13 +26,10 @@ import { SalesTeacherField, useTeacherPick } from './SalesTeacherField';
 import { startBody } from './start-body';
 import { useSalesCustomPrice } from './use-sales-quote';
 import type { PayMethod, SalesSubscribeStepProps } from './SalesSubscribeStep.types';
+import { useSalesSave } from './use-sales-save';
 import { useStudentPick } from './use-student-pick';
+import { useUnpaidCancel } from './use-unpaid-cancel';
 import { useSubscribeStart } from './use-subscribe-start';
-
-const METHODS: { value: PayMethod; label: string }[] = [
-  { value: 'bank', label: t.enums.paymentMethod.bank },
-  { value: 'online', label: t.salesMoney.payOnline },
-];
 
 /** One clientRequestId per open form: a retry or second tap gets the first package (R-ASST-01). */
 export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
@@ -54,17 +53,19 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const bind = chatBinding(students, { studentId, phone });
   const price = useSalesCustomPrice({ studentId: online ? '' : studentId, pricing, bind });
   const lessonsTotal = pricingLessons(pricing);
-  const { canSet, today, shown: startShown, usedMax, patch, error, setError } =
-    useSubscribeStart(lessonsTotal);
+  const {
+    canSet,
+    today,
+    shown: startShown,
+    usedMax,
+    patch,
+    error,
+    setError,
+  } = useSubscribeStart(lessonsTotal);
   const clientRequestId = useFormRequestId();
-
-  const save = useMutation({
-    mutationFn: createSalesSubscription,
-    onSuccess: async (sub) => {
-      await refreshAfterSalesWrite(queryClient);
-      onSaved(sub);
-    },
-  });
+  const startFrom = (from: string) => patch({ startsOn: from, alreadyStarted: from < today });
+  const save = useSalesSave(onSaved);
+  const unpaid = useUnpaidCancel(save.reset);
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
     if (!studentId || save.isPending) return;
@@ -79,61 +80,75 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   };
   const bankLabel = save.isPending ? t.salesMoney.saving : t.salesMoney.saveSubscription;
   const onlineLabel = pay.create.isPending ? t.paymentLinks.creating : t.paymentLinks.create;
-
   return (
-    <Dialog
-      title={renew ? t.students.renew : t.salesMoney.newSubscription}
-      onClose={onClose}
-      actions={
-        <>
-          <Button type="button" variant="ghost" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
-          <Button type="submit" form={formId} disabled={!studentId || (online ? !pay.ready : save.isPending)}>
-            {online ? onlineLabel : bankLabel}
-          </Button>
-        </>
-      }
-    >
-      <form id={formId} className="grid gap-5" onSubmit={submit} noValidate>
-        <ChildPicker students={choices} value={studentId} onChange={pick} />
-        <PricingFields
-          form={form}
-          discounts={DISCOUNTS}
-          set={(patch) => setForm((f) => ({ ...f, ...patch }))}
-          discountExtra={<CustomAmountToggle {...(online ? pay.toggle : price.toggle)} />}
-        />
-        {canOnline && (
-          <SegmentedControl
-            label={t.payments.method}
-            options={METHODS}
-            value={method}
-            onChange={setMethod}
+    <>
+      <Dialog
+        title={renew ? t.students.renew : t.salesMoney.newSubscription}
+        onClose={onClose}
+        actions={
+          <>
+            <Button type="button" variant="ghost" onClick={onClose}>
+              {t.common.cancel}
+            </Button>
+            <Button
+              type="submit"
+              form={formId}
+              disabled={!studentId || (online ? !pay.ready : save.isPending)}
+            >
+              {online ? onlineLabel : bankLabel}
+            </Button>
+          </>
+        }
+      >
+        <form id={formId} className="grid gap-5" onSubmit={submit} noValidate>
+          <ChildPicker students={choices} value={studentId} onChange={pick} />
+          <PricingFields
+            form={form}
+            discounts={DISCOUNTS}
+            set={(patch) => setForm((f) => ({ ...f, ...patch }))}
+            discountExtra={<CustomAmountToggle {...(online ? pay.toggle : price.toggle)} />}
           />
-        )}
-        {studentId &&
-          (online ? (
-            <OnlinePayFields pay={pay} />
-          ) : (
-            <SalesQuotePreview studentId={studentId} pricing={pricing} bind={bind} />
-          ))}
-        <CustomPriceField price={price} />
-        {studentId && <SalesTeacherField value={teacher.teacherId} onChange={teacher.setTeacher} />}
-        <SalesStartField
-          canSet={canSet}
-          today={today}
-          value={startShown}
-          usedMax={usedMax}
-          onChange={patch}
-          error={error}
-        />
-        {!online && save.isError && (
-          <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} />
-        )}
-        {online && pay.create.isError && (
-          <FormAlert>{linkStepErrorText(pay.create.error)}</FormAlert>
-        )}
-      </form>
-    </Dialog>
+          {canOnline && (
+            <SegmentedControl
+              label={t.payments.method}
+              options={PAY_METHODS}
+              value={method}
+              onChange={setMethod}
+            />
+          )}
+          {studentId &&
+            (online ? (
+              <OnlinePayFields pay={pay} />
+            ) : (
+              <SalesQuotePreview studentId={studentId} pricing={pricing} bind={bind} />
+            ))}
+          <CustomPriceField price={price} />
+          {studentId && (
+            <SalesTeacherField value={teacher.teacherId} onChange={teacher.setTeacher} />
+          )}
+          <SalesStartField
+            canSet={canSet}
+            today={today}
+            value={startShown}
+            usedMax={usedMax}
+            onChange={patch}
+            error={error}
+          />
+          {!online && save.isError && (
+            <SalesSaveAlert
+              error={save.error}
+              students={students}
+              onSaved={onSaved}
+              onStartFrom={canSet ? startFrom : undefined}
+              onCancelUnpaid={unpaid.ask}
+            />
+          )}
+          {online && pay.create.isError && (
+            <FormAlert>{linkStepErrorText(pay.create.error)}</FormAlert>
+          )}
+        </form>
+      </Dialog>
+      <SalesCancelUnpaid unpaid={unpaid} label={child?.name ?? ''} />
+    </>
   );
 }
