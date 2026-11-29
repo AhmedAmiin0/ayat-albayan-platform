@@ -8,7 +8,7 @@ import { z } from 'zod';
 export function parseOrThrow<S extends z.ZodType>(schema: S, value: unknown): z.output<S> {
   const result = schema.safeParse(value);
   if (result.success) return result.data;
-  const issues = result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
+  const issues = result.error.issues.map((i) => ({ path: i.path.join('.'), code: i.code, message: i.message }));
   throw new BadRequestException({ message: 'validation_failed', issues });
 }
 
