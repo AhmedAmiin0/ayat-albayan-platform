@@ -5,7 +5,7 @@ import { ASSISTANT, STATEMENT } from '@/features/people/assistants/fixtures';
 import { StatementsPanel } from '@/features/people/assistants/statements/StatementsPanel';
 
 const ALL = { write: true, approve: true };
-const B = { ...ASSISTANT, id: 'a2', name: 'سارة' };
+const B = { ...ASSISTANT, id: 'a2', name: 'Assistant B' };
 
 export function renderPanel(api: MockCall, rows = [STATEMENT], can = ALL) {
   api.onRead(() => rows);

@@ -2,21 +2,11 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { findRow, hasRow, renderValues } from './values-test-utils';
-import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-const mockApi = mockCall();
-mockApi.onRead(byPath((path: string) => apiFetch(path)));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
-  ...(await orig<object>()),
-  call: (request: unknown) => mockApi.call(request),
-}));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({
-  usePermissions: () => ({ permissions: [], can: () => true }),
-}));
-vi.mock('@tanstack/react-router', async () => ({
-  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
-}));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend: vi.fn() }));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
 
 const v = t.settingsValues;
 const table = () => screen.getByRole('table');
@@ -30,9 +20,7 @@ describe('«القيم» — one group per view', () => {
     await waitFor(() => expect(table().getAttribute('aria-busy')).toBeNull());
     const caption = table().querySelector('caption');
     expect(caption?.textContent).toContain(t.settings.sections.schedule);
-    expect(screen.getAllByRole('columnheader').map((c) => c.textContent)).toEqual(
-      Object.values(v.cols),
-    );
+    expect(screen.getAllByRole('columnheader').map((c) => c.textContent)).toEqual(Object.values(v.cols));
     expect(await findRow(t.settings.bookingHorizonWeeks)).toBeTruthy();
     expect(hasRow(t.settings.reportingCurrency)).toBe(false);
   });
@@ -40,12 +28,11 @@ describe('«القيم» — one group per view', () => {
   it('the group list switches the view and puts the group in the search', async () => {
     const { searches } = renderValues(apiFetch);
     const nav = await screen.findByRole('navigation', { name: v.groupsNav });
-    fireEvent.click(
-      within(nav).getByRole('button', { name: new RegExp(t.settings.sections.accounts) }),
-    );
+    fireEvent.click(within(nav).getByRole('tab', { name: new RegExp(t.settings.sections.accounts) }));
     expect(searches.at(-1)).toEqual({ group: 'accounts' });
     expect(await findRow(t.settings.reportingCurrency)).toBeTruthy();
-    expect(within(nav).getByText(v.ownedHeading)).toBeTruthy();
+    const owned = within(nav).getAllByRole('tab').filter((tab) => tab.hasAttribute('aria-label'));
+    expect(owned).toHaveLength(3);
   });
 
   it('search lists «الكل» with the group name under each label; «امسح البحث» returns to the group', async () => {
@@ -67,16 +54,9 @@ describe('«القيم» — one group per view', () => {
   });
 
   it('the filter «المعدَّلة فقط» lists the changed values from every group', async () => {
-    renderValues(apiFetch, {
-      search: { filter: 'modified' },
-      settings: { fx_fresh_hours: 6, upload_max_mb: 3 },
-    });
+    renderValues(apiFetch, { search: { filter: 'modified' }, settings: { fx_fresh_hours: 6, upload_max_mb: 3 } });
     await waitFor(() => expect(within(table()).getAllByRole('rowheader')).toHaveLength(2));
-    expect(
-      screen
-        .getByRole('button', { name: new RegExp(v.filterModified) })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(screen.getByRole('button', { name: new RegExp(v.filterModified) }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('loading: skeleton rows and aria-busy on the table (no role=status)', () => {
@@ -91,8 +71,6 @@ describe('«القيم» — one group per view', () => {
     expect(screen.queryByRole('table')).toBeNull();
     const before = apiFetch.mock.calls.filter(([p]) => p === '/settings').length;
     fireEvent.click(screen.getByRole('button', { name: v.retry }));
-    await waitFor(() =>
-      expect(apiFetch.mock.calls.filter(([p]) => p === '/settings').length).toBeGreaterThan(before),
-    );
+    await waitFor(() => expect(apiFetch.mock.calls.filter(([p]) => p === '/settings').length).toBeGreaterThan(before));
   });
 });

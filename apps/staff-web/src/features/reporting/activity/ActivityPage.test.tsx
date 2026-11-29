@@ -111,6 +111,28 @@ describe('ActivityPage «سجل النشاط»', () => {
     });
   });
 
+  it('the duration shows only on a failed row, and the action has no raw key title', async () => {
+    renderPage([row({}), row({ id: 'r2', status: 500, duration_ms: 900 })]);
+    await screen.findAllByText(t.activity.actions.students.update);
+    const table = within(screen.getByRole('table'));
+    expect(table.getByText(t.activity.ms.replace('{n}', '900'))).toBeTruthy();
+    expect(table.queryByText(t.activity.ms.replace('{n}', '42'))).toBeNull();
+    expect(document.querySelector('[title="students.update"]')).toBeNull();
+  });
+
+  it('a failed load says so with a retry that loads again', async () => {
+    apiFetch.mockRejectedValueOnce(new Error('down'));
+    apiFetch.mockResolvedValue({ items: [row({})], total: 1, page: 1, pageSize: 25 });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ActivityPage search={EMPTY} onSearch={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: t.common.retry }));
+    expect(await screen.findByText(t.activity.actions.students.update)).toBeTruthy();
+  });
+
   it('shows the Arabic empty state when nothing is logged', async () => {
     renderPage([]);
     expect(await screen.findByRole('heading', { name: t.activity.empty })).toBeTruthy();

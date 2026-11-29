@@ -31,7 +31,9 @@ function SkeletonRows({ cols }: { cols: number }) {
 }
 
 /** Fixed widths so a row turning dirty never moves columns; phones give the value 45%. */
-const DESKTOP_COLS = ['', 'w-[30%]', 'w-[15%]', 'w-[15%]', 'w-[12%]'];
+const SIDE_COL = 'hidden @2xl/values:table-column';
+const DESKTOP_COLS = ['', 'w-[30%]', cn('w-[15%]', SIDE_COL), cn('w-[15%]', SIDE_COL), 'w-[12%]'];
+const SIDE_HEADS: ReadonlySet<string> = new Set([v.cols.default, v.cols.last]);
 const PHONE_COLS = ['', 'w-[45%]'];
 
 /** Table per docs/26b §2; phones keep the first two columns; skeleton rows while loading. */
@@ -40,8 +42,8 @@ export function ValuesTable({ caption, note, rows, env, loading }: ValuesTablePr
     ? [v.cols.name, v.cols.value]
     : [v.cols.name, v.cols.value, v.cols.default, v.cols.last, v.cols.action];
   return (
-    <div className="min-w-0 overflow-x-auto">
-      <table aria-busy={loading || undefined} className={cn('w-full table-fixed border-collapse text-start', !env.phone && 'min-w-[680px]')}>
+    <div className="@container/values min-w-0 overflow-x-auto">
+      <table aria-busy={loading || undefined} className="w-full table-fixed border-collapse text-start">
         <caption className="mb-2 text-start">
           <span className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-base font-bold text-ink">{caption}</span>
@@ -57,7 +59,14 @@ export function ValuesTable({ caption, note, rows, env, loading }: ValuesTablePr
         <thead>
           <tr className="border-b border-rule-strong">
             {cols.map((c) => (
-              <th key={c} scope="col" className="py-2 pe-4 text-start text-xs font-semibold text-ink-3">
+              <th
+                key={c}
+                scope="col"
+                className={cn(
+                  'py-2 pe-4 text-start text-xs font-semibold text-ink-3',
+                  SIDE_HEADS.has(c) && 'hidden @2xl/values:table-cell',
+                )}
+              >
                 {c}
               </th>
             ))}

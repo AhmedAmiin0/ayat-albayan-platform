@@ -61,3 +61,23 @@ describe('SettingsHub (/admin/settings, R-MSG-01, docs/26b §1)', () => {
     expect(screen.getByRole('table')).toBeTruthy();
   });
 });
+
+const arbitraryIn = (el: Element) => [...el.classList].filter((c) => c.includes('['));
+
+describe('SettingsHub uses type and size tokens only (UX-R2-93)', () => {
+  afterEach(() => apiFetch.mockReset());
+
+  it('the search block has no arbitrary width (the kit input inside is the kit’s own)', () => {
+    answerHub(apiFetch, {});
+    renderHub(<SettingsHub />);
+    expect(arbitraryIn(screen.getByRole('search'))).toEqual([]);
+  });
+
+  it('each destination’s description uses the type scale', () => {
+    answerHub(apiFetch, {});
+    renderHub(<SettingsHub />);
+    const desc = screen.getByText(t.settingsHub.desc.values);
+    expect(arbitraryIn(desc)).toEqual([]);
+    expect(desc.className).toContain('text-xs');
+  });
+});
