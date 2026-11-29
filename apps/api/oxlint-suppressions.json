@@ -1268,41 +1268,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/core/booking.parties.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/core/booking.payload.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/course-change/course-change.writer.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/sales/booking/sales-booking.scope.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/sales/course/sales-course.service.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/trial-date/trial-date.service.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/trial-date/trial-date.target.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/classroom.public.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
@@ -1313,16 +1278,6 @@
       "count": 2
     }
   },
-  "src/modules/teaching/classroom/meetings/invites/meeting-invite.sender.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/moderation/moderation.repo.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/student-link/student-link.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
@@ -1331,16 +1286,6 @@
   "src/modules/teaching/feedback/public/feedback.public.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
-    }
-  },
-  "src/modules/teaching/scheduling/occurrences/lesson-writer.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/scheduling/rpc.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
     }
   }
 }
