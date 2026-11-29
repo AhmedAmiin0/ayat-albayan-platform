@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { AdminNav } from '@/components/shell/nav/AdminNav';
 import { MenuBar } from './MenuBar';
+import { mockCall } from '@ab/testing/mock-call';
 
 const path = vi.hoisted(() => ({ current: '/admin/students' }));
 vi.mock('@tanstack/react-router', async () => ({
@@ -13,8 +14,12 @@ vi.mock('@tanstack/react-router', async () => ({
   useNavigate: () => vi.fn(),
 }));
 
-const apiFetch = vi.hoisted(() => vi.fn(() => Promise.reject(new Error('offline'))));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(() => Promise.reject(new Error('offline')));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const nav = (
   <nav aria-label={t.nav.label}>
@@ -32,7 +37,9 @@ describe('MenuBar — the compact bar under 900px', () => {
   it('one bar: the mark (home link), the page title (no second heading) and «القائمة»', () => {
     bar();
     expect(screen.getByRole('link', { name: t.app.name }).getAttribute('href')).toBe('/admin');
-    expect(document.querySelector('[data-bar-title]')?.getAttribute('data-bar-title')).toBe(t.nav.students);
+    expect(document.querySelector('[data-bar-title]')?.getAttribute('data-bar-title')).toBe(
+      t.nav.students,
+    );
     expect(screen.queryByRole('heading')).toBeNull();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.getByRole('button', { name: t.nav.menu }).className).toContain('min-h-11');
@@ -45,7 +52,11 @@ describe('MenuBar — the compact bar under 900px', () => {
     expect(within(sheet).getByRole('navigation', { name: t.nav.label })).toBeTruthy();
     expect(within(sheet).getByRole('button', { name: t.auth.logout })).toBeTruthy();
     expect(within(sheet).getByText('admin@example.com')).toBeTruthy();
-    expect(within(sheet).getByRole('link', { name: new RegExp(t.account.nav) }).getAttribute('href')).toBe('/account');
+    expect(
+      within(sheet)
+        .getByRole('link', { name: new RegExp(t.account.nav) })
+        .getAttribute('href'),
+    ).toBe('/account');
   });
 
   it('a link in the sheet closes it', () => {
@@ -58,12 +69,22 @@ describe('MenuBar — the compact bar under 900px', () => {
   it('the sheet renders the same permission-filtered nav as the sidebar (dynamic roles)', () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <MenuBar home="/admin" title={t.payments.title} nav={<AdminNav can={(p) => p === 'payments.read'} />} />
+        <MenuBar
+          home="/admin"
+          title={t.payments.title}
+          nav={<AdminNav can={(p) => p === 'payments.read'} />}
+        />
       </QueryClientProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: t.nav.menu }));
-    const nav = within(screen.getByRole('dialog', { name: t.nav.menu })).getByRole('navigation', { name: t.nav.label });
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual([t.payments.title]);
+    const nav = within(screen.getByRole('dialog', { name: t.nav.menu })).getByRole('navigation', {
+      name: t.nav.label,
+    });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual([t.payments.title]);
   });
 
   it('puts the compact theme switch in a row at the top, before the nav', () => {

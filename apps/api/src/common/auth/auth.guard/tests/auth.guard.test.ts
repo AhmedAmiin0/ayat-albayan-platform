@@ -5,11 +5,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { featureRoot } from '@/common/infra/test-root';
 import { StudentsModule } from '@/modules/people/students';
 import { HealthModule } from '@/modules/platform/health';
-import { PERMISSION_RESOLVER, TOKEN_VERIFIER, type TokenVerifier } from './auth.guard';
-import { Permissions } from './decorators';
-import { MeZoneRepo } from './me-zone.repo';
-import { systemResolver, type PermissionResolver } from './permissions';
-import type { AuthUser } from './verify-token';
+import { PERMISSION_RESOLVER, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard/auth.guard';
+import { Permissions } from '@/common/auth/decorators';
+import { MeZoneRepo } from '@/common/auth/me-zone.repo';
+import { systemResolver, type PermissionResolver } from '@/common/auth/permissions';
+import type { AuthUser } from '@/common/auth/verify-token';
 
 @Controller('payments-probe')
 @Permissions('payments.read')

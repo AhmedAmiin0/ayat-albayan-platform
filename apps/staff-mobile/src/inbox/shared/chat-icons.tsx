@@ -1,3 +1,4 @@
+import { I18nManager, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { type ChatIconProps as IconProps, hiddenIcon as hidden, IconLine as Line } from '@ab/mobile-kit';
 
@@ -58,3 +59,18 @@ export function CheckPersonIcon({ color, size = 22 }: IconProps) {
     </Svg>
   );
 }
+export const ForwardIcon = (p: IconProps) => (
+  <View style={{ transform: [{ scaleX: I18nManager.isRTL ? -1 : 1 }] }}>
+    <Line {...p} d="M14 7l6 5-6 5M20 12H10a6 6 0 0 0-6 6" />
+  </View>
+);
+export const DownloadIcon = (p: IconProps) => <Line {...p} d="M12 4v11M7 10l5 5 5-5M5 20h14" />;
+export const StarIcon = (p: IconProps) => (
+  <Line {...p} d="m12 4 2.5 5.1 5.5.8-4 3.9.9 5.5L12 16.7l-4.9 2.6.9-5.5-4-3.9 5.5-.8L12 4Z" />
+);
+export const ShowIcon = (p: IconProps) => (
+  <Line
+    {...p}
+    d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
+  />
+);

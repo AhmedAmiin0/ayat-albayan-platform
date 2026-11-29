@@ -47,6 +47,13 @@ export { type StepDirection, type StepMotion, useStepMotion } from './motion/use
 export { LazyList, type LazyListProps } from './lists/LazyList';
 export { useInsetRows } from './lists/use-inset-rows';
 export { ExpoHost, type ExpoHostProps, NativeSlot } from './surface/ExpoHost';
+export {
+  HoldMenu,
+  HoldMenuItem,
+  type HoldMenuItemProps,
+  type HoldMenuProps,
+  type HoldSide,
+} from './surface/HoldMenu';
 export { InsetCell, InsetGroup, InsetSeparator, useInset } from './surface/Inset';
 export { Section } from './surface/Section';
 export { hairline, raisedCard } from './surface/surface';

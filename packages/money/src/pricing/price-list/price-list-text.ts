@@ -1,4 +1,5 @@
-import { durationWords, formatAmount, packageLine, packageWords } from '../offer-text';
+import { amountWithSign } from '../money-text';
+import { durationWords, namesItsSessions, packageLine, packageWords } from '../offer-text';
 import type { Quote } from '../quote';
 import type { PriceList, PriceListGroup } from './price-list.schemas';
 import type { PriceListLabels } from './price-list.types';
@@ -14,8 +15,9 @@ function headLines(list: PriceList, t: PriceListLabels): string[] {
 }
 
 function packageBullet(q: Quote, t: PriceListLabels, money: Money): string {
-  const { name, sessions } = packageWords(q, t);
-  return `• ${name} (${sessions}): ${money(q.afterDiscount)}`;
+  const words = packageWords(q, t);
+  const label = namesItsSessions(words) ? words.name : `${words.name} (${words.sessions})`;
+  return `• ${label}: ${money(q.afterDiscount)}`;
 }
 
 function groupLines(group: PriceListGroup, t: PriceListLabels, money: Money): string[] {
@@ -28,7 +30,7 @@ function groupLines(group: PriceListGroup, t: PriceListLabels, money: Money): st
  * so the discount is named once in the header instead of on every line.
  */
 export function priceListText(list: PriceList, t: PriceListLabels): string {
-  const money: Money = (amount) => `${formatAmount(amount)} ${t.currencies[list.currency]}`;
+  const money: Money = (amount) => amountWithSign(amount, t.currencies[list.currency]);
   const weekly = `${packageLine(list.weekly, t)}: ${money(list.weekly.afterDiscount)}`;
   const groups = list.groups.map((group) => groupLines(group, t, money));
   const blocks = [headLines(list, t), ...groups, [weekly], [t.trialNote]];

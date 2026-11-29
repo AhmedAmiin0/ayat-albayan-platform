@@ -40,7 +40,7 @@ test.describe('price offer actions (docs/08 §3)', () => {
     const clip = String(await page.evaluate('navigator.clipboard.readText()'));
     expect(clip).toBe(EXPECTED);
     expect(clip).toContain(ar.pricing.packages.standard.name);
-    expect(clip).toContain(`18 ${ar.pricing.currencies.KWD}`);
+    expect(clip).toContain(`18\u00A0${ar.pricing.currencies.KWD}`);
 
     const link = page.getByRole('link', { name: ar.pricing.sendWhatsapp });
     const href = await link.getAttribute('href');

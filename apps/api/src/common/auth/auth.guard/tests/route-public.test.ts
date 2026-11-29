@@ -8,8 +8,8 @@ import { z } from 'zod';
 import { featureRoot } from '@/common/infra/test-root';
 import { Route } from '@/common/http/route';
 import { HealthModule } from '@/modules/platform/health';
-import { PERMISSION_RESOLVER, TOKEN_VERIFIER, type TokenVerifier } from './auth.guard';
-import type { PermissionResolver } from './permissions';
+import { PERMISSION_RESOLVER, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard/auth.guard';
+import type { PermissionResolver } from '@/common/auth/permissions';
 
 const response = z.object({ ok: z.string() });
 const routes = {
