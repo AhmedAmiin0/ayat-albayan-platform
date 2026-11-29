@@ -429,9 +429,6 @@
   "src/classroom/sessions/AdminSessionsScreen/AdminSessionsScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
-    },
-    "ab/no-if-chains": {
-      "count": 1
     }
   },
   "src/classroom/sessions/sessions.ts": {
@@ -1509,11 +1506,6 @@
   },
   "src/meetings/manage/use-meeting-manage.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/meetings/screens/MeetingsScreen/MeetingsScreen.tsx": {
-    "ab/no-if-chains": {
       "count": 1
     }
   },
