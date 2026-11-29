@@ -1,11 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderRouter } from 'expo-router/testing-library';
-import type { AccessToken as Token, ReadWithin as Within } from '@ab/mobile-kit/testing';
 import { queryClient, pathKey } from '@ab/mobile-kit';
-import type { ZodType } from 'zod';
 import type { NavState } from '@/core/nav/chat-groups';
 import { currentBackend, type FakeBackend, setBackend } from './fake-backend';
-import type * as Backend from './fake-backend';
 import { resetNative } from './native-mocks';
 import { routes } from './app-routes';
 import { fullAccessMe } from './staff-me';
@@ -22,20 +19,6 @@ jest.mock('expo-notifications', () => jest.requireActual('./native-mocks').notif
 jest.mock('expo-image-picker', () => jest.requireActual('./native-mocks').imagePickerMock());
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  // The real read deadline and token read around the fake answer (stuck reads).
-  apiFetch: (url: string, init: RequestInit & { schema?: ZodType } = {}) => {
-    const token = jest.requireActual<typeof Token>('@ab/mobile-kit/lib/http/access-token');
-    const within = jest.requireActual<typeof Within>('@ab/mobile-kit/lib/http/read-within');
-    const backend = () => jest.requireActual<typeof Backend>('./fake-backend');
-    const { schema, ...rest } = init;
-    const read = async () => {
-      await token.accessToken();
-      return backend().currentBackend().fetch(url, schema);
-    };
-    return within.withReadDeadline(read, rest);
-  },
-  apiSend: (method: string, url: string, options?: unknown) =>
-    jest.requireActual('./fake-backend').currentBackend().send(method, url, options),
   call: (request: unknown) => jest.requireActual('./fake-call').fakeCall(request),
 }));
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({

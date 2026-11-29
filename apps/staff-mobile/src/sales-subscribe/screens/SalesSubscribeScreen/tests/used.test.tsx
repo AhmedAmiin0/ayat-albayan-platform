@@ -15,8 +15,6 @@ mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
   call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
