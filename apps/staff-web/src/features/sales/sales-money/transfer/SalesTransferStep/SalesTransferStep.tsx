@@ -1,16 +1,14 @@
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
-import { cancelOffered, parseAmount } from '@ab/money';
+import { parseAmount } from '@ab/money';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, FormAlert, t, useUploadMaxBytes } from '@ab/web-kit';
-import { CancelPackageDialog, todayIn } from '@/features/finance/subscriptions';
+import { todayIn } from '@/features/finance/subscriptions';
 import { currencySymbol, packageName, studentLabel } from '@/features/finance/subscriptions';
 import { ShortfallNote } from '@/features/finance/payments';
-import {
-  cancelSalesSubscription,
-  SALES_MONEY_KEY,
-  type Bind,
-} from '@/features/sales/sales-money/api';
+import type { Bind } from '@/features/sales/sales-money/api';
+import type { PackageLinkChat } from '@/features/sales/sales-money/payment-link/PackageLinkAction';
 import { salesErrorText } from '@/features/sales/sales-money/errors';
+import { PackageActions } from '@/features/sales/sales-money/transfer/PackageActions';
 import { PackagePicker } from '@/features/sales/sales-money/transfer/PackagePicker';
 import { ReceiptChooser } from '@/features/sales/sales-money/transfer/ReceiptChooser';
 import { attachmentsFor, type ReceiptChoice } from '@/features/sales/sales-money/transfer/receipt';
@@ -31,6 +29,8 @@ type Props = {
   onBookCourse?: (() => void) | undefined;
   /** The chat's phone for a child not hers (sales.renew_any): transfer only, never cancel. */
   bindOf?: ((studentId: string) => Bind) | undefined;
+  /** Where a card link for the package can be sent from. */
+  chat?: PackageLinkChat | undefined;
 };
 
 const formFor = (s: SalesMoneySubscriptionView | undefined, day: string): TransferForm => ({
@@ -47,6 +47,7 @@ export function SalesTransferStep({
   onSaved,
   onBookCourse,
   bindOf,
+  chat,
 }: Props) {
   const formId = useId();
   const maxBytes = useUploadMaxBytes();
@@ -60,7 +61,6 @@ export function SalesTransferStep({
   const [form, setForm] = useState<TransferForm>(() => formFor(sub, today));
   const [chosen, setChosen] = useState<ReceiptChoice[]>([]);
   const [amountError, setAmountError] = useState<string | null>(null);
-  const [cancelling, setCancelling] = useState(false);
   const bind = sub && bindOf ? bindOf(sub.student.id) : {};
   const save = useSalesPayment(onSaved, bind);
   const attachments = sub ? attachmentsFor(chosen, sub.id) : [];
@@ -106,17 +106,7 @@ export function SalesTransferStep({
                 {t.salesMoney.packageFor.replace('{student}', studentLabel(sub.student))} ·{' '}
                 {packageName(sub)} · {dueLine(sub)}
               </p>
-              {cancelOffered(sub) && !bind.phone && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="justify-self-start"
-                  onClick={() => setCancelling(true)}
-                >
-                  {t.subscriptions.cancel.action}
-                </Button>
-              )}
+              <PackageActions sub={sub} own={!bind.phone} chat={chat} onCancelled={onClose} />
               {onBookCourse && (
                 <Button
                   type="button"
@@ -151,16 +141,6 @@ export function SalesTransferStep({
           {save.isError && <FormAlert>{salesErrorText(save.error)}</FormAlert>}
         </form>
       </Dialog>
-      {cancelling && sub && (
-        <CancelPackageDialog
-          subscriptionId={sub.id}
-          label={`${packageName(sub)} · ${studentLabel(sub.student)}`}
-          cancel={(body) => cancelSalesSubscription(sub.id, body)}
-          staleKey={SALES_MONEY_KEY}
-          onClose={() => setCancelling(false)}
-          onDone={onClose}
-        />
-      )}
     </>
   );
 }

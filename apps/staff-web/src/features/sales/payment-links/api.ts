@@ -1,4 +1,9 @@
-import { payPageRoutes, type PaymentLinkCreate, type PublicPaymentLink } from '@ab/shared';
+import {
+  payPageRoutes,
+  type PaymentLinkCreate,
+  type PaymentLinkForPackage,
+  type PublicPaymentLink,
+} from '@ab/shared';
 import { paymentLinkCalls, stripeFeatureCall } from '@ab/client-core';
 import type { SubscriptionPricing } from '@ab/money';
 import { routePath } from '@ab/core';
@@ -32,6 +37,9 @@ export const quotePaymentLink = (body: { studentId: string; pricing: Subscriptio
 
 export const createPaymentLink = (body: PaymentLinkCreate) => links.create(body);
 
+/** The card link of one existing unpaid package; no new package is made. */
+export const createPackageLink = (body: PaymentLinkForPackage) => links.forPackage(body);
+
 export const cancelPaymentLink = (id: string) => links.cancel(id);
 
 /** GET /pay/:token (public, no login) as JSON: without the Accept header the API answers its own HTML page. */
@@ -47,4 +55,5 @@ export const publicLinkQuery = (token: string) =>
   });
 
 /** Pay now is a browser navigation (303 to Stripe Checkout or back), never a fetch. */
-export const checkoutUrl = (token: string): string => `${env.apiUrl}/pay/${encodeURIComponent(token)}/checkout`;
+export const checkoutUrl = (token: string): string =>
+  `${env.apiUrl}/pay/${encodeURIComponent(token)}/checkout`;
