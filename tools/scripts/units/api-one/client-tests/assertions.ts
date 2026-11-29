@@ -8,14 +8,14 @@ const isBody = (arg: ts.Expression | undefined): arg is ts.Expression =>
   arg !== undefined && arg.getText() !== 'undefined';
 
 /** The fields each pair function's arguments name, in its own argument order. */
-const KEYS: Record<string, readonly string[]> = {
-  apiFetch: ['path'],
-  apiSend: ['method', 'path', 'body'],
-};
+const KEYS = new Map<string, readonly string[]>([
+  ['apiFetch', ['path']],
+  ['apiSend', ['method', 'path', 'body']],
+]);
 
 /** A pair assertion's arguments as the one request it matches; an undefined body is left out. */
 function matchText(name: string, args: readonly ts.Expression[]): string {
-  const keys = KEYS[name] ?? [];
+  const keys = KEYS.get(name) ?? [];
   const fields = args.flatMap((arg, i) => {
     const key = keys[i] ?? '';
     return key === 'body' && !isBody(arg) ? [] : [field(key, arg)];

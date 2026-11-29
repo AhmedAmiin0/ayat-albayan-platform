@@ -1,7 +1,10 @@
 import ts from 'typescript';
 import { narrow } from '../ast.ts';
 
-const ARGS: Record<string, readonly number[]> = { apiFetch: [1], apiSend: [2, 3] };
+const ARGS = new Map<string, readonly number[]>([
+  ['apiFetch', [1]],
+  ['apiSend', [2, 3]],
+]);
 
 const member = (node: ts.Node, name: string): ts.PropertyAccessExpression | undefined => {
   const access = narrow(node.parent, ts.isPropertyAccessExpression);
@@ -26,7 +29,7 @@ const argLists = (list: ts.ArrayLiteralExpression): ts.ArrayLiteralExpression[] 
 const counted =
   (name: string) =>
   (list: ts.ArrayLiteralExpression): boolean =>
-    ARGS[name]?.includes(list.elements.length) ?? false;
+    ARGS.get(name)?.includes(list.elements.length) ?? false;
 
 /** Every element an argument list; an empty list (no call of one kind) has no one-mock match. */
 const allCounted = (name: string, lists: ts.ArrayLiteralExpression[], total: number): boolean =>

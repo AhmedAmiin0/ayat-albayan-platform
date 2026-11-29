@@ -11,7 +11,7 @@ const shorthandNames = (o: ts.ObjectLiteralExpression): string[] =>
 function targetOf(o: ts.ObjectLiteralExpression, imported: ReadonlyMap<string, string>) {
   const names = shorthandNames(o);
   const own = names.length === o.properties.length && names.every((n) => imported.has(n));
-  const targets = new Set(names.map((n) => PAIR_TARGET[n]));
+  const targets = new Set(names.map((n) => PAIR_TARGET.get(n)));
   return own && names.length > 0 && targets.size === 1 ? [...targets][0] : undefined;
 }
 

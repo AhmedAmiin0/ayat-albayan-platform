@@ -5,7 +5,10 @@ import type { Use } from './client-tests.types.ts';
 
 const PAIR = ['apiFetch', 'apiSend'];
 const ASSERTS = new Set(['toHaveBeenCalledWith', 'toHaveBeenLastCalledWith']);
-const ARGS: Record<string, readonly number[]> = { apiFetch: [1], apiSend: [2, 3] };
+const ARGS = new Map<string, readonly number[]>([
+  ['apiFetch', [1]],
+  ['apiSend', [2, 3]],
+]);
 
 const isBareFn = (e: ts.Expression): boolean => ts.isCallExpression(e) && e.getText() === 'vi.fn()';
 
@@ -60,7 +63,7 @@ const matcherOf = (id: ts.Identifier): ts.Node | undefined => {
 };
 
 const takesArgs = (name: string, call: ts.CallExpression): boolean =>
-  ARGS[name]?.includes(call.arguments.length) ?? false;
+  ARGS.get(name)?.includes(call.arguments.length) ?? false;
 
 function assertCall(id: ts.Identifier): ts.CallExpression | undefined {
   const outer = narrow(matcherOf(id), ts.isCallExpression);
