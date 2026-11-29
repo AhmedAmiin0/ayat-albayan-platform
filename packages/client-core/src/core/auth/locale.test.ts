@@ -1,11 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { meLocaleOf, meLocaleSend } from './locale';
-import { callWith } from '../http';
-
-const client = (answer: unknown) => ({
-  apiFetch: vi.fn(),
-  apiSend: vi.fn().mockResolvedValue(answer),
-});
+import { answeringCall } from '../http/testing/answering-call';
 
 describe('meLocaleOf', () => {
   it('reads the language of /auth/me or /portal/me', () => {
@@ -26,12 +21,12 @@ describe('meLocaleOf', () => {
 
 describe('meLocaleSend', () => {
   it('PATCHes /me/locale with the language and answers the stored one', async () => {
-    const c = client({ locale: 'en' });
-    await expect(meLocaleSend(callWith(c))('en')).resolves.toBe('en');
-    expect(c.apiSend).toHaveBeenCalledWith('PATCH', '/me/locale', { locale: 'en' });
+    const api = answeringCall({ locale: 'en' });
+    await expect(meLocaleSend(api.call)('en')).resolves.toBe('en');
+    expect(api.writes()).toEqual([{ method: 'PATCH', path: '/me/locale', body: { locale: 'en' } }]);
   });
 
   it('refuses an answer that is not a language', async () => {
-    await expect(meLocaleSend(callWith(client({ ok: true })))('ar')).rejects.toThrow();
+    await expect(meLocaleSend(answeringCall({ ok: true }).call)('ar')).rejects.toThrow();
   });
 });
