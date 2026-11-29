@@ -611,11 +611,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/reminders/plan/reminders.room.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
   "src/modules/people/guardians/guardian-phones.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
