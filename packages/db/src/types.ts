@@ -3461,6 +3461,8 @@ export type Database = {
           kind: string;
           lessons: number;
           package: Database['public']['Enums']['package_size'] | null;
+          original_amount: number | null;
+          original_currency: string | null;
           paid_at: string | null;
           paid_payment_id: string | null;
           processing: boolean;
@@ -3485,6 +3487,8 @@ export type Database = {
           kind: string;
           lessons: number;
           package?: Database['public']['Enums']['package_size'] | null;
+          original_amount?: number | null;
+          original_currency?: string | null;
           paid_at?: string | null;
           paid_payment_id?: string | null;
           processing?: boolean;
@@ -3509,6 +3513,8 @@ export type Database = {
           kind?: string;
           lessons?: number;
           package?: Database['public']['Enums']['package_size'] | null;
+          original_amount?: number | null;
+          original_currency?: string | null;
           paid_at?: string | null;
           paid_payment_id?: string | null;
           processing?: boolean;

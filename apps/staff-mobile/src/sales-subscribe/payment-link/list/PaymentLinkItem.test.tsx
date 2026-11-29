@@ -13,3 +13,9 @@ test('docs/07 «الأزرار»: «إلغاء الرابط» on an open link is
     borderColor: palette.light.bad,
   });
 });
+
+test('a converted link row shows the quoted amount beside the charge', async () => {
+  const link = paymentLink({ amount: 107, original: { amount: 11, currency: 'OMR' } });
+  await renderWithQuery(<PaymentLinkItem link={link} now={new Date('2026-10-28T10:00:00Z')} />);
+  expect(screen.getByText(/11.*ر\.ع = .*107.*ر\.س/)).toBeTruthy();
+});

@@ -8,7 +8,7 @@ import type { Glyph, Tone } from '@ab/money';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
 import { StatusChip, Button, t } from '@ab/web-kit';
-import { Amount } from '@/features/finance/subscriptions';
+import { AmountCell } from '@/features/sales/sales/money/links/AmountCell';
 import { formatDate } from '@/features/sales/leads';
 import { fillText } from '@/features/sales/payment-links';
 import { StudentCell } from '@/features/sales/sales/money/StudentCell';
@@ -48,7 +48,7 @@ export const linkColumns = ({ now, onCancel }: Opts) =>
     }),
     col.accessor('amount', {
       header: () => t.assistantPortal.payments.amount,
-      cell: (c) => <Amount amount={c.getValue()} currency={c.row.original.currency} className="font-semibold" />,
+      cell: (c) => <AmountCell link={c.row.original} />,
       meta: { className: 'max-sm:order-2' },
     }),
     col.accessor('kind', {
