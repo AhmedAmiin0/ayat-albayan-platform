@@ -1,9 +1,4 @@
-import type {
-  SalesCancel,
-  SalesLessonMoved,
-  SalesLessonStatus,
-  SalesReschedule,
-} from '@ab/shared';
+import type { SalesCancel, SalesLessonMoved, SalesLessonStatus, SalesReschedule } from '@ab/shared';
 import { CANCEL_STATUS, cancelBySchema, type LessonCorrect } from '@ab/schedule';
 import { z } from 'zod';
 import { Injectable } from '@nestjs/common';
@@ -25,9 +20,16 @@ const AFTER_END = z.record(cancelBySchema, z.boolean()).readonly().decode({
   student: true,
 });
 
-type Move = { lessonId: string; body: SalesReschedule; actor: AuthUser };
-type Cancel = { lessonId: string; body: SalesCancel; actor: AuthUser };
-type Confirm = { lessonId: string; actor: AuthUser };
+interface Confirm {
+  lessonId: string;
+  actor: AuthUser;
+}
+interface Move extends Confirm {
+  body: SalesReschedule;
+}
+interface Cancel extends Confirm {
+  body: SalesCancel;
+}
 interface Correct {
   lessonId: string;
   body: LessonCorrect;
@@ -56,14 +58,19 @@ export class SalesLessonActions {
 
   async reschedule({ lessonId, body, actor }: Move, now = new Date()): Promise<SalesLessonMoved> {
     await this.scope.assertLesson({ lessonId, now, user: actor });
-    // Her own booking refuses a past time too (SalesBookingService): never a lesson that is already over.
+    // Her own booking refuses a past time too (SalesBookingService): never a lesson that is
+    // already over.
     if (Date.parse(body.startsAt) <= now.getTime()) throw badRequest('date_in_past');
     const reason = body.reason ? { reason: body.reason } : {};
     const one = { scope: 'one' as const, startsAt: body.startsAt, ...reason };
     const id = await this.lessons.one.reschedule({ lessonId, body: one, actor });
     const moved = await this.queries.lesson(id);
     if (!moved) throw notFound('lesson_not_found');
-    return { id: moved.id, starts_at: new Date(moved.starts_at).toISOString(), status: moved.status };
+    return {
+      id: moved.id,
+      starts_at: new Date(moved.starts_at).toISOString(),
+      status: moved.status,
+    };
   }
 
   /**
@@ -85,14 +92,15 @@ export class SalesLessonActions {
     if (!lesson) throw notFound('lesson_not_found');
     if (Date.parse(lesson.ends_at) <= now.getTime()) throw conflict('lesson_ended');
     await this.lessons.status.confirm({ lessonId, actor, anyLesson: true });
-    return { id: lesson.id, starts_at: new Date(lesson.starts_at).toISOString(), status: 'confirmed' };
+    return {
+      id: lesson.id,
+      starts_at: new Date(lesson.starts_at).toISOString(),
+      status: 'confirmed',
+    };
   }
 
   /** After the end via OutcomeCorrection; any lesson unless SalesOwnershipRule enforces. */
-  async correct(
-    { lessonId, body, actor }: Correct,
-    now = new Date(),
-  ): Promise<SalesLessonStatus> {
+  async correct({ lessonId, body, actor }: Correct, now = new Date()): Promise<SalesLessonStatus> {
     await this.scope.assertLesson({ lessonId, now, user: actor, afterEnd: true });
     await this.lessons.corrections.correct({ lessonId, to: body.to, actor });
     return { id: lessonId, status: body.to };

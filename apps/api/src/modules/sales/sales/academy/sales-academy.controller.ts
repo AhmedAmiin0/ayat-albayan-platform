@@ -41,7 +41,10 @@ export class SalesAcademyController {
     @RouteInput() { query }: RouteInputOf<typeof salesAcademyDayRoutes.day>,
     @CurrentUser() user: AuthUser,
   ) {
-    const [day, own] = await Promise.all([this.schedule.day(query), this.academy.ownStudents(user)]);
+    const [day, own] = await Promise.all([
+      this.schedule.day(query),
+      this.academy.ownStudents(user),
+    ]);
     const lessons = day.lessons.map((lesson) => withMine(lesson, own));
     return asResponse(salesAcademyDayRoutes.day.response, { ...day, lessons });
   }
