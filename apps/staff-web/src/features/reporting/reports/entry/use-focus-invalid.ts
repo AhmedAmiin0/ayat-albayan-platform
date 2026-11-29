@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react';
+import { scrollIntoViewIfAble } from '@/lib/dom/scroll-into-view';
 
 /**
  * After a failed submit (`problem` set): scroll to the first field marked aria-invalid inside
@@ -10,8 +11,9 @@ export function useFocusInvalid(root: RefObject<HTMLElement | null>, problem: st
     if (!problem) return;
     const bad = root.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
     if (!bad) return;
-    bad.scrollIntoView?.({ block: 'center' });
-    const target = bad instanceof HTMLFieldSetElement ? bad.querySelector<HTMLElement>('input') : bad;
+    scrollIntoViewIfAble(bad, { block: 'center' });
+    const target =
+      bad instanceof HTMLFieldSetElement ? bad.querySelector<HTMLElement>('input') : bad;
     target?.focus({ preventScroll: true });
   }, [root, problem]);
 }
