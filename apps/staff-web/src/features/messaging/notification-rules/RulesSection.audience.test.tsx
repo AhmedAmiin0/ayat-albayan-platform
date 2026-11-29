@@ -26,13 +26,13 @@ afterEach(() => apiFetch.mockReset());
 
 describe('«الإشعارات» first audience', () => {
   it('starts on guardians when none is given', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     await findRow('lesson_reminder');
     expect(tab(a.guardian).getAttribute('aria-selected')).toBe('true');
   });
 
   it('starts on the given audience, then the tabs switch locally', async () => {
-    renderRules({ apiFetch, audience: 'teacher' });
+    renderRules({ read: apiFetch, audience: 'teacher' });
     await findRow('teacher_lesson_reminder');
     expect(tab(a.teacher).getAttribute('aria-selected')).toBe('true');
     expect(tab(a.guardian).getAttribute('aria-selected')).toBe('false');

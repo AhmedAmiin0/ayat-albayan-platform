@@ -36,7 +36,7 @@ afterEach(() => apiFetch.mockReset());
 // docs/23 §2d tab 1: the switches, then short read-only tables and the families' number.
 describe('«التواصل» › «نظرة عامة»', () => {
   it('the numbers table: name, phone (LTR), role, provider and the last check; a link to «الأرقام»', async () => {
-    renderCommunications({ apiFetch });
+    renderCommunications({ read: apiFetch });
     const numbers = await screen.findByRole('table', { name: h.numbersTitle });
     const rows = within(numbers).getAllByRole('row').slice(1);
     expect(rows).toHaveLength(2);
@@ -54,7 +54,7 @@ describe('«التواصل» › «نظرة عامة»', () => {
   });
 
   it('«ماذا يُرسل الآن»: one row per audience with its counts, each opening «الإشعارات»', async () => {
-    renderCommunications({ apiFetch, catalogue: CATALOGUE });
+    renderCommunications({ read: apiFetch, catalogue: CATALOGUE });
     await screen.findByRole('table', { name: h.whatCaption });
     const rows = within(table(h.whatCaption)).getAllByRole('row').slice(1);
     expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual(
@@ -85,7 +85,7 @@ describe('«التواصل» › «نظرة عامة»', () => {
 
   it('with WhatsApp messaging off, a line says the counts are in-app alerts only', async () => {
     renderCommunications({
-      apiFetch,
+      read: apiFetch,
       catalogue: CATALOGUE,
       settings: { messaging_enabled: false },
     });
@@ -94,13 +94,17 @@ describe('«التواصل» › «نظرة عامة»', () => {
   });
 
   it('with messaging on, no in-app-only line', async () => {
-    renderCommunications({ apiFetch, catalogue: CATALOGUE, settings: { messaging_enabled: true } });
+    renderCommunications({
+      read: apiFetch,
+      catalogue: CATALOGUE,
+      settings: { messaging_enabled: true },
+    });
     await screen.findByRole('table', { name: h.whatCaption });
     expect(screen.queryByText(h.inAppOnlyNote)).toBeNull();
   });
 
   it('the numbers: a busy skeleton while loading; the table is named by its heading, no repeated caption', async () => {
-    renderCommunications({ apiFetch });
+    renderCommunications({ read: apiFetch });
     const region = await screen.findByRole('region', { name: h.numbersTitle });
     expect(region.querySelector('[aria-busy="true"]')).toBeTruthy();
     const numbers = await screen.findByRole('table', { name: h.numbersTitle });
@@ -110,7 +114,7 @@ describe('«التواصل» › «نظرة عامة»', () => {
   });
 
   it('«الرقم المعلن للأسر»: read-only, LTR, edited in «القيم» › «الأكاديمية»', async () => {
-    renderCommunications({ apiFetch, settings: { academy_whatsapp_e164: '+966566101447' } });
+    renderCommunications({ read: apiFetch, settings: { academy_whatsapp_e164: '+966566101447' } });
     const region = await screen.findByRole('region', { name: h.publicNumber });
     expect(within(region).getByText(formatPhone('+966566101447')).getAttribute('dir')).toBe('ltr');
     expect(within(region).queryByRole('textbox')).toBeNull();
@@ -120,7 +124,7 @@ describe('«التواصل» › «نظرة عامة»', () => {
   });
 
   it('the switches sit under their own heading, and nothing is written on open', async () => {
-    renderCommunications({ apiFetch });
+    renderCommunications({ read: apiFetch });
     const region = await screen.findByRole('region', { name: h.switchesTitle });
     expect(
       within(region).getByRole('button', { name: t.templates.settings.enableTitle }),

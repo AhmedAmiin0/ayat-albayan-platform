@@ -36,7 +36,7 @@ afterEach(() => apiFetch.mockReset());
 describe('student folders: paged (UX-R2-9)', () => {
   it('more than a page: the first page, then the next one from the pager', async () => {
     const routes = [['/admin/google/students', manyStudents(STUDENT_PAGE_SIZE + 5)]] as const;
-    renderGoogle({ tab: 'students', apiFetch, routes });
+    renderGoogle({ tab: 'students', read: apiFetch, routes });
     expect(await screen.findByText('Student 1')).toBeTruthy();
     expect(rows()).toHaveLength(STUDENT_PAGE_SIZE);
     const pages = screen.getByRole('navigation', { name: t.common.pages });
@@ -48,7 +48,7 @@ describe('student folders: paged (UX-R2-9)', () => {
 
   it('a new search goes back to the first page', async () => {
     const routes = [['/admin/google/students', manyStudents(STUDENT_PAGE_SIZE + 5)]] as const;
-    renderGoogle({ tab: 'students', apiFetch, routes });
+    renderGoogle({ tab: 'students', read: apiFetch, routes });
     await screen.findByText('Student 1');
     const pages = screen.getByRole('navigation', { name: t.common.pages });
     fireEvent.click(within(pages).getByRole('button', { name: /2/ }));
@@ -61,7 +61,7 @@ describe('student folders: paged (UX-R2-9)', () => {
   });
 
   it('one page only: no page steps', async () => {
-    renderGoogle({ tab: 'students', apiFetch });
+    renderGoogle({ tab: 'students', read: apiFetch });
     await screen.findByText('Student One');
     expect(
       within(screen.getByRole('navigation', { name: t.common.pages })).queryAllByRole('button'),

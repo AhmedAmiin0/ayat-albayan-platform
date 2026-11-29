@@ -31,7 +31,7 @@ afterEach(() => {
 // docs/23 §2d tab 5, docs/26b §6a 1.2–1.3 (ADDED confirm both ways), 10.16–10.21.
 describe('«التواصل» › «الحماية»', () => {
   it('marking the CRM cut-over asks first (cancel focused, nothing sent); yes writes it', async () => {
-    renderCommunications({ apiFetch, tab: 'safety' });
+    renderCommunications({ read: apiFetch, tab: 'safety' });
     expect(await screen.findByText(h.crmPendingState)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: h.crmMark }));
     const dialog = screen.getByRole('dialog', { name: h.crmMarkTitle });
@@ -50,7 +50,7 @@ describe('«التواصل» › «الحماية»', () => {
   });
 
   it('unmarking asks first too, then brings the warning back', async () => {
-    renderCommunications({ apiFetch, tab: 'safety', settings: { crm_cutover_done: true } });
+    renderCommunications({ read: apiFetch, tab: 'safety', settings: { crm_cutover_done: true } });
     fireEvent.click(await screen.findByRole('button', { name: h.crmUnmark }));
     const dialog = screen.getByRole('dialog', { name: h.crmUnmarkTitle });
     expect(document.activeElement?.textContent).toBe(t.common.cancel);
@@ -63,7 +63,7 @@ describe('«التواصل» › «الحماية»', () => {
   });
 
   it('one driver at a time: the send guard first, Kapso on its segment; one save and one intro', async () => {
-    renderCommunications({ apiFetch, tab: 'safety', integrations: integrationItems() });
+    renderCommunications({ read: apiFetch, tab: 'safety', integrations: integrationItems() });
     expect(await screen.findByRole('group', { name: s.groups.wa_safety })).toBeTruthy();
     expect(screen.getByLabelText(s.keys.WA_ALLOWED_RECIPIENTS.label)).toBeTruthy();
     expect(screen.queryByRole('group', { name: s.groups.kapso })).toBeNull();
@@ -78,7 +78,7 @@ describe('«التواصل» › «الحماية»', () => {
   });
 
   it('the CRM state chip sits in a polite live region (the toast keeps the only role=status)', async () => {
-    renderCommunications({ apiFetch, tab: 'safety' });
+    renderCommunications({ read: apiFetch, tab: 'safety' });
     const chip = await screen.findByText(h.crmPendingState);
     expect(chip.closest('[aria-live="polite"]')).toBeTruthy();
     expect(screen.queryAllByRole('status')).toHaveLength(0);
@@ -90,7 +90,7 @@ describe('«التواصل» › «الحماية»', () => {
         ? { ...i, value: '+201001234567', source: 'db' as const, set: true }
         : i,
     );
-    renderCommunications({ apiFetch, tab: 'safety', integrations: items });
+    renderCommunications({ read: apiFetch, tab: 'safety', integrations: items });
     const guards = await screen.findByRole('region', { name: h.safetyDrivers.guard });
     fireEvent.change(await within(guards).findByLabelText(s.keys.WA_ALLOWED_RECIPIENTS.label), {
       target: { value: '' },

@@ -33,7 +33,7 @@ afterEach(() => {
 
 describe('«الإشعارات» rendering', () => {
   it('without notifications.manage: «للاطلاع فقط», timings as text, no input, select or switch', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder');
     const region = screen.getByRole('region', { name: r.title });
     expect(within(region).getByText(r.readOnly)).toBeTruthy();
@@ -45,7 +45,7 @@ describe('«الإشعارات» rendering', () => {
   });
 
   it('the state strip names sending and automatic messages and links to «الإرسال»', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const strip = await screen.findByRole('group', { name: r.strip.label });
     expect(strip.textContent).toContain(
       t.settingsPages.sendingState.replace('{state}', t.templates.settings.off),
@@ -64,7 +64,7 @@ describe('«الإشعارات» rendering', () => {
       lesson_reminder: { approval: 'some' },
       lesson_join_link: { state: 'off', blocker: 'classroom_off' },
     });
-    renderRules({ apiFetch, data });
+    renderRules({ read: apiFetch, data });
     const reminder = await findRow('lesson_reminder');
     expect(within(reminder).getByText(r.approval.some)).toBeTruthy();
     expect(within(reminder).getByText(r.approvalSomeHint)).toBeTruthy();
@@ -76,7 +76,7 @@ describe('«الإشعارات» rendering', () => {
 
   it('renewal shows the «القيم» value by reference with a link to its group', async () => {
     granted.manage = true;
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('renewal_due');
     expect(within(row).getByText(r.timing.renewalRef.replace('{n}', '2'))).toBeTruthy();
     expect(within(row).getByRole('link', { name: r.timing.renewalLink }).getAttribute('href')).toBe(
@@ -87,7 +87,7 @@ describe('«الإشعارات» rendering', () => {
 
   it('«يدوي» lists the manual messages with where each is sent from, and no switch', async () => {
     granted.manage = true;
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     await findRow('lesson_reminder');
     openTab(c.states.manual);
     const row = await findRow('lesson_feedback_request');

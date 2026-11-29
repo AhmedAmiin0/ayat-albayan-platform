@@ -30,7 +30,7 @@ afterEach(() => {
 describe('teacher ↔ calendar mapping', () => {
   it('preselects the suggestion and «تأكيد» sends its calendar id', async () => {
     const onNote = vi.fn();
-    renderGoogle({ tab: 'teachers', apiFetch, onNote });
+    renderGoogle({ tab: 'teachers', read: apiFetch, onNote });
     const row = await rowOf('Teacher A');
     expect(within(row).getByText(s.suggested.replace('{name}', 'Calendar Teacher A'))).toBeTruthy();
     expect(within(row).getByRole<HTMLSelectElement>('combobox').value).toBe(
@@ -63,7 +63,7 @@ describe('teacher ↔ calendar mapping', () => {
   });
 
   it('no suggestion: confirm stays disabled until a pick; «بدون تقويم» sends null', async () => {
-    renderGoogle({ tab: 'teachers', apiFetch });
+    renderGoogle({ tab: 'teachers', read: apiFetch });
     const row = await rowOf('Teacher B');
     const confirm = within(row).getByRole<HTMLButtonElement>('button', {
       name: t.googleSync.common.confirm,
@@ -82,7 +82,7 @@ describe('teacher ↔ calendar mapping', () => {
   });
 
   it('lists only the discovered calendars as choices', async () => {
-    renderGoogle({ tab: 'teachers', apiFetch });
+    renderGoogle({ tab: 'teachers', read: apiFetch });
     const select = within(await rowOf('Teacher B')).getByRole('combobox');
     const names = within(select)
       .getAllByRole('option')
@@ -91,7 +91,7 @@ describe('teacher ↔ calendar mapping', () => {
   });
 
   it('no active teacher: the empty line', async () => {
-    renderGoogle({ tab: 'teachers', apiFetch, routes: [['/admin/google/teachers', []]] });
+    renderGoogle({ tab: 'teachers', read: apiFetch, routes: [['/admin/google/teachers', []]] });
     expect(await screen.findByText(s.empty)).toBeTruthy();
   });
 });

@@ -25,7 +25,7 @@ afterEach(() => apiFetch.mockReset());
 
 describe('Google page tabs, one card group each (UX-R2-9)', () => {
   it('four tabs; the open one names its panel', async () => {
-    renderGoogle({ apiFetch, tab: 'students' });
+    renderGoogle({ read: apiFetch, tab: 'students' });
     expect(await screen.findByRole('heading', { level: 2, name: s.students.title })).toBeTruthy();
     const strip = screen.getByRole('tablist', { name: s.tabs.label });
     const names = within(strip)
@@ -40,7 +40,7 @@ describe('Google page tabs, one card group each (UX-R2-9)', () => {
   });
 
   it('the teachers tab and the log tab each show only their own list', async () => {
-    renderGoogle({ apiFetch, tab: 'teachers' });
+    renderGoogle({ read: apiFetch, tab: 'teachers' });
     expect(await screen.findByRole('heading', { level: 2, name: s.teachers.title })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: s.log.title })).toBeNull();
     expect(screen.queryByRole('heading', { name: s.students.title })).toBeNull();
@@ -48,7 +48,7 @@ describe('Google page tabs, one card group each (UX-R2-9)', () => {
 
   it('picking a tab asks the route for it', () => {
     const onTab = vi.fn();
-    renderGoogle({ apiFetch, onTab });
+    renderGoogle({ read: apiFetch, onTab });
     fireEvent.click(screen.getByRole('tab', { name: new RegExp(s.tabs.log) }));
     expect(onTab).toHaveBeenCalledWith('log');
   });

@@ -22,7 +22,7 @@ afterEach(() => apiFetch.mockReset());
 // Messages between the academy's own numbers are hidden everywhere; the count shows here.
 describe('«التواصل» › «نظرة عامة» › «رسائل بين أرقام الأكاديمية»', () => {
   it('the last 7 days’ count from GET /admin/numbers/own-traffic, with what it means', async () => {
-    renderCommunications({ apiFetch });
+    renderCommunications({ read: apiFetch });
     const region = await screen.findByRole('region', { name: h.ownTrafficTitle });
     expect(await within(region).findByText(h.ownTrafficCount.replace('{n}', '3'))).toBeTruthy();
     expect(within(region).getByText(h.ownTrafficHint)).toBeTruthy();

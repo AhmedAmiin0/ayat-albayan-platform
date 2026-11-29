@@ -24,7 +24,7 @@ describe('the new report form, English', () => {
     const content = v2Content({
       segments: [{ kind: 'revision', surah: 68, from: 1, to: 20, grade: 'good' }],
     });
-    await openV2({ apiFetch, report: { content } });
+    await openV2({ read: apiFetch, report: { content } });
     expect(screen.getByText('Lesson 2 of 4')).toBeTruthy();
     expect(screen.getByRole('group', { name: /Attendance/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Surah Al-Qalam · ayahs 1–20' })).toBeTruthy();
@@ -42,7 +42,7 @@ describe('the new report form, English', () => {
       segments: [{ kind: 'revision', surah: 68, from: 1, to: 20, grade: 'good' }],
     });
     await openV2({
-      apiFetch,
+      read: apiFetch,
       role: 'admin',
       report: { content, status: 'submitted', attendance: 'late', can_edit: false },
     });

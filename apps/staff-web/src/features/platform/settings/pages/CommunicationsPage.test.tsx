@@ -34,7 +34,7 @@ afterEach(() => apiFetch.mockReset());
 
 describe('«التواصل» (/admin/settings/communications)', () => {
   it('one title, the way back to «الإعدادات», and the sending state in the head', async () => {
-    renderCommunications({ apiFetch });
+    renderCommunications({ read: apiFetch });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(p.communications);
     const crumbs = screen.getByRole('navigation', { name: p.crumbs });
     expect(
@@ -45,7 +45,7 @@ describe('«التواصل» (/admin/settings/communications)', () => {
   });
 
   it('six tabs, «نظرة عامة» first and selected: the switches, nothing of the other tabs', async () => {
-    renderCommunications({ apiFetch });
+    renderCommunications({ read: apiFetch });
     const tabs = within(screen.getByRole('tablist', { name: p.tabs })).getAllByRole('tab');
     const ct = p.communicationsTabs;
     expect(tabs.map((x) => x.textContent)).toEqual([
@@ -68,7 +68,7 @@ describe('«التواصل» (/admin/settings/communications)', () => {
   });
 
   it('«الإشعارات» (tab value catalogue): the catalogue (guardian first, report_ready in view), no timing form', async () => {
-    renderCommunications({ apiFetch, catalogue: CATALOGUE });
+    renderCommunications({ read: apiFetch, catalogue: CATALOGUE });
     fireEvent.click(tab(t.notificationRules.tabLabel));
     const region = await screen.findByRole('region', { name: t.notificationRules.title });
     await within(region).findByText(t.notificationCatalogue.entries.report_ready.name);
@@ -78,7 +78,12 @@ describe('«التواصل» (/admin/settings/communications)', () => {
   });
 
   it('?audience= (a «ماذا يُرسل الآن» row) opens «الإشعارات» on that audience', async () => {
-    renderCommunications({ apiFetch, catalogue: CATALOGUE, tab: 'catalogue', audience: 'teacher' });
+    renderCommunications({
+      read: apiFetch,
+      catalogue: CATALOGUE,
+      tab: 'catalogue',
+      audience: 'teacher',
+    });
     await screen.findByRole('region', { name: t.notificationRules.title });
     const audience = t.notificationCatalogue.audience;
     const selected = await screen.findByRole('tab', {
@@ -94,7 +99,7 @@ describe('«التواصل» (/admin/settings/communications)', () => {
   });
 
   it('«الأرقام»: the numbers and the WhatsApp lines', async () => {
-    renderCommunications({ apiFetch, tab: 'numbers' });
+    renderCommunications({ read: apiFetch, tab: 'numbers' });
     expect(await screen.findByRole('heading', { name: t.numbers.title })).toBeTruthy();
     expect(screen.getByRole('heading', { name: s.lines.title })).toBeTruthy();
     expect(screen.getByRole('button', { name: s.lines.check })).toBeTruthy();
@@ -107,14 +112,14 @@ describe('«التواصل» (/admin/settings/communications)', () => {
   });
 
   it('«القوالب»: the templates per number, and the sending state still in the head', async () => {
-    renderCommunications({ apiFetch, tab: 'templates' });
+    renderCommunications({ read: apiFetch, tab: 'templates' });
     expect(await screen.findByRole('heading', { name: t.templates.title })).toBeTruthy();
     expect(await screen.findAllByTestId('template-line')).toHaveLength(2);
     expect(screen.getByRole('group', { name: p.sendingNow })).toBeTruthy();
   });
 
   it('no role=status at rest on any tab', async () => {
-    renderCommunications({ apiFetch });
+    renderCommunications({ read: apiFetch });
     await screen.findByRole('button', { name: s.enableTitle });
     for (const name of [
       p.communicationsTabs.numbers,

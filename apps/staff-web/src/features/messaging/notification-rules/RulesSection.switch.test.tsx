@@ -34,7 +34,7 @@ afterEach(() => {
 
 describe('«الإشعارات»: the switch', () => {
   it('a family-facing row ON says whom it reaches first; cancel sends nothing, yes sends { enabled: true }', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder_24h');
     fireEvent.click(switchOf(row, 'lesson_reminder_24h'));
     const title = r.familyOn.title.replace('{name}', words.lesson_reminder_24h.name);
@@ -62,7 +62,7 @@ describe('«الإشعارات»: the switch', () => {
     const data = overview();
     const rule = data.entries.find((e) => e.key === 'follow_up_slots')?.rule;
     if (rule) rule.enabled = false;
-    renderRules({ apiFetch, data });
+    renderRules({ read: apiFetch, data });
     await findRow('lesson_reminder');
     openTab(t.notificationCatalogue.audience.lead);
     fireEvent.click(switchOf(await findRow('follow_up_slots'), 'follow_up_slots'));
@@ -82,7 +82,7 @@ describe('«الإشعارات»: the switch', () => {
   });
 
   it('an essential row OFF needs the typed word: disabled until it matches, then sends confirmText', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('report_ready');
     fireEvent.click(switchOf(row, 'report_ready'));
     const dialog = screen.getByRole('dialog', {
@@ -117,7 +117,7 @@ describe('«الإشعارات»: the switch', () => {
   });
 
   it('a teacher-facing row switches at once (no dialog)', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     await findRow('lesson_reminder');
     openTab(t.notificationCatalogue.audience.teacher);
     const row = await findRow('teacher_new_student');
@@ -132,7 +132,7 @@ describe('«الإشعارات»: the switch', () => {
   });
 
   it('a locked row says «لا يمكن إيقافه» and has no switch', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     await findRow('lesson_reminder');
     openTab(t.notificationCatalogue.audience.staff);
     const row = await findRow('reminder_failed');

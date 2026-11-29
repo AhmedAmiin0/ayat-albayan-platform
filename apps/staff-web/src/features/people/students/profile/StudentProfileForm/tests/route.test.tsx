@@ -6,14 +6,14 @@ import { t } from '@ab/web-kit';
 import { StudentProfileForm } from '@/features/people/students/profile/StudentProfileForm/StudentProfileForm';
 import type { StudentProfile } from '@ab/shared';
 
-const api = vi.hoisted(() => ({ apiFetch: vi.fn(), apiSend: vi.fn() }));
+const api = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn() }));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockApi = mockCall();
-mockApi.onRead(byPath((path: string) => api.apiFetch(path)));
-mockApi.onWrite(bySend((...args: unknown[]) => api.apiSend(...args)));
+mockApi.onRead(byPath((path: string) => api.read(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => api.write(...args)));
 
 // Pause and stop statuses open their dialogs, never a bare status change.
 const STUDENT = {
@@ -43,7 +43,7 @@ function renderForm() {
 
 describe('StudentProfileForm: the status leads to the pause and the stop', () => {
   beforeEach(() => {
-    api.apiFetch.mockReset().mockImplementation(async (path: string) => {
+    api.read.mockReset().mockImplementation(async (path: string) => {
       if (path.endsWith('/course-card'))
         return { subscriptionId: null, course: null, upcoming: [] };
       if (path.includes('/course-pause/preview'))
@@ -75,7 +75,7 @@ describe('StudentProfileForm: the status leads to the pause and the stop', () =>
       paid: 0,
       currency: 'SAR',
     };
-    api.apiFetch.mockImplementation(async (path: string) => {
+    api.read.mockImplementation(async (path: string) => {
       if (path.endsWith('/course-card'))
         return { subscriptionId: 'sub1', course: null, upcoming: [] };
       if (path.includes('/course-stop'))
@@ -86,6 +86,6 @@ describe('StudentProfileForm: the status leads to the pause and the stop', () =>
     fireEvent.change(statusSelect(), { target: { value: 'churned' } });
     expect(await screen.findByRole('dialog', { name: t.courseActions.stop.title })).toBeTruthy();
     expect(statusSelect().value).toBe('active');
-    expect(api.apiFetch).toHaveBeenCalledWith('/students/s1/course-stop?subscriptionId=sub1');
+    expect(api.read).toHaveBeenCalledWith('/students/s1/course-stop?subscriptionId=sub1');
   });
 });

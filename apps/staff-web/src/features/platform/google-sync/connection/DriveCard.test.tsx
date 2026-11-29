@@ -25,7 +25,7 @@ afterEach(() => {
 describe('Drive card', () => {
   it('shows what the search found and confirms the folder and the sheet by id', async () => {
     const onNote = vi.fn();
-    renderGoogle({ apiFetch, onNote });
+    renderGoogle({ read: apiFetch, onNote });
     expect(await screen.findByText('Root Reports Folder')).toBeTruthy();
     expect(screen.getByText('Summary Sheet')).toBeTruthy();
     const confirmed = googleStatus({
@@ -50,7 +50,7 @@ describe('Drive card', () => {
   });
 
   it('never searched: says so; the search posts discover', async () => {
-    renderGoogle({ apiFetch, status: googleStatus({ discovery: null }) });
+    renderGoogle({ read: apiFetch, status: googleStatus({ discovery: null }) });
     expect(await screen.findByText(s.never)).toBeTruthy();
     apiSend.mockResolvedValue(googleStatus());
     fireEvent.click(screen.getByRole('button', { name: s.discover }));
@@ -66,7 +66,7 @@ describe('Drive card', () => {
       connected_at: null,
       last_error: null,
     };
-    renderGoogle({ apiFetch, status: googleStatus({ connection, discovery: null }) });
+    renderGoogle({ read: apiFetch, status: googleStatus({ connection, discovery: null }) });
     expect(
       (await screen.findByRole<HTMLButtonElement>('button', { name: s.discover })).disabled,
     ).toBe(true);

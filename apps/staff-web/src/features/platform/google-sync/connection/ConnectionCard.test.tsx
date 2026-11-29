@@ -32,7 +32,7 @@ afterEach(() => {
 
 describe('Google connection card', () => {
   it('connected: chip, email, scopes, read-only redirect URI, reconnect and disconnect', async () => {
-    renderGoogle({ apiFetch });
+    renderGoogle({ read: apiFetch });
     expect(await screen.findByText(s.status.connected)).toBeTruthy();
     expect(screen.getByText('academy@example.test')).toBeTruthy();
     expect(screen.getByText('https://www.googleapis.com/auth/drive')).toBeTruthy();
@@ -44,7 +44,7 @@ describe('Google connection card', () => {
 
   it('not configured: says where to enter the client and connect is disabled', async () => {
     renderGoogle({
-      apiFetch,
+      read: apiFetch,
       status: googleStatus({ configured: false, connection: { ...disconnected } }),
     });
     expect(await screen.findByText(s.notConfigured)).toBeTruthy();
@@ -56,7 +56,7 @@ describe('Google connection card', () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign, search: '' });
     renderGoogle({
-      apiFetch,
+      read: apiFetch,
       status: googleStatus({ connection: { ...disconnected } }),
       routes: [['/admin/google/connect', { url: 'https://consent.example.test/auth' }]],
     });
@@ -68,7 +68,7 @@ describe('Google connection card', () => {
   it('an error shows the last error; disconnect asks first, then posts', async () => {
     const onNote = vi.fn();
     renderGoogle({
-      apiFetch,
+      read: apiFetch,
       onNote,
       status: googleStatus({
         connection: { ...googleStatus().connection, status: 'error', last_error: 'invalid_grant' },

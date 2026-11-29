@@ -53,7 +53,7 @@ afterEach(() => {
 
 describe('«الإشعارات» below 640px', () => {
   it('two columns (الإشعار | التشغيل), the state and reason under the name, no editor in the row', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder');
     const heads = within(screen.getByRole('table'))
       .getAllByRole('columnheader')
@@ -66,7 +66,7 @@ describe('«الإشعارات» below 640px', () => {
   });
 
   it('a tap opens the bottom sheet with the editor; «حفظ» sends the change and closes it', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder');
     fireEvent.click(
       within(row).getByRole('button', { name: new RegExp(r.phoneOpen.replace('{name}', name)) }),
@@ -89,7 +89,7 @@ describe('«الإشعارات» below 640px', () => {
   });
 
   it('closing a dirty sheet asks «تجاهل التغييرات؟»: keep stays, discard closes and drops the edit', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const sheet = await openSheet();
     fireEvent.change(within(sheet).getByLabelText(r.timing.minutesLabel), {
       target: { value: '30' },
@@ -108,14 +108,14 @@ describe('«الإشعارات» below 640px', () => {
   });
 
   it('closing an untouched sheet does not ask', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     fireEvent.click(within(await openSheet()).getByRole('button', { name: t.common.cancel }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('without notifications.manage the sheet opens read-only', async () => {
     granted.manage = false;
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder');
     fireEvent.click(
       within(row).getByRole('button', { name: new RegExp(r.phoneView.replace('{name}', name)) }),

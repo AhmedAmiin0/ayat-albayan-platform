@@ -35,7 +35,7 @@ afterEach(() => {
 
 describe('«التواصل»: the «الإشعارات» row drafts', () => {
   it('survive a switch to another «التواصل» tab and back', async () => {
-    renderCommunications({ apiFetch, tab: 'catalogue', catalogue: overview() });
+    renderCommunications({ read: apiFetch, tab: 'catalogue', catalogue: overview() });
     fireEvent.change(minutesOf(await findRow('lesson_reminder')), { target: { value: '45' } });
     commsTab(t.settingsPages.communicationsTabs.templates);
     expect(screen.queryByRole('region', { name: r.title })).toBeNull();
@@ -48,7 +48,12 @@ describe('«التواصل»: the «الإشعارات» row drafts', () => {
     const guard = vi.fn((names: readonly string[]) => (
       <span data-testid="guard">{names.join('|')}</span>
     ));
-    renderCommunications({ apiFetch, tab: 'catalogue', catalogue: overview(), renderGuard: guard });
+    renderCommunications({
+      read: apiFetch,
+      tab: 'catalogue',
+      catalogue: overview(),
+      renderGuard: guard,
+    });
     const minutes = minutesOf(await findRow('lesson_reminder'));
     expect(screen.getByTestId('guard').textContent).toBe('');
     fireEvent.change(minutes, { target: { value: '45' } });

@@ -34,7 +34,7 @@ afterEach(() => {
 describe('«الإشعارات»: the unsaved timing words on the web', () => {
   it('read 12 h even with a saved 24 h choice', async () => {
     localStorage.setItem(CLOCK_STORAGE_KEY, '24');
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder_24h');
     fireEvent.change(within(row).getByLabelText(tm.dayBeforeLabel), { target: { value: '20:00' } });
     expect(unsaved()).toContain(tm.dayBeforeText.replace('{time}', '8:00 م'));

@@ -41,7 +41,7 @@ describe('the admin reads a new-form report (read-only)', () => {
       next_plan: 'الملك 23–29',
       notes: 'تحسّن واضح',
     };
-    const article = await openV2({ apiFetch, role: 'admin', report });
+    const article = await openV2({ read: apiFetch, role: 'admin', report });
     const text = article.textContent ?? '';
     expect(screen.getByText(v2.admin.v2Badge)).toBeTruthy();
     expect(screen.getByText(v2.attendance.on_time)).toBeTruthy();
@@ -63,7 +63,7 @@ describe('the admin reads a new-form report (read-only)', () => {
 
   it('absent: the attendance line and the note only', async () => {
     const article = await openV2({
-      apiFetch,
+      read: apiFetch,
       role: 'admin',
       report: { ...sent, attendance: 'absent', notes: 'نرجو الإبلاغ' },
     });
@@ -74,14 +74,14 @@ describe('the admin reads a new-form report (read-only)', () => {
   });
 
   it('a v1 report still opens the old form for the admin', async () => {
-    await openV2({ apiFetch, role: 'admin', report: { form_version: 1, content: null } });
+    await openV2({ read: apiFetch, role: 'admin', report: { form_version: 1, content: null } });
     expect(screen.getByRole('region', { name: t.reports.identity })).toBeTruthy();
     expect(screen.queryByText(v2.admin.v2Badge)).toBeNull();
   });
 
   it('«تعديل التقرير» opens the new form for the admin (admins correct any report); a draft opens in the form', async () => {
     await openV2({
-      apiFetch,
+      read: apiFetch,
       role: 'admin',
       report: { ...sent, can_edit: true, content: v2Content({}) },
     });

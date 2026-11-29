@@ -35,7 +35,7 @@ function renderSafety() {
     <output data-testid="guard">{names.join('|')}</output>
   ));
   renderCommunications({
-    apiFetch,
+    read: apiFetch,
     tab: 'safety',
     integrations: integrationItems(),
     renderGuard: guard,

@@ -69,13 +69,13 @@ export function savedRow(key: string): NotificationEntryView | undefined {
 }
 
 export function renderRules(input: {
-  apiFetch: Mock;
+  read: Mock;
   data?: NotificationsOverview;
   onSaved?: (m: string) => void;
   queued?: number;
   audience?: NotificationAudience;
 }) {
-  routeFetch(input.apiFetch, [
+  routeFetch(input.read, [
     ['/admin/notifications', input.data ?? overview()],
     ['/admin/numbers', NUMBERS],
     ['/settings/integrations', []],

@@ -37,7 +37,7 @@ afterEach(() => {
 describe('«الإشعارات»: a row saves on its own', () => {
   it('an edited lead time shows «لم يُحفظ: … بدلًا من …»; «حفظ» sends only the timing, then the toast', async () => {
     const onSaved = vi.fn();
-    renderRules({ apiFetch, onSaved });
+    renderRules({ read: apiFetch, onSaved });
     const row = await findRow('lesson_reminder');
     const minutes = within(row).getByLabelText(r.timing.minutesLabel);
     expect((minutes as HTMLInputElement).value).toBe('60');
@@ -59,7 +59,7 @@ describe('«الإشعارات»: a row saves on its own', () => {
   });
 
   it('a number change sends only number_id; «تراجع» puts the row back and nothing is sent', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder');
     const select = await within(row).findByLabelText(r.numberLabel.replace('{name}', name));
     await within(select).findByRole('option', { name: 'Spare line' });
@@ -78,7 +78,7 @@ describe('«الإشعارات»: a row saves on its own', () => {
   });
 
   it('out of bounds: the reason under the box, «حفظ» aria-disabled, nothing sent', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder');
     const minutes = within(row).getByLabelText(r.timing.minutesLabel);
     fireEvent.change(minutes, { target: { value: '3' } });
@@ -91,7 +91,7 @@ describe('«الإشعارات»: a row saves on its own', () => {
   });
 
   it('a 422 from the server is said in words under the row; the edit stays', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder');
     fireEvent.change(within(row).getByLabelText(r.timing.minutesLabel), {
       target: { value: '90' },
@@ -105,7 +105,7 @@ describe('«الإشعارات»: a row saves on its own', () => {
 
   it('an answer that is not a catalogue row is a failed save, not a saved one', async () => {
     const onSaved = vi.fn();
-    renderRules({ apiFetch, onSaved });
+    renderRules({ read: apiFetch, onSaved });
     const row = await findRow('lesson_reminder');
     fireEvent.change(within(row).getByLabelText(r.timing.minutesLabel), {
       target: { value: '90' },

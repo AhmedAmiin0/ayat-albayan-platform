@@ -36,7 +36,7 @@ afterEach(() => {
 
 describe('«الإشعارات»: timing editors (selects and bounded numbers only)', () => {
   it('day before: a select of whole hours, «في موعد الحلقة نفسه» = null; sends send_at_local only', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder_24h');
     const select = within(row).getByLabelText<HTMLSelectElement>(tm.dayBeforeLabel);
     expect(select.value).toBe('');
@@ -52,7 +52,7 @@ describe('«الإشعارات»: timing editors (selects and bounded numbers on
   });
 
   it('teacher lead time: «مثل تذكير الأسرة» (null) until unticked, then its own minutes', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     await findRow('lesson_reminder');
     openTab(t.notificationCatalogue.audience.teacher);
     const row = await findRow('teacher_lesson_reminder');
@@ -73,7 +73,7 @@ describe('«الإشعارات»: timing editors (selects and bounded numbers on
   });
 
   it('follow-ups: out of order is refused in words; add and remove keep ≤ 5; the whole timing is sent', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     await findRow('lesson_reminder');
     openTab(t.notificationCatalogue.audience.lead);
     const row = await findRow('follow_up_slots');

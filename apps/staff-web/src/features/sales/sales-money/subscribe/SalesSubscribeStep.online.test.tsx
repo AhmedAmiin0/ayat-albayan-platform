@@ -27,7 +27,7 @@ vi.mock('@tanstack/react-router', async () => ({
 }));
 
 const P = t.paymentLinks;
-const online = () => openOnline({ apiFetch, apiSend });
+const online = () => openOnline({ read: apiFetch, write: apiSend });
 const posted = (path: string) => postedTo(apiSend, path);
 
 describe('«اشتراك جديد» → «دفع إلكتروني» (owner 2026-10-29, the Stripe test build)', () => {

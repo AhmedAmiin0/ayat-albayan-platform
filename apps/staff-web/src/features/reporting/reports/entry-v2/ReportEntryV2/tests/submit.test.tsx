@@ -38,7 +38,7 @@ describe('the new report form: send and autosave', () => {
   });
 
   it('nothing picked: says a part is missing and sends nothing', async () => {
-    await openV2({ apiFetch });
+    await openV2({ read: apiFetch });
     pick(v2.attendanceTitle, v2.attendance.late);
     fireEvent.click(screen.getByRole('button', { name: v2.send }));
     expect(await screen.findByText(t.reports.error.missing_segments)).toBeTruthy();
@@ -46,7 +46,7 @@ describe('the new report form: send and autosave', () => {
   });
 
   it('a new part opens after the last saved ayah', async () => {
-    await openV2({ apiFetch });
+    await openV2({ read: apiFetch });
     const buttons = screen.getAllByRole('button', { name: v2.pickRange });
     if (buttons[1]) fireEvent.click(buttons[1]);
     const dialog = screen.getByRole('dialog', { name: v2.segment.new });
@@ -68,7 +68,7 @@ describe('the new report form: send and autosave', () => {
           : v2Report(),
       ),
     );
-    await openV2({ apiFetch });
+    await openV2({ read: apiFetch });
     fillQuran();
     fireEvent.click(screen.getByRole('button', { name: v2.send }));
     expect(await screen.findByText(t.reports.submitted)).toBeTruthy();
@@ -101,7 +101,7 @@ describe('the new report form: send and autosave', () => {
         ? Promise.reject(new ApiError(409, { code: 'form_version_mismatch' }))
         : Promise.resolve(v2Report()),
     );
-    await openV2({ apiFetch });
+    await openV2({ read: apiFetch });
     fillQuran();
     fireEvent.click(screen.getByRole('button', { name: v2.send }));
     expect(await screen.findByText(t.reports.error.form_version_mismatch)).toBeTruthy();
@@ -109,7 +109,7 @@ describe('the new report form: send and autosave', () => {
 
   it('autosaves to /v2/draft after a pause; «احفظ مسودة» saves at once', async () => {
     apiSend.mockResolvedValue(v2Report());
-    await openV2({ apiFetch });
+    await openV2({ read: apiFetch });
     fireEvent.click(screen.getByRole('button', { name: v2.quick.keep_going }));
     fireEvent.click(screen.getByRole('button', { name: v2.saveDraft }));
     const quick = expect.objectContaining({

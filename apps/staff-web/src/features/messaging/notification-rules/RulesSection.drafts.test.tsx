@@ -37,7 +37,7 @@ afterEach(() => {
 
 describe('«الإشعارات»: unsaved drafts', () => {
   it('a draft survives an audience-tab switch; the head counts it and leads back to its tab', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     fireEvent.change(minutesOf(await findRow('lesson_reminder')), { target: { value: '45' } });
     const count = counted(r.unsavedCount, 1);
     expect(screen.getByRole('button', { name: count })).toBeTruthy();
@@ -50,14 +50,14 @@ describe('«الإشعارات»: unsaved drafts', () => {
   });
 
   it('«تراجع» drops the draft and the count', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     fireEvent.change(minutesOf(await findRow('lesson_reminder')), { target: { value: '45' } });
     fireEvent.click(screen.getByRole('button', { name: `${r.undo}: ${name}` }));
     expect(screen.queryByRole('button', { name: counted(r.unsavedCount, 1) })).toBeNull();
   });
 
   it('one polite region, mounted and empty before any save, announces a failed save with the row', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder');
     expect(live().getAttribute('aria-live')).toBe('polite');
     expect(live().textContent).toBe('');
@@ -70,7 +70,7 @@ describe('«الإشعارات»: unsaved drafts', () => {
   });
 
   it('the state strip shows the queued count from GET /messages/gate', async () => {
-    renderRules({ apiFetch, queued: 3 });
+    renderRules({ read: apiFetch, queued: 3 });
     const strip = await screen.findByRole('group', { name: r.strip.label });
     await waitFor(() => expect(strip.textContent).toContain(counted(r.strip.queued, 3)));
   });

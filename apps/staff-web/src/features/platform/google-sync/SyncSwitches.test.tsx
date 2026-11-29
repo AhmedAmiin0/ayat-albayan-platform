@@ -34,7 +34,7 @@ describe('Google switches', () => {
         confirmed_at: '2026-10-22T08:00:00Z',
       },
     });
-    renderGoogle({ apiFetch, status });
+    renderGoogle({ read: apiFetch, status });
     fireEvent.click(await screen.findByRole('button', { name: s.live }));
     const dialog = screen.getByRole('dialog', { name: c.liveTitle });
     expect(
@@ -60,7 +60,7 @@ describe('Google switches', () => {
 
   it('with nothing mapped the live confirmation says so; cancel sends nothing', async () => {
     renderGoogle({
-      apiFetch,
+      read: apiFetch,
       status: googleStatus({
         targets: { main_calendar: 'Main Academy Calendar', teacher_calendars: [] },
       }),
@@ -76,7 +76,7 @@ describe('Google switches', () => {
 
   it('turning sync on asks first; turning it off is immediate', async () => {
     renderGoogle({
-      apiFetch,
+      read: apiFetch,
       status: googleStatus({ settings: { enabled: false, mode: 'dry_run', window_days: 60 } }),
     });
     fireEvent.click(await screen.findByRole('button', { name: c.enableOk }));
@@ -94,7 +94,7 @@ describe('Google switches', () => {
 
   it('the window field refuses a number out of range and saves a good one', async () => {
     const onNote = vi.fn();
-    renderGoogle({ apiFetch, onNote });
+    renderGoogle({ read: apiFetch, onNote });
     const field = await screen.findByLabelText<HTMLInputElement>(s.window);
     expect(field.value).toBe('60');
     fireEvent.change(field, { target: { value: '200' } });

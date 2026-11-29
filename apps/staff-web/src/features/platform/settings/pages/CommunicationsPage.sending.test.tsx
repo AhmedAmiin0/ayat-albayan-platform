@@ -30,7 +30,10 @@ afterEach(() => {
 // docs/12 §3.1.
 describe('messaging kill switch on «نظرة عامة»', () => {
   it('warns that the CRM owns the number, and turning sending ON asks first, saying how many go out', async () => {
-    renderCommunications({ apiFetch, gate: { open: false, reason: 'switch_off', queued: 5 } });
+    renderCommunications({
+      read: apiFetch,
+      gate: { open: false, reason: 'switch_off', queued: 5 },
+    });
     expect((await screen.findAllByText(s.crmWarning)).length).toBeGreaterThan(0);
     expect(screen.getByText(s.off)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: s.enableTitle }));
@@ -56,7 +59,7 @@ describe('messaging kill switch on «نظرة عامة»', () => {
   });
 
   it('turning it OFF asks first too (cancel is the default and changes nothing); cancel keeps it off', async () => {
-    renderCommunications({ apiFetch, settings: { messaging_enabled: true } });
+    renderCommunications({ read: apiFetch, settings: { messaging_enabled: true } });
     apiSend.mockResolvedValue({ ...SETTINGS, messaging_enabled: false });
     fireEvent.click(await screen.findByRole('button', { name: s.disable }));
     const off = screen.getByRole('dialog', { name: s.disableTitle });
@@ -79,7 +82,7 @@ describe('messaging kill switch on «نظرة عامة»', () => {
 
   it('WhatsApp not set up is named and the chip never says «يعمل»: the switch alone sends nothing', async () => {
     renderCommunications({
-      apiFetch,
+      read: apiFetch,
       settings: { messaging_enabled: true },
       gate: { open: false, reason: 'not_configured', queued: 2 },
     });
@@ -91,7 +94,7 @@ describe('messaging kill switch on «نظرة عامة»', () => {
   });
 
   it('the CRM warning stays here; the cut-over itself is marked on «الحماية» (a link, no button)', async () => {
-    renderCommunications({ apiFetch });
+    renderCommunications({ read: apiFetch });
     expect((await screen.findAllByText(s.crmWarning)).length).toBeGreaterThan(0);
     const link = screen.getByRole('link', { name: t.communicationsHub.crmOpenSafety });
     expect(link.getAttribute('href')).toBe('/admin/settings/communications?tab=safety');
@@ -99,7 +102,7 @@ describe('messaging kill switch on «نظرة عامة»', () => {
   });
 
   it('after the cut-over: no warning, the line says so and links to «الحماية» to undo it', async () => {
-    renderCommunications({ apiFetch, settings: { crm_cutover_done: true } });
+    renderCommunications({ read: apiFetch, settings: { crm_cutover_done: true } });
     expect(await screen.findByText(s.crmMoved)).toBeTruthy();
     expect(screen.queryByText(s.crmWarning)).toBeNull();
     expect(screen.getByRole('link', { name: t.communicationsHub.crmOpenSafety })).toBeTruthy();

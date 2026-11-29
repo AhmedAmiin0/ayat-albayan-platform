@@ -23,7 +23,7 @@ const s = t.templates.settings;
 
 function renderPage(auto: boolean, cutover = false) {
   renderCommunications({
-    apiFetch,
+    read: apiFetch,
     settings: { auto_messages_enabled: auto, crm_cutover_done: cutover },
   });
 }

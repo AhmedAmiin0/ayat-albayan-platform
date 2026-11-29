@@ -10,13 +10,13 @@ import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
 import { ref, TEACHERS, TRIAL } from './SalesSubscribeStep.online.fixture';
 
 interface Api {
-  apiFetch: Mock;
-  apiSend: Mock;
+  read: Mock;
+  write: Mock;
 }
 
 /** The subscribe step switched to online payment, with the reference price shown. */
 export async function online(
-  { apiFetch, apiSend }: Api,
+  { read: apiFetch, write: apiSend }: Api,
   students: SalesFamilyStudent[] = [student({ teacher_id: TRIAL })],
 ) {
   vi.stubEnv('VITE_FEATURE_STRIPE', '1');
