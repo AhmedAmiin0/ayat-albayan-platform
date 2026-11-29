@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
-import { palette } from '../../theme';
-import { IconButton } from './IconButton';
+import { palette } from '../../../../theme';
+import { IconButton } from '../IconButton';
 
 const light = palette.light;
 const styleOf = (label: string) =>

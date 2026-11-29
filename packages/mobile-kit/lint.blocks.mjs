@@ -30,7 +30,7 @@ export default {
     // RTL: a raw Text with no textAlign can sit at the physical left (docs/07 §14.1).
     {
       files: TSX,
-      ignores: ['src/ui/primitives/AppText.tsx', '**/*.test.tsx'],
+      ignores: ['src/ui/primitives/AppText/AppText.tsx', '**/*.test.tsx'],
       rules: { 'no-restricted-imports': ['error', { paths: [TEXT] }] },
     },
     syntaxExempt({ files: FETCH, http: true }),

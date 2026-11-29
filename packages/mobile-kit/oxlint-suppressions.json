@@ -310,26 +310,11 @@
       "count": 1
     }
   },
-  "src/ui/primitives/AppText.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/ui/primitives/Avatar.tsx": {
     "stylistic/max-len": {
       "count": 7
     },
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/Button.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/IconButton.tsx": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
