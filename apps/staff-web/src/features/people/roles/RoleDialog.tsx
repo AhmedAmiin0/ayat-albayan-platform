@@ -21,6 +21,7 @@ interface Props {
   onClose: () => void;
 }
 const P = t.permissions.page;
+const FIXED_HINT = { admin: P.adminAll, portal: P.portalFixed };
 
 /** Create or edit a role in the side panel: names, base role (fixed once created), the matrix. */
 export function RoleDialog({ role, onClose }: Props) {
@@ -46,21 +47,14 @@ export function RoleDialog({ role, onClose }: Props) {
     if (r.ok) save.mutate({ id: role?.id ?? null, body: r.body });
   };
   const failed = save.error ?? remove.error ?? resetError;
+  const editableHint = resettable ? P.systemEditable : undefined;
 
   return (
     <Dialog
       title={role ? P.editRole : P.newRole}
       onClose={onClose}
       wide
-      hint={
-        fixed === 'admin'
-          ? P.adminAll
-          : fixed === 'portal'
-            ? P.portalFixed
-            : resettable
-              ? P.systemEditable
-              : undefined
-      }
+      hint={fixed ? FIXED_HINT[fixed] : editableHint}
       actions={
         <>
           {role && !role.is_system && (

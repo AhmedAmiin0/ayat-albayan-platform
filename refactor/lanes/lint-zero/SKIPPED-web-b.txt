@@ -1,36 +1,12 @@
-apps/staff-web/src/features/finance/finance/api.ts develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/finance/finance-pages.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/finance/finance-tables.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/finance/invoices-query.test.ts develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/payments/api.ts develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/payments/attachments/AttachmentsDialog.en.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/payments/attachments/AttachmentsDialog.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/pricing/OfferActions/tests/OfferActions.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/pricing/PricingPage/tests/flow.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/pricing/format.test.ts develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/pricing/format.ts develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog.tsx #1384
-apps/staff-web/src/features/finance/subscriptions/create/CreateSubscriptionDialog/tests/duplicate.test.tsx #1384
-apps/staff-web/src/features/finance/subscriptions/create/CreateSubscriptionDialog/tests/retry.test.tsx #1384
-apps/staff-web/src/features/finance/subscriptions/create/OpenPackageAlert/OpenPackageAlert.tsx #1384
-apps/staff-web/src/features/finance/subscriptions/create/OpenPackageAlert/OpenPackageAlert.types.ts #1384
-apps/staff-web/src/features/finance/subscriptions/create/OpenPackageAlert/index.ts #1384
-apps/staff-web/src/features/finance/subscriptions/create/OpenPackageAlert/tests/OpenPackageAlert.test.tsx #1384
-apps/staff-web/src/features/finance/subscriptions/create/use-body-request-id.ts #1384
-apps/staff-web/src/features/finance/subscriptions/create/use-form-request-id.ts #1384
-apps/staff-web/src/features/finance/subscriptions/index.ts #1384
-apps/staff-web/src/features/finance/teacher-earnings/MyEarnings.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/teacher-earnings/TeacherEarningsPage.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/teacher-earnings/api.ts develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/teacher-earnings/earnings-sort.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/finance/teacher-earnings/payments/PaymentsHistory.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
-apps/staff-web/src/features/people/assistants/AssistantsPage.test.tsx #1381
-apps/staff-web/src/features/people/assistants/api.ts #1381
-apps/staff-web/src/features/people/assistants/statements/StatementsPanel.test.tsx #1381
-apps/staff-web/src/features/people/assistants/statements/tests/StatementsPanel.test.tsx #1381
-apps/staff-web/src/features/people/assistants/statements/tests/actions.test.tsx #1381
-apps/staff-web/src/features/people/assistants/statements/tests/render-panel.tsx #1381
-apps/staff-web/src/features/people/assistants/statements/tests/totals.test.ts #1381
-apps/staff-web/src/features/sales/sales-money/subscribe/SalesSubscribeStep.duplicate.test.tsx #1384
-apps/staff-web/src/features/sales/sales-money/subscribe/SalesSubscribeStep.tsx #1384
-apps/staff-web/src/features/sales/sales/money/MyPayments/tests/MyPayments.test.tsx develop (#1366, #1373, #1370; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog.tsx #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/CreateSubscriptionDialog/tests/duplicate.test.tsx #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/CreateSubscriptionDialog/tests/retry.test.tsx #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/OpenPackageAlert/OpenPackageAlert.tsx #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/OpenPackageAlert/OpenPackageAlert.types.ts #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/OpenPackageAlert/index.ts #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/OpenPackageAlert/tests/OpenPackageAlert.test.tsx #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/use-body-request-id.ts #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/create/use-form-request-id.ts #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/finance/subscriptions/index.ts #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/sales/sales-money/subscribe/SalesSubscribeStep.duplicate.test.tsx #1384 (merged to develop; awaits the lane's develop merge)
+apps/staff-web/src/features/sales/sales-money/subscribe/SalesSubscribeStep.tsx #1384 (merged to develop; awaits the lane's develop merge)

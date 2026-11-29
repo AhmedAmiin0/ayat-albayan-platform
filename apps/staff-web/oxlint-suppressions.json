@@ -1050,9 +1050,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/features/people/staff-photo/RemoveConfirm.tsx": {
@@ -1315,11 +1312,6 @@
   },
   "src/features/platform/integrations/rows/SecretIntegrationRow.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/boundaries.test.ts": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -1693,9 +1685,6 @@
     }
   },
   "src/features/sales/sales-money/course/SalesCourseDialog/SalesCourseDialog.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     }
@@ -1745,11 +1734,6 @@
     },
     "stylistic/max-len": {
       "count": 10
-    }
-  },
-  "src/features/sales/sales/money/StatementCard.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/features/sales/sales/money/links/PaymentLinksSection.tsx": {

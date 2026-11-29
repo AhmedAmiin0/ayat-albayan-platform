@@ -78,11 +78,8 @@ function CourseBody({ view, onClose }: { view: SalesCourseView; onClose: () => v
   const draft = courseDraft(view);
   const current = view.current;
   const running = current && view.blocked === 'course_exists';
-  const body = draft ? (
-    <CourseBooking view={view} draft={draft} onClose={onClose} />
-  ) : running ? null : (
-    <CourseBlocked view={view} />
-  );
+  const blocked = running ? null : <CourseBlocked view={view} />;
+  const body = draft ? <CourseBooking view={view} draft={draft} onClose={onClose} /> : blocked;
   if (!current) return body;
   return (
     <SalesRunningCourse view={view} current={current}>

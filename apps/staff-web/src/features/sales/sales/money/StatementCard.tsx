@@ -21,13 +21,12 @@ function lineText(l: AssistantStatementLineView): string {
   return p.line.adjustment.replace('{reason}', l.reason ?? '');
 }
 
+const stamp = (label: string, at: string | null) =>
+  at ? label.replace('{date}', formatDate(at)) : null;
+
 /** One month's statement: status, totals per currency, and its lines. */
 export function StatementCard({ statement: s }: { statement: AssistantStatementView }) {
-  const when = s.paid_at
-    ? p.paidAt.replace('{date}', formatDate(s.paid_at))
-    : s.approved_at
-      ? p.approvedAt.replace('{date}', formatDate(s.approved_at))
-      : null;
+  const when = stamp(p.paidAt, s.paid_at) ?? stamp(p.approvedAt, s.approved_at);
   return (
     <li className="grid gap-3 border-b border-rule py-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

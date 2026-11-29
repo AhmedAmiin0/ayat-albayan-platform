@@ -32,13 +32,8 @@ function imports(file: string, source: string): string[] {
   const specs = [...source.matchAll(/(?:from|import|vi\.mock)\s*\(?\s*['"]([^'"]+)['"]/g)].map(
     (m) => m[1] ?? '',
   );
-  return specs.flatMap((s) =>
-    s.startsWith('@/')
-      ? [normalize(s.slice(2))]
-      : s.startsWith('.')
-        ? [normalize(`${dir}/${s}`)]
-        : [],
-  );
+  const relative = (s: string) => (s.startsWith('.') ? [normalize(`${dir}/${s}`)] : []);
+  return specs.flatMap((s) => (s.startsWith('@/') ? [normalize(s.slice(2))] : relative(s)));
 }
 
 const inFolder = (path: string, folder: string): boolean =>
