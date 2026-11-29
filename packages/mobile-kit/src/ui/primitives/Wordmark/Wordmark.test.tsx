@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { type } from '../../theme';
+import { type } from '../../../theme';
 import { Wordmark } from './Wordmark';
 
 const TITLE = 'Ayat Al-Bayan';

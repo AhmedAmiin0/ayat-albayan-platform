@@ -1,4 +1,4 @@
-import { isolate, ltr } from './Ltr';
+import { isolate, ltr } from '../ltr';
 
 test('ltr() wraps a value in LRI … PDI, isolate() free text in FSI … PDI', () => {
   expect(ltr('AB-0183')).toBe('\u2066AB-0183\u2069');

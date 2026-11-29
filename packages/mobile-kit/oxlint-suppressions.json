@@ -328,29 +328,9 @@
       "count": 1
     }
   },
-  "src/ui/primitives/Chevron.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/ui/primitives/IconButton.tsx": {
     "no-nested-ternary": {
       "count": 1
-    }
-  },
-  "src/ui/primitives/Ltr.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/Mark.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/ui/primitives/NuqtaGlyph.tsx": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/ui/startup/StartupEmblem/StartupEmblem.test.tsx": {
