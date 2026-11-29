@@ -1,2 +1,0 @@
-packages/mobile-kit/src/ui/call/RoundButton/RoundButton.tsx #1393
-e2e/tests/platform/google-sync.spec.ts #1389

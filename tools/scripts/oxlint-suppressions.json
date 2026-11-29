@@ -12,9 +12,6 @@
   "ci-checks/e2e-areas/areas.mjs": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "ci-checks/e2e-areas/i18n.mjs": {
@@ -39,9 +36,6 @@
   },
   "ci-checks/folder-cap.mjs": {
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
@@ -75,11 +69,6 @@
       "count": 1
     }
   },
-  "ci-checks/move-module/resolve.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "ci-checks/native-changes.mjs": {
     "ab/no-shape-checks": {
       "count": 8
@@ -91,17 +80,6 @@
       "count": 1
     },
     "typescript/no-dynamic-delete": {
-      "count": 1
-    }
-  },
-  "ci-checks/owned-keys-check.mjs": {
-    "ab/no-if-chains": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
       "count": 1
     }
   },
@@ -125,11 +103,6 @@
       "count": 1
     }
   },
-  "ci-checks/pure-move/identifiers.test.mjs": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "ci-checks/pure-move/move-e2e.mjs": {
     "ab/no-shape-checks": {
       "count": 2
@@ -138,24 +111,6 @@
   "ci-checks/roll-fake.mjs": {
     "complexity": {
       "count": 1
-    }
-  },
-  "ci-checks/roll.test.mjs": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "ci-checks/turbo-inputs.test.mjs": {
-    "max-depth": {
-      "count": 1
-    }
-  },
-  "ci-checks/workflows.test.mjs": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 3
     }
   },
   "env/deploy-baseline.mjs": {
@@ -168,16 +123,6 @@
   },
   "env/write-local-env.mjs": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "imports/absolute-imports.mjs": {
-    "max-depth": {
-      "count": 2
-    }
-  },
-  "seed/clear-demo.fk.test.mjs": {
-    "max-depth": {
       "count": 1
     }
   },
