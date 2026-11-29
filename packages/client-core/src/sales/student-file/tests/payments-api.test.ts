@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient, callWith } from '../../../core/http';
+import { describe, expect, it } from 'vitest';
+import { ApiError } from '../../../core/http';
+import { answeringCall } from '../../../core/http/testing/answering-call';
 import { salesPaymentCalls } from '../payments-api';
 
 const SUB = '22222222-2222-4222-8222-222222222222';
@@ -19,16 +20,9 @@ const PAYMENT = {
 };
 const SIGNED = { bucket: 'receipts', path: `${SUB}/a.jpg`, token: 't', signed_url: 'https://x' };
 
-const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
-};
-
 describe('sales payment calls', () => {
   it('records a transfer on the path of today', async () => {
-    const { client, apiSend } = clientAnswering(PAYMENT);
+    const api = answeringCall(PAYMENT);
     const body = {
       subscriptionId: SUB,
       amount: 180,
@@ -36,34 +30,34 @@ describe('sales payment calls', () => {
       paidAt: '2026-10-12T09:00:00Z',
       clientRequestId: REQ,
     };
-    await expect(salesPaymentCalls(callWith(client)).create(body)).resolves.toEqual(PAYMENT);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payments', body);
+    await expect(salesPaymentCalls(api.call).create(body)).resolves.toEqual(PAYMENT);
+    expect(api.writes()).toEqual([{ method: 'POST', path: '/sales/payments', body }]);
   });
 
   it('asks an upload slot and copies a chat file with the chat phone', async () => {
-    const { client, apiSend } = clientAnswering(SIGNED);
+    const api = answeringCall(SIGNED);
     const upload = { subscriptionId: SUB, mime: 'image/jpeg' as const, size: 5 };
-    await expect(salesPaymentCalls(callWith(client)).receiptUploadUrl(upload)).resolves.toEqual(
-      SIGNED,
-    );
+    await expect(salesPaymentCalls(api.call).receiptUploadUrl(upload)).resolves.toEqual(SIGNED);
     const copy = { subscriptionId: SUB, messageId: MSG, phone: '+966500000001' };
-    apiSend.mockResolvedValueOnce({ receipt_path: `${SUB}/c.jpg` });
-    await salesPaymentCalls(callWith(client)).receiptFromChat(copy);
-    expect(apiSend.mock.calls).toEqual([
-      ['POST', '/sales/payments/receipt-upload-url', upload],
-      ['POST', '/sales/payments/receipt-from-chat', copy],
+    api.answer('POST', '/sales/payments/receipt-from-chat', { receipt_path: `${SUB}/c.jpg` });
+    await salesPaymentCalls(api.call).receiptFromChat(copy);
+    expect(api.writes()).toEqual([
+      { method: 'POST', path: '/sales/payments/receipt-upload-url', body: upload },
+      { method: 'POST', path: '/sales/payments/receipt-from-chat', body: copy },
     ]);
   });
 
   it('patches an amount by the payment id', async () => {
-    const { client, apiSend } = clientAnswering(PAYMENT);
-    await salesPaymentCalls(callWith(client)).editAmount({ paymentId: SUB, amount: 150 });
-    expect(apiSend).toHaveBeenCalledWith('PATCH', `/sales/payments/${SUB}/amount`, { amount: 150 });
+    const api = answeringCall(PAYMENT);
+    await salesPaymentCalls(api.call).editAmount({ paymentId: SUB, amount: 150 });
+    expect(api.writes()).toEqual([
+      { method: 'PATCH', path: `/sales/payments/${SUB}/amount`, body: { amount: 150 } },
+    ]);
   });
 
   it('throws bad_response for a payment whose method is outside the catalog', async () => {
-    const { client } = clientAnswering({ ...PAYMENT, method: 'barter' });
-    const failure = await salesPaymentCalls(callWith(client))
+    const api = answeringCall({ ...PAYMENT, method: 'barter' });
+    const failure = await salesPaymentCalls(api.call)
       .editAmount({ paymentId: SUB, amount: 150 })
       .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);

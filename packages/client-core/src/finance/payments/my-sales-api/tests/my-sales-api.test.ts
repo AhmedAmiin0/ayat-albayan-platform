@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient, callWith } from '../../../../core/http';
+import { describe, expect, it } from 'vitest';
+import { ApiError } from '../../../../core/http';
+import { answeringCall } from '../../../../core/http/testing/answering-call';
 import { mySalesCalls } from '../my-sales-api';
 
 const ID = '00000000-0000-4000-8000-0000000000c1';
@@ -23,33 +24,31 @@ const earnings = {
   statements: [],
 };
 
-const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch };
-};
-
 describe('mySalesCalls: the signed-in assistant', () => {
   it('reads the own students, earnings and payments under /sales/me', async () => {
-    const { client, apiFetch } = clientAnswering([]);
-    await mySalesCalls(callWith(client)).students();
-    await mySalesCalls(callWith(client)).payments();
-    expect(apiFetch.mock.calls).toEqual([['/sales/me/students'], ['/sales/me/payments']]);
-    const { client: c2, apiFetch: f2 } = clientAnswering(earnings);
-    await expect(mySalesCalls(callWith(c2)).earnings()).resolves.toEqual(earnings);
-    expect(f2).toHaveBeenCalledWith('/sales/me/earnings');
+    const api = answeringCall([]);
+    await mySalesCalls(api.call).students();
+    await mySalesCalls(api.call).payments();
+    expect(api.reads()).toEqual([
+      { method: 'GET', path: '/sales/me/students' },
+      { method: 'GET', path: '/sales/me/payments' },
+    ]);
+    const api2 = answeringCall(earnings);
+    await expect(mySalesCalls(api2.call).earnings()).resolves.toEqual(earnings);
+    expect(api2.reads()).toEqual([{ method: 'GET', path: '/sales/me/earnings' }]);
   });
 
   it('pages the own commissions with the page and size it is given', async () => {
-    const { client, apiFetch } = clientAnswering({ items: [], total: 0, page: 2, pageSize: 20 });
-    await mySalesCalls(callWith(client)).commissions({ page: 2, pageSize: 20 });
-    expect(apiFetch).toHaveBeenCalledWith('/sales/me/commissions?page=2&pageSize=20');
+    const api = answeringCall({ items: [], total: 0, page: 2, pageSize: 20 });
+    await mySalesCalls(api.call).commissions({ page: 2, pageSize: 20 });
+    expect(api.reads()).toEqual([
+      { method: 'GET', path: '/sales/me/commissions?page=2&pageSize=20' },
+    ]);
   });
 
   it('throws bad_response for a payment of an unknown method', async () => {
-    const { client } = clientAnswering([{ ...payment, method: 'cheque' }]);
-    const error: unknown = await mySalesCalls(callWith(client))
+    const api = answeringCall([{ ...payment, method: 'cheque' }]);
+    const error: unknown = await mySalesCalls(api.call)
       .payments()
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
