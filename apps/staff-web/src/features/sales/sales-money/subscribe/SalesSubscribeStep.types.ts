@@ -13,8 +13,6 @@ export interface SalesSubscribeStepProps {
    * docs/16 row 38).
    */
   phone?: string | undefined;
-  /** A text may go in the chat now: the link of an existing package is sent from it. */
-  canSend?: boolean | undefined;
   /** The student already picked (a renewal); else the only one, or none. */
   picked?: string | undefined;
   /** A renewal: only her students due for one, the calculator prefilled from the picked one's. */

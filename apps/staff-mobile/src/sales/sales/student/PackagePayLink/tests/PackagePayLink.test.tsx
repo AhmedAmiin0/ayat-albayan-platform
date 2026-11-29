@@ -52,8 +52,7 @@ const created = () =>
 const show = (subscriptions = [unpaidSub()], mine = true) =>
   renderWithQuery(
     <PackagePayLink
-      studentId={STUDENT}
-      subscriptions={subscriptions}
+      data={{ student: { id: STUDENT }, subscriptions }}
       phone="+201001112223"
       mine={mine}
     />,
