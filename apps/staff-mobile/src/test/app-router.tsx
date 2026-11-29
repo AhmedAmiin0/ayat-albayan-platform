@@ -36,6 +36,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   },
   apiSend: (method: string, url: string, options?: unknown) =>
     jest.requireActual('./fake-backend').currentBackend().send(method, url, options),
+  call: (request: unknown) => jest.requireActual('./fake-call').fakeCall(request),
 }));
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
   supabase: {
