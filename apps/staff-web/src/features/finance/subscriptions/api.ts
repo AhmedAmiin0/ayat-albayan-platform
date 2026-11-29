@@ -4,6 +4,8 @@ import { studentBalanceRoutes, subscriptionRoutes } from '@ab/shared';
 import type {
   QuoteResponse,
   StudentBalanceView,
+  SubscriptionCancel,
+  SubscriptionCancelled,
   SubscriptionPricing,
   SubscriptionView,
 } from '@ab/money';
@@ -87,13 +89,13 @@ export const quoteSubscription = (body: Pick<CreateSubscriptionBody, 'studentId'
 export const createSubscription = (body: CreateSubscriptionBody) =>
   call<SubscriptionView>({ method: 'POST', path: routePath(subscriptionRoutes.create), body });
 
-/** 409 has_payments, has_lessons or already_cancelled. */
-export const cancelSubscription = (id: string, body: { reason?: string }) =>
-  call<SubscriptionView>({
+/** The booked lessons cancelled with it; 409 has_payments, has_lessons or already_cancelled. */
+export const cancelSubscription = (id: string, body: SubscriptionCancel) =>
+  call<SubscriptionCancelled>({
     method: 'POST',
     path: routePath(subscriptionRoutes.cancel, { id }),
     body,
-  });
+  }).then((done) => done.cancelled_lessons);
 
 /** Admins and assistants; 409 once a course is booked. */
 export const editUsedBefore = (id: string, lessonsUsedBefore: number) =>

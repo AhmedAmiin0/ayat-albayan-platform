@@ -3,6 +3,7 @@ export { PaymentScreen } from './screens/PaymentScreen';
 export { pickReceipt } from '@/core/lib/receipts/receipt';
 export { ensureCameraPermission } from '@/core/lib/receipts/camera-permission';
 export { CancelPackage } from './components/CancelPackage';
+export { adminCancelPackage } from './lib/cancel-api';
 // A package's part-paid line and the receipt's shortfall note, for the money and sales screens.
 export { partPaidLine } from '@/core/lib/money/format';
 export { ShortfallNote } from './components/ShortfallNote';

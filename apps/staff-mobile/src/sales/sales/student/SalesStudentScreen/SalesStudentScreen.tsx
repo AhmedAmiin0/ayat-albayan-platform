@@ -1,4 +1,5 @@
 import type { SalesStudentDetails } from '@ab/shared';
+import type { SalesStudentScreenProps } from './SalesStudentScreen.types';
 import { formatPhone } from '@ab/core';
 import { studentStatusStyle } from '@ab/money';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -40,7 +41,7 @@ function headLines({ code, guardian_phone: phone, program, teacher_name: teacher
 }
 
 /** Any student reads as hers (docs/16 row 36); `mine` absent in an old cache means hers. */
-export function SalesStudentScreen() {
+export function SalesStudentScreen({ packageLink: PackageLink }: SalesStudentScreenProps) {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   const student = useSalesStudent(id);
   // sales.renew_any: the money action of ANY student, not only hers.
@@ -82,6 +83,7 @@ export function SalesStudentScreen() {
           />
           <PeopleEditSection studentId={data.student.id} onRemoved={() => router.back()} />
           <PackageCancelAction studentId={data.student.id} subscriptionId={data.current_id} />
+          {PackageLink ? <PackageLink data={data} phone={phone} mine={mine} /> : null}
           <TrialSection trial={data.trial} student={mine ? data.student : null} />
           <SubscriptionSection data={data} />
           <ScheduleSection schedule={data.schedule} />

@@ -86,7 +86,7 @@ describe('the ownership rule off: any student’s money, as her, commission unto
   it('«إلغاء الباقة» of a student not hers: cancelled with her as the actor', async () => {
     const cancelled = subRow({ status: 'cancelled', cancelled_by: SALES_B.id });
     m.subs.get.mockReset().mockResolvedValueOnce(subRow()).mockResolvedValue(cancelled);
-    m.cancels.cancel.mockResolvedValue({ row: cancelled });
+    m.cancels.cancel.mockResolvedValue({ cancelled: [] });
     const url = `/sales/subscriptions/${SUB_ID}/cancel`;
     expect((await call({ method: 'POST', url, token: 'salesB', body: {} })).statusCode).toBe(200);
     const byHer = expect.objectContaining({ actorId: SALES_B.id });

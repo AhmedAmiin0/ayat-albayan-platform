@@ -33,7 +33,6 @@ type Props = {
   onSearch: (patch: Record<string, unknown>) => void;
   onOpenStudent: (studentId: string) => void;
 };
-
 /** /admin/subscriptions (R-SUB-01/02): packages by status, sort + filters (URL), new, pay, tasks. */
 export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
   const { can } = usePermissions();
@@ -47,7 +46,10 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
   // A filter that matches nothing keeps the table (its toolbar and chips) on screen.
   const bare = list.data?.total === 0 && !status && Object.keys(table.filters).length === 0;
   const [creating, setCreating] = useState(false);
-  const [paying, setPaying] = useState<{ sub: SubscriptionView; kind: 'payment' | 'refund' } | null>(null);
+  const [paying, setPaying] = useState<{
+    sub: SubscriptionView;
+    kind: 'payment' | 'refund';
+  } | null>(null);
   const [cancelling, setCancelling] = useState<SubscriptionView | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [course, setCourse] = useState<CoursePauseTarget>(null);
@@ -70,7 +72,6 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
     setCourse(null);
     setToast(message);
   };
-
   return (
     <>
       <PageHead>
@@ -84,7 +85,11 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
       </PageHead>
       {list.isError && <FormAlert>{t.common.error}</FormAlert>}
       {list.isPending && <ListSkeleton />}
-      {bare && <TableBox center><EmptyState title={t.subscriptions.emptyList} /></TableBox>}
+      {bare && (
+        <TableBox center>
+          <EmptyState title={t.subscriptions.emptyList} />
+        </TableBox>
+      )}
       {list.data && !bare && (
         <>
           <DataTable
@@ -127,10 +132,11 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
       )}
       {cancelling && (
         <CancelPackageDialog
+          subscriptionId={cancelling.id}
           label={`${packageName(cancelling)} · ${studentLabel(cancelling.student)}`}
           cancel={(body) => cancelSubscription(cancelling.id, body)}
           onClose={() => setCancelling(null)}
-          onDone={saved(t.subscriptions.cancel.done)}
+          onDone={(message) => saved(message)()}
         />
       )}
       <CoursePauseDialogs

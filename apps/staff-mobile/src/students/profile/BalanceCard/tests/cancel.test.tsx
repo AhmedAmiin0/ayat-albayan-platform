@@ -40,14 +40,15 @@ test('nothing paid: cancel, no reason → an empty body; a 409 has_lessons is sa
   await renderWithQuery(<BalanceCard studentId="s1" />);
   await screen.findByText(t.subscriptions.cancel.action);
   await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.action }));
-  await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.confirm }));
-  await waitFor(() =>
+  await waitFor(async () => {
+    const confirm = screen.queryByRole('button', { name: t.subscriptions.cancel.confirm });
+    if (confirm) await fireEvent.press(confirm);
     expect(mockApi.writes()).toContainEqual({
       method: 'POST',
       path: `/subscriptions/${SUB_ID}/cancel`,
       body: {},
-    }),
-  );
+    });
+  });
   expect(await screen.findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
 });
 

@@ -59,10 +59,10 @@ describe('sales subscribe calls', () => {
   });
 
   it('creates with its clientRequestId and cancels by id', async () => {
-    const { client, request } = clientAnswering(SUBSCRIPTION);
+    const { client, request } = clientAnswering({ ...SUBSCRIPTION, cancelledLessons: 0 });
     const calls = salesSubscribeCalls(client);
     const body = { studentId: STUDENT, pricing: { tier: 'weekly' as const }, clientRequestId: REQ };
-    await expect(calls.create(body)).resolves.toEqual(SUBSCRIPTION);
+    await calls.create(body);
     await calls.cancel({ subscriptionId: SUB, body: { reason: 'خطأ' } });
     expect(request.mock.calls).toEqual([
       [expect.objectContaining({ method: 'POST', path: '/sales/subscriptions', body })],

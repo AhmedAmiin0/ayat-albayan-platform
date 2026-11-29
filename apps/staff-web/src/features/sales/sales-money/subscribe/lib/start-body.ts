@@ -1,5 +1,5 @@
 import { salesStartDate, usedBeforeProblem, type SalesStartProblem, type UsedBeforeProblem } from '@ab/shared';
-import type { StartValue } from './SalesStartField';
+import type { StartValue } from '@/features/sales/sales-money/subscribe/SalesStartField';
 
 /** The start fields of POST /sales/subscriptions: none without the permission (the API's default day). */
 export type StartBody = { startsOn?: string; alreadyStarted?: true; lessonsUsedBefore?: number };

@@ -35,6 +35,12 @@ async function openDialog() {
   return screen.findByRole('dialog');
 }
 
+/** The confirm waits for the booked-lessons check: click it once it is enabled. */
+async function clickConfirm(button: HTMLElement) {
+  await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(button);
+}
+
 describe('CancelPackageDialog from the BalanceCard', () => {
   beforeEach(() => {
     mockApi.reset('read');
@@ -48,13 +54,17 @@ describe('CancelPackageDialog from the BalanceCard', () => {
     fireEvent.change(within(dialog).getByLabelText(t.subscriptions.cancel.reason), {
       target: { value: '  أُنشئت بالخطأ ' },
     });
-    mockApi.onWrite(() => ({ ...WEEKLY, status: 'cancelled' }));
-    fireEvent.click(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    mockApi.onWrite(() => ({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 }));
+    await clickConfirm(
+      within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }),
+    );
     await vi.waitFor(() =>
       expect(mockApi.writes()).toContainEqual({
         method: 'POST',
         path: `/subscriptions/${WEEKLY.id}/cancel`,
-        body: { reason: 'أُنشئت بالخطأ' },
+        body: {
+          reason: 'أُنشئت بالخطأ',
+        },
       }),
     );
     expect(await screen.findByText(t.subscriptions.cancel.done)).toBeTruthy();
@@ -64,7 +74,9 @@ describe('CancelPackageDialog from the BalanceCard', () => {
     renderCard();
     const dialog = await openDialog();
     mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
-    fireEvent.click(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    await clickConfirm(
+      within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }),
+    );
     expect(await within(dialog).findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
     expect(mockApi.writes()).toContainEqual({
       method: 'POST',

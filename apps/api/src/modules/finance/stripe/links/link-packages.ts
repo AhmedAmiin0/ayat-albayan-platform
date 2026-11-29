@@ -1,3 +1,4 @@
+import type { SubscriptionView } from '@ab/money';
 import { effectiveLinkStatus } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { SubscriptionCancel } from '@/modules/finance/subscriptions';
@@ -31,13 +32,19 @@ export class LinkPackages {
       const made = await this.links.packageRequestId(link.subscriptionId);
       if (made !== link.requestId) return;
       const before = await this.cancels.view(link.subscriptionId);
-      if (before.status !== 'cancelled' && before.paid === 0)
+      if (await this.unused(before))
         await this.cancels.cancel(before, { actorId, reason: 'payment_link_unused' });
     } catch (e) {
       this.log.warn(
         `payment link package not cancelled: ${e instanceof Error ? e.message : String(e)}`,
       );
     }
+  }
+
+  /** Open, nothing paid and no lesson booked: booked lessons mean only a person cancels it. */
+  private async unused(before: SubscriptionView): Promise<boolean> {
+    if (before.status === 'cancelled' || before.paid !== 0) return false;
+    return (await this.cancels.check(before)).booked === 0;
   }
 
   /** Blocked when cancelled or partly paid, so the link is never paid twice. */

@@ -3,6 +3,7 @@ import {
   quoteResponseSchema,
   studentBalanceAnswerSchema,
   subscriptionCancelSchema,
+  subscriptionCancelledSchema,
   subscriptionCreateSchema,
   subscriptionPageSchema,
   subscriptionUpdateSchema,
@@ -59,7 +60,7 @@ export const subscriptionRoutes = {
     path: '/subscriptions/:id/cancel',
     params: byId,
     body: emptyWhenMissing(subscriptionCancelSchema),
-    response: subscriptionViewSchema,
+    response: subscriptionCancelledSchema,
     ...write,
   }),
   remove: defineRoute({

@@ -23,6 +23,7 @@ export function SubscriptionActions({ sub, pay }: SubscriptionActionsProps) {
       ) : null}
       {cancel ? (
         <CancelPackage
+          subscriptionId={sub.id}
           cancel={(body) =>
             call({
               method: 'POST',

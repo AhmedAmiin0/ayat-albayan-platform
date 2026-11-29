@@ -20,12 +20,12 @@ jest.mock('expo-router', () => ({
 
 const c = t.subscriptions.cancel;
 const CHECK = '/sales/packages/sub2/cancel';
-const CANCELLED = { id: 'sub2', status: 'cancelled' };
-const serve = (block: string | null, post: () => unknown = () => CANCELLED) => {
+const CANCELLED = { id: 'sub2', status: 'cancelled', cancelledLessons: 0 };
+const serve = (block: string | null, post: () => unknown = () => CANCELLED, lessons = 0) => {
   mockApi.onWrite(async () => post());
   mockApi.onRead(async ({ path }) => {
     if (path === '/sales/students/st1') return details({ mine: false });
-    if (path === CHECK) return { subscriptionId: 'sub2', block };
+    if (path === CHECK) return { subscriptionId: 'sub2', block, lessons };
     throw new ApiError(404);
   });
 };
@@ -52,14 +52,24 @@ test('an unused package of another family’s student: confirm with a reason →
   await fireEvent.press(await screen.findByRole('button', { name: c.action }));
   expect(screen.getByText(c.body)).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText(c.reason), ' أُنشئت بالخطأ ');
-  await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
-  const body = { reason: 'أُنشئت بالخطأ' };
-  await waitFor(() =>
-    expect(mockApi.writes()).toContainEqual({ method: 'POST', path: CHECK, body: body }),
-  );
+  const body = { reason: 'أُنشئت بالخطأ', lessons: 0 };
+  await waitFor(async () => {
+    const confirm = screen.queryByRole('button', { name: c.confirm });
+    if (confirm) await fireEvent.press(confirm);
+    expect(mockApi.writes()).toContainEqual({ method: 'POST', path: CHECK, body: body });
+  });
   expect(await screen.findByText(c.done)).toBeTruthy();
   for (const queryKey of [['course-actions', 'st1'], ['students'], ['sales'], ['lessons']])
     expect(invalidate).toHaveBeenCalledWith({ queryKey });
+});
+
+test('booked lessons: the confirmation counts them and the done note says they went', async () => {
+  serve(null, () => ({ ...CANCELLED, cancelledLessons: 8 }), 8);
+  await renderWithQuery(<SalesStudentScreen />, asSales(SALES));
+  await fireEvent.press(await screen.findByRole('button', { name: c.action }));
+  expect(await screen.findByText(c.lessons.replace('{n}', '8'))).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
+  expect(await screen.findByText(c.doneLessons.replace('{n}', '8'))).toBeTruthy();
 });
 
 test.each(['has_lessons', 'has_payments', 'already_cancelled', 'has_commission'])(
