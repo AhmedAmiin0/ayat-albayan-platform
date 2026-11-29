@@ -45,7 +45,7 @@ export class ActivityInterceptor implements NestInterceptor {
     if (!shouldLog({ method: req.method, route })) return next.handle();
     const started = Date.now();
     const action = actionKey(ctx.getClass().name, ctx.getHandler().name);
-    const record = (status: number, response?: unknown) => {
+    const record = (status: number, outcome: { response?: unknown; error?: unknown } = {}) => {
       try {
         const row = toEntry({
           req,
@@ -53,7 +53,7 @@ export class ActivityInterceptor implements NestInterceptor {
           action,
           status,
           durationMs: Date.now() - started,
-          response,
+          ...outcome,
         });
         if (row) this.writer.push(row);
       } catch (e) {
@@ -62,8 +62,8 @@ export class ActivityInterceptor implements NestInterceptor {
     };
     return next.handle().pipe(
       tap({
-        next: (body: unknown) => record(this.okStatus(ctx, req.method), body),
-        error: (e: unknown) => record(errorStatus(e)),
+        next: (body: unknown) => record(this.okStatus(ctx, req.method), { response: body }),
+        error: (e: unknown) => record(errorStatus(e), { error: e }),
       }),
     );
   }

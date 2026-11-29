@@ -37,6 +37,7 @@ Every move is a compare-and-set on the expected from-status (idempotent, rule 8)
 | 3c | trial lesson cancelled, no other open (scheduled / confirmed) trial | `trial` → `new` | `trial_missed` |
 | 4 | positive payment (`kind = 'payment'`, amount > 0) | `new`, `trial`, `pending_subscription`, `pending_renewal`, `expired` → `active` | `payment` (+ `payment_id`, `from`) |
 | 4′ | that payment deleted | only while still `active`: a recorded `pending_renewal` / `expired` → back to it; a recorded `new` / `trial` / `pending_subscription` → back to it when no other positive payment remains, else `active` (no move) or `pending_renewal` when the subscription ended; no recorded `from` (older flips) → the same, with none left decided by the trial facts (attended → `pending_subscription`, open → `trial`, else `new`) | `payment_deleted` |
+| 4″ | a new package (not cancelled) for a `churned` student | `churned` → `pending_subscription`; the next positive payment then moves her to `active` (row 4) | `package_created` (+ `subscription_id`, `from`) |
 | 5 | package ended | `active` → `pending_renewal` (docs/11 §7) | `subscription_ended` |
 | 6 | daily job | `pending_renewal` ≥ N days since its `status_change` row and no positive payment since → `expired`; no such row → the clock starts on first sight (an audited `pending_renewal` → `pending_renewal` row, `via = 'expiry_clock_started'`), expired N days after it | `subscription_expired` |
 
@@ -45,6 +46,8 @@ A trial lesson is a lesson whose schedule rule has `package = 'trial'`, or an im
 false; best effort, `isTrialLesson`); "attended" means the lesson is `completed` or `late` and the
 student is not `absent` / `excused` on it (`TrialFacts`). "Open" means `scheduled` / `confirmed`,
 whatever its time: statuses are re-evaluated on a booking or a lesson change, never by time.
+
+A payment alone never moves `churned` (an owed amount paid on the stopped course must not revive her); only a new package does.
 
 **Manual (7).** The admin status changer (web profile + mobile) offers all 8 statuses, audited, and
 wins: the automatic rules only move from their expected from-status, so a hand-set `paused`,

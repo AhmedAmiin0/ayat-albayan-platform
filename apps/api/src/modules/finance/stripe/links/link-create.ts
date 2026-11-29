@@ -1,5 +1,4 @@
 import {
-  isLinkCurrency,
   linkAmountProblem,
   minLinkAmount,
   type PaymentLinkCreate,
@@ -7,11 +6,10 @@ import {
   type PaymentLinkQuoteView,
   type PaymentLinkView,
 } from '@ab/shared';
-import type { QuoteResponse } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
-import { assertSalesDiscount, salesStartsOn, toSalesQuote } from '@/modules/sales/sales-money';
+import { salesStartsOn, toSalesQuote } from '@/modules/sales/sales-money';
 import { SubscriptionCreator } from '@/modules/finance/subscriptions';
 import { loadEnv } from '@/config/env/env';
 import { newLinkToken } from './link-ids';
@@ -29,9 +27,10 @@ export class LinkCreate {
   ) {}
 
   async quote(input: PaymentLinkQuote): Promise<PaymentLinkQuoteView> {
-    const quote = await this.quoted(input);
+    const quote = await this.extra.charge.quote(input);
     const max_discount_pct = loadEnv().STRIPE_MAX_DISCOUNT_PCT ?? null;
-    return { quote: toSalesQuote(quote), max_discount_pct, min_amount: minLinkAmount(quote.afterDiscount, max_discount_pct) };
+    const min_amount = minLinkAmount(quote.afterDiscount, max_discount_pct);
+    return { quote: toSalesQuote(quote), max_discount_pct, min_amount, converted_from: quote.converted_from?.currency ?? null };
   }
 
   async create(input: PaymentLinkCreate, user: AuthUser, now = new Date()): Promise<PaymentLinkView> {
@@ -45,18 +44,18 @@ export class LinkCreate {
     const student = await this.deps.links.student(input.studentId);
     if (!student) throw notFound('student_not_found');
     if (input.kind === 'renewal' && student.priced.length === 0) throw badRequest('not_a_renewal');
-    const quote = await this.quoted(input);
+    const quote = await this.extra.charge.quote(input);
+    const amount = this.extra.charge.agreed(input, quote);
     const maxDiscountPct = loadEnv().STRIPE_MAX_DISCOUNT_PCT ?? null;
     const min_amount = minLinkAmount(quote.afterDiscount, maxDiscountPct);
-    if (input.currency !== quote.currency) throw badRequest('currency_mismatch', { currency: quote.currency });
     const reference = quote.afterDiscount;
-    const problem = linkAmountProblem({ amount: input.amount, reference, maxDiscountPct });
+    const problem = linkAmountProblem({ amount, reference, maxDiscountPct });
     // Any agreed amount > 0 (no sales floor): only the admin's cap applies.
     if (problem) throw badRequest(problem, { min: min_amount, currency: quote.currency });
     const { studentId, pricing, clientRequestId, lessonsUsedBefore, teacherId } = input;
     if (teacherId) await this.extra.sales.teachers.ensureActive(teacherId);
     const create = { studentId, pricing, clientRequestId, startsOn, lessonsUsedBefore };
-    const sub = await this.creator.create(create, user.id, { price: input.amount });
+    const sub = await this.creator.create(create, user.id, { price: amount, quote });
     if (sub.student.id !== input.studentId) throw conflict('client_request_reused');
     // After create: a retry that replays its own orphan package (the link insert failed) must not
     // count it as a renewal.
@@ -69,7 +68,7 @@ export class LinkCreate {
       package: sub.package,
       lessons: sub.lessons_total,
       duration: sub.duration,
-      amount: input.amount,
+      amount,
       reference_price: reference,
       currency: sub.currency,
       created_by: user.id,
@@ -79,21 +78,6 @@ export class LinkCreate {
     await this.deps.audit.record({ actorId: user.id, entity: 'payment_links', entityId: row.id, action: 'create', after });
     await this.assign(input, user);
     return this.deps.views.one(row, now);
-  }
-
-  /**
-   * The catalog quote, the site's discount pills only (403 discount_not_allowed), in a
-   * currency a link can carry (400 currency_not_supported: KWD, OMR). Checked here, so the
-   * quote says so and a create never writes the package before payment_links_currency_check
-   * refuses the link (2026-11-14: a QAR link did).
-   */
-  private async quoted(input: PaymentLinkQuote): Promise<QuoteResponse> {
-    assertSalesDiscount(input.pricing);
-    const quote = await this.creator.quote(input);
-    if (!isLinkCurrency(quote.currency)) {
-      throw badRequest('currency_not_supported', { currency: quote.currency });
-    }
-    return quote;
   }
 
   /** Own student only while SalesOwnershipRule enforces; sales.renew_any never widens it. */

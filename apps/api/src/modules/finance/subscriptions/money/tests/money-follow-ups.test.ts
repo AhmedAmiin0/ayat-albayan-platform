@@ -9,7 +9,7 @@ function setup() {
   const order: string[] = [];
   const step = (name: string) => vi.fn().mockImplementation(async () => void order.push(name));
   const leads = { afterPackage: step('lead') };
-  const students = { afterPayment: step('activate') };
+  const students = { afterPayment: step('activate'), afterPackage: step('package') };
   const revert = { afterDelete: step('revert') };
   const bell = { notify: step('bell') };
   const env = new FollowUpEnv(

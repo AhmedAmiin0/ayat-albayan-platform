@@ -39,3 +39,13 @@ test('API codes in her words; currency_mismatch names the package currency; else
   expect(linkErrorText(new ApiError(409, { code: 'link_not_open' }), pl.mobile.cancelFailed)).toBe(pl.error.link_not_open);
   expect(linkErrorText(new Error('offline'), pl.mobile.cancelFailed)).toBe(pl.mobile.cancelFailed);
 });
+
+test('the refusals of the package behind the link (a duplicate, an overlap) are said, not the generic line', () => {
+  const text = (code: string, status = 409) => linkErrorText(new ApiError(status, { code }));
+  expect(text('duplicate_open_package')).toBe(t.salesMoney.error.duplicate_open_package);
+  expect(text('renewal_overlaps_current', 400)).toBe(t.salesMoney.error.renewal_overlaps_current);
+  expect(text('teacher_not_found', 400)).toBe(t.salesMoney.error.teacher_not_found);
+  expect(text('client_request_reused')).toBe(t.salesMoney.error.client_request_reused);
+  expect(text('made_up_code')).toBe(pl.error.generic);
+  expect(text('currency_mismatch', 400)).toBe(pl.error.currency_mismatch);
+});
