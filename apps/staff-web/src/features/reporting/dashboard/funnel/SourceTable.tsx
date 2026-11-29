@@ -1,4 +1,4 @@
-import type { SourceRow } from '@ab/money';
+import { footLine, WHOLE_UNITS, type SourceRow } from '@ab/money';
 import { ScrollX, t } from '@ab/web-kit';
 import { Bar } from '@/features/reporting/dashboard/shared/Bar';
 import { amount, percent } from '@/features/reporting/dashboard/shared/format';
@@ -12,16 +12,18 @@ const conversion = (r: SourceRow) => (r.leads > 0 ? r.converted / r.leads : null
 /** What each column sorts by: the shown label for the source, the numbers as numbers. */
 const valueOf = (r: SourceRow, key: SourceKey): unknown =>
   key === 'source' ? sourceLabel(r.source) : key === 'conversion' ? conversion(r) : r[key];
+const num = 'py-2 pe-3 text-end tabular-nums';
 
 /**
  * R-RPT-02 attribution (issue E4): lead source → leads → converted → revenue, teacher cost and
  * margin. Revenue carries the bar (one scale across sources); the rest are numbers. A short summary
- * (one row per source), so every column sorts and none filters.
+ * (one row per source), so every column sorts and none filters. Whole units, the margin taken
+ * from the shown revenue and cost (docs/65 DATA-10).
  */
 export function SourceTable({ rows }: { rows: readonly SourceRow[] }) {
-  const sorter = useHandSort(rows, valueOf);
-  const max = Math.max(0, ...rows.map((r) => r.revenue));
-  const num = 'py-2 pe-3 text-end tabular-nums';
+  const shown = rows.map((r) => footLine(r, WHOLE_UNITS));
+  const sorter = useHandSort(shown, valueOf);
+  const max = Math.max(0, ...shown.map((r) => r.revenue));
   return (
     <figure className="grid grid-cols-1 gap-2">
       <ScrollX label={t.dashboard.bySource}>

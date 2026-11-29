@@ -208,5 +208,6 @@ Each PR sets its rows: `fixed (#n)`, `not a bug: <why>`, `waits for the owner: <
 | UX-6 | fixed (#1076): schedule chips wrap names and statuses, the week grid fits 1408px, the lead status column fits the longest chip, the students note wraps, the inbox search has its own row |
 | UX-7 | fixed (U2, `fix/ux-payment-actions`): each payment row has one labelled actions menu (kit `RowMenu`), delete last and still confirmed; «Edit» is now «Edit date, method and note» and the amount changes only through «Edit amount», which asks first; the other money tables follow in docs/66 UX-R2-41 with the same `RowMenu` |
 | UX-8 … UX-16, T-UX-1 … T-UX-9 | open |
-| DATA-1 … DATA-11, T-DATA-1 … T-DATA-9 | open |
+| DATA-1 … DATA-9, DATA-11, T-DATA-1 … T-DATA-9 | open |
+| DATA-10 | fixed (D1, `fix/finance-margin-rounding`): each line is rounded once (cents in the API, whole units on screen) by `footLine`/`footMonths` in `@ab/money`; every total is the sum of the month rows and every margin is revenue minus the costs as shown, on the dashboard, the finance page and the source table |
 | DATA-12 | in `fix/users-role-record` |

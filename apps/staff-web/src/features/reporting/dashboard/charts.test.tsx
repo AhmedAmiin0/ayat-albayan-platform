@@ -59,7 +59,7 @@ describe('dashboard charts (one bar system, each a labelled table)', () => {
   it('money by month: the three measures share one scale; the margin is a signed number', () => {
     render(<FinanceByMonth months={SUMMARY.finance.by_month} currency="SAR" />);
     const table = screen.getByRole('table', { name: `${t.dashboard.byMonth} (SAR)` });
-    expect(shares(table)).toEqual(['0.101', '0.000', '1.000', '0.032', '0.009', '0.026']);
+    expect(shares(table)).toEqual(['0.101', '0.000', '1.000', '0.031', '0.009', '0.026']);
     expect(table.textContent).toContain('-1,294');
   });
 
