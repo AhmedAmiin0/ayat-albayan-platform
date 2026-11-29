@@ -8,6 +8,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 
+/** A missing or null value deletes the row, so the env value applies again. */
+const isCleared = (value: string | null | undefined): value is null | undefined =>
+  (value ?? null) === null;
+
 /** A plain row as the admin view needs it. */
 export interface PlainRow {
   key: string;
@@ -64,7 +68,7 @@ export class IntegrationConfigRepo {
   ): Promise<void> {
     for (const [key, value] of Object.entries(values)) {
       const { error } =
-        value === null || value === undefined
+        isCleared(value)
           ? await this.db.from('integration_config').delete().eq('key', key)
           : await this.db.from('integration_config').upsert({ key, value, updated_by: actorId });
       if (error) throw pgError(error);

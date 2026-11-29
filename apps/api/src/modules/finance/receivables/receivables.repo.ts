@@ -30,23 +30,17 @@ export class ReceivablesRepo {
         .order('id')
         .range(from, to),
     );
-    return rows.flatMap((r) =>
-      r.student
-        ? [
-            {
-              id: r.id,
-              student: { id: r.student.id, code: r.student.code ?? '', name: r.student.name },
-              guardian: r.student.guardian,
-              price: Number(r.price),
-              currency: r.currency,
-              starts_on: r.starts_on,
-              status: r.status,
-              cancel_kind: r.cancel_kind,
-              stop_owed_amount: r.stop_owed_amount,
-            },
-          ]
-        : [],
-    );
+    return rows.map((r) => ({
+      id: r.id,
+      student: { id: r.student.id, code: r.student.code ?? '', name: r.student.name },
+      guardian: r.student.guardian,
+      price: r.price,
+      currency: r.currency,
+      starts_on: r.starts_on,
+      status: r.status,
+      cancel_kind: r.cancel_kind,
+      stop_owed_amount: r.stop_owed_amount,
+    }));
   }
 
   /** Net paid (payments − refunds) per package, in its own currency. */
@@ -58,7 +52,7 @@ export class ReceivablesRepo {
     for (const r of rows)
       by.set(r.subscription_id, [
         ...(by.get(r.subscription_id) ?? []),
-        { amount: Number(r.amount), kind: r.kind },
+        { amount: r.amount, kind: r.kind },
       ]);
     return new Map([...by.entries()].map(([id, list]) => [id, netPaid(list)]));
   }

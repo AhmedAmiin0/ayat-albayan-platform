@@ -121,7 +121,7 @@ export class WebPushSender {
         },
         body: encryptPayload(input.body, { p256dh: sub.p256dh, auth: sub.auth }),
       });
-      if (GONE.has(res.status)) return this.drop(sub.id, false);
+      if (GONE.has(res.status)) return await this.drop(sub.id, false);
       if (res.status >= 200 && res.status < 300) return true;
       this.log.warn(`web push HTTP ${res.status} (subscription ${sub.id} kept)`);
     } catch (e) {

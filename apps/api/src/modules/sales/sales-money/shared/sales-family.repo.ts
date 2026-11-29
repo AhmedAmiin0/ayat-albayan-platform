@@ -50,7 +50,7 @@ export class SalesFamilyRepo {
         .eq('id', studentId)
         .maybeSingle(),
     );
-    return (data?.guardian?.phones ?? []).map((p) => p.phone_e164);
+    return (data?.guardian.phones ?? []).map((p) => p.phone_e164);
   }
 
   /** The phone of the student's family chat (guardians.phone_e164); 404 student_not_found. */
@@ -73,7 +73,7 @@ export class SalesFamilyRepo {
         .eq('id', studentId)
         .maybeSingle(),
     );
-    return data ? (data.guardian?.phone_e164 ?? null) : undefined;
+    return data ? data.guardian.phone_e164 : undefined;
   }
 
   /** students.status right now (after a payment may have turned a trial active). */

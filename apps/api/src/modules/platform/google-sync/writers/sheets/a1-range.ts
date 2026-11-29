@@ -9,7 +9,7 @@ export interface A1 {
 }
 
 const colIndex = (letters: string): number =>
-  [...letters].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
+  Array.from(letters).reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
 export const colLetter = (index: number): string => {
   let n = index + 1;
   let s = '';

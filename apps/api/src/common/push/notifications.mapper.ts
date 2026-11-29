@@ -1,6 +1,19 @@
 import { notificationItemSchema, type NotificationItem } from '@ab/shared';
 import type { Tables } from '@ab/db';
+import { z } from 'zod';
 import { asResponse } from '@/common/http/returns';
+
+const stringFields = z
+  .record(z.string(), z.unknown())
+  .catch({})
+  .transform((fields) =>
+    Object.fromEntries(
+      Object.entries(fields).flatMap(([k, v]) => {
+        const text = z.string().safeParse(v);
+        return text.success ? [[k, text.data] as const] : [];
+      }),
+    ),
+  );
 
 type Row = Pick<
   Tables<'push_notifications'>,
@@ -9,10 +22,7 @@ type Row = Pick<
 
 /** push_notifications.data is jsonb: only its string fields reach the client (we write strings). */
 export function notificationItem(row: Row): NotificationItem {
-  const data: Record<string, string> = {};
-  if (row.data !== null && typeof row.data === 'object' && !Array.isArray(row.data)) {
-    for (const [k, v] of Object.entries(row.data)) if (typeof v === 'string') data[k] = v;
-  }
+  const data = stringFields.parse(row.data);
   return asResponse(notificationItemSchema, {
     id: row.id,
     kind: row.kind,

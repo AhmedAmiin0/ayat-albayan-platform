@@ -74,6 +74,6 @@ export class AdminTasksRepo {
       .select('id, student:students(id, code, name)')
       .in('id', ids);
     if (error) throw pgError(error);
-    return new Map(data.flatMap((s) => (s.student ? [[s.id, s.student] as const] : [])));
+    return new Map(data.map((s) => [s.id, s.student] as const));
   }
 }

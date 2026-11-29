@@ -69,7 +69,7 @@ export class GoogleLogQueries {
       this.studentNames(rows, lessonIds),
     ]);
     if (lessons.error) throw pgError(lessons.error);
-    const lessonOf = new Map((lessons.data ?? []).map((l) => [l.id, l]));
+    const lessonOf = new Map(lessons.data.map((l) => [l.id, l]));
     return rows.map((r) => {
       const l = r.lesson_id ? lessonOf.get(r.lesson_id) : undefined;
       const ids = r.student_id
@@ -102,7 +102,7 @@ export class GoogleLogQueries {
       ? await this.db.from('lesson_students').select('student_id').in('lesson_id', lessonIds)
       : { data: [], error: null };
     if (linked.error) throw pgError(linked.error);
-    const ids = [...new Set([...direct, ...(linked.data ?? []).map((s) => s.student_id)])];
+    const ids = [...new Set([...direct, ...linked.data.map((s) => s.student_id)])];
     if (!ids.length) return new Map();
     const { data, error } = await this.db.from('students').select('id, name').in('id', ids);
     if (error) throw pgError(error);

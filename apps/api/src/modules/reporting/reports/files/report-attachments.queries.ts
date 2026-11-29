@@ -37,7 +37,7 @@ export class ReportAttachmentsQueries {
     ]);
     if (student.error) throw pgError(student.error);
     if (lesson.error) throw pgError(lesson.error);
-    if (!student.data?.code || !student.data.guardian || !lesson.data) return null;
+    if (!student.data?.code || !lesson.data) return null;
     return {
       code: student.data.code,
       startsAt: new Date(lesson.data.starts_at),

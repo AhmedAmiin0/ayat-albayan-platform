@@ -144,6 +144,6 @@ export class SubscriptionsRepo {
       .select('id, guardian:guardians(country)')
       .eq('id', id)
       .maybeSingle());
-    return data ? { id: data.id, country: data.guardian?.country ?? null } : null;
+    return data ? { id: data.id, country: data.guardian.country ?? null } : null;
   }
 }

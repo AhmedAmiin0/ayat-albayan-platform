@@ -67,7 +67,7 @@ describe('/i18n — dynamic translations', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ 'nav.leads': 'قائمة العملاء' });
     expect(res.headers['cache-control']).toBe('public, max-age=60');
-    const etag = String(res.headers['etag']);
+    const etag = String(res.headers.etag);
     const again = await call('GET', '/i18n/ar/overrides', { etag });
     expect(again.statusCode).toBe(304);
     expect(again.body).toBe('');
@@ -85,7 +85,7 @@ describe('/i18n — dynamic translations', () => {
   it('PUT writes a valid override with the admin as author', async () => {
     const res = await call('PUT', '/i18n/en/nav.leads', { token: 'admin', payload: { value: 'Prospects' } });
     expect(res.statusCode).toBe(204);
-    expect(queries.upsert).toHaveBeenCalledWith({ locale: 'en', key: 'nav.leads', value: 'Prospects', actorId: USERS['admin']?.id });
+    expect(queries.upsert).toHaveBeenCalledWith({ locale: 'en', key: 'nav.leads', value: 'Prospects', actorId: USERS.admin?.id });
     expect(activity.push).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'translations.save', method: 'PUT', route: '/i18n/:locale/:key' }),
     );

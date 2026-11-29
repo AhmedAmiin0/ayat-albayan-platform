@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import { MemoryLimitStore, type LimitStore, type LimitTake } from './limit-store';
 
@@ -25,7 +26,8 @@ export class DbLimitStore implements LimitStore {
       p_maxes: input.buckets.map((b) => b.max),
       p_window_ms: input.windowMs,
     });
-    if (!error && typeof data === 'boolean') return data;
+    const answer = z.boolean().safeParse(data);
+    if (!error && answer.success) return answer.data;
     this.log.warn(`sign-in limits counted in memory: ${error?.message ?? 'no answer'}`);
     return this.fallback.take(input);
   }

@@ -70,17 +70,17 @@ export class GoogleSyncSource {
     if (managed.error) throw fail('origin', managed.error);
     if (!l.data) return null;
     const row = l.data;
-    const platform = usesPlatform(meetingModeOf(row.teacher?.meeting_mode), auto);
+    const platform = usesPlatform(meetingModeOf(row.teacher.meeting_mode), auto);
     const kind: LessonKind = row.rule?.package === 'trial' ? 'trial' : row.makeup_of_id ? 'makeup' : 'package';
     const lesson: EventLesson = {
       id: row.id,
       startsAt: row.starts_at,
       endsAt: row.ends_at,
       status: row.status,
-      teacherName: row.teacher?.display_name_ar ?? '',
+      teacherName: row.teacher.display_name_ar,
       students: row.lesson_students.map((s) => ({
-        name: s.student?.name ?? '',
-        phone: s.student?.guardians?.phone_e164 ?? null,
+        name: s.student.name,
+        phone: s.student.guardians.phone_e164,
       })),
       link: platform
         ? classroomUrl(firstWebOrigin(loadEnv().WEB_ORIGIN), row.id)
@@ -92,7 +92,7 @@ export class GoogleSyncSource {
       origin: managed.data?.platform_origin === true,
       managed: managed.data !== null,
       teacherId: row.teacher_id,
-      ownerChangedAt: row.teacher?.calendar_owner_changed_at ?? null,
+      ownerChangedAt: row.teacher.calendar_owner_changed_at ?? null,
       lesson,
     };
   }

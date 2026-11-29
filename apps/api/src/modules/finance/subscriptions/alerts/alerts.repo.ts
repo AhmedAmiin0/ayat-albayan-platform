@@ -71,7 +71,7 @@ export class AlertsRepo {
     if (input.keep.length > 0) q = q.not('dedup_key', 'in', `(${input.keep.map((k) => `"${k}"`).join(',')})`);
     const { data, error } = await q.select('dedup_key');
     if (error) throw pgError(error);
-    await this.failStale((data ?? []).map((t) => t.dedup_key));
+    await this.failStale(data.map((t) => t.dedup_key));
   }
 
   /** The open tasks about packages; few at any time (each is an admin to-do). */
