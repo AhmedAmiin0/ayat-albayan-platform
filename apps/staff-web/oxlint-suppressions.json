@@ -3192,9 +3192,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/features/people/users/UsersSearch.tsx": {

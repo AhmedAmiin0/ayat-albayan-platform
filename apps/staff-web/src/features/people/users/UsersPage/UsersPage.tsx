@@ -1,86 +1,62 @@
-import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
-import { DataTable } from '@/components/data-table/DataTable';
-import { Button, Cartouche, Icon, PageHead, Pager, Toast, usePermissions, t } from '@ab/web-kit';
-import { StaffPresencePanel } from '@/features/platform/presence';
-import { userListQuery, type UsersPageView } from '@/features/people/users/api';
+import { Button, Cartouche, Icon, PageHead, TabPanel, Tabs, Toast, t } from '@ab/web-kit';
+import { StaffPresenceBody } from '@/features/platform/presence';
 import { CreateUserDialog } from '@/features/people/users/create/CreateUserDialog';
 import { UserDetailDialog } from '@/features/people/users/edit/UserDetailDialog';
-import { usersColumns } from '@/features/people/users/usersColumns';
-import { UsersSearch } from '@/features/people/users/UsersSearch';
-import { usersFilters } from '@/features/people/users/use-users-filters';
+import { UsersAccounts } from './UsersAccounts';
+import type { UsersPageProps } from './UsersPage.types';
+import { USERS_TABS_ID } from './users-tabs';
+import { useUsersPage } from './use-users-page';
 
-const FIRST: UsersPageView = { q: '', role: '', status: '', page: 1 };
-
-/** Needs users.read; creating and panel actions need users.write. */
-export function UsersPage() {
-  const { can } = usePermissions();
-  const canWrite = can('users.write');
-  const [view, setView] = useState<UsersPageView>(FIRST);
-  const [opened, setOpened] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const { data, isError } = useQuery(userListQuery(view));
-  const columns = useMemo(() => usersColumns(setOpened), []);
-  const search = useCallback((q: string) => setView((v) => ({ ...v, q, page: 1 })), []);
-  const done = (message: string) => {
-    setOpened(null);
-    setNotice(message);
-  };
-
+/** An admin switches between the accounts and who is online now: one list per view. */
+export function UsersPage(props: UsersPageProps) {
+  const v = useUsersPage(props);
+  const { presence } = v;
   return (
     <>
       <PageHead>
         <Cartouche>{t.users.title}</Cartouche>
-        {data && <span className="text-sm text-ink-3 tabular-nums">{t.users.count.replace('{n}', String(data.total))}</span>}
-        {canWrite && (
+        {v.count && <span className="text-sm text-ink-3 tabular-nums">{v.count}</span>}
+        {v.canWrite && (
           <div className="ms-auto flex gap-2.5 max-sm:w-full max-sm:[&>*]:flex-1">
-            <Button onClick={() => setCreating(true)}>
+            <Button onClick={v.startCreate}>
               <Icon name="plus" />
               {t.users.new}
             </Button>
           </div>
         )}
       </PageHead>
-      <StaffPresencePanel />
-      {isError && (
-        <p role="alert" className="mb-3 text-sm text-danger">
-          {t.common.error}
-        </p>
+      {presence.shown && (
+        <>
+          <Tabs
+            label={t.users.tabs.label}
+            tabs={v.tabs}
+            value={v.panel}
+            onChange={props.onTab}
+            idPrefix={USERS_TABS_ID}
+          />
+          <TabPanel idPrefix={USERS_TABS_ID} value={v.panel}>
+            {v.panel === 'accounts' && <UsersAccounts {...v.accounts} />}
+            {v.panel === 'online' && (
+              <StaffPresenceBody
+                query={presence.query}
+                rows={presence.rows}
+                clock={presence.clock}
+              />
+            )}
+          </TabPanel>
+        </>
       )}
-      <DataTable
-        fill
-        stacked
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(r) => r.id}
-        onRowClick={(r) => setOpened(r.id)}
-        emptyText={data ? t.users.empty : t.common.loading}
-        label={t.users.title}
-        toolbar={{
-          search: <UsersSearch initial={view.q} onSearch={search} />,
-          extra: usersFilters(view, setView),
-          total: data?.total,
-        }}
-      />
-      {data && (
-        <Pager
-          page={view.page}
-          total={data.total}
-          pageSize={data.pageSize}
-          onPage={(page) => setView({ ...view, page })}
-        />
-      )}
-      {creating && <CreateUserDialog onClose={() => setCreating(false)} />}
-      {opened && (
+      {!presence.shown && <UsersAccounts {...v.accounts} />}
+      {v.creating && <CreateUserDialog onClose={v.stopCreate} />}
+      {v.opened && (
         <UserDetailDialog
-          userId={opened}
-          canWrite={canWrite}
-          onClose={() => setOpened(null)}
-          onDone={done}
+          userId={v.opened}
+          canWrite={v.canWrite}
+          onClose={v.close}
+          onDone={v.done}
         />
       )}
-      {notice && <Toast key={notice} message={notice} onDismiss={() => setNotice(null)} />}
+      {v.notice && <Toast key={v.notice} message={v.notice} onDismiss={v.dismiss} />}
     </>
   );
 }

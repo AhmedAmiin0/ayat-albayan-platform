@@ -5,15 +5,30 @@ import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Me, meQuery } from '@/features/people/auth';
 import { t } from '@ab/web-kit';
-import { StaffPresencePanel } from './StaffPresencePanel';
+import { StaffPresenceBody, useStaffPresence } from '@/features/platform/presence';
 
+/** What the users page does: the online count beside the list, one region per test. */
+function Probe() {
+  const presence = useStaffPresence();
+  if (!presence.shown) return null;
+  return (
+    <section aria-label={p.staffTitle}>
+      {presence.enabled && <span>{p.staffOnline.replace('{n}', String(presence.online))}</span>}
+      <StaffPresenceBody query={presence.query} rows={presence.rows} clock={presence.clock} />
+    </section>
+  );
+}
+
+const p = t.presence;
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: {} }));
 /** No Realtime (as CI's e2e stack): online comes from a recent last seen. */
-vi.mock('@ab/client-core', async (orig) => ({ ...(await orig<object>()), watchPresence: () => () => undefined }));
+vi.mock('@ab/client-core', async (orig) => ({
+  ...(await orig<object>()),
+  watchPresence: () => () => undefined,
+}));
 
-const p = t.presence;
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const row = (name: string, role: UserRole, lastSeenAt: string | null) => ({
   profile_id: name,
@@ -27,29 +42,44 @@ const show = (role: UserRole = 'admin') => {
   client.setQueryData(meQuery.queryKey, me);
   return render(
     <QueryClientProvider client={client}>
-      <StaffPresencePanel />
+      <Probe />
     </QueryClientProvider>,
   );
 };
 const answer = (body: StaffPresence) => apiFetch.mockResolvedValue(body);
 const region = () => screen.getByRole('region', { name: p.staffTitle });
 
-describe('StaffPresencePanel: «حالة الفريق» (docs/33 §2)', () => {
+describe('useStaffPresence + StaffPresenceBody: «حالة الفريق» (docs/33 §2)', () => {
   afterEach(() => apiFetch.mockReset());
 
   it('online first, then the newest last seen, never seen last; the online count', async () => {
     answer({
       enabled: true,
-      staff: [row('هدى', 'sales', null), row('سالم', 'teacher', ago(30)), row('منى', 'admin', ago(1))],
+      staff: [
+        row('هدى', 'sales', null),
+        row('سالم', 'teacher', ago(30)),
+        row('منى', 'admin', ago(1)),
+      ],
     });
     show();
     const items = await within(region()).findAllByRole('listitem');
-    expect(items.map((li) => li.querySelector('span')?.textContent)).toEqual(['منى', 'سالم', 'هدى']);
+    expect(items.map((li) => li.querySelector('span')?.textContent)).toEqual([
+      'منى',
+      'سالم',
+      'هدى',
+    ]);
     expect(items[0]?.textContent).toContain(p.online);
     expect(items[0]?.textContent).toContain(t.activity.roles.admin);
     expect(items[1]?.textContent).toContain(p.lastSeen.replace('{when}', ''));
     expect(items[2]?.textContent).toContain(p.staffNever);
     expect(region().textContent).toContain(p.staffOnline.replace('{n}', '1'));
+  });
+
+  it('the list flows with the page: no scroll box of its own (docs/66 §1)', async () => {
+    answer({ enabled: true, staff: [row('منى', 'admin', ago(1))] });
+    show();
+    const list = (await within(region()).findAllByRole('listitem'))[0]?.parentElement;
+    expect(list?.className).not.toMatch(/overflow|max-h/);
   });
 
   it('loading, then empty', async () => {

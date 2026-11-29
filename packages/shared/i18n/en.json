@@ -2887,6 +2887,11 @@
       "invalid": "The link is invalid or has expired. Ask the administration for a new one.",
       "failed": "The password could not be saved; ask the administration for a new link.",
       "checking": "Checking the link…"
+    },
+    "tabs": {
+      "label": "Users view",
+      "accounts": "Accounts",
+      "online": "Online now"
     }
   },
   "earnings": {
