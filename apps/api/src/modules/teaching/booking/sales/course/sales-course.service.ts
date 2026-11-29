@@ -23,7 +23,7 @@ import { httpError } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
 
 /** The course's one student (assertBookingScope checked the shape), '' on the lead path. */
-export const courseStudentId = (req: BookingRequest): string =>
+const courseStudentId = (req: BookingRequest): string =>
   'studentIds' in req ? (req.studentIds[0] ?? '') : '';
 
 /**
