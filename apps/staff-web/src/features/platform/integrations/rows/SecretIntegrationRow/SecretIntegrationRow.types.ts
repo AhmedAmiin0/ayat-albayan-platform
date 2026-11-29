@@ -13,4 +13,4 @@ export interface SecretActionsProps {
   secretKey: IntegrationSecretKey;
 }
 
-export type SecretRowView = ReturnType<typeof useSecretIntegrationRow>;
+export type SecretRowView = Omit<ReturnType<typeof useSecretIntegrationRow>, 'secretKey'>;

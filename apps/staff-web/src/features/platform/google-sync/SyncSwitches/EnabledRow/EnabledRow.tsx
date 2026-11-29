@@ -1,9 +1,8 @@
 import { Button, StatusChip, t } from '@ab/web-kit';
 import type { EnabledRowProps } from './EnabledRow.types';
 
-const s = t.googleSync.switches;
-
 export function EnabledRow({ on, pending, onAsk, onDisable }: EnabledRowProps) {
+  const s = t.googleSync.switches;
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap items-center gap-3">

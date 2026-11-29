@@ -3,9 +3,8 @@ import { draftOf, emptyDraft } from '@/features/platform/custom-config/custom-fo
 import { CustomEntryForm } from '@/features/platform/custom-config/CustomEntryForm';
 import type { CustomDialogsProps } from '@/features/platform/custom-config/CustomDialogs/CustomDialogs.types';
 
-const c = t.config.custom;
-
 export function CustomEditDialog({ custom }: CustomDialogsProps) {
+  const c = t.config.custom;
   const { editing } = custom;
   if (!editing) return null;
   return (

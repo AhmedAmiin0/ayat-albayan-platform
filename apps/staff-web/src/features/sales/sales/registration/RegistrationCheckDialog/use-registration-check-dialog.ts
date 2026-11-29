@@ -9,6 +9,11 @@ import type { Asked } from './RegistrationCheckDialog.types';
 
 const R = t.registrationCheck;
 
+const BY_OPTIONS = [
+  { value: 'phone' as const, label: R.byPhone },
+  { value: 'name' as const, label: R.byName },
+];
+
 function firstAsk(phone: string | undefined): Asked {
   const r = phone ? checkRequest('phone', phone) : null;
   return r?.ok ? { by: r.by, query: r.query } : null;
@@ -42,6 +47,8 @@ export function useRegistrationCheckDialog(phone: string | undefined) {
   };
   return {
     formId,
+    text: R,
+    byOptions: BY_OPTIONS,
     by,
     value,
     asked,

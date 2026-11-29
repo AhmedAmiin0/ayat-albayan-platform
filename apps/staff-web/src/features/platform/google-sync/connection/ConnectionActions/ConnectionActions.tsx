@@ -3,8 +3,6 @@ import type { ConnectionActionsProps } from './ConnectionActions.types';
 import { DisconnectDialog } from './DisconnectDialog';
 import { useConnectionActions } from './use-connection-actions';
 
-const s = t.googleSync.connection;
-
 /** Disconnecting asks first. */
 export function ConnectionActions(props: ConnectionActionsProps) {
   const { connect, disconnect, confirming, setConfirming, linked, canConnect, connectLabel } =
@@ -17,7 +15,7 @@ export function ConnectionActions(props: ConnectionActionsProps) {
         </Button>
         {linked && (
           <Button variant="danger-quiet" onClick={() => setConfirming(true)}>
-            {s.disconnect}
+            {t.googleSync.connection.disconnect}
           </Button>
         )}
       </div>

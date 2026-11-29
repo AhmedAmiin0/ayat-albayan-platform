@@ -1,9 +1,8 @@
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import type { DisconnectDialogProps } from './DisconnectDialog.types';
 
-const s = t.googleSync.connection;
-
 export function DisconnectDialog(p: DisconnectDialogProps) {
+  const s = t.googleSync.connection;
   return (
     <Dialog
       title={s.disconnect}

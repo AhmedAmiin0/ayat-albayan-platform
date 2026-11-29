@@ -1,9 +1,8 @@
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import type { EnableConfirmDialogProps } from './EnableConfirmDialog.types';
 
-const c = t.googleSync.confirm;
-
 export function EnableConfirmDialog(p: EnableConfirmDialogProps) {
+  const c = t.googleSync.confirm;
   return (
     <Dialog
       title={c.enableTitle}

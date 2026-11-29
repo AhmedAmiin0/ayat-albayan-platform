@@ -1,9 +1,9 @@
 import type { NumberView } from '@ab/shared';
 import { NuqtaGlyph, t, cn } from '@ab/web-kit';
 
-const n = t.numbers;
-
 export function NumberHealth({ view }: { view: NumberView }) {
+  const n = t.numbers;
+  const ok = view.health?.ok === true;
   if (!view.health || !view.checked_at) {
     return (
       <span className="inline-flex items-center gap-1.5 text-ink-3">
@@ -12,7 +12,6 @@ export function NumberHealth({ view }: { view: NumberView }) {
       </span>
     );
   }
-  const ok = view.health.ok;
   return (
     <span
       className={cn(

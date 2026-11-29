@@ -1,59 +1,55 @@
-import { Button, Dialog, Field, FormAlert, Input, SegmentedControl, t } from '@ab/web-kit';
-import { RegistrationMatches } from '@/features/sales/sales/registration/RegistrationMatches';
+import { Button, Dialog, Field, Input, SegmentedControl } from '@ab/web-kit';
+import { CheckResult } from './CheckResult';
 import type { RegistrationCheckDialogProps } from './RegistrationCheckDialog.types';
 import { useRegistrationCheckDialog } from './use-registration-check-dialog';
 
-const R = t.registrationCheck;
-
-const BY_OPTIONS = [
-  { value: 'phone' as const, label: R.byPhone },
-  { value: 'name' as const, label: R.byName },
-];
-
 /** Only name, code, status and teacher come back, never a phone or money (docs/16 row 23). */
 export function RegistrationCheckDialog({ phone, onClose }: RegistrationCheckDialogProps) {
-  const { formId, by, value, asked, answer, submit, pick, error, failure, onPhone, onName } =
-    useRegistrationCheckDialog(phone);
+  const v = useRegistrationCheckDialog(phone);
   return (
     <Dialog
-      title={R.title}
+      title={v.text.title}
       onClose={onClose}
       actions={
         <>
           <Button type="button" variant="ghost" onClick={onClose}>
-            {R.close}
+            {v.text.close}
           </Button>
-          <Button type="submit" form={formId} disabled={answer.isFetching}>
-            {answer.isFetching ? R.checking : R.submit}
+          <Button type="submit" form={v.formId} disabled={v.answer.isFetching}>
+            {v.answer.isFetching ? v.text.checking : v.text.submit}
           </Button>
         </>
       }
     >
-      <form id={formId} className="grid gap-4" onSubmit={submit} noValidate>
-        <SegmentedControl label={R.title} value={by} onChange={pick} options={BY_OPTIONS} />
-        {by === 'phone' ? (
-          <Field label={R.phone} error={error}>
+      <form id={v.formId} className="grid gap-4" onSubmit={v.submit} noValidate>
+        <SegmentedControl
+          label={v.text.title}
+          value={v.by}
+          onChange={v.pick}
+          options={v.byOptions}
+        />
+        {v.by === 'phone' ? (
+          <Field label={v.text.phone} error={v.error}>
             {(p) => (
               <Input
                 {...p}
                 dir="ltr"
                 type="tel"
                 inputMode="tel"
-                value={value.phone}
-                onChange={(e) => onPhone(e.target.value)}
+                value={v.value.phone}
+                onChange={(e) => v.onPhone(e.target.value)}
               />
             )}
           </Field>
         ) : (
-          <Field label={R.query} hint={R.queryHint} error={error}>
-            {(p) => <Input {...p} value={value.name} onChange={(e) => onName(e.target.value)} />}
+          <Field label={v.text.query} hint={v.text.queryHint} error={v.error}>
+            {(p) => (
+              <Input {...p} value={v.value.name} onChange={(e) => v.onName(e.target.value)} />
+            )}
           </Field>
         )}
       </form>
-      <div className="mt-4" aria-live="polite">
-        {asked && failure && <FormAlert>{failure}</FormAlert>}
-        {asked && answer.data && <RegistrationMatches view={answer.data} by={asked.by} />}
-      </div>
+      <CheckResult asked={v.asked} failure={v.failure} data={v.answer.data} />
     </Dialog>
   );
 }

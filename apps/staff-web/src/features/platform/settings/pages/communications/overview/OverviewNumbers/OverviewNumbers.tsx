@@ -1,24 +1,20 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Skeleton, t } from '@ab/web-kit';
-import { numbersQuery } from '@/features/messaging/numbers';
 import { LINK } from '@/features/platform/settings/pages/communications/overview/overview-table';
 import { NumbersTable } from './NumbersTable';
-
-const h = t.communicationsHub;
-const n = t.numbers;
+import { useOverviewNumbers } from './use-overview-numbers';
 
 /** Read-only from the same query the numbers page edits (docs/23 §2d). */
 export function OverviewNumbers() {
-  const numbers = useQuery(numbersQuery);
+  const numbers = useOverviewNumbers();
   return (
     <section aria-labelledby="overview-numbers" className="grid min-w-0 gap-2">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h2 id="overview-numbers" className="text-h4 font-bold">
-          {h.numbersTitle}
+          {t.communicationsHub.numbersTitle}
         </h2>
         <Link to="/admin/settings/communications" search={{ tab: 'numbers' }} className={LINK}>
-          {h.numbersOpen}
+          {t.communicationsHub.numbersOpen}
         </Link>
       </div>
       {numbers.isPending && (
@@ -29,8 +25,10 @@ export function OverviewNumbers() {
         </div>
       )}
       <div aria-live="polite">
-        {numbers.isError && <p className="text-sm text-ink-2">{n.loadError}</p>}
-        {numbers.data?.length === 0 && <p className="text-sm text-ink-2">{h.numbersEmpty}</p>}
+        {numbers.isError && <p className="text-sm text-ink-2">{t.numbers.loadError}</p>}
+        {numbers.data?.length === 0 && (
+          <p className="text-sm text-ink-2">{t.communicationsHub.numbersEmpty}</p>
+        )}
       </div>
       {numbers.data && numbers.data.length > 0 && <NumbersTable numbers={numbers.data} />}
     </section>

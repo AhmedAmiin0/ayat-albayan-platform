@@ -1,4 +1,3 @@
-import { isIntegrationSecretKey } from '@ab/catalog';
 import { Input, t } from '@ab/web-kit';
 import { SettingRow } from '@/components/settings/fields/SettingRow';
 import { DeveloperKey } from '@/features/platform/integrations/rows/DeveloperKey';
@@ -7,18 +6,15 @@ import { SecretActions } from './SecretActions';
 import type { SecretIntegrationRowProps } from './SecretIntegrationRow.types';
 import { useSecretIntegrationRow } from './use-secret-integration-row';
 
-const s = t.integrations;
-
 /** Never prefilled or shown; the API refuses a Stripe key whose mode is not enabled. */
 export function SecretIntegrationRow({ item, onNote }: SecretIntegrationRowProps) {
-  const row = useSecretIntegrationRow({ item, onNote });
-  if (!isIntegrationSecretKey(item.key)) return null;
-  const key = item.key;
+  const { secretKey, ...row } = useSecretIntegrationRow({ item, onNote });
+  if (secretKey === null) return null;
   return (
     <SettingRow
       label={row.words.label}
       hint={row.words.hint}
-      error={row.invalid ? s.invalid : undefined}
+      error={row.invalid ? t.integrations.invalid : undefined}
       extra={
         <>
           <SecretStatusChip item={item} />
@@ -35,11 +31,11 @@ export function SecretIntegrationRow({ item, onNote }: SecretIntegrationRowProps
             autoComplete="new-password"
             spellCheck={false}
             className="w-full font-mono text-sm sm:w-[220px]"
-            placeholder={s.secretPlaceholder}
+            placeholder={t.integrations.secretPlaceholder}
             value={row.value}
             onChange={(e) => row.setValue(e.target.value)}
           />
-          <SecretActions row={row} item={item} secretKey={key} />
+          <SecretActions row={row} item={item} secretKey={secretKey} />
         </div>
       )}
     </SettingRow>

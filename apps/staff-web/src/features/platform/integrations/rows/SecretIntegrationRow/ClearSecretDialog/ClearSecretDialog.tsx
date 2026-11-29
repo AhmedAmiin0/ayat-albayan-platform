@@ -1,9 +1,8 @@
 import { Button, Dialog, t } from '@ab/web-kit';
 import type { ClearSecretDialogProps } from './ClearSecretDialog.types';
 
-const s = t.integrations;
-
 export function ClearSecretDialog({ label, pending, onCancel, onConfirm }: ClearSecretDialogProps) {
+  const s = t.integrations;
   return (
     <Dialog
       compact

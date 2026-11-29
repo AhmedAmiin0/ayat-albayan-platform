@@ -7,12 +7,10 @@ import {
 } from '@/features/platform/settings/pages/communications/overview/overview-table';
 import { NumberHealth } from '@/features/platform/settings/pages/communications/overview/OverviewNumbers/NumberHealth';
 
-const h = t.communicationsHub;
-const n = t.numbers;
-
-const COLS = [n.chips.phone, n.fields.purpose, n.fields.provider, h.colHealth] as const;
-
 export function NumbersTable({ numbers }: { numbers: NumberView[] }) {
+  const h = t.communicationsHub;
+  const n = t.numbers;
+  const cols = [n.chips.phone, n.fields.purpose, n.fields.provider, h.colHealth];
   return (
     <div className="overflow-x-auto">
       <table aria-labelledby="overview-numbers" className="w-full border-collapse text-sm">
@@ -21,7 +19,7 @@ export function NumbersTable({ numbers }: { numbers: NumberView[] }) {
             <th scope="col" className={TH}>
               {n.fields.label}
             </th>
-            {COLS.map((label) => (
+            {cols.map((label) => (
               <th key={label} scope="col" className={TH}>
                 {label}
               </th>

@@ -50,5 +50,17 @@ export function useSecretIntegrationRow({ item, onNote }: SecretIntegrationRowPr
   const typed = value.trim();
   const invalid = typed !== '' && !secretAccepts(item.key, typed);
   const words = integrationText(item.key);
-  return { value, setValue, typed, invalid, words, save, clear, confirming, setConfirming };
+  const secretKey = isIntegrationSecretKey(item.key) ? item.key : null;
+  return {
+    secretKey,
+    value,
+    setValue,
+    typed,
+    invalid,
+    words,
+    save,
+    clear,
+    confirming,
+    setConfirming,
+  };
 }

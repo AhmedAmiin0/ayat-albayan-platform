@@ -1,9 +1,8 @@
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import type { CustomDialogsProps } from '@/features/platform/custom-config/CustomDialogs/CustomDialogs.types';
 
-const c = t.config.custom;
-
 export function CustomDeleteDialog({ custom }: CustomDialogsProps) {
+  const c = t.config.custom;
   const { deleting, remove } = custom;
   if (!deleting) return null;
   return (

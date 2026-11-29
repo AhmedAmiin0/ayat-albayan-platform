@@ -8,9 +8,8 @@ import {
   TH,
 } from '@/features/platform/settings/pages/communications/overview/overview-table';
 
-const h = t.communicationsHub;
-
 export function AudienceTable({ rows }: { rows: AudienceCount[] }) {
+  const h = t.communicationsHub;
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-sm">

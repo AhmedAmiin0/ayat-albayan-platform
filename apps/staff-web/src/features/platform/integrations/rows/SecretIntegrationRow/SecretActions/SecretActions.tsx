@@ -2,9 +2,8 @@ import { Button, FormAlert, t } from '@ab/web-kit';
 import { ClearSecretDialog } from '@/features/platform/integrations/rows/SecretIntegrationRow/ClearSecretDialog';
 import type { SecretActionsProps } from '@/features/platform/integrations/rows/SecretIntegrationRow/SecretIntegrationRow.types';
 
-const s = t.integrations;
-
 export function SecretActions({ row, item, secretKey }: SecretActionsProps) {
+  const s = t.integrations;
   const { typed, invalid, words, save, clear, confirming, setConfirming } = row;
   return (
     <>

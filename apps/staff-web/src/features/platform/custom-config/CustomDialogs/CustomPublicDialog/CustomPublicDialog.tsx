@@ -1,9 +1,8 @@
 import { Button, Dialog, t } from '@ab/web-kit';
 import type { CustomDialogsProps } from '@/features/platform/custom-config/CustomDialogs/CustomDialogs.types';
 
-const p = t.settingsValues.customPublic;
-
 export function CustomPublicDialog({ custom }: CustomDialogsProps) {
+  const p = t.settingsValues.customPublic;
   if (!custom.publicAsk) return null;
   return (
     <Dialog

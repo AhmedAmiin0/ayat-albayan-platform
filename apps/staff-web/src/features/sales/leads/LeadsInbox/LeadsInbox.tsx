@@ -12,7 +12,6 @@ import { useLeadsInbox } from './use-leads-inbox';
  * status fihris beside the rows, one-click reclassify with an inline confirm (R-LEAD-04).
  */
 export function LeadsInbox(props: LeadsInboxProps) {
-  const { search } = props;
   const { leads, count, notice, confirmId, setConfirmId, reclassifying, filter, total, ...on } =
     useLeadsInbox(props);
   return (
@@ -22,9 +21,9 @@ export function LeadsInbox(props: LeadsInboxProps) {
         <AssignUnassignedButton />
         {count && <span className="text-sm text-ink-3 tabular-nums">{count}</span>}
       </PageHead>
-      <LeadsToolbar search={search} onFilter={filter} total={total} />
+      <LeadsToolbar search={props.search} onFilter={filter} total={total} />
       <div className="grid flex-auto gap-[22px] shell:h-0 shell:min-h-[420px] shell:grid-cols-[196px_minmax(0,1fr)] shell:grid-rows-[minmax(0,1fr)]">
-        <LeadStatusTabs value={search.status} onChange={on.onStatus} />
+        <LeadStatusTabs value={props.search.status} onChange={on.onStatus} />
         <div
           className={cn(
             'flex min-w-0 flex-col transition-opacity duration-[120ms] shell:min-h-0',
@@ -46,7 +45,7 @@ export function LeadsInbox(props: LeadsInboxProps) {
                 />
               </TableBox>
               <Pager
-                page={search.page}
+                page={props.search.page}
                 total={leads.data.total}
                 pageSize={leads.data.pageSize}
                 onPage={on.onPage}
