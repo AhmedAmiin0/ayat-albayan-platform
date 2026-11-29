@@ -1,4 +1,5 @@
 import type { Gender, LessonStatus, PackageSize, Program } from '@ab/catalog';
+import type { BookingPayload } from '@/modules/teaching/booking/core/booking.mapper';
 
 export interface Range {
   from: Date;
@@ -31,3 +32,7 @@ export interface MakeupOriginalRow {
   rule: { package: PackageSize | null } | null;
   lesson_students: { student_id: string; chargeable: boolean }[];
 }
+
+/** What createBooking takes: without messages it queues none and reads no notification rule. */
+export type BookingWrite = Omit<BookingPayload, 'messages'> &
+  Partial<Pick<BookingPayload, 'messages'>>;

@@ -8,8 +8,8 @@ import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { maybe, pgError, rows, uniqueViolationMentions } from '@/common/db/errors';
 import { bookingConflict } from './conflict';
 import type { LeadFacts } from './booking.lead-merge';
-import { toBookingResult, type BookingPayload, type InvoiceRow } from './booking.mapper';
-import type { BookingStudent, BookingTeacher, MakeupOriginalRow } from './types';
+import { toBookingResult, type InvoiceRow } from './booking.mapper';
+import type { BookingStudent, BookingTeacher, BookingWrite, MakeupOriginalRow } from './types';
 import { httpError } from '@/common/http/errors';
 
 interface GuardianOnFile {
@@ -116,7 +116,7 @@ export class BookingRepo {
 
   /** Rule + students + lessons + lead + queued messages in one transaction (docs/10 §5 #14). */
   /** create_booking; booking_confirmation* rows only while that notification rule is on. */
-  async createBooking(payload: BookingPayload, actorId: string): Promise<BookingResult> {
+  async createBooking(payload: BookingWrite, actorId: string): Promise<BookingResult> {
     const gated = payload.messages
       ? { ...payload, messages: await gateConfirmations(this.policy, payload.messages) }
       : payload;
