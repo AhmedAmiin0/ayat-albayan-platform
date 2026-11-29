@@ -921,11 +921,6 @@
       "count": 1
     }
   },
-  "src/features/reporting/reports/entry-v2/quran/picker-state.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/reporting/reports/entry-v2/use-report-entry-v2.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -1073,30 +1068,10 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/draft/draft.steps.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/draft/draft.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/hint.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/invoice/InvoiceField/InvoiceField.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/package/price.ts": {
     "complexity": {
       "count": 1
     }
@@ -1122,11 +1097,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/steps/review/booked.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/steps/who/MissedLessonStep.tsx": {
     "complexity": {
       "count": 1
@@ -1138,11 +1108,6 @@
     },
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/who/new-student.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/features/teaching/booking/trial-date/dialog/TrialDateDialog/TrialDateDialog.tsx": {
@@ -1264,11 +1229,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/schedule/filters/schedule-filters.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/grid/WeekSchedule/WeekSchedule.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1336,11 +1296,6 @@
   },
   "src/features/teaching/teacher/proposals/ProposeForm.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/list/list-search.ts": {
-    "complexity": {
       "count": 1
     }
   },
