@@ -16,7 +16,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { invalidPhone } from './phone-param';
-import type { SalesScope } from '@/modules/sales/sales/sales-scope';
+import type { SalesScope } from '@/modules/sales/sales';
 import type { TeacherScope } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
 import { ThreadReads } from '@/modules/messaging/inbox/reads/thread-reads';
 import { recordSend, type SendAudit } from '@/modules/messaging/inbox/send/send-audit';
@@ -99,7 +99,7 @@ export class ThreadsController {
     return this.audited({ sent, action: 'thread_template', user, scope, sales });
   }
 
-  /** Who is sending: a salesperson (their SalesScope), a teacher (TeacherScope) or the admin (neither). */
+  /** Who sends: a salesperson (SalesScope), a teacher (TeacherScope) or the admin (neither). */
   private async scopes(
     user: AuthUser,
   ): Promise<{ scope: TeacherScope | null; sales: SalesScope | null }> {

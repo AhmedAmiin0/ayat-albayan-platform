@@ -10,7 +10,8 @@ import type { PeopleOf } from '@/modules/messaging/inbox/people/thread-people';
 import { familyTagsOf, threadPeople } from '@/modules/messaging/inbox/people/thread-people.repo';
 import type { FamilyTag } from '@/modules/messaging/inbox/people/thread-people.mapper';
 import { readPage } from '@/common/db/page';
-import { THREAD_SORT, threadsSource, type ThreadListFilter } from './threads.list';
+import { phoneList } from '@/modules/messaging/numbers';
+import { THREAD_SORT, type ThreadListFilter } from './threads.list';
 import { threadSearchFilter } from './threads.mapper';
 import type { ThreadRow } from './threads.mapper';
 import { markUnsupported, type ListedThreadRow } from './last-unsupported';
@@ -40,12 +41,20 @@ export class ThreadsRepo {
   }
 
   private listQuery(f: ThreadListFilter) {
-    let query = threadsSource(this.db, f);
+    let query = this.source(f);
     if (f.unread) query = query.gt('unread_count', 0);
     if (f.phones) query = query.in('phone_e164', [...f.phones]);
     if (f.status) query = query.eq('lead_status', f.status);
     const search = f.search ? threadSearchFilter(f.search) : null;
     return search ? query.or(search) : query;
+  }
+
+  /** Never the academy's own numbers. */
+  private source(f: ThreadListFilter) {
+    const query = f.list
+      ? this.db.from('v_list_threads').select('*', { count: 'exact' }).eq('list_id', f.list)
+      : this.db.from('v_threads').select('*', { count: 'exact' });
+    return f.hide?.length ? query.not('phone_e164', 'in', phoneList(f.hide)) : query;
   }
 
   /**
@@ -57,7 +66,11 @@ export class ThreadsRepo {
   }
 
   async thread(phone: string): Promise<ThreadRow | null> {
-    const { data, error } = await this.db.from('v_threads').select('*').eq('phone_e164', phone).maybeSingle();
+    const { data, error } = await this.db
+      .from('v_threads')
+      .select('*')
+      .eq('phone_e164', phone)
+      .maybeSingle();
     check(error, 'thread read');
     return data;
   }
@@ -68,10 +81,16 @@ export class ThreadsRepo {
    * default by pickSend.
    */
   async numberWindows(phone: string): Promise<ThreadWindow[]> {
-    const { data, error } = await this.db.from('v_thread_numbers').select('number_id, line, last_inbound_at').eq('phone_e164', phone);
+    const { data, error } = await this.db
+      .from('v_thread_numbers')
+      .select('number_id, line, last_inbound_at')
+      .eq('phone_e164', phone);
     check(error, 'thread number windows read');
-    return data.filter(onMessagingLine).map((r) => ({ // the calls number: no window (§10)
-      numberId: r.number_id, line: r.line ?? 'notifications', lastInboundAt: r.last_inbound_at,
+    return data.filter(onMessagingLine).map((r) => ({
+      // the calls number: no window (§10)
+      numberId: r.number_id,
+      line: r.line ?? 'notifications',
+      lastInboundAt: r.last_inbound_at,
     }));
   }
 
@@ -99,7 +118,11 @@ export class ThreadsRepo {
 
   /** The lesson's teacher (teacher-mode template sends); null for an unknown lesson. */
   async lessonTeacher(lessonId: string): Promise<string | null> {
-    const { data, error } = await this.db.from('lessons').select('teacher_id').eq('id', lessonId).maybeSingle();
+    const { data, error } = await this.db
+      .from('lessons')
+      .select('teacher_id')
+      .eq('id', lessonId)
+      .maybeSingle();
     check(error, 'lesson teacher read');
     return data?.teacher_id ?? null;
   }

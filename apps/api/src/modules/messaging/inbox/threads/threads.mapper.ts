@@ -15,8 +15,9 @@ import { searchDigits } from '@ab/core';
 import { lineEnvs, loadEnv } from '@/config/env/env';
 import { asResponse } from '@/common/http/returns';
 import { orFilterTerm } from '@/common/db/or-filter';
-import { looksCrmHistory, windowless } from '@/modules/messaging/whatsapp';
+import { windowless } from '@/modules/messaging/whatsapp';
 import type { FamilyTag } from '@/modules/messaging/inbox/people/thread-people.mapper';
+import { familyFields, lastExtras, lastMessageFields, tryAfterWindow } from './thread-view.fields';
 
 export type ThreadRow = Tables<'v_threads'>;
 
@@ -26,29 +27,22 @@ interface ThreadViewOpts {
   reopenUsable?: ReopenChoice | null;
 }
 
-/** A thread exists only with a message, so last-message fields are set despite nullable types. */
-export function toThreadView(row: ThreadRow & ThreadNote & { last_unsupported?: boolean }, now: Date, opts: ThreadViewOpts = {}): ThreadView {
+type ThreadViewRow = ThreadRow & ThreadNote & { last_unsupported?: boolean };
+
+export function toThreadView(row: ThreadViewRow, now: Date, opts: ThreadViewOpts = {}): ThreadView {
   const chat = lineEnvs(loadEnv()).chat;
-  const tag = opts.tag ?? null;
   return asResponse(threadViewSchema, {
-    phone_e164: row.phone_e164 ?? '',
+    ...lastMessageFields(row),
     display_name: row.display_name,
-    last_message_id: row.last_message_id ?? '',
-    last_direction: row.last_direction ?? 'inbound',
-    last_body: lastBody(row),
     last_template_key: row.last_template_key,
-    last_status: row.last_status ?? 'delivered',
     last_media_mime: row.last_media_mime,
-    ...(row.last_unsupported ? { last_unsupported: true } : {}),
-    ...(row.last_note ? { last_note: row.last_note } : {}),
-    last_message_at: row.last_message_at ?? '',
+    ...lastExtras(row),
     last_inbound_at: row.last_inbound_at,
     last_inbound_line: row.last_inbound_line,
     last_chat_inbound_at: row.last_chat_inbound_at,
     last_notifications_inbound_at: row.last_notifications_inbound_at,
     reply_line: shownReplyLine(row, { chatConfigured: Boolean(chat), now }),
-    // A Kapso chat line holds a late text while it can reopen; reopen_choice picks the note.
-    ...tryAfterWindow(chat?.provider === 'kapso' ? (opts.reopenUsable ?? null) : null),
+    ...tryAfterWindow(chat, opts.reopenUsable),
     unread_count: row.unread_count ?? 0,
     lead_id: row.lead_id,
     lead_name: row.lead_name,
@@ -61,17 +55,8 @@ export function toThreadView(row: ThreadRow & ThreadNote & { last_unsupported?: 
     teacher_name: row.teacher_name,
     // An Evolution Baileys chat line has no 24 h window: free text at any time (docs/19).
     session_open: messagingWindowOpen(row, now) || windowless(chat),
-    ...familyFields(row.guardian_id ? (tag ?? NO_TAG) : null),
+    ...familyFields(row.guardian_id, opts.tag),
   });
-}
-
-const tryAfterWindow = (choice: ReopenChoice | null) =>
-  choice ? { try_after_window: true, reopen_choice: choice } : {};
-
-/** An old-CRM file's last body is only its storage link: the list shows the media label instead. */
-function lastBody(row: ThreadRow): string | null {
-  const shape = { direction: row.last_direction, media_mime: row.last_media_mime, body: row.last_body };
-  return looksCrmHistory(shape) ? null : row.last_body;
 }
 
 /**
@@ -96,9 +81,15 @@ export function messagingWindowOpen(
 }
 
 /** replyLine() over the view's two per-line windows (docs/12 §13.3 rule 2). */
-export function threadReplyLine(row: ThreadRow, opts: { chatConfigured: boolean; now: Date }): WaLine | null {
-  const { last_chat_inbound_at: lastChatInboundAt, last_notifications_inbound_at: lastNotificationsInboundAt } = row;
-  return replyLine({ lastChatInboundAt, lastNotificationsInboundAt, ...opts });
+export function threadReplyLine(
+  row: ThreadRow,
+  opts: { chatConfigured: boolean; now: Date },
+): WaLine | null {
+  return replyLine({
+    lastChatInboundAt: row.last_chat_inbound_at,
+    lastNotificationsInboundAt: row.last_notifications_inbound_at,
+    ...opts,
+  });
 }
 
 /**
@@ -111,18 +102,6 @@ function shownReplyLine(row: ThreadRow, at: { chatConfigured: boolean; now: Date
   const chatFirst = at.chatConfigured ? { ...row, last_notifications_inbound_at: null } : row;
   const line = threadReplyLine(chatFirst, at);
   return at.chatConfigured || line === 'chat' ? line : null;
-}
-
-const NO_TAG: FamilyTag = { badge: 'none', unpaid: false, ring: null };
-
-/** None for a lead, a teacher or a stranger. */
-type FamilyFields = Pick<ThreadView, 'subscribed' | 'badge' | 'unpaid' | 'ring'>;
-const NO_FAMILY: FamilyFields = { subscribed: false, badge: null, unpaid: false, ring: null };
-
-function familyFields(tag: FamilyTag | null): FamilyFields {
-  if (!tag) return NO_FAMILY;
-  const { badge, unpaid } = tag;
-  return { subscribed: badge === 'subscribed', badge, unpaid, ring: tag.ring ?? null };
 }
 
 /** H1 search: a phone in any format → its digits; else the display name. */
@@ -138,7 +117,9 @@ export function threadSearchFilter(term: string): string | null {
  * suffix when its url has a {{1}} (the meeting code). Names are the TemplateParams keys.
  */
 export function missingParams(template: TemplateView, params: TemplateParamsInput): string[] {
-  const missing = template.params.map((_, i) => String(i + 1)).filter((k) => !params[k as BodySlot]);
+  const missing = template.params
+    .map((_, i) => String(i + 1))
+    .filter((k) => !params[k as BodySlot]);
   const needsButton = template.buttons.some((b) => b.type === 'url' && b.url.includes('{{1}}'));
   return needsButton && !params.button ? [...missing, 'button'] : missing;
 }
