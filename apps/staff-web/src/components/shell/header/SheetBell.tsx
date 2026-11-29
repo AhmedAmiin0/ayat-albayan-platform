@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { Icon, usePermissions, notificationsQuery, t } from '@ab/web-kit';
-import { badgeText } from '@/features/messaging/notifications/NotificationBell';
-import { NotificationPanel } from '@/features/messaging/notifications/NotificationPanel';
+import { badgeText, NotificationPanel } from '@/features/messaging/notifications';
 
 export interface SheetBellProps {
   /** Closes the sheet: a row is a button and its path may differ only in the search. */

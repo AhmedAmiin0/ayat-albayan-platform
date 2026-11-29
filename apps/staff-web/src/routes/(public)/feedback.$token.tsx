@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { FeedbackPublicPage } from '@/features/teaching/feedback/public/FeedbackPublicPage';
+import { FeedbackPublicPage } from '@/features/teaching/feedback';
 
 /** Guardian feedback page outside the admin and teacher guards: no login. */
 export const Route = createFileRoute('/(public)/feedback/$token')({ component: FeedbackRoute });

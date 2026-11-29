@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { FeedbackPage } from '@/features/teaching/feedback/FeedbackPage';
-import { FEEDBACK_LIST_KEYS } from '@/features/teaching/feedback/search';
+import { FEEDBACK_LIST_KEYS, FeedbackPage } from '@/features/teaching/feedback';
 import { parseServerListSearch } from '@/lib/list/server-list-search';
 
 export const Route = createFileRoute('/admin/(ops)/feedback')({

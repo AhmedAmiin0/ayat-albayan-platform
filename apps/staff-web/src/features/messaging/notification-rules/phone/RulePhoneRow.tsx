@@ -1,6 +1,6 @@
 import type { NotificationEntryView } from '@ab/shared';
 import { Icon, t } from '@ab/web-kit';
-import { stateChip } from '@/features/messaging/notification-catalogue/catalogue-text';
+import { stateChip } from '@/features/messaging/notification-catalogue';
 import { NamePart } from '@/features/messaging/notification-rules/cells/NamePart';
 import { editableRule } from '@/features/messaging/notification-rules/table/RuleRow';
 import { fillText, shortReasonText } from '@/features/messaging/notification-rules/rule-text';

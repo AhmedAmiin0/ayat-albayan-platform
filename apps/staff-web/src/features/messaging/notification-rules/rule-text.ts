@@ -9,7 +9,7 @@ import {
 import { counted } from '@ab/core';
 import type { Clock } from '@ab/web-kit';
 import { hhmmText, t } from '@ab/web-kit';
-import { blockerText } from '@/features/messaging/notification-catalogue/catalogue-text';
+import { blockerText } from '@/features/messaging/notification-catalogue';
 import type { RuleFailure } from './rules-api';
 
 const r = () => t.notificationRules;

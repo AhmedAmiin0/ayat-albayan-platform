@@ -1,6 +1,6 @@
 import type { NotificationEntryView } from '@ab/shared';
 import { t } from '@ab/web-kit';
-import { tagsOf } from '@/features/messaging/notification-catalogue/catalogue-text';
+import { tagsOf } from '@/features/messaging/notification-catalogue';
 
 export function NamePart({ entry }: { entry: Pick<NotificationEntryView, 'key' | 'automatic' | 'essential' | 'locked'> }) {
   const words = t.notificationCatalogue.entries[entry.key];

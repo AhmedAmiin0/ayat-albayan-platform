@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { settingsQuery } from '@/lib/settings/settings-api';
 import { integrationsQuery } from '@/features/platform/integrations/integrations-api';
-import { linesCheckQuery } from '@/features/messaging/messaging/api';
+import { linesCheckQuery } from '@/features/messaging/messaging';
 import { catalogueQuery } from './catalogue-api';
 
 /** One cache entry refetched on settings, integrations or line-check changes. */

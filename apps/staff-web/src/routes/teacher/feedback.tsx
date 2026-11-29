@@ -1,8 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MY_FEEDBACK_LIST_KEYS } from '@/features/teaching/feedback/search';
-import { MyFeedback } from '@/features/teaching/teacher/reports/MyFeedback';
+import { MY_FEEDBACK_LIST_KEYS } from '@/features/teaching/feedback';
+import { MyFeedback, TeacherPageGate } from '@/features/teaching/teacher';
 import { parseServerListSearch } from '@/lib/list/server-list-search';
-import { TeacherPageGate } from '@/features/teaching/teacher';
 
 export const Route = createFileRoute('/teacher/feedback')({
   validateSearch: (s: Record<string, unknown>) => parseServerListSearch(s, MY_FEEDBACK_LIST_KEYS),

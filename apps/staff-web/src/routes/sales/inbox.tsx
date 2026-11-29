@@ -1,8 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { usePermissions } from '@ab/web-kit';
-import { InboxPage } from '@/features/messaging/inbox/threads/list/InboxPage';
-import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
-import { parseInboxSearch } from '@/features/messaging/inbox/shared/search';
+import { InboxModeContext, InboxPage, parseInboxSearch } from '@/features/messaging/inbox';
 import { SalesLiveStrip } from '@/features/sales/sales/live/SalesLiveStrip';
 import { LinkedCourseContext } from '@/features/sales/sales-money';
 

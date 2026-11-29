@@ -1,7 +1,7 @@
 import type { LineHealthView, NotificationEntryView } from '@ab/shared';
 import { useId } from 'react';
 import { Select, t } from '@ab/web-kit';
-import { NumberParts } from '@/features/messaging/notification-catalogue/NumberParts';
+import { NumberParts } from '@/features/messaging/notification-catalogue';
 import { approvalWord, fillText } from '@/features/messaging/notification-rules/rule-text';
 import { numberName, useRules } from '@/features/messaging/notification-rules/rules-context';
 import type { RuleRowState } from '@/features/messaging/notification-rules/table/use-rule-row';

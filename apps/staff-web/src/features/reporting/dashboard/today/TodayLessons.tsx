@@ -14,7 +14,7 @@ import {
   viewerZone,
   useLessonStatusText,
 } from '@ab/web-kit';
-import { StaffJoinButton } from '@/features/teaching/classroom/join/StaffJoinButton';
+import { StaffJoinButton } from '@/features/teaching/classroom';
 import { sectionTitle } from '@/features/reporting/dashboard/shared/Bar';
 import { isLiveNow, todaysLessons } from './today';
 

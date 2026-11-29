@@ -12,3 +12,5 @@ export {
   publicMeetingQuery,
   removeMeetingParticipant,
 } from './internal/internal-api';
+export { meetingJoinProblem } from './rows/meeting-join-errors';
+export { MeetingGuestPage } from './MeetingGuestPage';

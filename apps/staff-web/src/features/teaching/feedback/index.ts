@@ -27,3 +27,5 @@ export {
   type TeacherFeedbackSummary,
   type TeacherFeedbackView,
 } from './types';
+export { FeedbackPublicPage } from './public/FeedbackPublicPage';
+export { FeedbackPage } from './FeedbackPage';

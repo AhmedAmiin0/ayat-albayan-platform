@@ -1,10 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { Cartouche, FormAlert, PageHead, Pager, ListSkeleton, t } from '@ab/web-kit';
-import { FEEDBACK_PAGE_SIZE, myFeedbackQuery } from '@/features/teaching/feedback/api';
-import { FeedbackTable } from '@/features/teaching/feedback/FeedbackTable';
-import { MY_FEEDBACK_LIST_KEYS } from '@/features/teaching/feedback/search';
-import { TeacherAverages } from '@/features/teaching/feedback/TeacherAverages';
-import { serverListProps, serverListState, type ServerListPatch, type ServerListSearch } from '@/lib/list/server-list-search';
+import {
+  FEEDBACK_PAGE_SIZE,
+  FeedbackTable,
+  MY_FEEDBACK_LIST_KEYS,
+  myFeedbackQuery,
+  TeacherAverages,
+} from '@/features/teaching/feedback';
+import {
+  serverListProps,
+  serverListState,
+  type ServerListPatch,
+  type ServerListSearch,
+} from '@/lib/list/server-list-search';
 
 export interface MyFeedbackProps {
   /** The route's search: page, sort and column filters (R-NFR-08). */

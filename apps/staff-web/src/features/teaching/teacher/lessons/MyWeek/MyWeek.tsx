@@ -18,9 +18,7 @@ import {
   useViewerTz,
   cn,
 } from '@ab/web-kit';
-import { studentNames } from '@/features/teaching/schedule/lesson/lessons';
-import { dayMonthLabel } from '@/features/teaching/schedule';
-import { WeekGrid } from '@/features/teaching/schedule/grid/WeekGrid';
+import { dayMonthLabel, studentNames, WeekGrid } from '@/features/teaching/schedule';
 import { useFollowingDay } from '@/lib/time/use-following-day';
 import { myLessonsQuery, teacherMeQuery } from '@/features/teaching/teacher/api';
 import { LoadRetry } from '@/features/teaching/teacher/LoadRetry';

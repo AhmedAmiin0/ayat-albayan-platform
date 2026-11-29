@@ -2,7 +2,7 @@ import type { LineCheckView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import type { Tone } from '@ab/money';
 import { Ltr, NuqtaGlyph, StatusChip, toneClass, t, cn, useClock } from '@ab/web-kit';
-import { fullTime } from '@/features/messaging/inbox/format';
+import { fullTime } from '@/features/messaging/inbox';
 import { LineDriver } from '@/features/messaging/messaging/lines/LineDriver';
 import { MetaReady } from '@/features/messaging/messaging/lines/MetaReady';
 import { LineFacts } from '@/features/messaging/messaging/lines/LineFacts';

@@ -13,10 +13,9 @@ import {
   useClock,
   useViewerTz,
 } from '@ab/web-kit';
-import { bookingTeachersQuery } from '@/features/teaching/booking/api';
-import { startInstant } from '@/features/teaching/classroom/api/meetings-api';
-import { conflictText } from '@/features/teaching/schedule/reschedule/ConflictNotice';
-import { conflictsOf } from '@/features/teaching/schedule';
+import { bookingTeachersQuery } from '@/features/teaching/booking';
+import { startInstant } from '@/features/teaching/classroom';
+import { conflictsOf, conflictText } from '@/features/teaching/schedule';
 import { DEFAULT_DURATION, draftProblem, instantBody, type InstantDraft } from './instant-form';
 import { MeetingStudentPicker } from '@/features/teaching/meetings/MeetingStudentPicker';
 

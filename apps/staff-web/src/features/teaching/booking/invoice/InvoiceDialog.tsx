@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Dialog, FormAlert, useClock, type Clock, t } from '@ab/web-kit';
-import { fullTime } from '@/features/messaging/inbox/format';
+import { fullTime } from '@/features/messaging/inbox';
 import { invoiceDownload } from './api.invoice';
 import type { InvoiceView } from '@/features/teaching/booking/draft/contract';
 import { canShow } from './invoice-file';

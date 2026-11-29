@@ -1,7 +1,7 @@
 import { isOpenLesson, type LessonView } from '@ab/schedule';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button, FormAlert, t, sendJoinLink, classroomErrorText } from '@ab/web-kit';
-import { templatesQuery } from '@/features/messaging/templates/api';
+import { templatesQuery } from '@/features/messaging/templates';
 
 const TEMPLATE = 'lesson_join_link';
 

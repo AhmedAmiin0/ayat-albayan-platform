@@ -1,7 +1,7 @@
 import type { LineCheckView, TemplateLineView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { useQuery } from '@tanstack/react-query';
-import { linesCheckQuery } from '@/features/messaging/messaging/api';
+import { linesCheckQuery } from '@/features/messaging/messaging';
 import { templateLinesQuery } from '@/features/messaging/templates/api';
 
 /** Each number's formatted phone, when a lines check has run in this session. */

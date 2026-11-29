@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { parseScheduleSearch } from '@/features/teaching/schedule/filters/search';
-import { WeekSchedule } from '@/features/teaching/schedule/grid/WeekSchedule';
+import { parseScheduleSearch, WeekSchedule } from '@/features/teaching/schedule';
 
 /**
  * /admin/schedule — every teacher's week (or ?view=day&day= one day) with hours, time off, load

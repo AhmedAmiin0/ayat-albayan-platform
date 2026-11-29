@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { StudentLinkPage } from '@/features/teaching/classroom/student-link/StudentLinkPage';
+import { StudentLinkPage } from '@/features/teaching/classroom';
 
 /** The student's own long-lived link, outside every guard: no login, no app shell. */
 export const Route = createFileRoute('/(public)/s/$token')({ component: StudentLinkRoute });

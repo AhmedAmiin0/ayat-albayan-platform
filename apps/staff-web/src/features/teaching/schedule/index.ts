@@ -62,3 +62,5 @@ export { RescheduleForm, type RescheduleFormProps } from './reschedule/Reschedul
 export { TeacherConfirmedTag } from './lesson/TeacherConfirmedTag';
 export { DetailRow } from './lesson/DetailRow';
 export { lengthText } from './edit-time/edit-time-text';
+export { parseScheduleSearch } from './filters/search';
+export { WeekSchedule } from './grid/WeekSchedule';

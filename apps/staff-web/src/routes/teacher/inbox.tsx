@@ -1,7 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { InboxPage } from '@/features/messaging/inbox/threads/list/InboxPage';
-import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
-import { parseInboxSearch } from '@/features/messaging/inbox/shared/search';
+import { InboxModeContext, InboxPage, parseInboxSearch } from '@/features/messaging/inbox';
 import { TeacherPageGate } from '@/features/teaching/teacher';
 
 export const Route = createFileRoute('/teacher/inbox')({

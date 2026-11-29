@@ -14,3 +14,5 @@ export {
 } from '@ab/web-kit';
 // The wallet refreshes when the bell gets a new commission row.
 export { useBellSignal } from './use-bell-signal';
+export { NotificationBell, badgeText } from './NotificationBell';
+export { NotificationPanel } from './NotificationPanel';

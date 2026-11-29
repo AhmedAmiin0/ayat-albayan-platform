@@ -9,9 +9,12 @@ import {
   useClock,
   useViewerTz,
 } from '@ab/web-kit';
-import { GuestJoinPage } from '@/features/teaching/classroom/join/GuestJoinPage';
+import { GuestJoinPage } from '@/features/teaching/classroom';
 import type { RoomClient } from '@ab/web-kit';
-import { joinMeetingAsGuest, publicMeetingQuery } from '@/features/teaching/meetings/internal/internal-api';
+import {
+  joinMeetingAsGuest,
+  publicMeetingQuery,
+} from '@/features/teaching/meetings/internal/internal-api';
 import { meetingJoinProblem } from '@/features/teaching/meetings/rows/meeting-join-errors';
 import { guestScheduleText } from '@/features/teaching/meetings/scheduled/meeting-when';
 

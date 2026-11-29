@@ -46,7 +46,7 @@ export {
   type StepKey,
   type stepReady,
   type stepsFor,
-  type stepsOf,
+  stepsOf,
   toBookingRequest,
   type TrialDateDraft,
   type withPicks,
@@ -76,3 +76,4 @@ export { courseNear, pickedText, SlotStep, type SlotStepProps } from './steps/sl
 export { TrialDatesSection } from './trial-date/TrialDatesSection';
 export { TrialDateDialog, type TrialDateDialogProps } from './trial-date/dialog/TrialDateDialog';
 export { CourseHeldContext } from './mode';
+export { bookingCallsOf } from './mode';

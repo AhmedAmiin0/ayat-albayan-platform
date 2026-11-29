@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { InboxPage } from '@/features/messaging/inbox/threads/list/InboxPage';
-import { parseInboxSearch, type InboxSearch } from '@/features/messaging/inbox/shared/search';
+import { InboxPage, type InboxSearch, parseInboxSearch } from '@/features/messaging/inbox';
 
 /** /admin/inbox?phone=&q=&unread=&page= — WhatsApp threads and the open one (R-LEAD-02). */
 export const Route = createFileRoute('/admin/(people)/inbox')({

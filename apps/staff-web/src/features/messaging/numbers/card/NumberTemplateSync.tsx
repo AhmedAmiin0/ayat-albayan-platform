@@ -1,7 +1,7 @@
 import type { NumberView } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, t, usePermissions } from '@ab/web-kit';
-import { templatesQuery } from '@/features/messaging/templates/api';
+import { templatesQuery } from '@/features/messaging/templates';
 import { syncNumberTemplates } from '@/features/messaging/numbers/numbers-api';
 import { syncLineText } from './template-sync-text';
 

@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { TeacherPageGate } from '@/features/teaching/teacher';
-import { MyPayouts } from '@/features/teaching/teacher/MyPayouts';
+import { MyPayouts, TeacherPageGate } from '@/features/teaching/teacher';
 
 export const Route = createFileRoute('/teacher/payouts')({ component: TeacherPayoutsRoute });
 

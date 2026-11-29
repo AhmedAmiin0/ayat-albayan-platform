@@ -1,6 +1,5 @@
 import type { ThreadView } from '@ab/shared';
-import { draftFromLead } from '@/features/teaching/booking/booking-entries';
-import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
+import { type BookingDraft, draftFromLead } from '@/features/teaching/booking';
 
 /** A lead still in the funnel, not yet a family. */
 export const canRegisterFrom = (th: ThreadView): th is ThreadView & { lead_id: string } =>

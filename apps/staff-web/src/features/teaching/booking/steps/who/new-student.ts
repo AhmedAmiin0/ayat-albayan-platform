@@ -1,7 +1,7 @@
 import { registrationStatus, type BookingRequest, type LeadQualification } from '@ab/shared';
 import { GENDERS, type Gender, type LeadSource, type PackageSize, type Program } from '@ab/catalog';
 import { normalizePhone } from '@ab/core';
-import type { InboxLead } from '@/features/messaging/inbox/api/api';
+import type { InboxLead } from '@/features/messaging/inbox';
 import { parseAge } from '@/features/people/students/create/create-student';
 
 // Lead path (R-LEAD-06): what step 1 edits, the lead's prefill and its POST /booking mapping.

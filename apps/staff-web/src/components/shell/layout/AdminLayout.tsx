@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Logo, RunningHead, meQuery, t, cn } from '@ab/web-kit';
-import { NotificationBell } from '@/features/messaging/notifications/NotificationBell';
+import { NotificationBell } from '@/features/messaging/notifications';
 import { Crumbs } from '@/components/shell/nav/Crumbs';
 import { INBOX_PAGE, isInboxPath } from './inbox-route';
 import { HeadPrefs } from '@/components/shell/header/HeadPrefs';

@@ -85,3 +85,6 @@ export {
 } from './shared/mode';
 export { TemplateButtons } from './messages/template/TemplateButtons';
 export { TemplateFrame } from './messages/template/TemplateFrame';
+export { InboxPage } from './threads/list/InboxPage';
+export { parseInboxSearch } from './shared/search';
+export { type InboxSearch } from './shared/search';

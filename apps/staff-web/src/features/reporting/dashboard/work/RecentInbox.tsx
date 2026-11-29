@@ -2,9 +2,13 @@ import type { ThreadView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ListSkeleton, useClock, t, useNow, cn } from '@ab/web-kit';
-import { threadsQuery } from '@/features/messaging/inbox/api/api';
-import { DeliveryTicks } from '@/features/messaging/inbox/messages/components/DeliveryTicks';
-import { listTime, previewText, threadName } from '@/features/messaging/inbox/format';
+import {
+  DeliveryTicks,
+  listTime,
+  previewText,
+  threadName,
+  threadsQuery,
+} from '@/features/messaging/inbox';
 import { sectionTitle } from '@/features/reporting/dashboard/shared/Bar';
 
 /** How many conversations the dashboard shows; the rest is one click away in the inbox. */

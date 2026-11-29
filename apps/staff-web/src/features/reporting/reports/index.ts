@@ -21,3 +21,5 @@ export { TeacherReportLinkPage } from './link/TeacherReportLinkPage';
 export { linkLessonId } from './link/link-lesson';
 export { REPORT_STAGE_LABEL, reportFormHref, reportHistoryHref, reportOpen } from './paths';
 export { RowWindow } from './send/WindowLines';
+export { ReportFormPage } from './ReportFormPage';
+export { StudentReportsPage } from './history/StudentReportsPage';

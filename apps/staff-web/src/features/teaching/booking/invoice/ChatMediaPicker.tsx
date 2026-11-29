@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Dialog, FormAlert, useClock, type Clock, t, cn } from '@ab/web-kit';
-import { fullTime } from '@/features/messaging/inbox/format';
+import { fullTime } from '@/features/messaging/inbox';
 import { threadMediaQuery, threadMediaUrl } from './api.invoice';
 import type { ThreadMediaItem } from '@/features/teaching/booking/draft/contract';
 import type { InvoiceDraft } from '@/features/teaching/booking/draft/draft';

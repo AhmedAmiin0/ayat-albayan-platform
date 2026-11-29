@@ -20,8 +20,7 @@ import {
   useNow,
   viewerZone,
 } from '@ab/web-kit';
-import { InternalMeetingsList } from '@/features/teaching/meetings/internal/InternalMeetingsList';
-import { NewMeetingMenu } from '@/features/teaching/meetings/NewMeetingMenu';
+import { InternalMeetingsList, NewMeetingMenu } from '@/features/teaching/meetings';
 import { SessionCard } from './SessionCard';
 import { groupSessions } from './sessions';
 

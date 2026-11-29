@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { DashboardPage } from '@/features/reporting/dashboard/DashboardPage';
-import { parseDashboardSearch } from '@/features/reporting/dashboard/search';
+import { DashboardPage, parseDashboardSearch } from '@/features/reporting/dashboard';
 
 /** /admin — the dashboard (R-RPT-01/02/03): KPI strip, queue, week, period, exports. */
 export const Route = createFileRoute('/admin/')({

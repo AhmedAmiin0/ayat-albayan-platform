@@ -2,7 +2,7 @@ import type { ThreadView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { meQuery, t } from '@ab/web-kit';
-import { sendGateQuery } from '@/features/messaging/messaging/api';
+import { sendGateQuery } from '@/features/messaging/messaging';
 import { useReadsMessaging } from '@/features/messaging/inbox/composer/lib/allowed-templates';
 import { ComposerPhone, type ComposerMode as Mode } from './ComposerPhone';
 import type { PrefillContext } from '@/features/messaging/inbox/composer/lib/template-params';

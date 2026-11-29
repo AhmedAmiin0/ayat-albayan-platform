@@ -2,8 +2,12 @@ import type { ThreadView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Dialog, FormAlert, Icon, IconButton, t } from '@ab/web-kit';
-import { BookingWizard, type BookingWizardProps } from '@/features/teaching/booking/BookingWizard';
-import { BookingModeContext, ChatReturnContext } from '@/features/teaching/booking/mode';
+import {
+  BookingModeContext,
+  BookingWizard,
+  type BookingWizardProps,
+  ChatReturnContext,
+} from '@/features/teaching/booking';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { leadKeys } from '@/features/sales/keys';
 import { registerDrafts, resumable } from './register-drafts';

@@ -2,7 +2,7 @@ import { feedbackEligible } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button, FormAlert, t } from '@ab/web-kit';
-import { templatesQuery } from '@/features/messaging/templates/api';
+import { templatesQuery } from '@/features/messaging/templates';
 import { requestErrorText, requestFeedback } from './api';
 import { FEEDBACK_TEMPLATE } from './types';
 

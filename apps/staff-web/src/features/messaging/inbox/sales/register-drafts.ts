@@ -1,4 +1,4 @@
-import { stepsOf, type BookingDraft, type StepKey } from '@/features/teaching/booking/draft/draft';
+import { stepsOf, type BookingDraft, type StepKey } from '@/features/teaching/booking';
 
 // W9 (docs/20): per-phone draft kept in tab memory only, cleared on booking and sign-out.
 

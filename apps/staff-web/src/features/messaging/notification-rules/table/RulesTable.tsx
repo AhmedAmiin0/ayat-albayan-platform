@@ -1,7 +1,7 @@
 import type { AudienceTab, LineHealthView, NotificationEntryView } from '@ab/shared';
 import { useState } from 'react';
 import { ScrollX, Tabs, tabIds, usePhone, t } from '@ab/web-kit';
-import { audienceTabs, rowsOf } from '@/features/messaging/notification-catalogue/catalogue-tabs';
+import { audienceTabs, rowsOf } from '@/features/messaging/notification-catalogue';
 import { ManualTable } from './ManualTable';
 import { RulePhoneRow } from '@/features/messaging/notification-rules/phone/RulePhoneRow';
 import { RuleSheet } from '@/features/messaging/notification-rules/phone/RuleSheet';

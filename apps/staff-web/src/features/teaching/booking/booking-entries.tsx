@@ -2,7 +2,7 @@ import type { Gender } from '@ab/catalog';
 import { normalizePhone } from '@ab/core';
 import { useQuery } from '@tanstack/react-query';
 import { FormAlert, t } from '@ab/web-kit';
-import { leadByPhoneQuery, type InboxLead } from '@/features/messaging/inbox/api/api';
+import { leadByPhoneQuery, type InboxLead } from '@/features/messaging/inbox';
 import { studentQuery } from '@/features/people/students/api';
 import type { GuardianDetail } from '@ab/shared';
 import { guardianQuery, type BookSearch } from './api';

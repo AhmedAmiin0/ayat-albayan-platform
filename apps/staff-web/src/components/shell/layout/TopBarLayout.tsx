@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Logo, Page, RunningHead, meQuery, cn, LanguageSwitch } from '@ab/web-kit';
-import { NotificationBell } from '@/features/messaging/notifications/NotificationBell';
+import { NotificationBell } from '@/features/messaging/notifications';
 import { AccountChip } from '@/components/shell/account/AccountChip';
 import { LogoutButton } from '@/components/shell/account/LogoutButton';
 import { HeadPrefs } from '@/components/shell/header/HeadPrefs';

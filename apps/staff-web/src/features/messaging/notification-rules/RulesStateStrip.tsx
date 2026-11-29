@@ -3,8 +3,7 @@ import type { AcademySettings } from '@ab/settings';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { StatusChip, t } from '@ab/web-kit';
-import { sendGateQuery } from '@/features/messaging/messaging/api';
-import { sendingChip } from '@/features/messaging/messaging/sending-chip';
+import { sendGateQuery, sendingChip } from '@/features/messaging/messaging';
 
 const r = t.notificationRules;
 

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import type { TemplateView } from '@ab/shared';
 import { usePermissions, Toast, t } from '@ab/web-kit';
-import { numbersQuery } from '@/features/messaging/numbers/numbers-api';
+import { numbersQuery } from '@/features/messaging/numbers';
 import { DataTable } from '@/components/data-table/DataTable';
 import { otherLine, templatesQuery } from './api';
 import { NewTemplate } from './create/NewTemplate';

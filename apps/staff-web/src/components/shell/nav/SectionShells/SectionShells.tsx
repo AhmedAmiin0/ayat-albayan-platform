@@ -8,7 +8,7 @@ import { usePermissions, t } from '@ab/web-kit';
 import { PortalHome } from '@/features/people/portal';
 import { SALES_NAV_ITEMS, SalesNav } from '@/features/sales/sales/SalesNav';
 import { useSalesUnread } from '@/features/sales/sales/use-sales-unread';
-import { TEACHER_NAV_ITEMS, TeacherNav } from '@/features/teaching/teacher/TeacherNav';
+import { TEACHER_NAV_ITEMS, TeacherNav } from '@/features/teaching/teacher';
 import { NavSkeleton } from '@/components/shell/nav/NavSkeleton';
 import { useNavCounts } from '@/components/shell/nav/use-nav-counts';
 

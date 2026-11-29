@@ -12,3 +12,4 @@ export {
 } from './search';
 export { Bar, sectionTitle } from './shared/Bar';
 export { loadLabel, TeacherLoad } from './today/TeacherLoad';
+export { DashboardPage } from './DashboardPage';

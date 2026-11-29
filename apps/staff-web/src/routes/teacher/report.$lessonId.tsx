@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ReportFormPage } from '@/features/reporting/reports/ReportFormPage';
+import { ReportFormPage } from '@/features/reporting/reports';
 
 export const Route = createFileRoute('/teacher/report/$lessonId')({ component: TeacherReportRoute });
 

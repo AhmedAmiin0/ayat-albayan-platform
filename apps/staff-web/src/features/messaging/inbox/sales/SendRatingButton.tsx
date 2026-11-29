@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { Button, FormAlert, t } from '@ab/web-kit';
 import { errorCode } from '@/features/teaching/schedule';
-import { templatesQuery } from '@/features/messaging/templates/api';
+import { templatesQuery } from '@/features/messaging/templates';
 import { sendRating } from '@/features/messaging/inbox/api/api';
 import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { sendStart, settleOwnSend } from '@/features/messaging/inbox/composer/lib/send-start';

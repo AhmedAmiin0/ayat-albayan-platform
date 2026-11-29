@@ -2,8 +2,7 @@ import type { OverviewTeacher } from '@ab/schedule';
 import { sameClockAt } from '@ab/time';
 import { Link } from '@tanstack/react-router';
 import { Avatar, t, teacherLabel, useClock, useViewerTz } from '@ab/web-kit';
-import { Bar } from '@/features/reporting/dashboard/shared/Bar';
-import { loadLabel } from '@/features/reporting/dashboard/today/TeacherLoad';
+import { Bar, loadLabel } from '@/features/reporting/dashboard';
 import { formatTimeOff } from '@/features/people/teachers/time-off/time-off';
 import { timeInCity } from '@/features/teaching/schedule/lesson/lessons';
 

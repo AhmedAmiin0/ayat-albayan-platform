@@ -12,8 +12,7 @@ import {
   usePlatformClassroom,
 } from '@ab/web-kit';
 import { errorCode } from '@/features/teaching/schedule';
-import { InternalMeetingButton } from '@/features/teaching/meetings/internal/InternalMeetingButton';
-import { InternalMeetingsList } from '@/features/teaching/meetings/internal/InternalMeetingsList';
+import { InternalMeetingButton, InternalMeetingsList } from '@/features/teaching/meetings';
 import { useTeacherPageOn } from '@/lib/settings/teacher-pages';
 import { myLessonsQuery, teacherMeQuery } from '@/features/teaching/teacher/api';
 import { DashboardPanel } from '@/features/teaching/teacher/DashboardPanel';
