@@ -5,7 +5,7 @@ import { lesson, rule, teacher } from '../teaching/course-stop';
 
 // Package cancel specs (migration 20261129000100): the package AB-1092 had, an unpaid 8-lesson one.
 
-export interface Booked {
+interface Booked {
   actor: string;
   student: string;
   sub: string;
