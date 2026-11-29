@@ -16,16 +16,22 @@ export interface ThreadPages {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const time = (m: MessageView) => Date.parse(m.created_at);
 
+/** The newest row's time on the newest page; null for no page, an empty one or no valid time. */
+function newestTime(data: ThreadPages | undefined): number | null {
+  const head = data?.pages[0];
+  if (!head || head.messages.length === 0) return null;
+  const newest = Math.max(...head.messages.map(time));
+  return Number.isFinite(newest) ? newest : null;
+}
+
 /**
  * The delta request's query for this cache: `after` = the newest row held, `pending` = the
  * outgoing rows whose status may still move (newest PENDING_IDS_MAX). null = nothing to anchor on
  * (no page, or an empty chat): the caller does a full read instead.
  */
 export function deltaQuery(data: ThreadPages | undefined, now: number): ThreadDeltaQuery | null {
-  const head = data?.pages[0];
-  if (!data || !head || head.messages.length === 0) return null;
-  const newest = Math.max(...head.messages.map(time));
-  if (!Number.isFinite(newest)) return null;
+  const newest = newestTime(data);
+  if (!data || newest === null) return null;
   const after = new Date(newest).toISOString();
   const moving = data.pages
     .flatMap((p) => p.messages)
@@ -56,8 +62,15 @@ export function mergeDelta<T extends ThreadPages>(
   }));
   const first = pages[0] ?? head;
   const messages = [...first.messages, ...added].sort((a, b) => time(a) - time(b));
-  const thread = first.thread && delta.thread ? { ...first.thread, ...delta.thread } : first.thread;
+  const thread = mergedThread(first.thread, delta.thread);
   return { ...data, pages: [{ ...first, messages, thread }, ...pages.slice(1)] };
+}
+
+function mergedThread(
+  cached: ThreadDetail['thread'],
+  incoming: ThreadDelta['thread'],
+): ThreadDetail['thread'] {
+  return cached && incoming ? { ...cached, ...incoming } : cached;
 }
 
 /** More new rows than one delta: merging would hide the ones in between. */

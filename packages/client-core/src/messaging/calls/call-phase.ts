@@ -27,13 +27,18 @@ export interface CallSession {
 /** preparing = the microphone and the offer; connecting / ringing / active from the server row. */
 export type CallPhase = 'preparing' | 'connecting' | 'ringing' | 'accepting' | 'active' | 'ended';
 
+/** Before the server row exists: an inbound call is being accepted, an outbound one placed. */
+function sessionPhase(session: CallSession): CallPhase {
+  if (session.direction === 'inbound') return 'accepting';
+  return session.id ? 'connecting' : 'preparing';
+}
+
 /**
  * What the screen shows for the session, its server row merged in (the row wins once it exists).
  */
 export function callPhase(session: CallSession, row: ActiveCallView | undefined): CallPhase {
   if (session.ended) return 'ended';
-  if (!row)
-    return session.direction === 'inbound' ? 'accepting' : session.id ? 'connecting' : 'preparing';
+  if (!row) return sessionPhase(session);
   if (row.status === 'ended') return 'ended';
   return row.status;
 }
