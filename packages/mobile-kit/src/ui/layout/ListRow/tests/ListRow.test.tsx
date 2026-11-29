@@ -1,10 +1,10 @@
 import { studentStatusStyle } from '@ab/money';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { t } from '../../../lib/i18n/i18n';
-import { ListRow } from './ListRow';
-import { ltr } from '../../primitives/Ltr';
-import { StatusChip } from '../../feedback/StatusChip';
-import { InsetGroup } from '../../surface/Inset';
+import { t } from '../../../../lib/i18n/i18n';
+import { ListRow } from '../ListRow';
+import { ltr } from '../../../primitives/Ltr';
+import { StatusChip } from '../../../feedback/StatusChip';
+import { InsetGroup } from '../../../surface/Inset';
 
 test('title, isolated LTR code, subtitle and trailing chip', async () => {
   await render(

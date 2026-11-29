@@ -1,6 +1,7 @@
 import type { ChannelAudience, ChannelRow, MenuOffers } from '@ab/client-core';
 import type { ChannelMessageView } from '@ab/shared';
 
+/** What a row's gestures open in the thread. */
 export interface RowActions {
   onHold: (message: ChannelMessageView, offers: MenuOffers) => void;
   onReply: (message: ChannelMessageView) => void;
