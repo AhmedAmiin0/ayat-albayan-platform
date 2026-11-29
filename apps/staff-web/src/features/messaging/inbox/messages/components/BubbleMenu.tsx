@@ -1,5 +1,4 @@
 import type { MessageView } from '@ab/shared';
-import { useEffect, useRef } from 'react';
 import { Icon, t, cn } from '@ab/web-kit';
 import { mediaKind } from '@/features/messaging/inbox/format';
 import { useChatActions } from '@/features/messaging/inbox/shared/chat-actions';
@@ -8,6 +7,8 @@ import type { BubbleTools } from '@/features/messaging/inbox/messages/lib/use-bu
 import { ReactionRow } from '@/features/messaging/inbox/messages/reactions/ReactionRow';
 import { HideItems } from '@/features/messaging/inbox/messages/hide/HideItems';
 import { WhatsAppSendItem } from '@/features/messaging/inbox/messages/whatsapp-send';
+import { focusFirstButtonOnMount } from '@/lib/dom/mount-refs';
+import { ReplyItem } from './ReplyItem';
 
 export interface BubbleMenuProps {
   message: MessageView;
@@ -31,10 +32,6 @@ const item =
 export function BubbleMenu(props: BubbleMenuProps) {
   const { message: m, outbound, onClose, offers, tools, onHide } = props;
   const actions = useChatActions();
-  const first = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    first.current?.querySelector('button')?.focus();
-  }, []);
   const blocked = actions.replyBlocked;
   const pick = (run: () => void) => () => {
     onClose();
@@ -42,7 +39,7 @@ export function BubbleMenu(props: BubbleMenuProps) {
   };
   return (
     <div
-      ref={first}
+      ref={focusFirstButtonOnMount}
       className={cn(
         'absolute top-full z-30 mt-1 grid w-max min-w-44 gap-0.5 rounded-md border border-rule bg-card p-1.5 shadow-pop',
         outbound ? 'right-0' : 'left-0',
@@ -52,21 +49,7 @@ export function BubbleMenu(props: BubbleMenuProps) {
         <ReactionRow message={m} onReact={(e) => pick(() => actions.react(m, e))()} />
       )}
       {offers.reply && (
-        <button
-          type="button"
-          aria-disabled={blocked ? true : undefined}
-          aria-description={blocked ?? undefined}
-          title={blocked ?? undefined}
-          onClick={blocked ? undefined : pick(() => actions.reply(m))}
-          className={item}
-        >
-          <Icon name="reply" className="text-ink-3" />
-          {t.inbox.reply.action}
-        </button>
-      )}
-      {/* Touch screens have no tooltip, so the reason reply is off is shown in words. */}
-      {offers.reply && blocked && (
-        <p className="max-w-64 px-3 pb-1 text-2xs text-ink-3">{blocked}</p>
+        <ReplyItem blocked={blocked} onReply={pick(() => actions.reply(m))} className={item} />
       )}
       {offers.copy && (
         <button

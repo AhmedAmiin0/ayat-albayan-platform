@@ -1,14 +1,12 @@
 import { normalizePhone } from '@ab/core';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button, Field, Icon, IconButton, Input, t } from '@ab/web-kit';
+import { focusOnMount } from '@/lib/dom/mount-refs';
 
 /** A number without messages opens NewThread to send the first template. */
 export function NewChatForm({ onOpen }: { onOpen: (phone: string) => void }) {
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | undefined>(undefined);
-  const box = useRef<HTMLInputElement>(null);
-  // Unfolded by the toggle: the number box takes the focus.
-  useEffect(() => box.current?.focus(), []);
   return (
     <div className="mb-3 border-b border-rule pb-3">
       <form
@@ -34,7 +32,8 @@ export function NewChatForm({ onOpen }: { onOpen: (phone: string) => void }) {
           {(p) => (
             <Input
               {...p}
-              ref={box}
+              // Unfolded by the toggle: the number box takes the focus.
+              ref={focusOnMount}
               dir="ltr"
               type="tel"
               inputMode="tel"
@@ -55,7 +54,12 @@ export function NewChatForm({ onOpen }: { onOpen: (phone: string) => void }) {
 
 export function NewChatToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
-    <IconButton label={t.inbox.newChat.title} aria-expanded={open} onClick={onToggle} className="text-lapis aria-expanded:bg-sunk">
+    <IconButton
+      label={t.inbox.newChat.title}
+      aria-expanded={open}
+      onClick={onToggle}
+      className="text-lapis aria-expanded:bg-sunk"
+    >
       <Icon name="plus" />
     </IconButton>
   );
