@@ -1,4 +1,5 @@
 import { effectiveLinkStatus, type PaymentLinkForPackage, type PaymentLinkView } from '@ab/shared';
+import type { SubscriptionView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { isAdmin } from '@/common/auth/roles';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -33,15 +34,12 @@ export class LinkForPackage {
     const replay = await this.deps.links.byRequest(input.clientRequestId);
     if (replay) return this.replayed(replay, { input, user });
     await this.assertLinkable(sub, now);
-    const charge = await this.extra.charge.forPackage(sub);
-    const charged = charge ? await this.subs.chargeIn(sub.id, charge, user.id) : sub;
-    const student = await this.deps.links.student(sub.student.id);
-    const kind = student?.priced.some((id) => id !== sub.id) ? 'renewal' : 'new';
+    const charged = await this.charged(sub, user);
     const row = await this.deps.links.insert({
       token: newLinkToken(),
       student_id: sub.student.id,
       subscription_id: sub.id,
-      kind,
+      kind: await this.kindOf(sub),
       package: charged.package,
       lessons: charged.lessons_total,
       duration: charged.duration,
@@ -69,11 +67,21 @@ export class LinkForPackage {
     return this.deps.views.one(row, now);
   }
 
+  /** The package as the card charges it: its own, or converted to SAR (LinkCharge.forPackage). */
+  private async charged(sub: SubscriptionView, user: AuthUser): Promise<SubscriptionView> {
+    const charge = await this.extra.charge.forPackage(sub);
+    return charge ? this.subs.chargeIn(sub.id, charge, user.id) : sub;
+  }
+
+  /** A renewal once the student has another priced package. */
+  private async kindOf(sub: SubscriptionView): Promise<'new' | 'renewal'> {
+    const student = await this.deps.links.student(sub.student.id);
+    const others = (student?.priced ?? []).filter((id) => id !== sub.id);
+    return others.length > 0 ? 'renewal' : 'new';
+  }
+
   /** 409 subscription_cancelled, already_paid, not_unpaid or open_link_exists. */
-  private async assertLinkable(
-    sub: { id: string; status: string; paid: number; student: { id: string } },
-    now: Date,
-  ) {
+  private async assertLinkable(sub: SubscriptionView, now: Date) {
     if (sub.status === 'cancelled') throw conflict('subscription_cancelled');
     if (sub.paid !== 0) throw conflict('already_paid');
     if (sub.status !== 'unpaid') throw conflict('not_unpaid');

@@ -33,7 +33,6 @@ type Props = {
   onSearch: (patch: Record<string, unknown>) => void;
   onOpenStudent: (studentId: string) => void;
 };
-
 /** /admin/subscriptions (R-SUB-01/02): packages by status, sort + filters (URL), new, pay, tasks. */
 export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
   const { can } = usePermissions();
@@ -73,7 +72,6 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
     setCourse(null);
     setToast(message);
   };
-
   return (
     <>
       <PageHead>

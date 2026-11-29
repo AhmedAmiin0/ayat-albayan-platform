@@ -55,7 +55,7 @@ export function chargeQuote(quote: QuoteResponse): ChargeQuote | null {
 
 /**
  * An existing package's price, currency and source as the SAR charge writes them, the original
- * price and pegs kept in converted_from. null when its currency is SAR already, has no peg or is unknown.
+ * price and pegs kept in converted_from. null when the currency is SAR, unknown or has no peg.
  */
 export function chargePackage(pkg: {
   price: number;

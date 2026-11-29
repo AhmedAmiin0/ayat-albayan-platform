@@ -6,9 +6,15 @@ import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/creat
 import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  apiSend,
+}));
 
-const posts = () => apiSend.mock.calls.filter((c) => c[1] === '/subscriptions').map((c) => c[2] as { clientRequestId: string });
+const posts = () =>
+  apiSend.mock.calls
+    .filter((c) => c[1] === '/subscriptions')
+    .map((c) => c[2] as { clientRequestId: string });
 
 describe('CreateSubscriptionDialog retries (rule 8: never two packages for one open form)', () => {
   it('a retry after a failed reply re-sends the same key, and so does a changed day (one key per open form)', async () => {
@@ -20,7 +26,11 @@ describe('CreateSubscriptionDialog retries (rule 8: never two packages for one o
     });
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <CreateSubscriptionDialog student={{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183' }} onClose={vi.fn()} onSaved={vi.fn()} />
+        <CreateSubscriptionDialog
+          student={{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183' }}
+          onClose={vi.fn()}
+          onSaved={vi.fn()}
+        />
       </QueryClientProvider>,
     );
     const dialog = await screen.findByRole('dialog', { name: t.subscriptions.new });
@@ -36,7 +46,9 @@ describe('CreateSubscriptionDialog retries (rule 8: never two packages for one o
 
     fail = false;
     // a day that is never the default (today, Riyadh): a fixed date became today on 2026-11-01
-    fireEvent.change(within(dialog).getByLabelText(t.subscriptions.startsOn), { target: { value: '2099-01-01' } });
+    fireEvent.change(within(dialog).getByLabelText(t.subscriptions.startsOn), {
+      target: { value: '2099-01-01' },
+    });
     save();
     await vi.waitFor(() => expect(posts()).toHaveLength(3));
     expect(posts()[2]?.clientRequestId).toBe(first?.clientRequestId);
