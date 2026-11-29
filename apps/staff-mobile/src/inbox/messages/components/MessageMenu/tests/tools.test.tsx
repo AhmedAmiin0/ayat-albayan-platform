@@ -5,7 +5,7 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvider';
 import { ChatNotice } from '@/inbox/thread/components/ChatNotice';
-import { MessageBubble } from './MessageBubble';
+import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { message, PHONE, thread } from '@/inbox/shared/thread-fixtures';
 
 // Copy and download are JS only: no clipboard module.
@@ -18,8 +18,23 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 const BODY = 'السلام عليكم\nموعد الحلقة غدًا الساعة ٥';
 const DOWNLOAD = '/threads/%2B966552147730/messages/f1/file?download=1';
 const SIGNED = 'https://storage.test/wa-media/f1.pdf?token=x&download=a.pdf';
-const text = message({ id: 'm1', direction: 'inbound', status: 'delivered', body: BODY, replyable: true, forwardable: true });
-const pdf = message({ id: 'f1', direction: 'inbound', status: 'delivered', body: null, media_mime: 'application/pdf', media_name: 'خطة الحفظ.pdf', forwardable: false });
+const text = message({
+  id: 'm1',
+  direction: 'inbound',
+  status: 'delivered',
+  body: BODY,
+  replyable: true,
+  forwardable: true,
+});
+const pdf = message({
+  id: 'f1',
+  direction: 'inbound',
+  status: 'delivered',
+  body: null,
+  media_mime: 'application/pdf',
+  media_name: 'خطة الحفظ.pdf',
+  forwardable: false,
+});
 const openURL = jest.spyOn(Linking, 'openURL');
 
 async function longPress(m: MessageView) {
@@ -34,11 +49,17 @@ async function longPress(m: MessageView) {
 }
 /** Each button's spoken name: its accessibilityLabel, else its text. */
 const labels = (menu: ReturnType<typeof within>) =>
-  menu.getAllByRole('button').map((b) => b.props.accessibilityLabel ?? within(b).getByText(/.+/).props.children);
+  menu
+    .getAllByRole('button')
+    .map((b) => b.props.accessibilityLabel ?? within(b).getByText(/.+/).props.children);
 
 beforeEach(() => {
   jest.useFakeTimers();
-  mockApiFetch.mockReset().mockImplementation(async (path: string) => (path === DOWNLOAD ? { url: SIGNED, mime: 'application/pdf', expires_at: '' } : null));
+  mockApiFetch
+    .mockReset()
+    .mockImplementation(async (path: string) =>
+      path === DOWNLOAD ? { url: SIGNED, mime: 'application/pdf', expires_at: '' } : null,
+    );
   openURL.mockReset().mockResolvedValue(true);
 });
 afterEach(() => jest.useRealTimers());
@@ -50,7 +71,6 @@ test('a text message: «نسخ النص» after «رد», no «تنزيل»; it 
     t.inbox.copy.label,
     t.inbox.forward.action,
     t.inbox.hide.action,
-    t.common.cancel,
   ]);
   await fireEvent.press(menu.getByRole('button', { name: t.inbox.copy.label }));
   await act(async () => jest.runOnlyPendingTimers());
@@ -64,7 +84,7 @@ test('a text message: «نسخ النص» after «رد», no «تنزيل»; it 
 test('a file: «تنزيل» last, no «نسخ النص»; it asks a fresh download URL and hands it to the browser', async () => {
   const menu = await longPress(pdf);
   const name = t.inbox.download.label.replace('{name}', 'خطة الحفظ.pdf');
-  expect(labels(menu)).toEqual([name, t.inbox.hide.action, t.common.cancel]);
+  expect(labels(menu)).toEqual([name, t.inbox.hide.action]);
   await fireEvent.press(menu.getByRole('button', { name }));
   expect(mockApiFetch).toHaveBeenCalledWith(DOWNLOAD);
   await waitFor(() => expect(openURL).toHaveBeenCalledWith(SIGNED));
@@ -76,7 +96,9 @@ test('a refused download keeps today’s «غير مسموح» text, in the chat
     return null;
   });
   const menu = await longPress(pdf);
-  await fireEvent.press(menu.getByRole('button', { name: t.inbox.download.label.replace('{name}', 'خطة الحفظ.pdf') }));
+  await fireEvent.press(
+    menu.getByRole('button', { name: t.inbox.download.label.replace('{name}', 'خطة الحفظ.pdf') }),
+  );
   expect(await screen.findByText(t.inbox.mediaNotAllowed)).toBeTruthy();
   expect(openURL).not.toHaveBeenCalled();
 });

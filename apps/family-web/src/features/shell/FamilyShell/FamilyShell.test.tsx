@@ -4,13 +4,17 @@ import { t } from '@ab/web-kit';
 import { home, kid } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { FamilyShell } from './FamilyShell';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 beforeEach(() => {
-  apiFetch.mockReset();
-  apiFetch.mockImplementation(async (path: string) =>
+  mockApi.reset('read');
+  mockApi.onRead(async ({ path }) =>
     path === '/portal/me' ? home({ kind: 'student', students: [kid()] }) : { items: [], unread: 0 },
   );
 });
