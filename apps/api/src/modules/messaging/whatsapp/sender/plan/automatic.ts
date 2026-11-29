@@ -1,5 +1,4 @@
-import type { TemplateKey } from '@ab/shared';
-import { REMINDER_KEYS } from '@/modules/messaging/reminders';
+import { REMINDER_KEYS, type TemplateKey } from '@ab/shared';
 
 /** Job-queued keys; every other key is sent because someone acted (checked by a test). */
 export const AUTOMATIC_KEYS: readonly TemplateKey[] = [
@@ -11,7 +10,10 @@ export const AUTOMATIC_KEYS: readonly TemplateKey[] = [
 const AUTOMATIC: ReadonlySet<string> = new Set(AUTOMATIC_KEYS);
 
 /** The hold of an automatic row while the switch is OFF (failed, no push). */
-export const AUTO_OFF = { code: 'auto_off', text: 'automatic messages are off in settings' } as const;
+export const AUTO_OFF = {
+  code: 'auto_off',
+  text: 'automatic messages are off in settings',
+} as const;
 
 interface AutoRow {
   template_key: string | null;
