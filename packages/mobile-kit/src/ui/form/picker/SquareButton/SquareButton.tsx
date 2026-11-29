@@ -1,5 +1,6 @@
 import { Pressable } from 'react-native';
-import { shape, useTheme } from '../../../../theme';
+import { useTheme } from '../../../../theme';
+import { squarePressStyle } from './square-button.helpers';
 import type { SquareButtonProps } from './SquareButton.types';
 
 /**
@@ -18,17 +19,7 @@ export function SquareButton(props: SquareButtonProps) {
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({
-        opacity: disabled ? 0.45 : 1,
-        width: shape.control.touch,
-        height: shape.control.touch,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: shape.radius.md,
-        borderWidth: 1,
-        borderColor: color.ruleInput,
-        backgroundColor: pressed ? down : color.raised,
-      })}
+      style={squarePressStyle({ color, down, disabled })}
     >
       {children}
     </Pressable>
