@@ -7,7 +7,7 @@ import { RatingRepo } from './rating.repo';
 import { RatingQueue } from './queue/rating.queue';
 import { RatingReads } from './rating.reads';
 import { RatingSendService } from './rating.send.service';
-import { RatingStore } from './rating.store';
+import { RatingStore } from './rating-store.repo';
 
 /** Lesson rating by WhatsApp buttons (migration 195, docs/12 §2.1); LessonEvents is global. */
 @Module({

@@ -6,7 +6,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import type { PushService } from '@/common/push/push.service';
 import { lead } from '@/modules/sales/leads/leads.fakes';
 import type { LeadsService } from '@/modules/sales/leads/leads.service';
-import type { RatingStore } from '@/modules/teaching/lesson-rating/rating.store';
+import type { RatingStore } from '@/modules/teaching/lesson-rating';
 import type { LessonStatusService } from '@/modules/teaching/lessons/status/lesson-status.service';
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
 import { InboundService } from '@/modules/messaging/webhook/inbound/webhook.inbound.service';

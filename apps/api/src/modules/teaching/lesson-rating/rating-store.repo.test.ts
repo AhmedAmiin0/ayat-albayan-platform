@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { RatingStore } from './rating.store';
+import { RatingStore } from './rating-store.repo';
 import type { RatingTap } from './rating.rows';
 
 const TAP: RatingTap = {
