@@ -115,29 +115,9 @@
       "count": 1
     }
   },
-  "ci-checks/pure-move-tokens.mjs": {
-    "ab/no-if-chains": {
-      "count": 3
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "ci-checks/pure-move/baselines.mjs": {
     "ab/no-shape-checks": {
       "count": 3
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 4
     }
   },
   "ci-checks/pure-move/configs.mjs": {
@@ -145,9 +125,6 @@
       "count": 2
     },
     "complexity": {
-      "count": 2
-    },
-    "no-nested-ternary": {
       "count": 2
     }
   },

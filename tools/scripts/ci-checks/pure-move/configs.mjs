@@ -10,7 +10,10 @@ export { followDomains } from './domains.mjs';
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Whole paths of moved files replaced by their new path (as the codemod writes them). */
 export const rewritePaths = (text, pairs) =>
-  pairs.reduce((acc, [f, t]) => acc.replace(new RegExp(`(?<![\\w./-])${escape(f)}(?![\\w-]|\\.\\w)`, 'g'), t), text);
+  pairs.reduce(
+    (acc, [f, t]) => acc.replace(new RegExp(`(?<![\\w./-])${escape(f)}(?![\\w-]|\\.\\w)`, 'g'), t),
+    text,
+  );
 
 // Data files keyed by paths relative to a folder: the e2e spec lists (D8; move-module/files.ts).
 const RELATIVE_TO = new Map([
@@ -32,15 +35,18 @@ const parse = (text) => {
 };
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+const STRING_MAPPERS = [
+  [(v) => typeof v === 'string', (v, fn) => fn(v)],
+  [Array.isArray, (v, fn) => v.map((x) => mapStrings(x, fn))],
+  [
+    isRecord,
+    (v, fn) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mapStrings(x, fn)])),
+  ],
+];
+const keep = (v) => v;
+
 /** Every string of a JSON value mapped through `fn`. */
-const mapStrings = (v, fn) =>
-  typeof v === 'string'
-    ? fn(v)
-    : Array.isArray(v)
-      ? v.map((x) => mapStrings(x, fn))
-      : isRecord(v)
-        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mapStrings(x, fn)]))
-        : v;
+const mapStrings = (v, fn) => (STRING_MAPPERS.find(([is]) => is(v))?.[1] ?? keep)(v, fn);
 
 /** Root knip.json: repo paths anywhere, and each workspace's relative paths for moves inside it. */
 export function knipConfigMoved(texts, renames) {
@@ -62,8 +68,9 @@ export function knipConfigMoved(texts, renames) {
 export function countsNotRaised(base, head) {
   if (typeof base === 'number') return typeof head === 'number' && head <= base;
   if (!isRecord(base) || !isRecord(head)) return false;
-  return Object.entries(head)
-    .every(([k, v]) => Object.hasOwn(base, k) && countsNotRaised(base[k], v));
+  return Object.entries(head).every(
+    ([k, v]) => Object.hasOwn(base, k) && countsNotRaised(base[k], v),
+  );
 }
 
 const COUNTS = /^refactor\/guards\/(jscpd|lint|cycles)\.json$/;
@@ -74,14 +81,20 @@ const bad = (why) => ({ kind: 'bad', why });
 /** The verdict for a config file edited in place: what its kind lets a move change. */
 function editedInPlace(to, texts, renames) {
   if (COUNTS.test(to)) {
-    return countsNotRaised(parse(texts.base), parse(texts.head)) ? ok : bad('a baseline count rose or gained a key');
+    return countsNotRaised(parse(texts.base), parse(texts.head))
+      ? ok
+      : bad('a baseline count rose or gained a key');
   }
   if (/(^|\/)knip\.json$/.test(to) && !to.startsWith('refactor/')) {
-    return knipConfigMoved(texts, renames) ? ok : bad('knip.json changes more than moved file paths');
+    return knipConfigMoved(texts, renames)
+      ? ok
+      : bad('knip.json changes more than moved file paths');
   }
   if (/^\.github\/workflows\//.test(to) || /(^|\/)tsconfig[^/]*\.json$/.test(to)) {
     const pairs = [...renames, ...relativePairs(posix.dirname(to), renames)];
-    return rewritePaths(texts.base, pairs) === texts.head ? ok : bad('changes more than moved file paths');
+    return rewritePaths(texts.base, pairs) === texts.head
+      ? ok
+      : bad('changes more than moved file paths');
   }
   return bad('config a move may not change');
 }
@@ -93,8 +106,14 @@ function editedInPlace(to, texts, renames) {
 export function classifyConfig(entry, read, renames) {
   const { status, from, to } = entry;
   if (/\.md$/.test(to) && to.startsWith('refactor/')) return ok;
-  if (/\.md$/.test(to)) return status === 'M' && rewritePaths(read('base', from), renames) === read('head', to) ? ok : bad('a doc changes more than moved file paths');
-  if (MAPS.test(to)) return status === 'A' || status === 'M' ? ok : bad(`${status}: move maps are only added or extended`);
+  if (/\.md$/.test(to))
+    return status === 'M' && rewritePaths(read('base', from), renames) === read('head', to)
+      ? ok
+      : bad('a doc changes more than moved file paths');
+  if (MAPS.test(to))
+    return status === 'A' || status === 'M'
+      ? ok
+      : bad(`${status}: move maps are only added or extended`);
   if (status !== 'M') return bad(`${status}: a move only edits config in place`);
   return editedInPlace(to, { base: read('base', from), head: read('head', to) }, renames);
 }

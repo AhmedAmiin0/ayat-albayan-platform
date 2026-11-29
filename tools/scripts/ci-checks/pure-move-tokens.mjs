@@ -35,8 +35,7 @@ export function substitutions(renames, gone = () => false) {
   };
   for (const [from, to] of [...renames, ...folderRenames(renames, gone)]) {
     const cuts = [0, ...[...from].flatMap((c, i) => (c === '/' ? [i + 1] : []))];
-    for (const k of cuts) {
-      if (!to.startsWith(from.slice(0, k))) continue;
+    for (const k of cuts.filter((n) => to.startsWith(from.slice(0, n)))) {
       add(from.slice(k), to.slice(k));
       add(stripExt(from.slice(k)), stripExt(to.slice(k)));
     }
@@ -50,26 +49,37 @@ const unescape = (t) => t.replace(/\\\\/g, '/').replace(/\\([/.])/g, '$1');
 /** True when `b` is `a` with one renamed path fragment (or all of them) replaced. */
 export function renamedLiteral(a, b, subs) {
   const [x, y] = [unescape(a), unescape(b)];
-  for (const [old, news] of subs) {
-    if (!x.includes(old)) continue;
-    for (const n of news) if (x.split(old).join(n) === y) return true;
-  }
-  return false;
+  const swaps = (old, news) => [...news].some((n) => x.split(old).join(n) === y);
+  return [...subs].some(([old, news]) => x.includes(old) && swaps(old, news));
 }
 
-/**
- * End index (exclusive) of the quoted literal starting at `i`; templates track `${ … }` nesting.
- */
-function literalEnd(code, i) {
-  const q = code[i];
+const QUOTED = new Map([
+  ["'", /'(?:\\[\s\S]?|[^'\\\n])*'?/y],
+  ['"', /"(?:\\[\s\S]?|[^"\\\n])*"?/y],
+]);
+
+/** End index (exclusive) of the quoted literal at `i`; an unclosed one ends at its line break. */
+function quotedEnd(code, i) {
+  const re = new RegExp(QUOTED.get(code[i]) ?? /$^/y);
+  re.lastIndex = i;
+  const m = re.exec(code);
+  return m ? i + m[0].length : -1;
+}
+
+const TEMPLATE_TOKEN = /\\[\s\S]?|\$\{|\}|`/g;
+const TEMPLATE_STEP = new Map([
+  ['${', 1],
+  ['}', -1],
+]);
+
+/** End index (exclusive) of the template literal at `i`, tracking `${ … }` nesting. */
+function templateEnd(code, i) {
+  const re = new RegExp(TEMPLATE_TOKEN);
+  re.lastIndex = i + 1;
   let depth = 0;
-  for (let j = i + 1; j < code.length; j += 1) {
-    const c = code[j];
-    if (c === '\\') j += 1;
-    else if (q === '`' && c === '$' && code[j + 1] === '{') depth += 1;
-    else if (q === '`' && depth > 0 && c === '}') depth -= 1;
-    else if (c === q && depth === 0) return j + 1;
-    else if (c === '\n' && q !== '`') return j;
+  for (let m = re.exec(code); m !== null; m = re.exec(code)) {
+    if (m[0] === '`' && depth === 0) return re.lastIndex;
+    depth = Math.max(0, depth + (TEMPLATE_STEP.get(m[0]) ?? 0));
   }
   return code.length;
 }
@@ -79,13 +89,21 @@ const regexEnd = (code, i) => {
   return m ? i + m[0].length : -1;
 };
 
+const noLiteral = () => -1;
+const LITERAL_END = new Map([
+  ["'", quotedEnd],
+  ['"', quotedEnd],
+  ['`', templateEnd],
+  ['/', regexEnd],
+]);
+
 /** Splits code into a skeleton (literals blanked, whitespace squashed) and its literals. */
 export function literals(code) {
   const list = [];
   let skeleton = '';
-  for (let i = 0; i < code.length; ) {
+  for (let i = 0; i < code.length;) {
     const c = code[i];
-    const end = c === "'" || c === '"' || c === '`' ? literalEnd(code, i) : c === '/' ? regexEnd(code, i) : -1;
+    const end = (LITERAL_END.get(c) ?? noLiteral)(code, i);
     if (end > i) {
       list.push(code.slice(i, end).replace(/\s+/g, ' '));
       skeleton += '§';

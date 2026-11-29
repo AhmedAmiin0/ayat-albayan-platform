@@ -26,7 +26,9 @@ export function relativePairs(dir, renames) {
 }
 
 const sortKeys = (_k, v) =>
-  v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : v;
+  v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => Number(a > b) - Number(a < b)))
+    : v;
 const canon = (v) => JSON.stringify(v, sortKeys);
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const parse = (text) => {
@@ -122,19 +124,24 @@ export function folderCapMoved(texts, renames, gone) {
     Object.entries(head).every(([folder, c]) => moved.has(folder) && within(c, moved.get(folder)));
 }
 
+const KINDS = new Map([['suppressions', SUPPRESSIONS], ['knip', KNIP], ['folder-cap', FOLDER_CAP]]);
+const MOVED = new Map([
+  ['suppressions', (to, texts, ctx) => suppressionsMoved(to, texts, ctx.renames ?? [])],
+  ['knip', (_to, texts, ctx) => knipMoved(texts, ctx.renames ?? [], ctx.ids)],
+  ['folder-cap', (_to, texts, ctx) =>
+    folderCapMoved(texts, ctx.renames ?? [], ctx.gone ?? (() => false))],
+]);
+
+const editedInPlace = (status, from, to) => status === 'M' && from === to;
+const kindOf = (to) => [...KINDS].find(([, re]) => re.test(to))?.[0] ?? null;
+
 /** The verdict for a path-keyed baseline file (null: not one, the other rules apply). */
 export function classifyBaseline(entry, read, ctx = {}) {
   const { status, from, to } = entry;
-  const kind = SUPPRESSIONS.test(to) ? 'suppressions' : KNIP.test(to) ? 'knip' : FOLDER_CAP.test(to) ? 'folder-cap' : null;
+  const kind = kindOf(to);
   if (kind === null) return null;
-  if (status !== 'M' || from !== to) return { kind: 'bad', why: `${status}: a move only edits a ${kind} baseline in place` };
+  if (!editedInPlace(status, from, to)) return { kind: 'bad', why: `${status}: a move only edits a ${kind} baseline in place` };
   const texts = { base: read('base', from), head: read('head', to) };
-  const renames = ctx.renames ?? [];
-  const ok =
-    kind === 'suppressions'
-      ? suppressionsMoved(to, texts, renames)
-      : kind === 'knip'
-        ? knipMoved(texts, renames, ctx.ids)
-        : folderCapMoved(texts, renames, ctx.gone ?? (() => false));
+  const ok = MOVED.get(kind)?.(to, texts, ctx);
   return ok ? { kind: 'paths' } : { kind: 'bad', why: `${kind}: changes more than the keys of moved files` };
 }
