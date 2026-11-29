@@ -672,11 +672,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/calls/http/calls.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/notification-rules/policy/rules.facts.ts": {
     "ab/module-boundaries": {
       "count": 1
