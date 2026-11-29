@@ -108,6 +108,6 @@ export function crmErrorFrom(res: {
   text: string;
   retryAfter: string | null;
 }): WaError {
-  const body = parseJson<unknown>(res.text)?.value ?? null;
+  const body = parseJson(res.text)?.value ?? null;
   return crmErrorOf({ status: res.status, body, retryAfter: res.retryAfter });
 }
