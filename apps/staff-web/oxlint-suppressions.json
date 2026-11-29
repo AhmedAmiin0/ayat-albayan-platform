@@ -1,9 +1,4 @@
 {
-  "src/components/data-table/ColumnFilterText.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/components/data-table/DataTable.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -43,21 +38,8 @@
       "count": 1
     }
   },
-  "src/components/shell/layout/AdminLayout.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/components/shell/layout/FixedTopBarLayout.test.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/shell/layout/RouteFade.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -405,12 +387,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "jsx-a11y/role-supports-aria-props": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/features/messaging/inbox/messages/components/MediaPlayer.tsx": {
@@ -584,11 +560,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/threads/list/NewChatForm.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/threads/list/ThreadRow.tsx": {
     "complexity": {
       "count": 1
@@ -617,11 +588,6 @@
     "stylistic/max-len": {
       "count": 5
     },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/threads/pane/WindowBanner.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
     }
@@ -1398,14 +1364,6 @@
       "count": 1
     }
   },
-  "src/features/reporting/reports/entry/use-focus-invalid.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/features/reporting/reports/history/ReportLink.tsx": {
     "typescript/no-unnecessary-condition": {
       "count": 1
@@ -1531,17 +1489,6 @@
   },
   "src/features/teaching/booking/BookingPage.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/BookingWizard/BookingWizard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1677,11 +1624,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/steps/slots/TeacherStep.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/steps/who/LeadStudentStep.tsx": {
     "ab/module-boundaries": {
       "count": 3
@@ -1689,9 +1631,6 @@
   },
   "src/features/teaching/booking/steps/who/MissedLessonStep.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1762,9 +1701,6 @@
   },
   "src/features/teaching/classroom/join/StaffLinkGate.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1892,11 +1828,6 @@
   },
   "src/features/teaching/schedule/edit-time/EditTimeConfirm.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/edit-time/EditTimeDone.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -2063,11 +1994,6 @@
   "src/features/teaching/teacher/proposals/TeacherAvailability.tsx": {
     "ab/module-boundaries": {
       "count": 4
-    }
-  },
-  "src/lib/dom/mount-refs.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/lib/list/list-search.ts": {
