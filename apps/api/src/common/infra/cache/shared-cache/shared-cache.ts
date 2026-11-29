@@ -1,20 +1,30 @@
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable, Logger, Optional, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { errorMessage } from '@ab/core';
+import { z } from 'zod';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  Optional,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from '@nestjs/common';
 import { CacheGuard } from '@/common/infra/cache/cache-guard';
+import type { CacheChange, CacheRead } from './shared-cache.types';
 import type { CacheTopic } from '@/common/infra/cache/cache-keys';
-import { parseJson, parseStored, type CacheEntry, type CacheStore, type Stored } from '@/common/infra/cache/cache-store';
+import {
+  parseJson,
+  parseStored,
+  type CacheEntry,
+  type CacheStore,
+  type Stored,
+} from '@/common/infra/cache/cache-store';
 
 export const CACHE_STORE = Symbol('CACHE_STORE');
 const CHANNEL = 'invalidate';
-/**
- * The safety-net TTL never exceeds this, whatever the caller asks (SETTINGS_CACHE_MS has no upper
- * bound).
- */
+/** The safety-net TTL cap, whatever the caller asks (SETTINGS_CACHE_MS has no upper bound). */
 const MAX_TTL_MS = 300_000;
-/**
- * A slower copy may store a pre-write value just after the delete: the writer deletes again after
- * this.
- */
+/** A slower copy may store a pre-write value after the delete: the writer deletes again then. */
 export const SECOND_DELETE_MS = 1_000;
 /**
  * After a change (a write here or another process's announcement) reads skip the shared copy this
@@ -24,27 +34,13 @@ export const SECOND_DELETE_MS = 1_000;
  */
 export const FRESH_AFTER_CHANGE_MS = 2 * SECOND_DELETE_MS;
 const log = new Logger('SharedCache');
-
-interface CacheRead<T> {
-  key: string;
-  ttlMs: number;
-  load: () => Promise<T>;
-  /** Skip the shared copy (the caller just invalidated): read the database, then store it. */
-  fresh?: boolean;
-}
-
-interface CacheChange {
-  topic: CacheTopic;
-  keys?: readonly string[];
-  prefix?: string;
-}
+const announcementSchema = z.object({ origin: z.unknown(), topic: z.string() });
 
 /**
- * The cache shared by the API copies and the worker. Each reader keeps its own
- * in-process copy as before; on a miss it asks here before the database. With Redis (REDIS_URL) the
- * value is shared and a write announces its topic so the other processes drop their copy at once.
- * Without Redis (memory mode) read() is the loader itself and nothing is announced: exactly the
- * behaviour before. A cache failure is a miss (CacheGuard): it never fails a request.
+ * The cache shared by the API copies and the worker. Each reader keeps its in-process copy and on
+ * a miss asks here before the database. With Redis (REDIS_URL) the value is shared and a write
+ * announces its topic so the other processes drop their copy at once. Without Redis read() is the
+ * loader itself and nothing is announced. A cache failure is a miss (CacheGuard), never an error.
  */
 @Injectable()
 export class SharedCache implements OnModuleInit, OnModuleDestroy {
@@ -63,35 +59,33 @@ export class SharedCache implements OnModuleInit, OnModuleDestroy {
     return this.store.mode === 'redis';
   }
 
-  /**
-   * The shared copy when there is a good one, else load() (stored for ttlMs). ttlMs 0 = never
-   * cached.
-   */
+  /** The shared copy when there is a good one, else load() (stored for ttlMs; 0 = never). */
   async read<T>(input: CacheRead<T>): Promise<T> {
     return (await this.readEntry(input)).value;
   }
 
-  /**
-   * As read(), with the value's age: a caller's local copy must expire one TTL after the database
-   * read.
-   */
+  /** As read(), with the age: a caller's local copy expires one TTL after the database read. */
   async readEntry<T>(input: CacheRead<T>): Promise<CacheEntry<T>> {
     if (!this.shared || input.ttlMs <= 0) return { value: await input.load(), age: 0 };
-    // Just after a change (here or elsewhere) the shared copy may still be the old one: read the
-    // database.
-    if (!input.fresh && !this.changing()) {
-      const raw = await this.guard.run(() => this.store.get(input.key), null);
-      const hit = raw === null ? null : parseStored<T>(raw);
-      if (hit) return { value: hit.v, age: Math.max(0, this.guard.now() - hit.at) };
-    }
+    const hit = await this.sharedHit<T>(input);
+    if (hit) return { value: hit.v, age: Math.max(0, this.guard.now() - hit.at) };
     const epoch = this.epoch;
     const at = this.guard.now();
     const value = await input.load();
     // A write announced while this load ran: its value may predate the write, so it is not shared.
     const ttlMs = Math.min(input.ttlMs, MAX_TTL_MS);
     const stored = JSON.stringify({ at, v: value } satisfies Stored<T>);
-    if (epoch === this.epoch) void this.guard.run(() => this.store.set(input.key, stored, ttlMs), undefined);
+    if (epoch === this.epoch) {
+      void this.guard.run(() => this.store.set(input.key, stored, ttlMs), undefined);
+    }
     return { value, age: 0 };
+  }
+
+  /** Just after a change (here or elsewhere) the shared copy may still be the old one. */
+  private async sharedHit<T>(input: CacheRead<T>): Promise<Stored<T> | null> {
+    if (input.fresh || this.changing()) return null;
+    const raw = await this.guard.run(() => this.store.get(input.key), null);
+    return raw === null ? null : parseStored<T>(raw);
   }
 
   /** After a write: drop the shared keys, then tell the other processes. Never throws. */
@@ -107,7 +101,9 @@ export class SharedCache implements OnModuleInit, OnModuleDestroy {
       this.pending -= 1;
       this.freshUntil = this.guard.now() + FRESH_AFTER_CHANGE_MS;
     }
-    if (change.keys?.length || change.prefix) setTimeout(() => void this.drop(change), SECOND_DELETE_MS).unref();
+    if (change.keys?.length || change.prefix) {
+      setTimeout(() => void this.drop(change), SECOND_DELETE_MS).unref();
+    }
   }
 
   /** Deletes are tried even right after a failure; one failing never stops the announcement. */
@@ -135,15 +131,19 @@ export class SharedCache implements OnModuleInit, OnModuleDestroy {
   }
 
   private receive(message: string): void {
-    const parsed = parseJson<{ origin?: unknown; topic?: unknown }>(message)?.value;
-    if (!parsed || parsed.origin === this.origin || typeof parsed.topic !== 'string') return;
+    const parsed = announcementSchema.safeParse(parseJson(message)?.value);
+    if (!parsed.success || parsed.data.origin === this.origin) return;
     this.epoch += 1;
     this.freshUntil = this.guard.now() + FRESH_AFTER_CHANGE_MS;
-    for (const handler of this.handlers.get(parsed.topic as CacheTopic) ?? []) {
+    this.notify(parsed.data.topic);
+  }
+
+  private notify(topic: string): void {
+    for (const handler of this.handlers.get(topic as CacheTopic) ?? []) {
       try {
         handler();
       } catch (e) {
-        log.warn(`cache invalidation of ${parsed.topic} failed here: ${e instanceof Error ? e.message : String(e)}`);
+        log.warn(`cache invalidation of ${topic} failed here: ${errorMessage(e)}`);
       }
     }
   }

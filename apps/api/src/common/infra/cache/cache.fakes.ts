@@ -37,7 +37,10 @@ export function fakeRedis() {
       server.sets.push(`${key}=${value}`);
       server.data.set(key, { value, expires: server.now + ttlMs });
     },
-    unlink: async (keys) => (up(), keys.forEach((k) => server.data.delete(k))),
+    unlink: async (keys) => {
+      up();
+      for (const k of keys) server.data.delete(k);
+    },
     scan: (pattern) => {
       up();
       const prefix = pattern.replace(/\\(.)/g, '$1').replace(/\*$/, '');

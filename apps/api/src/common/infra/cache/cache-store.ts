@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 /**
  * Where the shared cache lives: `redis` when REDIS_URL is set, else `memory` (this process only).
  */
@@ -24,9 +26,9 @@ export interface CacheStore {
 }
 
 /** A stored value or message that is not JSON reads as a miss (never a thrown request). */
-export function parseJson<T>(raw: string): { value: T } | null {
+export function parseJson(raw: string): { value: unknown } | null {
   try {
-    return { value: JSON.parse(raw) as T };
+    return { value: JSON.parse(raw) };
   } catch {
     return null;
   }
@@ -41,11 +43,12 @@ export interface Stored<T> {
   v: T;
 }
 
+/** `v` is required: JSON drops an undefined value, and that copy reads as a miss. */
+const storedSchema = z.object({ at: z.number(), v: z.json() });
+
 export function parseStored<T>(raw: string): Stored<T> | null {
-  const s = parseJson<Partial<Stored<T>>>(raw)?.value;
-  return s && typeof s === 'object' && typeof s.at === 'number' && 'v' in s
-    ? (s as Stored<T>)
-    : null;
+  const parsed = storedSchema.safeParse(parseJson(raw)?.value);
+  return parsed.success ? (parsed.data as Stored<T>) : null;
 }
 
 export interface CacheEntry<T> {
