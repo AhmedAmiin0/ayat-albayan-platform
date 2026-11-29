@@ -19,9 +19,9 @@ export function useScrollToInvalid(
   useEffect(() => {
     const view = scroll?.current;
     const field = firstInvalid ? fields.get(firstInvalid) : null;
-    const inner = view?.getInnerViewNode?.();
+    const inner = view?.getInnerViewNode();
     if (!problem || !view || !field || inner == null) return;
-    field.measureLayout?.(
+    field.measureLayout(
       inner,
       (_x, y) => view.scrollTo({ y: Math.max(0, y - 16), animated: true }),
       () => undefined,
