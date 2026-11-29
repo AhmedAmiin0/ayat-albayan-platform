@@ -18,20 +18,24 @@ const childOf = (node: object, key: string): unknown =>
  * a dot — 'permissions.items' has 'leads.read' — is written like any other); how many it wrote.
  */
 function writeTree(target: object, source: object): number {
-  let written = 0;
-  for (const [key, value] of Object.entries(source)) {
-    const current = childOf(target, key);
-    if (typeof value === 'string') {
-      if (typeof current !== 'string' || value === '') continue;
-      Reflect.set(target, key, value);
-      written += 1;
-      continue;
-    }
-    if (value === null || typeof value !== 'object') continue;
-    if (current === null || typeof current !== 'object') continue;
-    written += writeTree(current, value);
-  }
-  return written;
+  const entries: [string, unknown][] = Object.entries(source);
+  return entries.reduce((n, [key, value]) => n + writeEntry(target, key, value), 0);
+}
+
+/** A non-empty text replaces only a text. */
+function writeText(target: object, key: string, value: string): number {
+  if (typeof childOf(target, key) !== 'string' || value === '') return 0;
+  Reflect.set(target, key, value);
+  return 1;
+}
+
+/** One key of `source`: a text over a text, or a branch walked into a branch. */
+function writeEntry(target: object, key: string, value: unknown): number {
+  if (typeof value === 'string') return writeText(target, key, value);
+  const current = childOf(target, key);
+  if (value === null || typeof value !== 'object') return 0;
+  if (current === null || typeof current !== 'object') return 0;
+  return writeTree(current, value);
 }
 
 /**
