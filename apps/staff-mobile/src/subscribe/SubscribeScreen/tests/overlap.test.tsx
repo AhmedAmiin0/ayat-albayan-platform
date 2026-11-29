@@ -69,7 +69,7 @@ test('«cancel the unpaid package»: the lessons count, POST /subscriptions/:id/
   await fireEvent.press(await screen.findByRole('button', { name: o.cancelUnpaid }));
   expect(await screen.findByText(t.subscriptions.cancel.lessons.replace('{n}', '8'))).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.confirm }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', `/subscriptions/${ID}/cancel`, {}));
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', `/subscriptions/${ID}/cancel`, { lessons: 8 }));
   await waitFor(() => expect(screen.queryByRole('button', { name: o.cancelUnpaid })).toBeNull());
 });
 
