@@ -1,6 +1,3 @@
-import { vi } from 'vitest';
-import type { ApiClient } from '../../../../core/http';
-
 export const view = {
   key: 'k',
   meta_name: 'k',
@@ -20,10 +17,6 @@ export const view = {
   line: 'chat',
   sales_starter: true,
 };
-export const clientOf = () => ({
-  apiFetch: vi.fn<ApiClient['apiFetch']>(async () => [view]),
-  apiSend: vi.fn<ApiClient['apiSend']>(async () => view),
-});
 export const input = {
   body: 'مرحبًا {{1}} بك',
   footer: null,

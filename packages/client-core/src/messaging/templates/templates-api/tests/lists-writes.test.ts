@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { callWith } from '../../../../core/http';
+import { describe, expect, it, vi } from 'vitest';
+import { callWith, type ApiClient } from '../../../../core/http';
 import { adminTemplateCalls } from '../../admin-templates-api';
 import { authoredTemplateCalls } from '../../authored-templates-api';
 import { TEMPLATES_KEY, templateQueries } from '../templates-api';
-import { clientOf, input, view } from './templates.test-util';
+import { input, view } from './templates.test-util';
+
+const clientOf = () => ({
+  apiFetch: vi.fn<ApiClient['apiFetch']>(async () => [view]),
+  apiSend: vi.fn<ApiClient['apiSend']>(async () => view),
+});
 
 describe('template lists', () => {
   it("lists the admin registry or the author's list, both under one key", async () => {

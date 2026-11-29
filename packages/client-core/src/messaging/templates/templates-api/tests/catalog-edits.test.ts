@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { callWith } from '../../../../core/http';
+import { describe, expect, it, vi } from 'vitest';
+import { callWith, type ApiClient } from '../../../../core/http';
 import { adminTemplateCalls } from '../../admin-templates-api';
-import { clientOf, view } from './templates.test-util';
+import { view } from './templates.test-util';
+
+const clientOf = () => ({
+  apiFetch: vi.fn<ApiClient['apiFetch']>(async () => [view]),
+  apiSend: vi.fn<ApiClient['apiSend']>(async () => view),
+});
 
 describe('template catalog', () => {
   const line = {
