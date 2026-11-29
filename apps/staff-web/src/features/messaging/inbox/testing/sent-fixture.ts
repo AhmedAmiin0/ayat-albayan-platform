@@ -1,4 +1,5 @@
 import type { MessageView, TextSendAnswer } from '@ab/shared';
+import { z } from 'zod';
 import { message } from './inbox-fixture';
 
 export { uid } from './uid';
@@ -14,3 +15,7 @@ export const sentText = (patch: Partial<TextSendAnswer> = {}): TextSendAnswer =>
   ...sentRow(patch),
   ...patch,
 });
+
+/** The client request id a send was called with; fails when the body has none. */
+export const requestIdOf = (body: unknown): string =>
+  z.object({ clientRequestId: z.string() }).parse(body).clientRequestId;

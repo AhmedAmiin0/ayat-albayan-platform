@@ -6,7 +6,7 @@ import { clearAllDrafts, getDraft } from '@/features/messaging/inbox/composer/li
 import { PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { clearOwnSends, lastOwnSend } from '@/features/messaging/inbox/composer/lib/own-send';
 import { TextComposer } from './TextComposer';
-import { sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { requestIdOf, sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
 
 const apiSend = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -27,8 +27,7 @@ const show = () =>
 const box = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
 const button = () => screen.getByRole<HTMLButtonElement>('button', { name: t.inbox.composer.send });
 const type = (text: string) => fireEvent.change(box(), { target: { value: text } });
-const sentId = (call: number) =>
-  (apiSend.mock.calls[call]?.[2] as { clientRequestId: string }).clientRequestId;
+const sentId = (call: number) => requestIdOf(apiSend.mock.calls[call]?.[2]);
 const sendAndWait = async (calls: number) => {
   fireEvent.click(button());
   await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(calls));

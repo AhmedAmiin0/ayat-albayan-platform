@@ -35,6 +35,6 @@ describe('scheduleChips', () => {
 
   it('«مسح الكل» clears every filter key and leaves the navigation alone', () => {
     expect(Object.keys(CLEAR_SCHEDULE_FILTERS).sort()).toEqual(['closed', 'gender', 'program', 'status', 'teachers']);
-    expect(Object.values(CLEAR_SCHEDULE_FILTERS).every((v) => v === undefined)).toBe(true);
+    Object.values(CLEAR_SCHEDULE_FILTERS).forEach((v) => expect(v).toBeUndefined());
   });
 });

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeClient } from '@ab/web-kit/testing';
 import { t } from '@ab/web-kit';
 import { MeetingGuestPage } from '@/features/teaching/meetings/MeetingGuestPage/MeetingGuestPage';
+import { sentJson } from '@/test/sent-json';
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -42,7 +43,7 @@ describe('MeetingGuestPage /m/:token', () => {
     await waitFor(() => expect(client.connect).toHaveBeenCalledWith('wss://lk', 'g'));
     const [url, init] = fetchMock.mock.calls[1] ?? [];
     expect(String(url)).toMatch(/\/public\/meetings\/tok-43\/join$/);
-    expect(JSON.parse(String((init as RequestInit).body))).toEqual({ name: 'ضيف' });
+    expect(sentJson(init)).toEqual({ name: 'ضيف' });
   });
 
   it('an ended meeting says so, with no form', async () => {

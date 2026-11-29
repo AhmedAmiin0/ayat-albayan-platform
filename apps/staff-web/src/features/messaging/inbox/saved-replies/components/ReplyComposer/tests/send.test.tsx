@@ -7,7 +7,7 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { PRICES, PROFILE, REPLIES } from '@/features/messaging/inbox/saved-replies/lib/fixture';
 import { ReplyComposer } from '@/features/messaging/inbox/saved-replies/components/ReplyComposer/ReplyComposer';
 import { setStaged } from '@/features/messaging/inbox/saved-replies/lib/staged-store';
-import { sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { requestIdOf, sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
@@ -62,11 +62,9 @@ describe('ReplyComposer: a reply\'s attachment', () => {
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(3));
     const enc = encodeURIComponent(PHONE);
     expect(paths()).toEqual([`POST /threads/${enc}/text`, `POST /saved-replies/${PRICES.id}/stage`, `POST /threads/${enc}/file`]);
-    const stageId = (apiSend.mock.calls[1]?.[2] as { clientRequestId: string }).clientRequestId;
+    const stageId = requestIdOf(apiSend.mock.calls[1]?.[2]);
     expect(apiSend.mock.calls[2]?.[2]).toEqual({ clientRequestId: stageId, ...STAGED });
-    expect((apiSend.mock.calls[0]?.[2] as { clientRequestId: string }).clientRequestId).not.toBe(
-      stageId,
-    );
+    expect(requestIdOf(apiSend.mock.calls[0]?.[2])).not.toBe(stageId);
     await waitFor(() => expect(screen.queryByText('الأسعار.pdf')).toBeNull());
   });
 

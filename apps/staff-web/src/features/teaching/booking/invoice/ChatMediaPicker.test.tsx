@@ -19,7 +19,7 @@ const OLD: ThreadMediaItem = { message_id: 'a3333333-3333-4333-8333-333333333333
 function renderPicker(items: ThreadMediaItem[]) {
   apiFetch.mockImplementation(async (path: string) => {
     if (path === `/threads/${encodeURIComponent(PHONE)}/media`) return items;
-    return { url: `https://signed/${path.split('/').pop()}`, mime: 'image/jpeg', expires_at: '2026-10-03T10:00:00.000Z' };
+    return { url: `https://signed/${path.split('/').at(-1) ?? ''}`, mime: 'image/jpeg', expires_at: '2026-10-03T10:00:00.000Z' };
   });
   const onPick = vi.fn();
   const onClose = vi.fn();

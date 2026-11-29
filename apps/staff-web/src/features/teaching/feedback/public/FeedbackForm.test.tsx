@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { FeedbackForm } from './FeedbackForm';
 import type { FeedbackFormView } from '@/features/teaching/feedback/types';
+import { sentJson } from '@/test/sent-json';
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -81,8 +82,7 @@ describe('FeedbackForm «رأيك يهمّنا»', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: t.feedback.submit }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith('sent'));
-    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
-    expect(JSON.parse(String(init.body)).contactPhone).toBe('+966551234567');
+    expect(sentJson(fetchMock.mock.calls[0]?.[1])).toMatchObject({ contactPhone: '+966551234567' });
   });
 
   it('sends rating, recommend, note and phone only — never the kind or the teacher', async () => {
@@ -98,7 +98,7 @@ describe('FeedbackForm «رأيك يهمّنا»', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://api.test/public/feedback/tok.sig');
     expect(init.method).toBe('POST');
-    expect(JSON.parse(String(init.body))).toEqual({
+    expect(sentJson(init)).toEqual({
       rating: 5,
       recommend: 'yes',
       note: 'ما شاء الله',

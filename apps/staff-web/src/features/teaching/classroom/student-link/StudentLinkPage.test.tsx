@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { fakeClient } from '@ab/web-kit/testing';
 import { StudentLinkPage } from './StudentLinkPage';
+import { sentJson } from '@/test/sent-json';
 
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
@@ -58,7 +59,7 @@ describe('StudentLinkPage /s/:token', () => {
     await waitFor(() => expect(client.connect).toHaveBeenCalled());
     const [url, init] = fetchMock.mock.calls[1] ?? [];
     expect(String(url)).toContain('/public/student/tok-1/join');
-    expect(JSON.parse(String((init as RequestInit).body))).toEqual({});
+    expect(sentJson(init)).toEqual({});
   });
 
   it('nothing booked: says so, with no button', async () => {
