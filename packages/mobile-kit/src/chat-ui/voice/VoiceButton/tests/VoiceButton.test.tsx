@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { VoiceButton } from './VoiceButton';
+import { VoiceButton } from '../VoiceButton';
 
 const HIDDEN = { includeHiddenElements: true };
 
