@@ -30,9 +30,7 @@ export class RulePlanner {
    * would stay beside the new ones (the old rule is excluded from the clash check).
    */
   async plan(lesson: LessonRow, next: WeeklyRule): Promise<PlannedMove> {
-    const old = lesson.rule_id ? await this.rules.rule(lesson.rule_id) : null;
-    if (!old) throw badRequest('no_rule');
-    if (old.status !== 'active') throw conflict('rule_not_active');
+    const old = await this.activeRule(lesson.rule_id);
     if (next.startsOn < localDateOf(new Date(), next.tz)) throw badRequest('date_in_past');
     if (next.startsOn < localDateOf(new Date(lesson.starts_at), next.tz))
       throw badRequest('starts_before_lesson');
@@ -42,6 +40,14 @@ export class RulePlanner {
     // TODO(R-SCH-07): a start date beyond the horizon has no first lesson yet; owner to decide.
     if (plan.occurrences.length === 0) throw badRequest('no_occurrences');
     return { old, plan, teacherLink };
+  }
+
+  /** The lesson's rule while it is active: 400 no_rule, 409 rule_not_active. */
+  private async activeRule(ruleId: string | null): Promise<RuleWithLinks> {
+    const old = ruleId ? await this.rules.rule(ruleId) : null;
+    if (!old) throw badRequest('no_rule');
+    if (old.status !== 'active') throw conflict('rule_not_active');
+    return old;
   }
 
   /** Link of the new rule's teacher: the same teacher's, or a substitute's (404 if unknown). */
