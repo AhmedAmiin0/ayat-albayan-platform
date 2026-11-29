@@ -55,34 +55,6 @@
       "count": 1
     }
   },
-  "src/reports/form-values.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/reports/schema/schema.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/reports/v2/form.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/reports/v2/legacy.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/reports/v2/rules.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 2
-    }
-  },
   "src/reports/v2/suggest.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -91,38 +63,6 @@
   "src/sales/qualification-form.ts": {
     "ab/module-boundaries": {
       "count": 2
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/sales/start-date.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales/student/student-details.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales/student/student-roster.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
-  "src/sales/teacher/teacher-overview.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/schemas/feedback.ts": {
