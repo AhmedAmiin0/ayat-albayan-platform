@@ -22,11 +22,15 @@ export class OwnTeacherGuard implements CanActivate {
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest<TeacherRequest>();
-    const user = req.user;
-    if (user?.role === 'admin') return true;
-    if (user?.role === 'teacher' && req.params.id) {
-      if ((await this.teachers.idByProfile(user.id)) === req.params.id) return true;
-    }
+    if (req.user?.role === 'admin') return true;
+    if (await this.isOwnRow(req)) return true;
     throw new ForbiddenException();
+  }
+
+  private async isOwnRow(req: TeacherRequest): Promise<boolean> {
+    const { user } = req;
+    const id = req.params.id;
+    if (user?.role !== 'teacher' || !id) return false;
+    return (await this.teachers.idByProfile(user.id)) === id;
   }
 }

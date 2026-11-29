@@ -48,16 +48,17 @@ export function applyTeacherFilters<Q extends TeacherFilterable<Q>>(
   return q;
 }
 
+const counted = (status: StudentStatus): boolean => status === 'active' || isNotSubscribed(status);
+
 /** Active, and not yet subscribed (new, trial, pending_subscription); others ignored. */
 export function tallyKinds(
   rows: readonly { teacher_id: string | null; status: StudentStatus }[],
 ): Map<string, TeacherStudentCounts> {
   const out = new Map<string, TeacherStudentCounts>();
   for (const { teacher_id: id, status } of rows) {
-    if (!id || (status !== 'active' && !isNotSubscribed(status))) continue;
+    if (!id || !counted(status)) continue;
     const c = out.get(id) ?? { active_count: 0, trial_count: 0 };
-    if (status === 'active') c.active_count += 1;
-    else c.trial_count += 1;
+    c[status === 'active' ? 'active_count' : 'trial_count'] += 1;
     out.set(id, c);
   }
   return out;
