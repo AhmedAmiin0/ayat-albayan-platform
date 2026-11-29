@@ -4,13 +4,14 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { MyPayments } from '@/features/sales/sales/money/MyPayments/MyPayments';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const call = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
   call,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const pay = (over: Partial<MyPaymentRow>): MyPaymentRow => ({
@@ -26,7 +27,7 @@ const pay = (over: Partial<MyPaymentRow>): MyPaymentRow => ({
 });
 
 function open(rows: MyPaymentRow[]) {
-  apiFetch.mockResolvedValue(rows);
+  mockApi.onRead(() => rows);
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -37,7 +38,7 @@ function open(rows: MyPaymentRow[]) {
 }
 
 afterEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
   call.mockReset();
 });
 
@@ -56,7 +57,7 @@ describe('MyPayments «مدفوعاتي»', () => {
       }),
     ]);
     expect(await screen.findByText('سهيلة')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/sales/me/payments');
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/sales/me/payments' });
     expect(screen.getByText('1,080')).toBeTruthy();
     expect(screen.getByText(t.pricing.currencies.SAR)).toBeTruthy();
     expect(screen.getByText('40')).toBeTruthy();
@@ -81,7 +82,7 @@ describe('MyPayments «مدفوعاتي»', () => {
   });
 
   it("«عرض المرفقات» on her row lists her transfer's files (GET /sales/me/payments/:id/attachments)", async () => {
-    apiFetch.mockResolvedValue([pay({})]);
+    mockApi.onRead(() => [pay({})]);
     call.mockResolvedValue([
       { id: 'a', mime: 'image/jpeg', size: 1, url: 'https://s/a', expires_at: '', legacy: false },
     ]);
