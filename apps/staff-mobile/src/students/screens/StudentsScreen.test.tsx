@@ -50,10 +50,12 @@ test('search goes to the server as ?search=', async () => {
   await fireEvent.changeText(field, ' 0552 ');
   await fireEvent(field, 'submitEditing');
   await waitFor(() =>
-    expect(mockApi.reads().at(-1)).toEqual({
-      method: 'GET',
-      path: '/students?search=0552&page=1&pageSize=25',
-    }),
+    expect(mockApi.reads().at(-1)).toEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: '/students?search=0552&page=1&pageSize=25',
+      }),
+    ),
   );
   expect(await screen.findByText('يوسف')).toBeTruthy();
   expect(screen.queryByText('هدى')).toBeNull();

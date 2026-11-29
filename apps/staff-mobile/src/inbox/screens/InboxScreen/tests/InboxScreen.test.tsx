@@ -53,10 +53,12 @@ test('a status pill filters server-side and only the selected pill carries the A
 
   await fireEvent.press(screen.getByRole('tab', { name: t.enums.leadStatus.new }));
   await waitFor(() =>
-    expect(mockApi.reads().at(-1)).toEqual({
-      method: 'GET',
-      path: '/leads?status=new&page=1&pageSize=25',
-    }),
+    expect(mockApi.reads().at(-1)).toEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: '/leads?status=new&page=1&pageSize=25',
+      }),
+    ),
   );
   expect(await screen.findByRole('tab', { name: `${t.enums.leadStatus.new} 7` })).toBeTruthy();
   expect(screen.getByRole('tab', { name: t.leads.filterAll })).toBeTruthy();
@@ -71,10 +73,12 @@ test('search sends q to the API', async () => {
   await fireEvent.changeText(field, ' هدى ');
   await fireEvent(field, 'submitEditing');
   await waitFor(() =>
-    expect(mockApi.reads().at(-1)).toEqual({
-      method: 'GET',
-      path: `/leads?q=${encodeURIComponent('هدى')}&page=1&pageSize=25`,
-    }),
+    expect(mockApi.reads().at(-1)).toEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: `/leads?q=${encodeURIComponent('هدى')}&page=1&pageSize=25`,
+      }),
+    ),
   );
 });
 

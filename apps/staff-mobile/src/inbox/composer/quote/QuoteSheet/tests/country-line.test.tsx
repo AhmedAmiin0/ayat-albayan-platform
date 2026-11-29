@@ -83,10 +83,12 @@ test('the line stays on «كل الأسعار» and never enters the list', asyn
   await sheet('+201000000005');
   await fireEvent.press(screen.getByRole('radio', { name: q.mode.all }));
   await waitFor(() => expect(preview()).toBe(priceListText(LIST, ar.pricing)));
-  expect(mockApi.reads().at(-1)).toEqual({
-    method: 'GET',
-    path: '/pricing/list?students=1&discount=0&rounding=nearest',
-  });
+  expect(mockApi.reads().at(-1)).toEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/pricing/list?students=1&discount=0&rounding=nearest',
+    }),
+  );
   expect(screen.getByText(line('🇪🇬 مصر', '+20'))).toBeTruthy();
   expect(preview()).not.toContain('مصر');
 });

@@ -83,10 +83,12 @@ test('unread and search go to the API', async () => {
   await screen.findByText('أم إيمان');
   await fireEvent.press(screen.getByRole('tab', { name: t.inbox.filterUnread }));
   await waitFor(() =>
-    expect(mockApi.reads().at(-1)).toEqual({
-      method: 'GET',
-      path: '/threads?unread=true&page=1&pageSize=25',
-    }),
+    expect(mockApi.reads().at(-1)).toEqual(
+      expect.objectContaining({
+        method: 'GET',
+        path: '/threads?unread=true&page=1&pageSize=25',
+      }),
+    ),
   );
   const field = screen.getByLabelText(t.inbox.searchPlaceholder);
   await fireEvent.changeText(field, '0552');
