@@ -33,7 +33,7 @@ const participantEventSchema = z.object({
   createdAt: createdAtSchema.optional(),
 });
 
-const personSchema = z.object({ identity: z.string().min(1), kind: z.unknown() });
+const personSchema = z.object({ identity: z.string().min(1), kind: z.unknown().optional() });
 
 function isoOf(seconds: string | number | undefined): string | null {
   const s = Number(seconds ?? 0);
