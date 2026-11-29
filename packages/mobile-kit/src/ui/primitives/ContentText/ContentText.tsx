@@ -1,12 +1,7 @@
 import { textDir } from '@ab/core';
-import type { ComponentProps } from 'react';
 import { I18nManager } from 'react-native';
 import { AppText } from '../AppText';
-
-type ContentTextProps = ComponentProps<typeof AppText> & {
-  /** The user-authored text whose first strong letter decides the side (usually the children). */
-  source: string;
-};
+import type { ContentTextProps } from './ContentText.types';
 
 /**
  * User-authored text (a message, a note, a name) aligned by its own language, like WhatsApp:
