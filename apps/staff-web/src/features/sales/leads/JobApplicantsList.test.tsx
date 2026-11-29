@@ -5,8 +5,9 @@ import { t } from '@ab/web-kit';
 import { JobApplicantsList } from './JobApplicantsList';
 import type { JobApplicantView } from '@ab/shared';
 import { mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 vi.mock('@ab/web-kit/lib/http/api/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));

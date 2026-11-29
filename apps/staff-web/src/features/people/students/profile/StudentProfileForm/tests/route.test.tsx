@@ -1,3 +1,4 @@
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,12 +7,28 @@ import { StudentProfileForm } from '@/features/people/students/profile/StudentPr
 import type { StudentProfile } from '@ab/shared';
 
 const api = vi.hoisted(() => ({ apiFetch: vi.fn(), apiSend: vi.fn() }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), ...api }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => api.apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => api.apiSend(...args)));
 
 // Pause and stop statuses open their dialogs, never a bare status change.
 const STUDENT = {
-  id: 's1', name: 'سهيلة', program: 'quran', status: 'active', teacher_id: null, tz: 'Asia/Riyadh',
-  level: null, memorized: null, goal: null, riwaya: null, meeting_link_override: null, notes: null,
+  id: 's1',
+  name: 'سهيلة',
+  program: 'quran',
+  status: 'active',
+  teacher_id: null,
+  tz: 'Asia/Riyadh',
+  level: null,
+  memorized: null,
+  goal: null,
+  riwaya: null,
+  meeting_link_override: null,
+  notes: null,
 } as StudentProfile;
 const statusSelect = () => screen.getByLabelText<HTMLSelectElement>(t.students.status);
 
@@ -27,8 +44,10 @@ function renderForm() {
 describe('StudentProfileForm: the status leads to the pause and the stop', () => {
   beforeEach(() => {
     api.apiFetch.mockReset().mockImplementation(async (path: string) => {
-      if (path.endsWith('/course-card')) return { subscriptionId: null, course: null, upcoming: [] };
-      if (path.includes('/course-pause/preview')) return { from_date: '2026-11-17', until_date: null, lessons: 0 };
+      if (path.endsWith('/course-card'))
+        return { subscriptionId: null, course: null, upcoming: [] };
+      if (path.includes('/course-pause/preview'))
+        return { from_date: '2026-11-17', until_date: null, lessons: 0 };
       return [];
     });
   });
@@ -49,10 +68,18 @@ describe('StudentProfileForm: the status leads to the pause and the stop', () =>
   });
 
   it('«متوقف» with a package opens «إلغاء الاشتراك» of it and keeps the status', async () => {
-    const stop = { subscriptionId: 'sub1', futureLessons: 0, activeRules: 0, paid: 0, currency: 'SAR' };
+    const stop = {
+      subscriptionId: 'sub1',
+      futureLessons: 0,
+      activeRules: 0,
+      paid: 0,
+      currency: 'SAR',
+    };
     api.apiFetch.mockImplementation(async (path: string) => {
-      if (path.endsWith('/course-card')) return { subscriptionId: 'sub1', course: null, upcoming: [] };
-      if (path.includes('/course-stop')) return { ...stop, stopped: null, refundUnavailable: false };
+      if (path.endsWith('/course-card'))
+        return { subscriptionId: 'sub1', course: null, upcoming: [] };
+      if (path.includes('/course-stop'))
+        return { ...stop, stopped: null, refundUnavailable: false };
       return [];
     });
     renderForm();
