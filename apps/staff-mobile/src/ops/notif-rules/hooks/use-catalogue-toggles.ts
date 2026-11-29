@@ -1,14 +1,10 @@
 import type { NotificationEntryView } from '@ab/shared';
 import { useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { t } from '@ab/mobile-kit';
-import { askOf, nameOf, needsTypedWord, ruleErrorText } from '@/ops/notif-rules/lib/rule-words';
+import { askOf } from '@/ops/notif-rules/lib/rule-words';
+import { afterFailure, savedLine } from '@/ops/notif-rules/lib/toggle-outcome';
+import type { OpenAsk, RuleKey as Key } from '@/ops/notif-rules/lib/toggle-outcome.types';
 import { useToggleRule } from './use-toggle-rule';
-
-type Key = NotificationEntryView['key'];
-
-/** Family ON asks inline under its row; typed OFF uses a bottom sheet. */
-type OpenAsk = { key: Key; kind: 'family' | 'typed' } | null;
 
 /** Announced here once (no live region repeats it); the same line also shows above the list. */
 function announce(text: string) {
@@ -36,16 +32,14 @@ export function useCatalogueToggles() {
       {
         onSuccess: () => {
           setAsk(null);
-          const words = enabled ? t.mobileNotificationRules.savedOn : t.mobileNotificationRules.savedOff;
-          const line = words.replace('{name}', nameOf(entry.key) ?? entry.key);
+          const line = savedLine(entry.key, enabled);
           setSaved(line);
           announce(line);
         },
-        onError: (e) => {
-          // The API knows the row is essential even when this build did not: ask for the word then.
-          if (needsTypedWord(e) && confirmText === undefined) setAsk({ key: entry.key, kind: 'typed' });
-          else if (ask?.kind !== 'typed' || ask.key !== entry.key) setAsk(null);
-          setError(entry.key, needsTypedWord(e) && confirmText === undefined ? null : ruleErrorText(e));
+        onError: (failure) => {
+          const next = afterFailure({ failure, key: entry.key, confirmText, ask });
+          setAsk((now) => (next.ask === 'keep' ? now : next.ask));
+          setError(entry.key, next.error);
         },
       },
     );
