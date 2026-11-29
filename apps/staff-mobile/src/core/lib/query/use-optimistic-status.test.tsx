@@ -37,6 +37,8 @@ function setup() {
 }
 
 const statusOf = (data: unknown, i: number) => (data as typeof seedList).pages[0]?.items[i]?.status;
+const expectWrite = (method: string, path: string, body: unknown) =>
+  expect(mockApi.writes()).toContainEqual({ method, path, body });
 
 beforeEach(() => mockApi.reset('write'));
 
@@ -45,18 +47,12 @@ test('the new status shows before the server answers, then the resource refetche
   mockApi.onWrite(() => new Promise((r) => (resolve = r)));
   const { client, invalidate, wrapper } = setup();
   const { result } = await renderHook(() => useOptimisticStatus({ path: '/leads' }), { wrapper });
-
   await act(async () => result.current.mutate({ id: 'a', status: 'contacted' }));
   await waitFor(() => expect(statusOf(client.getQueryData(listKey), 0)).toBe('contacted'));
   expect(statusOf(client.getQueryData(listKey), 1)).toBe('new');
   expect(client.getQueryData(detailKey)).toMatchObject({ status: 'contacted', name: 'Huda' });
-  expect(mockApi.writes()).toContainEqual({
-    method: 'PATCH',
-    path: '/leads/a/status',
-    body: { status: 'contacted' },
-  });
+  expectWrite('PATCH', '/leads/a/status', { status: 'contacted' });
   expect(invalidate).not.toHaveBeenCalled();
-
   await act(async () => resolve({ id: 'a', status: 'contacted' }));
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
   expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['leads'] }));
@@ -66,7 +62,6 @@ test('a failed change rolls every cached copy back to the snapshot', async () =>
   mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'invalid_transition' })));
   const { client, invalidate, wrapper } = setup();
   const { result } = await renderHook(() => useOptimisticStatus({ path: '/leads' }), { wrapper });
-
   await act(async () => result.current.mutate({ id: 'a', status: 'converted' }));
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(client.getQueryData(listKey)).toEqual(seedList);
@@ -77,10 +72,8 @@ test('a failed change rolls every cached copy back to the snapshot', async () =>
 test('lists refetch before details: a detail read from the lists sees the server, not the rollback', async () => {
   mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'invalid_transition' })));
   const { client, wrapper } = setup();
-  const lost = {
-    ...seedList,
-    pages: [{ ...seedList.pages[0], items: [{ id: 'a', status: 'lost' }] }],
-  };
+  const lostPage = { ...seedList.pages[0], items: [{ id: 'a', status: 'lost' }] };
+  const lost = { ...seedList, pages: [lostPage] };
   const listFn = jest.fn().mockResolvedValueOnce(seedList).mockResolvedValue(lost);
   const { result } = await renderHook(
     () => {
@@ -122,14 +115,9 @@ test('patchPath sends the row PATCH for resources without a /status route (stude
   const { result } = await renderHook(() => useOptimisticStatus(options), {
     wrapper: queryWrapper(client),
   });
-
   await act(async () => result.current.mutate({ id: 's1', status: 'active' }));
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  expect(mockApi.writes()).toContainEqual({
-    method: 'PATCH',
-    path: '/students/s1',
-    body: { status: 'active' },
-  });
+  expectWrite('PATCH', '/students/s1', { status: 'active' });
   expect(client.getQueryData(studentKey)).toMatchObject({ status: 'active', name: 'هدى' });
   expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['students'] }));
 });
@@ -155,13 +143,8 @@ test('request sends another route shape; only id and status reach the cached arr
   const { result } = await renderHook(() => useOptimisticStatus<string, Cancel>(options), {
     wrapper: queryWrapper(client),
   });
-
   await act(async () => result.current.mutate({ id: 'l1', status: 'excused', reason: 'سفر' }));
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  expect(mockApi.writes()).toContainEqual({
-    method: 'POST',
-    path: '/lessons/l1/cancel',
-    body: { reason: 'سفر' },
-  });
+  expectWrite('POST', '/lessons/l1/cancel', { reason: 'سفر' });
   expect(client.getQueryData(dayKey)).toEqual([{ id: 'l1', status: 'excused' }]);
 });
