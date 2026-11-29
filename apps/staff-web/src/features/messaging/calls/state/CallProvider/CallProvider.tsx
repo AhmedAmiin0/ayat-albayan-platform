@@ -1,12 +1,6 @@
-import {
-  askOf,
-  ringWhile,
-  type CallTarget,
-  type CallsUi,
-  type PermissionAsk,
-} from '@ab/client-core';
+import { askOf, type CallTarget, type CallsUi, type PermissionAsk } from '@ab/client-core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Toast, t } from '@ab/web-kit';
 import { callErrorText } from '@/features/messaging/calls/api/call-error';
@@ -16,7 +10,7 @@ import { browserRtc, type RtcDeps } from '@/features/messaging/calls/rtc/media';
 import { CallOverlay } from '@/features/messaging/calls/screen/CallOverlay';
 import { CallsContext } from '@/features/messaging/calls/state/call-context';
 import { useCallSession } from '@/features/messaging/calls/state/use-call-session';
-import { startRingtone } from '@/features/messaging/calls/rtc/ringtone';
+import { useRingtone } from '@/features/messaging/calls/state/use-ringtone';
 
 /** Plays the family's voice on the provider's <audio> (the device's output). */
 function playOn(el: HTMLAudioElement | null, stream: MediaStream): void {
@@ -49,7 +43,7 @@ export function CallProvider({ children, showsPhone = true, rtc }: CallProviderP
   const on = config?.enabled === true && config.canCall;
   useCallsRealtime(config?.enabled === true);
   const ringing = on && !!s.incoming && s.incoming.id !== silenced;
-  useEffect(() => ringWhile(ringing, startRingtone), [ringing]);
+  useRingtone(ringing);
 
   const call = async (target: CallTarget) => {
     try {
