@@ -1404,11 +1404,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/core/booking.repo.ts": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/booking/core/makeup/makeup-candidates.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -1529,47 +1524,7 @@
       "count": 2
     }
   },
-  "src/modules/teaching/lessons/reschedule/reschedule-one.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/lessons/reschedule/reschedule-rule.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/lessons/reschedule/rule-plan.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/lessons/reschedule/rule-planner.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/lessons/reschedule/tests/reschedule-rule.service.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/lessons/status/lesson-status.service.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/lessons/store/lesson-store.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/lessons/time-edit/time-edit.payout.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/lessons/time-edit/time-edit.plan.ts": {
     "complexity": {
       "count": 1
     }
