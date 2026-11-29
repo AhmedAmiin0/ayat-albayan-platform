@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import { space, useTheme } from '../../../../theme';
-import { t } from '../../../../lib/i18n/i18n';
-import { AppText } from '../../../primitives/AppText';
+import { space, useTheme } from '../../../theme';
+import { t } from '../../../lib/i18n/i18n';
+import { AppText } from '../../primitives/AppText';
 import { LiquidGlass } from './LiquidGlass';
 
 const CAPSULE = {
