@@ -23,8 +23,10 @@ test.describe('assistant scope: what a salesperson can read directly (2026100600
         (await as(tx, who, () => tx.unsafe(`select count(*)::int n from public.${table}`)))[0]?.n ?? 0;
       // Other specs share this database: the admin sees every row, so count what these two add.
       const TABLES = ['assistant_terms', 'assistant_commissions', 'assistant_statements', 'payments'];
+      const ownerCount = async (table: string) => (await tx.unsafe(`select count(*)::int n from public.${table}`))[0]?.n ?? 0; // as the owner: no role is set yet
       const before: Record<string, number> = {};
-      for (const t of TABLES) before[t] = (await tx.unsafe(`select count(*)::int n from public.${t}`))[0]?.n ?? 0; // as the owner: no role is set yet
+      for (const t of TABLES) before[t] = await ownerCount(t);
+      const base = (table: string) => before[table] ?? 0;
       const a = await assistant(tx, 'rls-a', TERMS);
       const b = await assistant(tx, 'rls-b', TERMS);
       const mine = await brought(tx, { by: a, phone: '+966500000204', price: 100 });
@@ -38,11 +40,11 @@ test.describe('assistant scope: what a salesperson can read directly (2026100600
       await tx`select public.approve_assistant_statement(${mineStatement.statement_id}, null)`;
       for (const t of ['assistant_terms', 'assistant_commissions', 'assistant_statements']) {
         expect(await count(a, t)).toBe(1);
-        expect(await count(admin, t)).toBe((before[t] ?? 0) + 2); // the admin also sees b's draft
+        expect(await count(admin, t)).toBe(base(t) + 2); // the admin also sees b's draft
       }
       expect(await count(a, 'assistant_statement_lines')).toBe(2);
       expect(await count(a, 'payments')).toBe(1);
-      expect(await count(admin, 'payments')).toBe((before.payments ?? 0) + 2);
+      expect(await count(admin, 'payments')).toBe(base('payments') + 2);
       expect(await count(a, 'subscriptions')).toBe(0);
       await tx`insert into public.messages (direction, phone_e164, body) values
         ('inbound', '+966500000204', 'مرحبا'), ('inbound', '+966500000205', 'مرحبا')`;

@@ -2,23 +2,23 @@ import { expect, test } from '@playwright/test';
 import { as, rolledBack, userId, type Tx } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
 import { errorCode } from '../../support/core/db-error';
+import { one } from '../../support/sales/assistant';
 
 // Migration 20261028000943 (docs/24 §7) against the real database, rolled back:
 // teachers.calendar_owner, the calendar-managed predicate, the switch's producer, the admin-only
 // guard and the audit row.
 
 async function seed(tx: Tx) {
-  const [t] = await tx<{ id: string }[]>`select t.id from public.teachers t join auth.users u on u.id = t.profile_id where u.email = ${USERS.teacher.email}`;
-  if (!t) throw new Error('e2e teacher missing');
-  const [run] = await tx<{ id: string }[]>`insert into public.import_runs (target) values ('local') returning id`;
-  const [rule] = await tx<{ id: string }[]>`insert into public.schedule_rules (teacher_id, duration_min, start_time_local, tz, byday, starts_on)
-    values (${t.id}, 45, '17:00', 'Asia/Riyadh', '{0}', current_date) returning id`;
+  const t = one(await tx<{ id: string }[]>`select t.id from public.teachers t join auth.users u on u.id = t.profile_id where u.email = ${USERS.teacher.email}`);
+  const run = one(await tx<{ id: string }[]>`insert into public.import_runs (target) values ('local') returning id`);
+  const rule = one(await tx<{ id: string }[]>`insert into public.schedule_rules (teacher_id, duration_min, start_time_local, tz, byday, starts_on)
+    values (${t.id}, 45, '17:00', 'Asia/Riyadh', '{0}', current_date) returning id`);
   await tx`insert into public.import_items (entity, natural_key, target_table, target_id, payload_hash, first_run_id, last_run_id)
-    values ('schedule_rules', ${`e2e:${rule?.id ?? ''}`}, 'schedule_rules', ${rule?.id ?? ''}, 'h', ${run?.id ?? ''}, ${run?.id ?? ''})`;
-  const [l] = await tx<{ id: string }[]>`insert into public.lessons (rule_id, teacher_id, starts_at, ends_at)
-    values (${rule?.id ?? ''}, ${t.id}, now() + interval '2 days', now() + interval '2 days 45 minutes') returning id`;
+    values ('schedule_rules', ${`e2e:${rule.id}`}, 'schedule_rules', ${rule.id}, 'h', ${run.id}, ${run.id})`;
+  const l = one(await tx<{ id: string }[]>`insert into public.lessons (rule_id, teacher_id, starts_at, ends_at)
+    values (${rule.id}, ${t.id}, now() + interval '2 days', now() + interval '2 days 45 minutes') returning id`);
   await tx`insert into public.settings (key, value) values ('google_sync_enabled', 'true') on conflict (key) do update set value = 'true'`;
-  return { teacherId: t.id, lessonId: l?.id ?? '' };
+  return { teacherId: t.id, lessonId: l.id };
 }
 const items = (tx: Tx, id: string) => tx<{ kind: string; state: string }[]>`
   select kind, state from public.google_sync_items where subject_id = ${id} order by kind`;
