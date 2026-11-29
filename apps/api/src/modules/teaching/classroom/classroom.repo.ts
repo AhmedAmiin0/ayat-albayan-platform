@@ -95,30 +95,33 @@ export class ClassroomRepo {
 
   /** null when the student is not on the lesson or has no guardian phone. */
   async sendContext(lessonId: string, studentId: string): Promise<SendContext | null> {
-    const on = await this.db
-      .from('lesson_students')
-      .select('student_id')
-      .match({ lesson_id: lessonId, student_id: studentId })
-      .maybeSingle();
-    if (on.error) throw pgError(on.error);
-    if (!on.data) return null;
-    const student = await this.db
-      .from('students')
-      .select('id, name, guardian_id')
-      .eq('id', studentId)
-      .maybeSingle();
-    if (student.error) throw pgError(student.error);
-    if (!student.data) return null;
-    const g = await this.db
-      .from('guardians')
-      .select('id, phone_e164')
-      .eq('id', student.data.guardian_id)
-      .maybeSingle();
-    if (g.error) throw pgError(g.error);
-    if (!g.data?.phone_e164) return null;
+    const on = maybe(
+      await this.db
+        .from('lesson_students')
+        .select('student_id')
+        .match({ lesson_id: lessonId, student_id: studentId })
+        .maybeSingle(),
+    );
+    if (!on) return null;
+    const student = maybe(
+      await this.db
+        .from('students')
+        .select('id, name, guardian_id')
+        .eq('id', studentId)
+        .maybeSingle(),
+    );
+    if (!student) return null;
+    const g = maybe(
+      await this.db
+        .from('guardians')
+        .select('id, phone_e164')
+        .eq('id', student.guardian_id)
+        .maybeSingle(),
+    );
+    if (!g?.phone_e164) return null;
     return {
-      student: { id: student.data.id, name: student.data.name },
-      guardian: { id: g.data.id, phone: g.data.phone_e164 },
+      student: { id: student.id, name: student.name },
+      guardian: { id: g.id, phone: g.phone_e164 },
     };
   }
 
