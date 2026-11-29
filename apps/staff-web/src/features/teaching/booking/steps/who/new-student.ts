@@ -32,24 +32,41 @@ export function newStudentFromLead(
   lead: InboxLead | null,
   search: { name?: string | undefined; phone?: string | undefined },
 ): { student: NewStudentDraft; tz: string | null } {
-  const q = lead?.qualification ?? {};
+  const q: Qualification = lead?.qualification ?? {};
   const student: NewStudentDraft = {
     name: q.student_name ?? '',
-    guardianName: q.guardian_name ?? search.name ?? '',
+    guardianName: guardianNameOf(q, search.name),
     guardianPhone: search.phone ?? '',
-    age: q.age ? String(q.age) : '',
-    gender: GENDERS.find((g) => g === q.gender) ?? '',
-    source: lead?.source ?? '',
-    carried: {
-      level: q.level,
-      memorized: q.memorized,
-      goal: q.goal,
-      riwaya: q.riwaya,
-      notes: q.notes,
-    },
+    age: typedAge(q.age),
+    gender: genderOf(q.gender),
+    source: sourceOf(lead),
+    carried: carriedOf(q),
   };
-  return { student, tz: q.tz ?? lead?.tz ?? null };
+  return { student, tz: zoneOf(q, lead) };
 }
+
+type Qualification = Partial<InboxLead['qualification']>;
+
+const guardianNameOf = (q: Qualification, typed: string | undefined): string =>
+  q.guardian_name ?? typed ?? '';
+
+const typedAge = (age: Qualification['age']): string => (age ? String(age) : '');
+
+const genderOf = (gender: Qualification['gender']): Gender | '' =>
+  GENDERS.find((g) => g === gender) ?? '';
+
+const sourceOf = (lead: InboxLead | null): LeadSource | '' => lead?.source ?? '';
+
+const zoneOf = (q: Qualification, lead: InboxLead | null): string | null =>
+  q.tz ?? lead?.tz ?? null;
+
+const carriedOf = (q: Qualification): CarriedFacts => ({
+  level: q.level,
+  memorized: q.memorized,
+  goal: q.goal,
+  riwaya: q.riwaya,
+  notes: q.notes,
+});
 
 /** A new guardian + student typed in step 1: from a lead (R-LEAD-06) or an assistant's sign-up. */
 export const isNewStudent = (d: {
@@ -75,9 +92,18 @@ interface Family {
 
 const blankToNull = (v: string | null | undefined) => (v?.trim() ? v.trim() : null);
 
+const ageOf = (s: NewStudentDraft): number | null => parseAge(s.age ?? '') ?? null;
+
+const carriedFields = (c: Partial<CarriedFacts>) => ({
+  level: blankToNull(c.level),
+  memorized: blankToNull(c.memorized),
+  goal: blankToNull(c.goal),
+  riwaya: blankToNull(c.riwaya),
+  notes: blankToNull(c.notes),
+});
+
 /** A trial books a trial student, a package a new one (docs/18 row 1); only payment activates. */
 export function leadParts(s: NewStudentDraft, f: Family): LeadParts {
-  const c = s.carried ?? {};
   return {
     newStudent: {
       name: s.name.trim(),
@@ -85,13 +111,9 @@ export function leadParts(s: NewStudentDraft, f: Family): LeadParts {
       tz: f.tz,
       status: registrationStatus(f.pkg === 'trial'),
       teacher_gender_pref: f.genderPref,
-      age: parseAge(s.age ?? '') ?? null,
+      age: ageOf(s),
       gender: s.gender || null,
-      level: blankToNull(c.level),
-      memorized: blankToNull(c.memorized),
-      goal: blankToNull(c.goal),
-      riwaya: blankToNull(c.riwaya),
-      notes: blankToNull(c.notes),
+      ...carriedFields(s.carried ?? {}),
       // Only true is sent; absent means the column default false (guardian).
       ...(s.contactIsSelf ? { contact_is_self: true } : {}),
     },

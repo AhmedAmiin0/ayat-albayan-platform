@@ -34,23 +34,22 @@ function slotReady(d: BookingDraft): boolean {
   return !d.course || days(d).length === d.course.perWeek;
 }
 
-export function stepReady(d: BookingDraft, step: StepKey): boolean {
-  switch (step) {
-    case 'students':
-      if (d.kind === 'makeup') return d.students.length === 1 && !d.leadId;
-      return isNewStudent(d) && d.students.length === 0
-        ? newStudentReady(d.newStudent)
-        : d.students.length > 0;
-    case 'missed':
-      return d.missed !== null;
-    case 'invoice':
-      return d.invoice !== null;
-    case 'teacher':
-      return d.teacher?.has_availability === true;
-    case 'slot':
-      return slotReady(d);
-    case 'package':
-    case 'review':
-      return true;
-  }
+/** A makeup is for one existing student; else the students picked or the new one typed in full. */
+function studentsReady(d: BookingDraft): boolean {
+  if (d.kind === 'makeup') return d.students.length === 1 && !d.leadId;
+  return typesNewStudent(d) ? newStudentReady(d.newStudent) : d.students.length > 0;
 }
+
+const typesNewStudent = (d: BookingDraft): boolean => isNewStudent(d) && d.students.length === 0;
+
+const READY: Record<StepKey, (d: BookingDraft) => boolean> = {
+  students: studentsReady,
+  missed: (d) => d.missed !== null,
+  invoice: (d) => d.invoice !== null,
+  teacher: (d) => d.teacher?.has_availability === true,
+  slot: slotReady,
+  package: () => true,
+  review: () => true,
+};
+
+export const stepReady = (d: BookingDraft, step: StepKey): boolean => READY[step](d);
