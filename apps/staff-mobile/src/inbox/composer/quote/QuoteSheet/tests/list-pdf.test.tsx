@@ -6,14 +6,10 @@ import { t } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
-import { mockCall } from '@ab/testing/mock-call';
-
-const mockApi = mockCall();
 const mockCall = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (mockRequest: unknown) => mockCall(mockRequest),
-  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PHONE = '+966501234567';
@@ -25,20 +21,20 @@ const off = (name: string) => button(name).props.accessibilityState?.disabled;
 const openUrl = jest.spyOn(Linking, 'openURL');
 
 interface Sent {
-  route?: unknown;
+  route?: { method: string; path: string };
+  method?: string;
   path?: string;
   body: { clientRequestId: string };
 }
-const calls = () => mockCall.mock.calls.map(([r]) => r as Sent);
+const isRead = (r: Sent) => (r.route?.method ?? r.method ?? 'GET') === 'GET';
+const read = (r: Sent) =>
+  (r.route?.path ?? r.path ?? '').startsWith('/pricing/list') ? LIST : bulkSa;
+const write = (r: Sent) => (r.route === pricingRoutes.listPdf ? PDF : { id: 'm1' });
+const answer = async (r: Sent) => (isRead(r) ? read(r) : write(r));
+const calls = () => mockCall.mock.calls.map(([r]) => r as Sent).filter((r) => !isRead(r));
 
 beforeEach(() => {
-  mockApi.reset('read');
-  mockApi.onRead(async ({ path }) => (path.startsWith('/pricing/list') ? LIST : bulkSa));
-  mockCall
-    .mockReset()
-    .mockImplementation(async (r: Sent) =>
-      r.route === pricingRoutes.listPdf ? PDF : { id: 'm1' },
-    );
+  mockCall.mockReset().mockImplementation(answer);
   openUrl.mockReset().mockResolvedValue(true);
 });
 
@@ -95,7 +91,10 @@ test('outside the 24 h window the PDF opens but cannot be sent', async () => {
 });
 
 test('a failed PDF says so and sends nothing', async () => {
-  mockCall.mockRejectedValueOnce(new Error('render failed'));
+  const failed = new Error('render failed');
+  mockCall.mockImplementation(async (r: Sent) =>
+    r.route === pricingRoutes.listPdf ? Promise.reject(failed) : answer(r),
+  );
   await allPrices();
   await fireEvent.press(button(p.create));
   expect(await screen.findByText(p.failed)).toBeTruthy();
