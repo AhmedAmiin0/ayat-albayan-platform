@@ -20,6 +20,7 @@ export function PackageActions(props: PackageActionsProps) {
           <PackageLinkAction
             pkg={{ ...props.sub, studentId: props.sub.student.id }}
             chat={props.chat}
+            onLinked={props.onLinked}
           />
         )}
       </div>

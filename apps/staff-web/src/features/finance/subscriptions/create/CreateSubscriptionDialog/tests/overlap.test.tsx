@@ -73,9 +73,13 @@ describe('CreateSubscriptionDialog: the open package in the way', () => {
     const confirm = within(
       await screen.findByRole('dialog', { name: t.subscriptions.cancel.title }),
     );
-    fireEvent.click(confirm.getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    const confirmButton = confirm.getByRole('button', {
+      name: t.subscriptions.cancel.confirm,
+    });
+    await vi.waitFor(() => expect(confirmButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(confirmButton);
     await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${UNPAID}/cancel`, {}),
+      expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${UNPAID}/cancel`, { lessons: 0 }),
     );
     await vi.waitFor(() => expect(dialog.queryByRole('alert')).toBeNull());
   });

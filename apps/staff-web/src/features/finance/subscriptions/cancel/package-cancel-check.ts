@@ -1,4 +1,5 @@
 import { salesPackageCancelCalls, salesPackageCancelKey } from '@ab/client-core';
+import type { SubscriptionCancel } from '@ab/money';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { apiFetch, apiSend } from '@ab/web-kit';
 
@@ -13,10 +14,15 @@ export const packageCancelCheckQuery = (subscriptionId: string) =>
   });
 
 /** POST: the package is cancelled; the answer's count of booked lessons that went with it. */
-export const cancelPackageWithLessons = (subscriptionId: string, body: { reason?: string }) =>
+export const cancelPackageWithLessons = (subscriptionId: string, body: SubscriptionCancel) =>
   packageCancel.cancel({ subscriptionId, body }).then((done) => done.cancelledLessons);
 
-/** The booked lessons the cancel will take along; 0 until the check answers (or when it fails). */
-export function useBookedLessons(subscriptionId: string): number {
-  return useQuery(packageCancelCheckQuery(subscriptionId)).data?.lessons ?? 0;
+/** What the confirmation shows: the booked count (null until the check answers) and its state. */
+export function usePackageCancelCheck(subscriptionId: string) {
+  const check = useQuery(packageCancelCheckQuery(subscriptionId));
+  return {
+    booked: check.data?.lessons ?? null,
+    loading: check.isLoading,
+    refetch: check.refetch,
+  };
 }

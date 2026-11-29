@@ -7,5 +7,6 @@ const packageCancel = salesPackageCancelCalls({ apiFetch, apiSend });
 export const packageCancelCheck = (subscriptionId: string) => packageCancel.check(subscriptionId);
 
 /** POST /subscriptions/:id/cancel (admin): the package and `cancelled_lessons`. */
-export const adminCancelPackage = (subscriptionId: string) => (body: { reason?: string }) =>
+export const adminCancelPackage =
+  (subscriptionId: string) => (body: { reason?: string; lessons?: number }) =>
   apiSend('POST', `/subscriptions/${subscriptionId}/cancel`, body);

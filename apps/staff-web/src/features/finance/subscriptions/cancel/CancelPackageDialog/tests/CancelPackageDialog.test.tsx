@@ -36,6 +36,12 @@ async function openDialog() {
   return screen.findByRole('dialog');
 }
 
+/** The confirm waits for the booked-lessons check: click it once it is enabled. */
+async function clickConfirm(button: HTMLElement) {
+  await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(button);
+}
+
 describe('CancelPackageDialog from the BalanceCard', () => {
   beforeEach(() => {
     apiFetch.mockReset();
@@ -50,7 +56,7 @@ describe('CancelPackageDialog from the BalanceCard', () => {
       target: { value: '  أُنشئت بالخطأ ' },
     });
     apiSend.mockResolvedValue({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 });
-    fireEvent.click(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
     await vi.waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, {
         reason: 'أُنشئت بالخطأ',
@@ -63,7 +69,7 @@ describe('CancelPackageDialog from the BalanceCard', () => {
     renderCard();
     const dialog = await openDialog();
     apiSend.mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
-    fireEvent.click(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
     expect(await within(dialog).findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
     expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, {});
   });

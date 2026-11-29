@@ -95,7 +95,8 @@ describe('a link converted to SAR keeps what the family was quoted', () => {
   it('an existing package: the link keeps the agreed original', async () => {
     newDay();
     const omr = subRow({ price: 11, currency: 'OMR', price_source: { source: 'quote' } });
-    const sar = subRow({ price: 107, currency: 'SAR' });
+    const price_source = { converted_from: { currency: 'OMR', price: 11, usd_per_unit: 2.6008 } };
+    const sar = subRow({ price: 107, currency: 'SAR', price_source });
     m.subs.get.mockResolvedValueOnce(omr).mockResolvedValueOnce(omr).mockResolvedValue(sar);
     m.subs.update.mockResolvedValue(sar);
     s.links.student.mockResolvedValue({ broughtBy: null, priced: [SUB_ID] });

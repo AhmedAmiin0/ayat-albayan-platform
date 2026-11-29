@@ -6,7 +6,6 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { answer } from '@/features/sales/sales-money/payment-link/link.fixture';
 import { OPEN_SUB, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
-import { linkView } from '@/features/sales/sales/money/links/link.fixture';
 import { dateLabel } from '@/features/teaching/schedule';
 
 const apiFetch = vi.hoisted(() => vi.fn());
@@ -26,7 +25,6 @@ vi.mock('@tanstack/react-router', async () => ({
 const P = t.paymentLinks;
 const FROM = '2030-01-20';
 const UNTIL = '2030-01-19';
-const FOR_PACKAGE = '/sales/payment-links/for-package';
 const overlap = new ApiError(400, {
   code: 'renewal_overlaps_current',
   from: FROM,
@@ -51,7 +49,6 @@ async function failedLink(failure: ApiError) {
   const base = apiSend.getMockImplementation();
   apiSend.mockImplementation(async (m: string, path: string, body: unknown) => {
     if (path === '/sales/payment-links') throw failure;
-    if (path === FOR_PACKAGE) return linkView({ subscription_id: OPEN_SUB.id });
     return base?.(m, path, body);
   });
   renderWithClient(

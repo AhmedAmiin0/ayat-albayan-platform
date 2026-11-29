@@ -33,6 +33,12 @@ function open(sub = OPEN_SUB, lessons = 0) {
   };
 }
 
+/** The confirm waits for the booked-lessons check: click it once it is enabled. */
+async function clickConfirm(button: HTMLElement) {
+  await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(button);
+}
+
 describe('step 2: cancel a package made by mistake', () => {
   afterEach(() => {
     apiFetch.mockReset();
@@ -46,15 +52,30 @@ describe('step 2: cancel a package made by mistake', () => {
       await screen.findByRole('dialog', { name: t.subscriptions.cancel.title }),
     );
     apiSend.mockResolvedValue({ ...OPEN_SUB, status: 'cancelled', cancelledLessons: 0 });
-    fireEvent.click(confirm.getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    await clickConfirm(confirm.getByRole('button', { name: t.subscriptions.cancel.confirm }));
     await vi.waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith(
         'POST',
         `/sales/subscriptions/${OPEN_SUB.id}/cancel`,
-        {},
+        { lessons: 0 },
       ),
     );
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(apiSend).toHaveBeenCalledTimes(1);
+    expect(apiSend).not.toHaveBeenCalledWith('POST', '/sales/payments', expect.anything());
+  });
+
+  it('Enter in the reason field cancels only: the transfer form never submits', async () => {
+    const { dialog } = open({ ...OPEN_SUB, paid: 0 });
+    fireEvent.click(dialog.getByRole('button', { name: t.subscriptions.cancel.action }));
+    const confirm = within(
+      await screen.findByRole('dialog', { name: t.subscriptions.cancel.title }),
+    );
+    apiSend.mockResolvedValue({ ...OPEN_SUB, status: 'cancelled', cancelledLessons: 0 });
+    const field = confirm.getByLabelText(t.subscriptions.cancel.reason);
+    fireEvent.submit(field.closest('form') as HTMLFormElement);
+    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
+    expect(apiSend.mock.calls.map((c) => c[1])).toEqual([`/sales/subscriptions/${OPEN_SUB.id}/cancel`]);
   });
 
   it('the confirmation says how many booked lessons go with the package', async () => {

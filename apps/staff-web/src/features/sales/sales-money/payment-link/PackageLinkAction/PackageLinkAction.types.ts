@@ -12,4 +12,6 @@ export interface PackageLinkActionProps {
   pkg: ExistingLinkPackage;
   /** Where the link can be sent from; absent outside a chat (copy only). */
   chat?: PackageLinkChat | undefined;
+  /** The link sheet was closed after a link was made: the package may have been converted. */
+  onLinked?: (() => void) | undefined;
 }

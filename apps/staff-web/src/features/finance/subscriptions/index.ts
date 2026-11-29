@@ -16,7 +16,7 @@ export {
 } from './api';
 export { Amount } from './balance/Amount';
 export { BalanceCard } from './balance/BalanceCard';
-export { type CancelBody, CancelPackageDialog } from './cancel/CancelPackageDialog';
+export { CancelPackageDialog } from './cancel/CancelPackageDialog';
 export { cancelPackageWithLessons, packageCancelCheckQuery } from './cancel/package-cancel-check';
 export { CreateSubscriptionDialog } from './create/CreateSubscriptionDialog';
 export { useFormRequestId } from './create/use-form-request-id';

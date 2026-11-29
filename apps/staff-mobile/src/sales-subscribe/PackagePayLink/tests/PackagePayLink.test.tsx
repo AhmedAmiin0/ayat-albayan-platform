@@ -34,11 +34,14 @@ const open = (over: object = {}) => ({
 });
 const label = t.paymentLinks.forPackage;
 const made = paymentLink({ subscription_id: unpaidSub().id });
-/** The quote lists the open packages; any other POST makes the link. */
+const created = () =>
+  mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === CREATE) as [string, string, unknown][];
+/** The quote lists the open packages until a link is made: its package then leaves the list. */
 const quotes = (packages: object[]) =>
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
-    path === `${CREATE}/quote` ? linkQuote({ open_packages: packages as never }) : made,
-  );
+  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+    if (path !== `${CREATE}/quote`) return made;
+    return linkQuote({ open_packages: (created().length > 0 ? [] : packages) as never });
+  });
 const failing = (error: ApiError, times = Infinity) => {
   let left = times;
   mockApiSend.mockImplementation(async (_m: string, path: string) => {
@@ -47,8 +50,6 @@ const failing = (error: ApiError, times = Infinity) => {
     return made;
   });
 };
-const created = () =>
-  mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === CREATE) as [string, string, unknown][];
 const show = (subscriptions = [unpaidSub()], mine = true) =>
   renderWithQuery(
     <PackagePayLink
@@ -99,7 +100,7 @@ test('the Stripe flag off: nothing shows and nothing is asked', async () => {
   expect(mockApiFetch).not.toHaveBeenCalled();
 });
 
-test('the tap posts the package id with one key, then the created link shows', async () => {
+test('the tap posts the package once; the link stays after the quote drops it', async () => {
   await show();
   await fireEvent.press(await screen.findByRole('button', { name: label }));
   expect(await screen.findByRole('button', { name: t.paymentLinks.copy })).toBeTruthy();

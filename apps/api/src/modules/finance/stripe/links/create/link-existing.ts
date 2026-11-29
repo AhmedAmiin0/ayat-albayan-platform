@@ -1,9 +1,5 @@
-import {
-  originalOfLink,
-  sarEquivalent,
-  type OriginalAmount,
-  type SubscriptionView,
-} from '@ab/money';
+import { originalOfLink, sarEquivalent, type SubscriptionView } from '@ab/money';
+import { z } from 'zod';
 import { isLinkCurrency, type OpenUnpaidPackage, type PaymentLinkCreate } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { LinkCharge } from '@/modules/finance/stripe/links/link-charge';
@@ -13,12 +9,7 @@ import { existingPackageError, existingPackageProblem, isPayablePackage } from '
 import { assertLinkAmount } from './link-amount';
 import { toLinkInsert, toOpenPackage } from './link-row';
 
-interface Charged {
-  sub: SubscriptionView;
-  amount: number;
-  price: number;
-  original: OriginalAmount | null;
-}
+const convertedSource = z.object({ converted_from: z.object({ currency: z.string() }) });
 
 interface Target {
   subscriptionId: string;
@@ -57,14 +48,17 @@ export class LinkExisting {
     ]);
     const problem = existingPackageProblem(sub, { studentId, links, now: target.now });
     if (problem) throw existingPackageError(problem);
-    assertLinkAmount(input, { reference: sub.price, currency: sub.currency });
-    const charged = await this.charged(sub, { input, actorId: target.actorId });
+    const asked = restated(input, sub);
+    assertLinkAmount(asked, { reference: sub.price, currency: sub.currency });
+    const charged = await this.charged(sub, { input: asked, actorId: target.actorId });
+    const { converted_from: converted } = charged.sub.price_source;
+    const original = originalOfLink({ charged: charged.amount, converted, asked: input });
     const terms = {
-      input,
+      input: asked,
       amount: charged.amount,
       actorId: target.actorId,
       reference: charged.price,
-      original: charged.original,
+      original,
     };
     return this.links.insert(
       toLinkInsert(charged.sub, { ...terms, priced: student?.priced ?? [] }),
@@ -79,19 +73,28 @@ export class LinkExisting {
   private async charged(
     sub: SubscriptionView,
     ask: { input: PaymentLinkCreate; actorId: string },
-  ): Promise<Charged> {
+  ): Promise<{ sub: SubscriptionView; amount: number; price: number }> {
     const charge = await this.charge.forPackage(sub);
-    if (!charge) return { sub, amount: ask.input.amount, price: sub.price, original: null };
+    if (!charge) return { sub, amount: ask.input.amount, price: sub.price };
     const converted = await this.subs.chargeIn(sub.id, charge, ask.actorId);
     const asked = isLinkCurrency(sub.currency)
       ? sarEquivalent(ask.input.amount, sub.currency)
       : null;
-    const amount = asked ?? charge.price;
-    const original = originalOfLink({
-      charged: amount,
-      converted: charge.price_source.converted_from,
-      asked: ask.input,
-    });
-    return { sub: converted, amount, price: converted.price, original };
+    return { sub: converted, amount: asked ?? charge.price, price: converted.price };
   }
+}
+
+/**
+ * A retry after the package was already converted to SAR: a body still in the original currency is
+ * converted at the same pegs, as LinkCharge.agreed does for a new package; any other body as sent.
+ */
+function restated(input: PaymentLinkCreate, sub: SubscriptionView): PaymentLinkCreate {
+  const from = convertedSource.safeParse(sub.price_source);
+  const original = from.success ? from.data.converted_from.currency : null;
+  const { currency } = input;
+  const asked =
+    isLinkCurrency(currency) && currency === original
+      ? sarEquivalent(input.amount, currency)
+      : null;
+  return asked === null ? input : { ...input, amount: asked, currency: sub.currency };
 }

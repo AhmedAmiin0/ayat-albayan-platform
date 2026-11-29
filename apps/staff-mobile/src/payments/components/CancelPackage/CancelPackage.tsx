@@ -39,7 +39,7 @@ export function CancelPackage(props: CancelPackageProps) {
         message={cancel.c.body}
         confirmLabel={cancel.run.isPending ? t.common.saving : cancel.c.confirm}
         cancelLabel={t.common.back}
-        busy={cancel.run.isPending}
+        busy={cancel.run.isPending || cancel.checking}
         onConfirm={cancel.confirm}
         onCancel={() => cancel.setOpen(false)}
       />

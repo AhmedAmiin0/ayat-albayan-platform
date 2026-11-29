@@ -14,7 +14,7 @@ export function CancelPackageDialog(props: CancelPackageDialogProps) {
           <Button type="button" variant="ghost" onClick={props.onClose}>
             {t.common.back}
           </Button>
-          <Button type="submit" form={d.formId} variant="danger" disabled={d.pending}>
+          <Button type="submit" form={d.formId} variant="danger" disabled={d.pending || d.checking}>
             {d.c.confirm}
           </Button>
         </>

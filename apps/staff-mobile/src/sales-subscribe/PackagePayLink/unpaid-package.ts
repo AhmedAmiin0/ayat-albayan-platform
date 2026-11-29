@@ -17,3 +17,17 @@ export const payableOf = (
 /** The card link is offered for her own student's untouched unpaid package, with Stripe on. */
 export const wantsLink = (on: { stripe: boolean; mine: boolean; unpaid: unknown }): boolean =>
   on.stripe && on.mine && on.unpaid !== undefined;
+
+interface LinkBlock {
+  wanted: boolean;
+  open: unknown;
+  busy: boolean;
+  link: unknown;
+}
+
+/**
+ * The block stays while a link is being made and once it exists: the refreshed quote no longer
+ * lists a package that has an open link.
+ */
+export const showsLink = (on: LinkBlock): boolean =>
+  on.busy || on.link !== null || (on.wanted && on.open !== undefined);

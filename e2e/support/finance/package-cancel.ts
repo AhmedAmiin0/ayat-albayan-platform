@@ -72,3 +72,23 @@ export async function refusal(tx: Tx, b: Booked): Promise<string> {
   if (!failed) return 'ok';
   return (failed.message ?? failed.code ?? 'unknown').split(':')[0] ?? 'unknown';
 }
+
+/** An open pause listing the rule, as course_pause_begin leaves it (rule, package paused). */
+export async function startedPause(tx: Tx, b: Booked): Promise<void> {
+  await tx`update public.schedule_rules set status = 'paused' where id = ${b.rule}`;
+  await tx`update public.subscriptions set status = 'paused' where id = ${b.sub}`;
+  await tx`insert into public.course_pauses
+      (student_id, subscription_id, rule_ids, from_date, until_date, student_status_before, started_at)
+    values (${b.student}, ${b.sub}, array[${b.rule}::uuid], current_date, current_date + 3,
+      'active', now())`;
+}
+
+/** The tombstone a move leaves on day `from`; the replacement is a lesson of the booked days. */
+export async function moved(tx: Tx, b: Booked, from: number): Promise<string> {
+  const { id } = one(await tx<{ id: string }[]>`insert into public.lessons
+      (rule_id, teacher_id, starts_at, ends_at, status)
+    select r.id, r.teacher_id, (current_date + ${from}::int) + time '14:00',
+      (current_date + ${from}::int) + time '14:30', 'rescheduled'::public.lesson_status
+    from public.schedule_rules r where r.id = ${b.rule} returning id`);
+  return id;
+}

@@ -2,6 +2,8 @@ import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { MONEY_KEY } from '@/features/finance/subscriptions';
+import { SALES_MONEY_KEY } from '@/features/sales/sales-money/api';
 import { linkView } from '@/features/sales/sales/money/links/link.fixture';
 import { PackageLinkAction } from '@/features/sales/sales-money/payment-link/PackageLinkAction';
 
@@ -17,13 +19,15 @@ const P = t.paymentLinks;
 const SUB = '0b6a7c1e-1111-4a8e-9b00-000000000001';
 const STUDENT = '0b6a7c1e-2222-4a8e-9b00-000000000002';
 const URL_PATH = '/sales/payment-links';
+let invalidate = vi.fn();
 const bodies = () => apiSend.mock.calls.filter(([, p]) => p === URL_PATH).map((c) => c[2]);
 
-async function open(feature = true, pkg: { currency?: string } = {}) {
+async function open(feature = true, pkg: { currency?: string } = {}, onLinked?: () => void) {
   vi.stubEnv('VITE_FEATURE_STRIPE', '1');
   routeFetch(apiFetch, [['/stripe/feature', { stripe: feature }]]);
   const own = { id: SUB, studentId: STUDENT, price: 145, currency: 'SAR', ...pkg };
-  renderWithClient(<PackageLinkAction pkg={own} />);
+  const client = renderWithClient(<PackageLinkAction pkg={own} onLinked={onLinked} />);
+  invalidate = vi.spyOn(client, 'invalidateQueries');
   return feature ? screen.findByRole('button', { name: P.forPackage }) : null;
 }
 
@@ -98,5 +102,26 @@ describe('«رابط دفع بالبطاقة» on an existing unpaid package', (
     const text = P.error[code].replace('{currency}', 'XYZ');
     expect(await screen.findByText(text)).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: P.title })).toBeNull();
+  });
+
+  it('a made link refreshes the package reads: money, sales money and the links', async () => {
+    const button = await open();
+    apiSend.mockResolvedValue(linkView({ subscription_id: SUB }));
+    fireEvent.click(button as HTMLElement);
+    await screen.findByRole('dialog', { name: P.title });
+    const keys = invalidate.mock.calls.map(([f]) => (f as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual(MONEY_KEY);
+    expect(keys).toContainEqual(SALES_MONEY_KEY);
+  });
+
+  it('onLinked runs when the sheet closes, not before', async () => {
+    const onLinked = vi.fn();
+    const button = await open(true, {}, onLinked);
+    apiSend.mockResolvedValue(linkView({ subscription_id: SUB }));
+    fireEvent.click(button as HTMLElement);
+    await screen.findByRole('dialog', { name: P.title });
+    expect(onLinked).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: t.common.close }));
+    expect(onLinked).toHaveBeenCalledTimes(1);
   });
 });
