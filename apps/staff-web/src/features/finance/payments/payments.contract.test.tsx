@@ -6,7 +6,7 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { PaymentsPage } from './PaymentsPage';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
