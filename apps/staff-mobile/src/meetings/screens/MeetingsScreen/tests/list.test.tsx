@@ -2,14 +2,17 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react-nativ
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { MeetingsScreen } from '@/meetings/screens/MeetingsScreen/MeetingsScreen';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() }, useSegments: () => ['(tabs)'] }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((...args: unknown[]) => mockApiFetch(...args)));
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const M = t.meetingInvites.list;

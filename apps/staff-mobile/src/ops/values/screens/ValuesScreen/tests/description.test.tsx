@@ -6,14 +6,17 @@ import { entriesAnswer, entryOf } from '@/ops/values/testing/entries-fixtures';
 import { labelOf } from '@/ops/values/lib/value-text';
 import { WRITER } from '@/ops/values/testing/values-fixtures';
 import { ValuesScreen } from '@/ops/values/screens/ValuesScreen/ValuesScreen';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
 const mockRefresh = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((p: string) => mockApiFetch(p)));
+mockApi.onWrite(bySend((m: string, p: string, b: unknown) => mockApiSend(m, p, b)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/lib/i18n/i18n-overrides', () => ({ refreshOverrides: () => mockRefresh() }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));

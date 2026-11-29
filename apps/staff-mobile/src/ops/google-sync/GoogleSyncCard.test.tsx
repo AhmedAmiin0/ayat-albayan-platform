@@ -3,11 +3,14 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { googleDryRunError, googleLive } from './google-status.fixtures';
 import { GoogleSyncCard } from './GoogleSyncCard';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((p: string) => mockApiFetch(p)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const g = t.googleSync;

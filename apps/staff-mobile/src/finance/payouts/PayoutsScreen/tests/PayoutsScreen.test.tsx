@@ -3,13 +3,16 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { APPROVED, PAID, PAYOUT } from '@/finance/shared/fixtures';
 import { PayoutsScreen } from '@/finance/payouts/PayoutsScreen/PayoutsScreen';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((p: string) => mockApiFetch(p)));
+mockApi.onWrite(bySend((...a: unknown[]) => mockApiSend(...a)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (...a: unknown[]) => mockApiSend(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('@/core/ui/form/ReceiptPicker', () => ({ ReceiptPicker: () => null }));

@@ -8,15 +8,18 @@ import { type ThreadCache, threadKey, threadMessages } from '@/inbox/thread/hook
 import { useSendMessage } from '@/inbox/thread/hooks/use-thread';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { PINS } from './pinned-send';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 // docs/44 BUG7 (review 3 of #667): a 4xx such as 409 session_closed is decided BEFORE the server's
 // dedup lookup, so an id it released may still replay the first message on a same-text resend:
 // the replay check runs on every 2xx text answer.
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/inbox/thread/hooks/inbox-sync', () => ({
   refreshInbox: jest.fn(async () => undefined),

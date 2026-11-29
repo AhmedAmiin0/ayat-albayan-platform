@@ -11,14 +11,17 @@ import { useSendMessage } from '@/inbox/thread/hooks/use-thread';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { PINS } from './pinned-send';
 import { chatSendError } from './send-error';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 // docs/44 BUG7, the final rule: no answer (deadline, network, 5xx) keeps the bubble «unconfirmed»,
 // puts the text back and pins the id; only an ANSWER (2xx or 4xx) releases it. Nothing from reads.
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/inbox/thread/hooks/inbox-sync', () => ({
   refreshInbox: jest.fn(async () => undefined),
