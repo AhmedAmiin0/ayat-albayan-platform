@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { useId, useState, type SubmitEvent } from 'react';
-import { Button, Dialog, Field, FormAlert, Input, Ltr, t } from '@ab/web-kit';
+import { Button, Dialog, Field, Input, Ltr, t } from '@ab/web-kit';
 import { createSubscription, MONEY_KEY } from '@/features/finance/subscriptions/api';
 import { apiErrorText } from '@/features/finance/subscriptions/format';
 import { CustomAmountToggle } from '@/features/finance/subscriptions/custom-price/CustomAmountToggle';
@@ -12,7 +13,8 @@ import { PricingFields } from '@/features/finance/subscriptions/create/PricingFi
 import { QuotePreview } from '@/features/finance/subscriptions/create/QuotePreview';
 import { StudentPicker, type PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
 import { UsedBeforeField } from '@/features/finance/subscriptions/create/UsedBeforeField';
-import { useBodyRequestId } from '@/features/finance/subscriptions/create/use-body-request-id';
+import { OpenPackageAlert } from '@/features/finance/subscriptions/create/OpenPackageAlert';
+import { useFormRequestId } from '@/features/finance/subscriptions/create/use-form-request-id';
 import { useStartDay } from '@/features/finance/subscriptions/create/use-start-day';
 import { usePricingBody, useSubscriptionQuote } from '@/features/finance/subscriptions/create/use-subscription-quote';
 
@@ -36,7 +38,8 @@ export function CreateSubscriptionDialog({ student: preset, initial, onClose, on
   const quote = useSubscriptionQuote(student?.id ?? '', pricing);
   const price = useCustomPrice({ quote: quote.data, active: student !== null });
   const { startsOn, pickDay, usedBefore, extra } = useStartDay(pricingLessons(pricing));
-  const requestId = useBodyRequestId();
+  const clientRequestId = useFormRequestId();
+  const navigate = useNavigate();
 
   const save = useMutation({
     mutationFn: createSubscription,
@@ -51,7 +54,7 @@ export function CreateSubscriptionDialog({ student: preset, initial, onClose, on
     if (!student || !startsOn || !custom) return;
     const notesBody = { notes: notes.trim() || null };
     const body = { studentId: student.id, pricing, startsOn, ...notesBody, ...extra, ...custom };
-    save.mutate({ ...body, clientRequestId: requestId(body) });
+    save.mutate({ ...body, clientRequestId });
   };
 
   return (
@@ -104,9 +107,11 @@ export function CreateSubscriptionDialog({ student: preset, initial, onClose, on
           onChange={usedBefore.set}
         />
         {save.isError && (
-          <FormAlert>
-            {apiErrorText(save.error, { ...t.subscriptions.error, ...t.packagePayment.error })}
-          </FormAlert>
+          <OpenPackageAlert
+            error={save.error}
+            text={apiErrorText(save.error, { ...t.subscriptions.error, ...t.packagePayment.error })}
+            onOpen={() => void navigate({ to: '/admin/subscriptions', search: { status: 'unpaid', f_student: student?.name } })}
+          />
         )}
       </form>
     </Dialog>

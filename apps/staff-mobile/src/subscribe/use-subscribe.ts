@@ -1,6 +1,6 @@
 import type { QuoteResponse, SubscriptionPricing, SubscriptionView } from '@ab/money';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { apiSend } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { subscriptionKeys } from '@/core/lib/keys';
@@ -26,20 +26,17 @@ export interface SubscribeInput {
   customPrice?: number;
 }
 
-/** Idempotent (rule 8): the same body keeps its clientRequestId; a second tap joins the save. */
+/**
+ * Idempotent (rule 8): one clientRequestId per open screen, re-sent by every retry and every
+ * changed save, so the API stores one package for it; a second tap joins the save in flight.
+ */
 export function useCreateSubscription() {
   const client = useQueryClient();
   const inflight = useRef<Promise<SubscriptionView> | null>(null);
-  const request = useRef<{ body: string; id: string } | null>(null);
+  const [clientRequestId] = useState(requestId);
 
   function save(input: SubscribeInput): Promise<SubscriptionView> {
-    const body = JSON.stringify(input);
-    if (request.current?.body !== body) request.current = { body, id: requestId() };
-    return apiSend<SubscriptionView>('POST', '/subscriptions', {
-      ...input,
-      notes: null,
-      clientRequestId: request.current.id,
-    });
+    return apiSend<SubscriptionView>('POST', '/subscriptions', { ...input, notes: null, clientRequestId });
   }
 
   return useMutation({

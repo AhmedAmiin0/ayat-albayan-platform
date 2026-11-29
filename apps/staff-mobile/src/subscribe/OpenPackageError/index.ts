@@ -1,0 +1,1 @@
+export { OpenPackageError } from './OpenPackageError';

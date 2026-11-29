@@ -60,4 +60,24 @@ export class BalanceRepo {
     );
     return data.map(toBalance).filter((r) => r !== null);
   }
+
+  /** The last day of each package's course (the latest ends_on of its schedule rules). */
+  async courseEnds(ids: readonly string[]): Promise<Map<string, string>> {
+    const data = await readChunked(ids, (chunk) =>
+      this.db
+        .from('schedule_rules')
+        .select('subscription_id, ends_on')
+        .in('subscription_id', chunk)
+        .not('ends_on', 'is', null),
+    );
+    return lastDays(data);
+  }
 }
+
+type RuleEnd = { subscription_id: string | null; ends_on: string | null };
+
+const lastDays = (rows: readonly RuleEnd[]): Map<string, string> =>
+  rows.reduce((ends, r) => {
+    const at = ends.get(r.subscription_id ?? '') ?? '';
+    return r.subscription_id && r.ends_on && r.ends_on > at ? ends.set(r.subscription_id, r.ends_on) : ends;
+  }, new Map<string, string>());

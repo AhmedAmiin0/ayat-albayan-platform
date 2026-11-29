@@ -8,7 +8,8 @@ import {
   CustomPriceField,
   PricingFields,
   pricingLessons,
-  useBodyRequestId,
+  OpenPackageAlert,
+  useFormRequestId,
   usePricingBody,
 } from '@/features/finance/subscriptions';
 import { useStripeFeature } from '@/features/sales/payment-links';
@@ -31,7 +32,7 @@ const METHODS: { value: PayMethod; label: string }[] = [
   { value: 'online', label: t.salesMoney.payOnline },
 ];
 
-/** One clientRequestId per body so a retry gets the first package back (R-ASST-01). */
+/** One clientRequestId per open form so a retry or a second tap gets the first package back (R-ASST-01). */
 export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const { students, phone = '', picked, renew = false, onClose, onSaved, onLinked } = props;
   const queryClient = useQueryClient();
@@ -55,7 +56,9 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const lessonsTotal = pricingLessons(pricing);
   const { canSet, today, shown: startShown, usedMax, patch, error, setError } =
     useSubscribeStart(lessonsTotal);
-  const requestId = useBodyRequestId();
+  const clientRequestId = useFormRequestId();
+  // The identical open package (409) continues the flow as if just saved: its transfer next.
+  const openSaved = (id: string) => students.flatMap((s) => s.open).filter((o) => o.id === id).forEach(onSaved);
 
   const save = useMutation({
     mutationFn: createSalesSubscription,
@@ -74,7 +77,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
     // The link never carries the chat's phone: online is for her own children only.
     if (online) return pay.submit({ ...checked.body, ...teacher.body });
     const body = { studentId, pricing, ...custom, ...checked.body, ...teacher.body, ...bind };
-    save.mutate({ ...body, clientRequestId: requestId(body) });
+    save.mutate({ ...body, clientRequestId });
   };
   const bankLabel = save.isPending ? t.salesMoney.saving : t.salesMoney.saveSubscription;
   const onlineLabel = pay.create.isPending ? t.paymentLinks.creating : t.paymentLinks.create;
@@ -126,7 +129,9 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
           onChange={patch}
           error={error}
         />
-        {!online && save.isError && <FormAlert>{salesErrorText(save.error)}</FormAlert>}
+        {!online && save.isError && (
+          <OpenPackageAlert error={save.error} text={salesErrorText(save.error)} onOpen={openSaved} />
+        )}
         {online && pay.create.isError && (
           <FormAlert>{linkStepErrorText(pay.create.error)}</FormAlert>
         )}
