@@ -50,7 +50,7 @@ async function render() {
 const aroundCalls = () =>
   mockApi
     .reads()
-    .map((r): [string] => [r.path])
+    .map((r) => [r.path, { signal: r.signal }] as const)
     .filter(([p]) => p.includes('?around='));
 
 beforeEach(() => {

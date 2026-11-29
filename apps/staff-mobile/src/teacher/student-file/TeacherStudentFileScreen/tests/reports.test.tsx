@@ -62,10 +62,12 @@ test('«التقارير»: read only once chosen; her own report opens its form
   expect(reads()).toHaveLength(0);
   await fireEvent.press(tab);
   await fireEvent.press(await screen.findByText(new RegExp(t.enums.grade.excellent)));
-  expect(mockApi.reads()).toContainEqual({
-    method: 'GET',
-    path: `/students/${STUDENT_ID}/reports?page=1&pageSize=10`,
-  });
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: `/students/${STUDENT_ID}/reports?page=1&pageSize=10`,
+    }),
+  );
   expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/${LESSON.edit}`);
   expect(screen.getByText(t.mobileStudentFile.recordings.button)).toBeTruthy();
 });

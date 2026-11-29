@@ -77,10 +77,9 @@ test('type and month chips filter on the server', async () => {
   const { from, to } = monthRange(month);
   await fireEvent.press(screen.getByRole('tab', { name: monthLabel(month) }));
   await waitFor(() =>
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: `/payments?kind=refund&from=${from}&to=${to}&page=1&pageSize=25`,
-    }),
+    expect(mockApi.reads()).toContainEqual(
+      aRead(`/payments?kind=refund&from=${from}&to=${to}&page=1&pageSize=25`),
+    ),
   );
 });
 
