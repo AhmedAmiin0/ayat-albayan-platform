@@ -1,4 +1,9 @@
-import { sarEquivalent, type SubscriptionView } from '@ab/money';
+import {
+  originalOfLink,
+  sarEquivalent,
+  type OriginalAmount,
+  type SubscriptionView,
+} from '@ab/money';
 import { isLinkCurrency, type OpenUnpaidPackage, type PaymentLinkCreate } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { LinkCharge } from '@/modules/finance/stripe/links/link-charge';
@@ -7,6 +12,13 @@ import { PaymentLinksRepo, type LinkRow } from '@/modules/finance/stripe/links/p
 import { existingPackageError, existingPackageProblem, isPayablePackage } from './existing-package';
 import { assertLinkAmount } from './link-amount';
 import { toLinkInsert, toOpenPackage } from './link-row';
+
+interface Charged {
+  sub: SubscriptionView;
+  amount: number;
+  price: number;
+  original: OriginalAmount | null;
+}
 
 interface Target {
   subscriptionId: string;
@@ -52,6 +64,7 @@ export class LinkExisting {
       amount: charged.amount,
       actorId: target.actorId,
       reference: charged.price,
+      original: charged.original,
     };
     return this.links.insert(
       toLinkInsert(charged.sub, { ...terms, priced: student?.priced ?? [] }),
@@ -66,13 +79,19 @@ export class LinkExisting {
   private async charged(
     sub: SubscriptionView,
     ask: { input: PaymentLinkCreate; actorId: string },
-  ): Promise<{ sub: SubscriptionView; amount: number; price: number }> {
+  ): Promise<Charged> {
     const charge = await this.charge.forPackage(sub);
-    if (!charge) return { sub, amount: ask.input.amount, price: sub.price };
+    if (!charge) return { sub, amount: ask.input.amount, price: sub.price, original: null };
     const converted = await this.subs.chargeIn(sub.id, charge, ask.actorId);
     const asked = isLinkCurrency(sub.currency)
       ? sarEquivalent(ask.input.amount, sub.currency)
       : null;
-    return { sub: converted, amount: asked ?? charge.price, price: converted.price };
+    const amount = asked ?? charge.price;
+    const original = originalOfLink({
+      charged: amount,
+      converted: charge.price_source.converted_from,
+      asked: ask.input,
+    });
+    return { sub: converted, amount, price: converted.price, original };
   }
 }

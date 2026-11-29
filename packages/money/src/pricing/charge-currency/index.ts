@@ -6,3 +6,5 @@ export {
   sarEquivalent,
 } from './charge-currency';
 export type { ChargeQuote, ConvertedFrom, PackageCharge } from './charge-currency.types';
+export { originalOfLink } from './original-amount';
+export type { OriginalAmount, OriginalInput } from './original-amount.types';
