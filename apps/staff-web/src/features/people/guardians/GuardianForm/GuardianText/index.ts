@@ -1,0 +1,1 @@
+export { GuardianText } from './GuardianText';

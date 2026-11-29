@@ -1,12 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Button, Dialog, Field, FormAlert, Input, PhonePreview, ApiError, t } from '@ab/web-kit';
-import { STUDENTS_KEY } from '@/features/people/students';
-import type { GuardianDetail } from '@ab/shared';
-import { GUARDIANS_KEY, guardianDetailQuery, updateGuardian } from './api';
-import { guardianPatch, guardianValues, type GuardianErrors, type GuardianValues } from './guardian-form';
+import { useQuery } from '@tanstack/react-query';
+import { Dialog, FormAlert, t } from '@ab/web-kit';
+import { guardianDetailQuery } from './api';
+import { GuardianForm } from './GuardianForm';
 import { GuardianPhones } from './GuardianPhones';
-import { SourceField } from './SourceField';
 
 export interface GuardianEditDialogProps {
   guardianId: string;
@@ -24,57 +20,5 @@ export function GuardianEditDialog({ guardianId, onClose, onDone }: GuardianEdit
       {guardian.data && <GuardianPhones guardian={guardian.data} onDone={onDone} />}
       {guardian.data && <GuardianForm guardian={guardian.data} onClose={onClose} onDone={onDone} />}
     </Dialog>
-  );
-}
-
-function GuardianForm({ guardian, onClose, onDone }: { guardian: GuardianDetail } & Omit<GuardianEditDialogProps, 'guardianId'>) {
-  const queryClient = useQueryClient();
-  const [values, setValues] = useState<GuardianValues>(() => guardianValues(guardian));
-  const [errors, setErrors] = useState<GuardianErrors>({});
-  const save = useMutation({
-    mutationFn: updateGuardian,
-    onSuccess: async () => {
-      for (const queryKey of [GUARDIANS_KEY, STUDENTS_KEY]) await queryClient.invalidateQueries({ queryKey });
-      onDone(t.guardians.updated);
-    },
-  });
-  const set = (patch: Partial<GuardianValues>) => setValues((v) => ({ ...v, ...patch }));
-  const text = (key: 'name' | 'country' | 'notes', label: string, hint?: string) => (
-    <Field label={label} hint={hint} error={errors[key]}>
-      {(p) => <Input {...p} value={values[key]} onChange={(e) => set({ [key]: e.target.value })} />}
-    </Field>
-  );
-  const failed = save.error instanceof ApiError && save.error.status === 409 ? t.guardians.phoneTaken : t.common.error;
-
-  return (
-    <form
-      noValidate
-      className="grid gap-x-5 gap-y-4 sm:grid-cols-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const r = guardianPatch(values);
-        if (!r.ok) {  setErrors(r.errors);; return; }
-        setErrors({});
-        save.mutate({ id: guardian.id, patch: r.patch });
-      }}
-    >
-      {text('name', t.guardians.name)}
-      <Field label={t.guardians.phone} hint={t.guardians.phoneHint} error={errors.phone} required>
-        {(p) => (
-          <>
-            <Input {...p} type="tel" dir="ltr" value={values.phone} onChange={(e) => set({ phone: e.target.value })} />
-            <PhonePreview value={values.phone} />
-          </>
-        )}
-      </Field>
-      {text('country', t.guardians.country, t.guardians.countryHint)}
-      <SourceField value={values.source} onChange={(source) => set({ source })} />
-      <div className="sm:col-span-2">{text('notes', t.guardians.notes)}</div>
-      {save.isError && <FormAlert className="sm:col-span-2">{failed}</FormAlert>}
-      <div className="flex flex-wrap justify-end gap-2.5 sm:col-span-2">
-        <Button type="button" variant="ghost" onClick={onClose}>{t.common.cancel}</Button>
-        <Button type="submit" disabled={save.isPending}>{save.isPending ? t.common.saving : t.common.save}</Button>
-      </div>
-    </form>
   );
 }
