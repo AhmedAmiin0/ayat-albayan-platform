@@ -3,10 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { findRow, overview, renderRules, savedRow } from './rules-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 mockApi.onRead(byPath((path: string) => apiFetch(path)));
 mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
