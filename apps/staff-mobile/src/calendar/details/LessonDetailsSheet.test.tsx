@@ -18,23 +18,19 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 
 // 17:00 Riyadh Thursday 1 Oct, a Muscat student; «now» is 17:20, so the report can be written.
+const START = '2026-10-01T14:00:00.000Z';
+const END = '2026-10-01T15:00:00.000Z';
 const held = lesson({
   id: 'l-held',
   status: 'completed',
-  starts_at: '2026-10-01T14:00:00.000Z',
-  ends_at: '2026-10-01T15:00:00.000Z',
+  starts_at: START,
+  ends_at: END,
   rule_byday: [0, 4],
   trial: true,
   meeting_link: 'https://meet.example/abc',
   platform_classroom: false,
   override_reason: 'موافقة ولي الأمر',
-  conflicts: [
-    {
-      kind: 'teacher_busy',
-      startsAt: '2026-10-01T14:00:00.000Z',
-      endsAt: '2026-10-01T15:00:00.000Z',
-    },
-  ],
+  conflicts: [{ kind: 'teacher_busy', startsAt: START, endsAt: END }],
   students: [{ ...jana, unpaid: true, report: { id: 'r1', status: 'submitted' } }],
 });
 
