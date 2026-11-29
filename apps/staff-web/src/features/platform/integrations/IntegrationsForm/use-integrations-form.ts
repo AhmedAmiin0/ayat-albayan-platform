@@ -15,8 +15,14 @@ import {
   invalidKeys,
   matchesIntegration,
 } from '@/features/platform/integrations/integrations-form';
-import { heldDraftOf, IntegrationDraftsContext } from '@/features/platform/integrations/drafts';
+import {
+  heldDraftOf,
+  IntegrationDraftsContext,
+  type IntegrationDrafts,
+} from '@/features/platform/integrations/drafts';
 import type { IntegrationsFormProps } from './IntegrationsForm.types';
+
+type IntegrationKeys = ReadonlySet<IntegrationConfigItem['key']>;
 
 const isShown = (shown: readonly IntegrationGroup[] | undefined, group: IntegrationGroup) =>
   shown?.includes(group) ?? true;
@@ -26,6 +32,16 @@ const groupRows = (visible: readonly IntegrationConfigItem[]) =>
     group,
     rows: visible.filter((i) => i.group === group),
   })).filter((g) => g.rows.length > 0);
+
+// The PUT answers with every key; drafts held for another panel on the same holder stay held.
+function dropSavedDrafts(
+  held: IntegrationDrafts,
+  saved: IntegrationConfigItem[],
+  own: IntegrationKeys,
+) {
+  const mine = saved.filter((i) => own.has(i.key));
+  held.putPlain(mine, draftOf(mine));
+}
 
 interface SaveOptions {
   onSaved: (data: IntegrationConfigItem[]) => void;
@@ -61,7 +77,7 @@ export function useIntegrationsForm({
   const [confirming, setConfirming] = useState(false);
   const save = useSaveValues({
     onSaved: (data) => {
-      held.putPlain(data, draftOf(data));
+      dropSavedDrafts(held, data, new Set(items.map((i) => i.key)));
       setConfirming(false);
     },
     onNote,
