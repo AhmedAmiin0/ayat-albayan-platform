@@ -10,21 +10,24 @@ const TABLE = /^\s*(?:create|alter) table (?:if not exists |if exists |only )*pu
 const FK =
   /^\s*(?:add column (?:if not exists )?)?(\w+) uuid[^,]* references public\.(\w+) \(id\) on delete (set null|cascade)/i;
 
-function fksOnDelete() {
+function fksOfFile(file) {
   const found = [];
-  for (const file of readdirSync(dir)
-    .filter((f) => f.endsWith('.sql'))
-    .sort()) {
-    let table = '';
-    for (const line of readFileSync(new URL(file, dir), 'utf8').split('\n')) {
-      table = TABLE.exec(line)?.[1] ?? table;
-      const m = FK.exec(line);
-      if (m && DELETE_ORDER.includes(m[2])) {
-        found.push({ table, column: m[1], parent: m[2], action: m[3].toLowerCase() });
-      }
+  let table = '';
+  for (const line of readFileSync(new URL(file, dir), 'utf8').split('\n')) {
+    table = TABLE.exec(line)?.[1] ?? table;
+    const m = FK.exec(line);
+    if (m && DELETE_ORDER.includes(m[2])) {
+      found.push({ table, column: m[1], parent: m[2], action: m[3].toLowerCase() });
     }
   }
   return found;
+}
+
+function fksOnDelete() {
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .flatMap(fksOfFile);
 }
 
 const key = (d) => `${d.table}.${d.column} -> ${d.parent}`;

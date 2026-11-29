@@ -87,17 +87,21 @@ export function run(root, { targets, write }) {
     const row = rows.get(alias.scope) ?? emptyRow(alias.scope);
     rows.set(alias.scope, row);
     for (const file of codeFiles(root, rel)) {
-      const text = readFileSync(posix.join(root, file), 'utf8');
-      const out = rewriteText(project, alias, { file, text });
-      row.files += 1;
-      row.rewritten += out.rewritten;
-      row.kept += out.kept;
-      if (out.text === text) continue;
-      row.changed += 1;
-      if (write) writeFileSync(posix.join(root, file), out.text);
+      rewriteFile({ root, project, alias }, { file, row, write });
     }
   }
   return [...rows.values()];
+}
+
+function rewriteFile({ root, project, alias }, { file, row, write }) {
+  const text = readFileSync(posix.join(root, file), 'utf8');
+  const out = rewriteText(project, alias, { file, text });
+  row.files += 1;
+  row.rewritten += out.rewritten;
+  row.kept += out.kept;
+  if (out.text === text) return;
+  row.changed += 1;
+  if (write) writeFileSync(posix.join(root, file), out.text);
 }
 
 function main(args) {
