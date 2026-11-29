@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { AssistantDetailPage } from './AssistantDetailPage';
+import { AssistantDetailPage } from '@/features/people/assistants/AssistantDetailPage';
 import { AssistantsPage } from './AssistantsPage';
 import { ASSISTANT, COMMISSION, STATEMENT, termsRowOf } from './fixtures';
 import { mockCall } from '@ab/testing/mock-call';
@@ -18,9 +18,20 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: held.list, can: (p: string) => held.list.includes(p) }),
 }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+}));
 
-const NEW = { id: 'a2', name: 'سارة', terms: { assistant_id: 'a2', salary: null, commission: { type: 'fixed' as const, value: 50, currency: 'SAR', starts_on: '2026-10-01' }, renewal_share_percent: 50 } };
+const NEW = {
+  id: 'a2',
+  name: 'سارة',
+  terms: {
+    assistant_id: 'a2',
+    salary: null,
+    commission: { type: 'fixed' as const, value: 50, currency: 'SAR', starts_on: '2026-10-01' },
+    renewal_share_percent: 50,
+  },
+};
 
 const STATEMENTS_OF_A1 = /^\/assistant-pay\/statements\?assistantId=a1&month=/;
 
@@ -70,25 +81,41 @@ describe('AssistantDetailPage', () => {
     held.list = ['assistantpay.read', 'assistantpay.write'];
   });
 
-  it('shows the terms editor with the ledger and statements of this assistant only', async () => {
-    wrap(<AssistantDetailPage assistantId="a1" />);
+  it('opens on the terms tab: the terms form only, no ledger read (UX-R2-18)', async () => {
+    wrap(<AssistantDetailPage assistantId="a1" tab="terms" onTab={vi.fn()} />);
     expect(await screen.findByRole('form', { name: t.assistants.terms.title })).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: t.assistants.tabs.terms }).getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(apiFetch).not.toHaveBeenCalledWith('/assistant-pay/commissions?assistantId=a1');
+  });
+
+  it("the commissions tab shows this assistant's ledger only", async () => {
+    wrap(<AssistantDetailPage assistantId="a1" tab="commissions" onTab={vi.fn()} />);
     await screen.findByText('سهيلة');
     expect(apiFetch).toHaveBeenCalledWith('/assistant-pay/commissions?assistantId=a1');
+    expect(screen.queryByRole('form', { name: t.assistants.terms.title })).toBeNull();
+  });
+
+  it("the statements tab reads this assistant's statements; a tab click asks the route", async () => {
+    const onTab = vi.fn();
+    wrap(<AssistantDetailPage assistantId="a1" tab="statements" onTab={onTab} />);
     await vi.waitFor(() =>
       expect(mockApi.reads().some(({ path }) => STATEMENTS_OF_A1.test(path))).toBe(true),
     );
+    fireEvent.click(await screen.findByRole('tab', { name: t.assistants.tabs.commissions }));
+    expect(onTab).toHaveBeenCalledWith('commissions');
   });
 
   it('read-only admins see the terms as text, not a form', async () => {
     held.list = ['assistantpay.read'];
-    wrap(<AssistantDetailPage assistantId="a1" />);
+    wrap(<AssistantDetailPage assistantId="a1" tab="terms" onTab={vi.fn()} />);
     expect(await screen.findByText('10% من سعر الاشتراك')).toBeTruthy();
     expect(screen.queryByRole('form', { name: t.assistants.terms.title })).toBeNull();
   });
 
   it('an unknown assistant is not found', async () => {
-    wrap(<AssistantDetailPage assistantId="nope" />);
+    wrap(<AssistantDetailPage assistantId="nope" tab="terms" onTab={vi.fn()} />);
     expect(await screen.findByText(t.assistants.notFound)).toBeTruthy();
   });
 });

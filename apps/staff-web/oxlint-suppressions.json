@@ -2423,11 +2423,6 @@
       "count": 1
     }
   },
-  "src/features/people/assistants/AssistantDetailPage.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/people/assistants/AssistantsList.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1

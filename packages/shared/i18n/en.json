@@ -1690,7 +1690,9 @@
       "label": "Sales team sections",
       "list": "Sales team",
       "commissions": "Commissions",
-      "statements": "Monthly statements"
+      "statements": "Monthly statements",
+      "terms": "Terms",
+      "detailLabel": "Salesperson page sections"
     },
     "name": "Name",
     "salary": "Monthly salary",
