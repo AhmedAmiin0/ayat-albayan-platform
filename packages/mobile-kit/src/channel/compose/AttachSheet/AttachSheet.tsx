@@ -5,19 +5,7 @@ import { t } from '../../../lib/i18n/i18n';
 import { type, useTheme } from '../../../theme';
 import { Sheet } from '../../../ui/feedback/Sheet';
 import { AppText } from '../../../ui/primitives/AppText';
-
-/** Each source the app's port offers; absent → no tile. */
-interface AttachSources {
-  photo?: () => void;
-  camera?: () => void;
-  pdf?: () => void;
-}
-
-interface AttachSheetProps {
-  open: boolean;
-  sources: AttachSources;
-  onClose: () => void;
-}
+import type { AttachSheetProps } from './AttachSheet.types';
 
 /** A tile closes the sheet and opens the app's picker. */
 export function AttachSheet({ open, sources, onClose }: AttachSheetProps) {
