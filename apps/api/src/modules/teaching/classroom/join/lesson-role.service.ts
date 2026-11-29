@@ -1,12 +1,12 @@
 import type { JoinRole } from '@ab/schedule';
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import type { AuthUser } from '@/common/auth/verify-token';
+import type { AuthUser, Role } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers';
 import { ClassroomRepo, type JoinLesson } from '@/modules/teaching/classroom/classroom.repo';
-import { isAdmin, isSales } from '@/common/auth/roles';
 
 type StaffRole = Exclude<JoinRole, 'guest'>;
+type RoleCheck = (user: AuthUser, lesson: JoinLesson) => Promise<StaffRole | null>;
 
 /**
  * A login's role in one lesson's room (rule 9, the API being the only gate): any admin; the teacher
@@ -41,16 +41,23 @@ export class LessonRoleService {
     return (teacher ?? (await this.queries.profileName(user.id)) ?? ctx.role).slice(0, 30);
   }
 
+  /** Each base role's check; a role missing here has no place in a lesson's room. */
+  private readonly checks: Partial<Record<Role, RoleCheck>> = {
+    admin: () => Promise.resolve('admin'),
+    teacher: async (user, lesson) =>
+      (await this.teachers.idByProfile(user.id)) === lesson.teacher_id ? 'teacher' : null,
+    assistant: async (user, lesson) =>
+      (await this.queries.assistsLesson(user.id, lesson.id)) ? 'assistant' : null,
+    // docs/16: a salesperson is also the academy's classroom assistant: her own trial as sales,
+    // any other lesson as assistant.
+    sales: async (user, lesson) =>
+      (await this.queries.salesOwnsLesson(user.id, lesson.id)) ? 'sales' : 'assistant',
+  };
+
   private async roleOf(user: AuthUser, lesson: JoinLesson): Promise<StaffRole> {
-    if (isAdmin(user)) return 'admin';
-    if (user.role === 'teacher' && (await this.teachers.idByProfile(user.id)) === lesson.teacher_id)
-      return 'teacher';
-    if (user.role === 'assistant' && (await this.queries.assistsLesson(user.id, lesson.id)))
-      return 'assistant';
-    // docs/16: a salesperson is also the academy's classroom assistant: her own trial as sales, any
-    // other lesson as assistant.
-    if (isSales(user))
-      return (await this.queries.salesOwnsLesson(user.id, lesson.id)) ? 'sales' : 'assistant';
-    throw new ForbiddenException();
+    const check = user.role ? this.checks[user.role] : undefined;
+    const role = await check?.(user, lesson);
+    if (!role) throw new ForbiddenException();
+    return role;
   }
 }
