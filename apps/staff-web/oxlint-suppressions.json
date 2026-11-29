@@ -786,7 +786,7 @@
       "count": 1
     }
   },
-  "src/features/finance/subscriptions/cancel/CancelPackageDialog.tsx": {
+  "src/features/finance/subscriptions/cancel/CancelPackageDialog/CancelPackageDialog.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 2
     },
