@@ -16,7 +16,7 @@ import {
   reportPdfPath,
   uploadName,
   waMediaPath,
-} from '@/common/storage/storage.paths/storage.paths';
+} from '@/common/storage/storage.paths';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

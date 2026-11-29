@@ -6,7 +6,7 @@ import {
   isSentFilePath,
   isTeacherAvatarPathOf,
   isUserAvatarPathOf,
-} from '@/common/storage/storage.paths/storage.paths';
+} from '@/common/storage/storage.paths';
 
 // docs/45: a client sends back the «minio:» path it was given; every ownership check reads the key.
 describe('path checks accept a MinIO path exactly like a Supabase one', () => {
