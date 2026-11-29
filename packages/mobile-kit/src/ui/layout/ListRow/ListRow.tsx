@@ -10,7 +10,7 @@ import { RowLines } from './RowLines';
  * hairline below.
  */
 export function ListRow(props: ListRowProps) {
-  const { leading, trailing, onPress } = props;
+  const { leading, trailing, onPress, accessibilityHint, ...lines } = props;
   const { color } = useTheme();
   const inset = useInset();
   const row: ViewStyle = {
@@ -27,7 +27,7 @@ export function ListRow(props: ListRowProps) {
   const body = (
     <>
       {leading}
-      <RowLines {...props} />
+      <RowLines {...lines} />
       {/* RN items don't shrink by default: uncapped, a long chip word squeezes the name to «…». */}
       {trailing ? (
         <View testID="list-row-trailing" style={{ flexShrink: 1, maxWidth: '45%' }}>
@@ -40,7 +40,7 @@ export function ListRow(props: ListRowProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint={props.accessibilityHint}
+      accessibilityHint={accessibilityHint}
       onPress={onPress}
       style={({ pressed }) => [
         row,
