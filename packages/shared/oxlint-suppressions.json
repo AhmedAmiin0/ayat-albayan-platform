@@ -1,9 +1,4 @@
 {
-  "src/i18n/i18n-parity.test.ts": {
-    "typescript/no-base-to-string": {
-      "count": 1
-    }
-  },
   "src/messaging/chat/chat-files/chat-files.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -54,9 +49,6 @@
       "count": 1
     },
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "typescript/consistent-type-definitions": {
       "count": 1
     }
   },
@@ -128,9 +120,6 @@
   "src/notifications/rules.types.ts": {
     "stylistic/max-len": {
       "count": 6
-    },
-    "typescript/no-deprecated": {
-      "count": 1
     }
   },
   "src/people/presence/presence-rules.ts": {
@@ -197,9 +186,6 @@
     },
     "max-depth": {
       "count": 2
-    },
-    "typescript/explicit-module-boundary-types": {
-      "count": 1
     }
   },
   "src/reports/v2/suggest.ts": {

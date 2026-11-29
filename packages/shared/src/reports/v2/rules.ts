@@ -79,14 +79,16 @@ export function keptContent(
   return { ...empty, islamic: content.islamic, quick: content.quick };
 }
 
-const firstOf = (segments: readonly ReportSegment[], kind: SegmentKind) =>
+const firstOf = (segments: readonly ReportSegment[], kind: SegmentKind): Grade | null =>
   segments.find((s) => s.kind === kind)?.grade ?? null;
 
 /**
  * The v1 grade columns a v2 report still fills, so the history chart and lists read it: each
  * track's first part → recitation / memorization / revision. The other rubrics stay null.
  */
-export function legacyGrades(content: ReportContent) {
+export function legacyGrades(
+  content: ReportContent,
+): Record<'grade_recitation' | 'grade_memorization' | 'grade_revision', Grade | null> {
   return {
     grade_recitation: firstOf(content.segments, 'recited'),
     grade_memorization: firstOf(content.segments, 'new'),

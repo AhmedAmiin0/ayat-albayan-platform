@@ -90,7 +90,7 @@ export const rulePatchSchema = z
       .max(3)
       .optional(),
     timing: z.unknown().optional(),
-    number_id: z.string().uuid().nullable().optional(),
+    number_id: z.uuid().nullable().optional(),
     confirmText: z.unknown().optional(),
   })
   .strict();

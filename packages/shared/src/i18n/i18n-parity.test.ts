@@ -13,6 +13,8 @@ function leaves(node: unknown, path: string): Leaf[] {
   return [[path, node]];
 }
 
+const isFilled = (v: unknown): boolean => typeof v === 'string' && v.trim() !== '';
+
 const tokens = (v: unknown): string[] =>
   typeof v === 'string' ? (v.match(/\{[A-Za-z0-9_]+\}/g) ?? []).sort() : [];
 
@@ -27,7 +29,7 @@ describe('en.json ↔ ar.json', () => {
 
   it('every English value is a non-empty string where Arabic has a string', () => {
     const bad = [...arLeaves].filter(
-      ([k, v]) => typeof v === 'string' && !String(enLeaves.get(k) ?? '').trim(),
+      ([k, v]) => typeof v === 'string' && !isFilled(enLeaves.get(k)),
     );
     expect(bad.map(([k]) => k)).toEqual([]);
   });

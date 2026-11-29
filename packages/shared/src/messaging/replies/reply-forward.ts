@@ -33,7 +33,10 @@ export const UNAVAILABLE_QUOTE: UnavailableQuote = { unavailable: true };
 
 export const isUnavailableQuote = (q: ReplyQuote): q is UnavailableQuote => 'unavailable' in q;
 
-type Quotable = { replyable?: boolean; template_key: string | null };
+interface Quotable {
+  replyable?: boolean;
+  template_key: string | null;
+}
 
 /** A message WhatsApp knows (has a wamid), template or not. */
 export const canReply = (m: Pick<Quotable, 'replyable'>): boolean => m.replyable === true;
