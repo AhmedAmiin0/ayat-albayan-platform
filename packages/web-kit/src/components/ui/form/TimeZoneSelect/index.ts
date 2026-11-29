@@ -1,1 +1,1 @@
-export { tzCity } from './TimeZoneSelect';
+export { TimeZoneSelect, tzCity } from './TimeZoneSelect';
