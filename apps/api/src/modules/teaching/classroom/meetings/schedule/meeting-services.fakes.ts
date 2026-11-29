@@ -9,7 +9,8 @@ import { meetingQueries } from '@/modules/teaching/classroom/internal-meetings/i
 import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
-import { MeetingCreateDeps, MeetingCreateService } from './meeting-create.service';
+import { MeetingCreateDeps } from './meeting-create.deps';
+import { MeetingCreateService } from './meeting-create.service';
 import { MeetingInviteFlow } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.flow';
 import { MeetingInvitePolicies } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.policy';
 import { MeetingInviteSender } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.sender';
@@ -23,7 +24,8 @@ import {
 } from '@/modules/teaching/classroom/meetings/invites/meeting-invites.service';
 import type { MeetingListRepo } from './meeting-list.repo';
 import { MeetingListService } from './meeting-list.service';
-import { MeetingScheduleDeps, MeetingScheduleService } from './meeting-schedule.service';
+import { MeetingScheduleDeps } from './meeting-schedule.deps';
+import { MeetingScheduleService } from './meeting-schedule.service';
 import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 
 export const ORIGIN = 'https://app.example.test';

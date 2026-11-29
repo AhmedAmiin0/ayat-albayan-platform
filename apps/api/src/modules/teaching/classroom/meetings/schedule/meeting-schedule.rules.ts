@@ -5,6 +5,7 @@ import {
   scheduleProblem,
 } from '@ab/schedule';
 import { BadRequestException } from '@nestjs/common';
+import type { StoredInvitee } from '@/modules/teaching/classroom/meetings/invites/meeting-invitees.repo';
 
 // R-MEET-01: a scheduled meeting starts in the future, at most 90 days ahead, and lasts 15..240
 // minutes (the schema checks the range). No startsAt = an instant meeting, exactly as before.
@@ -50,3 +51,12 @@ export function rescheduleTimes(
   if (!startsAt) throw new BadRequestException({ code: 'not_scheduled', message: 'not_scheduled' });
   return scheduleTimes({ startsAt, durationMin: patch.durationMin ?? length ?? undefined }, now);
 }
+
+/**
+ * A family the cancellation may reach: its invitation found the window closed (it may be open
+ * now), or one of its texts went out, whatever a later resend did (failed, invite_limit). Never a
+ * family that never got the invitation (markStale only marks never-delivered phones, so a stale
+ * row never matches).
+ */
+export const mayTell = (i: StoredInvitee, delivered: ReadonlySet<string>): boolean =>
+  i.status === 'window_closed' || delivered.has(i.phone_e164 ?? '');
