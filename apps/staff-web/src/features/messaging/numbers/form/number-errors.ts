@@ -1,12 +1,13 @@
-import { isNumberError, type NumberError } from '@ab/shared';
+import { NUMBER_ERRORS, type NumberError } from '@ab/shared';
 import { ApiError, t } from '@ab/web-kit';
+import { z } from 'zod';
+
+const numberErrorBody = z.object({ message: z.enum(NUMBER_ERRORS) });
 
 /** The 409 code the numbers API answers (`{ message: 'phone_taken' }`), when it is one of ours. */
 export function numberErrorCode(error: unknown): NumberError | null {
   if (!(error instanceof ApiError)) return null;
-  const { body } = error;
-  if (typeof body !== 'object' || body === null || !('message' in body)) return null;
-  return isNumberError(body.message) ? body.message : null;
+  return numberErrorBody.safeParse(error.body).data?.message ?? null;
 }
 
 export function numberErrorText(error: unknown): string {

@@ -1,10 +1,13 @@
 import { settingDef, type SettingKey } from '@ab/settings';
 import { t } from '@ab/web-kit';
+import { z } from 'zod';
+
+const branch = z.record(z.string(), z.unknown());
 
 /** A dotted ar.json / en.json path of the registry ('settings.hints.uploadMaxMb') → its string. */
 export function textAt(path: string): string {
-  const v = path.split('.').reduce<unknown>((node, k) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[k] : undefined), t);
-  return typeof v === 'string' ? v : path;
+  const v = path.split('.').reduce<unknown>((node, k) => branch.safeParse(node).data?.[k], t);
+  return z.string().safeParse(v).data ?? path;
 }
 
 const opt = (path: string | undefined): string | undefined => (path ? textAt(path) : undefined);
