@@ -12,7 +12,12 @@ import {
   type ChangeRole,
 } from './course-change.plan';
 import { unmaterialised } from './course-change.projection';
-import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
+import {
+  CourseChangeRepo,
+  type ChangeRule,
+  type CourseRuleRef,
+  type CourseSub,
+} from './course-change.repo';
 import { courseOverlaps } from '@/modules/teaching/booking/sales/course/sales-course.rules';
 import { httpError } from '@/common/http/errors';
 
@@ -34,11 +39,24 @@ function inPeriod<T extends { rule_id: string | null; local_date: string | null 
   const by = new Map(rules.map((r) => [r.id, r.course]));
   return lessons.filter((l) => {
     const c = l.rule_id ? by.get(l.rule_id) : undefined;
-    if (!c || c.linked) return true;
-    const day = l.local_date ?? '';
-    return (c.from_on === null || day >= c.from_on) && (c.until_on === null || day < c.until_on);
+    return !c || c.linked || inWindow(c, l.local_date ?? '');
   });
 }
+
+const inWindow = (c: CourseRuleRef, day: string) =>
+  (c.from_on === null || day >= c.from_on) && (c.until_on === null || day < c.until_on);
+
+function courseFacts(loaded: Loaded, role: ChangeRole, tz: string) {
+  const { sub } = loaded;
+  const durationMin = DURATIONS.find((d) => d === sub.duration);
+  if (durationMin === undefined)
+    throw new Error(`subscription ${sub.id} has duration ${sub.duration}`);
+  const perWeek = courseDaysPerWeek(sub);
+  return { role, perWeek, lessonsTotal: courseLessonCount(sub), durationMin, tz };
+}
+
+const teacherChangedBy = (req: { teacherId?: string }, loaded: Loaded) =>
+  req.teacherId !== undefined && req.teacherId !== loaded.active[0]?.teacher_id;
 
 /** A lesson an old rule will still generate before the change point: booked, chargeable. */
 const PROJECTED: CourseLessonFact = {
@@ -73,18 +91,9 @@ export class CourseChangePlanner {
     const now = new Date();
     if (wallParts(req.startsAt, tz).date !== req.startsOn)
       throw httpError(HttpStatus.BAD_REQUEST, 'starts_at_mismatch');
-    const durationMin = DURATIONS.find((d) => d === sub.duration);
-    if (durationMin === undefined)
-      throw new Error(`subscription ${sub.id} has duration ${sub.duration}`);
-    const facts = {
-      role,
-      perWeek: courseDaysPerWeek(sub),
-      lessonsTotal: courseLessonCount(sub),
-      durationMin,
-      tz,
-    };
+    const facts = courseFacts(loaded, role, tz);
     assertChange(req, { ...facts, before: [] }, now);
-    const teacherChanged = req.teacherId !== undefined && req.teacherId !== active[0]?.teacher_id;
+    const teacherChanged = teacherChangedBy(req, loaded);
     assertStart(req, { subStartsOn: sub.starts_on, rules: all, teacherChanged });
     const cutoff = new Date(Math.max(startOfLocalDay(req.startsOn, tz).getTime(), now.getTime()));
     const moved = await this.lessons.openFrom(

@@ -32,14 +32,26 @@ export interface ChangeFacts {
  * assistant never books over a clash), 409 custom_count_admin (the assistant, a custom count),
  * 400 days_count_mismatch (exactly the plan's days a week, when it has one).
  */
+type ChangeCheck = readonly [
+  code: string,
+  status: HttpStatus,
+  fails: (req: CourseChangeRequest, facts: ChangeFacts, now: Date) => boolean,
+];
+
+const CHANGE_CHECKS: readonly ChangeCheck[] = [
+  ['date_in_past', HttpStatus.BAD_REQUEST, (req, _f, now) => Date.parse(req.startsAt) <= +now],
+  ['override_not_allowed', HttpStatus.FORBIDDEN, (req, f) => isSales(f) && !!req.override],
+  ['custom_count_admin', HttpStatus.CONFLICT, (_req, f) => f.perWeek === null && isSales(f)],
+  [
+    'days_count_mismatch',
+    HttpStatus.BAD_REQUEST,
+    (req, f) => f.perWeek !== null && req.byday.length !== f.perWeek,
+  ],
+];
+
 export function assertChange(req: CourseChangeRequest, facts: ChangeFacts, now: Date): void {
-  if (Date.parse(req.startsAt) <= now.getTime())
-    throw httpError(HttpStatus.BAD_REQUEST, 'date_in_past');
-  if (isSales(facts) && req.override) throw httpError(HttpStatus.FORBIDDEN, 'override_not_allowed');
-  if (facts.perWeek === null && isSales(facts))
-    throw httpError(HttpStatus.CONFLICT, 'custom_count_admin');
-  if (facts.perWeek !== null && req.byday.length !== facts.perWeek)
-    throw httpError(HttpStatus.BAD_REQUEST, 'days_count_mismatch');
+  const failed = CHANGE_CHECKS.find(([, , fails]) => fails(req, facts, now));
+  if (failed) throw httpError(failed[1], failed[0]);
 }
 
 /** What the change point is checked against (review fix 4, 7). */
@@ -64,19 +76,33 @@ interface StartFacts {
  * at the change point, for a client that did not stop it; a new teacher is a change on the same
  * days).
  */
-export function assertStart(req: CourseChangeRequest, facts: StartFacts): void {
-  if (req.startsOn < facts.subStartsOn)
-    throw httpError(HttpStatus.BAD_REQUEST, 'starts_before_subscription');
-  const first = facts.rules.map((r) => r.starts_on).sort()[0];
-  if (first !== undefined && req.startsOn < first)
-    throw httpError(HttpStatus.BAD_REQUEST, 'starts_before_course');
-  const days = facts.rules
-    .filter((r) => r.status === 'active' && (r.ends_on === null || r.ends_on >= req.startsOn))
+const firstStart = (facts: StartFacts) => facts.rules.map((r) => r.starts_on).sort()[0];
+
+/** The weekdays and times of the rules still running at the change point. */
+const runningDays = (facts: StartFacts, startsOn: string) =>
+  facts.rules
+    .filter((r) => r.status === 'active' && (r.ends_on === null || r.ends_on >= startsOn))
     .flatMap((r) =>
       r.byday.map((weekday) => ({ weekday, startTimeLocal: r.start_time_local.slice(0, 5) })),
     );
-  if (days.length > 0 && facts.teacherChanged !== true && sameDays(req, days))
-    throw httpError(HttpStatus.BAD_REQUEST, 'no_change');
+
+const unchanged = (req: CourseChangeRequest, facts: StartFacts) => {
+  const days = runningDays(facts, req.startsOn);
+  return days.length > 0 && facts.teacherChanged !== true && sameDays(req, days);
+};
+
+const START_CHECKS: readonly (readonly [
+  string,
+  (r: CourseChangeRequest, f: StartFacts) => boolean,
+])[] = [
+  ['starts_before_subscription', (req, f) => req.startsOn < f.subStartsOn],
+  ['starts_before_course', (req, f) => req.startsOn < (firstStart(f) ?? req.startsOn)],
+  ['no_change', unchanged],
+];
+
+export function assertStart(req: CourseChangeRequest, facts: StartFacts): void {
+  const failed = START_CHECKS.find(([, fails]) => fails(req, facts));
+  if (failed) throw httpError(HttpStatus.BAD_REQUEST, failed[0]);
 }
 
 export interface ChangePlan {
