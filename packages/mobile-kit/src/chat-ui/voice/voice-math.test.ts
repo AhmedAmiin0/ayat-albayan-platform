@@ -1,11 +1,4 @@
-import {
-  atEnd,
-  nextRate,
-  rateLabel,
-  stepTo,
-  touchFraction,
-  voiceClock,
-} from './voice-math';
+import { atEnd, nextRate, rateLabel, stepTo, touchFraction, voiceClock } from './voice-math';
 
 const time = (over: Partial<Parameters<typeof voiceClock>[0]> = {}) => ({
   playing: false,
