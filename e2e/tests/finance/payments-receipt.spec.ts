@@ -58,11 +58,13 @@ test.describe('payments page and receipts (R-PAY-01)', () => {
     expect(paid?.receipt_path).toMatch(new RegExp(`^${seed.subscriptionId}/.+\\.png$`));
     await expect.poll(() => subscriptionStatus(seed.subscriptionId)).toBe('active');
 
-    // The newest payment leads the list: student, amount, method, receipt button.
+    // The newest payment leads the list; its receipt sits in the row's one actions menu (UX-7).
     const line = page.getByRole('row').filter({ hasText: student });
     await expect(line).toContainText(String(seed.price));
     await expect(line).toContainText(ar.enums.paymentMethod.bank);
-    await line.getByRole('button', { name: ar.payments.viewReceipt }).click();
+    const actions = ar.common.rowActions.replace('{name}', student);
+    await line.getByRole('button', { name: actions }).click();
+    await line.getByRole('menuitem', { name: ar.payments.viewReceipt }).click();
     const viewer = page.getByRole('dialog', { name: ar.payments.receipt });
     const image = viewer.getByRole('img', { name: ar.payments.receipt });
     await expect(image).toBeVisible();
