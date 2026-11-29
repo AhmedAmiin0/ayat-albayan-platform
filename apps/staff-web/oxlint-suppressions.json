@@ -83,11 +83,6 @@
       "count": 1
     }
   },
-  "src/features/finance/expenses/expense-form.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/features/finance/payments/PaymentsPage.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -106,22 +101,6 @@
   },
   "src/features/finance/payments/payment-columns.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/finance/payments/record/EditPaymentDialog.tsx": {
-    "stylistic/max-len": {
-      "count": 4
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/finance/payments/record/PaymentFields.tsx": {
-    "typescript/consistent-type-definitions": {
       "count": 1
     }
   },
@@ -199,9 +178,6 @@
   },
   "src/features/finance/subscriptions/format.ts": {
     "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -799,14 +775,6 @@
       "count": 1
     }
   },
-  "src/features/people/account/errors.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/features/people/account/use-picked-file.ts": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -994,11 +962,6 @@
       "count": 1
     }
   },
-  "src/features/people/teachers/form/teacher-form.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/features/people/teachers/teacher-columns.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1111,11 +1074,6 @@
       "count": 2
     }
   },
-  "src/features/platform/settings/pages/GooglePage.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/pages/communications/CrmCutoverCard.tsx": {
     "complexity": {
       "count": 1
@@ -1129,14 +1087,6 @@
   "src/features/platform/settings/pages/communications/overview/OverviewWhat.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/platform/settings/pages/communications/tabs/NumbersTab.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/platform/settings/pages/page-search.ts": {
@@ -1180,11 +1130,6 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/cells/ActionCell.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/cells/NameCell.tsx": {
     "complexity": {
       "count": 1
@@ -1196,9 +1141,6 @@
     }
   },
   "src/features/platform/settings/values/description/description.ts": {
-    "complexity": {
-      "count": 2
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -1255,11 +1197,6 @@
   "src/features/platform/settings/values/lib/value-rows.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/platform/settings/values/rows/CustomValueRow.tsx": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/features/platform/settings/values/rows/SettingValueRow.tsx": {
