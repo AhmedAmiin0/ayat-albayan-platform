@@ -2,7 +2,7 @@
 import { vi } from 'vitest';
 import type { ChangeSet, TimeEditChange } from '@/modules/teaching/scheduling/change-set';
 import type { AuthUser } from '@/common/auth/verify-token';
-import type { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer';
+import type { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer.repo';
 import { STUDENT_ID, TEACHER_ID } from '@/modules/teaching/scheduling/scheduling.fakes';
 import type { LessonRow } from './store/lesson-row';
 import { LessonEvents } from '@/common/infra/events/lesson-events';

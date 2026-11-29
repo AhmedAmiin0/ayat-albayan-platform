@@ -3,7 +3,7 @@ import { TeachersModule } from '@/modules/people/teachers';
 import { BusyRepo } from './conflicts/busy.repo';
 import { ConflictChecker } from './conflicts/conflict-checker';
 import { HorizonJob } from './occurrences/horizon.job';
-import { LessonWriter } from './occurrences/lesson-writer';
+import { LessonWriter } from './occurrences/lesson-writer.repo';
 import { OccurrenceGenerator } from './occurrences/occurrence-generator';
 import { RuleExtendService } from './rules/rule-extend.service';
 import { RuleProjectionRepo } from './rules/rule-projection.repo';

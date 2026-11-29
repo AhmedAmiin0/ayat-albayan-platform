@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import { BusyRepo } from './conflicts/busy.repo';
-import { LessonWriter } from './occurrences/lesson-writer';
+import { LessonWriter } from './occurrences/lesson-writer.repo';
 import { ruleRow } from './scheduling.fakes';
 import { ruleStudents, ScheduleRepo } from './schedule.repo';
 
