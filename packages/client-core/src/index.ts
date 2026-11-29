@@ -78,3 +78,4 @@ export * from './platform/legal';
 export * from './platform/google-sync';
 export * from './platform/drive-backup';
 export * from './platform/activity';
+export * from './platform/updates';
