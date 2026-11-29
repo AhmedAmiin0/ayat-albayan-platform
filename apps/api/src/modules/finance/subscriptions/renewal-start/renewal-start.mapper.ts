@@ -13,10 +13,15 @@ const dayOf = (instant: string | null): string | null =>
 const lastLessonDay = (b: BalanceRow | undefined): string | null =>
   dayOf(b?.ended_at ?? b?.projected_end_at ?? null);
 
+/** Lessons counted on the platform: the view's count minus the ones used before it. */
+const usedHere = (row: StartRow, b: BalanceRow | undefined): number =>
+  Math.max(0, (b?.lessons_used ?? row.lessons_used_before) - row.lessons_used_before);
+
+const remainingOf = (row: StartRow, b: BalanceRow | undefined): number =>
+  b?.remaining ?? row.lessons_total - row.lessons_used_before;
+
 function toStartPackage(row: StartRow, s: StartSources): StartPackage {
   const balance = s.balances.get(row.id);
-  const before = row.lessons_used_before;
-  const used = balance?.lessons_used ?? before;
   return {
     id: row.id,
     status: row.status,
@@ -24,11 +29,13 @@ function toStartPackage(row: StartRow, s: StartSources): StartPackage {
     duration: row.duration,
     lessons_total: row.lessons_total,
     starts_on: row.starts_on,
-    remaining: balance?.remaining ?? row.lessons_total - before,
-    used_here: Math.max(0, used - before),
+    remaining: remainingOf(row, balance),
+    used_here: usedHere(row, balance),
     ends_on: lastLessonDay(balance) ?? s.courseEnds.get(row.id) ?? null,
   };
 }
 
-export const toStartPackages = (rows: readonly Tables<'subscriptions'>[], s: StartSources): StartPackage[] =>
-  rows.map((row) => toStartPackage(row, s));
+export const toStartPackages = (
+  rows: readonly Tables<'subscriptions'>[],
+  s: StartSources,
+): StartPackage[] => rows.map((row) => toStartPackage(row, s));

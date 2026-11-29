@@ -25,7 +25,7 @@ export class RenewalStart {
     private readonly balances: BalanceRepo,
   ) {}
 
-  async startsOn(row: NewPackage, now: Date): Promise<string> {
+  async startsOn(row: NewPackage, now = new Date()): Promise<string> {
     const rows = await this.subs.forStudent(row.student_id);
     const ids = rows.map((r) => r.id);
     const [balances, courseEnds] = await Promise.all([
@@ -34,7 +34,11 @@ export class RenewalStart {
     ]);
     const result = renewalStart({
       packages: toStartPackages(rows, { balances, courseEnds }),
-      terms: row,
+      terms: {
+        package: row.package ?? null,
+        duration: row.duration,
+        lessons_total: row.lessons_total,
+      },
       startsOn: row.starts_on,
       today: riyadhToday(now),
       lessonsUsedBefore: row.lessons_used_before ?? 0,

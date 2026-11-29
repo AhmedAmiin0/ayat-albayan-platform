@@ -1,13 +1,23 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { subscriptionRoutes } from '@ab/shared';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STUDENT_ID, subRow, WEEKLY_SA } from '@/modules/finance/subscriptions/money/tests/money.fakes';
+import {
+  STUDENT_ID,
+  subRow,
+  WEEKLY_SA,
+} from '@/modules/finance/subscriptions/money/tests/money.fakes';
 import { moneyApp, resetMocks, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
 import { NOW, OPEN_ID, openRenewal, TODAY, withCurrent } from './renewal-start.fakes';
 
 const REQUEST = '00000000-0000-4000-8000-0000000000b2';
 const { method, path: url } = subscriptionRoutes.create;
-const renew = (over: object = {}) => ({ studentId: STUDENT_ID, startsOn: TODAY, pricing: { tier: 'weekly' }, clientRequestId: REQUEST, ...over });
+const renew = (over: object = {}) => ({
+  studentId: STUDENT_ID,
+  startsOn: TODAY,
+  pricing: { tier: 'weekly' },
+  clientRequestId: REQUEST,
+  ...over,
+});
 
 describe('POST /subscriptions: one open package per offer, one row per form', () => {
   let app: NestFastifyApplication;
@@ -30,7 +40,10 @@ describe('POST /subscriptions: one open package per offer, one row per form', ()
   it('the same renewal saved again (another form): 409 duplicate_open_package with the open id', async () => {
     withCurrent(m, [openRenewal('2026-12-21')]);
     const res = await call({ method, url, body: renew() });
-    expect([res.statusCode, res.json()]).toEqual([409, expect.objectContaining({ code: 'duplicate_open_package', id: OPEN_ID })]);
+    expect([res.statusCode, res.json()]).toEqual([
+      409,
+      expect.objectContaining({ code: 'duplicate_open_package', id: OPEN_ID }),
+    ]);
     expect(m.subs.insert).not.toHaveBeenCalled();
   });
 

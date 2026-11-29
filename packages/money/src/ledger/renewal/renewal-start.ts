@@ -57,11 +57,10 @@ interface StartFacts {
   lessonsUsedBefore: number;
 }
 
-const refused = (code: RenewalRefusal, details: Record<string, string> = {}): RenewalStartResult => ({
-  ok: false,
-  code,
-  details,
-});
+const refused = (
+  code: RenewalRefusal,
+  details: Record<string, string> = {},
+): RenewalStartResult => ({ ok: false, code, details });
 
 type Problem = (f: StartFacts) => RenewalStartResult | null;
 
@@ -71,8 +70,7 @@ const PROBLEMS: readonly Problem[] = [
     f.floor !== null && f.startsOn < f.floor
       ? refused('renewal_overlaps_current', { from: laterOf(f.today, f.floor) })
       : null,
-  (f) =>
-    f.floor !== null && f.lessonsUsedBefore > 0 ? refused('used_before_on_renewal') : null,
+  (f) => (f.floor !== null && f.lessonsUsedBefore > 0 ? refused('used_before_on_renewal') : null),
 ];
 
 /**

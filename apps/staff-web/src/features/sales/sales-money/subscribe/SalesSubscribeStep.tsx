@@ -32,7 +32,7 @@ const METHODS: { value: PayMethod; label: string }[] = [
   { value: 'online', label: t.salesMoney.payOnline },
 ];
 
-/** One clientRequestId per open form so a retry or a second tap gets the first package back (R-ASST-01). */
+/** One clientRequestId per open form: a retry or second tap gets the first package (R-ASST-01). */
 export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const { students, phone = '', picked, renew = false, onClose, onSaved, onLinked } = props;
   const queryClient = useQueryClient();
@@ -58,7 +58,9 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
     useSubscribeStart(lessonsTotal);
   const clientRequestId = useFormRequestId();
   // The identical open package (409) continues the flow as if just saved: its transfer next.
-  const openSaved = (id: string) => students.flatMap((s) => s.open).filter((o) => o.id === id).forEach(onSaved);
+  const openSaved = (id: string) => {
+    students.flatMap((s) => s.open).filter((o) => o.id === id).forEach(onSaved);
+  };
 
   const save = useMutation({
     mutationFn: createSalesSubscription,
@@ -130,7 +132,11 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
           error={error}
         />
         {!online && save.isError && (
-          <OpenPackageAlert error={save.error} text={salesErrorText(save.error)} onOpen={openSaved} />
+          <OpenPackageAlert
+            error={save.error}
+            text={salesErrorText(save.error)}
+            onOpen={openSaved}
+          />
         )}
         {online && pay.create.isError && (
           <FormAlert>{linkStepErrorText(pay.create.error)}</FormAlert>

@@ -7,12 +7,27 @@ import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => false }) }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  apiFetch,
+  apiSend,
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => false }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
-const creates = () => apiSend.mock.calls.filter(([, path]) => path === '/sales/subscriptions').map((c) => c[2] as Record<string, unknown>);
-const duplicate = new ApiError(409, { code: 'duplicate_open_package', message: 'duplicate_open_package', id: OPEN_SUB.id });
+const creates = () =>
+  apiSend.mock.calls
+    .filter(([, path]) => path === '/sales/subscriptions')
+    .map((c) => c[2] as Record<string, unknown>);
+const duplicate = new ApiError(409, {
+  code: 'duplicate_open_package',
+  message: 'duplicate_open_package',
+  id: OPEN_SUB.id,
+});
 
 describe('step 1: the same package saved twice (docs/65 DATA-5)', () => {
   afterEach(() => {
@@ -25,10 +40,20 @@ describe('step 1: the same package saved twice (docs/65 DATA-5)', () => {
       if (path === '/sales/subscriptions/quote') return SALES_QUOTE;
       throw duplicate;
     });
-    routeFetch(apiFetch, [['/settings', {}], ['/sales/money/chat-receipts', []]]);
-    renderWithClient(<SalesMoneyFlow start="subscribe" students={[student({ open: [OPEN_SUB] })]} onClose={vi.fn()} />);
+    routeFetch(apiFetch, [
+      ['/settings', {}],
+      ['/sales/money/chat-receipts', []],
+    ]);
+    renderWithClient(
+      <SalesMoneyFlow
+        start="subscribe"
+        students={[student({ open: [OPEN_SUB] })]}
+        onClose={vi.fn()}
+      />,
+    );
     const dialog = within(screen.getByRole('dialog', { name: t.salesMoney.newSubscription }));
-    const save = () => fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
+    const save = () =>
+      fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
     save();
     expect((await dialog.findByRole('alert')).textContent).toContain(t.openPackage.duplicate);
     fireEvent.click(dialog.getByRole('button', { name: t.pricing.discounts['10'] }));

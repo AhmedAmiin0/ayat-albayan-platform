@@ -1,4 +1,4 @@
-import type { Tables } from '@ab/db';
+import type { Tables, TablesInsert } from '@ab/db';
 import type { BalanceRow } from '@/modules/finance/subscriptions/money/balance.repo';
 
 export type StartRow = Pick<
@@ -13,6 +13,6 @@ export interface StartSources {
 
 /** The new package as stored before its start is checked (subscriptionRow). */
 export type NewPackage = Pick<
-  Tables<'subscriptions'>,
-  'student_id' | 'package' | 'duration' | 'lessons_total' | 'starts_on'
-> & { lessons_used_before?: number | undefined };
+  TablesInsert<'subscriptions'>,
+  'student_id' | 'package' | 'duration' | 'lessons_total' | 'starts_on' | 'lessons_used_before'
+>;

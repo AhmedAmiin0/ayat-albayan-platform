@@ -36,7 +36,11 @@ export function useCreateSubscription() {
   const [clientRequestId] = useState(requestId);
 
   function save(input: SubscribeInput): Promise<SubscriptionView> {
-    return apiSend<SubscriptionView>('POST', '/subscriptions', { ...input, notes: null, clientRequestId });
+    return apiSend<SubscriptionView>('POST', '/subscriptions', {
+      ...input,
+      notes: null,
+      clientRequestId,
+    });
   }
 
   return useMutation({

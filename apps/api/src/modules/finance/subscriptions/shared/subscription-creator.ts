@@ -37,7 +37,7 @@ export class SubscriptionCreator {
     const quote = await this.quote(input);
     assertUsedBeforeFits(input.lessonsUsedBefore, quote.lessons);
     const quoted = subscriptionRow(input, quote, actorId);
-    const row = { ...quoted, starts_on: await this.starts.startsOn(quoted, opts.now ?? new Date()) };
+    const row = { ...quoted, starts_on: await this.starts.startsOn(quoted, opts.now) };
     const created = await this.service.add(
       opts.price === undefined ? row : { ...row, price: opts.price },
       actorId,

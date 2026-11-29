@@ -17,7 +17,7 @@ export interface StartPackage extends RenewalTerms {
   remaining: number;
   /** Lessons counted on the platform, without the ones used before it. */
   used_here: number;
-  /** Academy day of its last lesson (held or projected), else its course's last day; null for neither. */
+  /** Academy day of its last lesson (held or projected), else its course's last day, else null. */
   ends_on: string | null;
 }
 

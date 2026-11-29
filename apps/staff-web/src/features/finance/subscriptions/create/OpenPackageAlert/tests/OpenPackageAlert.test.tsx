@@ -5,7 +5,11 @@ import { t } from '@ab/web-kit';
 import { OpenPackageAlert } from '@/features/finance/subscriptions/create/OpenPackageAlert';
 
 const ID = '5b000000-0000-4000-8000-000000000001';
-const duplicate = new ApiError(409, { code: 'duplicate_open_package', message: 'duplicate_open_package', id: ID });
+const duplicate = new ApiError(409, {
+  code: 'duplicate_open_package',
+  message: 'duplicate_open_package',
+  id: ID,
+});
 
 describe('OpenPackageAlert', () => {
   it('a 409 duplicate_open_package says so and opens the open package', () => {
@@ -17,7 +21,13 @@ describe('OpenPackageAlert', () => {
   });
 
   it('any other failure shows the form’s own text, no button', () => {
-    render(<OpenPackageAlert error={new ApiError(400, { code: 'renewal_overlaps_current' })} text="تعذّر" onOpen={vi.fn()} />);
+    render(
+      <OpenPackageAlert
+        error={new ApiError(400, { code: 'renewal_overlaps_current' })}
+        text="تعذّر"
+        onOpen={vi.fn()}
+      />,
+    );
     expect(screen.getByRole('alert').textContent).toBe('تعذّر');
     expect(screen.queryByRole('button')).toBeNull();
   });

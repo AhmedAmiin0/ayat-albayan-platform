@@ -1,6 +1,7 @@
 import type { Tables } from '@ab/db';
 import type { BalanceView } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
+import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import { readChunked } from '@/common/db/read-all';
 
@@ -74,10 +75,18 @@ export class BalanceRepo {
   }
 }
 
-type RuleEnd = { subscription_id: string | null; ends_on: string | null };
+/** A capped course rule; rows without a package or an end day are not a course's end. */
+const ruleEnd = z.object({ subscription_id: z.string().min(1), ends_on: z.iso.date() });
+type RuleEnd = z.infer<typeof ruleEnd>;
 
-const lastDays = (rows: readonly RuleEnd[]): Map<string, string> =>
-  rows.reduce((ends, r) => {
-    const at = ends.get(r.subscription_id ?? '') ?? '';
-    return r.subscription_id && r.ends_on && r.ends_on > at ? ends.set(r.subscription_id, r.ends_on) : ends;
+const capped = (rows: readonly unknown[]): RuleEnd[] =>
+  rows.flatMap((r) => {
+    const parsed = ruleEnd.safeParse(r);
+    return parsed.success ? [parsed.data] : [];
+  });
+
+const lastDays = (rows: readonly unknown[]): Map<string, string> =>
+  capped(rows).reduce((ends, r) => {
+    const later = r.ends_on > (ends.get(r.subscription_id) ?? '');
+    return later ? ends.set(r.subscription_id, r.ends_on) : ends;
   }, new Map<string, string>());

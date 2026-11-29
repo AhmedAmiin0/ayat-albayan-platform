@@ -127,8 +127,12 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         error={tried && !starts.ok ? starts.error : undefined}
         lessonsTotal={lessonsTotal}
       />
-      {failed && online ? <ErrorLine message={linkErrorText(failed, salesErrorText(failed))} /> : null}
-      {failed && !online ? <OpenPackageError error={failed} text={salesErrorText(failed)} onOpen={openTransfer} /> : null}
+      {failed && online ? (
+        <ErrorLine message={linkErrorText(failed, salesErrorText(failed))} />
+      ) : null}
+      {failed && !online ? (
+        <OpenPackageError error={failed} text={salesErrorText(failed)} onOpen={openTransfer} />
+      ) : null}
       <Button
         label={online ? (busy ? pl.creating : pl.create) : busy ? t.salesMoney.saving : t.salesMoney.saveSubscription}
         busy={busy || (!online && save.isSuccess)}

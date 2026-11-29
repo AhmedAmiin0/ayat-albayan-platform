@@ -18,7 +18,10 @@ describe('BalanceRepo.courseEnds: the last rule day of each package’s course',
     const out = await new BalanceRepo(db).courseEnds(['s1', 's2', 's3']);
     expect(trips).toEqual([RULES]);
     expect(calls.find((c) => c.method === 'select')?.args).toEqual(['subscription_id, ends_on']);
-    expect(calls.find((c) => c.method === 'in')?.args).toEqual(['subscription_id', ['s1', 's2', 's3']]);
+    expect(calls.find((c) => c.method === 'in')?.args).toEqual([
+      'subscription_id',
+      ['s1', 's2', 's3'],
+    ]);
     expect(calls.find((c) => c.method === 'not')?.args).toEqual(['ends_on', 'is', null]);
     expect(Object.fromEntries(out)).toEqual({ s1: '2026-12-20', s2: '2027-01-05' });
   });

@@ -3,9 +3,16 @@ import { aStartPackage } from '../../testing/start-package.builder';
 import { isCurrentPackage, renewalFloor, renewalStart } from '../renewal-start';
 
 const TODAY = '2026-11-29';
-const TERMS = { package: 'weekly', duration: 30, lessons_total: 8 } as const;
+const TERMS = { package: '8', duration: 30, lessons_total: 8 } as const;
 const ask = (over: Partial<Parameters<typeof renewalStart>[0]> = {}) =>
-  renewalStart({ packages: [], terms: TERMS, startsOn: TODAY, today: TODAY, lessonsUsedBefore: 0, ...over });
+  renewalStart({
+    packages: [],
+    terms: TERMS,
+    startsOn: TODAY,
+    today: TODAY,
+    lessonsUsedBefore: 0,
+    ...over,
+  });
 
 describe('renewalStart: the server decides the first day', () => {
   it('no current package: the day sent (today) is kept', () => {
@@ -14,7 +21,10 @@ describe('renewalStart: the server decides the first day', () => {
   });
 
   it('a used-up or cancelled package is over: today, and a used count is allowed', () => {
-    const packages = [aStartPackage().usedUp().build(), aStartPackage({ id: 'c', status: 'cancelled' }).build()];
+    const packages = [
+      aStartPackage().usedUp().build(),
+      aStartPackage({ id: 'c', status: 'cancelled' }).build(),
+    ];
     expect(ask({ packages, lessonsUsedBefore: 2 })).toEqual({ ok: true, startsOn: TODAY });
   });
 
@@ -35,23 +45,38 @@ describe('renewalStart: the server decides the first day', () => {
 
   it('the old package’s start (the copied day) is refused with the first allowed day', () => {
     const packages = [aStartPackage({ ends_on: '2026-12-20' }).build()];
-    expect(ask({ packages, startsOn: '2026-11-01' })).toEqual({ ok: false, code: 'renewal_overlaps_current', details: { from: '2026-12-21' } });
-    expect(ask({ packages, startsOn: '2026-12-20' })).toMatchObject({ code: 'renewal_overlaps_current' });
+    expect(ask({ packages, startsOn: '2026-11-01' })).toEqual({
+      ok: false,
+      code: 'renewal_overlaps_current',
+      details: { from: '2026-12-21' },
+    });
+    expect(ask({ packages, startsOn: '2026-12-20' })).toMatchObject({
+      code: 'renewal_overlaps_current',
+    });
   });
 
   it('an overlap whose floor is already past names today as the first day', () => {
     const packages = [aStartPackage({ ends_on: '2026-11-10' }).build()];
-    expect(ask({ packages, startsOn: '2026-11-05' })).toEqual({ ok: false, code: 'renewal_overlaps_current', details: { from: TODAY } });
+    expect(ask({ packages, startsOn: '2026-11-05' })).toEqual({
+      ok: false,
+      code: 'renewal_overlaps_current',
+      details: { from: TODAY },
+    });
   });
 
   it('a package without a known end still holds its first day', () => {
     const packages = [aStartPackage({ ends_on: null, starts_on: '2026-12-01' }).build()];
     expect(ask({ packages })).toEqual({ ok: true, startsOn: '2026-12-02' });
-    expect(ask({ packages, startsOn: '2026-12-01' })).toMatchObject({ code: 'renewal_overlaps_current' });
+    expect(ask({ packages, startsOn: '2026-12-01' })).toMatchObject({
+      code: 'renewal_overlaps_current',
+    });
   });
 
   it('several current packages: after the last of them', () => {
-    const packages = [aStartPackage({ ends_on: '2026-12-20' }).build(), aStartPackage({ id: 'p3', ends_on: '2027-01-10' }).build()];
+    const packages = [
+      aStartPackage({ ends_on: '2026-12-20' }).build(),
+      aStartPackage({ id: 'p3', ends_on: '2027-01-10' }).build(),
+    ];
     expect(renewalFloor(packages)).toBe('2027-01-11');
   });
 
