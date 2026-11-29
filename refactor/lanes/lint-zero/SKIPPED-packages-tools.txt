@@ -12,9 +12,3 @@ packages/mobile-kit/src/ui/form/picker/SlotButton/SlotButton.types.ts #1368
 packages/mobile-kit/src/ui/form/picker/SlotButton/index.ts #1368
 packages/mobile-kit/src/ui/form/picker/SquareButton/SquareButton.tsx #1368
 packages/mobile-kit/src/ui/form/picker/SquareButton/SquareButton.types.ts #1368
-e2e/oxlint-suppressions.json #1361
-e2e/support/messaging/thread-panel.ts #1361
-e2e/tests/platform/responsive-frame.spec.ts #1361
-e2e/tests/sales/lead-qualification.spec.ts #1361
-packages/web-kit/src/index.css #1361
-packages/web-kit/src/styles/variants.test.ts #1361
