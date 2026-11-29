@@ -56,6 +56,8 @@ export function ageError(value: string): string | undefined {
   return parseAge(value) === undefined ? t.students.ageInvalid : undefined;
 }
 
+const orNull = <T extends string>(v: T | ''): T | null => (v === '' ? null : v);
+
 /** The guardian is found or created by phone; `leadId` converts that lead and links it. */
 export function toCreateBody(
   v: CreateStudentValues,
@@ -65,7 +67,7 @@ export function toCreateBody(
   return {
     name: v.name.trim(),
     age: parseAge(v.age) ?? null,
-    gender: v.gender || null,
+    gender: orNull(v.gender),
     tz: v.tz,
     program: v.program,
     ...(v.teacher_id ? { teacher_id: v.teacher_id } : {}),
@@ -74,7 +76,7 @@ export function toCreateBody(
       name: v.guardianName.trim(),
       phone_e164: v.guardianPhone,
       tz: v.tz,
-      source: v.source || null,
+      source: orNull(v.source),
     },
     force,
     ...(leadId ? { lead_id: leadId } : {}),

@@ -30,14 +30,18 @@ export function guardianValues(g: GuardianDetail): GuardianValues {
 
 const orNull = (v: string) => (v.trim() ? v.trim() : null);
 
-/** Values → PATCH /guardians/:id, validated with the API's schema (phone → E.164). */
-export function guardianPatch(v: GuardianValues): GuardianPatchResult {
-  const errors: GuardianErrors = {};
+const fieldErrors = (v: GuardianValues): GuardianErrors => {
   const name = requiredError(v.name);
   const phone = phoneError(v.phone);
-  if (name) errors.name = name;
-  if (phone) errors.phone = phone;
-  if (name || phone) return { ok: false, errors };
+  return { ...(name ? { name } : {}), ...(phone ? { phone } : {}) };
+};
+
+const hasErrors = (errors: GuardianErrors) => Object.keys(errors).length > 0;
+
+/** Values → PATCH /guardians/:id, validated with the API's schema (phone → E.164). */
+export function guardianPatch(v: GuardianValues): GuardianPatchResult {
+  const errors = fieldErrors(v);
+  if (hasErrors(errors)) return { ok: false, errors };
   const parsed = guardianUpdateSchema.safeParse({
     name: v.name.trim(),
     phone_e164: v.phone,

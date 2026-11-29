@@ -42,22 +42,25 @@ export const PROFILE_LABELS: Record<keyof ProfileValues, string> = {
 
 const LABEL_OF = new Map<string, string>(Object.entries(PROFILE_LABELS));
 
+const orBlank = <T extends string>(v: T | null | undefined): T | '' => v ?? '';
+const ageText = (age: number | null | undefined) => (typeof age === 'number' ? String(age) : '');
+
 export function toProfileValues(p: StudentProfile): ProfileValues {
   return {
     name: p.name,
-    age: typeof p.age === 'number' ? String(p.age) : '',
-    gender: p.gender ?? '',
+    age: ageText(p.age),
+    gender: orBlank(p.gender),
     program: p.program,
     status: p.status,
-    teacher_id: p.teacher_id ?? '',
+    teacher_id: orBlank(p.teacher_id),
     tz: p.tz,
-    level: p.level ?? '',
-    memorized: p.memorized ?? '',
-    goal: p.goal ?? '',
-    riwaya: p.riwaya ?? '',
-    meeting_link_override: p.meeting_link_override ?? '',
-    notes: p.notes ?? '',
-    contact_is_self: p.contact_is_self ?? false,
+    level: orBlank(p.level),
+    memorized: orBlank(p.memorized),
+    goal: orBlank(p.goal),
+    riwaya: orBlank(p.riwaya),
+    meeting_link_override: orBlank(p.meeting_link_override),
+    notes: orBlank(p.notes),
+    contact_is_self: p.contact_is_self === true,
   };
 }
 
