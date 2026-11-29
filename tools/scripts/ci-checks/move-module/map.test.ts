@@ -20,7 +20,10 @@ const m = (moves: MoveMap['moves']): MoveMap => ({ id: 't', seq: 1, moves });
 
 test('a glob moves the matching files of one folder with their tests and snapshots', () => {
   assert.deepEqual(expandMap(root, m([{ from: 'src/a/meta-*', to: 'src/a/drivers/meta' }])), [
-    ['src/a/__snapshots__/meta-client.test.ts.snap', 'src/a/drivers/meta/__snapshots__/meta-client.test.ts.snap'],
+    [
+      'src/a/__snapshots__/meta-client.test.ts.snap',
+      'src/a/drivers/meta/__snapshots__/meta-client.test.ts.snap',
+    ],
     ['src/a/meta-client.test.ts', 'src/a/drivers/meta/meta-client.test.ts'],
     ['src/a/meta-client.ts', 'src/a/drivers/meta/meta-client.ts'],
     ['src/a/meta-graph.ts', 'src/a/drivers/meta/meta-graph.ts'],
@@ -45,18 +48,50 @@ test('a dir/ entry moves the folder whole, sub-folders included', () => {
 });
 
 test('refuses two targets for one file and two files for one target', () => {
-  assert.throws(() => expandMap(root, m([{ from: 'src/b/x.ts', to: 'src/1.ts' }, { from: 'src/b/x.ts', to: 'src/2.ts' }])), /moved twice/);
-  assert.throws(() => expandMap(root, m([{ from: 'src/b/x.ts', to: 'src/1.ts' }, { from: 'src/env.blank.ts', to: 'src/1.ts' }])), /two files/);
+  assert.throws(
+    () =>
+      expandMap(
+        root,
+        m([
+          { from: 'src/b/x.ts', to: 'src/1.ts' },
+          { from: 'src/b/x.ts', to: 'src/2.ts' },
+        ]),
+      ),
+    /moved twice/,
+  );
+  assert.throws(
+    () =>
+      expandMap(
+        root,
+        m([
+          { from: 'src/b/x.ts', to: 'src/1.ts' },
+          { from: 'src/env.blank.ts', to: 'src/1.ts' },
+        ]),
+      ),
+    /two files/,
+  );
 });
 
 test('sources that no longer exist are left out', () => {
-  assert.deepEqual(expandMap(root, m([{ from: 'src/gone.ts', to: 'src/x.ts' }, { from: 'src/none/*', to: 'src/y' }])), []);
+  assert.deepEqual(
+    expandMap(
+      root,
+      m([
+        { from: 'src/gone.ts', to: 'src/x.ts' },
+        { from: 'src/none/*', to: 'src/y' },
+      ]),
+    ),
+    [],
+  );
 });
 
 test('a renamed file renames its test companions with the stem', () => {
-  assert.deepEqual(expandMap(root, m([{ from: 'src/a/meta-client.ts', to: 'src/a/meta-api.ts' }])), [
-    ['src/a/__snapshots__/meta-client.test.ts.snap', 'src/a/__snapshots__/meta-api.test.ts.snap'],
-    ['src/a/meta-client.test.ts', 'src/a/meta-api.test.ts'],
-    ['src/a/meta-client.ts', 'src/a/meta-api.ts'],
-  ]);
+  assert.deepEqual(
+    expandMap(root, m([{ from: 'src/a/meta-client.ts', to: 'src/a/meta-api.ts' }])),
+    [
+      ['src/a/__snapshots__/meta-client.test.ts.snap', 'src/a/__snapshots__/meta-api.test.ts.snap'],
+      ['src/a/meta-client.test.ts', 'src/a/meta-api.test.ts'],
+      ['src/a/meta-client.ts', 'src/a/meta-api.ts'],
+    ],
+  );
 });

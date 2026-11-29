@@ -70,22 +70,29 @@ function isFile(r: Resolver, rel: string): boolean {
   return existsSync(abs) && statSync(abs).isFile();
 }
 
-function lookup(r: Resolver, base: string): Omit<Target, 'alias'> | undefined {
-  if (isFile(r, base)) return { file: base, style: 'exact' };
+function candidates(base: string): Omit<Target, 'alias'>[] {
   const ext = posix.extname(base);
-  for (const tsExt of JS_TO_TS[ext] ?? []) {
-    const file = base.slice(0, -ext.length) + tsExt;
-    if (isFile(r, file)) return { file, style: 'js', written: ext };
-  }
-  for (const e of EXTS) if (isFile(r, base + e)) return { file: base + e, style: 'bare' };
-  for (const e of EXTS)
-    if (isFile(r, `${base}/index${e}`)) return { file: `${base}/index${e}`, style: 'index' };
-  return undefined;
+  const stem = base.slice(0, -ext.length);
+  return [
+    { file: base, style: 'exact' },
+    ...(JS_TO_TS[ext] ?? []).map((t): Omit<Target, 'alias'> => ({
+      file: stem + t,
+      style: 'js',
+      written: ext,
+    })),
+    ...EXTS.map((e): Omit<Target, 'alias'> => ({ file: base + e, style: 'bare' })),
+    ...EXTS.map((e): Omit<Target, 'alias'> => ({ file: `${base}/index${e}`, style: 'index' })),
+  ];
 }
+
+const lookup = (r: Resolver, base: string): Omit<Target, 'alias'> | undefined =>
+  candidates(base).find((c) => isFile(r, c.file));
+
+const RELATIVE = /^\.\.?(\/|$)/;
 
 /** The repo file a specifier in `from` points at; undefined for packages and unknown paths. */
 export function resolveSpec(r: Resolver, from: string, spec: string): Target | undefined {
-  if (spec.startsWith('./') || spec.startsWith('../') || spec === '.' || spec === '..') {
+  if (RELATIVE.test(spec)) {
     return lookup(r, posix.normalize(posix.join(posix.dirname(from), spec)).replace(/\/$/, ''));
   }
   const alias = r.aliases.find((a) => spec.startsWith(a.prefix) && under(from, a.scope));
@@ -108,6 +115,20 @@ function pathFor(target: Target, file: string): string {
 const covers = (a: Alias, from: string, path: string): boolean =>
   under(from, a.scope) && under(path, a.dir);
 
+const viaAlias = (a: Alias | undefined, from: string, path: string): string | undefined =>
+  a !== undefined && covers(a, from, path) ? a.prefix + posix.relative(a.dir, path) : undefined;
+
+const dotted = (rel: string): string => (rel.startsWith('.') ? rel : `./${rel}`);
+
+function relativeSpec(opts: { from: string; aliases?: Alias[] }, path: string): string {
+  const rel = posix.relative(posix.dirname(opts.from), path);
+  if (rel === '') return '.';
+  const app = rel.startsWith('../')
+    ? opts.aliases?.find((a) => covers(a, opts.from, path))
+    : undefined;
+  return viaAlias(app, opts.from, path) ?? dotted(rel);
+}
+
 /**
  * The specifier `from` (its new path) should write for `target` once it lives at `file`. An alias
  * spec keeps its alias; a relative one that would climb (`../`) takes the app's alias from
@@ -118,15 +139,5 @@ export function formatSpec(
   opts: { from: string; file: string; aliases?: Alias[] },
 ): string {
   const path = pathFor(target, opts.file);
-  const { alias } = target;
-  if (alias !== undefined && covers(alias, opts.from, path)) {
-    return alias.prefix + posix.relative(alias.dir, path);
-  }
-  const rel = posix.relative(posix.dirname(opts.from), path);
-  if (rel === '') return '.';
-  const app = rel.startsWith('../')
-    ? opts.aliases?.find((a) => covers(a, opts.from, path))
-    : undefined;
-  if (app !== undefined) return app.prefix + posix.relative(app.dir, path);
-  return rel.startsWith('.') ? rel : `./${rel}`;
+  return viaAlias(target.alias, opts.from, path) ?? relativeSpec(opts, path);
 }

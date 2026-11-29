@@ -65,57 +65,17 @@
       "count": 1
     }
   },
-  "ci-checks/move-module/files.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "ci-checks/move-module/knip.ts": {
-    "ab/no-if-chains": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
   "ci-checks/move-module/map.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "complexity": {
-      "count": 2
-    },
-    "max-depth": {
-      "count": 3
     }
   },
   "ci-checks/move-module/renames.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "ci-checks/move-module/resolve.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "ci-checks/move-module/resolve.ts": {
-    "complexity": {
-      "count": 3
-    }
-  },
-  "ci-checks/move-module/rewrite.ts": {
-    "typescript/no-unsafe-enum-assignment": {
-      "count": 1
-    }
-  },
-  "ci-checks/move-module/run.ts": {
     "complexity": {
       "count": 1
     }

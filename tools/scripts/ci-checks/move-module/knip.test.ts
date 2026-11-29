@@ -22,9 +22,17 @@ test('a move inside a workspace rewrites only that workspace block, format kept'
 });
 
 test('a move across workspaces or of an unlisted file changes nothing', () => {
-  assert.equal(rewriteKnipWorkspaces(KNIP, [['apps/api/src/main.ts', 'packages/x/src/main.ts']]), KNIP);
+  assert.equal(
+    rewriteKnipWorkspaces(KNIP, [['apps/api/src/main.ts', 'packages/x/src/main.ts']]),
+    KNIP,
+  );
   assert.equal(rewriteKnipWorkspaces(KNIP, [['apps/api/src/other.ts', 'apps/api/src/o.ts']]), KNIP);
-  assert.equal(rewriteKnipWorkspaces('{ "entry": ["src/main.ts"] }', [['apps/api/src/main.ts', 'apps/api/b.ts']]), '{ "entry": ["src/main.ts"] }');
+  assert.equal(
+    rewriteKnipWorkspaces('{ "entry": ["src/main.ts"] }', [
+      ['apps/api/src/main.ts', 'apps/api/b.ts'],
+    ]),
+    '{ "entry": ["src/main.ts"] }',
+  );
 });
 
 test('two workspaces rewritten in one pass; the root workspace follows repo paths', () => {
@@ -46,4 +54,16 @@ test('two workspaces rewritten in one pass; the root workspace follows repo path
     .replace('"src/main.ts", "src/scripts', '"src/boot/main.ts", "src/scripts')
     .replace('"entry": ["src/main.ts"] }', '"entry": ["src/app/main.ts"] }');
   assert.equal(snapshot(root)['knip.json'], want);
+});
+
+test('braces inside strings do not end a workspace block', () => {
+  const text = `{
+  "workspaces": {
+    "apps/api": { "ignore": ["src/}{x}.ts"], "entry": ["src/main.ts"] },
+    "apps/web": { "entry": ["src/main.ts"] }
+  }
+}
+`;
+  const out = rewriteKnipWorkspaces(text, [['apps/api/src/main.ts', 'apps/api/src/b.ts']]);
+  assert.equal(out, text.replace('"entry": ["src/main.ts"] },', '"entry": ["src/b.ts"] },'));
 });

@@ -1,4 +1,4 @@
-import { Project } from 'ts-morph';
+import { Project, ts } from 'ts-morph';
 import { formatSpec, resolveSpec, type Resolver } from './resolve.ts';
 import { applyEdits, specifierNodes } from './specifiers.ts';
 
@@ -45,6 +45,6 @@ export function newProject(): Project {
   return new Project({
     useInMemoryFileSystem: true,
     skipFileDependencyResolution: true,
-    compilerOptions: { allowJs: true, jsx: 1 },
+    compilerOptions: { allowJs: true, jsx: ts.JsxEmit.Preserve },
   });
 }

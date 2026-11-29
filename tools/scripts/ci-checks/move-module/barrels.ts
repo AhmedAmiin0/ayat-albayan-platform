@@ -17,7 +17,9 @@ function exportLine(names: string[], spec: string): string {
 export function barrelText(project: Project, root: string, barrel: BarrelEntry): string {
   const lines = barrel.files.map((name) => {
     const file = posix.join(barrel.dir, name);
-    const sf = project.createSourceFile(`/virtual/${file}`, readText(root, file), { overwrite: true });
+    const sf = project.createSourceFile(`/virtual/${file}`, readText(root, file), {
+      overwrite: true,
+    });
     const decls = sf.getExportedDeclarations();
     const names = sf
       .getExportSymbols()

@@ -1,17 +1,19 @@
 import { posix } from 'node:path';
 
+const TOKEN = /"(?:\\[\s\S]|[^"\\])*"?|[{}]/g;
+const DEPTH = new Map([
+  ['{', 1],
+  ['}', -1],
+]);
+
 /** End (exclusive) of the `{…}` object that opens at `start`, braces inside strings skipped. */
 function objectEnd(text: string, start: number): number {
+  const re = new RegExp(TOKEN.source, 'g');
+  re.lastIndex = start;
   let depth = 0;
-  let inString = false;
-  for (let i = start; i < text.length; i += 1) {
-    const c = text[i];
-    if (inString) {
-      if (c === '\\') i += 1;
-      else if (c === '"') inString = false;
-    } else if (c === '"') inString = true;
-    else if (c === '{') depth += 1;
-    else if (c === '}' && (depth -= 1) === 0) return i + 1;
+  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
+    depth += DEPTH.get(m[0]) ?? 0;
+    if (depth === 0 && m[0] === '}') return re.lastIndex;
   }
   return text.length;
 }

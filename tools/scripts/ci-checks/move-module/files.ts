@@ -1,9 +1,27 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { posix } from 'node:path';
 
 const SKIP = new Set([
-  'node_modules', 'dist', 'build', 'coverage', '.turbo', '.expo', '.git', 'android', 'ios',
-  'playwright-report', 'test-results', 'supabase',
+  'node_modules',
+  'dist',
+  'build',
+  'coverage',
+  '.turbo',
+  '.expo',
+  '.git',
+  'android',
+  'ios',
+  'playwright-report',
+  'test-results',
+  'supabase',
 ]);
 const CODE = /\.[cm]?[jt]sx?$/;
 const TEXT = /\.(md|ya?ml|json)$/;
@@ -11,13 +29,23 @@ const TEXT = /\.(md|ya?ml|json)$/;
  * Never rewritten: the plan (it names the source paths on purpose), the move maps, generated
  * lockfiles.
  */
-const TEXT_KEEP = [/^docs\/27-refactor-plan\.md$/, /^refactor\/moves\//, /(^|\/)pnpm-lock\.yaml$/, /(^|\/)package\.json$/];
+const TEXT_KEEP = [
+  /^docs\/27-refactor-plan\.md$/,
+  /^refactor\/moves\//,
+  /(^|\/)pnpm-lock\.yaml$/,
+  /(^|\/)package\.json$/,
+];
+
+const hiddenAtRoot = (dir: string, name: string): boolean =>
+  dir === '' && name.startsWith('.') && name !== '.github';
+
+const skipDir = (dir: string, name: string): boolean => SKIP.has(name) || hiddenAtRoot(dir, name);
 
 function walk(root: string, dir: string, keep: RegExp): string[] {
   const abs = dir === '' ? root : posix.join(root, dir);
   return readdirSync(abs, { withFileTypes: true }).flatMap((d) => {
     const rel = dir === '' ? d.name : posix.join(dir, d.name);
-    if (d.isDirectory()) return SKIP.has(d.name) || (dir === '' && d.name.startsWith('.') && d.name !== '.github') ? [] : walk(root, rel, keep);
+    if (d.isDirectory()) return skipDir(dir, d.name) ? [] : walk(root, rel, keep);
     return keep.test(d.name) ? [rel] : [];
   });
 }
@@ -34,7 +62,8 @@ const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Replaces whole repo paths (`apps/api/src/env.ts`) with their new path. */
 export function rewriteText(text: string, pairs: [string, string][]): string {
   return pairs.reduce(
-    (acc, [from, to]) => acc.replace(new RegExp(`(?<![\\w./-])${escape(from)}(?![\\w-]|\\.\\w)`, 'g'), to),
+    (acc, [from, to]) =>
+      acc.replace(new RegExp(`(?<![\\w./-])${escape(from)}(?![\\w-]|\\.\\w)`, 'g'), to),
     text,
   );
 }
@@ -78,7 +107,12 @@ export function writeIfChanged(root: string, file: string, text: string): boolea
 
 function pruneEmpty(root: string, dir: string): void {
   let d = dir;
-  while (d !== '.' && d !== '' && existsSync(posix.join(root, d)) && readdirSync(posix.join(root, d)).length === 0) {
+  while (
+    d !== '.' &&
+    d !== '' &&
+    existsSync(posix.join(root, d)) &&
+    readdirSync(posix.join(root, d)).length === 0
+  ) {
     rmdirSync(posix.join(root, d));
     d = posix.dirname(d);
   }

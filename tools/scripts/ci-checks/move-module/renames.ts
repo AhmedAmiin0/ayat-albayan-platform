@@ -4,6 +4,20 @@ import { applyEdits } from './specifiers.ts';
 
 const IDENT = /^[A-Za-z_$][\w$]*$/;
 
+const badRename = (from: string, to: string): boolean =>
+  !IDENT.test(from) || !IDENT.test(to) || from === to;
+
+function checkRename(
+  table: Map<string, string>,
+  news: Set<string>,
+  [from, to]: [string, string],
+): void {
+  if (badRename(from, to)) throw new Error(`bad rename ${from} → ${to}`);
+  if (table.has(to)) throw new Error(`rename chain through ${to}`);
+  if (news.has(to)) throw new Error(`two renames to ${to}`);
+  news.add(to);
+}
+
 /**
  * The map's `renames` as a checked table: identifiers only, no chains (`A→B, B→C`), no two olds to
  * one new.
@@ -11,12 +25,7 @@ const IDENT = /^[A-Za-z_$][\w$]*$/;
 export function renameTable(renames: Record<string, string> | undefined): Map<string, string> {
   const table = new Map(Object.entries(renames ?? {}));
   const news = new Set<string>();
-  for (const [from, to] of table) {
-    if (!IDENT.test(from) || !IDENT.test(to) || from === to) throw new Error(`bad rename ${from} → ${to}`);
-    if (table.has(to)) throw new Error(`rename chain through ${to}`);
-    if (news.has(to)) throw new Error(`two renames to ${to}`);
-    news.add(to);
-  }
+  for (const pair of table) checkRename(table, news, pair);
   return table;
 }
 
@@ -25,7 +34,9 @@ const escape = (s: string): string => s.replace(/\$/g, '\\$');
 /** Whether the text holds one of the old names as a whole word (skips parsing the rest). */
 export function mentions(table: Map<string, string>, text: string): boolean {
   if (table.size === 0) return false;
-  return new RegExp(`(?<![\\w$])(?:${[...table.keys()].map(escape).join('|')})(?![\\w$])`).test(text);
+  return new RegExp(`(?<![\\w$])(?:${[...table.keys()].map(escape).join('|')})(?![\\w$])`).test(
+    text,
+  );
 }
 
 /**
@@ -44,8 +55,14 @@ function guard(sf: SourceFile, table: Map<string, string>, ids: Node[]): void {
   if (clash !== undefined) throw new Error(`${file}: ${clash[1]} already exists, rename refused`);
   for (const decl of sf.getImportDeclarations()) {
     if (OWN.test(decl.getModuleSpecifierValue())) continue;
-    const hit = decl.getNamedImports().map((n) => n.getName()).find((n) => table.has(n));
-    if (hit !== undefined) throw new Error(`${file}: ${hit} comes from ${decl.getModuleSpecifierValue()}, rename refused`);
+    const hit = decl
+      .getNamedImports()
+      .map((n) => n.getName())
+      .find((n) => table.has(n));
+    if (hit !== undefined)
+      throw new Error(
+        `${file}: ${hit} comes from ${decl.getModuleSpecifierValue()}, rename refused`,
+      );
   }
 }
 

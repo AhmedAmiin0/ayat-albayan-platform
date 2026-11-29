@@ -74,53 +74,60 @@ function expandEntry(root: string, entry: MoveEntry): [string, string][] {
   return [[from, to.endsWith('/') ? posix.join(to, posix.basename(from)) : to]];
 }
 
+const snapPath = (file: string): string =>
+  posix.join(posix.dirname(file), '__snapshots__', `${posix.basename(file)}.snap`);
+
+const listDir = (root: string, dir: string): string[] =>
+  existsSync(posix.join(root, dir)) ? readdirSync(posix.join(root, dir)) : [];
+
+function testCompanions(names: string[], pair: [string, string]): [string, string][] {
+  const [from, to] = pair;
+  if (!CODE.test(from) || isTest(from)) return [];
+  const dir = posix.dirname(from);
+  const stem = posix.basename(from).replace(CODE, '');
+  const newStem = posix.basename(to).replace(CODE, '');
+  return names
+    .filter((n) => isTest(n) && n.replace(TEST, '') === stem)
+    .map((n) => [
+      posix.join(dir, n),
+      posix.join(posix.dirname(to), newStem + n.slice(stem.length)),
+    ]);
+}
+
+const snapshots = (root: string, pairs: [string, string][]): [string, string][] =>
+  pairs
+    .filter(([f]) => isTest(f) && existsSync(posix.join(root, snapPath(f))))
+    .map(([f, t]) => [snapPath(f), snapPath(t)]);
+
 /**
  * `foo.ts` brings `foo.test.ts(x)`, `foo.spec.*` (renamed with its stem); every test brings its
  * `__snapshots__/<test>.snap`.
  */
 function companions(root: string, pair: [string, string]): [string, string][] {
-  const [from, to] = pair;
-  const dir = posix.dirname(from);
-  const out: [string, string][] = [];
-  const names = existsSync(posix.join(root, dir)) ? readdirSync(posix.join(root, dir)) : [];
-  if (CODE.test(from) && !isTest(from)) {
-    const stem = posix.basename(from).replace(CODE, '');
-    const newStem = posix.basename(to).replace(CODE, '');
-    for (const n of names) {
-      if (isTest(n) && n.replace(TEST, '') === stem) {
-        out.push([
-          posix.join(dir, n),
-          posix.join(posix.dirname(to), newStem + n.slice(stem.length)),
-        ]);
-      }
-    }
-  }
-  for (const [f, t] of [pair, ...out]) {
-    if (!isTest(f)) continue;
-    const snap = posix.join(posix.dirname(f), '__snapshots__', `${posix.basename(f)}.snap`);
-    const snapTo = posix.join(posix.dirname(t), '__snapshots__', `${posix.basename(t)}.snap`);
-    if (existsSync(posix.join(root, snap))) out.push([snap, snapTo]);
-  }
-  return out;
+  const tests = testCompanions(listDir(root, posix.dirname(pair[0])), pair);
+  return [...tests, ...snapshots(root, [pair, ...tests])];
 }
 
-/** Every file pair the map moves (sources that exist today), with tests and snapshots. */
-export function expandMap(root: string, map: MoveMap): [string, string][] {
-  const pairs = new Map<string, string>();
-  for (const entry of map.moves) {
-    for (const pair of expandEntry(root, entry)) {
-      for (const [f, t] of [pair, ...companions(root, pair)]) {
-        const seen = pairs.get(f);
-        if (seen !== undefined && seen !== t) throw new Error(`${f} is moved twice (${seen}, ${t})`);
-        pairs.set(f, t);
-      }
-    }
-  }
+function addPair(pairs: Map<string, string>, [f, t]: [string, string]): void {
+  const seen = pairs.get(f);
+  if (seen !== undefined && seen !== t) throw new Error(`${f} is moved twice (${seen}, ${t})`);
+  pairs.set(f, t);
+}
+
+function assertDistinctTargets(pairs: Map<string, string>): void {
   const targets = new Set<string>();
   for (const t of pairs.values()) {
     if (targets.has(t)) throw new Error(`two files move to ${t}`);
     targets.add(t);
   }
+}
+
+/** Every file pair the map moves (sources that exist today), with tests and snapshots. */
+export function expandMap(root: string, map: MoveMap): [string, string][] {
+  const pairs = new Map<string, string>();
+  const moved = map.moves.flatMap((entry) => expandEntry(root, entry));
+  for (const pair of moved.flatMap((p) => [p, ...companions(root, p)])) addPair(pairs, pair);
+  assertDistinctTargets(pairs);
   return [...pairs]
     .filter(([f]) => existsSync(posix.join(root, f)))
     .sort(([a], [b]) => a.localeCompare(b));

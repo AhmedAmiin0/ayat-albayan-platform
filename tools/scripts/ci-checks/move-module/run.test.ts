@@ -12,9 +12,11 @@ const repo = (): string =>
     'apps/staff-web/src/lib/api.test.ts': "import { api } from './api';\nvi.mock('./z');\n",
     'apps/staff-web/src/lib/__snapshots__/api.test.ts.snap': 'exports[`x`] = 1;\n',
     'apps/staff-web/src/lib/z.ts': 'export const z = 1;\n',
-    'apps/staff-web/src/features/a.tsx': "import { api } from '@/lib/api';\nimport { z } from '../lib/z';\nvi.mock('@/lib/api');\n",
-    'apps/api/src/env.ts': "export const env = 1;\nexport type Env = number;\n",
-    'apps/api/src/m/x.ts': "import { env, type Env } from '../env';\nconst l = () => import('../env');\n",
+    'apps/staff-web/src/features/a.tsx':
+      "import { api } from '@/lib/api';\nimport { z } from '../lib/z';\nvi.mock('@/lib/api');\n",
+    'apps/api/src/env.ts': 'export const env = 1;\nexport type Env = number;\n',
+    'apps/api/src/m/x.ts':
+      "import { env, type Env } from '../env';\nconst l = () => import('../env');\n",
     'tools/t.mjs': "import { env } from '../apps/api/src/env.ts';\n",
     'docs/a.md': 'See `apps/api/src/env.ts` and apps/api/src/env.tsx.\n',
     'refactor/moves/p.json': map({
@@ -31,22 +33,40 @@ test('moves files with their tests and snapshots and rewrites every importer', (
   assert.deepEqual(runMap(root, 'refactor/moves/p.json'), { id: 't', moved: 4, rewritten: 6 });
   const s = snapshot(root);
   // web has the `@/*` alias: a rewritten path never climbs (docs/32 R12); api here has none.
-  assert.equal(s['apps/staff-web/src/core/http/api.ts'], "import { z } from '@/lib/z';\nexport const api = z;\n");
-  assert.equal(s['apps/staff-web/src/core/http/api.test.ts'], "import { api } from './api';\nvi.mock('@/lib/z');\n");
+  assert.equal(
+    s['apps/staff-web/src/core/http/api.ts'],
+    "import { z } from '@/lib/z';\nexport const api = z;\n",
+  );
+  assert.equal(
+    s['apps/staff-web/src/core/http/api.test.ts'],
+    "import { api } from './api';\nvi.mock('@/lib/z');\n",
+  );
   assert.ok(s['apps/staff-web/src/core/http/__snapshots__/api.test.ts.snap']);
-  assert.equal(s['apps/staff-web/src/features/a.tsx'], "import { api } from '@/core/http/api';\nimport { z } from '../lib/z';\nvi.mock('@/core/http/api');\n");
-  assert.equal(s['apps/api/src/m/x.ts'], "import { env, type Env } from '../config/env/env';\nconst l = () => import('../config/env/env');\n");
+  assert.equal(
+    s['apps/staff-web/src/features/a.tsx'],
+    "import { api } from '@/core/http/api';\nimport { z } from '../lib/z';\nvi.mock('@/core/http/api');\n",
+  );
+  assert.equal(
+    s['apps/api/src/m/x.ts'],
+    "import { env, type Env } from '../config/env/env';\nconst l = () => import('../config/env/env');\n",
+  );
   assert.equal(s['tools/t.mjs'], "import { env } from '../apps/api/src/config/env/env.ts';\n");
   assert.equal(s['docs/a.md'], 'See `apps/api/src/config/env/env.ts` and apps/api/src/env.tsx.\n');
   assert.equal(s['apps/api/src/config/env/index.ts'], "export { env, type Env } from './env';\n");
   assert.equal(existsSync(posix.join(root, 'apps/staff-web/src/lib/api.ts')), false);
-  assert.equal(existsSync(posix.join(root, 'apps/staff-web/src/lib/__snapshots__')), false, 'empty folders go');
+  assert.equal(
+    existsSync(posix.join(root, 'apps/staff-web/src/lib/__snapshots__')),
+    false,
+    'empty folders go',
+  );
 });
 
 test('records the expanded file list in the map', () => {
   const root = repo();
   runMap(root, 'refactor/moves/p.json');
-  const recorded = JSON.parse(readFileSync(posix.join(root, 'refactor/moves/p.json'), 'utf8')) as { files: string[][] };
+  const recorded = JSON.parse(readFileSync(posix.join(root, 'refactor/moves/p.json'), 'utf8')) as {
+    files: string[][];
+  };
   assert.equal(recorded.files.length, 4);
   assert.deepEqual(recorded.files[0], ['apps/api/src/env.ts', 'apps/api/src/config/env/env.ts']);
 });
