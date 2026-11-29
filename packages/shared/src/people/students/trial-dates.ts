@@ -41,11 +41,16 @@ export function trialOutcome(input: TrialOutcomeInput): TrialOutcome {
   const { status, attendance } = input;
   if (status === 'rescheduled') return 'moved';
   if (isCancelledLesson(status)) return 'cancelled';
-  if (MISSED_STATUS.includes(status) || MISSED.includes(attendance)) return 'absent';
-  if (OPEN.includes(status))
-    return Date.parse(input.starts_at) > input.now.getTime() ? 'upcoming' : 'awaiting';
+  if (wasMissed(status, attendance)) return 'absent';
+  if (OPEN.includes(status)) return openOutcome(input);
   return 'attended';
 }
+
+const wasMissed = (status: LessonStatus, attendance: Attendance | null): boolean =>
+  MISSED_STATUS.includes(status) || MISSED.includes(attendance);
+
+const openOutcome = (input: TrialOutcomeInput): TrialOutcome =>
+  Date.parse(input.starts_at) > input.now.getTime() ? 'upcoming' : 'awaiting';
 
 /** The trial a new date moves: open and still ahead, the earliest of them. */
 export function upcomingTrial<T extends { status: LessonStatus; starts_at: string }>(

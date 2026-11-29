@@ -23,8 +23,10 @@ export interface PresencePair {
 export function maySeePresence({ viewer, target, linked }: PresencePair): boolean {
   if (viewer === null || target === null) return false;
   if (viewer === 'admin') return true;
-  if (!linked) return false;
+  return linked && linkedMaySee(viewer, target);
+}
+
+function linkedMaySee(viewer: UserRole, target: UserRole): boolean {
   if (viewer === 'teacher' || viewer === 'sales') return FAMILY.includes(target);
-  if (FAMILY.includes(viewer)) return target === 'teacher';
-  return false;
+  return FAMILY.includes(viewer) && target === 'teacher';
 }

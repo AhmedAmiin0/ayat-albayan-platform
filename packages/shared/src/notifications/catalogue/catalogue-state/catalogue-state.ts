@@ -37,6 +37,12 @@ function rowOn(entry: NotificationEntry, inputs: CatalogueInputs): boolean {
   return !entry.rowSwitch || entry.rowSwitch.isOn(inputs.settings);
 }
 
+const autoOff = (entry: NotificationEntry, inputs: CatalogueInputs): boolean =>
+  entry.automatic && inputs.settings.auto_messages_enabled !== true;
+
+const messagingOff = (inputs: CatalogueInputs): boolean =>
+  inputs.settings.messaging_enabled !== true || inputs.gateReason === 'switch_off';
+
 /**
  * The first reason a WhatsApp row would not go out, or null. Fail-closed: only a stored `true`
  * opens the switches (settings defaults are false).
@@ -46,12 +52,10 @@ function whatsappBlocker(
   inputs: CatalogueInputs,
   templates: NotificationTemplateView[],
 ): NotificationBlocker | null {
-  const { settings } = inputs;
   if (inputs.gateReason === 'not_configured') return 'not_configured';
-  if (settings.messaging_enabled !== true || inputs.gateReason === 'switch_off')
-    return 'messaging_off';
+  if (messagingOff(inputs)) return 'messaging_off';
   if (entry.manual) return null;
-  if (entry.automatic && settings.auto_messages_enabled !== true) return 'auto_off';
+  if (autoOff(entry, inputs)) return 'auto_off';
   if (!rowOn(entry, inputs)) return 'row_off';
   return rowBlocker(entry, inputs, templates);
 }

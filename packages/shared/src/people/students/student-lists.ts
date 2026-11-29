@@ -1,10 +1,6 @@
 import type { StudentStatus } from '@ab/catalog';
 import { parseStatusList } from '../schemas/student-filters';
-import {
-  isNotSubscribed,
-  NOT_SUBSCRIBED_STATUSES,
-  PACKAGE_ENDED_STATUSES,
-} from './status-flow';
+import { isNotSubscribed, NOT_SUBSCRIBED_STATUSES, PACKAGE_ENDED_STATUSES } from './status-flow';
 
 // A teacher's students split by status with one rule for web, mobile and the API mappers.
 
@@ -52,10 +48,15 @@ export function statusesOfKind(kind: Exclude<StudentListKind, 'all'>): StudentSt
 export function kindOfStatusParam(status: string | undefined): StudentListKind | null {
   const list = parseStatusList(status) ?? [];
   if (list.length === 0) return 'all';
-  if (list.length === 1 && list[0] === 'active') return 'active';
-  if (list.length === NOT_SUBSCRIBED_STATUSES.length && list.every(isNotSubscribed)) return 'trial';
-  return null;
+  if (isActiveOnly(list)) return 'active';
+  return isEveryNotSubscribed(list) ? 'trial' : null;
 }
+
+const isActiveOnly = (list: readonly StudentStatus[]): boolean =>
+  list.length === 1 && list[0] === 'active';
+
+const isEveryNotSubscribed = (list: readonly StudentStatus[]): boolean =>
+  list.length === NOT_SUBSCRIBED_STATUSES.length && list.every(isNotSubscribed);
 
 /** The `status` URL param a segment writes ('all' writes none). */
 export const statusParamOfKind = (kind: StudentListKind): string | undefined =>
