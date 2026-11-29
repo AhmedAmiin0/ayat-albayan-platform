@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { localDateIn } from '@ab/time';
 import { API, bearer } from '../core/messages';
 import { seedPackageStudent, type PackageSeed } from './money';
 import { addDays, riyadh, seedLesson, withSql } from '../core/schedule';
@@ -15,7 +16,7 @@ export const RECEIPT_PNG = Buffer.from(
 
 /** Today in Riyadh, YYYY-MM-DD. */
 export function riyadhToday(now = new Date()): string {
-  return now.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  return localDateIn(now, 'Asia/Riyadh');
 }
 
 interface NearEmpty extends PackageSeed {

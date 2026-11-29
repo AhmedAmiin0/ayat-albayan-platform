@@ -1,4 +1,5 @@
 import { quote } from '@ab/money';
+import { offsetMs } from '@ab/time';
 import { seedFamily, withSql, type Family } from '../core/schedule';
 
 // Journeys 2 and 3 (docs/03 §5): 3 lessons left, R-SUB-02 fires at 2; call resetAbrar() first.
@@ -6,33 +7,16 @@ import { seedFamily, withSql, type Family } from '../core/schedule';
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 
-/** UTC offset of `tz` at `at`, in ms (Intl only, like the API's zoned-time helpers). */
-function offsetMs(tz: string, at: Date): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: tz,
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).formatToParts(at);
-  const n = (type: string) => Number(parts.find((p) => p.type === type)?.value);
-  const wall = Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second'));
-  return wall - Math.floor(at.getTime() / 1000) * 1000;
-}
-
 /** Local midnight of today in `tz`, as an instant. */
 function dayStart(tz: string, now: Date): Date {
-  const off = offsetMs(tz, now);
+  const off = offsetMs(now.getTime(), tz);
   const local = new Date(now.getTime() + off);
   return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - off);
 }
 
 /** Local date (YYYY-MM-DD) in Riyadh, `days` from today. */
 function riyadhDate(now: Date, days: number): string {
-  return new Date(now.getTime() + offsetMs('Asia/Riyadh', now) + days * DAY).toISOString().slice(0, 10);
+  return new Date(now.getTime() + offsetMs(now.getTime(), 'Asia/Riyadh') + days * DAY).toISOString().slice(0, 10);
 }
 
 /**
