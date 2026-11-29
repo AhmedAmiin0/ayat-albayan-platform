@@ -1369,11 +1369,6 @@
       "count": 2
     }
   },
-  "src/modules/teaching/lesson-rating/rating.store.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/teaching/scheduling/occurrences/lesson-writer.ts": {
     "ab/forbidden-imports": {
       "count": 2
