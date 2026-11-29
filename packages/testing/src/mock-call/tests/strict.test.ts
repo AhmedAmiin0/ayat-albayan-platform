@@ -31,6 +31,13 @@ describe('mockCall({ strict: true }) parses answers as the real call() does', ()
     await expect(mockCall({ strict: true }).call({ route })).resolves.toBeUndefined();
   });
 
+  it('refuses a body on a route that answers empty, as call() does', async () => {
+    const api = mockCall({ strict: true });
+    const empty = { method: 'PUT', path: '/me/password', response: 'empty' };
+    api.onWrite(() => ({ ok: true }));
+    await expect(api.call({ route: empty })).rejects.toThrow('bad_response /me/password');
+  });
+
   it('leaves answers as given without strict', async () => {
     const api = mockCall();
     api.onRead(() => ({ items: [] }));
