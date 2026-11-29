@@ -1314,16 +1314,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/core/makeup/makeup-candidates.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/course-change/course-change.lessons.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/teaching/booking/course-change/course-change.writer.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -1339,21 +1329,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/trial-date/tests/trial-date.family.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/trial-date/tests/trial-date.plan.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/trial-date/tests/trial-date.service.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/booking/trial-date/trial-date.service.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -1362,11 +1337,6 @@
   "src/modules/teaching/booking/trial-date/trial-date.target.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/assistants/assistants.lessons.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
     }
   },
   "src/modules/teaching/classroom/classroom.public.controller.ts": {
@@ -1384,11 +1354,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/classroom/meetings/schedule/meeting-schedule.service.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/modules/teaching/classroom/moderation/moderation.repo.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -1399,29 +1364,14 @@
       "count": 2
     }
   },
-  "src/modules/teaching/feedback/feedback.repo.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/modules/teaching/feedback/public/feedback.public.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
     }
   },
-  "src/modules/teaching/feedback/read/feedback.read.repo.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/lesson-rating/rating.store.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/modules/teaching/lessons/reschedule/tests/reschedule-rule.service.test.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/teaching/scheduling/occurrences/lesson-writer.ts": {
