@@ -51,7 +51,7 @@ const aroundCalls = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .filter(([p]) => String(p).includes('?around='));
+    .filter(([p]) => p.includes('?around='));
 
 beforeEach(() => {
   jest.clearAllMocks();

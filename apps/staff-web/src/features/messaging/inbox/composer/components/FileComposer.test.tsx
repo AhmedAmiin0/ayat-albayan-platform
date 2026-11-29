@@ -48,7 +48,7 @@ const fileCalls = () =>
   mockApi
     .writes()
     .map((r): [string, string, unknown] => [r.method, r.path, r.body])
-    .filter(([, path]) => String(path).endsWith('/file'));
+    .filter(([, path]) => path.endsWith('/file'));
 const show = (onDone = vi.fn(), withText = false) =>
   render(
     <QueryClientProvider client={client}>

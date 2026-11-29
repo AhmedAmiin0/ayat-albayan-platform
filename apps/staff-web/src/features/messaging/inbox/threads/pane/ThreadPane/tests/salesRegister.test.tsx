@@ -122,7 +122,7 @@ describe('«تسجيل طالب جديد» in a sales chat (R-ASST-01, docs/16)'
     for (const [, path] of mockApi
       .writes()
       .map((r): [string, string, unknown] => [r.method, r.path, r.body]))
-      expect(String(path)).toMatch(/^\/sales\/booking/);
+      expect(path).toMatch(/^\/sales\/booking/);
     fireEvent.click(screen.getByRole('button', { name: t.inbox.subscription.backToChat }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('heading', { level: 2, name: 'أم سهيلة' })).toBeTruthy();

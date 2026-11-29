@@ -79,7 +79,7 @@ const paths = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([p]) => String(p));
+    .map(([p]) => p);
 
 afterEach(() => {
   mockApi.reset('write');

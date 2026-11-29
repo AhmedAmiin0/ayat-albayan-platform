@@ -73,7 +73,7 @@ describe('AdminSessions (/admin/classrooms)', () => {
     const url = mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .find(([p]) => String(p).startsWith('/lessons?'))?.[0] as string;
+      .find(([p]) => p.startsWith('/lessons?'))?.[0] as string;
     expect(url).toMatch(/^\/lessons\?from=.+&to=.+/);
     expect(screen.getByRole('link', { name: t.classroom.enter }).getAttribute('href')).toBe(
       `/classroom/${ID.open}`,

@@ -36,7 +36,7 @@ test('«مستحقاتي»: the three cards and every lesson with its status, fr
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .every(([p]) => String(p).startsWith('/teachers/me/earnings')),
+      .every(([p]) => p.startsWith('/teachers/me/earnings')),
   ).toBe(true);
 });
 
@@ -57,7 +57,7 @@ test('«الدفعات» lists what was paid to me; the unpaid filter asks the A
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .some(([p]) => String(p).includes('status=unpaid')),
+      .some(([p]) => p.includes('status=unpaid')),
   ).toBe(true);
   await fireEvent.press(screen.getByText(t.earnings.mobile.payments));
   expect(await screen.findByText(/دفعة أكتوبر/)).toBeTruthy();
