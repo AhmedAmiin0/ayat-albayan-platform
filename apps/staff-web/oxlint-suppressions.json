@@ -1271,6 +1271,11 @@
       "count": 1
     }
   },
+  "src/features/teaching/schedule/api.ts": {
+    "ab/module-boundaries": {
+      "count": 1
+    }
+  },
   "src/features/teaching/schedule/edit-time/EditTimeConfirm.tsx": {
     "complexity": {
       "count": 1

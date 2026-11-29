@@ -7,10 +7,15 @@ import {
   type BookingMode,
 } from '@ab/client-core';
 import type { CorrectTo, LessonTimeEdit } from '@ab/schedule';
-import type { CancelRequest, Conflict, RescheduleRequest, StatusRouteEvent } from '@ab/schedule';
+import type {
+  CancelRequest,
+  Conflict,
+  RescheduleRequest,
+  StatusRouteEvent,
+} from '@ab/schedule';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { ApiError, apiFetch, apiSend, errorCode, t } from '@ab/web-kit';
-import { bookingCallsOf } from '@/features/teaching/booking';
+import { bookingCallsOf } from '@/features/teaching/booking/mode';
 import type { Window } from '@ab/web-kit';
 import { lessonKeys } from './lesson.keys';
 
