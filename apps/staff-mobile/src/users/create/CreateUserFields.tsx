@@ -46,7 +46,15 @@ export function CreateUserFields({ form, onChange, errors, options,
         onChange={(next) => set({ role: next.role, role_id: next.roleId,
           linked: form.linked?.kind === next.role ? form.linked : null })}
       />
-      {linkRole ? <RecordFields kind={linkRole} value={form} locked={lockedLink} errors={errors} onChange={set} /> : null}
+      {linkRole ? (
+        <RecordFields
+          kind={linkRole}
+          value={form}
+          locked={lockedLink}
+          errors={errors}
+          onChange={set}
+        />
+      ) : null}
       <CredentialPicker
         mode={form.credential}
         password={form.password}

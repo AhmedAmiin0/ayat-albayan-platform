@@ -34,7 +34,9 @@ function StartedSwitch({ on, onChange }: { on: boolean; onChange: StartDateField
       <Switch
         accessibilityLabel={m.alreadyStarted}
         value={on}
-        onValueChange={(alreadyStarted) => onChange(alreadyStarted ? { alreadyStarted } : { alreadyStarted, usedBefore: 0 })}
+        onValueChange={(alreadyStarted) =>
+          onChange(alreadyStarted ? { alreadyStarted } : { alreadyStarted, usedBefore: 0 })
+        }
       />
     </View>
   );

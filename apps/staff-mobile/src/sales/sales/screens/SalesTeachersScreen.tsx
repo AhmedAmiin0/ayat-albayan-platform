@@ -30,7 +30,8 @@ export function SalesTeachersScreen() {
   const shown = filterSalesTeachers(all, filter);
   const row = useCallback(({ item }: { item: SalesTeacherView }) => <SalesTeacherRow
     teacher={item} />, []);
-  const empty = all.length === 0 ? <EmptyState title={t.sales.teachers.empty} /> : <EmptyState title={t.sales.teachers.noMatch} />;
+  const emptyTitle = all.length === 0 ? t.sales.teachers.empty : t.sales.teachers.noMatch;
+  const empty = <EmptyState title={emptyTitle} />;
   return (
     <Screen list>
       <ScreenHeader
@@ -40,7 +41,13 @@ export function SalesTeachersScreen() {
         count={list.data ? shown.length : undefined}
         leading={<BackButton onPress={() => router.back()} />}
       />
-      {all.length > 0 ? <TeacherFiltersBar value={filter} programs={teacherPrograms(all, PROGRAMS)} onChange={setFilter} /> : null}
+      {all.length > 0 ? (
+        <TeacherFiltersBar
+          value={filter}
+          programs={teacherPrograms(all, PROGRAMS)}
+          onChange={setFilter}
+        />
+      ) : null}
       <LazyList
         accessibilityLabel={t.sales.teachers.listLabel}
         data={shown}

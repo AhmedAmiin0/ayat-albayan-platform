@@ -46,7 +46,11 @@ export function ResendSheet({
         </ContentText>
         {send.isError ? <ErrorLine message={chatSendError(send.error)} /> : null}
         <ButtonRow>
-          <Button label={send.isPending ? t.inbox.resend.sending : t.inbox.resend.send} busy={send.isPending} onPress={confirm} />
+          <Button
+            label={send.isPending ? t.inbox.resend.sending : t.inbox.resend.send}
+            busy={send.isPending}
+            onPress={confirm}
+          />
           <Button variant="secondary" label={t.common.cancel} onPress={close} />
         </ButtonRow>
       </View>

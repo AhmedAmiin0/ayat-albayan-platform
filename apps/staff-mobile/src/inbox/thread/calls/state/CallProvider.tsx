@@ -24,7 +24,9 @@ const ringsHere = (id: string | undefined, silenced: string | null): boolean =>
 
 /** The session's notice, if any (CallOverlay places it inside its Modal while that is up). */
 function SessionNotice({ s }: { s: CallSessionApi }) {
-  return s.notice ? <CallNotice text={s.notice} action={s.noticeAction} onDismiss={() => s.store.notify(null)} /> : null;
+  return s.notice ? (
+    <CallNotice text={s.notice} action={s.noticeAction} onDismiss={() => s.store.notify(null)} />
+  ) : null;
 }
 
 interface CallProviderProps {

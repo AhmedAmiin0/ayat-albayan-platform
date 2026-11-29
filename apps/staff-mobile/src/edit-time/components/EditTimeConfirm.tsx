@@ -47,7 +47,9 @@ export function EditTimeConfirm({ lesson, mode, state, now, payoutLocked,
       ) : null}
       <AppText style={text}>{t.editTime.sameLesson}</AppText>
       {correct ? <AppText style={text}>{t.editTime.heldNote}</AppText> : null}
-      {correct && !payoutLocked && state.durationMin !== lengthOf(lesson) ? <AppText style={text}>{t.editTime.payoutWarn}</AppText> : null}
+      {correct && !payoutLocked && state.durationMin !== lengthOf(lesson) ? (
+        <AppText style={text}>{t.editTime.payoutWarn}</AppText>
+      ) : null}
       {correct ? <AppText style={text}>{t.editTime.pdfRefresh}</AppText> : null}
       {correct && state.reason.trim() === '' ? <AppText style={text}>{t.editTime.error.reason_required}</AppText> : null}
     </View>

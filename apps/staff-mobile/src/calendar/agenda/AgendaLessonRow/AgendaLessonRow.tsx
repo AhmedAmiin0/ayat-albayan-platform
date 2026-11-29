@@ -52,7 +52,9 @@ export function AgendaLessonRow(props: AgendaLessonRowProps) {
   const { color } = useTheme();
   const cycle = useClockCycle();
   const tz = useViewerTz();
-  const frame = useInset() ? { paddingHorizontal: 16 } : { borderBottomWidth: 1, borderBottomColor: color.rule };
+  const frame = useInset()
+    ? { paddingHorizontal: 16 }
+    : { borderBottomWidth: 1, borderBottomColor: color.rule };
   const subtitle = meta ?? lessonMeta(lesson, cycle, tz);
   const body = { fontFamily: type.ui[600], fontSize: type.size.body,
     lineHeight: type.lineHeight(type.size.body), color: color.ink };

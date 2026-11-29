@@ -41,7 +41,13 @@ export function CommissionLedger({ assistants, assistantId = '', canWrite, onNot
       onRefresh={() => void list.refetch()}
       ListHeaderComponent={
         <View accessibilityLabel={L.filters} style={{ gap: 8, paddingBottom: 12 }}>
-          {assistants && !assistantId ? <AssistantPills assistants={assistants} value={filter.assistantId} onChange={(id) => set({ assistantId: id })} /> : null}
+          {assistants && !assistantId ? (
+            <AssistantPills
+              assistants={assistants}
+              value={filter.assistantId}
+              onChange={(id) => set({ assistantId: id })}
+            />
+          ) : null}
           <MonthFilter month={filter.month} onChange={(month) => set({ month })} />
           <StatusPills
             statuses={ASSISTANT_COMMISSION_STATUSES}

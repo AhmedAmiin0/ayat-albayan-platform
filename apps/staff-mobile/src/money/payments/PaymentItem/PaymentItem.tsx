@@ -42,7 +42,9 @@ export const PaymentItem = memo(function PaymentItem({ payment }: { payment: Pay
       {payment.note ? <AppText style={small}>{payment.note}</AppText> : null}
       {invoiceOnly ? <ReceiptViewer payment={payment} /> : null}
       {files ? <AttachmentsViewer path={`/payments/${payment.id}/attachments`} name={payment.student.name} /> : null}
-      {!files && !invoiceOnly ? <AppText style={{ ...small, color: color.ink3 }}>{t.mobileMoney.noReceipt}</AppText> : null}
+      {!files && !invoiceOnly ? (
+        <AppText style={{ ...small, color: color.ink3 }}>{t.mobileMoney.noReceipt}</AppText>
+      ) : null}
       <AdminAmountEdit payment={payment} />
     </View>
   );

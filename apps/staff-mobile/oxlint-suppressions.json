@@ -63,9 +63,6 @@
     }
   },
   "src/assistants/commission/CommissionLedger.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -285,11 +282,6 @@
       "count": 1
     }
   },
-  "src/calendar/agenda/AgendaLessonRow/AgendaLessonRow.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/calendar/agenda/LessonRowActions/LessonRowActions.tsx": {
     "complexity": {
       "count": 1
@@ -359,9 +351,6 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     },
     "ab/module-boundaries": {
@@ -571,9 +560,6 @@
   },
   "src/edit-time/components/EditTimeConfirm.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -850,7 +836,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/no-restricted-syntax": {
       "count": 1
@@ -1046,11 +1032,6 @@
       "count": 1
     }
   },
-  "src/inbox/messages/resend/ResendSheet/ResendSheet.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/inbox/qualification/components/DayChips.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1237,7 +1218,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/no-restricted-syntax": {
       "count": 3
@@ -1465,9 +1446,6 @@
   },
   "src/money/payments/PaymentItem/PaymentItem.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     },
     "ab/no-restricted-syntax": {
@@ -2027,11 +2005,6 @@
       "count": 2
     }
   },
-  "src/sales-subscribe/components/StartDateField.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/sales-subscribe/components/TransferForm.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -2256,9 +2229,6 @@
   "src/sales/sales/screens/SalesTeachersScreen.tsx": {
     "no-nested-ternary": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     },
     "ab/no-restricted-syntax": {
       "count": 1
@@ -2727,11 +2697,6 @@
     },
     "no-nested-ternary": {
       "count": 2
-    }
-  },
-  "src/users/create/CreateUserFields.tsx": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/users/create/LinkPicker.tsx": {

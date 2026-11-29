@@ -66,7 +66,8 @@ export function DayScheduleScreen({
   const data = overview.data;
   const details = useLessonDetails(data?.lessons);
   const day = view === 'day';
-  const agendas = data ? teacherAgendas(data, { start: day ? date : start, tz, view, filter, now }) : [];
+  const from = day ? date : start;
+  const agendas = data ? teacherAgendas(data, { start: from, tz, view, filter, now }) : [];
   const subtitle = headerLine([zoneNote(tz)], overview, { cycle, tz });
   const actionsOf = (lesson: LessonView, onLeave?: () => void) => (
     <LessonRowActions lesson={lesson} action={action} onReschedule={setMoving}
