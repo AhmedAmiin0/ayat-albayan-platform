@@ -18,6 +18,28 @@ export type Resolved = Pick<BookingPayload, 'student_ids' | 'new_guardian' | 'ne
 
 const notFound = (code: string) => httpError(HttpStatus.NOT_FOUND, code);
 
+type GuardianOnFile = Awaited<ReturnType<BookingRepo['guardianByPhone']>>;
+
+/** 409 duplicate_student + candidates when the guardian on file has a similar-named child. */
+function assertNoDuplicate(name: string, existing: GuardianOnFile): void {
+  const candidates = existing ? detectDuplicates(name, existing.students) : [];
+  if (candidates.length === 0) return;
+  throw httpError(HttpStatus.CONFLICT, 'duplicate_student', {
+    guardian_id: existing?.id,
+    candidates,
+  });
+}
+
+/** The guardian the confirmation goes to: the one on file (its tz), else the new one. */
+const bookedGuardian = (
+  guardian: { phone_e164: string; tz: string },
+  existing: GuardianOnFile,
+) => ({
+  id: existing?.id ?? null,
+  phone_e164: guardian.phone_e164,
+  tz: existing?.tz ?? guardian.tz,
+});
+
 /** Teacher, lead and students of a POST /booking (docs/10 §5 #14, R-LEAD-06, R-STU-03). */
 @Injectable()
 export class BookingParties {
@@ -54,39 +76,29 @@ export class BookingParties {
    * qualification fills what the client left empty (withLeadFacts).
    */
   async resolve(req: BookingRequest, lead: LeadFacts | null = null): Promise<Resolved> {
-    if ('studentIds' in req) {
-      const rows = await this.queries.students(req.studentIds);
-      if (rows.length !== req.studentIds.length) throw notFound('student_not_found');
-      return {
-        student_ids: rows.map((s) => s.id),
-        new_guardian: null,
-        new_student: null,
-        booked: rows.map((s) => ({ name: s.name, guardian: s.guardian })),
-        overrides: rows.map((s) => s.meeting_link_override),
-      };
-    }
+    if ('studentIds' in req) return this.existing(req.studentIds);
     const { guardian, newStudent } = withLeadFacts(req, lead);
     const existing = await this.queries.guardianByPhone(guardian.phone_e164);
-    if (existing && !req.force) {
-      const candidates = detectDuplicates(newStudent.name, existing.students);
-      if (candidates.length > 0) {
-        throw httpError(HttpStatus.CONFLICT, 'duplicate_student', {
-          guardian_id: existing.id,
-          candidates,
-        });
-      }
-    }
-    const target = {
-      id: existing?.id ?? null,
-      phone_e164: guardian.phone_e164,
-      tz: existing?.tz ?? guardian.tz,
-    };
+    if (!req.force) assertNoDuplicate(newStudent.name, existing);
+    const target = bookedGuardian(guardian, existing);
     return {
       student_ids: [],
       new_guardian: guardian,
       new_student: { ...newStudent, name_normalized: normalizeArabic(newStudent.name) },
       booked: [{ name: newStudent.name, guardian: target }],
       overrides: [newStudent.meeting_link_override],
+    };
+  }
+
+  private async existing(studentIds: string[]): Promise<Resolved> {
+    const rows = await this.queries.students(studentIds);
+    if (rows.length !== studentIds.length) throw notFound('student_not_found');
+    return {
+      student_ids: rows.map((s) => s.id),
+      new_guardian: null,
+      new_student: null,
+      booked: rows.map((s) => ({ name: s.name, guardian: s.guardian })),
+      overrides: rows.map((s) => s.meeting_link_override),
     };
   }
 }
