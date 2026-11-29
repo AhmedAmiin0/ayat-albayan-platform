@@ -18,9 +18,13 @@ interface Outcome {
 /** The creator may not send WhatsApp (owner policy): the invitation is a link to copy. */
 const linkOnly = (i: Outcome) => i.error_code === 'chat_not_allowed';
 
+const inAppDelivered = (i: Outcome) =>
+  i.channel === 'in_app' && (i.status === 'sent' || i.status === 'pending');
+const overInviteLimit = (i: Outcome) => i.status === 'failed' && i.error_code === 'invite_limit';
+
 export function inviteStatusText(i: Outcome): string {
-  if (i.channel === 'in_app' && (i.status === 'sent' || i.status === 'pending')) return R.inApp;
-  if (i.status === 'failed' && i.error_code === 'invite_limit') return R.inviteLimit;
+  if (inAppDelivered(i)) return R.inApp;
+  if (overInviteLimit(i)) return R.inviteLimit;
   return linkOnly(i) ? R.linkOnly : BY_STATUS[i.status];
 }
 

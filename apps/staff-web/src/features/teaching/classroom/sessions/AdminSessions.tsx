@@ -22,7 +22,7 @@ import {
 } from '@ab/web-kit';
 import { InternalMeetingsList, NewMeetingMenu } from '@/features/teaching/meetings';
 import { SessionCard } from './SessionCard';
-import { groupSessions } from './sessions';
+import { groupSessions, sessionsView } from './sessions';
 
 // The day in the UI language with Western digits, not English.
 const DAY = { weekday: 'long', day: 'numeric', month: 'long' } as const;
@@ -37,7 +37,9 @@ function Group({ group, lessons }: { group: SessionGroup; lessons: LessonView[] 
         <span className="text-sm font-normal text-ink-3 tabular-nums">{lessons.length}</span>
       </h3>
       {lessons.length === 0 ? (
-        <p className="rounded-md border border-dashed border-rule px-4 py-3 text-sm text-ink-3">{t.classroom.admin.groupEmpty[group]}</p>
+        <p className="rounded-md border border-dashed border-rule px-4 py-3 text-sm text-ink-3">
+          {t.classroom.admin.groupEmpty[group]}
+        </p>
       ) : (
         <ul className="grid gap-2.5">
           {lessons.map((l) => (
@@ -61,18 +63,34 @@ function DaySwitcher({
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
-      <Button type="button" variant="secondary" size="sm" aria-label={t.schedule.prevDay} onClick={() => onOffset(offset - 1)}>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        aria-label={t.schedule.prevDay}
+        onClick={() => onOffset(offset - 1)}
+      >
         <Icon name="chevron-right" />
       </Button>
-      <Button type="button" variant="secondary" size="sm" onClick={() => onOffset(0)} disabled={offset === 0}>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        onClick={() => onOffset(0)}
+        disabled={offset === 0}
+      >
         {t.schedule.today}
       </Button>
-      <Button type="button" variant="secondary" size="sm" aria-label={t.schedule.nextDay} onClick={() => onOffset(offset + 1)}>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        aria-label={t.schedule.nextDay}
+        onClick={() => onOffset(offset + 1)}
+      >
         <Icon name="chevron-left" />
       </Button>
-      <h2 className="ms-1 text-lg font-bold">
-        {day}
-      </h2>
+      <h2 className="ms-1 text-lg font-bold">{day}</h2>
     </div>
   );
 }
@@ -82,15 +100,16 @@ export function AdminSessions({ actions }: { actions?: ReactNode }) {
   const [offset, setOffset] = useState(0);
   const now = useNow();
   const win = useJoinWindow();
-  const day = dayAround(new Date(), offset);
+  const day = dayAround(now, offset);
   const lessons = useQuery(adminDayQuery(day));
   const groups = groupSessions(lessons.data ?? [], now, win);
   const none = SESSION_GROUPS.every((g) => groups[g].length === 0);
-  let body: ReactNode = <ListSkeleton />;
-  if (lessons.isError) body = <FormAlert>{t.common.error}</FormAlert>;
-  else if (lessons.isSuccess && none) body = <EmptyState title={t.classroom.admin.empty} />;
-  else if (lessons.isSuccess)
-    body = SESSION_GROUPS.map((g) => <Group key={g} group={g} lessons={groups[g]} />);
+  const bodies = {
+    loading: () => <ListSkeleton />,
+    error: () => <FormAlert>{t.common.error}</FormAlert>,
+    empty: () => <EmptyState title={t.classroom.admin.empty} />,
+    groups: () => SESSION_GROUPS.map((g) => <Group key={g} group={g} lessons={groups[g]} />),
+  };
   return (
     <section aria-label={t.classroom.admin.title} className="flex flex-1 flex-col">
       <PageHead>
@@ -102,7 +121,7 @@ export function AdminSessions({ actions }: { actions?: ReactNode }) {
       </PageHead>
       <DaySwitcher offset={offset} onOffset={setOffset} day={dayText(day.from)} />
       <TableBox center={lessons.isSuccess && none} className="gap-6 border-0 p-0.5">
-        {body}
+        {bodies[sessionsView(lessons, none)]()}
       </TableBox>
       <InternalMeetingsList />
     </section>

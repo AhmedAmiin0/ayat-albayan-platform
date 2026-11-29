@@ -1,6 +1,6 @@
 import { weekDates } from '@ab/time';
 import type { LessonView, OverviewTeacher } from '@ab/schedule';
-import { useNarrow, t, teacherLabel, cn, useViewerTz } from '@ab/web-kit';
+import { useNarrow, t, teacherLabel, cn, useNow, useViewerTz } from '@ab/web-kit';
 import { LessonChipList } from '@/features/teaching/schedule/lesson/LessonChip';
 import { teacherRows } from '@/features/teaching/schedule/lesson/lessons';
 import { boardRows, hoursText, teacherDay } from '@/features/teaching/schedule/overview';
@@ -62,14 +62,22 @@ function rowsOf(
  * top (docs/07 §5), today tinted. It scrolls sideways inside the page under ~900px.
  */
 export function WeekGrid(props: WeekGridProps) {
-  const { week, today, lessons, onOpen, teachers, now = new Date() } = props;
+  const { week, today, lessons, onOpen, teachers } = props;
+  const liveNow = useNow();
+  const now = props.now ?? liveNow;
   const days = weekDates(week);
   const rows = rowsOf(lessons, teachers, useViewerTz());
   if (useNarrow()) return <WeekAgenda days={days} today={today} rows={rows} onOpen={onOpen} />;
   return (
     // Below lg the grid scrolls sideways: the end fade (as on the nav row) says more columns exist.
     <div className="ab-fade-end -mx-1 overflow-x-auto ps-5 pe-10 lg:px-1 lg:[mask-image:none]">
-      <table aria-label={t.schedule.grid} className={cn('w-full table-fixed border-collapse text-sm', teachers ? 'min-w-[1040px]' : 'min-w-[920px]')}>
+      <table
+        aria-label={t.schedule.grid}
+        className={cn(
+          'w-full table-fixed border-collapse text-sm',
+          teachers ? 'min-w-[1040px]' : 'min-w-[920px]',
+        )}
+      >
         <WeekGridHead days={days} today={today} wide={teachers !== undefined} />
         <tbody>
           {rows.map((row) => (
@@ -77,7 +85,9 @@ export function WeekGrid(props: WeekGridProps) {
               <th scope="row" className="px-2 py-2.5 text-start font-semibold">
                 {row.teacher ? (
                   <TeacherCell teacher={row.teacher} now={now} photo={row.photo} />
-                ) : row.name}
+                ) : (
+                  row.name
+                )}
               </th>
               {days.map((day) => (
                 <td key={day} className={cn('px-1 py-1.5', day === today && 'bg-gold-wash/40')}>
@@ -116,7 +126,9 @@ function DayFacts({ teacher, day, lessons, now }: DayFactsProps) {
     <div className="mb-1 grid gap-0.5">
       <ScheduleTrack windows={facts.windows} off={facts.off} ticks={facts.ticks} className="h-3" />
       {facts.freeMin > 0 && (
-        <span className="text-2xs text-ink-3 tabular-nums">{t.schedule.freeTotal.replace('{h}', hoursText(facts.freeMin))}</span>
+        <span className="text-2xs text-ink-3 tabular-nums">
+          {t.schedule.freeTotal.replace('{h}', hoursText(facts.freeMin))}
+        </span>
       )}
     </div>
   );

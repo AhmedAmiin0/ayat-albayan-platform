@@ -44,3 +44,13 @@ export function sessionChip(
     return { tone: 'neutral', glyph: 'struck', label: t.classroom.admin.ended };
   return lessonStatusText(required).chip(lesson.status);
 }
+
+/** What the day's list shows: a skeleton until loaded, the error, the empty note or the groups. */
+export function sessionsView(
+  query: { isError: boolean; isSuccess: boolean },
+  none: boolean,
+): 'loading' | 'error' | 'empty' | 'groups' {
+  if (query.isError) return 'error';
+  if (!query.isSuccess) return 'loading';
+  return none ? 'empty' : 'groups';
+}

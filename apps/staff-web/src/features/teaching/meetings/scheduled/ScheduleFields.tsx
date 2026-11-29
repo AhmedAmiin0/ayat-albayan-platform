@@ -1,5 +1,15 @@
 import { zonedPartsIn } from '@ab/time';
-import { Field, Input, Select, tzCity, t, ClockOptions, clockDir, useClock } from '@ab/web-kit';
+import {
+  Field,
+  Input,
+  Select,
+  tzCity,
+  t,
+  ClockOptions,
+  clockDir,
+  useClock,
+  useNow,
+} from '@ab/web-kit';
 import { dateLabel } from '@/features/teaching/schedule';
 import { DURATION_OPTIONS, quarterTimes, type ScheduleValue } from './schedule-form';
 
@@ -15,13 +25,22 @@ interface Props {
 /** Date, a 15-minute time select (never free text, rule 6) and the duration (15–240 min). */
 export function ScheduleFields({ value, onChange, tz }: Props) {
   const clock = useClock();
-  const today = zonedPartsIn(new Date(), tz).date;
+  const today = zonedPartsIn(useNow(), tz).date;
   const set = (patch: Partial<ScheduleValue>) => onChange({ ...value, ...patch });
   return (
     <div className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={L.date} hint={dateLabel(value.date)}>
-          {(p) => <Input {...p} type="date" dir="ltr" min={today} value={value.date} onChange={(e) => set({ date: e.target.value })} />}
+          {(p) => (
+            <Input
+              {...p}
+              type="date"
+              dir="ltr"
+              min={today}
+              value={value.date}
+              onChange={(e) => set({ date: e.target.value })}
+            />
+          )}
         </Field>
         <Field label={L.time}>
           {(p) => (
@@ -44,7 +63,9 @@ export function ScheduleFields({ value, onChange, tz }: Props) {
             onChange={(e) => set({ durationMin: Number(e.target.value) })}
           >
             {DURATION_OPTIONS.map((n) => (
-              <option key={n} value={n}>{L.minutes.replace('{n}', String(n))}</option>
+              <option key={n} value={n}>
+                {L.minutes.replace('{n}', String(n))}
+              </option>
             ))}
           </Select>
         )}

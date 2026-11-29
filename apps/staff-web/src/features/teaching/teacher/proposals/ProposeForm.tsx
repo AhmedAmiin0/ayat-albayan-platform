@@ -12,6 +12,7 @@ import {
   ClockOptions,
   clockDir,
   useClock,
+  useNow,
 } from '@ab/web-kit';
 import { lessonErrorText, LESSONS_KEY } from '@/features/teaching/schedule';
 import { timeOptions } from '@/features/people/teachers/availability/grid';
@@ -32,6 +33,7 @@ export interface ProposeFormProps {
 export function ProposeForm({ lesson, tz, onBack, onDone, bare }: ProposeFormProps) {
   const queryClient = useQueryClient();
   const clock = useClock();
+  const now = useNow();
   const start = zonedPartsIn(new Date(lesson.starts_at), tz);
   const [date, setDate] = useState(start.date);
   const [time, setTime] = useState(start.time);
@@ -52,7 +54,7 @@ export function ProposeForm({ lesson, tz, onBack, onDone, bare }: ProposeFormPro
     // A 409 proposal_pending: re-read, so the card stops offering it before the 30 s poll.
     onError: () => queryClient.invalidateQueries({ queryKey: LESSONS_KEY }),
   });
-  const today = zonedPartsIn(new Date(), tz).date;
+  const today = zonedPartsIn(now, tz).date;
 
   return (
     <form

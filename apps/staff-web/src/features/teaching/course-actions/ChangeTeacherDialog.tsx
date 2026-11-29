@@ -3,7 +3,7 @@ import type { ProfileCourseView } from '@ab/shared';
 import { wallParts, type BookingTeacherOption } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { FormAlert, Dialog, t } from '@ab/web-kit';
+import { FormAlert, Dialog, t, useNow } from '@ab/web-kit';
 import { courseTeachersQuery, profileCourseQuery, useInvalidateCourseActions } from './api';
 import type { MoveDialogProps } from './ChangeTimesDialog';
 import { MoveFrame } from './MoveFrame';
@@ -17,7 +17,7 @@ type StepsProps = Omit<MoveDialogProps, 'onClose' | 'subscriptionId'> & {
 };
 
 function TeacherSteps({ studentId, mode, view, teachers, onDone }: StepsProps) {
-  const today = wallParts(new Date().toISOString(), view.course.tz).date;
+  const today = wallParts(useNow().toISOString(), view.course.tz).date;
   const [draft, setDraft] = useState<TeacherDraft>({
     teacherId: '',
     keep: true,
@@ -28,7 +28,10 @@ function TeacherSteps({ studentId, mode, view, teachers, onDone }: StepsProps) {
   const teacher = teachers.find((x) => x.id === draft.teacherId);
   const done = async () => {
     await invalidate();
-    const named = t.courseActions.teacher.reviewNew.replace('{name}', teacher?.display_name_ar ?? '');
+    const named = t.courseActions.teacher.reviewNew.replace(
+      '{name}',
+      teacher?.display_name_ar ?? '',
+    );
     onDone(`${t.courseActions.teacher.done} · ${named}`);
   };
   if (moving && teacher) {

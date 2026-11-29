@@ -7,6 +7,7 @@ import {
   ApiError,
   t,
   useClock,
+  useNow,
   useViewerTz,
 } from '@ab/web-kit';
 import { GuestJoinPage } from '@/features/teaching/classroom';
@@ -29,7 +30,13 @@ function Notice({ text, alert }: { text: string; alert?: boolean }) {
           <LanguageSwitch />
         </div>
         <Cartouche>{L.title}</Cartouche>
-        {alert ? <FormAlert>{text}</FormAlert> : <p role="status" className="text-body text-ink-2">{text}</p>}
+        {alert ? (
+          <FormAlert>{text}</FormAlert>
+        ) : (
+          <p role="status" className="text-body text-ink-2">
+            {text}
+          </p>
+        )}
       </div>
     </main>
   );
@@ -39,6 +46,7 @@ function Notice({ text, alert }: { text: string; alert?: boolean }) {
 export function MeetingGuestPage({ token, make }: { token: string; make?: () => RoomClient }) {
   const clock = useClock();
   const tz = useViewerTz();
+  const now = useNow();
   const view = useQuery(publicMeetingQuery(token));
   // A failed poll keeps the last answer (react-query keeps data): someone in the room stays in it.
   if (!view.data) {
@@ -47,7 +55,7 @@ export function MeetingGuestPage({ token, make }: { token: string; make?: () => 
     return <Notice text={gone ? L.invalid : t.common.error} alert />;
   }
   if (view.data.state === 'ended') return <Notice text={L.ended} />;
-  const early = guestScheduleText(view.data, { now: new Date(), tz }, clock);
+  const early = guestScheduleText(view.data, { now, tz }, clock);
   const intro = early ? `${early}. ${L.intro}` : L.intro;
   return (
     <GuestJoinPage
