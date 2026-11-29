@@ -1,4 +1,4 @@
-import { paymentMove } from '@ab/shared';
+import { packageMove, paymentMove } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { StudentStatusRepo } from './student-status.repo';
 
@@ -22,5 +22,14 @@ export class StudentActivation {
     const move = { studentId, from: plan.from, to: plan.to };
     const after = { via: 'payment', payment_id: paymentId, from: plan.from, reason: plan.reason };
     return this.statuses.move(move, { actorId, after });
+  }
+
+  /** A new package takes a churned student to pending_subscription; a payment then activates her. */
+  async afterPackage(studentId: string, actorId: string, subscriptionId: string): Promise<boolean> {
+    const student = await this.statuses.student(studentId);
+    const plan = student ? packageMove(student.status) : null;
+    if (!plan) return false;
+    const after = { via: 'package', subscription_id: subscriptionId, from: plan.from, reason: plan.reason };
+    return this.statuses.move({ studentId, from: plan.from, to: plan.to }, { actorId, after });
   }
 }
