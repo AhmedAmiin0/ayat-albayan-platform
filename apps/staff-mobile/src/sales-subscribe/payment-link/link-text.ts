@@ -1,7 +1,13 @@
-import { linkAmountProblem, type PaymentLinkStatus, type PaymentLinkView } from '@ab/shared';
+import {
+  linkAmountProblem,
+  type PaymentLinkQuoteView,
+  type PaymentLinkStatus,
+  type PaymentLinkView,
+} from '@ab/shared';
 import { formatAmount, parseAmount, type StatusStyle } from '@ab/money';
 import { ApiError, t, ltr, currencyName } from '@ab/mobile-kit';
 import { fill } from '@/sales/sales';
+import { planText } from '@/subscribe';
 
 // Payment-link wording and checks (docs/30); pure, the API re-checks every amount.
 
@@ -39,6 +45,13 @@ export function checkAmount(text: string, ref: Reference): AmountCheck {
   return { ok: true, amount };
 }
 
+/**
+ * The lines under a new package's price: its plan and, when converted to SAR, the note saying
+ * so. An open package keeps its own price and currency, so it has none.
+ */
+export const priceNotes = (data: PaymentLinkQuoteView, fresh: boolean): string[] =>
+  fresh ? [planText(data.quote), ...(data.converted_from === null ? [] : [pl.convertedNote])] : [];
+
 /** The chat text she sends herself: the localized message with the platform link (never sent for her). */
 export function linkMessage(link: PaymentLinkView): string {
   return fill(pl.message, {
@@ -50,7 +63,9 @@ export function linkMessage(link: PaymentLinkView): string {
   });
 }
 
-const errors: Record<string, string | undefined> = pl.error;
+// The package's refusals (duplicate_open_package, renewal_overlaps_current…) are worded in
+// salesMoney.error; a link's own codes win.
+const errors: Record<string, string | undefined> = { ...t.salesMoney.error, ...pl.error };
 
 /** The API's `{ code }` in her words (currency_mismatch names the package's), else `fallback`. */
 export function linkErrorText(error: unknown, fallback: string = pl.error.generic): string {

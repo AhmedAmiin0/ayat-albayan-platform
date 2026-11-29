@@ -1,6 +1,15 @@
 import { ApiError, t, ltr } from '@ab/mobile-kit';
-import { paymentLink } from '@/sales-subscribe/testing/link-fixtures';
-import { agreedLine, checkAmount, linkErrorText, linkMessage, minLine, referenceLine } from './link-text';
+import { planText } from '@/subscribe';
+import { linkQuote, paymentLink } from '@/sales-subscribe/testing/link-fixtures';
+import {
+  agreedLine,
+  checkAmount,
+  linkErrorText,
+  linkMessage,
+  minLine,
+  priceNotes,
+  referenceLine,
+} from './link-text';
 
 const pl = t.paymentLinks;
 const CAP = { reference: 180, maxDiscountPct: 10 };
@@ -11,7 +20,10 @@ test('the agreed amount: positive, ≤ 2 decimals, Arabic digits too, not below 
   expect(checkAmount('161.99', CAP)).toEqual({ ok: false, error: pl.error.discount_too_large });
   expect(checkAmount('0', CAP)).toEqual({ ok: false, error: t.salesMoney.error.amount });
   expect(checkAmount('', CAP)).toEqual({ ok: false, error: t.salesMoney.error.amount });
-  expect(checkAmount('1', { reference: 180, maxDiscountPct: null })).toEqual({ ok: true, amount: 1 });
+  expect(checkAmount('1', { reference: 180, maxDiscountPct: null })).toEqual({
+    ok: true,
+    amount: 1,
+  });
 });
 
 test('the chat text: the student, the lessons, the amount and the platform link', () => {
@@ -31,11 +43,32 @@ test('reference, minimum and agreed lines carry the isolated amount', () => {
 });
 
 test('API codes in her words; currency_mismatch names the package currency; else the fallback', () => {
-  expect(linkErrorText(new ApiError(403, { code: 'discount_not_allowed' }))).toBe(pl.error.discount_not_allowed);
+  expect(linkErrorText(new ApiError(403, { code: 'discount_not_allowed' }))).toBe(
+    pl.error.discount_not_allowed,
+  );
   expect(linkErrorText(new ApiError(400, { code: 'not_a_renewal' }))).toBe(pl.error.not_a_renewal);
   expect(linkErrorText(new ApiError(400, { code: 'currency_mismatch', currency: 'USD' }))).toBe(
     pl.error.currency_mismatch.replace('{currency}', 'USD'),
   );
-  expect(linkErrorText(new ApiError(409, { code: 'link_not_open' }), pl.mobile.cancelFailed)).toBe(pl.error.link_not_open);
+  expect(linkErrorText(new ApiError(409, { code: 'link_not_open' }), pl.mobile.cancelFailed)).toBe(
+    pl.error.link_not_open,
+  );
   expect(linkErrorText(new Error('offline'), pl.mobile.cancelFailed)).toBe(pl.mobile.cancelFailed);
+});
+
+test('the refusals of the package behind the link (a duplicate, an overlap) say to pay the open package', () => {
+  const text = (code: string, status = 409) => linkErrorText(new ApiError(status, { code }));
+  expect(text('duplicate_open_package')).toBe(pl.error.duplicate_open_package);
+  expect(text('renewal_overlaps_current', 400)).toBe(pl.error.renewal_overlaps_current);
+  expect(text('teacher_not_found', 400)).toBe(t.salesMoney.error.teacher_not_found);
+  expect(text('client_request_reused')).toBe(t.salesMoney.error.client_request_reused);
+  expect(text('made_up_code')).toBe(pl.error.generic);
+  expect(text('currency_mismatch', 400)).toBe(pl.error.currency_mismatch);
+});
+
+test('priceNotes: a new package has its plan and the SAR note when converted; an open one none', () => {
+  const plan = planText(linkQuote().quote);
+  expect(priceNotes(linkQuote(), true)).toEqual([plan]);
+  expect(priceNotes(linkQuote({ converted_from: 'OMR' }), true)).toEqual([plan, pl.convertedNote]);
+  expect(priceNotes(linkQuote({ converted_from: 'OMR' }), false)).toEqual([]);
 });

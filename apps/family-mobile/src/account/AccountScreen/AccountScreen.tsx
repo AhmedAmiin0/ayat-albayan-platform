@@ -1,10 +1,17 @@
-import { AppText, PasswordSection, SignOutButton, t, type, useTheme } from '@ab/mobile-kit';
+import {
+  AppText,
+  PasswordSection,
+  SignOutButton,
+  t,
+  type,
+  useTheme,
+  versionLine,
+} from '@ab/mobile-kit';
 import { FamilyHeader, FamilyPage } from '@/nav';
 import { accountCard } from '@/account/account-card';
 import { AccountSettings } from '@/account/AccountSettings';
 import { LegalLinks } from '@/account/LegalLinks';
 import { ProfileCard } from '@/account/ProfileCard';
-import { versionLine } from './account-screen.helpers';
 import { useAccountScreen } from './use-account-screen';
 
 export function AccountScreen() {

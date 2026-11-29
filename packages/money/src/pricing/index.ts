@@ -10,3 +10,4 @@ export * from './price-list';
 export * from './renewal';
 export * from './renewal-pricing.schemas';
 export * from './phone-country';
+export * from './charge-currency';

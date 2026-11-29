@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { SalesMoneyScope, SalesTeacherAssign } from '@/modules/sales/sales-money';
+import { LinkCharge } from './link-charge';
 import { LinkPackages } from './link-packages';
 import { LinkViews } from './link-views';
 import { PaymentLinksRepo } from './payment-links.repo';
@@ -24,10 +25,11 @@ export class LinkSalesDeps {
   ) {}
 }
 
-/** LinkCreate's own: the release of earlier unused link packages and the sales scope of the teacher. */
+/** LinkCreate's own: the charge-currency quote, the release of earlier unused link packages and the sales scope of the teacher. */
 @Injectable()
 export class LinkCreateDeps {
   constructor(
+    readonly charge: LinkCharge,
     readonly packages: LinkPackages,
     readonly sales: LinkSalesDeps,
   ) {}

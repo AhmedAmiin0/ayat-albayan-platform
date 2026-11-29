@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { ObserveInteractiveMarker } from 'expo-observe';
-import { BiometricGate, RootFrame, useTheme } from '@ab/mobile-kit';
+import { BiometricGate, RootFrame, UpdateBar, useTheme } from '@ab/mobile-kit';
 import { ROOM_CHAT_SCREEN, ROOM_SCREEN } from '@/core/root/room-screen';
 import { StaffCalls } from '@/inbox';
 import type { StaffStackProps } from './StaffStack.types';
@@ -16,6 +16,7 @@ export function StaffStack({ gate, settled, fontsLoaded }: StaffStackProps) {
   const { signedIn, ready, interactive } = useStaffStack({ gate, settled });
   return (
     <RootFrame ready={ready} fontsLoaded={fontsLoaded}>
+      <UpdateBar />
       {interactive ? <ObserveInteractiveMarker /> : null}
       {/* Fingerprint sign-in is off by default; nothing changes until the user turns it on. */}
       <BiometricGate signedIn={signedIn}>

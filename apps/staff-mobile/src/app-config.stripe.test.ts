@@ -11,6 +11,7 @@ import appConfig from '../app.config';
 
 type Profile = {
   channel?: string;
+  autoIncrement?: boolean;
   environment?: string;
   distribution?: string;
   env?: Record<string, string>;
@@ -33,15 +34,21 @@ const configFor = (variant: string | undefined): ExpoConfig => {
   }
 };
 
-test.each(['development', 'preview', 'production'])('the %s profile never builds the test variant nor uses its channel', (name) => {
-  const profile = profiles[name];
-  expect(profile).toBeDefined();
-  expect(profile?.env?.APP_VARIANT).not.toBe('stripetest');
-  expect(profile?.channel).not.toBe('stripe-test');
-});
+test.each(['development', 'preview', 'production'])(
+  'the %s profile never builds the test variant nor uses its channel',
+  (name) => {
+    const profile = profiles[name];
+    expect(profile).toBeDefined();
+    expect(profile?.env?.APP_VARIANT).not.toBe('stripetest');
+    expect(profile?.channel).not.toBe('stripe-test');
+  },
+);
 
 test('the normal APK (preview) has the Stripe UI flag, its own channel and the normal app; development and production do not', () => {
-  expect(profiles.preview?.env).toEqual({ EXPO_PUBLIC_FEATURE_STRIPE: '1', ORG_GRADLE_PROJECT_reactNativeArchitectures: 'arm64-v8a' });
+  expect(profiles.preview?.env).toEqual({
+    EXPO_PUBLIC_FEATURE_STRIPE: '1',
+    ORG_GRADLE_PROJECT_reactNativeArchitectures: 'arm64-v8a',
+  });
   expect(profiles.preview?.channel).toBe('preview');
   expect(profiles.development?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBeUndefined();
   expect(profiles.production?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBeUndefined();
@@ -51,6 +58,7 @@ test('the stripe-test profile: the flag and its variant; an internal APK on its 
   expect(profiles['stripe-test']).toEqual({
     distribution: 'internal',
     channel: 'stripe-test',
+    autoIncrement: true,
     android: { buildType: 'apk' },
     environment: 'preview',
     env: {
@@ -65,6 +73,12 @@ test('the stripe-test profile: the flag and its variant; an internal APK on its 
     ([, p]) => p.env?.EXPO_PUBLIC_FEATURE_STRIPE !== undefined,
   );
   expect(flagged.map(([name]) => name)).toEqual(['preview', 'stripe-test']);
+});
+
+test('preview and stripe-test builds get their own Android versionCode', () => {
+  expect(profiles.preview?.autoIncrement).toBe(true);
+  expect(profiles['stripe-test']?.autoIncrement).toBe(true);
+  expect(eas.cli.appVersionSource).toBe('remote');
 });
 
 test('APP_VARIANT=stripetest: .stripetest ids, the test name, no share target; nothing else', () => {

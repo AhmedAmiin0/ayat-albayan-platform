@@ -101,6 +101,17 @@ export class PaymentLinksRepo {
     return { broughtBy: data.brought_by, priced: data.subscriptions.filter((s) => s.price > 0 && s.status !== 'cancelled').map((s) => s.id) };
   }
 
+  /** The form id the package was made with: a link made its package when it is the link's own. */
+  async packageRequestId(subscriptionId: string): Promise<string | null> {
+    const { data, error } = await this.db
+      .from('subscriptions')
+      .select('client_request_id')
+      .eq('id', subscriptionId)
+      .maybeSingle();
+    if (error) throw fail('package', error.message);
+    return data?.client_request_id ?? null;
+  }
+
   /** set_student_brought_by (migration 751): the attribution the first-package commission needs. */
   async attribute(input: {
     studentId: string;

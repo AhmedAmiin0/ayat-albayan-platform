@@ -30,12 +30,15 @@ export function stripeMocks() {
       markPaid: vi.fn(),
       student: vi.fn(),
       attribute: vi.fn(),
+      packageRequestId: vi.fn(),
     },
     events: { begin: vi.fn(), done: vi.fn() },
     limit: { check: vi.fn() },
     push: { notifyProfiles: vi.fn(), notifyAdmins: vi.fn(), notifySales: vi.fn() },
     teachers: { ensureActive: vi.fn(), assign: vi.fn(), options: vi.fn() },
     stripe: {
+      accounts: { retrieveCurrent: vi.fn() },
+      countrySpecs: { retrieve: vi.fn() },
       checkout: {
         sessions: { create: vi.fn(), retrieve: vi.fn(), expire: vi.fn(), list: vi.fn() },
       },
@@ -76,6 +79,8 @@ export function stripeDefaults(s: StripeMocks): void {
     s.teachers,
     s.stripe.checkout.sessions,
     s.stripe.refunds,
+    s.stripe.accounts,
+    s.stripe.countrySpecs,
   ])
     for (const fn of Object.values(group)) fn.mockReset();
   s.teachers.ensureActive.mockResolvedValue(undefined);
@@ -94,5 +99,7 @@ export function stripeDefaults(s: StripeMocks): void {
   s.links.setSession.mockResolvedValue(true);
   s.links.student.mockResolvedValue({ broughtBy: null, priced: [] });
   s.links.forStudent.mockResolvedValue([]);
+  // The link made its own package (the same form id), so a cancel releases it.
+  s.links.packageRequestId.mockResolvedValue(REQ);
   s.events.begin.mockResolvedValue(false);
 }
