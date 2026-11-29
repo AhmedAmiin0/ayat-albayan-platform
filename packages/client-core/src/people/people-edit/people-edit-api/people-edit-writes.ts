@@ -1,10 +1,10 @@
-import type { ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import { peopleEditCalls } from './people-edit-api';
 import type { PeopleEditWrites } from './people-edit-writes.types';
 
 /** One set of people writes for web and phone, so their mutations never drift. */
-export function peopleEditWrites(client: ApiClient): PeopleEditWrites {
-  const people = peopleEditCalls(client);
+export function peopleEditWrites(call: Call): PeopleEditWrites {
+  const people = peopleEditCalls(call);
   return {
     saveStudent: ({ id, patch }) => people.editStudent(id, patch),
     saveFamily: ({ id, patch }) => people.editGuardian(id, patch),

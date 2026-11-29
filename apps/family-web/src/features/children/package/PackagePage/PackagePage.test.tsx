@@ -4,19 +4,23 @@ import { t } from '@ab/web-kit';
 import { portalApi, home, kid } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { PackagePage } from './PackagePage';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
-const reads = () => apiFetch.mock.calls.map(([path]) => String(path));
+const reads = () => mockApi.reads().map((r) => r.path);
 
 beforeEach(() => {
-  apiFetch.mockReset();
-  apiFetch.mockImplementation(portalApi());
+  mockApi.reset('read');
+  mockApi.onRead(byPath(portalApi()));
 });
 
 describe('«الباقة» on its own page', () => {
-  it('a guardian: the child\'s package, the amount due, back to the child\'s page', async () => {
+  it("a guardian: the child's package, the amount due, back to the child's page", async () => {
     renderAt(<PackagePage home={home()} studentId="s2" />, '/package/s2');
     const title = `${t.portal.packageTab} · يوسف`;
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
@@ -25,13 +29,14 @@ describe('«الباقة» on its own page', () => {
     expect(reads()).toContain('/portal/students/s2/package');
   });
 
-  it('a child\'s own login: no «الباقة» heading and the package is never read', async () => {
+  it("a child's own login: no «الباقة» heading and the package is never read", async () => {
     const own = kid();
     renderAt(<PackagePage home={home({ kind: 'student', students: [own] })} studentId="s1" />);
     expect(await screen.findByRole('heading', { level: 1, name: own.name })).toBeTruthy();
     expect(screen.getByText(t.portal.packageEmpty)).toBeTruthy();
-    expect(screen.getByRole('link', { name: t.portal.app.tabs.home }).getAttribute('href'))
-      .toBe('/portal');
+    expect(screen.getByRole('link', { name: t.portal.app.tabs.home }).getAttribute('href')).toBe(
+      '/portal',
+    );
     expect(reads().some((path) => path.endsWith('/package'))).toBe(false);
   });
 

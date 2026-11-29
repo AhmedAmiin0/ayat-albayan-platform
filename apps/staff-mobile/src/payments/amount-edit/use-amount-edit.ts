@@ -1,9 +1,9 @@
 import { paymentCalls, salesPaymentCalls } from '@ab/client-core';
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const payments = paymentCalls({ apiFetch, apiSend });
-const salesPayments = salesPaymentCalls({ apiFetch, apiSend });
+const payments = paymentCalls(call);
+const salesPayments = salesPaymentCalls(call);
 
 /** The amount edit the sheet runs: the new amount in, nothing back (the lists refetch). */
 export type AmountEditMutation = ReturnType<typeof useAmountEdit>;
@@ -26,7 +26,12 @@ export function useAdminAmountEdit(payment: { id: string; student: { id: string 
     async (amount) => {
       await payments.update(payment.id, { amount });
     },
-    [pathKey('/payments'), pathKey('/subscriptions'), pathKey('/receivables'), ['students', payment.student.id]],
+    [
+      pathKey('/payments'),
+      pathKey('/subscriptions'),
+      pathKey('/receivables'),
+      ['students', payment.student.id],
+    ],
   );
 }
 
@@ -37,6 +42,11 @@ export function useAdminAmountEdit(payment: { id: string; student: { id: string 
 export function useSalesAmountEdit(paymentId: string) {
   return useAmountEdit(
     (amount) => salesPayments.editAmount({ paymentId, amount }),
-    [pathKey('/sales/me'), pathKey('/sales/money'), pathKey('/sales/students'), pathKey('/sales/subscriptions')],
+    [
+      pathKey('/sales/me'),
+      pathKey('/sales/money'),
+      pathKey('/sales/students'),
+      pathKey('/sales/subscriptions'),
+    ],
   );
 }

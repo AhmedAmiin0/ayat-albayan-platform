@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { salesCourseCalls } from './sales-course-api';
 
 const STUDENT = 'c0000000-0000-4000-8000-000000000001';
@@ -27,17 +27,18 @@ const CHANGE = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('the assistant course calls (R-ASST-01)', () => {
   it('reads the wizard view by the student id', async () => {
-    const { client, apiFetch } = clientAnswering(VIEW);
+    const { client, request } = clientAnswering(VIEW);
     await expect(salesCourseCalls(client).view(STUDENT)).resolves.toEqual(VIEW);
-    expect(apiFetch).toHaveBeenCalledWith(`/sales/booking/course?studentId=${STUDENT}`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/sales/booking/course?studentId=${STUDENT}` }),
+    );
   });
 
   it('throws bad_response for a view with a block reason it does not know', async () => {
@@ -51,14 +52,20 @@ describe('the assistant course calls (R-ASST-01)', () => {
 
   it('POSTs her change check to her own route', async () => {
     const check = { conflicts: [], remaining: 6, endsOn: '2027-01-30' };
-    const { client, apiSend } = clientAnswering(check);
+    const { client, request } = clientAnswering(check);
     await expect(salesCourseCalls(client).check(CHANGE)).resolves.toEqual(check);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/booking/course/change/check', CHANGE);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'POST',
+        path: '/sales/booking/course/change/check',
+        body: CHANGE,
+      }),
+    );
   });
 
   it('PUTs the draft and answers whether it was kept or booked', async () => {
     const saved = { state: 'draft', saved_at: '2026-11-27T10:00:00Z' };
-    const { client, apiSend } = clientAnswering(saved);
+    const { client, request } = clientAnswering(saved);
     const body = {
       studentIds: [STUDENT],
       kind: 'package' as const,
@@ -72,14 +79,22 @@ describe('the assistant course calls (R-ASST-01)', () => {
       startsAt: '2026-12-01T14:00:00Z',
     };
     await expect(salesCourseCalls(client).draft(body)).resolves.toEqual(saved);
-    expect(apiSend).toHaveBeenCalledWith('PUT', '/sales/booking/course/draft', expect.anything());
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PUT',
+        path: '/sales/booking/course/draft',
+        body: expect.anything(),
+      }),
+    );
   });
 
   it('POSTs the change with its retry key', async () => {
     const result = { subscriptionId: SUB, ruleIds: [SUB], endsOn: null };
-    const { client, apiSend } = clientAnswering(result);
+    const { client, request } = clientAnswering(result);
     const body = { ...CHANGE, clientRequestId: SUB };
     await expect(salesCourseCalls(client).change(body)).resolves.toEqual(result);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/booking/course/change', body);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/sales/booking/course/change', body }),
+    );
   });
 });

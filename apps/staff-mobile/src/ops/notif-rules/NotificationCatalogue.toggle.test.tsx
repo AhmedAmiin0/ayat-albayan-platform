@@ -6,24 +6,29 @@ import { renderWithQuery } from '@/test/query';
 import { NotificationCatalogue } from '@/ops/settings/NotificationCatalogue';
 import { answer, catalogueV2, MANAGER, openAudience, savedRow } from './testing/rules-fixtures';
 import type { HttpApi } from '@ab/mobile-kit/testing';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const c = t.notificationCatalogue;
 const r = t.mobileNotificationRules;
-const switchOf = (key: keyof typeof c.entries) => screen.findByRole('switch', { name: r.switchLabel.replace('{name}', c.entries[key].name) });
-const catalogueReads = () => mockApiFetch.mock.calls.filter(([p]) => p === '/admin/notifications').length;
+const switchOf = (key: keyof typeof c.entries) =>
+  screen.findByRole('switch', { name: r.switchLabel.replace('{name}', c.entries[key].name) });
+const catalogueReads = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([p]) => p === '/admin/notifications').length;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(answer(catalogueV2, MANAGER));
-  mockApiSend.mockImplementation(savedRow);
+  mockApi.clear();
+  mockApi.onRead(byPath(answer(catalogueV2, MANAGER)));
+  mockApi.onWrite(bySend(savedRow));
 });
 
 test('switching off a plain row saves at once, refetches the catalogue and announces it once', async () => {
@@ -34,7 +39,11 @@ test('switching off a plain row saves at once, refetches the catalogue and annou
   expect(sw.props.accessibilityState).toMatchObject({ checked: true });
   const before = catalogueReads();
   await fireEvent(sw, 'valueChange', false);
-  expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/teacher_lesson_reminder', { enabled: false });
+  expect(mockApi.writes()).toContainEqual({
+    method: 'PATCH',
+    path: '/admin/notifications/teacher_lesson_reminder',
+    body: { enabled: false },
+  });
   const saved = r.savedOff.replace('{name}', c.entries.teacher_lesson_reminder.name);
   expect(await screen.findByText(saved)).toBeTruthy();
   expect(announce).toHaveBeenCalledTimes(1);
@@ -48,14 +57,20 @@ test('switching on a family row first says whom it reaches; «إلغاء» sends
   await renderWithQuery(<NotificationCatalogue />);
   await fireEvent(await switchOf('lesson_reminder_24h'), 'valueChange', true);
   const name = c.entries.lesson_reminder_24h.name;
-  const question = r.familyConfirm.replace('{name}', name).replace('{reach}', counted(r.reach.guardian, 214));
+  const question = r.familyConfirm
+    .replace('{name}', name)
+    .replace('{reach}', counted(r.reach.guardian, 214));
   expect(screen.getByText(question)).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
   await fireEvent.press(screen.getByRole('button', { name: r.cancel }));
   expect(screen.queryByText(question)).toBeNull();
   await fireEvent(await switchOf('lesson_reminder_24h'), 'valueChange', true);
   await fireEvent.press(screen.getByRole('button', { name: r.turnOn }));
-  expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/lesson_reminder_24h', { enabled: true });
+  expect(mockApi.writes()).toContainEqual({
+    method: 'PATCH',
+    path: '/admin/notifications/lesson_reminder_24h',
+    body: { enabled: true },
+  });
   expect(await screen.findByText(r.savedOn.replace('{name}', name))).toBeTruthy();
 });
 
@@ -63,11 +78,15 @@ test('a lead row names the leads it reaches, in the counted form', async () => {
   await renderWithQuery(<NotificationCatalogue />);
   await openAudience(c.audience.lead);
   await fireEvent(await switchOf('follow_up_slots'), 'valueChange', false);
-  expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/follow_up_slots', { enabled: false });
-  mockApiSend.mockClear();
+  expect(mockApi.writes()).toContainEqual({
+    method: 'PATCH',
+    path: '/admin/notifications/follow_up_slots',
+    body: { enabled: false },
+  });
+  mockApi.clear('write');
   await fireEvent(await switchOf('follow_up_slots'), 'valueChange', true);
   expect(screen.getByText(new RegExp(counted(r.reach.lead, 37).replace('.', '\\.')))).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('a locked row says «لا يمكن إيقافه»; manual rows have no switch; timing stays text', async () => {
@@ -84,17 +103,19 @@ test('a locked row says «لا يمكن إيقافه»; manual rows have no swit
 
 test('a refused save (422 locked) is said under its row and the switch stays where it was', async () => {
   const { ApiError } = jest.requireActual<typeof HttpApi>('@ab/mobile-kit/lib/http/api');
-  mockApiSend.mockRejectedValue(new ApiError(422, { message: 'locked' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(422, { message: 'locked' })));
   await renderWithQuery(<NotificationCatalogue />);
   await openAudience(c.audience.teacher);
   await fireEvent(await switchOf('teacher_lesson_reminder'), 'valueChange', false);
   expect(await screen.findByText(r.errors.locked)).toBeTruthy();
-  expect((await switchOf('teacher_lesson_reminder')).props.accessibilityState).toMatchObject({ checked: true });
+  expect((await switchOf('teacher_lesson_reminder')).props.accessibilityState).toMatchObject({
+    checked: true,
+  });
 });
 
 test('403 says the permission is missing', async () => {
   const { ApiError } = jest.requireActual<typeof HttpApi>('@ab/mobile-kit/lib/http/api');
-  mockApiSend.mockRejectedValue(new ApiError(403, { message: 'forbidden' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(403, { message: 'forbidden' })));
   await renderWithQuery(<NotificationCatalogue />);
   await openAudience(c.audience.teacher);
   await fireEvent(await switchOf('teacher_lesson_reminder'), 'valueChange', false);

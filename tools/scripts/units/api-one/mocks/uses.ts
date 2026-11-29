@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { narrow } from '../ast.ts';
+import { callsListUse } from './calls-list.ts';
 import { handlerText } from './handler.ts';
 import type { MockKind, Use } from './mocks.types.ts';
 
@@ -131,6 +132,8 @@ function expectUse(id: ts.Identifier, kind: MockKind): Use | undefined {
 export function useEdit(id: ts.Identifier, kind: MockKind): Use {
   const shown = id.parent.parent.getText().slice(0, 60).replace(/\s+/g, ' ');
   return (
-    setterUse(id, kind) ?? expectUse(id, kind) ?? { ok: false, refused: `${id.text}: ${shown}` }
+    setterUse(id, kind) ??
+    expectUse(id, kind) ??
+    callsListUse(id, kind, MOCK) ?? { ok: false, refused: `${id.text}: ${shown}` }
   );
 }

@@ -1,11 +1,11 @@
 import { teacherEarningCalls } from '@ab/client-core';
 import { teacherReceiptUploadSchema } from '@ab/money';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 
-const calls = teacherEarningCalls({ apiFetch, apiSend });
+const calls = teacherEarningCalls(call);
 
 /**
  * POST /teacher-earnings/:teacherId/receipt-upload-url, then the signed upload into the private

@@ -5,17 +5,29 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { t } from '@ab/web-kit';
 import { StudentProfilePage } from '@/features/people/students/profile/StudentProfilePage/StudentProfilePage';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
 const perms = vi.hoisted(() => ({ list: ['courses.pause'] }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+}));
 vi.mock('@/features/people/auth', async (orig) => ({
   ...(await orig<object>()),
   usePermissions: () => ({ permissions: perms.list, can: (p: string) => perms.list.includes(p) }),
 }));
-vi.mock('@/features/finance/subscriptions/balance/BalanceCard/BalanceCard', () => ({ BalanceCard: () => null }));
-vi.mock('@/features/people/students/profile/StudentProfileForm/StudentProfileForm', () => ({ StudentProfileForm: () => null }));
+vi.mock('@/features/finance/subscriptions/balance/BalanceCard/BalanceCard', () => ({
+  BalanceCard: () => null,
+}));
+vi.mock('@/features/people/students/profile/StudentProfileForm/StudentProfileForm', () => ({
+  StudentProfileForm: () => null,
+}));
 vi.mock('@/features/people/students/duplicates/SiblingMerge', () => ({ SiblingMerge: () => null }));
 
 const STUDENT = studentProfileFixture({
@@ -24,7 +36,16 @@ const STUDENT = studentProfileFixture({
   teacher: null,
 });
 const today = riyadhToday();
-const OPEN = { id: 'p1', from_date: today, until_date: null, reason: null, created_at: '', created_by_name: null, resumed_at: null, extended_days: null };
+const OPEN = {
+  id: 'p1',
+  from_date: today,
+  until_date: null,
+  reason: null,
+  created_at: '',
+  created_by_name: null,
+  resumed_at: null,
+  extended_days: null,
+};
 
 function renderPage(open: typeof OPEN | null) {
   routeFetch(apiFetch, [

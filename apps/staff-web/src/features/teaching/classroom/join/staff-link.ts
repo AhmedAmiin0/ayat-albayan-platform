@@ -1,9 +1,9 @@
 import type { UserRole } from '@ab/catalog';
 import { lessonJoinCalls, meetingCalls } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
-const meetings = meetingCalls({ apiFetch, apiSend });
-const joins = lessonJoinCalls({ apiFetch, apiSend });
+const meetings = meetingCalls(call);
+const joins = lessonJoinCalls(call);
 
 const STAFF: ReadonlySet<UserRole> = new Set<UserRole>(['admin', 'teacher', 'assistant', 'sales']);
 

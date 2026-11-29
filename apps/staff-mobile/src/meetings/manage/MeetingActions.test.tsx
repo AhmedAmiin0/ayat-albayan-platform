@@ -4,15 +4,18 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { CreateMeeting } from '@/meetings/create/CreateMeeting';
 import { MeetingActions } from './MeetingActions';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 let mockSegments: string[] = ['(tabs)'];
 jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useSegments: () => mockSegments }));
 const mockApiSend = jest.fn();
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((...args: unknown[]) => mockApiFetch(...args)));
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const meeting = {

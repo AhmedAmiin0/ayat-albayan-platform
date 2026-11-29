@@ -6,7 +6,7 @@ type Calls = ReturnType<typeof fakeDb>['calls'];
 const argsAll = (calls: Calls, method: string) =>
   calls.filter((c) => c.method === method).map((c) => c.args);
 
-const SELECT = '*, student:students(id, code, name)';
+const SELECT = '*, student:students(id, code, name), subscription:subscriptions(price_source)';
 const NOW = '2026-11-23T10:00:00.000Z';
 const boom = { message: 'boom' };
 

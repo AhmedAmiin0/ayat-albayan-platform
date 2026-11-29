@@ -5,13 +5,12 @@ import { renderWithQuery } from '@/test/query';
 import { historyOf, trialRow } from '@/trial-date/testing/fixtures';
 import { TrialDateScreen } from './TrialDateScreen';
 import { fakeTrialApi, fakeTrialSend, walkToReview } from '@/trial-date/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() },
@@ -22,11 +21,12 @@ const clash = { kind: 'teacher_busy', startsAt: SUN_17, endsAt: SUN_17 };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(fakeTrialApi(historyOf([trialRow()])).fetch);
+  mockApi.clear();
+  mockApi.onRead(byPath(fakeTrialApi(historyOf([trialRow()])).fetch));
 });
 
 test('the check finds a clash: the booking’s conflict notice, no «احجز», «اختر موعدًا آخر» back to the slots', async () => {
-  mockApiSend.mockImplementation(fakeTrialSend({}, [clash]));
+  mockApi.onWrite(bySend(fakeTrialSend({}, [clash])));
   await renderWithQuery(<TrialDateScreen />);
   await walkToReview();
   expect(await screen.findByText(t.booking.conflictTitle)).toBeTruthy();
@@ -36,8 +36,10 @@ test('the check finds a clash: the booking’s conflict notice, no «احجز»,
 });
 
 test('409 conflict on the booking itself: the same notice', async () => {
-  mockApiSend.mockImplementation((_m: string, path: string) =>
-    path.endsWith('/check') ? Promise.resolve({ conflicts: [] }) : Promise.reject(new ApiError(409, { code: 'conflict', conflicts: [clash] })),
+  mockApi.onWrite(({ method: _m, path }) =>
+    path.endsWith('/check')
+      ? Promise.resolve({ conflicts: [] })
+      : Promise.reject(new ApiError(409, { code: 'conflict', conflicts: [clash] })),
   );
   await renderWithQuery(<TrialDateScreen />);
   await walkToReview();
@@ -45,12 +47,17 @@ test('409 conflict on the booking itself: the same notice', async () => {
   expect(await screen.findByText(t.booking.conflictTitle)).toBeTruthy();
 });
 
-test.each(['trial_date_subscribed', 'trial_date_invalid'] as const)('409/400 %s: its own line', async (code) => {
-  mockApiSend.mockImplementation((_m: string, path: string) =>
-    path.endsWith('/check') ? Promise.resolve({ conflicts: [] }) : Promise.reject(new ApiError(409, { code })),
-  );
-  await renderWithQuery(<TrialDateScreen />);
-  await walkToReview();
-  await fireEvent.press(await screen.findByRole('button', { name: t.trialDate.submit }));
-  expect(await screen.findByText(t.booking.error[code])).toBeTruthy();
-});
+test.each(['trial_date_subscribed', 'trial_date_invalid'] as const)(
+  '409/400 %s: its own line',
+  async (code) => {
+    mockApi.onWrite(({ method: _m, path }) =>
+      path.endsWith('/check')
+        ? Promise.resolve({ conflicts: [] })
+        : Promise.reject(new ApiError(409, { code })),
+    );
+    await renderWithQuery(<TrialDateScreen />);
+    await walkToReview();
+    await fireEvent.press(await screen.findByRole('button', { name: t.trialDate.submit }));
+    expect(await screen.findByText(t.booking.error[code])).toBeTruthy();
+  },
+);

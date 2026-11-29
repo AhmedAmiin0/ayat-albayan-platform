@@ -5,10 +5,17 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { ApiError, t } from '@ab/web-kit';
 import { ChangeTeacherDialog } from './ChangeTeacherDialog';
 import { NEW_T, NOW, OLD_T, routeCourse, routeSend, SUB, SUN } from './course-actions-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const words = t.courseActions;
 

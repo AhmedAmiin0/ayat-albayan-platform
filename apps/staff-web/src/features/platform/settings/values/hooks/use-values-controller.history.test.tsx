@@ -6,9 +6,15 @@ import { ApiError } from '@ab/web-kit';
 import { answerPatch, seedEntries } from '@/test/entries-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
 import { useValuesController } from './use-values-controller';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -58,7 +64,9 @@ describe('useValuesController — failed saves and the previous value', () => {
     apiSend.mockImplementation(answerPatch);
     act(() => result.current.api.save('fx_fresh_hours'));
     await waitFor(() => expect(result.current.api.savedAt('fx_fresh_hours')).toBeTypeOf('number'));
-    expect(result.current.api.previous('fx_fresh_hours')).toEqual({ value: SETTINGS.fx_fresh_hours });
+    expect(result.current.api.previous('fx_fresh_hours')).toEqual({
+      value: SETTINGS.fx_fresh_hours,
+    });
   });
 
   it('a key the API answers 422 invalid is a failed save: the edit stays, nothing is noted', async () => {
@@ -75,7 +83,11 @@ describe('useValuesController — failed saves and the previous value', () => {
   it('lengthening a retention period saves without the typed confirmation', async () => {
     apiSend.mockImplementation(answerPatch);
     const { result } = setup();
-    act(() => result.current.api.apply('activity_retention_days', { activityRetentionDays: String(SETTINGS.activity_retention_days + 10) }));
+    act(() =>
+      result.current.api.apply('activity_retention_days', {
+        activityRetentionDays: String(SETTINGS.activity_retention_days + 10),
+      }),
+    );
     expect(result.current.pending).toBeNull();
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
   });

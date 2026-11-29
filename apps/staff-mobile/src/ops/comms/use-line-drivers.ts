@@ -1,10 +1,10 @@
 import { integrationRoutes, type IntegrationValuesInput } from '@ab/catalog';
 import { integrationCalls } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { STRIPE_FEATURE_KEY } from '@/core/lib/stripe-flag';
 
-const calls = integrationCalls({ apiFetch, apiSend });
+const calls = integrationCalls(call);
 const LIST_KEY = pathKey(integrationRoutes.list.path);
 
 /**

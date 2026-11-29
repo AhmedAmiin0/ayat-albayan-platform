@@ -5,11 +5,14 @@ import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvid
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { PHONE, thread } from '@/inbox/shared/thread-fixtures';
 import { PATH, photo, SIGNED, signed } from './photo-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const caption = 'صورة الواجب';

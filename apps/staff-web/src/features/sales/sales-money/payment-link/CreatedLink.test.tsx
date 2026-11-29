@@ -1,14 +1,22 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { clearAllDrafts, getDraft, setDraft } from '@/features/messaging/inbox/composer/lib/draft-store';
+import {
+  clearAllDrafts,
+  getDraft,
+  setDraft,
+} from '@/features/messaging/inbox/composer/lib/draft-store';
 import { PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { CreatedLink } from './CreatedLink';
 import { CREATED } from './link.fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const P = t.paymentLinks;
 const MESSAGE = P.message
@@ -29,7 +37,7 @@ async function created({ canSend = true } = {}) {
 
 describe('«رابط دفع»: the link made', () => {
   afterEach(() => {
-    apiSend.mockReset();
+    mockApi.reset('write');
     clearAllDrafts();
   });
 
@@ -39,10 +47,15 @@ describe('«رابط دفع»: the link made', () => {
     fireEvent.click(await screen.findByRole('button', { name: P.sendInChat }));
     expect(getDraft(PHONE).text).toBe(`مرحبًا\n${MESSAGE}`);
     expect(onClose).toHaveBeenCalled();
-    expect(apiSend.mock.calls.filter(([, path]) => String(path).startsWith('/threads'))).toHaveLength(0);
+    expect(
+      mockApi
+        .writes()
+        .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+        .filter(([, path]) => path.startsWith('/threads')),
+    ).toHaveLength(0);
   });
 
-  it('filling the box keeps an unconfirmed send\'s pinned id (docs/44 BUG7 H2)', async () => {
+  it("filling the box keeps an unconfirmed send's pinned id (docs/44 BUG7 H2)", async () => {
     const failed = { text: 'وصلت', id: 'req-1', code: 'send_unconfirmed' };
     setDraft(PHONE, { text: '', failed });
     await created();
@@ -53,7 +66,9 @@ describe('«رابط دفع»: the link made', () => {
   it('only where no text can go (useMaySend false): the closed note, only «نسخ» works', async () => {
     await created({ canSend: false });
     expect(await screen.findByText(t.inbox.sessionClosed)).toBeTruthy();
-    expect((screen.getByRole<HTMLButtonElement>('button', { name: P.sendInChat })).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: P.sendInChat }).disabled).toBe(
+      true,
+    );
     expect(getDraft(PHONE).text).toBe('');
   });
 

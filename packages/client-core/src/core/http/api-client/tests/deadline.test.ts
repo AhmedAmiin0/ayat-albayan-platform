@@ -26,7 +26,11 @@ const sentSignal = (): AbortSignal | null | undefined => fetchMock.mock.calls.at
 test('apiSend with no answer rejects as no answer at 30 s and aborts its fetch', async () => {
   fetchMock.mockImplementation(never);
   const onStall = vi.fn();
-  const send = client(onStall).apiSend('POST', '/threads/x/text', { text: 'hi' });
+  const send = client(onStall).request({
+    method: 'POST',
+    path: '/threads/x/text',
+    body: { text: 'hi' },
+  });
   const settled = expect(send).rejects.toEqual(new TypeError('Network request failed'));
   await vi.advanceTimersByTimeAsync(SEND_TIMEOUT_MS - 1);
   expect(onStall).not.toHaveBeenCalled();
@@ -39,16 +43,20 @@ test('apiSend with no answer rejects as no answer at 30 s and aborts its fetch',
 test('an Outbox-waiting write (a join link) keeps waiting past 30 s', async () => {
   fetchMock.mockImplementation(never);
   const onDone = vi.fn();
-  void client().apiSend('POST', '/lessons/l1/join-link').then(onDone, onDone);
+  void client().request({ method: 'POST', path: '/lessons/l1/join-link' }).then(onDone, onDone);
   await vi.advanceTimersByTimeAsync(SEND_TIMEOUT_MS * 2);
   expect(onDone).not.toHaveBeenCalled();
 });
 
 test('an answer in time resolves; a 4xx is the API refusal, not «no answer»', async () => {
   fetchMock.mockResolvedValueOnce(new Response('{"id":"m1"}', { status: 201 }));
-  await expect(client().apiSend('POST', '/x', {})).resolves.toEqual({ id: 'm1' });
+  await expect(client().request({ method: 'POST', path: '/x', body: {} })).resolves.toEqual({
+    id: 'm1',
+  });
   fetchMock.mockResolvedValueOnce(new Response('{"code":"session_closed"}', { status: 409 }));
-  const refused = await client().apiSend('POST', '/x', {}).catch((e: unknown) => e);
+  const refused = await client()
+    .request({ method: 'POST', path: '/x', body: {} })
+    .catch((e: unknown) => e);
   expect(refused).toBeInstanceOf(ApiError);
   expect(isNoAnswer(refused)).toBe(false);
 });

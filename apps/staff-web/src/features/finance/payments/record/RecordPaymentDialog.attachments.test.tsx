@@ -4,27 +4,28 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAYMENT, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { t } from '@ab/web-kit';
 import { RecordPaymentDialog } from './RecordPaymentDialog';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const uploadToSignedUrl = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { storage: { from: () => ({ uploadToSignedUrl }) } },
 }));
 
 const posts = () =>
-  apiSend.mock.calls
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
     .filter(([, path]) => path === '/payments')
     .map((c) => c[2] as Record<string, unknown>);
 const img = (name: string) => new File([new Uint8Array(16)], name, { type: 'image/jpeg' });
 
 function open() {
-  apiFetch.mockResolvedValue({});
+  mockApi.onRead(() => ({}));
   render(
     <QueryClientProvider client={new QueryClient()}>
       <RecordPaymentDialog subscription={WEEKLY} onClose={vi.fn()} onSaved={vi.fn()} />
@@ -43,8 +44,8 @@ function open() {
 
 describe('RecordPaymentDialog «المرفقات» (bank only)', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
     uploadToSignedUrl.mockReset();
     uploadToSignedUrl.mockResolvedValue({ data: {}, error: null });
   });
@@ -59,7 +60,7 @@ describe('RecordPaymentDialog «المرفقات» (bank only)', () => {
     method('bank');
     expect(dialog.queryByText('a.jpg')).toBeNull();
     method('cash');
-    apiSend.mockResolvedValue(PAYMENT);
+    mockApi.onWrite(() => PAYMENT);
     save();
     await vi.waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]).toMatchObject({ method: 'cash', receiptPath: null });
@@ -69,7 +70,7 @@ describe('RecordPaymentDialog «المرفقات» (bank only)', () => {
 
   it('two attachments: each uploaded through the admin signed URL, both paths posted beside the receipt', async () => {
     let n = 0;
-    apiSend.mockImplementation(async (_m: string, path: string) =>
+    mockApi.onWrite(async ({ method: _m, path }) =>
       path === '/payments/receipt-upload-url'
         ? { bucket: 'receipts', path: `sub-1/${(n += 1)}.jpg`, token: 'tok', signed_url: 'x' }
         : PAYMENT,
@@ -85,10 +86,14 @@ describe('RecordPaymentDialog «المرفقات» (bank only)', () => {
       receiptPath: null,
       attachments: ['sub-1/1.jpg', 'sub-1/2.jpg'],
     });
-    expect(apiSend).toHaveBeenCalledWith('POST', '/payments/receipt-upload-url', {
-      subscriptionId: 'sub-1',
-      mime: 'image/jpeg',
-      size: 16,
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/payments/receipt-upload-url',
+      body: {
+        subscriptionId: 'sub-1',
+        mime: 'image/jpeg',
+        size: 16,
+      },
     });
   });
 

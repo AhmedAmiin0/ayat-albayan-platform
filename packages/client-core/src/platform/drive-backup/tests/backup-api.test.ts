@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '../../../core/http';
+import { callWith } from '../../../core/http';
 import { backupCalls } from '../backup-api';
 
 const view = {
@@ -15,16 +15,18 @@ const view = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend: vi.fn() };
-  return { client, apiFetch };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('drive backup calls', () => {
   it('reads the status line on the path of today', async () => {
-    const { client, apiFetch } = clientAnswering({ data: view });
+    const { client, request } = clientAnswering({ data: view });
     await expect(backupCalls(client).status()).resolves.toEqual({ data: view });
-    expect(apiFetch).toHaveBeenCalledWith('/settings/integrations/storage-backup');
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/settings/integrations/storage-backup' }),
+    );
   });
 
   it('refuses an answer outside the shared view', async () => {

@@ -6,6 +6,7 @@ import { threadKey } from '@/inbox/thread/hooks/thread-cache';
 import { useThread } from '@/inbox/thread/hooks/use-thread';
 import { markOwnSend } from './own-send';
 import { useThreadLog } from './use-thread-log';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // docs/37 NEW 3: `?msg=` opens the chat at a search hit: a loaded one scrolls, any other opens
 // the window around it with one request; decided once per msg; a send leaves it
@@ -20,10 +21,10 @@ jest.mock('expo-router', () => ({
 jest.mock('@/inbox/thread/hooks/chat-actions', () => ({
   useChatActions: () => ({ say: jest.fn() }),
 }));
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...mockArgs: unknown[]) => mockApiFetch(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const SHOWN = 'a1111111-1111-4111-8111-111111111111';
@@ -46,11 +47,16 @@ async function render() {
   return { ...hook, client };
 }
 
-const aroundCalls = () => mockApiFetch.mock.calls.filter(([p]) => String(p).includes('?around='));
+const aroundCalls = () =>
+  mockApi
+    .reads()
+    .map((r) => [r.path, { signal: r.signal }] as const)
+    .filter(([p]) => p.includes('?around='));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(answer);
+  mockApi.clear();
+  mockApi.onRead(byPath(answer));
 });
 
 test('a hit already loaded scrolls on the live chat: no window, no extra request', async () => {
@@ -118,7 +124,7 @@ test('a send from this device leaves the window', async () => {
 
 test('while the window loads the live chat stays on screen (no empty flash), not yet ready', async () => {
   mockParams.mockReturnValue({ msg: OLD });
-  mockApiFetch.mockImplementation((path: string) =>
+  mockApi.onRead(({ path }) =>
     path.includes('?around=') ? new Promise(() => undefined) : answer(path),
   );
   const { result } = await render();
@@ -133,7 +139,7 @@ test('from one window to the next: the old window stays, anchored, until the nex
   mockParams.mockReturnValue({ msg: OLD });
   const { result, rerender } = await render();
   await waitFor(() => expect(result.current.target).toEqual({ id: OLD, ready: true }));
-  mockApiFetch.mockImplementation((path: string) =>
+  mockApi.onRead(({ path }) =>
     path.includes(OTHER) ? new Promise(() => undefined) : answer(path),
   );
   mockParams.mockReturnValue({ msg: OTHER });

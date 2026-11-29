@@ -1,9 +1,23 @@
 import { defineRoute, routePath } from '@ab/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiFetch, apiSend, publicCall } from '@ab/web-kit/lib/http/api/api';
+import { ApiError, call, publicCall } from '@ab/web-kit/lib/http/api/api';
 import { z } from 'zod';
 
 const routes = {
+  createStudent: defineRoute({
+    method: 'POST',
+    path: '/students',
+    body: z.object({ name: z.string() }),
+    response: z.unknown(),
+  }),
+  students: defineRoute({ method: 'GET', path: '/students', response: z.unknown() }),
+  settings: defineRoute({ method: 'GET', path: '/settings', response: z.unknown() }),
+  removeStudent: defineRoute({
+    method: 'DELETE',
+    path: '/students/:id',
+    params: z.object({ id: z.string() }),
+    response: 'empty',
+  }),
   publicX: defineRoute({ method: 'PUT', path: '/public/x', response: z.unknown() }),
 };
 
@@ -27,10 +41,12 @@ function lastCall(): [string, RequestInit] {
   return [String(call[0]), call[1] ?? {}];
 }
 
-describe('apiSend / apiFetch', () => {
+describe('the kit call', () => {
   it('POSTs JSON with the bearer token and parses the reply', async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ id: 's1' }), { status: 201 }));
-    await expect(apiSend('POST', '/students', { name: 'سهيلة' })).resolves.toEqual({ id: 's1' });
+    await expect(call({ route: routes.createStudent, body: { name: 'سهيلة' } })).resolves.toEqual({
+      id: 's1',
+    });
     const [url, init] = lastCall();
     const headers = new Headers(init.headers);
     expect(url).toBe('http://api.test/students');
@@ -43,7 +59,7 @@ describe('apiSend / apiFetch', () => {
 
   it('tags every request, GETs and caller headers included (docs/26 §2f)', async () => {
     fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
-    await apiFetch('/settings', { headers: { Accept: 'application/json' } });
+    await call({ path: routePath(routes.settings), headers: { Accept: 'application/json' } });
     const headers = new Headers(lastCall()[1].headers);
     expect(headers.get('X-AB-Client')).toBe('web/dev');
     expect(headers.get('Accept')).toBe('application/json');
@@ -51,14 +67,16 @@ describe('apiSend / apiFetch', () => {
 
   it('resolves undefined on 204 (DELETE)', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
-    await expect(apiSend('DELETE', '/students/s1')).resolves.toBeUndefined();
+    await expect(
+      call({ route: routes.removeStudent, params: { id: 's1' } }),
+    ).resolves.toBeUndefined();
     expect(lastCall()[1].body).toBeUndefined();
   });
 
   it('throws ApiError carrying the JSON error body (duplicate warning, R-STU-03)', async () => {
     const body = { code: 'duplicate_student', candidates: [{ id: 's1' }] };
     fetchMock.mockResolvedValue(new Response(JSON.stringify(body), { status: 409 }));
-    const err = await apiFetch('/students').catch((e: unknown) => e);
+    const err = await call({ route: routes.students }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({ status: 409, body });
   });

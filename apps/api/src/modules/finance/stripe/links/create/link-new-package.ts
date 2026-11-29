@@ -1,3 +1,4 @@
+import { originalOfLink } from '@ab/money';
 import type { PaymentLinkCreate } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -38,7 +39,12 @@ export class LinkNewPackage {
     if (sub.student.id !== input.studentId) throw conflict('client_request_reused');
     // The kind is read after create: a retry that replays its own orphan package (the link
     // insert failed) must not count it as a renewal.
-    const terms = { input, amount, actorId: user.id, reference, priced: student.priced };
+    const original = originalOfLink({
+      charged: amount,
+      converted: quote.converted_from,
+      asked: input,
+    });
+    const terms = { input, amount, actorId: user.id, reference, priced: student.priced, original };
     return this.deps.links.insert(toLinkInsert(sub, terms));
   }
 }

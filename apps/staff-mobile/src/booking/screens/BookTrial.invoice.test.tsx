@@ -7,19 +7,23 @@ import { booked, SUN_17 } from '@/booking/testing/fixtures';
 import { uploadInvoice } from '@/booking/invoice/invoice-upload';
 import { fakeBookingApi, LEADS_KEY, walkPackageToInvoice } from '@/booking/testing/test-utils';
 import { fakeNow } from '@/test/fake-now';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/core/lib/receipts/receipt', () => ({ pickReceipt: jest.fn() }));
 jest.mock('@/booking/invoice/invoice-upload', () => ({ uploadInvoice: jest.fn() }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() },
-  useLocalSearchParams: () => ({ leadId: 'a1', phone: '+966552147730', name: 'هدى سالم', mode: 'subscribe' }),
+  useLocalSearchParams: () => ({
+    leadId: 'a1',
+    phone: '+966552147730',
+    name: 'هدى سالم',
+    mode: 'subscribe',
+  }),
 }));
 
 const MEDIA = '/threads/%2B966552147730/media';
@@ -30,10 +34,19 @@ const press = async (name: string) => fireEvent.press(await screen.findByRole('b
 beforeEach(() => {
   fakeNow(new Date('2026-10-02T06:00:00Z'));
   jest.clearAllMocks();
+  mockApi.clear();
   const api = fakeBookingApi();
-  mockApiFetch.mockImplementation((path: string) =>
+  mockApi.onRead(({ path }) =>
     path === MEDIA
-      ? Promise.resolve([{ message_id: MESSAGE, created_at: '2026-10-02T10:00:00.000Z', mime: 'application/pdf', caption: 'تحويل بنكي', expired: false }])
+      ? Promise.resolve([
+          {
+            message_id: MESSAGE,
+            created_at: '2026-10-02T10:00:00.000Z',
+            mime: 'application/pdf',
+            caption: 'تحويل بنكي',
+            expired: false,
+          },
+        ])
       : api.fetch(path),
   );
 });
@@ -49,10 +62,12 @@ test('the invoice saved from the guardian’s chat books by message id: nothing 
   await press(t.booking.next);
   expect(screen.getByText(t.booking.invoice.fromChat)).toBeTruthy(); // the review row
 
-  mockApiSend.mockResolvedValue(booked(SUN_17));
+  mockApi.onWrite(() => booked(SUN_17));
   await press(t.booking.submit);
   await screen.findByText(t.booking.booked);
-  expect(mockApiSend.mock.calls[0]?.[2]).toMatchObject({
+  expect(
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2],
+  ).toMatchObject({
     kind: 'package',
     invoice: { source: 'whatsapp', messageId: MESSAGE },
   });
@@ -66,7 +81,7 @@ test('WhatsApp no longer has the file (410 media_expired): back to «الفات�
   await press(t.booking.invoice.fromChat);
   await fireEvent.press(await screen.findByText('تحويل بنكي'));
   await press(t.booking.next);
-  mockApiSend.mockRejectedValue(new ApiError(410, { code: 'media_expired' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(410, { code: 'media_expired' })));
   await press(t.booking.submit);
   expect(await screen.findByText(t.booking.error.media_expired)).toBeTruthy();
   await press(t.booking.invoice.replace);

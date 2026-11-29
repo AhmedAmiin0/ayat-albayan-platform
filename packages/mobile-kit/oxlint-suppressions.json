@@ -94,7 +94,7 @@
   },
   "src/lib/connectivity/connectivity.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "typescript/restrict-template-expressions": {
       "count": 1
@@ -115,9 +115,6 @@
       "count": 2
     },
     "typescript/no-unsafe-return": {
-      "count": 1
-    },
-    "typescript/unbound-method": {
       "count": 1
     }
   },

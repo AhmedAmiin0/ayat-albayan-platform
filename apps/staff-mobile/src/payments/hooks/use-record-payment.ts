@@ -3,7 +3,7 @@ import type { Page } from '@ab/core';
 import { paymentCreateSchema, type PaymentView, type StudentBalanceView } from '@ab/money';
 import { useMutation, useQueryClient, type Query } from '@tanstack/react-query';
 import { useState } from 'react';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { useAttachmentPaths } from '@/payments/receipts/attachments';
 import {
@@ -15,7 +15,7 @@ import {
 import { balanceKey } from './queries';
 import { uploadReceipt } from '@/core/lib/receipts/upload-receipt';
 
-const payments = paymentCalls({ apiFetch, apiSend });
+const payments = paymentCalls(call);
 
 /** Cached GET /payments lists of this student (their params carry its studentId). */
 function studentLists(studentId: string) {

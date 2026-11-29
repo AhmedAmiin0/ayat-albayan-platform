@@ -5,11 +5,14 @@ import { balanceOf, page, payment, STUDENT, SUB_ID, subscription } from '@/payme
 import type { PaymentInput } from '@/payments/lib/optimistic';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 import { useRecordPayment } from './use-record-payment';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockUpload = jest.fn();
 jest.mock('@/core/lib/receipts/upload-receipt', () => ({

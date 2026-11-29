@@ -5,17 +5,31 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { ApiError, t } from '@ab/web-kit';
 import { LINES, lineView } from './template-lines-fixture';
 import { TemplateHealth } from '@/features/messaging/templates/TemplateHealth';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // Always behind a confirm; a producer's template warns first.
 
 const BOOKING = template({ key: 'booking_confirmation', meta_name: 'booking_confirmation' });
-const WELCOME = template({ key: 'academy_welcome', meta_name: 'academy_welcome', line: 'chat', status: 'missing' });
-const moveOf = (name: string) => screen.getByRole('button', { name: t.templates.moveFor.replace('{name}', name) });
-const linesCalls = () => apiFetch.mock.calls.filter(([path]) => path === '/messaging/templates/lines').length;
+const WELCOME = template({
+  key: 'academy_welcome',
+  meta_name: 'academy_welcome',
+  line: 'chat',
+  status: 'missing',
+});
+const moveOf = (name: string) =>
+  screen.getByRole('button', { name: t.templates.moveFor.replace('{name}', name) });
+const linesCalls = () =>
+  apiFetch.mock.calls.filter(([path]) => path === '/messaging/templates/lines').length;
 
 async function renderMove(lines = LINES) {
   routeFetch(apiFetch, [
@@ -37,7 +51,10 @@ describe('move a template to the other number', () => {
     fireEvent.click(moveOf(t.templates.names.booking_confirmation));
     const dialog = within(screen.getByRole('dialog', { name: t.templates.moveTitle }));
     const { notifications: from, chat: to } = t.enums.waLine;
-    const text = t.templates.moveConfirm.replace('{name}', t.templates.names.booking_confirmation).replaceAll('{from}', from).replaceAll('{to}', to);
+    const text = t.templates.moveConfirm
+      .replace('{name}', t.templates.names.booking_confirmation)
+      .replaceAll('{from}', from)
+      .replaceAll('{to}', to);
     expect(dialog.getByText(text)).toBeTruthy();
     expect(dialog.getByRole('note').textContent).toBe(t.templates.moveProducerWarning);
     fireEvent.click(dialog.getByRole('button', { name: t.common.cancel }));
@@ -58,8 +75,14 @@ describe('move a template to the other number', () => {
       ['/messaging/templates', [BOOKING, moved]],
     ]);
     fireEvent.click(dialog.getByRole('button', { name: t.templates.moveYes }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/messaging/templates/academy_welcome/line', { line: 'notifications' }));
-    expect((await screen.findByRole('status')).textContent).toContain(t.templates.moved.replace('{line}', t.enums.waLine.notifications));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/messaging/templates/academy_welcome/line', {
+        line: 'notifications',
+      }),
+    );
+    expect((await screen.findByRole('status')).textContent).toContain(
+      t.templates.moved.replace('{line}', t.enums.waLine.notifications),
+    );
     expect(screen.queryByRole('dialog')).toBeNull();
     const row = screen.getAllByText('academy_welcome')[0]?.closest('tr');
     expect(row && within(row).getByText(t.enums.templateStatus.not_submitted)).toBeTruthy();
@@ -87,7 +110,9 @@ describe('move a template to the other number', () => {
     apiSend.mockRejectedValue(new ApiError(403, { code: 'allow_list_only' }));
     fireEvent.click(moveOf('academy_welcome'));
     fireEvent.click(screen.getByRole('button', { name: t.templates.moveYes }));
-    expect((await screen.findByRole('status')).textContent).toContain(t.templates.error.allow_list_only);
+    expect((await screen.findByRole('status')).textContent).toContain(
+      t.templates.error.allow_list_only,
+    );
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

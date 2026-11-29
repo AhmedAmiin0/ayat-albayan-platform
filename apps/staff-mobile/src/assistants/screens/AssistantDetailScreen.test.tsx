@@ -3,23 +3,30 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { AssistantDetailScreen } from './AssistantDetailScreen';
 import { ALL, ASSISTANT, commission, routes, termsRowOf } from '@/assistants/api/fixtures';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path) => mockApiFetch(path)));
+mockApi.onWrite(bySend((method, path, body) => mockApiSend(method, path, body)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (...a: unknown[]) => mockApiSend(...a),
-  call: (r: { method?: string; path: string; body?: unknown }) =>
-    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
+  call: (request: unknown) => mockApi.call(request),
 }));
 let mockId = 'a1';
-jest.mock('expo-router', () => ({ router: { back: jest.fn() }, useLocalSearchParams: () => ({ id: mockId }) }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn() },
+  useLocalSearchParams: () => ({ id: mockId }),
+}));
 
 const T = t.assistants.terms;
 const show = (permissions: readonly string[] = ALL) => {
   mockApiFetch.mockImplementation(
-    routes(permissions, { '/assistant-pay/terms': [termsRowOf(ASSISTANT)], '/assistant-pay/commissions': [commission()] }),
+    routes(permissions, {
+      '/assistant-pay/terms': [termsRowOf(ASSISTANT)],
+      '/assistant-pay/commissions': [commission()],
+    }),
   );
   return renderWithQuery(<AssistantDetailScreen />, createTestQueryClient({ meFromApi: true }));
 };
@@ -78,13 +85,18 @@ test('void: the reason is required, then POST /void {reason} and the ledger is r
   expect(await screen.findByText(/AB-1001/)).toBeTruthy();
   expect(mockApiFetch).toHaveBeenCalledWith('/assistant-pay/commissions?assistantId=a1');
   await fireEvent.press(screen.getByRole('button', { name: t.assistants.ledger.void }));
-  const confirm = () => fireEvent.press(screen.getByRole('button', { name: t.assistants.ledger.void }));
+  const confirm = () =>
+    fireEvent.press(screen.getByRole('button', { name: t.assistants.ledger.void }));
   await confirm();
   expect(screen.getByText(t.assistants.error.reason_required)).toBeTruthy();
   const reads = mockApiFetch.mock.calls.length;
   await fireEvent.changeText(screen.getByLabelText(t.finance.reason), 'سجل خاطئ');
   await confirm();
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/assistant-pay/commissions/c1/void', { reason: 'سجل خاطئ' }));
+  await waitFor(() =>
+    expect(mockApiSend).toHaveBeenCalledWith('POST', '/assistant-pay/commissions/c1/void', {
+      reason: 'سجل خاطئ',
+    }),
+  );
   await waitFor(() => expect(mockApiFetch.mock.calls.length).toBeGreaterThan(reads));
   expect(await screen.findByText(t.mobileSalesMoney.done.void)).toBeTruthy();
 });

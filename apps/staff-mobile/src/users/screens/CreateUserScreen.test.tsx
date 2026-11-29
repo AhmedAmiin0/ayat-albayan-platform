@@ -5,16 +5,16 @@ import { ApiError, t, ltr } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { CreateUserScreen } from './CreateUserScreen';
 import { CANDIDATES, DETAIL, usersGet } from '@/users/shared/fixtures';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (mockMethod: string, mockPath: string, mockBody?: unknown) =>
-    mockApiSend(mockMethod, mockPath, mockBody),
+  call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canDismiss: () => true } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canDismiss: () => true },
+}));
 
 const F = t.users.form;
 const V = t.users.validation;
@@ -24,15 +24,17 @@ const submit = async () =>
   fireEvent.press(screen.getByRole('button', { name: t.users.create.submit }));
 
 async function open() {
-  mockApiFetch.mockImplementation(usersGet());
+  mockApi.onRead(byPath(usersGet()));
   await renderWithQuery(<CreateUserScreen />);
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalledWith('/users/role-options'));
+  await waitFor(() =>
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/users/role-options' }),
+  );
 }
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiSend.mockReset();
-  mockApiSend.mockResolvedValue({ user: DETAIL, credential: { kind: 'password', value: 'Gen-7Kp-x1' } });
+  mockApi.reset('read');
+  mockApi.reset('write');
+  mockApi.onWrite(() => ({ user: DETAIL, credential: { kind: 'password', value: 'Gen-7Kp-x1' } }));
 });
 
 test('required fields and E.164 are checked before any request', async () => {
@@ -42,7 +44,7 @@ test('required fields and E.164 are checked before any request', async () => {
   expect(screen.getByText(V.name)).toBeTruthy();
   expect(screen.getByText(V.email)).toBeTruthy();
   expect(screen.getByText(t.common.phoneErrors.missing_country_code)).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('assistant: the exact POST /users body; the generated password is shown once', async () => {
@@ -53,8 +55,16 @@ test('assistant: the exact POST /users body; the generated password is shown onc
   await type(F.phone, '+966 55 123 4567');
   await submit();
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/users', {
-      email: 'sara@ab.co', full_name: 'سارة أحمد', role: 'assistant', credential: 'generate', phone_e164: '+966551234567',
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/users',
+      body: {
+        email: 'sara@ab.co',
+        full_name: 'سارة أحمد',
+        role: 'assistant',
+        credential: 'generate',
+        phone_e164: '+966551234567',
+      },
     }),
   );
   expect(await screen.findByText('Gen-7Kp-x1')).toBeTruthy();
@@ -66,7 +76,7 @@ test('assistant: the exact POST /users body; the generated password is shown onc
 });
 
 test('student: a record must be picked; the body carries linked_id and the typed password', async () => {
-  mockApiSend.mockResolvedValue({ user: DETAIL, credential: null });
+  mockApi.onWrite(() => ({ user: DETAIL, credential: null }));
   await open();
   await type(F.fullName, 'يوسف علي');
   await type(F.email, 'yousef@ab.co');
@@ -76,12 +86,23 @@ test('student: a record must be picked; the body carries linked_id and the typed
   await submit();
   expect(screen.getByText(V.linkRequired)).toBeTruthy();
   await fireEvent.press(await screen.findByRole('button', { name: `يوسف علي ${ltr('AB-0007')}` }));
-  expect(mockApiFetch).toHaveBeenCalledWith('/users/link-candidates?kind=student');
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: '/users/link-candidates?kind=student',
+  });
   await submit();
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/users', {
-      email: 'yousef@ab.co', full_name: 'يوسف علي', role: 'student', credential: 'set', password: 'longenough-1',
-      linked_id: CANDIDATES[0]?.id,
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/users',
+      body: {
+        email: 'yousef@ab.co',
+        full_name: 'يوسف علي',
+        role: 'student',
+        credential: 'set',
+        password: 'longenough-1',
+        linked_id: CANDIDATES[0]?.id,
+      },
     }),
   );
   expect(await screen.findByText(t.users.result.setDone)).toBeTruthy();
@@ -99,15 +120,22 @@ test('new teacher: the Arabic name is required, then new_teacher goes in the bod
   await type(t.users.newTeacher.nameAr, 'هدى سالم');
   await submit();
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/users', {
-      email: 'huda@ab.co', full_name: 'هدى', role: 'teacher', credential: 'link',
-      new_teacher: { display_name_ar: 'هدى سالم', gender: 'female' },
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/users',
+      body: {
+        email: 'huda@ab.co',
+        full_name: 'هدى',
+        role: 'teacher',
+        credential: 'link',
+        new_teacher: { display_name_ar: 'هدى سالم', gender: 'female' },
+      },
     }),
   );
 });
 
 test('an API error code maps to its MSA message', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'email_taken' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'email_taken' })));
   await open();
   await type(F.fullName, 'سارة');
   await type(F.email, 'sara@ab.co');

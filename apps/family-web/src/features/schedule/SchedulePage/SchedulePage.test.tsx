@@ -6,9 +6,13 @@ import { t } from '@ab/web-kit';
 import { portalApi, kid, lesson } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { SchedulePage } from './SchedulePage';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const S = t.portal.app.schedule;
 // Wednesday 2026-11-11, 12:00 in Riyadh: the academy week runs Sat 7 → Fri 13.
@@ -16,17 +20,26 @@ const NOW = new Date('2026-11-11T09:00:00.000Z');
 
 const LESSONS: PortalLesson[] = [
   lesson({
-    id: 'l1', starts_at: '2026-11-11T09:05:00.000Z', ends_at: '2026-11-11T09:35:00.000Z',
+    id: 'l1',
+    starts_at: '2026-11-11T09:05:00.000Z',
+    ends_at: '2026-11-11T09:35:00.000Z',
     window: {
-      state: 'open', opens_at: '2026-11-11T08:55:00.000Z', closes_at: '2026-11-11T09:50:00.000Z',
+      state: 'open',
+      opens_at: '2026-11-11T08:55:00.000Z',
+      closes_at: '2026-11-11T09:50:00.000Z',
     },
   }),
   lesson({
-    id: 'l2', starts_at: '2026-11-13T10:00:00.000Z', ends_at: '2026-11-13T10:45:00.000Z',
-    status: 'scheduled', teacher: { display_name_ar: 'مريم', display_name_en: null },
+    id: 'l2',
+    starts_at: '2026-11-13T10:00:00.000Z',
+    ends_at: '2026-11-13T10:45:00.000Z',
+    status: 'scheduled',
+    teacher: { display_name_ar: 'مريم', display_name_en: null },
     family: { counts: false, group: false, request: null },
     window: {
-      state: 'early', opens_at: '2026-11-13T09:50:00.000Z', closes_at: '2026-11-13T11:00:00.000Z',
+      state: 'early',
+      opens_at: '2026-11-13T09:50:00.000Z',
+      closes_at: '2026-11-13T11:00:00.000Z',
     },
   }),
 ];
@@ -36,8 +49,8 @@ const scrollIntoView = vi.fn();
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });
   setViewerPersonTz('Asia/Riyadh');
-  apiFetch.mockReset();
-  apiFetch.mockImplementation(portalApi({ lessons: { lessons: LESSONS } }));
+  mockApi.reset('read');
+  mockApi.onRead(byPath(portalApi({ lessons: { lessons: LESSONS } })));
   scrollIntoView.mockReset();
   Element.prototype.scrollIntoView = scrollIntoView;
 });
@@ -59,7 +72,13 @@ describe('«الجدول» as an agenda (owner 2026-11-19)', () => {
     expect(days[4]?.getAttribute('aria-current')).toBe('date');
     expect(days.filter((d) => d.getAttribute('aria-current'))).toHaveLength(1);
     expect(days.map((d) => (d as HTMLButtonElement).disabled)).toEqual([
-      true, true, true, true, false, true, false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
     ]);
     expect(screen.getByRole('heading', { name: S.title })).toBeTruthy();
   });
@@ -102,7 +121,7 @@ describe('«الجدول» as an agenda (owner 2026-11-19)', () => {
   });
 
   it('the empty week', async () => {
-    apiFetch.mockImplementation(portalApi({ lessons: { lessons: [] } }));
+    mockApi.onRead(byPath(portalApi({ lessons: { lessons: [] } })));
     renderAt(<SchedulePage student={kid()} kind="student" />);
     expect(await screen.findByText(S.empty)).toBeTruthy();
     expect(strip().every((d) => (d as HTMLButtonElement).disabled)).toBe(true);

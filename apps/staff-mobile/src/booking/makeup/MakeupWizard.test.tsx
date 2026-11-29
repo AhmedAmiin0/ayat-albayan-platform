@@ -7,15 +7,18 @@ import { uploadInvoice } from '@/booking/invoice/invoice-upload';
 import type { MakeupSource } from './makeup-draft';
 import { MakeupWizard } from './MakeupWizard';
 import { fakeBookingApi, PHOTO, PREVIEW } from '@/booking/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/core/lib/receipts/receipt', () => ({ pickReceipt: jest.fn() }));
 jest.mock('@/booking/invoice/invoice-upload', () => ({ uploadInvoice: jest.fn() }));

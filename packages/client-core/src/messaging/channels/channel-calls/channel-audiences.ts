@@ -1,4 +1,4 @@
-import type { ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ChannelAudience } from '../channels';
 import type { ChannelCalls, ChannelWriteCalls } from './channel-calls.types';
 import type { ChannelWriter } from './channel-writer.schemas';
@@ -9,19 +9,19 @@ import { teacherChannelCalls, teacherChannelWrites } from './teacher-channel-api
 
 /** Each audience's own route table; the shared chat screens pick theirs by audience. */
 export const channelCallsByAudience = (
-  client: ApiClient,
+  call: Call,
 ): Readonly<Record<ChannelAudience, ChannelCalls>> => ({
-  teacher: teacherChannelCalls(client),
-  portal: portalChannelCalls(client),
-  admin: monitorChannelCalls(client),
-  sales: salesChannelCalls(client),
+  teacher: teacherChannelCalls(call),
+  portal: portalChannelCalls(call),
+  admin: monitorChannelCalls(call),
+  sales: salesChannelCalls(call),
 });
 
 /** Each writer's own write routes, picked with channelWriterOf. */
 export const channelWritesByAudience = (
-  client: ApiClient,
+  call: Call,
 ): Readonly<Record<ChannelWriter, ChannelWriteCalls>> => ({
-  teacher: teacherChannelWrites(client),
-  portal: portalChannelWrites(client),
-  sales: salesChannelWrites(client),
+  teacher: teacherChannelWrites(call),
+  portal: portalChannelWrites(call),
+  sales: salesChannelWrites(call),
 });

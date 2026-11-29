@@ -1,14 +1,17 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { AccountSetupScreen } from './AccountSetupScreen';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiSend = jest.fn();
 const mockRefresh = jest.fn();
 const mockRefetch = jest.fn();
 const mockSignOut = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((m: string, p: string, b: unknown) => mockApiSend(m, p, b)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
   supabase: { auth: { signInWithPassword: (c: unknown) => mockRefresh(c) } },

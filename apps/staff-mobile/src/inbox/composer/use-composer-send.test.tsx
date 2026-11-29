@@ -6,11 +6,14 @@ import { PRICES } from '@/inbox/saved-replies/testing/fixtures';
 import type { StagedFile } from '@/inbox/saved-replies/hooks/use-saved-reply';
 import { message, sentText, uid } from '@/inbox/shared/thread-fixtures';
 import { useComposerSend } from './use-composer-send';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PHONE = '+966552147730';

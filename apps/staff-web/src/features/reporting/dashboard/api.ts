@@ -1,6 +1,6 @@
 import { adminTaskCalls, dashboardCalls } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import type { DayRange } from './search';
 import { dashboardKeys } from '@/features/reporting/keys';
 
@@ -8,7 +8,7 @@ import { dashboardKeys } from '@/features/reporting/keys';
 
 export const DASHBOARD_KEY = dashboardKeys.all;
 
-const dashboard = dashboardCalls({ apiFetch, apiSend });
+const dashboard = dashboardCalls(call);
 
 /** GET /dashboard/summary?from&to: refetches keep the previous numbers on screen (no flash). */
 export const summaryQuery = (r: DayRange) =>
@@ -27,4 +27,4 @@ export const workQuery = queryOptions({
 });
 
 /** POST /admin-tasks/:id/done (docs/11 S8, the money module). */
-export const markTaskDone = adminTaskCalls({ apiFetch, apiSend }).done;
+export const markTaskDone = adminTaskCalls(call).done;

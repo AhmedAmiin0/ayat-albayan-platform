@@ -5,7 +5,7 @@ import { handlerText } from './handler.ts';
 import type { Binding, Declared, Handler, Inline, KitMock, MockKind } from './mocks.types.ts';
 import { MOCK } from './uses.ts';
 
-const IMPORT = "import { mockCall } from '@ab/testing/mock-call';";
+const ADAPTERS = ['byPath', 'bySend'] as const;
 const CALL_KEY = `call: (request: unknown) => ${MOCK}.call(request)`;
 const ON: Record<MockKind, string> = { read: 'onRead', write: 'onWrite' };
 
@@ -57,11 +57,17 @@ export function statementEdits({ declared, handlers, inlines, first }: Statement
   return [placed, ...rest.map((s) => ({ start: s.getStart(), end: lineEnd(s), value: '' }))];
 }
 
-/** The mockCall import after the last import. */
-export function importEdit(sf: ts.SourceFile): TextEdit[] {
+const importLine = (edits: readonly TextEdit[]): string => {
+  const used = ADAPTERS.filter((a) => edits.some((e) => e.value.includes(`${a}(`)));
+  return `import { ${[...used, 'mockCall'].join(', ')} } from '@ab/testing/mock-call';`;
+};
+
+/** The mockCall import, with the adapters the edits use, after the last import. */
+export function importEdit(sf: ts.SourceFile, edits: readonly TextEdit[]): TextEdit[] {
   const imports = sf.statements.filter(ts.isImportDeclaration);
   const has = imports.some((s) => s.getText().includes('@ab/testing/mock-call'));
   const at = imports.at(-1)?.getEnd() ?? 0;
-  const value = at === 0 ? `${IMPORT}\n` : `\n${IMPORT}`;
+  const line = importLine(edits);
+  const value = at === 0 ? `${line}\n` : `\n${line}`;
   return has ? [] : [{ start: at, end: at, value }];
 }

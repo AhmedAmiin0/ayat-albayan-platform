@@ -1,10 +1,10 @@
 import { configEntryCalls } from '@ab/client-core';
 import type { ConfigEntry, ConfigEntryPatchInput } from '@ab/settings';
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { CONFIG_QUERY_KEYS } from './query-keys';
 
-const calls = configEntryCalls({ apiFetch, apiSend });
+const calls = configEntryCalls(call);
 
 /** Every key with value, version, description and owner (settings.read). */
 export const configEntriesQuery = queryOptions({

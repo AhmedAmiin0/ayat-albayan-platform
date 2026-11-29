@@ -3,18 +3,22 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { LanguageSwitch } from './LanguageSwitch';
+import { mockCall } from '@ab/testing/mock-call';
 
 const session = vi.hoisted(() => ({ current: null as { access_token: string } | null }));
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: session.current } }) } },
 }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
-  apiSend.mockReset();
+  mockApi.reset('write');
   session.current = null;
 });
 
@@ -39,22 +43,26 @@ describe('LanguageSwitch (no saved choice: Arabic UI)', () => {
     press();
     await waitFor(() => expect(reload).toHaveBeenCalledOnce());
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en');
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 
   it('signed in: writes the login’s language (PATCH /me/locale), then saves and reloads', async () => {
     session.current = { access_token: 'tok' };
-    apiSend.mockResolvedValue({ locale: 'en' });
+    mockApi.onWrite(() => ({ locale: 'en' }));
     const reload = stubReload();
     render(<LanguageSwitch />);
     press();
     await waitFor(() => expect(reload).toHaveBeenCalledOnce());
-    expect(apiSend).toHaveBeenCalledWith('PATCH', '/me/locale', { locale: 'en' });
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/me/locale',
+      body: { locale: 'en' },
+    });
   });
 
   it('a profile write that failed keeps the language and says so', async () => {
     session.current = { access_token: 'tok' };
-    apiSend.mockRejectedValue(new Error('down'));
+    mockApi.onWrite(() => Promise.reject(new Error('down')));
     const reload = stubReload();
     render(<LanguageSwitch />);
     press();

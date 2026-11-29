@@ -3,10 +3,13 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { dayLabel } from '@/calendar';
 import { OpenPackageError } from '@/subscribe/OpenPackageError';
+import { mockCall } from '@ab/testing/mock-call';
 
+const mockApi = mockCall();
+mockApi.onRead(async () => ({ subscriptionId: 'x', block: null, lessons: 0 }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: async () => ({ subscriptionId: 'x', block: null, lessons: 0 }),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const ID = '5b000000-0000-4000-8000-000000000001';

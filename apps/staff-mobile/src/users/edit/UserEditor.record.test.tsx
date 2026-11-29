@@ -3,14 +3,12 @@ import { t, ltr } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { CANDIDATES, DETAIL, usersGet, YOUSEF } from '@/users/shared/fixtures';
 import { UserDetailScreen } from '@/users/screens/UserDetailScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (mockMethod: string, mockPath: string, mockBody?: unknown) =>
-    mockApiSend(mockMethod, mockPath, mockBody),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canDismiss: () => true },
@@ -24,8 +22,10 @@ const pickRole = async (role: 'teacher' | 'student') =>
   fireEvent.press(await screen.findByRole('radio', { name: t.activity.roles[role] }));
 
 beforeEach(() => {
-  mockApiFetch.mockReset().mockImplementation(usersGet());
-  mockApiSend.mockReset().mockResolvedValue(DETAIL);
+  mockApi.reset('read');
+  mockApi.onRead(byPath(usersGet()));
+  mockApi.reset('write');
+  mockApi.onWrite(() => DETAIL);
 });
 
 test('a staff role: no picker and no lock hint', async () => {
@@ -45,7 +45,9 @@ test('a student role shows the picker; Save stays off until a record is chosen',
   expect(save().props.accessibilityState.disabled).toBe(false);
   await fireEvent.press(save());
   const body = { role: 'student', role_id: null, linked_id: CANDIDATES[0]?.id };
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/users/u1', body));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'PATCH', path: '/users/u1', body: body }),
+  );
 });
 
 test('a teacher role offers a new teacher, named before Save', async () => {
@@ -57,12 +59,14 @@ test('a teacher role offers a new teacher, named before Save', async () => {
   await fireEvent.press(save());
   const teacher = { display_name_ar: 'أبرار', gender: 'female' };
   const body = { role: 'teacher', role_id: null, new_teacher: teacher };
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/users/u1', body));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'PATCH', path: '/users/u1', body: body }),
+  );
 });
 
 test('a linked login keeps its role: the hint shows and the picker never does', async () => {
   const detail = { ...DETAIL, ...YOUSEF, id: 'u1' };
-  mockApiFetch.mockImplementation(usersGet({ detail }));
+  mockApi.onRead(byPath(usersGet({ detail })));
   await renderWithQuery(<UserDetailScreen can={all} />);
   expect(await screen.findByText(F.roleLocked)).toBeTruthy();
   expect(screen.queryByText(F.roleRecord)).toBeNull();

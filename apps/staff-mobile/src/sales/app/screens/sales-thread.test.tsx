@@ -6,12 +6,13 @@ import { t, pathKey } from '@ab/mobile-kit';
 import { TreeBaseProvider } from '@/core/nav/tree-base';
 import { fakeNow } from '@/test/fake-now';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The salesperson's own tree (base role sales): the shared thread screen in sales mode under /sales.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -19,7 +20,10 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const SALES_ME = { role: 'sales', permissions: ['inbox.read', 'inbox.send', 'messages.read', 'self.sales', 'self.sales_academy'] };
+const SALES_ME = {
+  role: 'sales',
+  permissions: ['inbox.read', 'inbox.send', 'messages.read', 'self.sales', 'self.sales_academy'],
+};
 const family = {
   ...thread,
   guardian_id: uid('gd1'),
@@ -30,7 +34,9 @@ const family = {
 
 async function open(th: typeof thread) {
   const body = detail([inbound], { thread: th });
-  mockApiFetch.mockImplementation(async (p: string) => (p.startsWith('/threads') ? body : p === '/auth/me' ? SALES_ME : []));
+  mockApi.onRead(async ({ path: p }) =>
+    p.startsWith('/threads') ? body : p === '/auth/me' ? SALES_ME : [],
+  );
   const client = createTestQueryClient();
   client.setQueryData(pathKey('/auth/me'), SALES_ME);
   await renderWithQuery(
@@ -59,8 +65,14 @@ test('a lead’s chat: «⋮» → «تسجيل طالب جديد» opens the sa
     expect(screen.queryByText(word)).toBeNull();
   }
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.chatMenu }));
-  await fireEvent.press(within(screen.getByTestId('thread-menu')).getByRole('button', { name: t.inbox.registerNew }));
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/sales/inbox/book' })));
+  await fireEvent.press(
+    within(screen.getByTestId('thread-menu')).getByRole('button', { name: t.inbox.registerNew }),
+  );
+  await waitFor(() =>
+    expect(router.push).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: '/sales/inbox/book' }),
+    ),
+  );
 });
 
 test('a family’s chat: no packages or money, no «إرسال تقييم الحلقة» (feedback.write is not a sales grant)', async () => {

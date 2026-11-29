@@ -7,21 +7,30 @@ import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fix
 import { t } from '@ab/web-kit';
 import { ConflictNotice } from './ConflictNotice';
 import { ProposalsPanel } from './proposals/ProposalsPanel';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The React Compiler builds these components (vite.config.ts): a time read from the viewer-zone
 // store during render would stay memoised. Each one switches the zone in place (a sign-in's
 // /auth/me answering) and expects the new wall clock without a remount. November: Cairo is
 // UTC+2 again (Riyadh UTC+3), so 14:00Z reads 5:00 PM → 4:00 PM. test-setup pins Riyadh first.
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const AT = '2026-11-01T14:00:00.000Z';
 const busy: Conflict = { kind: 'teacher_busy', startsAt: AT, endsAt: AT };
 const MOVED = lesson({
   id: 'l-p',
   starts_at: AT,
-  pending_proposal: { id: 'pp', proposed_starts_at: '2026-11-02T15:00:00.000Z', note: null, created_at: AT },
+  pending_proposal: {
+    id: 'pp',
+    proposed_starts_at: '2026-11-02T15:00:00.000Z',
+    note: null,
+    created_at: AT,
+  },
 });
 
 describe('a viewer-zone change re-words the times in place (React Compiler)', () => {
@@ -32,11 +41,13 @@ describe('a viewer-zone change re-words the times in place (React Compiler)', ()
     act(() => setViewerPersonTz('Africa/Cairo'));
     expect(line()).toContain('4:00 م');
     expect(line()).not.toContain('5:00 م');
-    expect(screen.getByText(t.schedule.zoneNote.replace('{city}', t.tz['Africa/Cairo']))).toBeTruthy();
+    expect(
+      screen.getByText(t.schedule.zoneNote.replace('{city}', t.tz['Africa/Cairo'])),
+    ).toBeTruthy();
   });
 
   it('ProposalsPanel: both sides of «from ← to»', async () => {
-    apiFetch.mockResolvedValue([answered(MOVED)]);
+    mockApi.onRead(() => [answered(MOVED)]);
     render(
       <QueryClientProvider client={new QueryClient()}>
         <ProposalsPanel onOpen={vi.fn()} />

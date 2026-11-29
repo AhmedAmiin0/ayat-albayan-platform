@@ -5,11 +5,12 @@ import { ltr, t } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const LIST = {
@@ -26,7 +27,8 @@ const preview = () => screen.getByTestId('quote-preview').props.children as stri
 
 beforeEach(() => {
   const answer = async (path: string) => (path.startsWith('/pricing/list') ? LIST : bulkSa);
-  mockApiFetch.mockReset().mockImplementation(answer);
+  mockApi.reset('read');
+  mockApi.onRead(byPath(answer));
 });
 
 async function sheet(phone: string) {
@@ -70,7 +72,7 @@ test.each(['+99912345678', '+80012345678'])(
 test('it is information only: an Egyptian number still opens on «دولة أخرى», priced in USD', async () => {
   await sheet('+201000000005');
   expect(screen.getByRole('radio', { name: p.otherCountry, checked: true })).toBeTruthy();
-  expect(mockApiFetch.mock.calls).toEqual([
+  expect(mockApi.reads().map((r): [string] => [r.path])).toEqual([
     ['/pricing/quote?tier=standard&duration=45&students=1&discount=0'],
   ]);
   expect(preview()).toBe(offerText(bulkSa, ar.pricing));
@@ -81,8 +83,11 @@ test('the line stays on «كل الأسعار» and never enters the list', asyn
   await sheet('+201000000005');
   await fireEvent.press(screen.getByRole('radio', { name: q.mode.all }));
   await waitFor(() => expect(preview()).toBe(priceListText(LIST, ar.pricing)));
-  expect(mockApiFetch).toHaveBeenLastCalledWith(
-    '/pricing/list?students=1&discount=0&rounding=nearest',
+  expect(mockApi.reads().at(-1)).toEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/pricing/list?students=1&discount=0&rounding=nearest',
+    }),
   );
   expect(screen.getByText(line('🇪🇬 مصر', '+20'))).toBeTruthy();
   expect(preview()).not.toContain('مصر');

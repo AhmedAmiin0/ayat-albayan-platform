@@ -4,13 +4,16 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { message, PHONE } from '@/inbox/shared/thread-fixtures';
 import { VideoTile, VIDEO_TILE } from './VideoTile';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // The ring and the unloaded waveform are hidden from screen readers (their button speaks): still queried.
 const ALL = { includeHiddenElements: true };
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 type Listener = (e: { status: string }) => void;

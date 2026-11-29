@@ -1,8 +1,8 @@
 import { availabilityCalls, lessonListCalls, teacherCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const lists = lessonListCalls({ apiFetch, apiSend });
+const lists = lessonListCalls(call);
 
 // Calendar reads. Keys are the API path's segments (lib/query-keys), so a lesson change that
 // invalidates ['lessons'] refreshes the week, and the app's persisted cache keeps the last week
@@ -22,8 +22,8 @@ export function useWeekLessons(params: WeekParams) {
   });
 }
 
-const teachers = teacherCalls({ apiFetch, apiSend });
-const availability = availabilityCalls({ apiFetch, apiSend });
+const teachers = teacherCalls(call);
+const availability = availabilityCalls(call);
 
 export function useTeacher(id: string) {
   return useQuery({ queryKey: pathKey(`/teachers/${id}`), queryFn: () => teachers.get(id) });

@@ -3,7 +3,8 @@ import { deviceTimeZone, resolveViewerTz } from '@ab/time';
 import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { meQuery, signOut, apiFetch, useViewerTz } from '@ab/web-kit';
+import { mockCall } from '@ab/testing/mock-call';
+import { meQuery, signOut, useViewerTz } from '@ab/web-kit';
 
 interface Session {
   data: { session: { access_token: string } | null };
@@ -13,7 +14,10 @@ const auth = vi.hoisted(() => ({
   signOut: vi.fn(async () => undefined),
 }));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { auth } }));
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/session-activity', () => ({ reportSession: vi.fn() }));
 vi.mock('@ab/web-kit/push/web-push', () => ({
   forgetWebPush: vi.fn(async () => undefined),
@@ -40,7 +44,7 @@ describe('useViewerTz (docs/34 §2)', () => {
 
 describe('me.tz → the viewer-zone store', () => {
   it('GET /auth/me sets the signed-in person zone', async () => {
-    vi.mocked(apiFetch).mockResolvedValueOnce({ ...ME, tz: 'Africa/Cairo' });
+    mockApi.answer('GET', '/auth/me', { ...ME, tz: 'Africa/Cairo' });
     await fetchMe();
     expect(viewerTz()).toBe('Africa/Cairo');
   });

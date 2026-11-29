@@ -7,14 +7,17 @@ import { renderWithQuery } from '@/test/query';
 import { getComposerText, setComposerText } from '@/inbox/composer/draft-store';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
 import { sentText, uid } from '@/inbox/shared/thread-fixtures';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
 const mockCopy = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path) => mockApiFetch(path)));
+mockApi.onWrite(bySend((method, path, body) => mockApiSend(method, path, body)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/core/lib/clipboard', () => ({
   copyOrShare: (mockText: string) => mockCopy(mockText),

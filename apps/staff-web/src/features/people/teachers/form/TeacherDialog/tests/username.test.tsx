@@ -7,12 +7,15 @@ import { t, publicConfigQuery } from '@ab/web-kit';
 import { TeacherDialog } from '@/features/people/teachers/form/TeacherDialog/TeacherDialog';
 import type { Teacher } from '@ab/shared';
 import { teacherFixture } from '@ab/shared/testing';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/30 §7.
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const U = t.familyAuth.teacherUsername;
 const OMAR: Teacher = teacherFixture({
@@ -37,7 +40,7 @@ const OMAR: Teacher = teacherFixture({
 });
 
 function show(teacher: Teacher | null) {
-  apiFetch.mockResolvedValue([]);
+  mockApi.onRead(() => []);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
@@ -56,12 +59,15 @@ function show(teacher: Teacher | null) {
 const field = () => screen.getByLabelText<HTMLInputElement>(U.label);
 const type = (value: string) => fireEvent.change(field(), { target: { value } });
 const save = () => fireEvent.click(screen.getByRole('button', { name: t.common.save }));
-const body = () => apiSend.mock.calls[0]?.[2] as Record<string, unknown> | undefined;
+const body = () =>
+  mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2] as
+    | Record<string, unknown>
+    | undefined;
 
 describe('teacher dialog: username (docs/30)', () => {
   afterEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('is not on the create form', () => {
@@ -87,20 +93,20 @@ describe('teacher dialog: username (docs/30)', () => {
   });
 
   it('sends the lower-cased username only when it changed', async () => {
-    apiSend.mockResolvedValue(OMAR);
+    mockApi.onWrite(() => OMAR);
     show(OMAR);
     save();
-    await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
     expect(body()).not.toHaveProperty('username');
-    apiSend.mockClear();
+    mockApi.clear('write');
     type('Ustadh.Omar');
     save();
-    await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
     expect(body()).toHaveProperty('username', 'ustadh.omar');
   });
 
   it('sends null when cleared', async () => {
-    apiSend.mockResolvedValue(OMAR);
+    mockApi.onWrite(() => OMAR);
     show(OMAR);
     type('');
     save();
@@ -112,17 +118,20 @@ describe('teacher dialog: username (docs/30)', () => {
     type('AB-1234');
     save();
     expect(screen.getByText(U.invalid)).toBeTruthy();
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 
   it.each([
     ['username_taken', U.taken],
     ['username_needs_login', U.needsLogin],
   ])('409 %s shows its text', async (code, text) => {
-    apiSend.mockRejectedValue(new ApiError(409, { code, message: code }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code, message: code })));
     show(OMAR);
     type('omar2');
     save();
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining(text));
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      expect.stringContaining(text),
+    );
   });
 });

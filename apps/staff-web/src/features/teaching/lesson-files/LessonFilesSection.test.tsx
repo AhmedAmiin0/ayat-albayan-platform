@@ -4,15 +4,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { assets, fileView, LESSON } from './lesson-files.fixture';
 import { LessonFilesSection } from './LessonFilesSection';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const F = t.lessonFiles;
 
 function show(data = assets()) {
-  apiFetch.mockResolvedValue(data);
+  mockApi.onRead(() => data);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <LessonFilesSection lessonId={LESSON} />
@@ -21,29 +24,37 @@ function show(data = assets()) {
 }
 
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
 });
 
 describe('LessonFilesSection', () => {
   it('lists the recording and the file from GET /lessons/:id/files', async () => {
     show();
     expect(await screen.findByText('ورقة الواجب')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith(`/lessons/${LESSON}/files`);
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: `/lessons/${LESSON}/files` });
     expect(screen.getByLabelText(F.recording, { selector: 'audio' })).toBeTruthy();
   });
 
   it('shows the recording to the family through PATCH /recordings/:id/visibility', async () => {
     show();
-    apiSend.mockResolvedValue({ id: 'rec-1', visible_to_student: true });
+    mockApi.onWrite(() => ({ id: 'rec-1', visible_to_student: true }));
     const boxes = await screen.findAllByRole('checkbox', { name: F.visible });
     fireEvent.click(boxes[0] as HTMLElement);
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PATCH', '/recordings/rec-1/visibility', { visible: true }));
+      expect(mockApi.writes()).toContainEqual({
+        method: 'PATCH',
+        path: '/recordings/rec-1/visibility',
+        body: { visible: true },
+      }),
+    );
   });
 
   it('a group lesson’s recording cannot be shown', async () => {
-    const students = [{ id: 'a', name: 'أ', code: null }, { id: 'b', name: 'ب', code: null }];
+    const students = [
+      { id: 'a', name: 'أ', code: null },
+      { id: 'b', name: 'ب', code: null },
+    ];
     show(assets({ students, files: [] }));
     const [box] = await screen.findAllByRole('checkbox', { name: F.visible });
     expect((box as HTMLInputElement).disabled).toBe(true);
@@ -64,14 +75,18 @@ describe('LessonFilesSection files', () => {
 
   it('«أزل الملف» asks once more, then removes', async () => {
     show();
-    apiSend.mockResolvedValue(undefined);
+    mockApi.onWrite(() => undefined);
     fireEvent.click(await screen.findByRole('button', { name: F.remove }));
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
     expect(screen.getByText(F.removeConfirmBody)).toBeTruthy();
     const dialog = screen.getByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: F.remove }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('DELETE', '/lesson-files/f-1', undefined),
+      expect(mockApi.writes()).toContainEqual({
+        method: 'DELETE',
+        path: '/lesson-files/f-1',
+        body: undefined,
+      }),
     );
   });
 });

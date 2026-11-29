@@ -4,16 +4,16 @@ import {
   studentLinkCalls,
   type StudentLinkJoin,
 } from '@ab/client-core';
-import { apiFetch, apiSend, publicApiFetch, publicApiSend } from '@ab/web-kit';
+import { publicCall, call } from '@ab/web-kit';
 
-const rooms = lessonRoomCalls({ apiFetch, apiSend });
-const studentDoor = studentLinkCalls({ apiFetch: publicApiFetch, apiSend: publicApiSend });
+const rooms = lessonRoomCalls(call);
+const studentDoor = studentLinkCalls(publicCall);
 
 /** Admin or the lesson's teacher. */
 export const openRoom = (lessonId: string) => rooms.openRoom(lessonId);
 
 /** Admin only: 409 conflict unless override.reason. */
-export const startInstant = instantLessonCall({ apiFetch, apiSend });
+export const startInstant = instantLessonCall(call);
 
 /** Admin only: creates or rotates the link. */
 export const issueStudentLink = (studentId: string) => rooms.issueStudentLink(studentId);

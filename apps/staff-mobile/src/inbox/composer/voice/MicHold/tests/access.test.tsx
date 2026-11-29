@@ -3,15 +3,18 @@ import { AccessibilityInfo, AppState, type AppStateStatus } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { hold, lift, openChat, rec, resetVoice, tick } from '@/inbox/composer/voice/voice-test-kit';
 import type * as mockVoiceTestKit from '@/inbox/composer/voice/voice-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // A screen reader's tap, the bin, leaving the app and a call (RTL).
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
 let mockInCall = false;
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-audio', () => jest.requireActual<typeof mockVoiceTestKit>('@/inbox/composer/voice/voice-test-kit').audioMock());
 jest.mock('@/inbox/composer/voice/voice-support', () => ({ voiceSupported: () => true }));

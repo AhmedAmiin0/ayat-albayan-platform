@@ -1,13 +1,15 @@
+import { parseResponse } from '@ab/client-core';
 import { renderHook, waitFor } from '@testing-library/react-native';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { thread } from '@/inbox/shared/thread-fixtures';
 import { useThreadList } from '@/inbox/threads-list/use-thread-list/use-thread-list';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...a: unknown[]) => mockApiFetch(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/ui/connecting/use-screen-focus', () => ({
   useScreenFocused: () => true,
@@ -16,7 +18,8 @@ jest.mock('@ab/mobile-kit/ui/connecting/use-screen-focus', () => ({
 const FILTERS = { search: 'هدى', unread: true, list: 'vip', status: 'new' } as const;
 
 async function read(answer: unknown) {
-  mockApiFetch.mockReset().mockResolvedValue(answer);
+  mockApi.reset();
+  mockApi.onRead(() => answer);
   const client = createTestQueryClient();
   const { result } = await renderHook(() => useThreadList(FILTERS), {
     wrapper: queryWrapper(client),
@@ -29,10 +32,11 @@ async function read(answer: unknown) {
 test('reads GET /threads with the filters and the first page, and keeps its chats', async () => {
   const { result } = await read({ items: [thread], total: 1, page: 1, pageSize: 25 });
   await waitFor(() => expect(result.current.total).toBe(1));
-  expect(mockApiFetch).toHaveBeenCalledWith(
+  const [request] = mockApi.reads();
+  expect(request?.path).toBe(
     '/threads?search=%D9%87%D8%AF%D9%89&unread=true&list=vip&status=new&page=1&pageSize=25',
-    { signal: expect.any(AbortSignal) },
   );
+  expect(request?.signal).toBeInstanceOf(AbortSignal);
   expect(result.current.items).toEqual([thread]);
 });
 

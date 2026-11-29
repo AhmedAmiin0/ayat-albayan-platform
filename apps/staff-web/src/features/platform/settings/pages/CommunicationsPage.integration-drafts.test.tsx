@@ -3,10 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { integrationItems } from '@/features/platform/integrations/integrations.fixture';
 import { t } from '@ab/web-kit';
 import { renderCommunications } from './communications-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -24,8 +31,15 @@ afterEach(() => {
 });
 
 function renderSafety() {
-  const guard = vi.fn((names: readonly string[]) => <output data-testid="guard">{names.join('|')}</output>);
-  renderCommunications({ apiFetch, tab: 'safety', integrations: integrationItems(), renderGuard: guard });
+  const guard = vi.fn((names: readonly string[]) => (
+    <output data-testid="guard">{names.join('|')}</output>
+  ));
+  renderCommunications({
+    read: apiFetch,
+    tab: 'safety',
+    integrations: integrationItems(),
+    renderGuard: guard,
+  });
   return () => screen.getByTestId('guard').textContent;
 }
 

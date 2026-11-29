@@ -6,15 +6,32 @@ import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { SalesChatActions } from '@/features/sales/sales-money/SalesChatActions/SalesChatActions';
 import { OPEN_SUB, SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
-const FAMILY = thread({ guardian_id: 'g-1', lead_id: null, lead_status: null, guardian_name: 'أم سهيلة' });
+const FAMILY = thread({
+  guardian_id: 'g-1',
+  lead_id: null,
+  lead_status: null,
+  guardian_name: 'أم سهيلة',
+});
 const JUD = 'f7c1a0de-3333-4a8e-9b00-000000000003';
-const TWO_ENDED = [student({ status: 'expired', open: [OPEN_SUB] }), student({ id: JUD, name: 'جود', status: 'pending_renewal' })];
+const TWO_ENDED = [
+  student({ status: 'expired', open: [OPEN_SUB] }),
+  student({ id: JUD, name: 'جود', status: 'pending_renewal' }),
+];
 const TWO_DUE = TWO_ENDED.map((s) => ({ ...s, renew_due: true }));
 
 function renderActions(compact = false, students = TWO_ENDED) {
@@ -45,10 +62,9 @@ describe('SalesChatActions: one visible action, the rest in «المزيد» (W3
     renderActions();
     const visible = await screen.findByRole('button', { name: t.salesMoney.newSubscription });
     expect(visible.className).toContain('bg-secondary');
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual([
-      t.salesMoney.newSubscription,
-      t.common.more,
-    ]);
+    expect(
+      screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent),
+    ).toEqual([t.salesMoney.newSubscription, t.common.more]);
     expect(screen.queryByRole('button', NAMED)).toBeNull();
   });
 
@@ -65,13 +81,19 @@ describe('SalesChatActions: one visible action, the rest in «المزيد» (W3
 
   it('two due: «جدّد الاشتراك» is the visible action; «اشتراك جديد» from the menu stays open after it closed', async () => {
     renderActions(false, TWO_DUE);
-    expect((await screen.findByRole('button', { name: t.students.renew })).className).toContain('bg-secondary');
+    expect((await screen.findByRole('button', { name: t.students.renew })).className).toContain(
+      'bg-secondary',
+    );
     expect(screen.queryByRole('button', NAMED)).toBeNull();
     fireEvent.click(more());
     fireEvent.click(screen.getByRole('button', { name: t.salesMoney.newSubscription }));
     expect(more().getAttribute('aria-expanded')).toBe('false');
-    const dialog = within(await screen.findByRole('dialog', { name: t.salesMoney.newSubscription }));
-    expect(dialog.getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.pickChild }).value).toBe('');
+    const dialog = within(
+      await screen.findByRole('dialog', { name: t.salesMoney.newSubscription }),
+    );
+    expect(
+      dialog.getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.pickChild }).value,
+    ).toBe('');
   });
 
   it('compact (phones): the visible action is an icon button with the same name', async () => {

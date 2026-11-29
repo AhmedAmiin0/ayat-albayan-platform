@@ -5,11 +5,12 @@ import { pathKey, t } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const LIST = { ...priceList({ country: 'SA', students: 1, discount: 12.5 }), fx: null };
@@ -17,7 +18,13 @@ const QUOTE = '/pricing/quote?tier=standard&duration=45&country=SA&students=1';
 const p = t.pricing;
 const q = t.inbox.quote;
 
-const lastPath = (): string => String(mockApiFetch.mock.calls.at(-1)?.[0]);
+const lastPath = (): string =>
+  String(
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .at(-1)?.[0],
+  );
 const press = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
 const typed = (value: string) => screen.getByDisplayValue(value);
 const preview = () => screen.getByTestId('quote-preview').props.children as string;
@@ -30,7 +37,8 @@ async function sheet(permissions: string[] = ['pricing.read']) {
     if (path === '/auth/me') return me;
     return path.startsWith('/pricing/list') ? LIST : bulkSa;
   };
-  mockApiFetch.mockReset().mockImplementation(answer);
+  mockApi.reset('read');
+  mockApi.onRead(byPath(answer));
   const client = createTestQueryClient();
   client.setQueryData(pathKey('/auth/me'), me);
   await renderWithQuery(<QuoteSheet phone="+966501234567" open onClose={jest.fn()} />, client);

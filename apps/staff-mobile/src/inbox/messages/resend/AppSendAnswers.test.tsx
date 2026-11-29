@@ -1,16 +1,20 @@
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import type { MessageView } from '@ab/shared';
 import { useState } from 'react';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
-import { apiSend, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { message, PHONE } from '@/inbox/shared/thread-fixtures';
 import { FailedSheet } from './FailedSheet';
 
+const mockApi = mockCall();
+mockApi.onRead(byPath(async () => ({})));
+const mockApiSend = jest.fn();
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: async () => ({}),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 // docs/19: the platform never sends such a row itself, so only the stop path, never a retry.
@@ -28,14 +32,16 @@ const pending = { ...held, app_send_until: new Date(Date.now() + 5 * 60_000).toI
 const unconfirmed: MessageView = { ...held, status: 'failed', error_code: 'app_send_unconfirmed' };
 const show = (m: MessageView) => renderWithQuery(<MessageBubble message={m} phone={PHONE} />);
 const button = (name: string) => screen.queryByRole('button', { name });
-const send = jest.mocked(apiSend);
+const send = mockApiSend;
 
 beforeEach(() => send.mockReset().mockResolvedValue({ ...held, status: 'sent_manually' }));
 
 test('pending: «أرسلتها» records the manual send', async () => {
   await show(pending);
   await fireEvent.press(button(t.messages.whatsappSend.sentIt) as never);
-  await waitFor(() => expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`, undefined));
+  await waitFor(() =>
+    expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`),
+  );
 });
 
 test('the plain offer: no answers', async () => {
@@ -49,7 +55,9 @@ test('unconfirmed: the question, «نعم» = sent-manually, and the action agai
   expect(screen.getByText(t.messages.whatsappSend.askSent)).toBeTruthy();
   expect(button(t.messages.whatsappSend.action)).toBeTruthy();
   await fireEvent.press(button(t.messages.whatsappSend.yes) as never);
-  await waitFor(() => expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`, undefined));
+  await waitFor(() =>
+    expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`),
+  );
 });
 
 test('unconfirmed: never put back to sending (no «لا», no retry)', async () => {
@@ -65,7 +73,9 @@ test('the «!» sheet of an unconfirmed row: «نعم» closes it and records th
   expect(s.queryByRole('button', { name: t.messages.retry })).toBeNull();
   await fireEvent.press(s.getByRole('button', { name: t.messages.whatsappSend.yes }));
   expect(props.onClose).toHaveBeenCalled();
-  await waitFor(() => expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`, undefined));
+  await waitFor(() =>
+    expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`),
+  );
 });
 
 test('the «!» sheet: a failed «نعم» shows in the chat notice after the sheet closed', async () => {

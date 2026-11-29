@@ -4,10 +4,17 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { ApiError, t } from '@ab/web-kit';
 import { GuardianEditDialog } from './GuardianEditForm';
 import { guardianPatch } from './guardian-form';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const GUARDIAN = {
   id: 'g1',
@@ -32,10 +39,22 @@ function open() {
 
 describe('«تعديل ولي الأمر» (research-forms item 10)', () => {
   it('guardianPatch: phone to E.164, blanks to null, required name and phone', () => {
-    const v = { name: ' منى ', phone: '0501234567', country: '', source: 'referral', notes: ' ' } as const;
+    const v = {
+      name: ' منى ',
+      phone: '0501234567',
+      country: '',
+      source: 'referral',
+      notes: ' ',
+    } as const;
     expect(guardianPatch(v)).toEqual({
       ok: true,
-      patch: { name: 'منى', phone_e164: '+966501234567', country: null, source: 'referral', notes: null },
+      patch: {
+        name: 'منى',
+        phone_e164: '+966501234567',
+        country: null,
+        source: 'referral',
+        notes: null,
+      },
     });
     expect(guardianPatch({ ...v, name: '', phone: '12' })).toEqual({
       ok: false,
@@ -48,11 +67,19 @@ describe('«تعديل ولي الأمر» (research-forms item 10)', () => {
     const onDone = open();
     expect(await screen.findByDisplayValue('أم جود')).toBeTruthy();
     expect(screen.getByText(t.guardians.phoneHint)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(t.guardians.source), { target: { value: 'instagram_ad' } });
-    fireEvent.change(screen.getByLabelText(t.guardians.notes), { target: { value: 'بتفضّل المسا' } });
+    fireEvent.change(screen.getByLabelText(t.guardians.source), {
+      target: { value: 'instagram_ad' },
+    });
+    fireEvent.change(screen.getByLabelText(t.guardians.notes), {
+      target: { value: 'بتفضّل المسا' },
+    });
     fireEvent.click(screen.getByRole('button', { name: t.common.save }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(t.guardians.updated));
-    expect(apiSend).toHaveBeenCalledWith('PATCH', '/guardians/g1', expect.objectContaining({ source: 'instagram_ad', notes: 'بتفضّل المسا' }));
+    expect(apiSend).toHaveBeenCalledWith(
+      'PATCH',
+      '/guardians/g1',
+      expect.objectContaining({ source: 'instagram_ad', notes: 'بتفضّل المسا' }),
+    );
   });
 
   it('a phone that belongs to another guardian (409) says so', async () => {

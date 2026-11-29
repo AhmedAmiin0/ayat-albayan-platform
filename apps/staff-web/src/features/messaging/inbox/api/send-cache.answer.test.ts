@@ -6,35 +6,42 @@ import { detail, message, PHONE, thread } from '@/features/messaging/inbox/testi
 import { refreshSentLists, rereadSentChat, showAnswer } from './send-cache';
 import { threadQuery } from './thread-query';
 import { threadKeys } from './keys';
+import { mockCall } from '@ab/testing/mock-call';
 
 // A send writes the API's row into the open chat; a row new to the chat also reads its newest page,
 // because the delta anchors on the newest row held and would skip a row that landed before it.
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const held = message({ id: uid('m1'), created_at: '2026-11-07T10:00:00Z' });
 const listFn = vi.fn(async () => ({ items: [thread()], total: 1 }));
 const badgeFn = vi.fn(async () => 3);
 const chatReads = () =>
-  apiFetch.mock.calls.filter(([p]) => String(p).startsWith('/threads/')).length;
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([p]) => p.startsWith('/threads/')).length;
 
 /** An open chat, a shown list and the badge, each observed (so an invalidation re-reads it). */
 async function shown() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  apiFetch.mockResolvedValue(detail([held]));
+  mockApi.onRead(() => detail([held]));
   const chat = new InfiniteQueryObserver(client, threadQuery(PHONE));
   const list = new QueryObserver(client, { queryKey: threadKeys.list(''), queryFn: listFn });
   const badge = new QueryObserver(client, { queryKey: UNREAD_COUNT_KEY, queryFn: badgeFn });
   const offs = [chat, list, badge].map((o) => o.subscribe(() => undefined));
   await vi.waitFor(() => expect(client.isFetching()).toBe(0));
-  apiFetch.mockClear();
+  mockApi.clear('read');
   listFn.mockClear();
   badgeFn.mockClear();
   return { client, off: () => offs.forEach((off) => off()) };
 }
 
-beforeEach(() => apiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 afterEach(() => vi.restoreAllMocks());
 
 it('a send: 1 newest-page read brings a row that landed before it', async () => {
@@ -46,7 +53,7 @@ it('a send: 1 newest-page read brings a row that landed before it', async () => 
     status: 'queued',
     created_at: '2026-11-07T10:02:00Z',
   });
-  apiFetch.mockResolvedValue(detail([held, inbound, row]));
+  mockApi.onRead(() => detail([held, inbound, row]));
   showAnswer(client, row);
   await vi.waitFor(() => expect(client.isFetching()).toBe(0));
   await vi.waitFor(() => expect(chatReads()).toBe(1));

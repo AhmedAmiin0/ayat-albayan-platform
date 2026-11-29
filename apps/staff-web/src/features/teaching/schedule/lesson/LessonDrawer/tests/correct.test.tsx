@@ -6,13 +6,21 @@ import { ApiError, t } from '@ab/web-kit';
 import { setConfirmationRequired } from '@ab/web-kit/testing';
 import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer/LessonDrawer';
+import { mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: vi.fn(), apiSend }));
+const mockApi = mockCall({ parse: parseResponse });
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const c = t.lessons.correct;
 const ENDED = '2000-01-01T10:00:00Z';
-const AUTO_HELD: LessonView = { ...lesson({ id: 'l-7', status: 'completed', starts_at: ENDED }), auto_held: true };
+const AUTO_HELD: LessonView = {
+  ...lesson({ id: 'l-7', status: 'completed', starts_at: ENDED }),
+  auto_held: true,
+};
 
 function renderDrawer(l: LessonView, required = false) {
   const onDone = vi.fn();
@@ -24,7 +32,7 @@ function renderDrawer(l: LessonView, required = false) {
   return { onDone, drawer: screen.getByRole('dialog') };
 }
 
-afterEach(() => apiSend.mockReset());
+afterEach(() => mockApi.reset('write'));
 
 describe('LessonDrawer: no confirmation (owner 2026-11-02) and «تصحيح الحالة» (11-03)', () => {
   it('a scheduled lesson reads «مجدولة» and offers no «تأكيد الحلقة»', () => {
@@ -49,15 +57,23 @@ describe('LessonDrawer: no confirmation (owner 2026-11-02) and «تصحيح ال
   });
 
   it('held automatically: the three other statuses; «غائب» posts { to } and says it is done', async () => {
-    apiSend.mockResolvedValue(answered(AUTO_HELD));
+    mockApi.onWrite(() => answered(AUTO_HELD));
     const { drawer } = renderDrawer(AUTO_HELD);
     expect(within(drawer).getByText(c.outcomeHint)).toBeTruthy();
     expect(within(drawer).queryByRole('button', { name: c.to.completed })).toBeNull();
     fireEvent.click(within(drawer).getByRole('button', { name: c.to.no_show }));
     // It asks first and says whether the lesson counts from the package.
-    expect(within(drawer).getByText(`${c.ask.replace('{to}', c.to.no_show)} ${c.counts.no_show}`)).toBeTruthy();
+    expect(
+      within(drawer).getByText(`${c.ask.replace('{to}', c.to.no_show)} ${c.counts.no_show}`),
+    ).toBeTruthy();
     fireEvent.click(within(drawer).getByRole('button', { name: c.confirm }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-7/correct', { to: 'no_show' }));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: '/lessons/l-7/correct',
+        body: { to: 'no_show' },
+      }),
+    );
     expect(await within(drawer).findByText(c.done)).toBeTruthy();
   });
 
@@ -69,16 +85,22 @@ describe('LessonDrawer: no confirmation (owner 2026-11-02) and «تصحيح ال
   });
 
   it('an answer that is not a lesson is an error, never «done»', async () => {
-    apiSend.mockResolvedValue({ id: 'l-7' });
+    mockApi.onWrite(() => ({ id: 'l-7' }));
     renderDrawer(AUTO_HELD);
     fireEvent.click(screen.getByRole('button', { name: c.to.excused }));
     fireEvent.click(screen.getByRole('button', { name: c.confirm }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/l-7/correct', { to: 'excused' }));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: '/lessons/l-7/correct',
+        body: { to: 'excused' },
+      }),
+    );
     expect(screen.queryByText(c.done)).toBeNull();
   });
 
   it('a 409 not_auto_held reads in the lessons’ words', async () => {
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'not_auto_held' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'not_auto_held' })));
     renderDrawer(AUTO_HELD);
     fireEvent.click(screen.getByRole('button', { name: c.to.excused }));
     fireEvent.click(screen.getByRole('button', { name: c.confirm }));

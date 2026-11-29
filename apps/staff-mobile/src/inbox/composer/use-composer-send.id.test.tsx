@@ -3,18 +3,20 @@ import { ApiError } from '@ab/mobile-kit';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { setComposerText, useComposerText } from './draft-store';
 import { useComposerSend } from './use-composer-send';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PHONE = '+966501234567';
 const ids = () =>
-  mockApiSend.mock.calls.map(
-    (c: unknown[]) => (c[2] as { clientRequestId: string }).clientRequestId,
-  );
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .map((c: unknown[]) => (c[2] as { clientRequestId: string }).clientRequestId);
 
 async function setup() {
   return renderHook(
@@ -38,7 +40,8 @@ async function setup() {
 }
 
 beforeEach(() => {
-  mockApiSend.mockReset().mockRejectedValue(new ApiError(422, null));
+  mockApi.reset('write');
+  mockApi.onWrite(() => Promise.reject(new ApiError(422, null)));
   setComposerText(PHONE, 'مرحبًا');
 });
 

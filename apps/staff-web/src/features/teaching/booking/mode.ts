@@ -1,5 +1,5 @@
 import { bookingCalls, salesBookingCalls, type BookingMode } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { createContext, useContext } from 'react';
 
 // Same wizard for admin and the sales registration dialog; admin is the default, no provider.
@@ -18,7 +18,7 @@ export const CourseHeldContext = createContext<(() => void) | null>(null);
 
 export const useCourseHeld = (): (() => void) | null => useContext(CourseHeldContext);
 
-const client = { apiFetch, apiSend };
+const client = call;
 
 /** Sales mirror routes take the same bodies and shapes as the admin's, scoped to the assistant. */
 export const bookingCallsOf = { admin: bookingCalls(client), sales: salesBookingCalls(client) };

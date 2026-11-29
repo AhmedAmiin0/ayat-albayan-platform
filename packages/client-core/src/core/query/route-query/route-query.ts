@@ -1,5 +1,5 @@
 import { pathParamNames, type RouteKeyInput } from '@ab/core';
-import { callWith, routeUrl, type ApiClient, type Requester } from '../../http';
+import { routeUrl, type Call } from '../../http';
 import type { QueryRoute, QuerySpec, RouteQueryOptions } from './route-query.types';
 
 const partsOf = (path: string, input: object) => {
@@ -16,11 +16,10 @@ const partsOf = (path: string, input: object) => {
  * asked on the route's URL and parsed by its response schema, so key and request never drift.
  */
 export function routeQuery<S extends QuerySpec>(
-  client: ApiClient | Requester,
+  call: Call,
   route: QueryRoute<S>,
   input: RouteKeyInput<S>,
 ): RouteQueryOptions<S> {
-  const call = callWith(client);
   const path = routeUrl({ route, ...partsOf(route.path, input ?? {}) });
   return {
     queryKey: route.key.of(input),

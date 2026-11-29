@@ -5,7 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { salesTrialDateCalls, trialDateCalls, type BookingMode } from '@ab/client-core';
 import { salesKeys } from '@/core/lib/keys';
 import { bookingPath, useBookingMode } from '@/booking/shared/booking-mode';
@@ -13,7 +13,7 @@ import type { TrialDateBody } from './trial-date-body';
 
 // Trial booking (R-SCH-06/07, R-STU-05, R-ASST-01) under /booking, or /sales/booking for sales.
 
-const client = { apiFetch, apiSend };
+const client = call;
 const trialCalls = { admin: trialDateCalls(client), sales: salesTrialDateCalls(client) };
 
 const historyKey = (mode: BookingMode, studentId: string) => [

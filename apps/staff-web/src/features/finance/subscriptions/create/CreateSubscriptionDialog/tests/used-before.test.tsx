@@ -7,12 +7,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog';
 import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const perms = vi.hoisted(() => ({ list: ['subscriptions.set_start_date'] }));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@/features/people/auth', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -21,14 +22,16 @@ vi.mock('@/features/people/auth', async (importOriginal) => ({
 
 // Used lessons are asked only with a start before today.
 const posts = () =>
-  apiSend.mock.calls
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
     .filter((c) => c[1] === '/subscriptions')
     .map((c) => c[2] as Record<string, unknown>);
 const today = riyadhToday();
 const past = daysBefore(today, 10);
 
 function open() {
-  apiSend.mockImplementation(async (_m: string, path: string) =>
+  mockApi.onWrite(async ({ method: _m, path }) =>
     path === '/subscriptions/quote' ? WEEKLY.price_source : WEEKLY,
   );
   render(
@@ -52,7 +55,7 @@ function open() {
 
 describe('CreateSubscriptionDialog: lessons used before the platform', () => {
   afterEach(() => {
-    apiSend.mockReset();
+    mockApi.reset('write');
     perms.list = ['subscriptions.set_start_date'];
   });
 
@@ -103,7 +106,7 @@ describe('CreateSubscriptionDialog: lessons used before the platform', () => {
 
   it('maps the API refusal through packagePayment.error', async () => {
     const { dialog, day, more, save } = open();
-    apiSend.mockImplementation(async (_m: string, path: string) => {
+    mockApi.onWrite(async ({ method: _m, path }) => {
       if (path === '/subscriptions/quote') return WEEKLY.price_source;
       throw new ApiError(400, { code: 'used_before_too_many' });
     });

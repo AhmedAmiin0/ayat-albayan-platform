@@ -1,9 +1,9 @@
 import { chatSearchPages, inboxSearchCalls, needsSearchPage, searchHits } from '@ab/client-core';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useEffectEvent } from 'react';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
-const searches = inboxSearchCalls({ apiFetch, apiSend });
+const searches = inboxSearchCalls(call);
 
 interface Asked {
   phone: string;

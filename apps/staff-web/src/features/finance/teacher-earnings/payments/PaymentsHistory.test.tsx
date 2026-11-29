@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { mockCall } from '@ab/testing/mock-call';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import type { Scope } from '@/features/finance/teacher-earnings/api';
@@ -11,7 +11,6 @@ const apiSend = vi.hoisted(() => vi.fn());
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiSend,
   call: (request: unknown) => mockApi.call(request),
 }));
 
@@ -30,6 +29,7 @@ describe('PaymentsHistory: voiding a teacher payment', () => {
   beforeEach(() => {
     mockApi.reset();
     apiSend.mockReset();
+    mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
   });
 
   it('a voided payment stays listed, struck through with its reason, and cannot be voided again', async () => {
@@ -43,10 +43,14 @@ describe('PaymentsHistory: voiding a teacher payment', () => {
     apiSend.mockResolvedValue(VOIDED);
     fireEvent.click(await screen.findByRole('button', { name: t.finance.voidPayment }));
     const dialog = await screen.findByRole('dialog');
-    fireEvent.change(within(dialog).getByLabelText(t.finance.reason), { target: { value: 'حُوّل مرتين' } });
+    fireEvent.change(within(dialog).getByLabelText(t.finance.reason), {
+      target: { value: 'حُوّل مرتين' },
+    });
     fireEvent.click(within(dialog).getByRole('button', { name: t.finance.voidPayment }));
     await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', '/teacher-earnings/payments/p1/void', { reason: 'حُوّل مرتين' }),
+      expect(apiSend).toHaveBeenCalledWith('POST', '/teacher-earnings/payments/p1/void', {
+        reason: 'حُوّل مرتين',
+      }),
     );
   });
 

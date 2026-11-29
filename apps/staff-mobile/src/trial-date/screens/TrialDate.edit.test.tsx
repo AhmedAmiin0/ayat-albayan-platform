@@ -6,14 +6,13 @@ import { renderWithQuery } from '@/test/query';
 import { historyOf, STUDENT, trialResult, trialRow, UPCOMING } from '@/trial-date/testing/fixtures';
 import { fakeTrialApi, fakeTrialSend } from '@/trial-date/testing/test-utils';
 import { TrialDateScreen } from './TrialDateScreen';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // The clash check never carries the meeting link.
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => false, replace: jest.fn(), push: jest.fn() },
@@ -25,8 +24,9 @@ const history = historyOf([trialRow({ lesson_id: UPCOMING, outcome: 'upcoming' }
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(fakeTrialApi(history, '/sales/booking').fetch);
-  mockApiSend.mockImplementation(fakeTrialSend(trialResult({ moved_from_id: UPCOMING })));
+  mockApi.clear();
+  mockApi.onRead(byPath(fakeTrialApi(history, '/sales/booking').fetch));
+  mockApi.onWrite(bySend(fakeTrialSend(trialResult({ moved_from_id: UPCOMING }))));
 });
 
 test('a new length and her link reach POST /sales/booking/trial-date; the check has no link', async () => {
@@ -44,7 +44,11 @@ test('a new length and her link reach POST /sales/booking/trial-date; the check 
   await fireEvent.changeText(screen.getByLabelText(t.booking.meetingLink), ` ${LINK} `);
   await fireEvent.press(await screen.findByRole('button', { name: t.trialDate.submit }));
   expect(await screen.findByText(t.trialDate.doneMoved)).toBeTruthy();
-  const sent = (path: string) => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === path);
+  const sent = (path: string) =>
+    mockApi
+      .writes()
+      .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+      .filter((c: unknown[]) => c[1] === path);
   expect(sent('/sales/booking/trial-date')[0]?.[2]).toMatchObject({
     studentIds: [STUDENT],
     durationMin: 60,

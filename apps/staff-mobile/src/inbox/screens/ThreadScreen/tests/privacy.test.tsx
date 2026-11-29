@@ -6,11 +6,12 @@ import { readable, SHOWN } from '@/inbox/screens/privacy.helpers';
 import { detail, inbound, NOW, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen/ThreadScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -18,12 +19,20 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const family = { ...thread, guardian_id: uid('g1'), lead_id: null, lead_status: null, lead_source: null };
+const family = {
+  ...thread,
+  guardian_id: uid('g1'),
+  lead_id: null,
+  lead_status: null,
+  lead_source: null,
+};
 
 function render(teacher: boolean, name: string | null) {
   const body = detail([inbound], { thread: { ...family, display_name: name } });
-  mockApiFetch.mockImplementation(async (p: string) => (p.startsWith('/threads') ? body : { open: true }));
-  const mode = teacher ? ({ kind: 'teacher', teacherId: 't-abrar' } as const) : ({ kind: 'admin' } as const);
+  mockApi.onRead(async ({ path: p }) => (p.startsWith('/threads') ? body : { open: true }));
+  const mode = teacher
+    ? ({ kind: 'teacher', teacherId: 't-abrar' } as const)
+    : ({ kind: 'admin' } as const);
   return renderWithQuery(
     <ThreadModeProvider value={mode}>
       <ThreadScreen />
@@ -33,7 +42,7 @@ function render(teacher: boolean, name: string | null) {
 
 beforeEach(() => {
   fakeNow(NOW);
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
 });
 
 test('teacher: header, bubbles and composer of a named thread have no digits of the number', async () => {

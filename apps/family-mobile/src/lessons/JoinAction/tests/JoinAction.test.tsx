@@ -4,11 +4,12 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { JoinAction } from '@/lessons/JoinAction/JoinAction';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const now = new Date('2026-11-15T15:25:00.000Z');
@@ -33,22 +34,24 @@ test('a Meet lesson opens its own link, with a tap of vibration', async () => {
   await fireEvent.press(screen.getByRole('button', { name: t.portal.join }));
   await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('https://meet.example/abc'));
   expect(Vibration.vibrate).toHaveBeenCalled();
-  expect(mockSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('our classroom opens the signed room link in the browser', async () => {
-  mockSend.mockResolvedValue({
+  mockApi.onWrite(() => ({
     url: 'https://app.example/join/tok',
     expires_at: now.toISOString(),
-  });
+  }));
   await show(lesson(now, 5));
   await fireEvent.press(screen.getByRole('button', { name: t.portal.join }));
   await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('https://app.example/join/tok'));
-  expect(mockSend.mock.calls[0]?.[1]).toMatch(/\/lessons\/.+\/room-link$/);
+  expect(
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[1],
+  ).toMatch(/\/lessons\/.+\/room-link$/);
 });
 
 test('a refused link says so', async () => {
-  mockSend.mockRejectedValue(new Error('no'));
+  mockApi.onWrite(() => Promise.reject(new Error('no')));
   await show(lesson(now, 5));
   await fireEvent.press(screen.getByRole('button', { name: t.portal.join }));
   expect(await screen.findByText(t.portal.app.lesson.joinFailed)).toBeTruthy();

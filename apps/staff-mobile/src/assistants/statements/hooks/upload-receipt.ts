@@ -1,9 +1,9 @@
+import { routePath } from '@ab/core';
 import { assistantStatementRoutes, type SignedUpload } from '@ab/shared';
 import { call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
-import { routePath } from '@ab/core';
 
 /**
  * POST /assistant-pay/receipt-upload-url ({assistantId, mime, size}, as the web), then the signed

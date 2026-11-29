@@ -1,11 +1,14 @@
 import { Linking } from 'react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { copyText, downloadFile, downloadProblem } from './chat-tools';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const openURL = jest.spyOn(Linking, 'openURL');
 

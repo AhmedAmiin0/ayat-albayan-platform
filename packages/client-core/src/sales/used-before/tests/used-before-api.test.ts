@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { usedBeforeCalls } from '../used-before-api';
 
 const ID = 'b1111111-1111-4111-8111-111111111111';
@@ -14,24 +14,25 @@ const RESULT = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('used-before calls', () => {
   it('reads the editor state on the path of today', async () => {
-    const { client, apiFetch } = clientAnswering(STATE);
+    const { client, request } = clientAnswering(STATE);
     await expect(usedBeforeCalls(client).state(ID)).resolves.toEqual(STATE);
-    expect(apiFetch).toHaveBeenCalledWith(PATH);
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: PATH }));
   });
 
   it('sends the one number and answers the package lessons', async () => {
-    const { client, apiSend } = clientAnswering(RESULT);
+    const { client, request } = clientAnswering(RESULT);
     const edit = { id: ID, lessonsUsedBefore: 3 };
     await expect(usedBeforeCalls(client).edit(edit)).resolves.toEqual(RESULT);
-    expect(apiSend).toHaveBeenCalledWith('PATCH', PATH, { lessonsUsedBefore: 3 });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'PATCH', path: PATH, body: { lessonsUsedBefore: 3 } }),
+    );
   });
 
   it('throws bad_response for a refusal outside the known blocks', async () => {

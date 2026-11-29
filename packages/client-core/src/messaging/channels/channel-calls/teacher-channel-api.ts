@@ -3,12 +3,11 @@ import {
   channelTeacherMessageRoutes,
   channelTeacherRoutes,
 } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ChannelWriteCalls, TeacherChannelCalls } from './channel-calls.types';
 
 /** The teacher's chats with the families of their students; answers parsed strictly. */
-export function teacherChannelCalls(client: ApiClient): TeacherChannelCalls {
-  const call = callWith(client);
+export function teacherChannelCalls(call: Call): TeacherChannelCalls {
   return {
     list: () => call({ route: channelTeacherRoutes.list }),
     page: ({ studentId, before }) =>
@@ -20,8 +19,7 @@ export function teacherChannelCalls(client: ApiClient): TeacherChannelCalls {
 }
 
 /** The teacher's send, read mark, file slot and edit. */
-export function teacherChannelWrites(client: ApiClient): ChannelWriteCalls {
-  const call = callWith(client);
+export function teacherChannelWrites(call: Call): ChannelWriteCalls {
   return {
     post: ({ studentId, post }) =>
       call({ route: channelTeacherRoutes.post, params: { studentId }, body: post }),

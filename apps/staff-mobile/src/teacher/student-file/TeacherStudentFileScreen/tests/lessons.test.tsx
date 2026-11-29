@@ -4,11 +4,12 @@ import { monthOf } from '@/sales/sales';
 import { renderWithQuery } from '@/test/query';
 import { fileAnswers, LESSON, STUDENT_ID } from '@/teacher/student-file/file-fixtures';
 import { TeacherStudentFileScreen } from '@/teacher/student-file/TeacherStudentFileScreen/TeacherStudentFileScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -20,7 +21,9 @@ jest.mock('expo-router', () => ({
   },
   useLocalSearchParams: () => ({ id: '30000000-0000-4000-8000-000000000008' }),
 }));
-jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({ useNow: () => new Date('2026-11-11T12:00:00Z') }));
+jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({
+  useNow: () => new Date('2026-11-11T12:00:00Z'),
+}));
 jest.mock('@ab/mobile-kit/lib/clock/device-clock', () => ({ deviceUses24: () => true }));
 
 const log = t.sales.student.log;
@@ -28,13 +31,17 @@ const before = (text: string) => new RegExp(text.split('{')[0] ?? text);
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(fileAnswers());
+  mockApi.clear();
+  mockApi.onRead(byPath(fileAnswers()));
 });
 
 test('opens on «الحلقات»: the next 14 days, a moved one with its new time and reason', async () => {
   await renderWithQuery(<TeacherStudentFileScreen />);
   expect(await screen.findByText(t.teacherFile.upcoming)).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith(`/teachers/me/students/${STUDENT_ID}`);
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/teachers/me/students/${STUDENT_ID}`,
+  });
   expect(screen.getByText(before(log.movedTo))).toBeTruthy();
   // The column header over the upcoming rows, and again over the month's.
   await screen.findByText(log.cancelReason.replace('{reason}', 'اعتذار الأسرة'));
@@ -45,8 +52,13 @@ test('opens on «الحلقات»: the next 14 days, a moved one with its new ti
 
 test('the month log: outcomes, the cancel and move reasons, the report action per row', async () => {
   await renderWithQuery(<TeacherStudentFileScreen />);
-  expect(await screen.findByText(log.cancelReason.replace('{reason}', 'اعتذار الأسرة'))).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith(`/teachers/me/students/${STUDENT_ID}/attendance`);
+  expect(
+    await screen.findByText(log.cancelReason.replace('{reason}', 'اعتذار الأسرة')),
+  ).toBeTruthy();
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/teachers/me/students/${STUDENT_ID}/attendance`,
+  });
   expect(screen.getByText(before(log.movedFrom))).toBeTruthy();
   expect(screen.getByText(log.moveReason.replace('{reason}', 'مرض المعلمة'))).toBeTruthy();
   expect(screen.getAllByText(t.reports.edit)).toHaveLength(1);
@@ -56,7 +68,9 @@ test('the month log: outcomes, the cancel and move reasons, the report action pe
 
 test('an unwritten reportable row opens its form; a cancelled one opens nothing', async () => {
   await renderWithQuery(<TeacherStudentFileScreen />);
-  await fireEvent.press(await screen.findByText(log.cancelReason.replace('{reason}', 'اعتذار الأسرة')));
+  await fireEvent.press(
+    await screen.findByText(log.cancelReason.replace('{reason}', 'اعتذار الأسرة')),
+  );
   expect(mockPush).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByText(t.teacherBoard.writeReport));
   expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/${LESSON.write}`);
@@ -67,5 +81,8 @@ test('an unwritten reportable row opens its form; a cancelled one opens nothing'
 test('a month pill reads that month in her zone', async () => {
   await renderWithQuery(<TeacherStudentFileScreen />);
   await fireEvent.press(await screen.findByRole('tab', { name: monthOf('2026-10') }));
-  expect(mockApiFetch).toHaveBeenCalledWith(`/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10`);
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10`,
+  });
 });

@@ -13,9 +13,15 @@ import {
   shownText,
   showSheet,
 } from '@/features/messaging/inbox/composer/quote/testing/quote-sheet';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // SA standard at 45 minutes is 180: 7 % leaves 167.4 and 12.5 % leaves 157.5, so each direction
 // moves a price that the pills (171, 162, 153) would leave whole.

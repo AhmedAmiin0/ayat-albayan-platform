@@ -4,11 +4,14 @@ import { t, ltr } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { JobApplicantsScreen } from '@/more/screens/JobApplicantsScreen/JobApplicantsScreen';
 import type { JobApplicant } from '@/core/lib/staff/types';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const page = (items: JobApplicant[]) => ({ items, total: items.length, page: 1, pageSize: 25 });

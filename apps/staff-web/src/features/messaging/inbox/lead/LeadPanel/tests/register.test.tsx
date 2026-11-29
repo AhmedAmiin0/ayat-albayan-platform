@@ -10,13 +10,16 @@ import type { InboxLead } from '@/features/messaging/inbox/api/api';
 import { lead, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { LeadPanel, type LeadNotice } from '@/features/messaging/inbox/lead/LeadPanel/LeadPanel';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -76,7 +79,9 @@ describe('the short lead aside: summary, «تسجيل الطالب», «تعدي
     expect(dialog.getByLabelText<HTMLInputElement>(t.guardians.name).value).toBe('أم عمر');
     expect(dialog.queryByLabelText(t.students.program)).toBeNull();
     expect(dialog.queryByLabelText(t.guardians.source)).toBeNull();
-    apiSend.mockResolvedValue(studentRowFixture({ id: 's1', code: 'AB-0001', name: 'عمر', status: 'trial' }));
+    apiSend.mockResolvedValue(
+      studentRowFixture({ id: 's1', code: 'AB-0001', name: 'عمر', status: 'trial' }),
+    );
     fireEvent.click(dialog.getByRole('button', { name: t.common.save }));
     await waitFor(() => expect(onNotice).toHaveBeenCalledWith({ message: t.students.created }));
     expect(apiSend).toHaveBeenCalledWith('POST', '/students', {

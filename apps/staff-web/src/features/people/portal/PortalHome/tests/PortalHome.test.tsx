@@ -3,11 +3,22 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t, reloadSeenReports } from '@ab/web-kit';
 import { home, soonLesson, portalApi, type Answers, renderPortal } from '@ab/web-kit/testing';
 import { PortalHome } from '@/features/people/portal/PortalHome/PortalHome';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
-const prepare = { homework: 'سورة الملك', next_plan: null, report_id: 'r9', lesson_starts_at: null };
+const prepare = {
+  homework: 'سورة الملك',
+  next_plan: null,
+  report_id: 'r9',
+  lesson_starts_at: null,
+};
 const answers: Answers = {
   lessons: (path: string) =>
     path.includes('/s2/')
@@ -15,7 +26,16 @@ const answers: Answers = {
       : { lessons: [soonLesson()], prepare, month: { attended: 6, absent: 1 } },
   reports: (path: string) => ({
     reports: path.includes('/s1/')
-      ? [{ id: 'r1', lesson_id: 'l1', lesson_starts_at: null, sent_at: '2026-10-20T18:00:00Z', teacher: null, recording_id: null }]
+      ? [
+          {
+            id: 'r1',
+            lesson_id: 'l1',
+            lesson_starts_at: null,
+            sent_at: '2026-10-20T18:00:00Z',
+            teacher: null,
+            recording_id: null,
+          },
+        ]
       : [],
   }),
 };
@@ -71,7 +91,9 @@ describe('PortalHome: the guardian sees every child at a glance', () => {
 
   it('no WhatsApp link anywhere, even with renew_url from an old API', async () => {
     show();
-    fireEvent.click((await screen.findAllByRole('button', { name: t.portal.openChild }))[0] as HTMLElement);
+    fireEvent.click(
+      (await screen.findAllByRole('button', { name: t.portal.openChild }))[0] as HTMLElement,
+    );
     fireEvent.click(await screen.findByRole('tab', { name: t.portal.packageTab }));
     expect(await screen.findByText(t.portal.payments)).toBeTruthy();
     expect(document.querySelector('a[href*="wa.me"], a[href*="whatsapp"]')).toBeNull();

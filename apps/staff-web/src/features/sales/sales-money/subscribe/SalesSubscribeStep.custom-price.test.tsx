@@ -4,10 +4,17 @@ import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { OPEN_SUB, SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can: () => false }),
 }));
@@ -24,7 +31,10 @@ const creates = () =>
     .map((c) => c[2] as Record<string, unknown>);
 
 async function open(renew = false) {
-  routeFetch(apiFetch, [['/settings', {}], ['/sales/money/chat-receipts', []]]);
+  routeFetch(apiFetch, [
+    ['/settings', {}],
+    ['/sales/money/chat-receipts', []],
+  ]);
   apiSend.mockImplementation(async (_m: string, path: string, body: Record<string, unknown>) => {
     if (path === '/sales/subscriptions/quote') return SALES_QUOTE;
     const price = typeof body.customPrice === 'number' ? body.customPrice : PRICE;
@@ -32,15 +42,25 @@ async function open(renew = false) {
   });
   const kid = student({ status: 'active', renew_due: renew });
   renderWithClient(
-    <SalesMoneyFlow start="subscribe" students={[kid]} studentId={kid.id} renew={renew} onClose={vi.fn()} />,
+    <SalesMoneyFlow
+      start="subscribe"
+      students={[kid]}
+      studentId={kid.id}
+      renew={renew}
+      onClose={vi.fn()}
+    />,
   );
   const name = renew ? t.students.renew : t.salesMoney.newSubscription;
   const dialog = within(screen.getByRole('dialog', { name }));
-  await vi.waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/sales/subscriptions/quote', expect.anything()));
+  await vi.waitFor(() =>
+    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/subscriptions/quote', expect.anything()),
+  );
   return {
     dialog,
-    toggle: () => fireEvent.click(dialog.getByRole('button', { name: t.paymentLinks.customAmount })),
-    save: () => fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription })),
+    toggle: () =>
+      fireEvent.click(dialog.getByRole('button', { name: t.paymentLinks.customAmount })),
+    save: () =>
+      fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription })),
   };
 }
 
@@ -54,7 +74,9 @@ describe('«مبلغ مخصص» on the bank-transfer package price (owner 2026-1
 
   it('off (the default): no price box, and the body has no customPrice', async () => {
     const { dialog, save } = await open();
-    expect(dialog.getByRole('button', { name: t.paymentLinks.customAmount, pressed: false })).toBeTruthy();
+    expect(
+      dialog.getByRole('button', { name: t.paymentLinks.customAmount, pressed: false }),
+    ).toBeTruthy();
     expect(dialog.queryByRole('textbox', { name: boxName })).toBeNull();
     save();
     await vi.waitFor(() => expect(creates()).toHaveLength(1));

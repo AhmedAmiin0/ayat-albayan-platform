@@ -1,16 +1,20 @@
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import type { MessageView } from '@ab/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
-import { ApiError, apiSend, t } from '@ab/mobile-kit';
+import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { message, PHONE } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 
+const mockApi = mockCall();
+mockApi.onRead(byPath(async () => ({})));
+const mockApiSend = jest.fn();
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: async () => ({}),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 // docs/19: only under a staff text the 24 h window stopped; app-send first, then wa.me; no undo.
@@ -26,7 +30,7 @@ const held = message({
 });
 const action = () => screen.queryByRole('button', { name: t.messages.whatsappSend.action });
 const show = (m: MessageView) => renderWithQuery(<MessageBubble message={m} phone={PHONE} />);
-const send = jest.mocked(apiSend);
+const send = mockApiSend;
 const openURL = jest.spyOn(Linking, 'openURL');
 
 beforeEach(() => {
@@ -40,10 +44,13 @@ test('a held text: the hint and a 44pt action', async () => {
   expect(action()).toBeTruthy();
 });
 
-test.each(['reopen_failed', 'reopen_tries_used', 'hold_expired', '131047'])('failed %s: shown', async (code) => {
-  await show({ ...held, status: 'failed', error_code: code });
-  expect(action()).toBeTruthy();
-});
+test.each(['reopen_failed', 'reopen_tries_used', 'hold_expired', '131047'])(
+  'failed %s: shown',
+  async (code) => {
+    await show({ ...held, status: 'failed', error_code: code });
+    expect(action()).toBeTruthy();
+  },
+);
 
 test.each<[string, Partial<MessageView>]>([
   ['a file', { media_mime: 'image/jpeg' }],
@@ -73,8 +80,8 @@ test('app-send first, then wa.me with the digits and the encoded text', async ()
   await show(held);
   await fireEvent.press(action() as never);
   await waitFor(() => expect(openURL).toHaveBeenCalled());
-  expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/app-send`, undefined);
-  expect(send).not.toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`, undefined);
+  expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/app-send`);
+  expect(send).not.toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`);
   expect(send.mock.invocationCallOrder[0]).toBeLessThan(openURL.mock.invocationCallOrder[0] ?? 0);
   const url = String(openURL.mock.calls[0]?.[0]);
   expect(url.startsWith(`https://wa.me/${PHONE.slice(1)}?text=`)).toBe(true);
@@ -103,7 +110,7 @@ test('pending: «جارٍ الإرسال من واتساب…», re-open posts a
   const again = screen.getByRole('button', { name: t.messages.whatsappSend.openAgain });
   await fireEvent.press(again);
   await waitFor(() => expect(openURL).toHaveBeenCalled());
-  expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/app-send`, undefined);
+  expect(send).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/app-send`);
 });
 
 test('a window and its grace that passed: the offer again (the sweep asks next)', async () => {

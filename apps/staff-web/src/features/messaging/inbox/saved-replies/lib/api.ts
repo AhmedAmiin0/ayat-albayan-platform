@@ -7,7 +7,7 @@ import {
 import { savedReplyErrorSchema, type ChatSendMime, type SavedReplyCreate } from '@ab/shared';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { errorCode } from '@/features/teaching/schedule';
-import { apiFetch, apiSend, t } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import { ChatUploadError } from '@/features/messaging/inbox/api/api.files';
 
@@ -15,7 +15,7 @@ import { ChatUploadError } from '@/features/messaging/inbox/api/api.files';
 
 export const SAVED_REPLIES_KEY = ['saved-replies'] as const;
 
-const replies = savedReplyCalls({ apiFetch, apiSend });
+const replies = savedReplyCalls(call);
 
 /** Both lists (shared first), each by position then title; another admin may change them meanwhile. */
 export const savedRepliesQuery = queryOptions({
@@ -52,7 +52,8 @@ const FILE_ERRORS: Record<string, string | undefined> = t.inbox.error;
 export function replyErrorText(error: unknown): string {
   if (error instanceof ChatUploadError) return t.inbox.error.file_upload;
   const code = errorCode(error);
-  if (code === 'saved_reply_not_found' || code === 'saved_replies_forbidden') return t.savedReplies.errors[code];
+  if (code === 'saved_reply_not_found' || code === 'saved_replies_forbidden')
+    return t.savedReplies.errors[code];
   const known = savedReplyErrorSchema.safeParse(code);
   if (!known.success) return t.savedReplies.errors.generic;
   return FILE_ERRORS[known.data] ?? t.savedReplies.errors.generic;

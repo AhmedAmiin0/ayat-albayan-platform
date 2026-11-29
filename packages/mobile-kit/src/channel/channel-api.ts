@@ -7,7 +7,7 @@ import {
 } from '@ab/client-core';
 import type { ChannelAudience } from '@ab/client-core';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '../lib/http/api';
+import { call } from '../lib/http/api';
 import { useScreenFocused } from '../ui/connecting/use-screen-focus';
 
 // The student channel on the phone (docs/31 §2), the same for the teacher, the family and the
@@ -15,10 +15,10 @@ import { useScreenFocused } from '../ui/connecting/use-screen-focus';
 // (channelPollMs).
 
 /** Each audience's reads of a chat on its own route table. */
-export const channelCalls = channelCallsByAudience({ apiFetch, apiSend });
+export const channelCalls = channelCallsByAudience(call);
 
 /** Each writer's send, read mark, file slot and edit (the monitor has none). */
-export const channelWrites = channelWritesByAudience({ apiFetch, apiSend });
+export const channelWrites = channelWritesByAudience(call);
 
 export interface ChannelRef {
   audience: ChannelAudience;

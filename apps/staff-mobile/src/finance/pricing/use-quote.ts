@@ -2,13 +2,13 @@ import { pricingCalls } from '@ab/client-core';
 import type { Rounding } from '@ab/money';
 import { pricingRoutes } from '@ab/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { quoteParams, type Selection } from './selection';
 
 /** The rate a USD quote used; null for the site's own currencies. */
 export type { FxRate as QuoteFx, QuoteResponse } from '@ab/money';
 
-const pricing = pricingCalls({ apiFetch, apiSend });
+const pricing = pricingCalls(call);
 
 /** What only the chat's quote sheet asks; the calculator and the package forms pass nothing. */
 interface QuoteAsk {

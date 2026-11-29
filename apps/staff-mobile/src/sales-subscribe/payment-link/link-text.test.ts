@@ -35,6 +35,21 @@ test('the chat text: the student, the lessons, the amount and the platform link'
   expect(text).not.toMatch(/\{\w+\}/);
 });
 
+test('a converted link says what the family was quoted and that the card charges its equivalent', () => {
+  const text = linkMessage(paymentLink({ amount: 107, original: { amount: 11, currency: 'OMR' } }));
+  expect(text).toBe(
+    `السلام عليكم، هذا رابط دفع باقة ريم (12 حلقة). المبلغ ${ltr('11')} ر.ع، ويُدفع بالبطاقة بما يعادله: ${ltr('107')} ر.س.\nhttps://app.example.test/pay/tok-1`,
+  );
+});
+
+test('a link that was not converted keeps its text', () => {
+  const plain = linkMessage(paymentLink());
+  expect(linkMessage(paymentLink({ original: null }))).toBe(plain);
+  expect(plain).toBe(
+    `السلام عليكم، هذا رابط دفع باقة ريم (12 حلقة): 170 ر.س\nhttps://app.example.test/pay/tok-1`,
+  );
+});
+
 test('reference, minimum and agreed lines carry the isolated amount', () => {
   expect(referenceLine(180, 'SAR')).toContain(ltr('180'));
   expect(minLine(162, 'SAR')).toContain(ltr('162'));
@@ -71,4 +86,11 @@ test('priceNotes: a new package has its plan and the SAR note when converted; an
   expect(priceNotes(linkQuote(), true)).toEqual([plan]);
   expect(priceNotes(linkQuote({ converted_from: 'OMR' }), true)).toEqual([plan, pl.convertedNote]);
   expect(priceNotes(linkQuote({ converted_from: 'OMR' }), false)).toEqual([]);
+});
+
+test('priceNotes: a converted quote with its original shows both amounts', () => {
+  const quote = linkQuote({ converted_from: 'OMR', original: { amount: 11, currency: 'OMR' } });
+  const both = `${ltr('11')} ر.ع = ${ltr(String(quote.quote.afterDiscount))} ر.س`;
+  expect(priceNotes(quote, true)[1]).toContain(both);
+  expect(priceNotes(quote, true)[1]).not.toMatch(/\{\w+\}/);
 });

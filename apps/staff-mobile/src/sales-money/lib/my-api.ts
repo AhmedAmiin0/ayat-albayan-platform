@@ -1,11 +1,11 @@
 import { mySalesCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
 // The salesperson's own money pages (R-ASST-06, web staff-web/src/features/sales/api.ts). The API
 // answers only for the caller; amounts stay per currency, never summed across them.
 
-const mine = mySalesCalls({ apiFetch, apiSend });
+const mine = mySalesCalls(call);
 
 /** A body that is not a list (an older API, a stub) reads as an empty list rather than crashing. */
 const asList = <T>(data: T[]): T[] => (Array.isArray(data) ? data : []);

@@ -1,29 +1,36 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '../../../../core/http';
+import { callWith } from '../../../../core/http';
 import { guestJoinCalls } from '..';
 
 const JOIN = { url: 'wss://x', token: 't', room: 'r', role: 'guest' };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async (_path: string) => answer);
-  const apiSend = vi.fn(async (_m: string, _path: string, _body?: unknown) => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('guestJoinCalls (R-LES-01)', () => {
   it('joins by the link token, encoded in the path, with the typed name', async () => {
-    const { client, apiSend } = clientAnswering(JOIN);
+    const { client, request } = clientAnswering(JOIN);
     await expect(guestJoinCalls(client).join({ linkToken: 'a/b', name: 'ليلى' })).resolves.toEqual(
       JOIN,
     );
-    expect(apiSend).toHaveBeenCalledWith('POST', '/public/join/a%2Fb', { name: 'ليلى' });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'POST',
+        path: '/public/join/a%2Fb',
+        body: { name: 'ليلى' },
+      }),
+    );
   });
 
   it('sends no name for the family link that names its student', async () => {
-    const { client, apiSend } = clientAnswering(JOIN);
+    const { client, request } = clientAnswering(JOIN);
     await guestJoinCalls(client).join({ linkToken: 't' });
-    expect(apiSend).toHaveBeenCalledWith('POST', '/public/join/t', {});
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/public/join/t', body: {} }),
+    );
   });
 
   it('refuses an answer with an unknown role', async () => {

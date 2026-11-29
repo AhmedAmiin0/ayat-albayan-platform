@@ -6,13 +6,12 @@ import { ApiError, t } from '@ab/web-kit';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog';
 import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { dateLabel } from '@/features/teaching/schedule';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiSend,
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: (p: { children: ReactNode }) => <span>{p.children}</span>,
@@ -29,8 +28,8 @@ const overlap = (body: object) =>
   new ApiError(400, { code: 'renewal_overlaps_current', message: 'x', from: FROM, ...body });
 
 function open(failure: ApiError) {
-  apiFetch.mockResolvedValue({ subscriptionId: UNPAID, block: null, lessons: 0 });
-  apiSend.mockImplementation(async (_m: string, path: string) => {
+  mockApi.onRead(() => ({ subscriptionId: UNPAID, block: null, lessons: 0 }));
+  mockApi.onWrite(async ({ method: _m, path }) => {
     if (path === '/subscriptions/quote') return WEEKLY.price_source;
     if (path === `/subscriptions/${UNPAID}/cancel`) return { ...WEEKLY, cancelled_lessons: 0 };
     throw failure;
@@ -51,8 +50,8 @@ function open(failure: ApiError) {
 
 describe('CreateSubscriptionDialog: the open package in the way', () => {
   beforeEach(() => {
-    apiSend.mockReset();
-    apiFetch.mockReset();
+    mockApi.reset('write');
+    mockApi.reset('read');
   });
 
   it('400 overlap with an unpaid package: names the days, «start from» fills the date', async () => {
@@ -79,7 +78,11 @@ describe('CreateSubscriptionDialog: the open package in the way', () => {
     await vi.waitFor(() => expect(confirmButton.hasAttribute('disabled')).toBe(false));
     fireEvent.click(confirmButton);
     await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${UNPAID}/cancel`, { lessons: 0 }),
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: `/subscriptions/${UNPAID}/cancel`,
+        body: { lessons: 0 },
+      }),
     );
     await vi.waitFor(() => expect(dialog.queryByRole('alert')).toBeNull());
   });

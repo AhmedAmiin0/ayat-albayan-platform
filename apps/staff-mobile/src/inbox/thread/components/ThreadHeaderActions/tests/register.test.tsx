@@ -7,12 +7,13 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { answer } from '@/inbox/lists/lib/list-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { detail, inbound, PHONE, thread, uid } from '@/inbox/shared/thread-fixtures';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // First in a salesperson's menu on a lead still in the funnel.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -21,12 +22,26 @@ jest.mock('expo-router', () => ({
 }));
 
 const CHAT = ['inbox.read', 'inbox.send', 'messages.read'];
-const salesMe = { role: 'sales', permissions: [...CHAT, 'self.sales', 'students.check_registration'] };
+const salesMe = {
+  role: 'sales',
+  permissions: [...CHAT, 'self.sales', 'students.check_registration'],
+};
 const menu = () => within(screen.getByTestId('thread-menu'));
-const words = (): unknown[] => menu().getAllByRole('button').map((b) => within(b).getByText(/./).props.children);
+const words = (): unknown[] =>
+  menu()
+    .getAllByRole('button')
+    .map((b) => within(b).getByText(/./).props.children);
 
-async function openMenu({ me, th = thread, base = '' }: { me: unknown; th?: ThreadView; base?: TreeBase }) {
-  mockApiFetch.mockImplementation(answer({ me, threads: () => detail([inbound], { thread: th }) }));
+async function openMenu({
+  me,
+  th = thread,
+  base = '',
+}: {
+  me: unknown;
+  th?: ThreadView;
+  base?: TreeBase;
+}) {
+  mockApi.onRead(byPath(answer({ me, threads: () => detail([inbound], { thread: th }) })));
   await renderWithQuery(
     <TreeBaseProvider value={base}>
       <ThreadScreen />
@@ -34,10 +49,15 @@ async function openMenu({ me, th = thread, base = '' }: { me: unknown; th?: Thre
     createTestQueryClient({ meFromApi: true }),
   );
   await screen.findByText(inbound.body ?? '');
-  await fireEvent.press(within(screen.getByTestId('chat-header')).getByRole('button', { name: t.inbox.chatMenu }));
+  await fireEvent.press(
+    within(screen.getByTestId('chat-header')).getByRole('button', { name: t.inbox.chatMenu }),
+  );
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('a salesperson on a lead: first in «⋮», it opens the sales wizard prefilled from the thread, under /sales', async () => {
   await openMenu({ me: salesMe, base: '/sales' });
@@ -55,7 +75,13 @@ test('a salesperson on a lead: first in «⋮», it opens the sales wizard prefi
   await waitFor(() =>
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/sales/inbox/book',
-      params: { leadId: uid('a1'), phone: PHONE, mode: 'register', name: 'هدى سالم', source: 'facebook_ad' },
+      params: {
+        leadId: uid('a1'),
+        phone: PHONE,
+        mode: 'register',
+        name: 'هدى سالم',
+        source: 'facebook_ad',
+      },
     }),
   );
 });
