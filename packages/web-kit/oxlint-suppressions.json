@@ -43,11 +43,6 @@
       "count": 1
     }
   },
-  "src/classroom/board/model/draw.test.ts": {
-    "typescript/no-base-to-string": {
-      "count": 2
-    }
-  },
   "src/classroom/board/model/draw.ts": {
     "ab/max-params": {
       "count": 1
@@ -251,11 +246,6 @@
       "count": 1
     }
   },
-  "src/lib/http/api/tests/api.test.ts": {
-    "typescript/no-base-to-string": {
-      "count": 1
-    }
-  },
   "src/lib/i18n/locale-strings.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -268,11 +258,6 @@
     },
     "typescript/no-unsafe-argument": {
       "count": 1
-    }
-  },
-  "src/lib/i18n/locale.test.ts": {
-    "typescript/no-misused-spread": {
-      "count": 2
     }
   },
   "src/push/WebPushToggle/WebPushToggle.tsx": {
@@ -306,11 +291,6 @@
   },
   "src/push/web-push.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/testing/test-setup.ts": {
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   }

@@ -30,9 +30,6 @@
   "src/notifications/catalogue/catalogue-state/catalogue-state.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    },
-    "typescript/no-unnecessary-boolean-literal-compare": {
-      "count": 2
     }
   },
   "src/notifications/catalogue/catalogue.types.ts": {
@@ -47,11 +44,6 @@
   },
   "src/people/students/student-lists.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/people/users/users.schemas.ts": {
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },

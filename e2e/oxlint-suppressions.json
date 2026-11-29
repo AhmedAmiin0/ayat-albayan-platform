@@ -15,9 +15,6 @@
     }
   },
   "support/finance/money-extra.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    },
     "no-restricted-properties": {
       "count": 1
     }
@@ -28,31 +25,6 @@
     }
   },
   "support/messaging/inbox.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
-  "support/messaging/kapso.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
-  "support/messaging/restricted-templates.ts": {
-    "ab/no-unchecked-json": {
-      "count": 2
-    }
-  },
-  "support/messaging/template-registry.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
-  "support/people/student-statuses.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
-  "support/reporting/teacher-extra.ts": {
     "ab/no-unchecked-json": {
       "count": 1
     }
@@ -72,11 +44,6 @@
       "count": 1
     }
   },
-  "tests/finance/payouts.spec.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
   "tests/finance/teacher-corrections.sql.spec.ts": {
     "complexity": {
       "count": 1
@@ -92,18 +59,8 @@
       "count": 1
     }
   },
-  "tests/messaging/notification-bell.spec.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
   "tests/messaging/templates.spec.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "tests/people/account.api.spec.ts": {
-    "ab/no-unchecked-json": {
       "count": 1
     }
   },
@@ -112,23 +69,8 @@
       "count": 1
     }
   },
-  "tests/people/family-sign-in.api.spec.ts": {
-    "ab/no-unchecked-json": {
-      "count": 3
-    }
-  },
-  "tests/people/phone-search.spec.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
   "tests/people/teacher-isolation.spec.ts": {
     "max-depth": {
-      "count": 1
-    }
-  },
-  "tests/platform/config-parity.api.spec.ts": {
-    "ab/no-unchecked-json": {
       "count": 1
     }
   },
@@ -157,18 +99,8 @@
       "count": 1
     }
   },
-  "tests/platform/settings-gate.api.spec.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
   "tests/reporting/guardian-deliveries.spec.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "tests/reporting/report-admin.spec.ts": {
-    "ab/no-unchecked-json": {
       "count": 1
     }
   },
@@ -193,15 +125,7 @@
     }
   },
   "tests/sales/sales-meetings.spec.ts": {
-    "ab/no-unchecked-json": {
-      "count": 2
-    },
     "complexity": {
-      "count": 1
-    }
-  },
-  "tests/teaching/booking-makeup-invoice.spec.ts": {
-    "ab/no-unchecked-json": {
       "count": 1
     }
   },
@@ -215,18 +139,8 @@
       "count": 1
     }
   },
-  "tests/teaching/meeting-link-auto.spec.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
   "tests/teaching/schedule-overview.spec.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "tests/teaching/schedule-stale.spec.ts": {
-    "ab/no-unchecked-json": {
       "count": 1
     }
   },

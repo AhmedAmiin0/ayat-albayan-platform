@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  "src/core/http/api-client/tests/api-client.test.ts": {
-    "typescript/no-base-to-string": {
-      "count": 2
-    }
-  },
   "src/core/http/api-error.ts": {
     "ab/no-shape-checks": {
       "count": 1
