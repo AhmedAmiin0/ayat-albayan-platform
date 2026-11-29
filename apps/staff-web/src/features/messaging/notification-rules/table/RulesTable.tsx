@@ -1,25 +1,14 @@
 import type { AudienceTab, LineHealthView, NotificationEntryView } from '@ab/shared';
 import { useState } from 'react';
-import { ScrollX, Tabs, tabIds, usePhone, t } from '@ab/web-kit';
+import { Tabs, tabIds, usePhone, t } from '@ab/web-kit';
 import { audienceTabs, rowsOf } from '@/features/messaging/notification-catalogue';
-import { ManualTable } from './ManualTable';
-import { RulePhoneRow } from '@/features/messaging/notification-rules/phone/RulePhoneRow';
 import { RuleSheet } from '@/features/messaging/notification-rules/phone/RuleSheet';
-import { RuleRow } from './RuleRow';
+import { RulesPanel } from './RulesPanel';
 import { fillText } from '@/features/messaging/notification-rules/rule-text';
 
 const r = t.notificationRules;
 const TABS_ID = 'rules-audience';
 const GUARDIAN = t.notificationCatalogue.audience.guardian;
-const DESKTOP = [
-  r.columns.name,
-  r.columns.channels,
-  r.columns.number,
-  r.columns.state,
-  r.columns.switch,
-];
-const PHONE = [r.columns.name, r.columns.switch];
-const head = 'border-b border-rule-strong px-2 py-1.5 text-start text-xs font-semibold text-ink-3';
 
 export interface RulesTableProps {
   entries: readonly NotificationEntryView[];
@@ -45,33 +34,10 @@ export function RulesTable({ entries, lines, tab, onTab }: RulesTableProps) {
         onChange={onTab} idPrefix={TABS_ID}
       />
       <div role="tabpanel" id={ids.panel} aria-labelledby={ids.tab} className="min-w-0">
-        {rows.length === 0 ? (
-          <p className="py-3 text-sm text-ink-3">{t.settingsPages.audienceEmpty}</p>
-        ) : tab === 'manual' ? (
-          <ManualTable rows={rows} caption={caption} />
-        ) : (
-          <ScrollX label={label}>
-            <table className="w-full border-collapse sm:min-w-[52rem]">
-              <caption className="sr-only">{caption}</caption>
-              <thead>
-                <tr>
-                  {(phone ? PHONE : DESKTOP).map((col) => (
-                    <th key={col} scope="col" className={head}>
-                      {col}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((entry) =>
-                  phone
-                    ? <RulePhoneRow key={entry.key} entry={entry} onOpen={setOpen} />
-                    : <RuleRow key={entry.key} entry={entry} lines={lines} />,
-                )}
-              </tbody>
-            </table>
-          </ScrollX>
-        )}
+        <RulesPanel
+          tab={tab} rows={rows} lines={lines} label={label} caption={caption} phone={phone}
+          onOpen={setOpen}
+        />
       </div>
       {phone && opened && <RuleSheet entry={opened} lines={lines} onClose={() => setOpen(null)} />}
     </div>

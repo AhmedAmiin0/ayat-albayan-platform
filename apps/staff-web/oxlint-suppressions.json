@@ -837,11 +837,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/notification-rules/table/RulesTable.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/messaging/notification-rules/table/use-rule-row.ts": {
     "max-lines-per-function": {
       "count": 1
