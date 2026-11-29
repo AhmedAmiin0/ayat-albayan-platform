@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
-import { booked, cancelUnused, stateOf } from '../../support/finance/package-cancel';
+import { booked, cancelUnused, refusal, stateOf } from '../../support/finance/package-cancel';
 import { code, pay } from '../../support/sales/assistant';
 import { lesson } from '../../support/teaching/course-stop';
 
@@ -40,7 +40,7 @@ test.describe('cancel_unused_package (20261129000100)', () => {
       const b = await booked(tx, { phone: '+966500001102', days: WEEK });
       await pay(tx, b.sub, 50);
       const before = await stateOf(tx, b);
-      expect(await code(tx, () => cancelUnused(tx, b))).toBe('has_payments');
+      expect(await refusal(tx, b)).toBe('has_payments');
       expect(await stateOf(tx, b)).toEqual(before);
     });
   });
@@ -50,7 +50,7 @@ test.describe('cancel_unused_package (20261129000100)', () => {
       const b = await booked(tx, { phone: '+966500001103', days: WEEK });
       await lesson(tx, { rule: b.rule, days: -1 });
       const before = await stateOf(tx, b);
-      expect(await code(tx, () => cancelUnused(tx, b))).toBe('has_lessons');
+      expect(await refusal(tx, b)).toBe('has_lessons');
       expect(await stateOf(tx, b)).toEqual(before);
       expect(before).toMatchObject({ sub: 'unpaid', rule: 'active', open: 8 });
     });

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { dbError } from '../core/db-error';
 import type { Tx } from '../core/rls';
 import { assistant, one, student, subscription } from '../sales/assistant';
 import { lesson, rule, teacher } from '../teaching/course-stop';
@@ -56,3 +57,18 @@ export const stateOf = async (tx: Tx, b: Booked) =>
        and status = 'cancelled_by_admin') as cancelled,
     (select status::text from public.students where id = ${b.student}) as student`,
   );
+
+/**
+ * What cancel_unused_package answers a refusal with: the function's own P0001 text, or the guard
+ * trigger's «has_payments: subscription …» (SQLSTATE 23514); 'ok' when it cancelled.
+ */
+export async function refusal(tx: Tx, b: Booked): Promise<string> {
+  const failed = await tx
+    .savepoint(() => cancelUnused(tx, b))
+    .then(
+      () => null,
+      (e: unknown) => dbError(e),
+    );
+  if (!failed) return 'ok';
+  return (failed.message ?? failed.code ?? 'unknown').split(':')[0] ?? 'unknown';
+}
