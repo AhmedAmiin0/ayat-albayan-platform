@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
-import { palette } from '../../theme';
-import { Button, buttonLook, pressScale } from './Button';
+import { palette } from '../../../../theme';
+import { Button } from '../Button';
+import { buttonLook, pressScale } from '../button-look';
 
 const styleOf = (label: string) => StyleSheet.flatten(screen.getByRole('button', { name: label }).props.style);
 const light = palette.light;
