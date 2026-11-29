@@ -18,6 +18,23 @@ export interface ImportStore {
 
 export type ImportOutcome = 'imported' | 'skipped (not set in env)' | 'skipped (already in the database)' | 'skipped (invalid value)';
 
+interface Candidate {
+  key: IntegrationKey;
+  value: string;
+  stored: boolean;
+  overwrite: boolean;
+}
+
+const invalidPlain = (c: Candidate): boolean =>
+  isIntegrationPlainKey(c.key) && !integrationValueValid(c.key, c.value);
+
+/** The first matching reason wins, in this order. */
+const SKIPS: readonly { outcome: ImportOutcome; applies: (c: Candidate) => boolean }[] = [
+  { outcome: 'skipped (not set in env)', applies: (c) => c.value === '' },
+  { outcome: 'skipped (already in the database)', applies: (c) => c.stored && !c.overwrite },
+  { outcome: 'skipped (invalid value)', applies: invalidPlain },
+];
+
 /** One line per key, KEY NAMES ONLY: nothing returned here ever holds a value. */
 export async function importEnv(input: {
   env: NodeJS.ProcessEnv;
@@ -29,15 +46,14 @@ export async function importEnv(input: {
   const lines: string[] = [];
   for (const { key, secret } of INTEGRATION_KEYS) {
     const value = env[key]?.trim() ?? '';
-    let outcome: ImportOutcome;
-    if (value === '') outcome = 'skipped (not set in env)';
-    else if (existing.has(key) && !overwrite) outcome = 'skipped (already in the database)';
-    else if (isIntegrationPlainKey(key) && !integrationValueValid(key, value)) outcome = 'skipped (invalid value)';
-    else {
-      await (secret ? store.setSecret(key, value) : store.setPlain(key, value));
-      outcome = 'imported';
+    const candidate = { key, value, stored: existing.has(key), overwrite };
+    const skip = SKIPS.find((s) => s.applies(candidate));
+    if (skip) {
+      lines.push(`${key}: ${skip.outcome}`);
+      continue;
     }
-    lines.push(`${key}: ${outcome}`);
+    await (secret ? store.setSecret(key, value) : store.setPlain(key, value));
+    lines.push(`${key}: imported`);
   }
   return lines;
 }
