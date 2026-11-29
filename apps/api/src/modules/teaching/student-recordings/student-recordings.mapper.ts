@@ -21,6 +21,12 @@ export type RecordingJoinRow = RecordingRow & {
 const asStatus = (s: string): StudentRecordingStatus =>
   STUDENT_RECORDING_STATUSES.find((x) => x === s) ?? 'failed';
 
+/** The lesson's start (the recording's own when the lesson is gone) and its teacher. */
+const lessonOf = (row: RecordingJoinRow) => ({
+  startsAt: row.lessons?.starts_at ?? row.started_at,
+  teacher: row.lessons?.teachers ?? null,
+});
+
 /**
  * A row as the clients see it: no storage path, `url` only for a finished file (the caller signs
  * it), `duration_seconds` from the start and end, `size_bytes` when the egress told us.
@@ -30,12 +36,13 @@ export function studentRecordingView(
   ctx: { url: string | null; canManage: boolean },
 ): StudentRecordingView {
   const status = asStatus(row.status);
+  const lesson = lessonOf(row);
   return {
     id: row.id,
     lesson_id: row.lesson_id ?? '',
-    lesson_starts_at: row.lessons?.starts_at ?? row.started_at,
+    lesson_starts_at: lesson.startsAt,
     started_at: row.started_at,
-    teacher: row.lessons?.teachers ?? null,
+    teacher: lesson.teacher,
     status,
     duration_seconds: durationSeconds(row.started_at, row.ended_at),
     size_bytes: row.size_bytes,
