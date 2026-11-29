@@ -130,14 +130,20 @@ export class StudentLinkService {
   private async resolve(call: PublicCall, now: Date, read = true): Promise<Resolved> {
     // The join counted itself already; a page read has its own polling budget (assertRead).
     if (read) this.limit.assertRead({ ip: call.ip, token: call.token }, now.getTime());
-    if (!looksLikeLinkToken(call.token)) throw notFound('link_invalid');
-    const link = await this.queries.linkByHash(hashLinkToken(call.token));
-    if (!link) throw notFound('link_invalid');
-    if (link.revoked_at) throw new HttpException({ code: 'link_expired', message: 'link_expired' }, HttpStatus.GONE);
+    const link = await this.liveLink(call.token);
     const student = await this.queries.student(link.student_id);
     if (!student) throw notFound('link_invalid');
     const win = await this.queries.joinWindow();
     const lesson = pickStudentLesson(await this.queries.lessonsAhead(student.id, now), now, win);
     return { student, lesson, win };
+  }
+
+  /** 404 link_invalid for a token that is not a link, 410 link_expired once revoked. */
+  private async liveLink(token: string) {
+    if (!looksLikeLinkToken(token)) throw notFound('link_invalid');
+    const link = await this.queries.linkByHash(hashLinkToken(token));
+    if (!link) throw notFound('link_invalid');
+    if (link.revoked_at) throw new HttpException({ code: 'link_expired', message: 'link_expired' }, HttpStatus.GONE);
+    return link;
   }
 }

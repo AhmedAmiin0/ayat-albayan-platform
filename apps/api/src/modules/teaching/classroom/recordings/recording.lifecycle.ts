@@ -7,7 +7,7 @@ import {
 import { peopleIn } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
 import { RecordingRepo } from './recording.repo';
 import { RecordingStarter } from './recording.starter';
-import { targetOfRoom } from './recording-target';
+import { targetOfRoom, type RoomTarget } from './recording-target';
 
 /**
  * Keeps «every room recorded» true between joins, driven by LiveKit's webhook: an egress that
@@ -33,6 +33,11 @@ export class RecordingLifecycle {
     const { room } = input;
     const target = targetOfRoom(room);
     if (input.status !== 'done' || !target || !room || !this.starter.configured) return 'idle';
+    return this.restart(room, target);
+  }
+
+  /** Someone is still in the room: record it again. */
+  private async restart(room: string, target: RoomTarget): Promise<'restarted' | 'idle'> {
     try {
       if ((await this.people(room)).length === 0) return 'idle';
       return (await this.starter.startFor(target)) === 'started' ? 'restarted' : 'idle';
