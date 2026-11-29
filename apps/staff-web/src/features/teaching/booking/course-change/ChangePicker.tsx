@@ -2,7 +2,7 @@ import type { CourseChangeView } from '@ab/shared';
 import { counted } from '@ab/core';
 import { pickProgress, togglePick } from '@ab/schedule';
 import { Button, t, useClock, useViewerTz } from '@ab/web-kit';
-import { SlotPicker } from '@/features/teaching/schedule/reschedule/SlotPicker';
+import { SlotPicker } from '@/features/teaching/schedule';
 import { DayTimesList } from '@/features/teaching/booking/steps/slots/DayTimesList';
 import { dayPicks, withPicks } from '@/features/teaching/booking/draft/draft.days';
 import { picksReady } from './change-body';

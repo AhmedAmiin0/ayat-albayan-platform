@@ -1,8 +1,12 @@
 import type { TrialDateResult } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Field, FormAlert, Input, t } from '@ab/web-kit';
-import { conflictsOf, errorCode, lessonErrorText } from '@/features/teaching/schedule';
-import { ConflictNotice } from '@/features/teaching/schedule/reschedule/ConflictNotice';
+import {
+  conflictsOf,
+  errorCode,
+  lessonErrorText,
+  ConflictNotice,
+} from '@/features/teaching/schedule';
 import { toBookingRequest, type BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { useBookingMode } from '@/features/teaching/booking/mode';
 import { ReviewSummary } from '@/features/teaching/booking/steps/review/ReviewSummary';

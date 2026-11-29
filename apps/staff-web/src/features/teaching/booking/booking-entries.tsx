@@ -3,7 +3,7 @@ import { normalizePhone } from '@ab/core';
 import { useQuery } from '@tanstack/react-query';
 import { FormAlert, t } from '@ab/web-kit';
 import { leadByPhoneQuery, type InboxLead } from '@/features/messaging/inbox';
-import { studentQuery } from '@/features/people/students/api';
+import { studentQuery } from '@/features/people/students';
 import type { GuardianDetail } from '@ab/shared';
 import { guardianQuery, type BookSearch } from './api';
 import type { BookingWizardProps } from './BookingWizard';

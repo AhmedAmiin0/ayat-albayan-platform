@@ -1,5 +1,5 @@
 import { Button, Icon, IconButton, NuqtaGlyph, t } from '@ab/web-kit';
-import { sizeText } from '@/features/people/students/recordings/recording-format';
+import { sizeText } from '@/features/people/students';
 import { sendErrorCodeText } from '@/features/messaging/inbox/composer/lib/send-error';
 import type { Staged } from '@/features/messaging/inbox/saved-replies/lib/staged-store';
 
@@ -7,7 +7,9 @@ const S = t.savedReplies;
 
 /** A failed attempt's reason: the reply deleted meanwhile, or the chat's own file-send reason. */
 const reasonText = (code: string): string =>
-  code === 'saved_reply_not_found' || code === 'saved_replies_forbidden' ? S.errors[code] : sendErrorCodeText(code);
+  code === 'saved_reply_not_found' || code === 'saved_replies_forbidden'
+    ? S.errors[code]
+    : sendErrorCodeText(code);
 
 export interface StagedChipProps {
   staged: Staged;
@@ -23,12 +25,22 @@ export function StagedChip({ staged, pending, onRemove, onRetry }: StagedChipPro
     <div className="grid gap-1">
       <div className="flex items-center gap-1.5">
         <span className="flex min-w-0 items-center gap-1.5 rounded-md border border-rule bg-sunk px-2 py-1 text-xs text-ink-2">
-          <Icon name={attachment.mime === 'application/pdf' ? 'template' : 'paperclip'} className="size-5" />
-          <span className="min-w-0 truncate font-semibold" dir="auto">{attachment.name}</span>
+          <Icon
+            name={attachment.mime === 'application/pdf' ? 'template' : 'paperclip'}
+            className="size-5"
+          />
+          <span className="min-w-0 truncate font-semibold" dir="auto">
+            {attachment.name}
+          </span>
           <span className="shrink-0 text-ink-3">{sizeText(attachment.size)}</span>
           <span className="shrink-0 text-ink-3">· {S.staged}</span>
         </span>
-        <IconButton label={S.stagedRemove.replace('{name}', attachment.name)} disabled={pending} className="rounded-full" onClick={onRemove}>
+        <IconButton
+          label={S.stagedRemove.replace('{name}', attachment.name)}
+          disabled={pending}
+          className="rounded-full"
+          onClick={onRemove}
+        >
           <Icon name="x" className="size-5" />
         </IconButton>
       </div>

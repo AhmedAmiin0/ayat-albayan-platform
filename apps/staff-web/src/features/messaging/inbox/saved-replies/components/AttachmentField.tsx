@@ -2,7 +2,7 @@ import { chatFileProblem, CHAT_SEND_MIMES } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { Button, FormAlert, Icon, t, useUploadMaxBytes } from '@ab/web-kit';
-import { sizeText } from '@/features/people/students/recordings/recording-format';
+import { sizeText } from '@/features/people/students';
 import { chatSendMime } from '@/features/messaging/inbox/api/api.files';
 import { replyErrorText, uploadReplyFile } from '@/features/messaging/inbox/saved-replies/lib/api';
 import { fileName, type DraftFile } from '@/features/messaging/inbox/saved-replies/lib/reply-draft';

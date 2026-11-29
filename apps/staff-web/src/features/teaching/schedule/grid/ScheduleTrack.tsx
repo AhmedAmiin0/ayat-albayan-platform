@@ -1,7 +1,5 @@
 import type { CSSProperties } from 'react';
-import { hatchStyle } from '@/features/people/teachers/availability/DayTrack';
-import type { Range } from '@/features/people/teachers/availability/grid';
-import { barBox } from '@/features/people/teachers/availability/track';
+import { hatchStyle, type Range, barBox } from '@/features/people/teachers';
 import { cn } from '@ab/web-kit';
 
 // Hairline every 2h on the sunk track from inline-start (right in RTL), as DayTrack. docs/07 §8.

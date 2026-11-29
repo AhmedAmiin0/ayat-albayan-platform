@@ -1,6 +1,6 @@
 import { lessonWhenAt } from '@ab/shared';
 import { durationText, payoutLockOf } from '@ab/schedule';
-import { monthLabel } from '@/features/finance/payouts/shared/MonthSelect';
+import { monthLabel } from '@/features/finance/payouts';
 import { ApiError, t } from '@ab/web-kit';
 import type { Clock } from '@ab/web-kit';
 

@@ -2,11 +2,13 @@ import type { LessonView } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, FormAlert, ButtonRow, t, MoveReason, useClock, useViewerTz } from '@ab/web-kit';
-import { ByDayPicker } from '@/features/teaching/booking/steps/slots/ByDayPicker';
-import { isMakeup } from '@/features/teaching/booking/draft/contract';
-import { ruleFromSlot } from '@/features/teaching/booking/draft/draft';
-import { pickedText } from '@/features/teaching/booking/steps/slots/SlotStep';
-import { conflictsOf, lessonErrorText, LESSONS_KEY, rescheduleLesson } from '@/features/teaching/schedule/api';
+import { ByDayPicker, isMakeup, ruleFromSlot, pickedText } from '@/features/teaching/booking';
+import {
+  conflictsOf,
+  lessonErrorText,
+  LESSONS_KEY,
+  rescheduleLesson,
+} from '@/features/teaching/schedule/api';
 import { ConflictNotice } from './ConflictNotice';
 import { durationMin } from '@/features/teaching/schedule/lesson/lessons';
 import { familyTz, rescheduleBody, seriesDays } from './reschedule';
@@ -102,7 +104,11 @@ export function RescheduleForm({ lesson, onBack, onDone, near }: RescheduleFormP
       )}
       <ButtonRow>
         {!conflicts && (
-          <Button type="button" disabled={!startsAt || move.isPending} onClick={() => move.mutate(undefined)}>
+          <Button
+            type="button"
+            disabled={!startsAt || move.isPending}
+            onClick={() => move.mutate(undefined)}
+          >
             {t.lessons.rescheduleSubmit}
           </Button>
         )}

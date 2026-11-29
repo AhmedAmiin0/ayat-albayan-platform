@@ -1,10 +1,10 @@
 import type { LessonView } from '@ab/schedule';
 import { useRef, useState } from 'react';
 import { useFocusOnChange, t, Drawer } from '@ab/web-kit';
-import { AdminCourseChange } from '@/features/teaching/booking/course-change/AdminCourseChange';
-import { ClassroomActions } from '@/features/teaching/classroom/join/ClassroomActions';
-import { FeedbackRequestButton } from '@/features/teaching/feedback/FeedbackRequestButton';
-import { LessonReportLinks } from '@/features/reporting/reports/history/LessonReportLinks';
+import { AdminCourseChange } from '@/features/teaching/booking';
+import { ClassroomActions } from '@/features/teaching/classroom';
+import { FeedbackRequestButton } from '@/features/teaching/feedback';
+import { LessonReportLinks } from '@/features/reporting/reports';
 import { LessonFilesSection } from '@/features/teaching/lesson-files';
 import { CancelForm } from '@/features/teaching/schedule/reschedule/CancelForm';
 import { CorrectOutcome } from '@/features/teaching/schedule/correct/CorrectOutcome';
@@ -60,7 +60,13 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
   };
   return (
     <Drawer title={studentNames(lesson) || t.lessons.details} onClose={onClose}>
-      <div ref={panel} role="group" tabIndex={-1} aria-label={LABEL[mode]} className="grid gap-5 outline-none">
+      <div
+        ref={panel}
+        role="group"
+        tabIndex={-1}
+        aria-label={LABEL[mode]}
+        className="grid gap-5 outline-none"
+      >
         {mode === 'view' && (
           <>
             <LessonDetails lesson={lesson} onEditTime={() => setMode('editTime')} />
@@ -86,11 +92,22 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
           <CancelForm lesson={lesson} onBack={() => setMode('view')} onDone={done} />
         )}
         {mode === 'reschedule' && (
-          <RescheduleForm lesson={lesson} near={near} onBack={() => setMode('view')} onDone={done} />
+          <RescheduleForm
+            lesson={lesson}
+            near={near}
+            onBack={() => setMode('view')}
+            onDone={done}
+          />
         )}
-        {mode === 'editTime' && <EditTimeForm lesson={lesson} onBack={() => setMode('view')} onDone={done} />}
+        {mode === 'editTime' && (
+          <EditTimeForm lesson={lesson} onBack={() => setMode('view')} onDone={done} />
+        )}
         {mode === 'courseChange' && lesson.course_subscription_id && (
-          <AdminCourseChange subscriptionId={lesson.course_subscription_id} onBack={() => setMode('view')} onDone={done} />
+          <AdminCourseChange
+            subscriptionId={lesson.course_subscription_id}
+            onBack={() => setMode('view')}
+            onDone={done}
+          />
         )}
       </div>
     </Drawer>

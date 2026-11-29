@@ -3,7 +3,7 @@ import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-quer
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon, IconButton, controlClass, t, cn } from '@ab/web-kit';
 import { errorCode } from '@/features/teaching/schedule';
-import { sizeText } from '@/features/people/students/recordings/recording-format';
+import { sizeText } from '@/features/people/students';
 import { ChatUploadError, sendFile, uploadChatFile } from '@/features/messaging/inbox/api/api.files';
 import { ComposerError } from './ComposerError';
 import { ReplyStrip } from './ReplyStrip';

@@ -1,7 +1,7 @@
 import { DURATIONS } from '@ab/catalog';
 import { shiftByday, type LessonView, type RescheduleRequest } from '@ab/schedule';
 import { ACADEMY_TZ } from '@ab/time';
-import { ruleFromSlot } from '@/features/teaching/booking/draft/draft';
+import { ruleFromSlot } from '@/features/teaching/booking';
 import { durationMin } from '@/features/teaching/schedule/lesson/lessons';
 import type { Scope } from './ScopeRadios';
 
@@ -35,7 +35,10 @@ export function familyTz(lesson: Pick<LessonView, 'students'>): string {
  * this lesson moves (Sun+Wed, Wed → Thu = Mon+Thu), so a twice-a-week series stays twice a week.
  * Just the new slot's day when the lesson's rule days are unknown.
  */
-export function seriesDays(lesson: Pick<LessonView, 'starts_at' | 'rule_byday' | 'students'>, startsAt: string): number[] {
+export function seriesDays(
+  lesson: Pick<LessonView, 'starts_at' | 'rule_byday' | 'students'>,
+  startsAt: string,
+): number[] {
   const tz = familyTz(lesson);
   const to = ruleFromSlot(startsAt, tz).weekday;
   const from = ruleFromSlot(lesson.starts_at, tz).weekday;

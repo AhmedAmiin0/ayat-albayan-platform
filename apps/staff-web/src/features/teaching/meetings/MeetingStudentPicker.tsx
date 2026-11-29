@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { IconButton, Icon, Ltr, t } from '@ab/web-kit';
-import { studentListQuery } from '@/features/people/students/api';
-import { StudentSearch } from '@/features/people/students/list/StudentSearch';
+import { studentListQuery, StudentSearch } from '@/features/people/students';
 import { toggleStudent, type MeetingStudent } from './instant/instant-form';
 
 interface Props {
@@ -22,9 +21,15 @@ export function MeetingStudentPicker({ picked, onPicked }: Props) {
       {picked.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {picked.map((s) => (
-            <li key={s.id} className="flex items-center gap-1 rounded-full border border-rule bg-sunk ps-3 text-sm">
+            <li
+              key={s.id}
+              className="flex items-center gap-1 rounded-full border border-rule bg-sunk ps-3 text-sm"
+            >
               <span>{s.name}</span>
-              <IconButton label={t.meetings.remove.replace('{name}', s.name)} onClick={() => onPicked(toggleStudent(picked, s))}>
+              <IconButton
+                label={t.meetings.remove.replace('{name}', s.name)}
+                onClick={() => onPicked(toggleStudent(picked, s))}
+              >
                 <Icon name="x" />
               </IconButton>
             </li>
@@ -33,7 +38,9 @@ export function MeetingStudentPicker({ picked, onPicked }: Props) {
       )}
       <StudentSearch initial="" onSearch={setTerm} live />
       {term && query.isFetching && <p className="text-xs text-ink-3">{t.common.loading}</p>}
-      {term && query.data && items.length === 0 && <p className="text-sm text-ink-2">{t.students.empty}</p>}
+      {term && query.data && items.length === 0 && (
+        <p className="text-sm text-ink-2">{t.students.empty}</p>
+      )}
       {items.length > 0 && (
         <ul className="grid max-h-56 gap-1 overflow-y-auto">
           {items.map((s) => (

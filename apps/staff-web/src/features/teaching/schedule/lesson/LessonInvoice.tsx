@@ -1,13 +1,15 @@
 import type { LessonView } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
-import { invoicesQuery } from '@/features/teaching/booking/invoice/api.invoice';
-import { InvoiceButton } from '@/features/teaching/booking/invoice/InvoiceDialog';
+import { invoicesQuery, InvoiceButton } from '@/features/teaching/booking';
 import { t } from '@ab/web-kit';
 
 /** Admin only (R-PAY-03); a trial has none; the endpoint refuses teachers anyway. */
 export function LessonInvoice({ lesson }: { lesson: LessonView }) {
   const ruleId = lesson.rule_id;
-  const invoices = useQuery({ ...invoicesQuery({ ruleId: ruleId ?? '' }), enabled: !!ruleId && !lesson.trial });
+  const invoices = useQuery({
+    ...invoicesQuery({ ruleId: ruleId ?? '' }),
+    enabled: !!ruleId && !lesson.trial,
+  });
   if (!invoices.data || invoices.data.length === 0) return null;
   return (
     <div className="grid gap-1.5">

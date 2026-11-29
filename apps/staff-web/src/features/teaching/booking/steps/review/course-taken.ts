@@ -1,5 +1,5 @@
 import { wallParts, type Conflict } from '@ab/schedule';
-import { WEEK_ORDER } from '@/features/people/teachers/availability/grid';
+import { WEEK_ORDER } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { draftPicks } from '@/features/teaching/booking/draft/draft.days';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';

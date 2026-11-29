@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Ltr, t } from '@ab/web-kit';
-import { studentListQuery } from '@/features/people/students/api';
-import { StudentSearch } from '@/features/people/students/list/StudentSearch';
+import { studentListQuery, StudentSearch } from '@/features/people/students';
 import type { PickedStudent } from '@/features/teaching/booking/draft/draft';
 import type { StudentRef } from '@ab/shared';
 
@@ -51,7 +50,12 @@ export function StudentStep({
           </label>
           {siblings.map((s) => (
             <label key={s.id} className="flex min-h-11 items-center gap-2.5">
-              <input type="checkbox" checked={isPicked(s.id)} onChange={() => toggle(s)} className="size-4 accent-[var(--lapis)]" />
+              <input
+                type="checkbox"
+                checked={isPicked(s.id)}
+                onChange={() => toggle(s)}
+                className="size-4 accent-[var(--lapis)]"
+              />
               <span>{s.name}</span>
               {s.code && <Ltr className="text-xs text-ink-3">{s.code}</Ltr>}
             </label>
@@ -63,7 +67,9 @@ export function StudentStep({
         <h3 className="text-sm font-semibold">{t.booking.pickStudents}</h3>
         <StudentSearch initial="" onSearch={setTerm} live />
         {results.isFetching && <p className="text-xs text-ink-3">{t.common.loading}</p>}
-        {results.data?.items.length === 0 && <p className="text-sm text-ink-2">{t.students.empty}</p>}
+        {results.data?.items.length === 0 && (
+          <p className="text-sm text-ink-2">{t.students.empty}</p>
+        )}
         {results.data && results.data.items.length > 0 && (
           <ul className="grid gap-1">
             {results.data.items.map((s) => (

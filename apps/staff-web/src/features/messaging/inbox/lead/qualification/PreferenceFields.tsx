@@ -1,6 +1,7 @@
 import { tzChoices, tzOptionLabel } from '@ab/time';
 import { Field, Select, tzCity, useClock, clockDir, ClockOptions, t } from '@ab/web-kit';
-import { timeOptions, WEEK_ORDER } from '@/features/people/teachers/availability/grid';
+import { WEEK_ORDER } from '@ab/shared';
+import { timeOptions } from '@/features/people/teachers';
 import type { QualFieldsProps } from './QualificationFields';
 
 const weekday: Record<string, string> = t.enums.weekday;
@@ -17,7 +18,13 @@ export function PreferenceFields({ form, errors, onChange }: QualFieldsProps) {
   const time = (key: 'preferred_from' | 'preferred_to', label: string) => (
     <Field label={label} error={errors[key]}>
       {(p) => (
-        <Select {...p} dir={clockDir(clock)} className="tabular-nums" value={form[key]} onChange={(e) => onChange({ [key]: e.target.value })}>
+        <Select
+          {...p}
+          dir={clockDir(clock)}
+          className="tabular-nums"
+          value={form[key]}
+          onChange={(e) => onChange({ [key]: e.target.value })}
+        >
           <option value="">—</option>
           <ClockOptions times={timeOptions(form[key])} />
         </Select>

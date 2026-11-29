@@ -1,7 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Cartouche, FormAlert, PageHead, Pager, ListSkeleton, t, teacherLabel } from '@ab/web-kit';
-import { teacherOptionsQuery } from '@/features/people/students/api';
-import { serverListProps, serverListState, type ServerListPatch, type ServerListSearch } from '@/lib/list/server-list-search';
+import { teacherOptionsQuery } from '@/features/people/students';
+import {
+  serverListProps,
+  serverListState,
+  type ServerListPatch,
+  type ServerListSearch,
+} from '@/lib/list/server-list-search';
 import { FEEDBACK_PAGE_SIZE, feedbackListQuery, feedbackSummaryQuery } from './api';
 import { FeedbackTable } from './FeedbackTable';
 import { FEEDBACK_LIST_KEYS } from './search';

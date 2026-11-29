@@ -1,7 +1,7 @@
 import type { LessonView, Span } from '@ab/schedule';
 import { Link } from '@tanstack/react-router';
 import { buttonVariants, t, teacherLabel, cn, useClock, useViewerTz } from '@ab/web-kit';
-import { AXIS_HOURS } from '@/features/people/teachers/availability/track';
+import { AXIS_HOURS } from '@/features/people/teachers';
 import { LessonChip } from '@/features/teaching/schedule/lesson/LessonChip';
 import { freeText, spanRange, teacherDay } from '@/features/teaching/schedule/overview';
 import type { BoardRow } from '@/features/teaching/schedule/overview';
@@ -27,7 +27,10 @@ const rowGrid = 'grid gap-x-4 gap-y-2 md:grid-cols-[184px_minmax(0,1fr)]';
 export function DayBoard({ day, rows, now, onOpen }: DayBoardProps) {
   return (
     <section aria-label={t.schedule.dayBoard} className="border-t border-rule">
-      <div aria-hidden="true" className={cn(rowGrid, 'sticky top-0 z-10 border-b border-rule bg-page py-1.5')}>
+      <div
+        aria-hidden="true"
+        className={cn(rowGrid, 'sticky top-0 z-10 border-b border-rule bg-page py-1.5')}
+      >
         <span className="max-md:hidden" />
         <span className="flex justify-between text-2xs text-ink-3 tabular-nums">
           {AXIS_HOURS.map((h) => (
@@ -46,7 +49,10 @@ function TeacherDay({ row, day, now, onOpen }: { row: BoardRow } & Omit<DayBoard
   const lessons = row.days.get(day) ?? [];
   const facts = teacherDay(row.teacher, { day, lessons, now, tz: useViewerTz() });
   return (
-    <section aria-label={teacherLabel(row.teacher)} className={cn(rowGrid, 'border-b border-rule py-3')}>
+    <section
+      aria-label={teacherLabel(row.teacher)}
+      className={cn(rowGrid, 'border-b border-rule py-3')}
+    >
       <TeacherCell teacher={row.teacher} now={now} photo={row.photo} />
       <div className="grid min-w-0 content-start gap-2">
         {facts.dayOff ? (
@@ -67,7 +73,9 @@ function TeacherDay({ row, day, now, onOpen }: { row: BoardRow } & Omit<DayBoard
         ) : (
           <p className="text-xs text-ink-3">{t.schedule.noLessons}</p>
         )}
-        {facts.windows.length === 0 && !facts.dayOff && <p className="text-xs text-ink-3">{t.schedule.noWindows}</p>}
+        {facts.windows.length === 0 && !facts.dayOff && (
+          <p className="text-xs text-ink-3">{t.schedule.noWindows}</p>
+        )}
         <FreeGaps teacherId={row.teacher.id} gaps={facts.gaps} day={day} />
       </div>
     </section>
@@ -92,7 +100,10 @@ function FreeGaps({ teacherId, gaps, day }: FreeGapsProps) {
           <Link
             to="/admin/book"
             search={{ teacherId, startsAt: gap.starts_at }}
-            className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'border-dashed border-lapis/60 text-lapis tabular-nums')}
+            className={cn(
+              buttonVariants({ variant: 'secondary', size: 'sm' }),
+              'border-dashed border-lapis/60 text-lapis tabular-nums',
+            )}
           >
             <span className="sr-only">{`${t.schedule.book}: `}</span>
             {freeText(spanRange(gap, day, tz), clock)}

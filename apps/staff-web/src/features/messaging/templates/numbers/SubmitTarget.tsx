@@ -1,7 +1,7 @@
 import type { TemplateLineView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { Ltr, t } from '@ab/web-kit';
-import { optionText } from '@/features/platform/integrations/integrations-form';
+import { optionText } from '@/features/platform/integrations';
 
 export interface SubmitTargetProps {
   line: WaLine;
@@ -12,7 +12,9 @@ export interface SubmitTargetProps {
 
 export function SubmitTarget({ line, phone, provider }: SubmitTargetProps) {
   const fill = (part: string) =>
-    part.replace('{line}', t.enums.waLine[line]).replace('{driver}', provider ? optionText(provider) : '—');
+    part
+      .replace('{line}', t.enums.waLine[line])
+      .replace('{driver}', provider ? optionText(provider) : '—');
   const [before = '', after = ''] = t.templates.submitTargetValue.split('{phone}');
   return (
     <div className="grid gap-1">

@@ -2,7 +2,7 @@ import type { TemplateLineSync, TemplateLineView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { Button, Ltr, useClock, t } from '@ab/web-kit';
 import { fullTime } from '@/features/messaging/inbox';
-import { optionText } from '@/features/platform/integrations/integrations-form';
+import { optionText } from '@/features/platform/integrations';
 import { CrmTemplateCheck } from '@/features/messaging/templates/crm/CrmTemplateCheck';
 import { LineSyncResult } from '@/features/messaging/templates/lines/LineSyncResult';
 import { useLineSync } from '@/features/messaging/templates/lines/use-line-sync';

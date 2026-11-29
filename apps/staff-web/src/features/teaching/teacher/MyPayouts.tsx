@@ -4,13 +4,13 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { DataTable, type DataTableFeatures } from '@/components/data-table/DataTable';
 import { Cartouche, EmptyState, PageHead, QueryState, StatusChip, t } from '@ab/web-kit';
 import { formatDate } from '@/features/sales/leads';
-import { monthLabel } from '@/features/finance/payouts/shared/MonthSelect';
 import {
+  monthLabel,
   breakdownLines,
   payoutStatusOptions,
-} from '@/features/finance/payouts/list/payout-columns';
-import { LedgerPaid } from '@/features/finance/payouts/shared/LedgerPaid';
-import { Amount } from '@/features/finance/subscriptions/balance/Amount';
+  LedgerPaid,
+} from '@/features/finance/payouts';
+import { Amount } from '@/features/finance/subscriptions';
 import { myPayoutsQuery } from './api';
 
 const col = createColumnHelper<DataTableFeatures, PayoutView>();

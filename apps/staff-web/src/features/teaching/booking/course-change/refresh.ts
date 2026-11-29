@@ -1,6 +1,6 @@
 import type { BookingMode } from '@ab/client-core';
 import type { QueryClient } from '@tanstack/react-query';
-import { refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
+import { refreshAfterSalesWrite } from '@/features/sales/sales-money';
 import { LESSONS_KEY } from '@/features/teaching/schedule';
 import { bookingKeys, isCourseChangeCheck } from '@/features/teaching/booking/booking.keys';
 

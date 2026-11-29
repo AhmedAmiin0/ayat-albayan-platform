@@ -1,15 +1,16 @@
 import { DURATIONS, type PackageSize } from '@ab/catalog';
 import { useQuery } from '@tanstack/react-query';
 import { Field, RequiredMark, Select, t, cn } from '@ab/web-kit';
-import { quoteQuery } from '@/features/finance/pricing/api';
-import { Money } from '@/features/finance/pricing/Money';
+import { quoteQuery, Money } from '@/features/finance/pricing';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { quoteSelection, type PriceInput } from './price';
 
 export interface PackageStepProps {
   draft: BookingDraft;
   /** A new length clears the picked slot (the grid depends on it). */
-  onChange: (patch: Partial<Pick<BookingDraft, 'pkg' | 'durationMin' | 'startsAt' | 'extra'>>) => void;
+  onChange: (
+    patch: Partial<Pick<BookingDraft, 'pkg' | 'durationMin' | 'startsAt' | 'extra'>>,
+  ) => void;
 }
 
 /** The form's paid options in order; 20 and 28 stay in the DB; the free trial moved to KindStep. */
@@ -54,7 +55,15 @@ export function PackageStep({ draft, onChange }: PackageStepProps) {
   );
 }
 
-function PackageChoice({ draft, students, onPick }: { draft: BookingDraft; students: number; onPick: (pkg: BookingDraft['pkg']) => void }) {
+function PackageChoice({
+  draft,
+  students,
+  onPick,
+}: {
+  draft: BookingDraft;
+  students: number;
+  onPick: (pkg: BookingDraft['pkg']) => void;
+}) {
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-semibold">
@@ -106,4 +115,11 @@ export function PackagePrice({ input }: { input: PriceInput }) {
 }
 
 // Only to keep the hook call unconditional; disabled queries never run.
-const emptySelection = { country: 'other', duration: 45, pkg: 'custom', count: 1, students: 1, discount: 0 } as const;
+const emptySelection = {
+  country: 'other',
+  duration: 45,
+  pkg: 'custom',
+  count: 1,
+  students: 1,
+  discount: 0,
+} as const;

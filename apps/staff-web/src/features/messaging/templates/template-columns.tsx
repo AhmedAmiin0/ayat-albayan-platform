@@ -2,7 +2,7 @@ import type { TemplateLineView, TemplateView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
-import { fullTime } from '@/features/messaging/inbox/format';
+import { fullTime } from '@/features/messaging/inbox';
 import { useClock, t } from '@ab/web-kit';
 import { CrmNameButton } from './crm/CrmNameButton';
 import { CrmStatusActions, type CrmStatusActionsProps } from './crm/CrmStatusActions';

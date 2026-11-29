@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Dialog, t } from '@ab/web-kit';
-import { CreateStudentDialog } from '@/features/people/students/create/CreateStudentDialog';
+import { CreateStudentDialog } from '@/features/people/students';
 import type { InboxLead } from '@/features/messaging/inbox/api/api';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { leadKeys } from '@/features/sales/keys';

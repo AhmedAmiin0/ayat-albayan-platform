@@ -7,7 +7,7 @@ import {
   STUDENTS_MAX,
   type PackageId,
 } from '@ab/money';
-import { OTHER, type Selection } from '@/features/finance/pricing/api';
+import { OTHER, type Selection } from '@/features/finance/pricing';
 
 // Wizard package → pricing catalog (docs/08). The client never prices: this only picks which
 // GET /pricing/quote to ask for. Lesson counts match the site's packages one to one.
@@ -38,7 +38,8 @@ export function quoteSelection(p: PriceInput): Selection | null {
     discount: 0,
   };
   // Weekly ignores the duration; the quote route still wants one of 30/45/60.
-  if (p.durationMin === 90) return p.pkg === '4' ? { ...base, pkg: 'weekly', duration: DEFAULT_DURATION } : null;
+  if (p.durationMin === 90)
+    return p.pkg === '4' ? { ...base, pkg: 'weekly', duration: DEFAULT_DURATION } : null;
   const duration = PRICING_DURATIONS.find((d) => d === p.durationMin);
   if (!duration) return null;
   return { ...base, pkg: TIER_BY_SIZE[p.pkg] ?? 'custom', duration };

@@ -2,7 +2,7 @@ import { needsLesson, sendsAllTemplates, type TemplateView } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Button, Field, FormAlert, Select, meQuery, t } from '@ab/web-kit';
-import { templatesQuery } from '@/features/messaging/templates/api';
+import { templatesQuery } from '@/features/messaging/templates';
 import { allowedTemplates, noneAllowedText, useNoneAllowed, useReadsMessaging } from '@/features/messaging/inbox/composer/lib/allowed-templates';
 import { sendTemplate } from '@/features/messaging/inbox/api/api';
 import { LessonPicker } from '@/features/messaging/inbox/lead/LessonPicker';

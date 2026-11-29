@@ -1,7 +1,7 @@
 import { lessonWhenAt } from '@ab/shared';
 import { sameClockAt } from '@ab/time';
 import { RequiredMark, tzCity, t, type Clock, useClock, useViewerTz } from '@ab/web-kit';
-import { SlotPicker } from '@/features/teaching/schedule/reschedule/SlotPicker';
+import { SlotPicker } from '@/features/teaching/schedule';
 import { pickPatch, type BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { SeriesCheck } from '@/features/teaching/booking/steps/review/SeriesCheck';
 import { pickHint, SlotDays } from '@/features/teaching/booking/steps/slots/SlotDays';

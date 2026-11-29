@@ -11,7 +11,7 @@ import {
   useJoinWindow,
 } from '@ab/web-kit';
 import { ExportsPanel } from '@/features/reporting/exports';
-import { MoneyKpis } from '@/features/finance/finance/MoneyKpis';
+import { MoneyKpis } from '@/features/finance/finance';
 import { summaryQuery, workQuery } from '@/features/reporting/dashboard/api';
 import { KpiStrip } from '@/features/reporting/dashboard/funnel/KpiStrip';
 import { PeriodSection } from '@/features/reporting/dashboard/PeriodSection';
@@ -77,7 +77,10 @@ export function DashboardPage({ search, onSearch }: DashboardPageProps) {
         <MoneyKpis />
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           <TodayLessons lessons={dayQ.data} className="md:col-span-2 xl:col-span-1 xl:row-span-2" />
-          <section aria-label={t.dashboard.home.work} className={`grid grid-cols-1 content-start gap-4 ${card}`}>
+          <section
+            aria-label={t.dashboard.home.work}
+            className={`grid grid-cols-1 content-start gap-4 ${card}`}
+          >
             <KpiStrip summary={weekQ.data} work={tab} />
             <WorkPanel tab={tab} work={workQ.data} />
           </section>

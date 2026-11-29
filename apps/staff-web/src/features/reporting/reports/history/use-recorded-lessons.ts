@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { recordedLessonIdsQuery } from '@/features/people/students/recordings/recordings-api';
+import { recordedLessonIdsQuery } from '@/features/people/students';
 
 /**
  * This student's lessons with a finished recording, so the report history links only to

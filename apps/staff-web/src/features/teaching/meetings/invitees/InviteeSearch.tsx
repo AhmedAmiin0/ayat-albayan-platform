@@ -2,7 +2,7 @@ import type { MeetingInviteeOption } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Field, Input, Ltr, t } from '@ab/web-kit';
-import { useDebounced } from '@/features/finance/pricing/use-debounced';
+import { useDebounced } from '@/features/finance/pricing';
 import { fromOption, hasInvitee, type PickedInvitee } from './invitee-list';
 import { inviteeOptionsQuery } from './meeting-invites-api';
 
@@ -16,7 +16,6 @@ interface Props {
   disabled?: boolean;
 }
 
-
 export function InviteeSearch({ kind, picked, onAdd, disabled }: Props) {
   const [search, setSearch] = useState('');
   const q = useDebounced(search.trim(), 250);
@@ -25,10 +24,20 @@ export function InviteeSearch({ kind, picked, onAdd, disabled }: Props) {
   return (
     <div className="grid gap-2">
       <Field label={L.search}>
-        {(p) => <Input {...p} type="search" autoComplete="off" value={search} onChange={(e) => setSearch(e.target.value)} />}
+        {(p) => (
+          <Input
+            {...p}
+            type="search"
+            autoComplete="off"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        )}
       </Field>
       {options.isFetching && <p className="text-xs text-ink-3">{t.common.loading}</p>}
-      {options.isSuccess && items.length === 0 && <p className="text-sm text-ink-2">{L.noOptions}</p>}
+      {options.isSuccess && items.length === 0 && (
+        <p className="text-sm text-ink-2">{L.noOptions}</p>
+      )}
       {items.length > 0 && (
         <ul className="grid max-h-56 divide-y divide-rule overflow-y-auto rounded-md border border-rule">
           {items.map((o) => {

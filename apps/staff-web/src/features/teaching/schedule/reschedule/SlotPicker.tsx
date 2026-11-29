@@ -1,7 +1,7 @@
 import type { SlotView } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useBookingMode } from '@/features/teaching/booking/mode';
+import { useBookingMode } from '@/features/teaching/booking';
 import { slotsQuery } from '@/features/teaching/schedule/api';
 import {
   bookableWindow,

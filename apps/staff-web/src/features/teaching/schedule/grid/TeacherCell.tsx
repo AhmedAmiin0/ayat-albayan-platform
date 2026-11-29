@@ -3,7 +3,7 @@ import { sameClockAt } from '@ab/time';
 import { Link } from '@tanstack/react-router';
 import { Avatar, t, teacherLabel, useClock, useViewerTz } from '@ab/web-kit';
 import { Bar, loadLabel } from '@/features/reporting/dashboard';
-import { formatTimeOff } from '@/features/people/teachers/time-off/time-off';
+import { formatTimeOff } from '@/features/people/teachers';
 import { timeInCity } from '@/features/teaching/schedule/lesson/lessons';
 
 export interface TeacherCellProps {
@@ -33,18 +33,30 @@ export function TeacherCell({ teacher, now, photo }: TeacherCellProps) {
       <span className="text-xs font-normal text-ink-3">{`${t.teachers.genderLabel[teacher.gender]} · ${programs}`}</span>
       {own && (
         <span className="text-2xs font-normal text-ink-3">
-          {t.schedule.teacherTime.replace('{time}', timeInCity(now.toISOString(), teacher.tz, clock))}
+          {t.schedule.teacherTime.replace(
+            '{time}',
+            timeInCity(now.toISOString(), teacher.tz, clock),
+          )}
         </span>
       )}
       <span className="flex items-center gap-2 text-2xs font-normal text-ink-2">
         <span className="relative block h-2.5 min-w-12 flex-1 rounded-e-[4px] bg-rule">
-          <Bar value={load.students} max={load.max_students ?? load.students} className="absolute inset-0" />
+          <Bar
+            value={load.students}
+            max={load.max_students ?? load.students}
+            className="absolute inset-0"
+          />
         </span>
         <span className="tabular-nums">{loadLabel(load)}</span>
       </span>
       {teacher.time_off.map((off) => (
-        <span key={off.id} className="border-s-2 border-danger ps-1.5 text-2xs font-normal text-ink-2">
-          {[t.schedule.dayOff, formatTimeOff(off.starts_at, off.ends_at, clock), off.reason].filter(Boolean).join(' · ')}
+        <span
+          key={off.id}
+          className="border-s-2 border-danger ps-1.5 text-2xs font-normal text-ink-2"
+        >
+          {[t.schedule.dayOff, formatTimeOff(off.starts_at, off.ends_at, clock), off.reason]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
       ))}
     </div>

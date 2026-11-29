@@ -1,8 +1,7 @@
 import type { BookingRequest } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { FormAlert, NuqtaGlyph, t, useClock, useViewerTz } from '@ab/web-kit';
-import { lessonErrorText } from '@/features/teaching/schedule';
-import { conflictText } from '@/features/teaching/schedule/reschedule/ConflictNotice';
+import { lessonErrorText, conflictText } from '@/features/teaching/schedule';
 import { bookingCheckQuery } from '@/features/teaching/booking/api';
 import { takenTexts } from './course-taken';
 import { days, toBookingRequest, type BookingDraft } from '@/features/teaching/booking/draft/draft';

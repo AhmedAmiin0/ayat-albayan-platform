@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Button, buttonVariants, HeadActions, Icon, Toast, t } from '@ab/web-kit';
 import { NewMeetingMenu } from '@/features/teaching/meetings';
-import { CreateStudentDialog } from '@/features/people/students/create/CreateStudentDialog';
+import { CreateStudentDialog } from '@/features/people/students';
 
 /** On phones the two secondary actions sit behind the overflow menu (HeadActions). */
 export function QuickActions() {

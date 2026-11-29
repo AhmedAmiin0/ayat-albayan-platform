@@ -1,8 +1,11 @@
 import type { PackageSize } from '@ab/catalog';
 import { counted } from '@ab/core';
 import { RequiredMark, t } from '@ab/web-kit';
-import { WEEK_ORDER } from '@/features/people/teachers/availability/grid';
-import { PACKAGE_NOTE_CLASS, packageDaysNote } from '@/features/teaching/booking/steps/package/package-days';
+import { WEEK_ORDER } from '@ab/shared';
+import {
+  PACKAGE_NOTE_CLASS,
+  packageDaysNote,
+} from '@/features/teaching/booking/steps/package/package-days';
 
 export interface ByDayPickerProps {
   /** The first slot's weekday in the family zone: always on, can't be unticked. */
@@ -28,7 +31,9 @@ export function ByDayPicker({ fixed, value, onChange, pkg }: ByDayPickerProps) {
       <legend className="mb-1 text-sm font-semibold">
         {t.booking.pickDays}
         <RequiredMark />
-        <span className="ms-2 text-xs font-normal text-ink-3">{counted(t.booking.perWeek, value.length)}</span>
+        <span className="ms-2 text-xs font-normal text-ink-3">
+          {counted(t.booking.perWeek, value.length)}
+        </span>
       </legend>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {WEEK_ORDER.map((day) => (

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button, t } from '@ab/web-kit';
-import { currentMonth } from '@/features/finance/payouts/api';
-import { MonthSelect } from '@/features/finance/payouts/shared/MonthSelect';
+import { currentMonth, MonthSelect } from '@/features/finance/payouts';
 import { dayMonthLabel } from '@/features/teaching/schedule';
 import { downloadCsv, exportErrorCode, type ExportKind, type ExportRequest } from './api';
 

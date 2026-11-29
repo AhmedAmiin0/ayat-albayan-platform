@@ -1,6 +1,5 @@
 import { Button, FormAlert, t } from '@ab/web-kit';
-import { lessonErrorText } from '@/features/teaching/schedule';
-import { ConflictNotice } from '@/features/teaching/schedule/reschedule/ConflictNotice';
+import { lessonErrorText, ConflictNotice } from '@/features/teaching/schedule';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import type { SeriesCheckResult } from './SeriesCheck';
 

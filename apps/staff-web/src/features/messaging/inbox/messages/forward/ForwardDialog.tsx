@@ -7,7 +7,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type ReactNode } from 'react';
 import { Button, Dialog, FormAlert, SearchInput, t } from '@ab/web-kit';
-import { useDebounced } from '@/features/finance/pricing/use-debounced';
+import { useDebounced } from '@/features/finance/pricing';
 import { threadsQuery } from '@/features/messaging/inbox/api/api';
 import { forwardMessage } from '@/features/messaging/inbox/api/api.forward';
 import { ForwardList } from './ForwardList';

@@ -1,8 +1,12 @@
 import { Field, Input, RequiredLegend, PhonePreview, TimeZoneSelect, t } from '@ab/web-kit';
-import { SourceField } from '@/features/people/guardians/SourceField';
-import { ageError, phoneError } from '@/features/people/students/create/create-student';
-import { AgeField, GenderField } from '@/features/people/students/profile/FactFields';
-import { ContactIsSelfField } from '@/features/people/students';
+import { SourceField } from '@/features/people/guardians';
+import {
+  ContactIsSelfField,
+  ageError,
+  phoneError,
+  AgeField,
+  GenderField,
+} from '@/features/people/students';
 import type { NewStudentDraft } from '@/features/teaching/booking/draft/draft';
 
 export interface LeadStudentStepProps {
@@ -45,8 +49,11 @@ export function LeadStudentStep({ value, tz, onChange, title }: LeadStudentStepP
           </>
         )}
       </Field>
-      <ContactIsSelfField name="lead-contact-is-self" value={value.contactIsSelf === true}
-        onChange={(contactIsSelf) => set({ contactIsSelf })} />
+      <ContactIsSelfField
+        name="lead-contact-is-self"
+        value={value.contactIsSelf === true}
+        onChange={(contactIsSelf) => set({ contactIsSelf })}
+      />
       <AgeField value={age} error={ageProblem} onChange={(next) => set({ age: next })} />
       <GenderField value={value.gender ?? ''} onChange={(gender) => set({ gender })} />
       <SourceField value={value.source ?? ''} onChange={(source) => set({ source })} />

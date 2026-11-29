@@ -15,7 +15,7 @@ import {
   useNow,
 } from '@ab/web-kit';
 import { lessonErrorText, LESSONS_KEY } from '@/features/teaching/schedule';
-import { timeOptions } from '@/features/people/teachers/availability/grid';
+import { timeOptions } from '@/features/people/teachers';
 import { proposeLesson } from '@/features/teaching/teacher/api';
 import { focusOnMount } from '@/lib/dom/mount-refs';
 

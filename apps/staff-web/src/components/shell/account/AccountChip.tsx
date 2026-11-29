@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Avatar, t, cn } from '@ab/web-kit';
-import { avatarSeed } from '@/features/people/account';
-import { profileQuery } from '@/features/people/account/api';
+import { avatarSeed, profileQuery } from '@/features/people/account';
 
 export interface AccountChipProps {
   email?: string | null;
@@ -27,7 +26,9 @@ export function AccountChip({ email, variant = 'block', className }: AccountChip
     >
       <Avatar name={name} id={avatarSeed(profile)} src={profile?.avatar_url} size="sm" decorative />
       <span className="grid min-w-0 leading-tight">
-        <span className="text-xs font-semibold text-ink group-aria-[current=page]:text-lapis">{t.account.nav}</span>
+        <span className="text-xs font-semibold text-ink group-aria-[current=page]:text-lapis">
+          {t.account.nav}
+        </span>
         {!inline && email && (
           <span dir="ltr" className="truncate text-xs text-ink-2 rtl:text-end">
             {email}

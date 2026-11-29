@@ -2,7 +2,7 @@ import { salesTrialDateCalls, trialDateCalls, type BookingMode } from '@ab/clien
 import type { BookingRequest } from '@ab/shared';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { lessonKeys, LESSONS_KEY } from '@/features/teaching/schedule';
-import { STUDENTS_KEY } from '@/features/people/students/api';
+import { STUDENTS_KEY } from '@/features/people/students';
 import { apiFetch, apiSend } from '@ab/web-kit';
 import { bookingKeys } from '@/features/teaching/booking/booking.keys';
 

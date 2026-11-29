@@ -1,7 +1,7 @@
 import type { LineCheckView } from '@ab/shared';
 import { isIntegrationKey } from '@ab/catalog';
 import { Ltr, t } from '@ab/web-kit';
-import { integrationText, optionText } from '@/features/platform/integrations/integrations-form';
+import { integrationText, optionText } from '@/features/platform/integrations';
 
 /** An unknown key name stays an LTR island that wraps at phone width (no horizontal scroll). */
 const WRAP = 'whitespace-normal break-all';
