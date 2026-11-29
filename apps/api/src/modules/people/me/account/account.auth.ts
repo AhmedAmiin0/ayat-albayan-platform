@@ -38,8 +38,8 @@ export class SupabaseAccountAuth implements AccountAuth {
     const client = createClient(this.config.supabaseUrl, this.config.signInKey, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
-    const { data, error } = await client.auth.signInWithPassword(input);
-    if (error || !data.session) return false;
+    const { error } = await client.auth.signInWithPassword(input);
+    if (error) return false;
     // The check opened a session of its own: end just that one, the user's devices stay signed in.
     await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
     return true;

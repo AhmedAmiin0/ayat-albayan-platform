@@ -34,5 +34,6 @@ export const SignedIn = () => SetMetadata(SIGNED_IN, true);
 export const Permissions = (permission: Permission) => SetMetadata(PERMISSION, permission);
 
 export const CurrentUser = createParamDecorator(
-  (_data: unknown, ctx: ExecutionContext): AuthUser => ctx.switchToHttp().getRequest().user,
+  (_data: unknown, ctx: ExecutionContext): AuthUser =>
+    ctx.switchToHttp().getRequest<{ user: AuthUser }>().user,
 );

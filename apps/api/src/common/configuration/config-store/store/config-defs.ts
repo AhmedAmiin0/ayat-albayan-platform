@@ -31,6 +31,6 @@ export function seedEntryOf(key: string): SeedEntry | null {
 /** A default safe to hand out: lists and objects are copied, so no caller mutates the registry. */
 export function defaultOf(def: SettingDef): unknown {
   const d: unknown = def.default;
-  if (Array.isArray(d)) return [...d];
+  if (Array.isArray(d)) return Array.from<unknown>(d);
   return d !== null && typeof d === 'object' ? { ...d } : d;
 }

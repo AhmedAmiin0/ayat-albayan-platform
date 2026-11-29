@@ -21,7 +21,7 @@ export function boundsOf(def: SettingDef): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const f of BOUND_FIELDS) {
     const v: unknown = Reflect.get(def, f);
-    if (v !== undefined) out[f] = Array.isArray(v) ? [...v] : v;
+    if (v !== undefined) out[f] = Array.isArray(v) ? Array.from<unknown>(v) : v;
   }
   return out;
 }
