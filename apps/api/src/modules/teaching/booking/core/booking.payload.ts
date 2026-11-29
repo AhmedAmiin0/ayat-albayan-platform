@@ -32,11 +32,7 @@ interface PayloadInput {
   conflicts: Conflict[];
   /** The resolved meeting link copied onto every lesson. */
   meetingLink: string | null;
-  /**
-   * The link the confirmation names: meetingLink, or null for a teacher who holds lessons in our
-   * classroom (usesPlatform(meeting_mode, settings.meeting_link_auto); booking_confirmation_plain;
-   * the classroom link goes with the same-day reminder).
-   */
+  /** The confirmation's link; null for a classroom teacher (the same-day reminder carries it). */
   confirmationLink: string | null;
   /** The missed lesson, for a makeup. */
   makeupOf: string | null;
@@ -44,15 +40,13 @@ interface PayloadInput {
   course?: CourseLabel | undefined;
 }
 
-
 /** The rule's package: the request's, or none for a makeup (it has no package of its own). */
 const rulePackage = (req: BookingRequest, kind: BookingKind): PackageSize | null =>
   kind === 'makeup' ? null : (req.package ?? null);
 
 /**
- * The lead path's new student (docs/11 §7): booked with a trial lesson it starts as
- * trial (registrationStatus), else as the request says (the schema default is new). create_booking
- * keeps this explicit status.
+ * The lead path's new student (docs/11 §7): trial with a trial lesson, else as the request says
+ * (schema default new); create_booking keeps this explicit status.
  */
 function newStudentRow(who: Resolved, kind: BookingKind): Resolved['new_student'] {
   const s = who.new_student;
@@ -61,20 +55,31 @@ function newStudentRow(who: Resolved, kind: BookingKind): Resolved['new_student'
 }
 
 /**
- * docs/18 row 1: a lead booked straight onto a package starts `new` and becomes
- * `active` only with a positive payment. Any status sent by a caller but an admin is ignored: it
- * becomes the registration status (trial with a trial lesson, else new). Applied by both POST
- * /booking controllers, where the caller's role is known.
+ * docs/18 row 1: a package lead starts `new`, `active` only on a positive payment. A status
+ * sent by anyone but an admin becomes the registration status (both POST /booking controllers).
  */
 export function clientRequest(req: BookingRequest, role: string | null): BookingRequest {
   if (role === 'admin' || !('newStudent' in req)) return req;
-  return { ...req, newStudent: { ...req.newStudent, status: registrationStatus(bookingKindOf(req) === 'trial') } };
+  return {
+    ...req,
+    newStudent: { ...req.newStudent, status: registrationStatus(bookingKindOf(req) === 'trial') },
+  };
 }
+
+/**
+ * What every rule of the booking shares. The rule keeps only an explicit link, so a later change
+ * of the teacher's link reaches the lessons the daily job generates (R-LES-01, issue B8).
+ */
+const ruleTie = (input: PayloadInput, pkg: PackageSize | null) => ({
+  meeting_link: input.req.meetingLink ?? null,
+  package: pkg,
+  ...courseTie(input.course),
+});
 
 /** Other times' rules and lessons: the first one's link, package, subscription and override. */
 function siblingRows(input: PayloadInput, pkg: PackageSize | null): SiblingRow[] {
   const { req, conflicts } = input;
-  const tie = { meeting_link: req.meetingLink ?? null, package: pkg, ...courseTie(input.course) };
+  const tie = ruleTie(input, pkg);
   return input.siblings.map((p) => ({
     rule: { ...p.timing, ...tie },
     lessons: lessonRows({
@@ -91,22 +96,29 @@ const dayTimeRow = (d: DayTime) => ({ weekday: d.weekday, start_time_local: d.st
 const dayTimesAudit = (req: BookingRequest) =>
   req.dayTimes?.length ? { day_times: req.dayTimes.map(dayTimeRow) } : {};
 
+/** The audit row's `after`: what was booked and why (override, conflicts, day times). */
+function auditAfter(input: PayloadInput, pkg: PackageSize | null, reason: string | null) {
+  const { req, kind, conflicts } = input;
+  return {
+    kind,
+    package: pkg,
+    lead_id: req.leadId ?? null,
+    override_reason: reason,
+    conflicts: conflicts.map((c) => ({ ...c })),
+    ...dayTimesAudit(req),
+    ...(req.outsideHours ? { outside_hours: true } : {}),
+    ...courseAudit(input.course),
+  };
+}
+
 /** What create_booking writes (docs/10 §5 #14), minus the invoice the service resolves later. */
 export function bookingPayload(input: PayloadInput): BookingPayload {
   const { req, kind, teacher, who, lead, plan, conflicts } = input;
   const reason = req.override?.reason ?? null;
   const pkg = input.course ? input.course.package : rulePackage(req, kind);
+  const clientRequestId = { client_request_id: req.clientRequestId ?? null };
   return {
-    // The rule keeps only an explicit link, so a later change of the teacher's link reaches
-    // the lessons the daily job generates (R-LES-01, issue B8).
-    rule: {
-      ...plan.timing,
-      teacher_id: teacher.id,
-      meeting_link: req.meetingLink ?? null,
-      package: pkg,
-      client_request_id: req.clientRequestId ?? null,
-      ...courseTie(input.course),
-    },
+    rule: { ...plan.timing, teacher_id: teacher.id, ...ruleTie(input, pkg), ...clientRequestId },
     student_ids: who.student_ids,
     lead: lead && { id: lead.id, from: lead.status, to: leadTarget(lead.status, pkg) },
     new_guardian: who.new_guardian,
@@ -126,18 +138,7 @@ export function bookingPayload(input: PayloadInput): BookingPayload {
     }),
     makeup_of: input.makeupOf,
     invoice: null,
-    audit: {
-      after: {
-        kind,
-        package: pkg,
-        lead_id: req.leadId ?? null,
-        override_reason: reason,
-        conflicts: conflicts.map((c) => ({ ...c })),
-        ...dayTimesAudit(req),
-        ...(req.outsideHours ? { outside_hours: true } : {}),
-        ...courseAudit(input.course),
-      },
-    },
+    audit: { after: auditAfter(input, pkg, reason) },
   };
 }
 
