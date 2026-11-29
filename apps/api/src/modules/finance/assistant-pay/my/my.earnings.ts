@@ -28,7 +28,7 @@ export function frozenLines(
       ? []
       : lines
           .filter((l) => l.kind === 'commission' || l.adjustment?.kind === 'reversal')
-          .map((l) => ({ amount: Number(l.amount), currency: l.currency, statement: { status } })),
+          .map((l) => ({ amount: l.amount, currency: l.currency, statement: { status } })),
   );
 }
 

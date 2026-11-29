@@ -12,7 +12,7 @@ export function toPaymentView(
     id: row.id,
     subscription_id: row.subscription_id,
     student: studentRef(row.subscription?.student ?? null, row.subscription?.student_id ?? ''),
-    amount: Number(row.amount),
+    amount: row.amount,
     currency: row.currency,
     method: row.method,
     paid_at: row.paid_at,
@@ -27,9 +27,9 @@ export function toPaymentView(
     original:
       row.original_amount !== null && row.original_currency !== null && row.fx_rate !== null
         ? {
-            amount: Number(row.original_amount),
+            amount: row.original_amount,
             currency: row.original_currency,
-            fx_rate: Number(row.fx_rate),
+            fx_rate: row.fx_rate,
           }
         : null,
     invoice_id: row.invoice_id,

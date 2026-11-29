@@ -45,9 +45,9 @@ function partPaidOf(
       const paid = netPaid(
         history.payments
           .filter((x) => x.subscription_id === p.id)
-          .map((x) => ({ amount: Number(x.amount), kind: x.kind })),
+          .map((x) => ({ amount: x.amount, kind: x.kind })),
       );
-      const part = owedPartPaid({ ...p, price: Number(p.price), paid });
+      const part = owedPartPaid({ ...p, price: p.price, paid });
       return part ? [[p.id, { ...part, currency: p.currency }] as const] : [];
     }),
   );

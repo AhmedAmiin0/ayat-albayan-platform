@@ -116,7 +116,7 @@ function fromRow(row: FxRow, stale: boolean): FxRate {
   const age = Math.floor((Date.now() - Date.parse(row.provider_updated_at)) / HOUR_MS);
   return {
     quote: row.quote,
-    rate: Number(row.rate),
+    rate: row.rate,
     date: row.provider_updated_at,
     provider: row.provider,
     fallback: false,

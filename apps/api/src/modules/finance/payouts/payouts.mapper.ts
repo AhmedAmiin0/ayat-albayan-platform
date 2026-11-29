@@ -10,7 +10,7 @@ export function toPayoutView(row: PayoutRow): PayoutView {
     teacher: { id: row.teacher?.id ?? row.teacher_id, display_name_ar: row.teacher?.display_name_ar ?? '' },
     month: row.month.slice(0, 7),
     lessons_count: row.lessons_count,
-    amount: Number(row.amount),
+    amount: row.amount,
     currency: 'EGP',
     status: row.status,
     approved_at: row.approved_at,

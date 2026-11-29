@@ -64,7 +64,7 @@ function toLine(l: LineRow & { kind: StatementLineKind }): AssistantStatementLin
   const student = l.commission?.student;
   return {
     kind: l.kind,
-    amount: Number(l.amount),
+    amount: l.amount,
     currency: l.currency,
     student: student ? { code: student.code ?? '', name: student.name } : null,
     reason: reasonText(l.adjustment?.reason ?? null),

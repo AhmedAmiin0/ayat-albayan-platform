@@ -39,9 +39,9 @@ export function toSubscriptionView(sub: SubRow, ctx: SubContext): SubscriptionVi
     duration: sub.duration as Duration,
     lessons_total: sub.lessons_total,
     lessons_used_before: sub.lessons_used_before,
-    price: Number(sub.price),
+    price: sub.price,
     currency: sub.currency,
-    fx_rate: sub.fx_rate === null ? null : Number(sub.fx_rate),
+    fx_rate: sub.fx_rate,
     fx_date: sub.fx_date,
     // Written only by the API from PricingService.quote (S2).
     price_source: sub.price_source as SubscriptionView['price_source'],

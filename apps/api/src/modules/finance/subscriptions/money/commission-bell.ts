@@ -66,7 +66,7 @@ export class CommissionBell {
 
   private ring(event: string, row: Earned): Promise<void> {
     // LRI … PDI around the signed number: the RTL body keeps «+50», not «50+».
-    const amount = `⁦+${formatAmount(Number(row.amount))}⁩ ${currencyText(row.currency)}`;
+    const amount = `⁦+${formatAmount(row.amount)}⁩ ${currencyText(row.currency)}`;
     return this.push.notifyProfiles({
       kind: 'commission_earned',
       profileIds: [row.assistant_id],

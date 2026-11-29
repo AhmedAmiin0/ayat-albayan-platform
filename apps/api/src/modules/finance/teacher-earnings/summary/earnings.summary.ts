@@ -1,7 +1,7 @@
 import type { TeacherEarningsSummaryView } from '@ab/money';
 import type { SummaryRow } from './corrections.repo';
 
-const cents = (v: number) => Math.round(Number(v) * 100);
+const cents = (v: number) => Math.round(v * 100);
 
 /** Totals are summed in cents (EGP). */
 export function toSummaryView(rows: readonly SummaryRow[]): TeacherEarningsSummaryView {
@@ -11,9 +11,9 @@ export function toSummaryView(rows: readonly SummaryRow[]): TeacherEarningsSumma
     rows: rows.map((r) => ({
       teacher: { id: r.teacher_id, display_name_ar: r.display_name_ar },
       sessions: r.sessions,
-      earned: Number(r.earned),
-      paid: Number(r.paid),
-      owed: Number(r.owed),
+      earned: r.earned,
+      paid: r.paid,
+      owed: r.owed,
       unpaid_sessions: r.unpaid_sessions,
       oldest_unpaid_at: r.oldest_unpaid_at,
     })),

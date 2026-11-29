@@ -29,7 +29,7 @@ export function expenseYear(input: {
   const categories = new Set<string>();
   for (const r of input.rows) {
     if (r.is_draft) continue;
-    const v = convert(input.conversion, Number(r.amount), r.currency);
+    const v = convert(input.conversion, r.amount, r.currency);
     const m = months[Number(r.month.slice(5, 7)) - 1];
     if (v === null || !m || !r.month.startsWith(input.year)) continue;
     m.total += v;

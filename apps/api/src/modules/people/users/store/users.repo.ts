@@ -99,7 +99,7 @@ export class UsersRepo {
       ref_table: r.ref_table,
       ref_column: r.ref_column,
       kind: r.kind === 'link' ? 'link' : 'history',
-      n: Number(r.n),
+      n: r.n,
     }));
   }
 

@@ -40,10 +40,10 @@ export function paymentRows(rows: readonly PaymentIn[]): Cell[][] {
         sub?.lessons_total ?? '',
         ar.enums.paymentKind[p.kind],
         // A refund is money back: negative in the file, so a column sum is the net.
-        p.kind === 'refund' ? -Number(p.amount) : Number(p.amount),
+        p.kind === 'refund' ? -p.amount : p.amount,
         p.currency,
         ar.enums.paymentMethod[p.method],
-        p.original_amount === null ? '' : `${Number(p.original_amount)} ${p.original_currency ?? ''}`,
+        p.original_amount === null ? '' : `${p.original_amount} ${p.original_currency ?? ''}`,
         safeText(p.note),
       ];
     }),
@@ -94,7 +94,7 @@ export function payoutRows(rows: readonly PayoutIn[]): Cell[][] {
     payoutHeader(),
     ...sorted.flatMap((p) => {
       const lead: Cell[] = [safeText(p.teacher?.display_name_ar), p.month.slice(0, 7), ar.enums.payoutStatus[p.status]];
-      const total: Cell[] = [...lead, X.total, p.lessons_count, '', Number(p.amount), p.currency, riyadhStamp(p.paid_at)];
+      const total: Cell[] = [...lead, X.total, p.lessons_count, '', p.amount, p.currency, riyadhStamp(p.paid_at)];
       const lines = payoutLines(p.breakdown).map((l): Cell[] => [
         ...lead,
         durationText(l.duration),

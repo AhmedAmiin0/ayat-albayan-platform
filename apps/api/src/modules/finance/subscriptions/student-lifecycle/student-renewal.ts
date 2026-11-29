@@ -38,7 +38,7 @@ function endPackages(state: StudentState): EndPackage[] {
   return state.rows.map((r) => ({
     status: r.status,
     renews_on: r.renews_on,
-    price: Number(r.price),
+    price: r.price,
     paid: state.ctx.paid.get(r.id) ?? 0,
     remaining: state.ctx.balances.get(r.id)?.remaining ?? r.lessons_total,
   }));

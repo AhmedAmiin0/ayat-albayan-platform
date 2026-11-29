@@ -71,7 +71,7 @@ export function unpaidList(rows: readonly UnpaidIn[]): WorkList<UnpaidRow> {
       const s = student(r.student);
       if (!s) return [];
       const { id, package: pkg, lessons_total, currency, starts_on } = r;
-      const price = Number(r.price);
+      const price = r.price;
       const paid = netPaidIn(r.payments, currency);
       const owed = round2(Math.max(0, price - paid));
       const reason = owed > 0 ? 'owes' : 'renewal_due';

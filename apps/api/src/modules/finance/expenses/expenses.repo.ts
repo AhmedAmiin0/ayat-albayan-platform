@@ -12,7 +12,7 @@ export function toExpenseView(row: ExpenseRow): ExpenseView {
     id: row.id,
     month: row.month.slice(0, 7),
     category: row.category,
-    amount: Number(row.amount),
+    amount: row.amount,
     currency: row.currency,
     note: row.note,
     created_at: row.created_at,

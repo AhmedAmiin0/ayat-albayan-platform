@@ -61,7 +61,7 @@ export function toMyPayment(r: MyPaymentSource): MyPaymentRow {
     id: r.id,
     student: { id: s?.id ?? '', code: s?.code ?? '', name: s?.name ?? '' },
     kind: r.kind,
-    amount: Number(r.amount),
+    amount: r.amount,
     currency: r.currency,
     method: r.method,
     paid_at: r.paid_at,

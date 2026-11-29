@@ -49,7 +49,7 @@ export class PaymentsRepo {
         .range(a, b),
     );
     const by = new Map<string, { amount: number; kind: PaymentKind }[]>();
-    for (const r of rows) by.set(r.currency, [...(by.get(r.currency) ?? []), { amount: Number(r.amount), kind: r.kind }]);
+    for (const r of rows) by.set(r.currency, [...(by.get(r.currency) ?? []), { amount: r.amount, kind: r.kind }]);
     return [...by.entries()].sort().map(([currency, list]) => ({
       currency,
       net: netPaid(list),
@@ -62,7 +62,7 @@ export class PaymentsRepo {
   async netPaid(subscriptionId: string): Promise<number> {
     const { data, error } = await this.db.from('payments').select('amount, kind').eq('subscription_id', subscriptionId);
     if (error) throw pgError(error);
-    return netPaid(data.map((r) => ({ amount: Number(r.amount), kind: r.kind })));
+    return netPaid(data.map((r) => ({ amount: r.amount, kind: r.kind })));
   }
 
   async get(id: string): Promise<PaymentRow | null> {
