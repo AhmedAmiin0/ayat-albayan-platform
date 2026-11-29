@@ -63,11 +63,6 @@
       "count": 2
     }
   },
-  "src/common/configuration/integrations/integration-config.controller.test.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/common/configuration/integrations/integration-config.service.ts": {
     "max-depth": {
       "count": 1
@@ -180,14 +175,6 @@
       "count": 2
     }
   },
-  "src/common/storage/avatars/avatar-writer.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-if-chains": {
-      "count": 1
-    }
-  },
   "src/common/storage/avatars/photo-slots.ts": {
     "ab/forbidden-imports": {
       "count": 1
@@ -216,11 +203,6 @@
   "src/common/telemetry/activity/activity.entry.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/common/telemetry/activity/activity.interceptor.test.ts": {
-    "no-empty-function": {
-      "count": 2
     }
   },
   "src/common/telemetry/activity/activity.repo.ts": {
@@ -255,11 +237,6 @@
   "src/common/telemetry/client-usage/client-tag.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/config/env/env.ts": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/config/env/whatsapp/env.kapso.ts": {
@@ -320,11 +297,6 @@
       "count": 2
     },
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/assistant-pay/shared/rpc.test.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -836,11 +808,6 @@
       "count": 1
     }
   },
-  "src/modules/people/users/store/users.fakes.store.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/modules/people/users/store/users.store.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -928,14 +895,6 @@
       "count": 1
     }
   },
-  "src/modules/platform/google-sync/sync/google-items.queries.ts": {
-    "complexity": {
-      "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
   "src/modules/platform/google-sync/sync/google-sync.processor.ts": {
     "complexity": {
       "count": 1
@@ -988,9 +947,6 @@
   "src/modules/platform/google-sync/writers/drive/tests/drive.writers.test.ts": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
     }
   },
   "src/modules/platform/google-sync/writers/sheets/a1-range.ts": {
@@ -1015,16 +971,6 @@
   },
   "src/modules/platform/google-sync/writers/sheets/summary-row.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/platform/process-role/config-reload.job.ts": {
-    "no-empty-function": {
-      "count": 1
-    }
-  },
-  "src/modules/platform/process-role/jobs.controller.test.ts": {
-    "no-empty-function": {
       "count": 1
     }
   },
@@ -1485,14 +1431,6 @@
   },
   "src/modules/teaching/scheduling/rpc.ts": {
     "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
-  "src/scripts/import-env.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-if-chains": {
       "count": 1
     }
   }
