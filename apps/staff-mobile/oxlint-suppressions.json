@@ -1571,11 +1571,6 @@
       "count": 1
     }
   },
-  "src/money/tasks/TasksList.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/more/applicants/ApplicantRow.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
