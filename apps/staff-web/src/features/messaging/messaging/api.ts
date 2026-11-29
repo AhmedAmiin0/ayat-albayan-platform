@@ -7,7 +7,7 @@ import { messagingKeys } from '@/features/messaging/keys';
 const lines = lineCheckCalls({ apiFetch, apiSend });
 const status = messageStatusCalls({ apiFetch, apiSend });
 
-/** GET /messages/gate: the effective send gate (env, WhatsApp config, kill switch) and the queue. */
+/** The effective send gate (env, WhatsApp config, kill switch) and the queue. */
 export const sendGateQuery = queryOptions({
   queryKey: messagingKeys.sendGate(),
   queryFn: status.gate,

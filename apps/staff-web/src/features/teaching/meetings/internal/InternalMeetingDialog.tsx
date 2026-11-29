@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button, Dialog, Field, FormAlert, Input, t } from '@ab/web-kit';
+import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import { CreatedMeeting } from './CreatedMeeting';
+import { MeetingTitleField } from './MeetingTitleField';
 import { MEETINGS_KEY } from './internal-api';
 import type { PickedInvitee } from '@/features/teaching/meetings/invitees/invitee-list';
 import { InviteePicker } from '@/features/teaching/meetings/invitees/InviteePicker';
@@ -56,9 +57,7 @@ export function InternalMeetingDialog({ onClose, onEnter = goTo }: Props) {
         <CreatedMeeting made={made} />
       ) : (
         <div className="grid gap-4">
-          <Field label={L.title}>
-            {(p) => <Input {...p} value={title} maxLength={60} placeholder={L.titlePlaceholder} onChange={(e) => setTitle(e.target.value)} />}
-          </Field>
+          <MeetingTitleField label={L.title} value={title} onChange={setTitle} />
           <InviteePicker picked={invitees} onPicked={setInvitees} />
           {create.isError && (
             <FormAlert>{meetingErrorText(create.error, t.meetings.internal.error)}</FormAlert>

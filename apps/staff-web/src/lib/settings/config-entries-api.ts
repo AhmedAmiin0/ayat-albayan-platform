@@ -34,7 +34,7 @@ export function storeEntry(client: QueryClient, entry: ConfigEntry): void {
 
 const NO_ENTRIES: readonly ConfigEntry[] = [];
 
-/** The entries once read (none while loading or after a failed read; the rows then show the code's words). */
+/** The entries once read; none while loading or after a failed read (rows show code words). */
 export function useConfigEntries(): readonly ConfigEntry[] {
   return useQuery(configEntriesQuery).data?.entries ?? NO_ENTRIES;
 }

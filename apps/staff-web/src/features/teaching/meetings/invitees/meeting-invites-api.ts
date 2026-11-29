@@ -48,7 +48,7 @@ export const inviteeOptionsQuery = (q: string) =>
 const ERRORS: Record<string, string | undefined> = t.meetingInvites.errors;
 const EXTRA: Record<string, string> = { meeting_ended: t.classroom.error.meeting_ended };
 
-/** The line for a failed meeting command: its own wording when the code has one, else `fallback`. */
+/** A failed meeting command in words: its code's own line when it has one, else `fallback`. */
 export function meetingErrorText(
   error: unknown,
   fallback: string = t.meetingInvites.error,

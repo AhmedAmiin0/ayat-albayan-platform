@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useViewerTz, Button, Dialog, Field, FormAlert, Input, t } from '@ab/web-kit';
+import { useViewerTz, Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import { CreatedMeeting } from '@/features/teaching/meetings/internal/CreatedMeeting';
+import { MeetingTitleField } from '@/features/teaching/meetings/internal/MeetingTitleField';
 import { MEETINGS_KEY } from '@/features/teaching/meetings/internal/internal-api';
 import type { PickedInvitee } from '@/features/teaching/meetings/invitees/invitee-list';
 import { InviteePicker } from '@/features/teaching/meetings/invitees/InviteePicker';
@@ -54,9 +55,7 @@ export function ScheduledMeetingDialog({ onClose, tz: pinned }: Props) {
         <CreatedMeeting made={made} />
       ) : (
         <div className="grid gap-4">
-          <Field label={L.title}>
-            {(p) => <Input {...p} value={title} maxLength={60} placeholder={t.meetings.internal.titlePlaceholder} onChange={(e) => setTitle(e.target.value)} />}
-          </Field>
+          <MeetingTitleField label={L.title} value={title} onChange={setTitle} />
           <ScheduleFields value={schedule} onChange={setSchedule} tz={tz} />
           <InviteePicker picked={invitees} onPicked={setInvitees} />
           {issue && <FormAlert>{issue}</FormAlert>}

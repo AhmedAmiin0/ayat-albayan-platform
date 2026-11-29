@@ -1,9 +1,10 @@
 import { fillSlots, rangeSummary } from '@ab/client-core';
-import { surahName, type SurahRange } from '@ab/shared';
+import type { SurahRange } from '@ab/shared';
 import { useState } from 'react';
-import { Button, SearchInput, Dialog, t, locale } from '@ab/web-kit';
+import { Button, SearchInput, Dialog, t } from '@ab/web-kit';
 import { AyahStepper } from './AyahStepper';
 import { clampRange, surahStart, type PickTarget } from './picker-state';
+import { RecentSurahs } from './RecentSurahs';
 import { SurahList } from './SurahList';
 
 export interface SurahPickerProps {
@@ -38,15 +39,13 @@ export function SurahPicker({ title, target, recent, onDone, onClose }: SurahPic
   return (
     <Dialog title={title} onClose={onClose} layout="center" actions={actions}>
       <div className="grid gap-3">
-        <SearchInput aria-label={p.search} placeholder={p.searchPlaceholder} value={query} onChange={(e) => setQuery(e.target.value)} />
-        {recent.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-ink-3">{p.recent}</span>
-            {recent.map((n) => (
-              <Button key={n} type="button" variant="secondary" size="sm" onClick={() => pick(n)}>{surahName(n, locale)}</Button>
-            ))}
-          </div>
-        )}
+        <SearchInput
+          aria-label={p.search}
+          placeholder={p.searchPlaceholder}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <RecentSurahs recent={recent} onPick={pick} />
         <SurahList query={query} selected={range?.surah ?? null} onPick={pick} />
         {range && (
           <div className="grid gap-2">

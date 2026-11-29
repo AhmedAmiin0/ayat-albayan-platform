@@ -1,12 +1,13 @@
-import { weekDates, weekdayOf } from '@ab/time';
+import { weekDates } from '@ab/time';
 import type { LessonView, OverviewTeacher } from '@ab/schedule';
-import { useNarrow, t, teacherLabel, cn, dayMonthLabel, useViewerTz } from '@ab/web-kit';
+import { useNarrow, t, teacherLabel, cn, useViewerTz } from '@ab/web-kit';
 import { LessonChipList } from '@/features/teaching/schedule/lesson/LessonChip';
 import { teacherRows } from '@/features/teaching/schedule/lesson/lessons';
 import { boardRows, hoursText, teacherDay } from '@/features/teaching/schedule/overview';
 import { ScheduleTrack } from './ScheduleTrack';
 import { TeacherCell } from './TeacherCell';
 import { WeekAgenda } from './WeekAgenda';
+import { WeekGridHead } from './WeekGridHead';
 
 export interface WeekGridProps {
   /** Saturday of the Riyadh week. */
@@ -23,8 +24,6 @@ export interface WeekGridProps {
   /** Free time counts from now on. */
   now?: Date;
 }
-
-const weekday: Record<string, string> = t.enums.weekday;
 
 interface Row {
   id: string;
@@ -62,7 +61,8 @@ function rowsOf(
  * 7 Riyadh days across, one row per teacher (R-SCH-01): a real table, the double gold rule on
  * top (docs/07 §5), today tinted. It scrolls sideways inside the page under ~900px.
  */
-export function WeekGrid({ week, today, lessons, onOpen, teachers, now = new Date() }: WeekGridProps) {
+export function WeekGrid(props: WeekGridProps) {
+  const { week, today, lessons, onOpen, teachers, now = new Date() } = props;
   const days = weekDates(week);
   const rows = rowsOf(lessons, teachers, useViewerTz());
   if (useNarrow()) return <WeekAgenda days={days} today={today} rows={rows} onOpen={onOpen} />;
@@ -70,26 +70,7 @@ export function WeekGrid({ week, today, lessons, onOpen, teachers, now = new Dat
     // Below lg the grid scrolls sideways: the end fade (as on the nav row) says more columns exist.
     <div className="ab-fade-end -mx-1 overflow-x-auto ps-5 pe-10 lg:px-1 lg:[mask-image:none]">
       <table aria-label={t.schedule.grid} className={cn('w-full table-fixed border-collapse text-sm', teachers ? 'min-w-[1040px]' : 'min-w-[920px]')}>
-        <thead>
-          <tr className="border-y border-rule">
-            <th scope="col" className={cn('px-2 py-2 text-start text-xs font-semibold text-ink-3', teachers ? 'w-[184px]' : 'w-[132px]')}>
-              {t.schedule.teacher}
-            </th>
-            {days.map((day) => (
-              <th
-                key={day}
-                scope="col"
-                aria-current={day === today ? 'date' : undefined}
-                className={cn('px-1.5 py-2 text-start text-xs font-semibold text-ink-3', day === today && 'bg-gold-wash/40 text-ink')}
-              >
-                <span className="block">{weekday[String(weekdayOf(day))]}</span>
-                <span className="block font-medium tabular-nums">
-                  {day === today ? t.schedule.today : dayMonthLabel(day)}
-                </span>
-              </th>
-            ))}
-          </tr>
-        </thead>
+        <WeekGridHead days={days} today={today} wide={teachers !== undefined} />
         <tbody>
           {rows.map((row) => (
             <tr key={row.id} className="border-b border-rule align-top">

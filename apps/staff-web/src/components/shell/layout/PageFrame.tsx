@@ -27,7 +27,7 @@ export function PageFrame({
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col">
       <Page className={cn('flex min-h-0 flex-1 flex-col', pageClassName)}>
-        {/* data-page-scroll: the e2e probes read this box (horizontal overflow stays inside it, not the document). */}
+        {/* e2e probes read data-page-scroll: horizontal overflow stays in it, not the page. */}
         <div data-page-scroll className={SCROLL}>
           {children}
         </div>

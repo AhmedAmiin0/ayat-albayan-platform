@@ -17,7 +17,7 @@ export const SAVED_REPLIES_KEY = ['saved-replies'] as const;
 
 const replies = savedReplyCalls({ apiFetch, apiSend });
 
-/** Both lists (shared first), each by position then title; another admin may change them meanwhile. */
+/** Both lists (shared first), each by position then title; another admin may change them. */
 export const savedRepliesQuery = queryOptions({
   queryKey: SAVED_REPLIES_KEY,
   queryFn: () => replies.all(),

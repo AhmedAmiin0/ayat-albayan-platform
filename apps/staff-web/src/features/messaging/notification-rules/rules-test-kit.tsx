@@ -43,7 +43,7 @@ export function ruleOf(
   };
 }
 
-/** GET /admin/notifications v2 with sending off, every template approved; `patch` edits rows by key. */
+/** Notification rules v2 with sending off, every template approved; `patch` edits rows by key. */
 export function overview(
   patch: Partial<Record<string, Partial<NotificationEntryView>>> = {},
 ): NotificationsOverview {

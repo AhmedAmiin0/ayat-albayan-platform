@@ -21,7 +21,7 @@ export const templatesQuery = queryOptions({
   queryFn: catalog.list,
 });
 
-/** Both numbers as the server's env knows them (ids, driver, last sync): no Meta call, safe on mount. */
+/** Both numbers as the server's env knows them: no Meta call, so safe on mount. */
 export const templateLinesQuery = queryOptions({
   queryKey: templateKeys.lines(),
   queryFn: catalog.lines,
@@ -36,10 +36,10 @@ export const createTemplate = catalog.create;
 /** T3: not_submitted / rejected / missing → pending, on the WABA of the row's own line. */
 export const submitTemplate = catalog.submit;
 
-/** The row now goes out from the other number; the API re-reads its status on that number's WABA. */
+/** The row now goes out from the other number; the API re-reads its status there. */
 export const moveTemplateLine = catalog.moveLine;
 
-/** docs/23c decision 9: the template's own number; null = its role's default (404 unknown_number). */
+/** The template's own number; null is its role's default (docs/23c decision 9). */
 export const setTemplateNumber = catalog.setNumber;
 
 /** Toggles the restricted allow-list that teachers, sales and limited roles may send (docs/16). */
@@ -68,7 +68,7 @@ interface CodeInput {
   code: string | undefined;
   /** Meta's own message or code (meta_error). */
   detail: unknown;
-  /** The line the API named (not_configured, needs_app_id, needs_meta_driver); notifications when none. */
+  /** The line the API named (e.g. not_configured); notifications when none. */
   line: unknown;
 }
 

@@ -52,7 +52,7 @@ export function AdminLayout({ nav, title, children }: AdminLayoutProps) {
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] sm:px-2 sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] shell:h-dvh shell:px-4 shell:pb-5">
         <div className="shrink-0 max-sm:hidden">
-          {/* From 900px only: below it the compact bar's sheet carries them (640–900px show both). */}
+          {/* From 900px only: below, the compact bar's sheet holds them (640–900px show both). */}
           <RunningHead
             layout="fit"
             crumbs={<Crumbs />}

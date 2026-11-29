@@ -42,10 +42,14 @@ const GENDER_CHIPS: { value: GenderChip; label: string }[] = [
 ];
 const PROGRAM_CHIPS = PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] }));
 
+function useStepTeachers({ program, genderPref }: TeacherStepProps) {
+  return useQuery(bookingTeachersQuery({ program, gender: genderPref }, useBookingMode()));
+}
+
 /** A teacher without weekly availability is shown unavailable with the reason, never hidden. */
 export function TeacherStep(props: TeacherStepProps) {
   const { program, genderPref, teacher, onChange } = props;
-  const teachers = useQuery(bookingTeachersQuery({ program, gender: genderPref }, useBookingMode()));
+  const teachers = useStepTeachers(props);
   useHintedTeacher(props, teachers.data);
 
   return (
