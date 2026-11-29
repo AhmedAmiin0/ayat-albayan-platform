@@ -1,1 +1,2 @@
-export { CellFrames, ChannelCell } from './ChannelCell';
+export { CellFrames } from './channel-cell.context';
+export { ChannelCell } from './ChannelCell';
