@@ -55,6 +55,14 @@ export function families(students: readonly NoticeStudent[]): Family[] {
   return [...byGuardian.values()];
 }
 
+function pushData(notice: Notice): Record<string, string> {
+  const data: Record<string, string> = {};
+  if (notice.lessonId) data.lessonId = notice.lessonId;
+  const studentId = notice.students[0]?.id;
+  if (studentId) data.studentId = studentId;
+  return data;
+}
+
 /** One profile's bell / push; none for the person who made the change or a profile-less one. */
 function push(notice: Notice, to: PushTo): PushTarget | null {
   if (!to.profileId || to.profileId === notice.actorId) return null;
@@ -63,15 +71,11 @@ function push(notice: Notice, to: PushTo): PushTarget | null {
     when: lessonWhenText(to.at, to.tz),
   };
   if (notice.from) vars.from = lessonWhenText(notice.from, to.tz);
-  const data: Record<string, string> = {};
-  if (notice.lessonId) data.lessonId = notice.lessonId;
-  const studentId = notice.students[0]?.id;
-  if (studentId) data.studentId = studentId;
   return {
     kind: notice.key,
     subject: notice.subject,
     vars,
-    data,
+    data: pushData(notice),
     profileIds: [to.profileId],
   };
 }

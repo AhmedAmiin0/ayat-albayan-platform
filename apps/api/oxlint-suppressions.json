@@ -1865,11 +1865,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/schedule-notices/notice.plan.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/scheduling/occurrences/lesson-writer.ts": {
     "ab/forbidden-imports": {
       "count": 2
