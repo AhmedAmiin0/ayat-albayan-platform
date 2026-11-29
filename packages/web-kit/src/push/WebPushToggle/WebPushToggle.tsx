@@ -21,6 +21,7 @@ export function WebPushToggle() {
   const push = useWebPush();
   const titleId = useId(); // the bell renders twice (compact bar and wide head), one shown
   const toggles = push.view === 'on' || push.view === 'off';
+  const action = push.view === 'on' ? t.bell.push.disable : t.bell.push.enable;
   return (
     <section aria-labelledby={titleId} className="grid gap-2 border-t border-rule px-4 py-3">
       <h3 id={titleId} className="text-xs font-semibold text-ink-2">
@@ -41,7 +42,7 @@ export function WebPushToggle() {
           onClick={push.view === 'on' ? push.disable : push.enable}
           className="justify-self-start"
         >
-          {push.busy ? t.bell.push.working : push.view === 'on' ? t.bell.push.disable : t.bell.push.enable}
+          {push.busy ? t.bell.push.working : action}
         </Button>
       )}
     </section>
