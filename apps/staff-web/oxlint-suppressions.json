@@ -379,23 +379,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/messaging/messaging/AutoMessagesSwitch.tsx": {
     "complexity": {
       "count": 1
@@ -961,11 +944,6 @@
       "count": 1
     }
   },
-  "src/features/reporting/reports/history/ReportLink.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/features/sales/leads/LeadsInbox.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1284,17 +1262,6 @@
   "src/features/teaching/schedule/edit-time/EditTimeFields.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/teaching/schedule/edit-time/EditTimeForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/features/teaching/schedule/filters/schedule-filters.ts": {
