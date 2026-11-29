@@ -4,7 +4,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { AuditEntry } from '@/common/audit/audit.service';
 import { LessonEvents, type ScheduleChange } from '@/common/infra/events/lesson-events';
 import { errorCode } from '@/common/http/errors';
-import { type ChangeSet, LessonWriter, type QueuedMessage, type TimeEditChange } from '@/modules/teaching/scheduling';
+import {
+  type ChangeSet,
+  LessonWriter,
+  type QueuedMessage,
+  type TimeEditChange,
+} from '@/modules/teaching/scheduling';
 import type { LessonRow } from './lesson-row';
 import { LessonsRepo } from '@/modules/teaching/lessons/lessons.repo';
 import { FamilyMoveNotice } from '@/modules/teaching/schedule-notices';
@@ -53,16 +58,19 @@ export class LessonStore {
     });
     const applied = messages ? { ...change, messages } : change;
     const row = { entity, entity_id: entityId, action, before, after };
-    try {
-      await this.writer.apply({ ...applied, audit: row });
-    } catch (e) {
-      if (errorCode(e) === 'invalid_transition') {
-        throw invalidTransition(transition.from, transition.event);
-      }
-      throw e;
-    }
+    await this.apply({ ...applied, audit: row }, transition);
     await this.events.changed((change.changes ?? []).map((c) => c.id));
     if (notice) await this.events.scheduleChanged(notice);
+  }
+
+  /** A lost compare-and-set reports the transition that was tried (409); anything else as is. */
+  private async apply(change: ChangeSet, { from, event }: Commit['transition']): Promise<void> {
+    try {
+      await this.writer.apply(change);
+    } catch (e) {
+      if (errorCode(e) === 'invalid_transition') throw invalidTransition(from, event);
+      throw e;
+    }
   }
 
   /** R-SCH-11: no changes[], so balance alerts (R-SUB-02) are told explicitly; 409 stale_time. */
