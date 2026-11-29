@@ -3034,17 +3034,6 @@
       "count": 1
     }
   },
-  "src/features/people/teachers/detail/TeacherDetailPage.tsx": {
-    "no-nested-ternary": {
-      "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/people/teachers/detail/TeacherStudentsPanel/TeacherStudentsPanel.tsx": {
     "max-lines-per-function": {
       "count": 1

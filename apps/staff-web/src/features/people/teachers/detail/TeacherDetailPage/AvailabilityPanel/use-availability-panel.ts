@@ -5,5 +5,9 @@ import type { AvailabilityPanelProps } from './AvailabilityPanel.types';
 
 export function useAvailabilityPanel({ teacher }: AvailabilityPanelProps) {
   const availability = useQuery(availabilityQuery(teacher.id));
-  return { availability, state: queryStateOf(availability) };
+  return {
+    teacher,
+    rows: availability.data,
+    failed: queryStateOf(availability) === 'error',
+  };
 }

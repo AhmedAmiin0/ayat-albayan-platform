@@ -11,10 +11,9 @@ export function TeacherDetailPage(props: TeacherDetailPageProps) {
   const v = useTeacherDetailPage(props);
   if (v.teacher.isError) return <FormAlert>{t.common.notFound}</FormAlert>;
   if (!v.teacher.data) return <ListSkeleton />;
-  const data = v.teacher.data;
   return (
     <>
-      <TeacherHead teacher={data} onEdit={v.edit} />
+      <TeacherHead teacher={v.teacher.data} onEdit={v.edit} />
       <Tabs
         label={t.teachers.profile}
         tabs={v.tabs}
@@ -23,9 +22,9 @@ export function TeacherDetailPage(props: TeacherDetailPageProps) {
         idPrefix={TEACHER_TABS_ID}
       />
       <TabPanel idPrefix={TEACHER_TABS_ID} value={props.tab}>
-        <TeacherTabPanel teacher={data} tab={props.tab} />
+        <TeacherTabPanel teacher={v.teacher.data} tab={props.tab} />
       </TabPanel>
-      {v.editing && <TeacherDialog teacher={data} onClose={v.close} />}
+      {v.editing && <TeacherDialog teacher={v.teacher.data} onClose={v.close} />}
     </>
   );
 }
