@@ -84,7 +84,7 @@ test.each(['has_lessons', 'has_payments', 'already_cancelled', 'has_commission']
   },
 );
 
-test('a 409 has_lessons while the check still allows it: the count changed, in Arabic', async () => {
+test('a 409 has_lessons while the check still allows it says the count changed', async () => {
   serve(null, () => {
     throw new ApiError(409, { code: 'has_lessons' });
   });
