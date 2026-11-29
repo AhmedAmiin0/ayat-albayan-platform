@@ -4,38 +4,13 @@
       "count": 1
     }
   },
-  "src/messaging/chat/thread-people/thread-people.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/messaging/lesson/meeting-link.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/messaging/lesson/trial-chat.ts": {
     "ab/module-boundaries": {
       "count": 1
     }
   },
-  "src/messaging/markers/chat-markers.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/messaging/numbers/routing.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/messaging/numbers/schemas.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/messaging/replies/quick-reply.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -47,34 +22,13 @@
       "count": 1
     }
   },
-  "src/messaging/replies/reply-lesson.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/messaging/replies/reply-note.ts": {
-    "complexity": {
-      "count": 3
-    }
-  },
   "src/messaging/schemas.ts": {
     "ab/module-boundaries": {
       "count": 1
     }
   },
-  "src/messaging/templates/lesson-params.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/notifications/catalogue/catalogue-state/catalogue-state.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     },
     "typescript/no-unnecessary-boolean-literal-compare": {
@@ -86,21 +40,6 @@
       "count": 1
     }
   },
-  "src/notifications/rules.effective.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/people/presence/presence-rules.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/people/students/status-flow/status-flow.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/people/students/status-flow/tests/status-flow.test.ts": {
     "max-depth": {
       "count": 1
@@ -108,14 +47,6 @@
   },
   "src/people/students/student-lists.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/people/students/trial-dates.ts": {
-    "complexity": {
       "count": 1
     }
   },
