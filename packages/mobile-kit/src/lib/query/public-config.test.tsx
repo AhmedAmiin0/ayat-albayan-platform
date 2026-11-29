@@ -9,7 +9,7 @@ import {
 } from './public-config';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('../http/api', () => ({
   ...jest.requireActual('../http/api'),
   call: (request: unknown) => mockApi.call(request),

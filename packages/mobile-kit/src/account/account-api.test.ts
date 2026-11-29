@@ -1,7 +1,7 @@
 import { changePassword } from './account-api';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('../lib/http/api', () => ({
   ...jest.requireActual('../lib/http/api'),
   call: (request: unknown) => mockApi.call(request),

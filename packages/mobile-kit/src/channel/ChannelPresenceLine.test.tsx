@@ -22,6 +22,8 @@ const answer = (over: Partial<ChannelPresence> = {}): ChannelPresence => ({
   peers: [{ profile_id: 'g1', role: 'guardian', last_seen_at: ago(5) }],
   ...over,
 });
+/** Built before the render, so «5 minutes ago» is never younger than the clock's first now. */
+const readsAnswer = (value: ChannelPresence) => mockApi.onRead(() => value);
 const refs = { audience: 'teacher', studentId: 's1' } as const;
 
 beforeEach(() => {
@@ -30,7 +32,7 @@ beforeEach(() => {
 });
 
 test('offline: «آخر ظهور منذ 5 دقائق» under the title, no dot; it reads the presence', async () => {
-  mockApi.onRead(() => answer());
+  readsAnswer(answer());
   await renderWithQuery(<ChannelPresenceLine refs={refs} />, freshQueryClient());
   const when = p.minutes.few.replace('{n}', '5');
   expect(await screen.findByText(p.lastSeen.replace('{when}', when))).toBeTruthy();
@@ -42,7 +44,7 @@ test('offline: «آخر ظهور منذ 5 دقائق» under the title, no dot; 
 });
 
 test('online on the socket: «متصل الآن» with the dot; gone again: last seen', async () => {
-  mockApi.onRead(() => answer());
+  readsAnswer(answer());
   await renderWithQuery(<ChannelPresenceLine refs={refs} />, freshQueryClient());
   await waitFor(() => expect(realtime.isOpen('g1')).toBe(true));
   await act(async () => {
@@ -57,7 +59,7 @@ test('online on the socket: «متصل الآن» with the dot; gone again: last
 });
 
 test('presence off: nothing shown and nobody watched', async () => {
-  mockApi.onRead(() => answer({ enabled: false, peers: [] }));
+  readsAnswer(answer({ enabled: false, peers: [] }));
   await renderWithQuery(<ChannelPresenceLine refs={refs} />, freshQueryClient());
   await waitFor(() => expect(mockApi.reads()).not.toHaveLength(0));
   expect(screen.queryByTestId('channel-presence')).toBeNull();
@@ -65,7 +67,7 @@ test('presence off: nothing shown and nobody watched', async () => {
 });
 
 test('nobody to show: nothing', async () => {
-  mockApi.onRead(() => answer({ peers: [] }));
+  readsAnswer(answer({ peers: [] }));
   await renderWithQuery(<ChannelPresenceLine refs={refs} />, freshQueryClient());
   await waitFor(() => expect(mockApi.reads()).not.toHaveLength(0));
   expect(screen.queryByTestId('channel-presence')).toBeNull();
@@ -73,7 +75,7 @@ test('nobody to show: nothing', async () => {
 
 test('never seen and offline: nothing', async () => {
   const peers = [{ profile_id: 'g1', role: 'guardian', last_seen_at: null }] as const;
-  mockApi.onRead(() => answer({ peers: [...peers] }));
+  readsAnswer(answer({ peers: [...peers] }));
   await renderWithQuery(<ChannelPresenceLine refs={refs} />, freshQueryClient());
   await waitFor(() => expect(realtime.isOpen('g1')).toBe(true));
   expect(screen.queryByTestId('channel-presence')).toBeNull();
