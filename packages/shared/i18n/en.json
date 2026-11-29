@@ -1811,7 +1811,17 @@
       "bulkDone": "Salesperson assigned to {count} students",
       "pick": "Select {name}",
       "pickColumn": "Select",
-      "hint": "Changing the salesperson after a commission is earned needs that commission voided first."
+      "hint": "Changing the salesperson after a commission is earned needs that commission voided first.",
+      "pickPrompt": "Choose a salesperson",
+      "removeOption": "Remove the salesperson",
+      "removeTitle": "Remove the salesperson?",
+      "removeYes": "Remove",
+      "removeBody": {
+        "one": "The sign-up credit will be removed from 1 student.",
+        "two": "The sign-up credit will be removed from 2 students.",
+        "few": "The sign-up credit will be removed from {n} students.",
+        "other": "The sign-up credit will be removed from {n} students."
+      }
     }
   },
   "pricing": {

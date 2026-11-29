@@ -2606,20 +2606,6 @@
       "count": 1
     }
   },
-  "src/features/people/assistants/students/BulkAssign.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/people/assistants/students/FilterBar.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 2

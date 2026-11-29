@@ -1,11 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { BroughtByField } from './students/BroughtByField';
-import { BulkAssign } from './students/BulkAssign';
 import { ASSISTANT, termsRowOf } from './fixtures';
-import type { StudentPick } from './students/use-student-pick';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
@@ -76,41 +74,5 @@ describe('BroughtByField on the student profile (R-ASST-01)', () => {
     );
     expect(none.container.textContent).toBe('');
     expect(container).toBeTruthy();
-  });
-});
-
-describe('BulkAssign in the students head', () => {
-  const pick = (ids: string[], enabled = true): StudentPick => ({
-    enabled,
-    ids,
-    column: undefined,
-    clear: vi.fn(),
-  });
-  const mount = (p: StudentPick, onDone = vi.fn()) =>
-    render(
-      <QueryClientProvider client={client()}>
-        <BulkAssign pick={p} onDone={onDone} />
-      </QueryClientProvider>,
-    );
-
-  it('shows nothing until students are ticked, and nothing without permission', () => {
-    expect(mount(pick([])).container.textContent).toBe('');
-    expect(mount(pick(['s1'], false)).container.textContent).toBe('');
-  });
-
-  it('assigns every ticked student in one request, clears the ticks and reports the count', async () => {
-    const p = pick(['s1', 's2']);
-    const onDone = vi.fn();
-    apiSend.mockResolvedValue({ changed: 2 });
-    mount(p, onDone);
-    fireEvent.click(screen.getByRole('button', { name: B.bulk.replace('{count}', '2') }));
-    const dialog = await screen.findByRole('dialog');
-    fireEvent.change(await within(dialog).findByLabelText(B.select), { target: { value: 'a1' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: B.bulkApply }));
-    await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', '/assistant-pay/brought-by', { studentIds: ['s1', 's2'], assistantId: 'a1' }),
-    );
-    await vi.waitFor(() => expect(onDone).toHaveBeenCalledWith(B.bulkDone.replace('{count}', '2')));
-    expect(p.clear).toHaveBeenCalled();
   });
 });
