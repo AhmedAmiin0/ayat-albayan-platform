@@ -1,12 +1,12 @@
 import { callsRoutes as routes } from '@ab/shared';
-import { Controller, HttpCode, Param } from '@nestjs/common';
+import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { AuditService } from '@/common/audit/audit.service';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, type RouteInputOf } from '@/common/http/route';
-import { ZodBody } from '@/common/http/zod-inputs';
-import { phoneParam, recordSend } from '@/modules/messaging/inbox';
+import { ZodBody, ZodParam } from '@/common/http/zod-inputs';
+import { phoneParam, phoneText, recordSend } from '@/modules/messaging/inbox';
 import { CallAccess } from '@/modules/messaging/calls/access/call-access';
 import { CallPermissions } from '@/modules/messaging/calls/flow/call-permission.service';
 
@@ -22,14 +22,14 @@ export class CallPermissionController {
 
   // The actor's 403/404 still win over a bad phone, so the phone is read after it.
   @Route(routes.permission)
-  async state(@Param('phone') raw: string, @CurrentUser() user: AuthUser) {
+  async state(@ZodParam('phone', phoneText) raw: string, @CurrentUser() user: AuthUser) {
     return this.permissions.state(await this.access.actor(user), phoneParam(raw));
   }
 
   @Route(routes.permissionRequest)
   @HttpCode(201)
   async request(
-    @Param('phone') raw: string,
+    @ZodParam('phone', phoneText) raw: string,
     @ZodBody(routes.permissionRequest.body) {
       clientRequestId,
     }: RouteInputOf<typeof routes.permissionRequest>['body'],

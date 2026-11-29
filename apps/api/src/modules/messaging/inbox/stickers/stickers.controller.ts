@@ -5,17 +5,17 @@ import {
   type MessageView,
   type StickerList,
 } from '@ab/shared';
-import { Controller, HttpCode, Param } from '@nestjs/common';
+import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { AuditService } from '@/common/audit/audit.service';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { ZodBody } from '@/common/http/zod-inputs';
+import { ZodBody, ZodParam } from '@/common/http/zod-inputs';
 import { ThreadReads } from '@/modules/messaging/inbox/reads/thread-reads';
 import type { Sent } from '@/modules/messaging/inbox/send/outbox';
 import { recordSend } from '@/modules/messaging/inbox/send/send-audit';
-import { phoneParam } from '@/modules/messaging/inbox/threads/phone-param';
+import { phoneParam, phoneText } from '@/modules/messaging/inbox/threads/phone-param';
 import { GifService } from './gif.service';
 import { StickersService } from './stickers.service';
 import { staffOnly } from './staff-only';
@@ -90,7 +90,7 @@ export class StickersController {
   @Route(sends.sticker)
   @HttpCode(201)
   sticker(
-    @Param('phone') raw: string,
+    @ZodParam('phone', phoneText) raw: string,
     @ZodBody(sends.sticker.body) input: RouteInputOf<typeof sends.sticker>['body'],
     @CurrentUser() user: AuthUser,
   ): Promise<MessageView> {
@@ -101,7 +101,7 @@ export class StickersController {
   @Route(sends.gif)
   @HttpCode(201)
   gif(
-    @Param('phone') raw: string,
+    @ZodParam('phone', phoneText) raw: string,
     @ZodBody(sends.gif.body) input: RouteInputOf<typeof sends.gif>['body'],
     @CurrentUser() user: AuthUser,
   ): Promise<MessageView> {
