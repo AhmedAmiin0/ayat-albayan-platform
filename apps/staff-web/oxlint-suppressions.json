@@ -2905,9 +2905,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 9
     }

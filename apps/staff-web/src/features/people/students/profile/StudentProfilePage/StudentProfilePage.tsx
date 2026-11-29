@@ -10,9 +10,7 @@ import {
   PageHead,
   StatusChip,
   Toast,
-  ApiError,
   t,
-  FormAlert,
   HeadActions,
 } from '@ab/web-kit';
 import { EntityActivity } from '@/features/reporting/activity/EntityActivity';
@@ -37,6 +35,7 @@ import { MonitorChannel } from '@/features/teaching/student-channel';
 import { usePermissions } from '@/features/people/auth';
 import { CourseCardPanel } from '@/features/teaching/course-actions';
 import { TestChip, TestFlagSwitch } from '@/features/people/test-accounts';
+import { ProfileUnavailable } from './ProfileUnavailable';
 
 /** Renew leads the head only once the package ended; before that it sits in the overflow menu. */
 const headOf = (ended: boolean, nodes: { renew: ReactNode; book: ReactNode }) =>
@@ -44,18 +43,14 @@ const headOf = (ended: boolean, nodes: { renew: ReactNode; book: ReactNode }) =>
 
 /** R-STU-04, R-STU-05. */
 export function StudentProfilePage({ studentId }: { studentId: string }) {
-  const { data: student, error, isPending } = useQuery(studentQuery(studentId));
+  const { data: student, error, refetch } = useQuery(studentQuery(studentId));
   const [editGuardian, setEditGuardian] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const { can } = usePermissions();
   // Converting to a guardian removed this student row, so the file is gone.
   const [removed, setRemoved] = useState<string | null>(null);
   if (removed) return <RemovedStudent notice={removed} />;
-  if (isPending) return <p className="text-ink-3">{t.common.loading}</p>;
-  if (error) {
-    const notFound = error instanceof ApiError && error.status === 404;
-    return <FormAlert>{notFound ? t.common.notFound : t.common.error}</FormAlert>;
-  }
+  if (!student) return <ProfileUnavailable error={error} onRetry={() => void refetch()} />;
   const chatPhone = student.guardian.phone_e164;
   const book = (
     <Link to="/admin/book" search={{ studentId: student.id }} className={buttonVariants({ variant: 'secondary' })}>
