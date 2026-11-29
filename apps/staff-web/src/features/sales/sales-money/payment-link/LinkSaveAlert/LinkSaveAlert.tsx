@@ -11,7 +11,6 @@ export function LinkSaveAlert(props: LinkSaveAlertProps) {
       text={linkStepErrorText(error)}
       onStartFrom={onStartFrom}
       onCancelUnpaid={onCancelUnpaid}
-      action={() => null}
     />
   );
 }
