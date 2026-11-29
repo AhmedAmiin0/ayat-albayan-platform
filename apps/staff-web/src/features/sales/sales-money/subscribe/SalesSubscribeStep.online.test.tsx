@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { LINK_QUOTE } from '@/features/sales/sales-money/payment-link/link.fixture';
 import { SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
-import { amountBox, create, customOn, postedTo, TRIAL } from './SalesSubscribeStep.online.fixture';
-import { online as openOnline } from './SalesSubscribeStep.online.render-fixture';
+import { amountBox, create, customOn, postedTo, TRIAL } from './testing/SalesSubscribeStep.online.fixture';
+import { online as openOnline } from './testing/SalesSubscribeStep.online.render-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());

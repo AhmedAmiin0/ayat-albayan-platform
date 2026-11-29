@@ -7,8 +7,8 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { answer } from '@/features/sales/sales-money/payment-link/link.fixture';
 import { student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
-import { create, postedTo } from './SalesSubscribeStep.online.fixture';
-import { online as openOnline } from './SalesSubscribeStep.online.render-fixture';
+import { create, postedTo } from './testing/SalesSubscribeStep.online.fixture';
+import { online as openOnline } from './testing/SalesSubscribeStep.online.render-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
