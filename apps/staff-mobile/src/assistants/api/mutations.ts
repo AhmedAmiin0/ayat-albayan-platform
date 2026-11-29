@@ -2,6 +2,8 @@ import type { AssistantStatementView, AssistantTermsInput } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiSend, call } from '@ab/mobile-kit';
 import { ASSISTANTS_KEY, calls } from './api';
+import { routePath } from '@ab/core';
+import { assistantStatementRoutes } from '@ab/shared';
 
 // The admin's writes (web api.ts + the dialogs): each re-reads everything under ['assistant-pay'] on success.
 
@@ -57,7 +59,7 @@ export function useGenerateStatements() {
         input.assistantIds.map((assistantId) =>
           call<AssistantStatementView>({
             method: 'POST',
-            path: '/assistant-pay/statements',
+            path: routePath(assistantStatementRoutes.generate),
             body: { assistantId, month: input.month },
           }),
         ),

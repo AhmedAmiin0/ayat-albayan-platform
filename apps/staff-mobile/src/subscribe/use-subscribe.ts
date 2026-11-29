@@ -4,6 +4,8 @@ import { useRef, useState } from 'react';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { subscriptionKeys } from '@/core/lib/keys';
+import { routePath } from '@ab/core';
+import { subscriptionRoutes } from '@ab/shared';
 
 /** A POST keyed by its body; save stays off until the shown price is the current one. */
 export function useSubscriptionQuote(studentId: string, pricing: SubscriptionPricing) {
@@ -12,7 +14,7 @@ export function useSubscriptionQuote(studentId: string, pricing: SubscriptionPri
     queryFn: () =>
       call<QuoteResponse>({
         method: 'POST',
-        path: '/subscriptions/quote',
+        path: routePath(subscriptionRoutes.quote),
         body: { studentId, pricing },
       }),
     placeholderData: keepPreviousData,
@@ -43,7 +45,7 @@ export function useCreateSubscription() {
   function save(input: SubscribeInput): Promise<SubscriptionView> {
     return call<SubscriptionView>({
       method: 'POST',
-      path: '/subscriptions',
+      path: routePath(subscriptionRoutes.create),
       body: {
         ...input,
         notes: null,
