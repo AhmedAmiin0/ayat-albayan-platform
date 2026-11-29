@@ -8,6 +8,11 @@ export interface SeenCall {
   body?: unknown;
 }
 
+export interface MockCallOptions {
+  /** Parse a given answer with the route's response schema, as call() does. */
+  strict?: boolean;
+}
+
 export type CallHandler = (request: SeenCall) => unknown;
 
 /** A stand-in for a kit's call() (docs/62 part 3 §3b), with no import of the client. */
