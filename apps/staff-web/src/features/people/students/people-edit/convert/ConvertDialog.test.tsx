@@ -56,7 +56,7 @@ describe('«تحويل إلى طالب / ولي أمر»', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: E.confirm }));
     expect(await screen.findByText(E.toStudentDone.replace('{code}', 'AB-0300'))).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/people/guardians/g1/to-student', undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', '/people/guardians/g1/to-student');
   });
 
   it('student → guardian: refused with its history in MSA; blocked with a login', async () => {

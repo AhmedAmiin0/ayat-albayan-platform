@@ -74,7 +74,7 @@ describe('AssistantsManager', () => {
     open([NOUR], [NOUR]);
     apiSend.mockResolvedValue([]);
     fireEvent.click(await screen.findByRole('button', { name: t.classroom.assistants.remove }));
-    const removed = ['DELETE', '/students/s-1/assistants/p-1', undefined];
+    const removed = ['DELETE', '/students/s-1/assistants/p-1'];
     await waitFor(() => expect(apiSend).toHaveBeenCalledWith(...removed));
   });
 

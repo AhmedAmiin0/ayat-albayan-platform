@@ -40,7 +40,6 @@ describe('StudentJoinLink «رابط دخول الطالب»', () => {
     expect(apiSend).toHaveBeenCalledWith(
       'POST',
       '/students/00000000-0000-4000-8000-0000000000b1/join-link',
-      undefined,
     );
     expect(writeText).toHaveBeenCalledWith('https://app.example.test/s/abc');
     expect(screen.getByLabelText<HTMLInputElement>(t.studentLink.shown).value).toBe(

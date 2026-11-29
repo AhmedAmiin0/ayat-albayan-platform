@@ -70,9 +70,7 @@ test('a draft asks once, then POSTs /approve and re-reads the month', async () =
   expect(screen.getByText(/اعتماد مستحقات أبرار/)).toBeTruthy();
   mockApiFetch.mockResolvedValue([{ ...PAYOUT, status: 'approved' }]);
   await fireEvent.press(screen.getAllByRole('button', { name: t.payouts.approve })[0] as never);
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/payouts/p1/approve', undefined),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/payouts/p1/approve'));
   expect(await screen.findByText(t.mobileFinance.payouts.done.approve)).toBeTruthy();
   expect(await screen.findByRole('button', { name: t.finance.confirmPaid })).toBeTruthy();
 });
@@ -96,9 +94,7 @@ test('reopen an approved month', async () => {
   await open('سلمى');
   await fireEvent.press(screen.getByRole('button', { name: t.finance.reopen }));
   await fireEvent.press(screen.getAllByRole('button', { name: t.finance.reopen })[0] as never);
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/payouts/p2/reopen', undefined),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/payouts/p2/reopen'));
 });
 
 test('cancelling a payment needs a reason of 3 letters and sends it', async () => {

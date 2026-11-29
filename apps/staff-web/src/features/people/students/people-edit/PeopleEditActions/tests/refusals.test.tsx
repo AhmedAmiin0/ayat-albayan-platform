@@ -51,6 +51,6 @@ describe('the UI never offers what the API refuses (review b #3, #4, #5)', () =>
     fireEvent.click(screen.getByRole('button', { name: E.confirm }));
     const notice = E.toGuardianDone.replace('{name}', 'سهيلة');
     await waitFor(() => expect(onRemoved).toHaveBeenCalledWith(notice));
-    expect(apiSend).toHaveBeenCalledWith('POST', '/people/students/s1/to-guardian', undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', '/people/students/s1/to-guardian');
   });
 });

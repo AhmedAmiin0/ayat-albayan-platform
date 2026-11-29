@@ -7,9 +7,10 @@ import { t } from '@ab/web-kit';
 import { openFilters } from '@/test/open-filters';
 import { MyPayouts } from './MyPayouts';
 import { byPath, mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-const mockApi = mockCall();
+const mockApi = mockCall({ parse: parseResponse });
 mockApi.onRead(byPath((path: string) => apiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),

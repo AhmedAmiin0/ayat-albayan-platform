@@ -51,11 +51,7 @@ test('a row’s own button fires its action and does not open the sheet', async 
   await fireEvent.press(
     await screen.findByRole('button', { name: `${t.today.confirm} — يوسف أحمد` }),
   );
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/lessons/${uuidFor('l-pending')}/confirm`,
-    undefined,
-  );
+  expect(mockApiSend).toHaveBeenCalledWith('POST', `/lessons/${uuidFor('l-pending')}/confirm`);
   expect(sheetOpen()).toBe(false);
   await fireEvent.press(screen.getByRole('button', { name: `${t.today.cancel} — جنى وليد` }));
   expect(screen.getByText(t.lessons.cancelBy)).toBeTruthy();
@@ -69,11 +65,7 @@ test('«تأكيد» inside the sheet confirms, and the sheet shows the new stat
   const [, inSheet] = screen.getAllByRole('button', { name: `${t.today.confirm} — يوسف أحمد` });
   if (!inSheet) throw new Error('no sheet confirm');
   await fireEvent.press(inSheet);
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/lessons/${uuidFor('l-pending')}/confirm`,
-    undefined,
-  );
+  expect(mockApiSend).toHaveBeenCalledWith('POST', `/lessons/${uuidFor('l-pending')}/confirm`);
   await waitFor(() => expect(screen.getAllByText(t.enums.lessonStatus.confirmed)).toHaveLength(3));
 });
 

@@ -58,9 +58,7 @@ test('enable: asks first, then POST /users/:id/enable', async () => {
   ).toBeTruthy();
   expect(mockApiSend).not.toHaveBeenCalled();
   await press(t.common.confirm);
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/users/u1/enable', undefined),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/users/u1/enable'));
   expect(await screen.findByText(t.users.toast.enabled)).toBeTruthy();
 });
 
@@ -72,9 +70,7 @@ test('sign out everywhere: asks first; cancel sends nothing; confirm POSTs', asy
   expect(mockApiSend).not.toHaveBeenCalled();
   await press(A.signOut);
   await press(t.common.confirm);
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/users/u1/sign-out', undefined),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/users/u1/sign-out'));
   expect(await screen.findByText(t.users.toast.signedOut)).toBeTruthy();
 });
 
@@ -126,7 +122,7 @@ test('delete: confirm, DELETE /users/:id, then back to the list', async () => {
   await press(A.delete);
   expect(screen.getByText(t.users.delete.body.replace('{name}', DETAIL.full_name))).toBeTruthy();
   await press(t.users.delete.confirm);
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('DELETE', '/users/u1', undefined));
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('DELETE', '/users/u1'));
   expect(router.back).toHaveBeenCalled();
 });
 

@@ -40,11 +40,7 @@ test('«تأكيد» is in view on the row: «مؤكدة» at once, then the con
   mockApiSend.mockReturnValue(new Promise((r) => (resolve = r)));
   await renderWithQuery(<DayScheduleScreen />, confirmingQueryClient());
   await fireEvent.press(await action(t.today.confirm, 'يوسف أحمد'));
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/lessons/${uuidFor('l-pending')}/confirm`,
-    undefined,
-  );
+  expect(mockApiSend).toHaveBeenCalledWith('POST', `/lessons/${uuidFor('l-pending')}/confirm`);
   // The row shows confirmed before the server answers.
   await waitFor(() => expect(screen.getAllByText(t.enums.lessonStatus.confirmed)).toHaveLength(2));
   resolve({});

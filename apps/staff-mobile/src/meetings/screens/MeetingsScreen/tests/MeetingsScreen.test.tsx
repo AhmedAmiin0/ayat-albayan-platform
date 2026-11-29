@@ -8,7 +8,10 @@ import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() }, useSegments: () => ['(tabs)'] }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn() },
+  useSegments: () => ['(tabs)'],
+}));
 const mockApi = mockCall();
 mockApi.onRead(byPath((...args: unknown[]) => mockApiFetch(...args)));
 mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
@@ -18,11 +21,42 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 
 const L = t.meetings.internal;
-const base = { created_by: 'u1', created_at: '2026-10-05T11:30:00.000Z', ends_at: null, starts_at: null, planned_end_at: null, cancelled_at: null, window: null, invitees_count: 0, my_invite: null };
+const base = {
+  created_by: 'u1',
+  created_at: '2026-10-05T11:30:00.000Z',
+  ends_at: null,
+  starts_at: null,
+  planned_end_at: null,
+  cancelled_at: null,
+  window: null,
+  invitees_count: 0,
+  my_invite: null,
+};
 const JOIN = { url: 'wss://lk', token: 'tok', room: 'meeting-x', role: 'admin' };
-const mine = { ...base, id: 'm1', title: 'اجتماع الإدارة', state: 'open', can_manage: true, can_join: true };
-const others = { ...base, id: 'm2', title: 'اجتماع المعلمين', state: 'open', can_manage: false, can_join: true };
-const over = { ...base, id: 'm3', title: 'اجتماع قديم', state: 'ended', can_manage: true, can_join: false };
+const mine = {
+  ...base,
+  id: 'm1',
+  title: 'اجتماع الإدارة',
+  state: 'open',
+  can_manage: true,
+  can_join: true,
+};
+const others = {
+  ...base,
+  id: 'm2',
+  title: 'اجتماع المعلمين',
+  state: 'open',
+  can_manage: false,
+  can_join: true,
+};
+const over = {
+  ...base,
+  id: 'm3',
+  title: 'اجتماع قديم',
+  state: 'ended',
+  can_manage: true,
+  can_join: false,
+};
 let openURL: jest.SpyInstance;
 let share: jest.SpyInstance;
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
@@ -48,8 +82,10 @@ test('enter asks the API, then opens the web room in the system browser', async 
   await renderWithQuery(<MeetingsScreen />);
   await screen.findByText('اجتماع الإدارة');
   await fireEvent.press(screen.getAllByRole('button', { name: L.enter })[0] as never);
-  await waitFor(() => expect(openURL).toHaveBeenCalledWith('https://app.ayatalbayan.com/meeting/m1'));
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings/m1/join', undefined);
+  await waitFor(() =>
+    expect(openURL).toHaveBeenCalledWith('https://app.ayatalbayan.com/meeting/m1'),
+  );
+  expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings/m1/join');
 });
 
 test('a refused join (ended) reads its message and opens nothing', async () => {
@@ -68,7 +104,7 @@ test('ending asks first, then POSTs and refreshes the list', async () => {
   await press(L.end);
   expect(mockApiSend).not.toHaveBeenCalled();
   await press(t.mobileClassroom.endAction);
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings/m1/end', undefined));
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings/m1/end'));
   const lists = () => mockApiFetch.mock.calls.filter(([p]) => p === '/meetings').length;
   await waitFor(() => expect(lists()).toBe(2));
 });
@@ -80,7 +116,7 @@ test('a new link asks first (the old one stops), then goes to the share sheet', 
   await press(L.newLink);
   await press(t.mobileClassroom.newLinkAction);
   expect(await screen.findByText(t.mobileClassroom.newLinkReady)).toBeTruthy();
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings/m1/link', undefined);
+  expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings/m1/link');
   await press(t.mobileClassroom.shareLink);
   expect(share).toHaveBeenCalledWith({ message: 'https://app/m/tok' });
 });
@@ -88,7 +124,9 @@ test('a new link asks first (the old one stops), then goes to the share sheet', 
 test('«التسجيلات» opens the meeting’s recordings', async () => {
   await renderWithQuery(<MeetingsScreen />);
   await screen.findByText('اجتماع الإدارة');
-  await fireEvent.press(screen.getAllByRole('button', { name: t.classroom.recordings.title })[0] as never);
+  await fireEvent.press(
+    screen.getAllByRole('button', { name: t.classroom.recordings.title })[0] as never,
+  );
   expect(router.push).toHaveBeenCalledWith('/more/live/meetings/m1');
 });
 
@@ -102,9 +140,14 @@ test('creating: optional title, then the link to share and «ادخل الاجت
   await fireEvent.changeText(screen.getByLabelText(L.title), '  لقاء الصباح ');
   await press(L.create);
   expect(await screen.findByText(L.ready)).toBeTruthy();
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings', { title: 'لقاء الصباح', clientRequestId: expect.any(String) });
+  expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings', {
+    title: 'لقاء الصباح',
+    clientRequestId: expect.any(String),
+  });
   await fireEvent.press(screen.getAllByRole('button', { name: L.enter })[0] as never);
-  await waitFor(() => expect(openURL).toHaveBeenCalledWith('https://app.ayatalbayan.com/meeting/m9'));
+  await waitFor(() =>
+    expect(openURL).toHaveBeenCalledWith('https://app.ayatalbayan.com/meeting/m9'),
+  );
 });
 
 test('a failed create keeps the form and shows the error', async () => {

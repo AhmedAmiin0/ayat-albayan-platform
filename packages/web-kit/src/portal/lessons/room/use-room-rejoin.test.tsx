@@ -48,7 +48,7 @@ describe('the room overlay’s own «ادخل مرة أخرى»', () => {
     );
     act(() => props().onRejoin?.());
     expect(await screen.findByText('t2')).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/portal/students/s1/lessons/l1/join', undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', '/portal/students/s1/lessons/l1/join');
   });
 
   it('410 lesson_ended makes it final; another refusal stays in its own words', async () => {
