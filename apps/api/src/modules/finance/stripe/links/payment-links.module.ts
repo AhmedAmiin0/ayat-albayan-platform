@@ -3,7 +3,7 @@ import { SubscriptionsModule } from '@/modules/finance/subscriptions';
 import { StripeGateModule } from '@/modules/finance/stripe/gate';
 import { SalesMoneySharedModule, SalesTeacherAssignModule } from '@/modules/sales/sales-money';
 import { LinkCancel } from './link-cancel';
-import { LinkCreate } from './link-create';
+import { LinkCreate, LinkExisting, LinkNewPackage } from './create';
 import { LinkCreateDeps, LinkDeps, LinkSalesDeps } from './link-deps';
 import { LinkPackages } from './link-packages';
 import { LinkViews } from './link-views';
@@ -19,6 +19,7 @@ import { PaymentLinksRepo } from './payment-links.repo';
   providers: [
     ...[LinkViews, PaymentLinksRepo, LinkDeps, LinkCreateDeps],
     ...[LinkPackages, LinkCreate, LinkCancel, LinkSalesDeps],
+    ...[LinkNewPackage, LinkExisting],
   ],
   exports: [PaymentLinksRepo, LinkDeps, LinkPackages],
 })

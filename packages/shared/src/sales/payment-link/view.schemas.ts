@@ -26,6 +26,18 @@ export const paymentLinkViewSchema = z.object({
 });
 export type PaymentLinkView = z.infer<typeof paymentLinkViewSchema>;
 
+/** A student's package a link can pay as it is: unpaid, nothing paid, no open link on it. */
+export const openUnpaidPackageSchema = z.object({
+  id: z.string(),
+  package: z.enum(PACKAGE_SIZES).nullable(),
+  duration: z.literal(DURATIONS),
+  lessons_total: z.number(),
+  starts_on: z.string(),
+  price: z.number(),
+  currency: z.string(),
+});
+export type OpenUnpaidPackage = z.infer<typeof openUnpaidPackageSchema>;
+
 /**
  * POST /sales/payment-links/quote: the price she tells the family and the admin's cap. Never the fx
  * internals or the quote source (docs/16).
@@ -44,6 +56,11 @@ export const paymentLinkQuoteViewSchema = z.object({
   max_discount_pct: z.number().nullable(),
   /** The lowest amount allowed; null = anything above 0. */
   min_amount: z.number().nullable(),
+  /**
+   * The student's open unpaid packages, newest first: a link may pay one instead of a new one.
+   * An older API sends none, so a newer client reads that as no package.
+   */
+  open_packages: z.array(openUnpaidPackageSchema).default([]),
 });
 export type PaymentLinkQuoteView = z.infer<typeof paymentLinkQuoteViewSchema>;
 

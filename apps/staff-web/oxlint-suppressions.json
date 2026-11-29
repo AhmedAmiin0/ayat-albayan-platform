@@ -4448,9 +4448,6 @@
     }
   },
   "src/features/sales/sales-money/payment-link/use-link-pay.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     }

@@ -9,11 +9,16 @@ export const LINK_QUOTE: PaymentLinkQuoteView = {
   quote: SALES_QUOTE,
   max_discount_pct: 10,
   min_amount: minLinkAmount(SALES_QUOTE.afterDiscount, 10),
+  open_packages: [],
 };
 export const CREATED = linkView({ amount: 270, reference_price: SALES_QUOTE.afterDiscount });
 
 export function answer(apiSend: Mock, quote: PaymentLinkQuoteView = LINK_QUOTE) {
   apiSend.mockImplementation(async (_method: string, path: string) =>
-    path === '/sales/payment-links/quote' ? quote : path === '/sales/subscriptions/quote' ? SALES_QUOTE : CREATED,
+    path === '/sales/payment-links/quote'
+      ? quote
+      : path === '/sales/subscriptions/quote'
+        ? SALES_QUOTE
+        : CREATED,
   );
 }
