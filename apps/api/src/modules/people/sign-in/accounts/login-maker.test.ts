@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FakeAudit } from '@/modules/people/sign-in/sign-in.fakes';
-import { FakeAuth, FakeSubjects } from '@/modules/people/sign-in/sign-in.fakes.accounts';
+import { FakeAuth } from '@/modules/people/sign-in/sign-in.fakes.auth';
+import { FakeSubjects } from '@/modules/people/sign-in/sign-in.fakes.accounts';
 import { familyEmail, Provisioner } from './provision';
 
 const ADDRESS = familyEmail('t', 't-new');

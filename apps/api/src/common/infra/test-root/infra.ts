@@ -5,7 +5,7 @@ import { ConfigStoreModule } from '@/common/configuration/config-store/config-st
 import { IntegrationConfigModule } from '@/common/configuration/integrations/integration-config.module';
 import { DbModule } from '@/common/db/db.module';
 import { CacheModule } from '@/common/infra/cache/cache.module';
-import { LessonEventsModule } from '@/common/infra/events/lesson-events';
+import { LessonEventsModule } from '@/common/infra/events/lesson-events.module';
 import { PushModule } from '@/common/push/push.module';
 import { SettingsModule } from '@/common/settings/settings.module';
 import { AvatarsModule } from '@/common/storage/avatars/avatars.module';

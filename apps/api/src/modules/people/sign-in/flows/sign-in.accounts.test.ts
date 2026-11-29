@@ -3,7 +3,8 @@ import { errorCode } from '@/common/http/errors';
 import { Provisioner } from '@/modules/people/sign-in/accounts/provision';
 import { StudentLogins } from '@/modules/people/sign-in/accounts/student-login';
 import { FakeAudit } from '@/modules/people/sign-in/sign-in.fakes';
-import { FakeAuth, FakeSubjects, PHONES } from '@/modules/people/sign-in/sign-in.fakes.accounts';
+import { FakeAuth } from '@/modules/people/sign-in/sign-in.fakes.auth';
+import { FakeSubjects, PHONES } from '@/modules/people/sign-in/sign-in.fakes.accounts';
 import { SignInAccounts } from './sign-in.accounts';
 import type { PasswordTarget } from './targets';
 

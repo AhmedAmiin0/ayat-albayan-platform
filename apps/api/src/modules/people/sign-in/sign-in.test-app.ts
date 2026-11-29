@@ -10,7 +10,8 @@ import { fakeSettings } from '@/common/settings/settings.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
 import { CodeSend } from '@/modules/messaging/whatsapp';
 import { FakeAudit, FakeCodes, FakeCodeSend, PEPPER } from './sign-in.fakes';
-import { FakeAuth, FakeSubjects } from './sign-in.fakes.accounts';
+import { FakeAuth } from './sign-in.fakes.auth';
+import { FakeSubjects } from './sign-in.fakes.accounts';
 import { LIMIT_STORE, MemoryLimitStore } from './codes/limit-store';
 import { AUTH_GATE, CODE_STORE, SIGN_IN_CONFIG, SUBJECT_STORE } from './sign-in.ports';
 

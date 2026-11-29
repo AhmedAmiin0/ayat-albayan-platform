@@ -1,7 +1,8 @@
 import { Global, Module } from '@nestjs/common';
 import { loadEnv, webPushEnv } from '@/config/env/env';
 import { expoTransport } from './expo/expo-transport';
-import { NotificationsController, WebPushController } from './notifications.controller';
+import { NotificationsController } from './notifications.controller';
+import { WebPushController } from './web-push.controller';
 import { NotificationsRepo } from './notifications.repo';
 import { PushAudience } from './dispatch/push.audience';
 import { PushChannels } from './dispatch/push.channels';

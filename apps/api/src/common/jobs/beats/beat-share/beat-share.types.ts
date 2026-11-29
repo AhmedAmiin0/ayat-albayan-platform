@@ -10,3 +10,6 @@ export interface BeatShareDeps {
   book: BeatBook;
   role: AppRole;
 }
+
+/** Where a process reads the beats: its own book, Redis, or nowhere. */
+export type BeatSource = 'local' | 'shared' | 'none';

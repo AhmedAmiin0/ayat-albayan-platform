@@ -1,5 +1,4 @@
-import { Global, Injectable, Logger, Module } from '@nestjs/common';
-import { PackageEvents } from './package-events';
+import { Injectable, Logger } from '@nestjs/common';
 import type { ScheduleChange, ScheduleChangeListener } from './schedule-change';
 
 export type { ScheduleChange } from './schedule-change';
@@ -52,8 +51,3 @@ export class LessonEvents {
     }
   }
 }
-
-/** Global: the lesson events and the package-paid event (PackageEvents). */
-@Global()
-@Module({ providers: [LessonEvents, PackageEvents], exports: [LessonEvents, PackageEvents] })
-export class LessonEventsModule {}

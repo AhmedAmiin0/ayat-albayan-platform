@@ -4,7 +4,8 @@ import { fakeRedis, settle } from '@/common/infra/cache/cache.fakes';
 import { MemoryCacheStore } from '@/common/infra/cache/memory-cache.store';
 import { RedisCacheStore } from '@/common/infra/cache/redis-cache.store';
 import { BeatBook } from '@/common/jobs/beats/beat-book';
-import { BEATS_KEY, BeatMirror, BeatReader } from './beat-share';
+import { BeatReader } from './beat-reader';
+import { BEATS_KEY, BeatMirror } from './beat-share';
 
 function redisCopy(redis: ReturnType<typeof fakeRedis>) {
   const store = new RedisCacheStore({ commands: redis.commands(), subscriber: redis.subscriber() });

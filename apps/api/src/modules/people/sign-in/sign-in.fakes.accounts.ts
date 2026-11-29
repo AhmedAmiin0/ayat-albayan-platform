@@ -1,6 +1,5 @@
-import type { CodeSession, PasswordSession } from '@ab/shared';
 import { ConflictException } from '@nestjs/common';
-import type { AuthGate, GuardianRec, LinkKind, NewProfile, ProfileRec } from './sign-in.ports';
+import type { GuardianRec, LinkKind, NewProfile, ProfileRec } from './sign-in.ports';
 import type { FamilyLogin, StudentRec, SubjectStore, TeacherRec } from './sign-in.ports';
 
 // Example people only (no real data): one family with an adult contact and a child, staff with
@@ -49,20 +48,21 @@ export class FakeSubjects implements SubjectStore {
     const main: FamilyLogin | null = guardian ? { kind: 'guardian', phone, rec: guardian } : null;
     return Promise.resolve(login ?? main);
   }
-  async guardianByPhone(phone: string) {
-    return this.guardians.find((g) => g.phone === phone) ?? null;
+  guardianByPhone(phone: string) {
+    return Promise.resolve(this.guardians.find((g) => g.phone === phone) ?? null);
   }
-  async studentByCode(code: string) {
-    return this.students.find((s) => s.code === code) ?? null;
+  studentByCode(code: string) {
+    return Promise.resolve(this.students.find((s) => s.code === code) ?? null);
   }
-  async profileById(id: string) {
-    return this.profiles.find((p) => p.id === id) ?? null;
+  profileById(id: string) {
+    return Promise.resolve(this.profiles.find((p) => p.id === id) ?? null);
   }
-  async profileByUsername(username: string) {
-    return this.profiles.find((p) => p.username === username) ?? null;
+  profileByUsername(username: string) {
+    return Promise.resolve(this.profiles.find((p) => p.username === username) ?? null);
   }
-  async staffByPhone(phone: string) {
-    return this.profiles.find((p) => p.phone === phone && p.role !== 'guardian' && p.role !== 'student') ?? null;
+  staffByPhone(phone: string) {
+    const isStaff = (p: ProfileRec) => p.role !== 'guardian' && p.role !== 'student';
+    return Promise.resolve(this.profiles.find((p) => p.phone === phone && isStaff(p)) ?? null);
   }
   teacherByPhone(phone: string): Promise<TeacherRec | null> {
     return Promise.resolve(this.teacherNow(phone));
@@ -78,18 +78,21 @@ export class FakeSubjects implements SubjectStore {
     const login = p ? { id: p.id, role: p.role, disabled: p.disabled, phone: p.phone } : null;
     return { ...rec, login };
   }
-  async profileByPhone(phone: string) {
-    return this.profiles.find((p) => p.phone === phone) ?? null;
+  profileByPhone(phone: string) {
+    return Promise.resolve(this.profiles.find((p) => p.phone === phone) ?? null);
   }
-  async insertProfile(row: NewProfile): Promise<void> {
-    if (row.phone && this.profiles.some((p) => p.phone === row.phone)) throw new ConflictException({ code: 'phone_belongs_to_staff' });
-    this.profiles.push({ id: row.id, role: row.role, disabled: false, phone: row.phone, fullName: row.fullName });
+  insertProfile(row: NewProfile): Promise<void> {
+    const taken = row.phone && this.profiles.some((p) => p.phone === row.phone);
+    if (taken) return Promise.reject(new ConflictException({ code: 'phone_belongs_to_staff' }));
+    const { id, role, phone, fullName } = row;
+    this.profiles.push({ id, role, disabled: false, phone, fullName });
+    return Promise.resolve();
   }
   isLinked(profileId: string): Promise<boolean> {
     const lists = [this.guardians, this.students, this.teachers];
     return Promise.resolve(lists.some((list) => list.some((r) => r.profileId === profileId)));
   }
-  async link(input: { kind: LinkKind; recordId: string; profileId: string }): Promise<boolean> {
+  link(input: { kind: LinkKind; recordId: string; profileId: string }): Promise<boolean> {
     const lists: Record<LinkKind, { id: string; profileId: string | null }[]> = {
       guardian: this.guardians,
       student: this.students,
@@ -97,53 +100,8 @@ export class FakeSubjects implements SubjectStore {
     };
     const list = lists[input.kind];
     const rec = list.find((r) => r.id === input.recordId);
-    if (!rec || rec.profileId) return false;
+    if (!rec || rec.profileId) return Promise.resolve(false);
     rec.profileId = input.profileId;
-    return true;
-  }
-}
-
-interface User {
-  id: string;
-  email: string;
-  password: string | null;
-}
-
-export class FakeAuth implements AuthGate {
-  users: User[] = [
-    { id: 'p-teacher', email: 'teacher@example.com', password: 'Teacher-pass-1' },
-    { id: 'p-admin', email: 'admin@example.com', password: 'Admin-pass-1' },
-  ];
-  revoked: string[] = [];
-  links: string[] = [];
-
-  async idByEmail(email: string) {
-    return this.users.find((u) => u.email === email.toLowerCase())?.id ?? null;
-  }
-  async emailOf(id: string) {
-    return this.users.find((u) => u.id === id)?.email ?? null;
-  }
-  async createUser(input: { email: string; password?: string; fullName: string }) {
-    const id = `u-${this.users.length + 1}`;
-    this.users.push({ id, email: input.email, password: input.password ?? null });
-    return id;
-  }
-  async removeUser(id: string) {
-    this.users = this.users.filter((u) => u.id !== id);
-  }
-  async setPassword(id: string, password: string) {
-    const user = this.users.find((u) => u.id === id);
-    if (user) user.password = password;
-  }
-  async revokeSessions(id: string) {
-    this.revoked.push(id);
-  }
-  async magicLink(email: string): Promise<CodeSession> {
-    this.links.push(email);
-    return { token_hash: `hash-of-${email}`, type: 'magiclink' };
-  }
-  async signIn(input: { email: string; password: string }): Promise<PasswordSession | null> {
-    const user = this.users.find((u) => u.email === input.email && u.password === input.password);
-    return user ? { access_token: `at-${user.id}`, refresh_token: `rt-${user.id}`, expires_in: 3600, expires_at: null } : null;
+    return Promise.resolve(true);
   }
 }
