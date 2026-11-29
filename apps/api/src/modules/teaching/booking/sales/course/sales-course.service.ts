@@ -21,10 +21,11 @@ import { courseBlock, courseProblem } from './sales-course.rules';
 import { assertPickAhead, courseEndOf, courseTieOf, firstBookableDay } from './sales-course.picks';
 import { httpError } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
+import { isLeadBooking } from '@/modules/teaching/booking/core/request';
 
 /** The course's one student (assertBookingScope checked the shape), '' on the lead path. */
 const courseStudentId = (req: BookingRequest): string =>
-  'studentIds' in req ? (req.studentIds[0] ?? '') : '';
+  isLeadBooking(req) ? '' : (req.studentIds[0] ?? '');
 
 /**
  * The assistant books the weekly course of the subscription she sold (R-ASST-01,
