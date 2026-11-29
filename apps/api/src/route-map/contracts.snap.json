@@ -25920,11 +25920,17 @@
        "type": "null"
       }
      ]
+    },
+    "lessons": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
     }
    },
    "required": [
     "subscriptionId",
-    "block"
+    "block",
+    "lessons"
    ]
   }
  },
@@ -85900,11 +85906,17 @@
     "status": {
      "type": "string",
      "const": "cancelled"
+    },
+    "cancelledLessons": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
     }
    },
    "required": [
     "id",
-    "status"
+    "status",
+    "cancelledLessons"
    ]
   }
  },
@@ -86833,6 +86845,11 @@
     },
     "due": {
      "type": "number"
+    },
+    "cancelledLessons": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
     }
    },
    "required": [
@@ -86846,7 +86863,8 @@
     "starts_on",
     "status",
     "paid",
-    "due"
+    "due",
+    "cancelledLessons"
    ]
   }
  },
@@ -91228,6 +91246,11 @@
     },
     "created_at": {
      "type": "string"
+    },
+    "cancelled_lessons": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
     }
    },
    "required": [
@@ -91247,7 +91270,8 @@
     "notes",
     "paid",
     "balance",
-    "created_at"
+    "created_at",
+    "cancelled_lessons"
    ]
   }
  },

@@ -31,7 +31,10 @@ export interface RenewalStartInput {
   lessonsUsedBefore: number;
 }
 
-/** `details`: the open package's `id` (duplicate) or the first allowed day `from` (overlap). */
+/**
+ * `details`: the open package's `id` (duplicate), or for an overlap the first allowed day `from` and
+ * the package in the way: its `id`, `status` and last day `until`.
+ */
 export type RenewalStartResult =
   | { ok: true; startsOn: string }
   | { ok: false; code: RenewalRefusal; details: Readonly<Record<string, string>> };

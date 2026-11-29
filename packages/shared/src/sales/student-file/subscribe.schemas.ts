@@ -56,6 +56,12 @@ export const salesMoneySubscriptionViewSchema = z.object({
 });
 export type SalesMoneySubscriptionView = z.infer<typeof salesMoneySubscriptionViewSchema>;
 
+/** Her student's cancelled package and how many booked lessons went with it. */
+export const salesMoneyCancelledSchema = salesMoneySubscriptionViewSchema.extend({
+  cancelledLessons: z.number().int().min(0),
+});
+export type SalesMoneyCancelled = z.infer<typeof salesMoneyCancelledSchema>;
+
 /** The transfer she recorded and the student's status right after it. */
 export const salesPaymentViewSchema = z.object({
   id: z.string(),

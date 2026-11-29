@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import type { SubscriptionStatus } from '@ab/catalog';
+import { subscriptionViewSchema } from '../subscription-view.schemas';
 
-// A package made by mistake is cancelled, never deleted, only when nothing is paid or booked on it.
+// A package made by mistake is cancelled, never deleted, only when nothing is paid or held on it;
+// its booked future lessons are cancelled with it (migration 20261129000100).
 
 /** POST /subscriptions/:id/cancel and POST /sales/subscriptions/:id/cancel. */
 export const subscriptionCancelSchema = z.strictObject({
@@ -9,14 +11,20 @@ export const subscriptionCancelSchema = z.strictObject({
 });
 export type SubscriptionCancel = z.infer<typeof subscriptionCancelSchema>;
 
+/** POST /subscriptions/:id/cancel: the package and how many booked lessons went with it. */
+export const subscriptionCancelledSchema = subscriptionViewSchema.extend({
+  cancelled_lessons: z.number().int().min(0),
+});
+export type SubscriptionCancelled = z.infer<typeof subscriptionCancelledSchema>;
+
 export type CancelBlock = 'already_cancelled' | 'has_payments' | 'has_lessons' | 'has_commission';
 
 export interface CancelFacts {
   status: SubscriptionStatus;
   /** Net paid (payments − refunds) in the package currency. */
   paid: number;
-  /** Non-cancelled lessons on a course rule of it, plus the lessons it used FIFO (v_subscription_balance). */
-  lessons: number;
+  /** Lessons that stay it: held or past ones on its rules, plus the lessons it used FIFO (v_subscription_balance). */
+  held: number;
   /** A later live priced package of the student already has an assistant commission (kind 'renewal' by this one). */
   laterCommission?: boolean;
 }
@@ -25,7 +33,7 @@ export interface CancelFacts {
 export function cancelBlock(facts: CancelFacts): CancelBlock | null {
   if (facts.status === 'cancelled') return 'already_cancelled';
   if (facts.paid !== 0) return 'has_payments';
-  if (facts.lessons > 0) return 'has_lessons';
+  if (facts.held > 0) return 'has_lessons';
   if (facts.laterCommission) return 'has_commission';
   return null;
 }

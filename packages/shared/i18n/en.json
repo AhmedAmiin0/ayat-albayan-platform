@@ -2527,9 +2527,11 @@
       "reason": "Reason (optional)",
       "confirm": "Cancel package",
       "done": "Package cancelled",
+      "lessons": "{n} booked lessons will be cancelled with it and their schedules ended.",
+      "doneLessons": "Package cancelled, with {n} booked lessons.",
       "errors": {
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
-        "has_lessons": "A package with booked or used lessons cannot be cancelled.",
+        "has_lessons": "A package with held or counted lessons cannot be cancelled.",
         "has_commission": "This package cannot be cancelled: a later package of the same student already earned a commission.",
         "already_cancelled": "This package is already cancelled.",
         "subscription_not_found": "This package no longer exists.",
@@ -10155,6 +10157,11 @@
   },
   "openPackage": {
     "duplicate": "This student already has this package open.",
-    "open": "Open the package"
+    "open": "Open the package",
+    "overlapUnpaid": "The student has an unpaid package until {until}. If it was made by mistake, cancel it, or start the new one from {from}.",
+    "overlap": "The student has a running package until {until}. Start the new one from {from}.",
+    "overlapFrom": "The student has a running package. Start the new one from {from}.",
+    "startFrom": "Start from {from}",
+    "cancelUnpaid": "Cancel the unpaid package"
   }
 }

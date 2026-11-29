@@ -11,15 +11,20 @@ function chain(result: unknown) {
   });
 }
 
-describe('SubscriptionCancelQueries', () => {
-  it('linkedLessons = active course rules + lessons not cancelled on its rules', async () => {
-    const rules = chain({ count: 1, error: null });
-    const lessons = chain({ count: 2, error: null });
-    const db = { from: vi.fn((t: string) => (t === 'schedule_rules' ? rules : lessons)) } as unknown as Db;
-    expect(await new SubscriptionCancelRepo(db).linkedLessons('s1')).toBe(3);
-    expect(rules.eq).toHaveBeenCalledWith('status', 'active');
-    expect(lessons.eq).toHaveBeenCalledWith('rule.subscription_id', 's1');
-    expect(lessons.not).toHaveBeenCalledWith('status', 'in', '(cancelled_by_teacher,cancelled_by_admin)');
+const write = { id: 's1', actorId: 'a1', reason: null };
+
+describe('SubscriptionCancelRepo', () => {
+  it('lessonCounts: booked = open future ones; held = every other lesson not cancelled', async () => {
+    const open = chain({ count: 10, error: null });
+    const booked = chain({ count: 8, error: null });
+    const queries = [open, booked];
+    const db = { from: vi.fn(() => queries.shift()) } as unknown as Db;
+    const now = new Date('2026-11-29T15:00:00Z');
+    expect(await new SubscriptionCancelRepo(db).lessonCounts('s1', now)).toEqual({ booked: 8, held: 2 });
+    expect(open.eq).toHaveBeenCalledWith('rule.subscription_id', 's1');
+    expect(open.not).toHaveBeenCalledWith('status', 'in', '(cancelled_by_teacher,cancelled_by_admin)');
+    expect(booked.in).toHaveBeenCalledWith('status', ['scheduled', 'confirmed']);
+    expect(booked.gte).toHaveBeenCalledWith('starts_at', '2026-11-29T15:00:00.000Z');
   });
 
   it('laterCommission: a later live priced package (created_at, id) with a commission row', async () => {
@@ -38,23 +43,33 @@ describe('SubscriptionCancelQueries', () => {
     expect(await new SubscriptionCancelRepo(none).laterCommission(a)).toBe(false);
   });
 
-  it('cancel is a compare-and-set; no row → already_cancelled; the DB guard → its code', async () => {
-    const write = { id: 's1', actorId: 'a1', reason: null, now: new Date('2026-10-28T09:00:00Z') };
-    const run = async (result: unknown) => {
-      const q = chain(result);
-      const out = await new SubscriptionCancelRepo({
-        from: vi.fn(() => q),
-      } as unknown as Db).cancel(write);
-      return { q, out };
+  it('cancel calls cancel_unused_package once and answers the cancelled lesson ids', async () => {
+    const rpc = vi.fn(async () => ({ data: { cancelled_lessons: ['l1', 'l2'], ended_rules: ['r1'] }, error: null }));
+    const out = await new SubscriptionCancelRepo({ rpc } as unknown as Db).cancel(write);
+    expect(out).toEqual({ cancelled: ['l1', 'l2'] });
+    expect(rpc).toHaveBeenCalledWith('cancel_unused_package', {
+      p: { subscription_id: 's1', actor: 'a1', reason: null },
+    });
+  });
+
+  it('the function and the DB guard refusals → the 409 block, nothing cancelled', async () => {
+    const refuse = async (code: string, message: string) => {
+      const rpc = vi.fn(async () => ({ data: null, error: { code, message } }));
+      return new SubscriptionCancelRepo({ rpc } as unknown as Db).cancel(write);
     };
-    const ok = await run({ data: { id: 's1' }, error: null });
-    expect(ok.out).toEqual({ row: { id: 's1' } });
-    expect(ok.q.update).toHaveBeenCalledWith({ status: 'cancelled', cancel_kind: 'unused', cancelled_at: '2026-10-28T09:00:00.000Z', cancelled_by: 'a1', cancel_reason: null });
-    expect(ok.q.neq).toHaveBeenCalledWith('status', 'cancelled');
-    expect((await run({ data: null, error: null })).out).toEqual({ row: null, block: 'already_cancelled' });
-    const guard = (message: string) => run({ data: null, error: { code: '23514', message } });
-    expect((await guard('has_payments: subscription s1')).out).toEqual({ row: null, block: 'has_payments' });
-    expect((await guard('has_lessons: subscription s1')).out).toEqual({ row: null, block: 'has_lessons' });
-    expect((await guard('has_commission: subscription s1')).out).toEqual({ row: null, block: 'has_commission' });
+    expect(await refuse('P0001', 'already_cancelled')).toEqual({ block: 'already_cancelled' });
+    expect(await refuse('23514', 'has_payments: subscription s1')).toEqual({ block: 'has_payments' });
+    expect(await refuse('23514', 'has_lessons: subscription s1')).toEqual({ block: 'has_lessons' });
+    expect(await refuse('23514', 'has_commission: subscription s1')).toEqual({ block: 'has_commission' });
+  });
+
+  it('course_unattributed is a 409 and an unknown package a 404; other errors stay 500', async () => {
+    const fail = (code: string, message: string) =>
+      new SubscriptionCancelRepo({
+        rpc: vi.fn(async () => ({ data: null, error: { code, message } })),
+      } as unknown as Db).cancel(write);
+    await expect(fail('P0001', 'course_unattributed')).rejects.toMatchObject({ status: 409 });
+    await expect(fail('P0001', 'subscription_not_found')).rejects.toMatchObject({ status: 404 });
+    await expect(fail('XX000', 'boom')).rejects.toThrow('db error');
   });
 });

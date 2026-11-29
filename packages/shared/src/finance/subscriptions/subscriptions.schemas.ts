@@ -28,3 +28,13 @@ export const duplicateOpenPackageSchema = z.object({
   code: z.literal('duplicate_open_package'),
   id: z.uuid(),
 });
+
+/** The 400 of a start before the current package ends: the first allowed day and the package in the way. */
+export const renewalOverlapSchema = z.object({
+  code: z.literal('renewal_overlaps_current'),
+  from: z.string(),
+  id: z.uuid().optional(),
+  status: z.enum(['active', 'unpaid', 'paused']).optional(),
+  until: z.string().optional(),
+});
+export type RenewalOverlap = z.infer<typeof renewalOverlapSchema>;
