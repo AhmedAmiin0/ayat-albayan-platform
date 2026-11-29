@@ -9,7 +9,9 @@ const responseSchema = z.union([schema, z.literal('empty').transform(() => z.und
  * with neither a route nor a schema takes its answer as given.
  */
 const answerSchemaOf = z.union([
-  z.object({ route: z.object({ response: responseSchema }) }).transform(({ route }) => route.response),
+  z
+    .object({ route: z.object({ response: responseSchema }) })
+    .transform(({ route }) => route.response),
   z.object({ schema }).transform((request) => request.schema),
   z.unknown().transform(() => z.unknown()),
 ]);
