@@ -26,6 +26,8 @@ const email = z
   .toLowerCase()
   .pipe(z.email().max(254))
   .refine((v) => !isFamilyEmail(v), 'invalid_email');
+/** A key sent with an explicit undefined still counts as absent. */
+const isSent = (value: unknown): boolean => value !== undefined;
 const fullName = z.string().trim().min(2).max(120);
 const zone = z.string().refine(isTimeZone, 'invalid_tz');
 const locale = z.enum(['ar', 'en']);
@@ -120,7 +122,7 @@ export const userUpdateSchema = z
     /** With the new teacher role and no row yet: create it. */
     new_teacher: newTeacher.optional(),
   })
-  .refine((v) => Object.values(v).some((x) => x !== undefined), 'empty_update')
+  .refine((v) => Object.values(v).some(isSent), 'empty_update')
   .superRefine(refineLink);
 export type UserUpdate = z.output<typeof userUpdateSchema>;
 

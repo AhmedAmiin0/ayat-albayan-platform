@@ -37,11 +37,14 @@ function rowOn(entry: NotificationEntry, inputs: CatalogueInputs): boolean {
   return !entry.rowSwitch || entry.rowSwitch.isOn(inputs.settings);
 }
 
+/** A stored switch may hold any JSON value; only a real `true` opens it. */
+const storedOn = (value: unknown): boolean => value === true;
+
 const autoOff = (entry: NotificationEntry, inputs: CatalogueInputs): boolean =>
-  entry.automatic && inputs.settings.auto_messages_enabled !== true;
+  entry.automatic && !storedOn(inputs.settings.auto_messages_enabled);
 
 const messagingOff = (inputs: CatalogueInputs): boolean =>
-  inputs.settings.messaging_enabled !== true || inputs.gateReason === 'switch_off';
+  !storedOn(inputs.settings.messaging_enabled) || inputs.gateReason === 'switch_off';
 
 /**
  * The first reason a WhatsApp row would not go out, or null. Fail-closed: only a stored `true`
