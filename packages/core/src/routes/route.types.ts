@@ -7,7 +7,8 @@ export type RouteList = readonly [string, ...string[]];
 /**
  * One API route as both sides read it: method, full path with `:name` params, the schemas of its
  * inputs and answer, the permissions that let a caller in (any one of them), its Swagger tags and
- * whether it is public (`isPublic`: no sign-in, never beside `permissions`). Guards, throttles,
+ * whether it is public (`isPublic`: no sign-in, never beside `permissions`) and whether its body
+ * is `partial` (the api keeps only the keys the client sent). Guards, throttles,
  * `@SignedIn` and `@HttpCode` stay on the api handler.
  * Permission keys are plain strings here; the api's coverage test checks them against the catalog.
  */
@@ -21,6 +22,7 @@ export interface RouteSpec {
   readonly permissions?: RouteList;
   readonly tags?: RouteList;
   readonly isPublic?: true;
+  readonly partial?: true;
 }
 
 type InputOf<R, K extends 'params' | 'query' | 'body'> =
