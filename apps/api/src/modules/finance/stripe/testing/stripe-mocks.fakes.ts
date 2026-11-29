@@ -30,6 +30,7 @@ export function stripeMocks() {
       markPaid: vi.fn(),
       student: vi.fn(),
       attribute: vi.fn(),
+      packageRequestId: vi.fn(),
     },
     events: { begin: vi.fn(), done: vi.fn() },
     limit: { check: vi.fn() },
@@ -60,7 +61,7 @@ export function signed(payload: object): { body: string; signature: string } {
 export function linkRow(patch: Partial<LinkRow> = {}): LinkRow {
   return {
     id: LINK_ID, token: TOKEN, student_id: STUDENT_ID, subscription_id: SUB_ID, kind: 'new', package: '4', lessons: 4,
-    duration: 90, owns_package: true, amount: 120, reference_price: 145, currency: 'SAR', created_by: SALES_A.id, status: 'open',
+    duration: 90, amount: 120, reference_price: 145, currency: 'SAR', created_by: SALES_A.id, status: 'open',
     expires_at: '2099-01-01T00:00:00Z', stripe_session_id: null, stripe_payment_intent: null, paid_payment_id: null,
     paid_at: null, processing: false, client_request_id: REQ, created_at: '2026-10-28T08:00:00Z', updated_at: '2026-10-28T08:00:00Z',
     student: { id: STUDENT_ID, code: 'AB-0183', name: 'سهيلة أحمد' },
@@ -98,5 +99,7 @@ export function stripeDefaults(s: StripeMocks): void {
   s.links.setSession.mockResolvedValue(true);
   s.links.student.mockResolvedValue({ broughtBy: null, priced: [] });
   s.links.forStudent.mockResolvedValue([]);
+  // The link made its own package (the same form id), so a cancel releases it.
+  s.links.packageRequestId.mockResolvedValue(REQ);
   s.events.begin.mockResolvedValue(false);
 }

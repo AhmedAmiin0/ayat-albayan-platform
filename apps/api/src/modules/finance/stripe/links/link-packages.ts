@@ -4,10 +4,18 @@ import { SubscriptionCancel } from '@/modules/finance/subscriptions';
 import { statusOf } from './payment-links.mapper';
 import { PaymentLinksRepo } from './payment-links.repo';
 
+/** The link's package and the form id the link was made with. */
+interface Released {
+  subscriptionId: string;
+  requestId: string;
+}
+
 /**
- * The unpaid package of a link nobody will pay (cancelled, or expired) is cancelled with the admin's rules
- * (SubscriptionCancel: nothing paid, no lesson), so it is never owed and never makes the student's next
- * package read as a renewal (subscription_commission_kind orders by creation). A failure is logged.
+ * The unpaid package of a link nobody will pay (cancelled, or expired) is cancelled with the
+ * admin's rules (SubscriptionCancel: nothing paid, no lesson), so it is never owed and never makes
+ * the student's next package read as a renewal (subscription_commission_kind orders by creation).
+ * Only a package the link made (the same client_request_id): one that existed before the link
+ * stays. A failure is logged.
  */
 @Injectable()
 export class LinkPackages {
@@ -18,14 +26,11 @@ export class LinkPackages {
     private readonly cancels: SubscriptionCancel,
   ) {}
 
-  /** The package a link was made for (404), with its status, money and student. */
-  subscription(subscriptionId: string) {
-    return this.cancels.view(subscriptionId);
-  }
-
-  async release(subscriptionId: string, actorId: string): Promise<void> {
+  async release(link: Released, actorId: string): Promise<void> {
     try {
-      const before = await this.cancels.view(subscriptionId);
+      const made = await this.links.packageRequestId(link.subscriptionId);
+      if (made !== link.requestId) return;
+      const before = await this.cancels.view(link.subscriptionId);
       const { booked } = await this.cancels.check(before);
       // Booked lessons mean someone is working with the package: only a person cancels that one.
       if (before.status !== 'cancelled' && before.paid === 0 && booked === 0)
@@ -54,11 +59,13 @@ export class LinkPackages {
       if (
         (status === 'expired' || status === 'cancelled') &&
         link.subscription_id &&
-        link.owns_package &&
         !link.paid_payment_id &&
         !link.processing
       )
-        await this.release(link.subscription_id, actorId);
+        await this.release(
+          { subscriptionId: link.subscription_id, requestId: link.client_request_id },
+          actorId,
+        );
     }
   }
 }

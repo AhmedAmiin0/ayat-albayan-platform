@@ -52,11 +52,21 @@ describe('400 renewal_overlaps_current', () => {
     const cancel = cancelUnpaid();
     const error = overlap({ id: ID, status: 'unpaid', until: '2026-12-09' });
     await renderWithQuery(
-      <OpenPackageError error={error} text="x" onOpen={jest.fn()} {...{ onStartFrom }} cancelUnpaid={cancel} />,
+      <OpenPackageError
+        error={error}
+        text="x"
+        onOpen={jest.fn()}
+        {...{ onStartFrom }}
+        cancelUnpaid={cancel}
+      />,
     );
-    const words = o.overlapUnpaid.replace('{until}', day('2026-12-09')).replace('{from}', day('2026-12-10'));
+    const words = o.overlapUnpaid
+      .replace('{until}', day('2026-12-09'))
+      .replace('{from}', day('2026-12-10'));
     expect(screen.getByText(words)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: o.startFrom.replace('{from}', day('2026-12-10')) }));
+    await fireEvent.press(
+      screen.getByRole('button', { name: o.startFrom.replace('{from}', day('2026-12-10')) }),
+    );
     expect(onStartFrom).toHaveBeenCalledWith('2026-12-10');
     await fireEvent.press(screen.getByRole('button', { name: o.cancelUnpaid }));
     expect(screen.getByText(t.subscriptions.cancel.body)).toBeTruthy();
@@ -65,9 +75,17 @@ describe('400 renewal_overlaps_current', () => {
   test('a running package: «until» and «from», no cancel', async () => {
     const error = overlap({ id: ID, status: 'active', until: '2026-12-09' });
     await renderWithQuery(
-      <OpenPackageError error={error} text="x" onOpen={jest.fn()} onStartFrom={jest.fn()} cancelUnpaid={cancelUnpaid()} />,
+      <OpenPackageError
+        error={error}
+        text="x"
+        onOpen={jest.fn()}
+        onStartFrom={jest.fn()}
+        cancelUnpaid={cancelUnpaid()}
+      />,
     );
-    const words = o.overlap.replace('{until}', day('2026-12-09')).replace('{from}', day('2026-12-10'));
+    const words = o.overlap
+      .replace('{until}', day('2026-12-09'))
+      .replace('{from}', day('2026-12-10'));
     expect(screen.getByText(words)).toBeTruthy();
     expect(screen.queryByRole('button', { name: o.cancelUnpaid })).toBeNull();
   });
@@ -82,7 +100,9 @@ describe('400 renewal_overlaps_current', () => {
 test('409 duplicate: «cancel the unpaid package» sits beside «open»', async () => {
   const error = new ApiError(409, { code: 'duplicate_open_package', id: ID });
   const cancelUnpaid = { cancel: jest.fn(), stale: [], onDone: jest.fn() };
-  await renderWithQuery(<OpenPackageError error={error} text="x" onOpen={jest.fn()} cancelUnpaid={cancelUnpaid} />);
+  await renderWithQuery(
+    <OpenPackageError error={error} text="x" onOpen={jest.fn()} cancelUnpaid={cancelUnpaid} />,
+  );
   expect(screen.getByRole('button', { name: t.openPackage.open })).toBeTruthy();
   expect(screen.getByRole('button', { name: t.openPackage.cancelUnpaid })).toBeTruthy();
 });

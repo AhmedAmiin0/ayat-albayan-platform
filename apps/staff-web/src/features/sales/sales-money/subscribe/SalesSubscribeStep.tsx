@@ -140,7 +140,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
             <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} {...ways} />
           )}
           {online && pay.create.isError && (
-            <LinkSaveAlert error={pay.create.error} chat={{ phone, canSend }} {...ways} />
+            <LinkSaveAlert error={pay.create.error} {...ways} />
           )}
         </form>
       </Dialog>

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { paymentLink } from '@/sales-subscribe/testing/link-fixtures';
+import { linkQuote, paymentLink } from '@/sales-subscribe/testing/link-fixtures';
 import { PackagePayLink } from '@/sales/sales/student/PackagePayLink';
 import { unpaidSub } from './fixtures';
 
@@ -20,11 +20,43 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-const FOR_PACKAGE = '/sales/payment-links/for-package';
+const CREATE = '/sales/payment-links';
+const STUDENT = '5a000000-0000-4000-8000-000000000001';
+const open = (over: object = {}) => ({
+  id: unpaidSub().id,
+  package: '8' as const,
+  duration: 45 as const,
+  lessons_total: 8,
+  starts_on: '2026-10-01',
+  price: 180,
+  currency: 'SAR',
+  ...over,
+});
 const label = t.paymentLinks.forPackage;
+const made = paymentLink({ subscription_id: unpaidSub().id });
+/** The quote lists the open packages; any other POST makes the link. */
+const quotes = (packages: object[]) =>
+  mockApiSend.mockImplementation(async (_m: string, path: string) =>
+    path === `${CREATE}/quote` ? linkQuote({ open_packages: packages as never }) : made,
+  );
+const failing = (error: ApiError, times = Infinity) => {
+  let left = times;
+  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+    if (path === `${CREATE}/quote`) return linkQuote({ open_packages: [open()] });
+    if (left-- > 0) throw error;
+    return made;
+  });
+};
+const created = () =>
+  mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === CREATE) as [string, string, unknown][];
 const show = (subscriptions = [unpaidSub()], mine = true) =>
   renderWithQuery(
-    <PackagePayLink subscriptions={subscriptions} phone="+201001112223" mine={mine} />,
+    <PackagePayLink
+      studentId={STUDENT}
+      subscriptions={subscriptions}
+      phone="+201001112223"
+      mine={mine}
+    />,
     createTestQueryClient(),
   );
 
@@ -32,7 +64,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockFlag.on = true;
   mockApiFetch.mockResolvedValue({ stripe: true });
-  mockApiSend.mockResolvedValue(paymentLink({ subscription_id: unpaidSub().id }));
+  quotes([open()]);
 });
 
 test('an unpaid package: the card-link action with its note', async () => {
@@ -72,36 +104,46 @@ test('the tap posts the package id with one key, then the created link shows', a
   await show();
   await fireEvent.press(await screen.findByRole('button', { name: label }));
   expect(await screen.findByRole('button', { name: t.paymentLinks.copy })).toBeTruthy();
-  const [method, path, body] = mockApiSend.mock.calls[0] ?? [];
-  expect([method, path]).toEqual(['POST', FOR_PACKAGE]);
-  expect(body).toEqual({ subscriptionId: unpaidSub().id, clientRequestId: expect.any(String) });
+  const [method, path, body] = created()[0] ?? [];
+  expect([method, path]).toEqual(['POST', CREATE]);
+  expect(body).toMatchObject({
+    subscriptionId: unpaidSub().id,
+    studentId: STUDENT,
+    amount: 180,
+    currency: 'SAR',
+    clientRequestId: expect.any(String),
+  });
   expect(screen.queryByRole('button', { name: label })).toBeNull();
 });
 
 test('a retry after a failure sends the same key', async () => {
-  mockApiSend.mockRejectedValueOnce(new ApiError(500));
+  failing(new ApiError(500), 1);
   await show();
   await fireEvent.press(await screen.findByRole('button', { name: label }));
   expect(await screen.findByText(t.paymentLinks.error.generic)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: label }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(2));
-  const [first, again] = mockApiSend.mock.calls.map(
-    (c: unknown[]) => c[2] as { clientRequestId: string },
-  );
+  await waitFor(() => expect(created()).toHaveLength(2));
+  const [first, again] = created().map((c: unknown[]) => c[2] as { clientRequestId: string });
   expect(again?.clientRequestId).toBe(first?.clientRequestId);
 });
 
 test.each([
-  [409, 'not_unpaid'],
-  [409, 'already_paid'],
-  [409, 'subscription_cancelled'],
-  [409, 'open_link_exists'],
-  [403, 'not_your_student'],
+  [404, 'subscription_not_found'],
+  [409, 'package_not_unpaid'],
+  [409, 'has_payments'],
+  [409, 'link_already_open'],
   [400, 'currency_not_supported'],
 ] as const)('%s %s: its own Arabic text', async (status, code) => {
-  mockApiSend.mockRejectedValue(new ApiError(status, { code, currency: 'EGP' }));
+  failing(new ApiError(status, { code, currency: 'EGP' }));
   await show();
   await fireEvent.press(await screen.findByRole('button', { name: label }));
   const text = t.paymentLinks.error[code].replace('{currency}', 'EGP');
   expect(await screen.findByText(text)).toBeTruthy();
+});
+
+test("a package a link cannot pay (not in the quote's open packages): no card-link action", async () => {
+  quotes([]);
+  await show();
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalled());
+  expect(screen.queryByRole('button', { name: label })).toBeNull();
 });

@@ -95,16 +95,10 @@ describe('the link sheet: an open package in the way of the new link', () => {
     expect(await screen.findByRole('dialog', { name: t.subscriptions.cancel.title })).toBeTruthy();
   });
 
-  it('duplicate_open_package offers the link for the existing package by its id', async () => {
+  it('duplicate_open_package says what to do and offers to cancel the unpaid twin', async () => {
     const dialog = await failedLink(duplicate);
     expect((await dialog.findByRole('alert')).textContent).toContain(t.openPackage.duplicate);
     expect(dialog.getByRole('button', { name: t.openPackage.cancelUnpaid })).toBeTruthy();
-    fireEvent.click(await dialog.findByRole('button', { name: P.forPackage }));
-    expect(await screen.findByRole('dialog', { name: P.title })).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', FOR_PACKAGE, {
-      subscriptionId: OPEN_SUB.id,
-      clientRequestId: expect.any(String),
-    });
-    expect(screen.getByRole('button', { name: P.sendInChat })).toBeTruthy();
+    expect(dialog.queryByRole('button', { name: P.forPackage })).toBeNull();
   });
 });

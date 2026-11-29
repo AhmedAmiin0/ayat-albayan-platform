@@ -9,8 +9,6 @@ export interface OpenPackageErrorProps {
   onOpen: (id: string) => void;
   /** Sets the form's start day to the first allowed one; absent when the start cannot be set. */
   onStartFrom?: (from: string) => void;
-  /** Makes a card link for the open package the save collided with; absent: no such button. */
-  onLink?: (id: string) => void;
   /** Absent when the screen cannot cancel packages. */
   cancelUnpaid?: CancelUnpaid;
 }
