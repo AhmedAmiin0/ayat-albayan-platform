@@ -3,6 +3,7 @@ import type { Page } from '@ab/core';
 import type {
   QuoteResponse,
   StudentBalanceView,
+  SubscriptionCancel,
   SubscriptionCancelled,
   SubscriptionPricing,
   SubscriptionView,
@@ -85,7 +86,7 @@ export const createSubscription = (body: CreateSubscriptionBody) =>
   apiSend<SubscriptionView>('POST', '/subscriptions', body);
 
 /** The booked lessons cancelled with it; 409 has_payments, has_lessons or already_cancelled. */
-export const cancelSubscription = (id: string, body: { reason?: string }) =>
+export const cancelSubscription = (id: string, body: SubscriptionCancel) =>
   apiSend<SubscriptionCancelled>('POST', `/subscriptions/${id}/cancel`, body).then(
     (done) => done.cancelled_lessons,
   );

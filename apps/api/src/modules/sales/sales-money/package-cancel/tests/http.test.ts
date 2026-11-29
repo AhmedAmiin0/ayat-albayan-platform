@@ -53,7 +53,7 @@ describe('POST /sales/packages/:id/cancel', () => {
   it('8 booked lessons go with it: the answer says how many', async () => {
     m.cancels.lessonCounts.mockResolvedValue({ booked: 8, held: 0 });
     m.cancels.cancel.mockResolvedValue({ cancelled: Array.from({ length: 8 }, (_, i) => `l${i}`) });
-    const res = await call({ method: 'POST', url, token: 'salesB' });
+    const res = await call({ method: 'POST', url, token: 'salesB', body: { lessons: 8 } });
     expect([res.statusCode, res.json().cancelledLessons]).toEqual([200, 8]);
   });
 

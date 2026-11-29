@@ -102,6 +102,7 @@ describe('POST /sales/payment-links with subscriptionId: priced from the package
           converted_from: expect.objectContaining({ currency: 'OMR', price: 8 }),
         }),
       }),
+      { status: 'unpaid', currency: 'OMR' },
     );
     expect(s.links.insert).toHaveBeenCalledWith(
       expect.objectContaining({ amount: 78, reference_price: 78, currency: 'SAR' }),

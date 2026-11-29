@@ -33,16 +33,19 @@ function open(sub = OPEN_SUB) {
       students={[student({ open: [sub] })]}
       phone={PHONE}
       canSend
-      onClose={vi.fn()}
+      onClose={closed}
     />,
   );
   return within(screen.getByRole('dialog', { name: t.salesMoney.stepTransfer }));
 }
 
+const closed = vi.fn();
+
 describe('step 2: «رابط دفع بالبطاقة» for the unpaid package', () => {
   afterEach(() => {
     apiFetch.mockReset();
     apiSend.mockReset();
+    closed.mockReset();
     vi.unstubAllEnvs();
   });
 
@@ -60,6 +63,17 @@ describe('step 2: «رابط دفع بالبطاقة» for the unpaid package', 
       }),
     );
     expect(screen.getByRole('button', { name: t.paymentLinks.sendInChat })).toBeTruthy();
+  });
+
+  it('the step closes when the link sheet does: the package may have been converted', async () => {
+    const dialog = open();
+    apiSend.mockResolvedValue(linkView({ subscription_id: OPEN_SUB.id }));
+    fireEvent.click(await dialog.findByRole('button', { name: label }));
+    await screen.findByRole('dialog', { name: t.paymentLinks.title });
+    expect(closed).not.toHaveBeenCalled();
+    const sheet = within(screen.getByRole('dialog', { name: t.paymentLinks.title }));
+    fireEvent.click(sheet.getByRole('button', { name: t.common.close }));
+    expect(closed).toHaveBeenCalledTimes(1);
   });
 
   it('not offered once a part is paid', async () => {

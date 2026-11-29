@@ -53,9 +53,12 @@ test('an unused package of another family’s student: confirm with a reason →
   await fireEvent.press(await screen.findByRole('button', { name: c.action }));
   expect(screen.getByText(c.body)).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText(c.reason), ' أُنشئت بالخطأ ');
-  await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
-  const body = { reason: 'أُنشئت بالخطأ' };
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', CHECK, body));
+  const body = { reason: 'أُنشئت بالخطأ', lessons: 0 };
+  await waitFor(async () => {
+    const confirm = screen.queryByRole('button', { name: c.confirm });
+    if (confirm) await fireEvent.press(confirm);
+    expect(mockApiSend).toHaveBeenCalledWith('POST', CHECK, body);
+  });
   expect(await screen.findByText(c.done)).toBeTruthy();
   for (const queryKey of [['course-actions', 'st1'], ['students'], ['sales'], ['lessons']])
     expect(invalidate).toHaveBeenCalledWith({ queryKey });

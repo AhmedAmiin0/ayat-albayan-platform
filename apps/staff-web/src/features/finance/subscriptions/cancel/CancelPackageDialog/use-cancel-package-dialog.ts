@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { SubscriptionCancel } from '@ab/money';
 import { useId, useState, type SubmitEvent } from 'react';
-import { t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
+import { z } from 'zod';
 import { MONEY_KEY } from '@/features/finance/subscriptions/api';
-import { useBookedLessons } from '@/features/finance/subscriptions/cancel/package-cancel-check';
+import { usePackageCancelCheck } from '@/features/finance/subscriptions/cancel/package-cancel-check';
 import { apiErrorText } from '@/features/finance/subscriptions/format';
 import type { CancelPackageDialogProps } from './CancelPackageDialog.types';
 
@@ -11,9 +13,23 @@ const doneText = (lessons: number): string =>
     ? t.subscriptions.cancel.doneLessons.replace('{n}', String(lessons))
     : t.subscriptions.cancel.done;
 
+const hasLessonsBody = z.object({ code: z.literal('has_lessons') });
+const isHasLessons = (error: unknown): boolean =>
+  error instanceof ApiError && hasLessonsBody.safeParse(error.body).success;
+
+/** The reason (when typed) and the booked count the person saw; none when the check failed. */
+function cancelBody(input: { reason: string; booked: number | null }): SubscriptionCancel {
+  const text = input.reason.trim();
+  return {
+    ...(text ? { reason: text } : {}),
+    ...(input.booked === null ? {} : { lessons: input.booked }),
+  };
+}
+
 export function useCancelPackageDialog(props: CancelPackageDialogProps) {
   const { subscriptionId, cancel, staleKey = MONEY_KEY, onDone } = props;
-  const booked = useBookedLessons(subscriptionId);
+  const check = usePackageCancelCheck(subscriptionId);
+  const booked = check.booked ?? 0;
   const formId = useId();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState('');
@@ -23,11 +39,14 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
       await queryClient.invalidateQueries({ queryKey: staleKey });
       onDone(doneText(lessons));
     },
+    onError: async (error) => {
+      if (isHasLessons(error)) await check.refetch();
+    },
   });
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
-    const text = reason.trim();
-    run.mutate(text ? { reason: text } : {});
+    e.stopPropagation();
+    run.mutate(cancelBody({ reason, booked: check.booked }));
   };
   const c = t.subscriptions.cancel;
   return {
@@ -37,6 +56,7 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
     setReason,
     submit,
     pending: run.isPending,
+    checking: check.loading,
     errorText: run.isError ? apiErrorText(run.error, c.errors) : null,
     lessonsText: booked > 0 ? c.lessons.replace('{n}', String(booked)) : null,
   };

@@ -8,6 +8,8 @@ import { subscriptionViewSchema } from '../subscription-view.schemas';
 /** POST /subscriptions/:id/cancel and POST /sales/subscriptions/:id/cancel. */
 export const subscriptionCancelSchema = z.strictObject({
   reason: z.string().trim().max(500).optional(),
+  /** The booked lessons the person saw; required to match when any are booked (409 has_lessons). */
+  lessons: z.number().int().min(0).optional(),
 });
 export type SubscriptionCancel = z.infer<typeof subscriptionCancelSchema>;
 

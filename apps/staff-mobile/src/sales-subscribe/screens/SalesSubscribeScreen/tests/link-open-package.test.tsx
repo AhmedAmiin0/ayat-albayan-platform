@@ -3,7 +3,7 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { dayLabel } from '@/calendar';
 import { renderWithQuery } from '@/test/query';
 import { familyOf, kid, openSub, salesQuote, SUB } from '@/sales-subscribe/testing/fixtures';
-import { linkQuote, paymentLink } from '@/sales-subscribe/testing/link-fixtures';
+import { linkQuote } from '@/sales-subscribe/testing/link-fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
 
 jest.mock('@/sales-subscribe/payment-link/flag', () => ({ STRIPE_FEATURE: true }));
@@ -31,7 +31,6 @@ const posted = (path: string) => mockApiSend.mock.calls.filter((c: unknown[]) =>
 const failing = (error: ApiError) =>
   mockApiSend.mockImplementation(async (_m: string, path: string) => {
     if (path === `${LINKS}/quote`) return linkQuote();
-    if (path === `${LINKS}/for-package`) return paymentLink({ subscription_id: SUB });
     if (path === LINKS) throw error;
     return salesQuote;
   });

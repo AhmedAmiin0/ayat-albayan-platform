@@ -4,7 +4,7 @@ import { SubscriptionCancelRepo } from '@/modules/finance/subscriptions/cancel/s
 
 function chain(result: unknown) {
   const q: Record<string, ReturnType<typeof vi.fn>> = {};
-  for (const k of ['select', 'eq', 'neq', 'not', 'update', 'gt', 'gte', 'or', 'in', 'order']) q[k] = vi.fn(() => q);
+  for (const k of ['select', 'eq', 'neq', 'not', 'update', 'gt', 'gte', 'or', 'in', 'order', 'is', 'overlaps']) q[k] = vi.fn(() => q);
   q.maybeSingle = vi.fn(async () => result);
   return Object.assign(q, {
     then: (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok),
@@ -22,7 +22,7 @@ describe('SubscriptionCancelRepo', () => {
     const now = new Date('2026-11-29T15:00:00Z');
     expect(await new SubscriptionCancelRepo(db).lessonCounts('s1', now)).toEqual({ booked: 8, held: 2 });
     expect(open.eq).toHaveBeenCalledWith('rule.subscription_id', 's1');
-    expect(open.not).toHaveBeenCalledWith('status', 'in', '(cancelled_by_teacher,cancelled_by_admin)');
+    expect(open.not).toHaveBeenCalledWith('status', 'in', '(cancelled_by_teacher,cancelled_by_admin,rescheduled)');
     expect(booked.in).toHaveBeenCalledWith('status', ['scheduled', 'confirmed']);
     expect(booked.gte).toHaveBeenCalledWith('starts_at', '2026-11-29T15:00:00.000Z');
   });
@@ -41,6 +41,19 @@ describe('SubscriptionCancelRepo', () => {
     expect(commissions.in).toHaveBeenCalledWith('subscription_id', ['b']);
     const none = { from: vi.fn(() => chain({ data: [], error: null })) } as unknown as Db;
     expect(await new SubscriptionCancelRepo(none).laterCommission(a)).toBe(false);
+  });
+
+  it('pausedRules: an open pause listing a rule of the package, whatever its status', async () => {
+    const rules = chain({ data: [{ id: 'r1' }], error: null });
+    const pauses = chain({ count: 1, error: null });
+    const db = { from: vi.fn((t: string) => (t === 'schedule_rules' ? rules : pauses)) } as unknown as Db;
+    expect(await new SubscriptionCancelRepo(db).pausedRules({ id: 's1', studentId: 'st' })).toBe(true);
+    expect(rules.eq).toHaveBeenCalledWith('subscription_id', 's1');
+    expect(pauses.eq).toHaveBeenCalledWith('student_id', 'st');
+    expect(pauses.is).toHaveBeenCalledWith('resumed_at', null);
+    expect(pauses.overlaps).toHaveBeenCalledWith('rule_ids', ['r1']);
+    const none = { from: vi.fn(() => chain({ data: [], error: null })) } as unknown as Db;
+    expect(await new SubscriptionCancelRepo(none).pausedRules({ id: 's1', studentId: 'st' })).toBe(false);
   });
 
   it('cancel calls cancel_unused_package once and answers the cancelled lesson ids', async () => {

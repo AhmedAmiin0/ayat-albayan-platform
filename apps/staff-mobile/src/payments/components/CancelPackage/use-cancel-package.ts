@@ -4,10 +4,13 @@ import { useState } from 'react';
 import { z } from 'zod';
 import { ApiError, t, type, useTheme } from '@ab/mobile-kit';
 import { packageCancelCheck } from '@/payments/lib/cancel-api';
+import { cancelBody, lessonsLine } from './cancel-body';
 import { cancelledCount } from './cancelled-count';
 import type { CancelPackageProps } from './CancelPackage.types';
 
 const codeSchema = z.object({ code: z.string() });
+const hasLessons = (error: unknown): boolean =>
+  error instanceof ApiError && z.object({ code: z.literal('has_lessons') }).safeParse(error.body).success;
 const messages: Record<string, string | undefined> = t.subscriptions.cancel.errors;
 
 /** The API's 409 / 403 / 404 code in Arabic; anything else is the generic error. */
@@ -35,20 +38,23 @@ export function useCancelPackage({ subscriptionId, cancel, stale, onDone }: Canc
       setOpen(false);
       onDone?.(cancelledCount(answer));
     },
+    onError: async (error) => {
+      if (hasLessons(error)) await check.refetch();
+    },
   });
-  const text = reason.trim();
-  const lessons = check.data?.lessons ?? 0;
+  const booked = check.data?.lessons;
+  const idle = !run.isPending && !check.isLoading;
   return {
     c: t.subscriptions.cancel,
     warn: { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.bad },
-    lessonsText:
-      lessons > 0 ? t.subscriptions.cancel.lessons.replace('{n}', String(lessons)) : null,
+    lessonsText: lessonsLine(booked),
     open,
     setOpen,
     reason,
     setReason,
     run,
     errorText: run.isError ? cancelErrorText(run.error) : null,
-    confirm: () => (run.isPending ? undefined : run.mutate(text ? { reason: text } : {})),
+    checking: check.isLoading,
+    confirm: () => (idle ? run.mutate(cancelBody({ reason, booked })) : undefined),
   };
 }

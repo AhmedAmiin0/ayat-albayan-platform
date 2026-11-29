@@ -2,12 +2,14 @@ import { existingLinkBody } from '@ab/client-core';
 import type { PaymentLinkView } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { MONEY_KEY } from '@/features/finance/subscriptions';
+import { refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
 import { createPackageLink, useStripeFeature } from '@/features/sales/payment-links';
 import { paymentLinkKeys } from '@/features/sales/keys';
 import type { PackageLinkActionProps } from './PackageLinkAction.types';
 
 /** One clientRequestId per attempt: a retry of a failed call keeps it, a made link renews it. */
-export function usePackageLinkAction({ pkg, chat }: PackageLinkActionProps) {
+export function usePackageLinkAction({ pkg, chat, onLinked }: PackageLinkActionProps) {
   const queryClient = useQueryClient();
   const stripe = useStripeFeature();
   const [attempt, setAttempt] = useState(() => crypto.randomUUID());
@@ -17,7 +19,11 @@ export function usePackageLinkAction({ pkg, chat }: PackageLinkActionProps) {
     onSuccess: async (made) => {
       setLink(made);
       setAttempt(crypto.randomUUID());
-      await queryClient.invalidateQueries({ queryKey: paymentLinkKeys.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: paymentLinkKeys.all }),
+        queryClient.invalidateQueries({ queryKey: MONEY_KEY }),
+        refreshAfterSalesWrite(queryClient),
+      ]);
     },
   });
   return {
@@ -29,7 +35,10 @@ export function usePackageLinkAction({ pkg, chat }: PackageLinkActionProps) {
     phone: chat?.phone,
     canSend: chat?.canSend ?? false,
     converted: link !== null && link.currency !== pkg.currency,
-    closeLink: () => setLink(null),
+    closeLink: () => {
+      setLink(null);
+      onLinked?.();
+    },
     dismissError: create.reset,
   };
 }

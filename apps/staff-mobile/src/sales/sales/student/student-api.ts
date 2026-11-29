@@ -8,6 +8,7 @@ import type { SalesCourseView } from '@ab/shared';
 import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
 import { useSalesCourse } from '@/sales-course';
+import { salesKeys } from '@/core/lib/keys';
 import { openDownload } from '@/core/lib/http/open-signed';
 
 const studentFile = salesStudentFileCalls({ apiFetch, apiSend });
@@ -16,7 +17,7 @@ const packageCancel = salesPackageCancelCalls({ apiFetch, apiSend });
 /** GET /sales/students/:id — one of my students: subscriptions, attendance and sent reports (404 otherwise). */
 export const useSalesStudent = (id: string) =>
   useQuery({
-    queryKey: pathKey(`/sales/students/${id}`),
+    queryKey: salesKeys.student(id),
     queryFn: () => studentFile.details(id),
     enabled: id !== '',
   });

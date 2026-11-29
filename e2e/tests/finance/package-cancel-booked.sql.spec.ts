@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
-import { booked, cancelUnused, refusal, stateOf } from '../../support/finance/package-cancel';
+import {
+  booked,
+  cancelUnused,
+  moved,
+  refusal,
+  startedPause,
+  stateOf,
+} from '../../support/finance/package-cancel';
 import { code, pay } from '../../support/sales/assistant';
 import { lesson } from '../../support/teaching/course-stop';
 
@@ -64,6 +71,31 @@ test.describe('cancel_unused_package (20261129000100)', () => {
       expect(await code(tx, () => cancelUnused(tx, { ...b, sub: crypto.randomUUID() }))).toBe(
         'subscription_not_found',
       );
+    });
+  });
+
+  test('a started dated pause on its rule refuses it: has_lessons, nothing touched', async () => {
+    await rolledBack(async (tx) => {
+      const b = await booked(tx, { phone: '+966500001105', days: WEEK });
+      await startedPause(tx, b);
+      const before = await stateOf(tx, b);
+      expect(await refusal(tx, b)).toBe('has_lessons');
+      expect(await stateOf(tx, b)).toEqual(before);
+      expect(before).toMatchObject({ sub: 'paused', rule: 'paused', open: 8, cancelled: 0 });
+      const [pause] = await tx`select resumed_at from public.course_pauses where student_id = ${b.student}`;
+      expect(pause).toEqual({ resumed_at: null });
+    });
+  });
+
+  test('a moved lesson is not held: the replacement is cancelled and the tombstone stays', async () => {
+    await rolledBack(async (tx) => {
+      const b = await booked(tx, { phone: '+966500001106', days: [5] });
+      const tombstone = await moved(tx, b, 3);
+      const r = await cancelUnused(tx, b);
+      expect(r.cancelled_lessons).toEqual(b.lessons);
+      expect(await stateOf(tx, b)).toMatchObject({ sub: 'cancelled', rule: 'ended', cancelled: 1 });
+      const [row] = await tx`select status::text from public.lessons where id = ${tombstone}`;
+      expect(row).toEqual({ status: 'rescheduled' });
     });
   });
 });

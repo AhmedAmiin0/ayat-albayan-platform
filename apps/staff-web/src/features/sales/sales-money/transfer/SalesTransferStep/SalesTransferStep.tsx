@@ -61,6 +61,7 @@ export function SalesTransferStep({
   const [form, setForm] = useState<TransferForm>(() => formFor(sub, today));
   const [chosen, setChosen] = useState<ReceiptChoice[]>([]);
   const [amountError, setAmountError] = useState<string | null>(null);
+  const closing = { onCancelled: onClose, onLinked: onClose };
   const bind = sub && bindOf ? bindOf(sub.student.id) : {};
   const save = useSalesPayment(onSaved, bind);
   const attachments = sub ? attachmentsFor(chosen, sub.id) : [];
@@ -106,7 +107,7 @@ export function SalesTransferStep({
                 {t.salesMoney.packageFor.replace('{student}', studentLabel(sub.student))} ·{' '}
                 {packageName(sub)} · {dueLine(sub)}
               </p>
-              <PackageActions sub={sub} own={!bind.phone} chat={chat} onCancelled={onClose} />
+              <PackageActions sub={sub} own={!bind.phone} chat={chat} {...closing} />
               {onBookCourse && (
                 <Button
                   type="button"

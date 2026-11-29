@@ -9,6 +9,12 @@
 --   3. the package becomes cancelled / cancel_kind 'unused'. subscription_cancel_guard (991) still runs
 --      on that update and re-checks payments, held or counted lessons and a later commission: any of them
 --      raises (23514), so the whole function rolls back and a half-cancelled package never exists.
+-- A student with an open course pause (started or not) whose rule_ids overlap the package's rules (any
+-- status) is refused with has_lessons (23514): staff resume the pause first, else resume would reactivate
+-- the rule on a cancelled package. Lock order as stop_course: package, pause, rules.
+-- The guard is re-created from 991's body with two changes: its rule check reads active and paused rules,
+-- and its lesson clause ignores the rescheduled tombstone (never chargeable; its replacement stays on a
+-- rule of the same package and still counts).
 -- A lesson already held, a past lesson not reported, a rule that also carries another student
 -- (course_unattributed) or lessons the FIFO counted therefore still refuse the cancel.
 -- The student's status is never written here: the stop's churn does not apply to a mistaken package.
@@ -17,7 +23,8 @@
 -- SQL test plan (e2e/tests/finance/package-cancel-booked.sql.spec.ts): an unpaid package with 8 booked
 -- lessons and an active rule cancels with its lessons and rule; a payment, a held lesson or a later
 -- commission raises and leaves rule, lessons and package untouched; the student is not churned.
--- MANUAL ROLLBACK (after the code rollback): drop function public.cancel_unused_package(jsonb);
+-- MANUAL ROLLBACK (after the code rollback): re-run subscription_cancel_guard's body from migration
+-- 20261030000991, then drop function public.cancel_unused_package(jsonb);
 
 create or replace function public.cancel_unused_package(p jsonb) returns jsonb
   language plpgsql set search_path = '' as $$
@@ -39,6 +46,14 @@ begin
   end if;
   if s.status = 'cancelled' then
     raise exception 'already_cancelled' using errcode = 'P0001';
+  end if;
+
+  perform 1 from public.course_pauses cp where cp.student_id = s.student_id and cp.resumed_at is null for update;
+  if exists (select 1 from public.course_pauses cp
+              where cp.student_id = s.student_id and cp.resumed_at is null
+                and cp.rule_ids && (select coalesce(array_agg(r.id), '{}') from public.schedule_rules r
+                                     where r.subscription_id = v_sub)) then
+    raise exception 'has_lessons: subscription %', v_sub using errcode = '23514';
   end if;
 
   select coalesce(array_agg(r.id order by r.id), '{}') into v_rules
@@ -79,3 +94,41 @@ begin
 end $$;
 revoke execute on function public.cancel_unused_package(jsonb) from public, anon, authenticated;
 grant execute on function public.cancel_unused_package(jsonb) to service_role;
+
+create or replace function public.subscription_cancel_guard() returns trigger
+  language plpgsql set search_path = '' as $$
+begin
+  perform 1 from public.subscriptions s where s.id = new.id for update;
+  if new.cancel_kind = 'stopped' then
+    if coalesce(btrim(new.cancel_reason), '') = '' then
+      raise exception 'reason_required: subscription %', new.id using errcode = '23514';
+    end if;
+    if jsonb_array_length(public.course_stop_plan(new.id, now()) -> 'lessons') > 0 then
+      raise exception 'has_future_lessons: subscription %', new.id using errcode = '23514';
+    end if;
+    return new;
+  end if;
+  if coalesce((select sum(case when p.kind = 'refund' then -p.amount else p.amount end)
+                 from public.payments p where p.subscription_id = new.id), 0) <> 0 then
+    raise exception 'has_payments: subscription %', new.id using errcode = '23514';
+  end if;
+  if exists (select 1 from public.schedule_rules r where r.subscription_id = new.id
+                    and r.status in ('active', 'paused'))
+     or exists (select 1 from public.lessons l join public.schedule_rules r on r.id = l.rule_id
+                 where r.subscription_id = new.id
+                   and l.status not in ('cancelled_by_teacher', 'cancelled_by_admin', 'rescheduled'))
+     or exists (select 1 from public.v_subscription_balance b
+                 where b.subscription_id = new.id and b.lessons_used > 0) then
+    raise exception 'has_lessons: subscription %', new.id using errcode = '23514';
+  end if;
+  if new.price > 0 and exists (
+       select 1 from public.subscriptions o
+       join public.assistant_commissions c on c.subscription_id = o.id
+       where o.student_id = new.student_id and o.id <> new.id and o.price > 0
+         and (o.status <> 'cancelled' or o.cancel_kind = 'stopped')
+         and (o.created_at, o.id) > (new.created_at, new.id)) then
+    raise exception 'has_commission: subscription %', new.id using errcode = '23514';
+  end if;
+  return new;
+end $$;
+revoke all on function public.subscription_cancel_guard() from public, anon, authenticated;

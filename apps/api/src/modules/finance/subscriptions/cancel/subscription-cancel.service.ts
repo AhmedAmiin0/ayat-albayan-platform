@@ -49,13 +49,15 @@ export class SubscriptionCancel {
     const held = counts.held + before.balance.lessons_used;
     const later = { id: before.id, studentId: before.student.id, createdAt: before.created_at };
     const laterCommission = before.price > 0 && (await this.queries.laterCommission(later));
-    const block = cancelBlock({ status: before.status, paid: before.paid, held, laterCommission });
-    return { block, booked: counts.booked };
+    const base = cancelBlock({ status: before.status, paid: before.paid, held, laterCommission });
+    const paused = base === null && (await this.queries.pausedRules(later));
+    return { block: paused ? 'has_lessons' : base, booked: counts.booked };
   }
 
   async cancel(before: SubscriptionView, input: CancelInput): Promise<CancelOutcome> {
-    const { block } = await this.check(before, input.now);
+    const { block, booked } = await this.check(before, input.now);
     if (block) throw conflict(block);
+    if (booked > 0 && input.lessons !== booked) throw conflict('has_lessons');
     const write = { id: before.id, actorId: input.actorId, reason: input.reason ?? null };
     const result = await this.queries.cancel(write);
     if (result.block) throw conflict(result.block);

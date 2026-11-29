@@ -1,4 +1,5 @@
 import { sarEquivalent, type SubscriptionView } from '@ab/money';
+import { z } from 'zod';
 import { isLinkCurrency, type OpenUnpaidPackage, type PaymentLinkCreate } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { LinkCharge } from '@/modules/finance/stripe/links/link-charge';
@@ -7,6 +8,8 @@ import { PaymentLinksRepo, type LinkRow } from '@/modules/finance/stripe/links/p
 import { existingPackageError, existingPackageProblem, isPayablePackage } from './existing-package';
 import { assertLinkAmount } from './link-amount';
 import { toLinkInsert, toOpenPackage } from './link-row';
+
+const convertedSource = z.object({ converted_from: z.object({ currency: z.string() }) });
 
 interface Target {
   subscriptionId: string;
@@ -45,10 +48,11 @@ export class LinkExisting {
     ]);
     const problem = existingPackageProblem(sub, { studentId, links, now: target.now });
     if (problem) throw existingPackageError(problem);
-    assertLinkAmount(input, { reference: sub.price, currency: sub.currency });
-    const charged = await this.charged(sub, { input, actorId: target.actorId });
+    const asked = restated(input, sub);
+    assertLinkAmount(asked, { reference: sub.price, currency: sub.currency });
+    const charged = await this.charged(sub, { input: asked, actorId: target.actorId });
     const terms = {
-      input,
+      input: asked,
       amount: charged.amount,
       actorId: target.actorId,
       reference: charged.price,
@@ -75,4 +79,16 @@ export class LinkExisting {
       : null;
     return { sub: converted, amount: asked ?? charge.price, price: converted.price };
   }
+}
+
+/**
+ * A retry after the package was already converted to SAR: a body still in the original currency is
+ * converted at the same pegs, as LinkCharge.agreed does for a new package; any other body as sent.
+ */
+function restated(input: PaymentLinkCreate, sub: SubscriptionView): PaymentLinkCreate {
+  const from = convertedSource.safeParse(sub.price_source);
+  const sameAsSource = from.success && from.data.converted_from.currency === input.currency;
+  const convertible = sameAsSource && isLinkCurrency(input.currency);
+  const asked = convertible ? sarEquivalent(input.amount, input.currency) : null;
+  return asked === null ? input : { ...input, amount: asked, currency: sub.currency };
 }

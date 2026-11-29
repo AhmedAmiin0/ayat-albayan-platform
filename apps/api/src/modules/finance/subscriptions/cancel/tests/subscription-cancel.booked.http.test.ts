@@ -33,7 +33,7 @@ describe('POST /subscriptions/:id/cancel with booked lessons', () => {
     const events = app.get(LessonEvents);
     const changed = vi.spyOn(events, 'changed');
     const notice = vi.spyOn(events, 'scheduleChanged');
-    const res = await call({ method: 'POST', url, body: { reason: 'باقة خاطئة' } });
+    const res = await call({ method: 'POST', url, body: { reason: 'باقة خاطئة', lessons: 8 } });
     expect([res.statusCode, res.json().status, res.json().cancelled_lessons]).toEqual([
       200,
       'cancelled',
@@ -58,9 +58,40 @@ describe('POST /subscriptions/:id/cancel with booked lessons', () => {
     );
   });
 
+  it('no count (an old app) or a stale one: 409 has_lessons, nothing changes', async () => {
+    m.subs.get.mockReset().mockResolvedValue(subRow());
+    for (const body of [{ reason: 'x' }, {}, { lessons: 7 }, { lessons: 0 }]) {
+      const res = await call({ method: 'POST', url, body });
+      expect([res.statusCode, res.json().code]).toEqual([409, 'has_lessons']);
+    }
+    expect(m.cancels.cancel).not.toHaveBeenCalled();
+    expect(m.audit.record).not.toHaveBeenCalled();
+  });
+
+  it('a package with no booked lesson cancels without a count', async () => {
+    m.cancels.lessonCounts.mockResolvedValue({ booked: 0, held: 0 });
+    m.cancels.cancel.mockResolvedValue({ cancelled: [] });
+    const res = await call({ method: 'POST', url, body: { reason: 'x' } });
+    expect([res.statusCode, res.json().cancelled_lessons]).toEqual([200, 0]);
+  });
+
+  it('an open pause on its rules: 409 has_lessons, nothing cancelled', async () => {
+    m.cancels.pausedRules.mockResolvedValue(true);
+    const res = await call({ method: 'POST', url, body: { lessons: 8 } });
+    expect([res.statusCode, res.json().code]).toEqual([409, 'has_lessons']);
+    expect(m.cancels.cancel).not.toHaveBeenCalled();
+  });
+
+  it('a moved lesson is not held: only its replacement is counted and cancelled', async () => {
+    m.cancels.lessonCounts.mockResolvedValue({ booked: 1, held: 0 });
+    m.cancels.cancel.mockResolvedValue({ cancelled: [LESSONS[0]] });
+    const res = await call({ method: 'POST', url, body: { lessons: 1 } });
+    expect([res.statusCode, res.json().cancelled_lessons]).toEqual([200, 1]);
+  });
+
   it('a lesson held or past is not booked: 409 has_lessons, nothing cancelled or told', async () => {
     m.cancels.lessonCounts.mockResolvedValue({ booked: 5, held: 1 });
-    const res = await call({ method: 'POST', url });
+    const res = await call({ method: 'POST', url, body: { lessons: 5 } });
     expect([res.statusCode, res.json().code]).toEqual([409, 'has_lessons']);
     expect(m.cancels.cancel).not.toHaveBeenCalled();
   });
@@ -96,11 +127,11 @@ describe('POST /subscriptions/:id/cancel with booked lessons', () => {
 
   it('a blocking commission refuses; so does the DB guard rolling the whole cancel back', async () => {
     m.cancels.laterCommission.mockResolvedValue(true);
-    expect((await call({ method: 'POST', url })).json().code).toBe('has_commission');
+    expect((await call({ method: 'POST', url, body: { lessons: 8 } })).json().code).toBe('has_commission');
     m.cancels.laterCommission.mockResolvedValue(false);
     m.subs.get.mockReset().mockResolvedValue(subRow());
     m.cancels.cancel.mockResolvedValue({ block: 'has_lessons' });
-    const res = await call({ method: 'POST', url });
+    const res = await call({ method: 'POST', url, body: { lessons: 8 } });
     expect([res.statusCode, res.json().code]).toEqual([409, 'has_lessons']);
     expect(m.audit.record).not.toHaveBeenCalled();
   });

@@ -46,7 +46,14 @@ export function useLinkForPackage() {
   return useMutation({
     mutationFn: (pkg: ExistingLinkPackage) =>
       links.create(existingLinkBody(pkg, keyFor(issued, pkg.id))),
-    onSettled: () => client.invalidateQueries({ queryKey: salesKeys.linkList() }),
+    // The link may have converted the package to SAR: its quote, the student file and the family's
+    // owed packages are stale with it.
+    onSettled: (_made, _error, pkg) =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: salesKeys.links }),
+        client.invalidateQueries({ queryKey: salesKeys.student(pkg.studentId) }),
+        client.invalidateQueries({ queryKey: salesKeys.families }),
+      ]),
   });
 }
 

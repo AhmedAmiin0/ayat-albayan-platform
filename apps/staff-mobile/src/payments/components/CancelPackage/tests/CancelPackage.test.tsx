@@ -1,5 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { CancelPackage } from '@/payments/components/CancelPackage';
 
@@ -52,6 +52,33 @@ test.each([
 ])('%s: onDone gets the cancelled count', async (_name, answer, count) => {
   serve(count);
   const { onDone } = await open(jest.fn().mockResolvedValue(answer));
+  await waitFor(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
+    expect(onDone).toHaveBeenCalledWith(count);
+  });
+});
+
+test('a pending check keeps the confirm from sending; once it answers the body carries the count', async () => {
+  let answer: (v: unknown) => void = () => undefined;
+  mockApiFetch.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+  const { cancel } = await open();
   await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
-  await waitFor(() => expect(onDone).toHaveBeenCalledWith(count));
+  expect(cancel).not.toHaveBeenCalled();
+  await act(async () => answer({ subscriptionId: ID, block: null, lessons: 8 }));
+  expect(await screen.findByText(lessonsLine(8))).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
+  await waitFor(() => expect(cancel).toHaveBeenCalledWith({ lessons: 8 }, expect.anything()));
+});
+
+test('a failed check sends no count; a 409 has_lessons reads the check again', async () => {
+  mockApiFetch.mockRejectedValue(new Error('down'));
+  const cancel = jest.fn().mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
+  await open(cancel);
+  await waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(1));
+  serve(9);
+  await waitFor(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
+    expect(cancel).toHaveBeenCalledWith({}, expect.anything());
+  });
+  expect(await screen.findByText(lessonsLine(9))).toBeTruthy();
 });

@@ -8,7 +8,7 @@ import { afterCursor } from '@/common/db/page';
 import { pgError, raisedAs, type PgErrorMap } from '@/common/db/errors';
 import { conflict, notFound } from '@/common/http/errors';
 
-const CANCELLED_LESSONS = '(cancelled_by_teacher,cancelled_by_admin)';
+const CANCELLED_LESSONS = '(cancelled_by_teacher,cancelled_by_admin,rescheduled)';
 const BOOKABLE: LessonStatus[] = ['scheduled', 'confirmed'];
 const GUARD_BLOCKS: readonly CancelBlock[] = ['has_payments', 'has_lessons', 'has_commission'];
 /** cancel_unused_package's own raises (P0001): an unknown package is 404, the rest 409. */
@@ -46,7 +46,8 @@ export class SubscriptionCancelRepo {
   /**
    * The lessons on the rules of the package (schedule_rules.subscription_id, 470): `booked` are the
    * open future ones the cancel takes with it (cancel_unused_package), `held` every other lesson not
-   * cancelled (held, or past and not reported), which keeps the package.
+   * cancelled (held, or past and not reported), which keeps the package. A moved lesson's tombstone
+   * ('rescheduled') is never chargeable, so it counts as cancelled; its replacement counts.
    */
   async lessonCounts(subscriptionId: string, now: Date): Promise<LessonCounts> {
     const of = () =>
@@ -61,6 +62,25 @@ export class SubscriptionCancelRepo {
     const all = open.count ?? 0;
     const ahead = booked.count ?? 0;
     return { booked: ahead, held: all - ahead };
+  }
+
+  /**
+   * An open course pause (started or not) lists a rule of the package, whatever its status: the
+   * cancel would let resume reactivate a rule on a cancelled package (the function refuses it).
+   */
+  async pausedRules(sub: { id: string; studentId: string }): Promise<boolean> {
+    const rules = await this.db.from('schedule_rules').select('id').eq('subscription_id', sub.id);
+    if (rules.error) throw pgError(rules.error);
+    const ids = rules.data.map((r) => r.id);
+    if (ids.length === 0) return false;
+    const { count, error } = await this.db
+      .from('course_pauses')
+      .select('id', { count: 'exact', head: true })
+      .eq('student_id', sub.studentId)
+      .is('resumed_at', null)
+      .overlaps('rule_ids', ids);
+    if (error) throw pgError(error);
+    return (count ?? 0) > 0;
   }
 
   /**

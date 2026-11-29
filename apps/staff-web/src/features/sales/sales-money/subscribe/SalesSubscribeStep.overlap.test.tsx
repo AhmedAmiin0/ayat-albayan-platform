@@ -78,8 +78,10 @@ describe('step 1: an open package in the way of the new one', () => {
     const confirm = within(
       await screen.findByRole('dialog', { name: t.subscriptions.cancel.title }),
     );
-    fireEvent.click(confirm.getByRole('button', { name: t.subscriptions.cancel.confirm }));
-    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', CANCEL_URL, {}));
+    const confirmButton = confirm.getByRole('button', { name: t.subscriptions.cancel.confirm });
+    await vi.waitFor(() => expect(confirmButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(confirmButton);
+    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', CANCEL_URL, { lessons: 0 }));
     await vi.waitFor(() => expect(dialog.queryByRole('alert')).toBeNull());
   });
 

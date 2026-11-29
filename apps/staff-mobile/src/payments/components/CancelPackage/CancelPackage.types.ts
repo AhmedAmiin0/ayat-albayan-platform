@@ -2,6 +2,8 @@ import type { QueryKey } from '@tanstack/react-query';
 
 export interface CancelBody {
   reason?: string;
+  /** The booked lessons the person saw; the API refuses a cancel whose count is stale. */
+  lessons?: number;
 }
 
 export interface CancelPackageProps {
