@@ -54,7 +54,8 @@ export class FakeUserStore implements UserStore {
     const r = this.rows.find((x) => x.id === id);
     if (!r) return Promise.resolve(null);
     const l = this.links.find((x) => x.profile_id === id);
-    return Promise.resolve({ ...r, linked: l ? { kind: l.kind, id: l.id, name: l.name, code: l.code } : null });
+    const linked = l ? { kind: l.kind, id: l.id, name: l.name, code: l.code } : null;
+    return Promise.resolve({ ...r, linked });
   }
 
   staff(): Promise<StaffProfile[]> {
@@ -91,7 +92,8 @@ export class FakeUserStore implements UserStore {
   }
 
   phoneTaken(phone: string, exceptProfile: string) {
-    return Promise.resolve(this.rows.some((r) => r.phone_e164 === phone && r.id !== exceptProfile) || this.otherTeacherPhones.includes(phone));
+    const inRows = this.rows.some((r) => r.phone_e164 === phone && r.id !== exceptProfile);
+    return Promise.resolve(inRows || this.otherTeacherPhones.includes(phone));
   }
 
   linkTarget(kind: LinkKind, id: string): Promise<LinkTarget | null> {
@@ -141,6 +143,7 @@ export class FakeUserStore implements UserStore {
   }
 
   private prof(r: UserRow): StaffProfile {
-    return { id: r.id, full_name: r.full_name, role: r.role, role_id: r.role_id, disabled_at: r.disabled_at };
+    const { id, full_name, role, role_id, disabled_at } = r;
+    return { id, full_name, role, role_id, disabled_at };
   }
 }
