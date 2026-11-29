@@ -12,7 +12,7 @@ export function OpenPackageAlert(props: OpenPackageAlertProps) {
       <span className="grid justify-items-start gap-2">
         <span>{message}</span>
         <span className="flex flex-wrap gap-2">
-          {openId && action(openId)}
+          {openId && action?.(openId)}
           {cancelId && onCancelUnpaid && (
             <Button
               type="button"
