@@ -38,6 +38,16 @@ export function parseInvoicesSearch(s: Record<string, unknown>): InvoicesUrlSear
   };
 }
 
+const isSet = (entry: [string, string | undefined]): entry is [string, string] =>
+  Boolean(entry[1]);
+
+/** Only the set values, so an empty one never reaches the URL or the API. */
+const setOnly = (values: Record<string, string | undefined>): Record<string, string> =>
+  Object.fromEntries(Object.entries(values).filter(isSet));
+
+const sortOf = (s: InvoicesUrlSearch): SortSearch =>
+  s.sort ? { sort: s.sort, ...(s.dir ? { dir: s.dir } : {}) } : {};
+
 /** The list query of a parsed URL: range, sort and the column filters under their API keys. */
 export function invoicesList(s: InvoicesUrlSearch): {
   page: number;
@@ -46,15 +56,10 @@ export function invoicesList(s: InvoicesUrlSearch): {
   sort: SortSearch;
   filters: FilterSearch;
 } {
-  const filters: FilterSearch = {};
-  if (s.f_student) filters.student = s.f_student;
-  if (s.f_kind) filters.kind = s.f_kind;
-  const sort: SortSearch = s.sort ? { sort: s.sort, ...(s.dir ? { dir: s.dir } : {}) } : {};
   return {
     page: s.page ?? 1,
-    ...(s.from ? { from: s.from } : {}),
-    ...(s.to ? { to: s.to } : {}),
-    sort,
-    filters,
+    ...setOnly({ from: s.from, to: s.to }),
+    sort: sortOf(s),
+    filters: setOnly({ student: s.f_student, kind: s.f_kind }),
   };
 }
