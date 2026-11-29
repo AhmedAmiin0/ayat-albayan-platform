@@ -7,7 +7,7 @@ import { changePayload } from './course-change.payload';
 import type { ChangeRole } from './course-change.plan';
 import type { Loaded, Planned } from './course-change.planner';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
-import { CourseChangeDeps } from './course-change.writer';
+import { CourseChangeDeps } from './course-change.deps';
 import { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import { assertOwnStudents } from '@/modules/teaching/booking/sales/booking/sales-booking.scope';
 import { isSales } from '@/common/auth/roles';

@@ -1,4 +1,4 @@
-import { courseTeacherRoutes, courseTimesRoutes } from '@ab/shared';
+import { courseTeacherRoutes } from '@ab/shared';
 import { Controller } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
@@ -30,8 +30,3 @@ export class CourseTeacherController extends courseMoveRoutes(courseTeacherRoute
     return this.teachers.list({ studentId: params.id });
   }
 }
-
-/** courses.reschedule (migration 990); the remaining lessons keep their count and teacher. */
-@ApiBearerAuth()
-@Controller()
-export class CourseTimesController extends courseMoveRoutes(courseTimesRoutes) {}

@@ -12,7 +12,8 @@ import type { TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import { BookingFollowUps } from '@/modules/teaching/booking/core/booking.follow-ups';
 import type { AlertLesson } from './teacher-alert.plan';
 import type { TeacherAlertRepo } from './teacher-alert.repo';
-import { TeacherAlert, TeacherAlertDeps } from './teacher-alert.service';
+import { TeacherAlert } from './teacher-alert.service';
+import { TeacherAlertDeps } from './teacher-alert.deps';
 
 interface AlertOver {
   lessons?: AlertLesson[];

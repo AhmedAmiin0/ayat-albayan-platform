@@ -5,9 +5,8 @@ import { DB, type Db } from '@/common/db/db.module';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { gateConfirmations } from '@/common/rules/confirmations';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules';
-import { callRpc, ConflictChecker } from '@/modules/teaching/scheduling';
+import { callRpc } from '@/modules/teaching/scheduling';
 import { maybe } from '@/common/db/errors';
-import { CourseChangePlanner } from './course-change.planner';
 import type { CourseTold } from './notices/course-change.notice-plan';
 import { CourseChangeNotices } from './notices/course-change.notices';
 
@@ -71,16 +70,4 @@ export class CourseChangeWriter {
     const r = changeResult.parse(data);
     return { subscriptionId, ruleIds: r.rule_ids, endsOn: r.ends_on };
   }
-}
-
-/**
- * The shared services CourseChange talks to (one injectable, so constructors stay at ≤ 3 params).
- */
-@Injectable()
-export class CourseChangeDeps {
-  constructor(
-    readonly checker: ConflictChecker,
-    readonly planner: CourseChangePlanner,
-    readonly writer: CourseChangeWriter,
-  ) {}
 }

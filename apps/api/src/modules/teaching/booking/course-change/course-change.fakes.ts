@@ -6,7 +6,7 @@ import type { CourseLessonRepo } from './course-change.lessons';
 import { CourseChangePlanner } from './course-change.planner';
 import type { ChangeRule, CourseChangeRepo, CourseSub } from './course-change.repo';
 import { CourseChange, type ChangeActor } from './course-change.service';
-import type { CourseChangeDeps } from './course-change.writer';
+import type { CourseChangeDeps } from './course-change.deps';
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 
 export const S1 = 'c0000000-0000-4000-8000-000000000001';

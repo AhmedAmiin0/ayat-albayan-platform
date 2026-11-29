@@ -14,15 +14,3 @@ export class CourseCardController {
     return this.cards.card(params.id);
   }
 }
-
-/** Any student, as GET /sales/students/:id. */
-@ApiBearerAuth()
-@Controller()
-export class SalesCourseCardController {
-  constructor(@Inject(CourseCards) private readonly cards: CourseCards) {}
-
-  @Route(routes.salesCard)
-  card(@RouteInput() { params }: RouteInputOf<typeof routes.salesCard>) {
-    return this.cards.card(params.id);
-  }
-}

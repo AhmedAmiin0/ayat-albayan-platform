@@ -1,26 +1,12 @@
 import type { BookingRequest } from '@ab/shared';
 import { bookingKindOf, type BookingKind, type BookingResult } from '@ab/schedule';
 import { Injectable, Logger } from '@nestjs/common';
-import { PushService } from '@/common/push/push.service';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules';
-import { MessageSender } from '@/modules/messaging/whatsapp';
 import { firstOrigin } from '@/common/http/public-origin';
-import { TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import { loadEnv } from '@/config/env/env';
 import { teacherAlerts } from './teacher-alert.plan';
 import { TeacherAlertRepo, type AlertLessonRow } from './teacher-alert.repo';
 import { alertV3 } from './teacher-alert.v3';
-
-/** The shared services TeacherAlert talks to (one injectable: constructors stay at ≤ 4 params). */
-@Injectable()
-export class TeacherAlertDeps {
-  constructor(
-    readonly push: PushService,
-    readonly policy: NotificationPolicy,
-    readonly sender: MessageSender,
-    readonly links: TeacherLessonLinks,
-  ) {}
-}
+import { TeacherAlertDeps } from './teacher-alert.deps';
 
 export interface BookedEvent {
   req: BookingRequest;
