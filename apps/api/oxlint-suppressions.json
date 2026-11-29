@@ -76,9 +76,6 @@
   "src/common/configuration/integrations/integration-config.view.ts": {
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/common/db/testing/fake-db.ts": {
@@ -893,19 +890,6 @@
       "count": 2
     }
   },
-  "src/modules/people/teacher-students/teacher-students.http.test.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/modules/people/teacher-students/teacher-students.mapper.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
   "src/modules/people/teacher-students/teacher-students.module.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -1073,9 +1057,6 @@
   "src/modules/platform/google-sync/sync/google-sync.source.ts": {
     "complexity": {
       "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
     },
     "ab/forbidden-imports": {
       "count": 2
@@ -1360,9 +1341,6 @@
     }
   },
   "src/modules/reporting/reports/tests/test-app.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 5
     }
