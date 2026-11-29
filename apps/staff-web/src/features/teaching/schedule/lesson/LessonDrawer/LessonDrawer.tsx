@@ -60,13 +60,7 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
   };
   return (
     <Drawer title={studentNames(lesson) || t.lessons.details} onClose={onClose}>
-      <div
-        ref={panel}
-        role="group"
-        tabIndex={-1}
-        aria-label={LABEL[mode]}
-        className="grid gap-5 outline-none"
-      >
+      <div ref={panel} role="group" tabIndex={-1} aria-label={LABEL[mode]} className="grid gap-5 outline-none">
         {mode === 'view' && (
           <>
             <LessonDetails lesson={lesson} onEditTime={() => setMode('editTime')} />
@@ -92,22 +86,11 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
           <CancelForm lesson={lesson} onBack={() => setMode('view')} onDone={done} />
         )}
         {mode === 'reschedule' && (
-          <RescheduleForm
-            lesson={lesson}
-            near={near}
-            onBack={() => setMode('view')}
-            onDone={done}
-          />
+          <RescheduleForm lesson={lesson} near={near} onBack={() => setMode('view')} onDone={done} />
         )}
-        {mode === 'editTime' && (
-          <EditTimeForm lesson={lesson} onBack={() => setMode('view')} onDone={done} />
-        )}
+        {mode === 'editTime' && <EditTimeForm lesson={lesson} onBack={() => setMode('view')} onDone={done} />}
         {mode === 'courseChange' && lesson.course_subscription_id && (
-          <AdminCourseChange
-            subscriptionId={lesson.course_subscription_id}
-            onBack={() => setMode('view')}
-            onDone={done}
-          />
+          <AdminCourseChange subscriptionId={lesson.course_subscription_id} onBack={() => setMode('view')} onDone={done} />
         )}
       </div>
     </Drawer>
