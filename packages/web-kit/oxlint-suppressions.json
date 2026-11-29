@@ -35,6 +35,9 @@
   "src/classroom/board/Whiteboard/Whiteboard.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 1
     }
   },
   "src/classroom/board/model/draw.ts": {
