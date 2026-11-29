@@ -1,8 +1,9 @@
-import { AVATAR_MAX_BYTES, AVATAR_MIMES, baseMime } from '@ab/shared';
+import { baseMime } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { SNIFF_BYTES, sniffMime } from '@/common/storage/file-sniff';
 import { badRequest } from '@/common/http/errors';
 import { AVATAR_FILES, type AvatarFiles } from './avatar-files';
+import { metaRefusal } from './avatar-refusal';
 
 /** Where one person's photo path is stored (profiles.avatar_path or teachers.avatar_path). */
 export interface AvatarSlot {
@@ -11,8 +12,6 @@ export interface AvatarSlot {
   read(): Promise<string | null>;
   write(path: string | null): Promise<void>;
 }
-
-const isAvatarMime = (mime: string | null): boolean => AVATAR_MIMES.some((m) => m === mime);
 
 /**
  * Registers or removes a photo, the ONE path for every photo (R-ACC-05 and the admin's staff
@@ -45,16 +44,15 @@ export class AvatarWriter {
   }
 
   private async verify(path: string, file: { size: number; mime: string }): Promise<void> {
-    let code: string | null = null;
-    if (!isAvatarMime(file.mime)) code = 'avatar_type';
-    else if (file.size < 1 || file.size > AVATAR_MAX_BYTES) code = 'avatar_too_large';
-    else if (
-      sniffMime((await this.files.head(path, SNIFF_BYTES)) ?? new Uint8Array()) !== file.mime
-    )
-      code = 'avatar_type';
+    const code = metaRefusal(file) ?? (await this.sniffRefusal(path, file.mime));
     if (code === null) return;
     await this.discard(path);
     throw badRequest(code);
+  }
+
+  private async sniffRefusal(path: string, mime: string): Promise<string | null> {
+    const head = (await this.files.head(path, SNIFF_BYTES)) ?? new Uint8Array();
+    return sniffMime(head) === mime ? null : 'avatar_type';
   }
 
   /** Best effort: an orphaned object in the person's own folder is harmless. */
