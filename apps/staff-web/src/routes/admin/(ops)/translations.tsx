@@ -1,7 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { TranslationsPage } from '@/features/platform/translations/TranslationsPage';
+import { TranslationsPage, translationsUrl } from '@/features/platform/translations';
 
-/** Admin only: overrides any UI text in Arabic or English. */
+/** Admin only: overrides any UI text in Arabic or English; `?q=&section=&page=`. */
 export const Route = createFileRoute('/admin/(ops)/translations')({
-  component: TranslationsPage,
+  validateSearch: translationsUrl,
+  component: AdminTranslations,
 });
+
+function AdminTranslations() {
+  const navigate = Route.useNavigate();
+  const search = Route.useSearch();
+  return (
+    <TranslationsPage
+      search={search}
+      onSearch={(next) => void navigate({ search: next, replace: true })}
+    />
+  );
+}

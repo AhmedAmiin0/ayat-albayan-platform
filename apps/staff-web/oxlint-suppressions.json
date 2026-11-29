@@ -4015,11 +4015,6 @@
       "count": 1
     }
   },
-  "src/features/platform/translations/TranslationsPage.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/platform/translations/ValuesLink.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -6089,11 +6084,6 @@
   "src/routes/admin/(ops)/schedule.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/routes/admin/(ops)/translations.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/routes/admin/(people)/inbox.tsx": {
