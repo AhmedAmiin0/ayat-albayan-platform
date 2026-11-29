@@ -1,4 +1,4 @@
-import type { BroughtByInput } from '@ab/shared';
+import type { BroughtByInput } from '@ab/money';
 import { broughtAtOf } from '@/features/people/assistants/students/brought-at';
 import type { BulkChoice, ChoiceKind } from './BulkDialog.types';
 
