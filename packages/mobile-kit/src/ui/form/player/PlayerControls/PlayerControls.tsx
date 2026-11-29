@@ -1,4 +1,3 @@
-import { PLAYER_SPEEDS, speedLabel, type PlayerSpeed } from '@ab/client-core';
 import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { type, useTheme } from '../../../../theme';
@@ -6,16 +5,10 @@ import { FilterPills } from '../../FilterPills';
 import { AppText } from '../../../primitives/AppText';
 import { IconButton } from '../../../primitives/IconButton';
 import { PlayerIcon } from '../PlayerIcon';
-import type { AudioPlayerControls } from '../use-audio-player';
+import type { PlayerControlsProps } from './PlayerControls.types';
+import { SPEEDS, SPEED_OF } from './player-controls.helpers';
 
-type SpeedKey = `${PlayerSpeed}`;
-const SPEEDS = PLAYER_SPEEDS.map((s) => ({ value: `${s}` as const, label: speedLabel(s) }));
-const SPEED_OF = Object.fromEntries(PLAYER_SPEEDS.map((s) => [`${s}`, s])) as Record<
-  SpeedKey,
-  PlayerSpeed
->;
-
-export function PlayerControls({ player }: { player: AudioPlayerControls }) {
+export function PlayerControls({ player }: PlayerControlsProps) {
   const { color } = useTheme();
   const playing = player.state.status === 'playing';
   const ten = { fontSize: type.size['2xs'], color: color.ink3 };
