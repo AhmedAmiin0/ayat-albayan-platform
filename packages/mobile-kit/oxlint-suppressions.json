@@ -8,9 +8,6 @@
     }
   },
   "src/account/password-checks.ts": {
-    "ab/no-if-chains": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     }
@@ -91,11 +88,6 @@
       "count": 1
     }
   },
-  "src/ui/layout/ListRow/ListRow.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/ui/layout/Screen/Screen.tsx": {
     "complexity": {
       "count": 1
@@ -106,11 +98,6 @@
   },
   "src/ui/layout/Screen/tests/inset.test.tsx": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/ScreenHeader/ScreenHeader.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -126,11 +113,6 @@
   },
   "src/ui/primitives/Avatar.tsx": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/IconButton.tsx": {
-    "no-nested-ternary": {
       "count": 1
     }
   },

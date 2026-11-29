@@ -25,9 +25,6 @@
     },
     "typescript/no-unnecessary-condition": {
       "count": 1
-    },
-    "typescript/only-throw-error": {
-      "count": 2
     }
   },
   "src/auth/reset/ResetFlow/ResetFlow.tsx": {
@@ -38,15 +35,9 @@
   "src/classroom/board/Whiteboard/Whiteboard.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
     }
   },
   "src/classroom/board/model/draw.ts": {
-    "ab/max-params": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     }
@@ -173,11 +164,6 @@
       "count": 1
     }
   },
-  "src/components/ui/layout/pager.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/ui/layout/running-head.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -189,42 +175,12 @@
     }
   },
   "src/components/ui/layout/tabs/tabs.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "jsx-a11y/interactive-supports-focus": {
-      "count": 1
-    },
-    "max-lines-per-function": {
       "count": 1
     }
   },
   "src/components/ui/layout/use-narrow.ts": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/components/ui/overlay/Drawer.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "jsx-a11y/click-events-have-key-events": {
-      "count": 1
-    },
-    "jsx-a11y/no-static-element-interactions": {
-      "count": 1
-    }
-  },
-  "src/components/ui/overlay/dialog.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/components/ui/overlay/more-menu/more-menu.tsx": {
-    "jsx-a11y/click-events-have-key-events": {
-      "count": 1
-    },
-    "jsx-a11y/no-static-element-interactions": {
       "count": 1
     }
   },
@@ -255,15 +211,9 @@
   },
   "src/push/web-push-support.ts": {
     "ab/no-shape-checks": {
-      "count": 3
-    },
-    "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 2
     },
-    "typescript/no-unsafe-assignment": {
+    "complexity": {
       "count": 1
     }
   },

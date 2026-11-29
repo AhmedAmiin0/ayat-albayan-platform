@@ -14,16 +14,6 @@
       "count": 1
     }
   },
-  "support/finance/money-extra.ts": {
-    "no-restricted-properties": {
-      "count": 1
-    }
-  },
-  "support/finance/money.ts": {
-    "no-restricted-properties": {
-      "count": 1
-    }
-  },
   "support/messaging/inbox.ts": {
     "ab/no-unchecked-json": {
       "count": 1
@@ -66,11 +56,6 @@
   },
   "tests/people/assistants-admin.spec.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "tests/people/teacher-isolation.spec.ts": {
-    "max-depth": {
       "count": 1
     }
   },
@@ -131,11 +116,6 @@
   },
   "tests/teaching/edit-session-time.held.spec.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "tests/teaching/edit-session-time.helpers.ts": {
-    "no-restricted-properties": {
       "count": 1
     }
   },
