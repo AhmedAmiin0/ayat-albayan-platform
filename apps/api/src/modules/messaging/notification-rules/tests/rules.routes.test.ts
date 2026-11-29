@@ -4,10 +4,7 @@ import { DECORATORS } from '@nestjs/swagger/dist/constants';
 import { describe, expect, it } from 'vitest';
 import { PERMISSION } from '@/common/auth/decorators';
 import { routeOf } from '@/common/http/route';
-import {
-  RulesAliasController,
-  RulesController,
-} from '@/modules/messaging/notification-rules/rules.controller';
+import { RulesAliasController, RulesController } from '@/modules/messaging/notification-rules/http';
 
 const { overview, update } = RulesController.prototype;
 const alias = RulesAliasController.prototype.update;

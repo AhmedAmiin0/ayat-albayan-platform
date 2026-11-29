@@ -677,11 +677,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/notification-rules/rules.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 2
-    }
-  },
   "src/modules/messaging/notification-rules/rules.repo.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -707,11 +702,6 @@
   },
   "src/modules/messaging/reminders/reminders.job.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/whatsapp/relay/relay.controller.ts": {
-    "ab/zod-inputs": {
       "count": 1
     }
   },

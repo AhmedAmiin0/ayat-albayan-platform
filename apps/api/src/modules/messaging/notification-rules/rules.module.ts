@@ -7,7 +7,7 @@ import { NotificationRulesSettings } from './notification-rules.settings';
 import { NotificationPolicy } from './policy/policy';
 import { RulesSourceSettings } from './rules-source.settings';
 import { RulesSettingsBridge } from './sync/rules.bridge';
-import { RulesAliasController, RulesController } from './rules.controller';
+import { RulesAliasController, RulesController } from './http';
 import { RulesFacts } from './policy/rules.facts';
 import { RulesJournal } from './store/rules.journal';
 import { RulesParity } from './sync/rules.parity';

@@ -1,16 +1,11 @@
-import { NOTIFICATION_KEYS, notificationEntry, rulePatchSchema, type NotificationKey } from '@ab/shared';
+import { NOTIFICATION_KEYS, notificationEntry, type NotificationKey } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
-import type { AuthUser } from '@/common/auth/verify-token';
 import { ruleError, unknownRule } from '@/modules/messaging/notification-rules/rules.errors';
 import { RulesJournal } from './rules.journal';
 import { planPatch, type PatchPlan } from '@/modules/messaging/notification-rules/rules.patch';
+import { parseRuleBody } from '@/modules/messaging/notification-rules/rules-inputs.schemas';
 import { RulesPersist } from './rules.persist';
-
-interface RuleWrite {
-  key: string;
-  body: unknown;
-  actor: AuthUser;
-}
+import type { ParsedRuleWrite, RuleWrite } from './rules.writer.types';
 
 const isKey = (key: string): key is NotificationKey =>
   (NOTIFICATION_KEYS as readonly string[]).includes(key);
@@ -27,9 +22,15 @@ export class RulesWriter {
     private readonly journal: RulesJournal,
   ) {}
 
-  async apply(input: RuleWrite): Promise<NotificationKey> {
+  apply(input: RuleWrite): Promise<NotificationKey> {
+    const { key, body, actor } = input;
+    return this.applyParsed({ key, parsed: parseRuleBody(body), actor });
+  }
+
+  /** The body is parsed before the key is known; an unknown key still answers 404 first. */
+  async applyParsed(input: ParsedRuleWrite): Promise<NotificationKey> {
     if (!isKey(input.key)) throw unknownRule();
-    const parsed = rulePatchSchema.safeParse(input.body ?? {});
+    const { parsed } = input;
     if (!parsed.success)
       throw ruleError('invalid', parsed.error.issues[0]?.path.join('.') || 'body');
     const plan = planPatch({
@@ -45,7 +46,8 @@ export class RulesWriter {
 
   private async checkNumber(plan: PatchPlan): Promise<void> {
     const id = plan.row.number_id;
-    if (id !== null && id !== plan.before.number_id && !(await this.persist.numberExists(id))) throw ruleError('unknown_number');
+    if (id !== null && id !== plan.before.number_id && !(await this.persist.numberExists(id)))
+      throw ruleError('unknown_number');
   }
 }
 
