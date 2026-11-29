@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { translationsUrl } from '@/features/platform/translations';
 import {
   apiSearchOf,
   withPage,
@@ -29,6 +30,12 @@ describe('translations URL view (UX-R2-16)', () => {
       page: undefined,
     });
     expect(withSection({ section: 'nav' }, '')).toEqual({ section: undefined, page: undefined });
+  });
+
+  it('typing past the URL limit keeps the first 80 characters, so the box never empties', () => {
+    const typed = withText({}, 'x'.repeat(81));
+    expect(typed.q).toBe('x'.repeat(80));
+    expect(translationsUrl.parse(typed).q).toBe('x'.repeat(80));
   });
 
   it('page 1 has no ?page=; later pages keep it', () => {
