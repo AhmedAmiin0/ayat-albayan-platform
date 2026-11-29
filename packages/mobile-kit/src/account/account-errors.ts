@@ -55,8 +55,15 @@ interface ErrorBody {
   issues?: unknown;
 }
 
+const dottedHead = (path: unknown): unknown =>
+  typeof path === 'string' ? path.split('.')[0] : undefined;
+
+function pathHead(path: unknown): unknown {
+  return Array.isArray(path) ? path[0] : dottedHead(path);
+}
+
 function issueField(path: unknown): AccountField {
-  const first = Array.isArray(path) ? path[0] : typeof path === 'string' ? path.split('.')[0] : undefined;
+  const first = pathHead(path);
   return typeof first === 'string' && FIELDS.includes(first) ? (first as AccountField) : 'form';
 }
 

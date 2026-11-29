@@ -4,7 +4,8 @@ import type { RoomTile } from './room-types';
  * Shared screens first (viewing only), then the others, then oneself last: the others matter most.
  */
 export function orderTiles(tiles: readonly RoomTile[]): RoomTile[] {
-  const rank = (t: RoomTile) => (t.screen ? 0 : t.local ? 2 : 1);
+  const cameraRank = (t: RoomTile) => (t.local ? 2 : 1);
+  const rank = (t: RoomTile) => (t.screen ? 0 : cameraRank(t));
   return [...tiles].sort((a, b) => rank(a) - rank(b));
 }
 
