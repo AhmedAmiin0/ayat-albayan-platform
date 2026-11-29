@@ -4,9 +4,13 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { t } from '@ab/web-kit';
 import { MyWeek } from '@/features/teaching/teacher/lessons/MyWeek/MyWeek';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
@@ -16,7 +20,10 @@ const SUNDAY = answered(lesson({ id: 'a', starts_at: '2026-10-04T14:00:00.000Z' 
 const failLessons = (path: string) =>
   path.startsWith('/teachers/me/lessons') ? Promise.reject(new Error('down')) : Promise.resolve([]);
 const lessonCalls = () =>
-  apiFetch.mock.calls.filter(([p]) => String(p).startsWith('/teachers/me/lessons')).length;
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([p]) => String(p).startsWith('/teachers/me/lessons')).length;
 
 // docs/48: the schedule re-reads her lessons every 30 s, and a failed poll never blanks the grid.
 describe('«جدولي» poll', () => {
@@ -26,17 +33,17 @@ describe('«جدولي» poll', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
-    apiFetch.mockReset();
+    mockApi.reset('read');
   });
 
   it('polls every 30 s and keeps the grid when a poll fails', async () => {
-    apiFetch.mockImplementation((path: string) =>
+    mockApi.onRead(({ path }) =>
       Promise.resolve(path.startsWith('/teachers/me/lessons') ? [SUNDAY] : []),
     );
     renderWithClient(<MyWeek />);
     await screen.findByRole('table', { name: t.schedule.grid });
     expect(lessonCalls()).toBe(1);
-    apiFetch.mockImplementation(failLessons);
+    mockApi.onRead(byPath(failLessons));
     await act(async () => {
       vi.advanceTimersByTime(30_000);
     });
@@ -46,7 +53,7 @@ describe('«جدولي» poll', () => {
   });
 
   it('an error with nothing cached offers a retry', async () => {
-    apiFetch.mockImplementation(failLessons);
+    mockApi.onRead(byPath(failLessons));
     renderWithClient(<MyWeek />);
     expect(await screen.findByRole('button', { name: t.teacherStudents.retry })).toBeTruthy();
   });

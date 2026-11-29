@@ -3,10 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t, renderWithClient } from '@ab/web-kit';
 import { linkRow } from '@/features/platform/short-links/shared/short-links.fixtures';
 import { ShortLinksPage } from './ShortLinksPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const granted = vi.hoisted(() => ({ keys: [] as string[] }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ can: (k: string) => granted.keys.includes(k), loaded: true }),
 }));
@@ -19,12 +23,16 @@ const L = t.shortLinks.list;
 const ROWS = [
   linkRow(),
   linkRow({
-    code: 'R4tX8bWe', title: 'نموذج التسجيل', audience: 'anyone', maxUsers: null, visitors: 23,
+    code: 'R4tX8bWe',
+    title: 'نموذج التسجيل',
+    audience: 'anyone',
+    maxUsers: null,
+    visitors: 23,
   }),
 ];
 
 function serve(rows = ROWS) {
-  apiFetch.mockResolvedValue({ rows, total: rows.length });
+  mockApi.onRead(() => ({ rows, total: rows.length }));
 }
 
 function open(keys: string[], search = {}) {
@@ -34,7 +42,10 @@ function open(keys: string[], search = {}) {
   return onSearch;
 }
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  mockApi.clear();
+});
 
 describe('ShortLinksPage', () => {
   it('lists the links: title to the detail, short path, users, usage and state', async () => {
@@ -68,7 +79,10 @@ describe('ShortLinksPage', () => {
     const chips = screen.getByRole('group', { name: L.status });
     fireEvent.click(await within(chips).findByRole('button', { name: /فعّال/ }));
     expect(onSearch).toHaveBeenCalledWith({ status: 'active', page: 1 });
-    const paths = apiFetch.mock.calls.map(([p]) => String(p));
+    const paths = mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .map(([p]) => String(p));
     const statuses = paths.filter((p) => p.includes('status='));
     expect(statuses.length).toBe(3);
   });
@@ -88,7 +102,7 @@ describe('ShortLinksPage', () => {
   });
 
   it('a failed read says so and offers a retry', async () => {
-    apiFetch.mockRejectedValue(new Error('down'));
+    mockApi.onRead(() => Promise.reject(new Error('down')));
     open(['short_links.manage']);
     expect(await screen.findByText(L.loadError)).toBeTruthy();
     expect(screen.getByRole('button', { name: L.retry })).toBeTruthy();

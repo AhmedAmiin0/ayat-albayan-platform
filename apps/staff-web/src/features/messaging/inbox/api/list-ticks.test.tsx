@@ -7,13 +7,17 @@ import { detail, message, PHONE, thread } from '@/features/messaging/inbox/testi
 import { threadsQuery } from './api';
 import { threadQuery } from './thread-query';
 import { useThreads, useTicksInLists } from './list-ticks';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const M2 = 'd0000000-0000-4000-8000-000000000012';
 
 // docs/43 §2 (the owner's «pending in the list»), web: a list row follows its chat's tick.
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const LIST = threadsQuery({ page: 1 }).queryKey;
 const page = (last_status: MessageStatus) => ({
@@ -36,7 +40,7 @@ function setup() {
 }
 const listed = (client: QueryClient) => client.getQueryData(LIST)?.items[0]?.last_status;
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 const CHAT = threadQuery(PHONE).queryKey;
 const never = () => new Promise(() => undefined);
@@ -46,7 +50,7 @@ describe('useThreads: the inbox list never shows a tick behind a newer chat read
     const { client, wrapper } = setup();
     client.setQueryData(LIST, page('queued'), { updatedAt: 1000 });
     client.setQueryData(CHAT, chat('delivered'));
-    apiFetch.mockImplementation(never);
+    mockApi.onRead(byPath(never));
     const { result } = renderHook(() => useThreads({ page: 1 }), { wrapper });
     await waitFor(() => expect(result.current.data?.items[0]?.last_status).toBe('delivered'));
   });
@@ -55,7 +59,7 @@ describe('useThreads: the inbox list never shows a tick behind a newer chat read
     const { client, wrapper } = setup();
     client.setQueryData(CHAT, chat('delivered'), { updatedAt: 500 });
     client.setQueryData(LIST, page('queued'), { updatedAt: 1000 });
-    apiFetch.mockImplementation(never);
+    mockApi.onRead(byPath(never));
     const { result } = renderHook(() => useThreads({ page: 1 }), { wrapper });
     await waitFor(() => expect(result.current.data?.items).toHaveLength(1));
     expect(result.current.data?.items[0]?.last_status).toBe('queued');
@@ -64,7 +68,7 @@ describe('useThreads: the inbox list never shows a tick behind a newer chat read
   it('a list answer further along, or failed, wins', async () => {
     const { client, wrapper } = setup();
     client.setQueryData(CHAT, chat('sent'));
-    apiFetch.mockResolvedValue(page('failed'));
+    mockApi.onRead(() => page('failed'));
     const { result } = renderHook(() => useThreads({ page: 1 }), { wrapper });
     await waitFor(() => expect(result.current.data?.items[0]?.last_status).toBe('failed'));
   });

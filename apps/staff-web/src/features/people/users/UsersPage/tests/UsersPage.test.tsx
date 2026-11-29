@@ -3,18 +3,30 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { UsersPage } from '@/features/people/users/UsersPage/UsersPage';
 import { fakeApi, granted, renderWithClient } from '@/features/people/users/users-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [...granted], can: (p: string) => granted.has(p) }) }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [...granted], can: (p: string) => granted.has(p) }),
+}));
 
-const lastListPath = () => apiFetch.mock.calls.map((c) => String(c[0])).filter((p) => p.startsWith('/users?')).at(-1) ?? '';
+const lastListPath = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map((c) => String(c[0]))
+    .filter((p) => p.startsWith('/users?'))
+    .at(-1) ?? '';
 
 describe('UsersPage «المستخدمون»', () => {
   beforeEach(() => {
-    apiFetch.mockReset().mockImplementation(fakeApi());
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.onRead(byPath(fakeApi()));
+    mockApi.reset('write');
     granted.clear();
     granted.add('users.read');
     granted.add('users.write');
@@ -36,9 +48,13 @@ describe('UsersPage «المستخدمون»', () => {
     await screen.findByRole('button', { name: 'سارة أحمد' });
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t.table.filter) }));
     const panel = await screen.findByRole('dialog');
-    fireEvent.change(within(panel).getByLabelText(t.users.filters.role), { target: { value: 'student' } });
+    fireEvent.change(within(panel).getByLabelText(t.users.filters.role), {
+      target: { value: 'student' },
+    });
     await waitFor(() => expect(lastListPath()).toContain('role=student'));
-    fireEvent.change(within(panel).getByLabelText(t.users.filters.status), { target: { value: 'disabled' } });
+    fireEvent.change(within(panel).getByLabelText(t.users.filters.status), {
+      target: { value: 'disabled' },
+    });
     await waitFor(() => expect(lastListPath()).toContain('status=disabled'));
     expect(lastListPath()).toContain('page=1');
   });
@@ -46,7 +62,9 @@ describe('UsersPage «المستخدمون»', () => {
   it('searches by text after a short pause', async () => {
     renderWithClient(<UsersPage />);
     await screen.findByRole('button', { name: 'سارة أحمد' });
-    fireEvent.change(screen.getByRole('textbox', { name: t.common.search }), { target: { value: 'sara' } });
+    fireEvent.change(screen.getByRole('textbox', { name: t.common.search }), {
+      target: { value: 'sara' },
+    });
     await waitFor(() => expect(lastListPath()).toContain('q=sara'));
   });
 
