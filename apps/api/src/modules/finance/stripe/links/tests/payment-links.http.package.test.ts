@@ -8,7 +8,6 @@ import {
 import { resetMocks, SALES_A, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
 import { stripeApp } from '@/modules/finance/stripe/testing/stripe-app.fakes';
 import {
-  linkRow,
   REQ,
   stripeDefaults,
   type StripeMocks,

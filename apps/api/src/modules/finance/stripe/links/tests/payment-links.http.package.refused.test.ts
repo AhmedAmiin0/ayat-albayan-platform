@@ -5,7 +5,7 @@ import {
   SUB_ID,
   subRow,
 } from '@/modules/finance/subscriptions/money/tests/money.fakes';
-import { resetMocks, SALES_A, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
+import { resetMocks, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
 import { stripeApp } from '@/modules/finance/stripe/testing/stripe-app.fakes';
 import {
   linkRow,
