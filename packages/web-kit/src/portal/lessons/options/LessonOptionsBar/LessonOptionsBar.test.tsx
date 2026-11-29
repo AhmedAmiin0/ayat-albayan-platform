@@ -81,6 +81,7 @@ describe('«خيارات الحلقة» on the web portal (owner 2026-11-17)', (
     show();
     fireEvent.click(screen.getByRole('button', { name: A.confirm }));
     expect(screen.getByRole('status').textContent).toBe(A.confirmedNotice);
+    await vi.waitFor(() => expect(mockApi.writes()).toHaveLength(1));
     refuse(new ApiError(409, { code: 'lesson_started' }));
     expect(await screen.findByText(A.errors.lesson_started)).toBeTruthy();
     expect(screen.queryByText(A.confirmedNotice)).toBeNull();
