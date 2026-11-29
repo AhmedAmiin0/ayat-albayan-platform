@@ -7,7 +7,7 @@ import {
 } from '@/modules/platform/google-sync/http/backoff';
 import { GoogleConnection } from '@/modules/platform/google-sync/oauth/google-connection';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
-import type { ItemResult, SyncItem } from './google-items.queries';
+import type { ItemResult, SyncItem } from './google-items.types';
 import { GoogleWriters } from './google-writers';
 import type { WriteCtx } from './write-context';
 

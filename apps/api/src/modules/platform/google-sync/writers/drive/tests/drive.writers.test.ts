@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StorageService } from '@/common/storage/storage.service';
 import { DriveFiles } from '@/modules/platform/google-sync/writers/drive/drive-files';
-import type { ItemResult } from '@/modules/platform/google-sync/sync/google-items.queries';
+import type { ItemResult } from '@/modules/platform/google-sync/sync/google-items.types';
 import { SUMMARY_HEADER } from '@/modules/platform/google-sync/google-format';
 import type { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
 import { FakeGoogle } from '@/modules/platform/google-sync/http/google-client.fake';
@@ -19,17 +19,24 @@ function setup(files: StudentFiles | null) {
   const google = new FakeGoogle();
   google.sheets.set(SUMMARY, [[...SUMMARY_HEADER]]);
   let mapped = files;
+  const merge = (patch: Partial<StudentFiles>) => {
+    mapped = { ...(mapped as StudentFiles), ...patch };
+  };
   const map = {
     files: vi.fn(async () => mapped),
-    recordCreated: vi.fn(async ({ patch }: { patch: Partial<StudentFiles> }) => void (mapped = { ...(mapped as StudentFiles), ...patch })),
-    recordSheet: vi.fn(async ({ sheetId }: { sheetId: string }) => void (mapped = { ...(mapped as StudentFiles), attendance_sheet_id: sheetId })),
+    recordCreated: vi.fn(async ({ patch }: { patch: Partial<StudentFiles> }) => merge(patch)),
+    recordSheet: vi.fn(async (o: { sheetId: string }) => merge({ attendance_sheet_id: o.sheetId })),
   };
   const data = fakeData();
-  const drive = new DriveFiles(map as unknown as GoogleMapQueries, data.account as unknown as GoogleAccountQueries);
+  const drive = new DriveFiles(
+    map as unknown as GoogleMapQueries,
+    data.account as unknown as GoogleAccountQueries,
+  );
   const source = { report: vi.fn().mockResolvedValue(reportSource()) };
   const storage = { download: vi.fn().mockResolvedValue(new Uint8Array([37, 80, 68, 70])) };
-  const pdf = new ReportPdfWriter(source as unknown as GoogleSyncSource, drive, storage as unknown as StorageService);
-  const rows = new SheetRowsWriter(source as unknown as GoogleSyncSource, drive, data as unknown as GoogleData);
+  const src = source as unknown as GoogleSyncSource;
+  const pdf = new ReportPdfWriter(src, drive, storage as unknown as StorageService);
+  const rows = new SheetRowsWriter(src, drive, data as unknown as GoogleData);
   return { google, pdf, rows, data, source, map, ctx: { live: true as const, google } };
 }
 const NEW = { folder_id: null, attendance_sheet_id: null, summary_row_hint: null };

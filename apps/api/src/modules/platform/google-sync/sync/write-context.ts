@@ -1,6 +1,6 @@
 import type { GooglePlannedRequest } from '@ab/catalog';
 import type { GoogleClient } from '@/modules/platform/google-sync/google-client.port';
-import type { ItemResult, SyncItem } from './google-items.queries';
+import type { ItemResult, SyncItem } from './google-items.types';
 
 /** One pass's mode: dry_run plans with NO Google call at all; live has a client. */
 export type WriteCtx = { live: false } | { live: true; google: GoogleClient };

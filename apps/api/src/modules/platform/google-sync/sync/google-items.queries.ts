@@ -1,54 +1,55 @@
 import type { Database } from '@ab/db';
-import { GOOGLE_SYNC_KINDS, GOOGLE_SYNC_STATES, type GooglePlannedRequest, type GoogleSkipReason, type GoogleSyncKind, type GoogleSyncState } from '@ab/shared';
+import {
+  GOOGLE_SYNC_KINDS,
+  GOOGLE_SYNC_STATES,
+  type GoogleSkipReason,
+  type GoogleSyncKind,
+  type GoogleSyncState,
+} from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
+import type { ItemCounts, ItemResult, SiblingItem, SkippedResult, SyncItem } from './google-items.types';
 
 type ItemUpdate = Database['public']['Tables']['google_sync_items']['Update'];
 
-/** A claimed outbox row (google_sync_items). */
-export interface SyncItem {
-  id: string;
-  kind: GoogleSyncKind;
-  subject_id: string;
-  lesson_id: string | null;
-  report_id: string | null;
-  student_id: string | null;
-  google_id: string | null;
-  google_parent_id: string | null;
-  content_hash: string | null;
-  state: GoogleSyncState;
-  attempts: number;
-  claim_token: string | null;
-}
+const COUNTED_SKIPS = ['teacher_unmapped', 'student_unmapped', 'drive_unconfirmed'] as const;
+const CLAIM_DONE = { claimed_at: null, claim_token: null } as const;
+const nowIso = () => new Date().toISOString();
 
-/** How one item ends this pass. `retry` keeps it pending until `at`. */
-export type ItemResult =
-  | { state: 'synced'; googleId: string | null; parentId: string | null; hash: string | null }
-  | { state: 'gone'; error: string }
-  | { state: 'skipped'; reason: GoogleSkipReason; planned?: GooglePlannedRequest | null; googleId?: string | null; parentId?: string | null }
-  | { state: 'failed'; error: string; attempts: number }
-  | { state: 'retry'; error: string; attempts: number; at: Date };
+function skippedPatch(r: SkippedResult): ItemUpdate {
+  return {
+    ...CLAIM_DONE,
+    state: 'skipped',
+    skip_reason: r.reason,
+    planned: r.planned ?? null,
+    last_error: null,
+    ...(r.googleId === undefined ? {} : { google_id: r.googleId }),
+    ...(r.parentId === undefined ? {} : { google_parent_id: r.parentId }),
+  };
+}
 
 function patchOf(r: ItemResult): ItemUpdate {
-  const done = { claimed_at: null, claim_token: null } as const;
   switch (r.state) {
     case 'synced':
-      return { ...done, state: 'synced', google_id: r.googleId, google_parent_id: r.parentId, content_hash: r.hash, last_error: null, skip_reason: null, planned: null, attempts: 0, synced_at: new Date().toISOString() };
-    case 'gone':
-      return { ...done, state: 'gone', last_error: r.error, skip_reason: null };
-    case 'skipped':
       return {
-        ...done, state: 'skipped', skip_reason: r.reason, planned: r.planned ?? null, last_error: null,
-        ...(r.googleId !== undefined ? { google_id: r.googleId } : {}), ...(r.parentId !== undefined ? { google_parent_id: r.parentId } : {}),
+        ...CLAIM_DONE, state: 'synced', last_error: null, skip_reason: null, planned: null, attempts: 0,
+        google_id: r.googleId, google_parent_id: r.parentId, content_hash: r.hash,
+        synced_at: nowIso(),
       };
+    case 'gone':
+      return { ...CLAIM_DONE, state: 'gone', last_error: r.error, skip_reason: null };
+    case 'skipped':
+      return skippedPatch(r);
     case 'failed':
-      return { ...done, state: 'failed', last_error: r.error, attempts: r.attempts };
+      return { ...CLAIM_DONE, state: 'failed', last_error: r.error, attempts: r.attempts };
     case 'retry':
-      return { ...done, state: 'pending', last_error: r.error, attempts: r.attempts, next_attempt_at: r.at.toISOString() };
+      return {
+        ...CLAIM_DONE, state: 'pending', last_error: r.error, attempts: r.attempts,
+        next_attempt_at: r.at.toISOString(),
+      };
   }
 }
-
 
 /** The outbox: claim with a token, finish only that claim (a re-queue meanwhile wins), retry. */
 @Injectable()
@@ -60,7 +61,8 @@ export class GoogleItemsQueries {
     const { data, error } = await this.db.rpc('google_sync_claim', { p_limit: limit, p_stale_before: stale });
     if (error) throw pgError(error);
     // UPDATE … RETURNING keeps no order: a report's PDF must run before its rows in the same pass.
-    return [...(data as SyncItem[])].sort((a, b) => GOOGLE_SYNC_KINDS.indexOf(a.kind) - GOOGLE_SYNC_KINDS.indexOf(b.kind));
+    const rank = (item: SyncItem) => GOOGLE_SYNC_KINDS.indexOf(item.kind);
+    return [...(data as SyncItem[])].sort((a, b) => rank(a) - rank(b));
   }
 
   /**
@@ -71,13 +73,15 @@ export class GoogleItemsQueries {
     if (!item.claim_token) return false;
     const { data, error } = await this.db.from('google_sync_items').update(patchOf(result)).eq('id', item.id).eq('claim_token', item.claim_token).select('dirty');
     if (error) throw pgError(error);
-    if (data[0]?.dirty) {
-      const again = await this.db.from('google_sync_items')
-        .update({ state: 'pending', dirty: false, content_hash: null, attempts: 0, next_attempt_at: new Date().toISOString(), skip_reason: null, planned: null, ...(result.state === 'gone' ? { google_id: null } : {}) })
-        .eq('id', item.id).is('claim_token', null);
-      if (again.error) throw pgError(again.error);
-    }
+    if (data[0]?.dirty) await this.requeueDirty(item.id, result.state === 'gone');
     return data.length === 1;
+  }
+
+  private async requeueDirty(id: string, gone: boolean): Promise<void> {
+    const { error } = await this.db.from('google_sync_items')
+      .update({ state: 'pending', dirty: false, content_hash: null, attempts: 0, next_attempt_at: new Date().toISOString(), skip_reason: null, planned: null, ...(gone ? { google_id: null } : {}) })
+      .eq('id', id).is('claim_token', null);
+    if (error) throw pgError(error);
   }
 
   /** A report's PDF reached Drive: its waiting or failed attendance and summary rows go again. */
@@ -101,7 +105,7 @@ export class GoogleItemsQueries {
   }
 
   /** The google ids of another item (a report's PDF for its attendance row). */
-  async sibling(input: { kind: GoogleSyncKind; subjectId: string }): Promise<(Pick<SyncItem, 'state' | 'google_id' | 'google_parent_id'> & { skip_reason: string | null }) | null> {
+  async sibling(input: { kind: GoogleSyncKind; subjectId: string }): Promise<SiblingItem | null> {
     const { data, error } = await this.db.from('google_sync_items').select('state, google_id, google_parent_id, skip_reason').eq('kind', input.kind).eq('subject_id', input.subjectId).maybeSingle();
     if (error) throw pgError(error);
     return data;
@@ -127,19 +131,19 @@ export class GoogleItemsQueries {
     return data.length === 1;
   }
 
-  async counts(): Promise<{ counts: Record<GoogleSyncState, number>; skips: Partial<Record<GoogleSkipReason, number>> }> {
-    const counts = Object.fromEntries(GOOGLE_SYNC_STATES.map((s) => [s, 0])) as Record<GoogleSyncState, number>;
-    const skips: Partial<Record<GoogleSkipReason, number>> = {};
-    for (const state of GOOGLE_SYNC_STATES) {
-      const { count, error } = await this.db.from('google_sync_items').select('id', { count: 'exact', head: true }).eq('state', state);
-      if (error) throw pgError(error);
-      counts[state] = count ?? 0;
-    }
-    for (const reason of ['teacher_unmapped', 'student_unmapped', 'drive_unconfirmed'] as const) {
-      const { count, error } = await this.db.from('google_sync_items').select('id', { count: 'exact', head: true }).eq('state', 'skipped').eq('skip_reason', reason);
-      if (error) throw pgError(error);
-      skips[reason] = count ?? 0;
-    }
+  async counts(): Promise<ItemCounts> {
+    const zero = GOOGLE_SYNC_STATES.map((state) => [state, 0] as const);
+    const counts = Object.fromEntries(zero) as ItemCounts['counts'];
+    const skips: ItemCounts['skips'] = {};
+    for (const state of GOOGLE_SYNC_STATES) counts[state] = await this.count(state);
+    for (const reason of COUNTED_SKIPS) skips[reason] = await this.count('skipped', reason);
     return { counts, skips };
+  }
+
+  private async count(state: GoogleSyncState, reason?: GoogleSkipReason): Promise<number> {
+    const rows = this.db.from('google_sync_items').select('id', { count: 'exact', head: true }).eq('state', state);
+    const { count, error } = await (reason === undefined ? rows : rows.eq('skip_reason', reason));
+    if (error) throw pgError(error);
+    return count ?? 0;
   }
 }
