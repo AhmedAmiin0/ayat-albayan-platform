@@ -28,6 +28,7 @@ const row = () => within(screen.getByRole('button', { name: new RegExp(NAME) }))
 
 beforeEach(() => {
   mockApi.reset('read');
+  mockApi.answer('GET', '/chat-lists', []);
   mockApi.onRead(async ({ path: p }) =>
     p.startsWith('/threads?')
       ? { items: [OPEN], total: 1, page: 1, pageSize: 25 }

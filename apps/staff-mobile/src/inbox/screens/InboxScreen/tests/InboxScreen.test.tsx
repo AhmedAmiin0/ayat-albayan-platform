@@ -15,6 +15,8 @@ jest.mock('expo-router', () => ({ router: { push: (mockHref: string) => mockPush
 
 beforeEach(() => {
   mockApi.reset('read');
+  mockApi.answer('GET', '/chat-lists', []);
+  mockApi.answer('GET', '/sales/people', []);
   mockPush.mockReset();
 });
 

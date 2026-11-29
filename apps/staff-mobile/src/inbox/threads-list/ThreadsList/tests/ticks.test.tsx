@@ -35,6 +35,7 @@ const hidden = { includeHiddenElements: true };
 
 beforeEach(() => {
   mockApi.reset('read');
+  mockApi.answer('GET', '/chat-lists', []);
   jest.mocked(router.push).mockReset();
 });
 

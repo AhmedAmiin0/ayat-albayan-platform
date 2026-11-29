@@ -15,6 +15,7 @@ import { mockCall } from '@ab/testing/mock-call';
 // «sent» shows the store's ✓✓ for the same last message (the owner's pending tick, one source).
 
 const mockApi = mockCall();
+mockApi.answer('GET', '/chat-lists', []);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
