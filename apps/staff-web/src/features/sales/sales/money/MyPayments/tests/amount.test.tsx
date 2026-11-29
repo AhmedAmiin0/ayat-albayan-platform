@@ -4,11 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { MyPayments } from '@/features/sales/sales/money/MyPayments/MyPayments';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const granted = vi.hoisted(() => ({ keys: ['subscriptions.edit_terms'] as string[] }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({
     permissions: granted.keys,
@@ -47,13 +50,12 @@ const ROWS = [
 
 async function open(keys: string[] = ['subscriptions.edit_terms']) {
   granted.keys = keys;
-  apiFetch.mockResolvedValue(ROWS);
+  mockApi.onRead(() => ROWS);
   renderWithClient(<MyPayments />);
   await screen.findByText('سهيلة');
 }
 
-const editOf = (name: string) =>
-  screen.queryByRole('button', { name: `${T.action} ${name}` });
+const editOf = (name: string) => screen.queryByRole('button', { name: `${T.action} ${name}` });
 
 function editTo(value: string) {
   fireEvent.click(screen.getByRole('button', { name: `${T.action} سهيلة` }));
@@ -63,12 +65,16 @@ function editTo(value: string) {
 }
 
 const confirm = () =>
-  fireEvent.click(within(screen.getByRole('dialog', { name: T.confirmTitle })).getByRole('button', { name: T.confirm }));
+  fireEvent.click(
+    within(screen.getByRole('dialog', { name: T.confirmTitle })).getByRole('button', {
+      name: T.confirm,
+    }),
+  );
 
 describe('«تعديل المبلغ» in «مدفوعاتي» (subscriptions.edit_terms, owner 2026-11-02)', () => {
   afterEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('with the key: only on a bank payment, never a card one or a refund', async () => {
@@ -84,26 +90,32 @@ describe('«تعديل المبلغ» in «مدفوعاتي» (subscriptions.edi
   });
 
   it('old → new, then PATCH /sales/payments/:id/amount, and «مدفوعاتي» is read again', async () => {
-    apiSend.mockResolvedValue(EDITED);
+    mockApi.onWrite(() => EDITED);
     await open();
     editTo('1000');
     const body = T.confirmBody.replace('{old}', '1,080 ر.س').replace('{new}', '1,000 ر.س');
     expect(screen.getByText(body)).toBeTruthy();
     confirm();
-    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/sales/payments/p1/amount', { amount: 1000 }));
+    await vi.waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'PATCH',
+        path: '/sales/payments/p1/amount',
+        body: { amount: 1000 },
+      }),
+    );
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(apiFetch).toHaveBeenCalledTimes(2);
+    expect(mockApi.reads()).toHaveLength(2);
   });
 
   it('the same amount: said, no request', async () => {
     await open();
     editTo('1080');
     expect(screen.getByText(T.same)).toBeTruthy();
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 
   it('an API refusal is said in the confirm', async () => {
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'stripe_amount_locked' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'stripe_amount_locked' })));
     await open();
     editTo('900');
     confirm();

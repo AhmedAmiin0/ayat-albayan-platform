@@ -7,13 +7,12 @@ import { renderWithQuery } from '@/test/query';
 import { NOW } from '@/sales-course/change/change-test-setup';
 import { CourseActionsSection } from './CourseActionsSection';
 import { BASE, serve, SUB } from './fixtures';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const c = t.courseActions;
@@ -21,12 +20,17 @@ const PATH = `${BASE}/course-teacher/change`;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   fakeNow(NOW);
-  mockApiFetch.mockImplementation(serve());
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
+  mockApi.onRead(byPath(serve()));
+  mockApi.onWrite(async ({ method: _m, path }) =>
     path === `${PATH}/check`
       ? { conflicts: [], remaining: 5, endsOn: '2026-10-29' }
-      : { subscriptionId: SUB, ruleIds: ['9a1b2c3d-0000-4000-8000-000000000001'], endsOn: '2026-10-29' },
+      : {
+          subscriptionId: SUB,
+          ruleIds: ['9a1b2c3d-0000-4000-8000-000000000001'],
+          endsOn: '2026-10-29',
+        },
   );
 });
 afterEach(() => jest.useRealTimers());
@@ -44,24 +48,26 @@ test('the current teacher is named, never offered; same days go straight to the 
   await fireEvent.press(screen.getByRole('button', { name: c.teacher.keepDays }));
   const teacherId = noAvailability.id;
   const check = expect.objectContaining({ subscriptionId: SUB, teacherId, byday: [0, 4] });
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', `${PATH}/check`, check));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'POST', path: `${PATH}/check`, body: check }),
+  );
   // The review names the new teacher.
   const named = c.teacher.reviewNew.replace('{name}', noAvailability.display_name_ar);
   expect(screen.getByText(named)).toBeTruthy();
   await pressEnabled(t.booking.courseChange.submit);
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith(
-      'POST',
-      PATH,
-      expect.objectContaining({ teacherId, clientRequestId: expect.any(String) }),
-    ),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: PATH,
+      body: expect.objectContaining({ teacherId, clientRequestId: expect.any(String) }),
+    }),
   );
   expect(await screen.findByText(t.booking.courseChange.done)).toBeTruthy();
   expect(screen.getByText(named)).toBeTruthy();
 });
 
 test('a course that cannot be read says why', async () => {
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path.startsWith(PATH)) throw new ApiError(404, { code: 'subscription_not_found' });
     return serve()(path);
   });

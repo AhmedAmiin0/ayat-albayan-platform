@@ -1,9 +1,13 @@
-import type { Tables, TablesInsert } from '@ab/db';
+import type { Json, Tables, TablesInsert } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 
-export type LinkRow = Tables<'payment_links'> & { student: { id: string; code: string | null; name: string } | null };
-const SELECT = '*, student:students(id, code, name)';
+export type LinkRow = Tables<'payment_links'> & {
+  student: { id: string; code: string | null; name: string } | null;
+  /** The package's price_source: where a converted link's original price is read from. */
+  subscription?: { price_source: Json } | null;
+};
+const SELECT = '*, student:students(id, code, name), subscription:subscriptions(price_source)';
 
 const fail = (what: string, message: string): Error => new Error(`payment_links ${what} failed: ${message}`);
 

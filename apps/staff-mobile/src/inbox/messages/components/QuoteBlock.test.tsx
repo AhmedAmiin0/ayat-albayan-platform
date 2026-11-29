@@ -6,14 +6,22 @@ import { renderWithQuery } from '@/test/query';
 import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvider';
 import { type ThreadMode, ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { pdfPageQuery } from '@/inbox/messages/hooks/thread-file';
-import { PATH, pageUrl, pdfPage, pdfPath, SIGNED, signed } from '@/inbox/messages/photo/photo-test-kit';
+import {
+  PATH,
+  pageUrl,
+  pdfPage,
+  pdfPath,
+  SIGNED,
+  signed,
+} from '@/inbox/messages/photo/photo-test-kit';
 import { PHONE, thread } from '@/inbox/shared/thread-fixtures';
 import { QuoteBlock } from './QuoteBlock';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const quote = (fields: Partial<MessageQuote> = {}): MessageQuote => ({
@@ -25,7 +33,11 @@ const quote = (fields: Partial<MessageQuote> = {}): MessageQuote => ({
   sender_name: null,
   ...fields,
 });
-const calls = (path: string) => mockApiFetch.mock.calls.filter(([p]) => p === path).length;
+const calls = (path: string) =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([p]) => p === path).length;
 
 function show(q: ReplyQuote, opts: { onJump?: (id: string) => void; mode?: ThreadMode } = {}) {
   const ui: ReactElement = (
@@ -39,10 +51,8 @@ function show(q: ReplyQuote, opts: { onJump?: (id: string) => void; mode?: Threa
 }
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiFetch.mockImplementation((path: string) =>
-    Promise.resolve(path === PATH ? signed() : null),
-  );
+  mockApi.reset('read');
+  mockApi.onRead(({ path }) => Promise.resolve(path === PATH ? signed() : null));
 });
 
 test("theirs: the chat's name, the photo's icon and kind, and its thumb at the end", async () => {

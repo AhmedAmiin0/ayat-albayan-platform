@@ -4,13 +4,17 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { routeTree } from '@/routeTree.gen';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Google Play opens both pages from the listing and the Data safety form: no sign-in, no shell.
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 afterEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
 });
 
 const open = (path: string) => {
@@ -28,10 +32,18 @@ const open = (path: string) => {
 it.each([
   ['/privacy', t.legal.privacy.title],
   ['/delete-account', t.legal.deletion.title],
-])('%s opens signed out: no redirect to /login, only the public settings read', async (path, title) => {
-  apiFetch.mockResolvedValue({});
-  const router = open(path);
-  expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
-  expect(router.state.location.pathname).toBe(path);
-  expect(apiFetch.mock.calls.map((call) => String(call[0]))).toEqual(['/settings/public']);
-});
+])(
+  '%s opens signed out: no redirect to /login, only the public settings read',
+  async (path, title) => {
+    mockApi.onRead(() => ({}));
+    const router = open(path);
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();
+    expect(router.state.location.pathname).toBe(path);
+    expect(
+      mockApi
+        .reads()
+        .map((r): [string] => [r.path])
+        .map((call) => call[0]),
+    ).toEqual(['/settings/public']);
+  },
+);

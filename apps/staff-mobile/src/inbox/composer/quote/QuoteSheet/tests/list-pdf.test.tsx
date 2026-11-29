@@ -6,12 +6,9 @@ import { t } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
-
-const mockApiFetch = jest.fn();
 const mockCall = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
   call: (mockRequest: unknown) => mockCall(mockRequest),
 }));
 
@@ -24,19 +21,20 @@ const off = (name: string) => button(name).props.accessibilityState?.disabled;
 const openUrl = jest.spyOn(Linking, 'openURL');
 
 interface Sent {
-  route?: unknown;
+  route?: { method: string; path: string };
+  method?: string;
   path?: string;
   body: { clientRequestId: string };
 }
-const calls = () => mockCall.mock.calls.map(([r]) => r as Sent);
+const isRead = (r: Sent) => (r.route?.method ?? r.method ?? 'GET') === 'GET';
+const read = (r: Sent) =>
+  (r.route?.path ?? r.path ?? '').startsWith('/pricing/list') ? LIST : bulkSa;
+const write = (r: Sent) => (r.route === pricingRoutes.listPdf ? PDF : { id: 'm1' });
+const answer = async (r: Sent) => (isRead(r) ? read(r) : write(r));
+const calls = () => mockCall.mock.calls.map(([r]) => r as Sent).filter((r) => !isRead(r));
 
 beforeEach(() => {
-  mockApiFetch.mockReset().mockImplementation(async (path: string) =>
-    path.startsWith('/pricing/list') ? LIST : bulkSa,
-  );
-  mockCall.mockReset().mockImplementation(async (r: Sent) =>
-    r.route === pricingRoutes.listPdf ? PDF : { id: 'm1' },
-  );
+  mockCall.mockReset().mockImplementation(answer);
   openUrl.mockReset().mockResolvedValue(true);
 });
 
@@ -61,7 +59,10 @@ test('creates the PDF for the chosen list, opens it, then sends it into the chat
   await fireEvent.press(button(p.create));
   await screen.findByRole('button', { name: p.open });
   const [made] = calls();
-  expect(made).toMatchObject({ route: pricingRoutes.listPdf, body: { country: 'SA', discount: 0 } });
+  expect(made).toMatchObject({
+    route: pricingRoutes.listPdf,
+    body: { country: 'SA', discount: 0 },
+  });
   await fireEvent.press(button(p.open));
   expect(openUrl).toHaveBeenCalledWith(PDF.url);
   await fireEvent.press(button(p.send));
@@ -90,7 +91,10 @@ test('outside the 24 h window the PDF opens but cannot be sent', async () => {
 });
 
 test('a failed PDF says so and sends nothing', async () => {
-  mockCall.mockRejectedValueOnce(new Error('render failed'));
+  const failed = new Error('render failed');
+  mockCall.mockImplementation(async (r: Sent) =>
+    r.route === pricingRoutes.listPdf ? Promise.reject(failed) : answer(r),
+  );
   await allPrices();
   await fireEvent.press(button(p.create));
   expect(await screen.findByText(p.failed)).toBeTruthy();

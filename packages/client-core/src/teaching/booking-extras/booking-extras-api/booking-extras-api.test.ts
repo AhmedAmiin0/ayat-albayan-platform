@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { bookingExtraCalls } from './booking-extras-api';
 
 const STUDENT = 'e1111111-1111-4111-8111-111111111111';
@@ -13,24 +13,27 @@ const MISSED = {
 const SIGNED = { bucket: 'invoices', path: 'r/a.pdf', token: 'tok', signed_url: 'https://x' };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('booking extra calls (R-SCH-10, R-PAY-03)', () => {
   it("reads a student's missed lessons by the query string", async () => {
-    const { client, apiFetch } = clientAnswering([MISSED]);
+    const { client, request } = clientAnswering([MISSED]);
     await expect(bookingExtraCalls(client).makeupCandidates(STUDENT)).resolves.toEqual([MISSED]);
-    expect(apiFetch).toHaveBeenCalledWith(`/booking/makeup-candidates?studentId=${STUDENT}`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/booking/makeup-candidates?studentId=${STUDENT}` }),
+    );
   });
 
   it('POSTs the invoice file facts and answers the signed upload', async () => {
-    const { client, apiSend } = clientAnswering(SIGNED);
+    const { client, request } = clientAnswering(SIGNED);
     const body = { clientRequestId: 'req-1', mime: 'application/pdf' as const, size: 7 };
     await expect(bookingExtraCalls(client).invoiceUploadUrl(body)).resolves.toEqual(SIGNED);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/booking/invoice-upload-url', body);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/booking/invoice-upload-url', body }),
+    );
   });
 
   it('throws bad_response for a signed upload without its token', async () => {

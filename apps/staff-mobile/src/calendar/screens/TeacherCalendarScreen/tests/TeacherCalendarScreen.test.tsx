@@ -8,15 +8,18 @@ import type { LessonView } from '@ab/schedule';
 import { TeacherCalendarScreen } from '@/calendar/screens/TeacherCalendarScreen/TeacherCalendarScreen';
 import type { AvailabilityRow, Teacher } from '@ab/shared';
 import { teacherFixture } from '@ab/shared/testing';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // The first render in this file pays the cold transform of the whole calendar tree, which exceeded the
 // 30 s default on the CI runner (develop's own runs too); the later tests take well under a second.
 jest.setTimeout(120_000);
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },

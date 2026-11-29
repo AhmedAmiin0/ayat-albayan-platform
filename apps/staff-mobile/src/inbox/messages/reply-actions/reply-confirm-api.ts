@@ -1,4 +1,4 @@
 import { replyConfirm } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
-export const confirmReplyLesson = replyConfirm({ apiFetch, apiSend });
+export const confirmReplyLesson = replyConfirm(call);

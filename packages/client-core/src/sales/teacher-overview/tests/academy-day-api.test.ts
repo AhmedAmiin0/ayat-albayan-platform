@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { salesAcademyDayCalls } from '../academy-day-api';
 
 const TEACHER = '11111111-1111-4111-8111-111111111111';
@@ -14,27 +14,27 @@ const LIVE = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend: vi.fn() };
-  return { client, apiFetch };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('sales academy day calls', () => {
   it('reads a day on the path of today, with the teacher when given', async () => {
-    const { client, apiFetch } = clientAnswering(DAY);
+    const { client, request } = clientAnswering(DAY);
     const calls = salesAcademyDayCalls(client);
     await expect(calls.day({ date: '2026-10-11' })).resolves.toEqual(DAY);
     await calls.day({ date: '2026-10-11', teacherId: TEACHER });
-    expect(apiFetch.mock.calls).toEqual([
-      ['/sales/schedule?date=2026-10-11'],
-      [`/sales/schedule?date=2026-10-11&teacherId=${TEACHER}`],
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ path: '/sales/schedule?date=2026-10-11' })],
+      [expect.objectContaining({ path: `/sales/schedule?date=2026-10-11&teacherId=${TEACHER}` })],
     ]);
   });
 
   it('reads the running lessons on the path of today', async () => {
-    const { client, apiFetch } = clientAnswering([LIVE]);
+    const { client, request } = clientAnswering([LIVE]);
     await expect(salesAcademyDayCalls(client).live()).resolves.toEqual([LIVE]);
-    expect(apiFetch).toHaveBeenCalledWith('/sales/live');
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: '/sales/live' }));
   });
 
   it('throws bad_response for a running lesson with an unknown status', async () => {

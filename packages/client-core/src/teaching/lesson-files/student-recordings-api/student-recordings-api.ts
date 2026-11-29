@@ -1,10 +1,9 @@
 import { studentRecordingsRoutes } from '@ab/schedule';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { StudentRecordingsApi } from './student-recordings-api.types';
 
 /** A student's recordings for staff; the app keeps its own query keys and stale times. */
-export function studentRecordingsApi(client: ApiClient): StudentRecordingsApi {
-  const call = callWith(client);
+export function studentRecordingsApi(call: Call): StudentRecordingsApi {
   return {
     list: ({ studentId, query }) =>
       call({ route: studentRecordingsRoutes.list, params: { id: studentId }, query }),

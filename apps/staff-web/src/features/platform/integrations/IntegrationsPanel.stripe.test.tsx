@@ -5,10 +5,17 @@ import { stripeFeatureQuery } from '@/features/sales/payment-links';
 import { t } from '@ab/web-kit';
 import { integrationItems } from './integrations.fixture';
 import { IntegrationsPanel } from './IntegrationsPanel';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // docs/30: malformed Stripe keys are refused client-side; the API alone decides live mode.
 const s = t.integrations;
@@ -48,16 +55,19 @@ describe('«التكاملات» › Stripe', () => {
     expect(apiSend).not.toHaveBeenCalled();
   });
 
-  it.each(['rk_test_51Abc', 'sk_live_51Abc'])('the key %s is sent trimmed, and the payment buttons are asked again', async (key) => {
-    const spy = await renderPanel();
-    apiSend.mockResolvedValue(integrationItems());
-    const { row, save } = typeSecret('STRIPE_API_KEY', ` ${key} `);
-    expect(within(row).queryByText(s.invalid)).toBeNull();
-    fireEvent.click(save);
-    const url = '/settings/integrations/secrets/STRIPE_API_KEY';
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', url, { value: key }));
-    await waitFor(() => expect(spy).toHaveBeenCalledWith(FEATURE));
-  });
+  it.each(['rk_test_51Abc', 'sk_live_51Abc'])(
+    'the key %s is sent trimmed, and the payment buttons are asked again',
+    async (key) => {
+      const spy = await renderPanel();
+      apiSend.mockResolvedValue(integrationItems());
+      const { row, save } = typeSecret('STRIPE_API_KEY', ` ${key} `);
+      expect(within(row).queryByText(s.invalid)).toBeNull();
+      fireEvent.click(save);
+      const url = '/settings/integrations/secrets/STRIPE_API_KEY';
+      await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', url, { value: key }));
+      await waitFor(() => expect(spy).toHaveBeenCalledWith(FEATURE));
+    },
+  );
 
   it('the switch saves STRIPE_ENABLED, and the payment buttons are asked again', async () => {
     const spy = await renderPanel();
@@ -66,7 +76,9 @@ describe('«التكاملات» › Stripe', () => {
     fireEvent.change(toggle, { target: { value: 'true' } });
     fireEvent.click(screen.getByRole('button', { name: s.saveValues }));
     const body = { values: { STRIPE_ENABLED: 'true' } };
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', body));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', body),
+    );
     await waitFor(() => expect(spy).toHaveBeenCalledWith(FEATURE));
   });
 });

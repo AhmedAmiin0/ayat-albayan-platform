@@ -35,7 +35,14 @@ jest.mock('expo-notifications', () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 
+const PHONE = '+966552147730';
 const notification = (data: Record<string, unknown>) => ({ request: { content: { data } } });
+
+async function mount() {
+  const client = createTestQueryClient();
+  await renderHook(() => useNotificationHandling(), { wrapper: queryWrapper(client) });
+  return { client };
+}
 
 async function receive(tree: PushTree, kind: string) {
   const client = createTestQueryClient();
@@ -62,4 +69,38 @@ const OTHER_TREES = ['admin', 'sales', 'assistant'] as const;
 test.each(OTHER_TREES)('%s: lesson pushes refresh only the bell', async (tree) => {
   expect(await receive(tree, 'lesson_cancelled')).toEqual([['notifications']]);
   expect(await receive(tree, 'lesson_needs_confirmation')).toEqual([['notifications']]);
+});
+
+test('a message push refreshes that thread and the inbox, in the foreground', async () => {
+  const { client } = await mount();
+  const invalidate = jest.spyOn(client, 'invalidateQueries');
+  await act(async () =>
+    mockListeners.received?.(notification({ kind: 'new_message', phone: PHONE })),
+  );
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['threads', PHONE] });
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ['leads'] });
+  invalidate.mockClear();
+  await act(async () =>
+    mockListeners.received?.(notification({ kind: 'payment_due', studentId: 's1' })),
+  );
+  expect(invalidate.mock.calls).toEqual([[{ queryKey: ['notifications'] }]]); // only the bell
+});
+
+test('a message push also refreshes the chats list and the tab badge count (their own keys)', async () => {
+  const { client } = await mount();
+  const spy = jest.spyOn(client, 'invalidateQueries');
+  await act(async () =>
+    mockListeners.received?.(notification({ kind: 'new_message', phone: PHONE })),
+  );
+  expect(spy).toHaveBeenCalledWith({ queryKey: ['threads', 'nav-count'] });
+  // No list on screen: it is marked stale and re-reads when it shows (docs/43 AU2).
+  expect(spy).toHaveBeenCalledWith({ queryKey: ['threads', 'list'], refetchType: 'none' });
+});
+
+test('a message push without a phone refreshes the lists, never every open thread', async () => {
+  const { client } = await mount();
+  const spy = jest.spyOn(client, 'invalidateQueries');
+  await act(async () => mockListeners.received?.(notification({ kind: 'new_lead' })));
+  expect(spy).toHaveBeenCalledWith({ queryKey: ['threads', 'list'], refetchType: 'none' });
+  expect(spy).not.toHaveBeenCalledWith({ queryKey: ['threads'] });
 });

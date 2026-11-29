@@ -1,10 +1,9 @@
 import { googleAdminRoutes } from '@ab/catalog';
-import { callWith, type ApiClient } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { GoogleAdminCalls } from './google-admin-api.types';
 
 /** The Google sync connection, settings and log of the admin, on one api client. */
-export function googleAdminCalls(client: ApiClient): GoogleAdminCalls {
-  const call = callWith(client);
+export function googleAdminCalls(call: Call): GoogleAdminCalls {
   return {
     status: () => call({ route: googleAdminRoutes.status }),
     connect: () => call({ route: googleAdminRoutes.connect }),

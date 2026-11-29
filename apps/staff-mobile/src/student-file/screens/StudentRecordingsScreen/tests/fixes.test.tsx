@@ -6,14 +6,13 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { recording, recordingsPage } from '@/student-file/testing/fixtures';
 import { StudentRecordingsScreen } from '@/student-file/screens/StudentRecordingsScreen/StudentRecordingsScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 const R = t.mobileStudentFile.recordings;
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
@@ -21,11 +20,24 @@ jest.mock('expo-router', () => ({
 }));
 
 let permissions: string[] = ['recordings.read', 'recordings.manage'];
-function serve(items = [recording(), recording({ id: 'r2', status: 'deleted', url: null, teacher: null, duration_seconds: null, size_bytes: null })]) {
-  mockApiFetch.mockImplementation(async (path: string) => {
+function serve(
+  items = [
+    recording(),
+    recording({
+      id: 'r2',
+      status: 'deleted',
+      url: null,
+      teacher: null,
+      duration_seconds: null,
+      size_bytes: null,
+    }),
+  ],
+) {
+  mockApi.onRead(async ({ path }) => {
     if (path === '/auth/me') return { permissions };
     if (path === '/students/s1') return studentProfileFixture({ id: 's1', name: 'هدى' });
-    if (path === '/students/teacher-options') return [
+    if (path === '/students/teacher-options')
+      return [
         teacherOptionFixture({ id: 't1', display_name_ar: 'أبرار' }),
         teacherOptionFixture({ id: 't2', display_name_ar: 'منى' }),
       ];
@@ -33,13 +45,19 @@ function serve(items = [recording(), recording({ id: 'r2', status: 'deleted', ur
     throw new ApiError(404);
   });
 }
-const recordingCalls = () => mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0])).filter((p) => p.includes('/recordings'));
+const recordingCalls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map((c: unknown[]) => String(c[0]))
+    .filter((p) => p.includes('/recordings'));
 
 let openURL: jest.SpyInstance;
 beforeEach(() => {
   permissions = ['recordings.read', 'recordings.manage'];
-  mockApiFetch.mockReset();
-  mockApiSend.mockReset().mockResolvedValue(undefined);
+  mockApi.reset('read');
+  mockApi.reset('write');
+  mockApi.onWrite(() => undefined);
   openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
 });
 afterEach(() => openURL.mockRestore());
@@ -48,7 +66,8 @@ test('a failed link load says so instead of opening the old signed link', async 
   serve();
   await renderWithQuery(<StudentRecordingsScreen />);
   await screen.findAllByText(R.status.done);
-  mockApiFetch.mockReset().mockRejectedValue(new ApiError(500));
+  mockApi.reset('read');
+  mockApi.onRead(() => Promise.reject(new ApiError(500)));
   await fireEvent.press(await screen.findByText(R.play));
   expect(await screen.findByText(R.playFailed)).toBeTruthy();
   expect(openURL).not.toHaveBeenCalled();
@@ -62,10 +81,14 @@ test('no delete on a row the viewer cannot manage', async () => {
 });
 
 test('a teacher can clear the teacher filter after picking one', async () => {
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === '/auth/me') return { permissions };
-    if (path === '/teachers/me') return { tz: 'Africa/Cairo', students: [{ id: 's1', name: 'هدى' }] };
-    const t2 = recording({ id: 'r2', teacher: { id: 't2', display_name_ar: 'منى', display_name_en: null } });
+    if (path === '/teachers/me')
+      return { tz: 'Africa/Cairo', students: [{ id: 's1', name: 'هدى' }] };
+    const t2 = recording({
+      id: 'r2',
+      teacher: { id: 't2', display_name_ar: 'منى', display_name_en: null },
+    });
     if (path.includes('teacherId=t2')) return recordingsPage([t2]);
     if (path.startsWith('/students/s1/recordings')) return recordingsPage([recording(), t2]);
     throw new ApiError(404);
@@ -86,4 +109,3 @@ test('a play that cannot get a link says so', async () => {
   expect(await screen.findByText(R.playFailed)).toBeTruthy();
   expect(openURL).not.toHaveBeenCalled();
 });
-

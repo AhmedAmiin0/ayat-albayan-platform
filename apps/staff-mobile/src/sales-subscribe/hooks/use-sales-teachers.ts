@@ -1,9 +1,9 @@
 import { salesSubscribeCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
 
-const subscribe = salesSubscribeCalls({ apiFetch, apiSend });
+const subscribe = salesSubscribeCalls(call);
 
 /** Active teachers, names only. */
 export function useSalesTeachers() {

@@ -6,15 +6,18 @@ import { heldRead, msg, PHONE } from '@/features/messaging/inbox/api/patch-fixtu
 import { rereadChat } from '@/features/messaging/inbox/api/reread/reread';
 import { threadQuery } from '@/features/messaging/inbox/api/thread-query';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // docs/44 K1 (#693 review): a page load started while the event's delta is out (its answer is then
 // dropped) is followed by one more delta, and a deferred read never starts while the window has no
 // focus (a read stamps read_at and sends Meta a read receipt).
 
 const mockApiFetch = vi.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args) as unknown,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const KEY = threadQuery(PHONE).queryKey;

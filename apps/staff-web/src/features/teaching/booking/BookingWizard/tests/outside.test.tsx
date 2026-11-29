@@ -4,14 +4,24 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { BookingPage } from '@/features/teaching/booking/BookingPage';
-import { ABRAR, bookingBodies, next, respond, routeSend, STUDENT_ID } from '@/features/teaching/booking/wizard-fixture';
+import {
+  ABRAR,
+  bookingBodies,
+  next,
+  respond,
+  routeSend,
+  STUDENT_ID,
+} from '@/features/teaching/booking/wizard-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,

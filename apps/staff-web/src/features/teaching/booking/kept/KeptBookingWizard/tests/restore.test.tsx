@@ -4,16 +4,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { BookingPage } from '@/features/teaching/booking/BookingPage';
 import { ABRAR, next, respond, STUDENT_ID } from '@/features/teaching/booking/wizard-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', () => ({ Link: () => null }));
 
 function open(onUnfinished = vi.fn()) {
-  apiFetch.mockImplementation(respond);
+  mockApi.onRead(byPath(respond));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
     <QueryClientProvider client={client}>
@@ -29,7 +30,7 @@ function open(onUnfinished = vi.fn()) {
 
 afterEach(() => {
   sessionStorage.clear();
-  apiFetch.mockReset();
+  mockApi.reset('read');
 });
 
 describe('the admin booking draft across a visit elsewhere (R-SCH-06)', () => {

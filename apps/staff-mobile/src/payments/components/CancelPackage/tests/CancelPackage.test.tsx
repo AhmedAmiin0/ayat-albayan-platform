@@ -2,18 +2,19 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { CancelPackage } from '@/payments/components/CancelPackage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...mockArgs: unknown[]) => mockApiFetch(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const c = t.subscriptions.cancel;
 const ID = 'sub1';
 const lessonsLine = (n: number) => c.lessons.replace('{n}', String(n));
 const serve = (lessons: number) =>
-  mockApiFetch.mockImplementation(async () => ({ subscriptionId: ID, block: null, lessons }));
+  mockApi.onRead(async () => ({ subscriptionId: ID, block: null, lessons }));
 const open = async (cancel = jest.fn().mockResolvedValue({}), onDone = jest.fn()) => {
   await renderWithQuery(
     <CancelPackage subscriptionId={ID} cancel={cancel} stale={[]} onDone={onDone} />,
@@ -22,25 +23,25 @@ const open = async (cancel = jest.fn().mockResolvedValue({}), onDone = jest.fn()
   return { cancel, onDone };
 };
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('8 booked lessons: the confirmation says they are cancelled with the package', async () => {
   serve(8);
   await open();
   expect(await screen.findByText(lessonsLine(8))).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith('/sales/packages/sub1/cancel');
+  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/sales/packages/sub1/cancel' });
 });
 
 test('0 booked lessons: no lessons line', async () => {
   serve(0);
   await open();
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalled());
+  await waitFor(() => expect(mockApi.reads()).not.toHaveLength(0));
   expect(screen.getByText(c.body)).toBeTruthy();
   expect(screen.queryByText(lessonsLine(0))).toBeNull();
 });
 
 test('a failed check keeps the confirmation without the line', async () => {
-  mockApiFetch.mockRejectedValue(new Error('down'));
+  mockApi.onRead(() => Promise.reject(new Error('down')));
   await open();
   expect(screen.getByText(c.body)).toBeTruthy();
 });
@@ -60,7 +61,7 @@ test.each([
 
 test('a pending check keeps the confirm from sending; once it answers the body carries the count', async () => {
   let answer: (v: unknown) => void = () => undefined;
-  mockApiFetch.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+  mockApi.onRead(() => new Promise((resolve) => (answer = resolve)));
   const { cancel } = await open();
   await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
   expect(cancel).not.toHaveBeenCalled();
@@ -71,10 +72,10 @@ test('a pending check keeps the confirm from sending; once it answers the body c
 });
 
 test('a failed check sends no count; a 409 has_lessons reads the check again', async () => {
-  mockApiFetch.mockRejectedValue(new Error('down'));
+  mockApi.onRead(() => Promise.reject(new Error('down')));
   const cancel = jest.fn().mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
   await open(cancel);
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(mockApi.reads()).toHaveLength(1));
   serve(9);
   await waitFor(async () => {
     await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
@@ -88,7 +89,7 @@ test('a 409 has_lessons whose check cannot be read again keeps the refusal', asy
   const cancel = jest.fn().mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
   await open(cancel);
   expect(await screen.findByText(lessonsLine(8))).toBeTruthy();
-  mockApiFetch.mockRejectedValue(new Error('down'));
+  mockApi.onRead(() => Promise.reject(new Error('down')));
   await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
   expect(await screen.findByText(c.errors.has_lessons)).toBeTruthy();
   expect(screen.queryByText(c.lessonsChanged)).toBeNull();

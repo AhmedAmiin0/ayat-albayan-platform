@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { salesPortalCalls } from '../sales-portal-api';
 
 const SUB = {
@@ -12,16 +12,18 @@ const SUB = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend: vi.fn() };
-  return { client, apiFetch };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('the salesperson portal calls', () => {
   it('reads one kind of my subscriptions on the path of today', async () => {
-    const { client, apiFetch } = clientAnswering([SUB]);
+    const { client, request } = clientAnswering([SUB]);
     await expect(salesPortalCalls(client).subscriptions('pending')).resolves.toEqual([SUB]);
-    expect(apiFetch).toHaveBeenCalledWith('/sales/subscriptions?kind=pending');
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/sales/subscriptions?kind=pending' }),
+    );
   });
 
   it('throws bad_response for a row whose status is outside the catalog', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '../../../../core/http';
+import { callWith } from '../../../../core/http';
 import { roomModerationApi } from '..';
 
 const ROOM = '00000000-0000-4000-8000-000000000001';
@@ -13,20 +13,19 @@ const recording = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async (_path: string) => answer);
-  const apiSend = vi.fn(async (_m: string, _path: string, _body?: unknown) => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { api: roomModerationApi(client), apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { api: roomModerationApi(client), request };
 };
 
 describe('roomModerationApi (R-CLS)', () => {
-  it('reads a lesson\'s and a meeting\'s recordings', async () => {
-    const { api, apiFetch } = clientAnswering([recording]);
+  it("reads a lesson's and a meeting's recordings", async () => {
+    const { api, request } = clientAnswering([recording]);
     await expect(api.lessonRecordings(ROOM)).resolves.toEqual([recording]);
     await expect(api.meetingRecordings(ROOM)).resolves.toEqual([recording]);
-    expect(apiFetch.mock.calls).toEqual([
-      [`/lessons/${ROOM}/recordings`],
-      [`/meetings/${ROOM}/recordings`],
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ path: `/lessons/${ROOM}/recordings` })],
+      [expect.objectContaining({ path: `/meetings/${ROOM}/recordings` })],
     ]);
   });
 
@@ -36,22 +35,26 @@ describe('roomModerationApi (R-CLS)', () => {
   });
 
   it('reads whether rooms are recorded', async () => {
-    const { api, apiFetch } = clientAnswering({ configured: false });
+    const { api, request } = clientAnswering({ configured: false });
     await expect(api.recordingStatus()).resolves.toEqual({ configured: false });
-    expect(apiFetch).toHaveBeenCalledWith('/recordings/status');
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: '/recordings/status' }));
   });
 
   it('mutes one source of someone in a meeting', async () => {
-    const { api, apiSend } = clientAnswering(undefined);
+    const { api, request } = clientAnswering(undefined);
     await api.muteInMeeting({ meetingId: ROOM, identity: WHO, source: 'microphone' });
     const path = `/meetings/${ROOM}/participants/${WHO}/mute`;
-    expect(apiSend).toHaveBeenCalledWith('POST', path, { source: 'microphone' });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path, body: { source: 'microphone' } }),
+    );
   });
 
-  it('allows or stops one guest\'s screen share in a meeting', async () => {
-    const { api, apiSend } = clientAnswering(undefined);
+  it("allows or stops one guest's screen share in a meeting", async () => {
+    const { api, request } = clientAnswering(undefined);
     await api.shareInMeeting({ meetingId: ROOM, identity: WHO, allow: false });
     const path = `/meetings/${ROOM}/participants/${WHO}/share`;
-    expect(apiSend).toHaveBeenCalledWith('POST', path, { allow: false });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path, body: { allow: false } }),
+    );
   });
 });

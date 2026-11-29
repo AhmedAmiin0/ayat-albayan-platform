@@ -8,6 +8,7 @@ import { useInboxRealtime } from '@/features/messaging/inbox/api/live/live';
 import { live, msg, PHONE, thread } from '@/features/messaging/inbox/api/patch-fixtures';
 import { useLiveThread } from '@/features/messaging/inbox/api/thread-delta';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/44 K1 (rounds 4-5): a reminder batch (insert + claim + sent + delivered + read per message)
 // must not starve GET /threads nor the open chat's delta read: a rows event never cancels
@@ -77,8 +78,9 @@ it('a burst of 20 rows events over 6 s with a slow list read: list reads still l
 });
 
 /** GET /threads/:phone: 400 ms per read, full or delta (each event moves one tick). */
-const slowChat = vi.fn(
-  (path: string) =>
+const mockApi = mockCall();
+mockApi.onRead(
+  ({ path }) =>
     new Promise<unknown>((resolve) => {
       const messages = ids.map((id) => msg(id, 'sent'));
       const delta = { messages: [], has_more: false, pending: [msg('m0', 'read')] };
@@ -88,7 +90,7 @@ const slowChat = vi.fn(
 );
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch: (path: string) => slowChat(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 it('15 tick events over 8 s on the open chat with a 400 ms read: deltas land, no full read', async () => {
@@ -115,7 +117,10 @@ it('15 tick events over 8 s on the open chat with a 400 ms read: deltas land, no
     landed.push(client.getQueryState(delta)?.dataUpdatedAt ?? 0);
   }
   expect(new Set(landed.filter((at) => at > first)).size).toBeGreaterThan(3);
-  const paths = slowChat.mock.calls.map(([p]) => p);
+  const paths = mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]) => p);
   expect(paths.filter((p) => !p.includes('?after=') && p.startsWith('/threads/'))).toHaveLength(1);
   view.unmount();
 });

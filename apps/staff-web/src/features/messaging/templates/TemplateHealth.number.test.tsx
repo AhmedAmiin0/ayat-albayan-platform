@@ -7,12 +7,24 @@ import { linesCheckQuery } from '@/features/messaging/messaging/api';
 import { t } from '@ab/web-kit';
 import { checked, LINES } from './lines/template-lines-fixture';
 import { TemplateHealth } from './TemplateHealth';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
-const WELCOME = template({ key: 'academy_welcome', meta_name: 'academy_welcome', line: 'chat', status: 'not_submitted' });
+const WELCOME = template({
+  key: 'academy_welcome',
+  meta_name: 'academy_welcome',
+  line: 'chat',
+  status: 'not_submitted',
+});
 const CHAT_PHONE = '+966 50 000 0000';
 const rowOf = (text: string) => {
   const row = screen.getAllByText(text)[0]?.closest('tr');
@@ -29,7 +41,12 @@ async function renderNumbers(withPhones: boolean) {
   await screen.findByText(t.templates.names.booking_confirmation_plain);
   await screen.findAllByText('waba-c');
   if (!withPhones) return;
-  act(() => client.setQueryData(linesCheckQuery.queryKey, [checked('notifications', null), checked('chat', CHAT_PHONE)]));
+  act(() =>
+    client.setQueryData(linesCheckQuery.queryKey, [
+      checked('notifications', null),
+      checked('chat', CHAT_PHONE),
+    ]),
+  );
   await screen.findAllByText(CHAT_PHONE);
 }
 

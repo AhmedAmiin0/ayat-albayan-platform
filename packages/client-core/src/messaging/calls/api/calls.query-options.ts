@@ -1,4 +1,4 @@
-import type { ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import { callReads } from './calls-api';
 import type { ActiveCallsInput, ActivePoll, CallQueries } from './calls-api.types';
 import { callsKeys } from './calls.keys';
@@ -24,8 +24,8 @@ const activeEvery = (input: ActiveCallsInput): number | false =>
 const listQuery = (phone: string | null) => (phone ? { phone, limit: 50 } : { limit: 100 });
 
 /** The config, the active calls, a chat's calls (or the whole log) and a number's permission. */
-export function callQueries(client: ApiClient): CallQueries {
-  const reads = callReads(client);
+export function callQueries(call: Call): CallQueries {
+  const reads = callReads(call);
   return {
     callConfigQuery: {
       queryKey: callsKeys.config,

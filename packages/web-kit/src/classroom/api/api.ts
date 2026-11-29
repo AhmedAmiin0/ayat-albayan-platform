@@ -9,15 +9,15 @@ import {
 } from '@ab/client-core';
 import { addCalendarDays, localDateIn, wallToUtc } from '@ab/time';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, publicApiFetch, publicApiSend } from '@ab/web-kit/lib/http/api';
+import { publicCall, call } from '@ab/web-kit/lib/http/api';
 import { viewerZone } from '@ab/web-kit/lib/clock-text';
 
 export const CLASSROOM_KEY = ['classroom'] as const;
 
-const assistants = assistantsApi({ apiFetch, apiSend });
-const joins = lessonJoinCalls({ apiFetch, apiSend });
-const lists = lessonListCalls({ apiFetch, apiSend });
-const guestDoor = guestJoinCalls({ apiFetch: publicApiFetch, apiSend: publicApiSend });
+const assistants = assistantsApi(call);
+const joins = lessonJoinCalls(call);
+const lists = lessonListCalls(call);
+const guestDoor = guestJoinCalls(publicCall);
 
 /** Staff, with their own login. A fresh identity per call. */
 export const joinRoom = (lessonId: string) => joins.join(lessonId);

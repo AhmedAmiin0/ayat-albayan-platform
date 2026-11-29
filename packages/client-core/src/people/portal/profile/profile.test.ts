@@ -1,9 +1,10 @@
 import ar from '@ab/shared/i18n/ar.json' with { type: 'json' };
 import { formatPhone } from '@ab/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ownProfileQuery } from './own-profile';
 import { profileFacts } from './profile-facts';
 import { ownStudent, whoLine } from './who-line';
+import { answeringCall } from '../../../core/http/testing/answering-call';
 
 const P = ar.portal.app.profile;
 const A = ar.portal.app.account;
@@ -46,27 +47,23 @@ describe('whoLine and ownStudent', () => {
 describe('ownProfileQuery', () => {
   const ID = '0b6f1a52-6d1e-4c43-9a37-3c5c8f1e2a10';
   const role = { base: null, key: null, name_ar: null, name_en: null };
-  const clientAnswering = (answer: unknown) => {
-    const apiFetch = vi.fn(async () => answer);
-    return { apiFetch, client: { apiFetch, apiSend: vi.fn() } };
-  };
 
   it('reads GET /me/profile through its route and parses it with the shared schema', async () => {
     const answer = { id: ID, ...profile, avatar_url: null, role };
-    const { apiFetch, client } = clientAnswering(answer);
-    const query = ownProfileQuery(client);
+    const api = answeringCall(answer);
+    const query = ownProfileQuery(api.call);
     expect(query.queryKey).toEqual(['me', 'profile']);
     expect(await query.queryFn()).toEqual(answer);
-    expect(apiFetch).toHaveBeenCalledWith('/me/profile');
+    expect(api.reads()).toEqual([{ method: 'GET', path: '/me/profile' }]);
   });
 
   it('refuses an answer without a name', async () => {
-    const { client } = clientAnswering({ id: ID, role });
-    await expect(ownProfileQuery(client).queryFn()).rejects.toThrow();
+    const api = answeringCall({ id: ID, role });
+    await expect(ownProfileQuery(api.call).queryFn()).rejects.toThrow();
   });
 
   it('refuses an id that is not a uuid', async () => {
-    const { client } = clientAnswering({ id: 'p1', ...profile, avatar_url: null, role });
-    await expect(ownProfileQuery(client).queryFn()).rejects.toThrow();
+    const api = answeringCall({ id: 'p1', ...profile, avatar_url: null, role });
+    await expect(ownProfileQuery(api.call).queryFn()).rejects.toThrow();
   });
 });

@@ -1,14 +1,14 @@
 import { meLocaleSend } from '@ab/client-core';
 import { LOCALE_STORAGE_KEY, LOCALES, type Locale } from '@ab/core';
 import { z } from 'zod';
-import { apiFetch, apiSend } from '@ab/web-kit/lib/http/api';
+import { call } from '@ab/web-kit/lib/http/api';
 import { supabase } from '@ab/web-kit/lib/http/supabase';
 import { locale, saveLocale, setLocale } from './locale';
 
 // The language lives on the login: GET /auth/me's `locale` wins over the browser copy.
 
 /** PATCH /me/locale. Built per call: the client's helpers are read when used, never at import. */
-const sendLocale = (next: Locale) => meLocaleSend({ apiFetch, apiSend })(next);
+const sendLocale = (next: Locale) => meLocaleSend(call)(next);
 
 const savedSchema = z.enum(LOCALES).nullable().catch(null);
 

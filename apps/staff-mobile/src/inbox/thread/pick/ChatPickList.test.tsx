@@ -4,11 +4,12 @@ import { t, AppText } from '@ab/mobile-kit';
 import { thread } from '@/inbox/shared/thread-fixtures';
 import { renderWithQuery } from '@/test/query';
 import { ChatPickList } from './ChatPickList';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const rows: ThreadView[] = [
@@ -18,38 +19,45 @@ const rows: ThreadView[] = [
 const page = (items: ThreadView[]) => ({ items, total: items.length, page: 1, pageSize: 25 });
 const renderItem = ({ item }: { item: ThreadView }) => <AppText>{item.display_name ?? ''}</AppText>;
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('the newest chats from GET /threads, without the excluded one', async () => {
-  mockApiFetch.mockResolvedValue(page(rows));
+  mockApi.onRead(() => page(rows));
   await renderWithQuery(
     <ChatPickList renderItem={renderItem} exclude={(th) => th.phone_e164 === '+201000000002'} />,
   );
   expect(await screen.findByText('Umm Sara')).toBeTruthy();
   expect(screen.queryByText('Abu Khalid')).toBeNull();
-  expect(mockApiFetch).toHaveBeenCalledWith('/threads?page=1&pageSize=25');
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/threads?page=1&pageSize=25' }),
+  );
 });
 
 test('searching asks the server by name or number', async () => {
-  mockApiFetch.mockResolvedValue(page(rows));
+  mockApi.onRead(() => page(rows));
   await renderWithQuery(<ChatPickList renderItem={renderItem} exclude={() => false} />);
   await screen.findByText('Umm Sara');
   const field = screen.getByLabelText(t.inbox.forward.search);
   await fireEvent.changeText(field, 'خالد');
   await fireEvent(field, 'submitEditing');
   await waitFor(() =>
-    expect(mockApiFetch.mock.calls.some(([p]) => String(p).includes('search='))).toBe(true),
+    expect(
+      mockApi
+        .reads()
+        .map((r): [string] => [r.path])
+        .some(([p]) => p.includes('search=')),
+    ).toBe(true),
   );
 });
 
 test('no chat matches: the empty note', async () => {
-  mockApiFetch.mockResolvedValue(page([]));
+  mockApi.onRead(() => page([]));
   await renderWithQuery(<ChatPickList renderItem={renderItem} exclude={() => false} />);
   expect(await screen.findByText(t.inbox.forward.empty)).toBeTruthy();
 });
 
 test('a failed read offers a retry', async () => {
-  mockApiFetch.mockRejectedValue(new Error('offline'));
+  mockApi.onRead(() => Promise.reject(new Error('offline')));
   await renderWithQuery(<ChatPickList renderItem={renderItem} exclude={() => false} />);
   expect(await screen.findByText(t.common.error)).toBeTruthy();
 });

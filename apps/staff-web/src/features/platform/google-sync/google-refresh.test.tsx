@@ -4,13 +4,16 @@ import { t } from '@ab/web-kit';
 import { googleKeys } from '@/features/platform/keys';
 import { googleStatus, googleTeachers } from './google.fixture';
 import { renderGoogle } from './google-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 // What a mapping or a search changes on another tab is marked stale, so that tab fetches it again.
@@ -24,7 +27,7 @@ afterEach(() => {
 
 describe('Google section refreshes', () => {
   it('a confirmed teacher calendar refreshes the status (the live confirmation lists it) and the log', async () => {
-    const client = renderGoogle({ apiFetch, tab: 'teachers' });
+    const client = renderGoogle({ read: apiFetch, tab: 'teachers' });
     const invalidate = vi.spyOn(client, 'invalidateQueries');
     const row = (await screen.findByText('Teacher A')).closest('li') as HTMLElement;
     const status = calls('/admin/google/status');
@@ -35,7 +38,7 @@ describe('Google section refreshes', () => {
   });
 
   it('«ابحث في Google» refreshes the student suggestions too', async () => {
-    const client = renderGoogle({ apiFetch });
+    const client = renderGoogle({ read: apiFetch });
     const invalidate = vi.spyOn(client, 'invalidateQueries');
     apiSend.mockResolvedValue(googleStatus());
     fireEvent.click(await screen.findByRole('button', { name: t.googleSync.drive.discover }));
@@ -46,7 +49,7 @@ describe('Google section refreshes', () => {
 
   it('turning sync on while the mode is live asks with the confirmation that names the targets', async () => {
     renderGoogle({
-      apiFetch,
+      read: apiFetch,
       status: googleStatus({ settings: { enabled: false, mode: 'live', window_days: 60 } }),
     });
     fireEvent.click(await screen.findByRole('button', { name: t.googleSync.confirm.enableOk }));

@@ -7,15 +7,17 @@ import { renderWithQuery } from '@/test/query';
 import { CallButton } from '@/inbox/thread/calls/entries/CallButton';
 import { CallProvider } from './CallProvider';
 import { fakeRtc, IN_ID, OFF, ON, OUT_ID, ringing, routes } from './call-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockFetch = jest.fn();
-const mockSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...a: unknown[]) => mockFetch(...a),
-  apiSend: (...a: unknown[]) => mockSend(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('@/inbox/thread/calls/rtc/audio-route', () => ({ routeCallAudio: jest.fn(async () => undefined), restorePlayback: jest.fn(async () => undefined) }));
+jest.mock('@/inbox/thread/calls/rtc/audio-route', () => ({
+  routeCallAudio: jest.fn(async () => undefined),
+  restorePlayback: jest.fn(async () => undefined),
+}));
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -31,60 +33,106 @@ const ui = () => (
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   jest.spyOn(Vibration, 'vibrate').mockImplementation(() => undefined);
   jest.spyOn(Vibration, 'cancel').mockImplementation(() => undefined);
-  mockSend.mockImplementation(async (_m: string, path: string) => ({ ...ringing(), id: path === '/calls' ? OUT_ID : IN_ID, status: 'connecting' }));
+  mockApi.onWrite(async ({ method: _m, path }) => ({
+    ...ringing(),
+    id: path === '/calls' ? OUT_ID : IN_ID,
+    status: 'connecting',
+  }));
 });
 
 test('off: only /calls/config is asked, no phone icon, no ring', async () => {
-  mockFetch.mockImplementation(routes({ config: OFF, active: [ringing()] }));
+  mockApi.onRead(byPath(routes({ config: OFF, active: [ringing()] })));
   await renderWithQuery(ui());
-  await waitFor(() => expect(mockFetch).toHaveBeenCalledWith('/calls/config'));
-  expect(mockFetch.mock.calls.map((c) => c[0])).toEqual(['/calls/config']);
+  await waitFor(() =>
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/calls/config' }),
+  );
+  expect(
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .map((c) => c[0]),
+  ).toEqual(['/calls/config']);
   expect(screen.queryByTestId('call-button')).toBeNull();
   expect(Vibration.vibrate).not.toHaveBeenCalled();
 });
 
-test('an incoming call rings full screen; «قبول» posts our answer to the family\'s offer', async () => {
-  mockFetch.mockImplementation(routes({ config: ON, active: [ringing()] }));
+test("an incoming call rings full screen; «قبول» posts our answer to the family's offer", async () => {
+  mockApi.onRead(byPath(routes({ config: ON, active: [ringing()] })));
   await renderWithQuery(ui());
   expect(await screen.findByTestId('incoming-call')).toBeTruthy();
   expect(Vibration.vibrate).toHaveBeenCalled();
   await fireEvent.press(screen.getByLabelText(t.calls.controls.accept));
-  await waitFor(() => expect(mockSend).toHaveBeenCalledWith('POST', `/calls/${IN_ID}/accept`, { sdp: 'v=0 our answer' }));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `/calls/${IN_ID}/accept`,
+      body: { sdp: 'v=0 our answer' },
+    }),
+  );
 });
 
 test('«رفض» rejects on WhatsApp and stops the ring at once', async () => {
-  mockFetch.mockImplementation(routes({ config: ON, active: [ringing()] }));
+  mockApi.onRead(byPath(routes({ config: ON, active: [ringing()] })));
   await renderWithQuery(ui());
   await fireEvent.press(await screen.findByLabelText(t.calls.controls.decline));
-  await waitFor(() => expect(mockSend).toHaveBeenCalledWith('POST', `/calls/${IN_ID}/reject`, undefined));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `/calls/${IN_ID}/reject`,
+      body: undefined,
+    }),
+  );
   await waitFor(() => expect(screen.queryByTestId('incoming-call')).toBeNull());
   expect(Vibration.cancel).toHaveBeenCalled();
 });
 
 test('the phone icon: with permission, our gathered offer goes to POST /calls once', async () => {
-  mockFetch.mockImplementation(routes({ config: ON }));
+  mockApi.onRead(byPath(routes({ config: ON })));
   await renderWithQuery(ui());
   await fireEvent.press(await screen.findByTestId('call-button'));
-  await waitFor(() => expect(mockSend.mock.calls.filter((c) => c[1] === '/calls')).toHaveLength(1));
-  expect(mockSend).toHaveBeenCalledWith('POST', '/calls', expect.objectContaining({ phone: '+966501234567', sdp: 'v=0 our offer' }));
+  await waitFor(() =>
+    expect(
+      mockApi
+        .writes()
+        .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+        .filter((c) => c[1] === '/calls'),
+    ).toHaveLength(1),
+  );
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/calls',
+    body: expect.objectContaining({ phone: '+966501234567', sdp: 'v=0 our offer' }),
+  });
   expect(await screen.findByTestId('call-screen')).toBeTruthy();
 });
 
 test('no permission inside the window: «اطلب إذن الاتصال» sends the request through the API', async () => {
-  mockFetch.mockImplementation(routes({ config: ON, permission: 'request' }));
-  mockSend.mockResolvedValue(aMessageView({ phone_e164: '+966501234567' }));
+  mockApi.onRead(byPath(routes({ config: ON, permission: 'request' })));
+  mockApi.onWrite(() => aMessageView({ phone_e164: '+966501234567' }));
   await renderWithQuery(ui());
   await fireEvent.press(await screen.findByTestId('call-button'));
   await fireEvent.press(await screen.findByText(t.calls.permission.request));
-  await waitFor(() => expect(mockSend).toHaveBeenCalledWith('POST', '/calls/permission/%2B966501234567/request', expect.objectContaining({ clientRequestId: expect.any(String) })));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/calls/permission/%2B966501234567/request',
+      body: expect.objectContaining({ clientRequestId: expect.any(String) }),
+    }),
+  );
   expect(await screen.findByText(t.calls.permission.requestSent)).toBeTruthy();
-  expect(mockSend.mock.calls.some((c) => c[1] === '/calls')).toBe(false);
+  expect(
+    mockApi
+      .writes()
+      .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+      .some((c) => c[1] === '/calls'),
+  ).toBe(false);
 });
 
 test('outside the window it only explains: a template is needed', async () => {
-  mockFetch.mockImplementation(routes({ config: ON, permission: 'needs_template' }));
+  mockApi.onRead(byPath(routes({ config: ON, permission: 'needs_template' })));
   await renderWithQuery(ui());
   await fireEvent.press(await screen.findByTestId('call-button'));
   expect(await screen.findByText(t.calls.permission.needsTemplate)).toBeTruthy();

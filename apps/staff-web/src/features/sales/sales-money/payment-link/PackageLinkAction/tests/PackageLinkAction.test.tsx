@@ -6,13 +6,16 @@ import { MONEY_KEY } from '@/features/finance/subscriptions';
 import { SALES_MONEY_KEY } from '@/features/sales/sales-money/api';
 import { linkView } from '@/features/sales/sales/money/links/link.fixture';
 import { PackageLinkAction } from '@/features/sales/sales-money/payment-link/PackageLinkAction';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const P = t.paymentLinks;

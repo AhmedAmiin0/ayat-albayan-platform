@@ -2,19 +2,41 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { findRow, renderValues } from './values-test-utils';
 import { t } from '@ab/web-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const c = t.config.custom;
 const p = t.settingsValues.customPublic;
-const ENTRY = { key: 'promo.banner', value: 'hi', description: 'نص الترحيب', isPublic: false, updatedAt: '2026-10-05T10:00:00Z', updatedBy: null };
+const ENTRY = {
+  key: 'promo.banner',
+  value: 'hi',
+  description: 'نص الترحيب',
+  isPublic: false,
+  updatedAt: '2026-10-05T10:00:00Z',
+  updatedBy: null,
+};
 const menuOf = async () => {
   const row = await findRow('نص الترحيب');
-  fireEvent.click(within(row).getByRole('button', { name: t.settingsValues.menu.replace('{name}', 'نص الترحيب') }));
+  fireEvent.click(
+    within(row).getByRole('button', {
+      name: t.settingsValues.menu.replace('{name}', 'نص الترحيب'),
+    }),
+  );
   return within(row).getByRole('menu');
 };
 
@@ -32,7 +54,13 @@ describe('«قيم مخصصة» rows in «القيم»', () => {
     fireEvent.change(within(dialog).getByLabelText(c.value), { target: { value: '"x"' } });
     apiSend.mockResolvedValue({ ...ENTRY, key: 'site.note' });
     fireEvent.click(within(dialog).getByRole('button', { name: c.save }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/config/custom/site.note', { value: 'x', description: null, isPublic: false }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/config/custom/site.note', {
+        value: 'x',
+        description: null,
+        isPublic: false,
+      }),
+    );
     expect(await screen.findByText(c.saved)).toBeTruthy();
   });
 
@@ -40,18 +68,20 @@ describe('«قيم مخصصة» rows in «القيم»', () => {
     renderValues(apiFetch, { search: { group: 'custom' }, custom: [ENTRY] });
     fireEvent.click(within(await menuOf()).getByRole('menuitem', { name: c.edit }));
     const dialog = screen.getByRole('dialog', { name: c.edit });
-    expect((within(dialog).getByLabelText<HTMLInputElement>(c.key)).disabled).toBe(true);
+    expect(within(dialog).getByLabelText<HTMLInputElement>(c.key).disabled).toBe(true);
   });
 
   it('delete asks first («نعم، احذفها»), cancel is the default', async () => {
     renderValues(apiFetch, { search: { group: 'custom' }, custom: [ENTRY] });
-    fireEvent.click(within(await menuOf()).getByRole('menuitem', { name: t.settingsValues.customDelete }));
+    fireEvent.click(
+      within(await menuOf()).getByRole('menuitem', { name: t.settingsValues.customDelete }),
+    );
     const dialog = screen.getByRole('dialog', { name: c.delete });
     expect(document.activeElement?.textContent).toBe(t.common.cancel);
     apiSend.mockResolvedValue(undefined);
     fireEvent.click(within(dialog).getByRole('button', { name: c.deleteYes }));
     const removed = '/config/custom/promo.banner';
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', removed, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', removed));
   });
 
   it('an edit that makes a private value public asks first; yes saves it', async () => {
@@ -65,7 +95,13 @@ describe('«قيم مخصصة» rows in «القيم»', () => {
     expect(apiSend).not.toHaveBeenCalled();
     apiSend.mockResolvedValue({ ...ENTRY, isPublic: true });
     fireEvent.click(within(ask).getByRole('button', { name: p.yes }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/config/custom/promo.banner', expect.objectContaining({ isPublic: true })));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'PUT',
+        '/config/custom/promo.banner',
+        expect.objectContaining({ isPublic: true }),
+      ),
+    );
   });
 
   it('an empty «قيم مخصصة» says so instead of a header-only table; a failed list offers a retry', async () => {

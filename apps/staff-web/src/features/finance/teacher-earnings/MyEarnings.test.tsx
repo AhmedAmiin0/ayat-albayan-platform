@@ -7,22 +7,19 @@ import { setTeacherPages } from '@/lib/settings/teacher-pages-testing';
 import { BALANCE, page, PAYMENT, SESSIONS } from './fixtures';
 import { MyEarnings } from './MyEarnings';
 
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
-const apiFetch = vi.hoisted(() => vi.fn());
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+}));
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
   call: (request: unknown) => mockApi.call(request),
 }));
 const lists = (rows: { sessions: unknown[]; payments: unknown[] }) => {
-  apiFetch.mockResolvedValue(BALANCE);
+  mockApi.answer('GET', '/teachers/me/earnings', BALANCE);
   mockApi.onRead(({ path }) => page(path.includes('/sessions') ? rows.sessions : rows.payments));
 };
-const askedPaths = () => [
-  ...apiFetch.mock.calls.map((c) => String(c[0])),
-  ...mockApi.reads().map((r) => r.path),
-];
+const askedPaths = () => mockApi.reads().map((r) => r.path);
 
 /** The teacher page switches answered `on` (they default off). */
 const renderPage = (on = true) =>
@@ -39,7 +36,6 @@ const renderPage = (on = true) =>
 
 describe('MyEarnings «مستحقاتي» (teacher, read only)', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
     mockApi.reset();
   });
 
@@ -65,7 +61,9 @@ describe('MyEarnings «مستحقاتي» (teacher, read only)', () => {
   it('links to the monthly statements and filters the lessons', async () => {
     lists({ sessions: SESSIONS, payments: SESSIONS });
     renderPage();
-    expect((await screen.findByRole('link', { name: t.earnings.monthly })).getAttribute('href')).toBe('/teacher/payouts');
+    expect(
+      (await screen.findByRole('link', { name: t.earnings.monthly })).getAttribute('href'),
+    ).toBe('/teacher/payouts');
     fireEvent.click(await screen.findByRole('button', { name: t.earnings.filter.unpaid }));
     const unpaid = (p: string) => p.includes('/sessions?') && p.includes('status=unpaid');
     await vi.waitFor(() => expect(mockApi.reads().some((r) => unpaid(r.path))).toBe(true));
@@ -80,7 +78,6 @@ describe('MyEarnings «مستحقاتي» (teacher, read only)', () => {
 
   it('an account not linked to a teacher says so', async () => {
     const notLinked = new ApiError(404, { code: 'teacher_not_linked' });
-    apiFetch.mockRejectedValue(notLinked);
     mockApi.onRead(() => {
       throw notLinked;
     });

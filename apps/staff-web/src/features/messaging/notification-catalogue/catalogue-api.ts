@@ -1,9 +1,9 @@
 import { notificationRuleCalls } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { catalogueKeys } from '@/features/messaging/keys';
 
-const rules = notificationRuleCalls({ apiFetch, apiSend });
+const rules = notificationRuleCalls(call);
 
 /**
  * GET /admin/notifications (settings.read): the catalogue with each row's state from today's

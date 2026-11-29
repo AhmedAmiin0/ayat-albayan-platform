@@ -1,11 +1,11 @@
 import { expenseCalls, uploadOnce } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { expenseBody, type ExpenseDraft } from './expense-draft';
 import { uploadExpenseReceipt } from './upload-expense-receipt';
 
-const calls = expenseCalls({ apiFetch, apiSend });
+const calls = expenseCalls(call);
 
 /** The receipt uploads once so a retry after a failed POST does not upload it again. */
 export function useAddExpense() {
@@ -19,6 +19,9 @@ export function useAddExpense() {
         : null;
       return calls.create(expenseBody(draft, path, new Date()));
     },
-    onSuccess: () => Promise.all(['expenses', 'dashboard'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+    onSuccess: () =>
+      Promise.all(
+        ['expenses', 'dashboard'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+      ),
   });
 }

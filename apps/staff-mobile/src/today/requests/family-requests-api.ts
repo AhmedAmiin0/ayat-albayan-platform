@@ -1,10 +1,10 @@
 import { familyRequestCalls } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import type { Answer, AnswerKind, AnswerSenders } from './family-requests.types';
 
 const PATH = '/family-requests';
-const requests = familyRequestCalls({ apiFetch, apiSend });
+const requests = familyRequestCalls(call);
 
 export function useFamilyRequests() {
   return useQuery({ queryKey: pathKey(PATH), queryFn: () => requests.pending() });

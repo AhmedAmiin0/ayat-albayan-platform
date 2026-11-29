@@ -1,4 +1,4 @@
-import { sarEquivalent, type SubscriptionView } from '@ab/money';
+import { originalOfLink, sarEquivalent, type SubscriptionView } from '@ab/money';
 import { z } from 'zod';
 import { isLinkCurrency, type OpenUnpaidPackage, type PaymentLinkCreate } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
@@ -51,11 +51,14 @@ export class LinkExisting {
     const asked = restated(input, sub);
     assertLinkAmount(asked, { reference: sub.price, currency: sub.currency });
     const charged = await this.charged(sub, { input: asked, actorId: target.actorId });
+    const { converted_from: converted } = charged.sub.price_source;
+    const original = originalOfLink({ charged: charged.amount, converted, asked: input });
     const terms = {
       input: asked,
       amount: charged.amount,
       actorId: target.actorId,
       reference: charged.price,
+      original,
     };
     return this.links.insert(
       toLinkInsert(charged.sub, { ...terms, priced: student?.priced ?? [] }),

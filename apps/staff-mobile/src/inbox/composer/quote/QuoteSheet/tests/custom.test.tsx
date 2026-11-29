@@ -5,11 +5,12 @@ import { currencyName, t, pathKey } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const c = t.subscriptions.customPrice;
@@ -25,7 +26,8 @@ const disabled = (name: string) =>
 async function sheet(permissions: string[] = ['pricing.read']) {
   const me = { role: 'sales', permissions };
   const answer = async (p: string) => (p === '/auth/me' ? me : bulkSa);
-  mockApiFetch.mockReset().mockImplementation(answer);
+  mockApi.reset('read');
+  mockApi.onRead(byPath(answer));
   const client = createTestQueryClient();
   client.setQueryData(pathKey('/auth/me'), me);
   await renderWithQuery(<QuoteSheet phone="+966501234567" open onClose={jest.fn()} />, client);

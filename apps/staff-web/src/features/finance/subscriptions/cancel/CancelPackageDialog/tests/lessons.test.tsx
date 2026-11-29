@@ -4,13 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { BalanceCard } from '@/features/finance/subscriptions/balance/BalanceCard';
 import { balanceOf, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const STUDENT = { id: 'stu-1', name: 'سهيلة', code: 'AB-0183' };
@@ -20,9 +19,15 @@ const FRESH = {
 };
 const words = t.subscriptions.cancel;
 const eight = words.lessons.replace('{n}', '8');
+const cancelSent = (body: object) =>
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/subscriptions/${WEEKLY.id}/cancel`,
+    body,
+  });
 
 function renderCard(lessons: number) {
-  apiFetch.mockImplementation(async (path: string) =>
+  mockApi.onRead(async ({ path }) =>
     path.startsWith('/sales/packages/')
       ? { subscriptionId: WEEKLY.id, block: null, lessons }
       : balanceOf([FRESH]),
@@ -47,8 +52,8 @@ async function clickConfirm(button: HTMLElement) {
 
 describe('CancelPackageDialog: booked lessons that go with the package', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('states how many booked lessons are cancelled with it', async () => {
@@ -61,7 +66,10 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
     renderCard(0);
     const dialog = await openDialog();
     await vi.waitFor(() =>
-      expect(apiFetch).toHaveBeenCalledWith(`/sales/packages/${WEEKLY.id}/cancel`),
+      expect(mockApi.reads()).toContainEqual({
+        method: 'GET',
+        path: `/sales/packages/${WEEKLY.id}/cancel`,
+      }),
     );
     expect(dialog.textContent).not.toContain(words.lessons.replace('{n}', '0'));
     expect(within(dialog).queryByText(eight)).toBeNull();
@@ -70,7 +78,7 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
   it('the done message carries the count the API answered', async () => {
     renderCard(8);
     const dialog = await openDialog();
-    apiSend.mockResolvedValue({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 8 });
+    mockApi.onWrite(() => ({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 8 }));
     await clickConfirm(within(dialog).getByRole('button', { name: words.confirm }));
     expect(await screen.findByText(words.doneLessons.replace('{n}', '8'))).toBeTruthy();
   });
@@ -78,14 +86,14 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
   it('a cancel with no booked lessons keeps the plain done message', async () => {
     renderCard(0);
     const dialog = await openDialog();
-    apiSend.mockResolvedValue({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 });
+    mockApi.onWrite(() => ({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 }));
     await clickConfirm(within(dialog).getByRole('button', { name: words.confirm }));
     expect(await screen.findByText(words.done)).toBeTruthy();
   });
 
   it('the confirm stays disabled while the check is pending, then sends the count the person saw', async () => {
     let answer: (v: unknown) => void = () => undefined;
-    apiFetch.mockImplementation((path: string) =>
+    mockApi.onRead(({ path }) =>
       path.startsWith('/sales/packages/')
         ? new Promise((resolve) => (answer = resolve))
         : Promise.resolve(balanceOf([FRESH])),
@@ -100,17 +108,13 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
     expect((confirm as HTMLButtonElement).disabled).toBe(true);
     answer({ subscriptionId: WEEKLY.id, block: null, lessons: 8 });
     await vi.waitFor(() => expect((confirm as HTMLButtonElement).disabled).toBe(false));
-    apiSend.mockResolvedValue({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 8 });
+    mockApi.onWrite(() => ({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 8 }));
     fireEvent.click(confirm);
-    await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, {
-        lessons: 8,
-      }),
-    );
+    await vi.waitFor(() => cancelSent({ lessons: 8 }));
   });
 
   it('a failed check releases the confirm and sends no count', async () => {
-    apiFetch.mockImplementation(async (path: string) => {
+    mockApi.onRead(async ({ path }) => {
       if (path.startsWith('/sales/packages/')) throw new ApiError(500, {});
       return balanceOf([FRESH]);
     });
@@ -120,25 +124,23 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
       </QueryClientProvider>,
     );
     const dialog = await openDialog();
-    apiSend.mockResolvedValue({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 });
+    mockApi.onWrite(() => ({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 }));
     const confirm = within(dialog).getByRole('button', { name: words.confirm });
     await vi.waitFor(() => expect((confirm as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(confirm);
-    await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, {}),
-    );
+    await vi.waitFor(() => cancelSent({}));
   });
 
   it('a 409 has_lessons reads the check again: the new count and «changed», not «cannot»', async () => {
     renderCard(8);
     const dialog = await openDialog();
     await within(dialog).findByText(eight);
-    apiFetch.mockImplementation(async (path: string) =>
+    mockApi.onRead(async ({ path }) =>
       path.startsWith('/sales/packages/')
         ? { subscriptionId: WEEKLY.id, block: null, lessons: 9 }
         : balanceOf([FRESH]),
     );
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
     await clickConfirm(within(dialog).getByRole('button', { name: words.confirm }));
     expect(await within(dialog).findByText(words.lessons.replace('{n}', '9'))).toBeTruthy();
     expect(within(dialog).getByText(words.lessonsChanged)).toBeTruthy();

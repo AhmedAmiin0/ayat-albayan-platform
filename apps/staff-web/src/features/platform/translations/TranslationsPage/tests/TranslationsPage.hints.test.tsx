@@ -10,10 +10,12 @@ import {
 } from '@/features/platform/translations/registry-hints';
 import { isEditOnValues } from '@/features/platform/translations/TranslationEditor';
 import { renderTranslations } from './translations-harness';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const HINT_KEY = 'settings.hints.bookingHorizonWeeks';
 const HINT: TranslationKeyRow = {
@@ -35,18 +37,21 @@ const NAV: TranslationKeyRow = {
 const HREF = '/admin/settings/values?group=schedule&q=booking_horizon_weeks';
 
 function renderPage() {
-  apiFetch.mockResolvedValue({
+  mockApi.onRead(() => ({
     items: [HINT, NAV],
     total: 2,
     page: 1,
     pageSize: 50,
     sections: ['settings', 'nav'],
-  });
-  apiSend.mockResolvedValue(undefined);
+  }));
+  mockApi.onWrite(() => undefined);
   renderTranslations();
 }
 
-afterEach(() => vi.resetAllMocks());
+afterEach(() => {
+  vi.resetAllMocks();
+  mockApi.reset();
+});
 
 describe('registry hint keys (docs/26 §3)', () => {
   it('are the SEED_ENTRIES hint keys; their Arabic only is edited on «القيم»', () => {
@@ -100,7 +105,11 @@ describe('TranslationsPage — Arabic rows of registry hints', () => {
       target: { value: 'Clearer hint' },
     });
     fireEvent.click(dialog.getByRole('button', { name: t.translations.save }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
-    expect(apiSend).toHaveBeenCalledWith('PUT', `/i18n/en/${HINT_KEY}`, { value: 'Clearer hint' });
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PUT',
+      path: `/i18n/en/${HINT_KEY}`,
+      body: { value: 'Clearer hint' },
+    });
   });
 });

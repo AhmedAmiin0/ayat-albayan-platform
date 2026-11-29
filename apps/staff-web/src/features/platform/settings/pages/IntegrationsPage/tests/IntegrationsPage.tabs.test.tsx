@@ -6,13 +6,16 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { integrationItems } from '@/features/platform/integrations/integrations.fixture';
 import type { IntegrationsTab } from '@/features/platform/integrations';
 import { IntegrationsPage } from '@/features/platform/settings/pages/IntegrationsPage';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),

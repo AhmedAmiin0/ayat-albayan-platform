@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { teacherPhotoCalls, userPhotoCalls } from './staff-photo-api';
 
 const ID = '6f1c2b8e-0d0a-4c8e-9a51-2a6b0f6d9e11';
@@ -12,10 +12,9 @@ const upload = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('staff photo calls', () => {
@@ -23,24 +22,38 @@ describe('staff photo calls', () => {
     const slot = clientAnswering(upload);
     const body = { mime: 'image/webp' as const, size: 10 };
     await expect(teacherPhotoCalls(slot.client).uploadUrl(ID, body)).resolves.toEqual(upload);
-    expect(slot.apiSend).toHaveBeenCalledWith('POST', `/teachers/${ID}/avatar/upload-url`, body);
+    expect(slot.request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: `/teachers/${ID}/avatar/upload-url`, body }),
+    );
     const saved = clientAnswering(view);
     await expect(teacherPhotoCalls(saved.client).set(ID, { path: upload.path })).resolves.toEqual(
       view,
     );
-    expect(saved.apiSend).toHaveBeenCalledWith('PUT', `/teachers/${ID}/avatar`, {
-      path: upload.path,
-    });
+    expect(saved.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PUT',
+        path: `/teachers/${ID}/avatar`,
+        body: {
+          path: upload.path,
+        },
+      }),
+    );
   });
 
   it('sends a staff login photo to its /users paths', async () => {
-    const { client, apiSend } = clientAnswering(view);
+    const { client, request } = clientAnswering(view);
     const calls = userPhotoCalls(client);
     await calls.set(ID, { path: upload.path });
     await calls.remove(ID);
-    expect(apiSend.mock.calls).toEqual([
-      ['PUT', `/users/${ID}/avatar`, { path: upload.path }],
-      ['DELETE', `/users/${ID}/avatar`, undefined],
+    expect(request.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          method: 'PUT',
+          path: `/users/${ID}/avatar`,
+          body: { path: upload.path },
+        }),
+      ],
+      [expect.objectContaining({ method: 'DELETE', path: `/users/${ID}/avatar` })],
     ]);
   });
 

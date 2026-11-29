@@ -1,8 +1,8 @@
 import { assistantsApi } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const api = assistantsApi({ apiFetch, apiSend });
+const api = assistantsApi(call);
 
 export const useStudentAssistants = (studentId: string, enabled = true) =>
   useQuery({

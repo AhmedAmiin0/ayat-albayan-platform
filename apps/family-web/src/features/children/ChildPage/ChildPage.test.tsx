@@ -4,15 +4,19 @@ import { t } from '@ab/web-kit';
 import { home, portalApi } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { ChildPage } from './ChildPage';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const allChildren = () => screen.findByRole('link', { name: t.portal.allChildren });
 
 beforeEach(() => {
-  apiFetch.mockReset();
-  apiFetch.mockImplementation(portalApi());
+  mockApi.reset('read');
+  mockApi.onRead(byPath(portalApi()));
 });
 
 describe('ChildPage', () => {

@@ -4,12 +4,13 @@ import { renderWithQuery } from '@/test/query';
 import { answered } from '@/today/testing/answered';
 import { lesson } from '@/today/testing/fixtures';
 import { TeacherCancelForm } from './TeacherCancelForm';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(() => new Promise(() => undefined));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: () => new Promise(() => undefined),
-  apiSend: (m: string, p: string, b?: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const w = t.teacherBoard;
@@ -27,22 +28,26 @@ test('the hint and the reason; «تأكيد الإلغاء» without a reason sa
   expect(screen.getByText(w.reasonRequired)).toBeTruthy();
   await fireEvent.changeText(screen.getByLabelText(new RegExp(w.reason)), '   ');
   await fireEvent.press(screen.getByRole('button', { name: w.cancelSubmit }));
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('a reason: POST /teachers/me/lessons/:id/cancel {reason}, then «أُلغيت الحلقة…»', async () => {
-  mockApiSend.mockResolvedValue(answered(lesson({ id: 'l1', status: 'cancelled_by_teacher' })));
+  mockApi.onWrite(() => answered(lesson({ id: 'l1', status: 'cancelled_by_teacher' })));
   await show();
   await fireEvent.changeText(screen.getByLabelText(new RegExp(w.reason)), ' مرض ');
   await fireEvent.press(screen.getByRole('button', { name: w.cancelSubmit }));
   await waitFor(() => expect(onDone).toHaveBeenCalledWith(w.cancelledOk));
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/teachers/me/lessons/l1/cancel', {
-    reason: 'مرض',
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/teachers/me/lessons/l1/cancel',
+    body: {
+      reason: 'مرض',
+    },
   });
 });
 
 test('409 lesson_started: the line says the lesson started; nothing is announced', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'lesson_started' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'lesson_started' })));
   await show();
   await fireEvent.changeText(screen.getByLabelText(new RegExp(w.reason)), 'سفر');
   await fireEvent.press(screen.getByRole('button', { name: w.cancelSubmit }));

@@ -3,13 +3,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ABRAR, next, pickSlot, pickWednesday } from '@/features/teaching/booking/wizard-fixture';
 import { t } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
-import { COURSE_STUDENT_ID, COURSE_VIEW, routeCourse } from '@/features/sales/sales-money/course/course-fixture';
+import {
+  COURSE_STUDENT_ID,
+  COURSE_VIEW,
+  routeCourse,
+} from '@/features/sales/sales-money/course/course-fixture';
 import { SalesCourseDialog } from '@/features/sales/sales-money/course/SalesCourseDialog/SalesCourseDialog';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const sent = () => apiSend.mock.calls.map(([method, path]) => `${String(method)} ${String(path)}`);
 
@@ -19,7 +32,9 @@ describe('«أيام الحلقات» before the payment', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-03T09:00:00.000Z'));
     apiSend.mockImplementation((_m: string, path: string) =>
-      Promise.resolve(path === '/sales/booking/check' ? { conflicts: [] } : { state: 'draft', saved_at: 'x' }),
+      Promise.resolve(
+        path === '/sales/booking/check' ? { conflicts: [] } : { state: 'draft', saved_at: 'x' },
+      ),
     );
   });
   afterEach(() => {

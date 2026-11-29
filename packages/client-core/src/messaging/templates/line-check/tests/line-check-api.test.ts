@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { lineCheckCalls } from '../line-check-api';
 
 const VIEW = {
@@ -23,17 +23,18 @@ const VIEW = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('line check calls', () => {
   it('posts the check on the path of today, with no body', async () => {
-    const { client, apiSend } = clientAnswering([VIEW]);
+    const { client, request } = clientAnswering([VIEW]);
     await expect(lineCheckCalls(client).check()).resolves.toEqual([VIEW]);
-    expect(apiSend.mock.calls).toEqual([['POST', '/messaging/lines/check', undefined]]);
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ method: 'POST', path: '/messaging/lines/check' })],
+    ]);
   });
 
   it('refuses an answer whose line it does not know', async () => {

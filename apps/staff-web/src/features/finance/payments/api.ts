@@ -8,7 +8,7 @@ import type { PaymentKind } from '@ab/catalog';
 import { PAYMENT_SORT_KEYS, paymentAttachmentListSchema, receiptUploadSchema } from '@ab/money';
 import { RIYADH_TZ, riyadhToday, wallInstant } from '@ab/time';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, call } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { z } from 'zod';
 import type { SortSearch } from '@/lib/list/list-search';
 import { uploadSigned } from '@/lib/storage/upload-slot';
@@ -18,7 +18,7 @@ import { financeFileKeys, moneyKeys } from '@/features/finance/keys';
 // apps/api/src/modules/payments (docs/11 §7, R-PAY-01).
 export type { PaymentView } from '@ab/money';
 
-const calls = paymentCalls({ apiFetch, apiSend });
+const calls = paymentCalls(call);
 const paymentSortKey = z.enum(PAYMENT_SORT_KEYS);
 
 /** The payments page filters (all optional); from/to are Riyadh days, inclusive. */

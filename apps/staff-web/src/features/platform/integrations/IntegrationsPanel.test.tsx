@@ -4,10 +4,17 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { t } from '@ab/web-kit';
 import { integrationItems } from './integrations.fixture';
 import { IntegrationsPanel } from './IntegrationsPanel';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.integrations;
 /** The form is there once GET /settings/integrations answered. */
@@ -32,7 +39,8 @@ describe('«التكاملات» panel', () => {
     renderPanel();
     await ready();
     expect(screen.getByRole('heading', { name: s.title })).toBeTruthy();
-    for (const g of Object.values(s.groups)) expect(screen.getByRole('group', { name: g })).toBeTruthy();
+    for (const g of Object.values(s.groups))
+      expect(screen.getByRole('group', { name: g })).toBeTruthy();
     expect(field('WA_WABA_ID').value).toBe('db-waba');
     expect(field('WA_API_BASE').value).toBe('http://localhost:4010');
     expect(screen.getAllByText(s.source.db, { exact: false }).length).toBeGreaterThan(0);
@@ -44,7 +52,9 @@ describe('«التكاملات» panel', () => {
     expect(screen.getAllByText(s.secretUnset).length).toBeGreaterThan(0);
     // Google has its own page now, so nothing of it and no Google request here.
     expect(screen.queryByRole('heading', { name: t.googleSync.title })).toBeNull();
-    expect(apiFetch.mock.calls.some(([path]) => String(path).startsWith('/admin/google'))).toBe(false);
+    expect(apiFetch.mock.calls.some(([path]) => String(path).startsWith('/admin/google'))).toBe(
+      false,
+    );
   });
 
   it('saves only the changed plain values; an emptied field is null (back to the server value)', async () => {
@@ -55,7 +65,9 @@ describe('«التكاملات» panel', () => {
     apiSend.mockResolvedValue(integrationItems());
     fireEvent.click(screen.getByRole('button', { name: s.saveValues }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', { values: { WA_WABA_ID: null, WA_API_VERSION: 'v22.0' } }),
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', {
+        values: { WA_WABA_ID: null, WA_API_VERSION: 'v22.0' },
+      }),
     );
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(s.saved));
   });
@@ -77,7 +89,11 @@ describe('«التكاملات» panel', () => {
     const row = field('LIVEKIT_API_SECRET').closest('div.grid') as HTMLElement;
     fireEvent.click(within(row).getByRole('button', { name: s.saveSecret }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations/secrets/LIVEKIT_API_SECRET', { value: 'fake-secret' }),
+      expect(apiSend).toHaveBeenCalledWith(
+        'PUT',
+        '/settings/integrations/secrets/LIVEKIT_API_SECRET',
+        { value: 'fake-secret' },
+      ),
     );
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(s.secretStored));
     expect(field('LIVEKIT_API_SECRET').value).toBe('');
@@ -93,7 +109,12 @@ describe('«التكاملات» panel', () => {
     expect(apiSend).not.toHaveBeenCalled();
     apiSend.mockResolvedValue(integrationItems());
     fireEvent.click(within(dialog).getByRole('button', { name: s.clearSecret }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', '/settings/integrations/secrets/WA_ACCESS_TOKEN', undefined));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'DELETE',
+        '/settings/integrations/secrets/WA_ACCESS_TOKEN',
+      ),
+    );
   });
 
   it('the settings search filters the rows; no match hides the section', async () => {

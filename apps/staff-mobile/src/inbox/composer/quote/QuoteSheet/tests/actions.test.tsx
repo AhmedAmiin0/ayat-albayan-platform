@@ -8,13 +8,16 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { getComposerText, setComposerText } from '@/inbox/composer/draft-store';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
 import { sentText, uid } from '@/inbox/shared/thread-fixtures';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path) => mockApiFetch(path)));
+mockApi.onWrite(bySend((method, path, body) => mockApiSend(method, path, body)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PHONE = '+966501234567';
@@ -109,6 +112,9 @@ test('a sheet reopened while its send is in flight cannot send again, and cannot
   await first.unmount();
   await renderWithQuery(<QuoteSheet phone={PHONE} open onClose={onClose} />, client);
   await screen.findByTestId('quote-preview');
-  expect(screen.getByRole('button', { name: t.inbox.composer.sending }).props.accessibilityState.disabled).toBe(true);
+  expect(
+    screen.getByRole('button', { name: t.inbox.composer.sending }).props.accessibilityState
+      .disabled,
+  ).toBe(true);
   expect(mockApiSend).toHaveBeenCalledTimes(1);
 });

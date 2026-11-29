@@ -4,15 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { BalanceCard } from '@/features/finance/subscriptions/balance/BalanceCard';
 import { balanceOf, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Confirm with an optional reason.
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const STUDENT = { id: 'stu-1', name: 'سهيلة', code: 'AB-0183' };
@@ -23,7 +22,7 @@ const FRESH = {
 };
 
 function renderCard(view = balanceOf([FRESH])) {
-  apiFetch.mockResolvedValue(view);
+  mockApi.onRead(() => view);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <BalanceCard student={STUDENT} />
@@ -44,8 +43,8 @@ async function clickConfirm(button: HTMLElement) {
 
 describe('CancelPackageDialog from the BalanceCard', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('nothing paid: «إلغاء الباقة» → confirm with the reason → POST /subscriptions/:id/cancel, then «أُلغيت الباقة»', async () => {
@@ -55,11 +54,17 @@ describe('CancelPackageDialog from the BalanceCard', () => {
     fireEvent.change(within(dialog).getByLabelText(t.subscriptions.cancel.reason), {
       target: { value: '  أُنشئت بالخطأ ' },
     });
-    apiSend.mockResolvedValue({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 });
-    await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    mockApi.onWrite(() => ({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 0 }));
+    await clickConfirm(
+      within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }),
+    );
     await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, {
-        reason: 'أُنشئت بالخطأ',
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: `/subscriptions/${WEEKLY.id}/cancel`,
+        body: {
+          reason: 'أُنشئت بالخطأ',
+        },
       }),
     );
     expect(await screen.findByText(t.subscriptions.cancel.done)).toBeTruthy();
@@ -68,31 +73,37 @@ describe('CancelPackageDialog from the BalanceCard', () => {
   it('no reason sends an empty body; a 409 has_lessons reads in Arabic and the dialog stays', async () => {
     renderCard();
     const dialog = await openDialog();
-    apiFetch.mockImplementation(async (path: string) =>
+    mockApi.onRead(({ path }) =>
       path.startsWith('/sales/packages/')
         ? { subscriptionId: WEEKLY.id, block: 'has_lessons', lessons: 0 }
         : balanceOf([FRESH]),
     );
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
-    await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
+    await clickConfirm(
+      within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }),
+    );
     expect(await within(dialog).findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', `/subscriptions/${WEEKLY.id}/cancel`, {});
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `/subscriptions/${WEEKLY.id}/cancel`,
+      body: {},
+    });
   });
 
   it('a 409 has_lessons whose check cannot be read again keeps the refusal', async () => {
     renderCard();
-    apiFetch.mockImplementation(async (path: string) =>
+    mockApi.onRead(({ path }) =>
       path.startsWith('/sales/packages/')
         ? { subscriptionId: WEEKLY.id, block: null, lessons: 8 }
         : balanceOf([FRESH]),
     );
     const dialog = await openDialog();
     await within(dialog).findByText(t.subscriptions.cancel.lessons.replace('{n}', '8'));
-    apiFetch.mockImplementation(async (path: string) => {
+    mockApi.onRead(async ({ path }) => {
       if (path.startsWith('/sales/packages/')) throw new ApiError(500, {});
       return balanceOf([FRESH]);
     });
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'has_lessons' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
     await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
     expect(await within(dialog).findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
     expect(within(dialog).queryByText(t.subscriptions.cancel.lessonsChanged)).toBeNull();
@@ -115,6 +126,6 @@ describe('CancelPackageDialog from the BalanceCard', () => {
     const dialog = await openDialog();
     fireEvent.click(within(dialog).getByRole('button', { name: t.common.back }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 });

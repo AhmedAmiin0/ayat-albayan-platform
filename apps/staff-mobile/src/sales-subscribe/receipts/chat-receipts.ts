@@ -1,16 +1,18 @@
 import { salesChatReceiptCalls, salesPaymentCalls } from '@ab/client-core';
 import type { SalesChatReceipt } from '@ab/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
 
 // The receipts the family already sent in its WhatsApp chat (R-ASST-04): their list, a short-lived
 // thumbnail per image (fetched only when its row is on screen) and the copy into receipts/. `bind`: the
 // chat's phone for a child not hers (chatBinding, sales.renew_any); nothing for hers.
-type Bind = { phone?: string };
+interface Bind {
+  phone?: string;
+}
 
-const chatReceipts = salesChatReceiptCalls({ apiFetch, apiSend });
-const payments = salesPaymentCalls({ apiFetch, apiSend });
+const chatReceipts = salesChatReceiptCalls(call);
+const payments = salesPaymentCalls(call);
 
 export function useChatReceipts(studentId: string, enabled: boolean, bind: Bind = {}) {
   return useQuery({

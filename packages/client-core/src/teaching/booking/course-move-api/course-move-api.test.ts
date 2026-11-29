@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { courseTeacherCalls, courseTimesCalls } from './course-move-api';
 
 const STUDENT = 'e1111111-1111-4111-8111-111111111111';
@@ -15,45 +15,52 @@ const MOVE = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('course move calls', () => {
   it("reads the student's named package, or the current one without a name", async () => {
-    const { client, apiFetch } = clientAnswering({});
+    const { client, request } = clientAnswering({});
     const times = courseTimesCalls(client);
     await times.view(STUDENT, { subscriptionId: SUB }).catch(() => null);
-    expect(apiFetch).toHaveBeenCalledWith(
-      `/students/${STUDENT}/course-times/change?subscriptionId=${SUB}`,
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: `/students/${STUDENT}/course-times/change?subscriptionId=${SUB}`,
+      }),
     );
     await courseTeacherCalls(client)
       .view(STUDENT, {})
       .catch(() => null);
-    expect(apiFetch).toHaveBeenLastCalledWith(`/students/${STUDENT}/course-teacher/change`);
+    expect(request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ path: `/students/${STUDENT}/course-teacher/change` }),
+    );
   });
 
   it('POSTs the times check under the times route and answers its clashes', async () => {
-    const { client, apiSend } = clientAnswering(CHECK);
+    const { client, request } = clientAnswering(CHECK);
     await expect(courseTimesCalls(client).check(STUDENT, MOVE)).resolves.toEqual(CHECK);
     const path = `/students/${STUDENT}/course-times/change/check`;
-    expect(apiSend).toHaveBeenCalledWith('POST', path, MOVE);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path, body: MOVE }),
+    );
   });
 
   it('POSTs the teacher check with its new teacher under the teacher route', async () => {
-    const { client, apiSend } = clientAnswering(CHECK);
+    const { client, request } = clientAnswering(CHECK);
     const body = { ...MOVE, teacherId: TEACHER };
     await courseTeacherCalls(client).check(STUDENT, body);
     const path = `/students/${STUDENT}/course-teacher/change/check`;
-    expect(apiSend).toHaveBeenCalledWith('POST', path, body);
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ method: 'POST', path, body }));
   });
 
   it('reads the teachers to pick from for the student', async () => {
-    const { client, apiFetch } = clientAnswering([]);
+    const { client, request } = clientAnswering([]);
     await expect(courseTeacherCalls(client).teachers(STUDENT)).resolves.toEqual([]);
-    expect(apiFetch).toHaveBeenCalledWith(`/students/${STUDENT}/course-teacher/teachers`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/students/${STUDENT}/course-teacher/teachers` }),
+    );
   });
 
   it('throws bad_response for a change answer without its rules', async () => {

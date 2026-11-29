@@ -11,9 +11,13 @@ import {
   showChat,
 } from '@/features/messaging/inbox/testing/correction-harness';
 import { sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const c = t.inbox.correction;
 const PATH = '/threads/%2B966501234567/text';
@@ -28,7 +32,7 @@ const sendText = (text: string) => {
 };
 
 afterEach(() => {
-  apiSend.mockReset();
+  mockApi.reset('write');
   clearTabMemories();
 });
 
@@ -53,7 +57,7 @@ describe('«تعديل» in the text box (owner 2026-11-07)', () => {
   });
 
   it('the send carries correctsId (no replyToMessageId, no prefix); a sent one clears the bar', async () => {
-    apiSend.mockResolvedValue(
+    mockApi.onWrite(() =>
       sentText({
         id: uid('fix'),
         body: 'تصحيح: الحلقة الساعة السادسة',
@@ -64,16 +68,20 @@ describe('«تعديل» in the text box (owner 2026-11-07)', () => {
     pickEdit();
     sendText('الحلقة الساعة السادسة');
     await waitFor(() => expect(editBar()).toBeNull());
-    expect(apiSend).toHaveBeenCalledWith('POST', PATH, {
-      text: 'الحلقة الساعة السادسة',
-      clientRequestId: expect.any(String),
-      correctsId: OWN.id,
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: PATH,
+      body: {
+        text: 'الحلقة الساعة السادسة',
+        clientRequestId: expect.any(String),
+        correctsId: OWN.id,
+      },
     });
   });
 
   it('a replayed earlier row keeps the bar and brings the text back (review of #694)', async () => {
     const first = { body: 'تصحيح: الحلقة الساعة', corrects_id: OWN.id, replayed: true };
-    apiSend.mockResolvedValue(sentText({ id: uid('fix'), ...first }));
+    mockApi.onWrite(() => sentText({ id: uid('fix'), ...first }));
     showChat();
     pickEdit();
     sendText('الساعة');
@@ -83,7 +91,7 @@ describe('«تعديل» in the text box (owner 2026-11-07)', () => {
   });
 
   it('a refused correction keeps the bar and says why', async () => {
-    apiSend.mockRejectedValue(new ApiError(403, { code: 'not_your_message' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(403, { code: 'not_your_message' })));
     showChat();
     pickEdit();
     sendText('الساعة السادسة');
@@ -107,6 +115,6 @@ describe('«تعديل» in the text box (owner 2026-11-07)', () => {
     pickEdit();
     sendText('ن'.repeat(WA_TEXT_MAX - CORRECTION_PREFIX_ROOM + 1));
     expect(screen.getByText(t.inbox.composer.tooLong)).toBeTruthy();
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 });

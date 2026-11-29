@@ -2,18 +2,17 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { FamilySignInScreen } from '@/sign-in/FamilySignInScreen/FamilySignInScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/50 §4: ONE sign-in; the default is WhatsApp number → code → signed in, with a haptic on
 // every answer. The API decides whose account a number is (the guardian row's main number).
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 const mockWithCode = jest.fn();
 const mockFeel = jest.fn(async (_kind: string) => undefined);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/auth/sign-in', () => ({
   ...jest.requireActual('@ab/mobile-kit/auth/sign-in'),
@@ -26,7 +25,7 @@ jest.mock('expo-haptics', () => ({
 
 const s = t.familyApp.signIn;
 const show = async () => {
-  mockApiFetch.mockResolvedValue({ available: true, staff: false });
+  mockApi.onRead(() => ({ available: true, staff: false }));
   await renderWithQuery(<FamilySignInScreen />, freshQueryClient());
 };
 const typePhone = async (typed: string) =>
@@ -41,7 +40,7 @@ const toCode = async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiSend.mockResolvedValue(undefined);
+  mockApi.onWrite(() => undefined);
 });
 
 test('no tabs: the academy emblem, the wordmark, the welcome, the number, the password one tap away', async () => {
@@ -67,8 +66,12 @@ test('inline: «send» waits for a whole number; a wrong one says why while typi
 
 test('a Saudi 05… number → the family code route in E.164, a success haptic, the code step', async () => {
   await toCode();
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/auth/code/request', {
-    phone: '+966500000005',
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/auth/code/request',
+    body: {
+      phone: '+966500000005',
+    },
   });
   expect(mockFeel).toHaveBeenCalledWith('success');
   expect(screen.getAllByTestId('code-box', { includeHiddenElements: true })).toHaveLength(6);
@@ -80,7 +83,11 @@ test('the country picker sets the calling code', async () => {
   await fireEvent.press(screen.getByRole('radio', { name: /قطر/ }));
   await typePhone('5555 1234');
   await fireEvent.press(sendButton());
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/auth/code/request', { phone: '+97455551234' });
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/auth/code/request',
+    body: { phone: '+97455551234' },
+  });
 });
 
 test('any country: a pasted whole number picks its own; the picker finds one by name', async () => {
@@ -93,7 +100,11 @@ test('any country: a pasted whole number picks its own; the picker finds one by 
   await fireEvent.press(screen.getByRole('radio', { name: /باكستان/ }));
   await typePhone('0300 1234567');
   await fireEvent.press(sendButton());
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/auth/code/request', { phone: '+923001234567' });
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/auth/code/request',
+    body: { phone: '+923001234567' },
+  });
 });
 
 test('a pasted code fills the boxes and signs in without a tap', async () => {

@@ -1,10 +1,17 @@
+import { mockCall, bySend } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { fakeNow, openEditTime, pick, SAVED, SCHEDULED } from './edit-time-fixture';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch: vi.fn(async () => []), apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+const mockApi = mockCall();
+mockApi.onRead(() => []);
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 
 const BUSY = '2026-10-05T15:00:00.000Z';
 const CLASH = { kind: 'teacher_busy', startsAt: BUSY, endsAt: BUSY };
@@ -35,9 +42,13 @@ describe('«عدّل الوقت» refusals (R-SCH-11)', () => {
   });
 
   it('can save over the clash with a reason; the override rides on the same body', async () => {
-    apiSend.mockRejectedValueOnce(refuse(409, 'conflict', { conflicts: [CLASH] })).mockResolvedValueOnce(SAVED);
+    apiSend
+      .mockRejectedValueOnce(refuse(409, 'conflict', { conflicts: [CLASH] }))
+      .mockResolvedValueOnce(SAVED);
     const { onDone } = moveToMonday();
-    fireEvent.change(await screen.findByLabelText(t.lessons.timeEdit.overrideReasonEdit), { target: { value: 'طلب ولي الأمر' } });
+    fireEvent.change(await screen.findByLabelText(t.lessons.timeEdit.overrideReasonEdit), {
+      target: { value: 'طلب ولي الأمر' },
+    });
     fireEvent.click(screen.getByRole('button', { name: t.lessons.timeEdit.overrideEdit }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(apiSend).toHaveBeenLastCalledWith('PATCH', '/lessons/l-1/time', {
@@ -54,7 +65,9 @@ describe('«عدّل الوقت» refusals (R-SCH-11)', () => {
     apiSend.mockRejectedValueOnce(refuse(409, 'stale_time', { starts_at: BUSY }));
     moveToMonday();
     expect(await screen.findByText(t.lessons.error.stale_time)).toBeTruthy();
-    expect((screen.getByRole<HTMLButtonElement>('button', { name: t.lessons.timeEdit.submit })).disabled).toBe(true);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: t.lessons.timeEdit.submit }).disabled,
+    ).toBe(true);
     pick.time('19:00'); // editing does not clear it
     expect(screen.getByText(t.lessons.error.stale_time)).toBeTruthy();
     expect(apiSend).toHaveBeenCalledTimes(1);

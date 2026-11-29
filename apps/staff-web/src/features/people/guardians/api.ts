@@ -1,12 +1,12 @@
 import type { GuardianUpdate } from '@ab/shared';
 import { guardianCalls } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { guardianKeys } from '@/features/people/keys';
 
 export const GUARDIANS_KEY = guardianKeys.all;
 
-const guardians = guardianCalls({ apiFetch, apiSend });
+const guardians = guardianCalls(call);
 
 /** Same key as the booking wizard's guardian row (same route, every column). */
 export const guardianDetailQuery = (id: string) =>

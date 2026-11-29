@@ -5,10 +5,17 @@ import { fakeNow } from '@/test/fake-now';
 import { confirmingQueryClient, renderWithQuery } from '@/test/query';
 import SalesTodayRoute from '../../../../../../app/sales/today';
 import { scheduleLesson } from '@/sales/sales/testing/fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiFetch: (mockPath: string) => mockApiFetch(mockPath) }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() }, useLocalSearchParams: () => ({}) }));
+const mockApi = mockCall({ strict: true });
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), navigate: jest.fn() },
+  useLocalSearchParams: () => ({}),
+}));
 // The bell reads its own API (notifications/BellButton.test).
 jest.mock('@/notifications/BellButton', () => ({ BellButton: () => null }));
 
@@ -20,17 +27,30 @@ const later = scheduleLesson({
   status: 'scheduled',
   students: [{ id: 'st3', code: 'AB-0200', name: 'سلمى' }],
 });
-const held = scheduleLesson({ id: 'l0', status: 'completed', starts_at: '2026-10-12T06:00:00.000Z', ends_at: '2026-10-12T06:30:00.000Z', students: [{ id: 'st4', code: 'AB-0201', name: 'جودى' }] });
+const held = scheduleLesson({
+  id: 'l0',
+  status: 'completed',
+  starts_at: '2026-10-12T06:00:00.000Z',
+  ends_at: '2026-10-12T06:30:00.000Z',
+  students: [{ id: 'st4', code: 'AB-0201', name: 'جودى' }],
+});
 
 const answer = (lessons: object[], tomorrow: object[] = []) =>
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path.includes('2026-10-13') ? { date: '2026-10-13', lessons: tomorrow } : { date: '2026-10-12', lessons },
+  mockApi.onRead(async ({ path }) =>
+    path.includes('2026-10-13')
+      ? { date: '2026-10-13', lessons: tomorrow }
+      : { date: '2026-10-12', lessons },
   );
-const paths = () => mockApiFetch.mock.calls.map(([path]: [string]) => path);
+const paths = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([path]: [string]) => path);
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
   jest.clearAllMocks();
+  mockApi.clear();
   fakeNow(new Date('2026-10-12T15:10:00.000Z'));
 });
 afterEach(() => jest.useRealTimers());
@@ -40,7 +60,9 @@ test('the calm header and the academy day of «جدول الحلقات»: the sa
   await renderWithQuery(<SalesTodayRoute />, confirmingQueryClient());
   expect(await screen.findByText(t.today.running)).toBeTruthy();
   // No title, since the tab names it; the greeting is the header line.
-  expect(screen.getByRole('header', { name: new RegExp(`^${t.today.greeting.evening}`) })).toBeTruthy();
+  expect(
+    screen.getByRole('header', { name: new RegExp(`^${t.today.greeting.evening}`) }),
+  ).toBeTruthy();
   expect(screen.queryByText(t.today.title)).toBeNull();
   expect(screen.getByText('الاثنين 12 أكتوبر · بتوقيت الرياض')).toBeTruthy();
   expect(paths()).toContain('/sales/schedule?date=2026-10-12');
@@ -55,7 +77,9 @@ test('«تحتاج تأكيد» stays a filter: it shows the waiting lessons, it
   answer([held, running, later]);
   await renderWithQuery(<SalesTodayRoute />, confirmingQueryClient());
   await screen.findByText(t.today.running);
-  const column = t.today.summaryFilter.replace('{n}', '1').replace('{label}', t.today.summary.scheduled);
+  const column = t.today.summaryFilter
+    .replace('{n}', '1')
+    .replace('{label}', t.today.summary.scheduled);
   await fireEvent.press(screen.getByRole('button', { name: column }));
   expect(screen.queryByText('يوسف أحمد')).toBeNull();
   expect(screen.getByText('سلمى')).toBeTruthy();
@@ -64,13 +88,19 @@ test('«تحتاج تأكيد» stays a filter: it shows the waiting lessons, it
 
 test('a quiet day: tomorrow from the sales schedule, and «جدول الغد» opens her schedule tab on it', async () => {
   fakeNow(new Date('2026-10-12T18:00:00.000Z'));
-  answer([held, running], [{ ...later, starts_at: '2026-10-13T05:00:00.000Z', ends_at: '2026-10-13T05:30:00.000Z' }]);
+  answer(
+    [held, running],
+    [{ ...later, starts_at: '2026-10-13T05:00:00.000Z', ends_at: '2026-10-13T05:30:00.000Z' }],
+  );
   await renderWithQuery(<SalesTodayRoute />, confirmingQueryClient());
   expect(await screen.findByRole('header', { name: t.today.quietTitle })).toBeTruthy();
   expect(await screen.findByText('غدًا حلقة واحدة، أولها الساعة 08:00.')).toBeTruthy();
   expect(paths()).toContain('/sales/schedule?date=2026-10-13');
   await fireEvent.press(screen.getByRole('button', { name: t.today.tomorrowSchedule }));
-  expect(router.navigate).toHaveBeenCalledWith({ pathname: '/sales/schedule', params: { date: '2026-10-13' } });
+  expect(router.navigate).toHaveBeenCalledWith({
+    pathname: '/sales/schedule',
+    params: { date: '2026-10-13' },
+  });
 });
 
 test('no lessons today: the Today empty state', async () => {

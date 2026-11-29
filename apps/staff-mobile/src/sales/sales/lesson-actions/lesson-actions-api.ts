@@ -2,9 +2,9 @@ import { salesLessonActionCalls } from '@ab/client-core';
 import type { SalesCancel, SalesReschedule, SalesScheduleLesson } from '@ab/shared';
 import { isOpenLesson, type CorrectTo } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const lessons = salesLessonActionCalls({ apiFetch, apiSend });
+const lessons = salesLessonActionCalls(call);
 
 /** Any open, not-over lesson with a student and her key (docs/16 row 37); the API re-checks. */
 export function canChangeLesson(

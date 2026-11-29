@@ -1,11 +1,11 @@
 import { communicationsCalls, numberTemplateCalls, numbersCalls } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { NUMBERS_QUERY_KEYS } from '@/lib/settings/query-keys';
 
-const communications = communicationsCalls({ apiFetch, apiSend });
-const numbers = numbersCalls({ apiFetch, apiSend });
-const numberTemplates = numberTemplateCalls({ apiFetch, apiSend });
+const communications = communicationsCalls(call);
+const numbers = numbersCalls(call);
+const numberTemplates = numberTemplateCalls(call);
 
 /** Every number; secrets as «set / not set» only. */
 export const numbersQuery = queryOptions({

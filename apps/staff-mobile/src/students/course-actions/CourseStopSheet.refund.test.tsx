@@ -3,22 +3,22 @@ import { t, pathKey, money } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { CourseActionsSection } from './CourseActionsSection';
 import { BASE, serve, stopPreview, stopResult, SUB } from './fixtures';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // The stop sheet's money on mobile, as on web: the person chooses what is still
 // owed or the refund amount; one summary line. 300 SAR paid, 3 of 8 attended (charge 112.5).
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const s = t.courseActions.stop;
 const BODY = { subscriptionId: SUB, reason: 'سفر', clientRequestId: expect.any(String) };
 beforeEach(() => {
-  mockApiFetch.mockReset().mockImplementation(serve());
-  mockApiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.onRead(byPath(serve()));
+  mockApi.reset('write');
 });
 
 const openSheet = async (client = createTestQueryClient()) => {
@@ -34,11 +34,15 @@ const checked = (name: string) =>
   screen.getByRole('radio', { name }).props.accessibilityState as { checked?: boolean };
 const sent = (extra: object) =>
   waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', `${BASE}/course-stop`, { ...BODY, ...extra }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `${BASE}/course-stop`,
+      body: { ...BODY, ...extra },
+    }),
   );
 
 test('«إلغاء فقط» by default, attended × rate owed: nothing more due on 300 paid', async () => {
-  mockApiSend.mockResolvedValue(stopResult());
+  mockApi.onWrite(() => stopResult());
   await openSheet();
   expect(checked(s.cancelOnly).checked).toBe(true);
   expect(checked(s.oweAttended.replace('{amount}', sar(112.5))).checked).toBe(true);
@@ -49,13 +53,13 @@ test('«إلغاء فقط» by default, attended × rate owed: nothing more due 
 });
 
 test('«إلغاء فقط» with a custom owed amount: 0 .. the price', async () => {
-  mockApiSend.mockResolvedValue(stopResult());
+  mockApi.onWrite(() => stopResult());
   await openSheet();
   await fireEvent.press(screen.getByRole('radio', { name: s.oweCustom }));
   const hint = s.customHint.replace('{amount}', sar(300));
   await fireEvent.changeText(screen.getByPlaceholderText(hint), '300.01');
   await fireEvent.press(screen.getByRole('button', { name: s.confirm }));
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
   expect(screen.getByText(t.courseActions.errors.owed_exceeds_price)).toBeTruthy();
   await fireEvent.changeText(screen.getByPlaceholderText(hint), '0');
   await fireEvent.press(screen.getByRole('button', { name: s.confirm }));
@@ -63,7 +67,7 @@ test('«إلغاء فقط» with a custom owed amount: 0 .. the price', async ()
 });
 
 test('«إلغاء مع استرداد»: unattended by default, everything paid offered, nothing left owed', async () => {
-  mockApiSend.mockResolvedValue(stopResult({ refund: { amount: 300, card: 0, manual: 300 } }));
+  mockApi.onWrite(() => stopResult({ refund: { amount: 300, card: 0, manual: 300 } }));
   await openSheet();
   await fireEvent.press(screen.getByRole('radio', { name: s.withRefund }));
   expect(checked(s.refundUnattended.replace('{amount}', sar(187.5))).checked).toBe(true);
@@ -92,7 +96,7 @@ test('without subscriptions.refund (sales by default): never below attended × r
 });
 
 test('the refund unreadable now: the sheet says why', async () => {
-  mockApiFetch.mockImplementation(serve(stopPreview({ refund: null, refundUnavailable: true })));
+  mockApi.onRead(byPath(serve(stopPreview({ refund: null, refundUnavailable: true }))));
   await openSheet();
   expect(screen.queryByRole('radio', { name: s.withRefund })).toBeNull();
   expect(screen.getByText(s.refundUnavailable)).toBeTruthy();

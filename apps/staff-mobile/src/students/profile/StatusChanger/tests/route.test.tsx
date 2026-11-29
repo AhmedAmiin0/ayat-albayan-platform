@@ -5,15 +5,16 @@ import { StudentScreen } from '@/students/screens/StudentScreen';
 import { stopPreview } from '@/students/course-actions/fixtures';
 import { historyOf } from '@/trial-date/testing/fixtures';
 import { profile } from '@/students/shared/test-data';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
-  call: (r: { method?: string; path: string; body?: unknown }) =>
-    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },

@@ -9,9 +9,9 @@ import {
 } from '@ab/settings';
 import { QueryClient, QueryClientContext, queryOptions, useQuery } from '@tanstack/react-query';
 import { use } from 'react';
-import { apiFetch, apiSend } from '../http/api';
+import { call } from '../http/api';
 
-const calls = publicConfigCalls({ apiFetch, apiSend });
+const calls = publicConfigCalls(call);
 
 /**
  * GET /settings/public (no login): the academy settings the apps' buttons follow — the classroom

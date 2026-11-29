@@ -3,15 +3,30 @@ import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { meQuery, type Me, t } from '@ab/web-kit';
 import { SETTINGS } from '@/test/settings-fixture';
-import { detail, lead, message, PHONE, template } from '@/features/messaging/inbox/testing/inbox-fixture';
+import {
+  detail,
+  lead,
+  message,
+  PHONE,
+  template,
+} from '@/features/messaging/inbox/testing/inbox-fixture';
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 /** A window this wide in px: each (max-width: Nrem) query answers as the browser would (1rem = 16px). */
 function viewport(px: number) {
@@ -69,7 +84,12 @@ describe('ThreadPane below 900px (a half-screen window, a tablet): the full-scre
     ]);
     // The shells load /auth/me first (requireRole): seeded the same way here.
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const me: Me = { id: 'u-1', email: null, role: 'sales', permissions: ['inbox.read', 'messages.read'] };
+    const me: Me = {
+      id: 'u-1',
+      email: null,
+      role: 'sales',
+      permissions: ['inbox.read', 'messages.read'],
+    };
     client.setQueryData(meQuery.queryKey, me);
     render(
       <QueryClientProvider client={client}>
@@ -101,10 +121,11 @@ describe('ThreadPane from 900px while the thread is under 48rem (docs/66 §2)', 
     const opener = await screen.findByRole('button', { name: t.inbox.leadSheet });
     expect(opener.closest('.\\@3xl\\/thread\\:hidden')).not.toBeNull();
     const side = document.querySelector('[data-thread-side]');
-    expect(side?.className.split(' ')).toEqual(expect.arrayContaining(['hidden', '@3xl/thread:flex']));
+    expect(side?.className.split(' ')).toEqual(
+      expect.arrayContaining(['hidden', '@3xl/thread:flex']),
+    );
     opener.click();
     const sheet = await screen.findByRole('dialog', { name: t.inbox.leadSheet });
     expect(within(sheet).getByRole('complementary', { name: t.inbox.leadPanel })).toBeTruthy();
   });
 });
-

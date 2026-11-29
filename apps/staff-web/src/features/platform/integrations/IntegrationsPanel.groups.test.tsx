@@ -5,16 +5,31 @@ import { t } from '@ab/web-kit';
 import { SAFETY_GROUPS } from './integration-places';
 import { integrationItems } from './integrations.fixture';
 import { IntegrationsPanel } from './IntegrationsPanel';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.integrations;
 
 function renderSafety(query = '') {
   routeFetch(apiFetch, [['/settings/integrations', integrationItems()]]);
-  renderWithClient(<IntegrationsPanel query={query} onSaved={vi.fn()} groups={SAFETY_GROUPS} title="الحماية" intro="مقدمة" />);
+  renderWithClient(
+    <IntegrationsPanel
+      query={query}
+      onSaved={vi.fn()}
+      groups={SAFETY_GROUPS}
+      title="الحماية"
+      intro="مقدمة"
+    />,
+  );
 }
 
 afterEach(() => {
@@ -39,11 +54,15 @@ describe('«التكاملات» panel limited to some groups', () => {
   it('drafts and saves only its own keys', async () => {
     renderSafety();
     await screen.findByRole('button', { name: s.saveValues });
-    fireEvent.change(screen.getByLabelText(s.keys.KAPSO_API_BASE.label), { target: { value: 'https://kapso.example' } });
+    fireEvent.change(screen.getByLabelText(s.keys.KAPSO_API_BASE.label), {
+      target: { value: 'https://kapso.example' },
+    });
     apiSend.mockResolvedValue(integrationItems());
     fireEvent.click(screen.getByRole('button', { name: s.saveValues }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', { values: { KAPSO_API_BASE: 'https://kapso.example' } }),
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', {
+        values: { KAPSO_API_BASE: 'https://kapso.example' },
+      }),
     );
   });
 

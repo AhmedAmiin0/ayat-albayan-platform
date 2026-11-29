@@ -9,7 +9,7 @@ import {
   type PasswordSession,
   type ResetBody,
 } from '@ab/shared';
-import { apiErrorCode, callWith, type ApiClient } from '../http';
+import { apiErrorCode, type Call } from '../http';
 import { signInErrorSchema, type SignInError } from './sign-in-errors.schemas';
 
 // Family accounts (docs/30 §6): the public sign-in routes as web and mobile call them. Sessions are
@@ -42,8 +42,7 @@ export interface SignInApi {
 }
 
 /** The public sign-in calls; every answer is parsed with its route's schema (rule 12). */
-export function signInApi(client: ApiClient): SignInApi {
-  const call = callWith(client);
+export function signInApi(call: Call): SignInApi {
   const familyCodes: CodeRoutes = {
     request: (phone) => call({ route: signInRoutes.request, body: { phone } }),
     verify: (body) => call({ route: signInRoutes.verify, body }),

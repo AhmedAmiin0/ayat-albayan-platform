@@ -1,5 +1,5 @@
 import { shortLinkRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import { listKey, pathKey } from '../../../core/keys';
 import type { ShortLinkQueries } from './short-links-api.types';
 
@@ -11,8 +11,7 @@ export const PEOPLE_SEARCH_MIN = 2;
 
 const searchTerm = (search: string): string => search.trim();
 
-export function shortLinkQueries(client: ApiClient): ShortLinkQueries {
-  const call = callWith(client);
+export function shortLinkQueries(call: Call): ShortLinkQueries {
   return {
     listQuery: (filter) => ({
       queryKey: listKey(shortLinkRoutes.list.path, filter),
@@ -25,8 +24,7 @@ export function shortLinkQueries(client: ApiClient): ShortLinkQueries {
     peopleQuery: (search) => ({
       queryKey: [...SHORT_LINKS_KEY, 'people', searchTerm(search)],
       enabled: searchTerm(search).length >= PEOPLE_SEARCH_MIN,
-      queryFn: () =>
-        call({ route: shortLinkRoutes.people, query: { search: searchTerm(search) } }),
+      queryFn: () => call({ route: shortLinkRoutes.people, query: { search: searchTerm(search) } }),
     }),
   };
 }

@@ -2,17 +2,17 @@ import ts from 'typescript';
 import { narrow } from '../ast.ts';
 
 /** The pair and its no-login twins, and the function each becomes (docs/62 part 3 §3b). */
-export const PAIR_TARGET: Readonly<Record<string, string>> = {
-  apiFetch: 'call',
-  apiSend: 'call',
-  publicApiFetch: 'publicCall',
-  publicApiSend: 'publicCall',
-};
+export const PAIR_TARGET: ReadonlyMap<string, string> = new Map([
+  ['apiFetch', 'call'],
+  ['apiSend', 'call'],
+  ['publicApiFetch', 'publicCall'],
+  ['publicApiSend', 'publicCall'],
+]);
 export const MEMBER_TARGET = 'request';
 const SENDS = new Set(['apiSend', 'publicApiSend']);
 const MEMBERS = new Set(['apiFetch', 'apiSend']);
 
-export const isPairName = (name: string): boolean => Object.hasOwn(PAIR_TARGET, name);
+export const isPairName = (name: string): boolean => PAIR_TARGET.has(name);
 export const isSendName = (name: string): boolean => SENDS.has(name);
 
 const namedOf = (s: ts.Statement): readonly ts.ImportSpecifier[] =>

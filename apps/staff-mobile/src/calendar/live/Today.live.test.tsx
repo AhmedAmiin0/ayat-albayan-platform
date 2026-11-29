@@ -6,11 +6,12 @@ import { renderWithQuery } from '@/test/query';
 import { answered } from '@/today/testing/answered';
 import { lesson } from '@/today/testing/fixtures';
 import TodayRoute from '../../../app/(tabs)/index';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -28,7 +29,7 @@ const me = { id: 't1', display_name_ar: 'أبرار', tz: 'Africa/Cairo', studen
 beforeEach(() => {
   jest.clearAllMocks();
   fakeNow(new Date('2026-10-01T13:10:00Z'));
-  mockApiFetch.mockImplementation(async (p: string) => {
+  mockApi.onRead(async ({ path: p }) => {
     if (p === '/teachers/me') return me;
     if (p === '/teachers/me/pending-reports') return [];
     return [running, next];

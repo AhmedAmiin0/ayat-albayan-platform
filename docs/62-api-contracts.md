@@ -22,7 +22,7 @@ I read everything below from `origin/develop` at `4eef53603` (2026-11-24 23:01Z)
 - #937 (oxlint only) has been OPEN and CONFLICTING at `771a389a` since #932 merged. Anything that waits for #937 also waits for its rebase.
 
 This plan replaces one line in docs/36 row z1b–f: «one `pageQuerySchema` + `listQuerySchema` stay in `common/http`». It builds:
-- docs/36 h3 (`apiFetch(path, { schema })`);
+- docs/36 h3 (a response schema on every client read; today `call({ route })`, part 3 §3b);
 - docs/36 z2b (`ZodParam` instead of `ParseUUIDPipe`);
 - the first z14 step;
 - the docs/57 §2.5 helpers `id()` and `pageOf(schema)`.
@@ -112,7 +112,7 @@ export type ReturnsDecorator<T> = <F extends (...a: never[]) => T | Promise<T>>(
 #### How clients use them
 
 - **client-core h3 (A).**
-  - `apiFetch(path, { schema })` and `apiSend(method, path, { body, schema })` return `z.output<S>`.
+  - `call({ route, … })` returns the route's `z.output` (part 3 §3b; the pair it replaced did the same with a `schema`).
   - They sit next to the generic overload in `packages/client-core/src/core/http/api-client/api-client.ts`. That overload stays only for blobs and 204 responses.
   - Parsing goes through one `parseResponse(schema, body, path)`. In dev and test, a mismatch throws `ApiError('bad_response')` (docs/36 z14). Production behaviour is question 3.
 - **Per endpoint (C1, C2).**
@@ -289,7 +289,7 @@ export function resolveObject<T extends z.core.$ZodType>(schema: T): ResolvedObj
 | Patch body | `body: GuardianUpdate` | `z.input<typeof guardianUpdateSchema>` |
 | Form state | n/a | `Record<keyof GuardianUpdate, string>` replaces the key lists in `GuardianValues`, `FamilyForm` and `StudentForm` (`people-edit-form.ts:13-28`) |
 | One field's check | n/a | `resolveObject(body).shape.phone_e164.safeParse(v)`, whose issue message is the `PhoneResult` reason (`core/schemas/common.ts:4`), replaces `phoneError`; `.shape.age` replaces the `parseAge` copy of 3..99 |
-| View | `asResponse(guardianViewSchema, …)` returns `GuardianView` | `apiFetch(path, { schema: guardianViewSchema })` returns `GuardianView` |
+| View | `asResponse(guardianViewSchema, …)` returns `GuardianView` | `call({ route: guardianRoutes.get, params })` returns `GuardianView` |
 
 - `z.input` of a `blanksToNull(...)` body is `unknown`. `ZodPreprocess<U, B>` takes its input from the callback's argument (`classic/schemas.d.ts:816`).
 - C1 moves `blanksToNull` into a package and types the callback as `(value: z.input<S>) => blankToNull(value)`. After that the wrapped body's input is the base's input. The client still infers from the base or uses `resolveObject`.
@@ -510,10 +510,10 @@ export function infinitePageOptions<S extends z.ZodType>(client: ApiClient, list
 // paging.types.ts: ListEndpoint<S> = { path: string; page: S }
 ```
 
-- Both build the key with `listKey(path, params)` (`core/keys/query-keys.ts`) and parse through `apiFetch(path, { schema })`. `getNextPageParam` is `nextPageParam`.
+- Both build the key with `listKey(path, params)` (`core/keys/query-keys.ts`) and parse through `call({ route, query })`. `getNextPageParam` is `nextPageParam`.
 - **In A:**
   - `nextPageParam` and `flattenPages` move out of `apps/staff-mobile/src/core/lib/query/paging.ts` with their tests, and staff-mobile imports them from client-core. `patchCached` stays where it is.
-  - `parseResponse`, the `apiFetch` schema overload and `pageOptions` get client-core unit tests.
+  - `parseResponse`, `call()`'s route parsing and `pageOptions` get client-core unit tests.
   - That is A's whole client change, and the moved staff-mobile paging tests prove it.
 - **In C1 and C2** (merged by hand, after the staff-web unit folds):
   - `usePagedList` becomes a thin wrapper with no `useMemo` (rule 21).
@@ -1346,11 +1346,11 @@ Starting point on develop `6992a7fed`: 587 routes in `apps/api/src/route-map/rou
 
 ### 3. The client side
 
-- `callWith(api)` in `packages/client-core/src/core/http/call/` (tests first) gives one api client's `call`, bound once where the client is in scope (`const call = callWith(client)`). Each call takes one request, `call({ route, params, query, body })`, typed by the route's schemas, and has no branch: a method table sends a read to `apiFetch` and a write to `apiSend`. It:
+- `callWith(api)` in `packages/client-core/src/core/http/call/` (tests first) gives one api client's `call`, bound once where the client is in scope (`const call = callWith(client)`). Each call takes one request, `call({ route, params, query, body })`, typed by the route's schemas, and has no branch: every request goes through the client's one `request` (part 3 §3b). It:
   - builds the URL with `routePath`;
   - serialises the query from `RouteQuery<R>`;
   - sends the body;
-  - asks through the api client (until F0 of §3b, the same `apiFetch(path)` / `apiSend(method, path, body)` a hand-written call made; from F0 on, the client's one `request`);
+  - asks through the api client's one `request` (§3b);
   - parses the answer with `parseResponse(route.response, …)` (strict, per «Decisions»);
   - returns `RouteResult<R>`.
 - The per-endpoint files of part 1 §1 (`x.api.ts`, `x.keys.ts`, `x.query-options.ts`) bind `callWith(client)` once and pass each route as `call({ route, ... })`. Query keys come from `listKey(route.path, params)`.
