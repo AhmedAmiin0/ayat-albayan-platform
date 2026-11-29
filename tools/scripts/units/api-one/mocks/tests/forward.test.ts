@@ -58,3 +58,16 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   assert.match(out, /bySend\(\(\.\.\.args: unknown\[\]\) => mockApiSend\(\.\.\.args\)\)/);
   assert.ok(out.endsWith('mockApiSend.mockResolvedValueOnce(1);\n'));
 });
+
+test('a mock set inside another mock’s answer is forwarded, never edited twice', () => {
+  const body = `it('takes', () => {
+  apiSend.mockImplementation(async () => {
+    apiFetch.mockImplementation(async (path: string) => path);
+    return 1;
+  });
+});
+`;
+  const out = rewriteMocks('a.test.ts', `${HEAD}${body}`);
+  assert.equal(out.found[0]?.reason, 'mocks: forwarded');
+  assert.ok(out.text.endsWith(body));
+});
