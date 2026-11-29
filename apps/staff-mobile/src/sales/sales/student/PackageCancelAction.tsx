@@ -11,18 +11,24 @@ interface PackageCancelActionProps {
   subscriptionId: string | null;
 }
 
+const doneText = (lessons: number): string =>
+  lessons > 0
+    ? t.subscriptions.cancel.doneLessons.replace('{n}', String(lessons))
+    : t.subscriptions.cancel.done;
+
 /** Shown only when the server's cancel check (no lessons, no payments) passes. */
 export function PackageCancelAction({ studentId, subscriptionId }: PackageCancelActionProps) {
   const allowed = useHolds('subscriptions.stop');
   const check = usePackageCancelCheck({ subscriptionId, enabled: allowed });
-  const [done, setDone] = useState(false);
-  if (done) return <Note>{t.subscriptions.cancel.done}</Note>;
+  const [done, setDone] = useState<number | null>(null);
+  if (done !== null) return <Note>{doneText(done)}</Note>;
   if (!allowed || subscriptionId === null || !packageCancelOffered(check.data)) return null;
   return (
     <CancelPackage
+      subscriptionId={subscriptionId}
       cancel={(body) => cancelAnyPackage(subscriptionId, body)}
       stale={packageCancelStale(studentId)}
-      onDone={() => setDone(true)}
+      onDone={setDone}
     />
   );
 }
