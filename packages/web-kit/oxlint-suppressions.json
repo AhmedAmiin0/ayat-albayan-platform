@@ -36,9 +36,6 @@
     }
   },
   "src/auth/me/me.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 1
     },
