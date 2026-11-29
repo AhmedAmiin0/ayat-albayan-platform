@@ -77,7 +77,8 @@ describe('ChannelPresenceLine: the student channel header (docs/33)', () => {
 
   it("re-reads on the thread clock's tick (no timer of its own), keeping the last line meanwhile", async () => {
     const timers = vi.spyOn(globalThis, 'setInterval');
-    mockApi.onRead(() => answer());
+    const body = answer();
+    mockApi.onRead(() => body);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const line = (now: Date) => (
       <QueryClientProvider client={client}>

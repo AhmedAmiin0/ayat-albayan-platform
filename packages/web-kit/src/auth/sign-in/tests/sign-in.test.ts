@@ -24,6 +24,7 @@ const creds = { email: 'admin@ab.local', password: 'secret-123' };
 describe('signIn (R-AUTH-01)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mockApi.reset();
     auth.getSession.mockResolvedValue({ data: { session: { access_token: 'tok' } } });
   });
 
