@@ -18,8 +18,16 @@ const KIND: Record<MessageStatus, TickKind> = {
 
 export const messageTicks = (status: MessageStatus): TickKind => KIND[status];
 
-export const tickTone = (kind: TickKind): TickTone =>
-  kind === 'read' ? 'read' : kind === 'failed' ? 'act' : 'muted';
+const TONE: Record<TickKind, TickTone> = {
+  pending: 'muted',
+  sent: 'muted',
+  delivered: 'muted',
+  read: 'read',
+  failed: 'act',
+  manual: 'muted',
+};
+
+export const tickTone = (kind: TickKind): TickTone => TONE[kind];
 
 /** Failed has no word in a thread row, whose own word already says it. */
 export function tickWord(kind: TickKind, inList = false): 'failed' | 'manual' | null {

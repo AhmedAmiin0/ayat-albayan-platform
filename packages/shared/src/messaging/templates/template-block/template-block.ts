@@ -97,15 +97,14 @@ function filled(
  * A registry row Meta's sync has not described yet reads from its own columns: a document header
  * (report_ready), the footer, the URL and quick-reply buttons.
  */
+const registryHeader = (format: string | null) =>
+  format === 'document' ? { type: 'document' as const } : null;
+
 export function templateBlock(
   src: TemplateBlockSource,
   params: TemplateParams,
 ): MessageTemplateBlock {
-  const header = src.display
-    ? src.display.header
-    : src.header_format === 'document'
-      ? { type: 'document' as const }
-      : null;
+  const header = src.display ? src.display.header : registryHeader(src.header_format);
   const buttons = src.display ? src.display.buttons : registryButtons(src.buttons);
   return { header, footer: src.footer_ar, buttons: buttons.map((b) => filled(b, src.key, params)) };
 }

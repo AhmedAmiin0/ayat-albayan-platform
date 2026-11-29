@@ -11,9 +11,14 @@ export const NO_TEACHER = 'none';
 
 const blank = (v: unknown) => (v === '' || v === null ? undefined : v);
 
+function listParts(v: unknown): unknown[] {
+  if (Array.isArray(v)) return v;
+  return typeof v === 'string' ? v.split(',') : [];
+}
+
 /** «trial,active» (URL / query string) or an array → unique known statuses; else undefined. */
 export function parseStatusList(v: unknown): StudentStatus[] | undefined {
-  const parts = Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [];
+  const parts = listParts(v);
   const known = STUDENT_STATUSES.filter((s) => parts.some((p) => String(p).trim() === s));
   return known.length > 0 ? known : undefined;
 }

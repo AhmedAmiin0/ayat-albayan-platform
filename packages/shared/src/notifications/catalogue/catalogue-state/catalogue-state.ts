@@ -71,6 +71,18 @@ function rowBlocker(
   return null;
 }
 
+/** Bell / push rows: only their own rule holds them (locked rows always resolve on). */
+function blockerOf(
+  entry: NotificationEntry,
+  inputs: CatalogueInputs,
+  templates: NotificationTemplateView[],
+): NotificationBlocker | null {
+  if (entry.channels.includes('whatsapp')) return whatsappBlocker(entry, inputs, templates);
+  return rowOn(entry, inputs) ? null : 'row_off';
+}
+
+const onOrOff = (blocker: NotificationBlocker | null) => (blocker ? 'off' : 'on');
+
 /** One catalogue row as the admin sees it now (the first blocker, in words on the client). */
 export function entryView(
   entry: NotificationEntry<NotificationKey>,
@@ -80,13 +92,7 @@ export function entryView(
     const row = inputs.templates.get(key);
     return { key, status: row?.status ?? null, line: row?.line ?? null };
   });
-  const whatsapp = entry.channels.includes('whatsapp');
-  // Bell / push rows: only their own rule holds them (locked rows always resolve on).
-  const blocker = whatsapp
-    ? whatsappBlocker(entry, inputs, templates)
-    : rowOn(entry, inputs)
-      ? null
-      : 'row_off';
+  const blocker = blockerOf(entry, inputs, templates);
   const known = [...new Set(templates.flatMap((t) => (t.line ? [t.line] : [])))];
   // A template not synced yet would leave from the registry's default number (notifications).
   const lines: WaLine[] = known.length === 0 && templates.length > 0 ? ['notifications'] : known;
@@ -99,7 +105,7 @@ export function entryView(
     manual: entry.manual,
     essential: entry.essential,
     locked: entry.locked,
-    state: entry.manual ? 'manual' : blocker ? 'off' : 'on',
+    state: entry.manual ? 'manual' : onOrOff(blocker),
     blocker,
     templates,
     lines,
