@@ -27,6 +27,11 @@ interface FakeRoom {
   minutesAgo: number;
 }
 
+interface Body {
+  room?: string;
+  egress_id?: string;
+}
+
 /** LiveKit behind the real LivekitApi: ListRooms, DeleteRoom (404 once gone), StopEgress. */
 function fakeLivekit(rooms: FakeRoom[]) {
   const live = new Map(rooms.map((r) => [r.name, r]));
@@ -34,24 +39,31 @@ function fakeLivekit(rooms: FakeRoom[]) {
   const stopped: string[] = [];
   const failOn = new Set<string>();
   const answer = (status: number, body: object) => Promise.resolve(twirpAnswer(status, body));
-  const http = vi.fn<FetchLike>((url, init) => {
-    const body = sentBody(init) as { room?: string; egress_id?: string };
-    if (url.endsWith('/ListRooms')) {
-      const list = [...live.values()].map((r) => ({
-        name: r.name,
-        creation_time: secondsAgo(r.minutesAgo),
-      }));
-      return answer(200, { rooms: list });
-    }
-    if (url.endsWith('/StopEgress')) {
-      stopped.push(body.egress_id ?? '');
-      return answer(200, {});
-    }
+  const listRooms = () => {
+    const list = [...live.values()].map((r) => ({
+      name: r.name,
+      creation_time: secondsAgo(r.minutesAgo),
+    }));
+    return answer(200, { rooms: list });
+  };
+  const stopEgress = (body: Body) => {
+    stopped.push(body.egress_id ?? '');
+    return answer(200, {});
+  };
+  const deleteRoom = (body: Body) => {
     const room = body.room ?? '';
     if (failOn.has(room)) return answer(500, { code: 'internal' });
     if (!live.delete(room)) return answer(404, { code: 'not_found' });
     deleted.push(room);
     return answer(200, {});
+  };
+  const methods = new Map([
+    ['ListRooms', listRooms],
+    ['StopEgress', stopEgress],
+  ]);
+  const http = vi.fn<FetchLike>((url, init) => {
+    const method = methods.get(url.slice(url.lastIndexOf('/') + 1)) ?? deleteRoom;
+    return method(sentBody(init) as Body);
   });
   return { api: new LivekitApi(() => CONFIG, http), http, deleted, stopped, failOn };
 }
