@@ -1,5 +1,4 @@
 {
-  "apps/api/src/common/auth": 2,
   "apps/api/src/common/settings": 3,
   "apps/api/src/config/env/whatsapp": 1,
   "apps/staff-mobile/src/core/lib/http": 1,
@@ -24,7 +23,6 @@
   "apps/staff-web/src/features/platform/settings/registry-form": 1,
   "apps/staff-web/src/features/platform/settings/values": 1,
   "apps/staff-web/src/features/platform/settings/values/hooks": 1,
-  "apps/staff-web/src/features/platform/translations": 1,
   "apps/staff-web/src/features/sales/leads": 3,
   "apps/staff-web/src/features/sales/sales-money/subscribe": 1,
   "apps/staff-web/src/features/teaching/booking/draft": 1,
