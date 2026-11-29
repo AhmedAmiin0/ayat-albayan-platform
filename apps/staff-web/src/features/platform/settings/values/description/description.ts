@@ -7,8 +7,19 @@ import type { ConfigEntry, SettingOwner } from '@ab/settings';
 /** A dotted ar.json / en.json path → its string in `bundle`; undefined when it is not a string. */
 export function textIn(bundle: object, path: string | null | undefined): string | undefined {
   if (!path) return undefined;
-  const v = path.split('.').reduce<unknown>((node, k) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[k] : undefined), bundle);
+  const v = path
+    .split('.')
+    .reduce<unknown>(
+      (node, k) =>
+        node && typeof node === 'object' ? (node as Record<string, unknown>)[k] : undefined,
+      bundle,
+    );
   return typeof v === 'string' && v.trim() !== '' ? v : undefined;
+}
+
+/** The first value that is set (an empty string counts as set, as with `??`). */
+export function firstSet(values: readonly (string | null | undefined)[]): string | undefined {
+  return values.find((value) => value !== null && value !== undefined) ?? undefined;
 }
 
 export interface DescriptionInput {
@@ -29,13 +40,16 @@ export function shownDescription({
 }: DescriptionInput): string | undefined {
   const hint = textIn(bundle, entry?.hintKey ?? hintKey);
   if (locale === 'en') return hint;
-  return entry?.description ?? hint ?? entry?.descriptionSeed ?? undefined;
+  return firstSet([entry?.description, hint, entry?.descriptionSeed]);
 }
 
 /** The Arabic text the editor starts from (the stored one, else what Arabic readers see today). */
 export function editorStart(input: DescriptionInput): string {
-  if (input.locale === 'ar') return shownDescription(input) ?? '';
-  return input.entry?.description ?? input.entry?.descriptionSeed ?? '';
+  const texts =
+    input.locale === 'ar'
+      ? [shownDescription(input)]
+      : [input.entry?.description, input.entry?.descriptionSeed];
+  return firstSet(texts) ?? '';
 }
 
 export interface DescribeRights {

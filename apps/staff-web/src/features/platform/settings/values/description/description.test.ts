@@ -1,7 +1,14 @@
 import type { Permission } from '@ab/catalog';
 import { describe, expect, it } from 'vitest';
 import { entryOf } from '@/test/entries-fixture';
-import { canEditDescription, editorStart, shownDescription, textIn, type DescribeRights } from './description';
+import {
+  canEditDescription,
+  editorStart,
+  firstSet,
+  shownDescription,
+  textIn,
+  type DescribeRights,
+} from './description';
 
 const bundle = { settings: { hints: { horizon: 'نص الترجمة' } } };
 const HINT = 'settings.hints.horizon';
@@ -25,22 +32,53 @@ describe('textIn', () => {
 describe('shownDescription (docs/26 §3 display order)', () => {
   it('Arabic: the admin description first, then t(hintKey), then the seeded text', () => {
     const input = { hintKey: HINT, locale: 'ar' as const, bundle };
-    expect(shownDescription({ ...input, entry: { ...base, description: 'وصف المدير', descriptionSeed: 'بذرة' } })).toBe('وصف المدير');
-    expect(shownDescription({ ...input, entry: { ...base, descriptionSeed: 'بذرة' } })).toBe('نص الترجمة');
-    expect(shownDescription({ ...input, entry: { ...base, hintKey: 'x.y', descriptionSeed: 'بذرة' }, hintKey: 'x.y' })).toBe('بذرة');
+    expect(
+      shownDescription({
+        ...input,
+        entry: { ...base, description: 'وصف المدير', descriptionSeed: 'بذرة' },
+      }),
+    ).toBe('وصف المدير');
+    expect(shownDescription({ ...input, entry: { ...base, descriptionSeed: 'بذرة' } })).toBe(
+      'نص الترجمة',
+    );
+    expect(
+      shownDescription({
+        ...input,
+        entry: { ...base, hintKey: 'x.y', descriptionSeed: 'بذرة' },
+        hintKey: 'x.y',
+      }),
+    ).toBe('بذرة');
     expect(shownDescription({ ...input, entry: undefined })).toBe('نص الترجمة');
   });
 
   it('English: t(hintKey) only, never the Arabic description', () => {
     const entry = { ...base, description: 'وصف المدير', descriptionSeed: 'بذرة' };
-    expect(shownDescription({ entry, hintKey: HINT, locale: 'en', bundle: { settings: { hints: { horizon: 'English hint' } } } })).toBe('English hint');
-    expect(shownDescription({ entry: { ...entry, hintKey: null }, hintKey: null, locale: 'en', bundle })).toBeUndefined();
+    expect(
+      shownDescription({
+        entry,
+        hintKey: HINT,
+        locale: 'en',
+        bundle: { settings: { hints: { horizon: 'English hint' } } },
+      }),
+    ).toBe('English hint');
+    expect(
+      shownDescription({ entry: { ...entry, hintKey: null }, hintKey: null, locale: 'en', bundle }),
+    ).toBeUndefined();
   });
 
   it('the editor starts from the Arabic text (in English: the stored or seeded Arabic)', () => {
     expect(editorStart({ entry: base, hintKey: HINT, locale: 'ar', bundle })).toBe('نص الترجمة');
-    expect(editorStart({ entry: { ...base, descriptionSeed: 'بذرة' }, hintKey: HINT, locale: 'en', bundle })).toBe('بذرة');
-    expect(editorStart({ entry: { ...base, hintKey: null }, hintKey: null, locale: 'ar', bundle })).toBe('');
+    expect(
+      editorStart({
+        entry: { ...base, descriptionSeed: 'بذرة' },
+        hintKey: HINT,
+        locale: 'en',
+        bundle,
+      }),
+    ).toBe('بذرة');
+    expect(
+      editorStart({ entry: { ...base, hintKey: null }, hintKey: null, locale: 'ar', bundle }),
+    ).toBe('');
   });
 });
 
@@ -68,5 +106,13 @@ describe('canEditDescription', () => {
     expect(rule.ownedBy).toBe('notifications');
     expect(canEditDescription(rule, rights(['settings.write']))).toBe(false);
     expect(canEditDescription(rule, rights(['notifications.manage']))).toBe(true);
+  });
+});
+
+describe('firstSet', () => {
+  it('skips null and undefined but keeps an empty string, like ??', () => {
+    expect(firstSet([null, undefined, '', 'b'])).toBe('');
+    expect(firstSet([undefined, 'a'])).toBe('a');
+    expect(firstSet([null, undefined])).toBeUndefined();
   });
 });

@@ -20,45 +20,67 @@ export interface ExpenseForm {
   note: string;
 }
 
-export function expenseForm(e: ExpenseView | null, today: string): ExpenseForm {
+/** Trimmed text, or null when nothing is left. */
+const optionalText = (text: string): string | null => text.trim() || null;
+
+/** The stored expense as the form edits it; a new one starts on `today`. */
+function storedForm(e: ExpenseView, today: string): ExpenseForm {
   return {
-    category: e?.category ?? 'ads',
-    amount: e ? String(e.amount) : '',
-    currency: e?.currency ?? 'EGP',
-    paidOn: e?.paid_on ?? today,
-    vendor: e?.vendor ?? '',
-    method: formMethod.parse(e?.method ?? ''),
-    recurring: e?.recurring ?? false,
-    note: e?.note ?? '',
+    category: e.category,
+    amount: String(e.amount),
+    currency: e.currency,
+    paidOn: e.paid_on ?? today,
+    vendor: e.vendor ?? '',
+    method: formMethod.parse(e.method ?? ''),
+    recurring: e.recurring,
+    note: e.note ?? '',
   };
+}
+
+const NEW_FORM: Omit<ExpenseForm, 'paidOn'> = {
+  category: 'ads',
+  amount: '',
+  currency: 'EGP',
+  vendor: '',
+  method: '',
+  recurring: false,
+  note: '',
+};
+
+export function expenseForm(e: ExpenseView | null, today: string): ExpenseForm {
+  return e ? storedForm(e, today) : { ...NEW_FORM, paidOn: today };
 }
 
 export type ExpenseCheck =
   | { ok: true; body: ExpenseBody }
   | { ok: false; errors: { amount?: string } };
 
+/** A typed amount that is not blank but cannot be read, or is zero, says so; blank is required. */
+const amountError = (typed: string): string =>
+  typed.trim() ? t.payments.mobile.amountInvalid : t.common.required;
+
+/** The paid day decides the month when there is one (an expense of «2026-10-03» is October's). */
+const expenseMonth = (paidOn: string | null, month: string): string =>
+  paidOn ? paidOn.slice(0, 7) : month;
+
 /** Field errors instead of a silent no-op: an empty, zero or badly written amount says why. */
 export function expenseBody(form: ExpenseForm, month: string): ExpenseCheck {
   const amount = parseAmount(form.amount);
   if (amount === null || amount <= 0)
-    return {
-      ok: false,
-      errors: { amount: form.amount.trim() ? t.payments.mobile.amountInvalid : t.common.required },
-    };
+    return { ok: false, errors: { amount: amountError(form.amount) } };
   const paidOn = form.paidOn || null;
   return {
     ok: true,
     body: {
-      // the paid day decides the month when there is one (an expense of «2026-10-03» is October's)
-      month: paidOn ? paidOn.slice(0, 7) : month,
+      month: expenseMonth(paidOn, month),
       category: form.category,
       amount,
       currency: form.currency,
       paidOn,
-      vendor: form.vendor.trim() || null,
+      vendor: optionalText(form.vendor),
       method: form.method || null,
       recurring: form.recurring,
-      note: form.note.trim() || null,
+      note: optionalText(form.note),
     },
   };
 }

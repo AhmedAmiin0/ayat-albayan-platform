@@ -17,12 +17,23 @@ describe('accountErrors — API errors of /me at their field (R-ACC-01..05)', ()
   });
 
   it('validation_failed: phone reasons read as invalid_phone at the phone field', () => {
-    expect(accountErrors(invalid('phone_e164', 'missing_country_code'))).toEqual({ phone_e164: E.invalid_phone });
+    expect(accountErrors(invalid('phone_e164', 'missing_country_code'))).toEqual({
+      phone_e164: E.invalid_phone,
+    });
   });
 
   it('validation_failed: a code goes to its field, an unknown message falls back to the path', () => {
-    expect(accountErrors(invalid('full_name', 'name_too_short'))).toEqual({ full_name: E.name_too_short });
-    expect(accountErrors(new ApiError(400, { message: 'validation_failed', issues: [{ path: 'email', message: 'odd' }] }))).toEqual({
+    expect(accountErrors(invalid('full_name', 'name_too_short'))).toEqual({
+      full_name: E.name_too_short,
+    });
+    expect(
+      accountErrors(
+        new ApiError(400, {
+          message: 'validation_failed',
+          issues: [{ path: 'email', message: 'odd' }],
+        }),
+      ),
+    ).toEqual({
       email: E.generic,
     });
   });
@@ -31,7 +42,26 @@ describe('accountErrors — API errors of /me at their field (R-ACC-01..05)', ()
     expect(accountErrors(new Error('network'))).toEqual({ form: E.generic });
     expect(accountErrors(new ApiError(500, null))).toEqual({ form: E.generic });
     expect(accountErrors(domainError(400, 'mystery'))).toEqual({ form: E.generic });
-    expect(accountErrors(new ApiError(400, { message: 'validation_failed', issues: [] }))).toEqual({ form: E.generic });
+    expect(accountErrors(new ApiError(400, { message: 'validation_failed', issues: [] }))).toEqual({
+      form: E.generic,
+    });
+  });
+
+  it('validation_failed: a malformed issue is skipped, an array path is joined', () => {
+    const issues = [null, { message: 3 }, { path: ['current_password'], message: 'odd' }];
+    expect(accountErrors(new ApiError(400, { message: 'validation_failed', issues }))).toEqual({
+      current_password: E.generic,
+    });
+  });
+
+  it('a body that is not an object, or a code that is not text, is form-level', () => {
+    expect(accountErrors(new ApiError(400, 'oops'))).toEqual({ form: E.generic });
+    expect(accountErrors(new ApiError(400, { code: 7 }))).toEqual({ form: E.generic });
+    expect(accountErrors(new ApiError(400, { message: 'validation_failed', issues: 'x' }))).toEqual(
+      {
+        form: E.generic,
+      },
+    );
   });
 
   it('accountMessage: known code, phone reason, unknown', () => {
