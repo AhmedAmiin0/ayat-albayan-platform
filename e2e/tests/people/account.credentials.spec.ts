@@ -1,4 +1,4 @@
-import { accountUser, currentPassword, openAccount, region, save } from '../../support/account';
+import { accountUser, currentPassword, openAccount, passwordRegion, region, save } from '../../support/account';
 import { seedUser } from '../../support/core/db';
 import { ar, expect, test } from '../../support/core/fixtures';
 import { dropLogins, expectRefused, expectSignedIn, profileOf, signInAs } from '../../support/people/users-control';
@@ -33,7 +33,7 @@ test.describe('account: email and password', () => {
     await expect(page.getByText(A.toast.email)).toBeVisible();
     await expect.poll(async () => (await profileOf(NEW_EMAIL)).length).toBe(1);
 
-    const password = region(page, 'password');
+    const password = await passwordRegion(page);
     await currentPassword(password).fill(USER.password);
     await password.getByLabel(A.password.new, { exact: true }).fill(NEW_PASSWORD);
     await password.getByLabel(A.password.confirm, { exact: true }).fill(NEW_PASSWORD);
@@ -54,7 +54,7 @@ test.describe('account: email and password', () => {
     await expectSignedIn(page);
     await openAccount(page);
 
-    const password = region(page, 'password');
+    const password = await passwordRegion(page);
     await currentPassword(password).fill(`${NEW_PASSWORD}-wrong`);
     await password.getByLabel(A.password.new, { exact: true }).fill(`${NEW_PASSWORD}-2`);
     await password.getByLabel(A.password.confirm, { exact: true }).fill(`${NEW_PASSWORD}-2`);

@@ -7136,6 +7136,12 @@
     },
     "web": {
       "newPasswordRequired": "Enter the new password."
+    },
+    "tabs": {
+      "label": "Account sections",
+      "profile": "Profile",
+      "security": "Security",
+      "appearance": "Appearance"
     }
   },
   "mobileSalesMoney": {

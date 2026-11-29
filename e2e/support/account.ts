@@ -39,6 +39,12 @@ export type Part = 'name' | 'phone' | 'email' | 'password' | 'avatar';
 
 export const region = (page: Page, part: Part): Locator => page.getByRole('region', { name: A[part].title, exact: true });
 
+/** The password section sits on the security tab of /account. */
+export async function passwordRegion(page: Page): Promise<Locator> {
+  await page.getByRole('tab', { name: A.tabs.security, exact: true }).click();
+  return region(page, 'password');
+}
+
 export const save = (section: Locator): Promise<void> =>
   section.getByRole('button', { name: A.save, exact: true }).click();
 

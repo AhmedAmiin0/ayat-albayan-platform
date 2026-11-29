@@ -15,7 +15,7 @@ beforeEach(() => {
 
 const W = t.account.password;
 async function passwordSection() {
-  renderWithClient(<AccountPage />);
+  renderWithClient(<AccountPage tab="security" onTab={vi.fn()} />);
   await screen.findByRole('region', { name: W.title });
   const s = section(W.title);
   const type = (current: string, next: string, confirm = next) => {

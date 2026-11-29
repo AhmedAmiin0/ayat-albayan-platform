@@ -7136,6 +7136,12 @@
     },
     "web": {
       "newPasswordRequired": "اكتب كلمة السر الجديدة."
+    },
+    "tabs": {
+      "label": "أقسام الحساب",
+      "profile": "الملف الشخصي",
+      "security": "الأمان",
+      "appearance": "المظهر"
     }
   },
   "mobileSalesMoney": {

@@ -12,20 +12,14 @@ beforeEach(() => {
 });
 
 describe('AccountPage «حسابي» (R-ACC-01)', () => {
-  it('Arabic: the one h1, who is signed in, the role, the hint and the five sections', async () => {
+  it('Arabic: the one h1, who is signed in, the role, the hint and the four profile sections', async () => {
     apiFetch.mockResolvedValue(PROFILE);
-    renderWithClient(<AccountPage />);
+    renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
     expect(screen.getByRole('heading', { level: 1, name: t.account.title })).toBeTruthy();
     expect(await screen.findByText(t.account.role.replace('{role}', 'معلمة القرآن'))).toBeTruthy();
     expect(screen.getByText(t.account.adminManagedHint)).toBeTruthy();
     const A = t.account;
-    for (const title of [
-      A.avatar.title,
-      A.name.title,
-      A.phone.title,
-      A.email.title,
-      A.password.title,
-    ]) {
+    for (const title of [A.avatar.title, A.name.title, A.phone.title, A.email.title]) {
       expect(screen.getByRole('region', { name: title })).toBeTruthy();
     }
     expect(screen.getAllByText(PROFILE.email ?? '')[0]?.getAttribute('dir')).toBe('ltr');
@@ -34,14 +28,16 @@ describe('AccountPage «حسابي» (R-ACC-01)', () => {
 
   it('no photo: the initials stand in, named for the user', async () => {
     apiFetch.mockResolvedValue(PROFILE);
-    renderWithClient(<AccountPage />);
-    const avatar = await screen.findByRole('img', { name: t.account.avatar.alt.replace('{name}', PROFILE.full_name) });
+    renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
+    const avatar = await screen.findByRole('img', {
+      name: t.account.avatar.alt.replace('{name}', PROFILE.full_name),
+    });
     expect(avatar.textContent).toBe('س');
   });
 
   it('loading: a skeleton spoken as «جاري تحميل…»', () => {
     apiFetch.mockReturnValue(new Promise(() => undefined));
-    renderWithClient(<AccountPage />);
+    renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
     expect(screen.getByRole('status').getAttribute('aria-busy')).toBe('true');
     expect(screen.getByText(t.account.loading)).toBeTruthy();
   });
@@ -53,7 +49,7 @@ describe('AccountPage «حسابي» (R-ACC-01)', () => {
       .mockImplementationOnce(offline)
       .mockImplementationOnce(offline)
       .mockResolvedValue(PROFILE);
-    renderWithClient(<AccountPage />);
+    renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
     expect(await screen.findByText(t.account.loadError)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.account.retry }));
     expect(await screen.findByRole('region', { name: t.account.name.title })).toBeTruthy();
