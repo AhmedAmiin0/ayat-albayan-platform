@@ -1,1 +1,2 @@
-export { type FilterPill, FilterPills } from './FilterPills';
+export { FilterPills } from './FilterPills';
+export type { FilterPill } from '../PillButton';

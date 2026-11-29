@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { chooseLocale } from '../../../lib/i18n/profile-locale';
 import { palette } from '../../../theme';
+import { otherLocale } from './language-row.helpers';
 import { LanguageRow } from './LanguageRow';
 
 jest.mock('../../../lib/i18n/profile-locale', () => ({
@@ -58,4 +59,9 @@ test('a choice that could not be saved says so', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'English' }));
   await fireEvent.press(screen.getByRole('button', { name: t.common.confirm }));
   expect(await screen.findByText(t.common.error)).toBeTruthy();
+});
+
+test('each language offers the other one', () => {
+  expect(otherLocale('ar')).toBe('en');
+  expect(otherLocale('en')).toBe('ar');
 });

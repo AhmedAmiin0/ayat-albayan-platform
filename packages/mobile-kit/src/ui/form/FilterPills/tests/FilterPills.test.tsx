@@ -2,7 +2,8 @@ import { leadStatusStyle } from '@ab/money';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { palette } from '../../../../theme';
-import { FilterPills, type FilterPill } from '../FilterPills';
+import type { FilterPill } from '../../PillButton';
+import { FilterPills } from '../FilterPills';
 
 type Filter = 'all' | 'new' | 'lost';
 const items: FilterPill<Filter>[] = [
