@@ -8,7 +8,7 @@ import { mockCall } from '@ab/testing/mock-call';
 const summary = (n: number) =>
   t.today.summaryFilter.replace('{n}', String(n)).replace('{label}', t.today.summary.scheduled);
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
