@@ -25,9 +25,7 @@ const FAMILY = `/sales/money/family?phone=${encodeURIComponent(PHONE)}`;
 const m = t.sales.money;
 const REF = { id: 'st1', code: 'AB-0183', name: 'يوسف أحمد' };
 const kid = (over: Partial<SalesFamilyStudent>): SalesFamilyStudent => ({
-  id: 'st1',
-  code: 'AB-0183',
-  name: 'يوسف أحمد',
+  ...REF,
   status: 'active',
   open: [],
   renew_due: false,
@@ -36,10 +34,15 @@ const kid = (over: Partial<SalesFamilyStudent>): SalesFamilyStudent => ({
   ...over,
 });
 
+function answer(permissions: string[], student: SalesFamilyStudent, rest: () => unknown) {
+  const reads: Record<string, unknown> = {
+    '/auth/me': { permissions },
+    [FAMILY]: { students: [student] },
+  };
+  mockApi.onRead(async ({ path }) => reads[path] ?? rest());
+}
 function serve(student: SalesFamilyStudent, permissions = ['self.sales', 'self.sales_money']) {
-  mockApi.onRead(async ({ path }) =>
-    path === '/auth/me' ? { permissions } : path === FAMILY ? { students: [student] } : details(),
-  );
+  answer(permissions, student, () => details());
 }
 
 const open = () =>
@@ -104,14 +107,7 @@ test('without self.sales_money the family is never read and nothing shows', asyn
 
 // sales.renew_any: ANY student, whoever brought it (or nobody); else hers.
 function serveOther(permissions: string[]) {
-  const other = kid({ renew_due: true, mine: false });
-  mockApi.onRead(async ({ path }) =>
-    path === '/auth/me'
-      ? { permissions }
-      : path === FAMILY
-        ? { students: [other] }
-        : details({ mine: false }),
-  );
+  answer(permissions, kid({ renew_due: true, mine: false }), () => details({ mine: false }));
 }
 
 test('not hers, with sales.renew_any: «تجديد» opens the subscribe screen for that child', async () => {

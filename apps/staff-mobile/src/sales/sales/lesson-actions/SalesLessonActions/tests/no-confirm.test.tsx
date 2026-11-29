@@ -1,12 +1,11 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { SalesScheduleLesson } from '@ab/shared';
 import { ApiError, t } from '@ab/mobile-kit';
-import { TreeBaseProvider } from '@/core/nav/tree-base';
 import { fakeNow } from '@/test/fake-now';
-import { noConfirmQueryClient, renderWithQuery } from '@/test/query';
-import { scheduleLesson, teacher } from '@/sales/sales/testing/fixtures';
-import { SalesScheduleScreen } from '@/sales/sales/screens/SalesScheduleScreen';
+import { noConfirmQueryClient } from '@/test/query';
+import { teacher } from '@/sales/sales/testing/fixtures';
 import { mockCall } from '@ab/testing/mock-call';
+import { ENDED, HELD, LATER, NOW, openSheet } from './sales-lesson.fixtures';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -19,24 +18,6 @@ jest.mock('expo-router', () => ({
 }));
 
 // No confirmation required (OFF). «Now» 1 Oct 16:20 Riyadh.
-const NOW = new Date('2026-10-01T13:20:00Z');
-const student = (name: string) => [{ id: `s-${name}`, code: 'AB-0300', name, mine: true }];
-const LATER = scheduleLesson({
-  id: 'l2',
-  starts_at: '2026-10-01T15:00:00.000Z',
-  ends_at: '2026-10-01T15:45:00.000Z',
-  status: 'scheduled',
-  students: student('سلمى'),
-});
-const ENDED = {
-  ...LATER,
-  id: 'l0',
-  starts_at: '2026-10-01T12:00:00.000Z',
-  ends_at: '2026-10-01T12:45:00.000Z',
-  students: student('ريم'),
-};
-const HELD = { ...ENDED, id: 'l9', status: 'completed' as const, students: student('هند') };
-
 const serve = (lessons: SalesScheduleLesson[]) =>
   mockApi.onRead(async ({ path }) =>
     path === '/sales/teachers' ? [teacher()] : { date: '2026-10-01', lessons },
@@ -49,18 +30,7 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-const open = async (who: string) => {
-  await renderWithQuery(
-    <TreeBaseProvider value="/sales">
-      <SalesScheduleScreen />
-    </TreeBaseProvider>,
-    noConfirmQueryClient(),
-  );
-  await fireEvent.press(
-    await screen.findByRole('button', { name: t.lessons.sheet.openRow.replace('{names}', who) }),
-  );
-  await screen.findByRole('header', { name: who });
-};
+const open = (who: string) => openSheet(who, noConfirmQueryClient());
 const a = t.sales.lessonActions;
 const c = t.lessons.correct;
 const radio = (name: string) => screen.getByRole('radio', { name });

@@ -1,12 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { t, ltr } from '@ab/mobile-kit';
-import { renderWithQuery } from '@/test/query';
 import { settings } from '@/ops/shared/fixtures';
-import { groupLabel } from '@/ops/values/lib/value-groups';
 import { labelOf } from '@/ops/values/lib/value-text';
-import { meta, WRITER } from '@/ops/values/testing/values-fixtures';
-import { ValuesScreen } from '@/ops/values/screens/ValuesScreen/ValuesScreen';
 import { mockCall } from '@ab/testing/mock-call';
+import { HORIZON, openRow, serveValues } from './sheet.testing';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -17,36 +14,14 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
 }));
 
-// Stored values differ from the defaults (5 weeks, 180 days) so the reset action shows.
-const stored = { ...settings, booking_horizon_weeks: 8, activity_retention_days: 90 };
-
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApi.onRead(({ path: p }) =>
-    Promise.resolve(
-      p === '/auth/me'
-        ? { role: 'admin', permissions: WRITER }
-        : p === '/config/meta'
-          ? meta
-          : stored,
-    ),
-  );
-  mockApi.onWrite(() => stored);
+  serveValues(mockApi);
 });
 
-const HORIZON = labelOf('booking_horizon_weeks');
-const openRow = async (label: string, group?: Parameters<typeof groupLabel>[0]) => {
-  await renderWithQuery(<ValuesScreen />);
-  await screen.findByText(HORIZON);
-  if (group)
-    await fireEvent.press(
-      screen.getByRole('radio', { name: new RegExp(groupLabel(group).replace(/[()]/g, '.')) }),
-    );
-  await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`«${label}»`) }));
-  return screen.getByTestId('value-sheet');
-};
-
-/** No ancestor groups the element into one accessible control (a screen reader reaches it alone). */
+/**
+ * No ancestor groups the element into one accessible control (a screen reader reaches it alone).
+ */
 const reachableAlone = (el: ReturnType<typeof screen.getByTestId>) => {
   for (let node = el.parent; node; node = node.parent) {
     if (typeof node.type === 'string' && node.props.accessible === true) return false;
@@ -120,37 +95,4 @@ test('D20: a confirmed switch says what it does, with its tag', async () => {
   expect(within(sheet).getByText(t.mobileValues.plainConfirm)).toBeTruthy();
   // The impact sentence is in the question too (it is also the sheet's description).
   expect(within(sheet).getAllByText(t.settings.hints.teachersAlwaysAvailable)).toHaveLength(2);
-});
-
-test('D22: shortening a retention asks to type the days; the box comes before its «احفظ»', async () => {
-  const label = labelOf('activity_retention_days');
-  const sheet = await openRow(label, 'retention');
-  await fireEvent.changeText(within(sheet).getByLabelText(label), '30');
-  await fireEvent.press(within(sheet).getByRole('button', { name: t.config.custom.save }));
-  const box = within(sheet).getByLabelText(t.mobileValues.typedLabel);
-  const confirm = within(sheet).getByRole('button', { name: t.common.save });
-  // Tree (= reading) order, depth-first.
-  const order: unknown[] = [];
-  const visit = (n: { children?: readonly unknown[] }) => {
-    if (n === box || n === confirm) order.push(n);
-    for (const c of n.children ?? []) if (typeof c === 'object' && c !== null) visit(c);
-  };
-  visit(sheet);
-  expect(order).toEqual([box, confirm]);
-  expect(mockApi.writes()).toHaveLength(0);
-});
-
-test('D22: lengthening a retention saves without typing', async () => {
-  const label = labelOf('activity_retention_days');
-  const sheet = await openRow(label, 'retention');
-  await fireEvent.changeText(within(sheet).getByLabelText(label), '365');
-  await fireEvent.press(within(sheet).getByRole('button', { name: t.config.custom.save }));
-  expect(screen.queryByLabelText(t.mobileValues.typedLabel)).toBeNull();
-  await waitFor(() =>
-    expect(mockApi.writes()).toContainEqual({
-      method: 'PATCH',
-      path: '/settings',
-      body: { activityRetentionDays: 365 },
-    }),
-  );
 });

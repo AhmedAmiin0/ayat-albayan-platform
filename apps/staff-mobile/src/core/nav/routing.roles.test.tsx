@@ -1,14 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Text } from 'react-native';
 import { t, queryClient, pathKey, registerPush } from '@ab/mobile-kit';
-import { TabStack } from '@/core/nav/TabStack';
-import TabsLayout from '../../../app/(tabs)/_layout';
-import RootLayout from '../../../app/_layout';
-import AssistantLayout from '../../../app/assistant/_layout';
-import SalesLayout from '../../../app/sales/_layout';
-import TeacherLayout from '../../../app/teacher/_layout';
 import { mockCall } from '@ab/testing/mock-call';
+import { SALES, rolesApp } from './tests/roles-app.fixture';
 
 // The real root and the four tree layouts with stub screens: the gate decides who reaches what.
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
@@ -26,50 +20,19 @@ jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({
   useAuthGate: () => (globalThis as { gate?: string }).gate ?? 'out',
 }));
 
-const SALES = [
-  'inbox.read',
-  'inbox.send',
-  'self.sales',
-  'self.sales_academy',
-  'self.sales_earnings',
-  'classroom.join',
-];
-const stub = (label: string) => () => <Text>{label}</Text>;
-const app = {
-  _layout: RootLayout,
-  login: stub('login-screen'),
-  '(tabs)/_layout': TabsLayout,
-  '(tabs)/index': stub('admin-today'),
-  '(tabs)/more/_layout': TabStack,
-  '(tabs)/more/index': stub('admin-more'),
-  'teacher/_layout': TeacherLayout,
-  'teacher/today/index': stub('teacher-today'),
-  'sales/_layout': SalesLayout,
-  'sales/inbox/_layout': TabStack,
-  'sales/inbox/index': stub('sales-inbox'),
-  'sales/students': stub('sales-students'),
-  'sales/schedule': stub('sales-schedule'),
-  'sales/more/_layout': TabStack,
-  'sales/more/index': stub('sales-more'),
-  'assistant/_layout': AssistantLayout,
-  'assistant/lessons/_layout': TabStack,
-  'assistant/lessons/index': stub('assistant-lessons'),
-  'assistant/more/_layout': TabStack,
-  'assistant/more/index': stub('assistant-more'),
-  'pay-done': stub('pay-done'),
-};
-
 async function open(gate: string, url: string) {
   (globalThis as { gate?: string }).gate = gate;
-  queryClient.setQueryData(pathKey('/auth/me'), mockMe.answer); // as verifyRole, before the gate opens
-  const pending = renderRouter(app, { initialUrl: url });
+  // As verifyRole: /auth/me is cached before the gate opens.
+  queryClient.setQueryData(pathKey('/auth/me'), mockMe.answer);
+  const pending = renderRouter(rolesApp, { initialUrl: url });
   await pending;
   return { pathname: () => pending.getPathname() };
 }
 
 const tabLabels = () => screen.getAllByRole('button').map((tab) => tab.props.accessibilityLabel);
 
-// The persisted cache (AsyncStorage) would carry one test's /auth/me into the next, as a sign-out would not.
+// The persisted cache (AsyncStorage) would carry one test's /auth/me into the next,
+// as a sign-out would not.
 beforeEach(async () => {
   jest.clearAllMocks();
   queryClient.clear();
@@ -128,7 +91,8 @@ test.each([['admin'], ['teacher'], ['out']])(
   },
 );
 
-// Back from Stripe into the test app (pay-return): only those who make payment links reach /pay-done.
+// Back from Stripe into the test app (pay-return): only those who make payment links
+// reach /pay-done.
 test.each([
   ['sales', true],
   ['admin', true],

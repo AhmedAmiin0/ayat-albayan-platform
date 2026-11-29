@@ -1,14 +1,10 @@
 import { act, renderRouter, screen } from 'expo-router/testing-library';
-import { Text } from 'react-native';
 import { supabase, t, queryClient, pathKey, registerPush } from '@ab/mobile-kit';
 import { PUBLIC_SETTING_DEFAULTS, TEACHER_PAGE_SWITCH } from '@ab/settings';
 import { publicConfigQuery } from '@/core/lib/query/public-config';
 import { fullAccessMe } from '@/test/staff-me';
-import { TabStack } from '@/core/nav/TabStack';
-import TabsLayout from '../../../app/(tabs)/_layout';
-import RootLayout from '../../../app/_layout';
-import TeacherLayout from '../../../app/teacher/_layout';
 import { mockCall } from '@ab/testing/mock-call';
+import { ADMIN_STUBS, teacherApp } from './tests/teacher-app.fixture';
 
 // The real root, admin and teacher layouts with stub screens: the gate decides who reaches what.
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
@@ -36,35 +32,8 @@ const { mockGate } = jest.requireMock<{
   mockGate: { initial: string; set: (s: string) => void };
 }>('@ab/mobile-kit/auth/use-auth-gate');
 
-const stub = (label: string) => () => <Text>{label}</Text>;
-const app = {
-  _layout: RootLayout,
-  login: stub('login-screen'),
-  '(tabs)/_layout': TabsLayout,
-  '(tabs)/index': stub('admin-today'),
-  '(tabs)/inbox/_layout': TabStack,
-  '(tabs)/inbox/index': stub('admin-inbox'),
-  '(tabs)/students/_layout': TabStack,
-  '(tabs)/students/index': stub('admin-students'),
-  '(tabs)/more/_layout': TabStack,
-  '(tabs)/more/index': stub('admin-more'),
-  'teacher/_layout': TeacherLayout,
-  'teacher/today/_layout': TabStack,
-  'teacher/today/index': stub('teacher-today'),
-  'teacher/schedule': stub('teacher-schedule'),
-  'teacher/chats/_layout': TabStack,
-  'teacher/chats/index': stub('teacher-chats'),
-  'teacher/more/students': stub('teacher-students'),
-  'teacher/reports/_layout': TabStack,
-  'teacher/reports/index': stub('teacher-reports'),
-  'teacher/more/_layout': TabStack,
-  'teacher/more/index': stub('teacher-more'),
-};
-
-const ADMIN_STUBS = ['admin-today', 'admin-inbox', 'admin-students', 'admin-more'];
-
 async function open(initialUrl: string) {
-  const pending = renderRouter(app, { initialUrl });
+  const pending = renderRouter(teacherApp, { initialUrl });
   await pending;
   return { pathname: () => pending.getPathname() };
 }

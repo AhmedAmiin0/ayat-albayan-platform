@@ -1,5 +1,5 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { t, queryClient, pathKey } from '@ab/mobile-kit';
+import { t, queryClient, pathKey, registerPush } from '@ab/mobile-kit';
 import Tabs from '../../../app/(tabs)/_layout';
 import Home from '../../../app/(tabs)/index';
 import Reports from '../../../app/(tabs)/reports';
@@ -35,9 +35,6 @@ jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => {
 const { mockGate } = jest.requireMock<{
   mockGate: { initial: string; set: (status: string) => void };
 }>('@ab/mobile-kit/auth/use-auth-gate');
-const { registerPush } = jest.requireMock<{ registerPush: jest.Mock }>(
-  '@ab/mobile-kit/push/registerPush',
-);
 
 const Blank = () => null;
 const routes = {
@@ -66,6 +63,7 @@ const EMPTY: Record<string, unknown> = {
   package: { package: null, payments: [], payment_instructions: '' },
   history: { rows: [], next_cursor: null },
 };
+const EMPTY_PAGE = { items: [], total: 0, page: 1, pageSize: 20, unread: 0 };
 const studentRead = (path: string): unknown => EMPTY[path.split('?')[0]?.split('/')[4] ?? ''];
 
 interface SignIn {
@@ -86,9 +84,7 @@ function open({ gate, kind = 'guardian', students = [sara], id = 'g1', url = '/'
       '/portal/me': { kind, students, renew_url: null },
       '/auth/code/status': { available: true, staff: false },
     };
-    return (
-      body[path] ?? studentRead(path) ?? { items: [], total: 0, page: 1, pageSize: 20, unread: 0 }
-    );
+    return body[path] ?? studentRead(path) ?? EMPTY_PAGE;
   });
   mockGate.initial = gate;
   if (gate !== 'out') queryClient.setQueryData(pathKey('/auth/me'), me);
