@@ -1,4 +1,4 @@
-import { paymentLinkCalls } from '@ab/client-core';
+import { existingLinkBody, paymentLinkCalls, type ExistingLinkPackage } from '@ab/client-core';
 import type { PaymentLinkCreate, PaymentLinkView } from '@ab/shared';
 import type { SubscriptionPricing } from '@ab/money';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -39,13 +39,13 @@ const keyFor = (issued: Map<string, string>, subscriptionId: string): string => 
   return known;
 };
 
-/** POST /sales/payment-links/for-package: a card link for an existing unpaid package. */
+/** POST /sales/payment-links with its subscriptionId: a card link for an existing unpaid package. */
 export function useLinkForPackage() {
   const client = useQueryClient();
   const [issued] = useState(() => new Map<string, string>());
   return useMutation({
-    mutationFn: (subscriptionId: string) =>
-      links.forPackage({ subscriptionId, clientRequestId: keyFor(issued, subscriptionId) }),
+    mutationFn: (pkg: ExistingLinkPackage) =>
+      links.create(existingLinkBody(pkg, keyFor(issued, pkg.id))),
     onSettled: () => client.invalidateQueries({ queryKey: salesKeys.linkList() }),
   });
 }

@@ -57,7 +57,7 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
             </Button>
           )}
           {current && payByCardOffered(current) && (
-            <PackageLinkAction subscriptionId={current.id} currency={current.currency} />
+            <PackageLinkAction pkg={{ ...current, studentId: current.student.id }} />
           )}
           <Button type="button" variant="secondary" size="sm" onClick={() => setDialog('new')}>
             {t.subscriptions.new}

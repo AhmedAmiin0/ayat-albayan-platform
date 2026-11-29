@@ -40,10 +40,14 @@ describe('BalanceCard: «رابط دفع بالبطاقة» for the unpaid packa
     apiSend.mockResolvedValue(linkView({ subscription_id: SUB }));
     fireEvent.click(await screen.findByRole('button', { name: label }));
     expect(await screen.findByRole('dialog', { name: t.paymentLinks.title })).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/for-package', {
-      subscriptionId: SUB,
-      clientRequestId: expect.any(String),
-    });
+    expect(apiSend).toHaveBeenCalledWith(
+      'POST',
+      '/sales/payment-links',
+      expect.objectContaining({
+        subscriptionId: SUB,
+        clientRequestId: expect.any(String),
+      }),
+    );
   });
 
   it.each([

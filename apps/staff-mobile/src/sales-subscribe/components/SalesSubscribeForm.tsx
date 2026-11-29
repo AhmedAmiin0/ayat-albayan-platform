@@ -132,7 +132,6 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
           text={online ? linkErrorText(failed, salesErrorText(failed)) : salesErrorText(failed)}
           onOpen={openTransfer}
           {...(canSet ? { onStartFrom: startFrom(setStart) } : {})}
-          {...(online ? { onLink: pay.forExisting } : {})}
           cancelUnpaid={salesCancelUnpaid(phone, online ? pay.reset : save.reset)}
         />
       ) : null}

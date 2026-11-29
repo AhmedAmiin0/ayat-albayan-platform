@@ -15,13 +15,15 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const P = t.paymentLinks;
 const SUB = '0b6a7c1e-1111-4a8e-9b00-000000000001';
-const URL_PATH = '/sales/payment-links/for-package';
+const STUDENT = '0b6a7c1e-2222-4a8e-9b00-000000000002';
+const URL_PATH = '/sales/payment-links';
 const bodies = () => apiSend.mock.calls.filter(([, p]) => p === URL_PATH).map((c) => c[2]);
 
-async function open(feature = true, props: { currency?: string } = {}) {
+async function open(feature = true, pkg: { currency?: string } = {}) {
   vi.stubEnv('VITE_FEATURE_STRIPE', '1');
   routeFetch(apiFetch, [['/stripe/feature', { stripe: feature }]]);
-  renderWithClient(<PackageLinkAction subscriptionId={SUB} {...props} />);
+  const own = { id: SUB, studentId: STUDENT, price: 145, currency: 'SAR', ...pkg };
+  renderWithClient(<PackageLinkAction pkg={own} />);
   return feature ? screen.findByRole('button', { name: P.forPackage }) : null;
 }
 
@@ -38,12 +40,20 @@ describe('«رابط دفع بالبطاقة» on an existing unpaid package', (
     expect(screen.queryByRole('button', { name: P.forPackage })).toBeNull();
   });
 
-  it('posts the package id and shows the link sheet to copy', async () => {
+  it('posts the package as it is and shows the link sheet to copy', async () => {
     const button = await open();
     apiSend.mockResolvedValue(linkView({ subscription_id: SUB }));
     fireEvent.click(button as HTMLElement);
     expect(await screen.findByRole('dialog', { name: P.title })).toBeTruthy();
-    expect(bodies()).toEqual([{ subscriptionId: SUB, clientRequestId: expect.any(String) }]);
+    expect(bodies()).toEqual([
+      expect.objectContaining({
+        subscriptionId: SUB,
+        studentId: STUDENT,
+        amount: 145,
+        currency: 'SAR',
+        clientRequestId: expect.any(String),
+      }),
+    ]);
     expect(screen.getByRole('button', { name: P.copy })).toBeTruthy();
     expect(screen.queryByRole('button', { name: P.sendInChat })).toBeNull();
     expect(screen.queryByText(P.convertedNote)).toBeNull();
@@ -76,11 +86,10 @@ describe('«رابط دفع بالبطاقة» on an existing unpaid package', (
   });
 
   it.each([
-    [409, 'not_unpaid'],
-    [409, 'already_paid'],
-    [409, 'subscription_cancelled'],
-    [409, 'open_link_exists'],
-    [403, 'not_your_student'],
+    [404, 'subscription_not_found'],
+    [409, 'package_not_unpaid'],
+    [409, 'has_payments'],
+    [409, 'link_already_open'],
     [400, 'currency_not_supported'],
   ] as const)('%s %s shows its Arabic text and no sheet', async (status, code) => {
     const button = (await open()) as HTMLElement;

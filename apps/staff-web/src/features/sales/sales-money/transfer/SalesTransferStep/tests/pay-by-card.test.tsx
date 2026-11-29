@@ -51,10 +51,14 @@ describe('step 2: «رابط دفع بالبطاقة» for the unpaid package', 
     apiSend.mockResolvedValue(linkView({ subscription_id: OPEN_SUB.id }));
     fireEvent.click(await dialog.findByRole('button', { name: label }));
     expect(await screen.findByRole('dialog', { name: t.paymentLinks.title })).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/for-package', {
-      subscriptionId: OPEN_SUB.id,
-      clientRequestId: expect.any(String),
-    });
+    expect(apiSend).toHaveBeenCalledWith(
+      'POST',
+      '/sales/payment-links',
+      expect.objectContaining({
+        subscriptionId: OPEN_SUB.id,
+        clientRequestId: expect.any(String),
+      }),
+    );
     expect(screen.getByRole('button', { name: t.paymentLinks.sendInChat })).toBeTruthy();
   });
 

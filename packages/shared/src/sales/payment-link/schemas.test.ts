@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isLinkCurrency,
-  PAYMENT_LINK_CURRENCIES,
-  paymentLinkCreateSchema,
-  paymentLinkForPackageSchema,
-} from './schemas';
+import { isLinkCurrency, PAYMENT_LINK_CURRENCIES, paymentLinkCreateSchema } from './schemas';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const BODY = {
@@ -47,23 +42,18 @@ describe('payment link commands', () => {
     );
   });
 
+  it('an existing unpaid package: an optional subscription uuid, nothing else changes', () => {
+    expect(paymentLinkCreateSchema.safeParse({ ...BODY, subscriptionId: ID }).success).toBe(true);
+    expect(paymentLinkCreateSchema.safeParse({ ...BODY, subscriptionId: 'x' }).success).toBe(false);
+    expect(paymentLinkCreateSchema.safeParse({ ...BODY, subscriptionId: null }).success).toBe(
+      false,
+    );
+  });
+
   it('link currencies: every catalog currency, nothing else', () => {
     const all = ['SAR', 'AED', 'QAR', 'KWD', 'OMR', 'USD'];
     expect(PAYMENT_LINK_CURRENCIES).toEqual(all);
     for (const c of all) expect(isLinkCurrency(c)).toBe(true);
     for (const c of ['EGP', 'BHD', 'qar', '']) expect(isLinkCurrency(c)).toBe(false);
-  });
-});
-
-describe('a link for an existing package', () => {
-  it('takes the package and the retry key only: the package sets price, currency and lessons', () => {
-    const ok = { subscriptionId: ID, clientRequestId: ID };
-    expect(paymentLinkForPackageSchema.safeParse(ok).success).toBe(true);
-    for (const extra of [{ amount: 100 }, { currency: 'SAR' }, { pricing: { tier: 'weekly' } }])
-      expect(paymentLinkForPackageSchema.safeParse({ ...ok, ...extra }).success).toBe(false);
-    expect(paymentLinkForPackageSchema.safeParse({ clientRequestId: ID }).success).toBe(false);
-    expect(paymentLinkForPackageSchema.safeParse({ ...ok, subscriptionId: 'x' }).success).toBe(
-      false,
-    );
   });
 });

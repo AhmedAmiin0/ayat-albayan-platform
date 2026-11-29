@@ -18,8 +18,7 @@ export function PackageActions(props: PackageActionsProps) {
         )}
         {canLink && (
           <PackageLinkAction
-            subscriptionId={props.sub.id}
-            currency={props.sub.currency}
+            pkg={{ ...props.sub, studentId: props.sub.student.id }}
             chat={props.chat}
           />
         )}

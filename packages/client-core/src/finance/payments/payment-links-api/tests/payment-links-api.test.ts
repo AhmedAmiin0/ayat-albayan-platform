@@ -54,13 +54,6 @@ describe('paymentLinkCalls', () => {
     ]);
   });
 
-  it('makes a link for an existing package with its id and the retry key only', async () => {
-    const { client, apiSend } = clientAnswering(link);
-    const asked = { subscriptionId: ID, clientRequestId: ID };
-    await expect(paymentLinkCalls(client).forPackage(asked)).resolves.toEqual(link);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/for-package', asked);
-  });
-
   it('sends the quote body and returns the price without the fx internals', async () => {
     const quote = {
       package: 'weekly',
@@ -75,7 +68,9 @@ describe('paymentLinkCalls', () => {
     const answer = { quote: { ...quote, price: 145 }, ...rest };
     const { client, apiSend } = clientAnswering(answer);
     const asked = { studentId: ID, pricing: body.pricing };
-    await expect(paymentLinkCalls(client).quote(asked)).resolves.toEqual({ ...answer, quote });
+    // An answer without open_packages (an older API) reads as none.
+    const read = { ...answer, quote, open_packages: [] };
+    await expect(paymentLinkCalls(client).quote(asked)).resolves.toEqual(read);
     expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/quote', asked);
   });
 

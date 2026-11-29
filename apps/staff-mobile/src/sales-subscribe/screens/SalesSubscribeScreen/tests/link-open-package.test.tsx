@@ -53,25 +53,12 @@ beforeEach(() => {
   );
 });
 
-test('duplicate_open_package: «already open», open it, link for it, cancel it', async () => {
+test('duplicate_open_package: «already open», open it or cancel it; no second link button', async () => {
   await createFailing(new ApiError(409, { code: 'duplicate_open_package', id: SUB }));
   expect(await screen.findByText(o.duplicate)).toBeTruthy();
   expect(screen.getByRole('button', { name: o.open })).toBeTruthy();
   expect(screen.getByRole('button', { name: o.cancelUnpaid })).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: t.paymentLinks.forPackage }));
-  await waitFor(() => expect(posted(`${LINKS}/for-package`)).toHaveLength(1));
-  expect(posted(`${LINKS}/for-package`)[0]?.[2]).toMatchObject({ subscriptionId: SUB });
-  expect(await screen.findByRole('button', { name: t.paymentLinks.copy })).toBeTruthy();
-});
-
-test('duplicate_open_package: a refused link for it says why', async () => {
-  await createFailing(new ApiError(409, { code: 'duplicate_open_package', id: SUB }));
-  mockApiSend.mockImplementation(async (_m: string, path: string) => {
-    if (path === `${LINKS}/for-package`) throw new ApiError(409, { code: 'open_link_exists' });
-    throw new ApiError(409, { code: 'duplicate_open_package', id: SUB });
-  });
-  await fireEvent.press(await screen.findByRole('button', { name: t.paymentLinks.forPackage }));
-  expect(await screen.findByText(t.paymentLinks.error.open_link_exists)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t.paymentLinks.forPackage })).toBeNull();
 });
 
 test('renewal_overlaps_current: its words, «start from» sets the day, cancel is offered', async () => {
