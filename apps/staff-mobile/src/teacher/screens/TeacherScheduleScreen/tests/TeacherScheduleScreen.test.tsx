@@ -54,7 +54,7 @@ test('my Riyadh week from /teachers/me/lessons, my availability, and no «غيّ
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .some(([p]) => String(p).startsWith('/lessons')),
+      .some(([p]) => p.startsWith('/lessons')),
   ).toBe(false);
   expect(screen.getByRole('header', { name: t.teacherNav.calendar })).toBeTruthy();
   await fireEvent.press(screen.getByText('يوسف أحمد'));

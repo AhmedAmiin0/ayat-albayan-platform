@@ -49,7 +49,7 @@ test('«بحث» turns the header into the field; typing asks once settled and j
   const asked = mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([p]) => String(p))
+    .map(([p]) => p)
     .filter((p) => p.includes('/search?'));
   expect(asked).toEqual([`/threads/%2B966552147730/search?q=${encodeURIComponent('اسلام')}`]);
   // Newest first: NEW is index 1 (MID is newer), centred.

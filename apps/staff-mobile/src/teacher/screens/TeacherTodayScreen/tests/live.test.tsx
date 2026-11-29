@@ -33,7 +33,7 @@ const calls = (prefix: string) =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .filter(([p]) => String(p).startsWith(prefix)).length;
+    .filter(([p]) => p.startsWith(prefix)).length;
 
 beforeEach(() => {
   jest.clearAllMocks();

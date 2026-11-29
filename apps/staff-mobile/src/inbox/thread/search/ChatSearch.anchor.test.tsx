@@ -69,7 +69,7 @@ test('↑ to a hit not loaded opens the window; ↓ back to a live hit jumps, no
   const arounds = mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .filter(([p]) => String(p).includes('?around='));
+    .filter(([p]) => p.includes('?around='));
   expect(arounds).toHaveLength(1);
   home.mockClear();
   await fireEvent.press(screen.getByRole('button', { name: words.newer }));

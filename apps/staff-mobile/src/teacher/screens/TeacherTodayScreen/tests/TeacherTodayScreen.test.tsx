@@ -26,7 +26,7 @@ const lessonGets = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([p]) => String(p))
+    .map(([p]) => p)
     .filter((p) => p.startsWith('/teachers/me/lessons'));
 
 beforeEach(() => {

@@ -37,7 +37,7 @@ test('KPI tiles with the API’s figures; the week is asked of the summary', asy
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .find(([p]) => String(p).startsWith('/dashboard/summary'))?.[0],
+      .find(([p]) => p.startsWith('/dashboard/summary'))?.[0],
   );
   expect(url).toMatch(/^\/dashboard\/summary\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$/);
 });

@@ -75,7 +75,7 @@ test('SUBSCRIBED: no whole page each minute, only every THREAD_FULL_LIVE_MS (doc
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .filter(([p]) => !String(p).includes('?')).length;
+      .filter(([p]) => !p.includes('?')).length;
   await wait(THREAD_FULL_MS);
   expect(pages()).toBe(0);
   await wait(THREAD_FULL_LIVE_MS - THREAD_FULL_MS);

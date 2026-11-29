@@ -65,7 +65,7 @@ test('with five pages loaded a send reads only the newest page, then folds it in
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .map(([path]) => String(path)),
+      .map(([path]) => path),
   ).toEqual([threadPath(PHONE)]);
   expect(spy).not.toHaveBeenCalledWith({ queryKey: threadKey(PHONE) });
   const data = client.getQueryData<ThreadCache>(threadKey(PHONE));

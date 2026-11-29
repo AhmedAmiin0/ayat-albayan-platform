@@ -43,7 +43,7 @@ test('searching asks the server by name or number', async () => {
       mockApi
         .reads()
         .map((r): [string] => [r.path])
-        .some(([p]) => String(p).includes('search=')),
+        .some(([p]) => p.includes('search=')),
     ).toBe(true),
   );
 });

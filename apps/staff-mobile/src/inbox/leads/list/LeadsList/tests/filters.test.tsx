@@ -16,7 +16,7 @@ const leadsCalls = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map((c) => String(c[0]))
+    .map((c) => c[0])
     .filter((p) => p.startsWith('/leads'));
 const lastLeadsCall = () => leadsCalls()[leadsCalls().length - 1] ?? '';
 

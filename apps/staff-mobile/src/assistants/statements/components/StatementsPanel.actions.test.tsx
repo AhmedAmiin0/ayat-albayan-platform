@@ -24,7 +24,7 @@ const statementReads = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .filter(([p]) => String(p).startsWith('/assistant-pay/statements')).length;
+    .filter(([p]) => p.startsWith('/assistant-pay/statements')).length;
 
 beforeEach(() => {
   jest.clearAllMocks();

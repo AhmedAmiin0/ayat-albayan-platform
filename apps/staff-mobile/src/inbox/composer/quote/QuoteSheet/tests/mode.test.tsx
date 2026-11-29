@@ -24,7 +24,7 @@ const paths = (): string[] =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([path]) => String(path));
+    .map(([path]) => path);
 const lastPath = (): string => paths().at(-1) ?? '';
 const press = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
 const on = (name: string) => screen.getByRole('radio', { name, checked: true });

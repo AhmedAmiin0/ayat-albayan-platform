@@ -58,7 +58,7 @@ test('«التقارير»: read only once chosen; her own report opens its form
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .filter(([p]) => String(p).startsWith('/students/'));
+      .filter(([p]) => p.startsWith('/students/'));
   expect(reads()).toHaveLength(0);
   await fireEvent.press(tab);
   await fireEvent.press(await screen.findByText(new RegExp(t.enums.grade.excellent)));

@@ -53,7 +53,7 @@ const lessonsCalls = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([p]) => String(p))
+    .map(([p]) => p)
     .filter((p) => p.startsWith('/teachers/me/lessons'));
 
 test('«الشهر»: one read of the whole grid, today picked; another day lists its lessons', async () => {
