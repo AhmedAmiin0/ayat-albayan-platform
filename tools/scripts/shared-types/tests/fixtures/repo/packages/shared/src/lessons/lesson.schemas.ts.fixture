@@ -1,0 +1,4 @@
+import { z } from 'zod';
+
+export const lessonStatus = z.enum(['held', 'missed', 'planned']);
+export type LessonStatus = z.infer<typeof lessonStatus>;

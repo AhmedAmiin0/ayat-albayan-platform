@@ -1,0 +1,5 @@
+import type { LessonStatus } from '@ab/shared/lessons';
+import { LESSON_TONE } from '@/lessons/lesson.types';
+import type { LessonRow } from './lesson.types';
+
+export const toneOf = (row: LessonRow, status: LessonStatus) => LESSON_TONE[status];
