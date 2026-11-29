@@ -27,7 +27,7 @@ export function useApprovedTemplates(enabled: boolean) {
 
 interface TemplatePickerProps {
   visible: boolean;
-  /** The guardian's / teacher's next open lessons: a lesson time is picked, never typed (rule 6). */
+  /** The guardian's or teacher's next open lessons: a time is picked, never typed (rule 6). */
   lessons: readonly ThreadLesson[];
   /** The thread's display name, for contact_name (null on a new chat). */
   contactName?: string | null;

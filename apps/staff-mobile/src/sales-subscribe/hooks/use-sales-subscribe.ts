@@ -9,7 +9,7 @@ import { salesKeys } from '@/core/lib/keys';
 
 const subscribe = salesSubscribeCalls({ apiFetch, apiSend });
 
-/** POST /sales/subscriptions/quote: the price she tells the family (no fx details). Keyed by its body. */
+/** POST /sales/subscriptions/quote: the price told to the family (no fx details), keyed by body. */
 export function useSalesQuote(
   studentId: string,
   pricing: SubscriptionPricing,

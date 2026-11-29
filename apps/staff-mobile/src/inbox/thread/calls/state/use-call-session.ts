@@ -34,13 +34,19 @@ function useBackgroundNote(input: { store: CallStore; foreground: boolean; live:
 }
 
 /** The device's call and incoming rings (docs/28 §3), polled while calls are on and in front. */
-export function useCallSession(input: { config: CallConfigView | undefined; rtc: () => Promise<RtcDeps | null>; foreground: boolean }): CallSessionApi {
+export function useCallSession(input: {
+  config: CallConfigView | undefined;
+  rtc: () => Promise<RtcDeps | null>;
+  foreground: boolean;
+}): CallSessionApi {
   const client = useQueryClient();
   const reread = () => void client.invalidateQueries({ queryKey: callsKeys.all });
   const [store] = useState(() => new CallStore(mobileCalls, reread));
   const state = useSyncExternalStore(store.subscribe, store.get);
   const enabled = input.config?.enabled === true && input.config.canCall;
-  const active = useQuery(activeCallsQuery({ enabled, live: state.session !== null, polling: input.foreground }));
+  const active = useQuery(
+    activeCallsQuery({ enabled, live: state.session !== null, polling: input.foreground }),
+  );
   const rows: readonly ActiveCallView[] = useMemo(() => active.data?.rows ?? [], [active.data]);
   const d = deriveCall(state, { rows, startedAt: active.data?.startedAt ?? 0, enabled });
   const live = state.session !== null && !state.session.ended;
@@ -53,7 +59,10 @@ export function useCallSession(input: { config: CallConfigView | undefined; rtc:
 
   // WhatsApp's answer, the call gone on the server, the 45 s timer, calls off (CallStore.follow).
   const { answer, gone, deadline, off } = d;
-  useEffect(() => store.follow({ answer, gone, deadline, off }), [store, answer, gone, deadline, off]);
+  useEffect(
+    () => store.follow({ answer, gone, deadline, off }),
+    [store, answer, gone, deadline, off],
+  );
 
   const { session, notice, noticeAction } = state;
   return { store, session, row: d.row, phase: d.phase, incoming: d.incoming, notice, noticeAction };

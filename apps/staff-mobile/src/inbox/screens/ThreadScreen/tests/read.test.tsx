@@ -54,7 +54,8 @@ test('a number with no name or messages yet: titled by its phone, empty, the fir
   expect(await screen.findByText(t.inbox.empty)).toBeTruthy();
   expect(screen.getByRole('header', { name: ltr('+966 55 214 7730') })).toBeTruthy();
   expect(screen.getByText(t.inbox.unknownNumber)).toBeTruthy();
-  expect(screen.getByText(t.inbox.newChat.firstTemplate)).toBeTruthy(); // the first message is a template (not «24 h ago»)
+  // The first message is a template, not a lapsed window.
+  expect(screen.getByText(t.inbox.newChat.firstTemplate)).toBeTruthy();
 });
 
 test('media: the kind as a link once the file is there; unsupported says so', async () => {

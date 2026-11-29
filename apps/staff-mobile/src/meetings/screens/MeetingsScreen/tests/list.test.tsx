@@ -75,7 +75,7 @@ test('an instant meeting can invite too: a team member found by search', async (
   const student = { kind: 'student', id: '7b0c5f1e-2222-4a1a-8a1a-000000000002', name: 'يوسف', code: 'AB-0182' };
   mockApiFetch.mockImplementation(async (path: string) => (path.startsWith('/meetings/invitee-options') ? [staff, student] : path === '/meetings' ? [] : {}));
   mockApiSend.mockResolvedValue({ id: 'm9', url: 'https://app/m/new', invitees: [], replayed: false });
-  await renderWithQuery(<MeetingsScreen />); // full-access staff (staff-me.ts): this mock serves no /auth/me
+  await renderWithQuery(<MeetingsScreen />); // full-access staff: this mock serves no /auth/me
   await screen.findByText(t.meetings.internal.empty);
   await press(t.meetings.new);
   await press(I.addInvitees);

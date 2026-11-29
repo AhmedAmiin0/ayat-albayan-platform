@@ -5,7 +5,7 @@ import { detail, message, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 
 // Shared by the voice tests: a fake expo-audio recorder (no native module, nothing recorded) and a
-// chat with an open window. Each test file mocks with `jest.mock('expo-audio', () => require(kit).audioMock())`.
+// chat with an open window. Each test file mocks expo-audio with this kit's audioMock().
 
 interface FakeRecorder {
   isRecording: boolean;

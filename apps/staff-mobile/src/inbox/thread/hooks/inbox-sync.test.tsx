@@ -99,7 +99,7 @@ test('opening a chat clears its unread badge once the API answered; a refetch wi
     expect(client.getQueryData<ThreadListCache>(ALL)?.pages[0]?.items[1]?.unread_count).toBe(0),
   );
   expect(spy).toHaveBeenCalledWith({ queryKey: threadKeys.navCount });
-  expect(spy).not.toHaveBeenCalledWith({ queryKey: threadKeys.chat(PHONE) }); // the thread is not fetched twice
+  expect(spy).not.toHaveBeenCalledWith({ queryKey: threadKeys.chat(PHONE) }); // not fetched twice
   spy.mockClear();
   await act(async () => {
     await result.current.refetch();

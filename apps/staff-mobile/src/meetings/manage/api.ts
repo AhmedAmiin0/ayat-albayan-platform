@@ -5,7 +5,10 @@ import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
 
 const meetings = meetingCalls({ apiFetch, apiSend });
 
-/** GET /meetings: all for an admin, else the caller's own and the ones they are invited to. Key ['meetings'] reaches every call below. */
+/**
+ * GET /meetings: all for an admin, else the caller's own and the ones they are invited to.
+ * Key ['meetings'] reaches every call below.
+ */
 export const useMeetings = () =>
   useQuery({ queryKey: [...pathKey('/meetings'), 'list'], queryFn: () => meetings.list() });
 

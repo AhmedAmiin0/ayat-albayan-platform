@@ -11,7 +11,7 @@ const RECORDINGS: Record<RecordingSource['kind'], RoomModerationApi['lessonRecor
   meeting: api.meetingRecordings,
 };
 
-// The list carries 1-hour signed URLs, so `noPersist` keeps it off the disk cache (lib/query-client).
+// The list carries 1-hour signed URLs, so `noPersist` keeps it off the disk cache.
 const meta = { noPersist: true };
 
 const recordingsQuery = (source: RecordingSource) =>
@@ -23,7 +23,7 @@ const recordingsQuery = (source: RecordingSource) =>
 
 export const useRecordings = (source: RecordingSource) => useQuery(recordingsQuery(source));
 
-/** GET /recordings/status: can the server record at all? Unknown while it loads or fails: no warning. */
+/** GET /recordings/status: can the server record at all? No warning while it loads or fails. */
 export function useRecordingStatus() {
   return useQuery({
     queryKey: pathKey('/recordings/status'),

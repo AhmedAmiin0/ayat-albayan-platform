@@ -13,10 +13,10 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-// Even a salesperson granted leads.read gets no leads list in the sales tree (its rows are admin routes).
+// Even with leads.read a salesperson gets no leads list in the sales tree (its rows are admin's).
 const ME = { role: 'sales', permissions: ['inbox.read', 'inbox.send', 'messages.read', 'leads.read', 'self.sales'] };
 
-// A family on file whose running package owes money: the payload's flag, as an admin's list carries it.
+// A family on file whose running package owes money: the flag as an admin's list carries it.
 const owing = { ...thread, phone_e164: '+966552147731', display_name: 'أم إيمان', guardian_id: uid('g1'), lead_status: null, unpaid: true };
 const rowOf = (name: string) => within(screen.getByRole('button', { name: new RegExp(name) }));
 
