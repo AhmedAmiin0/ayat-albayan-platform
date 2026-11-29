@@ -1,6 +1,10 @@
 import {
-  restrictedMay, sendsAllTemplates, templateCatalogRoutes as routes,
-  type TemplateHealthView, type TemplateLineView, type TemplateView,
+  restrictedMay,
+  sendsAllTemplates,
+  templateCatalogRoutes as routes,
+  type TemplateHealthView,
+  type TemplateLineView,
+  type TemplateView,
 } from '@ab/shared';
 import { Controller, HttpCode, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
@@ -32,7 +36,10 @@ export class TemplatesController {
   @Route(routes.list)
   async list(@CurrentUser() user: AuthUser): Promise<TemplateView[]> {
     const all = await this.registry.list();
-    return asResponse(routes.list.response, sendsAllTemplates(user) ? all : all.filter(restrictedMay));
+    return asResponse(
+      routes.list.response,
+      sendsAllTemplates(user) ? all : all.filter(restrictedMay),
+    );
   }
 
   @Route(routes.create)

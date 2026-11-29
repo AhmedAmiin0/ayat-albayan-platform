@@ -9,7 +9,11 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
 import { Route } from '@/common/http/route';
-import { CLIENT_HEADER, parseClientTag, UNTAGGED } from '@/common/telemetry/client-usage/client-tag';
+import {
+  CLIENT_HEADER,
+  parseClientTag,
+  UNTAGGED,
+} from '@/common/telemetry/client-usage/client-tag';
 import { RulesService } from './rules.service';
 import { RulesWriter } from './store/rules.writer';
 
@@ -34,7 +38,11 @@ export class RulesController {
   }
 
   @Route(routes.update)
-  async update(@Param('key') key: string, @Body() body: unknown, @CurrentUser() user: AuthUser): Promise<NotificationEntryView> {
+  async update(
+    @Param('key') key: string,
+    @Body() body: unknown,
+    @CurrentUser() user: AuthUser,
+  ): Promise<NotificationEntryView> {
     return this.rules.entry(await this.writer.apply({ key, body, actor: user }));
   }
 }
@@ -49,7 +57,11 @@ export class RulesAliasController {
   ) {}
 
   @Route(routes.updateAlias)
-  async update(@Param('key') key: string, @Body() body: unknown, @CurrentUser() user: AuthUser): Promise<NotificationEntryView> {
+  async update(
+    @Param('key') key: string,
+    @Body() body: unknown,
+    @CurrentUser() user: AuthUser,
+  ): Promise<NotificationEntryView> {
     return this.rules.entry(await this.writer.apply({ key, body, actor: user }));
   }
 }

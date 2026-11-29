@@ -25,19 +25,26 @@ function evolutionOf(row: NumberRow): NumberEvolutionView | null {
   const state = evolutionStateOf(row.evolution_state);
   const config = evolutionConfigOf(row.evolution_config);
   return {
-    mode, auto_sends: row.evolution_auto_sends, state, state_at: row.evolution_state_at,
-    config, sync: evolutionSyncOf(row.evolution_sync),
+    mode,
+    auto_sends: row.evolution_auto_sends,
+    state,
+    state_at: row.evolution_state_at,
+    config,
+    sync: evolutionSyncOf(row.evolution_sync),
     hook_url: evolutionHookOf(config, row.phone_number_id),
   };
 }
 
-const isRecord = (v: Json | null): v is Record<string, Json | undefined> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isRecord = (v: Json | null): v is Record<string, Json | undefined> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: Json | undefined): string | null => (typeof v === 'string' ? v : null);
 
 /** The stored health jsonb → its view (unknown shapes read as null fields). */
 export function healthOf(raw: Json | null): NumberHealth | null {
   if (!isRecord(raw)) return null;
-  const gaps = Array.isArray(raw.gaps) ? raw.gaps.filter((g): g is string => typeof g === 'string') : [];
+  const gaps = Array.isArray(raw.gaps)
+    ? raw.gaps.filter((g): g is string => typeof g === 'string')
+    : [];
   return {
     ok: raw.ok === true,
     status: str(raw.status),
@@ -97,7 +104,7 @@ const ANSWERED: Partial<Record<WaProvider, (v: LineCheckView) => boolean>> = {
   crm: (v) => v.errors.length === 0 && v.crm_send_scope !== false,
 };
 
-/** One line check → what its phone id's rows keep (no token; the number only when the call answered). */
+/** One line check → what its phone id's rows keep (no token; the number only on an answer). */
 export function healthFromCheck(v: LineCheckView): {
   health: NumberHealth;
   checked_at: string;

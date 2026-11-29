@@ -1,6 +1,18 @@
-import { Controller, Headers, HttpCode, Inject, Logger, Req, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  Headers,
+  HttpCode,
+  Inject,
+  Logger,
+  Req,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Route } from '@/common/http/route';
-import { presentSignatureHeaders, verifyKapsoSignature, type KapsoSignedRequest } from '@/modules/messaging/webhook/parse/webhook.kapso-signature';
+import {
+  presentSignatureHeaders,
+  verifyKapsoSignature,
+  type KapsoSignedRequest,
+} from '@/modules/messaging/webhook/parse/webhook.kapso-signature';
 import { RESPONSE_BUDGET_MS, WebhookService, within } from './webhook.service';
 import type { WebhookConfig } from '@/modules/messaging/webhook/shared/webhook.types';
 import { webhookRoutes as routes } from '@/modules/messaging/webhook/shared';
@@ -35,11 +47,16 @@ export class KapsoWebhookController {
    */
   @Route(routes.kapso)
   @HttpCode(200)
-  async receive(@Req() req: RawRequest, @Headers() headers: KapsoSignedRequest['headers']): Promise<void> {
+  async receive(
+    @Req() req: RawRequest,
+    @Headers() headers: KapsoSignedRequest['headers'],
+  ): Promise<void> {
     if (!verifyKapsoSignature({ rawBody: req.rawBody, headers, secret: this.config.kapsoSecret })) {
       const names = presentSignatureHeaders(headers);
-      // Debug only, like the Meta route (silent on 401): a public URL gets probed; names, never values.
-      this.log.debug(`kapso webhook refused (401); signature headers present: ${names.length > 0 ? names.join(', ') : 'none'}`);
+      // Debug only, like the Meta route (silent on 401): a public URL gets probed; names only.
+      this.log.debug(
+        `kapso webhook refused (401); signature headers present: ${names.length > 0 ? names.join(', ') : 'none'}`,
+      );
       throw new UnauthorizedException();
     }
     await within(this.webhook.handle(req.body), RESPONSE_BUDGET_MS);

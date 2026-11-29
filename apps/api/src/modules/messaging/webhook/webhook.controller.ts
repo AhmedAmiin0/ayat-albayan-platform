@@ -42,7 +42,11 @@ export class WebhookController {
   /** Subscribe handshake: echo hub.challenge as plain text when the verify token matches. */
   @Route(routes.metaChallenge)
   challenge(@Query() q: HubQuery, @Res({ passthrough: true }) reply: TypedReply): string {
-    const query = { mode: q['hub.mode'], token: q['hub.verify_token'], challenge: q['hub.challenge'] };
+    const query = {
+      mode: q['hub.mode'],
+      token: q['hub.verify_token'],
+      challenge: q['hub.challenge'],
+    };
     const challenge = verifyChallenge(query, this.config.verifyToken);
     if (challenge === null) throw new ForbiddenException();
     reply.type('text/plain');

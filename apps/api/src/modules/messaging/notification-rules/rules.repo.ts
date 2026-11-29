@@ -61,7 +61,13 @@ export class RulesRepo {
     const head = { count: 'exact', head: true } as const;
     const [guardian, teacher, lead] = await Promise.all([
       count('guardian', () => this.db.from('guardians').select('id', head)),
-      count('teacher', () => this.db.from('teachers').select('id', head).eq('status', 'active').not('phone_e164', 'is', null)),
+      count('teacher', () =>
+        this.db
+          .from('teachers')
+          .select('id', head)
+          .eq('status', 'active')
+          .not('phone_e164', 'is', null),
+      ),
       count('lead', () => this.db.from('leads').select('id', head)),
     ]);
     return { guardian, teacher, lead };
@@ -81,7 +87,10 @@ export class RulesRepo {
   }
 
   async templates(): Promise<TemplateFacts> {
-    const { data, error } = await this.db.from('message_templates').select('key, status, line').in('key', [...CATALOGUE_TEMPLATE_KEYS]);
+    const { data, error } = await this.db
+      .from('message_templates')
+      .select('key, status, line')
+      .in('key', [...CATALOGUE_TEMPLATE_KEYS]);
     if (error) throw pgError(error);
     return new Map(
       data.flatMap((r) =>

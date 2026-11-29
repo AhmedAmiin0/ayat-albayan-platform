@@ -21,21 +21,27 @@ export interface RoomContext {
 }
 
 /** The lesson is held in our classroom: usesPlatform(its teacher's mode, the academy default). */
-export const platformLesson = (lesson: Pick<ReminderLesson, 'teacher'>, ctx: RoomContext): boolean =>
-  usesPlatform(meetingModeOf(lesson.teacher?.meeting_mode), ctx.auto);
+export const platformLesson = (
+  lesson: Pick<ReminderLesson, 'teacher'>,
+  ctx: RoomContext,
+): boolean => usesPlatform(meetingModeOf(lesson.teacher?.meeting_mode), ctx.auto);
 
 /**
  * Our classroom instead of the lesson's fixed link: always for a platform lesson once LiveKit is
  * configured; for a static one only without a link, and only once the family's link can go too.
  */
-export const roomFor = (lesson: Pick<ReminderLesson, 'meeting_link' | 'teacher'>, ctx: RoomContext): boolean =>
-  ctx.livekit && (platformLesson(lesson, ctx) || (!lesson.meeting_link && ctx.joinOk));
+export const roomFor = (
+  lesson: Pick<ReminderLesson, 'meeting_link' | 'teacher'>,
+  ctx: RoomContext,
+): boolean => ctx.livekit && (platformLesson(lesson, ctx) || (!lesson.meeting_link && ctx.joinOk));
 
 /** The lesson's room for staff (login required): what the teacher's reminder links to. */
-export const classroomUrl = (origin: string, lessonId: string): string => `${origin}/classroom/${lessonId}`;
+export const classroomUrl = (origin: string, lessonId: string): string =>
+  `${origin}/classroom/${lessonId}`;
 
 /** The teacher's report form of the lesson (web /teacher/report/<id>, login required). */
-export const teacherReportUrl = (origin: string, lessonId: string): string => `${origin}/teacher/report/${lessonId}`;
+export const teacherReportUrl = (origin: string, lessonId: string): string =>
+  `${origin}/teacher/report/${lessonId}`;
 
 /**
  * The lessons as the reminders should name their link. A room lesson gets the classroom page, a
@@ -76,7 +82,17 @@ function lessonCandidates(lesson: ReminderLesson, at: CandidateTiming): RoomCand
   const expiresAt = linkExpiry(lesson, at.win);
   return lesson.students.flatMap((s) => {
     const g = s.guardian;
-    if (!g || !reminderDue({ kind: 'same_day', startsAt, tz: g.tz, minutesBefore: at.minutesBefore, now: at.now })) return [];
+    if (
+      !g ||
+      !reminderDue({
+        kind: 'same_day',
+        startsAt,
+        tz: g.tz,
+        minutesBefore: at.minutesBefore,
+        now: at.now,
+      })
+    )
+      return [];
     // the key reuses the `lesson_reminder:` prefix on purpose, so edit_lesson_time (migration
     // 175's regex) expires and frees it when the time moves; renaming it means changing that regex
     // too.

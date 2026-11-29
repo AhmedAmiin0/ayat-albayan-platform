@@ -15,7 +15,10 @@ import type { RoomCandidate } from './reminders.links';
  * tick.
  */
 async function queuedKeys(db: Db, keys: readonly string[]): Promise<Set<string>> {
-  const { data, error } = await db.from('messages').select('dedup_key').in('dedup_key', [...keys]);
+  const { data, error } = await db
+    .from('messages')
+    .select('dedup_key')
+    .in('dedup_key', [...keys]);
   if (error) throw pgError(error);
   return new Set(data.flatMap((m) => (m.dedup_key ? [m.dedup_key] : [])));
 }
@@ -64,12 +67,18 @@ export async function roomLinkRows(
   now: Date,
 ): Promise<QueuedMessage[]> {
   if (candidates.length === 0) return [];
-  const done = await queuedKeys(db, candidates.map((c) => c.dedupKey));
+  const done = await queuedKeys(
+    db,
+    candidates.map((c) => c.dedupKey),
+  );
   const rows: QueuedMessage[] = [];
   for (const c of candidates.filter((x) => !done.has(x.dedupKey))) {
     const token = newLinkToken();
     await saveToken(db, c, hashLinkToken(token));
-    const template: OutboundTemplate = { key: 'lesson_join_link', params: { '1': c.name, button: token } };
+    const template: OutboundTemplate = {
+      key: 'lesson_join_link',
+      params: { '1': c.name, button: token },
+    };
     const to = { phone: c.phone, guardianId: c.guardianId, lessonId: c.lessonId };
     rows.push(
       queuedRow({ ...to, template, dedupKey: c.dedupKey, now, expiresAt: new Date(c.expiresAt) }),
