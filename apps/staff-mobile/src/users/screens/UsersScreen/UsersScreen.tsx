@@ -1,7 +1,6 @@
 import type { UserView } from '@ab/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 import {
   BackButton,
   EmptyState,
@@ -10,7 +9,6 @@ import {
   Screen,
   ScreenHeader,
   t,
-  useTheme,
 } from '@ab/mobile-kit';
 import type { Can } from '@ab/mobile-kit';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
@@ -22,6 +20,7 @@ import { UserItem } from '@/users/list/UserItem';
 import { UsersFilters } from '@/users/list/UsersFilters';
 import { StaffPresenceSection } from '@/users/presence/StaffPresenceSection';
 import type { UsersView } from '@ab/client-core';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 const keyOf = (u: UserView) => u.id;
 const openUser = (id: string) => router.push(`/more/users/${id}`);
@@ -29,7 +28,6 @@ const renderRow = ({ item }: { item: UserView }) => <UserItem user={item} onOpen
 
 /** Needs users.read; creating and every user action need users.write; 20 per page. */
 export function UsersScreen({ can }: { can: Can }) {
-  const { color } = useTheme();
   const [view, setView] = useState<UsersView>(FIRST_VIEW);
   const list = usePagedList<UserView>({ path: '/users', params: { ...view }, pageSize: USERS_PAGE_SIZE });
   return (
@@ -60,17 +58,12 @@ export function UsersScreen({ can }: { can: Can }) {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={<StaffPresenceSection />}
         ListEmptyComponent={
-          list.data ? (
-            <EmptyState title={t.users.empty} />
-          ) : list.isError ? (
-            <ErrorState onRetry={list.refresh} />
-          ) : (
-            <ActivityIndicator
-              accessibilityLabel={t.common.loading}
-              color={color.lapis}
-              style={{ paddingVertical: 32 }}
-            />
-          )
+          <ListEmptySlot
+            loaded={list.data !== undefined}
+            failed={list.isError}
+            empty={<EmptyState title={t.users.empty} />}
+            error={<ErrorState onRetry={list.refresh} />}
+          />
         }
       />
     </Screen>

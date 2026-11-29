@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 import {
   BackButton,
   EmptyState,
@@ -9,12 +8,12 @@ import {
   Screen,
   ScreenHeader,
   t,
-  useTheme,
   LazyList,
 } from '@ab/mobile-kit';
 import type { SalesSubscriptionKind, SalesSubscriptionView } from '@ab/shared';
 import { useSalesSubscriptions } from '@/sales/sales/lib/sales-api';
 import { SalesSubscriptionRow } from '@/sales/sales/components/SalesSubscriptionRow';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 const KINDS = (): { value: SalesSubscriptionKind; label: string }[] => [
   { value: 'pending', label: t.sales.subscriptions.pending },
@@ -23,7 +22,6 @@ const KINDS = (): { value: SalesSubscriptionKind; label: string }[] => [
 
 /** Pending and confirmed are never mixed; only the selected kind is fetched (R-MOB-03). */
 export function SalesSubscriptionsScreen() {
-  const { color } = useTheme();
   const [kind, setKind] = useState<SalesSubscriptionKind>('pending');
   const list = useSalesSubscriptions(kind);
   const confirmed = kind === 'confirmed';
@@ -48,14 +46,12 @@ export function SalesSubscriptionsScreen() {
         refreshing={list.isRefetching}
         onRefresh={() => void list.refetch()}
         ListEmptyComponent={
-          list.data ? (
-            <EmptyState title={empty} />
-          ) : list.isError ? (
-            <ErrorState message={t.sales.loadFailed} onRetry={() => void list.refetch()} />
-          ) : (
-            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
-              style={{ paddingVertical: 32 }} />
-          )
+          <ListEmptySlot
+            loaded={list.data !== undefined}
+            failed={list.isError}
+            empty={<EmptyState title={empty} />}
+            error={<ErrorState message={t.sales.loadFailed} onRetry={() => void list.refetch()} />}
+          />
         }
       />
     </Screen>

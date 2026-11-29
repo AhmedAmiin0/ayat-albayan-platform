@@ -7,7 +7,6 @@ import {
 import { PROGRAMS } from '@ab/catalog';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 import {
   BackButton,
   EmptyState,
@@ -15,15 +14,14 @@ import {
   Screen,
   ScreenHeader,
   t,
-  useTheme,
   LazyList,
 } from '@ab/mobile-kit';
 import { useSalesTeachers } from '@/sales/sales/lib/sales-api';
 import { SalesTeacherRow } from '@/sales/sales/components/SalesTeacherRow';
 import { TeacherFiltersBar } from '@/sales/sales/components/TeacherFiltersBar';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 export function SalesTeachersScreen() {
-  const { color } = useTheme();
   const list = useSalesTeachers();
   const [filter, setFilter] = useState(NO_TEACHER_FILTER);
   const all = list.data ?? [];
@@ -56,14 +54,12 @@ export function SalesTeachersScreen() {
         refreshing={list.isRefetching}
         onRefresh={() => void list.refetch()}
         ListEmptyComponent={
-          list.data ? (
-            empty
-          ) : list.isError ? (
-            <ErrorState message={t.sales.loadFailed} onRetry={() => void list.refetch()} />
-          ) : (
-            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
-              style={{ paddingVertical: 32 }} />
-          )
+          <ListEmptySlot
+            loaded={list.data !== undefined}
+            failed={list.isError}
+            empty={empty}
+            error={<ErrorState message={t.sales.loadFailed} onRetry={() => void list.refetch()} />}
+          />
         }
       />
     </Screen>

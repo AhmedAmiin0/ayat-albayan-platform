@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { AssistantLessonItem } from '@/classroom/assistants/AssistantLessonItem';
 import { joinableRows } from '@/classroom/assistants/assistant-lessons';
 import {
@@ -11,16 +11,15 @@ import {
   ScreenHeader,
   t,
   usePullRefresh,
-  useTheme,
   LazyList,
 } from '@ab/mobile-kit';
 import { useSalesLive } from '@/sales/sales/lib/sales-api';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 type Row = ReturnType<typeof joinableRows>[number];
 
 /** Every lesson running now, re-read every minute; join lets them in as assistant. */
 export function SalesLiveScreen() {
-  const { color } = useTheme();
   const live = useSalesLive();
   const pull = usePullRefresh(live.refetch);
   const rows = joinableRows(live.data ?? []);
@@ -48,17 +47,12 @@ export function SalesLiveScreen() {
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
         ListEmptyComponent={
-          live.data ? (
-            <EmptyState title={t.sales.live.empty} />
-          ) : live.isError ? (
-            <ErrorState message={t.sales.loadFailed} onRetry={() => void live.refetch()} />
-          ) : (
-            <ActivityIndicator
-              accessibilityLabel={t.common.loading}
-              color={color.lapis}
-              style={{ paddingVertical: 32 }}
-            />
-          )
+          <ListEmptySlot
+            loaded={live.data !== undefined}
+            failed={live.isError}
+            empty={<EmptyState title={t.sales.live.empty} />}
+            error={<ErrorState message={t.sales.loadFailed} onRetry={() => void live.refetch()} />}
+          />
         }
       />
     </Screen>

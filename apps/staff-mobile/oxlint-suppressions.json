@@ -2157,20 +2157,11 @@
     }
   },
   "src/sales/sales/screens/AllStudentsScreen/AllStudentsScreen.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
   },
   "src/sales/sales/screens/SalesLiveScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     },
@@ -2193,9 +2184,6 @@
     }
   },
   "src/sales/sales/screens/SalesSubscriptionsScreen/SalesSubscriptionsScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     }
@@ -2218,9 +2206,6 @@
     }
   },
   "src/sales/sales/screens/SalesTeachersScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     }
@@ -2708,11 +2693,6 @@
   "src/users/list/UserItem.tsx": {
     "ab/no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "src/users/screens/UsersScreen/UsersScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/users/shared/fixtures.ts": {
