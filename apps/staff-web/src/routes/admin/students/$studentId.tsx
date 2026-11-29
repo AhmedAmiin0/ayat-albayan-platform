@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { StudentProfilePage } from '@/features/people/students/profile/StudentProfilePage';
+import { StudentProfilePage } from '@/features/people/students';
 
 /** /admin/students/$studentId — student profile (R-STU-05). */
 export const Route = createFileRoute('/admin/students/$studentId')({

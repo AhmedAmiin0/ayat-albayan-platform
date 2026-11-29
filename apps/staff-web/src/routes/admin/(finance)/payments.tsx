@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PaymentsPage } from '@/features/finance/payments/PaymentsPage';
-import { parsePaymentsSearch } from '@/features/finance/payments/search';
+import { PaymentsPage, parsePaymentsSearch } from '@/features/finance/payments';
 
 /** /admin/payments — payments with their receipts (R-PAY-01); filters and sort live in the URL. */
 export const Route = createFileRoute('/admin/(finance)/payments')({

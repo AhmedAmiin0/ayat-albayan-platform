@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Outlet, useChildMatches } from '@tanstack/react-router';
 import { StudentReportsPage } from '@/features/reporting/reports';
-import { studentQuery } from '@/features/people/students/api';
+import { studentQuery } from '@/features/people/students';
 import { useViewerTz } from '@ab/web-kit';
 
 /** `$studentId_` keeps it out of the profile page, which has no Outlet (R-REP-05, issue D2). */
-export const Route = createFileRoute('/admin/students/$studentId_/reports')({ component: AdminStudentReportsRoute });
+export const Route = createFileRoute('/admin/students/$studentId_/reports')({
+  component: AdminStudentReportsRoute,
+});
 
 function AdminStudentReportsRoute() {
   const { studentId } = Route.useParams();
@@ -13,5 +15,7 @@ function AdminStudentReportsRoute() {
   const student = useQuery({ ...studentQuery(studentId), enabled: children.length === 0 });
   const tz = useViewerTz();
   if (children.length > 0) return <Outlet />;
-  return <StudentReportsPage studentId={studentId} name={student.data?.name} role="admin" tz={tz} />;
+  return (
+    <StudentReportsPage studentId={studentId} name={student.data?.name} role="admin" tz={tz} />
+  );
 }

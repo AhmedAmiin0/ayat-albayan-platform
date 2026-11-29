@@ -3,8 +3,8 @@ import {
   fromStudentsUrl,
   parseStudentsSearch,
   toStudentsUrl,
-} from '@/features/people/students/list/search';
-import { StudentsPage } from '@/features/people/students/list/StudentsPage';
+  StudentsPage,
+} from '@/features/people/students';
 
 /** /admin/students — list; also parent of /admin/students/$studentId (renders it via Outlet). */
 export const Route = createFileRoute('/admin/students')({

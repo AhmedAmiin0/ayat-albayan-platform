@@ -1,6 +1,6 @@
 import { TEACHER_FILTER_KEYS, TEACHER_SORT_KEYS } from '@ab/shared';
 import { createFileRoute, Outlet, useChildMatches, useNavigate } from '@tanstack/react-router';
-import { TeachersPage } from '@/features/people/teachers/TeachersPage';
+import { TeachersPage } from '@/features/people/teachers';
 import { listUrlValidator, parseListUrl, toListUrl } from '@/lib/list/list-url';
 
 const KEYS = { sortKeys: TEACHER_SORT_KEYS, filterKeys: TEACHER_FILTER_KEYS };

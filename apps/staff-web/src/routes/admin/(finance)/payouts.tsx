@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { currentMonth } from '@/features/finance/payouts/api';
-import { PayoutsPage } from '@/features/finance/payouts/list/PayoutsPage';
-import { parseMonthSearch } from '@/features/finance/subscriptions/search';
+import { currentMonth, PayoutsPage } from '@/features/finance/payouts';
+import { parseMonthSearch } from '@/features/finance/subscriptions';
 
 /** /admin/payouts — teacher payouts by month: generate, approve, pay, CSV (R-PAY-02, R-TCH-04). */
 export const Route = createFileRoute('/admin/(finance)/payouts')({

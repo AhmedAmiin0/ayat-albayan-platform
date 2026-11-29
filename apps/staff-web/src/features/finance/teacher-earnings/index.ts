@@ -14,3 +14,5 @@ export {
   uploadTeacherReceipt,
   voidTeacherPayment,
 } from './api';
+export { MyEarnings } from './MyEarnings';
+export { TeacherEarningsPage } from './TeacherEarningsPage';

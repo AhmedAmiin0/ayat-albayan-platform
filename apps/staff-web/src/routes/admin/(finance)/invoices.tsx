@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { InvoicesPage } from '@/features/finance/finance/InvoicesPage';
-import { parseInvoicesSearch } from '@/features/finance/finance/search';
+import { InvoicesPage, parseInvoicesSearch } from '@/features/finance/finance';
 
 /** Every booking invoice (R-PAY-03); range, sort and filters live in the URL. */
 export const Route = createFileRoute('/admin/(finance)/invoices')({

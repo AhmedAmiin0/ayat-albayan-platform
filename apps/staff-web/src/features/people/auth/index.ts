@@ -13,3 +13,5 @@ export {
 } from '@ab/web-kit';
 export { AccountSetupPage, requireSetupPending, requireTeacherPortal } from './setup';
 export { FamilyMoved, leaveForFamilyHost } from './family-host';
+export { adminRedirect } from './admin-access';
+export { LoginPage } from './LoginPage';

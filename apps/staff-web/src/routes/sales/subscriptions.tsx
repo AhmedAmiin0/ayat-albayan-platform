@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { SalesSubscriptions } from '@/features/sales/sales/subscriptions/SalesSubscriptions';
-import { parseSalesSubscriptionsSearch } from '@/features/sales/sales/search';
+import { SalesSubscriptions, parseSalesSubscriptionsSearch } from '@/features/sales/sales';
 
 export const Route = createFileRoute('/sales/subscriptions')({
   validateSearch: parseSalesSubscriptionsSearch,
@@ -15,7 +14,9 @@ function SalesSubscriptionsRoute() {
       kind={kind}
       onKind={(next) => void navigate({ search: next === 'confirmed' ? { kind: next } : {} })}
       history={history}
-      onHistory={(id) => void navigate({ search: id ? { kind: 'confirmed', history: id } : { kind: 'confirmed' } })}
+      onHistory={(id) =>
+        void navigate({ search: id ? { kind: 'confirmed', history: id } : { kind: 'confirmed' } })
+      }
     />
   );
 }

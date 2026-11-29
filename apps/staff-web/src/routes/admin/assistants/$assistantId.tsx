@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { AssistantDetailPage } from '@/features/people/assistants/AssistantDetailPage';
+import { AssistantDetailPage } from '@/features/people/assistants';
 
 /** /admin/assistants/:assistantId: one assistant's terms, commissions, statements (R-ASST-05). */
 export const Route = createFileRoute('/admin/assistants/$assistantId')({

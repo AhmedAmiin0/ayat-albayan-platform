@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { SalesStudents } from '@/features/sales/sales/students/SalesStudents';
-import { parseStudentsSearch } from '@/features/sales/sales/search';
+import { SalesStudents, parseStudentsSearch } from '@/features/sales/sales';
 
 /** ?student=<id> opens that student's chat (from a chat notification). */
 export const Route = createFileRoute('/sales/students')({

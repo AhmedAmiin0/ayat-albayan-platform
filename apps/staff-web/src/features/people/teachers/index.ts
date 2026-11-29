@@ -35,3 +35,5 @@ export {
   type TimeOffDraft,
   toTimeOffBody,
 } from './time-off/time-off';
+export { TeachersPage } from './TeachersPage';
+export { TeacherDetailPage } from './detail/TeacherDetailPage';

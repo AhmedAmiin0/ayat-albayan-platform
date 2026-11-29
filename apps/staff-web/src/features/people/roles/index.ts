@@ -11,3 +11,4 @@ export {
   staffUsersQuery,
   type StaffUserView,
 } from './api';
+export { RolesPage } from './RolesPage';

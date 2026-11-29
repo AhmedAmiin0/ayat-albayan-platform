@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { LeadsInbox } from '@/features/sales/leads/LeadsInbox';
-import { parseLeadSearch } from '@/features/sales/leads/types';
+import { LeadsInbox, parseLeadSearch } from '@/features/sales/leads';
 
 export const Route = createFileRoute('/admin/(people)/leads')({
   validateSearch: parseLeadSearch,

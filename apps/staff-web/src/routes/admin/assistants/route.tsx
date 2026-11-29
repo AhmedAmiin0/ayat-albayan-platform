@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useChildMatches } from '@tanstack/react-router';
-import { AssistantsPage } from '@/features/people/assistants/AssistantsPage';
+import { AssistantsPage } from '@/features/people/assistants';
 
 /** Sales team (R-ASST-05); the assistants.$assistantId child replaces the list. */
 export const Route = createFileRoute('/admin/assistants')({

@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { SalesMoney } from '@/features/sales/sales/money/SalesMoney';
-import { parseMoneySearch } from '@/features/sales/sales/search';
+import { SalesMoney, parseMoneySearch } from '@/features/sales/sales';
 
 export const Route = createFileRoute('/sales/earnings')({
   validateSearch: parseMoneySearch,
@@ -10,5 +9,10 @@ export const Route = createFileRoute('/sales/earnings')({
 function SalesMoneyRoute() {
   const { view = 'earnings' } = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <SalesMoney view={view} onView={(next) => void navigate({ search: next === 'earnings' ? {} : { view: next } })} />;
+  return (
+    <SalesMoney
+      view={view}
+      onView={(next) => void navigate({ search: next === 'earnings' ? {} : { view: next } })}
+    />
+  );
 }

@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { AdminShell } from '@/components/shell/nav/SectionShells';
-import { adminRedirect } from '@/features/people/auth/admin-access';
+import { adminRedirect } from '@/features/people/auth';
 import { requireRole } from '@ab/web-kit';
 
 export const Route = createFileRoute('/admin')({

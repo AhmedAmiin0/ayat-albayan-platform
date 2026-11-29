@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { usePermissions } from '@ab/web-kit';
 import { InboxModeContext, InboxPage, parseInboxSearch } from '@/features/messaging/inbox';
-import { SalesLiveStrip } from '@/features/sales/sales/live/SalesLiveStrip';
+import { SalesLiveStrip } from '@/features/sales/sales';
 import { LinkedCourseContext } from '@/features/sales/sales-money';
 
 /** `course` opens that chat's lesson days once; any navigation from the page drops it. */

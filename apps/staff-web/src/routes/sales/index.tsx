@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { canDo, meQuery } from '@ab/web-kit';
-import { firstSalesRoute } from '@/features/sales/sales/first-sales-route';
+import { firstSalesRoute } from '@/features/sales/sales';
 
 /** /sales lands on the first nav page the role opens (chats by default; first-sales-route). */
 export const Route = createFileRoute('/sales/')({
