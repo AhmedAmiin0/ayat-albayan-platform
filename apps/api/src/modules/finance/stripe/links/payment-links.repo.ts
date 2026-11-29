@@ -133,12 +133,16 @@ export class PaymentLinksRepo {
   }
 
   private async change(id: string, patch: Partial<Tables<'payment_links'>>, where?: (q: Filter) => Filter): Promise<LinkRow | null> {
-    const base = this.db.from('payment_links').update({ ...patch, updated_at: now() }).eq('id', id);
+    const base = updateQuery(this.db, id, patch);
     const { data, error } = await (where ? where(base) : base).select(SELECT).maybeSingle();
     if (error) throw fail('update', error.message);
     return data;
   }
 }
 
-type Filter = ReturnType<ReturnType<Db['from']>['update']>;
+function updateQuery(db: Db, id: string, patch: Partial<Tables<'payment_links'>>) {
+  return db.from('payment_links').update({ ...patch, updated_at: now() }).eq('id', id);
+}
+
+type Filter = ReturnType<typeof updateQuery>;
 const now = (): string => new Date().toISOString();
