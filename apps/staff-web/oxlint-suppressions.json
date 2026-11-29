@@ -2444,13 +2444,7 @@
     }
   },
   "src/features/people/assistants/api.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 5
-    },
-    "ab/no-untyped-api-calls": {
       "count": 5
     }
   },
