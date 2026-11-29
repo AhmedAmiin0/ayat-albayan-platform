@@ -4,8 +4,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { MeetingRecordingListService } from './recording-list.service';
-import { RecordingStarter } from './recording.starter';
+import { MeetingRecordingListService } from './meeting-recording-list.service';
 
 /** Recordings of an internal meeting: the admin and the creator; 1-hour links to finished files. */
 @ApiBearerAuth()
@@ -20,17 +19,5 @@ export class MeetingRecordingsController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.recordings.list({ user, id: params.id });
-  }
-}
-
-/** Whether rooms can be recorded at all, so the panels can warn that recording is disabled. */
-@ApiBearerAuth()
-@Controller()
-export class RecordingStatusController {
-  constructor(private readonly starter: RecordingStarter) {}
-
-  @Route(routes.recordingStatus)
-  status() {
-    return { configured: this.starter.configured };
   }
 }

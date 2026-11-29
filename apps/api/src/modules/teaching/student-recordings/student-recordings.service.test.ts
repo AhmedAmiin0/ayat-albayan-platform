@@ -1,6 +1,6 @@
 import { ForbiddenException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RecordingViews } from '@/modules/teaching/classroom/recordings/recording-list.service';
+import type { RecordingViews } from '@/modules/teaching/classroom/recordings/recording-views';
 import { StudentRecordingAccess } from './student-recordings.access';
 import { StudentRecordingsService } from './student-recordings.service';
 import type { StudentRecordingRepo } from './student-recordings.repo';

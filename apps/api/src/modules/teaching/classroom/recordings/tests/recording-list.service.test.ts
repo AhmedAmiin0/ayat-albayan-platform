@@ -14,10 +14,8 @@ import {
   recordingRow,
   rolesOf,
 } from '@/modules/teaching/classroom/moderation/moderation.fakes';
-import {
-  RecordingListService,
-  RecordingViews,
-} from '@/modules/teaching/classroom/recordings/recording-list.service';
+import { RecordingListService } from '@/modules/teaching/classroom/recordings/recording-list.service';
+import { RecordingViews } from '@/modules/teaching/classroom/recordings/recording-views';
 import type { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
 
 let rq: ReturnType<typeof recordingQueries>;

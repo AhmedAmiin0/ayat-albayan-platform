@@ -22,9 +22,7 @@ export {
   LivekitWebhookController,
   registerLivekitWebhookParser,
 } from './livekit/livekit-webhook.controller';
-export {
-  MeetingRecordingListService,
-  RecordingListService,
-  RecordingViews,
-} from './recordings/recording-list.service';
+export { RecordingListService } from './recordings/recording-list.service';
+export { MeetingRecordingListService } from './recordings/meeting-recording-list.service';
+export { RecordingViews } from './recordings/recording-views';
 export { type FinishInput, RecordingRepo, type RecordingRow } from './recordings/recording.repo';

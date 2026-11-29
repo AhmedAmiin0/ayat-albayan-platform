@@ -1,0 +1,74 @@
+import { meetingRoomRoutes as routes } from '@ab/schedule';
+import { Controller, HttpCode } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { CurrentUser } from '@/common/auth/decorators';
+import type { AuthUser } from '@/common/auth/verify-token';
+import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { mintedIdentity } from '@/modules/teaching/classroom/moderation/participant-param';
+import { InternalMeetingJoinService } from './internal-meetings.join.service';
+import { InternalMeetingKickService } from './internal-meetings.kick.service';
+import { InternalMeetingRoutes } from './internal-meetings.routes';
+
+type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
+
+/** Internal meetings, staff side (R-MEET-01/02): the creator or an admin ends it. */
+@ApiBearerAuth()
+@Controller()
+export class InternalMeetingsController {
+  constructor(
+    private readonly routes: InternalMeetingRoutes,
+    private readonly joins: InternalMeetingJoinService,
+    private readonly kicks: InternalMeetingKickService,
+  ) {}
+
+  /**
+   * 400 starts_in_past | too_far_ahead | invalid_phone | too_many_invitees, 404 staff_not_found |
+   * student_not_found, 409 invite_limit.
+   */
+  @Route(routes.create)
+  create(@RouteInput() { body }: In<'create'>, @CurrentUser() user: AuthUser) {
+    return this.routes.creates.create({ user, body });
+  }
+
+  @Route(routes.list)
+  list(@CurrentUser() user: AuthUser) {
+    return this.routes.lists.list(user);
+  }
+
+  /** A signed-in staff member who opens /m/<token> enters as staff. 404 link_invalid. */
+  @Route(routes.byLink)
+  byLink(@RouteInput() { params }: In<'byLink'>, @CurrentUser() user: AuthUser) {
+    return this.joins.idByLink({ user, token: params.token });
+  }
+
+  /** 404 meeting_not_found, 403 not the creator nor an admin, 409 meeting_not_started. */
+  @Route(routes.end)
+  @HttpCode(204)
+  async end(@RouteInput() { params }: In<'end'>, @CurrentUser() user: AuthUser): Promise<void> {
+    await this.routes.meetings.end({ user, id: params.id });
+  }
+
+  @Route(routes.newLink)
+  @HttpCode(200)
+  link(@RouteInput() { params }: In<'newLink'>, @CurrentUser() user: AuthUser) {
+    return this.routes.meetings.newLink({ user, id: params.id });
+  }
+
+  /** 503 classroom_not_configured, 404 meeting_not_found, 410 meeting_ended | join_closed, 403. */
+  @Route(routes.join)
+  @HttpCode(200)
+  join(@RouteInput() { params }: In<'join'>, @CurrentUser() user: AuthUser) {
+    return this.joins.staff({ user, id: params.id });
+  }
+
+  /** 204; 400 bad id, then 404 participant_not_found, 403 cannot_remove, 503, 502. */
+  @Route(routes.remove)
+  @HttpCode(204)
+  async remove(
+    @RouteInput() { params }: In<'remove'>,
+    @CurrentUser() user: AuthUser,
+  ): Promise<void> {
+    const identity = mintedIdentity(params.identity);
+    await this.kicks.remove({ user, id: params.id, identity });
+  }
+}

@@ -1,11 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ClassroomSharedModule } from '@/modules/teaching/classroom/classroom-shared.module';
 import { MeetingsModule } from '@/modules/teaching/classroom/meetings';
-import {
-  InternalMeetingRoutes,
-  InternalMeetingsController,
-  InternalMeetingsPublicController,
-} from './internal-meetings.controller';
+import { InternalMeetingsPublicController } from './internal-meetings.controller';
+import { InternalMeetingsController } from './internal-meetings.staff.controller';
+import { InternalMeetingRoutes } from './internal-meetings.routes';
 import { InternalMeetingJoinService } from './internal-meetings.join.service';
 import { InternalMeetingKickService } from './internal-meetings.kick.service';
 

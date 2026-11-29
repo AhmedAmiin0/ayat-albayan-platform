@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ClassroomSharedModule } from '@/modules/teaching/classroom/classroom-shared.module';
 import { StudentLinkAdminService } from './student-link.admin.service';
-import { StudentLinkAdminController, StudentLinkPublicController } from './student-link.controller';
+import { StudentLinkPublicController } from './student-link.controller';
+import { StudentLinkAdminController } from './student-link.admin.controller';
 import { StudentLinkRepo } from './student-link.repo';
 import { StudentLinkService } from './student-link.service';
 

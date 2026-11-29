@@ -1,12 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ClassroomSharedModule } from '@/modules/teaching/classroom/classroom-shared.module';
-import {
-  MeetingRecordingListService,
-  RecordingListService,
-  RecordingViews,
-} from './recording-list.service';
+import { RecordingListService } from './recording-list.service';
+import { MeetingRecordingListService } from './meeting-recording-list.service';
+import { RecordingViews } from './recording-views';
 import { RecordingLifecycle } from './recording.lifecycle';
-import { MeetingRecordingsController, RecordingStatusController } from './recordings.controller';
+import { MeetingRecordingsController } from './recordings.controller';
+import { RecordingStatusController } from './recording-status.controller';
 
 /** The moderation routes list a lesson's recordings; the LiveKit webhook drives the lifecycle. */
 @Module({

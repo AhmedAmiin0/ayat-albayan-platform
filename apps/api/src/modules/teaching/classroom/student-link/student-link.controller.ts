@@ -1,10 +1,6 @@
 import { lessonRoomRoutes as routes, type RoomJoinResult } from '@ab/schedule';
 import { Body, Controller, HttpCode, Ip, Param } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
-import { CurrentUser } from '@/common/auth/decorators';
-import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { StudentLinkAdminService } from './student-link.admin.service';
 import { StudentLinkService } from './student-link.service';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
@@ -29,18 +25,5 @@ export class StudentLinkPublicController {
     @Ip() ip: string,
   ): Promise<RoomJoinResult> {
     return this.links.join({ token, ip, body });
-  }
-}
-
-/** Admin: create or rotate the student's long-lived link. */
-@ApiBearerAuth()
-@Controller()
-export class StudentLinkAdminController {
-  constructor(private readonly links: StudentLinkAdminService) {}
-
-  @Route(routes.issueStudentLink)
-  @HttpCode(200)
-  issue(@RouteInput() { params }: In<'issueStudentLink'>, @CurrentUser() user: AuthUser) {
-    return this.links.issue({ studentId: params.id, actorId: user.id });
   }
 }
