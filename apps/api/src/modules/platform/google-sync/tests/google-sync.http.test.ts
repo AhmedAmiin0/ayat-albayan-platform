@@ -8,7 +8,7 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier
 import type { PermissionResolver } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
-import { fakeFactory } from '@/modules/platform/google-sync/http/google-client.fake';
+import { fakeFactory } from '@/modules/platform/google-sync/http/google-factory.fake';
 import { GOOGLE_CLIENT_FACTORY } from '@/modules/platform/google-sync/google-client.port';
 import { GoogleItemsQueries } from '@/modules/platform/google-sync/sync/google-items.queries';
 import { GoogleLogQueries } from '@/modules/platform/google-sync/admin/google-log.queries';

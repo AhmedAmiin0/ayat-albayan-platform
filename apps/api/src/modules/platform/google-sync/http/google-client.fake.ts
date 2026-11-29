@@ -4,18 +4,20 @@ import {
   type CellValue,
   type EventRef,
   type GoogleClient,
-  type GoogleClientFactory,
   type GoogleEvent,
   type GoogleEventBody,
   type GoogleFileMeta,
   type GoogleListedEvent,
-  type GoogleOAuth,
   type Rows,
 } from '@/modules/platform/google-sync/google-client.port';
 import { MIME } from '@/modules/platform/google-sync/google-format';
 
 type StoredEvent = GoogleEventBody & { id: string; status: string };
 type StoredFile = GoogleFileMeta & { parentId: string | null; bytes?: Uint8Array };
+type In<K extends keyof GoogleClient> = Parameters<GoogleClient[K]>[0];
+
+const inPlace = (f: StoredFile, q: In<'findFiles'>): boolean =>
+  (!q.parentId || f.parentId === q.parentId) && (!q.mimeType || f.mimeType === q.mimeType);
 
 /** In-memory Google for tests: calendars, events, Drive files, one-tab sheets, a request log. */
 export class FakeGoogle implements GoogleClient {
@@ -55,9 +57,11 @@ export class FakeGoogle implements GoogleClient {
     this.call('getEvent', `${ref.calendarId}/${ref.eventId}`);
     return this.cal(ref.calendarId).get(ref.eventId) ?? null;
   }
-  async listEvents(input: { calendarId: string; timeMin: string; timeMax: string }): Promise<GoogleListedEvent[]> {
+  async listEvents(input: In<'listEvents'>): Promise<GoogleListedEvent[]> {
     this.call('listEvents', input.calendarId);
-    return [...this.cal(input.calendarId).values()].filter((e) => e.end.dateTime > input.timeMin && e.start.dateTime < input.timeMax);
+    return [...this.cal(input.calendarId).values()].filter(
+      (e) => e.end.dateTime > input.timeMin && e.start.dateTime < input.timeMax,
+    );
   }
   async insertEvent(input: { calendarId: string; event: GoogleEventBody }) {
     this.call('insertEvent', input.calendarId);
@@ -78,7 +82,7 @@ export class FakeGoogle implements GoogleClient {
   async findFiles(input: { name: string; parentId?: string; mimeType?: string }) {
     this.call('findFiles', input.name);
     return [...this.files.values()].filter(
-      (f) => !f.trashed && f.name === input.name && (!input.parentId || f.parentId === input.parentId) && (!input.mimeType || f.mimeType === input.mimeType),
+      (f) => !f.trashed && f.name === input.name && inPlace(f, input),
     );
   }
   async getFile(fileId: string) {
@@ -92,17 +96,17 @@ export class FakeGoogle implements GoogleClient {
   }
   async createFolder(input: { name: string; parentId: string }) {
     this.call('createFolder', `${input.parentId}/${input.name}`);
-    return this.add({ name: input.name, mimeType: MIME.folder, parentId: input.parentId, appProperties: {} });
+    return this.add({ ...input, mimeType: MIME.folder, appProperties: {} });
   }
   async createSpreadsheet(input: { name: string; parentId: string }) {
     this.call('createSpreadsheet', `${input.parentId}/${input.name}`);
-    const made = this.add({ name: input.name, mimeType: MIME.sheet, parentId: input.parentId, appProperties: {} });
+    const made = this.add({ ...input, mimeType: MIME.sheet, appProperties: {} });
     this.sheets.set(made.id, []);
     return made;
   }
-  async uploadPdf(input: { name: string; parentId: string; bytes: Uint8Array; appProperties: Record<string, string> }) {
+  async uploadPdf(input: In<'uploadPdf'>) {
     this.call('uploadPdf', `${input.parentId}/${input.name}`);
-    return this.add({ name: input.name, mimeType: MIME.pdf, parentId: input.parentId, appProperties: input.appProperties, bytes: input.bytes });
+    return this.add({ ...input, mimeType: MIME.pdf });
   }
   async updatePdf(input: { fileId: string; name: string; bytes: Uint8Array }) {
     this.call('updatePdf', input.fileId);
@@ -141,9 +145,4 @@ export class FakeGoogle implements GoogleClient {
   async batchUpdate(input: { spreadsheetId: string; requests: readonly object[] }) {
     this.call('batchUpdate', `${input.spreadsheetId}/${input.requests.length}`);
   }
-}
-
-/** One FakeGoogle for every token (tests read `google`), and a fake OAuth. */
-export function fakeFactory(google = new FakeGoogle(), oauth: GoogleOAuth | null = null): GoogleClientFactory & { google: FakeGoogle } {
-  return { google, client: () => google, oauth: () => oauth };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleApiError, type GoogleClientFactory, type GoogleOAuth } from '@/modules/platform/google-sync/google-client.port';
-import { fakeFactory } from '@/modules/platform/google-sync/http/google-client.fake';
+import { fakeFactory } from '@/modules/platform/google-sync/http/google-factory.fake';
 import { GoogleConnection } from '@/modules/platform/google-sync/oauth/google-connection';
 import { GoogleOAuthService, REQUIRED_SCOPES } from '@/modules/platform/google-sync/oauth/google-oauth.service';
 import type { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
