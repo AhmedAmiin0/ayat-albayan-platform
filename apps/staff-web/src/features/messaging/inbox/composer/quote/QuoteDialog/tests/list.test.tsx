@@ -95,7 +95,7 @@ it('a list price is the single quote’s for the same choice: 180 less 7 %, roun
   discount('7');
   press(q.rounding.up);
   const standard = ar.pricing.packages.standard;
-  const line = `• ${standard.name} (${standard.sessions}): 168 ${ar.pricing.currencies.SAR}`;
+  const line = `• ${standard.name} (${standard.sessions}): 168\u00A0${ar.pricing.currencies.SAR}`;
   await waitFor(() => expect(shownText()).toContain(line));
 });
 

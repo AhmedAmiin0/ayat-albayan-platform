@@ -1,8 +1,8 @@
 import type { Permission } from '@ab/catalog';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeRedis, settle } from '@/common/infra/cache/cache.fakes';
-import { AccountDisabledError } from './permissions';
-import { PERMISSION_TTL_MS, PermissionCache } from './permission.cache';
+import { AccountDisabledError } from '@/common/auth/permissions';
+import { PERMISSION_TTL_MS, PermissionCache } from '@/common/auth/permission.cache/permission.cache';
 
 const perms = (...p: Permission[]) => vi.fn(async (): Promise<readonly Permission[]> => p);
 

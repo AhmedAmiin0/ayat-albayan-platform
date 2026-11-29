@@ -8,12 +8,16 @@ import { ApiError, t } from '@ab/web-kit';
 import { AttachmentsDialog } from './AttachmentsDialog';
 import { PaymentsPage } from '@/features/finance/payments/PaymentsPage';
 import type { PaymentsUrlSearch } from '@/features/finance/payments/search';
+import { mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
+const call = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   apiFetch,
+  call,
 }));
+const mockApi = mockCall();
 
 const row = (id: string, legacy = false): PaymentAttachmentView => ({
   id,
@@ -41,14 +45,15 @@ const wrap = (ui: React.ReactNode) =>
   );
 
 describe('«عرض المرفقات»', () => {
-  beforeEach(() => apiFetch.mockReset());
+  beforeEach(() => {
+    apiFetch.mockReset();
+    mockApi.reset();
+    call.mockImplementation((request: unknown) => mockApi.call(request));
+  });
 
   it('admin list: a bank payment opens its attachments, the legacy receipt first, then numbered links', async () => {
-    apiFetch.mockImplementation(async (path: unknown) => {
-      if (String(path).endsWith('/attachments'))
-        return [row('receipt', true), row('a1'), row('a2')];
-      return { items: [PAYMENT], total: 1, page: 1, pageSize: 20, totals: [] };
-    });
+    apiFetch.mockResolvedValue({ items: [PAYMENT], total: 1, page: 1, pageSize: 20, totals: [] });
+    mockApi.onRead(() => [row('receipt', true), row('a1'), row('a2')]);
     wrap(<Harness />);
     fireEvent.click(await screen.findByRole('button', { name: t.common.rowActions.replace('{name}', 'سهيلة') }));
     fireEvent.click(screen.getByRole('menuitem', { name: t.payments.viewAttachments }));
@@ -60,7 +65,8 @@ describe('«عرض المرفقات»', () => {
       [t.payments.attachmentN.replace('{n}', '2'), 'https://signed/a2'],
     ]);
     expect(links[0]?.getAttribute('target')).toBe('_blank');
-    expect(apiFetch).toHaveBeenCalledWith('/payments/pay-1/attachments', {
+    expect(call).toHaveBeenCalledWith({
+      path: '/payments/pay-1/attachments',
       schema: paymentAttachmentListSchema,
     });
   });
@@ -80,13 +86,13 @@ describe('«عرض المرفقات»', () => {
   });
 
   it('none: «لا توجد مرفقات»; a failure says why', async () => {
-    apiFetch.mockResolvedValueOnce([]);
+    mockApi.onRead(() => []);
     const { unmount } = wrap(
       <AttachmentsDialog path="/payments/p/attachments" description="x" onClose={vi.fn()} />,
     );
     expect(await screen.findByText(t.payments.noAttachments)).toBeTruthy();
     unmount();
-    apiFetch.mockRejectedValueOnce(new ApiError(404, { code: 'payment_not_found' }));
+    mockApi.onRead(() => Promise.reject(new ApiError(404, { code: 'payment_not_found' })));
     wrap(<AttachmentsDialog path="/payments/q/attachments" description="x" onClose={vi.fn()} />);
     expect(await screen.findByText(t.payments.error.payment_not_found)).toBeTruthy();
   });

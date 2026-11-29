@@ -9,6 +9,8 @@ const mockApiSend = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (r: { method: string; path: string; body?: unknown }) =>
+    mockApiSend(r.method, r.path, r.body),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn() },

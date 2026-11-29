@@ -9,12 +9,12 @@
       "count": 2
     }
   },
-  "src/common/auth/auth.guard.test.ts": {
+  "src/common/auth/auth.guard/tests/auth.guard.test.ts": {
     "typescript/dot-notation": {
       "count": 1
     }
   },
-  "src/common/auth/auth.guard.ts": {
+  "src/common/auth/auth.guard/auth.guard.ts": {
     "typescript/dot-notation": {
       "count": 1
     }
@@ -65,12 +65,12 @@
       "count": 1
     }
   },
-  "src/common/auth/permission.cache.revoke.test.ts": {
+  "src/common/auth/permission.cache/tests/revoke.test.ts": {
     "stylistic/max-len": {
       "count": 2
     }
   },
-  "src/common/auth/permission.cache.ts": {
+  "src/common/auth/permission.cache/permission.cache.ts": {
     "stylistic/max-len": {
       "count": 2
     }

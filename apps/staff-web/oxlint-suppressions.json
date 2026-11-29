@@ -480,9 +480,6 @@
     }
   },
   "src/features/finance/payments/api.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 1
     },
