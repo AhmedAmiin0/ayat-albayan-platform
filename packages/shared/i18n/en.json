@@ -760,7 +760,10 @@
       "two": "2 hours available per week",
       "few": "{n} hours available per week",
       "other": "{n} hours available per week"
-    }
+    },
+    "timeOffDeleteTitle": "Delete the time off {span}?",
+    "timeOffDeleteBody": "This time becomes open for booking lessons again.",
+    "timeOffDeleteYes": "Delete time off"
   },
   "leads": {
     "sortBy": "Sort",

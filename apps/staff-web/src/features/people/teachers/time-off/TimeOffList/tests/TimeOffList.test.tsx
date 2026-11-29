@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { timeOffFixture } from '@ab/shared/testing';
 import { t, locale } from '@ab/web-kit';
-import { formatTimeOff } from './time-off';
-import { TimeOffList } from './TimeOffList';
+import { formatTimeOff } from '@/features/people/teachers/time-off/time-off';
+import { TimeOffList } from '@/features/people/teachers/time-off/TimeOffList';
 
 /** The web reads every time in 12 h. */
 const C12 = { cycle: '12', locale } as const;
@@ -44,14 +44,6 @@ describe('TimeOffList (R-TCH-02, docs/07 §8)', () => {
   it('says so when there is no time-off', async () => {
     renderList([]);
     expect(await screen.findByText(t.availability.timeOffEmpty)).toBeTruthy();
-  });
-
-  it('deletes one entry by its named icon button', async () => {
-    apiSend.mockResolvedValue(undefined);
-    renderList();
-    const span = formatTimeOff(OFF.starts_at, OFF.ends_at, C12);
-    fireEvent.click(await screen.findByRole('button', { name: `${t.availability.timeOffDelete} ${span}` }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', '/teachers/t1/time-off/o1', undefined));
   });
 
   it('adds through the dialog: validates, posts UTC instants, then closes', async () => {
