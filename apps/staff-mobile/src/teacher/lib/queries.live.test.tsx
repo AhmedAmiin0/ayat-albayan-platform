@@ -1,12 +1,16 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { useMyAvailability, useMyLessons, usePendingReports } from './queries';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((p: string) => mockApiFetch(p)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 // docs/48 MOBILE POLL: 30 s only while the screen is in front (live), never otherwise.
@@ -29,9 +33,11 @@ async function mount(live: boolean) {
 }
 
 const mountGrid = async (id: string | undefined) =>
-  (await renderHook(() => useMyAvailability(id), {
-    wrapper: queryWrapper(createTestQueryClient()),
-  })).result;
+  (
+    await renderHook(() => useMyAvailability(id), {
+      wrapper: queryWrapper(createTestQueryClient()),
+    })
+  ).result;
 
 test.each([
   [true, 2],

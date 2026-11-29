@@ -1,14 +1,19 @@
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { ApiError, apiFetch, apiSend, t, PROFILE_KEY } from '@ab/mobile-kit';
+import { ApiError, t, PROFILE_KEY } from '@ab/mobile-kit';
 import { profileFixture, savedProfile } from '@/test/account';
 import { renderWithQuery } from '@/test/query';
 import { AccountScreen } from '@/account/screens/AccountScreen/AccountScreen';
 
+const mockApi = mockCall();
+const mockApiFetch = jest.fn();
+mockApi.onRead(byPath((...mockArgs: unknown[]) => mockApiFetch(...mockArgs)));
+const mockApiSend = jest.fn();
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: jest.fn(() => true) } }));
 jest.mock('expo-image-picker', () => ({
@@ -20,7 +25,7 @@ jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
   supabase: { storage: { from: () => ({ uploadToSignedUrl: mockUpload }) } },
 }));
 
-const send = jest.mocked(apiSend);
+const send = mockApiSend;
 const a = t.account.avatar;
 const signed = { bucket: 'avatars', path: 'u1/avatar-1.jpg', token: 'tok', signed_url: 'http://x' };
 const photo = {
@@ -39,7 +44,7 @@ beforeEach(() => {
 });
 
 test('R-ACC-05: initials, pick from the gallery, preview, upload-url then PUT /me/avatar, photo shown', async () => {
-  jest.mocked(apiFetch).mockResolvedValue(profileFixture);
+  mockApiFetch.mockResolvedValue(profileFixture);
   const saved = savedProfile({ avatar_url: 'https://cdn/avatar.jpg' });
   send.mockResolvedValueOnce(signed).mockResolvedValueOnce(saved);
   const { client } = await renderWithQuery(<AccountScreen home="/more" />);
@@ -65,7 +70,7 @@ test('R-ACC-05: initials, pick from the gallery, preview, upload-url then PUT /m
 });
 
 test('the API refusing the type shows at the photo; «إلغاء» drops the preview', async () => {
-  jest.mocked(apiFetch).mockResolvedValue(profileFixture);
+  mockApiFetch.mockResolvedValue(profileFixture);
   send.mockRejectedValueOnce(new ApiError(400, { code: 'avatar_type', message: 'x' }));
   await renderWithQuery(<AccountScreen home="/more" />);
   await fireEvent.press(await screen.findByRole('button', { name: a.library }));
@@ -76,11 +81,11 @@ test('the API refusing the type shows at the photo; «إلغاء» drops the pre
 });
 
 test('«إزالة الصورة» sends DELETE /me/avatar and goes back to the initials', async () => {
-  jest.mocked(apiFetch).mockResolvedValue(savedProfile({ avatar_url: 'https://cdn/avatar.jpg' }));
+  mockApiFetch.mockResolvedValue(savedProfile({ avatar_url: 'https://cdn/avatar.jpg' }));
   send.mockResolvedValueOnce(profileFixture);
   await renderWithQuery(<AccountScreen home="/more" />);
   await fireEvent.press(await screen.findByRole('button', { name: a.remove }));
-  expect(send).toHaveBeenCalledWith('DELETE', '/me/avatar', undefined);
+  expect(send).toHaveBeenCalledWith('DELETE', '/me/avatar');
   expect(await screen.findByText(t.account.toast.avatarRemoved)).toBeTruthy();
   expect(screen.getByTestId('avatar-initials', { includeHiddenElements: true })).toBeTruthy();
 });
