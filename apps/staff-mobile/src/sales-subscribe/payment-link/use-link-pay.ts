@@ -42,12 +42,6 @@ export function useLinkPay({ studentId, pricing, phone }: LinkPayInput) {
   const check =
     price && checkAmount(amountText, { reference: price.reference, maxDiscountPct: cap });
   const create = useCreateLink();
-  const made = {
-    onSuccess: (view: PaymentLinkView) => {
-      setLink(view);
-      refreshFamily(client, phone);
-    },
-  };
   const submit = (extra: LinkExtra) => {
     setTried(true);
     if (!price || !check?.ok) return;

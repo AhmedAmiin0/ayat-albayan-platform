@@ -60,7 +60,7 @@ function FlowStep({ step, setStep, onCourse, studentId, renew, students, phone =
     const onLinked = (link: PaymentLinkView) => setStep({ kind: 'link', link });
     return (
       <SalesSubscribeStep
-        {...{ students, phone, canSend, renew, onClose, onSaved, onLinked }}
+        {...{ students, phone, renew, onClose, onSaved, onLinked }}
         picked={studentId}
       />
     );

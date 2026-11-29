@@ -39,7 +39,7 @@ const keyFor = (issued: Map<string, string>, subscriptionId: string): string => 
   return known;
 };
 
-/** POST /sales/payment-links with its subscriptionId: a card link for an existing unpaid package. */
+/** POST /sales/payment-links with a subscriptionId: a card link for an existing unpaid package. */
 export function useLinkForPackage() {
   const client = useQueryClient();
   const [issued] = useState(() => new Map<string, string>());

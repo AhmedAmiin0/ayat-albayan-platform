@@ -79,7 +79,6 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
     save.mutate({ ...body, clientRequestId });
   };
   const ways = { onStartFrom: canSet ? startFrom : undefined, onCancelUnpaid: unpaid.ask };
-  const canSend = props.canSend ?? false;
   const bankLabel = save.isPending ? t.salesMoney.saving : t.salesMoney.saveSubscription;
   const onlineLabel = pay.create.isPending ? t.paymentLinks.creating : t.paymentLinks.create;
   return (

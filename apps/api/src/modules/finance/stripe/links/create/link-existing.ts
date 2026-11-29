@@ -60,8 +60,8 @@ export class LinkExisting {
 
   /**
    * The package as the card charges it: its own currency, or, when the account cannot charge it,
-   * the package itself converted to SAR at the pegs (original kept in price_source), with the agreed
-   * amount converted the same way. 400 currency_not_supported without a peg.
+   * the package itself converted to SAR at the pegs (original kept in price_source), and the
+   * agreed amount converted the same way. 400 currency_not_supported without a peg.
    */
   private async charged(
     sub: SubscriptionView,
