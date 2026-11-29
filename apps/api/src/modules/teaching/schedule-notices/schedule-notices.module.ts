@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { FamilyMoveNotice } from './family-move';
 import { NoticeGate } from './notice.gate';
 import { ScheduleNoticesRepo } from './schedule-notices.repo';
-import { NoticeDeps, ScheduleNotices } from './schedule-notices.service';
+import { ScheduleNotices } from './schedule-notices.service';
+import { NoticeDeps } from './schedule-notices.deps';
 
 /**
  * The schedule-change notices: a lesson moved or cancelled, a course paused or

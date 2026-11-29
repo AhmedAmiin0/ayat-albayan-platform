@@ -9,7 +9,8 @@ import { FamilyMoveNotice } from './family-move';
 import type { NoticeLessonRow, TakenLessonRow } from './notice.build';
 import { NoticeGate } from './notice.gate';
 import type { ScheduleNoticesRepo } from './schedule-notices.repo';
-import { NoticeDeps, ScheduleNotices } from './schedule-notices.service';
+import { ScheduleNotices } from './schedule-notices.service';
+import { NoticeDeps } from './schedule-notices.deps';
 import type { Notice, NoticeGuardian, NoticeStudent, NoticeTeacher } from './notice.types';
 
 export const NOW = new Date('2026-11-01T06:00:00Z');

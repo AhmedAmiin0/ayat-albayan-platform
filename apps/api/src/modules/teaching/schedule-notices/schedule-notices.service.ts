@@ -1,22 +1,10 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { LessonEvents, type ScheduleChange } from '@/common/infra/events/lesson-events';
-import { PushService } from '@/common/push/push.service';
-import { MessageSender } from '@/modules/messaging/whatsapp';
 import { lessonNotice, pausedNotice, resumedNotice } from './notice.build';
-import { NoticeGate } from './notice.gate';
 import { planNotice } from './notice.plan';
 import type { Notice } from './notice.types';
 import { ScheduleNoticesRepo } from './schedule-notices.repo';
-
-/** The shared services ScheduleNotices talks to (one injectable, so constructors stay small). */
-@Injectable()
-export class NoticeDeps {
-  constructor(
-    readonly push: PushService,
-    readonly gate: NoticeGate,
-    readonly sender: MessageSender,
-  ) {}
-}
+import { NoticeDeps } from './schedule-notices.deps';
 
 /**
  * A reschedule, cancel, pause or resume is told to both the teacher and the student. After a
