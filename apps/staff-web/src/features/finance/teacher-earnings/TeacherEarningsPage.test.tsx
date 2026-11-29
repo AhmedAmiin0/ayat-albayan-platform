@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { BALANCE, page, PAYMENT, SESSIONS } from './fixtures';
@@ -9,7 +9,6 @@ import { TeacherEarningsPage } from './TeacherEarningsPage';
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
 }));
-const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -17,14 +16,13 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
   call: (request: unknown) => mockApi.call(request),
 }));
-mockApi.onRead(byPath((path: string) => apiFetch(path)));
 mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { storage: { from: () => ({ uploadToSignedUrl: vi.fn() }) } },
 }));
 
 function open() {
-  apiFetch.mockResolvedValue(BALANCE);
+  mockApi.answer('GET', '/teacher-earnings/t1', BALANCE);
   mockApi.onRead(({ path }) => (path.includes('/sessions') ? page(SESSIONS) : page([PAYMENT])));
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -47,9 +45,8 @@ const confirm = (d: HTMLElement) =>
 
 describe('TeacherEarningsPage «مستحقات المعلم»', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
     apiSend.mockReset();
-    mockApi.reset();
+    mockApi.reset('read');
   });
 
   it('shows the three balance cards, the sessions with their status, and the payment history', async () => {

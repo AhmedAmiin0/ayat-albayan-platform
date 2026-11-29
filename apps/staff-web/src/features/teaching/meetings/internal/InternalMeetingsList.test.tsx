@@ -61,12 +61,10 @@ describe('InternalMeetingsList «الاجتماعات الداخلية»', () =>
         'https://app.example.test/m/new',
       ),
     );
-    expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/link', undefined);
+    expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/link');
     api.send.mockResolvedValueOnce(undefined);
     fireEvent.click(screen.getByRole('button', { name: L.end }));
-    await waitFor(() =>
-      expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/end', undefined),
-    );
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/end'));
   });
 
   it('a scheduled meeting shows its time on the viewer clock, the invitees, «يُفتح الدخول» and no enter before the window', async () => {

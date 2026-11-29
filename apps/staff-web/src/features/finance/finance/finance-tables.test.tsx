@@ -17,7 +17,6 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
   call: (request: unknown) => mockApi.call(request),
 }));
-mockApi.onRead(byPath((path: string) => apiFetch(path)));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
 }));
@@ -88,6 +87,7 @@ describe('finance tables: sort + filter (R-NFR-08)', () => {
       path === '/receivables' ? OWED : undefined,
     );
     mockApi.reset();
+    mockApi.onRead(byPath((path: string) => apiFetch(path)));
     mockApi.answer('GET', '/invoices/recent', {
       items: [INVOICE],
       total: 1,

@@ -18,8 +18,6 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
   call: (request: unknown) => mockApi.call(request),
 }));
-mockApi.onRead(byPath((path: string) => apiFetch(path)));
-mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
 }));
@@ -83,6 +81,8 @@ describe('finance pages', () => {
   beforeEach(() => {
     apiFetch.mockReset();
     mockApi.reset();
+    mockApi.onRead(byPath((path: string) => apiFetch(path)));
+    mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
     mockApi.answer('GET', '/invoices/recent', INVOICES);
     apiFetch.mockImplementation(async (path: string) => {
       if (path === '/receivables') return OWED;
