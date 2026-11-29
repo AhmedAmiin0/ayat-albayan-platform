@@ -1,4 +1,4 @@
-import { ar, expect, test } from '../../support/core/fixtures';
+import { ar, expect, test, signedUrlSchema } from '../../support/core/fixtures';
 import { seedPackageStudent } from '../../support/finance/money';
 import { resetAbrar, withSql } from '../../support/core/schedule';
 import { apiSubmit, backdateSubmit, fillTexts, reportRow, TEXTS } from '../../support/reporting/teacher-extra';
@@ -54,7 +54,7 @@ test.describe('admin report edit and PDF (R-REP-02/03, R12)', () => {
       entry.getByRole('button', { name: ar.reports.downloadPdf }).click(),
     ]);
     expect(signed.status()).toBe(200);
-    const { url } = (await signed.json()) as { url: string };
+    const { url } = signedUrlSchema.parse(await signed.json());
     const file = await admin.request.get(url);
     expect(file.status()).toBe(200);
     expect(file.headers()['content-type']).toContain('application/pdf');

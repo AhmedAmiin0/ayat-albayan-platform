@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { ar, expect, test } from '../../support/core/fixtures';
+import { ar, expect, test, signedUrlSchema } from '../../support/core/fixtures';
 import { webClock } from '../../support/core/locale';
 import { fillStable } from '../../support/core/fill';
 import { addDays, nextWeekSaturday, resetAbrar, riyadh, seedFamily, seedLesson, setAvailability, withSql } from '../../support/core/schedule';
@@ -131,7 +131,7 @@ test.describe('booking types and the invoice (R-SCH-10, R-PAY-03, R-MSG-06)', ()
     const [invoice] = await invoiceOf(name);
     expect(invoice).toMatchObject({ source: 'whatsapp', kind: 'makeup' });
     const res = await admin.request.get(`${API}/invoices/${invoice?.id ?? ''}/download`, { headers: { authorization: `Bearer ${await authToken(admin)}` } });
-    const { url } = (await res.json()) as { url: string };
+    const { url } = signedUrlSchema.parse(await res.json());
     expect(Buffer.from(await (await fetch(url)).arrayBuffer()).equals(PNG)).toBe(true);
     await expect(admin.getByRole('button', { name: ar.inbox.subscription.make })).toHaveCount(0);
     expect(await withSql((sql) => sql`select id from public.lessons where makeup_of_id = ${missed}`)).toHaveLength(1);

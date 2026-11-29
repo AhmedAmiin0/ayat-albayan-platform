@@ -5,6 +5,7 @@ import { approveReschedule, RESCHEDULE } from './reschedule-template';
 import { dropTemplate } from '../sales/sales-portal';
 import { withSql } from '../core/schedule';
 import { syncNumber } from './template-numbers';
+import { z } from 'zod';
 
 // Roles without templates.manage or templates.send_all list and send only the flagged rows.
 
@@ -49,7 +50,8 @@ export async function importChatRows(admin: Page): Promise<void> {
 export async function listedKeys(token: string): Promise<string[]> {
   const res = await fetch(`${API}/messaging/templates`, { headers: { authorization: `Bearer ${token}` } });
   expect(res.status).toBe(200);
-  return ((await res.json()) as { key: string }[]).map((r) => r.key);
+  const rows = z.array(z.object({ key: z.string() })).parse(await res.json());
+  return rows.map((r) => r.key);
 }
 
 /** POST /threads/:phone/template as one user; the status and error code. */
@@ -63,6 +65,6 @@ export async function sendAs(input: {
     headers: { authorization: `Bearer ${input.token}`, 'content-type': 'application/json' },
     body: JSON.stringify({ key: input.key, params: { '1': 'أم سارة', '2': 'الأحد' }, clientRequestId: crypto.randomUUID() }),
   });
-  const body = (await res.json()) as { code?: string };
+  const body = z.object({ code: z.string().optional() }).parse(await res.json());
   return { status: res.status, ...(body.code ? { code: body.code } : {}) };
 }

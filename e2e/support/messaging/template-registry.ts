@@ -1,5 +1,6 @@
 import { withSql } from '../core/schedule';
 import { STUB_URL } from '../core/wa-stub';
+import { z } from 'zod';
 
 // A6 helpers: put the template registry back after a spec changed it, and read what the wa-stub
 // holds as «Meta's» templates. resetDb keeps message_templates, so a spec that moves a status
@@ -68,15 +69,21 @@ export async function templateRow(
   });
 }
 
-interface StubTemplateView {
-  name: string;
-  status: string;
-  components: { type: string; format?: string; example?: { header_handle?: string[] } }[];
-}
+const stubComponentSchema = z.object({
+  type: z.string(),
+  format: z.string().optional(),
+  example: z.object({ header_handle: z.array(z.string()).optional() }).optional(),
+});
+const stubTemplateViewSchema = z.object({
+  name: z.string(),
+  status: z.string(),
+  components: z.array(stubComponentSchema),
+});
+type StubTemplateView = z.infer<typeof stubTemplateViewSchema>;
 
 /** GET /__stub/templates: what «Meta» holds (the stub's registry). */
 export async function stubTemplates(): Promise<StubTemplateView[]> {
   const res = await fetch(`${STUB_URL}/__stub/templates`);
   if (!res.ok) throw new Error(`wa-stub templates: ${res.status}`);
-  return (await res.json()) as StubTemplateView[];
+  return z.array(stubTemplateViewSchema).parse(await res.json());
 }

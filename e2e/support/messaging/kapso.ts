@@ -1,9 +1,10 @@
-import type { LineCheckView } from '@ab/shared';
+import { lineCheckViewSchema, type LineCheckView } from '@ab/shared';
 import type { WaProvider } from '@ab/catalog';
 import { expect, type Page } from '@playwright/test';
 import { API, bearer } from '../core/messages';
 import { withSql } from '../core/schedule';
 import { stub, STUB_URL } from '../core/wa-stub';
+import { z } from 'zod';
 
 // Kapso driver (docs/19): switched in DB config, played by tools/wa-stub; no hosted service.
 
@@ -16,7 +17,7 @@ const WAIT = { timeout: 30_000, intervals: [500, 1_000, 2_000] };
 async function lines(admin: Page): Promise<LineCheckView[]> {
   const res = await fetch(`${API}/messaging/lines/check`, { method: 'POST', headers: await bearer(admin) });
   if (!res.ok) throw new Error(`lines check: ${res.status}`);
-  return (await res.json()) as LineCheckView[];
+  return z.array(lineCheckViewSchema).parse(await res.json());
 }
 
 /**

@@ -1,4 +1,4 @@
-import { REPORT_RUBRICS, type ReportFormResponse } from '@ab/shared';
+import { REPORT_RUBRICS, reportFormResponseSchema } from '@ab/shared';
 import type { Page } from '@playwright/test';
 import { ar, expect, test } from '../../support/core/fixtures';
 import { resetAbrar, seedFamily, seedLesson, withSql } from '../../support/core/schedule';
@@ -41,7 +41,7 @@ async function submitReport(page: Page, input: { lessonId: string; attendance: '
   const headers = { authorization: `Bearer ${await accessToken(page)}` };
   const opened = await page.request.get(`${API}/lessons/${input.lessonId}/report-form`, { headers });
   expect(opened.status()).toBe(200);
-  const report = ((await opened.json()) as ReportFormResponse).entries[0]?.report;
+  const report = reportFormResponseSchema.parse(await opened.json()).entries[0]?.report;
   if (!report) throw new Error('no report on the lesson');
   // Attended: the grades and the five texts the Google Form required (research-forms 12).
   const graded = input.attendance === 'on_time' ? { grades: GRADES, overall: 'very_good', ...TEXTS } : {};

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
-import { ar, expect, test } from '../../support/core/fixtures';
+import { ar, expect, test, bookedLessonsSchema } from '../../support/core/fixtures';
 import { API, bearer, freshDigits } from '../../support/core/messages';
 import { openNav } from '../../support/core/nav';
 import {
@@ -104,7 +104,7 @@ test.describe('notification bell', () => {
       },
     });
     expect(res.status(), await res.text()).toBe(201);
-    const { lessons } = (await res.json()) as { lessons: { id: string }[] };
+    const { lessons } = bookedLessonsSchema.parse(await res.json());
     // The bell row is written before the booking returns; poll anyway (no assumption on timing).
     const rows = async () => {
       const [row] = await withSql(

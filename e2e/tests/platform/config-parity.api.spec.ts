@@ -4,6 +4,7 @@ import { runConfigSeed } from '../../support/platform/config-seed';
 import { withSql } from '../../support/core/schedule';
 import { restoreSettings, snapshotSettings } from '../../support/platform/settings';
 import { USERS } from '../../support/core/users';
+import { z } from 'zod';
 
 // 26-P2 «Copy» + «Parity» (docs/26 §4) through the REAL API: GET /admin/config/parity is empty on
 // the e2e database (CI runs this), and a missing row, a JSON null and a seeded null give the same
@@ -14,7 +15,8 @@ const KEYS = [
   'late_cancel_hours', 'recording_retention_days', 'recording_consent_notice', 'booking_horizon_weeks',
   'academy_contact', 'messaging_enabled', 'auto_messages_enabled', 'comms_source',
 ];
-type Json = Record<string, unknown>;
+const jsonSchema = z.record(z.string(), z.unknown());
+type Json = z.infer<typeof jsonSchema>;
 
 async function get(
   request: APIRequestContext,
@@ -24,7 +26,7 @@ async function get(
     headers: { authorization: `Bearer ${input.token}`, 'x-ab-client': 'e2e/1' },
   });
   expect(res.status(), input.path).toBe(200);
-  return (await res.json()) as Json;
+  return jsonSchema.parse(await res.json());
 }
 
 const messageCount = () => withSql(async (sql) => (await sql<{ n: number }[]>`select count(*)::int as n from public.messages`)[0]?.n);

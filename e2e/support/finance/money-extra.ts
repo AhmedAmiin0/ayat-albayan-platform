@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 import { API, bearer } from '../core/messages';
 import { seedPackageStudent, type PackageSeed } from './money';
 import { addDays, riyadh, seedLesson, withSql } from '../core/schedule';
+import { dashboardResponseSchema } from '@ab/money';
 
 // Extra money-journey helpers (A7–A10): near-empty package, dashboard summary, in-memory receipt.
 
@@ -81,7 +82,7 @@ export async function summaryOf(page: Page, range: { from: string; to: string })
     headers: await bearer(page),
   });
   expect(res.status()).toBe(200);
-  return (await res.json()) as Summary;
+  return dashboardResponseSchema.parse(await res.json());
 }
 
 /** A fresh first-of-month key (YYYY-MM-01) for this Riyadh month. */

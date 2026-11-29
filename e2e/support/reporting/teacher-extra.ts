@@ -1,4 +1,4 @@
-import { REPORT_RUBRICS, type ReportFormResponse, type TextKey } from '@ab/shared';
+import { REPORT_RUBRICS, reportFormResponseSchema, type TextKey } from '@ab/shared';
 import type { Attendance, Grade } from '@ab/catalog';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { ar } from '../core/fixtures';
@@ -98,7 +98,7 @@ export async function apiSubmit(page: Page, input: { lessonId: string; attendanc
   const headers = await bearer(page);
   const opened = await page.request.get(`${API}/lessons/${input.lessonId}/report-form`, { headers });
   expect(opened.status()).toBe(200);
-  const report = ((await opened.json()) as ReportFormResponse).entries[0]?.report;
+  const report = reportFormResponseSchema.parse(await opened.json()).entries[0]?.report;
   if (!report) throw new Error('no report on the lesson');
   const attended = (input.attendance ?? 'on_time') === 'on_time';
   const grades = Object.fromEntries(REPORT_RUBRICS.map((r) => [r, 'very_good']));

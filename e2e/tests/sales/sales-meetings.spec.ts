@@ -5,11 +5,24 @@ import { signInSales } from '../../support/sales/sales-portal';
 import { seedFamily, withSql } from '../../support/core/schedule';
 import { USERS } from '../../support/core/users';
 import { setMessaging, stubInbound, stubReset, stubSent } from '../../support/core/wa-stub';
+import { z } from 'zod';
 
 // R-MEET-01..03: a salesperson schedules a meeting and invites a teacher (in-app
 // bell) and two families: one with an open 24 h window (a chat text reaches the stub, never a
 // template) and one without (window_closed, the link and the invitation text to copy). Cancelling
 // revokes the personal links. Local Supabase + tools/wa-stub only; the numbers are seeded fakes.
+
+const idRow = z.object({ id: z.string() });
+const createdMeetingSchema = idRow.extend({
+  invitees: z.array(
+    z.object({
+      kind: z.string(),
+      status: z.string(),
+      link: z.string().nullable(),
+      invitation_text: z.string().nullable(),
+    }),
+  ),
+});
 
 const stamp = Date.now();
 
@@ -48,15 +61,7 @@ test.describe('sales meetings', () => {
       data: { title, startsAt, durationMin: 30, invitees, clientRequestId: crypto.randomUUID() },
     });
     expect(res.status()).toBe(201);
-    const created = (await res.json()) as {
-      id: string;
-      invitees: {
-        kind: string;
-        status: string;
-        link: string | null;
-        invitation_text: string | null;
-      }[];
-    };
+    const created = createdMeetingSchema.parse(await res.json());
     expect(created.invitees.map((i) => [i.kind, i.status])).toEqual([
       ['staff', 'sent'],
       ['student', 'sent'],
@@ -75,7 +80,7 @@ test.describe('sales meetings', () => {
     expect(bell[0]?.n).toBe(1);
     const teacher = await asRole('teacher');
     const list = await teacher.request.get(`${API}/meetings`, { headers: await bearer(teacher) });
-    expect(((await list.json()) as { id: string }[]).map((m) => m.id)).toContain(created.id);
+    expect(z.array(idRow).parse(await list.json()).map((m) => m.id)).toContain(created.id);
 
     // The sales page lists it.
     await sales.goto('/sales/meetings');

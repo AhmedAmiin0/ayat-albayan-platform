@@ -4,6 +4,7 @@ import { closeCodes, codeSentTo, codesSent, family, openCodes, post } from '../.
 import { API } from '../../support/core/messages';
 import { withSql } from '../../support/core/schedule';
 import { stubReset } from '../../support/core/wa-stub';
+import { z } from 'zod';
 
 // Family accounts (docs/30) on the real API, the local GoTrue and the WhatsApp stub: the phone code
 // makes the guardian login on first use (a .invalid synthetic email), the session comes from
@@ -26,7 +27,7 @@ test.describe('family sign-in by WhatsApp code', () => {
     const code = await codeSentTo(f.phone);
     const res = await post('/auth/code/verify', { phone: f.phone, code });
     expect(res.status).toBe(200);
-    const link = (await res.json()) as { token_hash: string; type: 'magiclink' };
+    const link = z.strictObject({ token_hash: z.string(), type: z.literal('magiclink') }).parse(await res.json());
     expect(Object.keys(link).sort()).toEqual(['token_hash', 'type']);
     const { data, error } = await client().auth.verifyOtp({
       type: link.type,
@@ -49,9 +50,9 @@ test.describe('family sign-in by WhatsApp code', () => {
     expect((await post('/auth/password/reset', { identifier: f.code, code, password: 'Child-e2e-123' })).status).toBe(204);
     const login = await post('/auth/login', { username: f.code.toLowerCase(), password: 'Child-e2e-123' });
     expect(login.status).toBe(200);
-    const session = (await login.json()) as { access_token: string };
+    const session = z.object({ access_token: z.string() }).parse(await login.json());
     const me = await fetch(`${API}/auth/me`, { headers: { authorization: `Bearer ${session.access_token}` } });
-    expect(((await me.json()) as { role: string }).role).toBe('student');
+    expect(z.object({ role: z.string() }).parse(await me.json()).role).toBe('student');
   });
 
   test('requests answer 202 whatever exists, and codes go only to phones on file', async () => {

@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { API, bearer } from '../core/messages';
 import { startedToday } from '../finance/money';
 import { addDays, nextWeekSaturday, riyadh, withSql } from '../core/schedule';
+import { bookedLessonsSchema } from '../core/fixtures';
 
 // Helpers of the student status pipeline spec (docs/18): students.status, its status_change audit
 // trail, the admin profile chip, and the API calls that move a student along. Real API (:3100) and
@@ -68,7 +69,7 @@ export async function bookTrial(
     },
   });
   if (res.status() !== 201) throw new Error(`booking ${res.status()} ${await res.text()}`);
-  const { lessons } = (await res.json()) as { lessons: { id: string }[] };
+  const { lessons } = bookedLessonsSchema.parse(await res.json());
   const lessonId = lessons[0]?.id;
   if (!lessonId) throw new Error('booking made no lesson');
   return lessonId;

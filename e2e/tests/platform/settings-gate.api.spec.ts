@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
 import { API, tokenOf } from '../../support/sales/assistant-api';
 import { restoreSettings, settingText, snapshotSettings } from '../../support/platform/settings';
 import { USERS } from '../../support/core/users';
+import { z } from 'zod';
 
 // docs/26 §2f / §5 (26-P0), through the REAL API and database: the send-gate switches have their
 // own routes (ON needs the exact confirmation text, OFF is always accepted) and PATCH /settings no
@@ -15,7 +16,7 @@ const KEYS = [
   'google_sync_enabled',
   'booking_horizon_weeks',
 ];
-type Json = Record<string, unknown>;
+const jsonSchema = z.record(z.string(), z.unknown());
 
 async function send(request: APIRequestContext, input: { token: string; method: 'PUT' | 'PATCH'; path: string; body: object }) {
   const res = await request.fetch(`${API}${input.path}`, {
@@ -23,7 +24,7 @@ async function send(request: APIRequestContext, input: { token: string; method: 
     headers: { authorization: `Bearer ${input.token}`, 'x-ab-client': 'e2e/1' },
     data: input.body,
   });
-  return { status: res.status(), body: (await res.json()) as Json };
+  return { status: res.status(), body: jsonSchema.parse(await res.json()) };
 }
 
 test.describe.serial('send-gate routes and the per-key PATCH /settings (API + DB)', () => {

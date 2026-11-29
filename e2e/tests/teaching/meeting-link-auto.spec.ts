@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
-import { ar, expect, test } from '../../support/core/fixtures';
+import { ar, expect, test, bookedLessonsSchema } from '../../support/core/fixtures';
 import { API, bearer, setSetting } from '../../support/core/messages';
 import { addDays, nextWeekSaturday, queuedFor, resetAbrar, riyadh, seedFamily, seedLesson, setAvailability, withSql } from '../../support/core/schedule';
 import { openMyLesson } from '../../support/teaching/my-calendar';
@@ -45,7 +45,7 @@ async function bookTrial(page: Page, input: { teacherId: string; time: string; n
     },
   });
   expect(res.status()).toBe(201);
-  const { lessons } = (await res.json()) as { lessons: { id: string }[] };
+  const { lessons } = bookedLessonsSchema.parse(await res.json());
   return { guardianId: family.guardianId, lessonId: lessons[0]?.id ?? '' };
 }
 

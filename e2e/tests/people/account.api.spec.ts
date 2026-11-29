@@ -3,6 +3,7 @@ import { seedUser } from '../../support/core/db';
 import { expect, test } from '../../support/core/fixtures';
 import { API, bearer } from '../../support/core/messages';
 import { dropLogins, expectSignedIn, signInAs } from '../../support/people/users-control';
+import { z } from 'zod';
 
 // PATCH /me/profile (R-ACC-02, rule 9) strips role/role_id; a body with nothing known is a 400.
 
@@ -30,7 +31,8 @@ test.describe('account API: no self role change', () => {
       data: { role: 'admin', role_id: null, full_name: renamed },
     });
     expect(res.status()).toBe(200);
-    expect((await res.json()) as { full_name: string }).toMatchObject({ full_name: renamed });
+    const body = z.object({ full_name: z.string() }).parse(await res.json());
+    expect(body).toMatchObject({ full_name: renamed });
     expect(await accountRow(USER.email)).toMatchObject({ role: 'sales', full_name: renamed });
 
     const only = await page.request.patch(`${API}/me/profile`, { headers, data: { role: 'admin' } });

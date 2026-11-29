@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '../../support/core/fixtures';
+import { expect, test, bookedLessonsSchema } from '../../support/core/fixtures';
 import { API, bearer, messagesFor } from '../../support/core/messages';
 import { addDays, nextWeekSaturday, resetAbrar, riyadh, seedFamily, setAvailability, withSql } from '../../support/core/schedule';
 import { setMessaging, stubReset, stubSent } from '../../support/core/wa-stub';
@@ -52,7 +52,7 @@ test.describe('stale confirmation (S6)', () => {
       },
     });
     expect(booked.status()).toBe(201);
-    const { lessons } = (await booked.json()) as { lessons: { id: string }[] };
+    const { lessons } = bookedLessonsSchema.parse(await booked.json());
     const [lesson] = lessons;
     await expect.poll(async () => (await messagesFor(phone)).map((m) => m.status)).toEqual(['queued']);
 

@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import ar from '@ab/shared/i18n/ar.json' with { type: 'json' };
+import { z } from 'zod';
 import { authFile, USERS } from './users';
 import { AR_LOCALE } from './locale';
 import { forgetProfileLocale } from './profile-locale';
@@ -31,5 +32,11 @@ export const test = base.extend<{ asRole: (role: Role) => Promise<Page> }>({
     await Promise.all(contexts.map((c) => c.close()));
   },
 });
+
+/** The part of a booking reply the specs read: the created lessons' ids. */
+export const bookedLessonsSchema = z.object({ lessons: z.array(z.object({ id: z.string() })) });
+
+/** A signed download link reply. */
+export const signedUrlSchema = z.object({ url: z.string() });
 
 export { ar, expect };

@@ -8,6 +8,7 @@ import {
   type Person,
 } from '../../support/people/admin-extra-phone';
 import { ar, expect, test } from '../../support/core/fixtures';
+import { z } from 'zod';
 
 // A14, phone search (searchDigits): the list endpoints of inbox, leads, students, job applicants
 // and teachers find a person by a local 05…, 00966…, +966 with spaces, partial Arabic digits or
@@ -43,7 +44,7 @@ const ENDPOINT: Record<Kind, string> = {
 async function found(page: Page, path: string): Promise<{ total: number; text: string }> {
   const res = await page.request.get(`${API}${path}&pageSize=100`, { headers: await bearer(page) });
   expect(res.ok()).toBe(true);
-  const body = (await res.json()) as { total: number; items: unknown[] };
+  const body = z.object({ total: z.number(), items: z.array(z.unknown()) }).parse(await res.json());
   return { total: body.total, text: JSON.stringify(body.items) };
 }
 
