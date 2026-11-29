@@ -1,5 +1,5 @@
 import { addCalendarDays } from '@ab/time';
-import type { FeedbackAverage, FeedbackQuery, FeedbackSortKey } from '@ab/shared';
+import type { FeedbackQuery, FeedbackSortKey } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { ilikeContains } from '@/common/db/or-filter';
@@ -8,7 +8,7 @@ import { readPage } from '@/common/db/page';
 import { studentIdsMatching } from '@/common/student-ids';
 import type { PageQuery } from '@/common/http/http';
 import { pgError } from '@/common/db/errors';
-import type { FeedbackRow } from '@/modules/teaching/feedback/feedback.repo';
+import type { AverageRow, FeedbackPage } from './feedback.read.types';
 
 /**
  * Every column but the link hash and the guardian: those never leave the API. The teacher's name
@@ -32,30 +32,26 @@ const FEEDBACK_SORT: SortSpec<FeedbackSortKey> = {
   fallback: [{ column: 'requested_at', ascending: false }],
 };
 
-export type FeedbackListRow = Pick<
-  FeedbackRow,
-  | 'id'
-  | 'lesson_id'
-  | 'student_id'
-  | 'teacher_id'
-  | 'kind'
-  | 'requested_at'
-  | 'expires_at'
-  | 'rating'
-  | 'recommend'
-  | 'note'
-  | 'contact_phone'
-  | 'submitted_at'
-  | 'quick_rating'
-  | 'quick_rated_at'
->;
-export interface FeedbackPage {
-  rows: FeedbackListRow[];
-  total: number;
-}
-export type AverageRow = FeedbackAverage & { teacher_id: string };
-
 const EMPTY: FeedbackPage = { rows: [], total: 0 };
+
+const listQuery = (db: Db) => db.from('lesson_feedback').select(LIST_COLUMNS, { count: 'exact' });
+type ListQuery = ReturnType<typeof listQuery>;
+type Narrow = (q: ListQuery, by: { filter: FeedbackQuery; students: string[] | null }) => ListQuery;
+
+/** One step per request filter, in the order the query names them; an unset filter keeps all. */
+const NARROW: readonly Narrow[] = [
+  (q, { filter }) => (filter.teacher ? q.eq('teacher_id', filter.teacher) : q),
+  (q, { filter }) => (filter.lesson ? q.eq('lesson_id', filter.lesson) : q),
+  (q, { filter }) => (filter.kind ? q.eq('kind', filter.kind) : q),
+  (q, { filter }) => (filter.rating ? q.eq('rating', filter.rating) : q),
+  (q, { filter }) => (filter.recommend ? q.eq('recommend', filter.recommend) : q),
+  (q, { filter }) => (filter.quick_rating ? q.eq('quick_rating', filter.quick_rating) : q),
+  (q, { filter }) => (filter.note ? q.ilike('note', ilikeContains(filter.note)) : q),
+  (q, { students }) => (students ? q.in('student_id', students) : q),
+  (q, { filter }) => (filter.from ? q.gte('requested_at', `${filter.from}T00:00:00Z`) : q),
+  (q, { filter }) =>
+    filter.to ? q.lt('requested_at', `${addCalendarDays(filter.to, 1)}T00:00:00.000Z`) : q,
+];
 
 /**
  * GET /feedback, /feedback/summary and /teachers/me/feedback reads (service role; services scope by
@@ -74,20 +70,8 @@ export class FeedbackReadRepo {
     const { filter, page } = input;
     const students = filter.student ? await studentIdsMatching(this.db, filter.student) : null;
     if (students?.length === 0) return EMPTY;
-    const read = () => {
-      let q = this.db.from('lesson_feedback').select(LIST_COLUMNS, { count: 'exact' });
-      if (filter.teacher) q = q.eq('teacher_id', filter.teacher);
-      if (filter.lesson) q = q.eq('lesson_id', filter.lesson);
-      if (filter.kind) q = q.eq('kind', filter.kind);
-      if (filter.rating) q = q.eq('rating', filter.rating);
-      if (filter.recommend) q = q.eq('recommend', filter.recommend);
-      if (filter.quick_rating) q = q.eq('quick_rating', filter.quick_rating);
-      if (filter.note) q = q.ilike('note', ilikeContains(filter.note));
-      if (students) q = q.in('student_id', students);
-      if (filter.from) q = q.gte('requested_at', `${filter.from}T00:00:00Z`);
-      if (filter.to) q = q.lt('requested_at', `${addCalendarDays(filter.to, 1)}T00:00:00.000Z`);
-      return q;
-    };
+    const read = () =>
+      NARROW.reduce((q, narrow) => narrow(q, { filter, students }), listQuery(this.db));
     return readPage(read, { ...page, sort: filter.sort, dir: filter.dir }, FEEDBACK_SORT);
   }
 

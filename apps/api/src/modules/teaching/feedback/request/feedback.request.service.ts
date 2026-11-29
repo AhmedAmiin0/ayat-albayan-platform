@@ -2,11 +2,8 @@ import { feedbackEligible, type FeedbackRequest, type FeedbackRequestResult } fr
 import { Inject, Injectable } from '@nestjs/common';
 import { conflict, httpError, notFound } from '@/common/http/errors';
 import { FEEDBACK_CONFIG, type FeedbackConfig } from '@/modules/teaching/feedback/feedback.config';
-import {
-  FeedbackRepo,
-  type FeedbackRow,
-  type RequestContext,
-} from '@/modules/teaching/feedback/feedback.repo';
+import { FeedbackRepo } from '@/modules/teaching/feedback/feedback.repo';
+import type { FeedbackRow, RequestContext } from '@/modules/teaching/feedback/feedback.types';
 import { FEEDBACK_TEMPLATE, FeedbackSender } from './feedback.sender';
 import { hashToken, signToken } from '@/modules/teaching/feedback/public/feedback.token';
 import { issueLink } from '@/modules/teaching/feedback/links/feedback.links';

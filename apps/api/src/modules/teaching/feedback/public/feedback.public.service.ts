@@ -4,7 +4,8 @@ import { conflict, notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { FEEDBACK_CONFIG, type FeedbackConfig } from '@/modules/teaching/feedback/feedback.config';
 import { answerOf, toFormView } from '@/modules/teaching/feedback/feedback.mapper';
-import { FeedbackRepo, type PublicContext } from '@/modules/teaching/feedback/feedback.repo';
+import { FeedbackRepo } from '@/modules/teaching/feedback/feedback.repo';
+import type { PublicContext } from '@/modules/teaching/feedback/feedback.types';
 import { PublicFeedbackLimit } from './feedback.rate-limit';
 import { hashToken, verifyToken, type TokenPayload } from './feedback.token';
 

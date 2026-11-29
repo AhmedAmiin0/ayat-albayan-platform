@@ -6,8 +6,8 @@ import type {
   TeacherFeedbackSummary,
 } from '@ab/shared';
 import type { FeedbackRating } from '@ab/catalog';
-import type { Answer, PublicContext } from './feedback.repo';
-import type { AverageRow, FeedbackListRow } from './read/feedback.read.repo';
+import type { Answer, PublicContext } from './feedback.types';
+import type { AverageRow, FeedbackListRow } from './read/feedback.read.types';
 
 export interface People {
   students: ReadonlyMap<string, { id: string; code: string | null; name: string }>;

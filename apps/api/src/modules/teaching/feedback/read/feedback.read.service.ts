@@ -17,7 +17,8 @@ import {
   toTeacherRowView,
   type People,
 } from '@/modules/teaching/feedback/feedback.mapper';
-import { FeedbackReadRepo, type FeedbackListRow } from './feedback.read.repo';
+import { FeedbackReadRepo } from './feedback.read.repo';
+import type { FeedbackListRow } from './feedback.read.types';
 
 /** The admin sees everything, a teacher only their own rows (rule 9). */
 @Injectable()
