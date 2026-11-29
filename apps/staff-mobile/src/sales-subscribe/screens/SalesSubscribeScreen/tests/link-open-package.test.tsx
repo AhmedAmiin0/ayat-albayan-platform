@@ -36,7 +36,7 @@ const failing = (error: ApiError) =>
     return salesQuote;
   });
 
-/** The online method picked and the create-link button pressed: the create call fails with `error`. */
+/** Online method picked, create-link pressed: the create call fails with `error`. */
 async function createFailing(error: ApiError) {
   failing(error);
   await renderWithQuery(<SalesSubscribeScreen />);
