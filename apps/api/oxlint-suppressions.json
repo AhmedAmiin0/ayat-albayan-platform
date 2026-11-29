@@ -611,21 +611,8 @@
       "count": 1
     }
   },
-  "src/modules/messaging/reminders/plan/reminders.links.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/reminders/plan/reminders.room.ts": {
     "ab/forbidden-imports": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/reminders/reminders.job.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },

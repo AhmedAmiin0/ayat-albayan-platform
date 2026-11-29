@@ -1,6 +1,5 @@
 import { reminderDue } from '@ab/shared';
-import { meetingModeOf, usesPlatform, type JoinWindowConfig } from '@ab/schedule';
-import { linkExpiry } from '@/modules/teaching/classroom/join/join-link.token';
+import { meetingModeOf, roomClosesAt, usesPlatform, type JoinWindowConfig } from '@ab/schedule';
 import { isOpen } from './reminders.plan';
 import type { ReminderLesson } from './reminders.plan.types';
 
@@ -66,7 +65,7 @@ export interface RoomCandidate {
   phone: string;
   guardianId: string;
   dedupKey: string;
-  /** The room's close (linkExpiry): the token and its message both die then. */
+  /** The room's close (roomClosesAt): the token and its message both die then. */
   expiresAt: string;
 }
 
@@ -79,7 +78,7 @@ export interface CandidateTiming {
 
 function lessonCandidates(lesson: ReminderLesson, at: CandidateTiming): RoomCandidate[] {
   const startsAt = new Date(lesson.starts_at);
-  const expiresAt = linkExpiry(lesson, at.win);
+  const expiresAt = roomClosesAt(lesson, at.win);
   return lesson.students.flatMap((s) => {
     const g = s.guardian;
     if (
