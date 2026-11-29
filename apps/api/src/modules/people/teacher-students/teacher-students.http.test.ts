@@ -60,9 +60,8 @@ describe('GET /teachers/me/students?kind= (teacher tab «الطلاب», R-TCH-0
   afterAll(() => app.close());
   beforeEach(() => {
     vi.resetAllMocks();
-    teachers.idByProfile.mockImplementation(async (id: string) =>
-      id === TEACHER.id ? TEACHER_ID : id === OTHER.id ? OTHER_ID : null,
-    );
+    const teacherOf = new Map([[TEACHER.id, TEACHER_ID], [OTHER.id, OTHER_ID]]);
+    teachers.idByProfile.mockImplementation(async (id: string) => teacherOf.get(id) ?? null);
     q.assigned.mockImplementation(async ({ teacherId }: { teacherId: string }) =>
       teacherId === TEACHER_ID ? [student({})] : [student({ id: 'x9', name: 'غريب' })],
     );

@@ -101,7 +101,8 @@ export async function reportsApp() {
     m.lessons.lessonNumbers.mockResolvedValue(new Map());
     m.lessons.packages.mockResolvedValue(new Map());
     m.lessons.memory.mockResolvedValue(new Map());
-    m.teachers.idByProfile.mockImplementation(async (id: string) => (id === TEACHER.id ? TEACHER_ID : id === OTHER_TEACHER.id ? 'other' : null));
+    const teacherOf = new Map([[TEACHER.id, TEACHER_ID], [OTHER_TEACHER.id, 'other']]);
+    m.teachers.idByProfile.mockImplementation(async (id: string) => teacherOf.get(id) ?? null);
     vi.mocked(m.settings.all).mockResolvedValue({ ...SETTING_DEFAULTS });
     m.history.submitted.mockResolvedValue([]);
     m.history.lessons.mockResolvedValue([]);

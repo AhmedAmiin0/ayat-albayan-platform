@@ -14,13 +14,14 @@ export function nextLessonByStudent(
   now: Date,
 ): Map<string, string> {
   const next = new Map<string, number>();
-  for (const l of lessons) {
+  const starts = lessons.flatMap((l) => {
     const at = Date.parse(l.starts_at);
-    if (!UPCOMING.has(l.status) || Number.isNaN(at) || at < now.getTime()) continue;
-    for (const { student_id } of l.lesson_students) {
-      const seen = next.get(student_id);
-      if (seen === undefined || at < seen) next.set(student_id, at);
-    }
+    const ahead = UPCOMING.has(l.status) && !Number.isNaN(at) && at >= now.getTime();
+    return ahead ? l.lesson_students.map((s) => ({ id: s.student_id, at })) : [];
+  });
+  for (const { id, at } of starts) {
+    const seen = next.get(id);
+    if (seen === undefined || at < seen) next.set(id, at);
   }
   return new Map([...next].map(([id, at]) => [id, new Date(at).toISOString()]));
 }

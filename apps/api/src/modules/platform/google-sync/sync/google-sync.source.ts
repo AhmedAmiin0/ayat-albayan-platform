@@ -71,7 +71,8 @@ export class GoogleSyncSource {
     if (!l.data) return null;
     const row = l.data;
     const platform = usesPlatform(meetingModeOf(row.teacher.meeting_mode), auto);
-    const kind: LessonKind = row.rule?.package === 'trial' ? 'trial' : row.makeup_of_id ? 'makeup' : 'package';
+    const nonTrial: LessonKind = row.makeup_of_id ? 'makeup' : 'package';
+    const kind: LessonKind = row.rule?.package === 'trial' ? 'trial' : nonTrial;
     const lesson: EventLesson = {
       id: row.id,
       startsAt: row.starts_at,

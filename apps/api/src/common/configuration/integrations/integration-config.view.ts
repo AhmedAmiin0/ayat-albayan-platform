@@ -24,12 +24,14 @@ export function integrationItems({ plain, secrets, env }: ViewInput): Integratio
       : plain.find((p) => p.key === key && nonBlank(p.value) !== null);
     const row = secret ? secrets.find((s) => s.key === key) : plainRow;
     const fromEnv = nonBlank(env[key]);
-    const source = row ? 'db' : fromEnv !== null ? 'env' : 'unset';
+    const envSource = fromEnv === null ? 'unset' : 'env';
+    const source = row ? 'db' : envSource;
+    const plainValue = plainRow ? nonBlank(plainRow.value) : fromEnv;
     return {
       key,
       group,
       secret,
-      value: secret ? null : plainRow ? nonBlank(plainRow.value) : fromEnv,
+      value: secret ? null : plainValue,
       set: source !== 'unset',
       source,
       updated_at: row ? row.updated_at : null,
