@@ -65,34 +65,16 @@
       "count": 1
     }
   },
-  "src/features/finance/expenses/ExpenseYearTable.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/finance/payments/PaymentsPage.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/features/finance/payments/attachments/ReceiptField.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/features/finance/payments/payment-columns.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/finance/payments/record/SubscriptionPicker.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -103,11 +85,6 @@
   },
   "src/features/finance/payouts/pay/PayPayoutDialog.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/finance/pricing/PricingPage/PricingPage.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -170,17 +147,6 @@
   },
   "src/features/finance/subscriptions/subscription-columns.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/finance/teacher-earnings/SessionsPanel.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -762,16 +728,6 @@
       "count": 1
     }
   },
-  "src/features/people/account/use-picked-file.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/features/people/assistants/AssistantsList.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/people/assistants/commissions/CommissionLedger.tsx": {
     "complexity": {
       "count": 1
@@ -793,14 +749,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/features/people/assistants/statements/use-statement-can.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/features/people/assistants/students/BroughtByField.tsx": {
@@ -814,11 +762,6 @@
   "src/features/people/assistants/students/BulkAssign.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/people/assistants/students/use-student-pick.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/features/people/assistants/terms/TermsEditor.tsx": {
@@ -836,16 +779,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/people/staff-photo/RemoveConfirm.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/features/people/staff-photo/StaffPhotoControl.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -877,20 +810,12 @@
       "count": 1
     }
   },
-  "src/features/people/students/list/StudentSearch.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/people/students/list/StudentsPage.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/features/people/students/list/studentColumns.tsx": {
@@ -911,18 +836,8 @@
       "count": 1
     }
   },
-  "src/features/people/teachers/TeachersPage/TeachersPage.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/people/teachers/availability/AvailabilityDay.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/people/teachers/availability/AvailabilityHead.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -952,9 +867,6 @@
   "src/features/people/teachers/teacher-columns.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/features/people/teachers/time-off/TimeOffDialog.tsx": {
@@ -968,14 +880,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/features/people/users/UsersSearch.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/features/people/users/edit/UserEditor.tsx": {
@@ -985,9 +889,6 @@
   },
   "src/features/people/users/usersColumns.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1158,21 +1059,8 @@
       "count": 5
     }
   },
-  "src/features/platform/settings/values/hooks/use-row-saves.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/hooks/use-value-drafts.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/hooks/use-values-controller.ts": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1192,19 +1080,11 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/sheet/UndoToast.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/values/sheet/ValueSheet/ValueSheet.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1370,11 +1250,6 @@
       "count": 1
     }
   },
-  "src/features/sales/sales/money/links/PaymentLinksSection.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/sales/sales/registration/RegistrationCheckDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1385,11 +1260,6 @@
   },
   "src/features/sales/sales/schedule/SalesSchedule/SalesSchedule.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/sales/sales/subscriptions/SalesSubscriptions/SalesSubscriptions.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
