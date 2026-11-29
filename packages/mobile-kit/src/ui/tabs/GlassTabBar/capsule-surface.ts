@@ -1,14 +1,8 @@
-import { Platform } from 'react-native';
+import { liquidGlassReady } from '../../surface/LiquidGlass';
 import type { CapsuleLook, CapsuleSurface } from './capsule-surface.types';
-
-const LIQUID_GLASS_IOS = 26;
 
 // The glass brings its own edge, sheen and shadow: a fill or ring of ours would cloud it.
 const LIQUID: CapsuleSurface = { liquid: true, backgroundColor: 'transparent', boxShadow: 'none' };
-
-/** iOS 26 has the system's Liquid Glass; older iOS and Android keep the drawn fill. */
-export const liquidGlassReady = (): boolean =>
-  Platform.OS === 'ios' && Number.parseInt(Platform.Version, 10) >= LIQUID_GLASS_IOS;
 
 /** The capsule's fill and edge (docs/29 §7); Reduce Transparency keeps the opaque fill. */
 export function capsuleSurface({ opaque, color, glass }: CapsuleLook): CapsuleSurface {

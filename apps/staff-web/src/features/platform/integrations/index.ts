@@ -28,3 +28,15 @@ export {
   matchesIntegration,
   optionText,
 } from './integrations-form';
+export { IntegrationDraftsContext, useIntegrationDrafts, type IntegrationDrafts } from './drafts';
+export {
+  INTEGRATIONS_TABS,
+  INTEGRATIONS_TABS_ID,
+  integrationsTabOf,
+  integrationsTabSchema,
+  integrationsTabSearch,
+  integrationsTabSearchOf,
+  integrationsTabs,
+  TAB_GROUPS,
+  type IntegrationsTab,
+} from './tabs';

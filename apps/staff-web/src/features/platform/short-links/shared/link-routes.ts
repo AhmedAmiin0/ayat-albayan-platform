@@ -22,6 +22,16 @@ export const linkListSearch = z.object({
 });
 export type LinkListSearch = z.infer<typeof linkListSearch>;
 
+export const LINK_DETAIL_TABS = ['recipients', 'visitors'] as const;
+export const linkDetailTabSchema = z.enum(LINK_DETAIL_TABS);
+export type LinkDetailTab = z.infer<typeof linkDetailTabSchema>;
+
+/** The detail's URL: `?tab=visitors`; the recipients tab is the default and has no `?tab=`. */
+export const linkDetailSearch = z.object({
+  tab: linkDetailTabSchema.optional().catch(undefined),
+});
+export type LinkDetailSearch = z.infer<typeof linkDetailSearch>;
+
 /** Links per page (the API's own default). */
 export const LIST_PAGE_SIZE = 20;
 

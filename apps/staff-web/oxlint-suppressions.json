@@ -3395,11 +3395,6 @@
       "count": 3
     }
   },
-  "src/features/platform/google-sync/mapping/StudentMap.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/platform/google-sync/mapping/TeacherRow.tsx": {
     "complexity": {
       "count": 1
@@ -3418,23 +3413,12 @@
       "count": 1
     }
   },
-  "src/features/platform/integrations/IntegrationsForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/platform/integrations/IntegrationsPanel.provider.test.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
   },
   "src/features/platform/integrations/IntegrationsPanel.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 1
     }
@@ -3500,11 +3484,6 @@
       "count": 5
     }
   },
-  "src/features/platform/settings/hub/SettingsHub.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/platform/settings/hub/hub-search.test.ts": {
     "complexity": {
       "count": 1
@@ -3542,11 +3521,6 @@
   "src/features/platform/settings/pages/GooglePage.tsx": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/features/platform/settings/pages/IntegrationsPage.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/platform/settings/pages/communications-test-kit.tsx": {
@@ -3605,14 +3579,6 @@
     }
   },
   "src/features/platform/settings/pages/communications/tabs/NumbersTab.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 4
-    }
-  },
-  "src/features/platform/settings/pages/communications/tabs/SafetyTab.tsx": {
     "stylistic/max-len": {
       "count": 1
     },
@@ -3747,11 +3713,6 @@
   },
   "src/features/platform/settings/sections/SectionFields.tsx": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/GroupNav.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -4017,22 +3978,12 @@
       "count": 1
     }
   },
-  "src/features/platform/translations/TranslationsPage.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/platform/translations/ValuesLink.tsx": {
     "ab/module-boundaries": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
       "count": 1
-    }
-  },
-  "src/features/reporting/activity/ActivityPage.tsx": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/features/reporting/activity/activity-format/activity-format.ts": {
@@ -6096,11 +6047,6 @@
   "src/routes/admin/(ops)/schedule.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/routes/admin/(ops)/translations.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/routes/admin/(people)/inbox.tsx": {

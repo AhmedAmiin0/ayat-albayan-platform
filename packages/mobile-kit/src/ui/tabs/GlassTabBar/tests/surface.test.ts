@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { glass, palette } from '../../../../theme';
-import { capsuleSurface, liquidGlassReady } from '../capsule-surface';
+import { capsuleSurface } from '../capsule-surface';
 
 const setIos = (version: string | undefined) => {
   Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
@@ -9,20 +9,6 @@ const setIos = (version: string | undefined) => {
 const light = { color: palette.light, glass: glass.light };
 
 afterEach(() => setIos(undefined));
-
-test('Liquid Glass only from iOS 26: older iOS, no version and Android keep the drawn fill', () => {
-  setIos('26.0');
-  expect(liquidGlassReady()).toBe(true);
-  setIos('27.1');
-  expect(liquidGlassReady()).toBe(true);
-  setIos('18.6');
-  expect(liquidGlassReady()).toBe(false);
-  setIos(undefined);
-  expect(liquidGlassReady()).toBe(false);
-  Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
-  Object.defineProperty(Platform, 'Version', { value: 36, configurable: true });
-  expect(liquidGlassReady()).toBe(false);
-});
 
 test('before iOS 26: the translucent glass fill with its 0.5pt inset edge, as docs/29 §7', () => {
   setIos('18.6');

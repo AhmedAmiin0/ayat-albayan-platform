@@ -1,7 +1,7 @@
 import { fillSlots, userLook, visitOf } from '@ab/client-core';
 import type { ShortLinkDetail, ShortLinkUser } from '@ab/shared';
 import { counted } from '@ab/core';
-import { Button, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { SendChip } from '@/features/platform/short-links/shared/LinkChips';
 import { PersonLine } from '@/features/platform/short-links/shared/PersonLine';
 import { useLinkDates } from '@/features/platform/short-links/shared/use-link-dates';
@@ -17,39 +17,25 @@ const SEND_ERRORS: Readonly<Record<string, string>> = {
 const sendErrorText = (code: string): string =>
   SEND_ERRORS[code] ?? fillSlots(D.sendErrors.unknown, { code });
 
-interface UsersTableProps {
-  link: ShortLinkDetail;
-  /** Null once the link is revoked. */
-  onResend: (() => void) | null;
-  pending: boolean;
-}
-
-type SendCellProps = { user: ShortLinkUser } & Omit<UsersTableProps, 'link'>;
-
-function SendCell({ user, onResend, pending }: SendCellProps) {
-  const failed = user.sendStatus === 'failed';
+/** No resend per row: the link-wide resend in the head reaches every failed person (UX-R2-13). */
+function SendCell({ user }: { user: ShortLinkUser }) {
   return (
     <span className="grid justify-items-start gap-1">
       <SendChip status={user.sendStatus} />
       {user.sendError && (
         <span className="text-xs text-ink-3">{sendErrorText(user.sendError)}</span>
       )}
-      {failed && onResend && (
-        <Button type="button" variant="secondary" size="sm" disabled={pending} onClick={onResend}>
-          {D.resend}
-        </Button>
-      )}
     </span>
   );
 }
 
-export function UsersTable({ link, onResend, pending }: UsersTableProps) {
+export function UsersTable({ link }: { link: ShortLinkDetail }) {
   const dates = useLinkDates();
   const rows = link.userList.map((user) => {
     const visit = visitOf(user, link.visitorList);
     return [
       <PersonLine key="who" look={userLook(user)} />,
-      <SendCell key="send" user={user} onResend={onResend} pending={pending} />,
+      <SendCell key="send" user={user} />,
       visit ? (
         <span key="opened" className="text-xs tabular-nums">{dates.day(visit.firstAt)}</span>
       ) : (
