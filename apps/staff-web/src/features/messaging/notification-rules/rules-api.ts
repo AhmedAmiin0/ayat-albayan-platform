@@ -1,6 +1,7 @@
 import { notificationRuleCalls } from '@ab/client-core';
 import { RULE_ERRORS, type RuleError } from '@ab/shared';
 import { ApiError, apiFetch, apiSend } from '@ab/web-kit';
+import { z } from 'zod';
 
 const rules = notificationRuleCalls({ apiFetch, apiSend });
 
@@ -18,15 +19,21 @@ export function canManageNotifications(permissions: readonly string[]): boolean 
 /** PATCH /admin/notifications/:key with only the fields that changed; answers the updated row. */
 export const patchRule = rules.update;
 
-const isRuleError = (v: unknown): v is RuleError => typeof v === 'string' && (RULE_ERRORS as readonly string[]).includes(v);
+const ruleErrorBody = z.object({ message: z.enum(RULE_ERRORS) });
+
+const invalidFailure = (body: unknown): RuleFailure => {
+  const parsed = ruleErrorBody.safeParse(body);
+  return parsed.success ? parsed.data.message : 'invalid';
+};
+
+const BY_STATUS: ReadonlyMap<number, (body: unknown) => RuleFailure> = new Map([
+  [428, () => 'confirmation_required'],
+  [403, () => 'forbidden'],
+  [422, invalidFailure],
+]);
 
 /** 428 → confirmation_required; 422 → its message; 403 → forbidden; else failed. */
 export function ruleFailure(error: unknown): RuleFailure {
   if (!(error instanceof ApiError)) return 'failed';
-  if (error.status === 428) return 'confirmation_required';
-  if (error.status === 403) return 'forbidden';
-  const body = error.body;
-  const message = body && typeof body === 'object' && 'message' in body ? body.message : undefined;
-  if (error.status === 422) return isRuleError(message) ? message : 'invalid';
-  return 'failed';
+  return BY_STATUS.get(error.status)?.(error.body) ?? 'failed';
 }

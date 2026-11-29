@@ -20,17 +20,6 @@
       "count": 1
     }
   },
-  "src/components/data-table/client-sort.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    },
-    "typescript/no-base-to-string": {
-      "count": 3
-    }
-  },
   "src/components/data-table/filter-controls.ts": {
     "complexity": {
       "count": 1
@@ -793,22 +782,6 @@
     },
     "ab/no-shape-checks": {
       "count": 1
-    }
-  },
-  "src/features/messaging/notification-rules/rule-timing.ts": {
-    "complexity": {
-      "count": 3
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/features/messaging/notification-rules/rules-api.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 3
     }
   },
   "src/features/messaging/notification-rules/rules-test-kit.tsx": {
