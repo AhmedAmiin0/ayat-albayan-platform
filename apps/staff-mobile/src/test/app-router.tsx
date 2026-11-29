@@ -3,6 +3,7 @@ import { act, renderRouter } from 'expo-router/testing-library';
 import { queryClient, pathKey } from '@ab/mobile-kit';
 import type { NavState } from '@/core/nav/chat-groups';
 import { currentBackend, type FakeBackend, setBackend } from './fake-backend';
+import { fakeCall as mockFakeCall } from './fake-call';
 import { resetNative } from './native-mocks';
 import { routes } from './app-routes';
 import { fullAccessMe } from './staff-me';
@@ -19,7 +20,7 @@ jest.mock('expo-notifications', () => jest.requireActual('./native-mocks').notif
 jest.mock('expo-image-picker', () => jest.requireActual('./native-mocks').imagePickerMock());
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  call: (request: unknown) => jest.requireActual('./fake-call').fakeCall(request),
+  call: (request: unknown) => mockFakeCall(request),
 }));
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
   supabase: {
