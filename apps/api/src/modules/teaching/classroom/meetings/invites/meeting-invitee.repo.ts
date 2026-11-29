@@ -71,11 +71,7 @@ export class MeetingInviteeRepo {
     if (input.ids) query = query.in('id', [...input.ids]);
     const filter = input.q ? studentNameOrCodeFilter(input.q) : null;
     if (filter) query = query.or(filter);
-    const { data, error } = await query
-      .order('name')
-      .limit(input.ids ? input.ids.length : PICK_LIMIT);
-    if (error) throw pgError(error);
-    return data;
+    return rows(await query.order('name').limit(input.ids ? input.ids.length : PICK_LIMIT));
   }
 
   /**

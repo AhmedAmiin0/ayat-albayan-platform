@@ -33,6 +33,9 @@ export function dedupeInvitees(list: readonly ResolvedInvitee[]): ResolvedInvite
   });
 }
 
+const inScope = (scope: StudentScope, studentId: string | null) =>
+  scope.kind === 'all' || scope.ids.includes(studentId ?? '');
+
 /**
  * Picked invitees → recipients (R-MEET-02). Staff: enabled staff profiles (404 staff_not_found). A
  * student: only one the caller may already see (StudentScope; 404 student_not_found), reached
@@ -65,7 +68,7 @@ export class MeetingInviteeResolver {
     if (invitee.kind === 'phone' && !mayInvitePhones(user.role)) throw phoneNotAllowed();
     if (invitee.kind !== 'student') return;
     const scope = await this.scopeOf(user);
-    if (scope.kind !== 'all' && !scope.ids.includes(invitee.student_id ?? '')) throw notFound('student_not_found');
+    if (!inScope(scope, invitee.student_id)) throw notFound('student_not_found');
   }
 
   async resolve(input: { user: Pick<AuthUser, 'id' | 'role'>; invitees: readonly MeetingInviteeInput[] }): Promise<ResolvedInvitee[]> {
@@ -109,13 +112,24 @@ export class MeetingInviteeResolver {
     if (typed.length === 0) return [];
     const creatorTz = (await this.queries.profileTz(v.user.id)) ?? FALLBACK_TZ;
     const out: ResolvedInvitee[] = [];
-    for (const raw of typed) {
-      const parsed = normalizePhone(raw);
-      if (!parsed.ok) throw invalidPhone();
-      const guardian = v.scope.kind === 'all' ? await this.queries.guardianByPhone(parsed.e164) : null;
-      const displayName = guardian?.name ?? parsed.e164;
-      out.push({ kind: 'phone', profileId: null, studentId: null, phone: parsed.e164, displayName, tz: guardian?.tz ?? creatorTz });
-    }
+    for (const raw of typed) out.push(await this.phoneInvitee(raw, v.scope, creatorTz));
     return out;
+  }
+
+  private async phoneInvitee(
+    raw: string,
+    scope: StudentScope,
+    creatorTz: string,
+  ): Promise<ResolvedInvitee> {
+    const parsed = normalizePhone(raw);
+    if (!parsed.ok) throw invalidPhone();
+    const guardian = await this.guardianIn(scope, parsed.e164);
+    const displayName = guardian?.name ?? parsed.e164;
+    return { kind: 'phone', profileId: null, studentId: null, phone: parsed.e164, displayName, tz: guardian?.tz ?? creatorTz };
+  }
+
+  /** The number's guardian, looked up only for a caller who may see every family. */
+  private guardianIn(scope: StudentScope, e164: string) {
+    return scope.kind === 'all' ? this.queries.guardianByPhone(e164) : Promise.resolve(null);
   }
 }

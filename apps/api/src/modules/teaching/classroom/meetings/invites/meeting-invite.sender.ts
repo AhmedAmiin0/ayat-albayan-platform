@@ -76,35 +76,43 @@ export class MeetingInviteSender {
    */
   async chat(s: ChatSend): Promise<DeliveryOutcome> {
     try {
-      const thread = await this.threads.thread(s.phone);
-      const picked = await pickSend({
-        thread,
-        now: s.now,
-        windows: () => this.threads.numberWindows(s.phone),
-      });
-      if ('code' in picked)
-        return { status: 'window_closed', channel: 'link', error_code: picked.code };
-      await this.messages.enqueue({
-        direction: 'outbound',
-        status: 'queued',
-        phone_e164: s.phone,
-        lead_id: thread?.lead_id ?? null,
-        guardian_id: thread?.guardian_id ?? null,
-        created_by: s.actorId,
-        sent_by_teacher_id: s.teacherId,
-        dedup_key: s.dedupKey,
-        body: s.body,
-        expires_at: s.expiresAt,
-        ...picked,
-      });
-      return { status: 'sent', channel: 'whatsapp', error_code: null };
+      return await this.queue(s);
     } catch (e) {
-      // The race-safe daily cap (migration 414's trigger): this recipient failed, the others go on.
-      if (e instanceof Error && /\binvite_limit\b/.test(e.message))
-        return { status: 'failed', channel: 'link', error_code: 'invite_limit' };
-      this.log.warn(`meeting invite chat failed: ${e instanceof Error ? e.message : String(e)}`);
-      return { status: 'failed', channel: 'link', error_code: 'send_failed' };
+      return this.failed(e);
     }
+  }
+
+  private async queue(s: ChatSend): Promise<DeliveryOutcome> {
+    const thread = await this.threads.thread(s.phone);
+    const picked = await pickSend({
+      thread,
+      now: s.now,
+      windows: () => this.threads.numberWindows(s.phone),
+    });
+    if ('code' in picked)
+      return { status: 'window_closed', channel: 'link', error_code: picked.code };
+    await this.messages.enqueue({
+      direction: 'outbound',
+      status: 'queued',
+      phone_e164: s.phone,
+      lead_id: thread?.lead_id ?? null,
+      guardian_id: thread?.guardian_id ?? null,
+      created_by: s.actorId,
+      sent_by_teacher_id: s.teacherId,
+      dedup_key: s.dedupKey,
+      body: s.body,
+      expires_at: s.expiresAt,
+      ...picked,
+    });
+    return { status: 'sent', channel: 'whatsapp', error_code: null };
+  }
+
+  private failed(e: unknown): DeliveryOutcome {
+    // The race-safe daily cap (migration 414's trigger): this recipient failed, the others go on.
+    if (e instanceof Error && /\binvite_limit\b/.test(e.message))
+      return { status: 'failed', channel: 'link', error_code: 'invite_limit' };
+    this.log.warn(`meeting invite chat failed: ${e instanceof Error ? e.message : String(e)}`);
+    return { status: 'failed', channel: 'link', error_code: 'send_failed' };
   }
 
   kick(): void {
