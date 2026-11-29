@@ -2,12 +2,18 @@ import { SETTING_FIELD_OF, settingDef, type SettingKey } from '@ab/settings';
 import { useId } from 'react';
 import { settingText } from '@/components/settings/search/setting-text';
 import type { RowExtras } from '@/components/settings/fields/SettingRow';
-import { controlClass, Input, NuqtaGlyph, t, cn } from '@ab/web-kit';
-import { str, shapeId } from './settings-form';
+import { NuqtaGlyph } from '@ab/web-kit';
+import { ShapeInput } from '@/features/platform/settings/registry-form/ShapeInput';
 import type { SettingsFormState } from './use-settings-form';
 
+interface ShapeRowProps {
+  settingKey: SettingKey;
+  state: SettingsFormState;
+  extras: RowExtras;
+}
+
 /** An object setting (contact, consent notice): a box per field, one error for the setting. */
-export function ShapeRow({ settingKey, state, extras }: { settingKey: SettingKey; state: SettingsFormState; extras: RowExtras }) {
+export function ShapeRow({ settingKey, state, extras }: ShapeRowProps) {
   const id = useId();
   const def = settingDef(settingKey);
   const field = SETTING_FIELD_OF[settingKey];
@@ -15,7 +21,10 @@ export function ShapeRow({ settingKey, state, extras }: { settingKey: SettingKey
   const error = state.errors[field];
   if (def.type !== 'json') return null;
   return (
-    <fieldset aria-describedby={error ? `${id}-error` : undefined} className="grid gap-3 border-b border-rule py-4 last:border-b-0">
+    <fieldset
+      aria-describedby={error ? `${id}-error` : undefined}
+      className="grid gap-3 border-b border-rule py-4 last:border-b-0"
+    >
       <legend className="float-start mb-1 text-sm font-semibold text-ink">{words.label}</legend>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {words.hint && <p className="text-xs text-ink-3">{words.hint}</p>}
@@ -23,28 +32,23 @@ export function ShapeRow({ settingKey, state, extras }: { settingKey: SettingKey
       </div>
       {extras.extra}
       <div className="grid gap-3 sm:grid-cols-2">
-        {def.shape.map((f) => {
-          const fid = shapeId(field, f.name);
-          const label = t.config.fields[f.name as keyof typeof t.config.fields];
-          const common = {
-            id: `${id}-${f.name}`,
-            'aria-invalid': error ? (true as const) : undefined,
-            value: str(state.form, fid),
-            dir: f.kind === 'string' || f.name === 'en' ? ('ltr' as const) : ('rtl' as const),
-            onChange: (e: { target: { value: string } }) => state.set({ [fid]: e.target.value }),
-          };
-          return (
-            <div key={f.name} className={cn('grid gap-1', f.kind === 'text' && 'sm:col-span-2')}>
-              <label htmlFor={common.id} className="text-xs text-ink-2">
-                {label}
-              </label>
-              {f.kind === 'text' ? <textarea {...common} rows={3} className={cn(controlClass, 'py-2')} /> : <Input {...common} />}
-            </div>
-          );
-        })}
+        {def.shape.map((f) => (
+          <ShapeInput
+            key={f.name}
+            rowId={id}
+            field={field}
+            shape={f}
+            invalid={Boolean(error)}
+            state={state}
+          />
+        ))}
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="flex items-center gap-1.5 text-xs text-danger">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="flex items-center gap-1.5 text-xs text-danger"
+        >
           <NuqtaGlyph shape="struck" />
           <span>{error}</span>
         </p>
