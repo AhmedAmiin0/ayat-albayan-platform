@@ -9,18 +9,8 @@
       "count": 1
     }
   },
-  "support/finance/change-course.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    }
-  },
   "support/messaging/inbox.ts": {
     "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
-  "support/teaching/classroom-live.ts": {
-    "ab/max-params": {
       "count": 1
     }
   },
