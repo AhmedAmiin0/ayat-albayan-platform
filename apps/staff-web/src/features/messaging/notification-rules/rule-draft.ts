@@ -1,4 +1,10 @@
-import { isTimedKey, NOTIFICATION_CHANNELS, type NotificationChannel, type NotificationRuleView, type RulePatchInput } from '@ab/shared';
+import {
+  isTimedKey,
+  NOTIFICATION_CHANNELS,
+  type NotificationChannel,
+  type NotificationRuleView,
+  type RulePatchInput,
+} from '@ab/shared';
 import type { Clock } from '@ab/web-kit';
 import { t } from '@ab/web-kit';
 import { channelWords, fillText, timingText } from './rule-text';
@@ -42,20 +48,26 @@ export interface DraftInput {
   clock: Clock;
 }
 
-export function draftResult({ rule, draft, numberName, clock }: DraftInput): DraftResult {
-  const r = t.notificationRules;
-  const patch: Omit<RulePatchInput, 'enabled' | 'confirmText'> = {};
-  const changes: string[] = [];
-  const instead = (now: string, was: string) => fillText(r.insteadOf, { new: now, old: was });
-  if (draft.timing) {
-    const parsed = parseTiming(draft.timing);
-    if (!parsed.ok) return parsed;
-    if (!sameTiming(parsed.value, rule.timing)) {
-      patch.timing = parsed.value;
-      const was = timingText(rule.key, rule.timing, clock) ?? r.timing.sameAsFamily;
-      changes.push(instead(timingText(rule.key, parsed.value, clock) ?? '', was));
-    }
-  }
+const instead = (now: string, was: string) =>
+  fillText(t.notificationRules.insteadOf, { new: now, old: was });
+const UNCHANGED: DraftResult = { ok: true, patch: {}, changes: [] };
+
+function timingResult({ rule, draft, clock }: DraftInput): DraftResult {
+  if (!draft.timing) return UNCHANGED;
+  const parsed = parseTiming(draft.timing);
+  if (!parsed.ok) return parsed;
+  if (sameTiming(parsed.value, rule.timing)) return UNCHANGED;
+  const was = timingText(rule.key, rule.timing, clock) ?? t.notificationRules.timing.sameAsFamily;
+  const now = timingText(rule.key, parsed.value, clock) ?? '';
+  return { ok: true, patch: { timing: parsed.value }, changes: [instead(now, was)] };
+}
+
+export function draftResult(input: DraftInput): DraftResult {
+  const { rule, draft, numberName } = input;
+  const timing = timingResult(input);
+  if (!timing.ok) return timing;
+  const patch = { ...timing.patch };
+  const changes = [...timing.changes];
   if (!sameChannels(draft.channels, rule.channels)) {
     patch.channels = ordered(draft.channels);
     changes.push(instead(channelWords(draft.channels), channelWords(rule.channels)));

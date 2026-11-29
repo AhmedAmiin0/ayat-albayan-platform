@@ -1,9 +1,5 @@
 import { adminTemplateCalls } from '@ab/client-core';
-import type {
-  CRM_TEMPLATE_STATUSES,
-  TemplateLineSync,
-  TemplateView,
-} from '@ab/shared';
+import type { CRM_TEMPLATE_STATUSES, TemplateLineSync, TemplateView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -104,10 +100,19 @@ function codeText({ code, detail, line }: CodeInput): string {
 
 /** templates.error.<code> in words; Meta's own message (502 meta_error) or the CRM's scope. */
 export function templateErrorText(error: unknown): string {
-  const body = error instanceof ApiError ? errorBodySchema.safeParse(error.body).data : undefined;
-  const detail = body?.meta_message ?? body?.meta_code ?? body?.scope;
-  return codeText({ code: errorCode(error) ?? undefined, detail, line: body?.line });
+  const body = errorBody(error);
+  return codeText({
+    code: errorCode(error) ?? undefined,
+    detail: detailOf(body),
+    line: body?.line,
+  });
 }
+
+const errorBody = (error: unknown) =>
+  error instanceof ApiError ? errorBodySchema.safeParse(error.body).data : undefined;
+
+const detailOf = (body: ReturnType<typeof errorBody>) =>
+  body?.meta_message ?? body?.meta_code ?? body?.scope;
 
 type FailedSync = Pick<TemplateLineSync, 'line' | 'error' | 'message'>;
 

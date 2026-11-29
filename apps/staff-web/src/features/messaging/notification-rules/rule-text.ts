@@ -74,19 +74,20 @@ export const channelWords = (channels: readonly NotificationChannel[]): string =
     .map((ch) => t.notificationCatalogue.channels[ch])
     .join(t.common.listSeparator);
 
+/** Without an approval from the server, the row's templates decide it: all approved or not. */
+function templatesApproval(templates: NotificationEntryView['templates']): 'all' | 'none' | null {
+  if (templates.length === 0) return null;
+  return templates.every((x) => x.status === 'approved') ? 'all' : 'none';
+}
+
 export function approvalWord(entry: Pick<NotificationEntryView, 'approval' | 'templates'>): {
   word: string;
   partly: boolean;
 } {
   const a = r().approval;
-  if (entry.approval === 'some') return { word: a.some, partly: true };
-  if (entry.approval === 'all') return { word: a.all, partly: false };
-  if (entry.approval === 'none') return { word: a.none, partly: false };
-  if (entry.approval === undefined && entry.templates.length > 0) {
-    const all = entry.templates.every((x) => x.status === 'approved');
-    return { word: all ? a.all : a.none, partly: false };
-  }
-  return { word: a.noTemplate, partly: false };
+  const level = entry.approval === undefined ? templatesApproval(entry.templates) : entry.approval;
+  if (level === null) return { word: a.noTemplate, partly: false };
+  return { word: a[level], partly: level === 'some' };
 }
 
 /** The first blocker in words, including the v2 «classroom_off». */

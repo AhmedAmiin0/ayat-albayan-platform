@@ -71,29 +71,35 @@ async function trySend(deps: MemberQueueDeps, intent: MemberIntent): Promise<boo
   }
 }
 
+interface DrainState {
+  saved: boolean | null;
+  failed: boolean;
+}
+
 /**
  * Saves until the server holds the box's latest intent; sends nothing while a save of that box is
  * in flight.
  */
 async function drain(key: string, intent: MemberIntent, deps: MemberQueueDeps) {
   let done: number | undefined;
-  let saved: boolean | null = null;
-  let failed = false;
+  const state: DrainState = { saved: null, failed: false };
   while (seqs.get(key) !== done) {
     done = seqs.get(key);
-    const want = wanted.get(key) ?? intent.member;
-    if (want !== saved) {
-      const sent = await trySend(deps, { ...intent, member: want });
-      // On a failure the server's state is unknown: a newer intent is always sent; otherwise the
-      // box follows the refetch.
-      saved = sent ? want : null;
-      failed = !sent;
-    }
+    await saveWanted(deps, { ...intent, member: wanted.get(key) ?? intent.member }, state);
     if (seqs.get(key) === done) await deps.settle().catch(() => undefined);
   }
   seqs.delete(key);
   setWanted(key, null);
-  if (failed) deps.onFail();
+  if (state.failed) deps.onFail();
+}
+
+async function saveWanted(deps: MemberQueueDeps, want: MemberIntent, state: DrainState) {
+  if (want.member === state.saved) return;
+  const sent = await trySend(deps, want);
+  // On a failure the server's state is unknown: a newer intent is always sent; otherwise the
+  // box follows the refetch.
+  state.saved = sent ? want.member : null;
+  state.failed = !sent;
 }
 
 /** Records the box's intent and starts its queue unless one is already running. */

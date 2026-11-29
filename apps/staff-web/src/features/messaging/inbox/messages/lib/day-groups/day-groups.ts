@@ -1,4 +1,4 @@
-import { mergeChat, type CallView, type MessageView } from '@ab/shared';
+import { mergeChat, type CallView, type ChatEntry, type MessageView } from '@ab/shared';
 import { calendarDaysBetween, chatDayKey, dateText } from '@ab/time';
 import { viewerZone, t, locale } from '@ab/web-kit';
 
@@ -28,6 +28,13 @@ export function dayLabel(at: Date, now: Date): string {
   return dateText(at, { tz: viewerZone(), locale }, DAY_DATE);
 }
 
+const logItem = (entry: ChatEntry<MessageView, CallView>): LogItem =>
+  entry.kind === 'message'
+    ? { kind: 'message', message: entry.message }
+    : { kind: 'call', call: entry.call };
+
+const spanOf = (calls?: LogCalls) => ({ from: calls?.from ?? null, to: calls?.to ?? null });
+
 /**
  * The messages (oldest → newest) and the chat's calls (docs/28), merged by time, with a separator
  * before the first entry of each day. `from`: calls before the oldest loaded page wait for it;
@@ -36,12 +43,11 @@ export function dayLabel(at: Date, now: Date): string {
 export function withDays(messages: readonly MessageView[], now: Date, calls?: LogCalls): LogItem[] {
   const items: LogItem[] = [];
   let last = '';
-  const bounds = { from: calls?.from ?? null, to: calls?.to ?? null };
-  for (const entry of mergeChat(messages, calls?.list ?? [], bounds)) {
+  for (const entry of mergeChat(messages, calls?.list ?? [], spanOf(calls))) {
     const at = new Date(entry.at);
     const key = dayKey(at);
     if (key !== last) items.push({ kind: 'day', key, label: dayLabel(at, now) });
-    items.push(entry.kind === 'message' ? { kind: 'message', message: entry.message } : { kind: 'call', call: entry.call });
+    items.push(logItem(entry));
     last = key;
   }
   return items;

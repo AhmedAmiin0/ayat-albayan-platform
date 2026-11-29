@@ -30,13 +30,15 @@ const WAITING: Partial<Record<LineField, readonly string[]>> = {
   code_verification_status: ['NOT_VERIFIED', 'EXPIRED'],
 };
 
+const isUnderway = (word: string) => UNDERWAY.includes(word) || word.startsWith('PENDING');
+
 /** Tone + glyph of one raw Graph word (CONNECTED, GREEN, PENDING_REVIEW, …) for its field. */
 export function lineTone(field: LineField, value: string): LineTone {
   const word = value.toUpperCase();
   if (MUST_ACT[field].includes(word)) return ACT;
   if (WAITING[field]?.includes(word)) return HOLLOW;
   if (SETTLED.includes(word)) return OK;
-  if (UNDERWAY.includes(word) || word.startsWith('PENDING')) return HALF;
+  if (isUnderway(word)) return HALF;
   return { tone: 'neutral', glyph: 'hollow', known: false };
 }
 
@@ -64,10 +66,16 @@ export type WebhookState =
 type WebhookView = Pick<LineCheckView, 'app_id' | 'subscribed_apps'> &
   Partial<Pick<LineCheckView, 'provider' | 'kapso_webhook_secret' | 'crm_webhook_secret'>>;
 
+const BY_PROVIDER: Partial<Record<string, (view: WebhookView) => WebhookState>> = {
+  kapso: (view) => (view.kapso_webhook_secret === false ? 'kapsoNoSecret' : 'kapso'),
+  crm: (view) => (view.crm_webhook_secret === false ? 'crmNoSecret' : 'crm'),
+};
+
 export function webhookState(view: WebhookView): WebhookState {
-  if (view.provider === 'kapso')
-    return view.kapso_webhook_secret === false ? 'kapsoNoSecret' : 'kapso';
-  if (view.provider === 'crm') return view.crm_webhook_secret === false ? 'crmNoSecret' : 'crm';
+  return (BY_PROVIDER[view.provider ?? ''] ?? appsState)(view);
+}
+
+function appsState(view: WebhookView): WebhookState {
   const apps = view.subscribed_apps;
   if (apps === null) return 'unknown';
   if (apps.length === 0) return 'none';

@@ -27,8 +27,12 @@ export type DraftErrors = Partial<Record<DraftField, string>>;
 
 const EVOLUTION_DEFAULTS = { evolution_mode: 'baileys', evolution_auto_sends: false } as const;
 const EMPTY = {
-  label: '', purpose: 'notifications', provider: 'meta',
-  phone_number_id: '', waba_id: '', app_id: '',
+  label: '',
+  purpose: 'notifications',
+  provider: 'meta',
+  phone_number_id: '',
+  waba_id: '',
+  app_id: '',
 } as const;
 
 /** A new number starts as a notifications number on Meta; an edit starts from the record. */
@@ -54,15 +58,21 @@ export const isEvolution = (draft: Pick<NumberDraft, 'provider'>): boolean =>
  */
 export function draftErrors(draft: NumberDraft): DraftErrors {
   const out: DraftErrors = {};
-  const label = draft.label.trim();
-  if (label === '' || label.length > LABEL_MAX) out.label = t.common.required;
+  if (badLabel(draft.label.trim())) out.label = t.common.required;
   if (!META_ID_RE.test(draft.phone_number_id.trim()))
     out.phone_number_id = t.numbers.form.invalidId;
   if (callsNeedKapso(draft)) out.provider = t.numbers.errors.calls_need_kapso;
+  return { ...out, ...metaIdErrors(draft) };
+}
+
+const badLabel = (label: string) => label === '' || label.length > LABEL_MAX;
+const badMetaId = (v: string) => v !== '' && !META_ID_RE.test(v);
+
+function metaIdErrors(draft: NumberDraft): DraftErrors {
+  const out: DraftErrors = {};
   const metaIds = isEvolution(draft) ? [] : (['waba_id', 'app_id'] as const);
   for (const f of metaIds) {
-    const v = draft[f].trim();
-    if (v !== '' && !META_ID_RE.test(v)) out[f] = t.numbers.form.invalidId;
+    if (badMetaId(draft[f].trim())) out[f] = t.numbers.form.invalidId;
   }
   return out;
 }
@@ -104,8 +114,14 @@ export function createBody(draft: NumberDraft): NumberCreate {
 }
 
 const KEYS = [
-  'label', 'purpose', 'provider', 'phone_number_id', 'waba_id', 'app_id',
-  'evolution_mode', 'evolution_auto_sends',
+  'label',
+  'purpose',
+  'provider',
+  'phone_number_id',
+  'waba_id',
+  'app_id',
+  'evolution_mode',
+  'evolution_auto_sends',
 ] as const;
 type Key = (typeof KEYS)[number];
 

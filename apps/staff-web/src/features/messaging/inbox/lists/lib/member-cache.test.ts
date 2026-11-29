@@ -11,27 +11,31 @@ const key: readonly unknown[] = threadQuery(PHONE).queryKey;
 
 function seeded(lists: unknown) {
   const client = new QueryClient();
-  client.setQueryData(CHAT_LISTS_KEY, [PAY, TRIAL].map((l) => ({ ...l, count: 0 })));
+  client.setQueryData(
+    CHAT_LISTS_KEY,
+    [PAY, TRIAL].map((l) => ({ ...l, count: 0 })),
+  );
   const page = (extra: object) => ({ messages: [], has_more: false, ...extra });
   client.setQueryData(key, { pageParams: ['', 'x'], pages: [page({ lists }), page({})] });
-  const lists$ = () => client.getQueryData<{ pages: { lists?: unknown }[] }>(key)?.pages;
-  return { client, lists$ };
+  const listsAt = (i: number) =>
+    client.getQueryData<{ pages: { lists?: unknown }[] }>(key)?.pages[i]?.lists;
+  return { client, listsAt };
 }
 
 describe('patchThreadLists: a saved toggle shows in the open chat at once', () => {
   it('in adds the list (with its name), out removes it; older pages untouched', () => {
-    const { client, lists$ } = seeded([PAY]);
+    const { client, listsAt } = seeded([PAY]);
     patchThreadLists(client, { id: TRIAL.id, phone: PHONE, member: true });
-    expect(lists$()?.[0]?.lists).toEqual([PAY, TRIAL]);
+    expect(listsAt(0)).toEqual([PAY, TRIAL]);
     patchThreadLists(client, { id: PAY.id, phone: PHONE, member: false });
-    expect(lists$()?.[0]?.lists).toEqual([TRIAL]);
-    expect(lists$()?.[1]?.lists).toBeUndefined();
+    expect(listsAt(0)).toEqual([TRIAL]);
+    expect(listsAt(1)).toBeUndefined();
   });
 
   it('a chat without lists (teacher view) or not cached stays as it is', () => {
-    const { client, lists$ } = seeded(undefined);
+    const { client, listsAt } = seeded(undefined);
     patchThreadLists(client, { id: TRIAL.id, phone: PHONE, member: true });
-    expect(lists$()?.[0]?.lists).toBeUndefined();
+    expect(listsAt(0)).toBeUndefined();
     patchThreadLists(client, { id: TRIAL.id, phone: '+966500000000', member: true });
     expect(client.getQueryData(threadQuery('+966500000000').queryKey)).toBeUndefined();
   });

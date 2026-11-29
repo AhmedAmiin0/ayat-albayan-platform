@@ -1,7 +1,4 @@
-import {
-  EMPTY_STUDENT,
-  type CreateStudentValues,
-} from '@/features/people/students/create/create-student';
+import { EMPTY_STUDENT, type CreateStudentValues } from '@/features/people/students';
 import type { Clock } from '@ab/web-kit';
 import { clockRange } from '@ab/time';
 import { hhmmText, t } from '@ab/web-kit';
@@ -16,6 +13,18 @@ export interface SummaryRow {
 const CITY: Record<string, string | undefined> = t.tz;
 const WEEKDAY: Record<string, string | undefined> = t.enums.weekday;
 
+type Qual = ReturnType<typeof qualForm>;
+
+const genderText = (q: Qual): string => (q.gender ? t.enums.gender[q.gender] : '');
+
+const daysText = (q: Qual): string =>
+  q.available_days.map((d) => WEEKDAY[String(d)] ?? String(d)).join(t.common.listSeparator);
+
+function hoursText(q: Qual, clock: Clock): string {
+  const [from, to] = [q.preferred_from, q.preferred_to].map((v) => (v ? hhmmText(v, clock) : ''));
+  return from && to ? clockRange(from, to, clock) : from || to || '';
+}
+
 /**
  * The lead's key facts (the hours in the viewer's clock), only the filled ones, in the
  * registration form's order.
@@ -23,20 +32,15 @@ const WEEKDAY: Record<string, string | undefined> = t.enums.weekday;
 export function leadSummary(lead: InboxLead, clock: Clock): SummaryRow[] {
   const q = qualForm(lead.qualification);
   const tz = q.tz || lead.tz || '';
-  const days = q.available_days
-    .map((d) => WEEKDAY[String(d)] ?? String(d))
-    .join(t.common.listSeparator);
-  const [from, to] = [q.preferred_from, q.preferred_to].map((v) => (v ? hhmmText(v, clock) : ''));
-  const hours = from && to ? clockRange(from, to, clock) : from || to || '';
   const rows: SummaryRow[] = [
     { label: t.leads.studentName, value: q.student_name },
     { label: t.leads.studentAge, value: q.age },
-    { label: t.leads.gender, value: q.gender ? t.enums.gender[q.gender] : '' },
+    { label: t.leads.gender, value: genderText(q) },
     { label: t.guardians.name, value: q.guardian_name },
     { label: t.leads.country, value: q.country },
     { label: t.students.tz, value: tz ? (CITY[tz] ?? tz) : '' },
-    { label: t.leads.availableDays, value: days },
-    { label: t.leads.preferredTime, value: hours },
+    { label: t.leads.availableDays, value: daysText(q) },
+    { label: t.leads.preferredTime, value: hoursText(q, clock) },
   ];
   return rows.filter((r) => r.value.trim() !== '');
 }

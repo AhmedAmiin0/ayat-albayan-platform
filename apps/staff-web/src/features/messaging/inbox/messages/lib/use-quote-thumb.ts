@@ -4,7 +4,10 @@ import { threadFileQuery } from '@/features/messaging/inbox/api/api';
 import { threadPdfPageQuery } from '@/features/messaging/inbox/api/api.files';
 
 /** A photo the browser draws (HEIC stays a named link, as in the bubble). */
-const drawable = (mime: string): boolean => mime.startsWith('image/') && baseMime(mime) !== 'image/heic';
+const drawable = (mime: string): boolean =>
+  mime.startsWith('image/') && baseMime(mime) !== 'image/heic';
+const photoUrl = (file?: { mime: string; url: string }): string | null =>
+  file && drawable(file.mime) ? file.url : null;
 
 /**
  * The thumb of a quoted photo or PDF: the same queries as the bubble, read from
@@ -15,6 +18,9 @@ export function useQuoteThumb(quote: MessageQuote, phone: string): string | null
   const kind = quoteKindOf(quote.media_mime);
   const file = useQuery({ ...threadFileQuery(phone, quote.id), enabled: false });
   const page = useQuery({ ...threadPdfPageQuery(phone, quote.id, 1), enabled: false });
-  if (kind === 'image') return file.data && drawable(file.data.mime) ? file.data.url : null;
-  return kind === 'pdf' ? (page.data?.url ?? null) : null;
+  const thumbs: Partial<Record<string, () => string | null>> = {
+    image: () => photoUrl(file.data),
+    pdf: () => page.data?.url ?? null,
+  };
+  return thumbs[kind ?? '']?.() ?? null;
 }

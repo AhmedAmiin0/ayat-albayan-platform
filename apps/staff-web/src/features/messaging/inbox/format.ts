@@ -69,12 +69,21 @@ export function templateLine(key: string): string {
   return t.inbox.templateLine.replace('{name}', templateName(key));
 }
 
+function mediaText(th: ThreadView): string | null {
+  const media = th.last_media_mime ? t.inbox.media[mediaKind(th.last_media_mime)] : null;
+  if (!media) return null;
+  return th.last_body ? `${media}: ${th.last_body}` : media;
+}
+
 function lastText(th: ThreadView): string {
   const note = previewNote(th, NOTE_WORDS);
   if (note) return note;
-  const media = th.last_media_mime ? t.inbox.media[mediaKind(th.last_media_mime)] : null;
-  if (media) return th.last_body ? `${media}: ${th.last_body}` : media;
-  if (th.last_body) return th.last_body;
+  const media = mediaText(th);
+  if (media) return media;
+  return th.last_body || bodilessText(th);
+}
+
+function bodilessText(th: ThreadView): string {
   if (th.last_template_key) return templateLine(th.last_template_key);
   // Meta's `unsupported` (131060 on a new number's first message): its content never arrived.
   if (th.last_unsupported) return t.inbox.previewUnsupported;

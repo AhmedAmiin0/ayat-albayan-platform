@@ -43,24 +43,45 @@ const courseParam = (s: Record<string, unknown>): Pick<InboxSearch, 'course'> =>
   return course ? { course } : {};
 };
 
+const trimmed = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+const isOn = (v: unknown): boolean => v === true || v === 'true';
+const idOf = (v: unknown): string => (typeof v === 'string' && UUID.test(v) ? v : '');
+
+function pageOf(v: unknown): number {
+  const page = Number(v);
+  return Number.isInteger(page) && page > 1 ? page : 1;
+}
+
+const flagParams = (s: Record<string, unknown>): Pick<InboxSearch, 'unread' | 'calls'> => ({
+  ...(isOn(s.unread) ? { unread: true } : {}),
+  ...(isOn(s.calls) ? { calls: true } : {}),
+});
+
+function choiceParams(s: Record<string, unknown>): Pick<InboxSearch, 'sort' | 'f_status' | 'list'> {
+  const sort = pick(THREAD_SORTS, s.sort);
+  const status = pick(LEAD_STATUSES, s.f_status);
+  const list = idOf(s.list);
+  return {
+    ...(sort ? { sort } : {}),
+    ...(status ? { f_status: status } : {}),
+    ...(list ? { list } : {}),
+  };
+}
+
 /**
  * Route `validateSearch`: a bad phone closes the thread; blank search, unknown sort/status, a
  * non-id list drop; bad page → 1.
  */
 export function parseInboxSearch(s: Record<string, unknown>): InboxSearch {
-  const page = Number(s.page);
-  const out: InboxSearch = { page: Number.isInteger(page) && page > 1 ? page : 1 };
-  const phone = typeof s.phone === 'string' ? s.phone.trim() : '';
-  const q = typeof s.q === 'string' ? s.q.trim() : '';
-  if (E164_RE.test(phone)) out.phone = phone;
-  if (q) out.q = q;
-  if (s.unread === true || s.unread === 'true') out.unread = true;
-  const sort = pick(THREAD_SORTS, s.sort);
-  if (sort) out.sort = sort;
-  const status = pick(LEAD_STATUSES, s.f_status);
-  if (status) out.f_status = status;
-  if (typeof s.list === 'string' && UUID.test(s.list)) out.list = s.list;
-  if (s.calls === true || s.calls === 'true') out.calls = true;
+  const phone = trimmed(s.phone);
+  const q = trimmed(s.q);
+  const out: InboxSearch = {
+    page: pageOf(s.page),
+    ...(E164_RE.test(phone) ? { phone } : {}),
+    ...(q ? { q } : {}),
+    ...flagParams(s),
+    ...choiceParams(s),
+  };
   return { ...out, ...anchorOf(s.msg, out.phone), ...courseParam(s) };
 }
 

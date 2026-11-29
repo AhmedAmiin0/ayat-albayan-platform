@@ -92,7 +92,10 @@ export function toParamsInput(tpl: SendShape, values: ParamValues): TemplatePara
     const value = sendableParam(tpl, slot, values[slot] ?? '');
     if (value) out[slot] = value;
   }
+  return { ...out, ...buttonParam(tpl, values) };
+}
+
+function buttonParam(tpl: SendShape, values: ParamValues): Pick<TemplateParamsInput, 'button'> {
   const button = values.button?.trim();
-  if (urlButton(tpl) && button) out.button = button;
-  return out;
+  return urlButton(tpl) && button ? { button } : {};
 }
