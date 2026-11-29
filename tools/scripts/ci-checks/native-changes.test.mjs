@@ -57,13 +57,11 @@ test('plugins, android fields and version are native', () => {
   assert.deepEqual(nativeChanges(snap(base), after), ['app.json: expo.version', 'app.json: expo.plugins', 'app.json: expo.android']);
 });
 
-test('added, removed and bumped dependencies are reported; devDependencies are not read', () => {
+test('added and bumped dependencies are reported; a removed one is not (native-changes.removed.test.mjs)', () => {
   const before = snap(base, { a: '1', b: '1' });
   const after = snap(base, { a: '2', c: '1' });
   const found = nativeChanges(before, after);
-  assert.equal(found.length, 3);
-  assert.ok(found.includes('dependency b: 1 -> (removed)'));
-  assert.ok(found.includes('dependency c: (none) -> 1'));
+  assert.deepEqual(found, ['dependency a: 1 -> 2', 'dependency c: (none) -> 1']);
 });
 
 test('a changed app.config.ts counts, and a missing old file is a change from nothing', () => {

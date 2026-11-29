@@ -5,6 +5,7 @@
 //   apk  mobile-v<version>-b<run number>  an EAS Android build (another profile: mobile-<profile>-v…)
 //   aab  aab-<profile>-v<version>-b<run>   a Google Play bundle (mobile.yml family production)
 //   ota  ota-<channel>-<YYYY.MM.DD>-<n>   an EAS update to that channel
+// The created tag is written to GITHUB_OUTPUT (tag=…) so a later step can attach files to it.
 // A commit that already carries a tag of the family is skipped (re-runs never duplicate). The notes are
 // GitHub's generated notes since the family's previous tag. Any failure only warns: the run stays green
 // (deploy-baseline.mjs reads green runs) and a tag is a label, never part of the release.
@@ -128,6 +129,7 @@ export function main(env, { gh = realGh, now = new Date() } = {}) {
   gh(createArgs(step, release, `${repo}/actions/runs/${env.GITHUB_RUN_ID}`));
   const line = `### Release [${step.tag}](${repo}/releases/tag/${step.tag}) for \`${release.sha.slice(0, 7)}\``;
   console.log(line);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `tag=${step.tag}\n`);
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${line}\n`);
 }
 

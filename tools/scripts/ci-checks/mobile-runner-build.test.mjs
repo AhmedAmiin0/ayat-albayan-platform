@@ -121,6 +121,7 @@ test('the release job tags a runner build too, linking its artifact and sha256',
   assert.deepEqual(mobile.jobs.build.outputs, {
     eas_url: '${{ steps.eas.outputs.url }}',
     artifact_url: '${{ steps.upload.outputs.artifact-url }}',
+    artifact_name: '${{ steps.runner.outputs.artifact }}',
     sha256: '${{ steps.runner.outputs.sha256 }}',
   });
   for (const kind of ['apk', 'aab']) {
