@@ -13,7 +13,7 @@ export interface LessonRow {
   time: string;
 }
 
-/** The days a row's date may take: the course's first day and the six after it (one week). */
+/** The days a row's date may take: the course's first day through the same weekday a week on. */
 export interface DayBounds {
   min: string;
   max: string;
@@ -47,12 +47,14 @@ export function rowsFromPicks(picks: readonly string[], tz: string, need: number
 }
 
 /**
- * The date bounds: from the course's first day `opens` up to six days on, stretched to keep a
- * prefilled date already later than that (a course change rolled a week on).
+ * The date bounds: from the course's first day `opens` through `opens + 7`, so the opening
+ * weekday can take its next date once today's time has passed (repeatedDays still allows each
+ * weekday once, so the picks never span more than six days). Stretched to keep a prefilled date
+ * already later than that (a course change rolled a week on).
  */
 export function weekBounds(opens: string, rows: readonly LessonRow[] = []): DayBounds {
   const latest = rows.map((r) => r.date).filter((d) => d !== '');
-  const max = [addCalendarDays(opens, 6), ...latest].sort().at(-1) ?? opens;
+  const max = [addCalendarDays(opens, 7), ...latest].sort().at(-1) ?? opens;
   return { min: opens, max };
 }
 

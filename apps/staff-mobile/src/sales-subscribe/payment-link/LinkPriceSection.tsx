@@ -18,7 +18,7 @@ export function LinkPriceSection({ quote, custom }: LinkPriceSectionProps) {
   if (quote.isError)
     return <ErrorState message={linkErrorText(quote.error)} onRetry={() => void quote.refetch()} />;
   if (!quote.data) return <Note>{t.common.loading}</Note>;
-  const { quote: q, min_amount: min } = quote.data;
+  const { quote: q, min_amount: min, converted_from: converted } = quote.data;
   const small = { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 };
   return (
     <View
@@ -37,6 +37,7 @@ export function LinkPriceSection({ quote, custom }: LinkPriceSectionProps) {
         {referenceLine(q.afterDiscount, q.currency)}
       </AppText>
       <AppText style={small}>{planText(q)}</AppText>
+      {converted !== null ? <AppText style={small}>{t.paymentLinks.convertedNote}</AppText> : null}
       {custom && min !== null ? <AppText style={small}>{minLine(min, q.currency)}</AppText> : null}
     </View>
   );

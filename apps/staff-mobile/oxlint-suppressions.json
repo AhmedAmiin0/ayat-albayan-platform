@@ -49,7 +49,7 @@
   },
   "src/assistants/api/mutations.ts": {
     "ab/no-untyped-api-calls": {
-      "count": 2
+      "count": 1
     }
   },
   "src/assistants/commission/CommissionFacts.tsx": {
@@ -134,18 +134,8 @@
       "count": 3
     }
   },
-  "src/assistants/statements/hooks/receipt-link.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 1
-    }
-  },
   "src/assistants/statements/hooks/statement-can.ts": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/assistants/statements/hooks/upload-receipt.ts": {
-    "ab/no-untyped-api-calls": {
       "count": 1
     }
   },
@@ -2310,11 +2300,6 @@
       "count": 3
     }
   },
-  "src/student-file/money/money-queries.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
-    }
-  },
   "src/student-file/recordings/RecordingRow.tsx": {
     "complexity": {
       "count": 1
@@ -2476,11 +2461,6 @@
       "count": 2
     },
     "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/subscribe/use-subscribe.ts": {
-    "ab/no-untyped-api-calls": {
       "count": 2
     }
   },

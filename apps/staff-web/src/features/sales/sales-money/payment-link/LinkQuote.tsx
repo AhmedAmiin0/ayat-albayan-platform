@@ -27,6 +27,9 @@ export function LinkQuote({ quote, fetching, error, custom }: Props) {
               moneySlots(quote.quote.afterDiscount, quote.quote.currency),
             )}
           </p>
+          {quote.converted_from !== null && (
+            <p className="text-xs text-ink-3">{t.paymentLinks.convertedNote}</p>
+          )}
           {custom && quote.min_amount !== null && (
             <p className="text-xs text-ink-3">
               {fillText(

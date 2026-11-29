@@ -5,12 +5,16 @@ import { ApiError, t, money } from '@ab/mobile-kit';
 import { payment } from '@/payments/fixtures';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { StudentMoneyScreen } from './StudentMoneyScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 const M = t.mobileStudentFile.money;
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead((request) => mockApiFetch(request.path));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
