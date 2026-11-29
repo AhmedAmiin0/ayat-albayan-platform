@@ -4,7 +4,11 @@ import type { InboxLive, LiveTargets } from '../live-store';
 
 /** The slice of a SupabaseClient this uses (no dependency on supabase-js here). */
 export interface LiveChannel {
-  on(type: 'broadcast', filter: { event: string }, callback: (message: { payload?: unknown }) => void): LiveChannel;
+  on(
+    type: 'broadcast',
+    filter: { event: string },
+    callback: (message: { payload?: unknown }) => void,
+  ): LiveChannel;
   subscribe(callback: (status: string) => void): LiveChannel;
 }
 export interface LiveClient {
@@ -55,7 +59,30 @@ export interface LiveConnection {
  * already left are ignored. Never throws: without realtime the apps simply keep polling at their
  * old rate.
  */
-export function connectInboxLive(client: LiveClient, live: InboxLive, targets: LiveTargets): LiveConnection {
+interface StatusTarget {
+  live: InboxLive;
+  rejoin: ReturnType<typeof createRejoin>;
+  drop: () => void;
+}
+
+/** The current channel's status: joined resyncs, a drop leaves it and rejoins with backoff. */
+function statusChanged(s: string, { live, rejoin, drop }: StatusTarget): void {
+  live.setLive(s === 'SUBSCRIBED');
+  if (s === 'SUBSCRIBED') {
+    rejoin.joined();
+    live.resync();
+    return;
+  }
+  if (!isDropped(s)) return;
+  drop();
+  rejoin.dropped();
+}
+
+export function connectInboxLive(
+  client: LiveClient,
+  live: InboxLive,
+  targets: LiveTargets,
+): LiveConnection {
   let stopped = false;
   let channel: LiveChannel | null = null;
   const unbind = live.bind(targets);
@@ -65,15 +92,7 @@ export function connectInboxLive(client: LiveClient, live: InboxLive, targets: L
   };
   const status = (s: string, from: LiveChannel) => {
     if (stopped || from !== channel) return;
-    live.setLive(s === 'SUBSCRIBED');
-    if (s === 'SUBSCRIBED') {
-      rejoin.joined();
-      live.resync();
-      return;
-    }
-    if (!isDropped(s)) return;
-    drop();
-    rejoin.dropped();
+    statusChanged(s, { live, rejoin, drop });
   };
   const join = () => {
     if (stopped) return;

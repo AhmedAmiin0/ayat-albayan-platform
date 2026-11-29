@@ -84,11 +84,16 @@ function arabicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
   ];
 }
 
+const domainText = (
+  i: ReportContent['islamic'],
+  v2: ReportV2Text['v2'],
+): string | null => (i?.domain ? v2.domains[i.domain] : null);
+
 function islamicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
   const i = c.islamic;
   const { v2 } = text;
   const lines: ReportLine[] = [
-    { key: 'domain', label: v2.domainTitle, value: i?.domain ? v2.domains[i.domain] : null },
+    { key: 'domain', label: v2.domainTitle, value: domainText(i, v2) },
     { key: 'topic', label: v2.topic, value: i?.topic ?? null },
   ];
   if (i?.memorized) lines.push({ key: 'memorized', label: v2.memorized, value: i.memorized });

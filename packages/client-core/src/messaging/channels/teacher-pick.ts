@@ -6,6 +6,11 @@ export interface TeacherPick {
   teacherId: string;
 }
 
+interface ChoiceStudent {
+  id: string;
+  teacher_id: string | null;
+}
+
 interface ChoiceInput {
   studentId: string;
   pick: TeacherPick | null;
@@ -22,11 +27,20 @@ interface ChoiceInput {
  * teacherId only when set.
  */
 export function teacherChoice(
-  students: readonly { id: string; teacher_id: string | null }[],
+  students: readonly ChoiceStudent[],
   input: ChoiceInput,
 ): { teacherId: string; body: { teacherId?: string } } {
-  const stored = students.find((s) => s.id === input.studentId)?.teacher_id ?? '';
-  const own = input.options && !input.options.some((o) => o.id === stored) ? '' : stored;
-  const teacherId = input.pick?.studentId === input.studentId ? input.pick.teacherId : own;
+  const teacherId = pickedTeacher(input) ?? ownTeacher(students, input);
   return { teacherId, body: teacherId ? { teacherId } : {} };
+}
+
+const pickedTeacher = ({ pick, studentId }: ChoiceInput): string | null =>
+  pick?.studentId === studentId ? pick.teacherId : null;
+
+const isOffered = (teacherId: string, options: ChoiceInput['options']): boolean =>
+  options === undefined || options.some((o) => o.id === teacherId);
+
+function ownTeacher(students: readonly ChoiceStudent[], input: ChoiceInput): string {
+  const stored = students.find((s) => s.id === input.studentId)?.teacher_id ?? '';
+  return isOffered(stored, input.options) ? stored : '';
 }
