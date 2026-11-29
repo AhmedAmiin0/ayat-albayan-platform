@@ -80,11 +80,8 @@ export const pageScrollWidth = (page: Page): Promise<number> =>
 export function boardInk(page: Page): Promise<number> {
   return page.getByRole('img', { name: BOARD.title }).evaluate((el) => {
     const c = el as unknown as CanvasLike;
-    const data = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? [];
-    let n = 0;
-    for (let i = 0; i < data.length; i += 4)
-      if ((data[i + 3] ?? 0) > 0 && (data[i] ?? 255) < 128) n += 1;
-    return n;
+    const data = Array.from(c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? []);
+    return data.filter((red, i) => i % 4 === 0 && (data[i + 3] ?? 0) > 0 && red < 128).length;
   });
 }
 

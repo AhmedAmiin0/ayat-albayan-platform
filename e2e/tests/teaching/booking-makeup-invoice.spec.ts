@@ -130,7 +130,7 @@ test.describe('booking types and the invoice (R-SCH-10, R-PAY-03, R-MSG-06)', ()
     await expect(admin.getByRole('heading', { name: ar.booking.makeup.booked })).toBeVisible();
     const [invoice] = await invoiceOf(name);
     expect(invoice).toMatchObject({ source: 'whatsapp', kind: 'makeup' });
-    const res = await admin.request.get(`${API}/invoices/${invoice?.id}/download`, { headers: { authorization: `Bearer ${await authToken(admin)}` } });
+    const res = await admin.request.get(`${API}/invoices/${invoice?.id ?? ''}/download`, { headers: { authorization: `Bearer ${await authToken(admin)}` } });
     const { url } = (await res.json()) as { url: string };
     expect(Buffer.from(await (await fetch(url)).arrayBuffer()).equals(PNG)).toBe(true);
     await expect(admin.getByRole('button', { name: ar.inbox.subscription.make })).toHaveCount(0);

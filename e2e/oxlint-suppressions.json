@@ -60,9 +60,6 @@
   "support/teaching/classroom-live.ts": {
     "ab/max-params": {
       "count": 1
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "tests/finance/course-pause.sql.spec.ts": {
@@ -205,9 +202,6 @@
   },
   "tests/teaching/booking-makeup-invoice.spec.ts": {
     "ab/no-unchecked-json": {
-      "count": 1
-    },
-    "typescript/restrict-template-expressions": {
       "count": 1
     }
   },
