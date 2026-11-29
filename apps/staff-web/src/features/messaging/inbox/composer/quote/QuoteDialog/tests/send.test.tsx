@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { offerText, type Quote } from '@ab/money';
 import ar from '@ab/shared/i18n/ar.json';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
@@ -68,8 +69,8 @@ it('«أرسل العرض» posts the offer once through the chat text route, ev
 
 it('a sent offer closes the sheet', async () => {
   // The API echoes the offer it sent (another body would be a replay of a first offer).
-  mockApi.onWrite(async ({ method: _m, path: _p, body: b }) =>
-    sentText({ id: uid('m1'), body: b.text }),
+  mockApi.onWrite(async ({ body }) =>
+    sentText({ id: uid('m1'), body: z.object({ text: z.string() }).parse(body).text }),
   );
   const { onClose } = await show();
   fireEvent.click(button(q.send));

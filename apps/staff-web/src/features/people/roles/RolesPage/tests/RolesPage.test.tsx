@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { GRANTABLE_PERMISSIONS, type RoleView, type StaffUserView } from '@ab/catalog';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -99,8 +100,9 @@ describe('RolesPage «الأدوار والصلاحيات»', () => {
       mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0] ?? [];
     expect([method, path]).toEqual(['POST', '/roles']);
     expect(body).toMatchObject({ name_ar: 'محاسب', base_role: 'admin' });
-    expect(body.permissions).toContain('payments.read');
-    expect(body.permissions).not.toContain('payments.write');
+    const { permissions } = z.object({ permissions: z.array(z.string()) }).parse(body);
+    expect(permissions).toContain('payments.read');
+    expect(permissions).not.toContain('payments.write');
   });
 
   it('shows the system admin’s matrix ticked and locked', async () => {

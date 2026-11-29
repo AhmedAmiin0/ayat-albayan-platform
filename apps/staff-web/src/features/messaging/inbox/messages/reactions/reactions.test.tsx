@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -43,10 +44,12 @@ function chat(m: typeof TEXT, reactable = true) {
 }
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: t.inbox.reply.menu }));
 
+const emojiOf = (body: unknown) => z.object({ emoji: z.string() }).parse(body).emoji;
+
 beforeEach(() => {
   mockApi.reset('write');
-  mockApi.onWrite(async ({ method: _m, path: _p, body }) => ({
-    message: { ...TEXT, reactions: { theirs: null, ours: body.emoji, ours_by: 'هبة' } },
+  mockApi.onWrite(async ({ body }) => ({
+    message: { ...TEXT, reactions: { theirs: null, ours: emojiOf(body), ours_by: 'هبة' } },
     status: 'sent',
     error_code: null,
     error_text: null,
