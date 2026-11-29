@@ -27,7 +27,15 @@ export function customPreview(entry: CustomConfigView): string {
 }
 
 /** Read-only rows get no menu. */
-export function CustomValueRow({ entry, canWrite, onEdit, onDelete, announce, groupName, phone }: CustomValueRowProps) {
+export function CustomValueRow({
+  entry,
+  canWrite,
+  onEdit,
+  onDelete,
+  announce,
+  groupName,
+  phone,
+}: CustomValueRowProps) {
   const clock = useClock();
   const labelId = useId();
   const label = entry.description ?? entry.key;
@@ -36,7 +44,9 @@ export function CustomValueRow({ entry, canWrite, onEdit, onDelete, announce, gr
       {customPreview(entry)}
     </bdi>
   );
-  const name = <NameCell label={label} labelId={labelId} isPublic={entry.isPublic} groupName={groupName} />;
+  const name = (
+    <NameCell label={label} labelId={labelId} isPublic={entry.isPublic} groupName={groupName} />
+  );
   const menu = canWrite && (
     <RowMenu
       label={v.menu.replace('{name}', label)}

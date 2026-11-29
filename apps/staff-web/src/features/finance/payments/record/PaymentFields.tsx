@@ -12,7 +12,7 @@ export interface PaymentForm {
   note: string;
 }
 
-type Props = {
+interface Props {
   form: PaymentForm;
   set: (patch: Partial<PaymentForm>) => void;
   currency: string;
@@ -20,7 +20,7 @@ type Props = {
   amountError?: string | null;
   /** Set when the amount is shown but not edited here: says why (Stripe's, or «Edit amount»). */
   amountLockedReason?: string;
-};
+}
 
 /** Amount (in the package currency, fixed in v1), method, date and note. */
 export function PaymentFields(props: Props) {
@@ -63,7 +63,14 @@ export function PaymentFields(props: Props) {
       </Field>
       <Field label={t.payments.paidAt} hint={dateLabel(form.day)}>
         {(p) => (
-          <Input {...p} type="date" dir="ltr" max={today} value={form.day} onChange={(e) => set({ day: e.target.value })} />
+          <Input
+            {...p}
+            type="date"
+            dir="ltr"
+            max={today}
+            value={form.day}
+            onChange={(e) => set({ day: e.target.value })}
+          />
         )}
       </Field>
       <Field label={t.payments.note}>

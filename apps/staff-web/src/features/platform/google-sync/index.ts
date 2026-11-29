@@ -1,5 +1,5 @@
 export { GoogleSection, googleTabSearch, googleTabSearchOf } from './GoogleSection';
-export type { GoogleTab, GoogleTabSearch } from './GoogleSection';
+export type { GoogleSectionProps, GoogleTab, GoogleTabSearch } from './GoogleSection';
 export { TeacherCalendarOwner } from './teacher-calendar/TeacherCalendarOwner';
 export {
   deleteStudentFolder,
