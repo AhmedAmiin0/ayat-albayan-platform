@@ -51,7 +51,6 @@ async function open(keys: string[], preview: object = PREVIEW) {
 }
 
 const confirm = () => screen.getByRole<HTMLButtonElement>('button', { name: words.confirm });
-
 const KEYS = ['subscriptions.stop', 'subscriptions.refund'];
 const money = (n: number) => moneyText(n, 'SAR');
 const summary = (refund: number, due: number) =>
