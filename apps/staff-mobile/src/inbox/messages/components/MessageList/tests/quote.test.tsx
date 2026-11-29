@@ -66,13 +66,13 @@ afterEach(() => {
 test('the quote names who wrote it and its first line, and says where a tap goes', async () => {
   await show([inbound, answer]);
   const quote = screen.getByTestId(`quote-${inbound.id}`);
-  expect(quote.props.accessibilityLabel).toBe(`${thread.display_name}: ${inbound.body}`);
+  expect(quote.props.accessibilityLabel).toBe(`${thread.display_name ?? ''}: ${inbound.body ?? ''}`);
   expect(quote.props.accessibilityHint).toBe(t.inbox.reply.jump);
 });
 
 test('a file without a caption is quoted by its kind', async () => {
   await show([inbound, older]);
-  expect(screen.getByTestId('quote-gone').props.accessibilityLabel).toBe(`${thread.display_name}: ${t.inbox.media.image}`);
+  expect(screen.getByTestId('quote-gone').props.accessibilityLabel).toBe(`${thread.display_name ?? ''}: ${t.inbox.media.image}`);
 });
 
 test('a tap on the quote scrolls the inverted list to the original and lights it up a moment', async () => {

@@ -40,10 +40,16 @@ function fakePeer(): FakePeer {
     connectionState: 'new',
     localDescription: null as { sdp: string } | null,
     remoteDescription: null as unknown,
-    createOffer: async () => ({ type: 'offer' as const, sdp: 'v=0 our offer' }),
-    createAnswer: async () => ({ type: 'answer' as const, sdp: 'v=0 our answer' }),
-    setLocalDescription: async (d: { sdp: string }) => void (pc.localDescription = d),
-    setRemoteDescription: jest.fn(async (d: unknown) => void (pc.remoteDescription = d)),
+    createOffer: () => Promise.resolve({ type: 'offer' as const, sdp: 'v=0 our offer' }),
+    createAnswer: () => Promise.resolve({ type: 'answer' as const, sdp: 'v=0 our answer' }),
+    setLocalDescription: (d: { sdp: string }) => {
+      pc.localDescription = d;
+      return Promise.resolve();
+    },
+    setRemoteDescription: jest.fn((d: unknown) => {
+      pc.remoteDescription = d;
+      return Promise.resolve();
+    }),
     addTrack: () => undefined,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
@@ -53,7 +59,7 @@ function fakePeer(): FakePeer {
 }
 
 /** A fake device: the mic track and its release, every peer made, and the mic prompt's answer. */
-export function fakeRtc(askMic: () => Promise<MicAnswer> = async () => 'granted') {
+export function fakeRtc(askMic: () => Promise<MicAnswer> = () => Promise.resolve('granted')) {
   const track = { enabled: true, stop: jest.fn() };
   const release = jest.fn();
   const mic = { getAudioTracks: () => [track], getTracks: () => [track], release };
@@ -65,7 +71,7 @@ export function fakeRtc(askMic: () => Promise<MicAnswer> = async () => 'granted'
       return pc;
     },
     askMic,
-    getMic: async () => mic,
+    getMic: () => Promise.resolve(mic),
   };
   return { deps, track, release, peers };
 }

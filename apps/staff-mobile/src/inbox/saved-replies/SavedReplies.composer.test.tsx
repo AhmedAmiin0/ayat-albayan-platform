@@ -106,7 +106,7 @@ test('the staged file: removable; «أرسل» sends the text, then stages and s
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.send }));
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(3));
   const paths = mockApiSend.mock.calls.map((c: unknown[]) => c[1]);
-  expect(paths).toEqual(['/threads/%2B966552147730/text', `/saved-replies/${REPLIES[0]?.id}/stage`, '/threads/%2B966552147730/file']);
+  expect(paths).toEqual(['/threads/%2B966552147730/text', `/saved-replies/${REPLIES[0]?.id ?? ''}/stage`, '/threads/%2B966552147730/file']);
   const [stageId, fileBody] = [mockApiSend.mock.calls[1]?.[2], mockApiSend.mock.calls[2]?.[2]];
   expect(fileBody).toEqual({ clientRequestId: stageId.clientRequestId, path: 'out/s1/r/x.pdf', filename: 'الأسعار.pdf' });
   await waitFor(() => expect(screen.queryByTestId('saved-reply-chip')).toBeNull());

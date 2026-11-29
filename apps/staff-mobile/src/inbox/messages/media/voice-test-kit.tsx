@@ -17,11 +17,11 @@ type Status = ReturnType<typeof useAudioPlayerStatus>;
 const fakePlayer = () => ({
   play: jest.fn(),
   pause: jest.fn(),
-  seekTo: jest.fn(async () => undefined),
+  seekTo: jest.fn(() => Promise.resolve()),
   setPlaybackRate: jest.fn(),
 });
 type FakePlayer = ReturnType<typeof fakePlayer>;
-export const players = new Map<string, FakePlayer>();
+export const players = new Map<unknown, FakePlayer>();
 
 const LOADED = {
   playing: false,
@@ -53,9 +53,8 @@ export async function statusIs(fields: Partial<Status>) {
 export function resetPlayers() {
   players.clear();
   jest.mocked(useAudioPlayer).mockImplementation((source) => {
-    const key = String(source);
-    const p = players.get(key) ?? fakePlayer();
-    players.set(key, p);
+    const p = players.get(source) ?? fakePlayer();
+    players.set(source, p);
     return p as unknown as ReturnType<typeof useAudioPlayer>;
   });
 }

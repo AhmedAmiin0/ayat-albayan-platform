@@ -38,7 +38,7 @@ export function teacherClock(lesson: LessonView, cycle: ClockCycle, viewer: stri
   if (sameClockAt(at, { a: tz, b: viewer })) return null;
   const time = clockIn(at, tz, cycle);
   const date = localDate(at, tz);
-  const day = date === localDate(at, viewer) ? '' : `${weekday[String(weekdayOf(date))]} `;
+  const day = date === localDate(at, viewer) ? '' : `${weekday[String(weekdayOf(date))] ?? ''} `;
   return t.booking.teacherClock.replace('{time}', `${day}${time}`).replace('{city}', cityOf(tz));
 }
 

@@ -6,7 +6,7 @@ jest.mock('expo-updates', () => ({
     return mockRuntime;
   },
 }));
-let mockModule: unknown = { AudioRecorder: function AudioRecorder() {} };
+let mockModule: unknown = { AudioRecorder: jest.fn() };
 jest.mock('expo-audio', () => ({
   get AudioModule() {
     return mockModule;
@@ -28,7 +28,7 @@ describe('runtimeRecords', () => {
 describe('voiceSupported', () => {
   afterEach(() => {
     mockRuntime = '0.3.0';
-    mockModule = { AudioRecorder: function AudioRecorder() {} };
+    mockModule = { AudioRecorder: jest.fn() };
   });
 
   it('Android on 0.3.0 with the native recorder: yes', () => {
@@ -43,7 +43,7 @@ describe('voiceSupported', () => {
     mockRuntime = '0.3.0';
     mockModule = undefined;
     expect(voiceSupported()).toBe(false);
-    mockModule = { AudioRecorder: function AudioRecorder() {} };
+    mockModule = { AudioRecorder: jest.fn() };
     os('ios');
     expect(voiceSupported()).toBe(false);
   });

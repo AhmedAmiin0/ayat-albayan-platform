@@ -23,12 +23,13 @@ export const rec: FakeRecorder = {
   uri: 'file:///cache/rec.m4a',
   ms: 0,
   canRecord: true,
-  prepareToRecordAsync: jest.fn(async () => undefined),
+  prepareToRecordAsync: jest.fn(() => Promise.resolve()),
   record: jest.fn((): void => {
     rec.isRecording = true;
   }),
-  stop: jest.fn(async (): Promise<void> => {
+  stop: jest.fn((): Promise<void> => {
     rec.isRecording = false;
+    return Promise.resolve();
   }),
   getStatus: jest.fn(() => ({
     canRecord: rec.canRecord,
@@ -41,12 +42,12 @@ export const perms: { now: Perm; asked: Perm } = {
   now: { granted: true, canAskAgain: true },
   asked: { granted: true, canAskAgain: true },
 };
-export const askMic = jest.fn(async () => perms.asked);
+export const askMic = jest.fn(() => Promise.resolve(perms.asked));
 
 /** The expo-audio module for `jest.mock` (loaded with jest.requireActual). @public */
 export function audioMock() {
   return {
-    AudioModule: { AudioRecorder: function AudioRecorder() {} },
+    AudioModule: { AudioRecorder: jest.fn() },
     RecordingPresets: { HIGH_QUALITY: {} },
     useAudioRecorder: () => rec,
     useAudioRecorderState: () => ({
@@ -55,12 +56,12 @@ export function audioMock() {
       canRecord: true,
       isRecording: rec.isRecording,
     }),
-    getRecordingPermissionsAsync: async () => perms.now,
+    getRecordingPermissionsAsync: () => Promise.resolve(perms.now),
     requestRecordingPermissionsAsync: () => askMic(),
     useAudioPlayer: () => ({
       play: jest.fn(),
       pause: jest.fn(),
-      seekTo: jest.fn(async () => undefined),
+      seekTo: jest.fn(() => Promise.resolve()),
       setPlaybackRate: jest.fn(),
     }),
     useAudioPlayerStatus: () => ({
@@ -71,7 +72,7 @@ export function audioMock() {
       isLoaded: false,
       isBuffering: false,
     }),
-    setAudioModeAsync: async () => undefined,
+    setAudioModeAsync: () => Promise.resolve(),
   };
 }
 
@@ -88,9 +89,9 @@ export function resetVoice() {
   perms.now = { granted: true, canAskAgain: true };
   perms.asked = { granted: true, canAskAgain: true };
   jest.spyOn(Date, 'now').mockImplementation(() => clock);
-  globalThis.fetch = jest.fn(async () => ({
-    arrayBuffer: async () => new ArrayBuffer(10),
-  })) as unknown as typeof fetch;
+  globalThis.fetch = jest.fn(() =>
+    Promise.resolve({ arrayBuffer: () => Promise.resolve(new ArrayBuffer(10)) }),
+  ) as unknown as typeof fetch;
 }
 
 const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
@@ -102,7 +103,9 @@ export const voiceRow = message({ id: 'c3333333-3333-4333-8333-333333333333', di
 /** The chat with an open window; `mockApiFetch` answers the gate and the thread. */
 export async function openChat(mockApiFetch: jest.Mock) {
   const data = detail([asked], { thread: { ...thread, last_inbound_at: minutesAgo(5) } });
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/messages/gate' ? { open: true, reason: null, queued: 0 } : data));
+  mockApiFetch.mockImplementation((path: string) =>
+    Promise.resolve(path === '/messages/gate' ? { open: true, reason: null, queued: 0 } : data),
+  );
   await renderWithQuery(<ThreadScreen />, createTestQueryClient());
   await screen.findByText(asked.body ?? '');
 }
@@ -118,16 +121,16 @@ const at = (x: number, y = 500) => ({ nativeEvent: { pageX: x, pageY: y } });
 /** Press the microphone (the finger at x, y). */
 export async function hold(x = 300, y = 500) {
   await act(async () => {
-    fireEvent(mic(), 'responderGrant', at(x, y));
+    await fireEvent(mic(), 'responderGrant', at(x, y));
   });
 }
 export async function moveTo(x: number, y = 500) {
   await act(async () => {
-    fireEvent(mic(), 'responderMove', at(x, y));
+    await fireEvent(mic(), 'responderMove', at(x, y));
   });
 }
 export async function lift() {
   await act(async () => {
-    fireEvent(mic(), 'responderRelease', at(0));
+    await fireEvent(mic(), 'responderRelease', at(0));
   });
 }

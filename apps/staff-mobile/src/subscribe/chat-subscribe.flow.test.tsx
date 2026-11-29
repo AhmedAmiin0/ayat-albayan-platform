@@ -76,7 +76,7 @@ test('a lead without a student: «اشترك» → camera invoice → POST /book
   await press('button', t.lessonTimes.removeRow.replace('{n}', '2'));
   await press('button', t.booking.next);
   await press('button', t.booking.mobile.takePhoto);
-  expect(await screen.findByLabelText(new RegExp(`^${t.booking.mobile.invoiceA11y.split('{source}')[0]}`))).toBeTruthy();
+  expect(await screen.findByLabelText(new RegExp(`^${t.booking.mobile.invoiceA11y.split('{source}')[0] ?? ''}`))).toBeTruthy();
   await press('button', t.booking.next);
   await press('button', t.booking.submit);
   expect(await screen.findByText(t.booking.booked)).toBeTruthy();
@@ -97,7 +97,7 @@ test('a lead without a student: «اشترك» → camera invoice → POST /book
   await press('button', s.make);
   await waitFor(() => expect(app.pathname()).toBe('/inbox/subscribe'));
   const [studentId] = booked('2026-10-04T14:00:00.000Z').student_ids;
-  expect(backend.sent('GET /students/:id').at(-1)?.path).toBe(`/students/${studentId}`);
+  expect(backend.sent('GET /students/:id').at(-1)?.path).toBe(`/students/${studentId ?? ''}`);
   await waitFor(() =>
     expect(backend.sent('POST /subscriptions/quote')[0]?.body).toMatchObject({
       studentId,

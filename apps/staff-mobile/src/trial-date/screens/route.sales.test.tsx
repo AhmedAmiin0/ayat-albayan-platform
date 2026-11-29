@@ -23,7 +23,9 @@ jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({ useAuthGate: () => 'sale
 jest.mock('./TrialDateFlow', () => ({
   TrialDateFlow: (p: { studentId: string; name: string }) => {
     const { Text: T } = jest.requireActual('react-native');
-    const { useBookingMode } = jest.requireActual('@/booking/shared/booking-mode');
+    const { useBookingMode } = jest.requireActual<{ useBookingMode: () => string }>(
+      '@/booking/shared/booking-mode',
+    );
     return <T>{`flow:${p.studentId}:${p.name}:${useBookingMode()}`}</T>;
   },
 }));

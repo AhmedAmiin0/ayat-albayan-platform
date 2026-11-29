@@ -21,7 +21,7 @@ beforeEach(() => {
   );
 });
 
-const rowFor = (label: string) => screen.getByLabelText(new RegExp(`^${t.earnings.selectRow.split('{date}')[0]}${label}`));
+const rowFor = (label: string) => screen.getByLabelText(new RegExp(`^${t.earnings.selectRow.split('{date}')[0] ?? ''}${label}`));
 
 test('the admin reads /teacher-earnings/:id and sees the balance of that teacher', async () => {
   await renderWithQuery(<TeacherEarningsScreen />);

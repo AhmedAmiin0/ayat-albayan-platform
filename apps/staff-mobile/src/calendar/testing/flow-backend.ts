@@ -76,7 +76,7 @@ export function calendarBackend() {
         startsAt?: string;
         newRule?: { startsOn: string; startTimeLocal: string };
       };
-      const startsAt = move.startsAt ?? `${move.newRule?.startsOn}T14:00:00.000Z`;
+      const startsAt = move.startsAt ?? `${move.newRule?.startsOn ?? ''}T14:00:00.000Z`;
       const asked = params.id;
       const old = state.lessons.find((l) => answered(l).id === asked);
       if (!old) throw new Error('no such lesson');
