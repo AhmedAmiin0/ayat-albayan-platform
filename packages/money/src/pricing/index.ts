@@ -11,4 +11,3 @@ export * from './renewal';
 export * from './renewal-pricing.schemas';
 export * from './phone-country';
 export * from './charge-currency';
-export type * from './charge-currency.types';

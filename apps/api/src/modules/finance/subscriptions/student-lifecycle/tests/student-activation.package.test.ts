@@ -6,12 +6,16 @@ import { StudentActivation } from '@/modules/finance/subscriptions/student-lifec
 import type { StudentDeactivation } from '@/modules/finance/subscriptions/student-lifecycle/student-deactivation';
 import type { StudentStatusRepo } from '@/modules/finance/subscriptions/student-lifecycle/student-status.repo';
 
-type Move = { studentId: string; from: string; to: string };
+interface Move {
+  studentId: string;
+  from: string;
+  to: string;
+}
 
 /** An in-memory students table with the repo's compare-and-set move. */
 function world(status: string) {
   const state = { status };
-  const audits: Array<{ to: string; after: Record<string, unknown> }> = [];
+  const audits: { to: string; after: Record<string, unknown> }[] = [];
   const repo = {
     student: async () => ({ status: state.status, tz: 'Asia/Muscat' }),
     move: async (m: Move, a: { after: Record<string, unknown> }) => {
@@ -22,7 +26,8 @@ function world(status: string) {
     },
   };
   const activation = new StudentActivation(repo as unknown as StudentStatusRepo);
-  const env = new FollowUpEnv({} as StudentDeactivation, { notify: async () => undefined } as unknown as CommissionBell);
+  const bell = { notify: async () => undefined } as unknown as CommissionBell;
+  const env = new FollowUpEnv({} as StudentDeactivation, bell);
   const leads = { afterPackage: async () => undefined } as unknown as LeadConversion;
   return { state, audits, follow: new MoneyFollowUps(leads, activation, env) };
 }

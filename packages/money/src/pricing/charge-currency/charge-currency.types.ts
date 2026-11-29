@@ -1,5 +1,5 @@
-import type { CurrencyIso } from './currency';
-import type { QuoteResponse } from './quote/quote.schemas';
+import type { CurrencyIso } from '../currency';
+import type { QuoteResponse } from '../quote/quote.schemas';
 
 /** What a card link's package keeps of the quote it was converted from (price_source). */
 export interface ConvertedFrom {

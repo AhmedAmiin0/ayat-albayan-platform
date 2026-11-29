@@ -50,8 +50,8 @@ export function linkMessage(link: PaymentLinkView): string {
   });
 }
 
-// The refusals of the package behind the link (duplicate_open_package, renewal_overlaps_current…) are
-// worded in salesMoney.error; a link's own codes win.
+// The package's refusals (duplicate_open_package, renewal_overlaps_current…) are worded in
+// salesMoney.error; a link's own codes win.
 const errors: Record<string, string | undefined> = { ...t.salesMoney.error, ...pl.error };
 
 /** The API's `{ code }` in her words (currency_mismatch names the package's), else `fallback`. */

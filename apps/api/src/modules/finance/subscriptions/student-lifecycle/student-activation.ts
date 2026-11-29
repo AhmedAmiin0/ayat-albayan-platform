@@ -24,7 +24,7 @@ export class StudentActivation {
     return this.statuses.move(move, { actorId, after });
   }
 
-  /** A new package takes a churned student to pending_subscription; a payment then activates her. */
+  /** A new package takes a churned student to pending_subscription; a payment then activates. */
   async afterPackage(studentId: string, actorId: string, subscriptionId: string): Promise<boolean> {
     const student = await this.statuses.student(studentId);
     const plan = student ? packageMove(student.status) : null;

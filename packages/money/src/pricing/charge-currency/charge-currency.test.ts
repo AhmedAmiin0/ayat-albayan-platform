@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { QuoteResponse } from './quote/quote.schemas';
+import type { QuoteResponse } from '../quote/quote.schemas';
 import { CHARGE_FALLBACK_UNSUPPORTED, chargeQuote, sarEquivalent } from './charge-currency';
 
 describe('sarEquivalent (card links in a currency the account cannot charge)', () => {

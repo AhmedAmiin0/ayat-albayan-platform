@@ -78,7 +78,8 @@ describe('POST /sales/payment-links: a currency the account cannot charge is cha
       m.subs.get.mockResolvedValue(subRow({ price: 125, currency }));
       const res = await call({ method: 'POST', url: URL, token: 'salesA', body: body(125, currency) });
       expect(res.statusCode).toBe(201);
-      expect(s.links.insert).toHaveBeenLastCalledWith(expect.objectContaining({ currency, amount: 125 }));
+      const linked = expect.objectContaining({ currency, amount: 125 });
+      expect(s.links.insert).toHaveBeenLastCalledWith(linked);
     }
     const q = await call({ method: 'POST', url: `${URL}/quote`, token: 'salesA', body: { studentId: STUDENT_ID, pricing: PRICING } });
     expect(q.json()).toMatchObject({ quote: { currency: 'USD', afterDiscount: 125 }, converted_from: null });

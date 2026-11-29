@@ -4,8 +4,10 @@ import { t } from '@ab/web-kit';
 import { LinkQuote } from './LinkQuote';
 import { LINK_QUOTE } from './link.fixture';
 
-const show = (converted_from: string | null) =>
-  render(<LinkQuote quote={{ ...LINK_QUOTE, converted_from }} fetching={false} error={null} custom={false} />);
+const show = (converted_from: string | null) => {
+  const quote = { ...LINK_QUOTE, converted_from };
+  return render(<LinkQuote quote={quote} fetching={false} error={null} custom={false} />);
+};
 
 describe('«رابط دفع»: the price shown before the link is made', () => {
   it('a package converted to SAR says the link is paid in Saudi riyals', () => {

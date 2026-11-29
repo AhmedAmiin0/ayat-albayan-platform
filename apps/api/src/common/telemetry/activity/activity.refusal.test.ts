@@ -11,7 +11,9 @@ import type { ActivityWriter } from './activity.writer';
 @Controller('sales/payment-links')
 class LinksController {
   @Post()
-  create(): void {}
+  create(): string {
+    return 'created';
+  }
 }
 
 const ctx = {
@@ -26,7 +28,8 @@ const ctx = {
 async function answered(error: unknown) {
   const writer = { push: vi.fn() };
   const interceptor = new ActivityInterceptor(new Reflector(), writer as unknown as ActivityWriter);
-  await firstValueFrom(interceptor.intercept(ctx, { handle: () => throwError(() => error) })).catch(() => undefined);
+  const failing = { handle: () => throwError(() => error) };
+  await firstValueFrom(interceptor.intercept(ctx, failing)).catch(() => undefined);
   return writer.push.mock.calls[0]?.[0] as { status: number; meta: Record<string, unknown> };
 }
 

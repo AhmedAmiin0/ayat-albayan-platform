@@ -34,7 +34,8 @@ function httpMeta(e: HttpException): ErrorMeta {
   const body = bodySchema.safeParse(e.getResponse());
   const parsed = body.success ? body.data : NO_BODY;
   const error_code = parsed.code ?? parsed.message ?? fallbackCode(e.getStatus());
-  const issues = parsed.issues?.slice(0, MAX_ISSUES).map((i) => ({ ...i, path: i.path.slice(0, PATH_MAX) }));
+  const capped = (i: { path: string; code: string }) => ({ ...i, path: i.path.slice(0, PATH_MAX) });
+  const issues = parsed.issues?.slice(0, MAX_ISSUES).map(capped);
   return issues ? { error_code, issues } : { error_code };
 }
 

@@ -29,7 +29,8 @@ export class StripeCurrencies {
 
   async canCharge(currency: CurrencyIso, now = Date.now()): Promise<boolean> {
     const supported = await this.supported(now);
-    return supported ? supported.has(currency.toLowerCase()) : !CHARGE_FALLBACK_UNSUPPORTED.has(currency);
+    if (!supported) return !CHARGE_FALLBACK_UNSUPPORTED.has(currency);
+    return supported.has(currency.toLowerCase());
   }
 
   private async supported(now: number): Promise<ReadonlySet<string> | null> {

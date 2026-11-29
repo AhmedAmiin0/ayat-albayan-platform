@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import type { ChargeQuote } from './charge-currency.types';
-import { CURRENCY_ISOS, SAR_PER_USD_PEG, type CurrencyIso } from './currency';
-import type { QuoteResponse } from './quote/quote.schemas';
+import { CURRENCY_ISOS, SAR_PER_USD_PEG, type CurrencyIso } from '../currency';
+import type { QuoteResponse } from '../quote/quote.schemas';
 
 const currencyEnum = z.enum(CURRENCY_ISOS);
 
-/** Fixed pegs (owner): USD per unit; SAR is 1 USD = SAR_PER_USD_PEG. null = no peg, no conversion. */
+/** Fixed pegs: USD per unit (1 USD = SAR_PER_USD_PEG SAR). null = no peg, no conversion. */
 const USD_PER_UNIT = z
   .record(currencyEnum, z.number().nullable())
   .readonly()
@@ -17,11 +17,14 @@ export const CHARGE_FALLBACK_UNSUPPORTED: ReadonlySet<CurrencyIso> = new Set(['O
 /** The currency a card link falls back to when the account cannot charge the package's own. */
 export const CHARGE_FALLBACK_CURRENCY = 'SAR' satisfies CurrencyIso;
 
+const wholeRiyals = (amount: number, usdPerUnit: number): number =>
+  Math.round(amount * usdPerUnit * SAR_PER_USD_PEG);
+
 /** `amount` of `from` in whole riyals at the fixed pegs; null when `from` has no peg. */
 export function sarEquivalent(amount: number, from: CurrencyIso): number | null {
   if (from === CHARGE_FALLBACK_CURRENCY) return amount;
   const usd = USD_PER_UNIT[from];
-  return usd === null ? null : Math.round(amount * usd * SAR_PER_USD_PEG);
+  return usd === null ? null : wholeRiyals(amount, usd);
 }
 
 const cents = (n: number): number => Math.round(n * 100) / 100;
@@ -32,16 +35,16 @@ const cents = (n: number): number => Math.round(n * 100) / 100;
  */
 export function chargeQuote(quote: QuoteResponse): ChargeQuote | null {
   const from = currencyEnum.parse(quote.currency);
-  const sar = (amount: number) => sarEquivalent(amount, from);
-  const afterDiscount = sar(quote.afterDiscount);
   const usd = USD_PER_UNIT[from];
-  if (afterDiscount === null || usd === null) return null;
+  if (usd === null) return null;
+  const sar = (amount: number) => wholeRiyals(amount, usd);
+  const afterDiscount = sar(quote.afterDiscount);
   return {
     ...quote,
     currency: CHARGE_FALLBACK_CURRENCY,
-    price: sar(quote.price) ?? afterDiscount,
-    total: sar(quote.total) ?? afterDiscount,
-    discount: sar(quote.discount) ?? 0,
+    price: sar(quote.price),
+    total: sar(quote.total),
+    discount: sar(quote.discount),
     afterDiscount,
     perLesson: cents(afterDiscount / Math.max(quote.lessons, 1)),
     insteadOf: quote.insteadOf === null ? null : sar(quote.insteadOf),
