@@ -4,12 +4,13 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { ChildSummaryCard } from './ChildSummaryCard';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockFetch = jest.fn();
+const mockApi = mockCall();
 const onPress = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (path: string) => mockFetch(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const C = t.portal.app.children;
@@ -40,7 +41,7 @@ function serve(lessons: unknown[]) {
     reports: { reports: [report] },
     package: { package: pkg, payments: [], payment_instructions: '' },
   };
-  mockFetch.mockImplementation(async (path: string) => reads[path.split('/')[4] ?? '']);
+  mockApi.onRead(async ({ path }) => reads[path.split('/')[4] ?? '']);
 }
 
 const show = (kind: PortalKind, who: PortalStudent = student()) =>
@@ -50,7 +51,10 @@ const show = (kind: PortalKind, who: PortalStudent = student()) =>
   );
 const used = t.portal.app.package.usedOf.replace('{used}', '8').replace('{total}', '12');
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('a guardian: the next lesson, the counts, the package, the last report', async () => {
   serve([lesson(new Date(), 90)]);
@@ -84,5 +88,10 @@ test("a child's own login: no lessons left, no bar, never a package request", as
   expect(await screen.findByText(t.portal.nextLesson)).toBeTruthy();
   expect(screen.queryByText(C.left)).toBeNull();
   expect(screen.queryByText(used)).toBeNull();
-  expect(mockFetch.mock.calls.some(([p]) => String(p).endsWith('/package'))).toBe(false);
+  expect(
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .some(([p]) => String(p).endsWith('/package')),
+  ).toBe(false);
 });

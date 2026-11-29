@@ -11,12 +11,13 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { student } from '@/portal/portal.fixtures';
 import { ChildBody } from './ChildBody';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (path: string) => mockFetch(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const READS: Record<string, unknown> = {
@@ -33,7 +34,11 @@ const config = (over: Partial<PublicConfig> = {}): PublicConfig => ({
 });
 let settings: unknown = config();
 const chatTab = t.portal.app.child.chat;
-const channelReads = () => mockFetch.mock.calls.filter(([p]) => String(p).includes('/channel'));
+const channelReads = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([p]) => String(p).includes('/channel'));
 const unreadOnly = () => [[`/portal/students/${student().id}/channel/unread`]];
 const chatPill = t.portal.app.child.chatUnread.replace('{n}', '3');
 
@@ -47,8 +52,9 @@ async function body(kind: PortalKind, over: Partial<PortalStudent> = {}) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   settings = config();
-  mockFetch.mockImplementation(async (path: string) =>
+  mockApi.onRead(async ({ path }) =>
     path === PUBLIC_CONFIG_PATH ? settings : READS[path.split('?')[0]?.split('/')[4] ?? ''],
   );
 });
@@ -66,7 +72,12 @@ test("a child's own login: «حضرتها» / «غبت عنها», never the pac
   expect(screen.queryByRole('tab', { name: t.portal.packageTab })).toBeNull();
   await fireEvent.press(screen.getByRole('tab', { name: t.portal.app.child.absentSelf }));
   expect(await screen.findByText(t.portal.absentEmpty)).toBeTruthy();
-  expect(mockFetch.mock.calls.some(([p]) => String(p).endsWith('/package'))).toBe(false);
+  expect(
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .some(([p]) => String(p).endsWith('/package')),
+  ).toBe(false);
 });
 
 test('an adult who is their own contact sees their package', async () => {
@@ -112,7 +123,7 @@ test("the family chat on: a child's own login chats too (owner 2026-11-16)", asy
   expect(channelReads()).toEqual(unreadOnly());
 });
 
-test('«التسجيلات» opens the child\'s recordings screen (owner 2026-11-17)', async () => {
+test("«التسجيلات» opens the child's recordings screen (owner 2026-11-17)", async () => {
   await body('guardian');
   await fireEvent.press(screen.getByRole('tab', { name: t.lessonFiles.recordings }));
   expect(router.push).toHaveBeenCalledWith(`/recordings/${student().id}`);
