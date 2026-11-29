@@ -1,0 +1,93 @@
+import { fireEvent, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiError, t } from '@ab/web-kit';
+import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { linkView } from '@/features/sales/sales/money/links/link.fixture';
+import { PackageLinkAction } from '@/features/sales/sales-money/payment-link/PackageLinkAction';
+
+const apiFetch = vi.hoisted(() => vi.fn());
+const apiSend = vi.hoisted(() => vi.fn());
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  apiFetch,
+  apiSend,
+}));
+
+const P = t.paymentLinks;
+const SUB = '0b6a7c1e-1111-4a8e-9b00-000000000001';
+const URL_PATH = '/sales/payment-links/for-package';
+const bodies = () => apiSend.mock.calls.filter(([, p]) => p === URL_PATH).map((c) => c[2]);
+
+async function open(feature = true, props: { currency?: string } = {}) {
+  vi.stubEnv('VITE_FEATURE_STRIPE', '1');
+  routeFetch(apiFetch, [['/stripe/feature', { stripe: feature }]]);
+  renderWithClient(<PackageLinkAction subscriptionId={SUB} {...props} />);
+  return feature ? screen.findByRole('button', { name: P.forPackage }) : null;
+}
+
+describe('«رابط دفع بالبطاقة» on an existing unpaid package', () => {
+  afterEach(() => {
+    apiFetch.mockReset();
+    apiSend.mockReset();
+    vi.unstubAllEnvs();
+  });
+
+  it('nothing is shown while the Stripe feature is off', async () => {
+    await open(false);
+    await vi.waitFor(() => expect(apiFetch).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: P.forPackage })).toBeNull();
+  });
+
+  it('posts the package id and shows the link sheet to copy', async () => {
+    const button = await open();
+    apiSend.mockResolvedValue(linkView({ subscription_id: SUB }));
+    fireEvent.click(button as HTMLElement);
+    expect(await screen.findByRole('dialog', { name: P.title })).toBeTruthy();
+    expect(bodies()).toEqual([{ subscriptionId: SUB, clientRequestId: expect.any(String) }]);
+    expect(screen.getByRole('button', { name: P.copy })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: P.sendInChat })).toBeNull();
+    expect(screen.queryByText(P.convertedNote)).toBeNull();
+  });
+
+  it('a link in another currency than the package says it was converted', async () => {
+    const button = await open(true, { currency: 'EGP' });
+    apiSend.mockResolvedValue(linkView({ currency: 'SAR' }));
+    fireEvent.click(button as HTMLElement);
+    expect(await screen.findByText(P.convertedNote)).toBeTruthy();
+  });
+
+  it('a retry after a refusal keeps the request id; a made link renews it', async () => {
+    const button = (await open()) as HTMLElement;
+    apiSend.mockRejectedValueOnce(new ApiError(500, { code: 'made_up' }));
+    fireEvent.click(button);
+    await screen.findByText(P.error.generic);
+    apiSend.mockResolvedValue(linkView());
+    fireEvent.click(button);
+    await screen.findByRole('dialog', { name: P.title });
+    fireEvent.click(screen.getByRole('button', { name: t.common.close }));
+    apiSend.mockResolvedValue(linkView());
+    fireEvent.click(button);
+    await vi.waitFor(() => expect(bodies()).toHaveLength(3));
+    const [first, second, third] = bodies().map(
+      (b) => (b as { clientRequestId: string }).clientRequestId,
+    );
+    expect(second).toBe(first);
+    expect(third).not.toBe(first);
+  });
+
+  it.each([
+    [409, 'not_unpaid'],
+    [409, 'already_paid'],
+    [409, 'subscription_cancelled'],
+    [409, 'open_link_exists'],
+    [403, 'not_your_student'],
+    [400, 'currency_not_supported'],
+  ] as const)('%s %s shows its Arabic text and no sheet', async (status, code) => {
+    const button = (await open()) as HTMLElement;
+    apiSend.mockRejectedValue(new ApiError(status, { code, currency: 'XYZ' }));
+    fireEvent.click(button);
+    const text = P.error[code].replace('{currency}', 'XYZ');
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: P.title })).toBeNull();
+  });
+});

@@ -17,7 +17,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 vi.mock('@tanstack/react-router', () => ({
   Link: (p: { children: ReactNode }) => <span>{p.children}</span>,
 }));
-vi.mock('@/features/people/auth', () => ({
+vi.mock('@/features/people/auth', async (orig) => ({
+  ...(await orig<object>()),
   usePermissions: () => ({ permissions: [], can: () => true }),
 }));
 

@@ -9,6 +9,7 @@ import { BalanceDetails } from '@/features/finance/subscriptions/balance/Balance
 import { EditUsedBeforeAction } from '@/features/finance/subscriptions/used-before/EditUsedBeforeAction';
 import { EditStartDateAction } from '@/features/finance/subscriptions/start-date/EditStartDateAction';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog';
+import { PackageLinkAction, payByCardOffered } from '@/features/sales/sales-money';
 import { packageName, unpaidFlagged } from '@/features/finance/subscriptions/format';
 import type { PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
 
@@ -54,6 +55,9 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
             <Button type="button" variant="ghost" size="sm" onClick={() => setDialog('cancel')}>
               {t.subscriptions.cancel.action}
             </Button>
+          )}
+          {current && payByCardOffered(current) && (
+            <PackageLinkAction subscriptionId={current.id} currency={current.currency} />
           )}
           <Button type="button" variant="secondary" size="sm" onClick={() => setDialog('new')}>
             {t.subscriptions.new}

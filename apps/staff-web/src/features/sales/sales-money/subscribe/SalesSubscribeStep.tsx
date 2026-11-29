@@ -2,7 +2,7 @@ import { chatBinding, type PaymentLinkView } from '@ab/shared';
 import { DISCOUNTS } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
-import { Button, Dialog, FormAlert, SegmentedControl, t } from '@ab/web-kit';
+import { Button, Dialog, SegmentedControl, t } from '@ab/web-kit';
 import {
   CustomAmountToggle,
   CustomPriceField,
@@ -14,7 +14,7 @@ import {
 import { useStripeFeature } from '@/features/sales/payment-links';
 import { refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
 import { ChildPicker } from './ChildPicker';
-import { linkStepErrorText } from '@/features/sales/sales-money/errors';
+import { LinkSaveAlert } from '@/features/sales/sales-money/payment-link/LinkSaveAlert';
 import { OnlinePayFields } from '@/features/sales/sales-money/payment-link/OnlinePayFields';
 import { useLinkPay } from '@/features/sales/sales-money/payment-link/use-link-pay';
 import { PAY_METHODS } from './pay-methods';
@@ -65,7 +65,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const clientRequestId = useFormRequestId();
   const startFrom = (from: string) => patch({ startsOn: from, alreadyStarted: from < today });
   const save = useSalesSave(onSaved);
-  const unpaid = useUnpaidCancel(save.reset);
+  const unpaid = useUnpaidCancel(() => [save, pay.create].forEach((m) => m.reset()));
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
     if (!studentId || save.isPending) return;
@@ -78,6 +78,8 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
     const body = { studentId, pricing, ...custom, ...checked.body, ...teacher.body, ...bind };
     save.mutate({ ...body, clientRequestId });
   };
+  const ways = { onStartFrom: canSet ? startFrom : undefined, onCancelUnpaid: unpaid.ask };
+  const canSend = props.canSend ?? false;
   const bankLabel = save.isPending ? t.salesMoney.saving : t.salesMoney.saveSubscription;
   const onlineLabel = pay.create.isPending ? t.paymentLinks.creating : t.paymentLinks.create;
   return (
@@ -135,16 +137,10 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
             error={error}
           />
           {!online && save.isError && (
-            <SalesSaveAlert
-              error={save.error}
-              students={students}
-              onSaved={onSaved}
-              onStartFrom={canSet ? startFrom : undefined}
-              onCancelUnpaid={unpaid.ask}
-            />
+            <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} {...ways} />
           )}
           {online && pay.create.isError && (
-            <FormAlert>{linkStepErrorText(pay.create.error)}</FormAlert>
+            <LinkSaveAlert error={pay.create.error} chat={{ phone, canSend }} {...ways} />
           )}
         </form>
       </Dialog>
