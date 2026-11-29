@@ -22,10 +22,17 @@ interface PaymentIn {
   kind: PaymentKind;
   original_amount: number | null;
   original_currency: string | null;
-  subscription: { package: PackageSize | null; lessons_total: number; student: { code: string | null; name: string } | null } | null;
+  subscription: {
+    package: PackageSize | null;
+    lessons_total: number;
+    student: { code: string | null; name: string } | null;
+  } | null;
 }
 
-const paymentHeader = (): Cell[] => [P.paidAt, S.code, S.name, SUB.package, SUB.lessonsTotal, ar.finance.kind, P.amount, P.currency, P.method, ar.finance.originalAmount, P.note];
+const paymentHeader = (): Cell[] => [
+  P.paidAt, S.code, S.name, SUB.package, SUB.lessonsTotal, ar.finance.kind,
+  P.amount, P.currency, P.method, ar.finance.originalAmount, P.note,
+];
 
 export function paymentRows(rows: readonly PaymentIn[]): Cell[][] {
   return [
@@ -85,7 +92,9 @@ export function payoutLines(breakdown: Json): Line[] {
   });
 }
 
-const payoutHeader = (): Cell[] => [Y.teacher, Y.month, S.status, SUB.duration, Y.lessons, Y.rate, Y.amount, P.currency, P.paidAt];
+const payoutHeader = (): Cell[] => [
+  Y.teacher, Y.month, S.status, SUB.duration, Y.lessons, Y.rate, Y.amount, P.currency, P.paidAt,
+];
 
 /** One total row per teacher (by name), then one row per breakdown line. */
 export function payoutRows(rows: readonly PayoutIn[]): Cell[][] {
@@ -93,7 +102,8 @@ export function payoutRows(rows: readonly PayoutIn[]): Cell[][] {
   return [
     payoutHeader(),
     ...sorted.flatMap((p) => {
-      const lead: Cell[] = [safeText(p.teacher?.display_name_ar), p.month.slice(0, 7), ar.enums.payoutStatus[p.status]];
+      const status = ar.enums.payoutStatus[p.status];
+      const lead: Cell[] = [safeText(p.teacher?.display_name_ar), p.month.slice(0, 7), status];
       const total: Cell[] = [...lead, X.total, p.lessons_count, '', p.amount, p.currency, riyadhStamp(p.paid_at)];
       const lines = payoutLines(p.breakdown).map((l): Cell[] => [
         ...lead,

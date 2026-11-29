@@ -38,7 +38,12 @@ interface ProfileRow {
  * docs/30 §3).
  */
 
-const toProfile = (r: ProfileRow): ProfileRec => ({ id: r.id, role: r.role, disabled: r.disabled_at !== null, phone: r.phone_e164 });
+const toProfile = (r: ProfileRow): ProfileRec => ({
+  id: r.id,
+  role: r.role,
+  disabled: r.disabled_at !== null,
+  phone: r.phone_e164,
+});
 
 /** SubjectStore on the service-role client: who a phone, a student code or a username names. */
 @Injectable()
@@ -47,7 +52,9 @@ export class SubjectsRepo implements SubjectStore {
 
   async guardianByPhone(phone: string): Promise<GuardianRec | null> {
     const data = maybe(await this.db.from('guardians').select('id, name, phone_e164, tz, profile_id').eq('phone_e164', phone).maybeSingle());
-    return data ? { id: data.id, name: data.name, phone: data.phone_e164, tz: data.tz, profileId: data.profile_id } : null;
+    if (!data) return null;
+    const { id, name, tz } = data;
+    return { id, name, phone: data.phone_e164, tz, profileId: data.profile_id };
   }
 
   async studentByCode(code: string): Promise<StudentRec | null> {
@@ -57,7 +64,8 @@ export class SubjectsRepo implements SubjectStore {
       .eq('code', code)
       .maybeSingle());
     if (!data) return null;
-    return { id: data.id, name: data.name, tz: data.tz, profileId: data.profile_id, guardianPhone: data.guardian.phone_e164 };
+    const guardianPhone = data.guardian.phone_e164;
+    return { id: data.id, name: data.name, tz: data.tz, profileId: data.profile_id, guardianPhone };
   }
 
   profileById(id: string): Promise<ProfileRec | null> {
