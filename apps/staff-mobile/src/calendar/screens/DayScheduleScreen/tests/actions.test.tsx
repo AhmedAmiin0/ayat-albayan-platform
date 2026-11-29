@@ -11,6 +11,8 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   apiFetch: (mockPath: string) => mockApiFetch(mockPath),
   apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (r: { method?: string; path: string; body?: unknown }) =>
+    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 
