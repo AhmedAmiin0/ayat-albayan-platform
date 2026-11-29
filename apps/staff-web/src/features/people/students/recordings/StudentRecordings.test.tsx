@@ -17,7 +17,7 @@ const listCalls = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([p]) => String(p))
+    .map(([p]) => p)
     .filter((p) => p.includes('/recordings'));
 
 function renderList(role: 'admin' | 'teacher' = 'teacher') {

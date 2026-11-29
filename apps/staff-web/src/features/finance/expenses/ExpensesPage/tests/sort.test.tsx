@@ -64,7 +64,7 @@ const notes = () =>
 function renderPage() {
   mockApi.onRead(async ({ path }) => {
     if (path === '/expense-categories') return CATEGORIES;
-    if (String(path).startsWith('/expenses/year')) {
+    if (path.startsWith('/expenses/year')) {
       const months = ['2026-01', '2026-02', '2026-03'].map((month, i) => ({
         month,
         total: [100, 900, 400][i] ?? 0,
@@ -90,7 +90,10 @@ function renderPage() {
 }
 
 describe('ExpensesPage sort + filter (client: the month is loaded whole)', () => {
-  beforeEach(() => (vi.useFakeTimers({ shouldAdvanceTime: true }), mockApi.reset('read')));
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    mockApi.reset('read');
+  });
   afterEach(() => vi.useRealTimers());
 
   it('sorts by amount and filters by state, category and note', async () => {

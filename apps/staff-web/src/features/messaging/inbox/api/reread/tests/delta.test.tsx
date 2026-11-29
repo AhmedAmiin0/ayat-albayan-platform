@@ -28,7 +28,7 @@ const paths = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([p]) => String(p));
+    .map(([p]) => p);
 const deltaReads = () => paths().filter((p) => p.startsWith(`${PATH}?after=`)).length;
 const fullReads = () => paths().filter((p) => p === PATH).length;
 

@@ -34,7 +34,7 @@ const lessonCalls = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([p]) => String(p))
+    .map(([p]) => p)
     .filter((p) => p.startsWith('/teachers/me/lessons'));
 
 describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {

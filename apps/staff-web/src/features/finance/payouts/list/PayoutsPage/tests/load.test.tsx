@@ -24,7 +24,7 @@ const SUMMARY = {
 function renderPage(failing: string) {
   let fail = true;
   mockApi.onRead(async ({ path }) => {
-    if (String(path).startsWith(failing) && fail) throw new Error('down');
+    if (path.startsWith(failing) && fail) throw new Error('down');
     return path === '/teacher-earnings/summary' ? SUMMARY : [PAYOUT];
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

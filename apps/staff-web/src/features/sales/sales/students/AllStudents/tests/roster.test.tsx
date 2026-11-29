@@ -49,7 +49,7 @@ describe("AllStudents: every student's schedule and attendance (owner 2026-10-30
     const reads = mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .filter(([path]) => !String(path).endsWith('/channel/seat'));
+      .filter(([path]) => !path.endsWith('/channel/seat'));
     expect(reads).toHaveLength(1);
   });
 

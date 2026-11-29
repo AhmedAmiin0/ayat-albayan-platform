@@ -90,7 +90,7 @@ describe('FileComposer answering a message («رد»)', () => {
     const call = mockApi
       .writes()
       .map((r): [string, string, unknown] => [r.method, r.path, r.body])
-      .find(([, path]) => String(path).endsWith('/file'));
+      .find(([, path]) => path.endsWith('/file'));
     expect(call?.[2]).toMatchObject({ path: SIGNED.path, replyToMessageId: ID });
   });
 });

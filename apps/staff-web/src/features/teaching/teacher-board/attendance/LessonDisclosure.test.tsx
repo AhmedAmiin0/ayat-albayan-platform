@@ -38,7 +38,7 @@ const byReportCalls = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .map(([p]) => String(p))
+    .map(([p]) => p)
     .filter((p) => p.includes('by-report'));
 
 afterEach(() => {

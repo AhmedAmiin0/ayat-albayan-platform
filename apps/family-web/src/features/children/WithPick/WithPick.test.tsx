@@ -25,7 +25,7 @@ const page = (student: PortalStudent) => <h1>{`page ${student.id}`}</h1>;
 /** GET /portal/me answers `me`; the cards' own reads never do (only the picker is tested). */
 const meIs = (me: ReturnType<typeof home>) =>
   mockApi.onRead(({ path }) =>
-    String(path).endsWith('/portal/me') ? Promise.resolve(me) : new Promise(() => undefined),
+    path.endsWith('/portal/me') ? Promise.resolve(me) : new Promise(() => undefined),
   );
 
 beforeEach(() => {

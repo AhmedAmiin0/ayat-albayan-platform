@@ -59,7 +59,7 @@ const lessonsPath = () =>
     mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .find(([p]) => String(p).includes('/lessons?'))?.[0],
+      .find(([p]) => p.includes('/lessons?'))?.[0],
   );
 
 describe('MyMonth «جدولي» month (owner 2026-11-14)', () => {

@@ -114,7 +114,7 @@ describe('FeedbackPage (admin)', () => {
     const calls = mockApi
       .reads()
       .map((r): [string] => [r.path])
-      .map(([p]) => String(p));
+      .map(([p]) => p);
     expect(calls).toContain(
       '/feedback?page=2&pageSize=20&sort=rating&dir=desc&teacher=t-abrar&kind=trial&rating=5',
     );

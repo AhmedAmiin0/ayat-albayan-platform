@@ -77,7 +77,7 @@ describe('report history → the lesson’s recording', () => {
       mockApi
         .reads()
         .map((r): [string] => [r.path])
-        .map(([p]) => String(p))
+        .map(([p]) => p)
         .filter((p) => p.includes('/recordings')),
     ).toEqual([]);
   });

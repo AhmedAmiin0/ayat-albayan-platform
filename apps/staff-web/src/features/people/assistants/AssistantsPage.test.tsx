@@ -87,7 +87,7 @@ describe('AssistantDetailPage', () => {
         mockApi
           .reads()
           .map((r): [string] => [r.path])
-          .some(([p]) => String(p).startsWith('/assistant-pay/statements?assistantId=a1&month=')),
+          .some(([p]) => p.startsWith('/assistant-pay/statements?assistantId=a1&month=')),
       ).toBe(true),
     );
   });

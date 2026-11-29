@@ -51,7 +51,7 @@ describe('visible-to-student toggle', () => {
         mockApi
           .reads()
           .map((r): [string] => [r.path])
-          .filter(([p]) => String(p).includes('/recordings')).length,
+          .filter(([p]) => p.includes('/recordings')).length,
       ).toBeGreaterThan(1),
     );
   });

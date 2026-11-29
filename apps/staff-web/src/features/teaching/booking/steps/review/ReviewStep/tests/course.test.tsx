@@ -62,7 +62,7 @@ const checks = () =>
   mockApi
     .writes()
     .map((r): [string, string, unknown] => [r.method, r.path, r.body])
-    .filter(([, path]) => String(path).endsWith('/check'));
+    .filter(([, path]) => path.endsWith('/check'));
 
 afterEach(() => mockApi.reset('write'));
 

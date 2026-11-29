@@ -96,7 +96,7 @@ describe("the assistant's «تغيير الموعد» in the /sales drawer (owne
       mockApi
         .reads()
         .map((r): [string] => [r.path])
-        .map((c) => String(c[0]))
+        .map((c) => c[0])
         .find((u) => u.includes('/slots')) ?? '';
     expect(url).toMatch(
       /^\/sales\/booking\/slots\?teacherId=tc1&.*studentIds=s1.*&lessonId=a1000000-0000-4000-8000-000000000007/,

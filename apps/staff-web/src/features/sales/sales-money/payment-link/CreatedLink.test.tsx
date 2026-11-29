@@ -51,7 +51,7 @@ describe('«رابط دفع»: the link made', () => {
       mockApi
         .writes()
         .map((r): [string, string, unknown] => [r.method, r.path, r.body])
-        .filter(([, path]) => String(path).startsWith('/threads')),
+        .filter(([, path]) => path.startsWith('/threads')),
     ).toHaveLength(0);
   });
 

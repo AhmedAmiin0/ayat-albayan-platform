@@ -24,7 +24,7 @@ const chatReads = () =>
   mockApi
     .reads()
     .map((r): [string] => [r.path])
-    .filter(([p]) => String(p).startsWith('/threads/')).length;
+    .filter(([p]) => p.startsWith('/threads/')).length;
 
 /** An open chat, a shown list and the badge, each observed (so an invalidation re-reads it). */
 async function shown() {
