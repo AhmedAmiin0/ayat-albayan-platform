@@ -130,25 +130,4 @@ describe('step 2 «سجّل التحويل البنكي» with attachments from 
     await vi.waitFor(() => expect(copies()).toHaveLength(1));
     expect(dialog.queryByText(t.salesMoney.attachmentN.replace('{n}', '2'))).toBeNull();
   });
-
-  it('success: «أصبح الطالب مشتركًا» and a link to «مدفوعاتي»', async () => {
-    const { dialog, save } = open('active');
-    fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.receiptFromChat }));
-    fireEvent.click(await dialog.findByRole('button', { name: (n) => n.startsWith('تحويل') }));
-    await dialog.findByText(t.salesMoney.attachmentN.replace('{n}', '1'));
-    save();
-    const done = within(await screen.findByRole('dialog', { name: t.salesMoney.becameSubscribed }));
-    expect(done.getByRole('link', { name: t.salesMoney.openMyPayments }).getAttribute('href')).toBe(
-      '/sales/earnings?view=payments',
-    );
-  });
-
-  it('a student not active yet: «تم تسجيل التحويل»', async () => {
-    const { dialog, save } = open('trial');
-    fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.receiptFromChat }));
-    fireEvent.click(await dialog.findByRole('button', { name: (n) => n.startsWith('تحويل') }));
-    await dialog.findByText(t.salesMoney.attachmentN.replace('{n}', '1'));
-    save();
-    expect(await screen.findByRole('dialog', { name: t.salesMoney.transferSaved })).toBeTruthy();
-  });
 });

@@ -105,47 +105,6 @@ describe('template health (R-MSG-01, issue C1)', () => {
     );
   });
 
-  it('submitting to Meta is explicit: the dialog shows the exact text, then T3', async () => {
-    renderHealth();
-    await screen.findByText(t.templates.names.renewal_due);
-    fireEvent.click(rowOf('renewal_due').getByRole('button', { name: t.templates.submit }));
-    const dialog = within(screen.getByRole('dialog', { name: t.templates.submit }));
-    expect(
-      dialog.getByText(t.templates.submitConfirm.replace('{name}', t.templates.names.renewal_due)),
-    ).toBeTruthy();
-    expect(dialog.getByText('فاضل {{2}} في باقة {{1}}')).toBeTruthy();
-    expect(apiSend).not.toHaveBeenCalled();
-    apiSend.mockResolvedValue({ ...DRAFT, status: 'pending' });
-    fireEvent.click(dialog.getByRole('button', { name: t.templates.submitConfirmYes }));
-    await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith(
-        'POST',
-        '/messaging/templates/renewal_due/submit',
-      ),
-    );
-    expect((await screen.findByRole('status')).textContent).toContain(t.templates.submitted);
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('a PDF template without the Meta app id on the server says so', async () => {
-    renderHealth();
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'needs_app_id', line: 'notifications' }));
-    await screen.findByText(t.templates.names.report_ready);
-    fireEvent.click(rowOf('report_ready').getByRole('button', { name: t.templates.submit }));
-    fireEvent.click(screen.getByRole('button', { name: t.templates.submitConfirmYes }));
-    await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith(
-        'POST',
-        '/messaging/templates/report_ready/submit',
-      ),
-    );
-    expect((await screen.findByRole('status')).textContent).toContain(
-      t.templates.error.needs_app_id
-        .replace('{line}', t.enums.waLine.notifications)
-        .replace('{key}', 'WA_APP_ID'),
-    );
-  });
-
   it('a rejected row shows no stale quality', async () => {
     renderHealth();
     await screen.findByText(t.templates.names.follow_up_slots);

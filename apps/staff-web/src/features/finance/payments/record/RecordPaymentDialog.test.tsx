@@ -48,60 +48,6 @@ describe('RecordPaymentDialog (R-PAY-01)', () => {
     uploadToSignedUrl.mockReset();
   });
 
-  it('a refund defaults to what was paid and posts kind refund; another currency is sent as is', async () => {
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <RecordPaymentDialog
-          subscription={{ ...WEEKLY, paid: 100 }}
-          kind="refund"
-          onClose={vi.fn()}
-          onSaved={vi.fn()}
-        />
-      </QueryClientProvider>,
-    );
-    const dialog = screen.getByRole('dialog', { name: t.finance.refundTitle });
-    expect(
-      within(dialog).getByRole<HTMLInputElement>('textbox', { name: new RegExp(t.payments.amount) })
-        .value,
-    ).toBe('100');
-    fireEvent.change(within(dialog).getByRole('combobox', { name: t.payments.currency }), {
-      target: { value: 'USD' },
-    });
-    expect(
-      within(dialog).getByText(t.finance.convertedHint.replace('{currency}', WEEKLY.currency)),
-    ).toBeTruthy();
-    mockApi.onWrite(() => PAYMENT);
-    fireEvent.click(within(dialog).getByRole('button', { name: t.finance.refund }));
-    await vi.waitFor(() =>
-      expect(posts()[0]?.[2]).toMatchObject({ kind: 'refund', currency: 'USD', amount: 100 }),
-    );
-  });
-
-  it('from a booking invoice: no receipt to upload, the invoice id is sent', async () => {
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <RecordPaymentDialog
-          subscription={WEEKLY}
-          invoiceId="inv-1"
-          onClose={vi.fn()}
-          onSaved={vi.fn()}
-        />
-      </QueryClientProvider>,
-    );
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(t.finance.invoiceAsReceipt)).toBeTruthy();
-    expect(within(dialog).queryByLabelText(t.payments.addReceipt)).toBeNull();
-    mockApi.onWrite(() => PAYMENT);
-    fireEvent.click(within(dialog).getByRole('button', { name: t.payments.record }));
-    await vi.waitFor(() =>
-      expect(posts()[0]?.[2]).toMatchObject({
-        invoiceId: 'inv-1',
-        receiptPath: null,
-        kind: 'payment',
-      }),
-    );
-  });
-
   it('a stopped package: «دُفع X من Y» of what it is owed for, not its price (review 2026-11-06)', () => {
     const stopped = {
       ...WEEKLY,

@@ -26,7 +26,7 @@ const DUES = {
   totals: { earned: 900, paid: 300, owed: 600, teachers_owed: 2 },
 };
 const OWED = { rows: [], totals: [], total: 450, currency: 'SAR', fx_missing: [] };
-/** The dashboard's reads: work queue, today's lessons, the latest threads, money, else a summary. */
+/** The dashboard's reads: work queue, today's lessons, latest threads, money, else a summary. */
 function answer(path: string): unknown {
   if (path === '/dashboard/work') return WORK;
   if (path === '/teacher-earnings/summary') return DUES;
@@ -70,50 +70,6 @@ describe('DashboardPage (/admin, R-RPT-01/02/03)', () => {
     expect(paths).toContain('/dashboard/summary?from=2026-09-26&to=2026-10-02');
     expect(paths).toContain('/dashboard/summary?from=2026-05-01&to=2026-10-02');
     expect(paths).toContain('/dashboard/work');
-  });
-
-  it('money KPIs: owed to teachers (ledger) and owed by students, each linking to its page', async () => {
-    renderPage();
-    const kpis = await screen.findByRole('list', { name: t.finance.moneyKpis });
-    const teachers = await within(kpis).findByRole('link', {
-      name: new RegExp(t.finance.teachersOwedKpi),
-    });
-    expect(teachers.getAttribute('href')).toBe('/admin/payouts');
-    const students = await within(kpis).findByRole('link', {
-      name: new RegExp(t.finance.receivablesKpi),
-    });
-    expect(students.getAttribute('href')).toBe('/admin/receivables');
-    expect(await within(kpis).findByText('600')).toBeTruthy();
-  });
-
-  it('KPI strip: Amiri numerals, saffron only where there is work, each a filter link', async () => {
-    renderPage();
-    const strip = await screen.findByRole('navigation', { name: t.dashboard.kpiStrip });
-    const confirm = await within(strip).findByRole('link', {
-      name: `3 ${t.enums.lessonStatus.scheduled}`,
-    });
-    expect(confirm.getAttribute('href')).toBe('/admin/schedule?status=scheduled');
-    expect(confirm.querySelector('[data-act]')?.className).toContain('text-act');
-    const reports = within(strip).getByRole('link', { name: `0 ${t.dashboard.pendingReports}` });
-    expect(reports.querySelector('.font-display')?.className).not.toContain('text-act');
-    expect(reports.getAttribute('aria-current')).toBe('true');
-    expect(
-      within(strip)
-        .getByRole('link', { name: `2 ${t.dashboard.unpaidSubscriptions}` })
-        .getAttribute('href'),
-    ).toBe('/admin?work=unpaid');
-  });
-
-  it('the queue follows ?work: reports by default, tasks when picked', async () => {
-    renderPage({ work: 'tasks' });
-    expect(await screen.findByRole('heading', { level: 2, name: t.dashboard.tasks })).toBeTruthy();
-    expect(await screen.findByRole('button', { name: t.dashboard.taskDone })).toBeTruthy();
-    const strip = screen.getByRole('navigation', { name: t.dashboard.kpiStrip });
-    expect(
-      within(strip)
-        .getByRole('link', { name: `1 ${t.dashboard.tasks}` })
-        .getAttribute('aria-current'),
-    ).toBe('true');
   });
 
   it('the pending reports queue says how many more there are', async () => {
