@@ -2,13 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INBOX_REFRESH_MS, inboxPollMs, threadFileQuery, threadsQuery } from './api';
 import { threadQuery } from './thread-query';
 import { inboxLive } from './live';
-import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
-  ...(await orig<object>()),
-  call: (request: unknown) => mockApi.call(request),
-}));
+const apiFetch = vi.hoisted(() => vi.fn());
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
 
 /** The interval as TanStack calls it (a function of the query, unused here). */
 function interval(value: unknown): unknown {
@@ -18,7 +14,7 @@ function interval(value: unknown): unknown {
 describe('threadQuery polls only while the window has focus (W13)', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    mockApi.reset('read');
+    apiFetch.mockReset();
   });
 
   it('an unfocused document: no poll, so a background chat marks nothing read', () => {
@@ -41,11 +37,7 @@ describe('threadQuery polls only while the window has focus (W13)', () => {
   it('realtime connected: list and badge at the 10 s safety net, the full re-read stays 60 s; dropped: their own again', () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
     inboxLive.setLive(true);
-    const polls = () => [
-      interval(threadsQuery({ page: 1 }).refetchInterval),
-      inboxPollMs(),
-      interval(threadQuery('+966501234567').refetchInterval),
-    ];
+    const polls = () => [interval(threadsQuery({ page: 1 }).refetchInterval), inboxPollMs(), interval(threadQuery('+966501234567').refetchInterval)];
     expect(polls()).toEqual([10_000, 10_000, 60_000]);
     inboxLive.setLive(false);
     expect(polls()).toEqual([15_000, INBOX_REFRESH_MS, 60_000]);
@@ -54,19 +46,12 @@ describe('threadQuery polls only while the window has focus (W13)', () => {
 
 describe('threadFileQuery', () => {
   it('asks the thread file route with the phone url-encoded, and never retries', async () => {
-    mockApi.onRead(() => ({
-      url: 'https://x/signed',
-      expires_at: '2026-10-19T10:00:00Z',
-      mime: 'image/png',
-    }));
+    apiFetch.mockResolvedValue({ url: 'https://x/signed', expires_at: '2026-10-19T10:00:00Z', mime: 'image/png' });
     const q = threadFileQuery('+966501234567', 'm-1');
     expect(q.retry).toBe(false);
     expect(q.queryKey[0]).not.toBe('threads'); // a thread invalidation must not sign it again
     const fn = q.queryFn as unknown as () => Promise<unknown>;
     await expect(fn()).resolves.toMatchObject({ url: 'https://x/signed' });
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: '/threads/%2B966501234567/messages/m-1/file',
-    });
+    expect(apiFetch).toHaveBeenCalledWith('/threads/%2B966501234567/messages/m-1/file');
   });
 });
