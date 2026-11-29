@@ -2,7 +2,7 @@ import { SETTING_FIELD_OF, type SettingKey } from '@ab/settings';
 import {
   invalidListSchema,
   saveOutcomeSchema,
-} from '@/features/platform/settings/values/hooks/save-result.schemas';
+} from '@/features/platform/settings/values/hooks/save-answer.schemas';
 import { fieldIds, isDirty } from './settings-dirty';
 import { FORM_KEYS, type SettingsForm } from './settings-form';
 

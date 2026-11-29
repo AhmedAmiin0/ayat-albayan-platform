@@ -1,7 +1,7 @@
 import type { ConfigEntryConflict } from '@ab/settings';
 import { ApiError } from '@ab/web-kit';
 import { serverMessage } from './save-result';
-import { conflictSchema, errorCodeSchema } from './save-result.schemas';
+import { conflictSchema, errorCodeSchema } from './save-answer.schemas';
 
 // How a refused PATCH reads (docs/26 §2f): 409 conflict or owned_by_module, 428, else failed save.
 
