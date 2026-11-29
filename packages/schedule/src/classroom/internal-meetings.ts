@@ -55,10 +55,14 @@ export function meetingState(
   now: Date,
   win: JoinWindowConfig = DEFAULT_JOIN_WINDOW,
 ): MeetingState {
-  if (row.revoked || row.cancelled_at) return 'ended';
-  if (row.ends_at !== null && Date.parse(row.ends_at) <= now.getTime()) return 'ended';
+  if (isStopped(row) || hasEnded(row, now)) return 'ended';
   return meetingWindow(row, now, win)?.state === 'closed' ? 'ended' : 'open';
 }
+
+const isStopped = (row: MeetingTimes): boolean => row.revoked || Boolean(row.cancelled_at);
+
+const hasEnded = (row: MeetingTimes, now: Date): boolean =>
+  row.ends_at !== null && Date.parse(row.ends_at) <= now.getTime();
 
 /** Joinable now: open and, when scheduled, inside the window. */
 export function canJoinMeeting(
