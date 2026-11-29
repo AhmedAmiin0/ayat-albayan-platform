@@ -19,7 +19,7 @@ afterEach(() => {
 describe('teacher ↔ calendar mapping', () => {
   it('preselects the suggestion and «تأكيد» sends its calendar id', async () => {
     const onNote = vi.fn();
-    renderGoogle({ apiFetch, onNote });
+    renderGoogle({ tab: 'teachers', apiFetch, onNote });
     const row = await rowOf('Teacher A');
     expect(within(row).getByText(s.suggested.replace('{name}', 'Calendar Teacher A'))).toBeTruthy();
     expect((within(row).getByRole<HTMLSelectElement>('combobox')).value).toBe('fake-cal-a@group.calendar.example');
@@ -36,7 +36,7 @@ describe('teacher ↔ calendar mapping', () => {
   });
 
   it('no suggestion: confirm stays disabled until a pick; «بدون تقويم» sends null', async () => {
-    renderGoogle({ apiFetch });
+    renderGoogle({ tab: 'teachers', apiFetch });
     const row = await rowOf('Teacher B');
     const confirm = within(row).getByRole<HTMLButtonElement>('button', { name: t.googleSync.common.confirm });
     expect(confirm.disabled).toBe(true);
@@ -49,14 +49,14 @@ describe('teacher ↔ calendar mapping', () => {
   });
 
   it('lists only the discovered calendars as choices', async () => {
-    renderGoogle({ apiFetch });
+    renderGoogle({ tab: 'teachers', apiFetch });
     const select = within(await rowOf('Teacher B')).getByRole('combobox');
     const names = within(select).getAllByRole('option').map((o) => o.textContent);
     expect(names).toEqual([s.pick, s.none, 'Calendar Teacher A', 'Calendar Teacher B']);
   });
 
   it('no active teacher: the empty line', async () => {
-    renderGoogle({ apiFetch, routes: [['/admin/google/teachers', []]] });
+    renderGoogle({ tab: 'teachers', apiFetch, routes: [['/admin/google/teachers', []]] });
     expect(await screen.findByText(s.empty)).toBeTruthy();
   });
 });

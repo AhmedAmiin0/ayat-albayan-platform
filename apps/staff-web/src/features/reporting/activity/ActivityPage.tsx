@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
-import { Cartouche, EmptyState, PageHead, Pager, t } from '@ab/web-kit';
-import { withFilter, withoutFilters, withSort, type ListUrlState } from '@/lib/list/list-url';
+import { Cartouche, EmptyState, PageHead, Pager, QueryState, t } from '@ab/web-kit';
+import type { ListUrlState } from '@/lib/list/list-url';
+import { activityControls } from './activity-controls';
 import { activityQuery } from './activity.api';
 import { activityColumns } from './activityColumns';
 
@@ -18,16 +19,20 @@ export function ActivityPage({ search, onSearch }: ActivityPageProps) {
   const data = activity.data;
   // Nothing logged at all: the empty state; no match under a filter keeps the filter row.
   const none = data?.total === 0 && Object.keys(search.filters).length === 0;
+  const controls = activityControls(search, onSearch);
   return (
     <>
       <PageHead>
         <Cartouche>{t.activity.title}</Cartouche>
-        {data && <span className="text-sm text-ink-3 tabular-nums">{t.activity.count.replace('{n}', String(data.total))}</span>}
+        {data && (
+          <span className="text-sm text-ink-3 tabular-nums">
+            {t.activity.count.replace('{n}', String(data.total))}
+          </span>
+        )}
       </PageHead>
-      {activity.isError && <p role="alert">{t.common.error}</p>}
-      {activity.isPending && <p className="text-sm text-ink-3">{t.common.loading}</p>}
-      {data && (
-        <>
+      <QueryState query={activity} errorText={t.common.error}>
+        {(page) => (
+          <>
           {none ? (
             <TableBox center><EmptyState title={t.activity.empty} /></TableBox>
           ) : (
@@ -35,17 +40,23 @@ export function ActivityPage({ search, onSearch }: ActivityPageProps) {
               fill
               stacked
               columns={activityColumns}
-              data={data.items}
+              data={page.items}
               getRowId={(r) => r.id}
               emptyText={t.common.notFound}
-              sort={{ key: search.sort.sort, dir: search.sort.dir, onChange: (next) => onSearch(withSort(search, next)) }}
-              filters={{ values: search.filters, onChange: (key, value) => onSearch(withFilter(search, { key, value })), onClear: (keys) => onSearch(withoutFilters(search, keys)) }}
-              toolbar={{ total: data.total }}
+              sort={controls.sort}
+              filters={controls.filters}
+              toolbar={{ total: page.total }}
             />
           )}
-          <Pager page={search.page} total={data.total} pageSize={data.pageSize} onPage={(page) => onSearch({ ...search, page })} />
-        </>
-      )}
+          <Pager
+            page={search.page}
+            total={page.total}
+            pageSize={page.pageSize}
+            onPage={(n) => onSearch({ ...search, page: n })}
+          />
+          </>
+        )}
+      </QueryState>
     </>
   );
 }

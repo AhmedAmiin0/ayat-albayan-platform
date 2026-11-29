@@ -1,0 +1,1 @@
+export { GooglePanel } from './GooglePanel';

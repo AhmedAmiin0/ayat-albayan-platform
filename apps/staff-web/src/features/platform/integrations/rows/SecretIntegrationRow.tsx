@@ -4,7 +4,7 @@ import {
   type IntegrationConfigItem,
 } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { use, useState } from 'react';
 import { SettingRow } from '@/components/settings/fields/SettingRow';
 import { Button, Dialog, FormAlert, Input, t } from '@ab/web-kit';
 import { stripeFeatureQuery } from '@/features/sales/payment-links';
@@ -13,6 +13,7 @@ import { sendGateQuery } from '@/features/messaging/messaging/api';
 import { clearIntegrationSecret, integrationsQuery, putIntegrationSecret } from '@/features/platform/integrations/integrations-api';
 import { integrationText } from '@/features/platform/integrations/integrations-form';
 import { SecretStatusChip } from './SecretStatusChip';
+import { IntegrationDraftsContext } from '@/features/platform/integrations/drafts';
 
 const s = t.integrations;
 
@@ -25,7 +26,9 @@ export function SecretIntegrationRow({
   onNote: (message: string) => void;
 }) {
   const queryClient = useQueryClient();
-  const [value, setValue] = useState('');
+  const held = use(IntegrationDraftsContext);
+  const value = held.values[item.key] ?? '';
+  const setValue = (next: string) => held.put(item.key, next === '' ? null : next);
   const [confirming, setConfirming] = useState(false);
   const words = integrationText(item.key);
   const done = (data: unknown, message: string) => {

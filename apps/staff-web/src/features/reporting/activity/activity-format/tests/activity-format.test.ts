@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { t, locale } from '@ab/web-kit';
-import { actionLabel, entityLink, formatAt, resultLabel, resultStyle, roleLabel } from '@/features/reporting/activity/activity-format/activity-format';
+import {
+  actionLabel,
+  durationText,
+  entityLink,
+  formatAt,
+  resultLabel,
+  resultStyle,
+  roleLabel,
+} from '@/features/reporting/activity/activity-format/activity-format';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
 const C24 = { cycle: '24', locale } as const;
@@ -42,5 +50,17 @@ describe('formatAt / entityLink', () => {
     expect(entityLink('teachers', 't1')).toEqual({ to: '/admin/teachers/$teacherId', params: { teacherId: 't1' } });
     expect(entityLink('expenses', 'e1')).toBeNull();
     expect(entityLink('students', null)).toBeNull();
+  });
+});
+
+describe('durationText (developer data only where it helps: failures, UX-R2-97)', () => {
+  it('a failed request shows its duration', () => {
+    expect(durationText({ status: 500, duration_ms: 1200 })).toBe(t.activity.ms.replace('{n}', '1200'));
+    expect(durationText({ status: 400, duration_ms: 3 })).toBe(t.activity.ms.replace('{n}', '3'));
+  });
+
+  it('a successful one shows none', () => {
+    expect(durationText({ status: 200, duration_ms: 42 })).toBeNull();
+    expect(durationText({ status: 399, duration_ms: 42 })).toBeNull();
   });
 });

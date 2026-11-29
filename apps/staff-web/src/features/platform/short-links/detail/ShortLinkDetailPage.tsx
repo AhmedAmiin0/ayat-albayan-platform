@@ -6,25 +6,31 @@ import { EditLinkDialog } from '@/features/platform/short-links/edit/EditLinkDia
 import { ExtendDialog } from '@/features/platform/short-links/edit/ExtendDialog';
 import { RevokeDialog } from '@/features/platform/short-links/edit/RevokeDialog';
 import { failureText, useLinkActions } from '@/features/platform/short-links/edit/use-link-actions';
-import { LINK_ROUTES, type LinkSection } from '@/features/platform/short-links/shared/link-routes';
+import {
+  LINK_ROUTES,
+  type LinkDetailTab,
+  type LinkSection,
+} from '@/features/platform/short-links/shared/link-routes';
 import { DetailHead } from './DetailHead';
 import { MetaLine } from './MetaLine';
 import { QrCard } from './QrCard';
 import { StatCards } from './StatCards';
 import { TargetCard } from './TargetCard';
-import { UsersTable } from './UsersTable';
-import { VisitorsTable } from './VisitorsTable';
+import { LinkLists } from './LinkLists';
 
 const D = t.shortLinks.detail;
 
 export interface ShortLinkDetailPageProps {
   section: LinkSection;
   code: string;
+  tab: LinkDetailTab;
+  onTab: (tab: LinkDetailTab) => void;
 }
 
-function LinkView({ link }: { link: ShortLinkDetail }) {
+type LinkViewProps = { link: ShortLinkDetail } & Pick<ShortLinkDetailPageProps, 'tab' | 'onTab'>;
+
+function LinkView({ link, tab, onTab }: LinkViewProps) {
   const actions = useLinkActions(link.code);
-  const live = link.status !== 'revoked';
   const close = () => actions.setDialog(null);
   return (
     <>
@@ -41,14 +47,11 @@ function LinkView({ link }: { link: ShortLinkDetail }) {
       <div className="grid gap-4 lg:grid-cols-[minmax(240px,1fr)_2fr]">
         <QrCard link={link} />
         <div className="grid content-start gap-4">
-          <StatCards link={link} />
+          <StatCards link={link} onRecipients={() => onTab('recipients')} />
           <TargetCard link={link} />
         </div>
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <UsersTable link={link} onResend={live ? actions.resend : null} pending={actions.pending} />
-        <VisitorsTable link={link} />
-      </div>
+      <LinkLists link={link} tab={tab} onTab={onTab} />
       {actions.dialog === 'extend' && (
         <ExtendDialog link={link} onClose={close} onSaved={actions.saved} />
       )}
@@ -69,7 +72,7 @@ function LinkView({ link }: { link: ShortLinkDetail }) {
 }
 
 /** One link (board LinkXWebDetail): its QR, numbers, users with their sends, and visitors. */
-export function ShortLinkDetailPage({ section, code }: ShortLinkDetailPageProps) {
+export function ShortLinkDetailPage({ section, code, tab, onTab }: ShortLinkDetailPageProps) {
   const link = useLinkDetail(code);
   return (
     <>
@@ -82,7 +85,7 @@ export function ShortLinkDetailPage({ section, code }: ShortLinkDetailPageProps)
       </Link>
       {link.isError && <FormAlert>{failureText(link.error)}</FormAlert>}
       {link.isPending && <ListSkeleton />}
-      {link.data && <LinkView link={link.data} />}
+      {link.data && <LinkView link={link.data} tab={tab} onTab={onTab} />}
     </>
   );
 }

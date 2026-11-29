@@ -25,7 +25,7 @@ test.describe('Google sync alongside the old script (docs/24)', () => {
 
     // The stub consents at once; the settings page forwards ?google=connected to the Google page.
     await admin.goto('/admin/settings/google');
-    await expect(admin.getByRole('heading', { name: g.title })).toBeVisible();
+    await expect(admin.getByRole('heading', { level: 1, name: ar.settingsPages.google })).toBeVisible();
     await expect(admin.getByRole('textbox', { name: g.connection.redirect })).toHaveValue('http://localhost:3100/integrations/google/callback');
     await admin.getByRole('button', { name: g.connection.connect }).click();
     // The return chain really ran: the page's note (oauthReturnNote) is up, and the query is cleared.
@@ -99,8 +99,8 @@ test.describe('Google sync alongside the old script (docs/24)', () => {
     const summary = after.files.find((f) => f.name === 'سجل الطلاب المشتركين');
     await expect.poll(async () => ((await stubState()).sheets[summary?.id ?? ''] ?? []).map((r) => r[0]), WAIT).toContain('طالب Google');
 
-    // The log shows it.
-    await admin.reload();
+    // The log tab shows it.
+    await admin.goto('/admin/settings/google?tab=log');
     await expect(admin.getByRole('list', { name: g.log.title })).toContainText(g.log.kind.report_pdf);
   });
 });

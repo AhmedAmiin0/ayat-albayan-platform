@@ -21,7 +21,7 @@ function renderPage() {
     ['/admin/google/students', googleStudents()],
     ['/admin/google/items', googleItems()],
   ]);
-  renderWithClient(<GooglePage />);
+  renderWithClient(<GooglePage tab="connection" onTab={vi.fn()} />);
 }
 
 afterEach(() => {
@@ -30,20 +30,14 @@ afterEach(() => {
 });
 
 describe('«مزامنة Google» page', () => {
-  it('its own title, then every Google card as before', async () => {
+  it('its own title once, then the connection cards as h2s under it', async () => {
     renderPage();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t.settingsPages.google);
-    expect(screen.getByRole('heading', { name: g.title })).toBeTruthy();
-    for (const title of [
-      g.connection.title,
-      g.switches.title,
-      g.drive.title,
-      g.teachers.title,
-      g.students.title,
-      g.log.title,
-    ]) {
-      expect(await screen.findByRole('heading', { name: title })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: g.title })).toBeNull();
+    for (const title of [g.connection.title, g.switches.title, g.drive.title]) {
+      expect(await screen.findByRole('heading', { level: 2, name: title })).toBeTruthy();
     }
+    expect(screen.getByRole('tablist', { name: g.tabs.label })).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
   });
 

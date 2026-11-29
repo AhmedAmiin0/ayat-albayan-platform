@@ -242,8 +242,8 @@ One open PR of this plan at a time. Kit first, then the shell, then one area per
 |---|---|
 | 1 fix/portal-r2-1 | merged (#1330); its root index exports and the SwitchTrack and ChildBody swaps wait for #1325 |
 | 2 fix/portal-r2-2 | merged (#1345); its root index exports, the dashboard Bar swap and the «رسم / جدول» strings follow #1325 in a later PR of this plan |
-| 3 fix/portal-r2-3 | in review: tall: variant, TableBox flows below it, rail observer removed, composer scroll phone-only, teacher, link and surah lists flow in their dialog, bare bell panel in the menu sheet, thread side panel as a sheet below a 48rem thread |
-| 4 fix/portal-r2-4 | open |
+| 3 fix/portal-r2-3 | merged (#1361): tall: variant, TableBox flows below it, rail observer removed, composer scroll phone-only, teacher, link and surah lists flow in their dialog, bare bell panel in the menu sheet, thread side panel as a sheet below a 48rem thread |
+| 4 fix/portal-r2-4 | PR open: UX-R2-1, 9, 10, 11, 12, 13, 16, 92 (activity, translations, integrations), 93 (hub tokens and memo, values filter as SegmentedControl, value groups as kit vertical Tabs, StatCards), 95, 97, the §5 values table width and the kit TabPanel root export; left for PR 11: 14 (needs an `owners` field on the short-link list) and HubLink (needs a kit in-app anchor) |
 | 5 fix/portal-r2-5 | open |
 | 6 fix/portal-r2-6 | open |
 | 7 fix/portal-r2-7 | open |
