@@ -5,6 +5,7 @@ import {
   AlertsEnv,
   SubscriptionAlertsService,
 } from '@/modules/finance/subscriptions/alerts/alerts.service';
+import { RenewalStart } from '@/modules/finance/subscriptions/renewal-start';
 import { UnpaidFlags } from '@/modules/finance/subscriptions/alerts/unpaid-flags.service';
 import { SubscriptionCancelRepo } from '@/modules/finance/subscriptions/cancel/subscription-cancel.repo';
 import { SubscriptionCancel } from '@/modules/finance/subscriptions/cancel/subscription-cancel.service';
@@ -49,6 +50,7 @@ import { SubscriptionsSettings } from './subscriptions.settings';
     MoneyFollowUps,
     MoneyWrites,
     PackagesService,
+    RenewalStart,
     StudentActivation,
     StudentDeactivation,
     StudentExpiryJob,

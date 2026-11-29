@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useHolds, t, Button, ErrorLine } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { CustomAmountPill } from '@/payments';
-import { CustomPriceField, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
+import { CustomPriceField, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
 import { PricingInputs } from '@/subscribe/PricingInputs';
 import { INITIAL_FORM, pricingOf, startDays } from '@/subscribe/subscribe-form';
 import { localDate } from '@/today';
@@ -93,6 +93,9 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
       },
     );
   };
+  // The identical open package (409): its transfer, as after a save.
+  const openTransfer = (subscriptionId: string) =>
+    router.push(inTree(base, { pathname: '/inbox/sales-transfer', params: { phone, subscriptionId } }));
   const busy = online ? pay.create.isPending : save.isPending;
   const failed = online ? pay.create.error : save.error;
 
@@ -124,7 +127,12 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         error={tried && !starts.ok ? starts.error : undefined}
         lessonsTotal={lessonsTotal}
       />
-      {failed ? <ErrorLine message={online ? linkErrorText(failed, salesErrorText(failed)) : salesErrorText(failed)} /> : null}
+      {failed && online ? (
+        <ErrorLine message={linkErrorText(failed, salesErrorText(failed))} />
+      ) : null}
+      {failed && !online ? (
+        <OpenPackageError error={failed} text={salesErrorText(failed)} onOpen={openTransfer} />
+      ) : null}
       <Button
         label={online ? (busy ? pl.creating : pl.create) : busy ? t.salesMoney.saving : t.salesMoney.saveSubscription}
         busy={busy || (!online && save.isSuccess)}
