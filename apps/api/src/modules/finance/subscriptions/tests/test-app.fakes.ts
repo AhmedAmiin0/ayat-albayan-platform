@@ -11,7 +11,7 @@ export function mocks() {
     },
     cancels: { lessonCounts: vi.fn(), laterCommission: vi.fn(), cancel: vi.fn() },
     leads: { afterPackage: vi.fn() },
-    activation: { afterPayment: vi.fn() },
+    activation: { afterPayment: vi.fn(), afterPackage: vi.fn() },
     commissionBell: { notify: vi.fn() },
     received: { adminIds: vi.fn(), ownerIds: vi.fn() },
     courseDue: { unbooked: vi.fn(), overdue: vi.fn() },

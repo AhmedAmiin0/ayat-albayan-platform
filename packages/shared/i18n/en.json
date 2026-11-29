@@ -9011,6 +9011,7 @@
       "renewal": "Renewal"
     },
     "referencePrice": "Calculator price: {amount} {currency}",
+    "convertedNote": "This link is paid in Saudi riyals because cards cannot be charged in the client's currency.",
     "agreedAmount": "Agreed amount ({currency})",
     "customAmount": "Custom amount",
     "minAmount": "Lowest allowed amount: {amount} {currency}",

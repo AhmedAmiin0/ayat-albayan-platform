@@ -6,8 +6,8 @@ import { stripeKeyIsLive } from '@/config/env/env.stripe';
 /** The API version this integration is written and tested against (stripe-node 23.x). */
 const STRIPE_API_VERSION = '2026-09-30.endive';
 
-/** The part of the SDK we call: Checkout Sessions, Refunds (read) and webhook verification. */
-export type StripeApi = Pick<Stripe, 'checkout' | 'refunds' | 'webhooks'>;
+/** The SDK parts we call: Checkout Sessions, Refunds (read), webhooks, the account country spec. */
+export type StripeApi = Pick<Stripe, 'accounts' | 'checkout' | 'countrySpecs' | 'refunds' | 'webhooks'>;
 type StripeFactory = (key: string) => StripeApi;
 export const STRIPE_FACTORY = Symbol('STRIPE_FACTORY');
 

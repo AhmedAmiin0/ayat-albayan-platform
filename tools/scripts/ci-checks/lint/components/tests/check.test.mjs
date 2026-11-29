@@ -80,3 +80,23 @@ test('check 8: two tests beside the component instead of tests/', () => {
   });
   assert.deepEqual(checksOf(moved), []);
 });
+
+test("check 6: React's use() counts as the hook's hook call", () => {
+  const reads = `import { use } from 'react';
+import type { RoleDialogProps } from './RoleDialog.types';
+
+export function useRoleDialog(props: RoleDialogProps) {
+  const top = use(Insets)?.top ?? 0;
+  return { open: true, rows: [], save: (x: unknown) => x, pick: (r: unknown) => r, top };
+}
+`;
+  assert.deepEqual(checksOf(withFiles({ [`${DIR}/use-role-dialog.ts`]: reads })), []);
+});
+
+test('check 5: a use() read in the component body moves into its hook', () => {
+  const file = COMPLIANT[`${DIR}/RoleDialog.tsx`].replace(
+    '  const { open',
+    '  const top = use(Insets);\n  const { open',
+  );
+  assert.ok(checksOf(withFiles({ [`${DIR}/RoleDialog.tsx`]: file })).includes(5));
+});

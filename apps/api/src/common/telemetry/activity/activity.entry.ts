@@ -1,4 +1,5 @@
 import type { AuthUser } from '@/common/auth/verify-token';
+import { errorMeta } from './activity.error';
 import { entityOf, fieldNames, responseId } from './activity.route';
 import type { ActivityInsert } from './activity.writer';
 
@@ -22,6 +23,8 @@ export interface EntryInput {
   durationMs: number;
   /** The handler's response (only its `id` is read, for creates). */
   response?: unknown;
+  /** What the handler threw; read only for a 4xx/5xx (its code, never its message). */
+  error?: unknown;
 }
 
 const UA_MAX = 200;
@@ -40,6 +43,9 @@ function role(user: AuthUser | undefined): string {
 }
 
 const clientIp = (ip: string | undefined): string | null => (ip && IP.test(ip) ? ip : null);
+
+const refusal = ({ status, error }: EntryInput) =>
+  status >= 400 && error !== undefined ? errorMeta(error) : {};
 
 /**
  * One activity_log row, or null when not worth a row: a throttled (429) call without a login, so a
@@ -65,6 +71,6 @@ export function toEntry(input: EntryInput): ActivityInsert | null {
     duration_ms: Math.max(0, Math.round(input.durationMs)),
     ip: clientIp(req.ip),
     user_agent: userAgent(req),
-    meta: fields.length > 0 ? { fields } : {},
+    meta: { ...(fields.length > 0 ? { fields } : {}), ...refusal(input) },
   };
 }
