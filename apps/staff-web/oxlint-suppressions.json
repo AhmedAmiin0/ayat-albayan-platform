@@ -99,11 +99,6 @@
       "count": 1
     }
   },
-  "src/features/finance/expenses/ExpenseFields.tsx": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/features/finance/expenses/ExpenseYearTable.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -280,17 +275,6 @@
   },
   "src/features/finance/teacher-earnings/payments/PayDialog.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/finance/teacher-earnings/payments/PaymentsHistory.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -997,16 +981,6 @@
       "count": 2
     }
   },
-  "src/features/people/assistants/terms/TermsFields.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
-  "src/features/people/guardians/GuardianEditForm.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/features/people/guardians/GuardianPhones.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1191,11 +1165,6 @@
   "src/features/people/users/UsersSearch.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/features/people/users/create/CreateUserDialog.tsx": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/features/people/users/edit/UserEditor.tsx": {
@@ -1591,11 +1560,6 @@
   "src/features/reporting/reports/history/use-recorded-lessons.ts": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/features/sales/leads/JobApplicantsList.tsx": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/features/sales/leads/LeadsInbox.tsx": {
