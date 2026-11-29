@@ -1,25 +1,30 @@
 import { RECEIPT_MAX_BYTES, RECEIPT_MIMES } from '@ab/money';
-import { useEffect, useId, useMemo } from 'react';
+import { useId } from 'react';
 import { Button, buttonVariants, t, cn } from '@ab/web-kit';
+import { useReceiptPreview } from './use-receipt-preview';
 
-interface Props { file: File | null; onChange: (file: File | null) => void; error?: string | null }
+interface Props {
+  file: File | null;
+  onChange: (file: File | null) => void;
+  error?: string | null;
+}
+
+const labelClass = () =>
+  cn(
+    buttonVariants({ variant: 'secondary', size: 'sm' }),
+    'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
+    'has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-(--lapis)',
+  );
 
 /** The native input stays for keyboard and screen readers with its English chrome hidden. */
 export function ReceiptField({ file, onChange, error }: Props) {
   const id = useId();
-  const preview = useMemo(() => (file?.type.startsWith('image/') ? URL.createObjectURL(file) : null), [file]);
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview);
-    },
-    [preview],
-  );
-
+  const preview = useReceiptPreview(file);
   return (
     <div className="grid content-start gap-1.5">
       <span className="text-sm font-semibold text-ink">{t.payments.receipt}</span>
       <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={id} className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-(--lapis)')}>
+        <label htmlFor={id} className={labelClass()}>
           {t.payments.addReceipt}
           <input
             id={id}
@@ -33,7 +38,11 @@ export function ReceiptField({ file, onChange, error }: Props) {
         {file && (
           <>
             {preview ? (
-              <img src={preview} alt={t.payments.receipt} className="h-24 w-auto rounded-sm border border-rule object-contain" />
+              <img
+                src={preview}
+                alt={t.payments.receipt}
+                className="h-24 w-auto rounded-sm border border-rule object-contain"
+              />
             ) : (
               <span className="text-sm text-ink-2" dir="ltr">
                 {file.name}
@@ -55,7 +64,10 @@ export function ReceiptField({ file, onChange, error }: Props) {
 }
 
 /** Checked against settings.upload_max_mb before the upload (the API and bucket check again). */
-export function receiptProblem(file: File | null, maxBytes = RECEIPT_MAX_BYTES): 'receipt_type' | 'receipt_too_large' | null {
+export function receiptProblem(
+  file: File | null,
+  maxBytes = RECEIPT_MAX_BYTES,
+): 'receipt_type' | 'receipt_too_large' | null {
   if (!file) return null;
   if (!(RECEIPT_MIMES as readonly string[]).includes(file.type)) return 'receipt_type';
   return file.size > maxBytes ? 'receipt_too_large' : null;

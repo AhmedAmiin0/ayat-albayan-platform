@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { Button, Cartouche, Icon, PageHead, Pager, Toast, usePermissions, t } from '@ab/web-kit';
 import { StaffPresencePanel } from '@/features/platform/presence';
@@ -21,8 +21,8 @@ export function UsersPage() {
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const { data, isError } = useQuery(userListQuery(view));
-  const columns = useMemo(() => usersColumns(setOpened), []);
-  const search = useCallback((q: string) => setView((v) => ({ ...v, q, page: 1 })), []);
+  const columns = usersColumns(setOpened);
+  const search = (q: string) => setView((v) => ({ ...v, q, page: 1 }));
   const done = (message: string) => {
     setOpened(null);
     setNotice(message);
@@ -32,7 +32,11 @@ export function UsersPage() {
     <>
       <PageHead>
         <Cartouche>{t.users.title}</Cartouche>
-        {data && <span className="text-sm text-ink-3 tabular-nums">{t.users.count.replace('{n}', String(data.total))}</span>}
+        {data && (
+          <span className="text-sm text-ink-3 tabular-nums">
+            {t.users.count.replace('{n}', String(data.total))}
+          </span>
+        )}
         {canWrite && (
           <div className="ms-auto flex gap-2.5 max-sm:w-full max-sm:[&>*]:flex-1">
             <Button onClick={() => setCreating(true)}>

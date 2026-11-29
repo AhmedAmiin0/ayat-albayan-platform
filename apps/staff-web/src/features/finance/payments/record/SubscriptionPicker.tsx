@@ -1,10 +1,10 @@
-import { countsForMoney, dueOf, owedFor } from '@ab/money';
+import { countsForMoney, owedFor } from '@ab/money';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
 import { Field, Select, t } from '@ab/web-kit';
 import { studentSubscriptionsQuery, type SubscriptionView } from '@/features/finance/subscriptions';
 import { moneyText, packageName } from '@/features/finance/subscriptions';
 import { StudentPicker, type PickedStudent } from '@/features/finance/subscriptions';
+import { useFirstOwingPick } from './use-first-owing-pick';
 
 interface Props {
   student: PickedStudent | null;
@@ -13,7 +13,6 @@ interface Props {
   onPick: (s: SubscriptionView | null) => void;
 }
 
-const owed = (s: SubscriptionView) => dueOf(s, s.paid);
 const optionText = (s: SubscriptionView) =>
   `${packageName(s)} · ${t.enums.subscriptionStatus[s.status]} · ${t.payments.paidOf
     .replace('{paid}', moneyText(s.paid, s.currency))
@@ -30,10 +29,7 @@ export function SubscriptionPicker({ student, onStudent, picked, onPick }: Props
     enabled: student !== null,
   });
   const open = (list.data?.items ?? []).filter((s) => s.status !== 'expired' && countsForMoney(s));
-  useEffect(() => {
-    if (picked || open.length === 0) return;
-    onPick(open.find((s) => owed(s) > 0) ?? open[0] ?? null);
-  }, [open, picked, onPick]);
+  useFirstOwingPick({ open, picked, onPick });
 
   if (!student) return <StudentPicker onPick={onStudent} />;
   return (

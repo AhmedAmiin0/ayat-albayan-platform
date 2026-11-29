@@ -1,7 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Cartouche, FormAlert, PageHead, ListSkeleton, t, cn } from '@ab/web-kit';
-import { catalogQuery, INITIAL_SELECTION, quoteQuery, type Selection } from '@/features/finance/pricing/api';
+import {
+  catalogQuery,
+  INITIAL_SELECTION,
+  quoteQuery,
+  type Selection,
+} from '@/features/finance/pricing/api';
 import { CalcSteps } from '@/features/finance/pricing/calculator/CalcSteps';
 import { quoteSummary } from '@/features/finance/pricing/format';
 import { FxNote } from '@/features/finance/pricing/calculator/FxNote';
@@ -19,10 +24,7 @@ export function PricingPage() {
   const quote = useQuery(quoteQuery(asked));
   // Until the debounce settles and the new quote arrives, the card shows the previous choice.
   const stale = sel !== asked || quote.isPlaceholderData;
-  const onChange = useCallback(
-    (patch: Partial<Selection>) => setSel((s) => ({ ...s, ...patch })),
-    [],
-  );
+  const onChange = (patch: Partial<Selection>) => setSel((s) => ({ ...s, ...patch }));
 
   return (
     <>

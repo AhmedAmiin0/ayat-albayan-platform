@@ -1,7 +1,7 @@
 import type { ExpenseYearView } from '@ab/money';
 import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
-import { useMemo } from 'react';
+
 import { DataTable, type DataTableFeatures } from '@/components/data-table/DataTable';
 import { FormAlert, t } from '@ab/web-kit';
 import { monthLabel } from '@/features/finance/payouts';
@@ -47,15 +47,11 @@ export function ExpenseYearTable({ year }: { year: string }) {
   const q = useQuery(expenseYearQuery(year));
   const categories = useQuery(categoriesQuery);
   const v = q.data;
-  const columns = useMemo(
-    () =>
-      yearColumns({
-        categories: v?.categories ?? [],
-        label: (c) => categoryLabel(categories.data, c),
-        currency: v?.currency ?? '',
-      }),
-    [v, categories.data],
-  );
+  const columns = yearColumns({
+    categories: v?.categories ?? [],
+    label: (c) => categoryLabel(categories.data, c),
+    currency: v?.currency ?? '',
+  });
   if (q.isError) return <FormAlert>{t.common.error}</FormAlert>;
   if (!v) return <p className="py-6 text-center text-ink-3">{t.common.loading}</p>;
   return (

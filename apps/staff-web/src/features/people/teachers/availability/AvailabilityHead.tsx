@@ -1,5 +1,5 @@
 import { dateText, nextDstTransition } from '@ab/time';
-import { useId, useMemo } from 'react';
+import { useId } from 'react';
 import { Icon, Label, Ltr, TimeZoneSelect, tzCity, t, locale } from '@ab/web-kit';
 
 interface Props {
@@ -34,7 +34,7 @@ function dstTemplate(tz: string): string | null {
 /** The grid is saved in the teacher's zone (rule 6). */
 export function AvailabilityHead({ tz, onTz }: Props) {
   const id = useId();
-  const dst = useMemo(() => dstTemplate(tz), [tz]);
+  const dst = dstTemplate(tz);
   return (
     <>
       <div className="mb-3.5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3.5">

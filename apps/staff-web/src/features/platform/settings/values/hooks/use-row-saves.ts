@@ -1,6 +1,6 @@
 import type { SettingKey } from '@ab/settings';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
   cachedEntry,
   configEntriesQuery,
@@ -53,49 +53,37 @@ export const refreshValues = (client: QueryClient) =>
 export function useRowSaves(): RowSaves {
   const queryClient = useQueryClient();
   const [statuses, setStatuses] = useState<Partial<Record<SettingKey, RowStatus>>>({});
-  const set = useCallback(
-    (key: SettingKey, s: RowStatus) => setStatuses((all) => ({ ...all, [key]: s })),
-    [],
-  );
-  const run = useCallback(
-    async (key: SettingKey, input: SaveInput): Promise<SaveEnd> => {
-      set(key, { state: 'saving' });
-      try {
-        const expectedVersion = input.version ?? (await versionOf(queryClient, key));
-        const body = {
-          value: input.value,
-          expectedVersion,
-          ...(input.confirmText === undefined ? {} : { confirmText: input.confirmText }),
-        };
-        const res = await patchConfigEntry(key, body);
-        storeEntry(queryClient, res.entry);
-        await refreshValues(queryClient);
-        set(key, IDLE);
-        return 'saved';
-      } catch (error) {
-        const out = saveFailure(error, {
-          mine: input.value,
-          typed: input.confirmText !== undefined,
-        });
-        set(key, out.status);
-        if (out.end === 'conflict') void refreshValues(queryClient);
-        return out.end;
-      }
-    },
-    [queryClient, set],
-  );
-  const clearWhen = useCallback(
-    (key: SettingKey, states: readonly RowStatus['state'][]) =>
-      setStatuses((all) => {
-        const s = all[key]?.state;
-        return s && states.includes(s) ? { ...all, [key]: IDLE } : all;
-      }),
-    [],
-  );
-  const clearFailed = useCallback((key: SettingKey) => clearWhen(key, ['failed']), [clearWhen]);
-  const clear = useCallback(
-    (key: SettingKey) => clearWhen(key, ['failed', 'conflict']),
-    [clearWhen],
-  );
+  const set = (key: SettingKey, s: RowStatus) => setStatuses((all) => ({ ...all, [key]: s }));
+  const run = async (key: SettingKey, input: SaveInput): Promise<SaveEnd> => {
+    set(key, { state: 'saving' });
+    try {
+      const expectedVersion = input.version ?? (await versionOf(queryClient, key));
+      const body = {
+        value: input.value,
+        expectedVersion,
+        ...(input.confirmText === undefined ? {} : { confirmText: input.confirmText }),
+      };
+      const res = await patchConfigEntry(key, body);
+      storeEntry(queryClient, res.entry);
+      await refreshValues(queryClient);
+      set(key, IDLE);
+      return 'saved';
+    } catch (error) {
+      const out = saveFailure(error, {
+        mine: input.value,
+        typed: input.confirmText !== undefined,
+      });
+      set(key, out.status);
+      if (out.end === 'conflict') void refreshValues(queryClient);
+      return out.end;
+    }
+  };
+  const clearWhen = (key: SettingKey, states: readonly RowStatus['state'][]) =>
+    setStatuses((all) => {
+      const s = all[key]?.state;
+      return s && states.includes(s) ? { ...all, [key]: IDLE } : all;
+    });
+  const clearFailed = (key: SettingKey) => clearWhen(key, ['failed']);
+  const clear = (key: SettingKey) => clearWhen(key, ['failed', 'conflict']);
   return { status: (key) => statuses[key] ?? IDLE, run, clearFailed, clear };
 }

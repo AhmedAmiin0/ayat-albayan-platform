@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { usePermissions } from '@ab/web-kit';
 
 export interface PickColumn {
@@ -19,19 +19,13 @@ export interface StudentPick {
 export function useStudentPick(): StudentPick {
   const enabled = usePermissions().can('assistantpay.write');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
-  const toggle = useCallback(
-    (id: string) =>
-      setPicked((prev) => {
-        const next = new Set(prev);
-        if (!next.delete(id)) next.add(id);
-        return next;
-      }),
-    [],
-  );
-  const clear = useCallback(() => setPicked(new Set()), []);
-  const column = useMemo(
-    () => (enabled ? { isPicked: (id: string) => picked.has(id), toggle } : undefined),
-    [enabled, picked, toggle],
-  );
+  const toggle = (id: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const clear = () => setPicked(new Set());
+  const column = enabled ? { isPicked: (id: string) => picked.has(id), toggle } : undefined;
   return { enabled, ids: [...picked], column, clear };
 }

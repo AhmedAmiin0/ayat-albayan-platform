@@ -1,6 +1,6 @@
 import { riyadhToday } from '@ab/time';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
 import {
@@ -51,10 +51,8 @@ export function PaymentsPage({ search, onSearch }: Props) {
     mutationFn: () => downloadCsv({ kind: 'payments', params: { ...filterParams(filters), ...csvRange(filters) } }),
   });
   const canWrite = usePermissions().can('payments.write');
-  const columns = useMemo(
-    () => paymentColumns({ onAction: (payment, action) => setOpen({ payment, action }), canWrite }),
-    [setOpen, canWrite],
-  );
+  const onAction = (payment: PaymentView, action: PaymentAction) => setOpen({ payment, action });
+  const columns = paymentColumns({ onAction, canWrite });
   const reset = (patch: Partial<PaymentsUrlSearch>) => onSearch({ ...patch, page: undefined });
   const items = list.data?.items ?? [];
   const extra = usePaymentFilters({

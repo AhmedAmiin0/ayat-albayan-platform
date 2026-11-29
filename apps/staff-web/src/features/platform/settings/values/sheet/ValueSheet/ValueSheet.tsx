@@ -1,21 +1,13 @@
-import { isEditableValueKey, VALUE_CONFIRM, type SettingKey } from '@ab/settings';
-import { useEffect, useState } from 'react';
 import { DiscardDialog } from '@/components/settings/dialogs/DiscardDialog';
-import { settingText } from '@/components/settings/search/setting-text';
-import { Button, Dialog, t, useClock } from '@ab/web-kit';
+import { Button, Dialog, t } from '@ab/web-kit';
 import { defaultForm, isModified } from '@/features/platform/settings/registry-form/row-form';
 import { lastChangeText } from '@/features/platform/settings/values/cells/InfoCells';
-import { useRowIds } from '@/features/platform/settings/values/editors/editor-props';
 import { ValueEditor } from '@/features/platform/settings/values/editors/ValueEditor';
 import { ConflictNotice } from '@/features/platform/settings/values/conflicts/ConflictNotice';
 import { ImpactNote } from '@/features/platform/settings/values/sheet/ImpactNote';
-import { useSheetDescription } from '@/features/platform/settings/values/description/use-sheet-description';
-import {
-  boundsText,
-  defaultText,
-  valueText,
-} from '@/features/platform/settings/values/lib/value-format';
-import { useValues } from '@/features/platform/settings/values/values-context';
+import { defaultText, valueText } from '@/features/platform/settings/values/lib/value-format';
+import type { ValueSheetProps } from './ValueSheet.types';
+import { useValueSheet } from './use-value-sheet';
 
 const v = t.settingsValues;
 
@@ -27,46 +19,16 @@ const DISCARD_WORDS = {
 };
 
 /** Phone editor (docs/26b §2); closing with an unsaved edit asks first; read-only has no editor. */
-export function ValueSheet({
-  settingKey,
-  onClose,
-}: {
-  settingKey: SettingKey;
-  onClose: () => void;
-}) {
-  const api = useValues();
-  const clock = useClock();
-  const ids = useRowIds();
-  const [asking, setAsking] = useState(false);
-  const words = settingText(settingKey);
-  const status = api.status(settingKey).state;
-  const editable = api.canWrite && isEditableValueKey(settingKey) && status !== 'moved';
-  const dirty = api.drafts.dirty(settingKey);
-  const bounds = boundsText(settingKey);
-  const confirm = VALUE_CONFIRM[settingKey];
-  const description = useSheetDescription(settingKey, Boolean(confirm));
-  // Closes only when a save of this key lands, never after a refused, cancelled or failed save.
-  const savedAt = api.savedAt(settingKey);
-  const [openedAt] = useState(savedAt);
-  useEffect(() => {
-    if (savedAt !== openedAt) onClose();
-  }, [savedAt, openedAt, onClose]);
-  const close = () => (editable && dirty ? setAsking(true) : onClose());
+export function ValueSheet(props: ValueSheetProps) {
+  const { settingKey } = props;
+  const sheet = useValueSheet(props);
+  const { api, clock, ids, words, status, editable, bounds, confirm, description } = sheet;
   const actions = editable ? (
     <>
-      <Button variant="ghost" onClick={close}>
+      <Button variant="ghost" onClick={sheet.close}>
         {t.common.cancel}
       </Button>
-      <Button
-        disabled={status === 'saving'}
-        onClick={() => {
-          if (!dirty) {
-            onClose();
-            return;
-          }
-          api.save(settingKey);
-        }}
-      >
+      <Button disabled={status === 'saving'} onClick={sheet.save}>
         {status === 'saving' ? v.saving : v.sheet.save}
       </Button>
     </>
@@ -76,7 +38,7 @@ export function ValueSheet({
       layout="sheet"
       title={words.label}
       description={description}
-      onClose={close}
+      onClose={sheet.close}
       actions={actions}
     >
       <span id={ids.label} className="sr-only">
@@ -123,15 +85,8 @@ export function ValueSheet({
           </bdi>
         </details>
       </div>
-      {asking && (
-        <DiscardDialog
-          words={DISCARD_WORDS}
-          onKeep={() => setAsking(false)}
-          onDiscard={() => {
-            api.drafts.discard(settingKey);
-            onClose();
-          }}
-        />
+      {sheet.asking && (
+        <DiscardDialog words={DISCARD_WORDS} onKeep={sheet.keep} onDiscard={sheet.discard} />
       )}
     </Dialog>
   );

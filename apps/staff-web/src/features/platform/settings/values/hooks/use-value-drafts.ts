@@ -1,5 +1,5 @@
 import type { AcademySettings, SettingKey } from '@ab/settings';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { isDirty } from '@/features/platform/settings/registry-form/settings-dirty';
 import type { SettingsForm } from '@/features/platform/settings/registry-form/settings-form';
 import { rowForm } from '@/features/platform/settings/registry-form/row-form';
@@ -46,7 +46,7 @@ export function pruneDrafts(all: Drafts, settings: AcademySettings): Drafts {
 /** Drafts are never overwritten by server data; a draft equal to the stored value is dropped. */
 export function useValueDrafts(settings: AcademySettings): ValueDrafts {
   const [drafts, setDrafts] = useState<Drafts>({});
-  const saved = useCallback((key: SettingKey) => rowForm(key, settings[key]), [settings]);
+  const saved = (key: SettingKey) => rowForm(key, settings[key]);
   // New settings (a refetch): drop the drafts they now hold, during render (no extra effect pass).
   const [seen, setSeen] = useState(settings);
   if (seen !== settings) {
@@ -58,16 +58,13 @@ export function useValueDrafts(settings: AcademySettings): ValueDrafts {
     const draft = drafts[key];
     return draft !== undefined && isDirty(key, draft, saved(key));
   };
-  const put = useCallback(
-    (key: SettingKey, next: SettingsForm) =>
-      setDrafts((all) => placeDraft(all, key, { next, settings })),
-    [settings],
-  );
+  const put = (key: SettingKey, next: SettingsForm) =>
+    setDrafts((all) => placeDraft(all, key, { next, settings }));
   const edit = (key: SettingKey, patch: SettingsForm) =>
     setDrafts((all) =>
       placeDraft(all, key, { next: { ...(all[key] ?? saved(key)), ...patch }, settings }),
     );
-  const discard = useCallback((key: SettingKey) => setDrafts((all) => without(all, key)), []);
+  const discard = (key: SettingKey) => setDrafts((all) => without(all, key));
   const dirtyKeys = () => (Object.keys(drafts) as SettingKey[]).filter(dirty);
   return { form, dirty, edit, put, discard, dirtyKeys };
 }

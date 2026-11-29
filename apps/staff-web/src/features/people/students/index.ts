@@ -54,3 +54,4 @@ export {
 export { PeopleEditActions } from './people-edit';
 export { StudentsPage } from './list/StudentsPage';
 export { StudentProfilePage } from './profile/StudentProfilePage';
+export { useSearchDelay } from './list/use-search-delay';

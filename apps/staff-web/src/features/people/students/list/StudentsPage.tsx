@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
 import { Button, Cartouche, EmptyState, Icon, PageHead, Pager, Toast, t } from '@ab/web-kit';
@@ -43,9 +43,9 @@ export function StudentsPage({
   const narrowed = Boolean(search) || Object.values(colFilters ?? {}).some(Boolean);
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const dismiss = useCallback(() => setNotice(null), []);
+  const dismiss = () => setNotice(null);
   const pick = useStudentPick();
-  const columns = useMemo(() => studentColumns(onOpen, pick.column), [onOpen, pick.column]);
+  const columns = studentColumns(onOpen, pick.column);
   const view = { search, page: 1, filters, sort, columns: colFilters };
   const none = data?.total === 0 && isUnfiltered(view);
   const controls = studentTableControls(view, onChange);

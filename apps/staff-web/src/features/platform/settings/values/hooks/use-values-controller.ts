@@ -4,7 +4,7 @@ import {
   type AcademySettings,
   type SettingKey,
 } from '@ab/settings';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { settingText } from '@/components/settings/search/setting-text';
 import { t } from '@ab/web-kit';
 import { rowForm, rowUpdate } from '@/features/platform/settings/registry-form/row-form';
@@ -35,7 +35,7 @@ export function useValuesController(input: ControllerInput) {
   const [note, setNote] = useState<SavedNote | null>(null);
   const [history, setHistory] = useState<History>({});
   const [said, setSaid] = useState('');
-  const dismissNote = useCallback(() => setNote(null), []);
+  const dismissNote = () => setNote(null);
   const commit = async (key: SettingKey, save: SaveInput) => {
     const prev = settings[key];
     const name = settingText(key).label;

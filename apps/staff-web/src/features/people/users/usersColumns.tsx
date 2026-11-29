@@ -1,6 +1,5 @@
 import type { UserView } from '@ab/shared';
 import { createColumnHelper } from '@tanstack/react-table';
-import { memo } from 'react';
 import { Avatar, Ltr, StatusChip, t, useClock } from '@ab/web-kit';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
 import { formatDateTime } from '@/features/sales/leads';
@@ -27,14 +26,8 @@ const stacked = {
   last: 'max-sm:order-7',
 };
 
-/** Photo (staff) or initials, then the name as a button to the panel. Memoised per row. */
-const NameCell = memo(function NameCell({
-  user,
-  onOpen,
-}: {
-  user: UserView;
-  onOpen: (userId: string) => void;
-}) {
+/** Photo (staff) or initials, then the name as a button to the panel. */
+function NameCell({ user, onOpen }: { user: UserView; onOpen: (userId: string) => void }) {
   return (
     <span className="flex items-center gap-2.5">
       <Avatar
@@ -57,7 +50,7 @@ const NameCell = memo(function NameCell({
       <TestChip when={user.is_test === true} />
     </span>
   );
-});
+}
 
 /** The name is a button (keyboard path to the panel); a click on the row opens it too. */
 export function usersColumns(onOpen: (userId: string) => void) {

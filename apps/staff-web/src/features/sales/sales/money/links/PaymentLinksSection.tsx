@@ -1,8 +1,14 @@
 import type { PaymentLinkView } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ConfirmDialog } from '@/features/finance/payments';
-import { cancelPaymentLink, PAYMENT_LINKS_KEY, paymentLinkErrorText, paymentLinksQuery, useStripeFeature } from '@/features/sales/payment-links';
+import {
+  cancelPaymentLink,
+  PAYMENT_LINKS_KEY,
+  paymentLinkErrorText,
+  paymentLinksQuery,
+  useStripeFeature,
+} from '@/features/sales/payment-links';
 import { t } from '@ab/web-kit';
 import { PortalList } from '@/features/sales/sales/students/PortalList';
 import { linkColumns } from './link-columns';
@@ -19,7 +25,7 @@ function PaymentLinksList() {
   const queryClient = useQueryClient();
   const [cancelling, setCancelling] = useState<PaymentLinkView | null>(null);
   const [now] = useState(() => new Date());
-  const columns = useMemo(() => linkColumns({ now, onCancel: setCancelling }), [now]);
+  const columns = linkColumns({ now, onCancel: setCancelling });
   const cancel = useMutation({
     mutationFn: cancelPaymentLink,
     onSuccess: async () => {

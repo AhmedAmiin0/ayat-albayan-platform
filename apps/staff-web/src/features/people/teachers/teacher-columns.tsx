@@ -4,24 +4,32 @@ import { teacherStatusStyle } from '@ab/money';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
 import { Link } from '@tanstack/react-router';
-import { memo } from 'react';
 import { Avatar, Button, buttonVariants, Ltr, StatusChip, t, teacherLabel } from '@ab/web-kit';
 import { StudentCountLink } from './detail/StudentCountLink';
 import type { Teacher, TeacherListRow } from '@ab/shared';
 
 const col = createColumnHelper<DataTableFeatures, TeacherListRow>();
 
-interface Handlers { onEdit: (teacher: Teacher) => void; onOpen: (teacherId: string) => void }
+interface Handlers {
+  onEdit: (teacher: Teacher) => void;
+  onOpen: (teacherId: string) => void;
+}
 
 const text = { kind: 'text' } as const;
 const programOptions = () => PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] }));
 const statusOptions = () =>
   TEACHER_STATUSES.map((st) => ({ value: st, label: t.enums.teacherStatus[st] }));
 
-const NameCell = memo(function NameCell({ teacher, onOpen }: { teacher: TeacherListRow; onOpen: Handlers['onOpen'] }) {
+function NameCell({ teacher, onOpen }: { teacher: TeacherListRow; onOpen: Handlers['onOpen'] }) {
   return (
     <div className="flex items-center gap-2.5">
-      <Avatar name={teacherLabel(teacher)} id={teacher.id} src={teacher.avatar_url} size="sm" decorative />
+      <Avatar
+        name={teacherLabel(teacher)}
+        id={teacher.id}
+        src={teacher.avatar_url}
+        size="sm"
+        decorative
+      />
       <div className="grid min-w-0">
         <button
           type="button"
@@ -37,7 +45,7 @@ const NameCell = memo(function NameCell({ teacher, onOpen }: { teacher: TeacherL
       </div>
     </div>
   );
-});
+}
 
 /** Every data column sorts server-side (R-TCH-01, R-NFR-08); the counts are not sortable. */
 export function teacherColumns({ onEdit, onOpen }: Handlers) {
@@ -45,11 +53,20 @@ export function teacherColumns({ onEdit, onOpen }: Handlers) {
     col.accessor('display_name_ar', {
       header: () => t.teachers.displayNameAr,
       cell: (c) => <NameCell teacher={c.row.original} onOpen={onOpen} />,
-      meta: { className: 'max-sm:order-1 max-sm:flex-[1_1_60%]', sortKey: 'name', filter: text, filterKey: 'name' },
+      meta: {
+        className: 'max-sm:order-1 max-sm:flex-[1_1_60%]',
+        sortKey: 'name',
+        filter: text,
+        filterKey: 'name',
+      },
     }),
     col.accessor('programs', {
       header: () => t.teachers.programs,
-      cell: (c) => c.getValue().map((p) => t.enums.program[p]).join(t.common.listSeparator),
+      cell: (c) =>
+        c
+          .getValue()
+          .map((p) => t.enums.program[p])
+          .join(t.common.listSeparator),
       meta: {
         className: 'max-sm:order-3 max-sm:text-xs max-sm:text-ink-3',
         sortKey: 'programs',
@@ -62,7 +79,12 @@ export function teacherColumns({ onEdit, onOpen }: Handlers) {
         const phone = c.getValue();
         return phone && <Ltr className="text-ink-2">{formatPhone(phone)}</Ltr>;
       },
-      meta: { className: 'max-sm:order-4 max-sm:text-xs', sortKey: 'phone', filter: text, filterKey: 'phone' },
+      meta: {
+        className: 'max-sm:order-4 max-sm:text-xs',
+        sortKey: 'phone',
+        filter: text,
+        filterKey: 'phone',
+      },
     }),
     col.accessor('max_students', {
       header: () => t.teachers.maxStudents,

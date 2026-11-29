@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface PickedFile {
   file: File;
@@ -16,10 +16,10 @@ export function usePickedFile(): readonly [PickedFile | null, (file: File | null
     },
     [],
   );
-  const replace = useCallback((file: File | null) => {
+  const replace = (file: File | null) => {
     if (current.current) URL.revokeObjectURL(current.current.url);
     current.current = file ? { file, url: URL.createObjectURL(file) } : null;
     setPicked(current.current);
-  }, []);
+  };
   return [picked, replace] as const;
 }

@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { usePermissions } from '@ab/web-kit';
 import type { StatementCan } from './StatementActions';
 
@@ -10,5 +9,5 @@ export function useStatementCan(): StatementCan & { read: boolean } {
     can('assistantpay.write'),
     can('assistantpay.approve'),
   ];
-  return useMemo(() => ({ read, write, approve }), [read, write, approve]);
+  return { read, write, approve };
 }

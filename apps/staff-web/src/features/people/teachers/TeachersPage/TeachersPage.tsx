@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import {
   Button,
@@ -71,7 +71,7 @@ function TeachersTable({ data, columns, list, onList, onOpen }: TableProps) {
 export function TeachersPage({ list: state, onList, onOpen }: Props) {
   const list = useQuery(teachersPageQuery(state));
   const [editing, setEditing] = useState<Teacher | 'new' | null>(null);
-  const columns = useMemo(() => teacherColumns({ onEdit: setEditing, onOpen }), [onOpen]);
+  const columns = teacherColumns({ onEdit: setEditing, onOpen });
   const total = list.data?.total;
 
   return (

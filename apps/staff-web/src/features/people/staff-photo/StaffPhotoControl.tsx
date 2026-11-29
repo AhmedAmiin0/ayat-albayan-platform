@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
 import { Button, FormAlert, t, cn } from '@ab/web-kit';
 import { PhotoPick } from '@/features/people/account';
 import { usePermissions } from '@/features/people/auth';
 import type { StaffPhotoKind } from './staff-photo.schemas';
 import { RemoveConfirm } from './RemoveConfirm';
+import { useReturnFocus } from './use-return-focus';
 import { useStaffPhoto } from './use-staff-photo';
 
 const P = t.staffPhoto;
@@ -21,20 +21,6 @@ export interface StaffPhotoControlProps {
 export function StaffPhotoControl(props: StaffPhotoControlProps) {
   const allowed = usePermissions().can(`${props.kind}.write`);
   return allowed ? <PhotoButtons {...props} /> : null;
-}
-
-/** Focus back on the picker once the confirm closes and it is enabled (never on first render). */
-function useReturnFocus(confirming: boolean, busy: boolean) {
-  const picker = useRef<HTMLInputElement>(null);
-  const owed = useRef(false);
-  useEffect(() => {
-    if (confirming) owed.current = true;
-    else if (owed.current && !busy) {
-      owed.current = false;
-      picker.current?.focus();
-    }
-  }, [confirming, busy]);
-  return picker;
 }
 
 function PhotoButtons({ kind, id, name, hasPhoto, className }: StaffPhotoControlProps) {

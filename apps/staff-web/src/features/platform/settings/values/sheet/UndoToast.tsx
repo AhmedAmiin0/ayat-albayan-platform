@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import { NuqtaGlyph, t } from '@ab/web-kit';
+import { useUndoTimer } from './use-undo-timer';
 
 export interface UndoToastProps {
   message: string;
@@ -11,13 +11,7 @@ export interface UndoToastProps {
 
 /** Unlike the shared Toast, the timer pauses while focus is inside so keyboard users can undo. */
 export function UndoToast({ message, onUndo, onDismiss, duration = 10_000 }: UndoToastProps) {
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  useEffect(() => {
-    if (hovered || focused) return;
-    const id = setTimeout(onDismiss, duration);
-    return () => clearTimeout(id);
-  }, [hovered, focused, onDismiss, duration]);
+  const { setHovered, setFocused } = useUndoTimer(onDismiss, duration);
   return (
     // Not a live region: the page announces the save once, by name, in its own polite region.
     <div
@@ -30,7 +24,11 @@ export function UndoToast({ message, onUndo, onDismiss, duration = 10_000 }: Und
     >
       <NuqtaGlyph shape="fill" className="size-[13px] text-inverse-gold" />
       <span>{message}</span>
-      <button type="button" onClick={onUndo} className="ms-auto min-h-11 rounded-sm px-2 font-bold text-on-inverse underline underline-offset-4 sm:min-h-9">
+      <button
+        type="button"
+        onClick={onUndo}
+        className="ms-auto min-h-11 rounded-sm px-2 font-bold text-on-inverse underline underline-offset-4 sm:min-h-9"
+      >
         {t.settingsValues.undo}
       </button>
     </div>

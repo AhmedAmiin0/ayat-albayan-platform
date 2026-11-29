@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { StudentSearch } from './StudentSearch';
+import { StudentSearch } from '@/features/people/students/list/StudentSearch';
 
 describe('StudentSearch', () => {
   beforeEach(() => vi.useFakeTimers());

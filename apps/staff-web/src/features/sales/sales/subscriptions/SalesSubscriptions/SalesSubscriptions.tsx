@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+
 import { DataTable } from '@/components/data-table/DataTable';
 import { Button, Cartouche, FormAlert, PageHead, Tabs, ListSkeleton, t } from '@ab/web-kit';
 import type { SalesSubscriptionKind } from '@ab/shared';
@@ -22,17 +22,16 @@ export interface SalesSubscriptionsProps {
   onHistory?: (id: string | null) => void;
 }
 
+const columnsFor = (onHistory: ((id: string | null) => void) | undefined) =>
+  onHistory
+    ? [...salesSubscriptionColumns, historyColumn((id) => onHistory(id))]
+    : salesSubscriptionColumns;
+
 /** Two lists never mixed, only the selected kind fetched; no price or payment (docs/16). */
 export function SalesSubscriptions({ kind, onKind, history, onHistory }: SalesSubscriptionsProps) {
   const list = useQuery(salesSubscriptionsQuery(kind));
-  const withHistory = kind === 'confirmed' && onHistory !== undefined;
-  const columns = useMemo(
-    () =>
-      withHistory
-        ? [...salesSubscriptionColumns, historyColumn((id) => onHistory(id))]
-        : salesSubscriptionColumns,
-    [withHistory, onHistory],
-  );
+  const openHistory = kind === 'confirmed' ? onHistory : undefined;
+  const columns = columnsFor(openHistory);
   return (
     <>
       <PageHead>
@@ -40,8 +39,8 @@ export function SalesSubscriptions({ kind, onKind, history, onHistory }: SalesSu
       </PageHead>
       <Tabs label={t.sales.subscriptions.kinds} tabs={KINDS()} value={kind} onChange={onKind} />
       <div role="tabpanel" aria-label={t.sales.subscriptions[kind]}>
-        {withHistory && history && (
-          <SubscriptionHistory key={history} id={history} onClose={() => onHistory(null)} />
+        {openHistory && history && (
+          <SubscriptionHistory key={history} id={history} onClose={() => openHistory(null)} />
         )}
         {list.isPending && <ListSkeleton />}
         {list.isError && (
@@ -62,7 +61,11 @@ export function SalesSubscriptions({ kind, onKind, history, onHistory }: SalesSu
             columns={columns}
             data={list.data}
             getRowId={(s) => s.id}
-            emptyText={kind === 'pending' ? t.sales.subscriptions.emptyPending : t.sales.subscriptions.emptyConfirmed}
+            emptyText={
+              kind === 'pending'
+                ? t.sales.subscriptions.emptyPending
+                : t.sales.subscriptions.emptyConfirmed
+            }
           />
         )}
       </div>

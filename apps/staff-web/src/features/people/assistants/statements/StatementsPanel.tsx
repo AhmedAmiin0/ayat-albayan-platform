@@ -1,6 +1,6 @@
 import { PAYOUT_STATUSES } from '@ab/catalog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
 import { Button, EmptyState, FormAlert, ListSkeleton, t } from '@ab/web-kit';
@@ -41,7 +41,7 @@ export function StatementsPanel({ assistants, assistantId = '', can }: Props) {
   const list = useQuery(statementsQuery(query));
   const [dialog, setDialog] = useState<StatementDialog | null>(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ASSISTANTS_KEY });
-  const rows = useMemo(() => list.data ?? [], [list.data]);
+  const rows = list.data ?? [];
 
   const generate = useMutation({
     mutationFn: async () => {
@@ -62,18 +62,14 @@ export function StatementsPanel({ assistants, assistantId = '', can }: Props) {
     onSuccess: (r) => void window.open(r.url, '_blank', 'noopener'),
   });
   const [doApprove, doReceipt] = [approve.mutate, receipt.mutate];
-  const columns = useMemo(
-    () =>
-      statementColumns({
-        can,
-        onAction: (s, action) => {
-          if (action === 'approve') doApprove(s.id);
-          else if (action === 'receipt') doReceipt(s.id);
-          else setDialog({ statement: s, kind: action });
-        },
-      }),
-    [can, doApprove, doReceipt],
-  );
+  const columns = statementColumns({
+    can,
+    onAction: (s, action) => {
+      if (action === 'approve') doApprove(s.id);
+      else if (action === 'receipt') doReceipt(s.id);
+      else setDialog({ statement: s, kind: action });
+    },
+  });
   const error = generate.error ?? approve.error ?? receipt.error;
 
   return (
