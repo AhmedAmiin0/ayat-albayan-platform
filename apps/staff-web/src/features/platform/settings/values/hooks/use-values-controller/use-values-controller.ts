@@ -9,8 +9,8 @@ import { settingText } from '@/components/settings/search/setting-text';
 import { t } from '@ab/web-kit';
 import { rowForm, rowUpdate } from '@/features/platform/settings/registry-form/row-form';
 import type { SettingsForm } from '@/features/platform/settings/registry-form/settings-form';
-import { useRowSaves, type SaveInput } from './use-row-saves';
-import { useTrackedDrafts } from './use-tracked-drafts';
+import { useRowSaves, type SaveInput } from '@/features/platform/settings/values/hooks/use-row-saves';
+import { useTrackedDrafts } from '@/features/platform/settings/values/hooks/use-tracked-drafts';
 import type {
   ControllerInput,
   History,

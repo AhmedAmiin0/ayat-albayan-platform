@@ -4,7 +4,7 @@ import type { SettingKey } from '@ab/settings';
 import { useId, useState } from 'react';
 import { ConfirmSwitchDialog, Button, Dialog, Input, t } from '@ab/web-kit';
 import { settingText } from '@/components/settings/search/setting-text';
-import type { PendingConfirm } from '@/features/platform/settings/values/hooks/use-values-controller.types';
+import type { PendingConfirm } from '@/features/platform/settings/values/hooks/use-values-controller';
 
 const v = t.settingsValues;
 const c = v.confirm;

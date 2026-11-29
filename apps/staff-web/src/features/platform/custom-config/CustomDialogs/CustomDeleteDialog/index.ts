@@ -1,0 +1,1 @@
+export { CustomDeleteDialog } from './CustomDeleteDialog';

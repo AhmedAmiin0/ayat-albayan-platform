@@ -1,41 +1,48 @@
 import { useQuery } from '@tanstack/react-query';
 import { customConfigQuery } from '@/features/platform/custom-config';
 import { googleStatusQuery } from '@/features/platform/google-sync';
-import { t } from '@ab/web-kit';
-import { allRows, groupRows, type RowQuery } from '@/features/platform/settings/values/lib/value-rows';
-import { GROUP_IDS, groupLabel, groupOfKey, isOwnedGroup, OWNER_PAGE, resolveGroup } from '@/features/platform/settings/values/lib/value-groups-view';
+import type { RowQuery } from '@/features/platform/settings/values/lib/value-rows';
+import { resolveGroup } from '@/features/platform/settings/values/lib/value-groups-view';
 import { useValues } from '@/features/platform/settings/values/values-context';
 import { showsAll, type ValuesSearch } from '@/features/platform/settings/values/values-search';
+import {
+  captionOf,
+  customState,
+  filterCounts,
+  firstDirtyGroupOf,
+  groupCounts,
+  ownerNoteOf,
+  rowsOf,
+} from './values-view-parts';
 
 /** One group, or all search/filter results; Google status is read only when shown. */
 export function useValuesView(search: ValuesSearch) {
   const api = useValues();
-  const group = resolveGroup(search.group);
-  const all = showsAll(search);
+  const spot = { group: resolveGroup(search.group), all: showsAll(search) };
+  const { group, all } = spot;
   const custom = useQuery(customConfigQuery);
   const entries = custom.data ?? [];
-  const google = useQuery({ ...googleStatusQuery, enabled: all || group === 'google' }).data?.settings;
-  const query: RowQuery = { q: search.q ?? '', filter: search.filter, settings: api.settings, google };
-  const rows = all ? allRows(entries, query) : groupRows(group, entries);
+  const google = useQuery({ ...googleStatusQuery, enabled: all || group === 'google' }).data
+    ?.settings;
+  const query: RowQuery = {
+    q: search.q ?? '',
+    filter: search.filter,
+    settings: api.settings,
+    google,
+  };
   const dirty = api.canWrite ? api.drafts.dirtyKeys() : [];
-  const first = dirty[0];
   return {
     group,
     all,
     google,
-    rows,
-    customFailed: group === 'custom' && !all && custom.isError,
-    customLoading: group === 'custom' && !all && custom.isPending,
+    rows: rowsOf(spot, entries, query),
+    ...customState(spot, custom),
     retryCustom: () => void custom.refetch(),
-    caption: all ? t.settingsValues.all : groupLabel(group),
-    note: !all && isOwnedGroup(group) ? OWNER_PAGE[group].label : undefined,
-    counts: Object.fromEntries(GROUP_IDS.map((id) => [id, groupRows(id, entries).length])),
-    filterCounts: {
-      modified: allRows(entries, { ...query, q: '', filter: 'modified' }).length,
-      public: allRows(entries, { ...query, q: '', filter: 'public' }).length,
-    },
+    caption: captionOf(spot),
+    note: ownerNoteOf(spot),
+    counts: groupCounts(entries),
+    filterCounts: filterCounts(entries, query),
     dirty,
-    /** The unsaved-count link opens the group of the first unsaved row. */
-    firstDirtyGroup: (first && groupOfKey(first)) ?? group,
+    firstDirtyGroup: firstDirtyGroupOf(dirty, group),
   };
 }

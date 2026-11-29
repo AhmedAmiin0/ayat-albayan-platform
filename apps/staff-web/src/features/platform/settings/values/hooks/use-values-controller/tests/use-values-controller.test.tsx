@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { answerPatch, seedEntries } from '@/test/entries-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
-import { confirmKind, useValuesController } from './use-values-controller';
+import { confirmKind, useValuesController } from '@/features/platform/settings/values/hooks/use-values-controller/use-values-controller';
 
 const apiSend = vi.hoisted(() => vi.fn());
 const apiFetch = vi.hoisted(() => vi.fn());

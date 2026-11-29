@@ -6,6 +6,7 @@ import { searchHub } from './hub-search';
 
 const H = t.settingsHub;
 const byId = (query: string, id: string) => searchHub(query).find((h) => h.id === id);
+const hrefOf = (query: string, id: string) => byId(query, id)?.href;
 
 describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)', () => {
   it('an empty search finds nothing (the table shows instead)', () => {
@@ -36,12 +37,18 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
   it('the search text is encoded in the link', () => {
     const label = settingText('booking_horizon_weeks').label;
     const hit = byId(` ${label} `, 'setting:booking_horizon_weeks');
-    expect(hit?.href).toBe(`/admin/settings/values?${new URLSearchParams({ group: 'schedule', q: label }).toString()}`);
+    expect(hit?.href).toBe(
+      `/admin/settings/values?${new URLSearchParams({ group: 'schedule', q: label }).toString()}`,
+    );
   });
 
   it('an owned key opens its read-only group without the search', () => {
-    expect(byId('messaging_enabled', 'setting:messaging_enabled')?.href).toBe('/admin/settings/values?group=sending');
-    expect(byId('follow_up_hours', 'setting:follow_up_hours')?.href).toBe('/admin/settings/values?group=notifications');
+    expect(byId('messaging_enabled', 'setting:messaging_enabled')?.href).toBe(
+      '/admin/settings/values?group=sending',
+    );
+    expect(byId('follow_up_hours', 'setting:follow_up_hours')?.href).toBe(
+      '/admin/settings/values?group=notifications',
+    );
   });
 
   it('finds a setting by its description (hint)', () => {
@@ -51,22 +58,38 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
   });
 
   it('module pages link to their page or tab', () => {
-    expect(byId(t.numbers.title, 'page:numbers')?.href).toBe('/admin/settings/communications?tab=numbers');
-    expect(byId(t.templates.title, 'page:templates')?.href).toBe('/admin/settings/communications?tab=templates');
+    expect(hrefOf(t.numbers.title, 'page:numbers')).toBe(
+      '/admin/settings/communications?tab=numbers',
+    );
+    expect(hrefOf(t.templates.title, 'page:templates')).toBe(
+      '/admin/settings/communications?tab=templates',
+    );
     const rules = byId(t.notificationRules.title, 'page:catalogue');
     expect(rules?.href).toBe('/admin/settings/communications?tab=catalogue');
     expect(rules?.label).toBe(t.notificationRules.title);
-    expect(byId(t.notificationCatalogue.title, 'page:catalogue')?.href).toBe('/admin/settings/communications?tab=catalogue');
-    expect(byId(t.templates.settings.lines.title, 'page:lines')?.href).toBe('/admin/settings/communications?tab=numbers');
-    expect(byId(t.integrations.keys.FX_API_URL.label, 'page:integrations')?.href).toBe('/admin/settings/integrations');
-    expect(byId(t.settings.theme, 'page:appearance')?.href).toBe('/admin/settings/appearance');
-    expect(byId('Google', 'page:google')?.href).toBe('/admin/settings/google');
+    expect(hrefOf(t.notificationCatalogue.title, 'page:catalogue')).toBe(
+      '/admin/settings/communications?tab=catalogue',
+    );
+    expect(hrefOf(t.templates.settings.lines.title, 'page:lines')).toBe(
+      '/admin/settings/communications?tab=numbers',
+    );
+    expect(hrefOf(t.integrations.keys.FX_API_URL.label, 'page:integrations')).toBe(
+      '/admin/settings/integrations',
+    );
+    expect(hrefOf(t.settings.theme, 'page:appearance')).toBe('/admin/settings/appearance');
+    expect(hrefOf('Google', 'page:google')).toBe('/admin/settings/google');
   });
 
   it('the WhatsApp groups of «التكاملات» are found on «التواصل» (docs/23 phase 6)', () => {
-    expect(byId(t.integrations.keys.WA_WABA_ID.label, 'page:lines')?.href).toBe('/admin/settings/communications?tab=numbers');
-    expect(byId(t.integrations.keys.WA_ALLOWED_RECIPIENTS.label, 'page:safety')?.href).toBe('/admin/settings/communications?tab=safety');
-    expect(byId('KAPSO_API_KEY', 'page:safety')?.label).toBe(t.settingsPages.communicationsTabs.safety);
+    expect(byId(t.integrations.keys.WA_WABA_ID.label, 'page:lines')?.href).toBe(
+      '/admin/settings/communications?tab=numbers',
+    );
+    expect(byId(t.integrations.keys.WA_ALLOWED_RECIPIENTS.label, 'page:safety')?.href).toBe(
+      '/admin/settings/communications?tab=safety',
+    );
+    expect(byId('KAPSO_API_KEY', 'page:safety')?.label).toBe(
+      t.settingsPages.communicationsTabs.safety,
+    );
     expect(byId('KAPSO_API_KEY', 'page:integrations')).toBeUndefined();
   });
 

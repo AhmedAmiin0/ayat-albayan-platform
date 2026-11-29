@@ -4,6 +4,7 @@ import {
   type CustomConfigUpsert,
   type CustomConfigView,
 } from '@ab/settings';
+import { jsonText } from '@ab/client-core';
 import { t } from '@ab/web-kit';
 import { z } from 'zod';
 
@@ -40,9 +41,11 @@ export const draftOf = (e: CustomConfigView): CustomDraft => ({
 const c = t.config.custom;
 const VALUE_MESSAGES: Record<string, string> = { null_value: c.nullValue, too_large: c.tooLarge };
 
+const anyJson = jsonText(z.unknown());
+
 const jsonValue = z.string().transform((text, ctx): unknown => {
   try {
-    return JSON.parse(text);
+    return anyJson.parse(text);
   } catch {
     ctx.addIssue({ code: 'custom', message: 'invalid_json' });
     return z.NEVER;

@@ -719,7 +719,7 @@
       "count": 1
     }
   },
-  "src/features/platform/settings/values/hooks/use-values-controller.ts": {
+  "src/features/platform/settings/values/hooks/use-values-controller/use-values-controller.ts": {
     "max-lines-per-function": {
       "count": 1
     }

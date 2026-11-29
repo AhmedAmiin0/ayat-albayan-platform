@@ -2,8 +2,8 @@ import type { AcademySettings, ConfigEntry, SettingKey, SettingMeta } from '@ab/
 import type { SettingsForm } from '@/features/platform/settings/registry-form/settings-form';
 import type { DescribeTarget } from '@/features/platform/settings/values/description/describe-target';
 import type { ConfirmKind } from '@/features/platform/settings/values/sheet/value-confirm';
-import type { RowStatus } from './use-row-saves';
-import type { ValueDrafts } from './use-value-drafts';
+import type { RowStatus } from '@/features/platform/settings/values/hooks/use-row-saves';
+import type { ValueDrafts } from '@/features/platform/settings/values/hooks/use-value-drafts';
 
 export interface PendingConfirm {
   key: SettingKey;
