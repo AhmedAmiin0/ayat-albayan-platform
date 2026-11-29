@@ -12,7 +12,9 @@ const auth = vi.hoisted(() => ({
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { auth } }));
 vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch }));
-vi.mock('@ab/web-kit/auth/session-activity/session-activity', () => ({ reportSession: vi.fn(async () => undefined) }));
+vi.mock('@ab/web-kit/auth/session-activity/session-activity', () => ({
+  reportSession: vi.fn(async () => undefined),
+}));
 vi.mock('@ab/web-kit/push/web-push', () => ({
   forgetWebPush: vi.fn(async () => void order.push('forget')),
 }));
@@ -25,9 +27,7 @@ beforeEach(() => {
 
 describe('the forced sign-outs drop this browser’s push subscription first', () => {
   it('account_disabled (403): forget, then sign out', async () => {
-    apiFetch.mockRejectedValueOnce(
-      new ApiError(403, { code: 'account_disabled' }),
-    );
+    apiFetch.mockRejectedValueOnce(new ApiError(403, { code: 'account_disabled' }));
     await signIn(creds, new QueryClient());
     // The first forget is the sign-in's own (a leftover from the previous user).
     expect(order).toEqual(['forget', 'forget', 'signOut']);

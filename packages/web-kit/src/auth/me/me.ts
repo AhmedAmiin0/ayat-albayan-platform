@@ -66,13 +66,14 @@ export async function requireRole(
   const me = await queryClient
     .query({ ...meQuery, staleTime: 'static' })
     .catch((error: unknown) => {
-      if (isAccountDisabled(error)) throw redirect({ to: '/login' });
+      if (isAccountDisabled(error)) redirect({ to: '/login', throw: true });
       throw error;
     });
   const allowed: readonly UserRole[] = typeof role === 'string' ? [role] : role;
   const search = me ? {} : returnSearchOf(back);
-  if (!me?.role || !allowed.includes(me.role)) throw redirect({ to: '/login', search });
-  return me;
+  if (me?.role && allowed.includes(me.role)) return me;
+  redirect({ to: '/login', search, throw: true });
+  throw new Error('the login redirect did not throw');
 }
 
 /** Does this user hold `permission`? Signed out holds nothing. */
