@@ -1468,21 +1468,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/feedback/request/feedback.request.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/lesson-rating/rating.plan.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/lesson-rating/rating.send.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/lesson-rating/rating.store.ts": {
     "ab/forbidden-imports": {
       "count": 2
