@@ -6,13 +6,15 @@ type Props = {
   price: { reference: number; currency: string } | null;
   /** The admin's lowest amount for that price; null = no cap. */
   minAmount: number | null;
+  /** The currency a new package was converted to SAR from; null when none or an open package. */
+  converted: string | null;
   fetching: boolean;
   error: unknown;
   /** With a custom amount, the admin's lowest amount is shown too. */
   custom: boolean;
 };
 
-export function LinkQuote({ price, minAmount, fetching, error, custom }: Props) {
+export function LinkQuote({ price, minAmount, converted, fetching, error, custom }: Props) {
   if (error) return <FormAlert>{paymentLinkErrorText(error)}</FormAlert>;
   return (
     <figure
@@ -25,6 +27,9 @@ export function LinkQuote({ price, minAmount, fetching, error, custom }: Props) 
           <p className="text-sm font-semibold text-ink">
             {fillText(t.paymentLinks.referencePrice, moneySlots(price.reference, price.currency))}
           </p>
+          {converted !== null && (
+            <p className="text-xs text-ink-3">{t.paymentLinks.convertedNote}</p>
+          )}
           {custom && minAmount !== null && (
             <p className="text-xs text-ink-3">
               {fillText(t.paymentLinks.minAmount, moneySlots(minAmount, price.currency))}

@@ -1,5 +1,7 @@
-import type { OpenUnpaidPackage, PaymentLinkCreate } from '@ab/shared';
+import { isLinkCurrency, type OpenUnpaidPackage, type PaymentLinkCreate } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
+import { badRequest } from '@/common/http/errors';
+import { StripeCurrencies } from '@/modules/finance/stripe/gate';
 import { SubscriptionsService } from '@/modules/finance/subscriptions';
 import { PaymentLinksRepo, type LinkRow } from '@/modules/finance/stripe/links/payment-links.repo';
 import { existingPackageError, existingPackageProblem, isPayablePackage } from './existing-package';
@@ -22,6 +24,7 @@ export class LinkExisting {
   constructor(
     private readonly links: PaymentLinksRepo,
     private readonly subs: SubscriptionsService,
+    private readonly currencies: StripeCurrencies,
   ) {}
 
   /** The student's packages a link may pay, newest first. */
@@ -43,7 +46,17 @@ export class LinkExisting {
     const problem = existingPackageProblem(sub, { studentId, links, now: target.now });
     if (problem) throw existingPackageError(problem);
     assertLinkAmount(input, { reference: sub.price, currency: sub.currency });
-    const terms = { input, actorId: target.actorId, reference: sub.price };
+    await this.assertChargeable(sub.currency);
+    const terms = { input, amount: input.amount, actorId: target.actorId, reference: sub.price };
     return this.links.insert(toLinkInsert(sub, { ...terms, priced: student?.priced ?? [] }));
+  }
+
+  /**
+   * The package already holds its price in its own currency, so a currency the account cannot
+   * charge is refused (the bank transfer path), never converted to SAR as a new package is.
+   */
+  private async assertChargeable(currency: string): Promise<void> {
+    const chargeable = isLinkCurrency(currency) && (await this.currencies.canCharge(currency));
+    if (!chargeable) throw badRequest('currency_not_supported', { currency });
   }
 }

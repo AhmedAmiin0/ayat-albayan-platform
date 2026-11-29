@@ -17,7 +17,7 @@ export function toLinkInsert(
     package: sub.package,
     lessons: sub.lessons_total,
     duration: sub.duration,
-    amount: terms.input.amount,
+    amount: terms.amount,
     reference_price: terms.reference,
     currency: sub.currency,
     created_by: terms.actorId,

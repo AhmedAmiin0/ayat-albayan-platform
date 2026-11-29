@@ -9,7 +9,9 @@ export type LinkPackage = Pick<
 
 /** What the link adds to its package: who asked, the amount and its reference price. */
 export interface LinkTerms {
-  input: Pick<PaymentLinkCreate, 'studentId' | 'amount' | 'clientRequestId'>;
+  input: Pick<PaymentLinkCreate, 'studentId' | 'clientRequestId'>;
+  /** The agreed amount in the package's currency. */
+  amount: number;
   actorId: string;
   reference: number;
   /** The student's priced, not cancelled packages: another one makes the link a renewal. */

@@ -12,6 +12,11 @@ type Write = {
   after?: unknown;
 };
 
+interface Ids {
+  studentId: string;
+  actorId: string;
+}
+
 const isDeletedPayment = (row: unknown): row is DeletedPayment =>
   typeof row === 'object' && row !== null && 'id' in row && typeof row.id === 'string' && activatesStudent(row);
 
@@ -24,7 +29,7 @@ export class FollowUpEnv {
   ) {}
 }
 
-/** New package converts the lead (R-LEAD-01); a payment activates; idempotent on retry. */
+/** New package converts the lead (R-LEAD-01), ends a churn; a payment activates; idempotent. */
 @Injectable()
 export class MoneyFollowUps {
   constructor(
@@ -42,8 +47,14 @@ export class MoneyFollowUps {
   }
 
   private async created(write: Write, ids: { studentId: string; actorId: string }): Promise<void> {
-    if (write.entity === 'subscriptions') await this.leads.afterPackage(ids.studentId, ids.actorId);
+    if (write.entity === 'subscriptions') await this.packageCreated(write, ids);
     if (write.entity === 'payments' && write.entityId && activatesStudent(write.after))
       await this.students.afterPayment(ids.studentId, ids.actorId, write.entityId);
+  }
+
+  private async packageCreated(write: Write, ids: Ids): Promise<void> {
+    await this.leads.afterPackage(ids.studentId, ids.actorId);
+    const { entityId } = write;
+    if (entityId) await this.students.afterPackage(ids.studentId, ids.actorId, entityId);
   }
 }

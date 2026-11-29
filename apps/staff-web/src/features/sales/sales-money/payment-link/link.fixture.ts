@@ -9,6 +9,7 @@ export const LINK_QUOTE: PaymentLinkQuoteView = {
   quote: SALES_QUOTE,
   max_discount_pct: 10,
   min_amount: minLinkAmount(SALES_QUOTE.afterDiscount, 10),
+  converted_from: null,
   open_packages: [],
 };
 export const CREATED = linkView({ amount: 270, reference_price: SALES_QUOTE.afterDiscount });

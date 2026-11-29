@@ -23,6 +23,7 @@ const QUOTE: PaymentLinkQuoteView = {
   },
   max_discount_pct: null,
   min_amount: null,
+  converted_from: null,
   open_packages: [],
 };
 

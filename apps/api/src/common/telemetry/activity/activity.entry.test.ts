@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import { toEntry, type ActivityRequest, type EntryInput } from './activity.entry';
 
 const ID = '0b8e2c55-0000-4000-8000-000000000001';
@@ -37,5 +38,21 @@ describe('toEntry (one activity_log row)', () => {
   it('drops a throttled call that carries no login', () => {
     expect(entry({}, { status: 429 })).toBeNull();
     expect(entry({ user: { id: ID, email: null, role: 'admin' } }, { status: 429 })).not.toBeNull();
+  });
+});
+
+describe('toEntry on a refused request', () => {
+  const refused = { status: 409, error: conflict('subscription_exists') };
+
+  it('records the error code in meta next to the field names', () => {
+    expect(entry({ body: { studentId: 'x' } }, refused)?.meta).toEqual({
+      fields: ['studentId'],
+      error_code: 'subscription_exists',
+    });
+  });
+
+  it('records a 500 as internal_error and adds nothing for a success', () => {
+    expect(entry({}, { status: 500, error: new Error('x') })?.meta).toEqual({ error_code: 'internal_error' });
+    expect(entry({ body: { a: 1 } }, { error: conflict('ignored') })?.meta).toEqual({ fields: ['a'] });
   });
 });

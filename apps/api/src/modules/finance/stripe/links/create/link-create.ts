@@ -28,12 +28,14 @@ export class LinkCreate {
 
   async quote(input: PaymentLinkQuote, now = new Date()): Promise<PaymentLinkQuoteView> {
     const [quote, open_packages] = await Promise.all([
-      this.fresh.quoted(input),
+      this.extra.charge.quote(input),
       this.existing.openPackages(input.studentId, now),
     ]);
     const max_discount_pct = loadEnv().STRIPE_MAX_DISCOUNT_PCT ?? null;
     const min_amount = minLinkAmount(quote.afterDiscount, max_discount_pct);
-    return { quote: toSalesQuote(quote), max_discount_pct, min_amount, open_packages };
+    const converted_from = quote.converted_from?.currency ?? null;
+    const view = { max_discount_pct, min_amount, converted_from, open_packages };
+    return { quote: toSalesQuote(quote), ...view };
   }
 
   async create(

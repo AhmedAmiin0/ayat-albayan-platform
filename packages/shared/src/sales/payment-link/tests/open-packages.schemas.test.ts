@@ -13,6 +13,7 @@ const QUOTE = {
   },
   max_discount_pct: null,
   min_amount: null,
+  converted_from: null,
 };
 const OPEN = {
   id: '00000000-0000-4000-8000-0000000000d1',

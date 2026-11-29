@@ -3,8 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { View } from 'react-native';
 import { t, ErrorState, AppText, type, useTheme } from '@ab/mobile-kit';
 import { Note } from '@/more';
-import { planText } from '@/subscribe';
-import { linkErrorText, minLine, referenceLine } from './link-text';
+import { linkErrorText, minLine, priceNotes, referenceLine } from './link-text';
 
 interface LinkPriceSectionProps {
   quote: UseQueryResult<PaymentLinkQuoteView>;
@@ -12,7 +11,7 @@ interface LinkPriceSectionProps {
   price: { reference: number; currency: string } | null;
   /** The admin's lowest amount for that price; null = no cap. */
   minAmount: number | null;
-  /** The calculator's plan line, for a new package only. */
+  /** A new package: the calculator's plan line and, when converted to SAR, the note saying so. */
   plan: boolean;
   /** With a custom amount on, the admin's lowest amount is shown too. */
   custom: boolean;
@@ -21,19 +20,26 @@ interface LinkPriceSectionProps {
 /** The reference price (POST /sales/payment-links/quote) and the admin's lowest amount. */
 export function LinkPriceSection({ quote, price, minAmount, plan, custom }: LinkPriceSectionProps) {
   const { color } = useTheme();
-  if (quote.isError) return <ErrorState message={linkErrorText(quote.error)} onRetry={() => void quote.refetch()} />;
+  if (quote.isError)
+    return <ErrorState message={linkErrorText(quote.error)} onRetry={() => void quote.refetch()} />;
   if (!quote.data || !price) return <Note>{t.common.loading}</Note>;
   const small = { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 };
+  const base = type.size.base;
+  const lead = { fontFamily: type.ui[600], fontSize: base, lineHeight: type.lineHeight(base) };
+  const stale = quote.isPlaceholderData;
   return (
-    <View accessibilityState={{ busy: quote.isPlaceholderData }} style={{ gap: 4, opacity: quote.isPlaceholderData ? 0.6 : 1 }}>
-      <AppText
-        accessibilityLiveRegion="polite"
-        style={{ fontFamily: type.ui[600], fontSize: type.size.base, lineHeight: type.lineHeight(type.size.base), color: color.ink }}
-      >
+    <View accessibilityState={{ busy: stale }} style={{ gap: 4, opacity: stale ? 0.6 : 1 }}>
+      <AppText accessibilityLiveRegion="polite" style={{ ...lead, color: color.ink }}>
         {referenceLine(price.reference, price.currency)}
       </AppText>
-      {plan ? <AppText style={small}>{planText(quote.data.quote)}</AppText> : null}
-      {custom && minAmount !== null ? <AppText style={small}>{minLine(minAmount, price.currency)}</AppText> : null}
+      {priceNotes(quote.data, plan).map((note) => (
+        <AppText key={note} style={small}>
+          {note}
+        </AppText>
+      ))}
+      {custom && minAmount !== null ? (
+        <AppText style={small}>{minLine(minAmount, price.currency)}</AppText>
+      ) : null}
     </View>
   );
 }

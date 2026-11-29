@@ -1,6 +1,7 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { pageQuery } from '@ab/core';
 import { z } from 'zod';
+import { ValidationFailed } from './validation-failed';
 
 // ponytail: module-local; lift to common/ once a second module needs the same helpers.
 
@@ -8,8 +9,10 @@ import { z } from 'zod';
 export function parseOrThrow<S extends z.ZodType>(schema: S, value: unknown): z.output<S> {
   const result = schema.safeParse(value);
   if (result.success) return result.data;
-  const issues = result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
-  throw new BadRequestException({ message: 'validation_failed', issues });
+  const path = (i: { path: PropertyKey[] }) => i.path.join('.');
+  const issues = result.error.issues.map((i) => ({ path: path(i), message: i.message }));
+  const refs = result.error.issues.map((i) => ({ path: path(i), code: i.code }));
+  throw new ValidationFailed({ message: 'validation_failed', issues }, refs);
 }
 
 /**

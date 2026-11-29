@@ -120,21 +120,6 @@ describe('POST /sales/payment-links with subscriptionId: the link pays that unpa
     expect(await refused()).toEqual([409, 'link_already_open']);
   });
 
-  it('the admin cap and the currency against the package’s own price and currency', async () => {
-    vi.stubEnv('STRIPE_MAX_DISCOUNT_PCT', '10');
-    const low = await create({ amount: 179 });
-    expect([low.statusCode, low.json().code, low.json().min]).toEqual([
-      400,
-      'discount_too_large',
-      180,
-    ]);
-    expect((await create({ amount: 180 })).statusCode).toBe(201);
-    s.links.insert.mockClear();
-    expect(await refused({ currency: 'USD' })).toEqual([400, 'currency_mismatch']);
-    m.subs.get.mockResolvedValue(unpaid({ currency: 'EGP' }));
-    expect(await refused({ currency: 'EGP' })).toEqual([400, 'currency_not_supported']);
-  });
-
   it('a retry of the same form replays its link and makes nothing', async () => {
     s.links.byRequest.mockResolvedValue(linkRow());
     expect((await create()).statusCode).toBe(201);

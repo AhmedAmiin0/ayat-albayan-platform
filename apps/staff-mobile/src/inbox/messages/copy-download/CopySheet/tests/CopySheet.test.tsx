@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
-import { CopySheet } from './CopySheet';
+import { CopySheet } from '@/inbox/messages/copy-download/CopySheet/CopySheet';
 
 const REQUEST = { title: t.inbox.copy.label, text: 'السلام عليكم' };
 

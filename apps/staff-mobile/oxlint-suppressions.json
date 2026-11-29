@@ -126,7 +126,7 @@
       "count": 2
     },
     "ab/no-untyped-api-calls": {
-      "count": 2
+      "count": 1
     }
   },
   "src/assistants/assistants.en.test.tsx": {
@@ -259,9 +259,6 @@
   "src/assistants/statements/hooks/receipt-link.ts": {
     "stylistic/max-len": {
       "count": 1
-    },
-    "ab/no-untyped-api-calls": {
-      "count": 1
     }
   },
   "src/assistants/statements/hooks/statement-can.ts": {
@@ -272,11 +269,6 @@
       "count": 1
     },
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/assistants/statements/hooks/upload-receipt.ts": {
-    "ab/no-untyped-api-calls": {
       "count": 1
     }
   },
@@ -3955,11 +3947,6 @@
       "count": 1
     }
   },
-  "src/sales-subscribe/payment-link/LinkPriceSection.tsx": {
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
   "src/sales-subscribe/payment-link/PaymentDoneScreen.tsx": {
     "complexity": {
       "count": 1
@@ -4432,9 +4419,6 @@
   "src/student-file/money/money-queries.ts": {
     "stylistic/max-len": {
       "count": 1
-    },
-    "ab/no-untyped-api-calls": {
-      "count": 2
     }
   },
   "src/student-file/recordings/RecordingRow.tsx": {
@@ -4741,11 +4725,6 @@
   "src/subscribe/use-subscribe.test.tsx": {
     "no-unsafe-optional-chaining": {
       "count": 1
-    }
-  },
-  "src/subscribe/use-subscribe.ts": {
-    "ab/no-untyped-api-calls": {
-      "count": 2
     }
   },
   "src/teacher/TeacherLoading.test.tsx": {
