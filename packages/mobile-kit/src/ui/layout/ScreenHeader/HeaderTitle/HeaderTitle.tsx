@@ -2,15 +2,11 @@ import { type, useTheme } from '../../../../theme';
 import { AppText } from '../../../primitives/AppText';
 import type { HeaderTitleProps } from './HeaderTitle.types';
 
-/**
- * The title's size: every screen and sheet at h4 (20pt), one header pattern, so the content
- * starts higher.
- */
-const TITLE = type.size.h4;
-
 /** The screen's one title, with its count after a dot. */
 export function HeaderTitle({ title, count, titleRef }: HeaderTitleProps) {
   const { color } = useTheme();
+  // Every screen and sheet at h4 (20pt), one header pattern, so the content starts higher.
+  const titleSize = type.size.h4;
   return (
     <AppText
       ref={titleRef}
@@ -24,8 +20,8 @@ export function HeaderTitle({ title, count, titleRef }: HeaderTitleProps) {
         // Takes the middle: a leading back hugs it, the trailing stays at the end.
         flexGrow: 1,
         fontFamily: type.display,
-        fontSize: TITLE,
-        lineHeight: type.lineHeight(TITLE, true),
+        fontSize: titleSize,
+        lineHeight: type.lineHeight(titleSize, true),
         color: color.ink,
       }}
     >
