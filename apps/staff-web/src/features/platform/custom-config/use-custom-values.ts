@@ -18,35 +18,37 @@ export function turnsPublic(editing: CustomEditing, body: CustomConfigUpsert): b
   return editing.mode === 'add' || !editing.entry.isPublic;
 }
 
+function useRefreshing<T>(mutationFn: (input: T) => Promise<unknown>, after: () => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: customConfigQuery.queryKey });
+      after();
+    },
+  });
+}
+
 /** PUT and DELETE /config/custom/:key are each audited. */
 export function useCustomValues(onDone: (message: string) => void) {
-  const queryClient = useQueryClient();
   const [editing, setEditing] = useState<CustomEditing>(null);
   const [deleting, setDeleting] = useState<CustomConfigView | null>(null);
   const [publicAsk, setPublicAsk] = useState<CustomSave | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: customConfigQuery.queryKey });
-  const save = useMutation({
-    mutationFn: putCustom,
-    onSuccess: async () => {
-      await refresh();
-      setEditing(null);
-      onDone(c.saved);
-    },
+  const save = useRefreshing(putCustom, () => {
+    setEditing(null);
+    onDone(c.saved);
   });
-  const remove = useMutation({
-    mutationFn: deleteCustom,
-    onSuccess: async () => {
-      await refresh();
-      setDeleting(null);
-      onDone(c.deleted);
-    },
+  const remove = useRefreshing(deleteCustom, () => {
+    setDeleting(null);
+    onDone(c.deleted);
   });
   return {
     editing,
     deleting,
     /** A save that would make the value public waits for explicit confirmation. */
     publicAsk,
-    submit: (input: CustomSave) => (turnsPublic(editing, input.body) ? setPublicAsk(input) : save.mutate(input)),
+    submit: (input: CustomSave) =>
+      turnsPublic(editing, input.body) ? setPublicAsk(input) : save.mutate(input),
     confirmPublic: () => {
       if (publicAsk) save.mutate(publicAsk);
       setPublicAsk(null);
