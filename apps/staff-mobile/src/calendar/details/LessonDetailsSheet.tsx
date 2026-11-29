@@ -49,7 +49,7 @@ export function LessonDetailsSheet<L extends DetailsLesson>(props: LessonDetails
             {lesson ? (
               <>
                 <DetailsHead lesson={lesson} />
-                {/* The row's actions right under the status: in view without scrolling a group lesson. */}
+                {/* Actions right under the status: in view without scrolling a group lesson. */}
                 {/* Joining closes this sheet before the room opens (Android's Modal). */}
                 {actions ? (
                   <SheetLeave value={onClose}>

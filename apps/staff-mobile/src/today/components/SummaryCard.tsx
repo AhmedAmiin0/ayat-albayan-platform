@@ -77,7 +77,7 @@ export function SummaryCard({ counts, filter, onFilter }: SummaryCardProps) {
                 backgroundColor: active ? color.lapisWash : pressed ? color.sunk : 'transparent',
               })}
             >
-              {/* The dot hangs before the number, so every column's number sits centred like its label. */}
+              {/* The dot hangs before the number, so each number stays centred like its label. */}
               <View>
                 {act ? (
                   <View

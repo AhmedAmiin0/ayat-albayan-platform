@@ -43,7 +43,7 @@ export function AccountScreen({ home }: AccountScreenProps) {
           keyboardDismissMode="on-drag"
         >
           <AccountSummary profile={data} />
-          {/* Keyed by the user: a fresh profile after a save keeps what is typed in the other cards. */}
+          {/* Keyed by user: a saved profile keeps what is typed in the other cards. */}
           <AvatarSection key={`avatar-${data.id}`} profile={data} />
           <NameSection key={`name-${data.id}`} profile={data} />
           <PhoneSection key={`phone-${data.id}`} profile={data} />

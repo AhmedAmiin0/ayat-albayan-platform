@@ -13,7 +13,7 @@ export function SiblingsList({ siblings }: { siblings: StudentRef[] }) {
   return (
     <View style={{ gap: 6 }}>
       <SectionLabel>{t.students.siblings}</SectionLabel>
-      {/* Owner 2026-10-28 (one container rule): the rows sit in one inset card inside the gutter. */}
+      {/* One container rule: the rows sit in one inset card inside the gutter. */}
       <InsetGroup>
         {siblings.map((s) => (
           <ListRow

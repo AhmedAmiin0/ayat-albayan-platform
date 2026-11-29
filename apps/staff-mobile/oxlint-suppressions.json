@@ -2,9 +2,6 @@
   "src/account/screens/AccountScreen/AccountScreen.tsx": {
     "no-nested-ternary": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/account/sections/AvatarSection.tsx": {
@@ -332,11 +329,6 @@
       "count": 1
     }
   },
-  "src/calendar/details/DetailsLink.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/calendar/details/DetailsStudentRow.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -347,9 +339,6 @@
   },
   "src/calendar/details/LessonDetailsSheet.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -788,11 +777,6 @@
       "count": 1
     }
   },
-  "src/inbox/composer/Composer.layout.test.tsx": {
-    "typescript/restrict-plus-operands": {
-      "count": 3
-    }
-  },
   "src/inbox/composer/Composer.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1137,11 +1121,6 @@
       "count": 2
     }
   },
-  "src/inbox/qualification/components/LeadProfileSection/LeadProfileSection.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/inbox/qualification/components/PreferenceFields.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1240,11 +1219,6 @@
       "count": 1
     },
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/inbox/shared/chat-list-live.helpers.ts": {
-    "no-unsafe-optional-chaining": {
       "count": 1
     }
   },
@@ -2269,9 +2243,6 @@
   "src/sales/sales/components/TeacherMeetingLink.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/sales/sales/lesson-actions/SalesLessonActions/SalesLessonActions.tsx": {
@@ -2542,11 +2513,6 @@
       "count": 1
     }
   },
-  "src/students/profile/SiblingsList.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/students/screens/StudentScreen/StudentScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -2602,11 +2568,6 @@
     },
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/subscribe/use-subscribe.test.tsx": {
-    "no-unsafe-optional-chaining": {
-      "count": 1
     }
   },
   "src/subscribe/use-subscribe.ts": {
@@ -2794,9 +2755,6 @@
   "src/test/fake-backend.ts": {
     "complexity": {
       "count": 1
-    },
-    "typescript/prefer-promise-reject-errors": {
-      "count": 1
     }
   },
   "src/today/components/CancelLesson.tsx": {
@@ -2814,9 +2772,6 @@
       "count": 2
     },
     "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },

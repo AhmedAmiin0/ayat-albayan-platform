@@ -39,7 +39,7 @@ export function DetailsLink({ link, platform }: { link: string | null; platform:
   return (
     <View style={{ gap: 6 }}>
       <AppText style={head}>{t.lessons.joinLink}</AppText>
-      {/* No Ltr isolates (LRI/PDI): a long-press copy would paste them; a URL starts with Latin letters, so it reads LTR. */}
+      {/* No LTR isolates: a long-press copy would paste them, and a URL already reads LTR. */}
       <AppText selectable numberOfLines={1} ellipsizeMode="middle" style={{ ...small, writingDirection: 'ltr', textAlign: 'left' }}>
         {url}
       </AppText>

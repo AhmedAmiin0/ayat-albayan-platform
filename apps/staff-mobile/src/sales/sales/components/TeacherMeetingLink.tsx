@@ -31,7 +31,7 @@ export function TeacherMeetingLink({ link, platform }: { link: string | null; pl
       <SmallHeading>{L.meetingLink}</SmallHeading>
       {url ? (
         <>
-          {/* No Ltr isolates (LRI/PDI) here: a long-press copy would paste them; a URL starts with Latin letters, so it reads LTR. */}
+          {/* No LTR isolates: a long-press copy would paste them, and a URL already reads LTR. */}
           <AppText
             selectable
             numberOfLines={2}
