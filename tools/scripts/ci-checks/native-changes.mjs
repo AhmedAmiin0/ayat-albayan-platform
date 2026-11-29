@@ -33,14 +33,20 @@ export const SIDE_PROFILES = ['stripe-test', 'family-preview', 'family-productio
 // A profile's EXPO_PUBLIC_* env is inlined into the JS bundle, never the binary: an OTA brings
 // its own value (mobile.yml's EAS update step), so changing one needs no APK (docs/30).
 const nativeEnv = (env) => Object.fromEntries(Object.entries(env ?? {}).filter(([k]) => !k.startsWith('EXPO_PUBLIC_')));
+const countsFor = (profile) =>
+  SIDE_PROFILES.includes(profile) ? (p) => p === profile : (p) => !SIDE_PROFILES.includes(p);
+const nativeBuild = (build, profile) => {
+  const counts = countsFor(profile);
+  return Object.fromEntries(
+    Object.entries(build)
+      .filter(([p]) => counts(p))
+      .map(([p, v]) => [p, { ...v, env: nativeEnv(v.env) }]),
+  );
+};
 const easCore = (text, profile) => {
   try {
     const eas = JSON.parse(text);
-    const side = SIDE_PROFILES.includes(profile);
-    for (const p of Object.keys(eas.build ?? {}))
-      if (side ? p !== profile : SIDE_PROFILES.includes(p)) delete eas.build[p];
-    for (const p of Object.values(eas.build ?? {})) p.env = nativeEnv(p.env);
-    return JSON.stringify(eas);
+    return JSON.stringify(eas.build ? { ...eas, build: nativeBuild(eas.build, profile) } : eas);
   } catch {
     return `unparsed:${text}`;
   }
