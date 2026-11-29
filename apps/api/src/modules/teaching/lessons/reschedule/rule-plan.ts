@@ -14,6 +14,10 @@ export interface RulePlan {
   occurrences: Occurrence[];
 }
 
+/** An assistant's course (its rules carry subscription_id) keeps its last day; others: none. */
+const keptEnd = (old: RuleWithLinks): string | null =>
+  old.subscription_id === null ? null : old.ends_on;
+
 /**
  * The replacement rule of a whole-rule reschedule (R-SCH-07, docs/10 route 8 `rule`): same
  * students, package and link (a new teacher drops the old rule's link so their own applies),
@@ -26,7 +30,7 @@ export function planNewRule({ old, next, now, weeks }: RulePlanInput): RulePlan 
   const sameTeacher = next.teacherId === old.teacher_id;
   const students = ruleStudents(old);
   const trial = old.package === 'trial';
-  const kept = old.subscription_id === null ? null : old.ends_on;
+  const kept = keptEnd(old);
   const timing = {
     byday: next.byday,
     start_time_local: next.startTimeLocal,

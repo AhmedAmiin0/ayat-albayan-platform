@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto';
 import type { AuthUser } from '@/common/auth/verify-token';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import { ConflictChecker } from '@/modules/teaching/scheduling';
-import { conflict } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers';
 import {
   confirmationMessages,
@@ -13,6 +12,7 @@ import {
 import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
+import { assertClashesOverridden, overrideReasonOf } from './clash-override';
 
 /** The teacher and the family hear the move (ScheduleNotices). */
 function movedNotice(old: LessonRow, lessonId: string, actor: AuthUser): ScheduleChange {
@@ -80,7 +80,7 @@ export class RescheduleOneService {
       proposed: [proposed],
       excludeIds: [old.id],
     });
-    if (conflicts.length > 0 && !body.override) throw conflict('conflict', { conflicts });
+    assertClashesOverridden(conflicts, body.override);
     const next = {
       id: randomUUID(),
       rule_id: old.rule_id,
@@ -88,7 +88,7 @@ export class RescheduleOneService {
       starts_at: proposed.starts_at.toISOString(),
       ends_at: proposed.ends_at.toISOString(),
       meeting_link: meetingLink,
-      override_reason: conflicts.length > 0 ? (body.override?.reason ?? null) : null,
+      override_reason: overrideReasonOf(conflicts, body.override),
       rescheduled_from_id: old.id,
       student_ids: studentIds,
     };

@@ -3,13 +3,14 @@ import { addDays } from '@ab/time';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { ConflictChecker, ruleStudents } from '@/modules/teaching/scheduling';
-import { badRequest, conflict } from '@/common/http/errors';
+import { badRequest } from '@/common/http/errors';
 import {
   confirmationMessages,
   forMessages,
 } from '@/modules/teaching/lessons/status/confirmation-messages';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
+import { assertClashesOverridden, overrideReasonOf } from './clash-override';
 import { planLessons } from './rule-plan';
 import { RulePlanner } from './rule-planner';
 import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
@@ -84,7 +85,7 @@ export class RescheduleRuleService {
           new_rule_id: plan.rule.id,
           starts_on: body.newRule.startsOn,
           moved: moved.map((m) => m.id),
-          override_reason: conflicts.length > 0 ? (body.override?.reason ?? null) : null,
+          override_reason: overrideReasonOf(conflicts, body.override),
           conflicts: conflicts.map((c) => ({ ...c })),
         },
       },
@@ -111,7 +112,7 @@ export class RescheduleRuleService {
       excludeIds: moved.map((m) => m.id),
       excludeRuleIds: [old.id],
     });
-    if (conflicts.length > 0 && !body.override) throw conflict('conflict', { conflicts });
+    assertClashesOverridden(conflicts, body.override);
     const lessons = planLessons({
       plan,
       link: { teacherLink, overrides: ruleStudents(old).overrides },
