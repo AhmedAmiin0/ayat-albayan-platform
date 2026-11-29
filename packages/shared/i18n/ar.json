@@ -9009,6 +9009,7 @@
       "renewal": "تجديد"
     },
     "referencePrice": "سعر الحاسبة: {amount} {currency}",
+    "convertedNote": "يُدفع هذا الرابط بالريال السعودي لأنّ البطاقات لا تقبل عملة العميل.",
     "agreedAmount": "المبلغ المتفق عليه ({currency})",
     "customAmount": "مبلغ مخصص",
     "minAmount": "أقل مبلغ مسموح به: {amount} {currency}",
