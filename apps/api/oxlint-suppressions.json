@@ -1405,25 +1405,16 @@
     }
   },
   "src/modules/teaching/booking/core/booking.parties.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
     }
   },
   "src/modules/teaching/booking/core/booking.payload.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
   },
   "src/modules/teaching/booking/core/booking.repo.ts": {
-    "complexity": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 1
     }
@@ -1438,59 +1429,18 @@
       "count": 2
     }
   },
-  "src/modules/teaching/booking/course-change/course-change.payload.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/course-change/course-change.plan.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/booking/course-change/course-change.planner.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/modules/teaching/booking/course-change/course-change.writer.ts": {
     "ab/forbidden-imports": {
       "count": 2
     }
   },
-  "src/modules/teaching/booking/instant/instant.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/invoice/booking.invoice.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/plan/booking.planner.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/booking/sales/booking/sales-booking.scope.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
     }
   },
   "src/modules/teaching/booking/sales/course/sales-course.service.ts": {
-    "complexity": {
-      "count": 2
-    },
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/teacher/teacher-alert.service.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -1509,25 +1459,12 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/trial-date/trial-date.history.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/trial-date/trial-date.repo.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/booking/trial-date/trial-date.service.ts": {
     "ab/no-shape-checks": {
       "count": 1
     }
   },
   "src/modules/teaching/booking/trial-date/trial-date.target.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -1542,71 +1479,13 @@
       "count": 2
     }
   },
-  "src/modules/teaching/classroom/classroom.repo.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/internal-meetings/internal-meetings.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
     }
   },
-  "src/modules/teaching/classroom/internal-meetings/internal-meetings.kick.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/internal-meetings/internal-meetings.token.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/join/lesson-role.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/join/room-open.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/max-duration/max-duration.rule.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/max-duration/tests/max-duration.fakes.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/meetings/invites/meeting-invite.sender.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/meetings/invites/meeting-invitee.repo.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/meetings/invites/meeting-invitee.resolver.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/classroom/meetings/schedule/meeting-create.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/meetings/schedule/meeting-schedule.rules.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -1620,19 +1499,9 @@
       "count": 1
     }
   },
-  "src/modules/teaching/classroom/recordings/recording.lifecycle.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/student-link/student-link.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
-    }
-  },
-  "src/modules/teaching/classroom/student-link/student-link.service.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/teaching/feedback/feedback.repo.ts": {
