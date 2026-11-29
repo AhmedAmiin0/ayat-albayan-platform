@@ -27,7 +27,11 @@ const open = () =>
     wrapper: queryWrapper(createTestQueryClient()),
   });
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+  mockApi.clear();
+});
 
 test('a gone hit (404) says so at once (no retry) and goes back to the live chat', async () => {
   mockApi.onRead(() => Promise.reject(new ApiError(404, { code: 'message_not_found' })));

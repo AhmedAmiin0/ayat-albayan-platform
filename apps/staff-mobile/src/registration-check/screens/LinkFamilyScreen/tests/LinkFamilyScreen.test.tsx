@@ -46,6 +46,7 @@ async function openAndPick(me: unknown = LINKER) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   mockApi.reset('write');
 });
 

@@ -18,6 +18,7 @@ jest.mock('@/core/ui/form/ReceiptPicker', () => ({ ReceiptPicker: () => null }))
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   mockApi.onRead(({ path: p }) =>
     Promise.resolve(
       p.includes('/sessions')

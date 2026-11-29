@@ -11,7 +11,11 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+  mockApi.clear();
+});
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 async function send() {
   await renderWithQuery(<SendLinkAction lessonId="l-1" student={yusuf} named={false} />);

@@ -40,6 +40,7 @@ const held = lesson({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   jest.useFakeTimers({ now: new Date('2026-10-01T14:20:00Z'), advanceTimers: true });
   mockApi.onRead(async ({ path: p }) => {
     if (p === '/students/s2/balance') return balanceOf(subscription({ status: 'active' }));

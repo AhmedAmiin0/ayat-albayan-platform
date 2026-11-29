@@ -17,6 +17,7 @@ const onBack = jest.fn();
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   mockApi.onWrite(() => undefined);
 });
 

@@ -22,6 +22,7 @@ let openURL: jest.SpyInstance;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask'] });
   openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
 });

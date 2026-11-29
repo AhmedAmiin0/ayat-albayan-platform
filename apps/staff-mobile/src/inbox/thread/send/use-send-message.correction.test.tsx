@@ -41,6 +41,7 @@ async function sendFix(text: string) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   clearChatMemory();
   setComposerText(PHONE, '');
 });

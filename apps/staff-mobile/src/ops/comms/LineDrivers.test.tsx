@@ -38,6 +38,7 @@ const ITEMS = [
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   mockPermissions = ['settings.read', 'settings.write'];
   mockApi.onRead(async ({ path }) =>
     path === '/auth/me' ? { permissions: mockPermissions } : ITEMS,

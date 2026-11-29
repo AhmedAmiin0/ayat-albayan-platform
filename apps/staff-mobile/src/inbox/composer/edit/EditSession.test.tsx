@@ -57,6 +57,7 @@ async function openChat(draft: string) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   setComposerText(PHONE, '');
 });
 

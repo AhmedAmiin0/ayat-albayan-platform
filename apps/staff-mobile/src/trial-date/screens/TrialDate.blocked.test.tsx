@@ -21,7 +21,11 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams.value,
 }));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+  mockApi.clear();
+});
 
 test('a subscriber: the history with the reason in place of the wizard', async () => {
   const history = historyOf([trialRow({ lesson_id: OLD, outcome: 'attended' })], {

@@ -18,7 +18,11 @@ function serve(family: unknown, permissions: string[]) {
   mockApi.onRead(async ({ path: p }) => (p === '/auth/me' ? { permissions } : family));
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+  mockApi.clear();
+});
 
 test('a family chat without self.sales_money: no strip at all', async () => {
   serve(familyOf(kid()), ['self.sales']);
