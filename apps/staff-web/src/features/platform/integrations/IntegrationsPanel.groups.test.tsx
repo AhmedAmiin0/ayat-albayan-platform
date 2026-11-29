@@ -52,3 +52,22 @@ describe('«التكاملات» panel limited to some groups', () => {
     expect(screen.queryByRole('heading', { name: 'الحماية' })).toBeNull();
   });
 });
+
+describe('load states (UX-R2-92)', () => {
+  it('quiet loading bars (no role=status: the page toast owns it), then the form', async () => {
+    renderSafety();
+    expect(screen.getByText(t.common.loading).closest('[aria-busy="true"]')).toBeTruthy();
+    expect(screen.queryAllByRole('status')).toHaveLength(0);
+    expect(await screen.findByRole('button', { name: s.saveValues })).toBeTruthy();
+  });
+
+  it('a failed load says so; «إعادة المحاولة» asks again and shows the form', async () => {
+    apiFetch.mockRejectedValueOnce(new Error('down'));
+    renderWithClient(<IntegrationsPanel query="" onSaved={vi.fn()} groups={SAFETY_GROUPS} />);
+    const retry = await screen.findByRole('button', { name: t.common.retry });
+    expect(screen.getByText(s.loadError, { exact: false })).toBeTruthy();
+    routeFetch(apiFetch, [['/settings/integrations', integrationItems()]]);
+    fireEvent.click(retry);
+    expect(await screen.findByRole('button', { name: s.saveValues })).toBeTruthy();
+  });
+});
