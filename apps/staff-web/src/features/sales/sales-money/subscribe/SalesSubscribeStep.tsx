@@ -135,7 +135,11 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
           <OpenPackageAlert
             error={save.error}
             text={salesErrorText(save.error)}
-            onOpen={openSaved}
+            action={(id) => (
+              <Button type="button" variant="secondary" size="sm" onClick={() => openSaved(id)}>
+                {t.openPackage.open}
+              </Button>
+            )}
           />
         )}
         {online && pay.create.isError && (

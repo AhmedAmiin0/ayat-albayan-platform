@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, Field, Input, Ltr, t } from '@ab/web-kit';
 import { createSubscription, MONEY_KEY } from '@/features/finance/subscriptions/api';
@@ -39,7 +39,6 @@ export function CreateSubscriptionDialog({ student: preset, initial, onClose, on
   const price = useCustomPrice({ quote: quote.data, active: student !== null });
   const { startsOn, pickDay, usedBefore, extra } = useStartDay(pricingLessons(pricing));
   const clientRequestId = useFormRequestId();
-  const navigate = useNavigate();
 
   const save = useMutation({
     mutationFn: createSubscription,
@@ -110,7 +109,15 @@ export function CreateSubscriptionDialog({ student: preset, initial, onClose, on
           <OpenPackageAlert
             error={save.error}
             text={apiErrorText(save.error, { ...t.subscriptions.error, ...t.packagePayment.error })}
-            onOpen={() => void navigate({ to: '/admin/subscriptions', search: { status: 'unpaid', f_student: student?.name } })}
+            action={() => (
+              <Link
+                to="/admin/subscriptions"
+                search={{ status: 'unpaid', f_student: student?.name }}
+                className="text-sm font-semibold text-lapis underline underline-offset-4"
+              >
+                {t.openPackage.open}
+              </Link>
+            )}
           />
         )}
       </form>

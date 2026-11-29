@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,14 +7,14 @@ import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/creat
 import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 
 const apiSend = vi.hoisted(() => vi.fn());
-const navigate = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   apiSend,
 }));
-vi.mock('@tanstack/react-router', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useNavigate: () => navigate,
+vi.mock('@tanstack/react-router', () => ({
+  Link: (p: { to: string; search: Record<string, string>; children: ReactNode }) => (
+    <span data-href={`${p.to}?${new URLSearchParams(p.search).toString()}`}>{p.children}</span>
+  ),
 }));
 
 const OPEN_ID = '5b000000-0000-4000-8000-0000000000d1';
@@ -46,7 +47,7 @@ describe('CreateSubscriptionDialog: one save per form, the open package named', 
     expect(posts()).toHaveLength(1);
   });
 
-  it('409 duplicate_open_package: «already open» and a button to the student’s open packages', async () => {
+  it('409 duplicate_open_package: «already open» and a link to the student’s open packages', async () => {
     const dialog = open(async () => {
       throw new ApiError(409, {
         code: 'duplicate_open_package',
@@ -56,10 +57,8 @@ describe('CreateSubscriptionDialog: one save per form, the open package named', 
     });
     fireEvent.click(dialog.getByRole('button', { name: t.common.save }));
     expect((await dialog.findByRole('alert')).textContent).toContain(t.openPackage.duplicate);
-    fireEvent.click(dialog.getByRole('button', { name: t.openPackage.open }));
-    expect(navigate).toHaveBeenCalledWith({
-      to: '/admin/subscriptions',
-      search: { status: 'unpaid', f_student: 'سهيلة' },
-    });
+    const link = dialog.getByText(t.openPackage.open);
+    const href = new URLSearchParams({ status: 'unpaid', f_student: 'سهيلة' }).toString();
+    expect(link.getAttribute('data-href')).toBe(`/admin/subscriptions?${href}`);
   });
 });
