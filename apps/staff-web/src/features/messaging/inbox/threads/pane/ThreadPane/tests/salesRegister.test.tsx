@@ -1,4 +1,3 @@
-import { uid } from '@/features/messaging/inbox/testing/uid';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -143,21 +142,5 @@ describe('«تسجيل طالب جديد» in a sales chat (R-ASST-01, docs/16)'
     next();
     fireEvent.click(await screen.findByRole('button', { name: t.booking.submit }));
     expect(await screen.findByText(t.booking.error.not_your_lead)).toBeTruthy();
-  });
-
-  it('only for sales, and only on a lead that is not a family yet', async () => {
-    open('admin');
-    await screen.findByRole('heading', { level: 2, name: 'أم سهيلة' });
-    expect(screen.queryByRole('button', { name: t.inbox.registerNew })).toBeNull();
-  });
-
-  it.each([
-    ['a guardian', { guardian_id: uid('g-1'), lead_id: null, lead_status: null }],
-    ['a converted lead', { lead_status: 'converted' as const }],
-    ['a lost lead', { lead_status: 'lost' as const }],
-  ])('no action on %s', async (_label, patch) => {
-    open('sales', patch);
-    await screen.findByRole('heading', { level: 2 });
-    expect(screen.queryByRole('button', { name: t.inbox.registerNew })).toBeNull();
   });
 });

@@ -2,10 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { intlLocale } from '@ab/core';
-import type { LessonStatus } from '@ab/catalog';
-import { allowedLessonEvents, type LessonView } from '@ab/schedule';
 import { t, locale } from '@ab/web-kit';
 import { AdminSessions } from './AdminSessions';
+import { ID, lesson } from './AdminSessions.fixture';
 import { mockCall } from '@ab/testing/mock-call';
 import { parseResponse } from '@ab/client-core';
 
@@ -14,44 +13,6 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
-
-const iso = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
-const ID = {
-  open: '00000000-0000-4000-8000-000000000001',
-  later: '00000000-0000-4000-8000-000000000002',
-  x: '00000000-0000-4000-8000-000000000003',
-};
-const lesson = (id: string, start: number, status: LessonStatus = 'confirmed'): LessonView => ({
-  id,
-  rule_id: null,
-  status,
-  starts_at: iso(start),
-  ends_at: iso(start + 45),
-  meeting_link: null,
-  cancel_reason: null,
-  override_reason: null,
-  confirmed_at: null,
-  rescheduled_from_id: null,
-  teacher: {
-    id: '00000000-0000-4000-8000-0000000000a1',
-    display_name_ar: 'أبرار',
-    tz: 'Asia/Riyadh',
-  },
-  students: [
-    {
-      id: '00000000-0000-4000-8000-0000000000b1',
-      code: 'AB-0001',
-      name: 'سهيلة',
-      tz: 'Asia/Riyadh',
-      attendance: null,
-      chargeable: true,
-      seq: null,
-    },
-  ],
-  allowed_events: allowedLessonEvents(status),
-  conflicts: [],
-  pending_proposal: null,
-});
 
 const noRetry = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -113,47 +74,5 @@ describe('AdminSessions (/admin/classrooms)', () => {
     expect(today).toHaveProperty('disabled', false);
     fireEvent.click(today);
     expect(today).toHaveProperty('disabled', true);
-  });
-});
-
-describe('AdminSessions groups and cards', () => {
-  afterEach(() => mockApi.reset('read'));
-
-  it('groups the day into «الآن», «قادمة» and «انتهت», each saying when it is empty', async () => {
-    open([lesson(ID.open, 5), lesson(ID.later, 400)]);
-    const now = await screen.findByRole('region', {
-      name: new RegExp(`^${t.classroom.admin.groups.now}`),
-    });
-    expect(now.textContent).toContain('سهيلة');
-    expect(now.textContent).toContain(t.classroom.admin.live);
-    const ended = screen.getByRole('region', {
-      name: new RegExp(`^${t.classroom.admin.groups.ended}`),
-    });
-    expect(ended.textContent).toContain(t.classroom.admin.groupEmpty.ended);
-    const upcoming = screen.getByRole('region', {
-      name: new RegExp(`^${t.classroom.admin.groups.upcoming}`),
-    });
-    expect(upcoming.textContent).toContain(t.enums.lessonStatus.confirmed);
-  });
-
-  it('folds the link actions behind «خيارات أخرى» on phones; the header keeps a slot for more actions', async () => {
-    mockApi.onRead(async ({ path }) => (path.startsWith('/lessons?') ? [lesson(ID.open, 5)] : []));
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <AdminSessions actions={<button type="button">إجراء إضافي</button>} />
-      </QueryClientProvider>,
-    );
-    const more = await screen.findByRole('button', { name: t.classroom.admin.more });
-    expect(more.getAttribute('aria-expanded')).toBe('false');
-    expect(
-      screen.getByRole('button', { name: t.classroom.copyLink }).closest('.max-sm\\:hidden'),
-    ).toBeTruthy();
-    fireEvent.click(more);
-    expect(
-      screen.getByRole('button', { name: t.classroom.copyLink }).closest('.max-sm\\:hidden'),
-    ).toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'إجراء إضافي' }).closest('[data-slot=header-actions]'),
-    ).toBeTruthy();
   });
 });

@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { getDraft } from '@/features/messaging/inbox/composer/lib/draft-store';
 import { FileComposer } from './FileComposer';
 import { message, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { lastOwnSend } from '@/features/messaging/inbox/composer/lib/own-send';
@@ -139,36 +138,5 @@ describe('FileComposer (D2)', () => {
     fireEvent.click(sendButton());
     expect((await screen.findByRole('alert')).textContent).toContain(t.inbox.error.file_upload);
     expect(fileCalls()).toHaveLength(0);
-  });
-});
-
-describe('FileComposer: the chat’s send lock and sign-out', () => {
-  it('shares the in-flight lock with the message box, both ways', async () => {
-    let resolve: (v: unknown) => void = () => undefined;
-    route(() => new Promise((r) => (resolve = r)));
-    show(vi.fn(), true);
-    fireEvent.click(sendButton());
-    await waitFor(() => expect(fileCalls()).toHaveLength(1));
-    fireEvent.change(screen.getByRole('textbox', { name: t.inbox.composer.messageLabel }), {
-      target: { value: 'أهلًا' },
-    });
-    expect(sendButton('text').disabled).toBe(true);
-    expect(sendButton().disabled).toBe(true);
-    resolve(SENT);
-    await waitFor(() => expect(sendButton('text').disabled).toBe(false));
-  });
-
-  it('a send settling after a sign-out leaves nothing in the next tab', async () => {
-    let resolve: (v: unknown) => void = () => undefined;
-    route(() => new Promise((r) => (resolve = r)));
-    const view = show();
-    fireEvent.click(sendButton());
-    await waitFor(() => expect(fileCalls()).toHaveLength(1));
-    clearTabMemories();
-    view.unmount();
-    resolve(SENT);
-    await waitFor(() => expect(client.isMutating()).toBe(0));
-    expect(lastOwnSend(PHONE)).toBeUndefined();
-    expect(getDraft(PHONE)).toEqual({ text: '', failed: null });
   });
 });

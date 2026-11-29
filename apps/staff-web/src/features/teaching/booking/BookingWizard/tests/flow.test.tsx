@@ -1,9 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { BookingPage } from '@/features/teaching/booking/BookingPage';
 import {
   ABRAR,
   addInvoice,
@@ -12,16 +10,15 @@ import {
   NOOR,
   pickSlot,
   pickTeacher,
-  pickTeacherAndSlot,
   pickWednesday,
   rowInputs,
-  respond,
   routeSend,
   SISTER_ID,
   SLOT,
   STUDENT_ID,
 } from '@/features/teaching/booking/wizard-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
+import { renderBooking as renderBookingFor } from './booking-harness';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
@@ -48,16 +45,7 @@ vi.mock('@tanstack/react-router', () => ({
   }) => <a href={`${to}?${new URLSearchParams(search)}`}>{children}</a>,
 }));
 
-function renderBooking() {
-  apiFetch.mockImplementation(respond);
-  render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      <BookingPage search={{ studentId: STUDENT_ID }} onOpenStudent={vi.fn()} />
-    </QueryClientProvider>,
-  );
-}
+const renderBooking = () => renderBookingFor(apiFetch);
 
 describe('BookingWizard from a student profile (R-SCH-06)', () => {
   beforeEach(() => {
@@ -153,23 +141,5 @@ describe('BookingWizard from a student profile (R-SCH-06)', () => {
     });
     const open = screen.getByRole('link', { name: t.booking.openSchedule });
     expect(open.getAttribute('href')).toBe(`/admin/schedule?week=2026-10-03&teachers=${ABRAR.id}`);
-  });
-
-  it('«التالي» waits for a choice on each step', async () => {
-    routeSend(apiSend, []);
-    renderBooking();
-    await screen.findByRole('checkbox', { name: /جود/ });
-    next();
-    await screen.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
-    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
-      true,
-    );
-    await pickTeacherAndSlot();
-    expect((await rowInputs(1)).time).toHaveProperty('value', '17:00');
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
-        false,
-      ),
-    );
   });
 });

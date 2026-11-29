@@ -8,10 +8,10 @@ import {
   history,
   routeTrialFetch,
   routeTrialSend,
-  row,
   sentTo,
   UPCOMING_ID,
 } from '@/features/teaching/booking/trial-date/trial-fixture';
+import { DONE, STUDENT } from './admin-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
@@ -24,14 +24,6 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const STUDENT = { id: STUDENT_ID, name: 'سهيلة', code: 'AB-0183' };
-const DONE = {
-  lesson_id: '8e3f0a4d-5f6a-4b7c-8d9e-0f1a2b3c4d5e',
-  starts_at: SLOT,
-  ends_at: SLOT,
-  teacher_id: ABRAR.id,
-  moved_from_id: UPCOMING_ID,
-};
 const CONFLICT = new ApiError(409, {
   code: 'conflict',
   conflicts: [{ kind: 'teacher_busy', startsAt: SLOT, endsAt: SLOT }],
@@ -130,36 +122,5 @@ describe('TrialDateDialog, admin (owner 2026-10-25, R-SCH-06)', () => {
       'disabled',
       false,
     );
-  });
-
-  it('a subscriber gets the reason, no wizard', async () => {
-    routeTrialFetch(apiFetch, {
-      base: '/booking',
-      history: history({ allowed: false, status: 'active' }),
-    });
-    renderWithClient(<TrialDateDialog student={STUDENT} mode="admin" onClose={vi.fn()} />);
-    expect(await screen.findByText(t.trialDate.notAllowed)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: t.booking.next })).toBeNull();
-  });
-
-  it('the length step keeps the last trial’s length and a new one reaches the body', async () => {
-    const items = [row({ lesson_id: UPCOMING_ID, ends_at: '2026-10-05T15:00:00.000Z' })];
-    routeTrialFetch(apiFetch, { base: '/booking', history: history({ items }) });
-    routeTrialSend(apiSend, { base: '/booking', answers: [DONE] });
-    renderWithClient(<TrialDateDialog student={STUDENT} mode="admin" onClose={vi.fn()} />);
-    await screen.findByText(t.trialDate.lastTeacher);
-    next();
-    const length = await screen.findByLabelText(t.booking.pickDuration);
-    expect(length).toHaveProperty('value', '60');
-    fireEvent.change(length, { target: { value: '30' } });
-    next();
-    const sunday = await screen.findByRole('region', {
-      name: new RegExp(`^${t.enums.weekday[0]} `),
-    });
-    fireEvent.click(within(sunday).getByRole('button', { name: /5:00 م/ }));
-    next();
-    fireEvent.click(screen.getByRole('button', { name: t.trialDate.submit }));
-    await screen.findByText(t.trialDate.doneMoved);
-    expect(sentTo(apiSend, '/booking/trial-date')[0]).toMatchObject({ durationMin: 30 });
   });
 });
