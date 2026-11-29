@@ -1,3 +1,4 @@
+import { hhmmIn, localDateIn } from '@ab/time';
 import type { Locator, Page } from '@playwright/test';
 import { ar } from '../../support/core/fixtures';
 import { addDays, withSql } from '../../support/core/schedule';
@@ -9,9 +10,7 @@ const TZ = 'Africa/Cairo';
 
 /** The teacher's wall clock (the form is in her zone) of an instant. */
 export function cairo(at: Date) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
-  return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
+  return { date: localDateIn(at, TZ), time: hhmmIn(at, TZ) };
 }
 
 export async function openForm(
