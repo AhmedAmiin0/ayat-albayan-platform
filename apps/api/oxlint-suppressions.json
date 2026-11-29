@@ -1967,11 +1967,6 @@
       "count": 2
     }
   },
-  "src/modules/teaching/lessons/lessons.mapper.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/modules/teaching/lessons/reschedule/reschedule-one.service.ts": {
     "complexity": {
       "count": 1
@@ -2033,11 +2028,6 @@
     }
   },
   "src/modules/teaching/student-recordings/recording-visibility.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/student-recordings/student-recordings.mapper.ts": {
     "complexity": {
       "count": 1
     }
