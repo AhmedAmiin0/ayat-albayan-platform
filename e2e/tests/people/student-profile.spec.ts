@@ -19,7 +19,7 @@ test.describe('student profile (R-STU-05)', () => {
     const teacherId = await insertTeacher({ name: `معلمة الملف ${STAMP}`, meetingLink: TEACHER_LINK });
     try {
       const page = await asRole('admin');
-      await page.goto(`/admin/students/${studentId}`);
+      await page.goto(`/admin/students/${studentId}?tab=data`);
       await expect(page.getByRole('heading', { level: 1, name: NAME })).toBeVisible();
       await expect(page.getByText(/^AB-\d{4,}$/)).toBeVisible();
       const link = (url: string) => page.getByRole('link', { name: url.replace(/^https?:\/\//, '') });
@@ -71,7 +71,7 @@ test.describe('student profile (R-STU-05)', () => {
     const family = await seedFamily('أم الإخوة', [NAME, SIBLING]);
     const [keptId = '', siblingId = ''] = family.studentIds;
     const page = await asRole('admin');
-    await page.goto(`/admin/students/${keptId}`);
+    await page.goto(`/admin/students/${keptId}?tab=family`);
     const section = page.locator('section').filter({ has: page.getByRole('heading', { name: ar.students.siblings }) });
     const row = section.getByRole('listitem').filter({ hasText: SIBLING });
     await expect(row).toHaveCount(1);

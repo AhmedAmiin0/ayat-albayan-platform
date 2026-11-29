@@ -31,7 +31,7 @@ function renderPage(status: StudentStatus) {
     ...LISTS,
     ['/students/s1', student(status)],
   ]);
-  renderWithClient(<StudentProfilePage studentId="s1" />);
+  renderWithClient(<StudentProfilePage studentId="s1" tab="course" onTab={vi.fn()} />);
 }
 
 describe('StudentProfilePage «جدّد الاشتراك» (owner 2026-10-15)', () => {
@@ -52,7 +52,7 @@ describe('StudentProfilePage «جدّد الاشتراك» (owner 2026-10-15)', 
       ...LISTS,
       ['/students/s1', student('new')],
     ]);
-    renderWithClient(<StudentProfilePage studentId="s1" />);
+    renderWithClient(<StudentProfilePage studentId="s1" tab="course" onTab={vi.fn()} />);
     await screen.findByRole('link', { name: t.booking.open });
     expect(screen.queryByRole('button', { name: t.students.renew })).toBeNull();
   });

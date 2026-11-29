@@ -10,9 +10,7 @@ const tabOf = (value: StudentTab): TabOption<StudentTab> => ({
 
 /** The chat tab is there only for staff who may watch the student channel. */
 export const studentTabs = (canMonitor: boolean): TabOption<StudentTab>[] =>
-  (
-    ['course', 'payments', 'recordings', 'data', 'family', 'chat', 'activity'] as const
-  )
+  (['course', 'payments', 'recordings', 'data', 'family', 'chat', 'activity'] as const)
     .filter((tab) => canMonitor || tab !== 'chat')
     .map(tabOf);
 

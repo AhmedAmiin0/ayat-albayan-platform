@@ -22,7 +22,7 @@ const STUDENT = studentProfileFixture({
 describe('StudentProfilePage head (R-STU-05, R-REP-05)', () => {
   it('links to the student’s «سجل التقارير» and to booking', async () => {
     routeFetch(apiFetch, [['/students/s1', STUDENT]]);
-    renderWithClient(<StudentProfilePage studentId="s1" />);
+    renderWithClient(<StudentProfilePage studentId="s1" tab="course" onTab={vi.fn()} />);
     const history = await screen.findByRole('link', { name: t.reports.history });
     expect(history.getAttribute('href')).toBe('/admin/students/s1/reports');
     expect(screen.getByRole('link', { name: t.booking.open }).getAttribute('href')).toBe('/admin/book?studentId=s1');

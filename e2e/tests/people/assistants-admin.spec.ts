@@ -102,7 +102,7 @@ test.describe('assistants — terms → commission → monthly statement (R-ASST
       return s?.id ?? '';
     });
     const admin = await asRole('admin');
-    await admin.goto(`/admin/students/${studentId}`);
+    await admin.goto(`/admin/students/${studentId}?tab=data`);
     const section = admin.getByRole('region', { name: ar.assistants.brought.title });
     await expect(section).toContainText(ar.assistants.brought.none);
     await section.getByLabel(ar.assistants.brought.select).selectOption(assistantId);

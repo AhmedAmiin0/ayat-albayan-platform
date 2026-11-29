@@ -9,8 +9,12 @@ import type { StudentTab } from '@/features/people/students/profile/StudentProfi
 const apiFetch = vi.hoisted(() => vi.fn());
 const can = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can }) }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+}));
 const stub = vi.hoisted(() => (name: string) => async () => {
   const { createElement } = await import('react');
   return { [name]: () => createElement('p', null, name) };
@@ -104,8 +108,9 @@ describe('StudentProfilePage tabs: who sees which (UX-R2-17)', () => {
   it('the family tab shows the one sibling list', async () => {
     renderTab('family', { siblings: [SISTER] });
     expect(await screen.findByText('SiblingMerge')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: t.students.family.openStudent.replace('{name}', 'مريم') }))
-      .toBeNull();
+    expect(
+      screen.queryByRole('link', { name: t.students.family.openStudent.replace('{name}', 'مريم') }),
+    ).toBeNull();
   });
 
   it('no siblings and the guardian is the contact: the family tab says so', async () => {

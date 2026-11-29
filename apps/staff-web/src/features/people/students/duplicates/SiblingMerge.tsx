@@ -1,5 +1,6 @@
 import { studentStatusStyle } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Button, Ltr, StatusChip, t } from '@ab/web-kit';
 import { mergeStudents, STUDENTS_KEY } from '@/features/people/students/api';
@@ -33,7 +34,15 @@ export function SiblingMerge({ student, siblings }: SiblingMergeProps) {
       <ul>
         {siblings.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule py-2.5">
-            <span className="font-semibold">{s.name}</span>
+            <Button asChild size="sm" variant="ghost" className="font-semibold">
+              <Link
+                to="/admin/students/$studentId"
+                params={{ studentId: s.id }}
+                aria-label={t.students.family.openStudent.replace('{name}', s.name)}
+              >
+                {s.name}
+              </Link>
+            </Button>
             <Ltr className="text-xs text-ink-2">{s.code}</Ltr>
             <StatusChip {...studentStatusStyle[s.status]} label={t.enums.studentStatus[s.status]} size="sm" />
             <Button size="sm" variant="secondary" className="ms-auto" onClick={() => setMerging(s)}>

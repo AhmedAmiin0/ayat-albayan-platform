@@ -35,7 +35,7 @@ function renderPage(g: ReturnType<typeof guardian>) {
     ['/students/s1/', []],
     ['/students/s1', { ...STUDENT, guardian: g }],
   ]);
-  renderWithClient(<StudentProfilePage studentId="s1" />);
+  renderWithClient(<StudentProfilePage studentId="s1" tab="course" onTab={vi.fn()} />);
 }
 
 describe('StudentProfilePage: «الرقم الثاني»', () => {

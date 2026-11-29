@@ -563,6 +563,17 @@
       "openChat": "Open the guardian's chat",
       "openStudent": "Open {name}'s file",
       "noGuardianName": "Guardian"
+    },
+    "tabs": {
+      "label": "Student file sections",
+      "course": "Lessons and package",
+      "payments": "Payments",
+      "recordings": "Recordings",
+      "data": "Details",
+      "family": "Family",
+      "chat": "Chat",
+      "activity": "Activity",
+      "noFamily": "No siblings on this guardian number"
     }
   },
   "guardians": {

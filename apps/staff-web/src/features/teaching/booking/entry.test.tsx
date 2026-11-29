@@ -34,7 +34,7 @@ describe('booking entry on the student profile (R-SCH-06)', () => {
     apiFetch.mockImplementation(respond);
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <StudentProfilePage studentId={STUDENT_ID} />
+        <StudentProfilePage studentId={STUDENT_ID} tab="course" onTab={vi.fn()} />
       </QueryClientProvider>,
     );
     const link = await screen.findByRole('link', { name: t.booking.open });

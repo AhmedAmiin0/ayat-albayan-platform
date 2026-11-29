@@ -563,6 +563,17 @@
       "openChat": "فتح محادثة ولي الأمر",
       "openStudent": "فتح ملف {name}",
       "noGuardianName": "ولي الأمر"
+    },
+    "tabs": {
+      "label": "أقسام ملف الطالب",
+      "course": "الحلقات والباقة",
+      "payments": "المدفوعات",
+      "recordings": "التسجيلات",
+      "data": "البيانات",
+      "family": "العائلة",
+      "chat": "المحادثة",
+      "activity": "السجل",
+      "noFamily": "لا إخوة على رقم ولي الأمر هذا"
     }
   },
   "guardians": {

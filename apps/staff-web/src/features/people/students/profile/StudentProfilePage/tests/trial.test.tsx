@@ -28,7 +28,7 @@ describe('StudentProfilePage: «مواعيد الحلقة التجريبية» (
       ['/students/s1', STUDENT],
       ['/booking/trial-dates?studentId=s1', history()],
     ]);
-    renderWithClient(<StudentProfilePage studentId="s1" />);
+    renderWithClient(<StudentProfilePage studentId="s1" tab="course" onTab={vi.fn()} />);
     expect(await screen.findByTestId('trial-date-history')).toBeTruthy();
     expect(screen.getByRole('button', { name: t.trialDate.action })).toHaveProperty('disabled', false);
   });
