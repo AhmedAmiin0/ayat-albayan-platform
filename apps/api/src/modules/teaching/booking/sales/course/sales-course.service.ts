@@ -1,18 +1,15 @@
 import {
   courseDaysPerWeek,
   type BookedCourse,
-  courseLessonCount,
   type BookingRequest,
   type CourseSubscription,
   salesCourseViewSchema,
   type SalesCourseView,
 } from '@ab/shared';
 import { wallParts } from '@ab/schedule';
-import { addLocalDays } from '@ab/time';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { can } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { plannedCourseEnd } from '@/modules/teaching/booking/core/booking.course-end';
 import { courseFacts } from '@/modules/teaching/booking/core/course-read';
 import type { PrepareOptions } from '@/modules/teaching/booking/plan/booking.planner.types';
 import { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
@@ -21,8 +18,13 @@ import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/c
 import { draftCourse } from '@/modules/teaching/booking/sales/course-draft/course-draft.rules';
 import { SalesCourseRepo } from './sales-course.repo';
 import { courseBlock, courseProblem } from './sales-course.rules';
+import { assertPickAhead, courseEndOf, courseTieOf, firstBookableDay } from './sales-course.picks';
 import { httpError } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
+
+/** The course's one student (assertBookingScope checked the shape), '' on the lead path. */
+export const courseStudentId = (req: BookingRequest): string =>
+  'studentIds' in req ? (req.studentIds[0] ?? '') : '';
 
 /**
  * The assistant books the weekly course of the subscription she sold (R-ASST-01,
@@ -50,32 +52,21 @@ export class SalesCourse {
    * wizard would pick.
    */
   async options(req: BookingRequest, only?: string): Promise<PrepareOptions> {
-    const studentId = 'studentIds' in req ? (req.studentIds[0] ?? '') : '';
+    const studentId = courseStudentId(req);
     const now = new Date();
-    if (req.startsAt && Date.parse(req.startsAt) < now.getTime()) throw httpError(HttpStatus.BAD_REQUEST, 'date_in_past');
+    assertPickAhead(req, now);
     const [sub, rules, rows] = await Promise.all([
       this.queries.subscription(studentId, only),
       this.queries.rules(studentId),
       this.queries.courseRules(studentId),
     ]);
     const booked = await this.booked(sub);
-    const endsOn =
-      sub &&
-      plannedCourseEnd({
-        rule: { ...req, single: false },
-        now,
-        lessonsTotal: courseLessonCount(sub),
-      });
+    const endsOn = courseEndOf(req, sub, now);
     const bad = courseProblem({ req, sub, rules, endsOn, booked });
     if (bad) throw httpError(bad.status, bad.code);
     if (!sub) throw httpError(HttpStatus.CONFLICT, 'subscription_required');
-    // The audit names the course a renewal follows, whichever days were picked.
     const { previous } = courseFacts({ rows, now, subscriptionId: sub.id, booked });
-    const course = {
-      package: sub.package,
-      subscriptionId: sub.id,
-      follows: previous?.subscriptionId ?? null,
-    };
+    const course = courseTieOf(sub, previous);
     return { invoiceWaived: true, endsOn, course };
   }
 
@@ -110,8 +101,7 @@ export class SalesCourse {
       subscriptionId: sub?.id ?? null,
       booked,
     });
-    const after = previous ? addLocalDays(previous.endsOn, 1) : today;
-    const from = after > today ? after : today;
+    const from = firstBookableDay(previous, today);
     const held = await this.holdOf(sub, previous);
     return asResponse(salesCourseViewSchema, {
       student,
