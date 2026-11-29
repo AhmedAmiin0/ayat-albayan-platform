@@ -28,9 +28,9 @@ export function teacherDirectory(): TeacherDirectory {
 
 /** Reads cache/teachers.json; a plan without it would reject every teacher, so it must exist. */
 export function loadTeacherDirectory(path = cachePath.teachers()): void {
-  const d = readJson<TeacherDirectory | undefined>(path, undefined);
+  const d = readJson<Partial<TeacherDirectory> | undefined>(path, undefined);
   if (!d?.names || !d.aliases) {
     throw new Error(`${path} is missing or malformed: see tools/migrate/RUNBOOK.md (step 1)`);
   }
-  setTeacherDirectory(d);
+  setTeacherDirectory({ names: d.names, aliases: d.aliases });
 }

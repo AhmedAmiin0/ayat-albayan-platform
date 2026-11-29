@@ -54,11 +54,6 @@
       "count": 1
     }
   },
-  "src/sources/teachers.dir.ts": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/sources/values.ts": {
     "ab/no-shape-checks": {
       "count": 1
