@@ -1,5 +1,5 @@
 import type { BookingRequest } from '@ab/shared';
-import { bookingKindOf } from '@ab/schedule';
+import { bookingKindOf, type BookingKind } from '@ab/schedule';
 import { HttpException } from '@nestjs/common';
 import { z } from 'zod';
 import { forbidden } from '@/common/http/errors';
@@ -21,6 +21,19 @@ export type BookingOwnership = SalesOwnership | null;
  */
 export type CourseGrant = boolean | 'any';
 
+type RequestCheck = readonly [
+  code: string,
+  fails: (req: BookingRequest, kind: BookingKind, canCourse: CourseGrant) => boolean,
+];
+
+/** What the assistant may never send, checked in this order. */
+const REQUEST_CHECKS: readonly RequestCheck[] = [
+  ['override_not_allowed', (req) => !!req.override],
+  ['kind_not_allowed', (_req, kind, can) => kind === 'makeup' || (kind === 'package' && !can)],
+  ['meeting_link_not_allowed', (req) => !!req.meetingLink],
+  ['invoice_not_allowed', (req) => !!req.invoice],
+];
+
 /**
  * What an assistant (base role sales) may book (R-ASST-01): a free TRIAL, and with self.sales_money
  * (`canCourse`) the weekly course of a subscription she sold (kind 'package', no invoice: the money
@@ -39,11 +52,9 @@ export function assertBookingScope(
   own: BookingOwnership,
   canCourse: CourseGrant = false,
 ): void {
-  if (req.override) throw forbidden('override_not_allowed');
   const kind = bookingKindOf(req);
-  if (kind === 'makeup' || (kind === 'package' && !canCourse)) throw forbidden('kind_not_allowed');
-  if (req.meetingLink) throw forbidden('meeting_link_not_allowed');
-  if (req.invoice) throw forbidden('invoice_not_allowed');
+  const refused = REQUEST_CHECKS.find(([, fails]) => fails(req, kind, canCourse));
+  if (refused) throw forbidden(refused[0]);
   if (kind === 'package') {
     assertCourse(req, own, canCourse);
     return;
