@@ -10,7 +10,9 @@ import { lesson } from '../../support/teaching/course-stop';
 const WEEK = [5, 9, 12, 16, 19, 23, 26, 30] as const;
 
 test.describe('cancel_unused_package (20261129000100)', () => {
-  test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'database only: one run'));
+  test.beforeEach(() =>
+    test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
+  );
 
   test('an unpaid package with 8 booked lessons: cancelled with them, rule ended, student kept', async () => {
     await rolledBack(async (tx) => {
@@ -20,9 +22,14 @@ test.describe('cancel_unused_package (20261129000100)', () => {
       expect(r.cancelled_lessons).toHaveLength(8);
       expect(r.ended_rules).toEqual([b.rule]);
       expect(await stateOf(tx, b)).toEqual({
-        sub: 'cancelled', rule: 'ended', open: 0, cancelled: 8, student: before.student,
+        sub: 'cancelled',
+        rule: 'ended',
+        open: 0,
+        cancelled: 8,
+        student: before.student,
       });
-      const [sub] = await tx`select cancel_kind, cancelled_by from public.subscriptions where id = ${b.sub}`;
+      const [sub] =
+        await tx`select cancel_kind, cancelled_by from public.subscriptions where id = ${b.sub}`;
       expect(sub).toEqual({ cancel_kind: 'unused', cancelled_by: b.actor });
       expect(before.student).not.toBe('churned');
     });

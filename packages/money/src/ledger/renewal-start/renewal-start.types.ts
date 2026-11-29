@@ -32,8 +32,8 @@ export interface RenewalStartInput {
 }
 
 /**
- * `details`: the open package's `id` (duplicate), or for an overlap the first allowed day `from` and
- * the package in the way: its `id`, `status` and last day `until`.
+ * `details`: the open package's `id` (duplicate), or for an overlap the first allowed day
+ * `from` and the package in the way: its `id`, `status` and last day `until`.
  */
 export type RenewalStartResult =
   | { ok: true; startsOn: string }

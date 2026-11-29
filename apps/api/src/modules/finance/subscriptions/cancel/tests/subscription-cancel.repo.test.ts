@@ -46,7 +46,7 @@ describe('SubscriptionCancelRepo', () => {
   it('cancel calls cancel_unused_package once and answers the cancelled lesson ids', async () => {
     const rpc = vi.fn(async () => ({ data: { cancelled_lessons: ['l1', 'l2'], ended_rules: ['r1'] }, error: null }));
     const out = await new SubscriptionCancelRepo({ rpc } as unknown as Db).cancel(write);
-    expect(out).toEqual({ cancelled: ['l1', 'l2'] });
+    expect(out).toEqual({ block: null, cancelled: ['l1', 'l2'] });
     expect(rpc).toHaveBeenCalledWith('cancel_unused_package', {
       p: { subscription_id: 's1', actor: 'a1', reason: null },
     });

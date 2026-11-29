@@ -35,7 +35,8 @@ const laterOf = (a: string, b: string | null): string => (b !== null && b > a ? 
 
 /** The current package that sets the floor: the one ending last. */
 function blockingPackage(packages: readonly StartPackage[]): StartPackage | undefined {
-  return packages.filter(isCurrentPackage).toSorted((a, b) => dayAfter(b).localeCompare(dayAfter(a)))[0];
+  const byLastDay = (a: StartPackage, b: StartPackage) => dayAfter(b).localeCompare(dayAfter(a));
+  return packages.filter(isCurrentPackage).toSorted(byLastDay)[0];
 }
 
 /** The first day a new package may start on: the day after every current package, or null. */
