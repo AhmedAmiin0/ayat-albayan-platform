@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { changedFiles, readAt } from './native/renames.mjs';
-import { removedInfo } from './native/removed.mjs';
+import { removedDependencies, removedInfo } from './native/removed.mjs';
 
 const MOBILE = /^apps\/[a-z][a-z-]*$/.exec(process.env.APP_DIR ?? '')?.[0] ?? 'apps/staff-mobile';
 // runtimeVersion.policy is appVersion, so `version` decides which builds an update reaches.
@@ -74,10 +74,11 @@ export function nativeChanges(before, after, { files: changedFiles = [], profile
   const [pa, pb] = [JSON.parse(before.pkg || '{}'), JSON.parse(after.pkg || '{}')];
   const da = pa.dependencies ?? {};
   const db = pb.dependencies ?? {};
+  const gone = new Set(removedDependencies(before, after));
   for (const name of new Set([...Object.keys(da), ...Object.keys(db)])) {
-    const unchanged = da[name] === db[name] || db[name] === undefined;
-    if (unchanged || jsOnly(name, db[name])) continue;
-    found.push(`dependency ${name}: ${da[name] ?? '(none)'} -> ${db[name]}`);
+    const unchanged = da[name] === db[name] || gone.has(name);
+    if (unchanged || jsOnly(name, db[name] ?? da[name])) continue;
+    found.push(`dependency ${name}: ${da[name] ?? '(none)'} -> ${db[name] ?? '(removed)'}`);
   }
   // package.json "expo": autolinking (buildFromSource: a module compiled from its patched source).
   if (!same(pa.expo, pb.expo)) found.push('package.json: expo (autolinking)');

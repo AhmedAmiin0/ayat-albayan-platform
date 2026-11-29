@@ -13,12 +13,12 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canDismiss: jest.fn(() => false), replace: jest.fn() },
 }));
 
-test('the account screen ends with the version row: version, build, update, selectable', async () => {
+test('the account screen ends with the version row: version, update, selectable', async () => {
   jest.mocked(apiFetch).mockResolvedValue(profileFixture);
   await renderWithQuery(<AccountScreen home="/more" />);
   const row = await screen.findByTestId('build-info');
   expect(row.props.selectable).toBe(true);
-  expect(String(row.props.children)).toMatch(/الإصدار.*\n.*رقم البناء.*\n.*التحديث.*النسخة الأصلية/);
+  expect(String(row.props.children)).toMatch(/الإصدار.*\n.*التحديث.*النسخة الأصلية/);
 });
 
 test('no version row while the profile has not loaded', async () => {

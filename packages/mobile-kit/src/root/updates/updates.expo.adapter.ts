@@ -15,8 +15,11 @@ async function fetchIfAvailable(): Promise<UpdateFetch> {
   return fetched.isNew || fetched.isRollBackToEmbedded ? 'ready' : 'none';
 }
 
+/** The embedded bundle has an id of its own; only a downloaded update is shown as one. */
+const downloadedId = (): string | null => (Updates.isEmbeddedLaunch ? null : Updates.updateId);
+
 export const expoUpdates: UpdatesPort = {
   fetchIfAvailable,
   reload: () => Updates.reloadAsync(),
-  running: () => ({ ...binaryBuild(), updateId: Updates.updateId, createdAt: Updates.createdAt }),
+  running: () => ({ ...binaryBuild(), updateId: downloadedId(), createdAt: Updates.createdAt }),
 };

@@ -35,13 +35,13 @@ test('the embedded bundle: «النسخة الأصلية» and no date line', as
   expect(lines).toEqual(['الإصدار: 0.8.0', 'رقم البناء: 7', 'التحديث: النسخة الأصلية']);
 });
 
-test('an unknown build number shows a dash, not a blank', async () => {
+test('an unknown build number has no line', async () => {
   await render(
     <BuildInfo
       port={port({ version: '0.8.0', buildNumber: undefined, updateId: null, createdAt: null })}
     />,
   );
-  expect(strip(text())).toContain('رقم البناء: —');
+  expect(strip(text()).split('\n')).toEqual(['الإصدار: 0.8.0', 'التحديث: النسخة الأصلية']);
 });
 
 test('the text is selectable and has one spoken label', async () => {

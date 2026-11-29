@@ -37,6 +37,25 @@ test('a removed native dependency is not reported; an added or re-versioned one 
   ]);
 });
 
+test('a removal in a fingerprint app is still reported: it changes the runtime version', () => {
+  const app = { version: '1.0.0', plugins: [], runtimeVersion: { policy: 'fingerprint' } };
+  const appJson = JSON.stringify({ expo: app });
+  const family = (dependencies) => ({ ...snap(dependencies), appJson });
+  const [before, after] = [family({ 'expo-camera': '1' }), family({})];
+  assert.deepEqual(nativeChanges(before, after), ['dependency expo-camera: 1 -> (removed)']);
+  assert.deepEqual(removedInfo(before, after), []);
+});
+
+test('a dependency moved to devDependencies is still installed, so still reported', () => {
+  const after = {
+    ...snap({}),
+    pkg: JSON.stringify({ dependencies: {}, devDependencies: { 'expo-camera': '2' } }),
+  };
+  const before = snap({ 'expo-camera': '1' });
+  assert.deepEqual(nativeChanges(before, after), ['dependency expo-camera: 1 -> (removed)']);
+  assert.deepEqual(removedDependencies(before, after), []);
+});
+
 /** A repo whose 2nd commit has `after` as the staff app's dependencies; returns the 1st commit. */
 function repo(before, after) {
   const dir = mkdtempSync(join(tmpdir(), 'native-removed-'));

@@ -3,6 +3,7 @@ import { expoUpdates } from '../updates.expo.adapter';
 
 jest.mock('expo-updates', () => ({
   isEnabled: true,
+  isEmbeddedLaunch: false,
   updateId: '9f3c2a17-aaaa-4bbb-8ccc-1234567890ab',
   createdAt: new Date('2026-11-28T09:30:00Z'),
   checkForUpdateAsync: jest.fn(),
@@ -22,7 +23,7 @@ const fetched = (isNew: boolean, isRollBackToEmbedded = false) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
-  Object.assign(Updates, { isEnabled: true });
+  Object.assign(Updates, { isEnabled: true, isEmbeddedLaunch: false });
 });
 
 test('no newer update: nothing is downloaded', async () => {
@@ -65,6 +66,11 @@ test('reload restarts the app; a refusal rejects', async () => {
   expect(lib.reloadAsync).toHaveBeenCalledTimes(1);
   lib.reloadAsync.mockRejectedValueOnce(new Error('no reload'));
   await expect(expoUpdates.reload()).rejects.toThrow('no reload');
+});
+
+test('running the embedded bundle: its own id is not shown as a downloaded update', () => {
+  Object.assign(Updates, { isEmbeddedLaunch: true });
+  expect(expoUpdates.running().updateId).toBeNull();
 });
 
 test('running: the binary version and build, with the running update id and date', () => {

@@ -11,9 +11,11 @@ const line = (label: string, value: string) => `${label}: ${isolate(value)}`;
 export function buildLines(build: RunningBuild, updatedAt: string | null): string[] {
   const update = build.updateId ?? B.embedded;
   const dated = updatedAt === null ? [] : [line(B.updatedAt, updatedAt)];
+  // The app config carries no build number today: no line is better than a permanent dash.
+  const numbered = build.buildNumber === '' ? [] : [line(B.buildNumber, build.buildNumber)];
   return [
     line(B.version, build.version || MISSING),
-    line(B.buildNumber, build.buildNumber || MISSING),
+    ...numbered,
     line(B.update, update),
     ...dated,
   ];

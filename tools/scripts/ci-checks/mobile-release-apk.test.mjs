@@ -37,6 +37,12 @@ test('gh release upload takes the tag from the tag step and replaces a file of t
   assert.match(upload.run, /gh release upload "\$TAG" "\$APK_DIR"\/\*\.apk --clobber/);
 });
 
+test('a failed download or upload does not skip the tag steps after it', () => {
+  assert.equal(named('Download the built APK')['continue-on-error'], true);
+  assert.equal(named('Attach the APK to its release')['continue-on-error'], true);
+  assert.ok(index('Tag the OTA') > index('Attach the APK to its release'));
+});
+
 test('the release job keeps its least privilege: contents write only, soft failure', () => {
   assert.deepEqual(mobile.jobs.release.permissions, { contents: 'write' });
   assert.equal(mobile.jobs.release['continue-on-error'], true);

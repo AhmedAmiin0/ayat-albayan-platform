@@ -376,8 +376,10 @@ jobs:
         run: VERSION=$(jq -r .expo.version "$APP_DIR/app.json") node tools/scripts/ci-checks/release-tags/release-tag.mjs
       # A runner build is the run's artifact, which expires after 30 days: the release keeps the file itself.
       # tag is empty when the commit already had its tag (a re-run), then nothing is uploaded.
+      # A failed download or upload only warns: the tags below must still be made.
       - name: Download the built APK
         id: apk_file
+        continue-on-error: true
         if: ${{ steps.tag_apk.outputs.tag != '' && needs.build.outputs.artifact_name != '' }}
         uses: actions/download-artifact@v4
         with:
@@ -385,6 +387,7 @@ jobs:
           path: ${{ runner.temp }}/apk
       - name: Attach the APK to its release
         if: ${{ steps.apk_file.outcome == 'success' }}
+        continue-on-error: true
         env:
           TAG: ${{ steps.tag_apk.outputs.tag }}
           APK_DIR: ${{ runner.temp }}/apk
