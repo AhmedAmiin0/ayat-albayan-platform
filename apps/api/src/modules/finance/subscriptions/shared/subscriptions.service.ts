@@ -1,6 +1,6 @@
-import type { TablesInsert, TablesUpdate } from '@ab/db';
+import type { Json, TablesInsert, TablesUpdate } from '@ab/db';
 import type { Page } from '@ab/core';
-import type { SubscriptionUpdate, SubscriptionView } from '@ab/money';
+import type { PackageCharge, SubscriptionUpdate, SubscriptionView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { conflict, notFound } from '@/common/http/errors';
 import { MoneyWrites } from '@/modules/finance/subscriptions/money/money-writes';
@@ -41,7 +41,13 @@ export class SubscriptionsService {
   async add(row: TablesInsert<'subscriptions'>, actorId: string): Promise<SubscriptionView | null> {
     const created = await this.subs.insert(row);
     if (!created) return null;
-    const audit = { actorId, entity: 'subscriptions', entityId: created.id, action: 'create', after: created };
+    const audit = {
+      actorId,
+      entity: 'subscriptions',
+      entityId: created.id,
+      action: 'create',
+      after: created,
+    };
     await this.writes.done(audit, created.student_id);
     return this.get(created.id);
   }
@@ -61,7 +67,25 @@ export class SubscriptionsService {
     if (patch.renewsOn !== undefined) write.renews_on = patch.renewsOn;
     if (patch.notes !== undefined) write.notes = patch.notes;
     const after = Object.keys(write).length > 0 ? await this.subs.update(id, write) : before;
-    await this.writes.done({ actorId, entity: 'subscriptions', entityId: id, action: 'update', before, after }, before.student_id);
+    await this.writes.done(
+      { actorId, entity: 'subscriptions', entityId: id, action: 'update', before, after },
+      before.student_id,
+    );
+    return this.get(id);
+  }
+
+  /**
+   * A card link charges an unpaid package in SAR: its price, currency and source change, the
+   * original kept in price_source. Only while nothing is paid (409 not_unpaid).
+   */
+  async chargeIn(id: string, charge: PackageCharge, actorId: string): Promise<SubscriptionView> {
+    const before = await this.row(id);
+    if (before.status !== 'unpaid') throw conflict('not_unpaid');
+    // price_source is plain JSON (a quote and its pegs); TS cannot see the record as Json.
+    const patch = { ...charge, price_source: charge.price_source as unknown as NonNullable<Json> };
+    const after = await this.subs.update(id, patch);
+    const entry = { actorId, entity: 'subscriptions', entityId: id, action: 'charge_currency' };
+    await this.writes.done({ ...entry, before, after }, before.student_id);
     return this.get(id);
   }
 
@@ -70,7 +94,10 @@ export class SubscriptionsService {
     const before = await this.row(id);
     if (await this.subs.hasPayments(id)) throw conflict('has_payments');
     await this.subs.remove(id);
-    await this.writes.done({ actorId, entity: 'subscriptions', entityId: id, action: 'delete', before }, before.student_id);
+    await this.writes.done(
+      { actorId, entity: 'subscriptions', entityId: id, action: 'delete', before },
+      before.student_id,
+    );
   }
 
   private async row(id: string): Promise<SubRow> {

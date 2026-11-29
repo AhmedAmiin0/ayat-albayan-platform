@@ -1,6 +1,11 @@
 import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
-import { paymentLinkCreateSchema, paymentLinkListSchema, paymentLinkQuoteSchema } from './schemas';
+import {
+  paymentLinkCreateSchema,
+  paymentLinkForPackageSchema,
+  paymentLinkListSchema,
+  paymentLinkQuoteSchema,
+} from './schemas';
 import {
   paymentLinkQuoteViewSchema,
   paymentLinkViewSchema,
@@ -22,6 +27,14 @@ export const paymentLinkRoutes = {
     method: 'POST',
     path: '/sales/payment-links',
     body: paymentLinkCreateSchema,
+    response: paymentLinkViewSchema,
+    ...access,
+  }),
+  /** 404 subscription_not_found; 409 not_unpaid, already_paid, subscription_cancelled or open_link_exists. */
+  forPackage: defineRoute({
+    method: 'POST',
+    path: '/sales/payment-links/for-package',
+    body: paymentLinkForPackageSchema,
     response: paymentLinkViewSchema,
     ...access,
   }),

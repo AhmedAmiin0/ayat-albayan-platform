@@ -55,11 +55,22 @@ export const paymentLinkCreateSchema = z.strictObject({
   clientRequestId,
 });
 
+/**
+ * POST /sales/payment-links/for-package: a card link for a package that already exists, unpaid and
+ * with no open link. It takes the package's own price, currency, lessons and duration, so it sends
+ * no pricing, amount or currency.
+ */
+export const paymentLinkForPackageSchema = z.strictObject({
+  subscriptionId: z.uuid(),
+  clientRequestId,
+});
+
 /** GET /sales/payment-links?status=: her links, newest first. */
 export const paymentLinkListSchema = z.object({ status: paymentLinkStatusSchema.optional() });
 
 export type PaymentLinkQuote = z.output<typeof paymentLinkQuoteSchema>;
 export type PaymentLinkCreate = z.output<typeof paymentLinkCreateSchema>;
+export type PaymentLinkForPackage = z.output<typeof paymentLinkForPackageSchema>;
 
 /** What PaymentsService records: a form's payment, or one only the platform writes (method 'card'). */
 export type PaymentWrite = Omit<PaymentCreate, 'method'> & { method: PaymentMethod };

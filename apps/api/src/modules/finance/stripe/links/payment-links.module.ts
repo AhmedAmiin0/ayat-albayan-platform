@@ -5,6 +5,7 @@ import { SalesMoneySharedModule, SalesTeacherAssignModule } from '@/modules/sale
 import { LinkCancel } from './link-cancel';
 import { LinkCharge } from './link-charge';
 import { LinkCreate } from './link-create';
+import { LinkForPackage } from './link-for-package';
 import { LinkCreateDeps, LinkDeps, LinkSalesDeps } from './link-deps';
 import { LinkPackages } from './link-packages';
 import { LinkViews } from './link-views';
@@ -19,7 +20,7 @@ import { PaymentLinksRepo } from './payment-links.repo';
   controllers: [PaymentLinksController],
   providers: [
     ...[LinkViews, PaymentLinksRepo, LinkDeps, LinkCreateDeps],
-    ...[LinkPackages, LinkCreate, LinkCancel, LinkSalesDeps, LinkCharge],
+    ...[LinkPackages, LinkCreate, LinkForPackage, LinkCancel, LinkSalesDeps, LinkCharge],
   ],
   exports: [PaymentLinksRepo, LinkDeps, LinkPackages],
 })

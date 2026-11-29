@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ChargeQuote } from './charge-currency.types';
+import type { ChargeQuote, PackageCharge } from './charge-currency.types';
 import { CURRENCY_ISOS, SAR_PER_USD_PEG, type CurrencyIso } from '../currency';
 import type { QuoteResponse } from '../quote/quote.schemas';
 
@@ -50,5 +50,30 @@ export function chargeQuote(quote: QuoteResponse): ChargeQuote | null {
     insteadOf: quote.insteadOf === null ? null : sar(quote.insteadOf),
     fx: null,
     converted_from: { currency: from, quote, usd_per_unit: usd, sar_per_usd: SAR_PER_USD_PEG },
+  };
+}
+
+/**
+ * An existing package's price, currency and source as the SAR charge writes them, the original
+ * price and pegs kept in converted_from. null when its currency is SAR already, has no peg or is unknown.
+ */
+export function chargePackage(pkg: {
+  price: number;
+  currency: string;
+  price_source: Record<string, unknown>;
+}): PackageCharge | null {
+  const from = currencyEnum.safeParse(pkg.currency);
+  const usd = from.success ? USD_PER_UNIT[from.data] : null;
+  if (!from.success || usd === null) return null;
+  const converted = { currency: from.data, price: pkg.price, usd_per_unit: usd };
+  return {
+    price: wholeRiyals(pkg.price, usd),
+    currency: CHARGE_FALLBACK_CURRENCY,
+    fx_rate: null,
+    price_source: {
+      ...pkg.price_source,
+      currency: CHARGE_FALLBACK_CURRENCY,
+      converted_from: { ...converted, sar_per_usd: SAR_PER_USD_PEG },
+    },
   };
 }
