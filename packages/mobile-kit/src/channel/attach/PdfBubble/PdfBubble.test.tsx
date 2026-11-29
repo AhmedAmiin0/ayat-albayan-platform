@@ -2,7 +2,7 @@ import type { ChannelAttachmentView } from '@ab/shared';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { PdfBubble } from '../PdfBubble';
+import { PdfBubble } from './PdfBubble';
 
 const URL = 'https://files.example.org/plan.pdf';
 const file = (name: string): ChannelAttachmentView => ({

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { PhotoBubble } from '../PhotoBubble';
+import { PhotoBubble } from './PhotoBubble';
 
 const URL = 'https://files.example.org/p.jpg';
 const thumbs = () => screen.getByTestId('channel-photo').queryAll((i) => i.type === 'Image');

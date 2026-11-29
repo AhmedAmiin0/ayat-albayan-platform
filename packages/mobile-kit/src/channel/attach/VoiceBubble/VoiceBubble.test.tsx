@@ -5,7 +5,7 @@ import {
   type ChannelMediaPort,
   type ChannelVoiceStatus,
 } from '../../media-port';
-import { VoiceBubble } from '../VoiceBubble';
+import { VoiceBubble } from './VoiceBubble';
 
 const URL = 'https://files.example.org/v.m4a';
 const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
