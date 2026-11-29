@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { mockCall } from '@ab/testing/mock-call';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SUMMARY } from '@/features/reporting/dashboard/dashboard-fixture';
 import { t } from '@ab/web-kit';
@@ -15,11 +15,14 @@ const apiSend = vi.hoisted(() => vi.fn());
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+
   call: (request: unknown) => mockApi.call(request),
 }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+}));
 
 const ROW = {
   id: 'sub-1',
@@ -34,9 +37,31 @@ const ROW = {
   days_overdue: 96,
   bucket: '90_plus',
 };
-const OWED = { rows: [ROW], totals: [{ currency: 'SAR', owed: 300, buckets: { '0_30': 0, '31_60': 0, '61_90': 0, '90_plus': 300 } }], total: 300, currency: 'SAR', fx_missing: [] };
-const DUES = { currency: 'EGP', rows: [], totals: { earned: 0, paid: 0, owed: 0, teachers_owed: 0 } };
-const INVOICE = { id: 'inv-1', rule_id: 'r1', kind: 'package', mime: 'image/png', size_bytes: 10, source: 'upload', created_at: '2026-10-01T09:00:00Z', students: [{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183' }], payment_id: null };
+const OWED = {
+  rows: [ROW],
+  totals: [
+    { currency: 'SAR', owed: 300, buckets: { '0_30': 0, '31_60': 0, '61_90': 0, '90_plus': 300 } },
+  ],
+  total: 300,
+  currency: 'SAR',
+  fx_missing: [],
+};
+const DUES = {
+  currency: 'EGP',
+  rows: [],
+  totals: { earned: 0, paid: 0, owed: 0, teachers_owed: 0 },
+};
+const INVOICE = {
+  id: 'inv-1',
+  rule_id: 'r1',
+  kind: 'package',
+  mime: 'image/png',
+  size_bytes: 10,
+  source: 'upload',
+  created_at: '2026-10-01T09:00:00Z',
+  students: [{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183' }],
+  payment_id: null,
+};
 const INVOICES = {
   items: [INVOICE, { ...INVOICE, id: 'inv-2', payment_id: 'p1' }],
   total: 2,
@@ -82,13 +107,17 @@ describe('finance pages', () => {
     fireEvent.click(buttons[0] as HTMLElement);
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(t.finance.invoiceAsReceipt)).toBeTruthy();
-    await vi.waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/subscriptions?studentId=stu-1&pageSize=100'));
+    await vi.waitFor(() =>
+      expect(apiFetch).toHaveBeenCalledWith('/subscriptions?studentId=stu-1&pageSize=100'),
+    );
   });
 
   it('summary: a year of the dashboard money (this year up to today)', async () => {
     show(<FinanceSummaryPage />);
     expect((await screen.findAllByText(t.dashboard.grossMargin)).length).toBeGreaterThan(0);
-    expect(apiFetch).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\/summary\?from=\d{4}-01-01&to=/));
+    expect(apiFetch).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/dashboard\/summary\?from=\d{4}-01-01&to=/),
+    );
     expect(yearRange('2025', '2026-10-05')).toEqual({ from: '2025-01-01', to: '2025-12-31' });
     expect(yearRange('2026', '2026-10-05')).toEqual({ from: '2026-01-01', to: '2026-10-05' });
   });
