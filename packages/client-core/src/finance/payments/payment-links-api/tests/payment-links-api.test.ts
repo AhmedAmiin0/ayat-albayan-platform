@@ -68,7 +68,9 @@ describe('paymentLinkCalls', () => {
     const answer = { quote: { ...quote, price: 145 }, ...rest };
     const { client, apiSend } = clientAnswering(answer);
     const asked = { studentId: ID, pricing: body.pricing };
-    await expect(paymentLinkCalls(client).quote(asked)).resolves.toEqual({ ...answer, quote });
+    // An answer without open_packages (an older API) reads as none.
+    const read = { ...answer, quote, open_packages: [] };
+    await expect(paymentLinkCalls(client).quote(asked)).resolves.toEqual(read);
     expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/quote', asked);
   });
 

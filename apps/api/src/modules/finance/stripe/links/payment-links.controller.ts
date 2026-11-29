@@ -7,7 +7,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { StripeEnabledGuard } from '@/modules/finance/stripe/gate/stripe-gate';
 import { LinkCancel } from './link-cancel';
-import { LinkCreate } from './link-create';
+import { LinkCreate } from './create';
 import { LinkDeps } from './link-deps';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
