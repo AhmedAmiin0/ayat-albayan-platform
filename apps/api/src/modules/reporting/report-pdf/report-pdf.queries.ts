@@ -13,6 +13,15 @@ export type Finish =
   /** Held (the rules were unreadable): back in the queue for the next run, never `failed`. */
   | { id: string; version: number; status: 'pending' };
 
+function finishValues(input: Finish) {
+  if (input.status === 'ready') {
+    return { pdf_status: input.status, pdf_path: input.path, pdf_error: null };
+  }
+  return input.status === 'failed'
+    ? { pdf_status: input.status, pdf_error: input.error }
+    : { pdf_status: input.status };
+}
+
 /**
  * The PDF queue is lesson_reports.pdf_status itself (docs/11 §5): B1's submit and the admin retry
  * (R12) set `pending`; this job moves it pending → rendering → ready | failed with compare-and-set
@@ -92,12 +101,7 @@ export class ReportPdfQueries {
    * renders next tick.
    */
   async finish(input: Finish): Promise<boolean> {
-    const values =
-      input.status === 'ready'
-        ? { pdf_status: input.status, pdf_path: input.path, pdf_error: null }
-        : input.status === 'failed'
-          ? { pdf_status: input.status, pdf_error: input.error }
-          : { pdf_status: input.status };
+    const values = finishValues(input);
     const { data, error } = await this.db
       .from('lesson_reports')
       .update(values)

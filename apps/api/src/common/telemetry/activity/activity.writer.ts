@@ -60,12 +60,16 @@ export class ActivityWriter implements OnModuleDestroy {
     this.timer.unref();
   }
 
+  private async writeEach(batch: readonly ActivityInsert[]): Promise<void> {
+    for (const row of batch) await this.write([row]);
+  }
+
   private async write(batch: ActivityInsert[]): Promise<void> {
     try {
       const { error } = await this.db.from('activity_log').insert(batch);
       if (!error) return;
       if (error.code === FK_VIOLATION && batch.length > 1) {
-        for (const row of batch) await this.write([row]);
+        await this.writeEach(batch);
         return;
       }
       this.log.warn(`activity_log insert failed (${batch.length} rows): ${error.message}`);

@@ -51,14 +51,22 @@ export class StudentTrialStatus implements OnModuleInit {
     if (ids.length === 0) return 0;
     try {
       const facts = trialFactsOf(await this.queries.lessonsOf(ids));
-      let moved = 0;
-      for (const id of ids)
-        if (await this.one(id, { facts: facts.get(id) ?? NO_TRIAL, actorId })) moved += 1;
-      return moved;
+      return await this.moveEach(ids, facts, actorId);
     } catch (e) {
       this.log.error(`trial status failed: ${message(e)}`);
       return 0;
     }
+  }
+
+  private async moveEach(
+    ids: readonly string[],
+    facts: ReadonlyMap<string, TrialFacts>,
+    actorId: string | null,
+  ): Promise<number> {
+    let moved = 0;
+    for (const id of ids)
+      if (await this.one(id, { facts: facts.get(id) ?? NO_TRIAL, actorId })) moved += 1;
+    return moved;
   }
 
   private async one(

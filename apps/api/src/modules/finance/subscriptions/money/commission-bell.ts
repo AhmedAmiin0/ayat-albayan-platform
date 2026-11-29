@@ -54,13 +54,19 @@ export class CommissionBell {
         .eq('status', 'earned')
         .overrideTypes<Earned[], { merge: false }>();
       if (rows.error) throw new Error(rows.error.message);
-      const byId = new Map(rows.data.map((r) => [r.id, r]));
-      for (const e of events.data) {
-        const row = byId.get(e.entity_id);
-        if (row) await this.ring(e.id, row);
-      }
+      await this.ringEach(events.data, new Map(rows.data.map((r) => [r.id, r])));
     } catch (e) {
       this.log.warn(`commission bell failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  private async ringEach(
+    events: readonly { id: string; entity_id: string }[],
+    byId: ReadonlyMap<string, Earned>,
+  ): Promise<void> {
+    for (const e of events) {
+      const row = byId.get(e.entity_id);
+      if (row) await this.ring(e.id, row);
     }
   }
 

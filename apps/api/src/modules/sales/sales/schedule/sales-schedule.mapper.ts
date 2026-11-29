@@ -108,9 +108,9 @@ export function teacherDayFacts(
 /** Per student id: the start of their first upcoming open lesson (rows come by start). */
 export function nextLessons(rows: readonly UpcomingRow[]): Map<string, string> {
   const next = new Map<string, string>();
-  for (const row of rows) {
-    for (const { student_id } of row.lesson_students)
-      if (!next.has(student_id)) next.set(student_id, row.starts_at);
-  }
+  const starts = rows.flatMap((row) =>
+    row.lesson_students.map(({ student_id }) => [student_id, row.starts_at] as const),
+  );
+  for (const [studentId, at] of starts) if (!next.has(studentId)) next.set(studentId, at);
   return next;
 }

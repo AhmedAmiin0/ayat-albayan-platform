@@ -98,10 +98,8 @@ export class CodeIssuer {
       expiresAt: expiryOf(now, values.login_code_ttl_minutes),
     });
     const result = await this.send.send({ phone: target.phone, code });
-    await this.store.delivered(
-      id,
-      result.status === 'sent' ? null : result.status === 'failed' ? result.error : 'unavailable',
-    );
+    const failure = result.status === 'failed' ? result.error : 'unavailable';
+    await this.store.delivered(id, result.status === 'sent' ? null : failure);
     if (result.status !== 'sent') this.log.warn(`login code ${id} not sent: ${result.status}`);
     return result.status === 'sent';
   }

@@ -33,7 +33,7 @@ export function conversionFrom({ reporting, base, quotes }: ConversionInput): Co
       continue;
     }
     rates[currency] = quote.rate / base.rate;
-    for (const d of [quote.date, base.date]) if (d) dates.push(d);
+    dates.push(...[quote.date, base.date].flatMap((d) => (d ? [d] : [])));
   }
   dates.sort();
   return { currency: reporting, rates, missing: missing.sort(), date: dates[0] ?? null };
