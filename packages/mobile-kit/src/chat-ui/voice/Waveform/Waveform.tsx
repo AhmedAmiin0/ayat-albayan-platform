@@ -8,27 +8,7 @@ import {
 import { shape } from '../../../theme';
 import { WaveBars } from '../WaveBars';
 import { touchFraction } from '../voice-math';
-
-/** Once loaded: the screen reader's adjustable control (value in seconds, ±5 s). */
-export interface WaveSeek {
-  now: number;
-  max: number;
-  /** «0:13 / 1:05». */
-  text: string;
-  onStep: (delta: number) => void;
-}
-
-interface WaveformProps {
-  seed: string;
-  /** 0–1 played. */
-  progress: number;
-  label: string;
-  /**
-   * A tap or the end of a drag (0–1 from the reading start); before loading it starts load + play.
-   */
-  onSeek: (fraction: number) => void;
-  seek?: WaveSeek;
-}
+import type { WaveSeek, WaveformProps } from './Waveform.types';
 
 const STEP_S = 5;
 const ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;

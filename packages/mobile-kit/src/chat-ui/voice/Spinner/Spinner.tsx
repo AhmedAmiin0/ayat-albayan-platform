@@ -1,12 +1,13 @@
 import { ActivityIndicator, View } from 'react-native';
 import { useA11yPref } from '../../../ui/primitives/use-a11y-pref';
+import type { SpinnerProps } from './Spinner.types';
 
 const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no' } as const;
 
 /**
  * A loading ring; with Reduce Motion a still one. Decorative: its button or screen says it is busy.
  */
-export function Spinner({ color, size = 22 }: { color: string; size?: number }) {
+export function Spinner({ color, size = 22 }: SpinnerProps) {
   const still = useA11yPref('reduceMotion');
   if (!still) {
     const big = size >= 32 ? 'large' : 'small';

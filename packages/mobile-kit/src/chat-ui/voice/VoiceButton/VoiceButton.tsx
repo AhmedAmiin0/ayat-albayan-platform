@@ -4,17 +4,7 @@ import { shape, useTheme } from '../../../theme';
 import { pressScale } from '../../../ui/primitives/Button';
 import { PauseIcon, PlayIcon } from '../../icons/chat-glyphs';
 import { Spinner } from '../Spinner';
-
-interface VoiceButtonProps {
-  playing: boolean;
-  /** Fetching the URL or buffering: the ring in place of the icon. */
-  busy: boolean;
-  label: string;
-  onPress: () => void;
-  onLongPress?: () => void;
-}
-
-type Glyph = 'busy' | 'pause' | 'play';
+import type { VoiceButtonProps, Glyph } from './VoiceButton.types';
 
 function glyphOf({ busy, playing }: VoiceButtonProps): Glyph {
   if (busy) return 'busy';
