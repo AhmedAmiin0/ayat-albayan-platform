@@ -70,11 +70,8 @@ function planMocks(sf: ts.SourceFile, mocks: readonly KitMock[], first: ts.State
   const refusal = refusalOf(sf, g) ?? refusedUse(uses) ?? lost;
   if (refusal !== undefined) return { ok: false, refused: refusal };
   const statements = statementEdits({ declared: g.declared, handlers, inlines: g.inlines, first });
-  const edits = uses.flatMap((u) => (u.ok ? [u.edit] : []));
-  return {
-    ok: true,
-    edits: [...edits, ...statements, ...mocks.map(objectEdit), ...importEdit(sf)],
-  };
+  const edits = [...uses.flatMap((u) => (u.ok ? [u.edit] : [])), ...statements];
+  return { ok: true, edits: [...edits, ...mocks.map(objectEdit), ...importEdit(sf, edits)] };
 }
 
 /** A test file's kit mocks of the pair moved to mockCall(), or listed with why they stay. */
