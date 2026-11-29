@@ -3,9 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { renderAt } from '@/test/render-at';
 import { AlertRow } from './AlertRow';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const studentId = '0b0c53a6-6f0e-4f56-9d5d-0d6a3a0e6a11';
 const reportId = '1b0c53a6-6f0e-4f56-9d5d-0d6a3a0e6a11';
@@ -31,8 +35,8 @@ const show = (row: ReturnType<typeof alert>, onRead = vi.fn()) => {
 };
 
 beforeEach(() => {
-  apiFetch.mockReset();
-  apiFetch.mockResolvedValue({});
+  mockApi.reset('read');
+  mockApi.onRead(() => ({}));
 });
 
 describe('AlertRow', () => {

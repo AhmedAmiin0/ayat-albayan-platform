@@ -7,3 +7,4 @@ export { CustomPriceField } from './custom-price/CustomPriceField';
 export { useCustomPrice } from './custom-price/use-custom-price';
 export { UsedBeforeEdit } from './used-before-edit';
 export { StartDateEdit } from './start-date-edit';
+export { OpenPackageError } from './OpenPackageError';

@@ -8,13 +8,15 @@ import { quoteQueryFor } from '@/modules/finance/subscriptions/subscriptions.dto
 import { SubscriptionsRepo } from './subscriptions.repo';
 import { SubscriptionsService } from './subscriptions.service';
 import { assertUsedBeforeFits } from '@/modules/finance/subscriptions/used-before';
+import { RenewalStart } from '@/modules/finance/subscriptions/renewal-start';
 
 /**
  * S2: priced from the catalog with the same quote as /pricing; never a typed price. A retry of the
  * same form (clientRequestId, rule 8) returns the package it already created; only a new one is
  * audited and converts the family's lead (MoneyWrites). The callers gate lessonsUsedBefore
  * (assertUsedBefore); its bound needs the quote's size. `price`: only a Stripe payment link's
- * agreed amount (docs/30), so paying the link in full makes the package paid.
+ * agreed amount (docs/30), so paying the link in full makes the package paid. The start day is
+ * RenewalStart's (after the current package; 409 duplicate_open_package for an identical open one).
  */
 @Injectable()
 export class SubscriptionCreator {
@@ -22,18 +24,20 @@ export class SubscriptionCreator {
     private readonly subs: SubscriptionsRepo,
     private readonly pricing: PricingService,
     private readonly service: SubscriptionsService,
+    private readonly starts: RenewalStart,
   ) {}
 
   async create(
     input: SubscriptionCreate,
     actorId: string,
-    opts: { price?: number } = {},
+    opts: { price?: number; now?: Date } = {},
   ): Promise<SubscriptionView> {
     const replay = await this.replay(input.clientRequestId);
     if (replay) return replay;
     const quote = await this.quote(input);
     assertUsedBeforeFits(input.lessonsUsedBefore, quote.lessons);
-    const row = subscriptionRow(input, quote, actorId);
+    const quoted = subscriptionRow(input, quote, actorId);
+    const row = { ...quoted, starts_on: await this.starts.startsOn(quoted, opts.now) };
     const created = await this.service.add(
       opts.price === undefined ? row : { ...row, price: opts.price },
       actorId,
