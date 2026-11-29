@@ -4,7 +4,7 @@ import { shape } from '../../../../theme';
 import { AppText } from '../../../primitives/AppText';
 import { ltr } from '../../../primitives/Ltr';
 import type { SeekBarProps } from './ProgressBar.types';
-import { ACTIONS } from './progress-bar.helpers';
+import { ACTIONS, claimTouch } from './progress-bar.helpers';
 import { useProgressBar } from './use-progress-bar';
 
 /** A screen reader swipes it 10 s; an unknown length shows a dash. */
@@ -26,8 +26,8 @@ export function ProgressBar({ position, duration, seek }: SeekBarProps) {
         accessibilityActions={ACTIONS}
         onAccessibilityAction={onAction}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
+        onStartShouldSetResponder={claimTouch}
+        onMoveShouldSetResponder={claimTouch}
         onResponderGrant={touch}
         onResponderMove={touch}
         testID="player-seek"
