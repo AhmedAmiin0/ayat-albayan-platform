@@ -4,12 +4,14 @@ import { t } from '@ab/web-kit';
 import { InboxPage } from '@/features/messaging/inbox/threads/list/InboxPage/InboxPage';
 import { thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend: vi.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,

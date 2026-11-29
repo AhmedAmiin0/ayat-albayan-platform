@@ -5,12 +5,12 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { DayScheduleScreen } from '@/calendar/screens/DayScheduleScreen/DayScheduleScreen';
 import { answeredOverview, OVERVIEW, THIS_WEEK } from '@/calendar/overview/overview-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 
@@ -20,7 +20,7 @@ beforeEach(() => {
   const lessons = OVERVIEW.lessons.map((l): LessonView =>
     l.id === 'l-pending' ? { ...l, time_edit_mode: 'move' } : l,
   );
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === THIS_WEEK) return answeredOverview({ ...OVERVIEW, lessons });
     if (path.startsWith('/lessons/overview')) return answeredOverview({ ...OVERVIEW, lessons: [] });
     if (path.startsWith('/booking/slots')) return GRID;

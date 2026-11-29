@@ -7,11 +7,21 @@ import { thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { SalesChatFrame } from '@/features/sales/sales-money/SalesChatFrame/SalesChatFrame';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
 /** A real 900px media query: the change event flips useBelowShell, like a window resize. */
 function stubMedia() {
@@ -69,7 +79,9 @@ describe('SalesChatFrame on a lead chat: crossing 900px keeps its dialogs (round
     );
     fireEvent.click(screen.getByRole('button', { name: t.inbox.registerNew }));
     const register = screen.getByRole('dialog', { name: t.inbox.registerNew });
-    const name = within(register).getByRole<HTMLInputElement>('textbox', { name: (n) => n.startsWith(t.guardians.name) });
+    const name = within(register).getByRole<HTMLInputElement>('textbox', {
+      name: (n) => n.startsWith(t.guardians.name),
+    });
     fireEvent.change(name, { target: { value: 'أم جود' } });
     fireEvent.click(screen.getByRole('button', { name: t.common.more }));
     fireEvent.click(screen.getByRole('button', { name: t.registrationCheck.action }));

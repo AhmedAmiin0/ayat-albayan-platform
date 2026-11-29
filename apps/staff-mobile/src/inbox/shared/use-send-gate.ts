@@ -1,9 +1,9 @@
 import { messageStatusCalls } from '@ab/client-core';
 import { messageStatusRoutes } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const status = messageStatusCalls({ apiFetch, apiSend });
+const status = messageStatusCalls(call);
 
 /** One cache entry for the chat's note and the overview's send state. */
 export function useSendGate() {

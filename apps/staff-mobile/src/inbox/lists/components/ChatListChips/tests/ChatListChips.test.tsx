@@ -5,24 +5,32 @@ import { thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadsList } from '@/inbox/threads-list/ThreadsList';
 import { answer, page, PAID, TRIAL, withLists } from '@/inbox/lists/lib/list-fixtures';
 import { listsKey } from '@/inbox/lists/lib/use-chat-lists';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const NAME = thread.display_name ?? '';
-const threadCalls = () => mockApiFetch.mock.calls.map(([p]: [string]) => p).filter((p) => p.startsWith('/threads'));
+const threadCalls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]: [string]) => p)
+    .filter((p) => p.startsWith('/threads'));
 
 async function row() {
   return within(await screen.findByLabelText(t.inbox.filterRow));
 }
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiFetch.mockImplementation(answer({ me: withLists, threads: (p) => (p.includes('list=') ? page([]) : page()) }));
+  mockApi.reset('read');
+  mockApi.onRead(
+    byPath(answer({ me: withLists, threads: (p) => (p.includes('list=') ? page([]) : page()) })),
+  );
 });
 
 test('ONE row: «الكل» selected, «غير مقروءة», the lists oldest first, «بانتظار ردّك», the stages, then «＋»', async () => {
@@ -74,7 +82,7 @@ test('an active list that is gone (deleted elsewhere) falls back to «الكل»
 });
 
 test('the lists failing to load stay quiet: the chats still show, with a small note', async () => {
-  mockApiFetch.mockImplementation(async (p: string) => {
+  mockApi.onRead(async ({ path: p }) => {
     if (p === '/chat-lists') throw new Error('offline');
     return answer({ me: withLists })(p);
   });

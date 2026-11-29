@@ -4,13 +4,12 @@ import { renderWithQuery } from '@/test/query';
 import { historyOf, trialRow } from '@/trial-date/testing/fixtures';
 import { TrialDateScreen } from './TrialDateScreen';
 import { fakeTrialApi, fakeTrialSend, walkToReview } from '@/trial-date/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() },
@@ -24,13 +23,16 @@ const rows = (n: number) =>
   );
 
 async function review(count: number) {
-  mockApiFetch.mockImplementation(fakeTrialApi(historyOf(rows(count))).fetch);
-  mockApiSend.mockImplementation(fakeTrialSend({}));
+  mockApi.onRead(byPath(fakeTrialApi(historyOf(rows(count))).fetch));
+  mockApi.onWrite(bySend(fakeTrialSend({})));
   await renderWithQuery(<TrialDateScreen />);
   await walkToReview();
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('the 2nd date: no warning', async () => {
   await review(1);

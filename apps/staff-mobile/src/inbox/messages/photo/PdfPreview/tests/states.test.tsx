@@ -6,29 +6,43 @@ import { renderWithQuery } from '@/test/query';
 import { MessageFile } from '@/inbox/messages/components/MessageFile';
 import { PHONE } from '@/inbox/shared/thread-fixtures';
 import { pdfDoc, pdfPage, pdfPath } from '@/inbox/messages/photo/photo-test-kit';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 // The PDF card's states (review 2026-10-30): every PDF shows page 1 as WhatsApp,
 // a spinner until the image itself loads, the page's own shape, and a retry that keeps the card.
 const serve = (first: () => Promise<unknown>) =>
-  mockApiFetch.mockImplementation(async (path: string) => (path === pdfPath(1) ? first() : pdfPage(Number(path.split('/').pop()))));
-const calls = () => mockApiFetch.mock.calls.filter(([p]) => p === pdfPath(1)).length;
+  mockApi.onRead(async ({ path }) =>
+    path === pdfPath(1) ? first() : pdfPage(Number(path.split('/').pop())),
+  );
+const calls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([p]) => p === pdfPath(1)).length;
 const show = (row: MessageView = pdfDoc()) =>
   renderWithQuery(<MessageFile message={row} phone={PHONE} />);
 const thumb = () => screen.getByTestId('pdf-thumb-d1');
 /** The thumb's image has loaded, at this size. */
-const load = (source: { width: number; height: number }) => fireEvent(thumb(), 'load', { nativeEvent: { source } });
+const load = (source: { width: number; height: number }) =>
+  fireEvent(thumb(), 'load', { nativeEvent: { source } });
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test.each([
-  ['an echo (sent from the phone, no staff behind it)', pdfDoc({ direction: 'outbound', sender_name: null })],
-  ['a forward (it may be a family’s file)', pdfDoc({ direction: 'outbound', sender_name: 'Amal', forwarded: true })],
+  [
+    'an echo (sent from the phone, no staff behind it)',
+    pdfDoc({ direction: 'outbound', sender_name: null }),
+  ],
+  [
+    'a forward (it may be a family’s file)',
+    pdfDoc({ direction: 'outbound', sender_name: 'Amal', forwarded: true }),
+  ],
   ['one staff sent', pdfDoc({ direction: 'outbound', sender_name: 'Amal' })],
 ])('%s shows page 1 with no tap; a tap opens the viewer and asks nothing more', async (_, row) => {
   serve(async () => pdfPage(1));
@@ -56,7 +70,12 @@ test('a landscape page fills the card’s width from its top, in its own shape (
   await show();
   await screen.findByTestId('pdf-thumb-d1');
   await load({ width: 1600, height: 1131 });
-  expect(StyleSheet.flatten(thumb().props.style)).toMatchObject({ position: 'absolute', top: 0, width: 240, height: 170 });
+  expect(StyleSheet.flatten(thumb().props.style)).toMatchObject({
+    position: 'absolute',
+    top: 0,
+    width: 240,
+    height: 170,
+  });
 });
 
 test('a 5xx or no network keeps the card with «تعذّر تحميل الصفحة»; a tap asks again', async () => {
@@ -65,7 +84,11 @@ test('a 5xx or no network keeps the card with «تعذّر تحميل الصفح
   });
   await show();
   expect(await screen.findByText(t.inbox.pdf.pageFailed)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: t.inbox.viewMedia.replace('{kind}', t.inbox.media.document) })).toBeNull();
+  expect(
+    screen.queryByRole('button', {
+      name: t.inbox.viewMedia.replace('{kind}', t.inbox.media.document),
+    }),
+  ).toBeNull();
   serve(async () => pdfPage(1));
   await fireEvent.press(screen.getByTestId('pdf-d1'));
   expect(await screen.findByTestId('pdf-thumb-d1')).toBeTruthy();

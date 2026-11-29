@@ -1,10 +1,15 @@
 import { LOCALE_STORAGE_KEY } from '@ab/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 // After sign-in the login's language (GET /auth/me `locale`) wins over the browser's copy.
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { auth: {} } }));
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch: vi.fn(), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 async function fresh() {
   vi.resetModules();

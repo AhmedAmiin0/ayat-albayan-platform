@@ -6,16 +6,30 @@ import { detail, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture'
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from './ThreadPane';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
 describe('ThreadHeaderPhone at 375px, a sales lead (W3)', () => {
   beforeEach(() => {
     // Every max-width query matches: a 375px window, whatever breakpoint the chat switches at.
-    const query = (media: string) => ({ matches: media.startsWith('(max-width'), addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    const query = (media: string) => ({
+      matches: media.startsWith('(max-width'),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
     vi.stubGlobal('matchMedia', vi.fn(query));
     routeFetch(apiFetch, [
       ['/threads/%2B966501234567', detail([])],

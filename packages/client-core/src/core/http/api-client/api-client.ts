@@ -7,23 +7,16 @@ import { sendTimeoutFor } from '../timeouts';
 import { isRead } from '../timeouts';
 import type {
   ApiBlob,
-  ApiClient,
   ApiClientOptions,
   ApiRequest,
   BlobClient,
   Requester,
-  SchemaInit,
   SchemaRequest,
-  SendMethod,
-  SendOptions,
 } from './api-client.types';
 import { parseResponse } from './parse-response';
 import { requestInit } from './request-init';
-import { sendParts } from './send-options';
 
 const ignore = (): void => undefined;
-
-type FetchInit = RequestInit & { schema?: z.ZodType };
 
 /** The API's answer once it is 2xx; anything else throws ApiError with the parsed error body. */
 async function respond(opts: ApiClientOptions, path: string, init: RequestInit): Promise<Response> {
@@ -41,7 +34,7 @@ async function respond(opts: ApiClientOptions, path: string, init: RequestInit):
 }
 
 /** fetch against the Nest API with the access token and the client tag (`X-AB-Client`). */
-export function createApiClient(opts: ApiClientOptions): ApiClient & Requester & BlobClient {
+export function createApiClient(opts: ApiClientOptions): Requester & BlobClient {
   async function exchange(path: string, init: RequestInit, schema?: z.ZodType): Promise<unknown> {
     const body = await readJson(await respond(opts, path, init));
     return schema === undefined ? body : parseResponse(schema, body, path);
@@ -64,30 +57,11 @@ export function createApiClient(opts: ApiClientOptions): ApiClient & Requester &
     return withDeadline(run, { signal: request.signal, onTimeout, timeoutMs });
   }
 
-  // docs/62 part 3 §3b F deletes it: sends init as given, with no deadline of its own.
-  function apiFetch<S extends z.ZodType>(path: string, init: SchemaInit<S>): Promise<z.output<S>>;
-  function apiFetch<T>(path: string, init?: RequestInit): Promise<T>;
-  function apiFetch(path: string, init: FetchInit = {}): Promise<unknown> {
-    const { schema, ...rest } = init;
-    return exchange(path, rest, schema);
-  }
-
-  // docs/62 part 3 §3b F deletes it: the third argument is a body or `{ body, schema }`.
-  function apiSend<S extends z.ZodType>(
-    method: SendMethod,
-    path: string,
-    options: SendOptions<S>,
-  ): Promise<z.output<S>>;
-  function apiSend<T = void>(method: SendMethod, path: string, body?: unknown): Promise<T>;
-  function apiSend(method: SendMethod, path: string, arg?: unknown): Promise<unknown> {
-    return request({ method, path, ...sendParts(arg) });
-  }
-
   /** A file (CSV export…): its bytes and headers. No deadline: a large export takes its time. */
   async function apiBlob(path: string, init: RequestInit = {}): Promise<ApiBlob> {
     const res = await respond(opts, path, init);
     return { blob: await res.blob(), headers: res.headers };
   }
 
-  return { apiBlob, apiFetch, apiSend, request };
+  return { apiBlob, request };
 }

@@ -3,17 +3,19 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { LessonFileRow } from '@/recordings/LessonFileRow';
 import { lessonPage } from '@/recordings/recordings.fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const [picture, voice] = lessonPage().files;
 
 beforeEach(() => {
-  mockSend.mockReset().mockResolvedValue({ url: 'https://files.example/v', expires_at: 'x' });
+  mockApi.reset('write');
+  mockApi.onWrite(() => ({ url: 'https://files.example/v', expires_at: 'x' }));
 });
 
 test('a picture: a press hands its id over to open outside, no player', async () => {

@@ -2,15 +2,17 @@ import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { LessonRecording } from '@/recordings/LessonRecording';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 beforeEach(() => {
-  mockSend.mockReset().mockResolvedValue({ url: 'https://files.example/a', expires_at: 'x' });
+  mockApi.reset('write');
+  mockApi.onWrite(() => ({ url: 'https://files.example/a', expires_at: 'x' }));
 });
 
 test('a part: its title, then the in-app player from a fresh recording link', async () => {
@@ -21,7 +23,11 @@ test('a part: its title, then the in-app player from a fresh recording link', as
   );
   expect(screen.getByText(title)).toBeTruthy();
   expect(await screen.findByRole('button', { name: t.audioPlayer.play })).toBeTruthy();
-  expect(mockSend).toHaveBeenCalledWith('POST', '/portal/students/s1/recordings/A/url', undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/portal/students/s1/recordings/A/url',
+    body: undefined,
+  });
 });
 
 test('no title: the section is named the lesson recording', async () => {

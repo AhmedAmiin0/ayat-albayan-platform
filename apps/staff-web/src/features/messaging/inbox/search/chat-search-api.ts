@@ -1,8 +1,8 @@
 import { chatSearchPages, inboxSearchCalls } from '@ab/client-core';
 import { infiniteQueryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
-const searches = inboxSearchCalls({ apiFetch, apiSend });
+const searches = inboxSearchCalls(call);
 
 export const chatSearchQuery = (phone: string, q: string) =>
   infiniteQueryOptions(chatSearchPages(phone, q, searches));

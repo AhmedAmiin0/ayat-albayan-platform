@@ -5,15 +5,18 @@ import { renderWithQuery } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { TeacherLessonTools } from './TeacherLessonTools';
 import { answered } from '@/today/testing/answered';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(() => new Promise(() => undefined));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: () => new Promise(() => undefined),
-  apiSend: (m: string, p: string, b?: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 // An hour before the fixture's 13:00Z start.
-jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({ useNow: () => new Date('2026-10-01T12:00:00Z') }));
+jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({
+  useNow: () => new Date('2026-10-01T12:00:00Z'),
+}));
 
 const w = t.teacherBoard;
 
@@ -27,28 +30,28 @@ beforeEach(() => jest.clearAllMocks());
 
 test('before the start: «سأحضر» posts confirm-attendance, then onDone and the chip', async () => {
   const confirmed = lesson({ id: 'l1', teacher_confirmed_at: '2026-10-01T12:00:00Z' });
-  mockApiSend.mockResolvedValue(answered(confirmed));
+  mockApi.onWrite(() => answered(confirmed));
   await renderWithQuery(<Tools l={lesson({ id: 'l1' })} />);
   await fireEvent.press(screen.getByRole('button', { name: w.confirm }));
   await waitFor(() => expect(onDone).toHaveBeenCalledWith(w.confirmedOk));
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    '/teachers/me/lessons/l1/confirm-attendance',
-    undefined,
-  );
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/teachers/me/lessons/l1/confirm-attendance',
+    body: undefined,
+  });
   expect(screen.getByText(w.confirmedChip)).toBeTruthy();
   expect(screen.queryByRole('button', { name: w.confirm })).toBeNull();
 });
 
 test('a refused «سأحضر» (409 lesson_started) says so', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'lesson_started' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'lesson_started' })));
   await renderWithQuery(<Tools l={lesson({ id: 'l1' })} />);
   await fireEvent.press(screen.getByRole('button', { name: w.confirm }));
   expect(await screen.findByText(w.lessonStarted)).toBeTruthy();
 });
 
 test('«إلغاء الحلقة» opens the reason form in place; a landed cancel calls onDone', async () => {
-  mockApiSend.mockResolvedValue(answered(lesson({ id: 'l1', status: 'cancelled_by_teacher' })));
+  mockApi.onWrite(() => answered(lesson({ id: 'l1', status: 'cancelled_by_teacher' })));
   await renderWithQuery(<Tools l={lesson({ id: 'l1' })} />);
   await fireEvent.press(screen.getByRole('button', { name: w.cancel }));
   expect(screen.getByTestId('teacher-cancel-form')).toBeTruthy();

@@ -3,9 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { message } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { ADMIN, SALES, showLog } from './hide.testing';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const h = t.inbox.hide;
 const hidden = message({
@@ -15,7 +19,7 @@ const hidden = message({
 });
 
 describe('a message hidden from the platform', () => {
-  afterEach(() => apiSend.mockReset());
+  afterEach(() => mockApi.reset('write'));
 
   it('is a muted placeholder saying it is still on the customer’s phone, with who; no menu', () => {
     showLog(hidden, SALES);
@@ -33,15 +37,15 @@ describe('a message hidden from the platform', () => {
   });
 
   it('only the admin gets «إظهار», which DELETEs the hide', async () => {
-    apiSend.mockResolvedValue(undefined);
+    mockApi.onWrite(() => undefined);
     showLog(hidden, ADMIN);
     fireEvent.click(screen.getByRole('button', { name: h.unhide }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith(
-        'DELETE',
-        '/threads/%2B966501234567/messages/m1/hide',
-        undefined,
-      ),
+      expect(mockApi.writes()).toContainEqual({
+        method: 'DELETE',
+        path: '/threads/%2B966501234567/messages/m1/hide',
+        body: undefined,
+      }),
     );
   });
 });

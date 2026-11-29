@@ -5,9 +5,15 @@ import { checked } from '@/features/messaging/templates/lines/template-lines-fix
 import { t } from '@ab/web-kit';
 import { linesCheckQuery } from '@/features/messaging/messaging/api';
 import { LinesCard } from '@/features/messaging/messaging/lines/LinesCard/LinesCard';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.templates.settings.lines;
 

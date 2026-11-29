@@ -6,11 +6,12 @@ import { renderWithQuery } from '@/test/query';
 import { maryam, slot, SUN_17, TUE_17 } from '@/booking/testing/fixtures';
 import { SlotStep } from './SlotStep';
 import { fakeBookingApi } from '@/booking/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 /** Sunday 4 Oct 2026, 19:00 Riyadh: another time on Sunday. */
@@ -45,10 +46,11 @@ const nextDisabled = () =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   seen.length = 0;
   const api = fakeBookingApi();
   api.api.slots = [slot(SUN_17), slot(SUN_19), slot(TUE_17)];
-  mockApiFetch.mockImplementation(api.fetch);
+  mockApi.onRead(byPath(api.fetch));
 });
 
 test('toggles one time per family-tz weekday: another time that day replaces it, the same one removes it', async () => {
@@ -74,7 +76,11 @@ test('toggles one time per family-tz weekday: another time that day replaces it,
 test('«احذف الأحد» unpicks a day from the list', async () => {
   await renderWithQuery(<Harness />);
   await fireEvent.press(await box('19:00'));
-  await fireEvent.press(screen.getByRole('button', { name: t.booking.removeDay.replace('{day}', t.enums.weekday['0']) }));
+  await fireEvent.press(
+    screen.getByRole('button', {
+      name: t.booking.removeDay.replace('{day}', t.enums.weekday['0']),
+    }),
+  );
   expect(seen.at(-1)).toEqual([]);
   expect(screen.getByText(t.booking.noDayPicked)).toBeTruthy();
 });
@@ -106,7 +112,11 @@ test('a later `from` opens the window there, 7 days on', async () => {
   const from = '2099-01-01T21:00:00.000Z';
   await renderWithQuery(<Harness need={2} from={from} />);
   await box('19:00');
-  const path = mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0])).find((p) => p.includes('/slots'));
+  const path = mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map((c: unknown[]) => String(c[0]))
+    .find((p) => p.includes('/slots'));
   expect(path).toContain(`from=${encodeURIComponent(from)}`);
   expect(path).toContain(`to=${encodeURIComponent('2099-01-08T21:00:00.000Z')}`);
 });

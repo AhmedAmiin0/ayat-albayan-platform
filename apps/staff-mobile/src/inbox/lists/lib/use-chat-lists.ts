@@ -1,7 +1,7 @@
 import { chatListCalls } from '@ab/client-core';
 import type { ChatList } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
 // docs/22: one shared set for all admins and assistants; a list never causes a message send.
 
@@ -9,7 +9,7 @@ import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
 export const listsKey = pathKey('/chat-lists');
 /** ['threads']: the chat list (filtered by `list`) and every thread detail (its `lists`). */
 export const threadsKey = pathKey('/threads');
-export const chatLists = chatListCalls({ apiFetch, apiSend });
+export const chatLists = chatListCalls(call);
 
 /**
  * GET /chat-lists, oldest first. `enabled` only for a holder of inbox.lists outside teacher mode.

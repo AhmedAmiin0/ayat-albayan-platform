@@ -4,13 +4,13 @@ import { channelPage, portalApi, type Answers, kid } from '@ab/web-kit/testing';
 import { t } from '@ab/web-kit';
 import { renderAt } from '@/test/render-at';
 import { ChildBody } from '@/features/children/ChildBody/ChildBody';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn(async () => ({})));
+const mockApi = mockCall();
+mockApi.onWrite(async () => ({}));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const ON = { settings: { family_chat_enabled: true } };
@@ -20,7 +20,7 @@ const chatName = (n: number) => t.portal.app.child.chatUnread.replace('{n}', Str
 /** The portal's answers by route; the chat header's presence is off. */
 function answer(answers: Answers) {
   const portal = portalApi(answers);
-  apiFetch.mockImplementation(async (path: string) =>
+  mockApi.onRead(async ({ path }) =>
     path.endsWith('/presence') ? { enabled: false, peers: [] } : portal(path),
   );
 }
@@ -32,8 +32,8 @@ function show(tab?: 'chat') {
 }
 
 beforeEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockClear();
+  mockApi.reset('read');
+  mockApi.clear('write');
 });
 
 describe('«المحادثة» on a child’s page (docs/51 §1a)', () => {
@@ -57,7 +57,10 @@ describe('«المحادثة» on a child’s page (docs/51 §1a)', () => {
     answer({ ...ON, messages: channelPage() });
     show('chat');
     expect(await screen.findByText('غدًا إن شاء الله')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/portal/students/s1/channel/messages');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/portal/students/s1/channel/messages',
+    });
   });
 
   it('switch off: no tab, no channel read; ?tab=chat falls back to «القادمة»', async () => {
@@ -65,7 +68,10 @@ describe('«المحادثة» on a child’s page (docs/51 §1a)', () => {
     show('chat');
     expect(await screen.findByRole('tab', { name: t.portal.upcomingTab })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: t.portal.app.child.chat })).toBeNull();
-    const reads = apiFetch.mock.calls.map(([path]) => String(path));
+    const reads = mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .map(([path]) => path);
     expect(reads.some((path) => path.includes('/channel/'))).toBe(false);
   });
 });

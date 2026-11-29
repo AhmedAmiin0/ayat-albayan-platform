@@ -4,9 +4,15 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { InviteeViewRow } from './InviteeViewRow';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const R = t.meetingInvites.results;
 const ROW: MeetingInviteeView = {
@@ -29,10 +35,16 @@ describe('InviteeViewRow «أعد الإرسال»', () => {
 
   it('a retry after a failure reuses the request id; a success starts a new one', async () => {
     apiSend.mockRejectedValueOnce(new Error('offline'));
-    apiSend.mockResolvedValue({ ...ROW, link: 'https://x.test/m/1', invitation_text: 'نص https://x.test/m/1' });
+    apiSend.mockResolvedValue({
+      ...ROW,
+      link: 'https://x.test/m/1',
+      invitation_text: 'نص https://x.test/m/1',
+    });
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <ul><InviteeViewRow meetingId="m-1" invitee={ROW} mayInvitePhones={false} /></ul>
+        <ul>
+          <InviteeViewRow meetingId="m-1" invitee={ROW} mayInvitePhones={false} />
+        </ul>
       </QueryClientProvider>,
     );
     expect(screen.getByText(R.linkOnly)).toBeTruthy();
@@ -53,13 +65,17 @@ describe('InviteeViewRow «أعد الإرسال»', () => {
     const phone: MeetingInviteeView = { ...ROW, kind: 'phone', display_name: '' };
     const view = (may: boolean) => (
       <QueryClientProvider client={new QueryClient()}>
-        <ul><InviteeViewRow meetingId="m-1" invitee={phone} mayInvitePhones={may} /></ul>
+        <ul>
+          <InviteeViewRow meetingId="m-1" invitee={phone} mayInvitePhones={may} />
+        </ul>
       </QueryClientProvider>
     );
     const { rerender } = render(view(false));
     expect(screen.getByText(t.meetingInvites.tabs.phone)).toBeTruthy();
     expect(screen.queryByRole('button', { name: new RegExp(R.resend) })).toBeNull();
     rerender(view(true));
-    expect(screen.getByRole('button', { name: `${R.resend} ${t.meetingInvites.tabs.phone}` })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: `${R.resend} ${t.meetingInvites.tabs.phone}` }),
+    ).toBeTruthy();
   });
 });

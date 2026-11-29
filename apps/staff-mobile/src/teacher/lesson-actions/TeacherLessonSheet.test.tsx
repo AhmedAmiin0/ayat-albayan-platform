@@ -5,12 +5,13 @@ import { renderWithQuery } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { TeacherLessonSheet } from './TeacherLessonSheet';
 import { answered } from '@/today/testing/answered';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(() => new Promise(() => undefined));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: () => new Promise(() => undefined),
-  apiSend: (m: string, p: string, b?: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 let mockNow = new Date('2026-10-01T12:00:00Z');
@@ -65,7 +66,7 @@ test('after the start: exactly ONE report button, and it goes through onReport',
 });
 
 test('a landed cancel closes the sheet once and hands the screen its notice', async () => {
-  mockApiSend.mockResolvedValue(answered(lesson({ id: 'c', status: 'cancelled_by_teacher' })));
+  mockApi.onWrite(() => answered(lesson({ id: 'c', status: 'cancelled_by_teacher' })));
   await open(lesson({ id: 'c' }));
   await fireEvent.press(screen.getByRole('button', { name: w.cancel }));
   await fireEvent.changeText(screen.getByLabelText(new RegExp(w.reason)), 'مرض');

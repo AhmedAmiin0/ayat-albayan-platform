@@ -9,22 +9,25 @@ import { useForward } from './use-forward';
 import { useMessageAction } from './use-message-action';
 import { useSendMessage } from './use-thread';
 import { ApiError } from '@ab/client-core';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 // Every way a chat sends (text, template, quote, file, saved reply, forward, retry) goes
 // through the inbox refresh, and the ones that know their row touch the list. A
 // send into one chat refreshes its lists and its newest page only (refreshSent, docs/43 AU4).
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
   supabase: {
     storage: { from: () => ({ uploadToSignedUrl: async () => ({ data: {}, error: null }) }) },
   },
 }));
-jest.mock('./inbox-sync', () => ({
+jest.mock('./inbox-sync/inbox-sync', () => ({
   refreshInbox: jest.fn(async () => undefined),
   refreshLists: jest.fn(),
   touchInbox: jest.fn(async () => undefined),

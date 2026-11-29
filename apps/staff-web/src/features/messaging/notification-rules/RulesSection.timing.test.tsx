@@ -2,18 +2,32 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { findRow, openTab, renderRules } from './rules-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async (orig) => ({ ...(await orig<object>()), Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: ['notifications.manage'], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async (orig) => ({
+  ...(await orig<object>()),
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: ['notifications.manage'], can: () => true }),
+}));
 
 const r = t.notificationRules;
 const tm = r.timing;
 const words = t.notificationCatalogue.entries;
-const save = (key: keyof typeof words) => screen.getByRole('button', { name: `${t.common.save}: ${words[key].name}` });
-const hour = (row: HTMLElement, n: number) => within(row).getByLabelText(tm.followUpLabel.replace('{n}', String(n)));
+const save = (key: keyof typeof words) =>
+  screen.getByRole('button', { name: `${t.common.save}: ${words[key].name}` });
+const hour = (row: HTMLElement, n: number) =>
+  within(row).getByLabelText(tm.followUpLabel.replace('{n}', String(n)));
 
 afterEach(() => {
   apiFetch.mockReset();
@@ -22,7 +36,7 @@ afterEach(() => {
 
 describe('«الإشعارات»: timing editors (selects and bounded numbers only)', () => {
   it('day before: a select of whole hours, «في موعد الحلقة نفسه» = null; sends send_at_local only', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     const row = await findRow('lesson_reminder_24h');
     const select = within(row).getByLabelText<HTMLSelectElement>(tm.dayBeforeLabel);
     expect(select.value).toBe('');
@@ -31,12 +45,14 @@ describe('«الإشعارات»: timing editors (selects and bounded numbers on
     apiSend.mockResolvedValue(undefined);
     fireEvent.click(save('lesson_reminder_24h'));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/lesson_reminder_24h', { timing: { send_at_local: '20:00' } }),
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/lesson_reminder_24h', {
+        timing: { send_at_local: '20:00' },
+      }),
     );
   });
 
   it('teacher lead time: «مثل تذكير الأسرة» (null) until unticked, then its own minutes', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     await findRow('lesson_reminder');
     openTab(t.notificationCatalogue.audience.teacher);
     const row = await findRow('teacher_lesson_reminder');
@@ -48,12 +64,16 @@ describe('«الإشعارات»: timing editors (selects and bounded numbers on
     apiSend.mockResolvedValue(undefined);
     fireEvent.click(save('teacher_lesson_reminder'));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/teacher_lesson_reminder', { timing: { minutes_before: 30 } }),
+      expect(apiSend).toHaveBeenCalledWith(
+        'PATCH',
+        '/admin/notifications/teacher_lesson_reminder',
+        { timing: { minutes_before: 30 } },
+      ),
     );
   });
 
   it('follow-ups: out of order is refused in words; add and remove keep ≤ 5; the whole timing is sent', async () => {
-    renderRules({ apiFetch });
+    renderRules({ read: apiFetch });
     await findRow('lesson_reminder');
     openTab(t.notificationCatalogue.audience.lead);
     const row = await findRow('follow_up_slots');
@@ -62,10 +82,15 @@ describe('«الإشعارات»: timing editors (selects and bounded numbers on
     expect(within(row).getByText(r.errors.ascending)).toBeTruthy();
     expect(save('follow_up_slots').getAttribute('aria-disabled')).toBe('true');
     fireEvent.change(hour(row, 1), { target: { value: '12' } });
-    for (let i = 0; i < 3; i += 1) fireEvent.click(within(row).getByRole('button', { name: tm.followUpAdd }));
+    for (let i = 0; i < 3; i += 1)
+      fireEvent.click(within(row).getByRole('button', { name: tm.followUpAdd }));
     expect(within(row).queryByRole('button', { name: tm.followUpAdd })).toBeNull();
-    fireEvent.click(within(row).getByRole('button', { name: tm.followUpRemove.replace('{n}', '5') }));
-    fireEvent.click(within(row).getByRole('button', { name: tm.followUpRemove.replace('{n}', '4') }));
+    fireEvent.click(
+      within(row).getByRole('button', { name: tm.followUpRemove.replace('{n}', '5') }),
+    );
+    fireEvent.click(
+      within(row).getByRole('button', { name: tm.followUpRemove.replace('{n}', '4') }),
+    );
     fireEvent.change(within(row).getByLabelText(tm.slotsToLabel), { target: { value: '31' } });
     expect(within(row).getByText(r.errors.slotsTo)).toBeTruthy();
     fireEvent.change(within(row).getByLabelText(tm.slotsToLabel), { target: { value: '10' } });

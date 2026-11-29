@@ -6,6 +6,7 @@ import { ltr } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // An English run: the native flag is LTR (jest.setup reports RTL, the Arabic default).
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
@@ -14,10 +15,10 @@ jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   return { __esModule: true, default: { ...actual, isRTL: false, getConstants } };
 });
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const LIST = {
@@ -31,7 +32,8 @@ const preview = () => screen.getByTestId('quote-preview').props.children as stri
 
 beforeEach(() => {
   const answer = async (path: string) => (path.startsWith('/pricing/list') ? LIST : bulkSa);
-  mockApiFetch.mockReset().mockImplementation(answer);
+  mockApi.reset('read');
+  mockApi.onRead(byPath(answer));
 });
 
 async function sheet(phone: string) {

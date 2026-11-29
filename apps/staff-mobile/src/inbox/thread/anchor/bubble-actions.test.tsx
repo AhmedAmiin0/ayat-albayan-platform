@@ -6,14 +6,15 @@ import { detail, message, PHONE } from '@/inbox/shared/thread-fixtures';
 import { useHideMessage } from '@/inbox/messages/components/hide/use-hide-message';
 import { useReact } from '@/inbox/messages/reactions/use-react';
 import { useMessageAction } from '@/inbox/thread/hooks/use-message-action';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/37 review correction 1: bubble actions inside the window around an old search hit show
 // there at once (the window sits outside the live chat's key on purpose).
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const ID = 'b2222222-2222-4222-8222-222222222222';
@@ -36,7 +37,7 @@ function setup() {
 beforeEach(() => jest.clearAllMocks());
 
 test('useReact: the reaction pill shows in the window at once', async () => {
-  mockApiSend.mockReturnValue(new Promise(() => undefined));
+  mockApi.onWrite(() => new Promise(() => undefined));
   const { client, wrapper } = setup();
   const { result } = await renderHook(() => useReact(PHONE, jest.fn()), { wrapper });
   await act(() => result.current.mutate({ message: old, emoji: '👍' }));
@@ -47,7 +48,7 @@ test('useReact: the reaction pill shows in the window at once', async () => {
 });
 
 test('useMessageAction (retry, sent manually, hand-off) refreshes the window', async () => {
-  mockApiSend.mockResolvedValue({ ...old, status: 'queued' });
+  mockApi.onWrite(() => ({ ...old, status: 'queued' }));
   const { invalidated, wrapper } = setup();
   const { result } = await renderHook(() => useMessageAction(PHONE, 'retry'), { wrapper });
   await act(() => result.current.mutateAsync(ID));
@@ -55,7 +56,7 @@ test('useMessageAction (retry, sent manually, hand-off) refreshes the window', a
 });
 
 test('useHideMessage («حذف من المنصة») refreshes the window', async () => {
-  mockApiSend.mockResolvedValue(undefined);
+  mockApi.onWrite(() => undefined);
   const { invalidated, wrapper } = setup();
   const { result } = await renderHook(() => useHideMessage(PHONE), { wrapper });
   await act(() => result.current.mutateAsync({ id: ID, hide: true }));

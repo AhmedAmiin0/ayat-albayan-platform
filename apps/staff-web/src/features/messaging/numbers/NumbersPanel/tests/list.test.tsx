@@ -3,10 +3,18 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
 const n = t.numbers;
 const card = (label: string) => screen.findByRole('article', { name: label });
@@ -20,7 +28,9 @@ describe('«الأرقام» cards (numbers.manage)', () => {
     const first = await card('Notifications line');
     expect(within(first).getByText(n.purpose.notifications)).toBeTruthy();
     expect(within(first).getByText(`· ${n.provider.meta}`)).toBeTruthy();
-    expect(within(first).getByText(formatPhone('+15550001111')).closest('bdi')?.getAttribute('dir')).toBe('ltr');
+    expect(
+      within(first).getByText(formatPhone('+15550001111')).closest('bdi')?.getAttribute('dir'),
+    ).toBe('ltr');
     expect(within(first).getByText(n.chips.enabled)).toBeTruthy();
     expect(within(first).getByText(n.chips.default)).toBeTruthy();
     expect(within(first).getByText(n.health.ok)).toBeTruthy();

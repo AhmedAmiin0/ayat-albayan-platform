@@ -2,14 +2,29 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SETTINGS } from '@/test/settings-fixture';
 import { t } from '@ab/web-kit';
-import { detail, lead, message, PHONE, template } from '@/features/messaging/inbox/testing/inbox-fixture';
+import {
+  detail,
+  lead,
+  message,
+  PHONE,
+  template,
+} from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const PATH = '/threads/%2B966501234567';
 const PHONE_QUERIES = ['(max-width: 39.99rem)', '(max-width: 56.24rem)'];
@@ -47,7 +62,9 @@ describe('the open thread on phones (< 640px): a full-screen chat', () => {
     expect(chat.className).toMatch(/fixed/);
     expect(chat.className).toMatch(/h-dvh/);
     const header = within(chat.querySelector('header') ?? chat);
-    expect(header.getByRole('link', { name: t.common.back }).getAttribute('href')).toContain('/admin/inbox');
+    expect(header.getByRole('link', { name: t.common.back }).getAttribute('href')).toContain(
+      '/admin/inbox',
+    );
     expect(header.getByRole('heading', { level: 2, name: 'أم سهيلة' })).toBeTruthy();
     expect(header.getByText('+966 50 123 4567')).toBeTruthy();
     const opener = header.getByRole('button', { name: t.inbox.leadSheet });
@@ -66,16 +83,26 @@ describe('the open thread on phones (< 640px): a full-screen chat', () => {
     expect(send.parentElement).toBe(box.parentElement);
     expect(toggle.parentElement).toBe(box.parentElement);
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
-    apiSend.mockResolvedValue(message({ id: 'm-out', direction: 'outbound', status: 'queued', body: 'أهلًا' }));
+    apiSend.mockResolvedValue(
+      message({ id: 'm-out', direction: 'outbound', status: 'queued', body: 'أهلًا' }),
+    );
     fireEvent.change(box, { target: { value: 'أهلًا' } });
     fireEvent.click(send);
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `${PATH}/text`, expect.objectContaining({ text: 'أهلًا' })));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'POST',
+        `${PATH}/text`,
+        expect.objectContaining({ text: 'أهلًا' }),
+      ),
+    );
   });
 
   it('the toggle switches to the templates and back', async () => {
     renderThread(true);
     fireEvent.click(await screen.findByRole('button', { name: t.inbox.composer.modeTemplate }));
-    expect(await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate })).toBeTruthy();
+    expect(
+      await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate }),
+    ).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: t.inbox.composer.messageLabel })).toBeNull();
     const toggle = screen.getByRole('button', { name: t.inbox.composer.modeTemplate });
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
@@ -99,6 +126,8 @@ describe('the open thread on phones (< 640px): a full-screen chat', () => {
     expect(await screen.findByText(t.inbox.reopenBar.closed)).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: t.inbox.composer.messageLabel })).toBeNull();
     expect(screen.queryByRole('button', { name: t.inbox.composer.modeTemplate })).toBeNull();
-    expect(await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate })).toBeTruthy();
+    expect(
+      await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate }),
+    ).toBeTruthy();
   });
 });

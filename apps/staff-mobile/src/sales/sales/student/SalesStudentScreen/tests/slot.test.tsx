@@ -4,13 +4,14 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { details } from '@/sales/sales/student/fixtures';
 import { SalesStudentScreen } from '@/sales/sales/student/SalesStudentScreen/SalesStudentScreen';
 import type { PackageLinkSlotProps } from '@/sales/sales/student/SalesStudentScreen/SalesStudentScreen.types';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The app's route fills the package link slot (it lives in sales-subscribe, not here).
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...mockArgs: unknown[]) => mockApiFetch(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
@@ -22,8 +23,8 @@ const Slot = ({ data, mine }: PackageLinkSlotProps) => (
 );
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiFetch.mockResolvedValue(details({ mine: true }));
+  mockApi.reset('read');
+  mockApi.onRead(() => details({ mine: true }));
 });
 
 test('the slot gets the file and whether the student is hers', async () => {

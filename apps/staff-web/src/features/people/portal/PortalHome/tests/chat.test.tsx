@@ -3,38 +3,51 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { home, kid, portalApi, type Answers, renderPortal } from '@ab/web-kit/testing';
 import { PortalHome } from '@/features/people/portal/PortalHome/PortalHome';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const ON: Answers = { settings: { family_chat_enabled: true }, unread: { unread: 3 } };
 const self = home({ kind: 'student', students: [kid({ contact_is_self: true })] });
 const child = home({ kind: 'student', students: [kid()] });
 
 async function tabsOf(answers: Answers): Promise<(string | null)[]> {
-  apiFetch.mockImplementation(portalApi(answers));
+  mockApi.onRead(byPath(portalApi(answers)));
   renderPortal(<PortalHome />);
   await screen.findByRole('tab', { name: t.portal.upcomingTab });
-  await vi.waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/settings/public'));
+  await vi.waitFor(() =>
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/settings/public' }),
+  );
   return screen.getAllByRole('tab').map((x) => x.textContent);
 }
 
 // docs/50 §2: the chat for every family login, a child's too, while family_chat_enabled is on.
 describe('PortalHome: the teacher chat tab', () => {
-  afterEach(() => apiFetch.mockReset());
+  afterEach(() => mockApi.reset('read'));
 
   it('setting off (its default): no chat tab and no channel read, even for an adult', async () => {
     expect(await tabsOf({ me: self })).not.toContain(t.studentChannel.portalTab);
-    expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/channel/'));
+    expect(mockApi.reads()).not.toContainEqual({
+      method: 'GET',
+      path: expect.stringContaining('/channel/'),
+    });
   });
 
   it('setting on: the adult who is their own contact gets it, with the unread count', async () => {
     await tabsOf({ ...ON, me: self });
-    expect(await screen.findByRole('tab', { name: `${t.studentChannel.portalTab} (3)` })).toBeTruthy();
+    expect(
+      await screen.findByRole('tab', { name: `${t.studentChannel.portalTab} (3)` }),
+    ).toBeTruthy();
   });
 
   it('setting on: a child’s own login chats too (owner 2026-11-16)', async () => {
     await tabsOf({ ...ON, me: child });
-    expect(await screen.findByRole('tab', { name: `${t.studentChannel.portalTab} (3)` })).toBeTruthy();
+    expect(
+      await screen.findByRole('tab', { name: `${t.studentChannel.portalTab} (3)` }),
+    ).toBeTruthy();
   });
 });

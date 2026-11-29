@@ -1,10 +1,9 @@
 import { leadWriteRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { LeadWriteCalls } from './leads-api.types';
 
 /** The admin's writes on one lead, on one api client (R-LEAD-03 to R-LEAD-05). */
-export function leadWriteCalls(client: ApiClient): LeadWriteCalls {
-  const call = callWith(client);
+export function leadWriteCalls(call: Call): LeadWriteCalls {
   return {
     changeStatus: ({ id, status }) =>
       call({ route: leadWriteRoutes.changeStatus, params: { id }, body: { status } }),

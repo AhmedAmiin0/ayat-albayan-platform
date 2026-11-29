@@ -1,6 +1,4 @@
 import { aMessageView } from '@ab/shared/testing';
-import { vi } from 'vitest';
-import type { ApiClient } from '../../../../core/http';
 
 export const ID = 'b1111111-1111-4111-8111-111111111111';
 const AT = '2026-10-01T10:00:00+00:00';
@@ -23,17 +21,3 @@ export const MESSAGE = aMessageView({
   template_key: 'call_permission',
   created_at: AT,
 });
-
-const answeringFn = (answer: unknown) => vi.fn((..._ask: unknown[]) => Promise.resolve(answer));
-
-interface Answering {
-  api: ApiClient;
-  apiFetch: ReturnType<typeof answeringFn>;
-  apiSend: ReturnType<typeof answeringFn>;
-}
-
-export function answering(answer: unknown): Answering {
-  const apiFetch = answeringFn(answer);
-  const apiSend = answeringFn(answer);
-  return { api: { apiFetch, apiSend }, apiFetch, apiSend };
-}

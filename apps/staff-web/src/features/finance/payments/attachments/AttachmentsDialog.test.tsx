@@ -10,11 +10,9 @@ import { PaymentsPage } from '@/features/finance/payments/PaymentsPage';
 import type { PaymentsUrlSearch } from '@/features/finance/payments/search';
 import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
 const call = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
   call,
 }));
 const mockApi = mockCall();
@@ -46,16 +44,23 @@ const wrap = (ui: React.ReactNode) =>
 
 describe('«عرض المرفقات»', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
     mockApi.reset();
     call.mockImplementation((request: unknown) => mockApi.call(request));
   });
 
   it('admin list: a bank payment opens its attachments, the legacy receipt first, then numbered links', async () => {
-    apiFetch.mockResolvedValue({ items: [PAYMENT], total: 1, page: 1, pageSize: 20, totals: [] });
+    mockApi.answer('GET', '/payments', {
+      items: [PAYMENT],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+      totals: [],
+    });
     mockApi.onRead(() => [row('receipt', true), row('a1'), row('a2')]);
     wrap(<Harness />);
-    fireEvent.click(await screen.findByRole('button', { name: t.common.rowActions.replace('{name}', 'سهيلة') }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: t.common.rowActions.replace('{name}', 'سهيلة') }),
+    );
     fireEvent.click(screen.getByRole('menuitem', { name: t.payments.viewAttachments }));
     const dialog = within(await screen.findByRole('dialog', { name: t.payments.attachments }));
     const links = await dialog.findAllByRole('link');
@@ -72,7 +77,7 @@ describe('«عرض المرفقات»', () => {
   });
 
   it('a cash payment without a receipt has no «عرض المرفقات»', async () => {
-    apiFetch.mockResolvedValue({
+    mockApi.answer('GET', '/payments', {
       items: [{ ...PAYMENT, method: 'cash', receipt_path: null }],
       total: 1,
       page: 1,
@@ -80,7 +85,9 @@ describe('«عرض المرفقات»', () => {
       totals: [],
     });
     wrap(<Harness />);
-    fireEvent.click(await screen.findByRole('button', { name: t.common.rowActions.replace('{name}', 'سهيلة') }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: t.common.rowActions.replace('{name}', 'سهيلة') }),
+    );
     expect(screen.getByRole('menuitem', { name: t.common.delete })).toBeTruthy();
     expect(screen.queryByRole('menuitem', { name: t.payments.viewAttachments })).toBeNull();
   });

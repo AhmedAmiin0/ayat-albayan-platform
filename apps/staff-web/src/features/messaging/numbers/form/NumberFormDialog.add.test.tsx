@@ -3,11 +3,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { numberView } from '@/features/messaging/numbers/numbers.fixture';
 import { fetchCount, renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
 const n = t.numbers;
 
@@ -39,13 +48,21 @@ describe('«إضافة رقم»', () => {
   it('a valid number is POSTed disabled, then the list and the parity refetch', async () => {
     const dialog = await openAdd();
     type(dialog, n.fields.label, ' Backup ');
-    fireEvent.change(within(dialog).getByLabelText(n.fields.purpose), { target: { value: 'chat' } });
+    fireEvent.change(within(dialog).getByLabelText(n.fields.purpose), {
+      target: { value: 'chat' },
+    });
     type(dialog, n.fields.phone_number_id, '1000000005');
     apiSend.mockResolvedValue(numberView({ id: 'num-5' }));
     fireEvent.click(within(dialog).getByRole('button', { name: n.actions.save }));
     await waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith('POST', '/admin/numbers', {
-        label: 'Backup', purpose: 'chat', provider: 'meta', phone_number_id: '1000000005', waba_id: null, app_id: null, enabled: false,
+        label: 'Backup',
+        purpose: 'chat',
+        provider: 'meta',
+        phone_number_id: '1000000005',
+        waba_id: null,
+        app_id: null,
+        enabled: false,
       }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

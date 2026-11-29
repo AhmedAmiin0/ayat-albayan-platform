@@ -5,14 +5,17 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { OPEN_SUB, SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
 import { dateLabel } from '@/features/teaching/schedule';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 const grants = vi.hoisted(() => ({ canSetStart: true }));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can: () => grants.canSetStart }),
@@ -81,7 +84,9 @@ describe('step 1: an open package in the way of the new one', () => {
     const confirmButton = confirm.getByRole('button', { name: t.subscriptions.cancel.confirm });
     await vi.waitFor(() => expect(confirmButton.hasAttribute('disabled')).toBe(false));
     fireEvent.click(confirmButton);
-    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', CANCEL_URL, { lessons: 0 }));
+    await vi.waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', CANCEL_URL, { lessons: 0 }),
+    );
     await vi.waitFor(() => expect(dialog.queryByRole('alert')).toBeNull());
   });
 

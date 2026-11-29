@@ -5,8 +5,6 @@ import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   usePermissions,
-  apiFetch,
-  apiSend,
   t,
   pathKey,
   type,
@@ -14,6 +12,7 @@ import {
   AppText,
   Button,
   ErrorLine,
+  call,
 } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { adminTemplates } from '@/inbox/composer/templates';
@@ -22,10 +21,14 @@ import { refreshInbox } from '@/inbox/thread/hooks/inbox-sync';
 import { markOwnSend } from '@/inbox/thread/anchor/own-send';
 import { ratingApproved, ratingDone, ratingError } from './rating-words';
 
-const ratings = lessonRatingCalls({ apiFetch, apiSend });
+const ratings = lessonRatingCalls(call);
 
 /** Idempotent: one request id per confirmed attempt kept across retries (rule 8). */
-export function SendRating({ thread }: { thread: Pick<ThreadView, 'phone_e164' | 'guardian_id' | 'display_name'> }) {
+export function SendRating({
+  thread,
+}: {
+  thread: Pick<ThreadView, 'phone_e164' | 'guardian_id' | 'display_name'>;
+}) {
   const { color } = useTheme();
   const client = useQueryClient();
   const allowed = usePermissions()('feedback.write');
@@ -79,7 +82,11 @@ export function SendRating({ thread }: { thread: Pick<ThreadView, 'phone_e164' |
       ) : null}
       {templates.isError ? <ErrorLine message={t.mobileLeads.ratingTemplatesFailed} /> : null}
       {approved && !done ? <AppText style={note}>{t.mobileLeads.ratingHint}</AppText> : null}
-      {done && !done.error ? <AppText accessibilityLiveRegion="polite" style={note}>{done.text}</AppText> : null}
+      {done && !done.error ? (
+        <AppText accessibilityLiveRegion="polite" style={note}>
+          {done.text}
+        </AppText>
+      ) : null}
       {done?.error ? <ErrorLine message={done.text} /> : null}
       {send.isError ? <ErrorLine message={ratingError(send.error)} /> : null}
     </View>

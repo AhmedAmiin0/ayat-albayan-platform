@@ -3,13 +3,30 @@ import { router } from 'expo-router';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery, teacherPagesClient } from '@/test/query';
 import { TeacherMoreScreen } from '@/teacher/screens/TeacherMoreScreen/TeacherMoreScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiFetch: jest.fn(jest.requireActual('@/test/account').fetchWithProfile({ id: 't1', display_name_ar: 'أبرار', tz: 'Africa/Cairo', students: [] })) }));
+const mockApi = mockCall();
+mockApi.onRead(
+  byPath(
+    jest
+      .requireActual('@/test/account')
+      .fetchWithProfile({ id: 't1', display_name_ar: 'أبرار', tz: 'Africa/Cairo', students: [] }),
+  ),
+);
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
-jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({ signOutDevice: jest.fn(async () => undefined) }));
+jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({
+  signOutDevice: jest.fn(async () => undefined),
+}));
 
 const GATED = [
-  t.teacherNav.messages, t.teacherNav.payouts, t.teacherNav.statements, t.mobile.feedback.title,
+  t.teacherNav.messages,
+  t.teacherNav.payouts,
+  t.teacherNav.statements,
+  t.mobile.feedback.title,
   t.mobileClassroom.meetingsRow,
 ];
 

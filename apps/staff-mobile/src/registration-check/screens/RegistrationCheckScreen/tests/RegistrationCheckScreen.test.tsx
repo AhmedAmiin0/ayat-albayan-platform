@@ -3,11 +3,12 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { RegistrationCheckScreen } from '@/registration-check/screens/RegistrationCheckScreen/RegistrationCheckScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockParams: { phone?: string } = {};
 jest.mock('expo-router', () => ({
@@ -27,10 +28,15 @@ const found: RegistrationCheckView = {
     { name: 'سلمى', code: 'AB-0202', status: 'trial', teacher_name: null },
   ],
 };
-const checks = () => mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0])).filter((p) => p.startsWith('/sales/registration'));
+const checks = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map((c: unknown[]) => String(c[0]))
+    .filter((p) => p.startsWith('/sales/registration'));
 
 function answer(view: RegistrationCheckView | Error) {
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === '/auth/me') return ME;
     if (view instanceof Error) throw view;
     return view;
@@ -39,6 +45,7 @@ function answer(view: RegistrationCheckView | Error) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   delete mockParams.phone;
 });
 
@@ -81,7 +88,12 @@ test('too short a name, an empty or a bad phone: said here, nothing sent', async
 });
 
 test('the API refuses: its validation issue or code in her words, else generic', async () => {
-  answer(new ApiError(400, { message: 'validation_failed', issues: [{ path: 'q', message: 'query_too_short' }] }));
+  answer(
+    new ApiError(400, {
+      message: 'validation_failed',
+      issues: [{ path: 'q', message: 'query_too_short' }],
+    }),
+  );
   await renderWithQuery(<RegistrationCheckScreen />, createTestQueryClient({ meFromApi: true }));
   await fireEvent.changeText(await screen.findByLabelText(rc.query), 'AB-0201');
   await fireEvent.press(screen.getByRole('button', { name: rc.submit }));
@@ -95,7 +107,7 @@ test('the API refuses: its validation issue or code in her words, else generic',
 });
 
 test('without students.check_registration: no form', async () => {
-  mockApiFetch.mockImplementation(async () => ({ role: 'sales', permissions: ['self.sales'] }));
+  mockApi.onRead(async () => ({ role: 'sales', permissions: ['self.sales'] }));
   await renderWithQuery(<RegistrationCheckScreen />, createTestQueryClient({ meFromApi: true }));
   expect(await screen.findByRole('header', { name: rc.title })).toBeTruthy();
   await waitFor(() => expect(screen.queryByRole('button', { name: rc.submit })).toBeNull());

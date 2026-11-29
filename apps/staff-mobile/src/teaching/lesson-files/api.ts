@@ -1,14 +1,18 @@
 import {
-  LESSON_FILES_KEY, lessonFilesApi, studentRecordingsApi, uploadLessonFile, type UploadInput,
+  LESSON_FILES_KEY,
+  lessonFilesApi,
+  studentRecordingsApi,
+  uploadLessonFile,
+  type UploadInput,
 } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Linking } from 'react-native';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 
 // Routes and schemas live in @ab/client-core, which the web binds too.
 
-const client = { apiFetch, apiSend };
+const client = call;
 const api = lessonFilesApi(client);
 const recordings = studentRecordingsApi(client);
 

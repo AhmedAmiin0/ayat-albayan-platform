@@ -2,12 +2,12 @@ import { pendingRequestId, teacherEarningCalls, uploadOnce } from '@ab/client-co
 import { teacherPaymentCreateSchema } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import type { PayInput } from '@/earnings/lib/pay-draft';
 import { uploadTeacherReceipt } from './upload-receipt';
 
-const calls = teacherEarningCalls({ apiFetch, apiSend });
+const calls = teacherEarningCalls(call);
 /** The form lists the manual methods only; the platform's card is never a teacher payment. */
 const manualMethod = teacherPaymentCreateSchema.shape.method;
 

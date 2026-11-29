@@ -3,12 +3,12 @@ import { AppText, t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { OptionsRow } from './OptionsRow';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockSend(...args),
-  apiFetch: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const now = new Date('2026-11-16T10:00:00.000Z');
@@ -47,7 +47,7 @@ test('a group lesson row is plain text: no options', async () => {
 });
 
 test('once «سأحضر» lands, the row says so', async () => {
-  mockSend.mockResolvedValue({ lesson_id: 'l', status: 'confirmed', counts: false });
+  mockApi.onWrite(() => ({ lesson_id: 'l', status: 'confirmed', counts: false }));
   await show(false);
   expect(screen.queryByText(A.confirmedNotice)).toBeNull();
   await fireEvent.press(

@@ -7,15 +7,15 @@ import {
   type ExpenseView,
 } from '@ab/money';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, t, locale } from '@ab/web-kit';
+import { t, locale, call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import { moneyKeys } from '@/features/finance/keys';
 
 // apps/api/src/modules/expenses (docs/11 §9 + §13, R-RPT-02, issue E4).
 export type { ExpenseCategoryView, ExpenseView, ExpenseYearView } from '@ab/money';
 
-const calls = expenseCalls({ apiFetch, apiSend });
-const categoryCalls = expenseCategoryCalls({ apiFetch, apiSend });
+const calls = expenseCalls(call);
+const categoryCalls = expenseCategoryCalls(call);
 
 export const expensesQuery = (month: string) =>
   queryOptions({
@@ -73,7 +73,9 @@ export async function uploadExpenseReceipt(file: File): Promise<string> {
 }
 
 /** One total per currency (amounts are never mixed or converted here); drafts are not counted. */
-export function totalsByCurrency(rows: readonly Pick<ExpenseView, 'amount' | 'currency' | 'is_draft'>[]): [string, number][] {
+export function totalsByCurrency(
+  rows: readonly Pick<ExpenseView, 'amount' | 'currency' | 'is_draft'>[],
+): [string, number][] {
   const sums = new Map<string, number>();
   for (const r of rows)
     if (!r.is_draft) sums.set(r.currency, round2((sums.get(r.currency) ?? 0) + r.amount));

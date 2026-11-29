@@ -3,22 +3,30 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { ThreadsList } from '@/inbox/threads-list/ThreadsList';
 import { answer, PAID, withLists } from '@/inbox/lists/lib/list-fixtures';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 // One choice in the one row, as WhatsApp: All = no filter and no list.
 const row = () => within(screen.getByLabelText(t.inbox.filterRow));
-const lastThreads = () => mockApiFetch.mock.calls.map(([p]: [string]) => p).filter((p) => p.startsWith('/threads')).at(-1);
-const selected = (name: string) => row().getByRole('tab', { name }).props.accessibilityState.selected;
+const lastThreads = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]: [string]) => p)
+    .filter((p) => p.startsWith('/threads'))
+    .at(-1);
+const selected = (name: string) =>
+  row().getByRole('tab', { name }).props.accessibilityState.selected;
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiFetch.mockImplementation(answer({ me: withLists }));
+  mockApi.reset('read');
+  mockApi.onRead(byPath(answer({ me: withLists })));
 });
 
 test('a list clears «غير مقروءة», «غير مقروءة» clears the list, «الكل» clears both', async () => {

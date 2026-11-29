@@ -1,2 +1,2 @@
 export { callWith, routeUrl } from './call';
-export type { CallableRoute, CallInput } from './call.types';
+export type { Call, CallableRoute, CallInput } from './call.types';

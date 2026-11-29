@@ -4,15 +4,18 @@ import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { OPEN_SUB, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // Cancelling a package she made by mistake, with nothing paid.
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -54,11 +57,9 @@ describe('step 2: cancel a package made by mistake', () => {
     apiSend.mockResolvedValue({ ...OPEN_SUB, status: 'cancelled', cancelledLessons: 0 });
     await clickConfirm(confirm.getByRole('button', { name: t.subscriptions.cancel.confirm }));
     await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith(
-        'POST',
-        `/sales/subscriptions/${OPEN_SUB.id}/cancel`,
-        { lessons: 0 },
-      ),
+      expect(apiSend).toHaveBeenCalledWith('POST', `/sales/subscriptions/${OPEN_SUB.id}/cancel`, {
+        lessons: 0,
+      }),
     );
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(apiSend).toHaveBeenCalledTimes(1);
@@ -75,7 +76,9 @@ describe('step 2: cancel a package made by mistake', () => {
     const field = confirm.getByLabelText(t.subscriptions.cancel.reason);
     fireEvent.submit(field.closest('form') as HTMLFormElement);
     await vi.waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
-    expect(apiSend.mock.calls.map((c) => c[1])).toEqual([`/sales/subscriptions/${OPEN_SUB.id}/cancel`]);
+    expect(apiSend.mock.calls.map((c) => c[1])).toEqual([
+      `/sales/subscriptions/${OPEN_SUB.id}/cancel`,
+    ]);
   });
 
   it('the confirmation says how many booked lessons go with the package', async () => {

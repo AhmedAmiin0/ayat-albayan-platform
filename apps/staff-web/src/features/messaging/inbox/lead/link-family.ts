@@ -2,10 +2,10 @@ import { leadFamilyCalls } from '@ab/client-core';
 import type { LeadFamilyLinked } from '@ab/shared';
 import type { QueryClient } from '@tanstack/react-query';
 import { apiErrorText } from '@/features/finance/subscriptions';
-import { apiFetch, apiSend, t } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 import { SALES_MONEY_KEY } from '@/features/sales/sales-money';
 
-export const linkFamily = leadFamilyCalls({ apiFetch, apiSend }).link;
+export const linkFamily = leadFamilyCalls(call).link;
 
 /** The 404 / 409 codes in Arabic; a 400, a 403 or anything else is the generic error. */
 export const linkFamilyErrorText = (e: unknown): string =>
@@ -21,5 +21,6 @@ export const linkedText = (r: LeadFamilyLinked): string =>
 
 /** The chat now shows the family (v_threads), the lead is converted, and the family's money reads change. */
 export async function refreshAfterLink(client: QueryClient): Promise<void> {
-  for (const queryKey of [['threads'], ['leads'], SALES_MONEY_KEY]) await client.invalidateQueries({ queryKey });
+  for (const queryKey of [['threads'], ['leads'], SALES_MONEY_KEY])
+    await client.invalidateQueries({ queryKey });
 }

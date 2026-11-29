@@ -1,7 +1,7 @@
 import type { LinkKind, PasswordReset, UserCreate, UserUpdate } from '@ab/shared';
 import { userCalls, type UsersView } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { userKeys } from '@/features/people/keys';
 
 // users.read lists and opens, users.write does the rest.
@@ -11,7 +11,7 @@ export const USERS_PAGE_SIZE = 20;
 /** The list's filters and the web's page (the table pages by hand). */
 export type UsersPageView = UsersView & { page: number };
 
-const users = userCalls({ apiFetch, apiSend });
+const users = userCalls(call);
 
 export const userListQuery = (view: UsersPageView) =>
   queryOptions({

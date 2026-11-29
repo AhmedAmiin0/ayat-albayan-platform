@@ -1,11 +1,21 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { evolutionPart, evolutionView, NUMBERS } from '@/features/messaging/numbers/numbers.fixture';
+import {
+  evolutionPart,
+  evolutionView,
+  NUMBERS,
+} from '@/features/messaging/numbers/numbers.fixture';
 import { renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can: () => true }),
 }));

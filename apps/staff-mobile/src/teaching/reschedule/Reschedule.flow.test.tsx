@@ -5,13 +5,12 @@ import { answered } from '@/today/testing/answered';
 import { lesson, pending } from '@/today/testing/fixtures';
 import { NOW, SAT_17, SLOTS, SUN_17 } from './fixtures';
 import { RescheduleSheet } from './RescheduleSheet';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const dayKey = ['lessons', 'day', { date: '2026-10-01', tz: 'Asia/Riyadh' }];
@@ -20,8 +19,9 @@ const moved = (startsAt: string) =>
   answered(lesson({ id: 'new', starts_at: startsAt, ends_at: endOf(startsAt) }));
 
 beforeEach(() => {
-  mockApiFetch.mockReset().mockResolvedValue(SLOTS);
-  mockApiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.onRead(() => SLOTS);
+  mockApi.reset('write');
   jest.useFakeTimers({ now: NOW, advanceTimers: true });
 });
 afterEach(() => jest.useRealTimers());
@@ -40,13 +40,21 @@ const slotsUrl = (from: string, to: string) =>
 
 test('the free slots of the same teacher, the lesson’s week from now, its length and students; busy ones hidden', async () => {
   await openSheet();
-  expect(mockApiFetch).toHaveBeenCalledWith(slotsUrl('2026-10-01T13:20:00.000Z', '2026-10-02T21:00:00.000Z'));
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: slotsUrl('2026-10-01T13:20:00.000Z', '2026-10-02T21:00:00.000Z'),
+  });
   expect(screen.getByRole('button', { name: t.schedule.prevWeek })).toBeDisabled();
   await fireEvent.press(screen.getByRole('button', { name: t.schedule.nextWeek }));
-  expect(mockApiFetch).toHaveBeenLastCalledWith(slotsUrl('2026-10-02T21:00:00.000Z', '2026-10-09T21:00:00.000Z'));
+  expect(mockApi.reads().at(-1)).toEqual({
+    method: 'GET',
+    path: slotsUrl('2026-10-02T21:00:00.000Z', '2026-10-09T21:00:00.000Z'),
+  });
   await screen.findByRole('radio', { name: '17:00' });
   expect(screen.getByRole('header', { name: t.lessons.rescheduleTitle })).toBeTruthy();
-  expect(screen.getByText(t.reschedule.current.replace('{when}', 'الخميس 1 أكتوبر 16:00 بتوقيتك'))).toBeTruthy();
+  expect(
+    screen.getByText(t.reschedule.current.replace('{when}', 'الخميس 1 أكتوبر 16:00 بتوقيتك')),
+  ).toBeTruthy();
   expect(screen.getByRole('radio', { name: 'السبت 3 أكتوبر', checked: true })).toBeTruthy();
   expect(screen.getByRole('radio', { name: 'الأحد 4 أكتوبر' })).toBeTruthy();
   expect(screen.getByRole('radio', { name: '18:00' })).toBeTruthy();
@@ -56,16 +64,24 @@ test('the free slots of the same teacher, the lesson’s week from now, its leng
 });
 
 test('«هذه الحلقة فقط»: Sunday 17:00 sends scope one; the guardian’s confirmation is said', async () => {
-  mockApiSend.mockResolvedValue(moved(SUN_17));
+  mockApi.onWrite(() => moved(SUN_17));
   const { onClose, client } = await openSheet();
   await fireEvent.press(screen.getByRole('radio', { name: 'الأحد 4 أكتوبر' }));
   await fireEvent.press(screen.getByRole('radio', { name: '17:00' }));
-  expect(screen.getByText(t.booking.picked.replace('{when}', 'الأحد 4 أكتوبر 17:00 بتوقيتك'))).toBeTruthy();
+  expect(
+    screen.getByText(t.booking.picked.replace('{when}', 'الأحد 4 أكتوبر 17:00 بتوقيتك')),
+  ).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.lessons.rescheduleSubmit }));
 
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/lessons/l-pending/reschedule', { scope: 'one', startsAt: SUN_17 });
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/lessons/l-pending/reschedule',
+    body: { scope: 'one', startsAt: SUN_17 },
+  });
   expect(await screen.findByText(t.lessons.rescheduled)).toBeTruthy();
-  expect(screen.getByText(t.reschedule.newWhen.replace('{when}', 'الأحد 4 أكتوبر 17:00 بتوقيتك'))).toBeTruthy();
+  expect(
+    screen.getByText(t.reschedule.newWhen.replace('{when}', 'الأحد 4 أكتوبر 17:00 بتوقيتك')),
+  ).toBeTruthy();
   // Confirmation is required by default, so the moved lesson needs confirmation.
   expect(screen.getByText(t.enums.lessonStatus.scheduled)).toBeTruthy();
   expect(screen.queryByText(t.lessons.noConfirm.scheduled)).toBeNull();
@@ -77,7 +93,7 @@ test('«هذه الحلقة فقط»: Sunday 17:00 sends scope one; the guardian
 });
 
 test('«هذه الحلقة وكل ما بعدها»: the new weekly rule, the slot’s day plus the days added', async () => {
-  mockApiSend.mockResolvedValue(moved(SAT_17));
+  mockApi.onWrite(() => moved(SAT_17));
   await openSheet();
   await fireEvent.press(screen.getByRole('radio', { name: t.lessons.scope.rule }));
   await fireEvent.press(screen.getByRole('radio', { name: '17:00' }));
@@ -85,15 +101,19 @@ test('«هذه الحلقة وكل ما بعدها»: the new weekly rule, the s
   await fireEvent.press(screen.getByRole('checkbox', { name: t.enums.weekday['2'] }));
   await fireEvent.press(screen.getByRole('button', { name: t.lessons.rescheduleSubmit }));
 
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/lessons/l-pending/reschedule', {
-    scope: 'rule',
-    newRule: {
-      teacherId: 't1',
-      byday: [2, 6],
-      startTimeLocal: '17:00',
-      tz: 'Asia/Riyadh',
-      durationMin: 45,
-      startsOn: '2026-10-03',
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/lessons/l-pending/reschedule',
+    body: {
+      scope: 'rule',
+      newRule: {
+        teacherId: 't1',
+        byday: [2, 6],
+        startTimeLocal: '17:00',
+        tz: 'Asia/Riyadh',
+        durationMin: 45,
+        startsOn: '2026-10-03',
+      },
     },
   });
   expect(await screen.findByText(t.reschedule.seriesMoved)).toBeTruthy();
@@ -108,5 +128,5 @@ test('a lesson outside a series moves alone: no scope choice', async () => {
 test('closed: nothing renders and nothing is asked', async () => {
   await renderWithQuery(<RescheduleSheet lesson={null} onClose={jest.fn()} />);
   expect(screen.queryByRole('header', { name: t.lessons.rescheduleTitle })).toBeNull();
-  expect(mockApiFetch).not.toHaveBeenCalled();
+  expect(mockApi.reads()).toHaveLength(0);
 });

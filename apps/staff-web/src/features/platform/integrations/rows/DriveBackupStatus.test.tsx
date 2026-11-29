@@ -3,9 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { t } from '@ab/web-kit';
 import { DriveBackupStatus } from './DriveBackupStatus';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 const granted = vi.hoisted(() => new Set<string>(['settings.write']));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can: (p: string) => granted.has(p) }),
@@ -33,25 +37,28 @@ const answer = {
 };
 
 afterEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
   granted.clear();
   granted.add('settings.write');
 });
 
 describe('<DriveBackupStatus> under «التخزين»', () => {
   it('reads GET /settings/integrations/storage-backup and warns under 2 GB free', async () => {
-    apiFetch.mockResolvedValue({ data: answer });
+    mockApi.onRead(() => ({ data: answer }));
     renderWithClient(<DriveBackupStatus />);
     expect((await screen.findByRole('alert')).textContent).toContain(b.lowQuota);
     expect(screen.getByText(b.note)).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/settings/integrations/storage-backup');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/settings/integrations/storage-backup',
+    });
   });
 
   it('objects waiting for room, and the skipped ones by name', async () => {
     const items = [{ id: 'reports/bad.pdf', size: 1024, reason: 'read_failed' }];
-    apiFetch.mockResolvedValue({
+    mockApi.onRead(() => ({
       data: { ...answer, low_quota: false, waiting: 2, skipped: { count: 1, items } },
-    });
+    }));
     renderWithClient(<DriveBackupStatus />);
     expect((await screen.findByRole('alert')).textContent).toContain(b.waiting.two);
     expect(screen.getByText(/reports\/bad\.pdf/).textContent).toContain(b.skipReasons.read_failed);
@@ -60,24 +67,24 @@ describe('<DriveBackupStatus> under «التخزين»', () => {
   it('a big object Drive refused is named as an upload failure, not a MinIO one', async () => {
     const items = [{ id: 'recordings/r.mp4', size: 2 * GB, reason: 'upload_failed' }];
     const data = { ...answer, low_quota: false, skipped: { count: 1, items } };
-    apiFetch.mockResolvedValue({ data });
+    mockApi.onRead(() => ({ data }));
     renderWithClient(<DriveBackupStatus />);
     const line = await screen.findByText(/recordings\/r\.mp4/);
     expect(line.textContent).toContain(b.skipReasons.upload_failed);
   });
 
   it('a failed read says so', async () => {
-    apiFetch.mockRejectedValue(new Error('network'));
+    mockApi.onRead(() => Promise.reject(new Error('network')));
     renderWithClient(<DriveBackupStatus />);
     expect((await screen.findByRole('alert')).textContent).toContain(b.loadError);
   });
 
   it('a user the API would refuse: no row, no request, no false load error', () => {
     granted.clear();
-    apiFetch.mockRejectedValue(new Error('403'));
+    mockApi.onRead(() => Promise.reject(new Error('403')));
     renderWithClient(<DriveBackupStatus />);
     expect(screen.queryByRole('region', { name: b.title })).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(apiFetch).not.toHaveBeenCalled();
+    expect(mockApi.reads()).toHaveLength(0);
   });
 });

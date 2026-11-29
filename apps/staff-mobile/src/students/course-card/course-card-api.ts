@@ -11,12 +11,12 @@ import {
 import type { CourseCardLesson } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
 // Calls, paths and keys are shared with web through @ab/client-core.
 
-const calls = courseCardCalls({ apiFetch, apiSend });
-const pauses = coursePauseCalls({ apiFetch, apiSend });
+const calls = courseCardCalls(call);
+const pauses = coursePauseCalls(call);
 
 /** GET the card: the admin's route or the assistant's (any student). */
 export const useCourseCard = (input: { studentId: string; tree: CardTree }) =>
@@ -33,7 +33,7 @@ export const useCourseCard = (input: { studentId: string; tree: CardTree }) =>
 export const useCardLesson = (lesson: CourseCardLesson | null) =>
   useQuery({
     queryKey: courseKeys.cardLesson(lesson?.id ?? ''),
-    queryFn: () => (lesson ? readLessonAt<LessonView>(apiFetch, lesson) : null),
+    queryFn: () => (lesson ? readLessonAt<LessonView>(call, lesson) : null),
     enabled: lesson !== null,
     staleTime: 0,
   });

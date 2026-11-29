@@ -1,10 +1,10 @@
 import { salesLessonActionCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { reasonPart } from '@/features/teaching/schedule';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { salesKeys } from '@/features/sales/keys';
 
-const lessons = salesLessonActionCalls({ apiFetch, apiSend });
+const lessons = salesLessonActionCalls(call);
 
 export interface SalesMoveInput {
   startsAt: string;

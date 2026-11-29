@@ -5,9 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { ApiError, t } from '@ab/web-kit';
 import { TeacherLessonCard } from '@/features/teaching/teacher/lessons/TeacherLessonCard';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // Monday 5 Oct 13:00Z; now is Saturday 3 Oct: open and ahead.
 const AHEAD = lesson({ id: 'b', starts_at: '2026-10-05T13:00:00.000Z' });
@@ -44,12 +48,12 @@ describe('TeacherLessonPeers — «سأحضر» (docs/46 C4, docs/48 optimistic)
   });
   afterEach(() => {
     vi.useRealTimers();
-    apiSend.mockReset();
+    mockApi.reset('write');
   });
 
   it('posts her own confirm; the chip shows at once, the button goes', async () => {
     const said = { ...AHEAD, teacher_confirmed_at: '2026-10-03T09:00:00.000Z' };
-    apiSend.mockImplementation(() => {
+    mockApi.onWrite(() => {
       server = said;
       return Promise.resolve(answered(said));
     });
@@ -59,7 +63,7 @@ describe('TeacherLessonPeers — «سأحضر» (docs/46 C4, docs/48 optimistic)
     expect(screen.queryByRole('button', { name: w.confirm })).toBeNull();
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(w.confirmedOk));
     const path = '/teachers/me/lessons/b/confirm-attendance';
-    expect(apiSend).toHaveBeenCalledWith('POST', path, undefined);
+    expect(mockApi.writes()).toContainEqual({ method: 'POST', path: path, body: undefined });
   });
 
   it('already confirmed: the chip, no button; cancel still offered', async () => {
@@ -76,7 +80,9 @@ describe('TeacherLessonPeers — «سأحضر» (docs/46 C4, docs/48 optimistic)
   });
 
   it('409 lesson_started rolls back and says the lesson began', async () => {
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'lesson_started', message: 'lesson_started' }));
+    mockApi.onWrite(() =>
+      Promise.reject(new ApiError(409, { code: 'lesson_started', message: 'lesson_started' })),
+    );
     await renderCard();
     fireEvent.click(screen.getByRole('button', { name: w.confirm }));
     expect(await screen.findByText(w.lessonStarted)).toBeTruthy();
@@ -85,7 +91,7 @@ describe('TeacherLessonPeers — «سأحضر» (docs/46 C4, docs/48 optimistic)
   });
 
   it('any other refusal asks to try again', async () => {
-    apiSend.mockRejectedValue(new ApiError(500, { code: 'boom', message: 'boom' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(500, { code: 'boom', message: 'boom' })));
     await renderCard();
     fireEvent.click(screen.getByRole('button', { name: w.confirm }));
     expect(await screen.findByText(w.actionFailed)).toBeTruthy();

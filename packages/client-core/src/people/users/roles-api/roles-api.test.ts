@@ -1,6 +1,7 @@
 import type { RoleCreate } from '@ab/catalog';
-import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { describe, expect, it } from 'vitest';
+import { ApiError } from '../../../core/http';
+import { answeringCall } from '../../../core/http/testing/answering-call';
 import { roleCalls } from './roles-api';
 
 const ID = '6f1c2b8e-0d0a-4c8e-9a51-2a6b0f6d9e11';
@@ -17,48 +18,42 @@ const role = {
 const staffUser = { id: ID, full_name: 'سارة', role: 'assistant', role_id: ID };
 const create: RoleCreate = { name_ar: 'مشرف', base_role: 'assistant', permissions: [] };
 
-const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
-};
-
 describe('role calls', () => {
   it('reads GET /roles and GET /roles/staff-users', async () => {
-    const roles = clientAnswering([role]);
-    await expect(roleCalls(roles.client).list()).resolves.toEqual([role]);
-    expect(roles.apiFetch).toHaveBeenCalledWith('/roles');
-    const users = clientAnswering([staffUser]);
-    await expect(roleCalls(users.client).staffUsers()).resolves.toEqual([staffUser]);
-    expect(users.apiFetch).toHaveBeenCalledWith('/roles/staff-users');
+    const roles = answeringCall([role]);
+    await expect(roleCalls(roles.call).list()).resolves.toEqual([role]);
+    expect(roles.reads()).toEqual([{ method: 'GET', path: '/roles' }]);
+    const users = answeringCall([staffUser]);
+    await expect(roleCalls(users.call).staffUsers()).resolves.toEqual([staffUser]);
+    expect(users.reads()).toEqual([{ method: 'GET', path: '/roles/staff-users' }]);
   });
 
   it('sends POST /roles, PATCH /roles/:id and POST /roles/:id/reset', async () => {
-    const { client, apiSend } = clientAnswering(role);
-    const calls = roleCalls(client);
+    const api = answeringCall(role);
+    const calls = roleCalls(api.call);
     await calls.create(create);
     await calls.update(ID, { permissions: [] });
     await calls.reset(ID);
-    expect(apiSend.mock.calls).toEqual([
-      ['POST', '/roles', create],
-      ['PATCH', `/roles/${ID}`, { permissions: [] }],
-      ['POST', `/roles/${ID}/reset`, undefined],
+    expect(api.writes()).toEqual([
+      { method: 'POST', path: '/roles', body: create },
+      { method: 'PATCH', path: `/roles/${ID}`, body: { permissions: [] } },
+      { method: 'POST', path: `/roles/${ID}/reset` },
     ]);
   });
 
   it('sends DELETE /roles/:id and PATCH /users/:id/role with the role id', async () => {
-    const { client, apiSend } = clientAnswering(staffUser);
-    await roleCalls(client).assign(ID, { role_id: ID });
-    expect(apiSend).toHaveBeenCalledWith('PATCH', `/users/${ID}/role`, { role_id: ID });
-    apiSend.mockResolvedValue(undefined);
-    await expect(roleCalls(client).remove(ID)).resolves.toBeUndefined();
-    expect(apiSend).toHaveBeenLastCalledWith('DELETE', `/roles/${ID}`, undefined);
+    const api = answeringCall(staffUser);
+    await roleCalls(api.call).assign(ID, { role_id: ID });
+    const assigned = { method: 'PATCH', path: `/users/${ID}/role`, body: { role_id: ID } };
+    expect(api.writes()).toEqual([assigned]);
+    api.onWrite(() => undefined);
+    await expect(roleCalls(api.call).remove(ID)).resolves.toBeUndefined();
+    expect(api.writes().at(-1)).toEqual({ method: 'DELETE', path: `/roles/${ID}` });
   });
 
   it('throws bad_response for a role with an unknown permission', async () => {
-    const { client } = clientAnswering([{ ...role, permissions: ['nope'] }]);
-    const failure = await roleCalls(client)
+    const api = answeringCall([{ ...role, permissions: ['nope'] }]);
+    const failure = await roleCalls(api.call)
       .list()
       .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);

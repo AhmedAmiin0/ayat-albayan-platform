@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { t } from '@ab/web-kit';
 import { CourseCardPanel } from './CourseCardPanel';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const perms = vi.hoisted(() => ({ list: [] as string[] }));
 vi.mock('@/features/people/auth', async (orig) => ({
@@ -11,10 +12,12 @@ vi.mock('@/features/people/auth', async (orig) => ({
 }));
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 const BOOKED = { subscriptionId: 'sub1', inserted: 1, endsOn: '2026-12-06', conflicts: 0 };
 
@@ -33,7 +36,13 @@ const card = (course: object | null) => ({
   },
   upcoming: [{ id: 'l1', startsAt: '2026-11-18T14:00:00Z', status: 'confirmed' }],
 });
-const PREVIEW = { subscriptionId: 'sub1', starts: ['2026-12-06T14:00:00Z'], tz: 'Asia/Riyadh', endsOn: '2026-12-06', notified: [] };
+const PREVIEW = {
+  subscriptionId: 'sub1',
+  starts: ['2026-12-06T14:00:00Z'],
+  tz: 'Asia/Riyadh',
+  endsOn: '2026-12-06',
+  notified: [],
+};
 
 function serve(course: object | null) {
   apiSend.mockResolvedValue(BOOKED);
@@ -49,7 +58,12 @@ function serve(course: object | null) {
 
 describe('CourseCardPanel', () => {
   beforeEach(() => {
-    perms.list = ['subscriptions.stop', 'students.change_teacher', 'courses.reschedule', 'courses.pause'];
+    perms.list = [
+      'subscriptions.stop',
+      'students.change_teacher',
+      'courses.reschedule',
+      'courses.pause',
+    ];
   });
 
   it('the course, its next lessons and every action with what it does', async () => {
@@ -69,7 +83,9 @@ describe('CourseCardPanel', () => {
     expect(screen.getByText(t.enums.subscriptionStatus.active)).toBeTruthy();
     expect(screen.getByText(/3 من 8 حلقة · دُفع 240 من 240/)).toBeTruthy();
     const course = within(screen.getByRole('region', { name: c.courseGroup }));
-    expect(await course.findByRole('button', { name: t.courseActions.teacher.action })).toBeTruthy();
+    expect(
+      await course.findByRole('button', { name: t.courseActions.teacher.action }),
+    ).toBeTruthy();
     const money = within(screen.getByRole('region', { name: c.packageActions }));
     expect(money.getByRole('button', { name: t.courseActions.stop.action })).toBeTruthy();
   });

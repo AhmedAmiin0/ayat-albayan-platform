@@ -3,11 +3,12 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { DashboardScreen } from '@/ops/dashboard/DashboardScreen/DashboardScreen';
 import { summary, work } from '@/ops/shared/fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -21,9 +22,8 @@ jest.mock('expo-router', () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(async (p: string) =>
-    p.startsWith('/dashboard/summary') ? summary : work,
-  );
+  mockApi.clear();
+  mockApi.onRead(async ({ path: p }) => (p.startsWith('/dashboard/summary') ? summary : work));
 });
 
 test('KPI tiles with the API’s figures; the week is asked of the summary', async () => {
@@ -34,7 +34,10 @@ test('KPI tiles with the API’s figures; the week is asked of the summary', asy
   expect(screen.getByRole('button', { name: `${t.dashboard.tasks}: 1` })).toBeTruthy();
   expect(screen.getByText('41')).toBeTruthy();
   const url = String(
-    mockApiFetch.mock.calls.find(([p]) => String(p).startsWith('/dashboard/summary'))?.[0],
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .find(([p]) => p.startsWith('/dashboard/summary'))?.[0],
   );
   expect(url).toMatch(/^\/dashboard\/summary\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}$/);
 });
@@ -60,7 +63,7 @@ test('the unpaid and task tiles switch the list; their rows open the student', a
 
 test('an empty queue says so', async () => {
   const none = { total: 0, items: [] };
-  mockApiFetch.mockImplementation(async (p: string) =>
+  mockApi.onRead(async ({ path: p }) =>
     p.startsWith('/dashboard/summary')
       ? summary
       : { pending_reports: none, unpaid: none, tasks: none },
@@ -70,9 +73,9 @@ test('an empty queue says so', async () => {
 });
 
 test('nothing cached and the API down: the error state with retry', async () => {
-  mockApiFetch.mockRejectedValue(new Error('offline'));
+  mockApi.onRead(() => Promise.reject(new Error('offline')));
   await renderWithQuery(<DashboardScreen />);
   expect(await screen.findByText(t.common.error)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
-  expect(mockApiFetch.mock.calls.length).toBeGreaterThan(2);
+  expect(mockApi.reads().map((r): [string] => [r.path]).length).toBeGreaterThan(2);
 });

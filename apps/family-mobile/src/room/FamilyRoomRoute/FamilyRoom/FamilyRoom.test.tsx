@@ -5,6 +5,7 @@ import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { portalSend } from '@/portal';
 import { lesson } from '@/portal/portal.fixtures';
 import { FamilyRoom } from './FamilyRoom';
+import { mockCall } from '@ab/testing/mock-call';
 
 type ScreenProps = Parameters<typeof Room.RoomScreen>[0];
 
@@ -20,9 +21,11 @@ jest.mock('@ab/mobile-kit/room', () => ({
   RoomScreen: (props: ScreenProps) => mockScreen(props),
 }));
 const mockAnswers: Record<string, unknown> = {};
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => mockAnswers[path.split('?')[0] ?? ''] ?? {});
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async (path: string) => mockAnswers[path.split('?')[0] ?? ''] ?? {}),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const S = '11111111-1111-4111-8111-111111111111';

@@ -8,9 +8,9 @@ import {
   type PublicSettings,
 } from '@ab/settings';
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit/lib/http/api';
+import { call } from '@ab/web-kit/lib/http/api';
 
-const calls = publicConfigCalls({ apiFetch, apiSend });
+const calls = publicConfigCalls(call);
 
 /**
  * GET /settings/public (no login): the academy settings every screen may read — the classroom join

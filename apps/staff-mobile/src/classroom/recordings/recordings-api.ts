@@ -1,10 +1,10 @@
 import { roomModerationApi, type RoomModerationApi } from '@ab/client-core';
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query';
 import { Linking } from 'react-native';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { recordingsPath, type RecordingSource } from './recording-format';
 
-const api = roomModerationApi({ apiFetch, apiSend });
+const api = roomModerationApi(call);
 
 const RECORDINGS: Record<RecordingSource['kind'], RoomModerationApi['lessonRecordings']> = {
   lesson: api.lessonRecordings,

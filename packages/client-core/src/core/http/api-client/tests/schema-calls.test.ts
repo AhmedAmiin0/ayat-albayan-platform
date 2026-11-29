@@ -56,7 +56,7 @@ describe('parseResponse', () => {
 describe('apiFetch with a schema', () => {
   it('parses the answer with the schema', async () => {
     reply({ id: 'l1', name: 'Sara', phone: '+201001234567' });
-    await expect(client().apiFetch('/leads/l1', { schema: lead })).resolves.toEqual({
+    await expect(client().request({ path: '/leads/l1', schema: lead })).resolves.toEqual({
       id: 'l1',
       name: 'Sara',
     });
@@ -64,20 +64,24 @@ describe('apiFetch with a schema', () => {
 
   it('rejects an answer that breaks the contract', async () => {
     reply({ id: 'l1' });
-    const error = await caught(client().apiFetch('/leads/l1', { schema: lead }));
+    const error = await caught(client().request({ path: '/leads/l1', schema: lead }));
     expect(apiErrorCode(error)).toBe('bad_response');
   });
 
   it('keeps the API refusal when the status is not ok', async () => {
     reply({ code: 'lead_not_found' }, 404);
-    const error = await caught(client().apiFetch('/leads/l1', { schema: lead }));
+    const error = await caught(client().request({ path: '/leads/l1', schema: lead }));
     expect(error.status).toBe(404);
     expect(apiErrorCode(error)).toBe('lead_not_found');
   });
 
   it('sends the other init fields and no schema key', async () => {
     reply({ id: 'l1', name: 'Sara' });
-    await client().apiFetch('/leads/l1', { schema: lead, headers: { Accept: 'application/json' } });
+    await client().request({
+      path: '/leads/l1',
+      schema: lead,
+      headers: { Accept: 'application/json' },
+    });
     const init = fetchMock.mock.calls.at(-1)?.[1] ?? {};
     expect(new Headers(init.headers).get('Accept')).toBe('application/json');
     expect(init).not.toHaveProperty('schema');
@@ -87,20 +91,29 @@ describe('apiFetch with a schema', () => {
 describe('apiSend with a schema', () => {
   it('sends the body and parses the answer', async () => {
     reply({ id: 'l2', name: 'Huda' }, 201);
-    const created = client().apiSend('POST', '/leads', { body: { name: 'Huda' }, schema: lead });
+    const created = client().request({
+      method: 'POST',
+      path: '/leads',
+      body: { name: 'Huda' },
+      schema: lead,
+    });
     await expect(created).resolves.toEqual({ id: 'l2', name: 'Huda' });
     expect(fetchMock.mock.calls.at(-1)?.[1]?.body).toBe('{"name":"Huda"}');
   });
 
   it('sends no body when the options carry none', async () => {
     reply({ id: 'l2', name: 'Huda' });
-    await client().apiSend('POST', '/leads/l2/revoke', { schema: lead });
+    await client().request({ method: 'POST', path: '/leads/l2/revoke', schema: lead });
     expect(fetchMock.mock.calls.at(-1)?.[1]?.body).toBeUndefined();
   });
 
   it('still sends a plain body as before', async () => {
     reply({ ok: true });
-    await client().apiSend('POST', '/leads', { name: 'Huda', schema: 'not a zod schema' });
+    await client().request({
+      method: 'POST',
+      path: '/leads',
+      body: { name: 'Huda', schema: 'not a zod schema' },
+    });
     expect(fetchMock.mock.calls.at(-1)?.[1]?.body).toBe(
       '{"name":"Huda","schema":"not a zod schema"}',
     );

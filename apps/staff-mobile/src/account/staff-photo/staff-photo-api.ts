@@ -1,12 +1,12 @@
 import { apiErrorCode, teacherPhotoCalls, userPhotoCalls } from '@ab/client-core';
-import { apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { t, call } from '@ab/mobile-kit';
 import { z } from 'zod';
 import { uploadPhoto } from '@/account/hooks/account-api';
 import type { PickedAvatar } from '@/account/lib/avatar';
 import { staffPhotoErrorSchema } from './staff-photo-errors.schemas';
 import type { StaffPhotoTarget } from './staff-photo.types';
 
-const client = { apiFetch, apiSend };
+const client = call;
 
 export const teacherPhotos = teacherPhotoCalls(client);
 

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { test } from 'node:test';
-import { makeRepo, snapshot } from '../../../../ci-checks/move-module/fixture.test-util.ts';
-import { runApiOne } from '../run.ts';
+import { snapshot } from '../../../../ci-checks/move-module/fixture.test-util.ts';
+import { repo as repoOf, run } from './repo.test-util.ts';
 
 const API = 'apps/staff-web/src/x/api.ts';
 const TEST = 'apps/staff-web/src/x/Page.test.tsx';
@@ -21,21 +20,7 @@ it('x', () => expect(apiFetch).toHaveBeenCalledWith('/a'));
   'apps/api/src/z.ts': "import { apiFetch } from 'x';\napiFetch('/z');\n",
 };
 
-function repo(): string {
-  const root = makeRepo(FILES);
-  const git = (...args: string[]): string =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8' });
-  git('init', '-q');
-  git('add', '.');
-  git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base');
-  return root;
-}
-
-const run = (root: string, argv: string[]): string[] => {
-  const out: string[] = [];
-  runApiOne(argv, { root, cwd: root, log: (l) => out.push(l), format: () => undefined });
-  return out;
-};
+const repo = (): string => repoOf(FILES);
 
 test('a dry run writes nothing and counts per workspace what it would rewrite and leave', () => {
   const root = repo();

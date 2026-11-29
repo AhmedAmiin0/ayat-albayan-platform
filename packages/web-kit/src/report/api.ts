@@ -1,8 +1,8 @@
 import { portalQueries, reportPageCalls } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit/lib/http/api';
+import { call } from '@ab/web-kit/lib/http/api';
 
-const pages = reportPageCalls({ apiFetch, apiSend });
+const pages = reportPageCalls(call);
 
 /** TanStack key of a report's live page. */
 export const reportPageKey = (publicId: string) => ['report-page', publicId] as const;
@@ -23,4 +23,4 @@ export const reportPageQuery = (publicId: string) =>
  * teacher's student file (docs/49) or a family's attended lesson (docs/50); shared with the apps
  * through @ab/client-core. A report the reader may not read answers 404.
  */
-export const { reportPageByIdQuery } = portalQueries({ apiFetch, apiSend });
+export const { reportPageByIdQuery } = portalQueries(call);

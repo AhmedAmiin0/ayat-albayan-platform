@@ -3,16 +3,20 @@ import { t, whenText } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { BookTrialScreen } from './BookTrialScreen';
 import { booked, maryam, SUN_17 } from '@/booking/testing/fixtures';
-import { fakeBookingApi, LEADS_KEY, seededClient, walkToConfirm } from '@/booking/testing/test-utils';
+import {
+  fakeBookingApi,
+  LEADS_KEY,
+  seededClient,
+  walkToConfirm,
+} from '@/booking/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
@@ -22,7 +26,8 @@ jest.mock('expo-router', () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(fakeBookingApi().fetch);
+  mockApi.clear();
+  mockApi.onRead(byPath(fakeBookingApi().fetch));
 });
 
 test('lead → teacher → free slot → «احجز»: one trial on POST /booking, then back to the lead', async () => {
@@ -35,8 +40,13 @@ test('lead → teacher → free slot → «احجز»: one trial on POST /bookin
   expect(screen.getByRole('radio', { name: 'الرياض', checked: true })).toBeTruthy();
 
   await walkToConfirm();
-  expect(mockApiFetch).toHaveBeenCalledWith('/booking/teachers?program=quran');
-  const slotsPath = mockApiFetch.mock.calls
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: '/booking/teachers?program=quran',
+  });
+  const slotsPath = mockApi
+    .reads()
+    .map((r): [string] => [r.path])
     .map((c: unknown[]) => String(c[0]))
     .find((p) => p.startsWith('/booking/slots'));
   expect(slotsPath).toContain(`teacherId=${maryam.id}`);
@@ -46,36 +56,40 @@ test('lead → teacher → free slot → «احجز»: one trial on POST /bookin
   expect(screen.getByText(whenText(SUN_17, 'Asia/Riyadh', R24))).toBeTruthy();
   expect(screen.getByText(t.booking.trialFree)).toBeTruthy();
 
-  mockApiSend.mockResolvedValue(booked(SUN_17));
+  mockApi.onWrite(() => booked(SUN_17));
   await fireEvent.press(screen.getByRole('button', { name: t.booking.submit }));
   expect(await screen.findByText(t.booking.booked)).toBeTruthy();
-  expect(mockApiSend).toHaveBeenCalledTimes(1);
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/booking', {
-    kind: 'trial',
-    teacherId: maryam.id,
-    byday: [0],
-    startTimeLocal: '17:00',
-    tz: 'Asia/Riyadh',
-    durationMin: 45,
-    startsOn: '2026-10-04',
-    package: 'trial',
-    clientRequestId: expect.stringMatching(/^[0-9a-f-]{36}$/),
-    startsAt: SUN_17,
-    leadId: 'a1',
-    newStudent: {
-      name: 'يوسف',
-      program: 'quran',
+  expect(mockApi.writes()).toHaveLength(1);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/booking',
+    body: {
+      kind: 'trial',
+      teacherId: maryam.id,
+      byday: [0],
+      startTimeLocal: '17:00',
       tz: 'Asia/Riyadh',
-      status: 'trial',
-      teacher_gender_pref: null,
-    },
-    // The lead source comes over from the lead (a Facebook ad).
-    guardian: {
-      name: 'هدى سالم',
-      phone_e164: '+966552147730',
-      tz: 'Asia/Riyadh',
-      country: 'SA',
-      source: 'facebook_ad',
+      durationMin: 45,
+      startsOn: '2026-10-04',
+      package: 'trial',
+      clientRequestId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      startsAt: SUN_17,
+      leadId: 'a1',
+      newStudent: {
+        name: 'يوسف',
+        program: 'quran',
+        tz: 'Asia/Riyadh',
+        status: 'trial',
+        teacher_gender_pref: null,
+      },
+      // The lead source comes over from the lead (a Facebook ad).
+      guardian: {
+        name: 'هدى سالم',
+        phone_e164: '+966552147730',
+        tz: 'Asia/Riyadh',
+        country: 'SA',
+        source: 'facebook_ad',
+      },
     },
   });
   expect(
@@ -105,7 +119,10 @@ test('teachers: filtered by program and gender; one without availability shows w
   await fireEvent.press(screen.getByRole('radio', { name: t.teachers.genderLabel.female }));
   await fireEvent.press(screen.getByRole('radio', { name: t.enums.program.arabic }));
   await waitFor(() =>
-    expect(mockApiFetch).toHaveBeenLastCalledWith('/booking/teachers?program=arabic&gender=female'),
+    expect(mockApi.reads().at(-1)).toEqual({
+      method: 'GET',
+      path: '/booking/teachers?program=arabic&gender=female',
+    }),
   );
 });
 

@@ -7,13 +7,12 @@ import { seedFullAccess } from '@/test/staff-me';
 import { changeBody, changeSundayToMonday, NOW } from '@/sales-course/change/change-test-setup';
 import { CourseActionsSection } from './CourseActionsSection';
 import { BASE, serve, SUB } from './fixtures';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const c = t.courseActions;
@@ -23,13 +22,18 @@ const CLASH = { kind: 'teacher_busy', startsAt: changeBody.startsAt, endsAt: cha
 const answer = (conflicts: unknown[]) => async (_m: string, path: string) =>
   path === `${PATH}/check`
     ? { conflicts, remaining: 5, endsOn: '2026-10-29' }
-    : { subscriptionId: SUB, ruleIds: ['9a1b2c3d-0000-4000-8000-000000000001'], endsOn: '2026-10-29' };
+    : {
+        subscriptionId: SUB,
+        ruleIds: ['9a1b2c3d-0000-4000-8000-000000000001'],
+        endsOn: '2026-10-29',
+      };
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   fakeNow(NOW);
-  mockApiFetch.mockImplementation(serve());
-  mockApiSend.mockImplementation(answer([]));
+  mockApi.onRead(byPath(serve()));
+  mockApi.onWrite(bySend(answer([])));
 });
 afterEach(() => jest.useRealTimers());
 
@@ -43,18 +47,28 @@ const openTimes = async (role: 'admin' | 'sales' = 'admin') => {
 
 test('new days: the check and the save go to the profile route, the course count kept', async () => {
   await openTimes();
-  expect(mockApiFetch).toHaveBeenCalledWith(`${PATH}?subscriptionId=${SUB}`);
+  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: `${PATH}?subscriptionId=${SUB}` });
   await changeSundayToMonday();
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', `${PATH}/check`, expect.objectContaining(changeBody)));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `${PATH}/check`,
+      body: expect.objectContaining(changeBody),
+    }),
+  );
   await pressEnabled(t.booking.courseChange.submit);
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', PATH, { ...changeBody, clientRequestId: expect.any(String) }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: PATH,
+      body: { ...changeBody, clientRequestId: expect.any(String) },
+    }),
   );
   expect(await screen.findByText(t.booking.courseChange.done)).toBeTruthy();
 });
 
 test('the admin may save over a clash with a reason (override.reason)', async () => {
-  mockApiSend.mockImplementation(answer([CLASH]));
+  mockApi.onWrite(bySend(answer([CLASH])));
   await openTimes();
   await changeSundayToMonday();
   const reason = await screen.findByLabelText(c.overrideReason);
@@ -63,16 +77,26 @@ test('the admin may save over a clash with a reason (override.reason)', async ()
   await fireEvent.changeText(reason, ' موافقة الأسرة ');
   await pressEnabled(t.booking.courseChange.submit);
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', PATH, expect.objectContaining({ override: { reason: 'موافقة الأسرة' } })),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: PATH,
+      body: expect.objectContaining({ override: { reason: 'موافقة الأسرة' } }),
+    }),
   );
 });
 
 test('sales never overrides: no reason field, the save stays disabled', async () => {
-  mockApiSend.mockImplementation(answer([CLASH]));
+  mockApi.onWrite(bySend(answer([CLASH])));
   await openTimes('sales');
   await changeSundayToMonday();
   await screen.findByRole('button', { name: t.booking.courseChange.submit });
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', `${PATH}/check`, expect.anything()));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `${PATH}/check`,
+      body: expect.anything(),
+    }),
+  );
   expect(screen.queryByLabelText(c.overrideReason)).toBeNull();
   const save = screen.getByRole('button', { name: t.booking.courseChange.submit });
   expect(save.props.accessibilityState?.disabled).toBe(true);

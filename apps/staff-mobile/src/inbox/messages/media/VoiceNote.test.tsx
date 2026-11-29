@@ -2,13 +2,16 @@ import { act, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { LOAD_MS } from './VoicePlayback';
 import { pathOf, players, resetPlayers, showVoice, signed, statusIs, tapPlay, voiceNote } from './voice-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // The ring and the unloaded waveform are hidden from screen readers (their button speaks): still queried.
 const ALL = { includeHiddenElements: true };
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const serve = (answer: () => Promise<unknown>) =>

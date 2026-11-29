@@ -5,14 +5,26 @@ import { t } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ContinueChoice } from './ContinueChoice';
 import { RENEWAL_VIEW } from './course-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const NOW = '2026-10-03T09:00:00.000Z';
 const open = () =>
   renderWithClient(
-    <ContinueChoice view={RENEWAL_VIEW} draft={{ program: 'quran', genderPref: null }} now={NOW} onContinue={vi.fn()} onOther={vi.fn()} />,
+    <ContinueChoice
+      view={RENEWAL_VIEW}
+      draft={{ program: 'quran', genderPref: null }}
+      now={NOW}
+      onContinue={vi.fn()}
+      onOther={vi.fn()}
+    />,
   );
 const same = () => screen.getByRole('button', { name: t.booking.courseChange.continueSameDays });
 

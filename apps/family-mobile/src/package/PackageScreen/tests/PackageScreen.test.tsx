@@ -4,24 +4,33 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { student } from '@/portal/portal.fixtures';
 import { PackageScreen } from '@/package/PackageScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 const mockAnswers: Record<string, unknown> = {};
-const mockFetch = jest.fn(async (path: string) => mockAnswers[path.split('?')[0] ?? '']);
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => mockAnswers[path.split('?')[0] ?? '']);
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
   useLocalSearchParams: jest.fn(),
 }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (path: string) => mockFetch(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const kid = student();
 const open = (id: string) => jest.mocked(useLocalSearchParams).mockReturnValue({ id });
-const asks = (part: string) => mockFetch.mock.calls.some(([path]) => path.includes(part));
+const asks = (part: string) =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .some(([path]) => path.includes(part));
 const show = () => renderWithQuery(<PackageScreen />, freshQueryClient());
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('a guardian: the package heading with the name, and the package is read', async () => {
   mockAnswers['/portal/me'] = { kind: 'guardian', students: [kid], renew_url: null };

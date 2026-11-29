@@ -4,9 +4,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { LessonRecording } from './LessonRecording';
 import { pageOf, recordingView } from './recordings-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const NO_RETRY = { defaultOptions: { queries: { retry: false } } };
 
@@ -22,7 +28,9 @@ afterEach(() => apiFetch.mockReset());
 
 describe('LessonRecording: one lesson’s recording inside its row (docs/49)', () => {
   it('asks for that UTC day only and shows the lesson’s own recording', async () => {
-    apiFetch.mockResolvedValue(pageOf([recordingView({ id: 'x', lesson_id: 'other' }), recordingView()]));
+    apiFetch.mockResolvedValue(
+      pageOf([recordingView({ id: 'x', lesson_id: 'other' }), recordingView()]),
+    );
     show();
     expect(await screen.findAllByRole('listitem')).toHaveLength(1);
     expect(document.getElementById('recording-les-1')).toBeTruthy();

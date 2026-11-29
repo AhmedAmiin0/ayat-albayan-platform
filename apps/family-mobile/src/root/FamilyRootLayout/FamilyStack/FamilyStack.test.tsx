@@ -2,15 +2,16 @@ import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library'
 import { queryClient, t } from '@ab/mobile-kit';
 import Layout from '../../../../app/_layout';
 import Login from '../../../../app/login';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The startup is interactive once the first screen is whole (useFamilyStack `ready`): signed out,
 // that waits for the sign-in codes, so the marker must not mount before they are known.
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({ useAuthGate: () => 'out' }));
 jest.mock('expo-screen-capture', () => ({
@@ -26,9 +27,7 @@ const MARKER = 'observe-interactive';
 /** Opens signed out with GET /auth/code/status held until the returned release is called. */
 function openWithHeldCodes() {
   const codes = Promise.withResolvers<unknown>();
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path === '/auth/code/status' ? codes.promise : {},
-  );
+  mockApi.onRead(async ({ path }) => (path === '/auth/code/status' ? codes.promise : {}));
   const routes = { _layout: Layout, login: Login, index: () => null };
   const release = () => codes.resolve({ available: true, staff: false });
   return { router: renderRouter(routes, { initialUrl: '/login' }), release };

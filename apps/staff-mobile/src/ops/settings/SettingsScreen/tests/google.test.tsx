@@ -3,11 +3,12 @@ import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { googleLive } from '@/ops/google-sync/google-status.fixtures';
 import { GoogleSyncScreen } from '@/ops/google-sync/GoogleSyncScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
@@ -16,10 +17,13 @@ jest.mock('expo-router', () => ({
 const answer = (permissions: string[]) => (path: string) =>
   Promise.resolve(path === '/auth/me' ? { role: 'admin', permissions } : googleLive);
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('«مزامنة Google» with settings.read shows the read-only card, unchanged', async () => {
-  mockApiFetch.mockImplementation(answer(['settings.read']));
+  mockApi.onRead(byPath(answer(['settings.read'])));
   await renderWithQuery(<GoogleSyncScreen />, createTestQueryClient({ meFromApi: true }));
   // The card waits for /auth/me, then its status: give a loaded runner time.
   expect(
@@ -31,9 +35,9 @@ test('«مزامنة Google» with settings.read shows the read-only card, uncha
 });
 
 test('without settings.read: no card and no Google request', async () => {
-  mockApiFetch.mockImplementation(answer(['lessons.read']));
+  mockApi.onRead(byPath(answer(['lessons.read'])));
   await renderWithQuery(<GoogleSyncScreen />, createTestQueryClient({ meFromApi: true }));
   await screen.findByRole('header', { name: t.googleSync.mobile.title });
   expect(screen.queryByText(t.googleSync.connection.status.connected)).toBeNull();
-  expect(mockApiFetch).not.toHaveBeenCalledWith('/admin/google/status');
+  expect(mockApi.reads()).not.toContainEqual({ method: 'GET', path: '/admin/google/status' });
 });

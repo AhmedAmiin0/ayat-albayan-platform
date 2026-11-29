@@ -3,10 +3,10 @@ import type { LessonView } from '@ab/schedule';
 import { lessonListCalls, offPathKeys, salesAcademyDayCalls } from '@ab/client-core';
 import { chatDayKey, RIYADH_TZ } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
-const academyDay = salesAcademyDayCalls({ apiFetch, apiSend });
-const lists = lessonListCalls({ apiFetch, apiSend });
+const academyDay = salesAcademyDayCalls(call);
+const lists = lessonListCalls(call);
 
 const MINUTE_MS = 60_000;
 

@@ -1,10 +1,10 @@
 import { salesCourseCalls } from '@ab/client-core';
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { salesCourseKeys } from '@/core/lib/keys';
 import type { ChangeBody, ChangeCalls } from './change-calls.types';
 
-const salesCourse = salesCourseCalls({ apiFetch, apiSend });
+const salesCourse = salesCourseCalls(call);
 
 /** The assistant's own course routes, the flow's default. */
 const salesChangeCalls: ChangeCalls = {

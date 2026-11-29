@@ -19,7 +19,7 @@ export interface Gate {
 }
 
 export interface RenderCommunications {
-  apiFetch: Mock;
+  read: Mock;
   tab?: CommunicationsTab;
   audience?: NotificationAudience;
   settings?: Partial<AcademySettings>;
@@ -53,8 +53,12 @@ function Harness({ initial, audience, renderGuard }: HarnessProps) {
 /** The first matching prefix wins. */
 export function renderCommunications(input: RenderCommunications): QueryClient {
   const settings = { ...SETTINGS, ...input.settings };
-  const gate = input.gate ?? { open: settings.messaging_enabled, reason: settings.messaging_enabled ? null : 'switch_off', queued: 0 };
-  routeFetch(input.apiFetch, [
+  const gate = input.gate ?? {
+    open: settings.messaging_enabled,
+    reason: settings.messaging_enabled ? null : 'switch_off',
+    queued: 0,
+  };
+  routeFetch(input.read, [
     ['/config/meta', { meta: {} }],
     ['/settings/integrations', input.integrations ?? []],
     ['/settings', settings],
@@ -66,5 +70,11 @@ export function renderCommunications(input: RenderCommunications): QueryClient {
     ['/admin/numbers', NUMBERS],
     ['/admin/communications/parity', PARITY_SAME],
   ]);
-  return renderWithClient(<Harness initial={input.tab ?? 'overview'} audience={input.audience} renderGuard={input.renderGuard} />);
+  return renderWithClient(
+    <Harness
+      initial={input.tab ?? 'overview'}
+      audience={input.audience}
+      renderGuard={input.renderGuard}
+    />,
+  );
 }

@@ -5,9 +5,15 @@ import { ComposerPhone } from './ComposerPhone';
 import { template, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } },
 }));
@@ -15,11 +21,20 @@ vi.mock('@ab/web-kit/lib/http/supabase', () => ({
 const S = t.savedReplies;
 const OPEN = { session_open: true, last_inbound_at: new Date().toISOString() };
 const CLOSED = { session_open: false, last_inbound_at: null };
-const props = { context: {}, gateNote: null, mode: 'text' as const, onMode: vi.fn(), teacher: false };
+const props = {
+  context: {},
+  gateNote: null,
+  mode: 'text' as const,
+  onMode: vi.fn(),
+  teacher: false,
+};
 
 function show(input: { mode: InboxMode; open: boolean }) {
   routeFetch(apiFetch, [
-    ['/auth/me', { id: 'u1', email: null, role: input.mode, permissions: ['messages.read', 'inbox.send'] }],
+    [
+      '/auth/me',
+      { id: 'u1', email: null, role: input.mode, permissions: ['messages.read', 'inbox.send'] },
+    ],
     ['/messaging/templates', [template()]],
   ]);
   renderWithClient(

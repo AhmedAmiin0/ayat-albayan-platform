@@ -1,5 +1,5 @@
 import { shortCodeSchema, shortLinkGateRoutes, type ShortLinkGateView } from '@ab/shared';
-import { ApiError, callWith, type ApiClient } from '../../../core/http';
+import { ApiError, type Call } from '../../../core/http';
 import { pathKey } from '../../../core/keys';
 import type { GateViewResult, ShortLinkGateCalls } from './short-link-gate-calls.types';
 
@@ -20,8 +20,7 @@ const asView = (view: ShortLinkGateView): GateViewResult => ({ kind: 'view', vie
 
 const isShortCode = (code: string): boolean => shortCodeSchema.safeParse(code).success;
 
-export function shortLinkGateCalls(client: ApiClient): ShortLinkGateCalls {
-  const call = callWith(client);
+export function shortLinkGateCalls(call: Call): ShortLinkGateCalls {
   const view = async (code: string): Promise<GateViewResult> =>
     call({ route: shortLinkGateRoutes.view, params: { code } }).then(asView, notFoundOr);
   return {

@@ -3,9 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { answerHub, renderHub } from './hub-test-utils';
 import { HubTable } from './HubTable';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const H = t.settingsHub;
 
@@ -16,7 +22,11 @@ describe('HubTable (the five destinations, docs/26b §1)', () => {
     answerHub(apiFetch, {});
     renderHub(<HubTable />);
     const table = screen.getByRole('table', { name: H.caption });
-    expect(within(table).getAllByRole('columnheader').map((th) => th.textContent)).toEqual([H.colSection, H.colState, H.colOpen]);
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent),
+    ).toEqual([H.colSection, H.colState, H.colOpen]);
     const rows = within(table).getAllByRole('rowheader');
     expect(rows.map((th) => within(th).getByRole('link').textContent)).toEqual([
       t.settingsValues.title,
@@ -38,7 +48,9 @@ describe('HubTable (the five destinations, docs/26b §1)', () => {
       '/admin/settings/google',
       '/admin/settings/appearance',
     ]);
-    expect(screen.getAllByText(H.open).every((el) => el.closest('[aria-hidden="true"]'))).toBe(true);
+    expect(screen.getAllByText(H.open).every((el) => el.closest('[aria-hidden="true"]'))).toBe(
+      true,
+    );
   });
 
   it('each row carries its one-line description', () => {

@@ -6,24 +6,27 @@ import { groupLabel } from '@/ops/values/lib/value-groups';
 import { labelOf } from '@/ops/values/lib/value-text';
 import { valuesAnswer, WRITER } from '@/ops/values/testing/values-fixtures';
 import { ValuesScreen } from '@/ops/values/screens/ValuesScreen/ValuesScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const lists = (saved: string[], moved: string[] = []) => ({ saved, moved, invalid: [] });
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(valuesAnswer(WRITER));
+  mockApi.clear();
+  mockApi.onRead(byPath(valuesAnswer(WRITER)));
 });
 
-const row = (label: string) => screen.findByRole('button', { name: new RegExp(label.replace(/[()]/g, '.')) });
+const row = (label: string) =>
+  screen.findByRole('button', { name: new RegExp(label.replace(/[()]/g, '.')) });
 
 test('«القيم» opens on «الجدول والحلقات» as a two-column table', async () => {
   await renderWithQuery(<ValuesScreen />);
@@ -43,7 +46,11 @@ test('a group chip switches the table to that group', async () => {
 });
 
 test('the sheet saves only its own key and shows «تم حفظ القيمة»', async () => {
-  mockApiSend.mockResolvedValue({ ...settings, booking_horizon_weeks: 8, ...lists(['booking_horizon_weeks']) });
+  mockApi.onWrite(() => ({
+    ...settings,
+    booking_horizon_weeks: 8,
+    ...lists(['booking_horizon_weeks']),
+  }));
   await renderWithQuery(<ValuesScreen />);
   await fireEvent.press(await row(labelOf('booking_horizon_weeks')));
   expect(screen.getByText(t.settings.hints.bookingHorizonWeeks)).toBeTruthy();
@@ -51,7 +58,11 @@ test('the sheet saves only its own key and shows «تم حفظ القيمة»', 
   await fireEvent.changeText(screen.getByLabelText(labelOf('booking_horizon_weeks')), '8');
   await fireEvent.press(screen.getByRole('button', { name: t.config.custom.save }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/settings', { bookingHorizonWeeks: 8 }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/settings',
+      body: { bookingHorizonWeeks: 8 },
+    }),
   );
   expect(await screen.findByText(t.config.custom.saved)).toBeTruthy();
   expect(screen.getByText('8')).toBeTruthy();
@@ -63,11 +74,11 @@ test('a bad number is refused in the sheet; nothing is sent', async () => {
   await fireEvent.changeText(screen.getByLabelText(labelOf('booking_horizon_weeks')), '999');
   await fireEvent.press(screen.getByRole('button', { name: t.config.custom.save }));
   expect(await screen.findByRole('alert')).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('a `{saved, moved}` answer naming the key says «تُدار من صفحة أخرى»', async () => {
-  mockApiSend.mockResolvedValue({ ...settings, ...lists([], ['booking_horizon_weeks']) });
+  mockApi.onWrite(() => ({ ...settings, ...lists([], ['booking_horizon_weeks']) }));
   await renderWithQuery(<ValuesScreen />);
   await fireEvent.press(await row(labelOf('booking_horizon_weeks')));
   await fireEvent.changeText(screen.getByLabelText(labelOf('booking_horizon_weeks')), '8');
@@ -90,7 +101,7 @@ test('closing with an unsaved edit asks first; «تابع التعديل» keeps
 });
 
 test('the API down with nothing cached: error with retry', async () => {
-  mockApiFetch.mockRejectedValue(new Error('offline'));
+  mockApi.onRead(() => Promise.reject(new Error('offline')));
   await renderWithQuery(<ValuesScreen />);
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
 });

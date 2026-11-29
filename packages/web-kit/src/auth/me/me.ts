@@ -1,8 +1,10 @@
 import { isAccountDisabled, meLocaleOf, pathKey, setViewerPersonTz } from '@ab/client-core';
 import type { Permission, UserRole } from '@ab/catalog';
+import { routePath } from '@ab/core';
+import { authMeRoutes } from '@ab/shared';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
-import { apiFetch } from '@ab/web-kit/lib/http/api';
+import { call } from '@ab/web-kit/lib/http/api';
 import { forgetWebPush } from '@ab/web-kit/push/web-push';
 import { supabase } from '@ab/web-kit/lib/http/supabase';
 import { followProfileLocale } from '@ab/web-kit/lib/i18n/profile-locale';
@@ -37,7 +39,7 @@ export const meQuery = queryOptions({
     const { data } = await supabase.auth.getSession();
     if (!data.session) return signedOut();
     try {
-      const me = await apiFetch<Me>('/auth/me');
+      const me = await call<Me>({ path: routePath(authMeRoutes.me) });
       setViewerPersonTz(me.tz); // every time on screen now reads in the person's zone
       followProfileLocale(meLocaleOf(me)); // the login's language: a reload when it differs
       return { ...me, permissions: me.permissions ?? [] };

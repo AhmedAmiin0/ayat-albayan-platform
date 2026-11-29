@@ -3,12 +3,12 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-
 import { message } from '@/inbox/shared/thread-fixtures';
 import { emojiLabel } from '@/inbox/messages/reactions/ReactionBar';
 import { openMenu } from './menu.testing';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async () => null),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const I = t.inbox;
@@ -18,7 +18,7 @@ const row = (name: string) => within(screen.getByTestId('message-menu')).getByRo
 
 beforeEach(() => {
   jest.useFakeTimers();
-  mockApiSend.mockReset().mockResolvedValue(undefined);
+  mockApi.reset();
 });
 afterEach(() => jest.useRealTimers());
 
@@ -68,15 +68,15 @@ test('closing without a choice does nothing else', async () => {
   expect(s.onClose).toHaveBeenCalled();
   const calls = [s.actions.setReply, s.actions.showCopy, s.actions.openForward, s.actions.react];
   calls.forEach((f) => expect(f).not.toHaveBeenCalled());
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toEqual([]);
 });
 
 test('delete asks first with the same text, then calls the same hide endpoint', async () => {
   const s = await openMenu(m);
   await fireEvent.press(row(I.hide.action));
   expect(screen.getByText(`${I.hide.title} ${I.hide.body}`)).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toEqual([]);
   await fireEvent.press(row(I.hide.confirm));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', PATH, undefined));
+  await waitFor(() => expect(mockApi.writes()).toContainEqual({ method: 'POST', path: PATH }));
   await waitFor(() => expect(s.onClose).toHaveBeenCalled());
 });

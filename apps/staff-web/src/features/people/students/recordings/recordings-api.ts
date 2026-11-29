@@ -1,14 +1,14 @@
 import { studentRecordingsApi } from '@ab/client-core';
 import type { StudentRecordingFilters } from '@ab/schedule';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { recordingKeys } from '@/features/people/keys';
 
 export const RECORDINGS_KEY = recordingKeys.all;
 
 export const RECORDINGS_PAGE_SIZE = 10;
 
-const recordings = studentRecordingsApi({ apiFetch, apiSend });
+const recordings = studentRecordingsApi(call);
 
 /** Admin, the teacher, an assigned assistant: newest first. */
 export const studentRecordingsQuery = (input: {

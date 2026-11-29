@@ -4,13 +4,12 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { BookTrialScreen } from './BookTrialScreen';
 import { booked, SUN_17 } from '@/booking/testing/fixtures';
 import { fakeBookingApi, seededClient, walkToConfirm } from '@/booking/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockParams = { leadId: 'b2' };
 jest.mock('expo-router', () => ({
@@ -19,12 +18,16 @@ jest.mock('expo-router', () => ({
 }));
 
 const teacherCalls = () =>
-  mockApiFetch.mock.calls.filter((c: unknown[]) => String(c[0]).startsWith('/booking/teachers'));
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter((c: unknown[]) => String(c[0]).startsWith('/booking/teachers'));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   mockParams.leadId = 'b2';
-  mockApiFetch.mockImplementation(fakeBookingApi().fetch);
+  mockApi.onRead(byPath(fakeBookingApi().fetch));
 });
 
 test('an unnamed +20 lead: both names required, Cairo picked from the number, nothing fetched', async () => {
@@ -62,10 +65,12 @@ test('the family zone set on step 1 is the rule zone, and the slots show its clo
   await fireEvent.press(await screen.findByText('مريم المعلمة'));
   expect(await screen.findByText('18:00 بتوقيت دبي')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: '17:00، 18:00 بتوقيت دبي' }));
-  mockApiSend.mockResolvedValue(booked(SUN_17));
+  mockApi.onWrite(() => booked(SUN_17));
   await fireEvent.press(await screen.findByRole('button', { name: t.booking.submit }));
   expect(await screen.findByText(t.booking.booked)).toBeTruthy();
-  expect(mockApiSend.mock.calls[0]?.[2]).toMatchObject({
+  expect(
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2],
+  ).toMatchObject({
     tz: 'Asia/Dubai',
     startTimeLocal: '18:00',
     guardian: { tz: 'Asia/Dubai' },

@@ -13,30 +13,50 @@ import {
   PHONE,
   uid,
 } from '@/inbox/shared/thread-fixtures';
-import { provisionalMessage, sendKey, threadKey, threadMessages, threadPath } from '@/inbox/thread/hooks/thread-cache';
+import {
+  provisionalMessage,
+  sendKey,
+  threadKey,
+  threadMessages,
+  threadPath,
+} from '@/inbox/thread/hooks/thread-cache';
 import { useThread } from '@/inbox/thread/hooks/use-thread';
+import { mockCall } from '@ab/testing/mock-call';
 
 // An open chat stays live while focused and the app is active: a delta every
 // INBOX_REFRESH_MS (~2 reads), the newest page every THREAD_FULL_MS.
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 let mockFocused = true;
-jest.mock('@ab/mobile-kit/ui/connecting/use-screen-focus', () => ({ useScreenFocused: () => mockFocused }));
+jest.mock('@ab/mobile-kit/ui/connecting/use-screen-focus', () => ({
+  useScreenFocused: () => mockFocused,
+}));
 
 const tick = (ms = INBOX_REFRESH_MS) => act(() => jest.advanceTimersByTimeAsync(ms));
 const appActive = (on: boolean) => act(async () => focusManager.setFocused(on));
 const PATH = threadPath(PHONE);
-const deltas = () => mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0])).filter((p) => p.startsWith(`${PATH}?after=`));
-const fulls = () => mockApiFetch.mock.calls.filter((c: unknown[]) => c[0] === PATH).length;
+const deltas = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map((c: unknown[]) => String(c[0]))
+    .filter((p) => p.startsWith(`${PATH}?after=`));
+const fulls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter((c: unknown[]) => c[0] === PATH).length;
 
 /** GET /threads/:phone answers `page`, ?after= answers `delta`. */
 function serve(delta: Partial<ThreadDelta>, page = detail([inbound])) {
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path.startsWith(`${PATH}?after=`) ? { messages: [], has_more: false, pending: [], ...delta } : page,
+  mockApi.onRead(async ({ path }) =>
+    path.startsWith(`${PATH}?after=`)
+      ? { messages: [], has_more: false, pending: [], ...delta }
+      : page,
   );
 }
 
@@ -51,7 +71,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockFocused = true;
   focusManager.setFocused(true);
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
   serve({});
 });
 afterEach(() => {
@@ -65,7 +85,9 @@ test('focused: a delta per interval after the newest row, and a new message show
   await tick();
   const ids = () => threadMessages(hook.result.current.data).map((m) => m.id);
   await waitFor(() => expect(ids()).toEqual([inbound.id, delivered.id]));
-  expect(new URLSearchParams(deltas()[0]?.split('?')[1]).get('after')).toBe('2026-10-02T08:00:00.000Z');
+  expect(new URLSearchParams(deltas()[0]?.split('?')[1]).get('after')).toBe(
+    '2026-10-02T08:00:00.000Z',
+  );
   expect(fulls()).toBe(1); // the open
 });
 
@@ -80,17 +102,17 @@ test('blurred (another screen on top): no polling', async () => {
   mockFocused = false;
   await open();
   await tick(THREAD_FULL_MS);
-  expect(mockApiFetch).toHaveBeenCalledTimes(1);
+  expect(mockApi.reads()).toHaveLength(1);
 });
 
 test('the app in the background: no polling until it is active again', async () => {
   await open();
   await appActive(false);
   await tick();
-  expect(mockApiFetch).toHaveBeenCalledTimes(1);
+  expect(mockApi.reads()).toHaveLength(1);
   await appActive(true);
   await tick();
-  expect(mockApiFetch.mock.calls.length).toBeGreaterThan(1);
+  expect(mockApi.reads().map((r): [string] => [r.path]).length).toBeGreaterThan(1);
 });
 
 test('a provisional row still sending survives a delta', async () => {
@@ -108,7 +130,9 @@ test('a provisional row still sending survives a delta', async () => {
 test('a send in flight: the delta leaves the cache to the send', async () => {
   const { client, hook } = await open();
   serve({ messages: [delivered] });
-  const isMutating = jest.spyOn(client, 'isMutating').mockImplementation((f) => (f?.mutationKey ? 1 : 0));
+  const isMutating = jest
+    .spyOn(client, 'isMutating')
+    .mockImplementation((f) => (f?.mutationKey ? 1 : 0));
   await tick();
   expect(isMutating).toHaveBeenCalledWith({ mutationKey: sendKey(PHONE) });
   expect(threadMessages(hook.result.current.data).map((m) => m.id)).toEqual([inbound.id]);
