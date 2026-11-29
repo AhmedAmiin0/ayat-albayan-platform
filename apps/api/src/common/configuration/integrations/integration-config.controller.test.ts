@@ -14,11 +14,7 @@ const USERS: Record<string, AuthUser> = {
   admin: { id: 'a0000000-0000-4000-8000-000000000001', email: null, role: 'admin' },
   teacher: { id: 'p0000000-0000-4000-8000-000000000002', email: null, role: 'teacher' },
 };
-const verify: TokenVerifier = async (token) => {
-  const user = USERS[token];
-  if (!user) throw new Error('bad token');
-  return user;
-};
+const verify: TokenVerifier = async (token) => USERS[token] ?? Promise.reject(new Error('bad token'));
 const q = fakeQueries();
 const audit = { record: vi.fn() };
 /** Every secret, in env AND in the (fake) Vault read: none may ever reach a response. */
@@ -32,7 +28,8 @@ describe('/settings/integrations («التكاملات»)', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [featureRoot(IntegrationConfigModule)] })
-      .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+      .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+      .overrideProvider(TOKEN_VERIFIER).useValue(verify)
       .overrideProvider(IntegrationConfigRepo).useValue(q)
       .overrideProvider(AuditService).useValue(audit)
       .compile();
@@ -50,7 +47,8 @@ describe('/settings/integrations («التكاملات»)', () => {
     q.secretStatus.mockResolvedValue([{ key: 'WA_APP_SECRET', updated_at: '2026-10-12T08:00:00Z' }]);
   });
 
-  const noSecretIn = (body: string) => SECRET_KEYS.forEach((k) => expect(body).not.toContain(SENTINEL(k)));
+  const noSecretIn = (body: string) =>
+    SECRET_KEYS.forEach((k) => expect(body).not.toContain(SENTINEL(k)));
 
   it('admins read every key with its source; no secret value appears anywhere; teachers get 403', async () => {
     const res = await call({ method: 'GET' });
