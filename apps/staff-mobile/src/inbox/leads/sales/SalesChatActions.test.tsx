@@ -21,7 +21,6 @@ function serve(family: unknown, permissions: string[]) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
-  mockApi.clear();
 });
 
 test('a family chat without self.sales_money: no strip at all', async () => {

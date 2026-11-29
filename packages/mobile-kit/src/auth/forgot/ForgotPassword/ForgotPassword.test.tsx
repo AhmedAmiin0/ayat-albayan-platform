@@ -14,6 +14,7 @@ const onBack = jest.fn();
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   mockApi.onRead(() => ({ available: false, staff: true }));
   mockApi.onWrite(() => undefined);
 });

@@ -14,7 +14,6 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
-  mockApi.clear();
 });
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 async function send() {

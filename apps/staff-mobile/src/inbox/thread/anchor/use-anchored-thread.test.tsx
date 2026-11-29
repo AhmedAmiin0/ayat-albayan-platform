@@ -30,7 +30,6 @@ const open = () =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
-  mockApi.clear();
 });
 
 test('a gone hit (404) says so at once (no retry) and goes back to the live chat', async () => {

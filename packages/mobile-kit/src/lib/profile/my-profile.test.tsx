@@ -3,7 +3,7 @@ import { freshQueryClient, queryWrapper } from '../../testing/query';
 import { useMyProfile } from './my-profile';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('../http/api', () => ({
   ...jest.requireActual('../http/api'),
   call: (request: unknown) => mockApi.call(request),

@@ -10,7 +10,10 @@ jest.mock('../lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('true only when /auth/me says is_test: true', async () => {
   mockApi.onRead(() => ({ id: 'g1', role: 'guardian', permissions: [], is_test: true }));

@@ -24,7 +24,6 @@ jest.mock('expo-router', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
-  mockApi.clear();
 });
 
 test('a subscriber: the history with the reason in place of the wizard', async () => {
