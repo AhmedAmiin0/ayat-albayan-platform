@@ -30,6 +30,7 @@ export function stripeMocks() {
       markPaid: vi.fn(),
       student: vi.fn(),
       attribute: vi.fn(),
+      packageRequestId: vi.fn(),
     },
     events: { begin: vi.fn(), done: vi.fn() },
     limit: { check: vi.fn() },
@@ -98,5 +99,7 @@ export function stripeDefaults(s: StripeMocks): void {
   s.links.setSession.mockResolvedValue(true);
   s.links.student.mockResolvedValue({ broughtBy: null, priced: [] });
   s.links.forStudent.mockResolvedValue([]);
+  // The link made its own package (the same form id), so a cancel releases it.
+  s.links.packageRequestId.mockResolvedValue(REQ);
   s.events.begin.mockResolvedValue(false);
 }

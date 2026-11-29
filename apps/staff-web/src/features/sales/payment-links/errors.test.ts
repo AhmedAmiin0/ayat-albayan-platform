@@ -3,10 +3,12 @@ import { ApiError, t } from '@ab/web-kit';
 import { paymentLinkErrorText } from './errors';
 
 describe('paymentLinkErrorText', () => {
-  it('the refusals of the package behind the link are said, not the generic line', () => {
+  it('the refusals of the package behind the link say to pay the open package, not the generic line', () => {
     const e = (status: number, code: string) => new ApiError(status, { code });
-    expect(paymentLinkErrorText(e(409, 'duplicate_open_package'))).toBe(t.salesMoney.error.duplicate_open_package);
-    expect(paymentLinkErrorText(e(400, 'renewal_overlaps_current'))).toBe(t.salesMoney.error.renewal_overlaps_current);
+    const duplicate = paymentLinkErrorText(e(409, 'duplicate_open_package'));
+    expect(duplicate).toBe(t.paymentLinks.error.duplicate_open_package);
+    const overlap = paymentLinkErrorText(e(400, 'renewal_overlaps_current'));
+    expect(overlap).toBe(t.paymentLinks.error.renewal_overlaps_current);
   });
 
   it('a link code keeps its own wording; an unknown one is the fallback', () => {
