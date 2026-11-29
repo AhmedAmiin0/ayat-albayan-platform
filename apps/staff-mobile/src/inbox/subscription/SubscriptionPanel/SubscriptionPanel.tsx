@@ -23,7 +23,7 @@ export function SubscriptionPanel({ data, phone }: SubscriptionPanelProps) {
   const page = data?.pages[0];
   const people = page?.people;
   if (!people || (!people.guardian && !people.lead)) return null;
-  const action = subscribeAction({ people, phone, thread: page?.thread });
+  const action = subscribeAction({ people, phone, thread: page.thread });
   const badge = threadBadge(people);
   const chip = badge ? badgeChip(badge) : null;
   const kids = people.guardian ? people.students : [];

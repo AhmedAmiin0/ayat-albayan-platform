@@ -25,7 +25,7 @@ function subscriptionProgress(sub: SubscriptionView, threshold?: number) {
 }
 
 /** A status newer than this bundle (an old OTA) shows its code instead of nothing. */
-const statusLabel = (status: SubscriptionView['status']): string => t.enums.subscriptionStatus[status] ?? status;
+const statusLabel = (status: SubscriptionView['status']): string => t.enums.subscriptionStatus[status];
 
 /** docs/07 §6: full width, never shrink-wrapped in the tag line. */
 function SubscriptionActions({ sub, pay }: { sub: SubscriptionView; pay: boolean }) {

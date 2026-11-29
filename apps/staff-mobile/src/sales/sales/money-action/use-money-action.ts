@@ -38,7 +38,7 @@ export function useMoneyAction({
   const allowed = useHolds('self.sales_money');
   const base = useTreeBase();
   const details = useSalesStudent(allowed && phone === undefined ? studentId : '');
-  const guardian = phone ?? details.data?.student?.guardian_phone ?? '';
+  const guardian = phone ?? details.data?.student.guardian_phone ?? '';
   const family = useFamily(guardian, allowed);
   const action = allowed
     ? pickMoneyAction(family.data, {

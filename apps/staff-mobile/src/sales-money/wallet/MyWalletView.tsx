@@ -34,7 +34,7 @@ export function MyWalletView() {
       renderItem={renderEntry}
       ListHeaderComponent={
         earnings.data ? (
-          <WalletCard wallet={earnings.data.wallet ?? {}} />
+          <WalletCard wallet={earnings.data.wallet} />
         ) : list.data ? (
           <LoadState status={earnings} empty={false} emptyTitle="" />
         ) : null

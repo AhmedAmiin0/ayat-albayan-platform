@@ -66,7 +66,7 @@ export function useCatalogueToggles() {
     ask,
     errors,
     saved,
-    pendingKey: toggle.isPending ? (toggle.variables?.key ?? null) : null,
+    pendingKey: toggle.isPending ? toggle.variables.key : null,
     request,
     send,
     /** Cancelling clears the question and its error; the switch never moved. */

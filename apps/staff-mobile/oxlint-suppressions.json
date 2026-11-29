@@ -1390,9 +1390,6 @@
     },
     "max-lines-per-function": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 2
     }
   },
   "src/inbox/shared/format.ts": {
@@ -1410,9 +1407,6 @@
       "count": 3
     },
     "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -1773,9 +1767,6 @@
     },
     "no-nested-ternary": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
     }
   },
   "src/money/subscriptions/SubscriptionsList.tsx": {
@@ -1968,9 +1959,6 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 2
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 2
     }
   },
@@ -2345,9 +2333,6 @@
   "src/sales-money/wallet/MyWalletView.tsx": {
     "no-nested-ternary": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
     }
   },
   "src/sales-subscribe/components/SalesPriceSection.tsx": {
@@ -2605,9 +2590,6 @@
   "src/sales/sales/money-action/use-money-action.ts": {
     "complexity": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
     }
   },
   "src/sales/sales/screens/AllStudentsScreen/AllStudentsScreen.tsx": {
@@ -2855,9 +2837,6 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },

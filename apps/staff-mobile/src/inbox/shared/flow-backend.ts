@@ -107,7 +107,7 @@ export function inboxBackend() {
       const items = rows
         .filter((r) => (query.unread === 'true' ? r.unread_count > 0 : true))
         .filter((r) => (digits ? r.phone_e164.includes(digits) : (r.display_name ?? '').includes(text)))
-        .sort((a, b) => (b.last_message_at ?? '').localeCompare(a.last_message_at ?? ''));
+        .sort((a, b) => b.last_message_at.localeCompare(a.last_message_at));
       return { items, total: items.length, page: 1, pageSize: 25 };
     })
     .on('GET /threads/:phone', ({ params }) => {
