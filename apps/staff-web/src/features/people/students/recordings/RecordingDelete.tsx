@@ -18,6 +18,7 @@ export function RecordingDelete({ id }: { id: string }) {
     },
   });
   const busy = remove.isError && remove.error instanceof ApiError && remove.error.status === 409;
+  const failure = busy ? R.inProgress : R.failed;
   return (
     <>
       <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
@@ -29,7 +30,7 @@ export function RecordingDelete({ id }: { id: string }) {
           title={R.title}
           confirmLabel={R.confirm}
           pending={remove.isPending}
-          error={remove.isError ? (busy ? R.inProgress : R.failed) : null}
+          error={remove.isError ? failure : null}
           onConfirm={() => remove.mutate()}
           onClose={() => setOpen(false)}
         >

@@ -20,6 +20,11 @@ const PHOTO_KEYS = [
  * and uploaded at once; remove asks first (`confirming`). A success refetches every photo query
  * and says so in `notice`; a failure fills `error`.
  */
+type Pending = 'upload' | 'remove' | null;
+
+const pendingOf = (upload: boolean, remove: boolean): Pending =>
+  (upload && 'upload') || (remove && 'remove') || null;
+
 export function useStaffPhoto(target: StaffPhotoTarget) {
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
@@ -56,7 +61,7 @@ export function useStaffPhoto(target: StaffPhotoTarget) {
   };
   const failed = upload.error ?? remove.error;
   return {
-    pending: upload.isPending ? ('upload' as const) : remove.isPending ? ('remove' as const) : null,
+    pending: pendingOf(upload.isPending, remove.isPending),
     notice,
     error: problem ?? (failed ? photoErrorText(failed) : null),
     confirming,

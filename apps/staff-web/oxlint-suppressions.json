@@ -1070,11 +1070,6 @@
       "count": 2
     }
   },
-  "src/features/people/staff-photo/use-staff-photo.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/people/students/create/CreateStudentDialog/CreateStudentDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1151,11 +1146,6 @@
       "count": 1
     }
   },
-  "src/features/people/students/recordings/RecordingDelete.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/people/students/recordings/StudentRecordings.tsx": {
     "complexity": {
       "count": 1
@@ -1174,11 +1164,6 @@
   "src/features/people/teachers/availability/AvailabilityHead.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/features/people/teachers/detail/TeacherDetailPage.tsx": {
-    "no-nested-ternary": {
-      "count": 3
     }
   },
   "src/features/people/teachers/detail/TeacherStudentsPanel/TeacherStudentsPanel.tsx": {
@@ -1288,9 +1273,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/features/platform/google-sync/connection/DriveCard.tsx": {
@@ -1357,11 +1339,6 @@
     },
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/features/platform/settings/pages/CommunicationsPage.state.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/features/platform/settings/pages/communications/CrmCutoverCard.tsx": {
@@ -1715,11 +1692,6 @@
       "count": 1
     }
   },
-  "src/features/sales/payment-links/pay/pay-screen.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/sales/sales-money/course/SalesCourseDialog/SalesCourseDialog.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -1735,11 +1707,6 @@
   },
   "src/features/sales/sales-money/payment-link/CreatedLink.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/sales/sales-money/payment-link/link.fixture.ts": {
-    "no-nested-ternary": {
       "count": 1
     }
   },

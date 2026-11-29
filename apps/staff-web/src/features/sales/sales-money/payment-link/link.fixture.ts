@@ -13,7 +13,9 @@ export const LINK_QUOTE: PaymentLinkQuoteView = {
 export const CREATED = linkView({ amount: 270, reference_price: SALES_QUOTE.afterDiscount });
 
 export function answer(apiSend: Mock, quote: PaymentLinkQuoteView = LINK_QUOTE) {
-  apiSend.mockImplementation(async (_method: string, path: string) =>
-    path === '/sales/payment-links/quote' ? quote : path === '/sales/subscriptions/quote' ? SALES_QUOTE : CREATED,
-  );
+  const replies = new Map<string, unknown>([
+    ['/sales/payment-links/quote', quote],
+    ['/sales/subscriptions/quote', SALES_QUOTE],
+  ]);
+  apiSend.mockImplementation(async (_method: string, path: string) => replies.get(path) ?? CREATED);
 }

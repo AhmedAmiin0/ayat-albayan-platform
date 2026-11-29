@@ -21,7 +21,11 @@ describe('«التواصل» load state', () => {
       if (path === '/settings' && fail) throw new Error('down');
       if (path === '/messages/gate') return { open: false, reason: 'switch_off', queued: 0 };
       if (path === '/admin/notifications') return { entries: [], lines: [] };
-      return path === '/settings' ? SETTINGS : path === '/config/meta' ? { meta: {} } : [];
+      const replies = new Map<string, unknown>([
+        ['/settings', SETTINGS],
+        ['/config/meta', { meta: {} }],
+      ]);
+      return replies.get(path) ?? [];
     });
     const { renderWithClient } = await import('@/features/messaging/inbox/testing/test-utils');
     const { CommunicationsPage } = await import('./CommunicationsPage');

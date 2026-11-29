@@ -30,11 +30,12 @@ export function ConnectionActions({
   });
   const linked = status.connection.status !== 'disconnected';
   const busy = connect.isPending || connect.isSuccess;
+  const idleLabel = linked ? s.reconnect : s.connect;
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" disabled={!status.configured || busy} onClick={() => connect.mutate()}>
-          {busy ? s.connecting : linked ? s.reconnect : s.connect}
+          {busy ? s.connecting : idleLabel}
         </Button>
         {linked && (
           <Button variant="danger-quiet" onClick={() => setConfirming(true)}>

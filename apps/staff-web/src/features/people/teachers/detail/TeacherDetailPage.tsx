@@ -1,6 +1,6 @@
 import { teacherStatusStyle } from '@ab/money';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   Button,
@@ -43,18 +43,16 @@ function AvailabilityPanel({ teacher }: { teacher: Teacher }) {
   const availability = useQuery(availabilityQuery(teacher.id));
   return (
     <>
-      {availability.data ? (
+      {availability.data && (
         <AvailabilityGrid
           key={teacher.id}
           teacherId={teacher.id}
           tz={gridTz(availability.data, teacher.tz)}
           rows={availability.data}
         />
-      ) : availability.isError ? (
-        <FormAlert>{t.common.error}</FormAlert>
-      ) : (
-        <ListSkeleton />
       )}
+      {!availability.data && availability.isError && <FormAlert>{t.common.error}</FormAlert>}
+      {availability.isPending && <ListSkeleton />}
       <div className="mt-7 grid gap-7 shell:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <TimeOffList teacherId={teacher.id} />
         <RatesTable teacher={teacher} />
@@ -62,6 +60,18 @@ function AvailabilityPanel({ teacher }: { teacher: Teacher }) {
     </>
   );
 }
+
+const PANELS: Record<Tab, (teacher: Teacher) => ReactNode> = {
+  availability: (teacher) => <AvailabilityPanel teacher={teacher} />,
+  students: (teacher) => <TeacherStudentsPanel teacherId={teacher.id} />,
+  activity: (teacher) => <EntityActivity entity="teachers" entityId={teacher.id} />,
+  data: (teacher) => (
+    <>
+      <TeacherFacts teacher={teacher} />
+      <TeacherCalendarOwner teacherId={teacher.id} />
+    </>
+  ),
+};
 
 /** Teacher profile (R-TCH-01, R-TCH-02): photo, name, status, meta line, photo control, tabs. */
 export function TeacherDetailPage({ teacherId }: { teacherId: string }) {
@@ -99,18 +109,7 @@ export function TeacherDetailPage({ teacherId }: { teacherId: string }) {
       <StaffPhotoControl kind="teachers" id={data.id} name={teacherLabel(data)} hasPhoto={!!data.avatar_url} className="mb-4 max-w-xl" />
       <Tabs label={t.teachers.profile} tabs={TABS} value={tab} onChange={setTab} />
       <div role="tabpanel" aria-label={TABS.find((x) => x.value === tab)?.label}>
-        {tab === 'availability' ? (
-          <AvailabilityPanel teacher={data} />
-        ) : tab === 'students' ? (
-          <TeacherStudentsPanel teacherId={data.id} />
-        ) : tab === 'activity' ? (
-          <EntityActivity entity="teachers" entityId={data.id} />
-        ) : (
-          <>
-            <TeacherFacts teacher={data} />
-            <TeacherCalendarOwner teacherId={data.id} />
-          </>
-        )}
+        {PANELS[tab](data)}
       </div>
       {editing && <TeacherDialog teacher={data} onClose={() => setEditing(false)} />}
     </>

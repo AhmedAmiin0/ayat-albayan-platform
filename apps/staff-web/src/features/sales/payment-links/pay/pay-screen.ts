@@ -8,9 +8,12 @@ export interface PayReturn {
 
 export type PayScreen = 'open' | 'back' | 'thanks' | PublicPaymentLink['status'];
 
+const openScreen = (back: PayReturn): PayScreen =>
+  (back.done && 'thanks') || (back.cancelled && 'back') || 'open';
+
 /** After `done` an open link waits for the webhook without a second pay button. */
 export function payScreen(status: PublicPaymentLink['status'], back: PayReturn): PayScreen {
-  if (status === 'open') return back.done ? 'thanks' : back.cancelled ? 'back' : 'open';
+  if (status === 'open') return openScreen(back);
   if (status === 'paid' && back.done) return 'thanks';
   return status;
 }
