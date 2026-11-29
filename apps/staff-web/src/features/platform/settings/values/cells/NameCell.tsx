@@ -1,5 +1,6 @@
-import { settingDef, VALUE_CONFIRM, type SettingKey } from '@ab/settings';
+import type { SettingKey } from '@ab/settings';
 import { NuqtaGlyph, t } from '@ab/web-kit';
+import { tagLabels } from './name-tags';
 
 const tags = t.settingsValues.tags;
 
@@ -60,17 +61,16 @@ export function NameCell({
   groupName,
   onDescribe,
 }: NameCellProps) {
-  const confirm = settingKey ? VALUE_CONFIRM[settingKey] : undefined;
-  const shown = isPublic ?? (settingKey ? settingDef(settingKey).public === true : false);
+  const labels = tagLabels(settingKey, isPublic);
   return (
     <div className="grid min-w-0 gap-0.5">
       <div className="flex flex-wrap items-center gap-1.5">
         <span id={labelId} className="text-sm font-semibold text-ink">
           {label}
         </span>
-        {shown && <Tag label={tags.public} />}
-        {confirm === 'plain' && <Tag label={tags.confirm} />}
-        {confirm === 'typed' && <Tag label={tags.deletes} />}
+        {labels.map((tag) => (
+          <Tag key={tag} label={tag} />
+        ))}
         {modified && (
           <span className="inline-flex items-center gap-1 text-2xs whitespace-nowrap text-ink-2">
             <NuqtaGlyph shape="half" />
