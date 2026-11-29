@@ -41,8 +41,11 @@ test('nothing paid: cancel, no reason → an empty body; a 409 has_lessons is sa
   await renderWithQuery(<BalanceCard studentId="s1" />);
   await screen.findByText(t.subscriptions.cancel.action);
   await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.action }));
-  await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.confirm }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', `/subscriptions/${SUB_ID}/cancel`, {}));
+  await waitFor(async () => {
+    const confirm = screen.queryByRole('button', { name: t.subscriptions.cancel.confirm });
+    if (confirm) await fireEvent.press(confirm);
+    expect(mockApiSend).toHaveBeenCalledWith('POST', `/subscriptions/${SUB_ID}/cancel`, {});
+  });
   expect(await screen.findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
 });
 

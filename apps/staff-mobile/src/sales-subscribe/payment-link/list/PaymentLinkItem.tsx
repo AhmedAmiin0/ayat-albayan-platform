@@ -1,12 +1,16 @@
 import { effectiveLinkStatus, type PaymentLinkView } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { t, StatusChip, ListRow, Button, ErrorLine, money } from '@ab/mobile-kit';
+import { t, StatusChip, ListRow, Button, ErrorLine } from '@ab/mobile-kit';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 import { instantDay } from '@/payments';
 import { fill } from '@/sales/sales';
 import { useCancelLink } from '@/sales-subscribe/payment-link/link-api';
-import { linkErrorText, linkStatusStyle } from '@/sales-subscribe/payment-link/link-text';
+import {
+  amountText,
+  linkErrorText,
+  linkStatusStyle,
+} from '@/sales-subscribe/payment-link/link-text';
 import { useViewerTz } from '@/core/lib/clock';
 
 const pl = t.paymentLinks;
@@ -32,7 +36,7 @@ export function PaymentLinkItem({ link, now, readOnly = false }: PaymentLinkItem
       <ListRow
         title={link.student.name}
         meta={link.student.code}
-        subtitle={`${money(link.amount, link.currency)} · ${when}`}
+        subtitle={`${amountText(link)} · ${when}`}
         trailing={<StatusChip {...linkStatusStyle[status]} label={pl.status[status]} size="sm" />}
       />
       {status === 'open' && !readOnly ? (
@@ -47,7 +51,12 @@ export function PaymentLinkItem({ link, now, readOnly = false }: PaymentLinkItem
               onCancel={() => setAsking(false)}
             />
           ) : (
-            <Button variant="danger" label={pl.cancel} accessibilityLabel={`${pl.cancel} — ${link.student.name}`} onPress={() => setAsking(true)} />
+            <Button
+              variant="danger"
+              label={pl.cancel}
+              accessibilityLabel={`${pl.cancel} — ${link.student.name}`}
+              onPress={() => setAsking(true)}
+            />
           )}
           {cancel.isError ? (
             <ErrorLine message={linkErrorText(cancel.error, pl.mobile.cancelFailed)} />

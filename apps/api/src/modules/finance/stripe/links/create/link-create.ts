@@ -34,7 +34,13 @@ export class LinkCreate {
     const max_discount_pct = loadEnv().STRIPE_MAX_DISCOUNT_PCT ?? null;
     const min_amount = minLinkAmount(quote.afterDiscount, max_discount_pct);
     const converted_from = quote.converted_from?.currency ?? null;
-    const view = { max_discount_pct, min_amount, converted_from, open_packages };
+    const original = quote.converted_from
+      ? {
+          amount: quote.converted_from.quote.afterDiscount,
+          currency: quote.converted_from.currency,
+        }
+      : null;
+    const view = { max_discount_pct, min_amount, converted_from, original, open_packages };
     return { quote: toSalesQuote(quote), ...view };
   }
 
@@ -63,9 +69,12 @@ export class LinkCreate {
       : this.fresh.insert(input, user, now);
   }
 
-  /** Own student only while SalesOwnershipRule enforces; sales.renew_any never widens it. */
+  /**
+   * Own student only while SalesOwnershipRule enforces (a teacher to assign, or an existing
+   * package to pay); sales.renew_any never widens it.
+   */
   private async mayAssign(input: PaymentLinkCreate, user: AuthUser): Promise<void> {
-    if (input.teacherId && !isAdmin(user)) {
+    if ((input.teacherId || input.subscriptionId) && !isAdmin(user)) {
       await this.extra.sales.scope.assertOwns(user, input.studentId);
     }
   }

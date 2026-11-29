@@ -6,7 +6,7 @@ type Calls = ReturnType<typeof fakeDb>['calls'];
 const argsAll = (calls: Calls, method: string) =>
   calls.filter((c) => c.method === method).map((c) => c.args);
 
-const SELECT = '*, student:students(id, code, name)';
+const SELECT = '*, student:students(id, code, name), subscription:subscriptions(price_source)';
 const boom = { message: 'boom' };
 const LINK = { id: 'l1', student: { id: 's1', code: 'AB-0001', name: 'سارة' } };
 

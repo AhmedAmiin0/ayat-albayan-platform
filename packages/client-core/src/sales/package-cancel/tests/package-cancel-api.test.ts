@@ -16,7 +16,7 @@ const failureOf = (p: Promise<unknown>) => p.catch((e: unknown) => e);
 
 describe('«إلغاء الباقة» calls of the assistant', () => {
   it('reads the check on the path of today', async () => {
-    const { client, apiFetch } = clientAnswering({ subscriptionId: ID, block: 'has_lessons' });
+    const { client, apiFetch } = clientAnswering({ subscriptionId: ID, block: 'has_lessons', lessons: 0 });
     const check = await salesPackageCancelCalls(client).check(ID);
     expect(check.block).toBe('has_lessons');
     expect(apiFetch).toHaveBeenCalledWith(PATH);
@@ -30,7 +30,7 @@ describe('«إلغاء الباقة» calls of the assistant', () => {
   });
 
   it('posts the reason and reads the cancelled package', async () => {
-    const done = { id: ID, status: 'cancelled' };
+    const done = { id: ID, status: 'cancelled', cancelledLessons: 8 };
     const { client, apiSend } = clientAnswering(done);
     const calls = salesPackageCancelCalls(client);
     await expect(calls.cancel({ subscriptionId: ID, body: { reason: 'خطأ' } })).resolves.toEqual(

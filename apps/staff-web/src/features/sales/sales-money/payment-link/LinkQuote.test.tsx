@@ -16,6 +16,16 @@ describe('«رابط دفع»: the price shown before the link is made', () => {
     expect(screen.getByText(t.paymentLinks.convertedNote)).toBeTruthy();
   });
 
+  it('a quote with its original shows both amounts', () => {
+    const shown = { price: { reference: 107, currency: 'SAR' }, minAmount: null, converted: 'OMR' };
+    const original = { amount: 11, currency: 'OMR' };
+    render(
+      <LinkQuote {...shown} original={original} fetching={false} error={null} custom={false} />,
+    );
+    expect(screen.getByText(/11 ر\.ع = 107 ر\.س/)).toBeTruthy();
+    expect(screen.queryByText(t.paymentLinks.convertedNote)).toBeNull();
+  });
+
   it('a package in a currency the card can charge has no note', () => {
     show(null);
     expect(screen.queryByText(t.paymentLinks.convertedNote)).toBeNull();

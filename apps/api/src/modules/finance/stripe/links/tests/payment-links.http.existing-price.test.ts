@@ -1,5 +1,5 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STUDENT_ID,
   SUB_ID,
@@ -72,11 +72,67 @@ describe('POST /sales/payment-links with subscriptionId: priced from the package
     expect(await refused({ currency: 'EGP' })).toEqual([400, 'currency_not_supported']);
   });
 
-  it('a package in a currency the account cannot charge: 400, never converted', async () => {
+  let day = 0;
+  /** The account's currencies are cached for a day: each case reads them anew. */
+  const newDay = () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.parse('2026-11-29T14:14:00Z') + ++day * 2 * 86_400_000);
+  };
+  afterEach(() => vi.useRealTimers());
+  const US = { supported_payment_currencies: ['usd', 'sar'] };
+  const omr = () => unpaid({ price: 8, currency: 'OMR', price_source: { source: 'quote' } });
+
+  it('an OMR package the account cannot charge: package and link become SAR, source kept', async () => {
+    newDay();
     s.stripe.accounts.retrieveCurrent.mockResolvedValue({ id: 'acct_1', country: 'US' });
-    const spec = { supported_payment_currencies: ['usd', 'sar'] };
-    s.stripe.countrySpecs.retrieve.mockResolvedValue(spec);
-    m.subs.get.mockResolvedValue(unpaid({ currency: 'OMR' }));
-    expect(await refused({ currency: 'OMR' })).toEqual([400, 'currency_not_supported']);
+    s.stripe.countrySpecs.retrieve.mockResolvedValue(US);
+    const sar = unpaid({ price: 78, currency: 'SAR' });
+    m.subs.get.mockResolvedValueOnce(omr()).mockResolvedValueOnce(omr()).mockResolvedValue(sar);
+    m.subs.update.mockResolvedValue(sar);
+    const res = await create({ amount: 8, currency: 'OMR' });
+    expect(res.statusCode).toBe(201);
+    expect(m.subs.insert).not.toHaveBeenCalled();
+    expect(m.subs.update).toHaveBeenCalledWith(
+      SUB_ID,
+      expect.objectContaining({
+        price: 78,
+        currency: 'SAR',
+        fx_rate: null,
+        price_source: expect.objectContaining({
+          converted_from: expect.objectContaining({ currency: 'OMR', price: 8 }),
+        }),
+      }),
+      { status: 'unpaid', currency: 'OMR' },
+    );
+    expect(s.links.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 78, reference_price: 78, currency: 'SAR' }),
+    );
+  });
+
+  it('a package currency with no peg the account cannot charge: 400, nothing changed', async () => {
+    newDay();
+    s.stripe.accounts.retrieveCurrent.mockResolvedValue({ id: 'acct_1', country: 'US' });
+    s.stripe.countrySpecs.retrieve.mockResolvedValue(US);
+    m.subs.get.mockResolvedValue(unpaid({ currency: 'AED' }));
+    expect(await refused({ currency: 'AED' })).toEqual([400, 'currency_not_supported']);
+    expect(m.subs.update).not.toHaveBeenCalled();
+  });
+
+  it('another seller’s student: 403 not_your_student; nothing is converted or written', async () => {
+    m.sales.ownership.mockResolvedValue({
+      leadIds: [],
+      guardianIds: [],
+      studentIds: [],
+      phones: [],
+    });
+    const res = await call({
+      method: 'POST',
+      url: '/sales/payment-links',
+      token: 'salesB',
+      body: BODY,
+    });
+    expect([res.statusCode, res.json().code]).toEqual([403, 'not_your_student']);
+    expect(s.links.insert).not.toHaveBeenCalled();
+    expect(m.subs.update).not.toHaveBeenCalled();
   });
 });

@@ -69,6 +69,8 @@ export function useLinkPay({ studentId, pricing, phone }: LinkPayInput) {
     },
     amountError: tried && check?.ok === false ? check.error : undefined,
     create,
+    error: create.error,
+    reset: create.reset,
     submit,
     link,
   };

@@ -35,7 +35,7 @@ describe('POST /subscriptions/:id/cancel: FIFO lessons and a later commission', 
   beforeEach(() => {
     resetMocks(m);
     m.subs.get.mockResolvedValue(subRow());
-    m.cancels.cancel.mockResolvedValue({ row: subRow({ status: 'cancelled' }) });
+    m.cancels.cancel.mockResolvedValue({ cancelled: [] });
   });
 
   it('an admin-booked student with held lessons (no course rule of it) → 409 has_lessons, nothing written', async () => {
@@ -65,7 +65,7 @@ describe('POST /subscriptions/:id/cancel: FIFO lessons and a later commission', 
 
   it('a free package never asks for a later commission; the DB guard\'s has_commission is answered too', async () => {
     m.subs.get.mockResolvedValue(subRow({ price: 0 }));
-    m.cancels.cancel.mockResolvedValue({ row: null, block: 'has_commission' });
+    m.cancels.cancel.mockResolvedValue({ block: 'has_commission' });
     expect((await call({ method: 'POST', url })).json().code).toBe('has_commission');
     expect(m.cancels.laterCommission).not.toHaveBeenCalled();
   });

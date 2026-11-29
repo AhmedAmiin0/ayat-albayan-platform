@@ -16,6 +16,8 @@ export interface LinkTerms {
   reference: number;
   /** The student's priced, not cancelled packages: another one makes the link a renewal. */
   priced: readonly string[];
+  /** What the family was quoted when the card charges its SAR equivalent. */
+  original?: { amount: number; currency: string } | null;
 }
 
 /** The price and currency an agreed amount is checked against. */

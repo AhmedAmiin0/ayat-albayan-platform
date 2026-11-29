@@ -3461,6 +3461,8 @@ export type Database = {
           kind: string;
           lessons: number;
           package: Database['public']['Enums']['package_size'] | null;
+          original_amount: number | null;
+          original_currency: string | null;
           paid_at: string | null;
           paid_payment_id: string | null;
           processing: boolean;
@@ -3485,6 +3487,8 @@ export type Database = {
           kind: string;
           lessons: number;
           package?: Database['public']['Enums']['package_size'] | null;
+          original_amount?: number | null;
+          original_currency?: string | null;
           paid_at?: string | null;
           paid_payment_id?: string | null;
           processing?: boolean;
@@ -3509,6 +3513,8 @@ export type Database = {
           kind?: string;
           lessons?: number;
           package?: Database['public']['Enums']['package_size'] | null;
+          original_amount?: number | null;
+          original_currency?: string | null;
           paid_at?: string | null;
           paid_payment_id?: string | null;
           processing?: boolean;
@@ -6109,6 +6115,7 @@ export type Database = {
       };
       booking_result: { Args: { p_rule: string }; Returns: Json };
       build_assistant_statement: { Args: { p_statement: string }; Returns: Json };
+      cancel_unused_package: { Args: { p: Json }; Returns: Json };
       change_course: { Args: { p: Json }; Returns: Json };
       claim_domain_events: {
         Args: { p_limit: number; p_stale_before: string; p_token: string };

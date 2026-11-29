@@ -22,6 +22,8 @@ export function toLinkInsert(
     currency: sub.currency,
     created_by: terms.actorId,
     client_request_id: terms.input.clientRequestId,
+    original_amount: terms.original?.amount ?? null,
+    original_currency: terms.original?.currency ?? null,
   };
 }
 

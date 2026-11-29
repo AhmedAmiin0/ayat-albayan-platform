@@ -33,7 +33,11 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
           {t.subscriptions.balance}
         </h2>
         {current && (
-          <StatusChip size="sm" {...subscriptionStatusStyle[current.status]} label={t.enums.subscriptionStatus[current.status]} />
+          <StatusChip
+            size="sm"
+            {...subscriptionStatusStyle[current.status]}
+            label={t.enums.subscriptionStatus[current.status]}
+          />
         )}
         {view && unpaidFlagged(current, view.remaining) && (
           <StatusChip size="sm" tone="act" glyph="struck" label={t.subscriptions.unpaidFlag} />
@@ -44,9 +48,7 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
               {t.payments.record}
             </Button>
           )}
-          {current && (
-            <EditUsedBeforeAction pkg={current} />
-          )}
+          {current && <EditUsedBeforeAction pkg={current} />}
           {current && <EditStartDateAction pkg={current} />}
           {current && cancelOffered(current) && (
             <Button type="button" variant="ghost" size="sm" onClick={() => setDialog('cancel')}>
@@ -69,10 +71,11 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
       )}
       {dialog === 'cancel' && current && (
         <CancelPackageDialog
+          subscriptionId={current.id}
           label={`${packageName(current)} · ${student.name}`}
           cancel={(body) => cancelSubscription(current.id, body)}
           onClose={() => setDialog(null)}
-          onDone={saved(t.subscriptions.cancel.done)}
+          onDone={(message) => saved(message)()}
         />
       )}
       {dialog === 'new' && (
