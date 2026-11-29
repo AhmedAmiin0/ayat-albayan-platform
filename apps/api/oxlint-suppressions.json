@@ -1602,11 +1602,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/booking/core/booking.lead-merge.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/booking/core/booking.parties.ts": {
     "complexity": {
       "count": 1
@@ -1628,11 +1623,6 @@
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/core/course-read.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -1778,40 +1768,6 @@
   "src/modules/teaching/classroom/join/room-open.service.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/livekit/livekit-api.mute.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/modules/teaching/classroom/livekit/livekit-webhook.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/livekit/livekit-webhook.room.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/livekit/livekit-webhook.service.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/livekit/livekit-webhook.ts": {
-    "complexity": {
-      "count": 5
-    },
-    "ab/no-shape-checks": {
-      "count": 5
     }
   },
   "src/modules/teaching/classroom/max-duration/max-duration.rule.ts": {
