@@ -4,11 +4,19 @@ import { ClassroomSharedModule } from './classroom-shared.module';
 import { KickService } from './moderation/kick.service';
 import { ModerationController } from './moderation/moderation.controller';
 import { MuteLimit } from './moderation/mute-limit';
-import { LessonMuteController, MeetingMuteController } from './moderation/mute.controller';
-import { MeetingMuteService, MuteService } from './moderation/mute.service';
+import {
+  LessonMuteController,
+  MeetingMuteController,
+  MeetingMuteService,
+  MuteService,
+} from './moderation/mute';
 import { RoomPersonRepo } from './moderation/room-person.repo';
-import { LessonShareController, MeetingShareController } from './moderation/share-grant.controller';
-import { MeetingShareGrantService, ShareGrantService } from './moderation/share-grant.service';
+import {
+  LessonShareController,
+  MeetingShareController,
+  MeetingShareGrantService,
+  ShareGrantService,
+} from './moderation/share';
 
 /** Kick, mute and screen-share grants; the moderation routes also list a lesson's recordings. */
 @Module({
