@@ -12,16 +12,8 @@
       "count": 1
     }
   },
-  "src/components/settings/search/setting-text.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/components/shell/account/AccountChip.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -33,21 +25,6 @@
   "src/components/shell/nav/SectionShells/SectionShells.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/components/shell/nav/crumb-trail.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/shell/nav/nav-title.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/shell/nav/use-nav-counts.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/components/table-toolbar/DataTableToolbar.tsx": {
@@ -198,9 +175,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     }
@@ -211,9 +185,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/messaging/inbox/composer/components/TemplateComposer.tsx": {
@@ -221,9 +192,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -243,23 +211,8 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/composer/lib/template-params.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/format.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/lead/FollowUpLine.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/lead/LeadDataActions.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -271,19 +224,8 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/lead/lead-summary.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/lead/qualification/PreferenceFields.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -291,16 +233,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/lists/lib/member-cache.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/lists/lib/member-queue.ts": {
     "complexity": {
       "count": 1
     }
@@ -363,29 +295,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/messages/lib/day-groups/day-groups.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/messages/lib/message-notes/message-notes.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/features/messaging/inbox/messages/lib/use-quote-thumb.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/messages/reply-actions/RescheduleLessonDrawer.tsx": {
-    "ab/forbidden-imports": {
-      "count": 1
     }
   },
   "src/features/messaging/inbox/sales/SendRatingButton.tsx": {
@@ -396,9 +305,6 @@
   "src/features/messaging/inbox/sales/SubscribePanel.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/messaging/inbox/saved-replies/components/AttachmentField.tsx": {
@@ -406,9 +312,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -440,11 +343,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/saved-replies/components/StagedChip.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/saved-replies/hooks/use-replies-picker.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -453,31 +351,8 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/saved-replies/hooks/use-reply-values.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/saved-replies/lib/reply-draft.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/saved-replies/panel/PanelHead.tsx": {
     "jsx-a11y/no-autofocus": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/saved-replies/panel/use-outside-close.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/shared/search.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -539,28 +414,8 @@
       "count": 2
     }
   },
-  "src/features/messaging/messaging/lines/LineDriver.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/messaging/messaging/lines/LineRow/LineRow.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/messaging/lines/line-status.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/features/messaging/notification-catalogue/NumbersLine.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/notification-catalogue/use-catalogue.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -574,20 +429,12 @@
       "count": 1
     }
   },
-  "src/features/messaging/notification-rules/rule-draft.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/notification-rules/rule-drafts.ts": {
     "ab/no-shape-checks": {
       "count": 1
     }
   },
   "src/features/messaging/notification-rules/rule-text.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -641,11 +488,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/numbers/card/NumberHealthLine.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/messaging/numbers/form/FallbackRankField.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -653,21 +495,6 @@
   },
   "src/features/messaging/numbers/form/NumberSecretRow.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/numbers/form/SecretChip.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/numbers/form/number-errors.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/features/messaging/numbers/form/number-form.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -687,11 +514,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/templates/api.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/templates/crm/CrmStatusActions.tsx": {
     "jsx-a11y/no-autofocus": {
       "count": 1
@@ -699,14 +521,6 @@
   },
   "src/features/messaging/templates/lines/TemplateLineBlock/TemplateLineBlock.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/templates/numbers/SubmitTarget.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -717,9 +531,6 @@
   },
   "src/features/messaging/templates/template-columns.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1112,22 +923,9 @@
       "count": 1
     }
   },
-  "src/features/reporting/dashboard/DashboardPage/DashboardPage.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/reporting/dashboard/work/QuickActions.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/reporting/exports/ExportsPanel.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/reporting/reports/chart/ChartPoints.tsx": {
@@ -1165,11 +963,6 @@
   },
   "src/features/reporting/reports/history/ReportLink.tsx": {
     "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/features/reporting/reports/history/use-recorded-lessons.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1294,29 +1087,11 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/booking-entries.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/course-change/ChangePicker.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/course-change/ChangeReview.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/course-change/refresh.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1343,16 +1118,8 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/steps/package/PackageStep.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/features/teaching/booking/steps/package/price.ts": {
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1362,14 +1129,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/features/teaching/booking/steps/review/CourseCheckNotice.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/features/teaching/booking/steps/review/ReviewStep/ReviewStep.tsx": {
@@ -1378,9 +1137,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/teaching/booking/steps/review/ReviewSummary.tsx": {
@@ -1388,34 +1144,9 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/steps/review/SeriesCheck.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/steps/review/booked.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/review/course-taken.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/slots/ByDayPicker.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/slots/SlotStep/SlotStep.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/who/LeadStudentStep.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/features/teaching/booking/steps/who/MissedLessonStep.tsx": {
@@ -1429,22 +1160,11 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/teaching/booking/steps/who/new-student.ts": {
     "complexity": {
       "count": 2
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/trial-date/api.ts": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/features/teaching/booking/trial-date/dialog/TrialDateDialog/TrialDateDialog.tsx": {
@@ -1457,9 +1177,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1493,14 +1210,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/classroom/sessions/AdminSessions.tsx": {
-    "react/purity": {
-      "count": 1
-    },
-    "ab/no-if-chains": {
-      "count": 1
-    }
-  },
   "src/features/teaching/classroom/sessions/AssistantsManager.tsx": {
     "complexity": {
       "count": 1
@@ -1511,23 +1220,8 @@
       "count": 1
     }
   },
-  "src/features/teaching/course-actions/ChangeTeacherDialog.tsx": {
-    "react/purity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/course-actions/StopCourseDialog/StopCourseDialog.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/course-actions/TeacherMove.tsx": {
-    "react/purity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/feedback/FeedbackPage.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1549,17 +1243,9 @@
       "count": 2
     }
   },
-  "src/features/teaching/meetings/MeetingGuestPage/MeetingGuestPage.tsx": {
-    "react/purity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/meetings/MeetingStudentPicker.tsx": {
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/teaching/meetings/NewMeetingMenu.tsx": {
@@ -1575,38 +1261,13 @@
       "count": 1
     }
   },
-  "src/features/teaching/meetings/invitees/InviteeSearch.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/meetings/invitees/invite-status.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/meetings/rows/MeetingRow.tsx": {
     "complexity": {
       "count": 1
     }
   },
-  "src/features/teaching/meetings/rows/meeting-join-errors.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/meetings/scheduled/ScheduleFields.tsx": {
-    "react/purity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/ScheduleNav.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/api.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1631,33 +1292,8 @@
       "count": 2
     }
   },
-  "src/features/teaching/schedule/edit-time/edit-time-text.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/filters/schedule-filters.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/grid/DayBoard/DayBoard.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/grid/ScheduleTrack.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/features/teaching/schedule/grid/TeacherCell.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/grid/WeekGrid.tsx": {
-    "react/purity": {
       "count": 1
     }
   },
@@ -1690,21 +1326,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/schedule/lesson/LessonDrawer/LessonDrawer.tsx": {
-    "ab/module-boundaries": {
-      "count": 4
-    }
-  },
-  "src/features/teaching/schedule/lesson/LessonInvoice.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/features/teaching/schedule/lesson/LessonTags.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/lesson/lesson-fixture.ts": {
     "complexity": {
       "count": 2
@@ -1723,29 +1344,11 @@
       "count": 1
     }
   },
-  "src/features/teaching/schedule/reschedule/MakeupAction.tsx": {
-    "react/purity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/reschedule/RescheduleForm.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 4
-    }
-  },
-  "src/features/teaching/schedule/reschedule/SlotPicker.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/reschedule/reschedule.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1754,30 +1357,14 @@
       "count": 1
     }
   },
-  "src/features/teaching/teacher/MyPayouts.tsx": {
-    "ab/module-boundaries": {
-      "count": 4
-    }
-  },
   "src/features/teaching/teacher/lessons/MyWeek/MyWeek.tsx": {
     "complexity": {
       "count": 1
     }
   },
   "src/features/teaching/teacher/proposals/ProposeForm.tsx": {
-    "react/purity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/teacher/proposals/TeacherAvailability.tsx": {
-    "ab/module-boundaries": {
-      "count": 4
     }
   },
   "src/lib/list/list-search.ts": {
