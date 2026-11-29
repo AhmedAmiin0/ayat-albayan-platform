@@ -5,9 +5,9 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { featureRoot } from '@/common/infra/test-root';
 import { HealthModule } from '@/modules/platform/health';
-import { PERMISSION_RESOLVER, TOKEN_VERIFIER, type TokenVerifier } from './auth.guard';
-import { PERMISSION, Permissions } from './decorators';
-import type { PermissionResolver } from './permissions';
+import { PERMISSION_RESOLVER, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard/auth.guard';
+import { PERMISSION, Permissions } from '@/common/auth/decorators';
+import type { PermissionResolver } from '@/common/auth/permissions';
 
 @Controller('any-of-probe')
 class AnyOfProbeController {

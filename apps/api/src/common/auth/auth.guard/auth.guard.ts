@@ -9,13 +9,13 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC, PERMISSION, SIGNED_IN } from './decorators';
+import { IS_PUBLIC, PERMISSION, SIGNED_IN } from '@/common/auth/decorators';
 import { forbidden } from '@/common/http/errors';
-import { AccountDisabledError, PERMISSION_RESOLVER, type PermissionResolver } from './permissions';
-import type { AuthUser } from './verify-token';
+import { AccountDisabledError, PERMISSION_RESOLVER, type PermissionResolver } from '@/common/auth/permissions';
+import type { AuthUser } from '@/common/auth/verify-token';
 import { isAdmin } from '@/common/auth/roles';
 
-export { PERMISSION_RESOLVER, systemResolver } from './permissions';
+export { PERMISSION_RESOLVER, systemResolver } from '@/common/auth/permissions';
 
 export const TOKEN_VERIFIER = Symbol('TOKEN_VERIFIER');
 export type TokenVerifier = (token: string) => Promise<AuthUser>;

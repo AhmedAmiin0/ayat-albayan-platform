@@ -3,11 +3,12 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { ApiError } from '@ab/mobile-kit';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { useOptimisticStatus } from './use-optimistic-status';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const listKey = ['leads', 'list', { status: 'new' }];
@@ -36,32 +37,31 @@ function setup() {
 }
 
 const statusOf = (data: unknown, i: number) => (data as typeof seedList).pages[0]?.items[i]?.status;
+const expectWrite = (method: string, path: string, body: unknown) =>
+  expect(mockApi.writes()).toContainEqual({ method, path, body });
 
-beforeEach(() => mockApiSend.mockReset());
+beforeEach(() => mockApi.reset('write'));
 
 test('the new status shows before the server answers, then the resource refetches', async () => {
   let resolve: (v: unknown) => void = () => undefined;
-  mockApiSend.mockReturnValue(new Promise((r) => (resolve = r)));
+  mockApi.onWrite(() => new Promise((r) => (resolve = r)));
   const { client, invalidate, wrapper } = setup();
   const { result } = await renderHook(() => useOptimisticStatus({ path: '/leads' }), { wrapper });
-
   await act(async () => result.current.mutate({ id: 'a', status: 'contacted' }));
   await waitFor(() => expect(statusOf(client.getQueryData(listKey), 0)).toBe('contacted'));
   expect(statusOf(client.getQueryData(listKey), 1)).toBe('new');
   expect(client.getQueryData(detailKey)).toMatchObject({ status: 'contacted', name: 'Huda' });
-  expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/leads/a/status', { status: 'contacted' });
+  expectWrite('PATCH', '/leads/a/status', { status: 'contacted' });
   expect(invalidate).not.toHaveBeenCalled();
-
   await act(async () => resolve({ id: 'a', status: 'contacted' }));
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
   expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['leads'] }));
 });
 
 test('a failed change rolls every cached copy back to the snapshot', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'invalid_transition' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'invalid_transition' })));
   const { client, invalidate, wrapper } = setup();
   const { result } = await renderHook(() => useOptimisticStatus({ path: '/leads' }), { wrapper });
-
   await act(async () => result.current.mutate({ id: 'a', status: 'converted' }));
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(client.getQueryData(listKey)).toEqual(seedList);
@@ -70,9 +70,10 @@ test('a failed change rolls every cached copy back to the snapshot', async () =>
 });
 
 test('lists refetch before details: a detail read from the lists sees the server, not the rollback', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'invalid_transition' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'invalid_transition' })));
   const { client, wrapper } = setup();
-  const lost = { ...seedList, pages: [{ ...seedList.pages[0], items: [{ id: 'a', status: 'lost' }] }] };
+  const lostPage = { ...seedList.pages[0], items: [{ id: 'a', status: 'lost' }] };
+  const lost = { ...seedList, pages: [lostPage] };
   const listFn = jest.fn().mockResolvedValueOnce(seedList).mockResolvedValue(lost);
   const { result } = await renderHook(
     () => {
@@ -94,7 +95,7 @@ test('lists refetch before details: a detail read from the lists sees the server
 });
 
 test('other resources are never touched', async () => {
-  mockApiSend.mockResolvedValue(undefined);
+  mockApi.onWrite(() => undefined);
   const { client, wrapper } = setup();
   const other = { id: 'a', status: 'new' };
   client.setQueryData(['job-applicants', 'a'], other);
@@ -105,7 +106,7 @@ test('other resources are never touched', async () => {
 });
 
 test('patchPath sends the row PATCH for resources without a /status route (students)', async () => {
-  mockApiSend.mockResolvedValue(undefined);
+  mockApi.onWrite(() => undefined);
   const client = createTestQueryClient();
   const studentKey = ['students', 's1'];
   client.setQueryData(studentKey, { id: 's1', status: 'trial', name: 'هدى' });
@@ -114,16 +115,15 @@ test('patchPath sends the row PATCH for resources without a /status route (stude
   const { result } = await renderHook(() => useOptimisticStatus(options), {
     wrapper: queryWrapper(client),
   });
-
   await act(async () => result.current.mutate({ id: 's1', status: 'active' }));
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/students/s1', { status: 'active' });
+  expectWrite('PATCH', '/students/s1', { status: 'active' });
   expect(client.getQueryData(studentKey)).toMatchObject({ status: 'active', name: 'هدى' });
   expect(invalidate).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['students'] }));
 });
 
 test('request sends another route shape; only id and status reach the cached array', async () => {
-  mockApiSend.mockResolvedValue([]);
+  mockApi.onWrite(() => []);
   const client = createTestQueryClient();
   const dayKey = ['lessons', 'day', { date: '2026-10-01' }];
   client.setQueryData(dayKey, [{ id: 'l1', status: 'scheduled' }]);
@@ -134,14 +134,17 @@ test('request sends another route shape; only id and status reach the cached arr
   }
   const options = {
     path: '/lessons',
-    request: (c: Cancel) => ({ method: 'POST' as const, path: `/lessons/${c.id}/cancel`, body: { reason: c.reason } }),
+    request: (c: Cancel) => ({
+      method: 'POST' as const,
+      path: `/lessons/${c.id}/cancel`,
+      body: { reason: c.reason },
+    }),
   };
   const { result } = await renderHook(() => useOptimisticStatus<string, Cancel>(options), {
     wrapper: queryWrapper(client),
   });
-
   await act(async () => result.current.mutate({ id: 'l1', status: 'excused', reason: 'سفر' }));
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/lessons/l1/cancel', { reason: 'سفر' });
+  expectWrite('POST', '/lessons/l1/cancel', { reason: 'سفر' });
   expect(client.getQueryData(dayKey)).toEqual([{ id: 'l1', status: 'excused' }]);
 });

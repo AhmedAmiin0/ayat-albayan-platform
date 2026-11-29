@@ -8,7 +8,7 @@ import type { PaymentKind } from '@ab/catalog';
 import { PAYMENT_SORT_KEYS, paymentAttachmentListSchema, receiptUploadSchema } from '@ab/money';
 import { RIYADH_TZ, riyadhToday, wallInstant } from '@ab/time';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { apiFetch, apiSend, call } from '@ab/web-kit';
 import { z } from 'zod';
 import type { SortSearch } from '@/lib/list/list-search';
 import { uploadSigned } from '@/lib/storage/upload-slot';
@@ -72,7 +72,7 @@ export const receiptUrl = calls.receipt;
 export const attachmentsQuery = (path: string) =>
   queryOptions({
     queryKey: financeFileKeys.attachments(path),
-    queryFn: () => apiFetch(path, { schema: paymentAttachmentListSchema }),
+    queryFn: () => call({ path, schema: paymentAttachmentListSchema }),
     staleTime: 30 * 60_000,
   });
 

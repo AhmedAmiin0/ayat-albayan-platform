@@ -67,7 +67,8 @@ test('a long press opens the menu with «رد» and «إعادة توجيه», e
   await fireEvent(screen.getByTestId(`bubble-${asked.id}`), 'longPress');
   expect(within(menu()).getByRole('button', { name: t.inbox.reply.action })).toBeTruthy();
   expect(within(menu()).getByRole('button', { name: t.inbox.forward.action })).toBeTruthy();
-  await fireEvent.press(within(menu()).getByRole('button', { name: t.common.cancel }));
+  expect(within(menu()).getByRole('button', { name: t.inbox.reply.action })).toHaveStyle({ minHeight: 44 });
+  await fireEvent.press(screen.getByRole('button', { name: t.common.close }));
   expect(screen.queryByTestId('message-menu')).toBeNull();
 });
 

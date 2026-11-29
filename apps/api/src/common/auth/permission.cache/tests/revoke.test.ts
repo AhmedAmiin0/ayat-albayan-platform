@@ -2,7 +2,7 @@ import type { Permission } from '@ab/catalog';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeRedis, settle } from '@/common/infra/cache/cache.fakes';
 import { FRESH_AFTER_CHANGE_MS } from '@/common/infra/cache/shared-cache';
-import { PermissionCache } from './permission.cache';
+import { PermissionCache } from '@/common/auth/permission.cache/permission.cache';
 
 const OLD: readonly Permission[] = ['payments.read'];
 

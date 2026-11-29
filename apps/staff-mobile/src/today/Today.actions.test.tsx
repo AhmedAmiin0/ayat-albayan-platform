@@ -13,6 +13,8 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   apiFetch: (mockPath: string) => mockApiFetch(mockPath),
   apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (r: { method?: string; path: string; body?: unknown }) =>
+    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
 }));
 // The bell reads its own API (BellButton.test); here it would take the day's mocked answers.
 jest.mock('@/notifications/BellButton', () => ({ BellButton: () => null }));

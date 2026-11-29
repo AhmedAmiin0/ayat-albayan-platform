@@ -15,18 +15,18 @@
     }
   },
   "src/common/auth/db-permission.resolver.ts": {
-    "ab/forbidden-imports": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/forbidden-imports": {
       "count": 1
     }
   },
   "src/common/auth/decorators.ts": {
-    "typescript/no-unsafe-member-access": {
+    "typescript/no-unsafe-return": {
       "count": 1
     },
-    "typescript/no-unsafe-return": {
+    "typescript/no-unsafe-member-access": {
       "count": 1
     }
   },
@@ -39,16 +39,16 @@
     }
   },
   "src/common/auth/parity/route-walk.test-util.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
     "max-depth": {
       "count": 1
     },
-    "typescript/no-unsafe-assignment": {
-      "count": 1
+    "ab/no-shape-checks": {
+      "count": 2
     },
     "typescript/no-unsafe-return": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
       "count": 1
     }
   },
@@ -58,13 +58,13 @@
     }
   },
   "src/common/configuration/config-store/boundaries/config-seeder.ts": {
+    "complexity": {
+      "count": 1
+    },
     "ab/forbidden-imports": {
       "count": 2
     },
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
@@ -171,11 +171,11 @@
     }
   },
   "src/common/push/dispatch/push.audience/push.audience.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    },
     "ab/module-boundaries": {
       "count": 1
+    },
+    "ab/forbidden-imports": {
+      "count": 2
     }
   },
   "src/common/push/dispatch/push.channels.ts": {
@@ -199,10 +199,10 @@
     }
   },
   "src/common/push/notifications.mapper.ts": {
-    "ab/no-shape-checks": {
+    "max-depth": {
       "count": 1
     },
-    "max-depth": {
+    "ab/no-shape-checks": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
@@ -215,18 +215,18 @@
     }
   },
   "src/common/push/push.service/push.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/forbidden-imports": {
+      "count": 2
     }
   },
   "src/common/push/web/web-push.claim.ts": {
-    "ab/forbidden-imports": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/forbidden-imports": {
       "count": 1
     }
   },
@@ -262,10 +262,10 @@
     }
   },
   "src/common/storage/avatars/avatar-writer.ts": {
-    "ab/no-if-chains": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-if-chains": {
       "count": 1
     }
   },
@@ -313,10 +313,10 @@
     }
   },
   "src/common/telemetry/activity/activity.repo.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     },
     "typescript/no-deprecated": {
@@ -329,19 +329,19 @@
     }
   },
   "src/common/telemetry/activity/activity.route.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/no-shape-checks": {
+      "count": 2
     }
   },
   "src/common/telemetry/activity/activity.writer.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    },
     "max-depth": {
       "count": 1
+    },
+    "ab/forbidden-imports": {
+      "count": 2
     }
   },
   "src/common/telemetry/client-usage/client-tag.ts": {
@@ -437,11 +437,11 @@
     }
   },
   "src/modules/finance/assistant-pay/statements/statements.mapper.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
     "complexity": {
       "count": 3
+    },
+    "ab/no-shape-checks": {
+      "count": 2
     },
     "typescript/no-unnecessary-type-conversion": {
       "count": 1
@@ -463,10 +463,10 @@
     }
   },
   "src/modules/finance/expenses/expense-year.ts": {
-    "ab/module-boundaries": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/module-boundaries": {
       "count": 1
     },
     "typescript/no-unnecessary-type-conversion": {
@@ -532,10 +532,10 @@
     }
   },
   "src/modules/finance/payments/payments.mapper.ts": {
-    "ab/module-boundaries": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/module-boundaries": {
       "count": 1
     },
     "typescript/no-unnecessary-type-conversion": {
@@ -548,25 +548,25 @@
     }
   },
   "src/modules/finance/payments/payments.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 3
+    },
+    "ab/module-boundaries": {
+      "count": 1
     },
     "typescript/no-unnecessary-type-conversion": {
       "count": 2
     }
   },
   "src/modules/finance/payments/payments.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     },
     "stylistic/max-len": {
       "count": 4
+    },
+    "ab/module-boundaries": {
+      "count": 1
     },
     "typescript/only-throw-error": {
       "count": 1
@@ -588,11 +588,11 @@
     }
   },
   "src/modules/finance/payouts/payouts.payment.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/module-boundaries": {
+      "count": 2
     }
   },
   "src/modules/finance/payouts/payouts.plan.ts": {
@@ -649,11 +649,8 @@
     }
   },
   "src/modules/finance/stripe/links/payment-links.repo.ts": {
-    "typescript/no-unsafe-argument": {
-      "count": 1
-    },
-    "typescript/no-unsafe-assignment": {
-      "count": 1
+    "typescript/no-unsafe-return": {
+      "count": 2
     },
     "typescript/no-unsafe-call": {
       "count": 3
@@ -661,8 +658,11 @@
     "typescript/no-unsafe-member-access": {
       "count": 4
     },
-    "typescript/no-unsafe-return": {
-      "count": 2
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 1
     }
   },
   "src/modules/finance/stripe/links/tests/payment-links.http.test.ts": {
@@ -684,10 +684,10 @@
     }
   },
   "src/modules/finance/stripe/pay/pay.controller.ts": {
-    "ab/zod-inputs": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/zod-inputs": {
       "count": 1
     }
   },
@@ -725,11 +725,11 @@
     }
   },
   "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 3
+    },
+    "ab/module-boundaries": {
+      "count": 1
     },
     "typescript/no-unnecessary-condition": {
       "count": 3
@@ -746,10 +746,10 @@
     }
   },
   "src/modules/finance/subscriptions/list/subscription-row.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -759,14 +759,14 @@
     }
   },
   "src/modules/finance/subscriptions/money/commission-bell.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
     },
     "max-depth": {
       "count": 1
+    },
+    "ab/forbidden-imports": {
+      "count": 2
     },
     "typescript/no-unnecessary-type-conversion": {
       "count": 1
@@ -793,13 +793,13 @@
     }
   },
   "src/modules/finance/subscriptions/student-lifecycle/student-access.ts": {
+    "complexity": {
+      "count": 1
+    },
     "ab/forbidden-imports": {
       "count": 2
     },
     "ab/module-boundaries": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
@@ -1003,11 +1003,11 @@
     }
   },
   "src/modules/people/me/account/account.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/module-boundaries": {
+      "count": 2
     }
   },
   "src/modules/people/me/me.service.ts": {
@@ -1019,10 +1019,10 @@
     }
   },
   "src/modules/people/me/push/push-device.claim.ts": {
-    "ab/forbidden-imports": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/forbidden-imports": {
       "count": 1
     }
   },
@@ -1119,14 +1119,14 @@
     }
   },
   "src/modules/people/students/students.service.ts": {
+    "complexity": {
+      "count": 1
+    },
     "ab/forbidden-imports": {
       "count": 2
     },
     "ab/module-boundaries": {
       "count": 2
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/people/teacher-students/teacher-students.http.test.ts": {
@@ -1168,10 +1168,10 @@
     }
   },
   "src/modules/people/users/audit/users.redact.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -1214,11 +1214,11 @@
     }
   },
   "src/modules/people/users/users.logic.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    },
     "stylistic/max-len": {
       "count": 8
+    },
+    "ab/module-boundaries": {
+      "count": 2
     }
   },
   "src/modules/people/users/users.module.ts": {
@@ -1227,11 +1227,11 @@
     }
   },
   "src/modules/people/users/users.rules.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/module-boundaries": {
+      "count": 2
     }
   },
   "src/modules/platform/google-sync/admin/google-admin.service.ts": {
@@ -1248,10 +1248,10 @@
     }
   },
   "src/modules/platform/google-sync/google-settings.ts": {
-    "ab/forbidden-imports": {
+    "max-depth": {
       "count": 2
     },
-    "max-depth": {
+    "ab/forbidden-imports": {
       "count": 2
     }
   },
@@ -1279,11 +1279,11 @@
     }
   },
   "src/modules/platform/google-sync/map/teacher-calendar.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/forbidden-imports": {
+      "count": 2
     }
   },
   "src/modules/platform/google-sync/oauth/google-callback.controller.ts": {
@@ -1297,10 +1297,10 @@
     }
   },
   "src/modules/platform/google-sync/oauth/oauth-state.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -1321,17 +1321,17 @@
     }
   },
   "src/modules/platform/google-sync/sync/google-sync.source.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    },
-    "ab/module-boundaries": {
-      "count": 2
-    },
     "complexity": {
       "count": 2
     },
     "no-nested-ternary": {
       "count": 1
+    },
+    "ab/forbidden-imports": {
+      "count": 2
+    },
+    "ab/module-boundaries": {
+      "count": 2
     },
     "typescript/no-unnecessary-condition": {
       "count": 9
@@ -1491,10 +1491,10 @@
     }
   },
   "src/modules/reporting/exports/exports.rows.ts": {
-    "ab/module-boundaries": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1517,14 +1517,14 @@
     }
   },
   "src/modules/reporting/exports/money.rows.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
     "complexity": {
       "count": 2
     },
     "stylistic/max-len": {
       "count": 4
+    },
+    "ab/no-shape-checks": {
+      "count": 2
     },
     "typescript/no-unnecessary-type-conversion": {
       "count": 4
@@ -1541,10 +1541,10 @@
     }
   },
   "src/modules/reporting/report-pdf/report-pdf.job.ts": {
-    "ab/module-boundaries": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1554,11 +1554,11 @@
     }
   },
   "src/modules/reporting/report-pdf/report-pdf.source.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/forbidden-imports": {
+      "count": 2
     }
   },
   "src/modules/reporting/report-pdf/v2/family-model.ts": {
@@ -1633,11 +1633,11 @@
     }
   },
   "src/modules/reporting/reports/submit/submit-plan.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/module-boundaries": {
+      "count": 2
     }
   },
   "src/modules/reporting/reports/tests/mapper.test.ts": {
@@ -1687,11 +1687,11 @@
     }
   },
   "src/modules/sales/leads/leads.service.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/module-boundaries": {
+      "count": 2
     }
   },
   "src/modules/sales/sales-money/chat/sales-chat-receipts.http.test.ts": {
@@ -1816,10 +1816,10 @@
     }
   },
   "src/modules/sales/sales/sales-ownership.ts": {
-    "ab/forbidden-imports": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/forbidden-imports": {
       "count": 1
     }
   },
@@ -1857,18 +1857,18 @@
     }
   },
   "src/modules/teaching/booking/core/booking.parties.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/no-shape-checks": {
+      "count": 2
     }
   },
   "src/modules/teaching/booking/core/booking.payload.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -1931,19 +1931,19 @@
     }
   },
   "src/modules/teaching/booking/sales/booking/sales-booking.scope.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
     "complexity": {
       "count": 1
+    },
+    "ab/no-shape-checks": {
+      "count": 2
     }
   },
   "src/modules/teaching/booking/sales/course/sales-course.service.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    },
     "complexity": {
       "count": 2
+    },
+    "ab/no-shape-checks": {
+      "count": 1
     }
   },
   "src/modules/teaching/booking/teacher/teacher-alert.service.ts": {
@@ -1982,10 +1982,10 @@
     }
   },
   "src/modules/teaching/booking/trial-date/trial-date.target.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -2040,26 +2040,26 @@
     }
   },
   "src/modules/teaching/classroom/livekit/livekit-webhook.room.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
   "src/modules/teaching/classroom/livekit/livekit-webhook.service.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
   "src/modules/teaching/classroom/livekit/livekit-webhook.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 5
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 5
     }
   },
@@ -2074,10 +2074,10 @@
     }
   },
   "src/modules/teaching/classroom/meetings/invites/meeting-invite.sender.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -2242,10 +2242,10 @@
     }
   },
   "src/scripts/import-env.ts": {
-    "ab/no-if-chains": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-if-chains": {
       "count": 1
     }
   }

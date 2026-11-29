@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { mockCall } from '@ab/testing/mock-call';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FILTER_DEBOUNCE_MS } from '@/components/data-table/ColumnFilterText';
 import { t } from '@ab/web-kit';
@@ -10,9 +11,11 @@ import { ReceivablesPage } from './ReceivablesPage';
 import { invoicesList, parseInvoicesSearch } from './search';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
   apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
@@ -81,8 +84,15 @@ describe('finance tables: sort + filter (R-NFR-08)', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     apiFetch.mockReset();
     apiFetch.mockImplementation(async (path: string) =>
-      path === '/receivables' ? OWED : { items: [INVOICE], total: 1, page: 1, pageSize: 25 },
+      path === '/receivables' ? OWED : undefined,
     );
+    mockApi.reset();
+    mockApi.answer('GET', '/invoices/recent', {
+      items: [INVOICE],
+      total: 1,
+      page: 1,
+      pageSize: 25,
+    });
   });
   afterEach(() => vi.useRealTimers());
 

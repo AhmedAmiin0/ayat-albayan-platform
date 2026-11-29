@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { durationWords, packageLine, packageWords } from './offer-text';
-import { quote } from './quote';
+import { durationWords, packageLine, packageWords } from '../offer-text';
+import { quote } from '../../quote';
 
 // Plain words: the offer's real Arabic text is pinned in @ab/shared, where ar.json lives.
 const pack = (name: string, lessons: number) => ({ name, sessions: `${lessons} lessons` });
