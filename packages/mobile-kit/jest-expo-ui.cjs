@@ -42,8 +42,13 @@ const swiftUiModifiers = {
   __esModule: true,
   accessibilityLabel: modifier('accessibilityLabel'),
   accessibilityHint: modifier('accessibilityHint'),
+  accessibilityHidden: modifier('accessibilityHidden'),
+  foregroundStyle: modifier('foregroundStyle'),
+  glassEffect: modifier('glassEffect'),
   frame: modifier('frame'),
 };
+// SwiftUI's shapes as plain views carrying their modifiers.
+const swiftUi = { __esModule: true, Capsule: (props) => createElement(RN.View, props) };
 const composeModifiers = {
   __esModule: true,
   semantics: modifier('semantics'),
@@ -120,6 +125,7 @@ const ComposeText = ({ children, color, style }) =>
 
 module.exports = {
   universal: { __esModule: true, BottomSheet, Host, RNHostView, TextInput, useNativeState },
+  swiftUi,
   swiftUiModifiers,
   composeModifiers,
   jetpackCompose: {
