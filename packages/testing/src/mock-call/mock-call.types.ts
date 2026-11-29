@@ -1,3 +1,5 @@
+import type { z } from 'zod';
+
 /** GET is a read; every other method is a write. */
 export type CallKind = 'read' | 'write';
 
@@ -11,7 +13,11 @@ export interface SeenCall {
 export interface MockCallOptions {
   /** Parse a given answer with the route's response schema, as call() does. */
   strict?: boolean;
+  /** Parses answers with this client parser, so a misfit rejects with the client's own error. */
+  parse?: AnswerParser;
 }
+
+export type AnswerParser = (schema: z.ZodType, body: unknown, path: string) => unknown;
 
 export type CallHandler = (request: SeenCall) => unknown;
 
