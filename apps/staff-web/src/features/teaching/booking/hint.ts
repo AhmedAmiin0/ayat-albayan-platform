@@ -18,7 +18,9 @@ export function bookHint(search: BookSearch): BookHint | null {
     : null;
 }
 
-type TeacherChange = Partial<Pick<BookingDraft, 'program' | 'genderPref'>> & { teacher?: BookingTeacherOption | null };
+type TeacherChange = Partial<Pick<BookingDraft, 'program' | 'genderPref'>> & {
+  teacher?: BookingTeacherOption | null;
+};
 
 /** A start never carries over to another teacher; the hinted teacher brings its start or picks. */
 export function teacherPatch(
@@ -26,10 +28,20 @@ export function teacherPatch(
   change: TeacherChange,
   hint: BookHint | null,
 ): Partial<BookingDraft> {
-  if (change.teacher === undefined || change.teacher?.id === draft.teacher?.id) return change;
-  const hinted = hint !== null && change.teacher?.id === hint.teacherId;
-  return { ...change, ...(hinted ? hintedPicks(hint) : { startsAt: null, extra: [] }) };
+  if (keepsTeacher(draft, change)) return change;
+  return { ...change, ...startFor(change, hint) };
 }
+
+const keepsTeacher = (draft: BookingDraft, change: TeacherChange): boolean =>
+  change.teacher === undefined || change.teacher?.id === draft.teacher?.id;
+
+const startFor = (
+  change: TeacherChange,
+  hint: BookHint | null,
+): Pick<BookingDraft, 'startsAt' | 'extra'> =>
+  hint !== null && change.teacher?.id === hint.teacherId
+    ? hintedPicks(hint)
+    : { startsAt: null, extra: [] };
 
 /** The hinted picks (a renewal), else the hinted start alone. */
 const hintedPicks = (hint: BookHint): Pick<BookingDraft, 'startsAt' | 'extra'> =>

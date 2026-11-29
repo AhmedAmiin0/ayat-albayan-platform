@@ -18,24 +18,31 @@ export interface PickTarget {
   after: number | null;
 }
 
+interface PickOptions {
+  kind: SegmentKind;
+  index: number;
+  memory: MemoryView | null | undefined;
+}
+
 /**
  * The picker for a track's part: the part itself, or a new part right after today's last part of
  * the track, else after the student's last saved range (the history).
  */
-export function pickTarget(
-  content: ReportContent,
-  opts: { kind: SegmentKind; index: number; memory: MemoryView | null | undefined },
-): PickTarget {
+export function pickTarget(content: ReportContent, opts: PickOptions): PickTarget {
   const { kind, index } = opts;
   const part = index >= 0 ? content.segments[index] : undefined;
-  if (part)
-    return { kind, index, start: { surah: part.surah, from: part.from, to: part.to }, after: null };
-  const today = segmentsOf(content, kind).at(-1)?.segment;
-  const last = today
-    ? { surah: today.surah, from: today.from, to: today.to }
-    : (opts.memory?.last[kind] ?? null);
+  if (part) return { kind, index, start: rangeOf(part), after: null };
+  const last = lastRange(content, opts);
   const start = suggestRange(last);
   return { kind, index: -1, start, after: start && last ? last.to : null };
+}
+
+const rangeOf = (r: SurahRange): SurahRange => ({ surah: r.surah, from: r.from, to: r.to });
+
+/** Today's last part of the track, else the student's last saved range. */
+function lastRange(content: ReportContent, { kind, memory }: PickOptions): SurahRange | null {
+  const today = segmentsOf(content, kind).at(-1)?.segment;
+  return today ? rangeOf(today) : (memory?.last[kind] ?? null);
 }
 
 /** A picked surah: the whole surah, unless already picked (its range stays, as on mobile). */

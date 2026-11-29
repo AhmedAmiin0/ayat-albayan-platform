@@ -8,9 +8,13 @@ import type { BookingDraft, PickedStudent } from '@/features/teaching/booking/dr
 /** Null after a trial, makeup or the assistant's course; siblings subscribe from their profiles. */
 export function subscribeTarget(d: BookingDraft, r: BookingResult): PickedStudent | null {
   const id = r.student_ids[0];
-  if (d.kind !== 'package' || d.course || !id) return null;
-  return d.students.find((s) => s.id === id) ?? { id, name: d.newStudent?.name.trim() ?? '', code: null };
+  if (!subscribes(d) || !id) return null;
+  return d.students.find((s) => s.id === id) ?? { id, name: newStudentName(d), code: null };
 }
+
+const subscribes = (d: BookingDraft): boolean => d.kind === 'package' && !d.course;
+
+const newStudentName = (d: BookingDraft): string => d.newStudent?.name.trim() ?? '';
 
 /** The lead's WhatsApp number (E.164) for returning to the chat; null when not from a lead. */
 export function chatPhone(d: Pick<BookingDraft, 'leadId' | 'newStudent'>): string | null {
@@ -20,6 +24,8 @@ export function chatPhone(d: Pick<BookingDraft, 'leadId' | 'newStudent'>): strin
 }
 
 /** The student's guardian, else the lead's number. */
-export function mediaPhone(d: Pick<BookingDraft, 'leadId' | 'newStudent' | 'chatPhone'>): string | null {
+export function mediaPhone(
+  d: Pick<BookingDraft, 'leadId' | 'newStudent' | 'chatPhone'>,
+): string | null {
   return d.chatPhone ?? chatPhone(d);
 }

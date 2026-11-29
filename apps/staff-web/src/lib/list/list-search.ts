@@ -55,9 +55,16 @@ export function clearFilterSearch(keys: readonly string[]): Record<string, undef
 
 /** The API query entries: `sort`, `dir` (only when desc) and each filter under its plain key. */
 export function sortFilterParams(sort: SortSearch, filters: FilterSearch = {}): [string, string][] {
-  const out: [string, string][] = [];
-  if (sort.sort) out.push(['sort', sort.sort]);
-  if (sort.sort && sort.dir === 'desc') out.push(['dir', 'desc']);
-  for (const [key, value] of Object.entries(filters)) if (value !== '') out.push([key, value]);
-  return out;
+  const set = Object.entries(filters).filter(([, value]) => value !== '');
+  return [...sortEntries(sort), ...set];
+}
+
+function sortEntries(sort: SortSearch): [string, string][] {
+  if (!sort.sort) return [];
+  return sort.dir === 'desc'
+    ? [
+        ['sort', sort.sort],
+        ['dir', 'desc'],
+      ]
+    : [['sort', sort.sort]];
 }

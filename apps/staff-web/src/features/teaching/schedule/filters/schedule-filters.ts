@@ -24,45 +24,59 @@ export const CLEAR_SCHEDULE_FILTERS: Partial<ScheduleSearch> = {
   closed: undefined,
 };
 
-export function scheduleChips(options: ScheduleChipsOptions): FilterChip[] {
-  const { search, teachers, onSearch } = options;
-  const statusLabel = options.statusLabel ?? ((s: LessonStatus) => t.enums.lessonStatus[s]);
+type ChipOf = (options: ScheduleChipsOptions) => FilterChip[];
+
+const defaultStatusLabel = (s: LessonStatus) => t.enums.lessonStatus[s];
+
+const teachersChip: ChipOf = ({ search, teachers, onSearch }) => {
   const picked = search.teachers ?? [];
-  return [
-    ...chipIfSet({
-      id: 'teachers',
-      label: t.schedule.teacherFilter,
-      value: picked.length > 0 ? 'picked' : undefined,
-      text: pickedLabel(teachers, picked),
-      onRemove: () => onSearch({ teachers: undefined }),
-    }),
-    ...chipIfSet({
-      id: 'program',
-      label: t.schedule.programFilter,
-      value: search.program,
-      text: search.program && t.enums.program[search.program],
-      onRemove: () => onSearch({ program: undefined }),
-    }),
-    ...chipIfSet({
-      id: 'gender',
-      label: t.teachers.gender,
-      value: search.gender,
-      text: search.gender && t.teachers.genderLabel[search.gender],
-      onRemove: () => onSearch({ gender: undefined }),
-    }),
-    ...chipIfSet({
-      id: 'status',
-      label: t.schedule.statusFilter,
-      value: search.status,
-      text: search.status && statusLabel(search.status),
-      onRemove: () => onSearch({ status: undefined }),
-    }),
-    ...chipIfSet({
-      id: 'closed',
-      label: t.schedule.showClosed,
-      value: search.closed ? 'closed' : undefined,
-      text: t.common.yes,
-      onRemove: () => onSearch({ closed: undefined }),
-    }),
-  ];
+  return chipIfSet({
+    id: 'teachers',
+    label: t.schedule.teacherFilter,
+    value: picked.length > 0 ? 'picked' : undefined,
+    text: pickedLabel(teachers, picked),
+    onRemove: () => onSearch({ teachers: undefined }),
+  });
+};
+
+const programChip: ChipOf = ({ search, onSearch }) =>
+  chipIfSet({
+    id: 'program',
+    label: t.schedule.programFilter,
+    value: search.program,
+    text: search.program && t.enums.program[search.program],
+    onRemove: () => onSearch({ program: undefined }),
+  });
+
+const genderChip: ChipOf = ({ search, onSearch }) =>
+  chipIfSet({
+    id: 'gender',
+    label: t.teachers.gender,
+    value: search.gender,
+    text: search.gender && t.teachers.genderLabel[search.gender],
+    onRemove: () => onSearch({ gender: undefined }),
+  });
+
+const statusChip: ChipOf = ({ search, onSearch, statusLabel = defaultStatusLabel }) =>
+  chipIfSet({
+    id: 'status',
+    label: t.schedule.statusFilter,
+    value: search.status,
+    text: search.status && statusLabel(search.status),
+    onRemove: () => onSearch({ status: undefined }),
+  });
+
+const closedChip: ChipOf = ({ search, onSearch }) =>
+  chipIfSet({
+    id: 'closed',
+    label: t.schedule.showClosed,
+    value: search.closed ? 'closed' : undefined,
+    text: t.common.yes,
+    onRemove: () => onSearch({ closed: undefined }),
+  });
+
+const CHIPS: readonly ChipOf[] = [teachersChip, programChip, genderChip, statusChip, closedChip];
+
+export function scheduleChips(options: ScheduleChipsOptions): FilterChip[] {
+  return CHIPS.flatMap((chip) => chip(options));
 }
