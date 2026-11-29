@@ -29,17 +29,21 @@ export interface ScheduleGroup {
 const inOrder = (days: readonly number[]): number[] =>
   inWeekOrder(days.map((weekday) => ({ weekday }))).map((d) => d.weekday);
 
+/** A slot's starts read in `tz`, keyed by time and teacher. */
+const slotStarts = (slot: RosterSlot, tz: string) =>
+  slot.next.map((at) => {
+    const w = wallParts(at, tz);
+    const key = `${w.time}|${slot.teacher?.display_name_ar ?? ''}`;
+    return { key, time: w.time, weekday: w.weekday, teacher: slot.teacher };
+  });
+
 /** Each slot's starts read in `tz` (a day may cross midnight), grouped by time and teacher. */
 export function scheduleGroups(slots: readonly RosterSlot[], tz: string): ScheduleGroup[] {
   const groups = new Map<string, ScheduleGroup>();
-  for (const slot of slots) {
-    for (const at of slot.next) {
-      const w = wallParts(at, tz);
-      const key = `${w.time}|${slot.teacher?.display_name_ar ?? ''}`;
-      const group = groups.get(key) ?? { days: [], time: w.time, teacher: slot.teacher };
-      if (!group.days.includes(w.weekday)) group.days.push(w.weekday);
-      groups.set(key, group);
-    }
+  for (const start of slots.flatMap((slot) => slotStarts(slot, tz))) {
+    const group = groups.get(start.key) ?? { days: [], time: start.time, teacher: start.teacher };
+    const days = group.days.includes(start.weekday) ? group.days : [...group.days, start.weekday];
+    groups.set(start.key, { ...group, days });
   }
   const ordered = [...groups.values()].map((g) => ({ ...g, days: inOrder(g.days) }));
   const keyed = ordered.map((group) => ({ group, weekday: group.days[0] ?? 0 }));

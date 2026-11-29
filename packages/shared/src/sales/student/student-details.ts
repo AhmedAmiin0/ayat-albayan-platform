@@ -1,10 +1,18 @@
-import type { Attendance, LessonStatus } from '@ab/catalog';
+import {
+  attendanceSchema,
+  lessonStatusSchema,
+  type Attendance,
+  type LessonStatus,
+} from '@ab/catalog';
 import { isCancelledLesson } from '@ab/schedule';
-import type { AttendanceKind, SalesAttendanceDay } from './details-answer.schemas';
+import { z } from 'zod';
+import {
+  attendanceKindSchema,
+  type AttendanceKind,
+  type SalesAttendanceDay,
+} from './details-answer.schemas';
 
 // How a past lesson reads in a student's attendance (docs/16 row 36).
-
-const HELD: readonly LessonStatus[] = ['completed', 'late'];
 
 /** Own attendance wins, else the status; a rescheduled lesson is null, its new one counts. */
 export function attendanceKind(
@@ -13,13 +21,28 @@ export function attendanceKind(
 ): AttendanceKind | null {
   if (status === 'rescheduled') return null;
   if (isCancelledLesson(status)) return 'cancelled';
-  if (attendance === 'on_time' || attendance === 'late') return 'present';
-  if (attendance === 'absent') return 'absent';
-  if (attendance === 'excused') return 'excused';
-  if (HELD.includes(status)) return 'present';
-  if (status === 'no_show') return 'absent';
-  return status === 'excused' ? 'excused' : 'unmarked';
+  return attendance === null ? KIND_OF_STATUS[status] : KIND_OF_ATTENDANCE[attendance];
 }
+
+const KIND_OF_ATTENDANCE = z.record(attendanceSchema, attendanceKindSchema).readonly().decode({
+  on_time: 'present',
+  late: 'present',
+  excused: 'excused',
+  absent: 'absent',
+});
+
+/** Without own attendance; cancelled and rescheduled lessons are read before this table. */
+const KIND_OF_STATUS = z.record(lessonStatusSchema, attendanceKindSchema).readonly().decode({
+  scheduled: 'unmarked',
+  confirmed: 'unmarked',
+  completed: 'present',
+  late: 'present',
+  excused: 'excused',
+  no_show: 'absent',
+  cancelled_by_teacher: 'cancelled',
+  cancelled_by_admin: 'cancelled',
+  rescheduled: 'unmarked',
+});
 
 const ZERO = (): Record<AttendanceKind, number> => ({
   present: 0,
