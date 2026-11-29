@@ -16,23 +16,28 @@ export function needsLesson(params: readonly string[]): boolean {
 }
 
 /** The value of variable `name` for this lesson; null when the lesson has none. */
+interface ParamLesson {
+  lesson: ThreadLesson;
+  startsAt: Date;
+  names: string;
+}
+
+const LESSON_PARAM = new Map<string, (p: ParamLesson) => string | null>([
+  ['lesson_when', (p) => lessonWhenText(p.startsAt, p.lesson.tz)],
+  ['lesson_time', (p) => clockTime(p.startsAt, p.lesson.tz)],
+  ['lesson_slot', (p) => `${clockTime(p.startsAt, p.lesson.tz)} — ${p.names}`],
+  ['student_names', (p) => p.names || null],
+  ['student_name', (p) => p.lesson.student_names[0] ?? null],
+]);
+
 export function lessonParamValue(name: string, lesson: ThreadLesson): string | null {
-  const startsAt = new Date(lesson.starts_at);
-  const names = joinNames(lesson.student_names);
-  switch (name) {
-    case 'lesson_when':
-      return lessonWhenText(startsAt, lesson.tz);
-    case 'lesson_time':
-      return clockTime(startsAt, lesson.tz);
-    case 'lesson_slot':
-      return `${clockTime(startsAt, lesson.tz)} — ${names}`;
-    case 'student_names':
-      return names || null;
-    case 'student_name':
-      return lesson.student_names[0] ?? null;
-    default:
-      return null;
-  }
+  const value = LESSON_PARAM.get(name);
+  if (!value) return null;
+  return value({
+    lesson,
+    startsAt: new Date(lesson.starts_at),
+    names: joinNames(lesson.student_names),
+  });
 }
 
 /** The meeting code for a URL button of this host (meet.jit.si / meet.google.com), else null. */
@@ -58,7 +63,8 @@ export function lessonParams(
     if (value && at) out[at] = value;
   });
   const url = template.buttons.find((b) => b.type === 'url');
-  const slug = url?.type === 'url' && url.url.includes('{{1}}') ? lessonButtonSlug(lesson, url.url) : null;
+  const slug =
+    url?.type === 'url' && url.url.includes('{{1}}') ? lessonButtonSlug(lesson, url.url) : null;
   if (slug) out.button = slug;
   return out;
 }

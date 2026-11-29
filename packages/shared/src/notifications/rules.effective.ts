@@ -70,20 +70,40 @@ export function resolveRule(
   entry: NotificationEntry<NotificationKey>,
   input: ResolveInput,
 ): EffectiveRule {
-  const { row, settings } = input;
-  const legacy = legacyParts(entry.key, settings);
-  const stored = {
-    enabled: row ? row.enabled : undefined,
-    timing: row ? (validTiming(entry.key, row.timing) ?? undefined) : undefined,
-  };
-  const first = input.mode === 'legacy' ? legacy : stored;
-  const second = input.mode === 'legacy' ? stored : legacy;
-  const enabled = first.enabled ?? second.enabled ?? entry.defaults.enabled;
-  const timing = first.timing ?? second.timing ?? defaultTiming(entry.key, settings);
+  const parts = partsInOrder(entry, input);
   return {
-    enabled: entry.manual || entry.locked ? true : enabled,
-    channels: validChannels(entry, row?.channels ?? null) ?? [...entry.channels],
-    timing,
-    number_id: row?.number_id ?? null,
+    enabled: alwaysOn(entry) || enabledOf(entry, parts),
+    channels: channelsOf(entry, input.row),
+    timing: timingOf(entry, input.settings, parts),
+    number_id: input.row?.number_id ?? null,
   };
 }
+
+type RuleParts = ReturnType<typeof legacyParts>;
+type OrderedParts = [RuleParts, RuleParts];
+
+function storedParts(entry: NotificationEntry, row: ResolveInput['row']): RuleParts {
+  if (!row) return { enabled: undefined, timing: undefined };
+  return { enabled: row.enabled, timing: validTiming(entry.key, row.timing) ?? undefined };
+}
+
+/** The deciding parts first: the legacy settings in legacy mode, else the stored row. */
+function partsInOrder(entry: NotificationEntry, input: ResolveInput): OrderedParts {
+  const legacy = legacyParts(entry.key, input.settings);
+  const stored = storedParts(entry, input.row);
+  return input.mode === 'legacy' ? [legacy, stored] : [stored, legacy];
+}
+
+const channelsOf = (entry: NotificationEntry, row: ResolveInput['row']): NotificationChannel[] =>
+  validChannels(entry, row?.channels ?? null) ?? [...entry.channels];
+
+const enabledOf = (entry: NotificationEntry, [first, second]: OrderedParts): boolean =>
+  first.enabled ?? second.enabled ?? entry.defaults.enabled;
+
+const timingOf = (
+  entry: NotificationEntry,
+  settings: RuleSettings,
+  [first, second]: OrderedParts,
+): AnyRuleTiming | null => first.timing ?? second.timing ?? defaultTiming(entry.key, settings);
+
+const alwaysOn = (entry: NotificationEntry): boolean => entry.manual || entry.locked;
