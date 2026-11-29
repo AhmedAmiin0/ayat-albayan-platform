@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { focusOnMount, revealOnMount } from './mount-refs';
+import { focusFirstButtonOnMount, focusOnMount, revealOnMount } from './mount-refs';
 
 describe('mount ref callbacks', () => {
   it('focusOnMount focuses the mounted node', () => {
@@ -27,6 +27,22 @@ describe('mount ref callbacks', () => {
     expect(() => {
       focusOnMount(null);
       revealOnMount(null);
+    }).not.toThrow();
+  });
+
+  it('focusFirstButtonOnMount focuses the first button inside the node', () => {
+    const node = document.createElement('div');
+    node.innerHTML = '<p>x</p><button>a</button><button>b</button>';
+    document.body.append(node);
+    focusFirstButtonOnMount(node);
+    expect(document.activeElement).toBe(node.querySelector('button'));
+    node.remove();
+  });
+
+  it('focusFirstButtonOnMount ignores a node without buttons and the unmount call', () => {
+    expect(() => {
+      focusFirstButtonOnMount(document.createElement('div'));
+      focusFirstButtonOnMount(null);
     }).not.toThrow();
   });
 });
