@@ -44,10 +44,10 @@ test('a retry after a 502 (the row may exist) re-sends the same key, so the API 
   expect(keyOf(1)).toBe(keyOf(0));
 });
 
-test('another child or day is another package: a new key', async () => {
-  mockApiSend.mockResolvedValue(saved('new-sub'));
+test('a changed day on the same screen keeps the key: one package per open screen', async () => {
+  mockApiSend.mockRejectedValueOnce(new Error('502')).mockResolvedValueOnce(saved('new-sub'));
   const { result } = await setup();
-  await act(() => result.current.mutateAsync(input));
+  await act(() => result.current.mutateAsync(input).catch(() => undefined));
   await act(() => result.current.mutateAsync({ ...input, startsOn: '2026-10-04' }));
-  expect(keyOf(1)).not.toBe(keyOf(0));
+  expect(keyOf(1)).toBe(keyOf(0));
 });

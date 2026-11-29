@@ -19,7 +19,7 @@ export function mocks() {
     drafts: { get: vi.fn(), held: vi.fn() }, // course drafts: none unless a test sets one
     statuses: { student: vi.fn(), students: vi.fn(), lastStatusChange: vi.fn(), hasPositivePayment: vi.fn(), move: vi.fn() },
     trials: { studentsOfTrialLessons: vi.fn(), lessonsOf: vi.fn() },
-    balances: { forSubscriptions: vi.fn(), forStudents: vi.fn() },
+    balances: { forSubscriptions: vi.fn(), forStudents: vi.fn(), courseEnds: vi.fn() },
     alerts: {
       studentsOfLessons: vi.fn(), sweepStudents: vi.fn(), raiseTask: vi.fn(), recipient: vi.fn(),
       queueRenewal: vi.fn(), closeTasks: vi.fn(), openTasks: vi.fn(), closeKeys: vi.fn(),
@@ -88,6 +88,7 @@ export function resetMocks(m: Mocks): void {
   m.subs.paid.mockResolvedValue(new Map());
   m.balances.forSubscriptions.mockResolvedValue(new Map());
   m.balances.forStudents.mockResolvedValue([]);
+  m.balances.courseEnds.mockResolvedValue(new Map());
   m.payments.recorders.mockResolvedValue(new Map());
   m.payouts.pendingReports.mockResolvedValue(0);
   m.payouts.editedSince.mockResolvedValue(0);

@@ -8,16 +8,17 @@ import {
   CustomPriceField,
   PricingFields,
   pricingLessons,
-  useBodyRequestId,
+  useFormRequestId,
   usePricingBody,
 } from '@/features/finance/subscriptions';
 import { useStripeFeature } from '@/features/sales/payment-links';
 import { createSalesSubscription, refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
 import { ChildPicker } from './ChildPicker';
-import { linkStepErrorText, salesErrorText } from '@/features/sales/sales-money/errors';
+import { linkStepErrorText } from '@/features/sales/sales-money/errors';
 import { OnlinePayFields } from '@/features/sales/sales-money/payment-link/OnlinePayFields';
 import { useLinkPay } from '@/features/sales/sales-money/payment-link/use-link-pay';
 import { SalesQuotePreview } from './SalesQuotePreview';
+import { SalesSaveAlert } from './SalesSaveAlert';
 import { SalesStartField } from './SalesStartField';
 import { SalesTeacherField, useTeacherPick } from './SalesTeacherField';
 import { startBody } from './start-body';
@@ -31,7 +32,7 @@ const METHODS: { value: PayMethod; label: string }[] = [
   { value: 'online', label: t.salesMoney.payOnline },
 ];
 
-/** One clientRequestId per body so a retry gets the first package back (R-ASST-01). */
+/** One clientRequestId per open form: a retry or second tap gets the first package (R-ASST-01). */
 export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const { students, phone = '', picked, renew = false, onClose, onSaved, onLinked } = props;
   const queryClient = useQueryClient();
@@ -53,16 +54,9 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const bind = chatBinding(students, { studentId, phone });
   const price = useSalesCustomPrice({ studentId: online ? '' : studentId, pricing, bind });
   const lessonsTotal = pricingLessons(pricing);
-  const {
-    canSet,
-    today,
-    shown: startShown,
-    usedMax,
-    patch,
-    error,
-    setError,
-  } = useSubscribeStart(lessonsTotal);
-  const requestId = useBodyRequestId();
+  const { canSet, today, shown: startShown, usedMax, patch, error, setError } =
+    useSubscribeStart(lessonsTotal);
+  const clientRequestId = useFormRequestId();
 
   const save = useMutation({
     mutationFn: createSalesSubscription,
@@ -84,7 +78,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
       return;
     }
     const body = { studentId, pricing, ...custom, ...checked.body, ...teacher.body, ...bind };
-    save.mutate({ ...body, clientRequestId: requestId(body) });
+    save.mutate({ ...body, clientRequestId });
   };
   const bankLabel = save.isPending ? t.salesMoney.saving : t.salesMoney.saveSubscription;
   const onlineLabel = pay.create.isPending ? t.paymentLinks.creating : t.paymentLinks.create;
@@ -140,7 +134,9 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
           onChange={patch}
           error={error}
         />
-        {!online && save.isError && <FormAlert>{salesErrorText(save.error)}</FormAlert>}
+        {!online && save.isError && (
+          <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} />
+        )}
         {online && pay.create.isError && (
           <FormAlert>{linkStepErrorText(pay.create.error)}</FormAlert>
         )}

@@ -1,7 +1,7 @@
 import { render, within } from '@testing-library/react-native';
 import { Platform, Text } from 'react-native';
-import { keyboardAt, laidOut } from '../../../testing/keyboard-fake';
-import { MenuSheet } from './MenuSheet';
+import { keyboardAt, laidOut } from '../../../../testing/keyboard-fake';
+import { MenuSheet } from '../MenuSheet';
 
 // A Modal's root starts at the window's top: a 400 × 800 window, the keyboard's top at 500.
 async function sheet() {

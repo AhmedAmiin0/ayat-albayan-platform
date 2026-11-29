@@ -3,6 +3,7 @@ import { PricingModule } from '@/modules/finance/pricing';
 import { AlertsRepo } from '@/modules/finance/subscriptions/alerts/alerts.repo';
 import { SubscriptionAlertsService } from '@/modules/finance/subscriptions/alerts/alerts.service';
 import { AlertsEnv } from '@/modules/finance/subscriptions/alerts/alerts.env';
+import { RenewalStart } from '@/modules/finance/subscriptions/renewal-start';
 import { UnpaidFlags } from '@/modules/finance/subscriptions/alerts/unpaid-flags.service';
 import { SubscriptionCancelRepo } from '@/modules/finance/subscriptions/cancel/subscription-cancel.repo';
 import { SubscriptionCancel } from '@/modules/finance/subscriptions/cancel/subscription-cancel.service';
@@ -48,6 +49,7 @@ import { SubscriptionsSettings } from './subscriptions.settings';
     MoneyFollowUps,
     MoneyWrites,
     PackagesService,
+    RenewalStart,
     StudentActivation,
     StudentDeactivation,
     StudentExpiryJob,
