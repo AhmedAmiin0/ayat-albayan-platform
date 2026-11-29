@@ -22,14 +22,6 @@
       "count": 1
     }
   },
-  "src/common/auth/decorators.ts": {
-    "typescript/no-unsafe-return": {
-      "count": 1
-    },
-    "typescript/no-unsafe-member-access": {
-      "count": 1
-    }
-  },
   "src/common/auth/parity/permissions.parity.test.ts": {
     "max-depth": {
       "count": 1
@@ -68,11 +60,6 @@
       "count": 1
     }
   },
-  "src/common/configuration/config-store/io/config-entries.mapper.ts": {
-    "typescript/no-unsafe-assignment": {
-      "count": 1
-    }
-  },
   "src/common/configuration/config-store/io/config-entries.service.ts": {
     "complexity": {
       "count": 1
@@ -85,9 +72,6 @@
   },
   "src/common/configuration/config-store/store/config-defs.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "typescript/no-unsafe-assignment": {
       "count": 1
     }
   },
@@ -129,30 +113,9 @@
       "count": 1
     }
   },
-  "src/common/infra/cache/cache-env.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/common/infra/cache/cache-store.ts": {
     "ab/no-shape-checks": {
-      "count": 3
-    },
-    "typescript/no-unnecessary-type-parameters": {
       "count": 1
-    }
-  },
-  "src/common/infra/cache/cache.fakes.ts": {
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
-  "src/common/infra/cache/shared-cache/shared-cache.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/common/infra/http/http.ts": {
@@ -602,14 +565,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/stripe/pay/checkout.service.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/finance/stripe/pay/pay-limit.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -868,11 +823,6 @@
       "count": 2
     }
   },
-  "src/modules/people/me/account/account.auth.ts": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/modules/people/me/account/account.repo.ts": {
     "complexity": {
       "count": 1
@@ -909,11 +859,6 @@
   },
   "src/modules/people/portal/reports/portal-reports.mapper.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/people/sign-in/accounts/auth-gate.supabase.ts": {
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
