@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { IntegrationConfigModule } from '@/common/configuration/integrations/integration-config.module';
+import { RulesGate } from '@/modules/messaging/notification-rules';
 import { NumbersModule } from '@/modules/messaging/numbers';
 import { CodeSend } from '@/modules/messaging/whatsapp/direct/code-send';
 import { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
@@ -72,13 +73,14 @@ const WINDOW_PROVIDERS = [
     ...[TemplateMissing, ...CRM_SENT_PROVIDERS],
     ...[WhatsappSettings, SendGate, SenderRepo, RouteRepo, NumberRoutes, MessageDispatch, CodeSend],
     ...[PaymentHoldRepo, PaymentHolds, LineOutages, EvolutionPaceRepo, SendGateRepo],
+    { provide: RulesGate, useExisting: SendGate },
     ...WINDOW_PROVIDERS,
     ...[MessageWorker, MessageSender, SenderWake],
   ],
   exports: [
     ...[WHATSAPP_CLIENT, WHATSAPP_LINES, TemplatesRepo, TemplateRegistry, TemplateVerifier],
     ...[TemplateEditor, TemplateNames, CrmCopiesRepo, CrmSentText],
-    ...[SendGate, CodeSend, MessageSender, ReopenRequest],
+    ...[SendGate, RulesGate, CodeSend, MessageSender, ReopenRequest],
     ...[manualSend.ReopenCancel, manualSend.ReopenPick, manualSend.AppSendAdopt],
   ],
 })

@@ -601,16 +601,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/notification-rules/policy/rules.facts.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/messaging/notification-rules/rules.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/people/guardians/guardian-phones.service.ts": {
     "ab/forbidden-imports": {
       "count": 2

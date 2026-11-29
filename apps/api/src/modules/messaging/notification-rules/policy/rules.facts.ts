@@ -1,8 +1,8 @@
 import type { CatalogueInputs, LineHealthView } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
-import { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
 import { NotificationRulesSettings } from '@/modules/messaging/notification-rules/notification-rules.settings';
 import { RulesRepo, type Reach } from '@/modules/messaging/notification-rules/rules.repo';
+import { RulesGate } from './rules-gate.port';
 
 interface CatalogueFacts {
   inputs: Omit<CatalogueInputs, 'rules'>;
@@ -19,7 +19,7 @@ interface CatalogueFacts {
 export class RulesFacts {
   constructor(
     private readonly settings: NotificationRulesSettings,
-    private readonly gate: SendGate,
+    private readonly gate: RulesGate,
     private readonly queries: RulesRepo,
   ) {}
 
