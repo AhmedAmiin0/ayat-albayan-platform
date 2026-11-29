@@ -2230,11 +2230,6 @@
       "count": 2
     }
   },
-  "src/inbox/screens/ThreadScreen/tests/actions.test.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/inbox/screens/ThreadScreen/tests/read.test.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -2816,14 +2811,6 @@
   },
   "src/meetings/screens/MeetingsScreen/MeetingsScreen.tsx": {
     "ab/no-if-chains": {
-      "count": 1
-    }
-  },
-  "src/meetings/screens/MeetingsScreen/tests/list.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -4391,11 +4378,6 @@
       "count": 2
     },
     "typescript/no-useless-default-assignment": {
-      "count": 1
-    }
-  },
-  "src/student-file/screens/StudentRecordingsScreen/tests/StudentRecordingsScreen.test.tsx": {
-    "typescript/no-floating-promises": {
       "count": 1
     }
   },

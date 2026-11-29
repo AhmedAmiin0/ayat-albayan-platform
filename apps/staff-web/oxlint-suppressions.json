@@ -728,14 +728,6 @@
       "count": 3
     }
   },
-  "src/features/finance/subscriptions/SubscriptionsPage.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "src/features/finance/subscriptions/SubscriptionsPage.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -1545,11 +1537,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/sales/SalesRegisterAction.draft.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/sales/SalesRegisterAction.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -1776,11 +1763,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/threads/pane/NewThread/tests/NewThread.test.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/features/messaging/inbox/threads/pane/PhoneChat.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -1845,11 +1827,6 @@
   "src/features/messaging/inbox/threads/pane/ThreadPane/tests/privacy.test.tsx": {
     "typescript/restrict-template-expressions": {
       "count": 3
-    }
-  },
-  "src/features/messaging/inbox/threads/pane/ThreadPane/tests/rating.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 1
     }
   },
   "src/features/messaging/inbox/threads/pane/ThreadPane/tests/reply.test.tsx": {
@@ -3654,11 +3631,6 @@
       "count": 2
     }
   },
-  "src/features/platform/settings/registry-form/use-settings-form.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 6
-    }
-  },
   "src/features/platform/settings/registry-form/use-settings-form.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -3945,11 +3917,6 @@
   "src/features/reporting/dashboard/DashboardPage/DashboardPage.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/features/reporting/dashboard/DashboardPage/tests/DashboardPage.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/features/reporting/dashboard/DashboardPage/tests/layout.test.tsx": {
@@ -4441,11 +4408,6 @@
       "count": 2
     }
   },
-  "src/features/sales/sales-money/subscribe/SalesSubscribeStep.online.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 2
-    }
-  },
   "src/features/sales/sales-money/subscribe/SalesSubscribeStep.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -4791,16 +4753,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/BookingWizard/tests/duplicate.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 2
-    }
-  },
-  "src/features/teaching/booking/BookingWizard/tests/makeup.test.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/features/teaching/booking/WizardBody.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -5114,11 +5066,6 @@
     },
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/teaching/booking/trial-date/dialog/TrialDateDialog/tests/admin.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 2
     }
   },
   "src/features/teaching/booking/trial-date/dialog/TrialDateDialog/tests/states.test.tsx": {
