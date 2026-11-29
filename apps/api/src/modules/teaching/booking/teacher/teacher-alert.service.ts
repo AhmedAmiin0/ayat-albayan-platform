@@ -61,7 +61,7 @@ export class TeacherAlert {
       this.queries.students(studentIds),
     ]);
     const base = { lessons, students, kind, now: new Date() };
-    for (const { push } of teacherAlerts(base)) if (push) await this.deps.push.notifyProfiles(push);
+    await this.pushAll(teacherAlerts(base));
     if (!(await this.deps.policy.isOn('teacher_new_student'))) return;
     const sendable = await this.queries.sendable();
     const v3 = sendable.has('teacher_lesson_v3') ? await this.v3(lessons) : undefined;
@@ -70,6 +70,10 @@ export class TeacherAlert {
       p.message && sendable.has(p.message.template_key) ? [p.message] : [],
     );
     if (rows.length > 0) await this.queries.queue(rows);
+  }
+
+  private async pushAll(alerts: ReturnType<typeof teacherAlerts>): Promise<void> {
+    for (const { push } of alerts) if (push) await this.deps.push.notifyProfiles(push);
   }
 
   /** teacher_lesson_v3's room and signed links per first lesson. */
