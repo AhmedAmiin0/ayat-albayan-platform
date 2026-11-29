@@ -1,7 +1,7 @@
 import { paymentAttachmentListSchema, type MyPaymentRow } from '@ab/money';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { MyPayments } from '@/features/sales/sales/money/MyPayments/MyPayments';
 import { mockCall } from '@ab/testing/mock-call';
@@ -11,7 +11,6 @@ const call = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call,
-  call: (request: unknown) => mockApi.call(request),
 }));
 
 const pay = (over: Partial<MyPaymentRow>): MyPaymentRow => ({
@@ -36,6 +35,8 @@ function open(rows: MyPaymentRow[]) {
     </QueryClientProvider>,
   );
 }
+
+beforeEach(() => call.mockImplementation((request: unknown) => mockApi.call(request)));
 
 afterEach(() => {
   mockApi.reset('read');
@@ -83,7 +84,7 @@ describe('MyPayments «مدفوعاتي»', () => {
 
   it("«عرض المرفقات» on her row lists her transfer's files (GET /sales/me/payments/:id/attachments)", async () => {
     mockApi.onRead(() => [pay({})]);
-    call.mockResolvedValue([
+    mockApi.answer('GET', '/sales/me/payments/p1/attachments', [
       { id: 'a', mime: 'image/jpeg', size: 1, url: 'https://s/a', expires_at: '', legacy: false },
     ]);
     render(

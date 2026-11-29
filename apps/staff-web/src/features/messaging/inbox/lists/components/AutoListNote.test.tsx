@@ -90,10 +90,7 @@ describe('automatic lists «تُحدَّث تلقائيًا» (docs/22 «الق�
         .getAttribute('aria-describedby'),
     ).toBeNull();
     fireEvent.click(box);
-    expect(apiSend).toHaveBeenCalledWith(
-      'DELETE',
-      expect.stringContaining(SUBSCRIBED.id),
-    );
+    expect(apiSend).toHaveBeenCalledWith('DELETE', expect.stringContaining(SUBSCRIBED.id));
   });
 
   it('«تعديل القائمة» of an automatic list says who is added; rename and delete stay', () => {
