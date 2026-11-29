@@ -87,9 +87,9 @@ describe('«إعادة توجيه» (owner 2026-10-25)', () => {
     fireEvent.change(within(dialog).getByRole('searchbox', { name: t.inbox.forward.search }), {
       target: { value: 'خالد' },
     });
-    const search = expect.stringContaining(`search=${encodeURIComponent('خالد')}`);
-    const signal = { signal: expect.any(AbortSignal) };
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledWith(search, signal));
+    const path = expect.stringContaining(`search=${encodeURIComponent('خالد')}`);
+    const read = { method: 'GET', path, signal: expect.any(AbortSignal) };
+    await waitFor(() => expect(mockApi.reads()).toContainEqual(read));
   });
 
   it('sends the POST body in pick order and toasts sent / skipped with the reason', async () => {

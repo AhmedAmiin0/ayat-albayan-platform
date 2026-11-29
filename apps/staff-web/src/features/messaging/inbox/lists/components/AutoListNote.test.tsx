@@ -93,7 +93,6 @@ describe('automatic lists «تُحدَّث تلقائيًا» (docs/22 «الق�
     expect(apiSend).toHaveBeenCalledWith(
       'DELETE',
       expect.stringContaining(SUBSCRIBED.id),
-      undefined,
     );
   });
 
