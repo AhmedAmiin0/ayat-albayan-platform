@@ -54,8 +54,10 @@ export function AgendaLessonRow(props: AgendaLessonRowProps) {
   const tz = useViewerTz();
   const frame = useInset() ? { paddingHorizontal: 16 } : { borderBottomWidth: 1, borderBottomColor: color.rule };
   const subtitle = meta ?? lessonMeta(lesson, cycle, tz);
-  const body = { fontFamily: type.ui[600], fontSize: type.size.body, lineHeight: type.lineHeight(type.size.body), color: color.ink };
-  const small = { fontFamily: type.ui[400], fontSize: type.size.xs, lineHeight: type.lineHeight(type.size.xs) };
+  const body = { fontFamily: type.ui[600], fontSize: type.size.body,
+    lineHeight: type.lineHeight(type.size.body), color: color.ink };
+  const small = { fontFamily: type.ui[400], fontSize: type.size.xs,
+    lineHeight: type.lineHeight(type.size.xs) };
   const who = studentNames(lesson);
   const status = useLessonStatusText();
   const hint = `${lessonClock(lesson.starts_at, tz, cycle)} · ${word ?? status.label(lesson.status)}`;

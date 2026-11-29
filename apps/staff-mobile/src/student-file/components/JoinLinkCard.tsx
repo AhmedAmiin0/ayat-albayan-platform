@@ -10,7 +10,8 @@ import { issueJoinLink } from './join-link-api';
 const J = t.mobileStudentFile.joinLink;
 
 /** Only the hash is stored and the old link is revoked, so the new one stays on screen. */
-export function JoinLinkCard({ studentId, studentName }: { studentId: string; studentName: string }) {
+export function JoinLinkCard({ studentId,
+  studentName }: { studentId: string; studentName: string }) {
   const [asking, setAsking] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [shareFailed, setShareFailed] = useState(false);

@@ -26,7 +26,9 @@ function StartedSwitch({ on, onChange }: { on: boolean; onChange: StartDateField
   const row = { minHeight: 44, alignItems: 'center', justifyContent: 'space-between', gap: 12 } as const;
   return (
     <View style={{ ...row, flexDirection: 'row' }}>
-      <AppText style={{ flexShrink: 1, fontFamily: type.ui[600], fontSize: type.size.sm, color: color.ink }}>
+      <AppText
+        style={{ flexShrink: 1, fontFamily: type.ui[600], fontSize: type.size.sm,
+          color: color.ink }}>
         {m.alreadyStarted}
       </AppText>
       <Switch
@@ -39,7 +41,8 @@ function StartedSwitch({ on, onChange }: { on: boolean; onChange: StartDateField
 }
 
 /** docs/16 row 24: rule 6, never typed; a past start goes back at most a year. */
-export function StartDateField({ canSet, days, academyToday, draft, onChange, error, lessonsTotal }: StartDateFieldProps) {
+export function StartDateField({ canSet, days, academyToday, draft, onChange, error,
+  lessonsTotal }: StartDateFieldProps) {
   const now = useNow();
   const m = t.salesMoney;
   if (!canSet) {
@@ -70,7 +73,8 @@ export function StartDateField({ canSet, days, academyToday, draft, onChange, er
             range={{ min: daysBefore(academyToday, SALES_START_BACK_DAYS), max: academyToday }}
             onChange={(past) => onChange({ past })}
           />
-          <NoCommissionNote startsOn={draft.past} usedBefore={usedBeforeOf(draft, lessonsTotal)} now={now} />
+          <NoCommissionNote startsOn={draft.past} usedBefore={usedBeforeOf(draft, lessonsTotal)}
+            now={now} />
           <UsedBeforeField
             value={usedBeforeOf(draft, lessonsTotal)}
             lessonsTotal={lessonsTotal}

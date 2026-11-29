@@ -27,7 +27,8 @@ export function SalesSubscriptionsScreen() {
   const [kind, setKind] = useState<SalesSubscriptionKind>('pending');
   const list = useSalesSubscriptions(kind);
   const confirmed = kind === 'confirmed';
-  const row = useCallback(({ item }: { item: SalesSubscriptionView }) => <SalesSubscriptionRow sub={item} withHistory={confirmed} />, [confirmed]);
+  const row = useCallback(({ item }: { item: SalesSubscriptionView }) => <SalesSubscriptionRow
+    sub={item} withHistory={confirmed} />, [confirmed]);
   const empty = kind === 'pending' ? t.sales.subscriptions.emptyPending : t.sales.subscriptions.emptyConfirmed;
   return (
     <Screen list>
@@ -38,7 +39,8 @@ export function SalesSubscriptionsScreen() {
         count={list.data?.length}
         leading={<BackButton onPress={() => router.back()} />}
       />
-      <FilterPills items={KINDS()} value={kind} onChange={setKind} accessibilityLabel={t.sales.subscriptions.kinds} />
+      <FilterPills items={KINDS()} value={kind} onChange={setKind}
+        accessibilityLabel={t.sales.subscriptions.kinds} />
       <LazyList
         data={list.data ?? []}
         keyExtractor={(s) => s.id}
@@ -51,7 +53,8 @@ export function SalesSubscriptionsScreen() {
           ) : list.isError ? (
             <ErrorState message={t.sales.loadFailed} onRetry={() => void list.refetch()} />
           ) : (
-            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis} style={{ paddingVertical: 32 }} />
+            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
+              style={{ paddingVertical: 32 }} />
           )
         }
       />

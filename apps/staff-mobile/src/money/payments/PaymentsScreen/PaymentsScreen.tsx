@@ -24,7 +24,9 @@ import { periodTotals } from '@/money/shared/queries';
 
 const keyOf = (p: PaymentView) => p.id;
 // Keyed by payment: receipt viewers hold state (open, loading) a recycled row must not keep.
-const renderPayment = ({ item }: { item: PaymentView }) => <PaymentItem key={item.id} payment={item} />;
+const renderPayment = ({ item }: { item: PaymentView }) => (
+  <PaymentItem key={item.id} payment={item} />
+);
 
 /** Read-only: editing or voiding stays on the web. */
 export function PaymentsScreen() {
@@ -50,7 +52,9 @@ export function PaymentsScreen() {
         ListHeaderComponent={<PaymentTotals totals={totals} />}
         ListFooterComponent={
           list.data ? (
-            <AppText style={{ paddingTop: 12, fontFamily: type.ui[400], fontSize: type.size.xs, color: color.ink3 }}>
+            <AppText
+              style={{ paddingTop: 12, fontFamily: type.ui[400], fontSize: type.size.xs,
+                color: color.ink3 }}>
               {t.mobileMoney.webOnlyEdit}
             </AppText>
           ) : null
@@ -61,7 +65,8 @@ export function PaymentsScreen() {
           ) : list.isError ? (
             <ErrorState onRetry={list.refresh} />
           ) : (
-            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis} style={{ paddingVertical: 32 }} />
+            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
+              style={{ paddingVertical: 32 }} />
           )
         }
       />

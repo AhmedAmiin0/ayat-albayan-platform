@@ -7,7 +7,9 @@ import { TemplateFrame } from '@/inbox/messages/template/TemplateFrame';
 
 const PAD = { x: 12, bottom: 12 };
 
-export function TemplatePreview({ template, params }: { template: TemplateView; params: TemplateParamsInput }) {
+export function TemplatePreview({
+  template, params,
+}: { template: TemplateView; params: TemplateParamsInput }) {
   const { color } = useTheme();
   const text = renderTemplateBody(template.body_ar, params);
   const block = templateBlock(template, params);
@@ -25,13 +27,16 @@ export function TemplatePreview({ template, params }: { template: TemplateView; 
         overflow: 'hidden',
       }}
     >
-      <AppText style={{ fontFamily: type.ui[600], fontSize: type.size.xs, lineHeight: 20, color: color.ink2 }}>
+      <AppText
+        style={{ fontFamily: type.ui[600], fontSize: type.size.xs, lineHeight: 20,
+          color: color.ink2 }}>
         {t.inbox.composer.preview}
       </AppText>
       <TemplateFrame block={block} hasMedia={false}>
         <ContentText
           source={text}
-          style={{ fontFamily: type.ui[400], fontSize: type.size.body, lineHeight: type.lineHeight(type.size.body), color: color.ink }}
+          style={{ fontFamily: type.ui[400], fontSize: type.size.body,
+            lineHeight: type.lineHeight(type.size.body), color: color.ink }}
         >
           {text}
         </ContentText>

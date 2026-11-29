@@ -46,7 +46,9 @@ export function FailedSheet({ phone, message: m, onClose, onError }: FailedSheet
   return (
     <Sheet open={m !== null} label={t.messages.failedMenu} testID="failed-sheet" onClose={onClose}>
       {m && why ? (
-        <AppText style={{ fontFamily: type.ui[400], fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm), color: color.ink2 }}>
+        <AppText
+          style={{ fontFamily: type.ui[400], fontSize: type.size.sm,
+            lineHeight: type.lineHeight(type.size.sm), color: color.ink2 }}>
           {errorLine(m)}
         </AppText>
       ) : null}

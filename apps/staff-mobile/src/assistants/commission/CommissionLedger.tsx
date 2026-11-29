@@ -35,7 +35,8 @@ export function CommissionLedger({ assistants, assistantId = '', canWrite, onNot
       tabBar={false}
       data={rows}
       keyExtractor={(c) => c.id}
-      renderItem={({ item }) => <CommissionItem commission={item} canWrite={canWrite} onNotice={onNotice} />}
+      renderItem={({ item }) => <CommissionItem commission={item} canWrite={canWrite}
+        onNotice={onNotice} />}
       refreshing={list.isRefetching}
       onRefresh={() => void list.refetch()}
       ListHeaderComponent={

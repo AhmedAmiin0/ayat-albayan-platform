@@ -59,7 +59,8 @@ export function FeedbackScreen() {
         }
         ListEmptyComponent={
           list.isPending ? (
-            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis} style={{ paddingVertical: 32 }} />
+            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
+              style={{ paddingVertical: 32 }} />
           ) : list.isError ? (
             <ErrorState onRetry={list.refresh} />
           ) : (

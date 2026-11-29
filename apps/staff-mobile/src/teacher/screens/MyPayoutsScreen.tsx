@@ -24,9 +24,12 @@ function PayoutCard({ payout }: { payout: PayoutView }) {
   const { color } = useTheme();
   const when = payoutWhen(payout);
   return (
-    <View style={{ gap: 6, padding: 12, borderRadius: shape.radius.lg, borderWidth: 1, borderColor: color.rule, backgroundColor: color.raised }}>
+    <View style={{ gap: 6, padding: 12, borderRadius: shape.radius.lg, borderWidth: 1,
+      borderColor: color.rule, backgroundColor: color.raised }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <AppText style={{ fontFamily: type.ui[700], fontSize: type.size.base, color: color.ink }}>{monthLabel(payout.month)}</AppText>
+        <AppText
+          style={{ fontFamily: type.ui[700], fontSize: type.size.base,
+            color: color.ink }}>{monthLabel(payout.month)}</AppText>
         <StatusChip {...payoutStatusStyle[payout.status]} label={t.enums.payoutStatus[payout.status]} size="sm" />
       </View>
       <AppText style={{ fontFamily: type.ui[600], fontSize: type.size.sm, color: color.ink, fontVariant: ['tabular-nums'] }}>

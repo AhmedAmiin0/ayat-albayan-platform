@@ -45,13 +45,16 @@ const ALL: TeacherFilter = { program: 'all', gender: 'all' };
 const keyboardScroll = (scroll: ScrollViewProps) => <KeyboardScroll {...scroll} />;
 
 /** R-SCH-01, R-TCH-02: every teacher even with nothing booked; fetched once per week. */
-export function DayScheduleScreen({ back = false, initialDate }: { back?: boolean; initialDate?: string }) {
+export function DayScheduleScreen({
+  back = false, initialDate,
+}: { back?: boolean; initialDate?: string }) {
   const cycle = useClockCycle();
   const now = useNow();
   const tz = useViewerTz();
   // The viewer's days (docs/34): the overview window, day buckets and clock are one zone.
   const today = viewerToday(now, tz);
-  const [date, setDate] = useFollowingDay(today, initialDate && DATE.test(initialDate) ? initialDate : undefined);
+  const [date, setDate] = useFollowingDay(today,
+    initialDate && DATE.test(initialDate) ? initialDate : undefined);
   const [view, setView] = useState<ScheduleView>('day');
   const [filter, setFilter] = useState<TeacherFilter>(ALL);
   const [moving, setMoving] = useState<LessonView | null>(null);
@@ -66,10 +69,12 @@ export function DayScheduleScreen({ back = false, initialDate }: { back?: boolea
   const agendas = data ? teacherAgendas(data, { start: day ? date : start, tz, view, filter, now }) : [];
   const subtitle = headerLine([zoneNote(tz)], overview, { cycle, tz });
   const actionsOf = (lesson: LessonView, onLeave?: () => void) => (
-    <LessonRowActions lesson={lesson} action={action} onReschedule={setMoving} onEditTime={setEditing} onLeave={onLeave} />
+    <LessonRowActions lesson={lesson} action={action} onReschedule={setMoving}
+      onEditTime={setEditing} onLeave={onLeave} />
   );
   const lessonRow = (lesson: LessonView) => (
-    <AgendaLessonRow key={lesson.id} lesson={lesson} onReschedule={setMoving} actions={actionsOf(lesson)} onOpen={details.open} />
+    <AgendaLessonRow key={lesson.id} lesson={lesson} onReschedule={setMoving}
+      actions={actionsOf(lesson)} onOpen={details.open} />
   );
 
   return (

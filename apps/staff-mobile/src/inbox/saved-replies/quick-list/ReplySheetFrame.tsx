@@ -45,7 +45,8 @@ export function ReplySheetFrame(props: { onClose: () => void; children: ReactNod
           }}
         >
           <View {...pan.panHandlers} style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 14 }}>
-            <View style={{ width: 36, height: 5, borderRadius: shape.radius.pill, backgroundColor: color.ruleInput }} />
+            <View style={{ width: 36, height: 5, borderRadius: shape.radius.pill,
+              backgroundColor: color.ruleInput }} />
           </View>
           {children}
         </Animated.View>

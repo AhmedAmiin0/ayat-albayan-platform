@@ -15,7 +15,8 @@ type TrialStudent = Pick<SalesStudentDetails['student'], 'id' | 'name' | 'status
 const CHANGES: Partial<Record<TrialOutcome, true>> = { upcoming: true };
 
 /** Trial edit only for her student without a running subscription; null means no action. */
-export function TrialSection({ trial, student }: { trial: readonly SalesTrialLesson[] | undefined; student: TrialStudent | null }) {
+export function TrialSection({ trial,
+  student }: { trial: readonly SalesTrialLesson[] | undefined; student: TrialStudent | null }) {
   const { color } = useTheme();
   const cycle = useClockCycle();
   const tz = useViewerTz();
@@ -28,7 +29,8 @@ export function TrialSection({ trial, student }: { trial: readonly SalesTrialLes
   const words = changes
     ? { label: t.trialDate.editAction, a11y: s.edit }
     : { label: t.trialDate.action, a11y: s.again };
-  const text = { fontFamily: type.ui[500], fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm), color: color.ink };
+  const text = { fontFamily: type.ui[500], fontSize: type.size.sm,
+    lineHeight: type.lineHeight(type.size.sm), color: color.ink };
   return (
     <View style={{ gap: 8 }}>
       <SmallHeading header>{s.title}</SmallHeading>
@@ -47,7 +49,9 @@ export function TrialSection({ trial, student }: { trial: readonly SalesTrialLes
           variant="secondary"
           label={words.label}
           accessibilityLabel={fill(words.a11y, { name: student.name })}
-          onPress={() => router.push(inTree(base, chatTrialHref({ studentId: student.id, name: student.name, program: student.program })))}
+          onPress={() => router.push(inTree(base,
+            chatTrialHref({ studentId: student.id, name: student.name,
+              program: student.program })))}
         />
       ) : null}
     </View>

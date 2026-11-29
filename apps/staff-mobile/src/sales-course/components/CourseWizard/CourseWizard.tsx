@@ -88,11 +88,13 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
   const content = () => {
     if (book.isSuccess && body) {
       if (book.data === null) return <CourseHeld onDone={onLeave} />;
-      return <CourseDone result={book.data} body={body} view={view} onDone={onLeave} transfer={transfer} />;
+      return <CourseDone result={book.data} body={body} view={view} onDone={onLeave}
+        transfer={transfer} />;
     }
     if (step === 'continue' || step === 'teacher') {
       const handlers = { onSame: continueSame, onOther: other, onPick: pickTeacher };
-      return <CourseOpening view={view} step={step} opensOn={opensOn} known={known} change={change} {...handlers} transfer={transfer} />;
+      return <CourseOpening view={view} step={step} opensOn={opensOn} known={known} change={change}
+        {...handlers} transfer={transfer} />;
     }
     if (step === 'slot') {
       return (

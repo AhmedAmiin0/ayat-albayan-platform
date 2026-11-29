@@ -27,9 +27,11 @@ export interface EditTimeFieldsProps {
  * teacher at 15-minute steps, this lesson not counted against itself; a correction: same-day times
  * ending by now) and the reason (optional for a move, required for a correction).
  */
-export function EditTimeFields({ lesson, mode, state, tz, now, onPick, onDuration, onReason }: EditTimeFieldsProps) {
+export function EditTimeFields({ lesson, mode, state, tz, now, onPick, onDuration,
+  onReason }: EditTimeFieldsProps) {
   const { color } = useTheme();
-  const note = { fontFamily: type.ui[500], fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm), color: color.ink2 };
+  const note = { fontFamily: type.ui[500], fontSize: type.size.sm,
+    lineHeight: type.lineHeight(type.size.sm), color: color.ink2 };
   return (
     <View style={{ gap: 16 }}>
       <View style={{ gap: 6 }}>
@@ -43,7 +45,8 @@ export function EditTimeFields({ lesson, mode, state, tz, now, onPick, onDuratio
         />
       </View>
       {mode === 'correct' ? (
-        <CorrectTimes lesson={lesson} durationMin={state.durationMin} tz={tz} now={now} value={state.picked} onPick={onPick} />
+        <CorrectTimes lesson={lesson} durationMin={state.durationMin} tz={tz} now={now}
+          value={state.picked} onPick={onPick} />
       ) : !isBookable(state.durationMin) ? (
         // An odd recorded length has no slot grid (API takes 30/45/60/90): pick a length first.
         <AppText style={note}>{t.editTime.pickLength}</AppText>

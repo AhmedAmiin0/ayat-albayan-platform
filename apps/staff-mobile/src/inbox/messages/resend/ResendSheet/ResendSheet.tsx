@@ -11,7 +11,9 @@ import { chatSendError } from '@/inbox/thread/send/send-error';
 const RESEND_TEXT = ar.inbox.resend.text;
 
 /** One clientRequestId per bubble, so double taps and retries send once. */
-export function ResendSheet({ phone, id, onClose }: { phone: string; id: string; onClose: () => void }) {
+export function ResendSheet({
+  phone, id, onClose,
+}: { phone: string; id: string; onClose: () => void }) {
   const { color } = useTheme();
   const { say } = useChatActions();
   const send = useSendMessage(phone);
@@ -29,7 +31,8 @@ export function ResendSheet({ phone, id, onClose }: { phone: string; id: string;
       },
     );
   };
-  const words = { fontFamily: type.ui[400], fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm), color: color.ink2 };
+  const words = { fontFamily: type.ui[400], fontSize: type.size.sm,
+    lineHeight: type.lineHeight(type.size.sm), color: color.ink2 };
   return (
     <Modal visible transparent animationType="fade" onRequestClose={close}>
       <Pressable accessibilityRole="button" accessibilityLabel={t.common.cancel} onPress={close} style={{ flex: 1, backgroundColor: color.scrim }} />

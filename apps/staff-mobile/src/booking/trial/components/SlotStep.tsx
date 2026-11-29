@@ -62,7 +62,8 @@ export function SlotStep(props: SlotStepProps) {
   const viewer = useViewerClock();
   const viewerZone = viewer.tz;
   const [now] = useState(() => new Date());
-  const slots = useSlots({ teacherId, ...slotWindow(windowStart(now, from)), durationMin, ...excludeParams(exclude, excludeLessonId) });
+  const slots = useSlots({ teacherId, ...slotWindow(windowStart(now, from)), durationMin,
+    ...excludeParams(exclude, excludeLessonId) });
   const days = slots.data ? freeSlotDays(slots.data.slots, viewerZone) : [];
   const note = { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 };
   const picks = multi?.picks ?? [];
@@ -121,7 +122,8 @@ export function excludeParams(exclude: SlotStepProps['exclude'], excludeLessonId
 function SlotsStatus({ slots, empty }: { slots: ReturnType<typeof useSlots>; empty: boolean }) {
   const { color } = useTheme();
   const note = { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 };
-  if (slots.isError) return <ErrorState message={t.booking.slotsError} onRetry={() => void slots.refetch()} />;
+  if (slots.isError) return <ErrorState message={t.booking.slotsError}
+    onRetry={() => void slots.refetch()} />;
   if (slots.isPending) return <AppText style={note}>{t.common.loading}</AppText>;
   return empty ? <AppText style={note}>{t.booking.mobile.noSlots}</AppText> : null;
 }

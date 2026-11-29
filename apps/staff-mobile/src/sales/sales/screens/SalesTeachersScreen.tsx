@@ -28,7 +28,8 @@ export function SalesTeachersScreen() {
   const [filter, setFilter] = useState(NO_TEACHER_FILTER);
   const all = list.data ?? [];
   const shown = filterSalesTeachers(all, filter);
-  const row = useCallback(({ item }: { item: SalesTeacherView }) => <SalesTeacherRow teacher={item} />, []);
+  const row = useCallback(({ item }: { item: SalesTeacherView }) => <SalesTeacherRow
+    teacher={item} />, []);
   const empty = all.length === 0 ? <EmptyState title={t.sales.teachers.empty} /> : <EmptyState title={t.sales.teachers.noMatch} />;
   return (
     <Screen list>
@@ -53,7 +54,8 @@ export function SalesTeachersScreen() {
           ) : list.isError ? (
             <ErrorState message={t.sales.loadFailed} onRetry={() => void list.refetch()} />
           ) : (
-            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis} style={{ paddingVertical: 32 }} />
+            <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
+              style={{ paddingVertical: 32 }} />
           )
         }
       />

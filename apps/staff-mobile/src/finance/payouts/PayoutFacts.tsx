@@ -12,9 +12,12 @@ export function PayoutFacts({ payout }: { payout: PayoutView }) {
   const when = payoutWhen(payout);
   const m = t.mobileFinance.payouts;
   return (
-    <View style={{ gap: 8, padding: 12, borderRadius: shape.radius.lg, borderWidth: 1, borderColor: color.rule, backgroundColor: color.raised }}>
+    <View style={{ gap: 8, padding: 12, borderRadius: shape.radius.lg, borderWidth: 1,
+      borderColor: color.rule, backgroundColor: color.raised }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <AppText style={{ flexShrink: 1, fontFamily: type.ui[700], fontSize: type.size.base, color: color.ink }}>
+        <AppText
+          style={{ flexShrink: 1, fontFamily: type.ui[700], fontSize: type.size.base,
+            color: color.ink }}>
           {`${payout.teacher.display_name_ar} · ${monthLabel(payout.month)}`}
         </AppText>
         <StatusChip {...payoutStatusStyle[payout.status]} label={t.enums.payoutStatus[payout.status]} size="sm" />

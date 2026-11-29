@@ -33,16 +33,20 @@ export function ReplyEditor({ reply, scope, onDone }: ReplyEditorProps) {
   const [title, setTitle] = useState(reply?.title ?? '');
   const [body, setBody] = useState(reply?.body ?? '');
   const [sel, setSel] = useState({ start: body.length, end: body.length });
-  const [file, setFile] = useState<EditorFile>(reply?.attachment ? { name: reply.attachment.name } : null);
+  const [file, setFile] = useState<EditorFile>(
+    reply?.attachment ? { name: reply.attachment.name } : null,
+  );
   const [uploading, setUploading] = useState(false);
   const ready = canSave({ title, body, uploading });
   const submit = () => {
     if (!ready) return;
-    save.mutate(saveInput({ reply, scope, title: title.trim(), body: body.trim(), file }), { onSuccess: onDone });
+    save.mutate(saveInput({ reply, scope, title: title.trim(), body: body.trim(), file }),
+      { onSuccess: onDone });
   };
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingBottom: 32 }}>
-      <Field label={t.savedReplies.fieldTitle} value={title} onChangeText={setTitle} maxLength={SAVED_REPLY_TITLE_MAX} required />
+      <Field label={t.savedReplies.fieldTitle} value={title} onChangeText={setTitle}
+        maxLength={SAVED_REPLY_TITLE_MAX} required />
       <Field
         label={t.savedReplies.fieldBody}
         value={body}

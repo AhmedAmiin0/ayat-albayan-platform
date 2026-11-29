@@ -49,12 +49,14 @@ interface AttendanceLogRowProps {
   reportLabel?: string | null;
 }
 
-export const AttendanceLogRow = memo(function AttendanceLogRow({ row, striped, cycle, onOpen, tz: zone, reportLabel }: AttendanceLogRowProps) {
+export const AttendanceLogRow = memo(function AttendanceLogRow({ row, striped, cycle, onOpen,
+  tz: zone, reportLabel }: AttendanceLogRowProps) {
   const { color } = useTheme();
   const tz = useLogTz(zone);
   const status = useLessonStatusText();
   const w = t.sales.student.log;
-  const cell = { fontFamily: type.ui[500], fontSize: type.size.xs, lineHeight: type.lineHeight(type.size.xs), color: color.ink };
+  const cell = { fontFamily: type.ui[500], fontSize: type.size.xs,
+    lineHeight: type.lineHeight(type.size.xs), color: color.ink };
   const note = { ...cell, fontFamily: type.ui[400], color: color.ink3 };
   const tags = rowTags(row);
   const reason = cancelLine(row);
@@ -70,7 +72,9 @@ export const AttendanceLogRow = memo(function AttendanceLogRow({ row, striped, c
         <View style={COLUMNS.status}>
           <StatusChip {...rowChip(row, status)} size="sm" />
         </View>
-        <AppText style={[cell, reportColumn(reportLabel !== undefined), { color: report.active ? color.lapis : color.ink3 }]}>{report.text}</AppText>
+        <AppText
+          style={[cell, reportColumn(reportLabel !== undefined),
+            { color: report.active ? color.lapis : color.ink3 }]}>{report.text}</AppText>
       </View>
       {tags.length > 0 ? <AppText style={note}>{tags.join(' · ')}</AppText> : null}
       {reason ? <AppText style={note}>{reason}</AppText> : null}
@@ -79,7 +83,8 @@ export const AttendanceLogRow = memo(function AttendanceLogRow({ row, striped, c
       ))}
     </>
   );
-  const style = { paddingHorizontal: 16, paddingVertical: 8, gap: 2, minHeight: 44, backgroundColor: striped ? color.sunk : color.page };
+  const style = { paddingHorizontal: 16, paddingVertical: 8, gap: 2, minHeight: 44,
+    backgroundColor: striped ? color.sunk : color.page };
   return onOpen ? (
     <Pressable
       accessibilityRole="button"

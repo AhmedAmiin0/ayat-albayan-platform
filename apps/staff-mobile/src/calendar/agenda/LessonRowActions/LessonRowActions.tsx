@@ -47,7 +47,8 @@ interface LessonRowActionsProps {
 }
 
 /** docs/07 §6: each action shows only when the API offered it and the state machine allows it. */
-export function LessonRowActions({ lesson, action, onReschedule, onEditTime, onLeave }: LessonRowActionsProps) {
+export function LessonRowActions({ lesson, action, onReschedule, onEditTime,
+  onLeave }: LessonRowActionsProps) {
   const [cancelling, setCancelling] = useState(false);
   const can = (e: LessonEvent) =>
     lesson.allowed_events.includes(e) && applyLessonEvent(lesson.status, e) !== null;

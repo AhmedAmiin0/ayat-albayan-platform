@@ -16,11 +16,13 @@ export interface EditTimeConfirmProps {
 }
 
 /** A correction leaves attendance and status alone; guardian toggle only for a later start. */
-export function EditTimeConfirm({ lesson, mode, state, now, payoutLocked, onNotify }: EditTimeConfirmProps) {
+export function EditTimeConfirm({ lesson, mode, state, now, payoutLocked,
+  onNotify }: EditTimeConfirmProps) {
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const { color } = useTheme();
-  const text = { fontFamily: type.ui[500], fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm), color: color.ink2 };
+  const text = { fontFamily: type.ui[500], fontSize: type.size.sm,
+    lineHeight: type.lineHeight(type.size.sm), color: color.ink2 };
   if (!isBookable(state.durationMin)) return null;
   if (!isChanged(lesson, state)) return <AppText style={text}>{t.editTime.unchanged}</AppText>;
   const correct = mode === 'correct';
@@ -30,7 +32,8 @@ export function EditTimeConfirm({ lesson, mode, state, now, payoutLocked, onNoti
         {changeLine(lesson, state, { tz, cycle })}
       </AppText>
       <AppText style={text}>{zoneNote(tz)}</AppText>
-      <AppText style={text}>{teacherLine(lesson, chosenStart(lesson, state.picked), cycle)}</AppText>
+      <AppText
+        style={text}>{teacherLine(lesson, chosenStart(lesson, state.picked), cycle)}</AppText>
       {willNotify(lesson, state, now) ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: shape.control.touch }}>
           <Switch

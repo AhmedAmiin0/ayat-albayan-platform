@@ -62,7 +62,8 @@ test('foreground pushes show as a banner, in the list, with sound', async () => 
   await mount();
   const handler = jest.mocked(Notifications.setNotificationHandler).mock.calls[0]?.[0];
   await expect(handler?.handleNotification(notification({}) as never)).resolves.toEqual(FOREGROUND);
-  expect(FOREGROUND).toMatchObject({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true });
+  expect(FOREGROUND).toMatchObject({ shouldShowBanner: true, shouldShowList: true,
+    shouldPlaySound: true });
 });
 
 test('a tap while the app runs opens the thread of that number', async () => {

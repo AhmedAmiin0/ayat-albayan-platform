@@ -35,7 +35,8 @@ import { useSalesStudent } from '@/sales/sales/student/student-api';
 function headLines({ code, guardian_phone: phone, program, teacher_name: teacher }: SalesStudentDetails['student']) {
   return {
     subtitle: [code, ...(phone ? [formatPhone(phone)] : [])].map(ltr).join(' · '),
-    about: [t.enums.program[program], ...(teacher ? [fill(t.sales.student.teacher, { name: teacher })] : [])],
+    about: [t.enums.program[program],
+      ...(teacher ? [fill(t.sales.student.teacher, { name: teacher })] : [])],
   };
 }
 
@@ -46,7 +47,8 @@ export function SalesStudentScreen() {
   // sales.renew_any: the money action of ANY student, not only hers.
   const renewsAny = useHolds('sales.renew_any');
   const data = student.data;
-  if (!data) return <SalesLoadScreen title={t.sales.student.title} query={student} notFound={t.sales.student.notFound} />;
+  if (!data) return <SalesLoadScreen title={t.sales.student.title} query={student}
+    notFound={t.sales.student.notFound} />;
   const mine = data.mine !== false;
   // Money and the course's teacher / times: her student (`mine` follows the
   // ownership rule), ANY with sales.renew_any, as the API's own check.

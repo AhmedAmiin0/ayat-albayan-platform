@@ -34,7 +34,8 @@ export function CourseChangeReview(props: CourseChangeReviewProps) {
   const need = course.perWeek ?? course.days.length;
   const override = useOverride({ target, check });
   const ready = body !== null && picks.length === need && !override.blocked;
-  const line = { fontFamily: type.ui[500], fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm), color: color.ink };
+  const line = { fontFamily: type.ui[500], fontSize: type.size.sm,
+    lineHeight: type.lineHeight(type.size.sm), color: color.ink };
   const texts = t.booking.courseChange;
   return (
     <View style={{ gap: 14 }}>
@@ -71,7 +72,9 @@ export function CourseChangeReview(props: CourseChangeReviewProps) {
   );
 }
 
-function SaveError({ failure, onChangeSlot }: { failure: BookFailure | null; onChangeSlot: () => void }) {
+function SaveError({
+  failure, onChangeSlot,
+}: { failure: BookFailure | null; onChangeSlot: () => void }) {
   if (!failure) return null;
   if (failure.kind === 'conflict') return <ConflictNotice lines={failure.lines} onChangeSlot={onChangeSlot} />;
   return <ErrorLine message={failure.kind === 'duplicate' ? t.common.error : failure.text} />;

@@ -17,13 +17,15 @@ export interface CreateUserFieldsProps {
 }
 
 /** The web's CreateUserFields: identity, role, the linked record, how the password is issued. */
-export function CreateUserFields({ form, onChange, errors, options, lockedLink }: CreateUserFieldsProps) {
+export function CreateUserFields({ form, onChange, errors, options,
+  lockedLink }: CreateUserFieldsProps) {
   const F = t.users.form;
   const set = (patch: Partial<CreateForm>) => onChange({ ...form, ...patch });
   const linkRole = isLinkedRole(form.role) ? form.role : null;
   return (
     <>
-      <TextField label={F.fullName} required error={errors.full_name} value={form.full_name} onChangeText={(full_name) => set({ full_name })} />
+      <TextField label={F.fullName} required error={errors.full_name} value={form.full_name}
+        onChangeText={(full_name) => set({ full_name })} />
       <TextField
         label={F.email}
         required
@@ -41,7 +43,8 @@ export function CreateUserFields({ form, onChange, errors, options, lockedLink }
         roleId={form.role_id}
         options={options}
         disabled={lockedLink}
-        onChange={(next) => set({ role: next.role, role_id: next.roleId, linked: form.linked?.kind === next.role ? form.linked : null })}
+        onChange={(next) => set({ role: next.role, role_id: next.roleId,
+          linked: form.linked?.kind === next.role ? form.linked : null })}
       />
       {linkRole ? <RecordFields kind={linkRole} value={form} locked={lockedLink} errors={errors} onChange={set} /> : null}
       <CredentialPicker

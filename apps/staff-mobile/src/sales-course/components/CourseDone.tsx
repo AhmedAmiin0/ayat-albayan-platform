@@ -25,14 +25,16 @@ export function CourseDone({ result, body, view, onDone, transfer }: CourseDoneP
   const [first] = result.lessons.map((l) => l.starts_at).sort();
   const total = view.subscription ? courseLessonCount(view.subscription) : 0;
   const ends = courseEnd(body, total);
-  const line = { fontFamily: type.ui[500], fontSize: type.size.body, lineHeight: type.lineHeight(type.size.body), color: color.ink };
+  const line = { fontFamily: type.ui[500], fontSize: type.size.body,
+    lineHeight: type.lineHeight(type.size.body), color: color.ink };
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <NuqtaGlyph shape="fill" color={color.ok} size={14} />
         <AppText
           accessibilityRole="alert"
-          style={{ fontFamily: type.display, fontSize: type.size.h2, lineHeight: type.lineHeight(type.size.h2, true), color: color.ink }}
+          style={{ fontFamily: type.display, fontSize: type.size.h2,
+            lineHeight: type.lineHeight(type.size.h2, true), color: color.ink }}
         >
           {t.booking.booked}
         </AppText>

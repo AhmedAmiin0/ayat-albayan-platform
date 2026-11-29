@@ -19,10 +19,12 @@ interface AgendaDayViewProps {
 }
 
 /** A day without lessons stays, light, so the week reads whole. */
-export function AgendaDayView({ day, today, available, onReschedule, onEditTime, onOpen }: AgendaDayViewProps) {
+export function AgendaDayView({ day, today, available, onReschedule, onEditTime,
+  onOpen }: AgendaDayViewProps) {
   const { color } = useTheme();
   const empty = day.lessons.length === 0;
-  const faint = { fontFamily: type.ui[400], fontSize: type.size.xs, lineHeight: type.lineHeight(type.size.xs), color: color.ink3 };
+  const faint = { fontFamily: type.ui[400], fontSize: type.size.xs,
+    lineHeight: type.lineHeight(type.size.xs), color: color.ink3 };
   return (
     <View
       style={{
@@ -56,7 +58,8 @@ export function AgendaDayView({ day, today, available, onReschedule, onEditTime,
       {empty ? <AppText style={faint}>{t.schedule.noLessons}</AppText> : null}
       <InsetGroup>
         {day.lessons.map((lesson) => (
-          <AgendaLessonRow key={lesson.id} lesson={lesson} onReschedule={onReschedule} onEditTime={onEditTime} onOpen={onOpen} />
+          <AgendaLessonRow key={lesson.id} lesson={lesson} onReschedule={onReschedule}
+            onEditTime={onEditTime} onOpen={onOpen} />
         ))}
       </InsetGroup>
     </View>

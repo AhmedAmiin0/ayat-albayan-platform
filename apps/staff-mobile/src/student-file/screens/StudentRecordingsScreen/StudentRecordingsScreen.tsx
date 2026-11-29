@@ -67,7 +67,8 @@ export function StudentRecordingsScreen({ admin = true }: { admin?: boolean }) {
               ) : list.isError ? (
                 <ErrorState onRetry={list.refresh} message={R.error} />
               ) : (
-                <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis} style={{ paddingVertical: 32 }} />
+                <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
+                  style={{ paddingVertical: 32 }} />
               )
             }
           />

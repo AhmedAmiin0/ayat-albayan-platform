@@ -10,12 +10,15 @@ import { SalesAmountEdit } from '@/payments';
 export function MyPaymentItem({ payment }: { payment: MyPaymentRow }) {
   const tz = useViewerTz();
   const { color } = useTheme();
-  const small = { fontFamily: type.ui[400], fontSize: type.size.xs, lineHeight: type.lineHeight(type.size.xs), color: color.ink2 };
+  const small = { fontFamily: type.ui[400], fontSize: type.size.xs,
+    lineHeight: type.lineHeight(type.size.xs), color: color.ink2 };
   const line = [t.enums.paymentKind[payment.kind], t.enums.paymentMethod[payment.method], instantDay(payment.paid_at, tz)].join(' · ');
   return (
     <View style={{ gap: 4, paddingHorizontal: 16, paddingVertical: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <AppText style={{ flexShrink: 1, fontFamily: type.ui[600], fontSize: type.size.body, color: color.ink }}>{payment.student.name}</AppText>
+        <AppText
+          style={{ flexShrink: 1, fontFamily: type.ui[600], fontSize: type.size.body,
+            color: color.ink }}>{payment.student.name}</AppText>
         <AppText style={{ fontFamily: type.ui[700], fontSize: type.size.body, color: color.ink, fontVariant: ['tabular-nums'] }}>
           {money(payment.amount, payment.currency)}
         </AppText>

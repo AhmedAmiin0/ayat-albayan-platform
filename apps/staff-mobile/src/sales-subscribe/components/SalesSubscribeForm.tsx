@@ -39,7 +39,8 @@ interface SalesSubscribeFormProps {
 const pl = t.paymentLinks;
 
 /** The start date needs subscriptions.set_start_date; online payment is a Stripe build only. */
-export function SalesSubscribeForm({ phone, students, studentId, onPick, renew = false, onDone }: SalesSubscribeFormProps) {
+export function SalesSubscribeForm({ phone, students, studentId, onPick, renew = false,
+  onDone }: SalesSubscribeFormProps) {
   const child = students.find((s) => s.id === studentId);
   // Only the one due child starts from its last package.
   const seedOf = (id: string) => {
@@ -56,7 +57,9 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
   // A subscription starts on an academy (Riyadh) day, whatever the family's zone (docs/34 b).
   const academyToday = localDate(now, RIYADH_TZ);
   const canSet = useHolds('subscriptions.set_start_date');
-  const [start, setStart] = useState<StartDraft>({ day: academyToday, alreadyStarted: false, past: academyToday, usedBefore: 0 });
+  const [start, setStart] = useState<StartDraft>({
+    day: academyToday, alreadyStarted: false, past: academyToday, usedBefore: 0,
+  });
   const [tried, setTried] = useState(false);
   const base = useTreeBase();
   const pricing = pricingOf(form);

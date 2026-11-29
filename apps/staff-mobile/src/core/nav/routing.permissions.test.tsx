@@ -80,7 +80,8 @@ test('D6: once /auth/me answers the tabs render once, complete (never a partial 
   expect(screen.queryByRole('button', { name: t.mobile.more })).toBeNull();
   await act(async () => answer({ role: 'admin', permissions: ['lessons.read', 'inbox.read', 'students.read'] }));
   await waitFor(() => expect(screen.getByText('today')).toBeTruthy());
-  expect(labels()).toEqual([t.mobile.today, t.schedule.nav, t.nav.conversations, t.nav.students, t.mobile.more]);
+  expect(labels()).toEqual([t.mobile.today, t.schedule.nav, t.nav.conversations, t.nav.students,
+    t.mobile.more]);
 });
 
 test('an accountant (payments only) keeps «المزيد» and loses the four admin tabs', async () => {
@@ -104,13 +105,15 @@ test('a role with leads.read only keeps the Inbox tab (it hosts the leads list)'
 test('a role with inbox.read and students.read keeps those tabs only (plus «المزيد»)', async () => {
   mockMe.answer = { role: 'admin', permissions: ['inbox.read', 'students.read'] };
   await renderRouter(app, { initialUrl: '/more' });
-  await waitFor(() => expect(labels()).toEqual([t.nav.conversations, t.nav.students, t.mobile.more]));
+  await waitFor(() => expect(labels()).toEqual([t.nav.conversations, t.nav.students,
+    t.mobile.more]));
 });
 
 test('the system admin (every permission) sees all five', async () => {
   mockMe.answer = { role: 'admin', permissions: ['lessons.read', 'inbox.read', 'students.read'] };
   await renderRouter(app, { initialUrl: '/' });
-  await waitFor(() => expect(labels()).toEqual([t.mobile.today, t.schedule.nav, t.nav.conversations, t.nav.students, t.mobile.more]));
+  await waitFor(() => expect(labels()).toEqual([t.mobile.today, t.schedule.nav, t.nav.conversations,
+    t.nav.students, t.mobile.more]));
 });
 
 test('a teacher without inbox.read loses «المحادثات»; with it she keeps all five', async () => {
@@ -118,7 +121,8 @@ test('a teacher without inbox.read loses «المحادثات»; with it she kee
   mockMe.answer = { role: 'teacher', permissions: ['reports.read'] };
   await renderRouter(app, { initialUrl: '/teacher' });
   await waitFor(() =>
-    expect(labels()).toEqual([t.teacherNav.today, t.teacherNav.calendar, t.teacherNav.reports, t.mobile.more]),
+    expect(labels()).toEqual([t.teacherNav.today, t.teacherNav.calendar, t.teacherNav.reports,
+      t.mobile.more]),
   );
 });
 
@@ -127,6 +131,7 @@ test('a teacher holding inbox.read keeps «المحادثات»', async () => {
   mockMe.answer = { role: 'teacher', permissions: ['inbox.read'] };
   await renderRouter(app, { initialUrl: '/teacher' });
   await waitFor(() =>
-    expect(labels()).toEqual([t.teacherNav.today, t.teacherNav.calendar, t.nav.conversations, t.teacherNav.reports, t.mobile.more]),
+    expect(labels()).toEqual([t.teacherNav.today, t.teacherNav.calendar, t.nav.conversations,
+      t.teacherNav.reports, t.mobile.more]),
   );
 });

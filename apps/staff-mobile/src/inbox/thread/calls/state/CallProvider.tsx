@@ -19,7 +19,8 @@ import { startRingtone } from '@/inbox/thread/calls/rtc/ringtone';
 const callsOn = (config: CallsUi['config'] | undefined): boolean => config?.enabled === true && config.canCall;
 
 /** An inbound call rings here unless the user silenced it (back on the incoming screen). */
-const ringsHere = (id: string | undefined, silenced: string | null): boolean => id !== undefined && id !== silenced;
+const ringsHere = (id: string | undefined, silenced: string | null): boolean =>
+  id !== undefined && id !== silenced;
 
 /** The session's notice, if any (CallOverlay places it inside its Modal while that is up). */
 function SessionNotice({ s }: { s: CallSessionApi }) {
@@ -41,7 +42,8 @@ interface CallProviderProps {
  * the one call of this device, the incoming ring on any screen (foreground only, no push), the
  * full-screen call and its minimised bar. Dormant (no poll, no subscription) while calls are off.
  */
-export function CallProvider({ children, enabled = true, showsPhone = true, rtc }: CallProviderProps) {
+export function CallProvider({ children, enabled = true, showsPhone = true,
+  rtc }: CallProviderProps) {
   const client = useQueryClient();
   const config = useQuery({ ...callConfigQuery, enabled }).data;
   const live = enabled ? config : undefined;

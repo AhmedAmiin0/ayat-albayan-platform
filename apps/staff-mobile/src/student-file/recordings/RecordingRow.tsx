@@ -50,7 +50,9 @@ const RecordingRow = memo(function RecordingRow(props: RecordingRowProps) {
   return (
     <View style={{ gap: 8, paddingHorizontal: 16, paddingVertical: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <AppText style={{ flexShrink: 1, fontFamily: type.ui[600], fontSize: type.size.body, color: color.ink }}>
+        <AppText
+          style={{ flexShrink: 1, fontFamily: type.ui[600], fontSize: type.size.body,
+            color: color.ink }}>
           {R.lessonAt.replace('{when}', when)}
         </AppText>
         <StatusChip {...CHIP[rec.status]} label={R.status[rec.status]} size="sm" />
@@ -60,7 +62,8 @@ const RecordingRow = memo(function RecordingRow(props: RecordingRowProps) {
       {fact(R.size, sizeText(rec.size_bytes))}
       {rec.status === 'done' ? <RecordingPlay when={when} getUrl={url} /> : null}
       {rec.status !== 'deleted' ? (
-        <RecordingVisibility rec={rec} studentId={studentId} editable={canManage && rec.can_manage} />
+        <RecordingVisibility rec={rec} studentId={studentId}
+          editable={canManage && rec.can_manage} />
       ) : null}
       <LessonFilesLink lessonId={rec.lesson_id} admin={admin} />
       {canDelete && rec.can_manage && rec.status !== 'deleted' && rec.status !== 'recording' ? (

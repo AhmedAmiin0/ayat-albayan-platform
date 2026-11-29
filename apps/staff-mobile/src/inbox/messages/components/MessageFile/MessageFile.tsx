@@ -20,7 +20,9 @@ type State = { step: 'idle' | 'loading' } | { step: 'problem'; problem: MediaPro
  * Asked only on the tap (W6): the file opens in the phone's viewer. HEIC, and a PDF the preview
  * cannot show (PdfPreview's fallback on a 4xx: no preview, a bad request).
  */
-function FileOpener({ message: m, phone, kind }: { message: MessageView; phone: string; kind: string }) {
+function FileOpener({
+  message: m, phone, kind,
+}: { message: MessageView; phone: string; kind: string }) {
   const { color } = useTheme();
   const small = useSmallText();
   const fetchFile = useThreadFile(phone, m.id);
@@ -83,14 +85,17 @@ export function MessageFile({ message: m, phone, onLongPress }: MessageFileProps
   const kind = t.inbox.media[mediaKind(m.media_mime)];
   if (teacher) return <MediaNote text={`${kind} · ${t.inbox.mediaNotAllowed}`} />;
   const box = photoBox(m.media_mime);
-  if (box) return <PhotoPreview message={m} phone={phone} box={box} kind={kind} onLongPress={onLongPress} />;
+  if (box) return <PhotoPreview message={m} phone={phone} box={box} kind={kind}
+    onLongPress={onLongPress} />;
   // A GIF plays inline, muted and looping, before any other video.
   const gif = isGifMessage(m) ? t.inbox.media.gif : null;
   if (gif) return <GifBubble message={m} phone={phone} kind={gif} onLongPress={onLongPress} />;
   const playable = isPlayableMime(m.media_mime);
   if (playable && baseMime(m.media_mime).startsWith('audio/')) return <VoiceNote message={m} phone={phone} kind={kind} onLongPress={onLongPress} />;
-  if (playable) return <VideoTile message={m} phone={phone} kind={kind} onLongPress={onLongPress} />;
+  if (playable) return <VideoTile message={m} phone={phone} kind={kind}
+    onLongPress={onLongPress} />;
   const opener = <FileOpener message={m} phone={phone} kind={kind} />;
-  if (isPdfMime(m.media_mime)) return <PdfPreview message={m} phone={phone} kind={kind} onLongPress={onLongPress} fallback={opener} />;
+  if (isPdfMime(m.media_mime)) return <PdfPreview message={m} phone={phone} kind={kind}
+    onLongPress={onLongPress} fallback={opener} />;
   return opener;
 }

@@ -23,11 +23,14 @@ export const PaymentItem = memo(function PaymentItem({ payment }: { payment: Pay
   ]
     .filter(Boolean)
     .join(' · ');
-  const small = { fontFamily: type.ui[400], fontSize: type.size.xs, lineHeight: type.lineHeight(type.size.xs), color: color.ink2 };
+  const small = { fontFamily: type.ui[400], fontSize: type.size.xs,
+    lineHeight: type.lineHeight(type.size.xs), color: color.ink2 };
   return (
     <View style={{ gap: 4, paddingHorizontal: 16, paddingVertical: 12 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <AppText style={{ flexShrink: 1, fontFamily: type.ui[600], fontSize: type.size.body, color: color.ink }}>
+        <AppText
+          style={{ flexShrink: 1, fontFamily: type.ui[600], fontSize: type.size.body,
+            color: color.ink }}>
           {payment.student.name}
         </AppText>
         <AppText style={{ fontFamily: type.ui[700], fontSize: type.size.body, color: color.ink, fontVariant: ['tabular-nums'] }}>

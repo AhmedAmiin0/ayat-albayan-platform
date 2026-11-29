@@ -41,7 +41,8 @@ export function LeadsList({ switcher }: { switcher: ReactNode }) {
   // The row clock moves on every fetch but never before the list opened; read once to stay pure.
   const [opened] = useState(() => Date.now());
   const now = Math.max(opened, list.dataUpdatedAt);
-  const renderRow = useCallback(({ item }: { item: LeadView }) => <LeadRow lead={item} now={now} />, [now]);
+  const renderRow = useCallback(({ item }: { item: LeadView }) => <LeadRow lead={item} now={now} />,
+    [now]);
   const filtersOn = q !== '' || status !== 'all' || activeFilterCount(filters) > 0;
   const loaded = list.data !== undefined;
   const pills = filterPills().map((p) => (loaded && p.value === status ? { ...p, count: list.total } : p));
@@ -55,9 +56,11 @@ export function LeadsList({ switcher }: { switcher: ReactNode }) {
       {switcher}
       <SearchField compact onSearch={setQ} label={t.leads.searchPlaceholder} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <LeadsFilterBar filters={filters} onChange={setFilters} total={loaded ? list.total : undefined} />
+        <LeadsFilterBar filters={filters} onChange={setFilters}
+          total={loaded ? list.total : undefined} />
         <View style={{ flex: 1 }}>
-          <FilterPills items={pills} value={status} onChange={setStatus} accessibilityLabel={t.leads.status} />
+          <FilterPills items={pills} value={status} onChange={setStatus}
+            accessibilityLabel={t.leads.status} />
         </View>
       </View>
       <LazyList

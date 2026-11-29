@@ -14,8 +14,10 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   apiFetch: (mockPath: string) => mockApiFetch(mockPath),
 }));
 jest.mock('expo-audio', () => {
-  const player = { play: jest.fn(), pause: jest.fn(), seekTo: jest.fn(), setPlaybackRate: jest.fn() };
-  const status = { playing: false, currentTime: 0, duration: 12, didJustFinish: false, isLoaded: true, isBuffering: false };
+  const player = { play: jest.fn(), pause: jest.fn(), seekTo: jest.fn(),
+    setPlaybackRate: jest.fn() };
+  const status = { playing: false, currentTime: 0, duration: 12, didJustFinish: false,
+    isLoaded: true, isBuffering: false };
   return {
     useAudioPlayer: jest.fn(() => player),
     useAudioPlayerStatus: jest.fn(() => status),
