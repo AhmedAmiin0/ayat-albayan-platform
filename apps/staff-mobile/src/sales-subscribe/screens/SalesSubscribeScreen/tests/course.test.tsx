@@ -8,7 +8,7 @@ import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeSc
 import { mockCall } from '@ab/testing/mock-call';
 
 // Lesson days for the resolved child while GET /sales/booking/course allows booking its package.
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 mockApi.onWrite(() =>
   Promise.resolve(jest.requireActual('@/sales-subscribe/testing/fixtures').salesQuote),
 );

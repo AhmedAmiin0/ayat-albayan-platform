@@ -9,7 +9,7 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),

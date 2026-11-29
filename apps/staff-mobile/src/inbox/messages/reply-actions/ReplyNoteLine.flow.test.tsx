@@ -11,7 +11,7 @@ import { answered } from '@/today/testing/answered';
 import { ReplyActionsProvider, ReplyNoteLine } from './index';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),

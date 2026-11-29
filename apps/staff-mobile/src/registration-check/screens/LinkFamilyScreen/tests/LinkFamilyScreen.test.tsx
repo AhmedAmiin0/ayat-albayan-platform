@@ -9,7 +9,7 @@ import { mockCall } from '@ab/testing/mock-call';
 const aRead = (path: string) => expect.objectContaining({ method: 'GET', path });
 
 // Linking to an existing student: search by name or code, pick, confirm, POST { code }.
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),

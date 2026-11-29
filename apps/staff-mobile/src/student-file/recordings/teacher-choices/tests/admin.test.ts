@@ -7,7 +7,7 @@ import type { TeacherChoice } from '@/student-file/recordings/RecordingFiltersBa
 import { useTeacherChoices } from '@/student-file/recordings/teacher-choices/teacher-choices';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),

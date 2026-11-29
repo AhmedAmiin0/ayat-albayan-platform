@@ -11,7 +11,7 @@ jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   const getConstants = () => ({ ...actual.getConstants(), isRTL: false });
   return { __esModule: true, default: { ...actual, isRTL: false, getConstants } };
 });
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 mockApi.onRead(async () =>
   jest
     .requireActual('@/sales-subscribe/testing/fixtures')

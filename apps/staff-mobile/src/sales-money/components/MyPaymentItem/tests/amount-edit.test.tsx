@@ -8,7 +8,7 @@ import { MyPaymentItem } from '@/sales-money/components/MyPaymentItem/MyPaymentI
 import { mockCall } from '@ab/testing/mock-call';
 
 // Needs subscriptions.edit_terms.
-const mockApi = mockCall();
+const mockApi = mockCall({ strict: true });
 mockApi.onRead(async () => ({}));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
