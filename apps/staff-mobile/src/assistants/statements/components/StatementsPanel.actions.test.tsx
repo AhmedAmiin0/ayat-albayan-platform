@@ -3,56 +3,44 @@ import { ApiError, t, isolate } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { ALL, ASSISTANT, routes, statement } from '@/assistants/api/fixtures';
 import { StatementsPanel } from './StatementsPanel';
-import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApiFetch = jest.fn();
+const mockApiSend = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  call: (request: unknown) => mockApi.call(request),
+  apiFetch: (p: string) => mockApiFetch(p),
+  apiSend: (...a: unknown[]) => mockApiSend(...a),
+  call: (r: { method?: string; path: string; body?: unknown }) =>
+    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
 }));
 
 const onNotice = jest.fn();
 const ALL_CAN = { read: true, write: true, approve: true };
 const show = (rows: unknown[], can = ALL_CAN) => {
-  mockApi.onRead(byPath(routes(ALL, { '/assistant-pay/statements': rows })));
-  return renderWithQuery(
-    <StatementsPanel assistants={[ASSISTANT]} assistantId="a1" can={can} onNotice={onNotice} />,
-  );
+  mockApiFetch.mockImplementation(routes(ALL, { '/assistant-pay/statements': rows }));
+  return renderWithQuery(<StatementsPanel assistants={[ASSISTANT]} assistantId="a1" can={can} onNotice={onNotice} />);
 };
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
-const statementReads = () =>
-  mockApi
-    .reads()
-    .map((r): [string] => [r.path])
-    .filter(([p]) => p.startsWith('/assistant-pay/statements')).length;
+const statementReads = () => mockApiFetch.mock.calls.filter(([p]) => String(p).startsWith('/assistant-pay/statements')).length;
 
-beforeEach(() => {
-  jest.clearAllMocks();
-  mockApi.clear();
-});
+beforeEach(() => jest.clearAllMocks());
 
 test('«اعتماد» asks once, then POSTs approve with no body and re-reads the statements', async () => {
-  mockApi.onWrite(() => statement({ status: 'approved' }));
+  mockApiSend.mockResolvedValue(statement({ status: 'approved' }));
   await show([statement()]);
   await screen.findByText(t.payouts.approve);
   await press(t.payouts.approve);
-  expect(mockApi.writes()).toHaveLength(0);
+  expect(mockApiSend).not.toHaveBeenCalled();
   const before = statementReads();
   const confirms = screen.getAllByRole('button', { name: t.payouts.approve });
   await fireEvent.press(confirms[confirms.length - 1] as never);
-  await waitFor(() =>
-    expect(mockApi.writes()).toContainEqual({
-      method: 'POST',
-      path: '/assistant-pay/statements/st1/approve',
-      body: undefined,
-    }),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/assistant-pay/statements/st1/approve', undefined));
   await waitFor(() => expect(statementReads()).toBeGreaterThan(before));
   expect(onNotice).toHaveBeenCalledWith(t.mobileSalesMoney.done.approve);
 });
 
 test('a refused approve shows the mapped Arabic and keeps the confirm open', async () => {
-  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'empty_statement' })));
+  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'empty_statement' }));
   await show([statement()]);
   await screen.findByText(t.payouts.approve);
   await press(t.payouts.approve);
@@ -63,24 +51,18 @@ test('a refused approve shows the mapped Arabic and keeps the confirm open', asy
 });
 
 test('«إعادة فتح» of an approved statement POSTs reopen', async () => {
-  mockApi.onWrite(() => statement());
+  mockApiSend.mockResolvedValue(statement());
   await show([statement({ status: 'approved', approved_at: '2026-11-01T09:00:00Z' })]);
   await screen.findByText(t.finance.reopen);
   await press(t.finance.reopen);
   const confirms = screen.getAllByRole('button', { name: t.finance.reopen });
   await fireEvent.press(confirms[confirms.length - 1] as never);
-  await waitFor(() =>
-    expect(mockApi.writes()).toContainEqual({
-      method: 'POST',
-      path: '/assistant-pay/statements/st1/reopen',
-      body: undefined,
-    }),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/assistant-pay/statements/st1/reopen', undefined));
   expect(onNotice).toHaveBeenCalledWith(t.mobileSalesMoney.done.reopen);
 });
 
 test('«إلغاء الدفع» needs a reason of three letters, then POSTs unpay with it', async () => {
-  mockApi.onWrite(() => statement({ status: 'approved' }));
+  mockApiSend.mockResolvedValue(statement({ status: 'approved' }));
   await show([statement({ status: 'paid', paid_at: '2026-11-02T09:00:00Z', method: 'bank' })]);
   await screen.findByText(t.finance.unpay);
   await press(t.finance.unpay);
@@ -91,16 +73,10 @@ test('«إلغاء الدفع» needs a reason of three letters, then POSTs unpa
   await fireEvent.changeText(screen.getByLabelText(t.finance.reason), 'خط');
   await confirm();
   expect(screen.getByText(t.assistants.error.reason_required)).toBeTruthy();
-  expect(mockApi.writes()).toHaveLength(0);
+  expect(mockApiSend).not.toHaveBeenCalled();
   await fireEvent.changeText(screen.getByLabelText(t.finance.reason), 'دفعة مكررة');
   await confirm();
-  await waitFor(() =>
-    expect(mockApi.writes()).toContainEqual({
-      method: 'POST',
-      path: '/assistant-pay/statements/st1/unpay',
-      body: { reason: 'دفعة مكررة' },
-    }),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/assistant-pay/statements/st1/unpay', { reason: 'دفعة مكررة' }));
   expect(onNotice).toHaveBeenCalledWith(t.mobileSalesMoney.done.unpay);
 });
 
@@ -115,29 +91,19 @@ test('«التفاصيل» opens the lines: salary, each commission with its stu
   await show([statement()]);
   await screen.findByText(t.assistants.statements.details);
   await press(t.assistants.statements.details);
-  expect(
-    screen.getByText(t.assistantPortal.earnings.line.commission.replace('{student}', 'سهيلة')),
-  ).toBeTruthy();
-  expect(
-    screen.getByText(
-      t.assistantPortal.earnings.line.adjustment.replace('{reason}', isolate('خصم تجريبي')),
-    ),
-  ).toBeTruthy();
+  expect(screen.getByText(t.assistantPortal.earnings.line.commission.replace('{student}', 'سهيلة'))).toBeTruthy();
+  expect(screen.getByText(t.assistantPortal.earnings.line.adjustment.replace('{reason}', isolate('خصم تجريبي')))).toBeTruthy();
 });
 
 test('«احسب كشوف الشهر» asks, then POSTs {assistantId, month} for each non-frozen salesperson', async () => {
-  mockApi.onWrite(() => statement());
+  mockApiSend.mockResolvedValue(statement());
   await show([]);
   await screen.findByText(t.assistants.statements.empty);
   await press(t.assistants.statements.generate);
   const confirms = screen.getAllByRole('button', { name: t.assistants.statements.generate });
   await fireEvent.press(confirms[confirms.length - 1] as never);
   await waitFor(() =>
-    expect(mockApi.writes()).toContainEqual({
-      method: 'POST',
-      path: '/assistant-pay/statements',
-      body: { assistantId: 'a1', month: expect.stringMatching(/^\d{4}-\d{2}$/) },
-    }),
+    expect(mockApiSend).toHaveBeenCalledWith('POST', '/assistant-pay/statements', { assistantId: 'a1', month: expect.stringMatching(/^\d{4}-\d{2}$/) }),
   );
   expect(onNotice).toHaveBeenCalledWith(t.mobileSalesMoney.done.generate);
 });

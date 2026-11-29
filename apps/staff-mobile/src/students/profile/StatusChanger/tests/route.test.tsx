@@ -5,12 +5,15 @@ import { StudentScreen } from '@/students/screens/StudentScreen';
 import { stopPreview } from '@/students/course-actions/fixtures';
 import { historyOf } from '@/trial-date/testing/fixtures';
 import { profile } from '@/students/shared/test-data';
-import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApi = mockCall();
+const mockApiFetch = jest.fn();
+const mockApiSend = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  call: (request: unknown) => mockApi.call(request),
+  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (r: { method?: string; path: string; body?: unknown }) =>
+    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
@@ -23,16 +26,14 @@ const serve = async (p: string) => {
   if (p === '/students/s1') return profile;
   if (p.startsWith('/students/s1/course-stop')) return stopPreview();
   if (p === '/students/s1/course-pause') return { open: null, history: [] };
-  if (p.startsWith('/students/s1/course-pause/preview'))
-    return { from_date: '2026-11-17', until_date: null, lessons: 0 };
+  if (p.startsWith('/students/s1/course-pause/preview')) return { from_date: '2026-11-17', until_date: null, lessons: 0 };
   throw new ApiError(404);
 };
 const pill = (name: string) => screen.getByRole('radio', { name });
 
 beforeEach(() => {
-  mockApi.reset('read');
-  mockApi.onRead(byPath(serve));
-  mockApi.reset('write');
+  mockApiFetch.mockReset().mockImplementation(serve);
+  mockApiSend.mockReset();
 });
 
 test('«موقوف مؤقتًا» opens «إيقاف الدورة مؤقتًا»; nothing is PATCHed', async () => {
@@ -41,7 +42,7 @@ test('«موقوف مؤقتًا» opens «إيقاف الدورة مؤقتًا»
   expect(screen.getByText(t.courseCard.statusNote)).toBeTruthy();
   await fireEvent.press(pill(t.enums.studentStatus.paused));
   expect(await screen.findByRole('header', { name: t.coursePause.title })).toBeTruthy();
-  expect(mockApi.writes()).toHaveLength(0);
+  expect(mockApiSend).not.toHaveBeenCalled();
 });
 
 test('«متوقف» with a package opens «إلغاء الاشتراك» with its danger confirm', async () => {
@@ -50,24 +51,24 @@ test('«متوقف» with a package opens «إلغاء الاشتراك» with i
   await fireEvent.press(pill(t.enums.studentStatus.churned));
   expect(await screen.findByRole('header', { name: t.courseActions.stop.title })).toBeTruthy();
   expect(await screen.findByRole('button', { name: t.courseActions.stop.confirm })).toBeTruthy();
-  expect(mockApi.writes()).toHaveLength(0);
+  expect(mockApiSend).not.toHaveBeenCalled();
 });
 
 test('«متوقف» with no package (404): set at once; a failed read sets nothing and says so', async () => {
-  mockApi.onWrite(() => ({}));
-  mockApi.onRead(async ({ path: p }) => {
+  mockApiSend.mockResolvedValue({});
+  mockApiFetch.mockImplementation(async (p: string) => {
     if (p.startsWith('/students/s1/course-stop')) throw new ApiError(404);
     return serve(p);
   });
   await renderWithQuery(<StudentScreen />);
   await screen.findByRole('header', { name: 'هدى' });
   await fireEvent.press(pill(t.enums.studentStatus.churned));
-  await waitFor(() => expect(mockApi.writes()).not.toHaveLength(0));
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalled());
   expect(screen.queryByRole('header', { name: t.courseActions.stop.title })).toBeNull();
 });
 
 test('«متوقف» while the package cannot be read: no PATCH, no sheet, the error', async () => {
-  mockApi.onRead(async ({ path: p }) => {
+  mockApiFetch.mockImplementation(async (p: string) => {
     if (p.startsWith('/students/s1/course-stop')) throw new ApiError(500);
     return serve(p);
   });
@@ -75,5 +76,5 @@ test('«متوقف» while the package cannot be read: no PATCH, no sheet, the e
   await screen.findByRole('header', { name: 'هدى' });
   await fireEvent.press(pill(t.enums.studentStatus.churned));
   expect(await screen.findByText(t.common.error)).toBeTruthy();
-  expect(mockApi.writes()).toHaveLength(0);
+  expect(mockApiSend).not.toHaveBeenCalled();
 });

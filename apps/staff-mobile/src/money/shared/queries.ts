@@ -1,12 +1,12 @@
 import { paymentCalls, receivablesCall } from '@ab/client-core';
 import { paymentAttachmentListSchema, periodTotalSchema, type PeriodTotal } from '@ab/money';
 import { useQuery } from '@tanstack/react-query';
-import { pathKey, call } from '@ab/mobile-kit';
+import { apiFetch, apiSend, pathKey, call } from '@ab/mobile-kit';
 import { z } from 'zod';
 
 const MINUTE = 60_000;
-const receivables = receivablesCall(call);
-const payments = paymentCalls(call);
+const receivables = receivablesCall({ apiFetch, apiSend });
+const payments = paymentCalls({ apiFetch, apiSend });
 
 // A signed URL expires, so `noPersist` keeps it off the disk cache (lib/query-client): a restart
 // would show a dead receipt.
