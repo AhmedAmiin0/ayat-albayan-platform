@@ -8,6 +8,8 @@ export interface SeenCall {
   method: string;
   path: string;
   body?: unknown;
+  /** The caller's abort signal, as call() hands it to fetch. */
+  signal?: AbortSignal;
 }
 
 export interface MockCallOptions {
