@@ -7,19 +7,6 @@
       "count": 1
     }
   },
-  "src/components/data-table/DataTableHead.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/data-table/filter-controls.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/components/settings/fields/SettingRow.tsx": {
     "complexity": {
       "count": 1
@@ -1676,11 +1663,6 @@
   },
   "src/features/teaching/feedback/FeedbackPage.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/feedback/FeedbackTable.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
