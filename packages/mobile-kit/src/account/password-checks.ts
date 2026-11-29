@@ -1,4 +1,4 @@
-import { DEFAULT_PASSWORD_MIN, passwordProblem } from '@ab/shared';
+import { DEFAULT_PASSWORD_MIN, passwordProblem, type PasswordProblem } from '@ab/shared';
 import { t } from '../lib/i18n/i18n';
 import type { AccountFieldErrors } from './account-errors';
 
@@ -6,6 +6,16 @@ interface PasswordDraft {
   current: string;
   next: string;
   confirm: string;
+}
+
+function problemMessage(problem: PasswordProblem): string {
+  const e = t.account.errors;
+  const messages: Readonly<Record<PasswordProblem, string>> = {
+    blank: t.account.mobile.newRequired,
+    too_short: e.password_too_short,
+    too_long: e.password_too_long,
+  };
+  return messages[problem];
 }
 
 /**
@@ -20,10 +30,9 @@ export function passwordChecks(
   const found: AccountFieldErrors = {};
   if (current === '') found.current_password = e.password_required;
   const problem = passwordProblem(next, min);
-  if (problem === 'blank') found.new_password = t.account.mobile.newRequired;
-  else if (problem === 'too_short') found.new_password = e.password_too_short;
-  else if (problem === 'too_long') found.new_password = e.password_too_long;
-  if (!found.new_password && current !== '' && next === current) found.new_password = e.password_same;
+  if (problem) found.new_password = problemMessage(problem);
+  if (!found.new_password && current !== '' && next === current)
+    found.new_password = e.password_same;
   if (confirm !== next) found.confirm = t.account.password.mismatch;
   return found;
 }
