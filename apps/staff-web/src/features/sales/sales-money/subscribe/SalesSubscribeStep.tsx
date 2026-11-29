@@ -8,17 +8,17 @@ import {
   CustomPriceField,
   PricingFields,
   pricingLessons,
-  OpenPackageAlert,
   useFormRequestId,
   usePricingBody,
 } from '@/features/finance/subscriptions';
 import { useStripeFeature } from '@/features/sales/payment-links';
 import { createSalesSubscription, refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
 import { ChildPicker } from './ChildPicker';
-import { linkStepErrorText, salesErrorText } from '@/features/sales/sales-money/errors';
+import { linkStepErrorText } from '@/features/sales/sales-money/errors';
 import { OnlinePayFields } from '@/features/sales/sales-money/payment-link/OnlinePayFields';
 import { useLinkPay } from '@/features/sales/sales-money/payment-link/use-link-pay';
 import { SalesQuotePreview } from './SalesQuotePreview';
+import { SalesSaveAlert } from './SalesSaveAlert';
 import { SalesStartField } from './SalesStartField';
 import { SalesTeacherField, useTeacherPick } from './SalesTeacherField';
 import { startBody } from './start-body';
@@ -57,10 +57,6 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const { canSet, today, shown: startShown, usedMax, patch, error, setError } =
     useSubscribeStart(lessonsTotal);
   const clientRequestId = useFormRequestId();
-  // The identical open package (409) continues the flow as if just saved: its transfer next.
-  const openSaved = (id: string) => {
-    students.flatMap((s) => s.open).filter((o) => o.id === id).forEach(onSaved);
-  };
 
   const save = useMutation({
     mutationFn: createSalesSubscription,
@@ -132,15 +128,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
           error={error}
         />
         {!online && save.isError && (
-          <OpenPackageAlert
-            error={save.error}
-            text={salesErrorText(save.error)}
-            action={(id) => (
-              <Button type="button" variant="secondary" size="sm" onClick={() => openSaved(id)}>
-                {t.openPackage.open}
-              </Button>
-            )}
-          />
+          <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} />
         )}
         {online && pay.create.isError && (
           <FormAlert>{linkStepErrorText(pay.create.error)}</FormAlert>
