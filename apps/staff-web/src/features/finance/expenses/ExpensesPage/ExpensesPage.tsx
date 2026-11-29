@@ -1,133 +1,56 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
-import { DataTable } from '@/components/data-table/DataTable';
-import {
-  Button,
-  Cartouche,
-  EmptyState,
-  FormAlert,
-  Icon,
-  PageHead,
-  Toast,
-  ListSkeleton,
-  t,
-} from '@ab/web-kit';
-import { downloadCsv } from '@/features/reporting/exports';
-import { ConfirmDialog } from '@/features/finance/payments';
-import { currentMonth } from '@/features/finance/payouts';
-import { MonthSelect } from '@/features/finance/payouts';
-import { MONEY_KEY } from '@/features/finance/subscriptions';
-import { Amount } from '@/features/finance/subscriptions';
-import { categoriesQuery, categoryLabel, confirmDraft, deleteExpense, expenseReceiptUrl, expensesQuery, totalsByCurrency, type ExpenseView } from '@/features/finance/expenses/api';
+import { FormAlert, Toast, t } from '@ab/web-kit';
 import { ExpenseDialog } from '@/features/finance/expenses/ExpenseDialog';
-import type { ExpenseAction } from '@/features/finance/expenses/ExpenseActions';
-import { expenseColumns } from '@/features/finance/expenses/expense-columns';
 import { ExpenseYearTable } from '@/features/finance/expenses/ExpenseYearTable';
-import { TableBox } from '@/components/data-table/TableBox';
-
-interface Props { month: string; onMonth: (month: string) => void }
+import { ExpensesHead } from './ExpensesHead';
+import type { ExpensesPageProps } from './ExpensesPage.types';
+import { MonthExpenses } from './MonthExpenses';
+import { RemoveExpenseDialog } from './RemoveExpenseDialog';
+import { useExpensesPage } from './use-expenses-page';
 
 /** /admin/expenses (R-RPT-02, E4): a month's expenses (drafts to confirm) or the 12-month table. */
-export function ExpensesPage({ month, onMonth }: Props) {
-  const queryClient = useQueryClient();
-  const list = useQuery(expensesQuery(month));
-  const categories = useQuery(categoriesQuery);
-  const [year, setYear] = useState(false);
-  const [editing, setEditing] = useState<ExpenseView | 'new' | null>(null);
-  const [removing, setRemoving] = useState<ExpenseView | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: MONEY_KEY });
-  const remove = useMutation({ mutationFn: deleteExpense, onSuccess: async () => {
-    setRemoving(null);
-    await refresh();
-  } });
-  const confirm = useMutation({ mutationFn: confirmDraft, onSuccess: refresh });
-  const receipt = useMutation({ mutationFn: expenseReceiptUrl, onSuccess: (r) => void window.open(r.url, '_blank', 'noopener') });
-  const csv = useMutation({ mutationFn: () => downloadCsv({ kind: 'expenses', params: year ? { year: month.slice(0, 4) } : { month } }) });
-  const rows = useMemo(() => list.data ?? [], [list.data]);
-  const label = (key: string) => categoryLabel(categories.data, key);
-  const [confirmDraftOf, openReceipt] = [confirm.mutate, receipt.mutate];
-  const columns = useMemo(() => {
-    const name = (key: string) => categoryLabel(categories.data, key);
-    const labels = [...new Set(rows.map((e) => name(e.category)))].map((l) => ({ value: l, label: l }));
-    const act = {
-      edit: (e) => setEditing(e),
-      delete: (e) => setRemoving(e),
-      confirm: (e) => confirmDraftOf(e.id),
-      receipt: (e) => openReceipt(e.id),
-    } satisfies Record<ExpenseAction, (e: ExpenseView) => void>;
-    const onAction = (e: ExpenseView, action: ExpenseAction) => act[action](e);
-    return expenseColumns({ label: name, categories: labels, onAction });
-  }, [rows, categories.data, confirmDraftOf, openReceipt]);
-
+export function ExpensesPage({ month, onMonth }: ExpensesPageProps) {
+  const p = useExpensesPage(month);
   return (
     <>
-      <PageHead>
-        <Cartouche>{t.expenses.title}</Cartouche>
-        <MonthSelect label={t.expenses.month} value={month} latest={currentMonth()} onChange={onMonth} />
-        <Button type="button" variant="ghost" aria-pressed={year} onClick={() => setYear((y) => !y)}>
-          {year ? t.finance.monthView : t.finance.yearView.replace('{year}', month.slice(0, 4))}
-        </Button>
-        <div className="ms-auto flex flex-wrap gap-2.5">
-          <Button type="button" variant="secondary" disabled={csv.isPending} onClick={() => csv.mutate()}>
-            {t.payouts.exportCsv}
-          </Button>
-          <Button onClick={() => setEditing('new')}>
-            <Icon name="plus" />
-            {t.expenses.add}
-          </Button>
-        </div>
-      </PageHead>
-      {(list.isError || confirm.isError || receipt.isError || csv.isError) && <FormAlert>{t.common.error}</FormAlert>}
-      {year ? (
+      <ExpensesHead
+        month={month}
+        onMonth={onMonth}
+        year={p.year}
+        onToggleYear={p.toggleYear}
+        csvPending={p.csv.isPending}
+        onCsv={() => p.csv.mutate()}
+        onAdd={() => p.setEditing('new')}
+      />
+      {p.failed && <FormAlert>{t.common.error}</FormAlert>}
+      {p.year ? (
         <ExpenseYearTable year={month.slice(0, 4)} />
       ) : (
-        <>
-          {list.isPending && <ListSkeleton />}
-          {list.isSuccess && rows.length === 0 && (
-            <TableBox center>
-              <EmptyState title={t.expenses.empty} />
-            </TableBox>
-          )}
-          {rows.length > 0 && (
-            <DataTable fill stacked clientSort clientFilter columns={columns} data={rows} getRowId={(e) => e.id} />
-          )}
-          {rows.length > 0 && (
-            <p className="mt-3 flex flex-wrap justify-end gap-x-4 border-t border-rule pt-3 text-sm">
-              <span className="text-ink-3">{t.expenses.total}</span>
-              {totalsByCurrency(rows).map(([currency, amount]) => (
-                <Amount key={currency} amount={amount} currency={currency} className="font-semibold" />
-              ))}
-            </p>
-          )}
-        </>
-      )}
-      {editing && (
-        <ExpenseDialog
-          month={month}
-          expense={editing === 'new' ? null : editing}
-          onClose={() => setEditing(null)}
-          onSaved={() => {
-            setEditing(null);
-            setToast(t.expenses.saved);
-          }}
+        <MonthExpenses
+          pending={p.list.isPending}
+          loaded={p.list.isSuccess}
+          rows={p.rows}
+          columns={p.columns}
         />
       )}
-      {removing && (
-        <ConfirmDialog
-          title={t.expenses.deleteConfirm}
-          confirmLabel={t.common.delete}
-          pending={remove.isPending}
-          error={remove.isError ? t.common.error : null}
-          onConfirm={() => remove.mutate(removing.id)}
-          onClose={() => setRemoving(null)}
-        >
-          <p className="text-sm text-ink-2">
-            {label(removing.category)} · <Amount amount={removing.amount} currency={removing.currency} />
-          </p>
-        </ConfirmDialog>
+      {p.editing && (
+        <ExpenseDialog
+          month={month}
+          expense={p.editing === 'new' ? null : p.editing}
+          onClose={() => p.setEditing(null)}
+          onSaved={p.onSaved}
+        />
       )}
-      {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
+      {p.removing && (
+        <RemoveExpenseDialog
+          expense={p.removing}
+          label={p.label}
+          pending={p.remove.isPending}
+          failed={p.remove.isError}
+          onConfirm={p.confirmRemove}
+          onClose={() => p.setRemoving(null)}
+        />
+      )}
+      {p.toast && <Toast message={p.toast} onDismiss={() => p.setToast(null)} />}
     </>
   );
 }

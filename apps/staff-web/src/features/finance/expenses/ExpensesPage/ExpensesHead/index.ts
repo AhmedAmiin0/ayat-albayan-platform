@@ -1,0 +1,1 @@
+export { ExpensesHead } from './ExpensesHead';
