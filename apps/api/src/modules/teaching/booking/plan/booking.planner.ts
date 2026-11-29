@@ -12,15 +12,34 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConflictChecker } from '@/modules/teaching/scheduling';
 import { meetingLinkFor } from '@/modules/teaching/booking/core/booking.mapper';
 import { bookingPayload } from '@/modules/teaching/booking/core/booking.payload';
-import { BookingParties } from '@/modules/teaching/booking/core/booking.parties';
+import { BookingParties, type Resolved } from '@/modules/teaching/booking/core/booking.parties';
+import type { BookingTeacher } from '@/modules/teaching/booking/core/types';
 import type { Plan } from './booking.plan';
 import type { Occurrence } from '@ab/schedule';
 import type { PrepareOptions, Prepared, Series, SeriesContext } from './booking.planner.types';
 import { planSeries } from './booking.series-plan';
-import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
+import {
+  BookingSettings,
+  type BookingSettingsValues,
+} from '@/modules/teaching/booking/booking.settings';
 import { assertNotPast, bookableConflicts } from './outside-hours';
 import { httpError } from '@/common/http/errors';
 
+type Teacher = Pick<BookingTeacher, 'meeting_mode'>;
+type LinkSettings = Pick<BookingSettingsValues, 'meeting_link_auto'>;
+
+/**
+ * The lessons keep the link either way; a platform teacher's confirmation names none (no lesson
+ * id yet, so no classroom token).
+ */
+const confirmationLinkOf = (teacher: Teacher, s: LinkSettings, link: string | null) =>
+  usesPlatform(meetingModeOf(teacher.meeting_mode), s.meeting_link_auto) ? null : link;
+
+/** Every booked guardian's number and the lead's, once each. */
+function bookedPhones(who: Resolved, lead: { phone_e164?: string | null } | null): string[] {
+  const leadPhone = lead?.phone_e164 ? [lead.phone_e164] : [];
+  return [...new Set([...who.booked.map((s) => s.guardian.phone_e164), ...leadPhone])];
+}
 
 /** Before the plan: a missing invoice is not a clash the admin can override away. */
 function assertInvoice(req: BookingRequest, invoiceWaived: boolean): void {
@@ -73,17 +92,13 @@ export class BookingPlanner {
       overrides: who.overrides,
       teacherLink: teacher.meeting_link,
     });
-    // The lessons keep the link either way; a platform teacher's confirmation names none (no lesson
-    // id yet, so no classroom token).
-    const platform = usesPlatform(meetingModeOf(teacher.meeting_mode), settings.meeting_link_auto);
-    const confirmationLink = platform ? null : meetingLink;
+    const confirmationLink = confirmationLinkOf(teacher, settings, meetingLink);
     const parts = { req, kind, teacher, who, lead, plan, siblings, first, conflicts };
     const links = { meetingLink, confirmationLink, makeupOf, course: opts.course };
     const payload = bookingPayload({ ...parts, ...links });
-    const leadPhone = lead?.phone_e164 ? [lead.phone_e164] : [];
-    const phones = [...who.booked.map((s) => s.guardian.phone_e164), ...leadPhone];
     const invoiceMaxBytes = uploadMaxBytes(settings);
-    return { payload, conflicts, phones: [...new Set(phones)], invoiceMaxBytes, invoiceWaived };
+    const phones = bookedPhones(who, lead);
+    return { payload, conflicts, phones, invoiceMaxBytes, invoiceWaived };
   }
 
   /**
