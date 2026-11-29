@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Logo, RunningHead, meQuery, t, cn } from '@ab/web-kit';
 import { NotificationBell } from '@/features/messaging/notifications';
 import { Crumbs } from '@/components/shell/nav/Crumbs';
@@ -9,6 +9,7 @@ import { HeadPrefs } from '@/components/shell/header/HeadPrefs';
 import { MenuBar } from '@/components/shell/header/MenuBar';
 import { PageFrame } from './PageFrame';
 import { SideFoot } from '@/components/shell/account/SideFoot';
+import { useRevealCurrentNav } from './use-reveal-current-nav';
 
 export interface AdminLayoutProps {
   nav: ReactNode;
@@ -20,13 +21,9 @@ export interface AdminLayoutProps {
 /** Sidebar from 900px, a menu sheet below it (docs/07 §7); only the page content scrolls. */
 export function AdminLayout({ nav, title, children }: AdminLayoutProps) {
   const { data: me } = useQuery(meQuery);
-  const aside = useRef<HTMLElement>(null);
   // resolvedLocation: the Link is only aria-current once the (code-split) child route resolved.
   const pathname = useRouterState({ select: (s) => s.resolvedLocation?.pathname });
-  useEffect(() => {
-    // Sidebar (≥900px): keep the current section in view; only the nav scrolls, so the logo stays.
-    aside.current?.querySelector('nav [aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [pathname, nav]); // nav changes when its counts arrive (they shift the items)
+  const aside = useRevealCurrentNav(pathname, nav);
   const inbox = isInboxPath(pathname);
   return (
     <div className="flex h-dvh flex-col overflow-hidden shell:grid shell:grid-cols-[236px_minmax(0,1fr)]">
