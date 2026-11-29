@@ -1,8 +1,8 @@
 import { fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { palette } from '../../../theme';
-import { RoundButton } from './RoundButton';
-import { useRoundButton } from './use-round-button';
+import { palette } from '../../../../theme';
+import { RoundButton } from '../RoundButton';
+import { useRoundButton } from '../use-round-button';
 
 const color = palette.light;
 const icon = (ink: string) => <Text testID="icon">{ink}</Text>;

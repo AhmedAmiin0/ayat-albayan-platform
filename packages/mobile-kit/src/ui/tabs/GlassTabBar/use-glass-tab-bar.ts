@@ -4,6 +4,7 @@ import { BAR_HEIGHT, BAR_SIDE, barBottom } from '../../layout/tab-bar-inset';
 import { useA11yPref } from '../../primitives/use-a11y-pref';
 import { usePillOffset } from '../use-pill-offset';
 import { useReportBarHeight } from '../use-report-bar-height';
+import { capsuleSurface } from './capsule-surface';
 import type { GlassTabBarProps } from './GlassTabBar.types';
 
 export function useGlassTabBar({ state, insets }: Pick<GlassTabBarProps, 'state' | 'insets'>) {
@@ -16,5 +17,6 @@ export function useGlassTabBar({ state, insets }: Pick<GlassTabBarProps, 'state'
   const x = usePillOffset({ index: state.index, tabWidth, rtl: I18nManager.isRTL, reduceMotion });
   useReportBarHeight(bottom + BAR_HEIGHT);
   const sheen = glass.sheen;
-  return { color, glass, opaque, bottom, tabWidth, x, sheen };
+  const surface = capsuleSurface({ opaque, color, glass });
+  return { bottom, tabWidth, x, sheen, surface };
 }

@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { shape, useTheme } from '../../../theme';
+import { shape, space, useTheme } from '../../../theme';
 import { KeyboardFrame } from '../../layout/KeyboardFrame';
 import type { MenuSheetProps } from './MenuSheet.types';
 
@@ -8,13 +8,22 @@ import type { MenuSheetProps } from './MenuSheet.types';
 export function MenuSheet({ open, label, testID, onClose, children }: MenuSheetProps) {
   const { color } = useTheme();
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      testID={`${testID}-modal`}
+      visible={open}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <KeyboardFrame
         inScreen={false}
         testID={`${testID}-keyboard`}
         style={{ flex: 1, justifyContent: 'flex-end' }}
       >
-        {/* A sibling so VoiceOver reaches each row, not one cancel over the sheet. */}
+        {/*
+          A sibling so a screen reader reaches each row, not one cancel over the sheet; the modal
+          body hides it from VoiceOver, whose escape gesture closes the sheet instead.
+        */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t.common.cancel}
@@ -25,10 +34,11 @@ export function MenuSheet({ open, label, testID, onClose, children }: MenuSheetP
           testID={testID}
           accessibilityLabel={label}
           accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
           style={{
-            gap: 8,
-            padding: 16,
-            paddingBottom: 32,
+            gap: space[2],
+            padding: space[4],
+            paddingBottom: space[6],
             borderTopStartRadius: shape.radius.lg,
             borderTopEndRadius: shape.radius.lg,
             backgroundColor: color.raised,
