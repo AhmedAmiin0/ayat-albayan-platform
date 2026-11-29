@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { signIn, signInWithCode } from '@ab/web-kit/auth/sign-in/sign-in';
+import { mockCall } from '@ab/testing/mock-call';
 
 const auth = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
@@ -11,11 +12,14 @@ const auth = vi.hoisted(() => ({
   signOut: vi.fn(),
   getSession: vi.fn(),
 }));
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const apiSend = vi.hoisted(() => vi.fn());
 
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { auth } }));
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  apiSend,
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/session-activity/session-activity', () => ({ reportSession: vi.fn() }));
 
 const session = { access_token: 'at', refresh_token: 'rt', expires_in: 3600, expires_at: null };
@@ -24,13 +28,16 @@ const session = { access_token: 'at', refresh_token: 'rt', expires_in: 3600, exp
 describe('signIn by identifier', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mockApi.reset();
     auth.getSession.mockResolvedValue({ data: { session: { access_token: 'tok' } } });
-    apiFetch.mockResolvedValue({ id: 'u1', role: 'teacher' });
+    mockApi.onRead(() => ({ id: 'u1', role: 'teacher' }));
   });
 
   it('an email signs in with GoTrue directly', async () => {
     auth.signInWithPassword.mockResolvedValue({ error: null });
-    await expect(signIn({ email: ' a@b.co ', password: 'pw' }, new QueryClient())).resolves.toEqual({ ok: true, home: '/teacher' });
+    await expect(signIn({ email: ' a@b.co ', password: 'pw' }, new QueryClient())).resolves.toEqual(
+      { ok: true, home: '/teacher' },
+    );
     expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.co', password: 'pw' });
     expect(apiSend).not.toHaveBeenCalled();
   });
@@ -38,8 +45,14 @@ describe('signIn by identifier', () => {
   it('a username goes through POST /auth/login, then setSession', async () => {
     apiSend.mockResolvedValue(session);
     auth.setSession.mockResolvedValue({ error: null });
-    await expect(signIn({ email: 'AB-1234', password: 'pw' }, new QueryClient())).resolves.toEqual({ ok: true, home: '/teacher' });
-    expect(apiSend).toHaveBeenCalledWith('POST', '/auth/login', { username: 'AB-1234', password: 'pw' });
+    await expect(signIn({ email: 'AB-1234', password: 'pw' }, new QueryClient())).resolves.toEqual({
+      ok: true,
+      home: '/teacher',
+    });
+    expect(apiSend).toHaveBeenCalledWith('POST', '/auth/login', {
+      username: 'AB-1234',
+      password: 'pw',
+    });
     expect(auth.setSession).toHaveBeenCalledWith({ access_token: 'at', refresh_token: 'rt' });
     expect(auth.signInWithPassword).not.toHaveBeenCalled();
   });
@@ -61,15 +74,22 @@ describe('signIn by identifier', () => {
 describe('signInWithCode', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    mockApi.reset();
     auth.getSession.mockResolvedValue({ data: { session: { access_token: 'tok' } } });
-    apiFetch.mockResolvedValue({ id: 'g1', role: 'guardian' });
+    mockApi.onRead(() => ({ id: 'g1', role: 'guardian' }));
   });
 
   it('verifies the code, then verifyOtp with the token hash', async () => {
     apiSend.mockResolvedValue({ token_hash: 'hash', type: 'magiclink' });
     auth.verifyOtp.mockResolvedValue({ error: null });
-    const result = await signInWithCode({ phone: '+201001234567', code: '123456' }, new QueryClient());
-    expect(apiSend).toHaveBeenCalledWith('POST', '/auth/code/verify', { phone: '+201001234567', code: '123456' });
+    const result = await signInWithCode(
+      { phone: '+201001234567', code: '123456' },
+      new QueryClient(),
+    );
+    expect(apiSend).toHaveBeenCalledWith('POST', '/auth/code/verify', {
+      phone: '+201001234567',
+      code: '123456',
+    });
     expect(auth.verifyOtp).toHaveBeenCalledWith({ type: 'magiclink', token_hash: 'hash' });
     expect(result.ok).toBe(true);
   });
@@ -77,12 +97,18 @@ describe('signInWithCode', () => {
   it('a wrong code, a staff phone or a disabled account never reach verifyOtp', async () => {
     const cases: [ApiError, string][] = [
       [new ApiError(401, { code: 'invalid_code' }), t.familyAuth.errors.invalid_code],
-      [new ApiError(409, { code: 'phone_belongs_to_staff' }), t.familyAuth.errors.phone_belongs_to_staff],
+      [
+        new ApiError(409, { code: 'phone_belongs_to_staff' }),
+        t.familyAuth.errors.phone_belongs_to_staff,
+      ],
       [new ApiError(403, { code: 'account_disabled' }), t.users.errors.account_disabled],
     ];
     for (const [error, text] of cases) {
       apiSend.mockRejectedValueOnce(error);
-      await expect(signInWithCode({ phone: '+1', code: '1' }, new QueryClient())).resolves.toEqual({ ok: false, error: text });
+      await expect(signInWithCode({ phone: '+1', code: '1' }, new QueryClient())).resolves.toEqual({
+        ok: false,
+        error: text,
+      });
     }
     expect(auth.verifyOtp).not.toHaveBeenCalled();
   });
