@@ -256,9 +256,6 @@
     }
   },
   "src/common/telemetry/activity/activity.writer.ts": {
-    "max-depth": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 2
     }
@@ -290,11 +287,6 @@
   },
   "src/main.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/assistant-pay/admin/admin.corrections.http.test.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -451,7 +443,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     },
     "ab/module-boundaries": {
       "count": 1
@@ -523,11 +515,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/stripe/links/tests/payment-links.http.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/finance/stripe/pay/pay-limit.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -538,11 +525,6 @@
       "count": 1
     },
     "ab/zod-inputs": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/stripe/pay/tests/pay.http.test.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -564,11 +546,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/stripe/webhook/tests/stripe-webhook.paid.http.test.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
     "stylistic/max-len": {
       "count": 3
@@ -578,11 +555,6 @@
     },
     "typescript/no-unnecessary-condition": {
       "count": 2
-    }
-  },
-  "src/modules/finance/subscriptions/alerts/alerts.service.ts": {
-    "stylistic/max-len": {
-      "count": 7
     }
   },
   "src/modules/finance/subscriptions/cancel/subscription-cancel.repo.ts": {
@@ -605,9 +577,6 @@
   },
   "src/modules/finance/subscriptions/money/commission-bell.ts": {
     "complexity": {
-      "count": 1
-    },
-    "max-depth": {
       "count": 1
     },
     "ab/forbidden-imports": {
@@ -665,21 +634,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/subscriptions/tests/test-app.fakes.ts": {
-    "stylistic/max-len": {
-      "count": 11
-    }
-  },
-  "src/modules/finance/subscriptions/tests/test-app.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "src/modules/finance/subscriptions/trial/student-trial-status.ts": {
-    "max-depth": {
-      "count": 1
-    }
-  },
   "src/modules/finance/subscriptions/trial/student-trial.plan.ts": {
     "complexity": {
       "count": 1
@@ -692,11 +646,6 @@
   },
   "src/modules/finance/teacher-earnings/earnings.mine.controller.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/teacher-earnings/earnings.mine.http.test.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -833,9 +782,6 @@
   "src/modules/people/sign-in/codes/code-issuer.ts": {
     "complexity": {
       "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/modules/people/sign-in/flows/targets.ts": {
@@ -1173,14 +1119,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/dashboard/work/conversion.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/dashboard/work/work.mapper.ts": {
     "complexity": {
       "count": 1
@@ -1253,11 +1191,6 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/report-pdf/report-pdf.queries.ts": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -1335,16 +1268,6 @@
       "count": 2
     }
   },
-  "src/modules/reporting/reports/tests/mapper.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/tests/test-app.ts": {
-    "stylistic/max-len": {
-      "count": 5
-    }
-  },
   "src/modules/reporting/reports/v2/report-v2.mapper.ts": {
     "complexity": {
       "count": 1
@@ -1384,11 +1307,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/modules/sales/sales-money/chat/sales-chat-receipts.http.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/sales/sales-money/reads/sales-money.reads.ts": {
@@ -1431,39 +1349,14 @@
       "count": 1
     }
   },
-  "src/modules/sales/sales-students/attendance/tests/student-attendance.mapper.test.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/modules/sales/sales-students/details/sales-student.mapper.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales-students/details/tests/sales-student.http.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales-students/lessons/tests/sales-lesson-actions.http.test.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
   "src/modules/sales/sales-students/lessons/tests/sales-lesson-actions.parity.test.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/modules/sales/sales-students/sales-students.fakes.ts": {
-    "stylistic/max-len": {
-      "count": 5
-    }
-  },
-  "src/modules/sales/sales/academy/sales-academy.fakes.ts": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/modules/sales/sales/academy/sales-academy.mapper.ts": {
@@ -1517,14 +1410,6 @@
   "src/modules/sales/sales/schedule/sales-schedule.mapper.ts": {
     "complexity": {
       "count": 2
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales/schedule/tests/sales-schedule.mapper.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/sales/sales/schedule/weekly-slot.ts": {
