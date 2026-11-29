@@ -14,7 +14,7 @@ export function redact(value: Json): Json {
   return redactObject(value);
 }
 
-function redactObject(value: { [key: string]: Json | undefined }): Json {
+function redactObject(value: Record<string, Json | undefined>): Json {
   const out: Record<string, Json> = {};
   for (const [key, v] of Object.entries(value)) {
     if (v !== undefined && !SECRET_KEY.test(key)) out[key] = redact(v);
