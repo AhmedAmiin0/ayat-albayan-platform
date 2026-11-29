@@ -1,7 +1,7 @@
-import type { SalesFamilyStudent } from '@ab/shared';
 import { Toast } from '@ab/web-kit';
 import { LinkFamilyDialog } from '@/features/messaging/inbox';
 import { ChildChoiceDialog } from '@/features/sales/sales-money/ChildChoiceDialog';
+import { chooseChild } from '@/features/sales/sales-money/use-sales-family-actions/family-choices';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
 import type { SalesFamilyDialogsProps } from '@/features/sales/sales-money/use-sales-family-actions/use-sales-family-actions.types';
 
@@ -13,10 +13,6 @@ export function FamilyDialogs({
   canSend,
   chosen,
 }: SalesFamilyDialogsProps) {
-  const pickChild = (s: SalesFamilyStudent) => {
-    state.setChoosing(null);
-    chosen?.open(s);
-  };
   return (
     <>
       {state.opened && (
@@ -32,7 +28,7 @@ export function FamilyDialogs({
         <ChildChoiceDialog
           title={chosen.title}
           students={chosen.list}
-          onPick={pickChild}
+          onPick={(s) => chooseChild(state, chosen, s)}
           onClose={() => state.setChoosing(null)}
         />
       )}

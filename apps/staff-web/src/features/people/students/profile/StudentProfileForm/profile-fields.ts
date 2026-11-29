@@ -46,3 +46,15 @@ export const selectOptions = (
     ...teachers.map((tc) => ({ value: tc.id, label: teacherLabel(tc) })),
   ],
 });
+
+const LTR: readonly FieldName[] = ['meeting_link_override', 'age'];
+
+/** Links and the age read left to right; the age is a number. */
+export function inputProps(name: FieldName) {
+  const age = name === 'age';
+  return {
+    dir: LTR.includes(name) ? ('ltr' as const) : undefined,
+    type: age ? 'number' : 'text',
+    inputMode: age ? ('numeric' as const) : undefined,
+  };
+}

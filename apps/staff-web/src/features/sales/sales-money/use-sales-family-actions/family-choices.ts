@@ -1,7 +1,12 @@
 import { canPickTrialDate, type SalesFamilyStudent } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { hasCourse } from '@/features/sales/sales-money/SalesSubscribeAction';
-import type { Choice, ChoiceEntry, ChoiceSetters } from './use-sales-family-actions.types';
+import type {
+  Choice,
+  ChoiceEntry,
+  ChoiceSetters,
+  SalesFamilyState,
+} from './use-sales-family-actions.types';
 
 const isMine = (s: SalesFamilyStudent) => s.mine !== false;
 
@@ -26,4 +31,14 @@ export function familyChoices(
       open: (s) => set.setTrialFor({ id: s.id, name: s.name, code: s.code }),
     },
   };
+}
+
+/** The picker closes, then the chosen action opens for the child. */
+export function chooseChild(
+  state: SalesFamilyState,
+  chosen: ChoiceEntry | null,
+  child: SalesFamilyStudent,
+) {
+  state.setChoosing(null);
+  chosen?.open(child);
 }

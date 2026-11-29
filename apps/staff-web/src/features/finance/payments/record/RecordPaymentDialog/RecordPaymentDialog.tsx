@@ -15,16 +15,19 @@ import { useRecordPaymentDialog } from './use-record-payment-dialog';
 /** Any currency with a rate (R-PAY-01); attachments only for a bank payment. */
 export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
   const d = useRecordPaymentDialog(props);
-  const actions = (
-    <RecordActions
-      formId={d.formId}
-      disabled={!d.picked || d.save.isPending}
-      submitText={d.submitText}
-      onClose={props.onClose}
-    />
-  );
   return (
-    <Dialog title={d.title} onClose={props.onClose} actions={actions}>
+    <Dialog
+      title={d.title}
+      onClose={props.onClose}
+      actions={
+        <RecordActions
+          formId={d.formId}
+          disabled={!d.picked || d.save.isPending}
+          submitText={d.submitText}
+          onClose={props.onClose}
+        />
+      }
+    >
       <form id={d.formId} className="grid gap-5" onSubmit={d.submit} noValidate>
         {!props.subscription && (
           <SubscriptionPicker
