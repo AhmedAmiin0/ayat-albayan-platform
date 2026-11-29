@@ -4,7 +4,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
 import { JoinLinkResolver } from '@/modules/teaching/classroom/family-link/join-link.resolver';
-import { LessonRoleService } from './lesson-role.service';
+import { LessonRoleService } from '@/modules/teaching/classroom/join/lesson-role.service';
 
 /**
  * GET /join-links/:token/lesson (staff login): the lesson behind a family's link /join/<token>

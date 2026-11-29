@@ -4,7 +4,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { JoinLinkStaffService } from './join/join-link.staff.service';
+import { JoinLinkStaffService } from './join-link.staff.service';
 
 /** A family link opened by a signed-in staff member: where their own staff room is. */
 @ApiBearerAuth()
