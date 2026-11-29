@@ -774,11 +774,6 @@
       "count": 1
     }
   },
-  "src/modules/people/sign-in/accounts/subjects.repo.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/modules/people/sign-in/codes/code-issuer.ts": {
     "complexity": {
       "count": 2
@@ -1168,9 +1163,6 @@
   "src/modules/reporting/exports/money.rows.ts": {
     "complexity": {
       "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 4
     },
     "ab/no-shape-checks": {
       "count": 2
