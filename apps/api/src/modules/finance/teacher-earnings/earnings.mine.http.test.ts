@@ -19,7 +19,7 @@ describe('teachers/me/earnings (a teacher reads only their own)', () => {
   });
 
   it('the teacher’s balance totals only what the countable view returned', async () => {
-    m.earnings.money.mockResolvedValue([earning(1)]); // a churned student's session is not in the view
+    m.earnings.money.mockResolvedValue([earning(1)]); // a churned student's session is left out
     expect((await mine('')).json()).toMatchObject({ earned: 70, outstanding: 70, sessions: 1 });
   });
 

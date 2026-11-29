@@ -42,7 +42,7 @@ describe('ledger, void, adjustment and attribution (admin)', () => {
     expect(t.rpc.adjust).toHaveBeenCalledWith({ ...body, actorId: ADMIN });
     const retry = await t.call({ method: 'POST', url: '/assistant-pay/adjustments', token: 'admin', body });
     expect(retry.json()).toEqual({ id: 'adj-1' });
-    expect(t.rpc.adjust).toHaveBeenCalledTimes(2); // no select-then-insert guard in the API: the database's unique key decides
+    expect(t.rpc.adjust).toHaveBeenCalledTimes(2); // the DB unique key decides
   });
 
   it('POST /adjustments without a key still works (no replay protection); a key that is not a uuid is 400', async () => {

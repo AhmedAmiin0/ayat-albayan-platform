@@ -27,7 +27,7 @@ describe('POST /webhooks/stripe: verified, idempotent, the payment recorded once
     resetMocks(m);
     stripeDefaults(s);
     m.payments.subscription.mockResolvedValue({ id: SUB_ID, student_id: STUDENT_ID, currency: 'SAR', status: 'unpaid', cancel_kind: null });
-    m.subs.get.mockResolvedValue(subRow({ price: 120 })); // the link's package: nothing paid on it yet
+    m.subs.get.mockResolvedValue(subRow({ price: 120 })); // the link's package, unpaid
     m.payments.insert.mockResolvedValue(paymentRow({ method: 'card', amount: 120, recorded_by: SALES_A.id }));
     m.payments.get.mockResolvedValue(paymentRow({ method: 'card', amount: 120, recorded_by: SALES_A.id }));
     m.activation.afterPayment.mockResolvedValue(true);
@@ -117,14 +117,14 @@ describe('POST /webhooks/stripe: verified, idempotent, the payment recorded once
   });
 
   it('a package paid another way while the session stayed open is refused with a bell, no second payment; its own retry replays', async () => {
-    m.subs.paid.mockResolvedValue(new Map([[SUB_ID, 120]])); // the assistant recorded the bank transfer meanwhile
+    m.subs.paid.mockResolvedValue(new Map([[SUB_ID, 120]])); // a transfer was recorded meanwhile
     expect((await post(sessionEvent('checkout.session.completed'))).statusCode).toBe(200);
     expect(m.payments.insert).not.toHaveBeenCalled();
     expect(s.links.attribute).not.toHaveBeenCalled();
     expect(s.links.markPaid).not.toHaveBeenCalled();
     expect(s.events.done).toHaveBeenCalledWith('evt_1', 'refused:already_paid');
     expect(s.push.notifyAdmins).toHaveBeenCalledWith('payment_due', expect.objectContaining({ subject: `payment_link_refused:${SESSION}` }));
-    m.payments.byRequest.mockResolvedValue({ id: PAYMENT_ID }); // this session's payment is the one on the package
+    m.payments.byRequest.mockResolvedValue({ id: PAYMENT_ID }); // this session's own payment
     await post(sessionEvent('checkout.session.completed', {}, 'evt_2'));
     expect(m.payments.insert).not.toHaveBeenCalled();
     expect(s.links.markPaid).toHaveBeenCalledWith(

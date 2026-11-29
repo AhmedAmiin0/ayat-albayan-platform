@@ -36,7 +36,7 @@ describe('the public payment page: GET /pay/:token and GET /pay/:token/checkout'
   beforeEach(() => {
     resetMocks(m);
     stripeDefaults(s);
-    m.subs.get.mockResolvedValue(subRow({ price: 120 })); // the link's package: unpaid, nothing paid yet
+    m.subs.get.mockResolvedValue(subRow({ price: 120 })); // the link's package, unpaid
     s.stripe.checkout.sessions.create.mockResolvedValue({
       id: SESSION,
       url: 'https://checkout.stripe.com/c/pay/cs_test_a1',

@@ -112,7 +112,7 @@ describe('submitColumns (a submit is the whole form)', () => {
       recited: null,
       next_plan: null,
     });
-    expect(Object.keys(cols)).toHaveLength(16); // the 15 form fields and the program (null = the RPC keeps the stored one)
+    expect(Object.keys(cols)).toHaveLength(16); // 15 form fields + program (null: RPC keeps it)
     expect(cols.program).toBeNull();
   });
 });

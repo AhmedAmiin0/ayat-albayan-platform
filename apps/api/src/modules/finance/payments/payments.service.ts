@@ -62,7 +62,7 @@ export class PaymentsService {
       client_request_id: input.clientRequestId,
     });
     if (!row) return this.raced(input, actorId);
-    await this.files.saveBooked(row.id, files, actorId); // never throws: before the follow-ups, so none can drop them
+    await this.files.saveBooked(row.id, files, actorId); // never throws, so no follow-up drops them
     await this.writes.done({ actorId, entity: 'payments', entityId: row.id, action: 'create', after: row }, sub.student_id);
     this.received.fire({ payment: receivedOf(row), recorderId: actorId }); // off the request path
     return this.get(row.id);

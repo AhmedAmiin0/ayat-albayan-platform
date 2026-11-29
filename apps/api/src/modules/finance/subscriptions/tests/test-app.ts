@@ -47,7 +47,12 @@ export const ADMIN: AuthUser = { id: 'a0000000-0000-4000-8000-000000000001', ema
 export const TEACHER: AuthUser = { id: 'p0000000-0000-4000-8000-000000000002', email: null, role: 'teacher' };
 export const SALES_A: AuthUser = { id: 'a1000000-0000-4000-8000-00000000000a', email: null, role: 'sales' };
 export const SALES_B: AuthUser = { id: 'b1000000-0000-4000-8000-00000000000b', email: null, role: 'sales' };
-const USERS: Record<string, AuthUser> = { admin: ADMIN, teacher: TEACHER, salesA: SALES_A, salesB: SALES_B };
+const USERS: Record<string, AuthUser> = {
+  admin: ADMIN,
+  teacher: TEACHER,
+  salesA: SALES_A,
+  salesB: SALES_B,
+};
 const verify: TokenVerifier = async (token) => {
   const user = USERS[token];
   if (!user) throw new Error('bad token');
@@ -77,7 +82,8 @@ export async function moneyAppOf(
 ) {
   const m = mocks();
   const builder = Test.createTestingModule({ imports: [root] })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(resolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+    .overrideProvider(PERMISSION_RESOLVER).useValue(resolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
     .overrideProvider(SubscriptionsRepo).useValue(m.subs)
     .overrideProvider(SubscriptionCancelRepo).useValue(m.cancels)
     .overrideProvider(BalanceRepo).useValue(m.balances)
@@ -110,7 +116,9 @@ export async function moneyAppOf(
     .overrideProvider(InboundMedia).useValue(m.media)
     .overrideProvider(InboundMediaRepo).useValue(m.mediaQueries);
   const mod = await more(builder).compile();
-  const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), { rawBody: true }); // as main.ts
+  const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
+    rawBody: true, // as main.ts
+  });
   app.useGlobalInterceptors(ResponseCheckInterceptor.fromEnv());
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

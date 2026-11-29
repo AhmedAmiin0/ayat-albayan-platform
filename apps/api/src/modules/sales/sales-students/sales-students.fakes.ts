@@ -73,9 +73,18 @@ const reportRow = { id: REPORT, lesson_id: 'l1', teacher_id: 'tc1', attendance: 
 
 /** The ownership rule is on unless overridden. */
 export async function studentsApp(settings: Partial<AcademySettings> = {}) {
-  const sales = { ownership: vi.fn(async (id: string) => (id === A ? OWN : NONE)), subscriptions: vi.fn(), meetings: vi.fn() };
+  const sales = {
+    ownership: vi.fn(async (id: string) => (id === A ? OWN : NONE)),
+    subscriptions: vi.fn(),
+    meetings: vi.fn(),
+  };
   const schedule = { rules: vi.fn(), upcoming: vi.fn() };
-  const queries = { student: vi.fn(), pastLessons: vi.fn(), lesson: vi.fn(), prices: vi.fn(), trialDates: { trialLessons: vi.fn() }, rules: schedule.rules, upcoming: schedule.upcoming };
+  const queries = {
+    student: vi.fn(), pastLessons: vi.fn(), lesson: vi.fn(), prices: vi.fn(),
+    trialDates: { trialLessons: vi.fn() },
+    rules: schedule.rules,
+    upcoming: schedule.upcoming,
+  };
   const history = { history: vi.fn(), studentOf: vi.fn() };
   const reports = { submitted: vi.fn(), lessons: vi.fn(), sequence: vi.fn() };
   const files = { studentPdfUrl: vi.fn() };
@@ -85,10 +94,14 @@ export async function studentsApp(settings: Partial<AcademySettings> = {}) {
     student: vi.fn(), taughtBy: vi.fn(), packages: vi.fn(),
   };
   const me = { me: vi.fn(), students: vi.fn() };
-  const lessons = { one: { reschedule: vi.fn() }, cancels: { cancel: vi.fn() }, status: { confirm: vi.fn() }, corrections: { correct: vi.fn() } };
+  const lessons = {
+    one: { reschedule: vi.fn() }, cancels: { cancel: vi.fn() },
+    status: { confirm: vi.fn() }, corrections: { correct: vi.fn() },
+  };
   const roster = { rules: vi.fn(), packages: vi.fn(), lessons: vi.fn(), balances: vi.fn() };
   const mod = await Test.createTestingModule({ imports: [messagingRoot(SalesStudentsModule)] })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
     .overrideProvider(SalesRepo).useValue(sales)
     .overrideProvider(SalesStudentRepo).useValue(queries)
     .overrideProvider(SalesHistoryRepo).useValue(history)
@@ -129,5 +142,8 @@ export async function studentsApp(settings: Partial<AcademySettings> = {}) {
     roster.packages.mockResolvedValue([]);
     roster.balances.mockResolvedValue([]);
   };
-  return { app, call, reset, sales, queries, history, reports, files, lessons, schedule, overview, attendance, roster, me };
+  return {
+    app, call, reset, sales, queries, history, reports, files,
+    lessons, schedule, overview, attendance, roster, me,
+  };
 }

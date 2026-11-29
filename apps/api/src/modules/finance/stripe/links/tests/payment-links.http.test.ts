@@ -109,7 +109,7 @@ describe('POST /sales/payment-links: the package as «اشتراك جديد» ma
     s.stripe.checkout.sessions.retrieve.mockResolvedValue({ id: 'cs_1', status: 'open' });
     expect((await call({ method: 'POST', url, token: 'salesA' })).statusCode).toBe(200);
     expect(s.stripe.checkout.sessions.expire).toHaveBeenCalledWith('cs_1');
-    expect(m.cancels.cancel).toHaveBeenCalled(); // expired now: nobody can pay it, the package is released
+    expect(m.cancels.cancel).toHaveBeenCalled(); // expired: unpayable, package released
   });
 
   it('a new link first cancels the unpaid packages of her earlier expired or cancelled links (never a paid one)', async () => {

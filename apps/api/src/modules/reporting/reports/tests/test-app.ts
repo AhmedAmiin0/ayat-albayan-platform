@@ -31,7 +31,12 @@ import { TeacherLinkRepo } from '@/modules/reporting/reports/teacher-link/teache
 export const LINK_SECRET = 'l'.repeat(40);
 import { ADMIN, GUARDIAN, lessonRow, OTHER_TEACHER, reportRow, TEACHER, TEACHER_ID } from './reports.fakes';
 
-const USERS: Record<string, AuthUser> = { admin: ADMIN, teacher: TEACHER, other: OTHER_TEACHER, guardian: GUARDIAN };
+const USERS: Record<string, AuthUser> = {
+  admin: ADMIN,
+  teacher: TEACHER,
+  other: OTHER_TEACHER,
+  guardian: GUARDIAN,
+};
 const verify: TokenVerifier = async (token) => {
   const user = USERS[token];
   if (!user) throw new Error('bad token');
@@ -45,13 +50,20 @@ export interface InjectArgs { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; url: st
 function mocks() {
   return {
     reports: {
-      get: vi.fn(), byLesson: vi.fn(), lesson: vi.fn(), ensureDrafts: vi.fn(), alignUntouched: vi.fn(), updateDraft: vi.fn(),
+      get: vi.fn(), byLesson: vi.fn(), lesson: vi.fn(), ensureDrafts: vi.fn(),
+      alignUntouched: vi.fn(), updateDraft: vi.fn(),
       submit: vi.fn(), retryPdf: vi.fn(), requestPdf: vi.fn(),
     },
     lessons: { lessonNumbers: vi.fn(), packages: vi.fn(), memory: vi.fn() },
-    history: { submitted: vi.fn(), lessons: vi.fn(), sequence: vi.fn(), student: vi.fn(), taught: vi.fn(), pending: vi.fn() },
+    history: {
+      submitted: vi.fn(), lessons: vi.fn(), sequence: vi.fn(), student: vi.fn(), taught: vi.fn(),
+      pending: vi.fn(),
+    },
     files: { add: vi.fn(), get: vi.fn(), remove: vi.fn(), pdfName: vi.fn() },
-    storage: { signedUpload: vi.fn(), signedDownload: vi.fn(), exists: vi.fn(), head: vi.fn(), remove: vi.fn(), upload: vi.fn() },
+    storage: {
+      signedUpload: vi.fn(), signedDownload: vi.fn(), exists: vi.fn(), head: vi.fn(),
+      remove: vi.fn(), upload: vi.fn(),
+    },
     teachers: { idByProfile: vi.fn() },
     mine: { page: vi.fn(), students: vi.fn() },
     settings: fakeSettings(),
@@ -70,7 +82,8 @@ export async function reportsApp() {
   const mod = await Test.createTestingModule({
     imports: [messagingRoot(ReportsModule, SignInModule, FeedbackLinksModule)],
   })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
     .overrideProvider(ReportsQueries).useValue(m.reports)
     .overrideProvider(ReportLessonQueries).useValue(m.lessons)
     .overrideProvider(ReportHistoryQueries).useValue(m.history)

@@ -33,7 +33,10 @@ export class SubscriptionAlertsService {
   }
 
   /** Batched reads for every student (BE-07); one student's failure never stops the others. */
-  async evaluateStudents(studentIds: readonly string[], opts: EvaluateOptions = {}): Promise<number> {
+  async evaluateStudents(
+    studentIds: readonly string[],
+    opts: EvaluateOptions = {},
+  ): Promise<number> {
     const ids = [...new Set(studentIds)];
     if (ids.length === 0) return 0;
     try {
@@ -64,7 +67,9 @@ export class SubscriptionAlertsService {
     const subjects = subjectsOf(ids, { states, students });
     const outcomes: Outcome[] = [];
     for (const subject of subjects) {
-      const outcome = await this.evaluate(subject, run).catch((e: unknown) => this.failed(subject, e));
+      const outcome = await this.evaluate(subject, run).catch((e: unknown) =>
+        this.failed(subject, e),
+      );
       outcomes.push(...outcome);
     }
     const subjectIds = new Set(outcomes.flatMap((o) => o.subjectIds));
@@ -78,7 +83,11 @@ export class SubscriptionAlertsService {
     const plan = alertPlan({ subs: rows, balances: ctx.balances, threshold: run.threshold });
     if (plan) await this.raise({ studentId: s.studentId, plan, now: run.now, auto: run.auto });
     const { student } = s;
-    if (student) await this.env.renewal.apply({ ...s, student, actorId: run.actorId, now: run.now, cause: run.cause });
+    if (student) {
+      await this.env.renewal.apply({
+        ...s, student, actorId: run.actorId, now: run.now, cause: run.cause,
+      });
+    }
     return [{ subjectIds: rows.map((r) => r.id), keep: openTaskKeys(plan) }];
   }
 
@@ -91,19 +100,27 @@ export class SubscriptionAlertsService {
    * auto = settings.auto_messages_enabled: OFF raises the task and the push but queues no
    * renewal_due.
    */
-  private async raise(input: { studentId: string; plan: AlertPlan; now: Date; auto: boolean }): Promise<void> {
+  private async raise(input: {
+    studentId: string;
+    plan: AlertPlan;
+    now: Date;
+    auto: boolean;
+  }): Promise<void> {
     const { plan } = input;
     const dedupKey = alertDedupKey(plan.alert, plan.subscriptionId);
-    const label = packageProgress(plan.used, plan.total, { forms: ar.subscriptions.progress }).remainingLabel;
+    const forms = ar.subscriptions.progress;
+    const label = packageProgress(plan.used, plan.total, { forms }).remainingLabel;
     const kind = ALERT_TASK_KIND[plan.alert];
-    const raised = await this.queries.raiseTask({ kind, subjectId: plan.subscriptionId, dedupKey, title: label });
+    const raised = await this.queries.raiseTask({
+      kind, subjectId: plan.subscriptionId, dedupKey, title: label,
+    });
     const recipient = await this.queries.recipient(input.studentId);
     if (raised) {
       const vars = { student: recipient?.studentName ?? '', left: label };
       const data = { subscriptionId: plan.subscriptionId, studentId: input.studentId };
       await this.env.push.notifyAdmins('payment_due', { subject: dedupKey, vars, data });
     }
-    if (!recipient || !input.auto) return; // no guardian, or automatic messages OFF (docs/09 cut-over)
+    if (!recipient || !input.auto) return; // no guardian, or auto messages off (docs/09)
     // TODO(R-MSG-01): {{1}}/{{2}} against the approved renewal_due template.
     const params = { '1': recipient.studentName, '2': label };
     const renewalKey = alertDedupKey('renewal', plan.subscriptionId);
