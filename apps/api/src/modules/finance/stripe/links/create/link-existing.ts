@@ -87,8 +87,11 @@ export class LinkExisting {
  */
 function restated(input: PaymentLinkCreate, sub: SubscriptionView): PaymentLinkCreate {
   const from = convertedSource.safeParse(sub.price_source);
-  const sameAsSource = from.success && from.data.converted_from.currency === input.currency;
-  const convertible = sameAsSource && isLinkCurrency(input.currency);
-  const asked = convertible ? sarEquivalent(input.amount, input.currency) : null;
+  const original = from.success ? from.data.converted_from.currency : null;
+  const { currency } = input;
+  const asked =
+    isLinkCurrency(currency) && currency === original
+      ? sarEquivalent(input.amount, currency)
+      : null;
   return asked === null ? input : { ...input, amount: asked, currency: sub.currency };
 }
