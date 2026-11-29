@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { AssistantLessonsRepo } from './assistants.lessons';
+import { AssistantLessonsRepo } from './assistant-lessons.repo';
 
 const DUPLICATE = { status: 409, body: { message: 'duplicate' } };
 const FAILED = { status: 500, body: 'db error XX000: boom' };

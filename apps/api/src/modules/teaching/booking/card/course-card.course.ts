@@ -6,7 +6,7 @@ import {
   type CourseCardView,
 } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
+import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-lesson.repo';
 import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
 import { CourseChangeViews } from '@/modules/teaching/booking/course-change/course-change.view';
 import { ProfileCourseRepo } from '@/modules/teaching/booking/profile/profile-course.repo';

@@ -1,7 +1,7 @@
 import type { AssistantDay, AssistantLessonView, AssistantView } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { badRequest, notFound } from '@/common/http/errors';
-import { AssistantLessonsRepo } from './assistants.lessons';
+import { AssistantLessonsRepo } from './assistant-lessons.repo';
 import { AssistantsRepo } from './assistants.repo';
 import type { AssignInput } from './assistants.types';
 

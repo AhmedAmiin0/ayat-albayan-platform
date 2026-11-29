@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AssistantLessonsRepo } from './assistants.lessons';
+import type { AssistantLessonsRepo } from './assistant-lessons.repo';
 import type { AssistantsRepo } from './assistants.repo';
 import { AssistantsService } from './assistants.service';
 import {

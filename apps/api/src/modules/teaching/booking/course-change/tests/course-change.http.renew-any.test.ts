@@ -11,7 +11,7 @@ import { SettingsService } from '@/common/settings/settings.service';
 import { SalesRepo } from '@/modules/sales/sales/shared';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { BODY, CLASH, RULE_A, RULE_B, S1, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/course-change.fakes';
-import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
+import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-lesson.repo';
 import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
 import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change.writer';
 

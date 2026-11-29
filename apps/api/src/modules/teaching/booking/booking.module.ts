@@ -11,6 +11,7 @@ import { BookingExtrasController } from './booking-extras.controller';
 import { BookingSharedModule } from './booking-shared.module';
 import { BookingController } from './booking.controller';
 import { CourseChangeModule } from './course-change.module';
+import { MakeupCandidatesRepo } from './core/makeup/makeup-candidates.repo';
 import { MakeupCandidates } from './core/makeup/makeup-candidates.service';
 
 /**
@@ -24,7 +25,7 @@ import { MakeupCandidates } from './core/makeup/makeup-candidates.service';
     TrialDateModule,
   ],
   controllers: [BookingController, BookingExtrasController],
-  providers: [MakeupCandidates],
+  providers: [MakeupCandidates, MakeupCandidatesRepo],
   exports: [SlotsModule],
 })
 export class BookingModule {}

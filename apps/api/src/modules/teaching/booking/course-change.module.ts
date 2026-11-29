@@ -3,7 +3,7 @@ import { ScheduleNoticesModule } from '@/modules/teaching/schedule-notices';
 import { SchedulingModule } from '@/modules/teaching/scheduling';
 import { BookingSharedModule } from './booking-shared.module';
 import { CourseChangeController } from './course-change/course-change.controller';
-import { CourseLessonRepo } from './course-change/course-change.lessons';
+import { CourseLessonRepo } from './course-change/course-lesson.repo';
 import { CourseChangePlanner } from './course-change/course-change.planner';
 import { CourseChangeRepo } from './course-change/course-change.repo';
 import { CourseChange } from './course-change/course-change.service';

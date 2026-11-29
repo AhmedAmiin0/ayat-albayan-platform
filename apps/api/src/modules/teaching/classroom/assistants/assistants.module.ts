@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AssistantsController } from './assistants.controller';
-import { AssistantLessonsRepo } from './assistants.lessons';
+import { AssistantLessonsRepo } from './assistant-lessons.repo';
 import { AssistantsRepo } from './assistants.repo';
 import { AssistantsService } from './assistants.service';
 

@@ -11,7 +11,7 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier
 import { Outbox } from '@/modules/messaging/inbox/send/outbox';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { TemplateRegistry } from '@/modules/messaging/whatsapp/templates/catalog/template.registry';
-import { AssistantLessonsRepo } from './assistants/assistants.lessons';
+import { AssistantLessonsRepo } from './assistants/assistant-lessons.repo';
 import { AssistantsRepo } from './assistants/assistants.repo';
 import { CLASSROOM_CONFIG, CLASSROOM_WEB_ORIGIN, RECORDING_CONFIG } from './classroom.config';
 import { ADMIN, ASSISTANT, CONFIG, GUARDIAN, OTHER_TEACHER, queries, SALES, TEACHER, TEACHER_ID } from './classroom.fakes';

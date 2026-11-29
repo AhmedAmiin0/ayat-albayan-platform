@@ -3,7 +3,7 @@ import { DURATIONS } from '@ab/catalog';
 import { wallParts, type CourseChangeRequest, startOfLocalDay } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
-import { CourseLessonRepo, type MovedLesson } from './course-change.lessons';
+import { CourseLessonRepo, type MovedLesson } from './course-lesson.repo';
 import {
   assertChange,
   assertStart,

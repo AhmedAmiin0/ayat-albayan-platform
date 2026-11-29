@@ -2,7 +2,7 @@ import { courseLessonCount } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { conflict, notFound } from '@/common/http/errors';
-import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
+import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-lesson.repo';
 import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
 import { CourseChange } from '@/modules/teaching/booking/course-change/course-change.service';
 import { actorOf } from '@/modules/teaching/booking/profile/profile-course.service';

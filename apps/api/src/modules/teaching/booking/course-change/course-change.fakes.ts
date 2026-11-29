@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 
 import { readerOf } from '@/common/settings/settings.fakes';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
-import type { CourseLessonRepo } from './course-change.lessons';
+import type { CourseLessonRepo } from './course-lesson.repo';
 import { CourseChangePlanner } from './course-change.planner';
 import type { ChangeRule, CourseChangeRepo, CourseSub } from './course-change.repo';
 import { CourseChange, type ChangeActor } from './course-change.service';
