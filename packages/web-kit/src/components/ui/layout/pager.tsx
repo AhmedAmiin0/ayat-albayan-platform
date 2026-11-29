@@ -1,9 +1,8 @@
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { cn } from '@ab/web-kit/lib/utils';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
-import { pageCount, pageList } from './page-list';
-import { Rosette } from '@ab/web-kit/components/ui/display/rosette';
+import { pageCount } from './page-list';
+import { PageSteps } from './PageSteps';
 
 export interface PagerProps {
   /** 1-based current page. */
@@ -28,29 +27,7 @@ export function Pager({ page, total, pageSize, onPage }: PagerProps) {
       <span className="w-full text-center tabular-nums sm:w-auto">{count}</span>
       {pages > 1 && (
         <>
-          <ol className="flex items-center gap-0.5">
-            {pageList(page, pages).map((n, i) =>
-              n === 'gap' ? (
-                <li key={`gap-${i}`} aria-hidden="true" className="grid min-w-9 place-items-center">
-                  …
-                </li>
-              ) : (
-                <li key={n}>
-                  <button
-                    type="button"
-                    aria-current={n === page ? 'page' : undefined}
-                    onClick={() => onPage(n)}
-                    className={cn(
-                      'grid h-11 min-w-11 place-items-center rounded-md text-ink-2 tabular-nums sm:h-9 sm:min-w-9',
-                      n === page ? 'text-ink' : 'hover:bg-sunk',
-                    )}
-                  >
-                    {n === page ? <Rosette value={n} /> : n}
-                  </button>
-                </li>
-              ),
-            )}
-          </ol>
+          <PageSteps page={page} pages={pages} onPage={onPage} />
           <div className="flex gap-1.5">
             <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
               <Icon name="chevron-right" />
