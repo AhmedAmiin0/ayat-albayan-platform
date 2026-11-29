@@ -46,9 +46,11 @@ export function startBody(
     lessonsTotal: opts.lessonsTotal,
   });
   if (problem) return { ok: false, code: problem };
-  const started = value.alreadyStarted ? { alreadyStarted: true as const } : {};
-  return {
-    ok: true,
-    body: { startsOn: res.startsOn, ...started, ...(used > 0 ? { lessonsUsedBefore: used } : {}) },
-  };
+  const body = { startsOn: res.startsOn, ...startedFields(value.alreadyStarted, used) };
+  return { ok: true, body };
+}
+
+function startedFields(started: boolean, used: number): Omit<StartBody, 'startsOn'> {
+  if (!started) return {};
+  return used > 0 ? { alreadyStarted: true, lessonsUsedBefore: used } : { alreadyStarted: true };
 }

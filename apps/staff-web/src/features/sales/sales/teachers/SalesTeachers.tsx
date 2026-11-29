@@ -1,4 +1,3 @@
-import { PROGRAMS } from '@ab/catalog';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
@@ -14,9 +13,8 @@ import {
 } from '@ab/web-kit';
 import { salesTeachersQuery } from '@/features/sales/sales/academy-api';
 import { TeacherDetail } from './TeacherDetail';
-import { TeacherFilters } from './TeacherFilters';
-import { TeacherListItem } from './TeacherListItem';
-import { filterTeachers, isFiltered, NO_FILTER, programsOf } from './teacher-view';
+import { NO_FILTER } from './teacher-view';
+import { TeacherResults } from './TeacherResults';
 
 /** Read-only, no pay, rates or phone; the teacher's fixed meeting link is the one exception. */
 export function SalesTeachers() {
@@ -24,7 +22,6 @@ export function SalesTeachers() {
   const [filter, setFilter] = useState(NO_FILTER);
   const [openId, setOpenId] = useState<string | null>(null);
   const all = query.data ?? [];
-  const shown = filterTeachers(all, filter);
   const open = all.find((tc) => tc.id === openId);
   return (
     <>
@@ -44,42 +41,20 @@ export function SalesTeachers() {
         <EmptyState title={t.sales.teachers.empty}>{t.sales.teachers.emptyHint}</EmptyState>
       )}
       {all.length > 0 && (
-        <>
-          <TeacherFilters
-            value={filter}
-            programs={programsOf(all, PROGRAMS)}
-            onChange={setFilter}
-          />
-          {shown.length === 0 ? (
-            <EmptyState
-              title={t.sales.teachers.noMatch}
-              action={
-                isFiltered(filter) && (
-                  <Button type="button" variant="secondary" size="sm" onClick={() => setFilter(NO_FILTER)}>
-                    {t.sales.teachers.clearFilters}
-                  </Button>
-                )
-              }
-            >
-              {t.sales.teachers.noMatchHint}
-            </EmptyState>
-          ) : (
-            <ul aria-label={t.sales.teachers.listLabel} className="border-t border-rule">
-              {shown.map((tc) => (
-                <TeacherListItem
-                  key={tc.id}
-                  teacher={tc}
-                  selected={tc.id === openId}
-                  onSelect={setOpenId}
-                />
-              ))}
-            </ul>
-          )}
-        </>
+        <TeacherResults
+          all={all}
+          filter={filter}
+          onFilter={setFilter}
+          openId={openId}
+          onOpen={setOpenId}
+        />
       )}
       {open && (
         <Drawer
-          title={t.sales.teachers.detailTitle.replace('{name}', teacherLabel({ display_name_ar: open.name, display_name_en: open.name_en }))}
+          title={t.sales.teachers.detailTitle.replace(
+            '{name}',
+            teacherLabel({ display_name_ar: open.name, display_name_en: open.name_en }),
+          )}
           onClose={() => setOpenId(null)}
         >
           <TeacherDetail key={open.id} teacher={open} />

@@ -15,6 +15,10 @@ const previousDays = [t.booking.dayAt, t.booking.dayAt]
   .map((s, i) => s.replace('{day}', t.enums.weekday[i === 0 ? 0 : 3]).replace('{time}', i === 0 ? '17:00' : '19:30'))
   .join(t.common.listSeparator);
 
+/** The day a view's course draft opens on. */
+const draftOpensOn = (view: SalesCourseView, now?: string) =>
+  courseDraft(view, now)?.course?.startsOn;
+
 describe('«تابِع بنفس الأيام»: a renewal’s plan (owner 2026-10-18)', () => {
   it('prefills the previous days from the day after the previous course, with its teacher', () => {
     const plan = continuePlan(RENEWAL_VIEW, NOW);
@@ -47,17 +51,17 @@ describe('«تابِع بنفس الأيام»: a renewal’s plan (owner 2026-1
   });
 
   it('the course draft opens on courseOpensOn, with or without a previous course', () => {
-    expect(courseDraft(RENEWAL_VIEW)?.course?.startsOn).toBe(courseOpensOn(RENEWAL_VIEW));
-    expect(courseDraft(COURSE_VIEW)?.course?.startsOn).toBe('2026-10-03');
+    expect(draftOpensOn(RENEWAL_VIEW)).toBe(courseOpensOn(RENEWAL_VIEW));
+    expect(draftOpensOn(COURSE_VIEW)).toBe('2026-10-03');
     // A previous course that ended before the subscription starts: the subscription's day.
     const early = { ...RENEWAL_VIEW, previous: { ...PREVIOUS, endsOn: '2026-09-20' } };
-    expect(courseDraft(early)?.course?.startsOn).toBe('2026-10-03');
+    expect(draftOpensOn(early)).toBe('2026-10-03');
   });
 
   it('with now, the course draft never opens before today in the family’s zone', () => {
     const past = { ...COURSE_VIEW, subscription: { ...COURSE_SUB, starts_on: '2026-09-01' } };
-    expect(courseDraft(past)?.course?.startsOn).toBe('2026-09-01');
-    expect(courseDraft(past, NOW)?.course?.startsOn).toBe('2026-10-03');
+    expect(draftOpensOn(past)).toBe('2026-09-01');
+    expect(draftOpensOn(past, NOW)).toBe('2026-10-03');
   });
 
   it('nothing to continue without a previous course, without its days, or while blocked', () => {

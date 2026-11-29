@@ -1,13 +1,12 @@
 import type { AssistantTermsView } from '@ab/money';
-import { formatDate } from '@/features/sales/leads';
-import { moneyText } from '@/features/finance/subscriptions';
 import { t } from '@ab/web-kit';
+import { earningsTermsLines } from './earnings-terms';
 
 const p = t.assistantPortal.earnings;
 
 /** Read-only, as the administration set them. */
 export function EarningsTerms({ terms }: { terms: AssistantTermsView | null }) {
-  const { salary, commission } = terms ?? { salary: null, commission: null };
+  const { salary, commission } = earningsTermsLines(terms);
   return (
     <section aria-labelledby="terms-title" className="grid gap-2 border-b border-rule pb-5">
       <h2 id="terms-title" className="font-display text-h3 font-bold">
@@ -17,23 +16,17 @@ export function EarningsTerms({ terms }: { terms: AssistantTermsView | null }) {
       {salary && (
         <p className="text-sm">
           <span className="font-semibold">{p.salary}: </span>
-          {p.salaryFrom.replace('{amount}', moneyText(salary.amount, salary.currency)).replace('{date}', formatDate(salary.starts_on))}
+          {salary}
         </p>
       )}
       {commission && (
         <p className="text-sm">
           <span className="font-semibold">{p.commission}: </span>
-          {commission.type === 'percent'
-            ? p.commissionPercent.replace('{value}', String(commission.value))
-            : p.commissionFixed.replace('{amount}', moneyText(commission.value, commission.currency ?? ''))}
-          <span className="mt-0.5 block text-xs text-ink-3">
-            {(terms?.renewal_share_percent ? p.commissionNote : p.commissionNoteRenewalOff)
-              .replace('{n}', String(terms?.renewal_share_percent ?? ''))
-              .replace('{date}', formatDate(commission.starts_on))}
-          </span>
+          {commission.text}
+          <span className="mt-0.5 block text-xs text-ink-3">{commission.note}</span>
         </p>
       )}
-      {terms && !commission && salary && <p className="text-xs text-ink-3">{p.noCommission}</p>}
+      {!commission && salary && <p className="text-xs text-ink-3">{p.noCommission}</p>}
     </section>
   );
 }

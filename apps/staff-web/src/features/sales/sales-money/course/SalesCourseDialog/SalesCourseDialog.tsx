@@ -1,20 +1,36 @@
 import type { CourseSubscription, SalesCourseView } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Dialog, FormAlert, t } from '@ab/web-kit';
+import { Dialog, t } from '@ab/web-kit';
 import { BookingWizard } from '@/features/teaching/booking';
 import type { BookingDraft } from '@/features/teaching/booking';
-import { BookingModeContext, ChatReturnContext, CourseHeldContext } from '@/features/teaching/booking';
-import { lessonErrorText } from '@/features/teaching/schedule';
+import {
+  BookingModeContext,
+  ChatReturnContext,
+  CourseHeldContext,
+} from '@/features/teaching/booking';
 import { refreshAfterSalesWrite, salesCourseQuery } from '@/features/sales/sales-money/api';
-import { continuePlan, type ContinuePlan } from '@/features/sales/sales-money/course/course-continue';
-import { courseDraft, courseFixedText, courseHint, courseTitle, subscriptionStartsText } from '@/features/sales/sales-money/course/course-draft';
+import {
+  continuePlan,
+  type ContinuePlan,
+} from '@/features/sales/sales-money/course/course-continue';
+import {
+  courseDraft,
+  courseFixedText,
+  courseHint,
+  courseTitle,
+  subscriptionStartsText,
+} from '@/features/sales/sales-money/course/course-draft';
 import { ContinueChoice } from '@/features/sales/sales-money/course/ContinueChoice';
 import { CourseSaved } from '@/features/sales/sales-money/course/CourseSaved';
-import { SalesPackageCancel } from '@/features/sales/sales-money/course/SalesPackageCancel';
 import { SalesRunningCourse } from '@/features/sales/sales-money/course/SalesRunningCourse';
+import { CourseContent } from './CourseContent';
+import { CourseLoad } from './CourseLoad';
 
-interface Props { studentId: string; onClose: () => void }
+interface Props {
+  studentId: string;
+  onClose: () => void;
+}
 
 const noop = () => undefined;
 
@@ -29,12 +45,15 @@ function CourseBlocked({ view }: { view: SalesCourseView }) {
   );
 }
 
-
 /** The previous days prefilled when she continues or adjusts them; else null (empty picker). */
 const wizardStart = (plan: ContinuePlan | null, continuing: boolean): ContinuePlan | null =>
   continuing ? plan : null;
 
-interface BookingProps { view: SalesCourseView; draft: BookingDraft; onClose: () => void }
+interface BookingProps {
+  view: SalesCourseView;
+  draft: BookingDraft;
+  onClose: () => void;
+}
 
 /** When the previous days do not fit the new plan's days a week she adds or removes a day. */
 function CourseBooking({ view, draft, onClose }: BookingProps) {
@@ -46,7 +65,13 @@ function CourseBooking({ view, draft, onClose }: BookingProps) {
   if (saved) return <CourseSaved onClose={onClose} />;
   if (plan && choice === null) {
     return (
-      <ContinueChoice view={view} draft={draft} now={now} onContinue={() => setChoice('continue')} onOther={() => setChoice('other')} />
+      <ContinueChoice
+        view={view}
+        draft={draft}
+        now={now}
+        onContinue={() => setChoice('continue')}
+        onOther={() => setChoice('other')}
+      />
     );
   }
   const start = wizardStart(plan, choice === 'continue') ?? {
@@ -113,19 +138,12 @@ export function SalesCourseDialog({ studentId, onClose }: Props) {
   const description = sub ? <CourseFacts sub={sub} /> : undefined;
   return (
     <Dialog title={courseTitle(view)} description={description} onClose={close} wide>
-      {!view && course.isError && <FormAlert>{lessonErrorText(course.error)}</FormAlert>}
-      {!view && course.isPending && <p className="text-sm text-ink-3">{t.common.loading}</p>}
-      {view?.hold && (
-        <p className="rounded-md bg-gold-wash px-3 py-2 text-xs text-ink">{t.courseDraft.held}</p>
-      )}
-      {view && <CourseBody view={view} onClose={close} />}
-      {view?.subscription && (
-        <SalesPackageCancel
-          studentId={view.student.id}
-          subscriptionId={view.subscription.id}
-          label={`${view.student.name} · ${view.student.code}`}
-          onDone={close}
-        />
+      {view ? (
+        <CourseContent view={view} onClose={close}>
+          <CourseBody view={view} onClose={close} />
+        </CourseContent>
+      ) : (
+        <CourseLoad course={course} />
       )}
     </Dialog>
   );

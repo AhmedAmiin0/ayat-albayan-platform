@@ -4,7 +4,8 @@ import { t } from '@ab/web-kit';
 import { CLEAR_LEAD_FILTERS, leadFilterChips } from './lead-filters';
 import { leadSortChoices } from './lead-sort';
 
-const people = [{ id: '11111111-1111-4111-8111-111111111111', name: 'منى' }];
+const PERSON_ID = '11111111-1111-4111-8111-111111111111';
+const people = [{ id: PERSON_ID, name: 'منى' }];
 const build = (search: Parameters<typeof leadFilterChips>[0]['search'], onFilter = vi.fn()) =>
   leadFilterChips({ search, people, onFilter });
 
@@ -19,7 +20,7 @@ describe('leadFilterChips', () => {
       {
         page: 1,
         source: 'whatsapp_direct',
-        assignee: people[0]?.id ?? '',
+        assignee: PERSON_ID,
         sort: 'created_at',
         dir: 'desc',
       },
@@ -41,12 +42,12 @@ describe('leadFilterChips', () => {
   it('«بدون مسؤول» for the unassigned filter; «جارٍ التحميل» while the salespeople load; never the raw id', () => {
     expect(build({ page: 1, assignee: NO_ASSIGNEE })[0]?.value).toBe(t.sales.assign.none);
     const loading = leadFilterChips({
-      search: { page: 1, assignee: people[0]?.id },
+      search: { page: 1, assignee: PERSON_ID },
       people: [],
       onFilter: vi.fn(),
     })[0];
     expect(loading?.value).toBe(t.common.loading);
-    expect(loading?.value).not.toContain(people[0]?.id ?? '?');
+    expect(loading?.value).not.toContain(PERSON_ID);
   });
 
   it('every sort the choices offer has a label, so the chip never shows the raw «created_at:desc»', () => {
