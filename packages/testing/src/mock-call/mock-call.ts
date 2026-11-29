@@ -27,7 +27,11 @@ export function mockCall(): MockCall {
     seen.push(parsed);
     return answerFor(parsed);
   };
-  const call = (request: unknown): Promise<unknown> => Promise.resolve(request).then(see);
+  // Seen at once, as a mock function records its call; the answer still settles later.
+  const call = (request: unknown): Promise<unknown> =>
+    new Promise((resolve) => {
+      resolve(see(request));
+    });
   const clear = (kind?: CallKind): void => {
     seen = kind === undefined ? [] : seen.filter((r) => kindOf(r) !== kind);
   };
