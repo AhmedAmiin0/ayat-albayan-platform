@@ -1,10 +1,14 @@
 import type { AssistantTermsView } from '@ab/money';
 import { t, AppText } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { AmountText } from '@/sales-money/components/AmountText';
-import { CardTitle } from '@/sales-money/components/CardTitle';
-import { MoneyCard } from '@/sales-money/components/MoneyCard';
-import { commissionText, salaryText, sinceText } from '@/sales-money/lib/money-text';
+import {
+  AmountText,
+  CardTitle,
+  commissionText,
+  MoneyCard,
+  salaryText,
+  sinceText,
+} from '@/sales-money';
 
 /** The terms read-only (an admin without assistantpay.write, as the web's summary line). */
 export function TermsView({ terms }: { terms: AssistantTermsView }) {

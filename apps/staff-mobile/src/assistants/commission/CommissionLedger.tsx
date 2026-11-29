@@ -3,7 +3,7 @@ import { ASSISTANT_COMMISSION_STATUSES } from '@ab/money';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { LazyList, t } from '@ab/mobile-kit';
-import { LoadState } from '@/sales-money/components/LoadState';
+import { LoadState } from '@/sales-money';
 import { useCommissions } from '@/assistants/api/api';
 import { AssistantPills } from '@/assistants/list/AssistantPills';
 import { commissionStatusStyle } from './commission-style';

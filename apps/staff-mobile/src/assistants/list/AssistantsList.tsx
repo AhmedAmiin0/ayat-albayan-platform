@@ -1,5 +1,5 @@
 import { t, LazyList } from '@ab/mobile-kit';
-import { LoadState } from '@/sales-money/components/LoadState';
+import { LoadState } from '@/sales-money';
 import { useAssistants } from '@/assistants/api/api';
 import { AssistantItem } from './AssistantItem';
 import type { AssistantRow } from '@ab/client-core';

@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { currentMonth } from '@/finance/shared/month';
 import { MonthPicker } from '@/finance/shared/MonthPicker';
 import { LazyList, t } from '@ab/mobile-kit';
-import { LoadState } from '@/sales-money/components/LoadState';
+import { LoadState } from '@/sales-money';
 import { useStatements } from '@/assistants/api/api';
 import { AssistantPills } from '@/assistants/list/AssistantPills';
 import { GenerateBar } from './GenerateBar';
