@@ -1,7 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { ADS, mockApi, renderPage, TOOLS } from './expenses-page.fixtures';
+import { ADS, TOOLS } from './expenses-page-data.fixture';
+import { mockApi, renderPage } from './expenses-page.fixtures';
 
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),

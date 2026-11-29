@@ -7,7 +7,8 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { PROFILE, REPLIES } from '@/features/messaging/inbox/saved-replies/lib/fixture';
 import { ReplyComposer } from '@/features/messaging/inbox/saved-replies/components/ReplyComposer/ReplyComposer';
 import { setStaged } from '@/features/messaging/inbox/saved-replies/lib/staged-store';
-import { box, OPEN, options, showPicker } from './picker-harness';
+import { OPEN } from './picker-data.fixture';
+import { box, options, showPicker } from './picker-harness';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());

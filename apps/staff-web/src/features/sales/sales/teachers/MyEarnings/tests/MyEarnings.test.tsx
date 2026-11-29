@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { EARNINGS, mockApi, open } from './my-earnings.fixtures';
+import { EARNINGS } from './my-earnings-data.fixture';
+import { mockApi, open } from './my-earnings.fixtures';
 
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),

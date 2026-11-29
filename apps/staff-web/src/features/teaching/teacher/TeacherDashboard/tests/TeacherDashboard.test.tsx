@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { BOARD_CALL, ME, mockApi, openHero, renderDash, TODAY } from './teacher-dashboard.fixtures';
+import { BOARD_CALL, ME, openHero, TODAY } from './teacher-dashboard-data.fixture';
+import { mockApi, renderDash } from './teacher-dashboard.fixtures';
 
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),

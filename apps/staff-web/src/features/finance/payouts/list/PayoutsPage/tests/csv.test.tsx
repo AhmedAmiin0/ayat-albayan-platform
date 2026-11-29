@@ -5,6 +5,7 @@ import { PAYOUT } from '@/features/finance/subscriptions/money-fixture';
 import { t } from '@ab/web-kit';
 import { PayoutsPage } from '@/features/finance/payouts/list/PayoutsPage/PayoutsPage';
 import { mockCall } from '@ab/testing/mock-call';
+import { SUMMARY } from './payouts-page-data.fixture';
 
 const mockApi = mockCall();
 const downloadCsv = vi.hoisted(() => vi.fn(async () => undefined));
@@ -21,7 +22,7 @@ vi.mock('@tanstack/react-router', async () => ({
 }));
 
 it("the month's CSV comes from the payouts export route", async () => {
-  mockApi.onRead(() => [PAYOUT]);
+  mockApi.onRead(({ path }) => (path === '/teacher-earnings/summary' ? SUMMARY : [PAYOUT]));
   render(
     <QueryClientProvider client={new QueryClient()}>
       <PayoutsPage month="2026-09" onMonth={vi.fn()} />
