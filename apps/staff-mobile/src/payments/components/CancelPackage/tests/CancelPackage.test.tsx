@@ -1,0 +1,57 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { t } from '@ab/mobile-kit';
+import { renderWithQuery } from '@/test/query';
+import { CancelPackage } from '@/payments/components/CancelPackage';
+
+const mockApiFetch = jest.fn();
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  apiFetch: (...mockArgs: unknown[]) => mockApiFetch(...mockArgs),
+}));
+
+const c = t.subscriptions.cancel;
+const ID = 'sub1';
+const lessonsLine = (n: number) => c.lessons.replace('{n}', String(n));
+const serve = (lessons: number) =>
+  mockApiFetch.mockImplementation(async () => ({ subscriptionId: ID, block: null, lessons }));
+const open = async (cancel = jest.fn().mockResolvedValue({}), onDone = jest.fn()) => {
+  await renderWithQuery(
+    <CancelPackage subscriptionId={ID} cancel={cancel} stale={[]} onDone={onDone} />,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: c.action }));
+  return { cancel, onDone };
+};
+
+beforeEach(() => mockApiFetch.mockReset());
+
+test('8 booked lessons: the confirmation says they are cancelled with the package', async () => {
+  serve(8);
+  await open();
+  expect(await screen.findByText(lessonsLine(8))).toBeTruthy();
+  expect(mockApiFetch).toHaveBeenCalledWith('/sales/packages/sub1/cancel');
+});
+
+test('0 booked lessons: no lessons line', async () => {
+  serve(0);
+  await open();
+  await waitFor(() => expect(mockApiFetch).toHaveBeenCalled());
+  expect(screen.getByText(c.body)).toBeTruthy();
+  expect(screen.queryByText(lessonsLine(0))).toBeNull();
+});
+
+test('a failed check keeps the confirmation without the line', async () => {
+  mockApiFetch.mockRejectedValue(new Error('down'));
+  await open();
+  expect(screen.getByText(c.body)).toBeTruthy();
+});
+
+test.each([
+  ['admin answer', { id: ID, cancelled_lessons: 8 }, 8],
+  ['sales answer', { id: ID, cancelledLessons: 3 }, 3],
+  ['no count', { id: ID }, 0],
+])('%s: onDone gets the cancelled count', async (_name, answer, count) => {
+  serve(count);
+  const { onDone } = await open(jest.fn().mockResolvedValue(answer));
+  await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
+  await waitFor(() => expect(onDone).toHaveBeenCalledWith(count));
+});

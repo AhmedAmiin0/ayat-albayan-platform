@@ -12,6 +12,7 @@ import { localDate } from '@/today';
 import { ChildPills } from './ChildPills';
 import { PayMethodPills, type PayMethod } from './PayMethodPills';
 import { SalesPriceSection } from './SalesPriceSection';
+import { openTransferOf, salesCancelUnpaid, startFrom } from '@/sales-subscribe/lib/open-package-actions';
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
 import { checkStart, type StartDraft } from '@/sales-subscribe/lib/start-date';
 import { StartDateField } from './StartDateField';
@@ -93,9 +94,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
       },
     );
   };
-  // The identical open package (409): its transfer, as after a save.
-  const openTransfer = (subscriptionId: string) =>
-    router.push(inTree(base, { pathname: '/inbox/sales-transfer', params: { phone, subscriptionId } }));
+  const openTransfer = openTransferOf(base, phone);
   const busy = online ? pay.create.isPending : save.isPending;
   const failed = online ? pay.create.error : save.error;
 
@@ -120,7 +119,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
       <SalesTeacherPills hidden={studentId === ''} value={teacher.teacherId} onChange={teacher.setTeacher} />
       <StartDateField
         canSet={canSet}
-        days={startDays(now, RIYADH_TZ)}
+        days={[...startDays(now, RIYADH_TZ), start.day].sort()}
         academyToday={academyToday}
         draft={start}
         onChange={(patch) => setStart((d) => ({ ...d, ...patch }))}
@@ -131,7 +130,13 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         <ErrorLine message={linkErrorText(failed, salesErrorText(failed))} />
       ) : null}
       {failed && !online ? (
-        <OpenPackageError error={failed} text={salesErrorText(failed)} onOpen={openTransfer} />
+        <OpenPackageError
+          error={failed}
+          text={salesErrorText(failed)}
+          onOpen={openTransfer}
+          {...(canSet ? { onStartFrom: startFrom(setStart) } : {})}
+          cancelUnpaid={salesCancelUnpaid(phone, save.reset)}
+        />
       ) : null}
       <Button
         label={online ? (busy ? pl.creating : pl.create) : busy ? t.salesMoney.saving : t.salesMoney.saveSubscription}

@@ -43,6 +43,7 @@ function SubscriptionActions({ sub, pay }: { sub: SubscriptionView; pay: boolean
       ) : null}
       {cancel ? (
         <CancelPackage
+          subscriptionId={sub.id}
           cancel={(body) => apiSend('POST', `/subscriptions/${sub.id}/cancel`, body)}
           stale={[pathKey('/subscriptions'), ['students', sub.student.id]]}
         />

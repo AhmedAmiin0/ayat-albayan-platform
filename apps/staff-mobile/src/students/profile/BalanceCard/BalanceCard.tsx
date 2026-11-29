@@ -70,6 +70,7 @@ export function BalanceCard({ studentId }: { studentId: string }) {
             <AppText style={small}>{paidLine(current)}</AppText>
             {cancelOffered(current) ? (
               <CancelPackage
+                subscriptionId={current.id}
                 cancel={(body) => apiSend('POST', `/subscriptions/${current.id}/cancel`, body)}
                 stale={[['students', studentId], pathKey('/subscriptions')]}
               />
