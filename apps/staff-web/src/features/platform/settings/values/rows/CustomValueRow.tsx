@@ -1,11 +1,10 @@
 import type { CustomConfigView } from '@ab/settings';
 import { useId } from 'react';
-import { formatDateTime } from '@/features/sales/leads';
-import { t, useClock, RowMenu } from '@ab/web-kit';
-import { DefaultCell } from '@/features/platform/settings/values/cells/InfoCells';
+import { t, RowMenu } from '@ab/web-kit';
 import { keyItem } from '@/features/platform/settings/values/cells/key-item';
 import { NameCell } from '@/features/platform/settings/values/cells/NameCell';
-import { cellClass, sideCellClass, headClass, rowClass } from './row-classes';
+import { CustomSideCells } from './CustomSideCells';
+import { cellClass, headClass, rowClass } from './row-classes';
 
 const c = t.config.custom;
 const v = t.settingsValues;
@@ -36,7 +35,6 @@ export function CustomValueRow({
   groupName,
   phone,
 }: CustomValueRowProps) {
-  const clock = useClock();
   const labelId = useId();
   const label = entry.description ?? entry.key;
   const value = (
@@ -72,17 +70,7 @@ export function CustomValueRow({
           value
         )}
       </td>
-      {!phone && (
-        <>
-          <td className={sideCellClass}>
-            <DefaultCell text="—" />
-          </td>
-          <td className={sideCellClass}>
-            <small className="text-xs text-ink-2">{formatDateTime(entry.updatedAt, clock)}</small>
-          </td>
-          <td className={cellClass}>{menu}</td>
-        </>
-      )}
+      {!phone && <CustomSideCells updatedAt={entry.updatedAt} menu={menu} />}
     </tr>
   );
 }
