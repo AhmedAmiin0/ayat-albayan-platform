@@ -834,6 +834,8 @@ Expo specifics:
 - Text inputs are at least 16pt.
 - Inherit the theme from `useColorScheme()`, with a manual override in settings.
 
+**Bottom sheet** (`packages/mobile-kit/src/ui/feedback/Sheet`): the kit `Sheet` is the native sheet from `@expo/ui`. iOS hands its rows to the universal `BottomSheet`. Android (`Sheet.android.tsx`) builds Material's `ModalBottomSheet` itself and puts the rows in an `RNHostView`, because that sheet is its own window, where only an `RNHostView` dispatches touches to React Native and gives its content a size. The hosted root takes the sheet's width (the window's, 640 dp at most, Material's cap), carries the sheet's padding and stops at 75 % of the window height (a `scroll` body scrolls inside it). A content-fit sheet skips the half stop so it opens whole; `large` rests at half and then full, and at full only under Reduce Motion.
+
 **Today screen** (R-MOB-02):
 
 - Header: Amiri «النهارده» + the emblem at 28pt (the Mushaf crop, §11), then the date line «الخميس 1 أكتوبر، 20 ربيع الآخر. المواعيد بتوقيت الرياض».
