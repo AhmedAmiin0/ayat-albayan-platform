@@ -1,3 +1,10 @@
-apps/staff-mobile/src/finance/shared/queries.ts #1360
-apps/staff-mobile/src/finance/summary/SummaryScreen.test.tsx #1360
-apps/staff-mobile/src/inbox/messages/reactions/use-react.ts #1360
+apps/staff-mobile/src/sales-subscribe/components/SalesSubscribeForm.tsx #1384
+apps/staff-mobile/src/sales-subscribe/duplicate.flow.test.tsx #1384
+apps/staff-mobile/src/subscribe/OpenPackageError/OpenPackageError.tsx #1384
+apps/staff-mobile/src/subscribe/OpenPackageError/OpenPackageError.types.ts #1384
+apps/staff-mobile/src/subscribe/OpenPackageError/index.ts #1384
+apps/staff-mobile/src/subscribe/OpenPackageError/tests/OpenPackageError.test.tsx #1384
+apps/staff-mobile/src/subscribe/SubscribeScreen/SubscribeScreen.tsx #1384
+apps/staff-mobile/src/subscribe/index.ts #1384
+apps/staff-mobile/src/subscribe/use-subscribe.test.tsx #1384
+apps/staff-mobile/src/subscribe/use-subscribe.ts #1384
