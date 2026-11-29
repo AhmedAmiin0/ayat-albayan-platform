@@ -1,5 +1,6 @@
 import { HttpException } from '@nestjs/common';
 import { z } from 'zod';
+import { ValidationFailed, type IssueRef } from '@/common/http/validation-failed';
 
 const MAX_ISSUES = 10;
 const PATH_MAX = 100;
@@ -10,21 +11,20 @@ const CODE = /^[a-z][a-z0-9_]{0,59}$/;
 const objectBody = z.object({
   code: z.string().regex(CODE).optional(),
   message: z.string().regex(CODE).optional(),
-  issues: z.array(z.object({ path: z.string(), code: z.string().regex(CODE) })).optional(),
 });
 const textBody = z
   .string()
   .regex(CODE)
-  .transform((message) => ({ message, code: undefined, issues: undefined }));
+  .transform((message) => ({ message, code: undefined }));
 const bodySchema = z.union([objectBody, textBody]);
 
 /** What activity_log.meta keeps of a refused request: the answer's code and the zod issues. */
 interface ErrorMeta {
   error_code: string;
-  issues?: { path: string; code: string }[];
+  issues?: IssueRef[];
 }
 
-const NO_BODY = { code: undefined, message: undefined, issues: undefined };
+const NO_BODY = { code: undefined, message: undefined };
 const fallbackCode = (status: number): string => `http_${status}`;
 
 /** A 5xx of a thrown non-HTTP error: its message may carry hosts or values, so only this label. */
@@ -34,8 +34,9 @@ function httpMeta(e: HttpException): ErrorMeta {
   const body = bodySchema.safeParse(e.getResponse());
   const parsed = body.success ? body.data : NO_BODY;
   const error_code = parsed.code ?? parsed.message ?? fallbackCode(e.getStatus());
-  const capped = (i: { path: string; code: string }) => ({ ...i, path: i.path.slice(0, PATH_MAX) });
-  const issues = parsed.issues?.slice(0, MAX_ISSUES).map(capped);
+  const capped = (i: IssueRef) => ({ code: i.code, path: i.path.slice(0, PATH_MAX) });
+  const refs = e instanceof ValidationFailed ? e.refs : undefined;
+  const issues = refs?.slice(0, MAX_ISSUES).map(capped);
   return issues ? { error_code, issues } : { error_code };
 }
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { badRequest, conflict } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { z } from 'zod';
+import { ValidationFailed } from '@/common/http/validation-failed';
 import { errorMeta } from './activity.error';
 
 describe('errorMeta (why a request was refused, never what it carried)', () => {
@@ -50,8 +51,8 @@ describe('errorMeta (why a request was refused, never what it carried)', () => {
   });
 
   it('caps the issues at ten', () => {
-    const issues = Array.from({ length: 30 }, (_, i) => ({ path: `f${i}`, code: 'invalid_type', message: 'x' }));
-    const meta = errorMeta(new BadRequestException({ message: 'validation_failed', issues }));
+    const refs = Array.from({ length: 30 }, (_, i) => ({ path: `f${i}`, code: 'invalid_type' }));
+    const meta = errorMeta(new ValidationFailed({ message: 'validation_failed', issues: [] }, refs));
     expect(meta.issues).toHaveLength(10);
   });
 });
