@@ -45,17 +45,17 @@ function renderPage() {
 const link = (key: 'activeLink' | 'trialLink', n: number) =>
   screen.getByRole('link', { name: t.studentLists[key].replace('{name}', 'أبرار').replace('{n}', String(n)) });
 
-describe('TeachersPage «مشترك · تجريبي» columns (R-TCH-03, owner 2026-10-12)', () => {
-  it('heads the two columns, not sortable, and shows the counts in the row', async () => {
+describe('TeachersPage load column (R-TCH-03, UX-R2-24)', () => {
+  it('shows one load column with both counts and the maximum in the row', async () => {
     renderPage();
     const row = (await screen.findByText('أبرار')).closest('tr');
     if (!row) throw new Error('row missing');
-    const active = screen.getByRole('columnheader', { name: t.studentLists.active });
-    const trial = screen.getByRole('columnheader', { name: t.studentLists.trial });
-    expect(within(active).queryByRole('button')).toBeNull();
-    expect(within(trial).queryByRole('button')).toBeNull();
+    expect(screen.getByRole('columnheader', { name: t.teachers.load })).toBeTruthy();
+    expect(screen.queryByRole('columnheader', { name: t.studentLists.active })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: t.studentLists.trial })).toBeNull();
     expect(within(row).getByText('7')).toBeTruthy();
     expect(within(row).getByText('2')).toBeTruthy();
+    expect(within(row).getByText(t.teachers.loadOf.replace('{max}', '12'))).toBeTruthy();
   });
 
   it('each count links to the students list filtered by teacher and status', async () => {

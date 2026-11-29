@@ -40,7 +40,7 @@ describe('TeachersPage sort + column filters (R-NFR-08)', () => {
     await screen.findByText('فاطمة');
     const sortable = screen.getAllByRole('columnheader').filter((th) => th.hasAttribute('aria-sort'));
     expect(sortable).toHaveLength(5);
-    fireEvent.click(screen.getByRole('button', { name: t.teachers.maxStudents }));
+    fireEvent.click(screen.getByRole('button', { name: t.teachers.load }));
     expect(onList).toHaveBeenCalledWith({ page: 1, sort: { sort: 'max_students', dir: 'asc' }, filters: {} });
   });
 
