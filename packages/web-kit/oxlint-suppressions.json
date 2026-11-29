@@ -474,9 +474,6 @@
   "src/lib/http/api/api.ts": {
     "stylistic/max-len": {
       "count": 1
-    },
-    "typescript/unbound-method": {
-      "count": 1
     }
   },
   "src/lib/http/api/tests/api.test.ts": {
