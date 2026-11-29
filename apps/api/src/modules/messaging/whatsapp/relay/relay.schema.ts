@@ -67,6 +67,12 @@ export const relayRequestSchema = z.discriminatedUnion('type', [
   documentSchema,
 ]);
 
+/** Never a 400: a missing or unreadable Bearer reads as absent and is answered 401 by authorize. */
+export const relayHeadersSchema = z.object({
+  authorization: z.string().optional().catch(undefined),
+});
+
+export type RelayHeaders = z.infer<typeof relayHeadersSchema>;
 export type RelayRequest = z.infer<typeof relayRequestSchema>;
 export type RelayType = RelayRequest['type'];
 export type RelayOf<T extends RelayType> = Extract<RelayRequest, { type: T }>;

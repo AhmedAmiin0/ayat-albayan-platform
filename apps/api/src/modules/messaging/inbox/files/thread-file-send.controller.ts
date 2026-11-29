@@ -1,13 +1,13 @@
 import { chatFileSendRoutes as routes, type MessageView, type SignedUpload } from '@ab/shared';
-import { Controller, HttpCode, HttpStatus, Param } from '@nestjs/common';
+import { Controller, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { AuditService } from '@/common/audit/audit.service';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import type { SalesScope } from '@/modules/sales/sales';
 import { Route, type RouteInputOf } from '@/common/http/route';
-import { ZodBody } from '@/common/http/zod-inputs';
-import { phoneParam } from '@/modules/messaging/inbox/threads/phone-param';
+import { ZodBody, ZodParam } from '@/common/http/zod-inputs';
+import { phoneParam, phoneText } from '@/modules/messaging/inbox/threads/phone-param';
 import { recordSend } from '@/modules/messaging/inbox/send/send-audit';
 import { ThreadFileSender } from './thread-file-send.service';
 import { ThreadReads } from '@/modules/messaging/inbox/reads/thread-reads';
@@ -31,7 +31,7 @@ export class ThreadFileSendController {
   @Route(routes.uploadUrl)
   @HttpCode(201)
   async uploadUrl(
-    @Param('phone') raw: string,
+    @ZodParam('phone', phoneText) raw: string,
     @ZodBody(routes.uploadUrl.body) input: RouteInputOf<typeof routes.uploadUrl>['body'],
     @CurrentUser() user: AuthUser,
   ): Promise<SignedUpload> {
@@ -42,7 +42,7 @@ export class ThreadFileSendController {
   @Route(routes.send)
   @HttpCode(201)
   async send(
-    @Param('phone') raw: string,
+    @ZodParam('phone', phoneText) raw: string,
     @ZodBody(routes.send.body) input: RouteInputOf<typeof routes.send>['body'],
     @CurrentUser() user: AuthUser,
   ): Promise<MessageView> {

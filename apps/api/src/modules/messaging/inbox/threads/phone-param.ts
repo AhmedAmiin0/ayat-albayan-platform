@@ -1,5 +1,6 @@
 import { normalizePhone } from '@ab/core';
 import { BadRequestException, type HttpException } from '@nestjs/common';
+import { z } from 'zod';
 import { httpError } from '@/common/http/errors';
 
 /** The 400 invalid_phone of a bad `:phone` (`@ZodParam('phone', phoneE164, invalidPhone)`). */
@@ -15,3 +16,9 @@ export function phoneParam(raw: string): string {
   if (!phone.ok) throw invalidPhone();
   return phone.e164;
 }
+
+/**
+ * `@ZodParam('phone', phoneText) raw`: the url-decoded `:phone` as text, for routes that resolve
+ * the actor first so its 403/404 still wins; `phoneParam(raw)` then checks it.
+ */
+export const phoneText = z.string();
