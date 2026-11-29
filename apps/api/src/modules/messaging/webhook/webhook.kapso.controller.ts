@@ -1,18 +1,10 @@
-import {
-  Controller,
-  Headers,
-  HttpCode,
-  Inject,
-  Logger,
-  Req,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Controller, HttpCode, Inject, Logger, Req, UnauthorizedException } from '@nestjs/common';
 import { Route } from '@/common/http/route';
 import {
   presentSignatureHeaders,
   verifyKapsoSignature,
-  type KapsoSignedRequest,
 } from '@/modules/messaging/webhook/parse/webhook.kapso-signature';
+import { kapsoHeadersSchema } from './webhook-inputs.schemas';
 import { RESPONSE_BUDGET_MS, WebhookService, within } from './webhook.service';
 import type { WebhookConfig } from '@/modules/messaging/webhook/shared/webhook.types';
 import { webhookRoutes as routes } from '@/modules/messaging/webhook/shared';
@@ -23,6 +15,7 @@ interface RawRequest {
   /** Set by NestFactory.create(…, { rawBody: true }) in main.ts. */
   rawBody?: Buffer;
   body: unknown;
+  headers: unknown;
 }
 
 /**
@@ -47,10 +40,8 @@ export class KapsoWebhookController {
    */
   @Route(routes.kapso)
   @HttpCode(200)
-  async receive(
-    @Req() req: RawRequest,
-    @Headers() headers: KapsoSignedRequest['headers'],
-  ): Promise<void> {
+  async receive(@Req() req: RawRequest): Promise<void> {
+    const headers = kapsoHeadersSchema.parse(req.headers);
     if (!verifyKapsoSignature({ rawBody: req.rawBody, headers, secret: this.config.kapsoSecret })) {
       const names = presentSignatureHeaders(headers);
       // Debug only, like the Meta route (silent on 401): a public URL gets probed; names only.
