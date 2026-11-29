@@ -905,9 +905,6 @@
     }
   },
   "src/modules/messaging/calls/http/call-permission.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    },
     "ab/zod-inputs": {
       "count": 2
     }
@@ -918,9 +915,6 @@
     }
   },
   "src/modules/messaging/inbox/files/thread-file-send.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "ab/zod-inputs": {
       "count": 2
     }
@@ -947,9 +941,6 @@
   },
   "src/modules/messaging/numbers/numbers.mapper.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },

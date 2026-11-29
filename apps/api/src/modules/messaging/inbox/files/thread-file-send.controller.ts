@@ -4,7 +4,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { AuditService } from '@/common/audit/audit.service';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
-import type { SalesScope } from '@/modules/sales/sales/sales-scope';
+import type { SalesScope } from '@/modules/sales/sales';
 import { Route, type RouteInputOf } from '@/common/http/route';
 import { ZodBody } from '@/common/http/zod-inputs';
 import { phoneParam } from '@/modules/messaging/inbox/threads/phone-param';

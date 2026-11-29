@@ -6,8 +6,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, type RouteInputOf } from '@/common/http/route';
 import { ZodBody } from '@/common/http/zod-inputs';
-import { recordSend } from '@/modules/messaging/inbox/send/send-audit';
-import { phoneParam } from '@/modules/messaging/inbox/threads/phone-param';
+import { phoneParam, recordSend } from '@/modules/messaging/inbox';
 import { CallAccess } from '@/modules/messaging/calls/access/call-access';
 import { CallPermissions } from '@/modules/messaging/calls/flow/call-permission.service';
 
