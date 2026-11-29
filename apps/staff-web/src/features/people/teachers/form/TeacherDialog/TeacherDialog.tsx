@@ -1,66 +1,20 @@
-import { tidyUsername, usernameApiError, usernameChange } from '@ab/client-core';
-import type { TeacherCreate, Teacher } from '@ab/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId, useState, type SubmitEvent } from 'react';
+import type { Teacher } from '@ab/shared';
 import { Button, Dialog, t, FormAlert } from '@ab/web-kit';
-import { teacherKeys, userKeys } from '@/features/people/keys';
-import { saveTeacher } from '@/features/people/teachers/api';
-import {
-  apiErrorMessage,
-  emptyTeacherForm,
-  toTeacherForm,
-  validateTeacher,
-  type SetField,
-} from '@/features/people/teachers/form/teacher-form';
 import { TeacherFormFields } from '@/features/people/teachers/form/TeacherFormFields';
 import { TeacherUsernameField } from '@/features/people/teachers/form/TeacherUsernameField';
 import { TeacherWorkFields } from '@/features/people/teachers/form/TeacherWorkFields';
+import { useTeacherDialog } from './use-teacher-dialog';
 
 interface Props {
   teacher: Teacher | null;
   onClose: () => void;
 }
-/** The POST / PATCH body; `username` only when it changed (docs/30). */
-type Payload = TeacherCreate & { username?: string | null };
-
 /** Create (teacher = null) or edit a teacher (R-TCH-01); edit also sets the username (docs/30). */
 export function TeacherDialog({ teacher, onClose }: Props) {
-  const queryClient = useQueryClient();
-  const formId = useId();
-  const [form, setForm] = useState(() => (teacher ? toTeacherForm(teacher) : emptyTeacherForm()));
-  const [username, setUsername] = useState(teacher?.username ?? '');
-  const [error, setError] = useState<string | null>(null);
-  const set: SetField = (key, value) => setForm((f) => ({ ...f, [key]: value }));
-
-  const save = useMutation({
-    mutationFn: (payload: Payload) => saveTeacher(teacher?.id ?? null, payload),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: teacherKeys.all });
-      await queryClient.invalidateQueries({ queryKey: userKeys.all });
-      onClose();
-    },
-    onError: (e) =>
-      setError(usernameApiError(e, t.familyAuth.teacherUsername) ?? apiErrorMessage(e)),
-  });
-
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const result = validateTeacher(form);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    setUsername(tidyUsername(username));
-    const name = teacher
-      ? usernameChange(teacher.username, username, t.familyAuth.teacherUsername)
-      : null;
-    if (name && !name.ok) {
-      setError(name.error);
-      return;
-    }
-    setError(null);
-    save.mutate({ ...result.payload, ...name?.body });
-  };
+  const { formId, form, set, username, setUsername, error, save, submit } = useTeacherDialog(
+    teacher,
+    onClose,
+  );
 
   return (
     <Dialog

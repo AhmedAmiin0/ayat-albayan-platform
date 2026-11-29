@@ -1,6 +1,7 @@
 import { TEACHER_STATUSES } from '@ab/catalog';
 import { Field, Input, Select, TimeZoneSelect, t } from '@ab/web-kit';
-import { RATE_FIELDS, type SetField, type TeacherForm } from './teacher-form';
+import type { SetField, TeacherForm } from './teacher-form';
+import { TeacherRateFields } from './TeacherRateFields';
 
 interface Props {
   form: TeacherForm;
@@ -44,26 +45,7 @@ export function TeacherWorkFields({ form, set }: Props) {
           />
         )}
       </Field>
-      <fieldset className="sm:col-span-full">
-        <legend className="mb-2 text-xs font-semibold text-ink-2">{t.teachers.rates}</legend>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {RATE_FIELDS.map(({ key, label }) => (
-            <Field key={key} label={label}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="number"
-                  min={0}
-                  step={1}
-                  className="tabular-nums"
-                  value={form[key]}
-                  onChange={(e) => set(key, e.target.value)}
-                />
-              )}
-            </Field>
-          ))}
-        </div>
-      </fieldset>
+      <TeacherRateFields form={form} set={set} />
     </div>
   );
 }

@@ -1,20 +1,11 @@
 import { CURRENT_STUDENT_STATUSES } from '@ab/shared';
 import { STUDENT_STATUSES, type StudentStatus } from '@ab/catalog';
-import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { Button, buttonVariants, FormAlert, Pager, t } from '@ab/web-kit';
-import {
-  studentListQuery,
-  studentStatusCountsQuery,
-  type StatusCounts,
-} from '@/features/people/students';
-import { StatusChips } from '@/features/people/students';
-import { setColumnFilter } from '@/features/people/students';
-import type { FilterSearch, SortSearch } from '@/lib/list/list-search';
+import { StatusChips, type StatusCounts } from '@/features/people/students';
 import { teacherStudentColumns } from '@/features/people/teachers/detail/teacher-student-columns';
-import { panelView } from '@/features/people/teachers/detail/teacher-students-view';
+import { useTeacherStudentsPanel } from './use-teacher-students-panel';
 
 /** Default view: current students, not yet subscribed, subscribed, package ended (lessons run). */
 export const CURRENT: readonly StudentStatus[] = CURRENT_STUDENT_STATUSES;
@@ -28,33 +19,8 @@ export function statusSummary(counts: StatusCounts): string {
 
 /** Sorting and filtering are server-side (R-TCH-03, R-NFR-08); the state is local. */
 export function TeacherStudentsPanel({ teacherId }: { teacherId: string }) {
-  const [statuses, setStatuses] = useState<readonly StudentStatus[]>(CURRENT);
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<SortSearch>({});
-  const [columns, setColumns] = useState<FilterSearch>({});
-  const list = useQuery(
-    studentListQuery('', page, panelView({ teacherId, statuses, sort, columns })),
-  );
-  const counts = useQuery(studentStatusCountsQuery({ teacher: teacherId }));
-  const pick = (next: readonly StudentStatus[]) => {
-    setStatuses(next);
-    setPage(1);
-  };
-  const onSort = (next: { key?: string; dir?: SortSearch['dir'] }) => {
-    setSort(next.key ? { sort: next.key, dir: next.dir } : {});
-    setPage(1);
-  };
-  const onFilter = (key: string, value: string) => {
-    setColumns(setColumnFilter(columns, { key, value }));
-    setPage(1);
-  };
-  const onClearFilters = (keys: string[]) => {
-    setColumns((c) => Object.fromEntries(Object.entries(c).filter(([k]) => !keys.includes(k))));
-    setPage(1);
-  };
-  const toggle = (s: StudentStatus) =>
-    pick(statuses.includes(s) ? statuses.filter((x) => x !== s) : [...statuses, s]);
-  const all = statuses.length === 0;
+  const { statuses, page, setPage, list, counts, toggle, all, showAll, table } =
+    useTeacherStudentsPanel(teacherId);
 
   return (
     <section aria-labelledby="teacher-students-title" className="grid gap-3.5">
@@ -75,7 +41,7 @@ export function TeacherStudentsPanel({ teacherId }: { teacherId: string }) {
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
         <StatusChips value={statuses} onToggle={toggle} counts={counts.data} />
-        <Button variant="secondary" size="sm" onClick={() => pick(all ? CURRENT : [])}>
+        <Button variant="secondary" size="sm" onClick={showAll}>
           {all ? t.teachers.studentsShowCurrent : t.teachers.studentsShowAll}
         </Button>
         {list.data && (
@@ -88,10 +54,7 @@ export function TeacherStudentsPanel({ teacherId }: { teacherId: string }) {
       <DataTable
         stacked
         columns={teacherStudentColumns}
-        sort={{ key: sort.sort, dir: sort.dir, onChange: onSort }}
-        filters={{ values: columns, onChange: onFilter, onClear: onClearFilters }}
-        toolbar={{ total: list.isPlaceholderData ? undefined : list.data?.total }}
-        data={list.data?.items ?? []}
+        {...table}
         getRowId={(r) => r.id}
         emptyText={list.data ? t.teachers.studentsEmpty : t.common.loading}
       />

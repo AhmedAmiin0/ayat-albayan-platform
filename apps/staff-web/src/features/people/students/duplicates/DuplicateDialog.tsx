@@ -1,10 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { Button, Dialog, SegmentedControl, t, FormAlert } from '@ab/web-kit';
-import { studentQuery } from '@/features/people/students/api';
 import type { CreateStudentValues } from '@/features/people/students/create/create-student';
 import { DuplicateCompare } from './DuplicateCompare';
 import { SiblingsStrip } from './SiblingsStrip';
+import { useDuplicateDialog } from './use-duplicate-dialog';
 import type { StudentRef } from '@ab/shared';
 
 export interface DuplicateDialogProps {
@@ -25,12 +23,7 @@ export interface DuplicateDialogProps {
  */
 export function DuplicateDialog(props: DuplicateDialogProps) {
   const { typed, candidates, error, focusMerge, onClose, onMerge, onCreateAnyway } = props;
-  const [pickedId, setPickedId] = useState(candidates[0]?.id ?? '');
-  const candidate = candidates.find((c) => c.id === pickedId) ?? candidates[0];
-  const { data: profile } = useQuery({
-    ...studentQuery(candidate?.id ?? ''),
-    enabled: !!candidate,
-  });
+  const { candidate, setPickedId, profile, siblings } = useDuplicateDialog(candidates);
   if (!candidate) return null;
 
   const actions = (
@@ -67,7 +60,7 @@ export function DuplicateDialog(props: DuplicateDialogProps) {
         />
       )}
       <DuplicateCompare typed={typed} candidate={candidate} profile={profile} />
-      {profile && profile.siblings.length > 0 && <SiblingsStrip siblings={profile.siblings} />}
+      {siblings.length > 0 && <SiblingsStrip siblings={siblings} />}
       {error && <FormAlert className="mt-4">{error}</FormAlert>}
     </Dialog>
   );

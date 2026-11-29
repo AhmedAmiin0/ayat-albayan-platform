@@ -1,7 +1,8 @@
-import { GENDERS, PROGRAMS } from '@ab/catalog';
-import { Field, Input, PhonePreview, Select, t } from '@ab/web-kit';
+import { Field, Input, PhonePreview, t } from '@ab/web-kit';
 import type { SetField, TeacherForm } from './teacher-form';
+import { TeacherIdentityFields } from './TeacherIdentityFields';
 import { TeacherMeetingModeField } from './TeacherMeetingModeField';
+import { TeacherProgramsField } from './TeacherProgramsField';
 import type { Teacher } from '@ab/shared';
 
 interface Props {
@@ -12,65 +13,10 @@ interface Props {
 
 /** R-TCH-01: phone and link are LTR islands. */
 export function TeacherFormFields({ form, set, teacher = null }: Props) {
-  const toggleProgram = (program: TeacherForm['programs'][number], on: boolean) =>
-    set('programs', on ? [...form.programs, program] : form.programs.filter((p) => p !== program));
-
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label={t.teachers.displayNameAr}>
-        {(p) => (
-          <Input
-            {...p}
-            data-autofocus
-            required
-            value={form.display_name_ar}
-            onChange={(e) => set('display_name_ar', e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label={t.teachers.displayNameEn}>
-        {(p) => (
-          <Input
-            {...p}
-            dir="ltr"
-            value={form.display_name_en}
-            onChange={(e) => set('display_name_en', e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label={t.teachers.gender}>
-        {(p) => (
-          <Select
-            {...p}
-            value={form.gender}
-            onChange={(e) =>
-              set('gender', GENDERS.find((g) => g === e.target.value) ?? form.gender)
-            }
-          >
-            {GENDERS.map((g) => (
-              <option key={g} value={g}>
-                {t.teachers.genderLabel[g]}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-      <fieldset className="grid content-start gap-1.5">
-        <legend className="mb-1.5 text-xs font-semibold text-ink-2">{t.teachers.programs}</legend>
-        <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2">
-          {PROGRAMS.map((p) => (
-            <label key={p} className="flex min-h-11 items-center gap-2 text-sm sm:min-h-0">
-              <input
-                type="checkbox"
-                className="size-4 accent-primary"
-                checked={form.programs.includes(p)}
-                onChange={(e) => toggleProgram(p, e.target.checked)}
-              />
-              {t.enums.program[p]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <TeacherIdentityFields form={form} set={set} />
+      <TeacherProgramsField form={form} set={set} />
       <Field label={t.teachers.phone}>
         {(p) => (
           <>

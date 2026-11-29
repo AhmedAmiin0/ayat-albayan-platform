@@ -2,10 +2,13 @@ import type { UserRole } from '@ab/catalog';
 import type { StudentRecordingFilters, StudentRecordingView } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { teacherLabel } from '@ab/web-kit';
+import { t, teacherLabel } from '@ab/web-kit';
 import type { TeacherChoice } from './RecordingFiltersBar';
+import { forbiddenList, shownPage } from './recording-format';
 import { studentRecordingsQuery } from './recordings-api';
 import { teacherOptionsQuery } from '@/features/people/students/api';
+
+const R = t.studentRecordings;
 
 /** Teachers to filter by: all for an admin, else those on the loaded page plus the chosen one. */
 function choices(items: StudentRecordingView[], all: TeacherChoice[]): TeacherChoice[] {
@@ -26,5 +29,15 @@ export function useStudentRecordings(studentId: string, role: UserRole) {
     setPage(1);
   };
   const teacherChoices = choices(list.data?.items ?? [], all);
-  return { filters, change, list, setPage, filtered, teacherChoices };
+  const emptyTitle = filtered ? R.emptyFiltered : R.empty;
+  return {
+    filters,
+    change,
+    list,
+    setPage,
+    teacherChoices,
+    hidden: forbiddenList(list),
+    shown: shownPage(list.data),
+    emptyTitle,
+  };
 }

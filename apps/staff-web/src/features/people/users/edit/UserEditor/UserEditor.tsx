@@ -1,53 +1,22 @@
-import type { UserDetail, UserRoleOption } from '@ab/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId, useState, type SubmitEvent } from 'react';
 import { Dialog, FormAlert, t } from '@ab/web-kit';
-import { updateUser, USERS_KEY } from '@/features/people/users/api';
 import { DeleteUserDialog } from '@/features/people/users/actions/DeleteUserDialog';
 import { DisableDialog } from '@/features/people/users/actions/DisableDialog';
-import { editBody, editErrors, initialEditForm, recordMissing, roleLocked, type EditForm } from './edit-form';
+import { recordMissing, roleLocked } from '@/features/people/users/edit/edit-form';
 import { userErrorText } from '@/features/people/users/errors';
 import { ResetPasswordDialog } from '@/features/people/users/actions/ResetPasswordDialog';
-import { UserActions, type ActionMode } from '@/features/people/users/actions/UserActions';
-import { EditorActions } from './EditorActions';
-import { UserEditFields } from './UserEditFields';
-import { UserPhoto } from './UserPhoto';
+import { UserActions } from '@/features/people/users/actions/UserActions';
+import { EditorActions } from '@/features/people/users/edit/EditorActions';
+import { UserEditFields } from '@/features/people/users/edit/UserEditFields';
+import { UserPhoto } from '@/features/people/users/edit/UserPhoto';
 import { TestFlagSwitch } from '@/features/people/test-accounts';
-import { UserSummary } from './UserSummary';
-import type { FormErrors } from '@/features/people/users/validation';
-
-export interface UserEditorProps {
-  user: UserDetail;
-  options: readonly UserRoleOption[];
-  canWrite: boolean;
-  onClose: () => void;
-  onDone: (message: string) => void;
-}
+import { UserSummary } from '@/features/people/users/edit/UserSummary';
+import type { UserEditorProps } from './UserEditor.types';
+import { useUserEditor } from '@/features/people/users/edit/use-user-editor';
 
 /** One user in the side panel: the fields, and (with users.write) save and the account actions. */
-export function UserEditor({ user, options, canWrite, onClose, onDone }: UserEditorProps) {
-  const queryClient = useQueryClient();
-  const formId = useId();
-  const [form, setForm] = useState<EditForm>(() => initialEditForm(user, options));
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [mode, setMode] = useState<ActionMode | null>(null);
-  const save = useMutation({
-    mutationFn: updateUser,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: USERS_KEY });
-      onDone(t.users.toast.saved);
-    },
-  });
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const found = editErrors(form);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
-    const body = editBody(user, form, options);
-    if (body) save.mutate({ id: user.id, body });
-    else onClose();
-  };
-  const back = () => setMode(null);
+export function UserEditor(props: UserEditorProps) {
+  const { user, options, canWrite, onClose, onDone } = props;
+  const { formId, form, setForm, errors, mode, setMode, save, submit, back } = useUserEditor(props);
   if (mode === 'disable') return <DisableDialog user={user} onBack={back} onDone={onDone} />;
   if (mode === 'reset') return <ResetPasswordDialog user={user} onBack={back} onClose={onClose} />;
   if (mode === 'delete') return <DeleteUserDialog user={user} onBack={back} onDone={onDone} />;

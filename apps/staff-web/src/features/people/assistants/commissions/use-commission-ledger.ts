@@ -19,5 +19,6 @@ export function useCommissionLedger(assistantId: string, canWrite: boolean) {
   const rows = list.data ?? [];
   // Voided commissions are history: the total counts what is still earned.
   const totals = sumByCurrency(rows, (r) => r.status === 'earned');
-  return { filter, setFilter, list, voiding, setVoiding, columns, rows, totals };
+  const empty = list.isSuccess && rows.length === 0;
+  return { filter, setFilter, list, voiding, setVoiding, columns, rows, totals, empty };
 }

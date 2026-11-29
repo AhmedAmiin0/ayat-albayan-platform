@@ -5,7 +5,7 @@ import { paidAtDay } from '@/features/finance/payments';
 import { ASSISTANTS_KEY, saveTerms } from '@/features/people/assistants/api';
 import { errorText } from '@/features/people/assistants/status';
 import { TermsFields } from './TermsFields';
-import { formOf, startMins, toInput, type TermsErrors, type TermsForm } from './terms-form';
+import { formOf, startMins, termsOutcome, type TermsErrors, type TermsForm } from './terms-form';
 import type { AssistantRow } from '@ab/client-core';
 
 /**
@@ -31,9 +31,9 @@ export function TermsEditor({ assistant }: { assistant: AssistantRow }) {
   };
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
-    const result = toInput(form, rules);
-    setErrors('errors' in result ? result.errors : {});
-    if ('value' in result) save.mutate({ assistantId: assistant.id, body: result.value });
+    const { value, errors: found } = termsOutcome(form, rules);
+    setErrors(found);
+    if (value) save.mutate({ assistantId: assistant.id, body: value });
   };
 
   return (

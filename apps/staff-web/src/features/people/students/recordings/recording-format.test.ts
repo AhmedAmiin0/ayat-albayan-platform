@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { durationText, sizeText } from './recording-format';
-import { t } from '@ab/web-kit';
+import { durationText, forbiddenList, shownPage, sizeText } from './recording-format';
+import { ApiError, t } from '@ab/web-kit';
 
 describe('durationText', () => {
   it('minutes:seconds under an hour, h:mm:ss over, Western digits', () => {
@@ -23,5 +23,23 @@ describe('sizeText', () => {
 
   it('unknown is a dash', () => {
     expect(sizeText(null)).toBe(t.studentRecordings.unknown);
+  });
+});
+
+describe('forbiddenList', () => {
+  it('only a failed list with a 403 hides the section', () => {
+    expect(forbiddenList({ isError: true, error: new ApiError(403) })).toBe(true);
+    expect(forbiddenList({ isError: true, error: new ApiError(500) })).toBe(false);
+    expect(forbiddenList({ isError: true, error: new Error('x') })).toBe(false);
+    expect(forbiddenList({ isError: false, error: null })).toBe(false);
+  });
+});
+
+describe('shownPage', () => {
+  it('a page with recordings, else null', () => {
+    const page = { total: 2 };
+    expect(shownPage(page)).toBe(page);
+    expect(shownPage({ total: 0 })).toBeNull();
+    expect(shownPage(undefined)).toBeNull();
   });
 });

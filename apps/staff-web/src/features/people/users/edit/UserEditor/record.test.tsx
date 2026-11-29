@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { UserDetailDialog } from './UserDetailDialog';
+import { UserDetailDialog } from '@/features/people/users/edit/UserDetailDialog';
 import {
   CANDIDATES,
   DETAIL,

@@ -1,13 +1,10 @@
-import { PAYMENT_METHODS, type PaymentMethod } from '@ab/catalog';
-import { useId, useState, type SubmitEvent } from 'react';
-import { Button, Dialog, Field, FormAlert, Input, Select, t, useUploadMaxBytes } from '@ab/web-kit';
-import { paidAtDay } from '@/features/finance/payments';
-import { ReceiptField, receiptProblem } from '@/features/finance/payments';
+import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
+import { ReceiptField } from '@/features/finance/payments';
 import { monthLabel } from '@/features/finance/payouts';
-import { moneyText } from '@/features/finance/subscriptions';
 import type { AssistantStatementView } from '@/features/people/assistants/api';
 import { errorText } from '@/features/people/assistants/status';
-import { usePayStatement } from './use-pay-statement';
+import { PayStatementFields } from './PayStatementFields';
+import { usePayStatementDialog } from './use-pay-statement-dialog';
 
 interface Props {
   statement: AssistantStatementView;
@@ -16,23 +13,10 @@ interface Props {
 
 /** One request freezes the statement as paid. */
 export function PayStatementDialog({ statement, onClose }: Props) {
-  const formId = useId();
-  const maxBytes = useUploadMaxBytes();
-  const [day, setDay] = useState(paidAtDay());
-  const [method, setMethod] = useState<PaymentMethod>('bank');
-  const [note, setNote] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const save = usePayStatement(statement.id, statement.assistant.id, onClose);
-  const amounts = Object.entries(statement.totals)
-    .map(([c, v]) => moneyText(v.total, c))
-    .join(t.common.listSeparator);
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const bad = receiptProblem(file, maxBytes);
-    setProblem(bad && t.payments.error[bad]);
-    if (!bad) save.mutate({ day, method, note, file });
-  };
+  const { formId, fields, file, setFile, problem, save, amounts, submit } = usePayStatementDialog(
+    statement,
+    onClose,
+  );
   return (
     <Dialog
       title={t.assistants.statements.payTitle.replace('{assistant}', statement.assistant.name)}
@@ -54,38 +38,7 @@ export function PayStatementDialog({ statement, onClose }: Props) {
             .replace('{month}', monthLabel(statement.month.slice(0, 7)))
             .replace('{amounts}', amounts)}
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t.payments.method}>
-            {(p) => (
-              <Select
-                {...p}
-                value={method}
-                onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-              >
-                {PAYMENT_METHODS.map((m) => (
-                  <option key={m} value={m}>
-                    {t.enums.paymentMethod[m]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label={t.payments.paidAt}>
-            {(p) => (
-              <Input
-                {...p}
-                type="date"
-                dir="ltr"
-                max={paidAtDay()}
-                value={day}
-                onChange={(e) => setDay(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label={t.payments.note}>
-            {(p) => <Input {...p} value={note} onChange={(e) => setNote(e.target.value)} />}
-          </Field>
-        </div>
+        <PayStatementFields {...fields} />
         <ReceiptField file={file} onChange={setFile} error={problem} />
         {save.isError && <FormAlert>{errorText(save.error)}</FormAlert>}
       </form>
