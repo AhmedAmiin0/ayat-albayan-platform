@@ -36,3 +36,8 @@ test('scroll: the rows sit in a scroll view that only grows to them, a gap betwe
   expect(scroll.props.contentContainerStyle).toEqual({ gap: space[3] });
   expect(scroll).toHaveTextContent('صف');
 });
+
+test('scroll: a tap on a row acts while the keyboard is up, not only closes it', async () => {
+  await draw({ scroll: true }).view;
+  expect(screen.getByTestId('demo-scroll').props.keyboardShouldPersistTaps).toBe('handled');
+});

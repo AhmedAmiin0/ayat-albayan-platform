@@ -21,6 +21,7 @@ export function SheetBody({ title, titleRef, scroll, testID, children }: SheetBo
         <ScrollView
           testID={`${testID}-scroll`}
           style={{ flexGrow: 0 }}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ gap: space[3] }}
         >
           {children}

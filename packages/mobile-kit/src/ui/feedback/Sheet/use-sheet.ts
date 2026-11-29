@@ -10,7 +10,7 @@ import { useSheetMount } from '../use-sheet-mount';
  * One hook for both platform files: `padding` and `snapPoints` go to the universal sheet (iOS),
  * `sheet`, `mounted` and `frame` to Android's Material one.
  */
-export function useSheet({ open, size = 'fit', returnFocus }: SheetProps) {
+export function useSheet({ open, size = 'fit', scroll, returnFocus }: SheetProps) {
   const title = useRef<Text>(null);
   const still = useA11yPref('reduceMotion');
   const window = useWindowDimensions();
@@ -21,6 +21,6 @@ export function useSheet({ open, size = 'fit', returnFocus }: SheetProps) {
     padding: SHEET_PADDING,
     snapPoints: snapPointsOf(size, still),
     ...mount,
-    frame: materialFrameOf(size, still, window),
+    frame: materialFrameOf({ size, scroll, still }, window),
   };
 }

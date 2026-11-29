@@ -39,3 +39,18 @@ test('a hide that fails still unmounts: no sheet is left behind', async () => {
   await act(noop);
   expect(hook.result.current.mounted).toBe(false);
 });
+
+test('closed, reopened, closed again: only the last slide-out unmounts the sheet', async () => {
+  const hook = await mountOpen();
+  const settles: (() => void)[] = [];
+  const hide = jest.fn(() => new Promise<void>((done) => settles.push(done)));
+  hook.result.current.sheet.current = { hide, expand: noop, partialExpand: noop };
+  await hook.rerender(false);
+  await hook.rerender(true);
+  await hook.rerender(false);
+  expect(hide).toHaveBeenCalledTimes(2);
+  await act(async () => settles[0]?.());
+  expect(hook.result.current.mounted).toBe(true);
+  await act(async () => settles[1]?.());
+  expect(hook.result.current.mounted).toBe(false);
+});

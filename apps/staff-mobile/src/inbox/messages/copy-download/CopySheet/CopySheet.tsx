@@ -1,13 +1,7 @@
 import { ScrollView } from 'react-native';
 import { t, shape, type, useTheme, AppText, Button, Sheet } from '@ab/mobile-kit';
 import { ContentText } from '@/core/ui/primitives/ContentText';
-import type { CopyRequest } from './chat-tools';
-
-interface CopySheetProps {
-  /** What to copy; null hides the sheet. */
-  request: CopyRequest | null;
-  onClose: () => void;
-}
+import type { CopySheetProps } from './CopySheet.types';
 
 /** The clipboard module is not wired here yet, so the OS text selection does the copying. */
 export function CopySheet({ request, onClose }: CopySheetProps) {
@@ -19,6 +13,7 @@ export function CopySheet({ request, onClose }: CopySheetProps) {
       label={request?.title ?? t.inbox.copy.label}
       title={request?.title ?? t.inbox.copy.label}
       testID="copy-sheet"
+      scroll={false}
     >
       <AppText style={{ fontFamily: type.ui[400], fontSize: type.size.xs, color: color.ink2 }}>
         {t.inbox.copy.hint}

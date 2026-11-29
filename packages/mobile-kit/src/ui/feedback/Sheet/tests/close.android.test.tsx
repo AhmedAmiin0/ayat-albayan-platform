@@ -49,11 +49,3 @@ test('closed again after a reopen: the second slide-out removes it', async () =>
   await slideOut();
   expect(screen.queryByTestId('compose-sheet')).toBeNull();
 });
-
-test('removed by its owner while it slides out: the late hide changes nothing', async () => {
-  const view = await render(frame(true));
-  await view.rerender(frame(false));
-  const settle: () => void = screen.getByTestId('compose-sheet').props.onHidden;
-  await view.unmount();
-  expect(settle).not.toThrow();
-});

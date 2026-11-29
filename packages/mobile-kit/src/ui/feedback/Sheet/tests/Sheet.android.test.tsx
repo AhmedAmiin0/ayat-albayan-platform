@@ -39,6 +39,7 @@ const sheet = () => screen.getByTestId('compose-sheet');
 test("the rows sit in a React Native host inside Material's sheet, so taps land", async () => {
   await draw({ title: L.title });
   const slot = root().parent;
+  expect(slot?.props.rnHostView).toBe(true);
   expect(slot?.props.matchContents).toBe(true);
   expect(slot?.parent).toBe(sheet());
   expect(root().props.accessibilityLabel).toBe(L.title);
@@ -53,17 +54,21 @@ test('the native host leaves the layout and takes no touch of its own', async ()
   expect(host?.props.pointerEvents).toBe('none');
 });
 
-test('fit: opens at its full height, as wide as the window, padded by the tokens', async () => {
+test("the host follows the app's theme, not the device's: scheme and brand seed", async () => {
+  const light = await draw();
+  expect(sheet().parent?.props.colorScheme).toBe('light');
+  expect(sheet().parent?.props.seedColor).toBe(palette.light.lapisFill);
+  await light.unmount();
+  scheme.mockReturnValue('dark');
+  await draw();
+  expect(sheet().parent?.props.colorScheme).toBe('dark');
+  expect(sheet().parent?.props.seedColor).toBe(palette.dark.lapisFill);
+});
+
+test('fit: opens at its full height; the root is only the width and the 75 % cap', async () => {
   await draw();
   expect(sheet().props.skipPartiallyExpanded).toBe(true);
-  expect(root().props.style).toEqual({
-    width: 400,
-    maxHeight: 600,
-    paddingTop: space[2],
-    paddingBottom: space[6],
-    paddingHorizontal: space[4],
-    gap: space[3],
-  });
+  expect(root().props.style).toEqual({ width: 400, maxHeight: 600 });
 });
 
 test("a window wider than Material's 640 dp sheet: the rows stop at its width", async () => {
@@ -85,12 +90,6 @@ test('Reduce Motion: a large sheet opens straight at full, no half step', async 
   still.mockResolvedValue(true);
   await draw({ size: 'large' });
   await waitFor(() => expect(sheet().props.skipPartiallyExpanded).toBe(true));
-});
-
-test('scroll: the body scrolls inside the bounded sheet', async () => {
-  await draw({ scroll: true });
-  expect(screen.getByTestId('demo-scroll').props.style).toEqual({ flexGrow: 0 });
-  expect(screen.getByTestId('demo-scroll')).toHaveTextContent(L.body);
 });
 
 test('the surface and the scrim come from the theme tokens; page in the dark room', async () => {

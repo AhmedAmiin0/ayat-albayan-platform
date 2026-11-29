@@ -10,7 +10,10 @@ const BottomSheet = ({ isPresented, children, ...props }) =>
     : null;
 
 const Host = ({ children, ...props }) => createElement(RN.View, props, children);
-const RNHostView = ({ children, ...props }) => createElement(RN.View, props, children);
+
+// `rnHostView` marks the one view that hands touches to React Native inside a native window.
+const RNHostView = ({ children, ...props }) =>
+  createElement(RN.View, { ...props, rnHostView: true }, children);
 
 // Compose's modal sheet as a plain view carrying its props. `hide()` is its slide-out: the promise
 // settles when a test fires `hidden` on the view, as the native one does once the motion ends.
