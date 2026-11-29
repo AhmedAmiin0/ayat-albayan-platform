@@ -8142,8 +8142,7 @@
     "filterModified": "المعدَّلة فقط",
     "filterPublic": "العامة فقط",
     "groupsNav": "مجموعات القيم",
-    "groupsTitle": "المجموعات",
-    "ownedHeading": "تُدار من صفحة أخرى",
+    "ownedTab": "{name} ({count})، تُدار من صفحة أخرى",
     "groups": {
       "payouts": "مستحقات المعلمين",
       "messages": "الرسائل",

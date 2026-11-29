@@ -8142,8 +8142,7 @@
     "filterModified": "Changed only",
     "filterPublic": "Public only",
     "groupsNav": "Value groups",
-    "groupsTitle": "Groups",
-    "ownedHeading": "Managed on another page",
+    "ownedTab": "{name} ({count}), managed on another page",
     "groups": {
       "payouts": "Teacher payouts",
       "messages": "Messages",
