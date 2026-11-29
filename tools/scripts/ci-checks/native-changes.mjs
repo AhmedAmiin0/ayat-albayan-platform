@@ -33,15 +33,11 @@ export const SIDE_PROFILES = ['stripe-test', 'family-preview', 'family-productio
 // A profile's EXPO_PUBLIC_* env is inlined into the JS bundle, never the binary: an OTA brings
 // its own value (mobile.yml's EAS update step), so changing one needs no APK (docs/30).
 const nativeEnv = (env) => Object.fromEntries(Object.entries(env ?? {}).filter(([k]) => !k.startsWith('EXPO_PUBLIC_')));
-const countsFor = (profile) =>
-  SIDE_PROFILES.includes(profile) ? (p) => p === profile : (p) => !SIDE_PROFILES.includes(p);
 const nativeBuild = (build, profile) => {
-  const counts = countsFor(profile);
-  return Object.fromEntries(
-    Object.entries(build)
-      .filter(([p]) => counts(p))
-      .map(([p, v]) => [p, { ...v, env: nativeEnv(v.env) }]),
-  );
+  const side = SIDE_PROFILES.includes(profile);
+  const counts = (p) => (side ? p === profile : !SIDE_PROFILES.includes(p));
+  const kept = Object.entries(build).filter(([p]) => counts(p));
+  return Object.fromEntries(kept.map(([p, v]) => [p, { ...v, env: nativeEnv(v.env) }]));
 };
 const easCore = (text, profile) => {
   try {
@@ -65,10 +61,7 @@ const jsOnly = (name, version) =>
     ? JS_ONLY_AT[name].test(String(version)) : JS_ONLY_DEPS.some((r) => r.test(name)));
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-/**
- * changes: the files changed since the build, and the eas.json profile the OTA targets (default
- * preview).
- */
+/** files: changed since the build; profile: the eas.json profile the OTA targets. */
 export function nativeChanges(before, after, { files: changedFiles = [], profile = 'preview' } = {}) {
   const found = [];
   const a = JSON.parse(before.appJson || '{}').expo ?? {};
