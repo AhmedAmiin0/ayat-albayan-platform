@@ -106,11 +106,6 @@
       "count": 2
     }
   },
-  "src/features/finance/finance/search.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/finance/payments/PaymentsPage.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -830,11 +825,6 @@
       "count": 2
     }
   },
-  "src/features/people/account/role-label.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/people/account/use-picked-file.ts": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -904,11 +894,6 @@
       "count": 1
     }
   },
-  "src/features/people/guardians/guardian-form.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/people/roles/RoleDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -939,11 +924,6 @@
   },
   "src/features/people/students/create/CreateStudentForm.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/people/students/create/create-student.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -985,11 +965,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/people/students/profile/profile-form.ts": {
     "complexity": {
       "count": 1
     }
