@@ -1,6 +1,7 @@
 import type { ChannelSeat } from '@ab/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, callWith } from '../../core/http';
+import { ApiError } from '../../core/http';
+import { parsedCall } from '../../core/http/testing/answering-call';
 import { channelSeatKey, channelSeats, seatError, seatErrorText, seatState } from './channel-seat';
 
 // One assistant seat per chat, the one who brought the student first: the seat both apps read
@@ -12,12 +13,11 @@ const HELD: ChannelSeat = {
   bringer: false,
   canTake: false,
 };
-const apiFetch = vi.fn(async (_path: string): Promise<unknown> => HELD);
-const apiSend = vi.fn(async (_method: string, _path: string): Promise<unknown> => ({
-  ...HELD,
-  mine: true,
-}));
-const seats = channelSeats(callWith({ apiFetch, apiSend }));
+const SEAT = '/sales/students/s1/channel/seat';
+const api = parsedCall();
+api.onRead(() => HELD);
+api.onWrite(() => ({ ...HELD, mine: true }));
+const seats = channelSeats(api.call);
 
 describe('channelSeats', () => {
   it('reads one seat per student under its own key, parsed', async () => {
@@ -25,8 +25,8 @@ describe('channelSeats', () => {
     expect(q.queryKey).toEqual(channelSeatKey('s1'));
     expect(q.queryKey).toEqual(['channel', 'seat', 's1']);
     await expect(q.queryFn()).resolves.toEqual(HELD);
-    expect(apiFetch).toHaveBeenCalledWith('/sales/students/s1/channel/seat');
-    apiFetch.mockResolvedValueOnce({ holder: 'nope' });
+    expect(api.reads()).toEqual([{ method: 'GET', path: SEAT }]);
+    api.answer('GET', SEAT, { holder: 'nope' });
     const failure = await q.queryFn().catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);
     expect(failure).toMatchObject({ body: { code: 'bad_response' } });
@@ -36,14 +36,12 @@ describe('channelSeats', () => {
     const done = vi.fn(async () => undefined);
     const { take, leave } = seats.seatMutations('s1', done);
     await expect(take.mutationFn()).resolves.toMatchObject({ mine: true });
-    expect(apiSend).toHaveBeenCalledWith('PUT', '/sales/students/s1/channel/seat', undefined);
-    apiSend.mockResolvedValueOnce(undefined);
+    api.answer('DELETE', SEAT, undefined);
     await expect(leave.mutationFn()).resolves.toBeUndefined();
-    expect(apiSend).toHaveBeenLastCalledWith(
-      'DELETE',
-      '/sales/students/s1/channel/seat',
-      undefined,
-    );
+    expect(api.writes()).toEqual([
+      { method: 'PUT', path: SEAT },
+      { method: 'DELETE', path: SEAT },
+    ]);
     expect([take.onSettled, leave.onSettled]).toEqual([done, done]);
   });
 });
