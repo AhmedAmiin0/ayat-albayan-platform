@@ -1,0 +1,1 @@
+export { KickConfirm } from './KickConfirm';
