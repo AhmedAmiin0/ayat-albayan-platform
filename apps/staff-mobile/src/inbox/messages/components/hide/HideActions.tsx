@@ -1,10 +1,12 @@
 import type { MessageView } from '@ab/shared';
 import { useState } from 'react';
-import { t, Button } from '@ab/mobile-kit';
+import { HoldMenuItem, space, t } from '@ab/mobile-kit';
+import { View } from 'react-native';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 import type { BubbleOffers } from '@/inbox/messages/hooks/bubble-offers';
 import { useChatActions } from '@/inbox/thread/hooks/chat-actions';
 import { Note } from '@/more';
+import { ShowIcon, TrashIcon } from '@/inbox/shared/chat-icons';
 import { CorrectAction } from '@/inbox/messages/components/correction/CorrectAction';
 import { useHideMessage } from './use-hide-message';
 
@@ -28,24 +30,35 @@ export function HideActions({ message: m, offers, phone, onClose }: HideActionsP
   return (
     <>
       {offers.correct ? <CorrectAction message={m} onClose={onClose} /> : null}
-      {offers.noEdit ? <Note>{t.inbox.hide.noEdit}</Note> : null}
-      {offers.hide && !asking ? (
-        <Button variant="secondary" label={t.inbox.hide.action} onPress={() => setAsking(true)} />
+      {offers.noEdit ? (
+        <View style={{ paddingHorizontal: space[4], paddingBottom: space[2] }}>
+          <Note>{t.inbox.hide.noEdit}</Note>
+        </View>
       ) : null}
-      {offers.hide && asking ? (
-        <InlineConfirm
-          message={`${t.inbox.hide.title} ${t.inbox.hide.body}`}
-          confirmLabel={t.inbox.hide.confirm}
+      {offers.hide && !asking ? (
+        <HoldMenuItem
+          label={t.inbox.hide.action}
+          icon={TrashIcon}
           tone="danger"
-          busy={hide.isPending}
-          onConfirm={() => run(true)}
-          onCancel={() => setAsking(false)}
+          onPress={() => setAsking(true)}
         />
       ) : null}
+      {offers.hide && asking ? (
+        <View style={{ padding: space[2] }}>
+          <InlineConfirm
+            message={`${t.inbox.hide.title} ${t.inbox.hide.body}`}
+            confirmLabel={t.inbox.hide.confirm}
+            tone="danger"
+            busy={hide.isPending}
+            onConfirm={() => run(true)}
+            onCancel={() => setAsking(false)}
+          />
+        </View>
+      ) : null}
       {offers.unhide ? (
-        <Button
-          variant="secondary"
+        <HoldMenuItem
           label={t.inbox.hide.unhide}
+          icon={ShowIcon}
           busy={hide.isPending}
           onPress={() => run(false)}
         />
