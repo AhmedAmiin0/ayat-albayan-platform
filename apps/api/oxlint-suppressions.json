@@ -1594,11 +1594,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/student-recordings/recording-visibility.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/scripts/import-env.ts": {
     "complexity": {
       "count": 1

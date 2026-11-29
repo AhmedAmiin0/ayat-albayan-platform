@@ -28,20 +28,29 @@ export class RecordingVisibilityService {
     if (!row) throw notFound('recording_not_found');
     await this.assertMay(input.user, row);
     if (row.status === 'deleted') throw conflict('recording_deleted');
-    if (row.visible_to_student !== input.visible) {
-      if (input.visible && row.lesson_id && (await this.queries.attendeeCount(row.lesson_id)) > 1)
-        throw conflict('recording_group_lesson');
-      await this.queries.setVisible(row.id, input.visible);
-      await this.audit.record({
-        actorId: input.user.id,
-        entity: 'lesson_recordings',
-        entityId: row.id,
-        action: 'visibility_change',
-        before: { visible_to_student: row.visible_to_student },
-        after: { visible_to_student: input.visible },
-      });
-    }
+    if (row.visible_to_student !== input.visible) await this.change(row, input);
     return { id: row.id, visible_to_student: input.visible };
+  }
+
+  private async change(
+    row: RecordingWithTeacher,
+    input: { user: AuthUser; visible: boolean },
+  ): Promise<void> {
+    if (input.visible && (await this.isGroupLesson(row.lesson_id)))
+      throw conflict('recording_group_lesson');
+    await this.queries.setVisible(row.id, input.visible);
+    await this.audit.record({
+      actorId: input.user.id,
+      entity: 'lesson_recordings',
+      entityId: row.id,
+      action: 'visibility_change',
+      before: { visible_to_student: row.visible_to_student },
+      after: { visible_to_student: input.visible },
+    });
+  }
+
+  private async isGroupLesson(lessonId: string | null): Promise<boolean> {
+    return lessonId !== null && (await this.queries.attendeeCount(lessonId)) > 1;
   }
 
   private async assertMay(user: AuthUser, row: RecordingWithTeacher): Promise<void> {
