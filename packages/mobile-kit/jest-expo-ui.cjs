@@ -1,5 +1,5 @@
 // Stand-ins for @expo/ui in jest (jest.shared.cjs mocks the modules with these).
-const { createElement, useState, useSyncExternalStore } = require('react');
+const { createElement, useImperativeHandle, useState, useSyncExternalStore } = require('react');
 const RN = require('react-native');
 
 // The BottomSheet shows its children only while presented (the lesson room's participants; the
@@ -10,7 +10,19 @@ const BottomSheet = ({ isPresented, children, ...props }) =>
     : null;
 
 const Host = ({ children, ...props }) => createElement(RN.View, props, children);
-const RNHostView = ({ children, ...props }) => createElement(RN.View, props, children);
+
+// `rnHostView` marks the one view that hands touches to React Native inside a native window.
+const RNHostView = ({ children, ...props }) =>
+  createElement(RN.View, { ...props, rnHostView: true }, children);
+
+// Compose's modal sheet as a plain view carrying its props. `hide()` is its slide-out: the promise
+// settles when a test fires `hidden` on the view, as the native one does once the motion ends.
+const ModalBottomSheet = ({ ref, children, ...props }) => {
+  const [slide] = useState({ settle: () => undefined });
+  useImperativeHandle(ref, () => ({ hide: () => new Promise((done) => (slide.settle = done)) }));
+  const view = { ...props, compose: true, testID: 'compose-sheet', onHidden: () => slide.settle() };
+  return createElement(RN.View, view, children);
+};
 
 // The observable native text: one object for the field's life, as the native one is. Only the
 // stand-in input re-renders on a write, as only the native view redraws; React never sees it.
@@ -131,6 +143,9 @@ module.exports = {
   jetpackCompose: {
     __esModule: true,
     Checkbox: ComposeCheckbox,
+    Host,
+    ModalBottomSheet,
+    RNHostView,
     SegmentedButton,
     SingleChoiceSegmentedButtonRow: SegmentRow,
     Switch: ComposeSwitch,
