@@ -8,6 +8,7 @@ import {
   numberViewSchema,
   type NumberView,
 } from '@ab/shared';
+import { z } from 'zod';
 import { EVOLUTION_MODES, WA_PROVIDERS, type WaProvider } from '@ab/catalog';
 import type { Json } from '@ab/db';
 import { asResponse } from '@/common/http/returns';
@@ -35,24 +36,26 @@ function evolutionOf(row: NumberRow): NumberEvolutionView | null {
   };
 }
 
-const isRecord = (v: Json | null): v is Record<string, Json | undefined> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: Json | undefined): string | null => (typeof v === 'string' ? v : null);
+const lenientText = z.string().nullable().catch(null);
+const textItem = z.union([z.string(), z.unknown().transform(() => null)]);
+
+/** The stored health jsonb: an unknown field reads as its empty value, never a failure. */
+const storedHealthSchema = z.object({
+  ok: z.boolean().catch(false),
+  status: lenientText,
+  quality_rating: lenientText,
+  verified_name: lenientText,
+  gaps: z
+    .array(textItem)
+    .catch([])
+    .transform((gaps) => gaps.filter((g) => g !== null)),
+  errors: z.number().catch(0),
+});
 
 /** The stored health jsonb → its view (unknown shapes read as null fields). */
 export function healthOf(raw: Json | null): NumberHealth | null {
-  if (!isRecord(raw)) return null;
-  const gaps = Array.isArray(raw.gaps)
-    ? raw.gaps.filter((g): g is string => typeof g === 'string')
-    : [];
-  return {
-    ok: raw.ok === true,
-    status: str(raw.status),
-    quality_rating: str(raw.quality_rating),
-    verified_name: str(raw.verified_name),
-    gaps,
-    errors: typeof raw.errors === 'number' ? raw.errors : 0,
-  };
+  const parsed = storedHealthSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
 }
 
 export function numberView(row: NumberRow, status: SecretStatus): NumberView {
