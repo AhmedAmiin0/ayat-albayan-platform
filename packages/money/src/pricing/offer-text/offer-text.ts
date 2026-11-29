@@ -1,8 +1,9 @@
 // The calculator's WhatsApp offer text (docs/08 §3); labels come from ar.json `ar.pricing`.
 import { counted, type PluralForm } from '@ab/core';
-import type { PackageId } from './catalog';
-import type { CurrencyIso } from './currency';
-import type { Quote } from './quote';
+import type { PackageId } from '../catalog';
+import type { CurrencyIso } from '../currency';
+import { amountWithSign } from '../money-text';
+import type { Quote } from '../quote';
 
 export interface OfferLabels {
   waIntro: string;
@@ -20,11 +21,6 @@ export interface OfferLabels {
   trialNote: string;
 }
 
-/** 1061 → "1,061", like the site's en-US formatter; no Intl so it also runs on Hermes. */
-export function formatAmount(n: number): string {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
 /** A package's name and lesson count in words; a custom count follows the plural rules. */
 export function packageWords(
   q: Quote,
@@ -39,18 +35,24 @@ export function durationWords(minutes: number, t: Pick<OfferLabels, 'durations'>
   return t.durations[String(minutes)] ?? String(minutes);
 }
 
+/** A name like the bulk package's already says its lessons, so they are not said twice. */
+export const namesItsSessions = (words: { name: string; sessions: string }): boolean =>
+  words.name.includes(words.sessions);
+
 /** The package as the offer and the price list name it: name, lessons, minutes per lesson. */
 export function packageLine(
   q: Quote,
   t: Pick<OfferLabels, 'packages' | 'customSessions' | 'durations' | 'perCircle'>,
 ): string {
-  const { name, sessions } = packageWords(q, t);
-  return `${name} (${sessions} - ${durationWords(q.duration, t)} ${t.perCircle})`;
+  const words = packageWords(q, t);
+  const minutes = `${durationWords(q.duration, t)} ${t.perCircle}`;
+  const inside = namesItsSessions(words) ? minutes : `${words.sessions} - ${minutes}`;
+  return `${words.name} (${inside})`;
 }
 
 /** A custom `total` is the only total said, so the contradicting discount lines are dropped. */
 export function offerText(q: Quote, t: OfferLabels, total?: number): string {
-  const money = (n: number) => `${formatAmount(n)} ${t.currencies[q.currency]}`;
+  const money = (n: number) => amountWithSign(n, t.currencies[q.currency]);
   const head = [`${t.waIntro} ${packageLine(q, t)}`, `${t.studentsLabel}: ${q.students}`];
   const priced = total === undefined ? pricedLines(q, t, money) : [`${t.total}: ${money(total)}`];
   return [...head, ...priced, t.trialNote].join('\n');

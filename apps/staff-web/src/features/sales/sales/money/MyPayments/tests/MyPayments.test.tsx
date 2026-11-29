@@ -6,7 +6,12 @@ import { t } from '@ab/web-kit';
 import { MyPayments } from '@/features/sales/sales/money/MyPayments/MyPayments';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const call = vi.hoisted(() => vi.fn());
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  apiFetch,
+  call,
+}));
 
 const pay = (over: Partial<MyPaymentRow>): MyPaymentRow => ({
   id: 'p1',
@@ -31,7 +36,10 @@ function open(rows: MyPaymentRow[]) {
   );
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => {
+  apiFetch.mockReset();
+  call.mockReset();
+});
 
 describe('MyPayments «مدفوعاتي»', () => {
   it('lists only what the API returns for me: student, amount in its currency, type, method, note', async () => {
@@ -73,20 +81,10 @@ describe('MyPayments «مدفوعاتي»', () => {
   });
 
   it("«عرض المرفقات» on her row lists her transfer's files (GET /sales/me/payments/:id/attachments)", async () => {
-    apiFetch.mockImplementation(async (path: string) =>
-      path.endsWith('/attachments')
-        ? [
-            {
-              id: 'a',
-              mime: 'image/jpeg',
-              size: 1,
-              url: 'https://s/a',
-              expires_at: '',
-              legacy: false,
-            },
-          ]
-        : [pay({})],
-    );
+    apiFetch.mockResolvedValue([pay({})]);
+    call.mockResolvedValue([
+      { id: 'a', mime: 'image/jpeg', size: 1, url: 'https://s/a', expires_at: '', legacy: false },
+    ]);
     render(
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -103,7 +101,8 @@ describe('MyPayments «مدفوعاتي»', () => {
         await dialog.findByRole('link', { name: t.payments.attachmentN.replace('{n}', '1') })
       ).getAttribute('href'),
     ).toBe('https://s/a');
-    expect(apiFetch).toHaveBeenCalledWith('/sales/me/payments/p1/attachments', {
+    expect(call).toHaveBeenCalledWith({
+      path: '/sales/me/payments/p1/attachments',
       schema: paymentAttachmentListSchema,
     });
   });
