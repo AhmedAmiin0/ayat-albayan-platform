@@ -42,6 +42,14 @@ describe('payment link commands', () => {
     );
   });
 
+  it('an existing unpaid package: an optional subscription uuid, nothing else changes', () => {
+    expect(paymentLinkCreateSchema.safeParse({ ...BODY, subscriptionId: ID }).success).toBe(true);
+    expect(paymentLinkCreateSchema.safeParse({ ...BODY, subscriptionId: 'x' }).success).toBe(false);
+    expect(paymentLinkCreateSchema.safeParse({ ...BODY, subscriptionId: null }).success).toBe(
+      false,
+    );
+  });
+
   it('link currencies: every catalog currency, nothing else', () => {
     const all = ['SAR', 'AED', 'QAR', 'KWD', 'OMR', 'USD'];
     expect(PAYMENT_LINK_CURRENCIES).toEqual(all);

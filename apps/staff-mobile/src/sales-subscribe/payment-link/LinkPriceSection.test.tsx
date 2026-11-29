@@ -9,7 +9,9 @@ import { LinkPriceSection } from './LinkPriceSection';
 const show = (fields: Partial<PaymentLinkQuoteView>) => {
   const quote = { data: linkQuote(fields), isError: false, isPlaceholderData: false };
   const result = quote as UseQueryResult<PaymentLinkQuoteView>;
-  return renderWithQuery(<LinkPriceSection quote={result} custom={false} />);
+  const price = { reference: result.data?.quote.afterDiscount ?? 0, currency: 'SAR' };
+  const shown = { quote: result, price, minAmount: null, plan: true };
+  return renderWithQuery(<LinkPriceSection {...shown} custom={false} />);
 };
 
 test('a package converted to SAR says the link is paid in Saudi riyals', async () => {
