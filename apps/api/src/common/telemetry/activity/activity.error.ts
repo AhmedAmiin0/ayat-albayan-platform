@@ -30,13 +30,17 @@ const fallbackCode = (status: number): string => `http_${status}`;
 /** A 5xx of a thrown non-HTTP error: its message may carry hosts or values, so only this label. */
 const INTERNAL = 'internal_error';
 
+const capped = (i: IssueRef): IssueRef => ({ code: i.code, path: i.path.slice(0, PATH_MAX) });
+
+/** The zod issues of a failed parse (codes and paths), none for any other error. */
+const issuesOf = (e: HttpException): IssueRef[] | undefined =>
+  e instanceof ValidationFailed ? e.refs.slice(0, MAX_ISSUES).map(capped) : undefined;
+
 function httpMeta(e: HttpException): ErrorMeta {
   const body = bodySchema.safeParse(e.getResponse());
   const parsed = body.success ? body.data : NO_BODY;
   const error_code = parsed.code ?? parsed.message ?? fallbackCode(e.getStatus());
-  const capped = (i: IssueRef) => ({ code: i.code, path: i.path.slice(0, PATH_MAX) });
-  const refs = e instanceof ValidationFailed ? e.refs : undefined;
-  const issues = refs?.slice(0, MAX_ISSUES).map(capped);
+  const issues = issuesOf(e);
   return issues ? { error_code, issues } : { error_code };
 }
 
