@@ -12,7 +12,7 @@ import { TabRoutes } from '../TabRoutes';
 import { usePillOffset } from '../use-pill-offset';
 import { useReportBarHeight } from '../use-report-bar-height';
 import { capsuleSurface } from './capsule-surface';
-import { LiquidGlass } from './LiquidGlass';
+import { LiquidGlass } from '../../surface/LiquidGlass';
 
 interface GlassTabBarProps extends BottomTabBarProps {
   tabs: readonly TabItem[];

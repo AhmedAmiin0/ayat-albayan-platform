@@ -1,7 +1,7 @@
 import { Capsule } from '@expo/ui/swift-ui';
 import { accessibilityHidden, foregroundStyle, glassEffect } from '@expo/ui/swift-ui/modifiers';
 import { StyleSheet, View } from 'react-native';
-import { ExpoHost } from '../../../surface/ExpoHost';
+import { ExpoHost } from '../ExpoHost';
 import type { LiquidGlassProps } from './LiquidGlass.types';
 
 /**
