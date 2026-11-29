@@ -15,9 +15,15 @@ import type { PeriodTotal } from '@ab/money';
 export type { PaymentFilter } from './payments.list-query';
 
 export type PaymentRow = Tables<'payments'> & {
-  subscription: { student_id: string; currency: string; status: SubscriptionStatus; cancel_kind: string | null; student: StudentRef | null } | null;
+  subscription: (Omit<PaymentSubscription, 'id'> & { student: StudentRef | null }) | null;
 };
-export interface PaymentSubscription { id: string; student_id: string; currency: string; status: SubscriptionStatus; cancel_kind: string | null }
+export interface PaymentSubscription {
+  id: string;
+  student_id: string;
+  currency: string;
+  status: SubscriptionStatus;
+  cancel_kind: string | null;
+}
 
 /** payment_amount_set's refusals (P0001): net below 0, a concurrent edit won, or deleted since. */
 const AMOUNT_REFUSALS: Record<string, (code: string) => HttpException> = {
@@ -49,7 +55,9 @@ export class PaymentsRepo {
         .range(a, b),
     );
     const by = new Map<string, { amount: number; kind: PaymentKind }[]>();
-    for (const r of rows) by.set(r.currency, [...(by.get(r.currency) ?? []), { amount: r.amount, kind: r.kind }]);
+    for (const r of rows) {
+      by.set(r.currency, [...(by.get(r.currency) ?? []), { amount: r.amount, kind: r.kind }]);
+    }
     return [...by.entries()].sort().map(([currency, list]) => ({
       currency,
       net: netPaid(list),

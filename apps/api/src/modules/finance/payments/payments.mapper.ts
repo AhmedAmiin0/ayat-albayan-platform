@@ -1,5 +1,8 @@
+import type { TablesInsert } from '@ab/db';
 import type { PaymentView } from '@ab/money';
+import type { PaymentWrite } from '@ab/shared';
 import { studentRef } from '@/modules/finance/subscriptions/subscriptions.mapper';
+import type { Converted } from './payment-inputs';
 import type { PaymentRow } from './payments.repo';
 
 /** payments row (+ its package's student) → PaymentView. */
@@ -33,5 +36,24 @@ export function toPaymentView(
           }
         : null,
     invoice_id: row.invoice_id,
+  };
+}
+
+/** A checked new payment → its payments row, recorded by the actor. */
+export function toPaymentInsert(
+  input: PaymentWrite,
+  booked: { subscriptionId: string; converted: Converted; actorId: string },
+): TablesInsert<'payments'> {
+  return {
+    subscription_id: booked.subscriptionId,
+    ...booked.converted,
+    kind: input.kind,
+    invoice_id: input.invoiceId ?? null,
+    method: input.method,
+    paid_at: input.paidAt,
+    receipt_path: input.receiptPath ?? null,
+    recorded_by: booked.actorId,
+    note: input.note ?? null,
+    client_request_id: input.clientRequestId,
   };
 }

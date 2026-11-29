@@ -4,7 +4,7 @@ import type { PaymentAttachmentView, PaymentsPage, PaymentUpdate, PaymentView } 
 import { Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
 import { MoneyWrites } from '@/modules/finance/subscriptions/money/money-writes';
-import { toPaymentView } from './payments.mapper';
+import { toPaymentInsert, toPaymentView } from './payments.mapper';
 import { PaymentsRepo, type PaymentFilter, type PaymentRow } from './payments.repo';
 import { PaymentInputs } from './payment-inputs';
 import { notCancelled, precheckPayment, type Prechecked } from './payment-precheck';
@@ -12,9 +12,8 @@ import { amountChange, writePayment } from './payment-amount-edit';
 import { PaymentReceived, receivedOf } from './received/payment-received';
 
 /**
- * Manual transfers and refunds recorded by an admin (R-PAY-01, R-MOB-02). Every write is audited,
- * then the package statuses and alerts are recomputed: a full payment turns an unpaid package
- * active.
+ * Admin-recorded transfers and refunds (R-PAY-01, R-MOB-02). Every write is audited, then package
+ * statuses and alerts are recomputed: a full payment turns an unpaid package active.
  */
 @Injectable()
 export class PaymentsService {
@@ -33,8 +32,7 @@ export class PaymentsService {
 
   async get(id: string): Promise<PaymentView> {
     const [view] = await this.views([await this.row(id)]);
-    if (!view) throw notFound('payment_not_found');
-    return view;
+    return found(view);
   }
 
   /** A retry with the same clientRequestId returns that payment and re-runs follow-ups. */
@@ -42,26 +40,19 @@ export class PaymentsService {
     const replay = await this.replayOf(input.clientRequestId);
     if (replay) return this.replayed(replay, input, actorId);
     const sub = await this.receipts.subscription(input.subscriptionId);
+    const deps = { payments: this.payments, inputs: this.inputs };
     let checked: Prechecked;
     try {
-      checked = await precheckPayment({ payments: this.payments, inputs: this.inputs }, { input, sub });
+      checked = await precheckPayment(deps, { input, sub });
     } catch (e) {
-      return this.raced(input, actorId, e); // a racing send of this form may have booked it: replay
+      const raced = await this.raced(input, actorId); // a racing send may have booked it: replay
+      if (raced) return raced;
+      throw e;
     }
     const { files, converted } = checked;
-    const row = await this.payments.insert({
-      subscription_id: sub.id,
-      ...converted,
-      kind: input.kind,
-      invoice_id: input.invoiceId ?? null,
-      method: input.method,
-      paid_at: input.paidAt,
-      receipt_path: input.receiptPath ?? null,
-      recorded_by: actorId,
-      note: input.note ?? null,
-      client_request_id: input.clientRequestId,
-    });
-    if (!row) return this.raced(input, actorId);
+    const booked = { subscriptionId: sub.id, converted, actorId };
+    const row = await this.payments.insert(toPaymentInsert(input, booked));
+    if (!row) return found(await this.raced(input, actorId));
     await this.files.saveBooked(row.id, files, actorId); // never throws, so no follow-up drops them
     await this.writes.done({ actorId, entity: 'payments', entityId: row.id, action: 'create', after: row }, sub.student_id);
     this.received.fire({ payment: receivedOf(row), recorderId: actorId }); // off the request path
@@ -99,26 +90,24 @@ export class PaymentsService {
     return this.inputs.receipt(await this.row(id));
   }
 
-  /**
-   * A replay re-runs the follow-ups first, then saves (best effort) the form's files a failure
-   * lost.
-   */
-  private async replayed(view: PaymentView, input: PaymentWrite, actorId: string): Promise<PaymentView> {
+  /** A replay re-runs the follow-ups first, then saves (best effort) the files a failure lost. */
+  private async replayed(
+    view: PaymentView,
+    input: PaymentWrite,
+    actorId: string,
+  ): Promise<PaymentView> {
     const row = await this.row(view.id);
     this.received.fire({ payment: receivedOf(row), recorderId: actorId }); // lost before? once
-    await this.writes.replayed({ actorId, entity: 'payments', entityId: row.id, action: 'create', after: row }, studentOf(row));
+    const audit = { actorId, entity: 'payments', entityId: row.id, action: 'create', after: row };
+    await this.writes.replayed(audit, studentOf(row));
     await this.files.saveLate(row, input, actorId);
     return view;
   }
 
-  /**
-   * Another send of the form booked it (lost the insert race, or a pre-insert check refused it just
-   * after): replay.
-   */
-  private async raced(input: PaymentWrite, actorId: string, failure?: unknown): Promise<PaymentView> {
+  /** Another send of the form booked it (it won the insert race, or a check refused just after). */
+  private async raced(input: PaymentWrite, actorId: string): Promise<PaymentView | null> {
     const raced = await this.replayOf(input.clientRequestId);
-    if (raced) return this.replayed(raced, input, actorId);
-    throw failure ?? notFound('payment_not_found');
+    return raced ? this.replayed(raced, input, actorId) : null;
   }
 
   private get receipts() {
@@ -135,9 +124,7 @@ export class PaymentsService {
   }
 
   private async row(id: string): Promise<PaymentRow> {
-    const row = await this.payments.get(id);
-    if (!row) throw notFound('payment_not_found');
-    return row;
+    return found(await this.payments.get(id));
   }
 
   private async views(rows: readonly PaymentRow[]): Promise<PaymentView[]> {
@@ -147,3 +134,8 @@ export class PaymentsService {
 }
 
 const studentOf = (row: PaymentRow): string | null => row.subscription?.student_id ?? null;
+
+const found = <T>(value: T | null | undefined): T => {
+  if (!value) throw notFound('payment_not_found');
+  return value;
+};
