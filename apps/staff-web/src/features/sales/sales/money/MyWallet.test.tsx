@@ -8,32 +8,48 @@ import { formatDate } from '@/features/sales/leads';
 import { t, notificationsQuery } from '@ab/web-kit';
 import { MyWallet } from './MyWallet';
 
-const apiFetch = vi.hoisted(() => vi.fn());
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
   call: (request: unknown) => mockApi.call(request),
 }));
 
 const W = t.assistantPortal.wallet;
 const row = (over: Partial<MyCommissionRow> = {}): MyCommissionRow => ({
-  id: 'c1', student: { code: 'AB-1022', name: 'lmkl' }, kind: 'first', share_percent: 100, amount: 50, currency: 'EGP',
-  earned_at: '2026-10-29T16:42:13Z', method: 'card', state: 'due', statement_month: null, void_reason: null, ...over,
+  id: 'c1',
+  student: { code: 'AB-1022', name: 'lmkl' },
+  kind: 'first',
+  share_percent: 100,
+  amount: 50,
+  currency: 'EGP',
+  earned_at: '2026-10-29T16:42:13Z',
+  method: 'card',
+  state: 'due',
+  statement_month: null,
+  void_reason: null,
+  ...over,
 });
 const EARNINGS: MyEarnings = {
-  terms: null, this_month: {}, commissions_total: {}, statements: [],
+  terms: null,
+  this_month: {},
+  commissions_total: {},
+  statements: [],
   wallet: { EGP: { due: 50, paid: 40, this_month: 50 }, SAR: { due: 75, paid: 0, this_month: 0 } },
 };
 let bell: NotificationItem[] = [];
 
-function open(rows: MyCommissionRow[], over: { total?: number; wallet?: MyEarnings['wallet']; earningsDown?: boolean } = {}) {
-  apiFetch.mockImplementation(async (path: string) => {
-    if (path.startsWith('/sales/me/commissions')) return { items: rows, total: over.total ?? rows.length, page: 1, pageSize: 20 };
+function open(
+  rows: MyCommissionRow[],
+  over: { total?: number; wallet?: MyEarnings['wallet']; earningsDown?: boolean } = {},
+) {
+  mockApi.onRead(async ({ path }) => {
+    if (path.startsWith('/me/notifications'))
+      return { items: bell, total: bell.length, page: 1, pageSize: 20, unread: 0 };
+    if (path.startsWith('/sales/me/commissions'))
+      return { items: rows, total: over.total ?? rows.length, page: 1, pageSize: 20 };
     if (over.earningsDown) throw new Error('down');
     return { ...EARNINGS, wallet: over.wallet ?? EARNINGS.wallet };
   });
-  mockApi.onRead(() => ({ items: bell, total: bell.length, page: 1, pageSize: 20, unread: 0 }));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -42,13 +58,9 @@ function open(rows: MyCommissionRow[], over: { total?: number; wallet?: MyEarnin
   );
   return client;
 }
-const calls = (prefix: string) =>
-  [...apiFetch.mock.calls.map(([p]) => String(p)), ...mockApi.reads().map((r) => r.path)].filter(
-    (p) => p.startsWith(prefix),
-  ).length;
+const calls = (prefix: string) => mockApi.reads().filter((r) => r.path.startsWith(prefix)).length;
 
 afterEach(() => {
-  apiFetch.mockReset();
   mockApi.reset();
   bell = [];
 });
@@ -56,7 +68,9 @@ afterEach(() => {
 describe('MyWallet «العمولات» of «محفظتي»', () => {
   it('the balance per currency: owed, this month and paid; never summed across currencies', async () => {
     open([row()]);
-    const egp = (await screen.findByText(W.due, { selector: '[data-currency="EGP"] span' })).closest('[data-currency]') as HTMLElement;
+    const egp = (
+      await screen.findByText(W.due, { selector: '[data-currency="EGP"] span' })
+    ).closest('[data-currency]') as HTMLElement;
     expect(egp.textContent).toContain('50');
     expect(egp.textContent).toContain('40');
     expect(document.querySelector('[data-currency="SAR"]')?.textContent).toContain('75');
@@ -64,7 +78,18 @@ describe('MyWallet «العمولات» of «محفظتي»', () => {
   });
 
   it('an entry in two lines: «+50 ج.م» and its state, then code · student · kind · how it was paid · day', async () => {
-    open([row(), row({ id: 'c2', kind: 'renewal', share_percent: 50, amount: 25, method: 'bank', state: 'in_statement', statement_month: '2026-10-01' })]);
+    open([
+      row(),
+      row({
+        id: 'c2',
+        kind: 'renewal',
+        share_percent: 50,
+        amount: 25,
+        method: 'bank',
+        state: 'in_statement',
+        statement_month: '2026-10-01',
+      }),
+    ]);
     const list = await screen.findByRole('list', { name: W.list });
     const [due, renewal] = within(list).getAllByRole('listitem') as [HTMLElement, HTMLElement];
     expect(due.textContent).toContain('+50');
@@ -82,7 +107,10 @@ describe('MyWallet «العمولات» of «محفظتي»', () => {
   });
 
   it('a voided entry: struck through with no sign, «ملغاة», and why (the system reason, or «ألغتها الإدارة»)', async () => {
-    open([row({ state: 'voided', void_reason: 'payment_voided' }), row({ id: 'c2', state: 'voided', void_reason: null })]);
+    open([
+      row({ state: 'voided', void_reason: 'payment_voided' }),
+      row({ id: 'c2', state: 'voided', void_reason: null }),
+    ]);
     const list = await screen.findByRole('list', { name: W.list });
     const [refunded, byAdmin] = within(list).getAllByRole('listitem') as [HTMLElement, HTMLElement];
     expect(refunded.textContent).toContain(W.voided.payment_voided);
@@ -100,10 +128,18 @@ describe('MyWallet «العمولات» of «محفظتي»', () => {
   });
 
   it('more than one page: the pager asks for page 2', async () => {
-    open(Array.from({ length: 20 }, (_, i) => row({ id: `c${i}` })), { total: 25 });
+    open(
+      Array.from({ length: 20 }, (_, i) => row({ id: `c${i}` })),
+      { total: 25 },
+    );
     await screen.findByRole('list', { name: W.list });
     fireEvent.click(screen.getByRole('button', { name: '2' }));
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/sales/me/commissions?page=2&pageSize=20'));
+    await waitFor(() =>
+      expect(mockApi.reads()).toContainEqual({
+        method: 'GET',
+        path: '/sales/me/commissions?page=2&pageSize=20',
+      }),
+    );
   });
 
   it('a new «عمولة جديدة» on the bell refreshes the wallet; watching the bell adds no request of its own', async () => {
@@ -111,7 +147,17 @@ describe('MyWallet «العمولات» of «محفظتي»', () => {
     await screen.findByRole('list', { name: W.list });
     await waitFor(() => expect(calls('/me/notifications')).toBe(1));
     const before = { list: calls('/sales/me/commissions'), earnings: calls('/sales/me/earnings') };
-    bell = [{ id: 'n1', kind: 'commission_earned', title: '', body: '', data: {}, created_at: '2026-10-29T16:42:15Z', read_at: null }];
+    bell = [
+      {
+        id: 'n1',
+        kind: 'commission_earned',
+        title: '',
+        body: '',
+        data: {},
+        created_at: '2026-10-29T16:42:15Z',
+        read_at: null,
+      },
+    ];
     await act(async () => client.refetchQueries({ queryKey: notificationsQuery.queryKey }));
     await waitFor(() => expect(calls('/sales/me/commissions')).toBe(before.list + 1));
     expect(calls('/sales/me/earnings')).toBe(before.earnings + 1);
