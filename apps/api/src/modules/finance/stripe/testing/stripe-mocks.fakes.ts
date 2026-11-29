@@ -36,6 +36,8 @@ export function stripeMocks() {
     push: { notifyProfiles: vi.fn(), notifyAdmins: vi.fn(), notifySales: vi.fn() },
     teachers: { ensureActive: vi.fn(), assign: vi.fn(), options: vi.fn() },
     stripe: {
+      accounts: { retrieveCurrent: vi.fn() },
+      countrySpecs: { retrieve: vi.fn() },
       checkout: {
         sessions: { create: vi.fn(), retrieve: vi.fn(), expire: vi.fn(), list: vi.fn() },
       },
@@ -76,6 +78,8 @@ export function stripeDefaults(s: StripeMocks): void {
     s.teachers,
     s.stripe.checkout.sessions,
     s.stripe.refunds,
+    s.stripe.accounts,
+    s.stripe.countrySpecs,
   ])
     for (const fn of Object.values(group)) fn.mockReset();
   s.teachers.ensureActive.mockResolvedValue(undefined);

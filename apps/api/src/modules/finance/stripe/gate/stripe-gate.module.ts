@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { STRIPE_FACTORY, StripeClients, stripeFactory } from './stripe-clients';
+import { StripeCurrencies } from './stripe-currencies';
 import { StripeFeatureController } from './stripe-feature.controller';
 import { StripeEnabledGuard } from './stripe-gate';
 
@@ -8,8 +9,8 @@ import { StripeEnabledGuard } from './stripe-gate';
   controllers: [StripeFeatureController],
   providers: [
     { provide: STRIPE_FACTORY, useValue: stripeFactory },
-    ...[StripeClients, StripeEnabledGuard],
+    ...[StripeClients, StripeCurrencies, StripeEnabledGuard],
   ],
-  exports: [StripeClients],
+  exports: [StripeClients, StripeCurrencies],
 })
 export class StripeGateModule {}

@@ -3,7 +3,8 @@
 import ts from 'typescript';
 
 const PASCAL = /^[A-Z](?=[A-Za-z0-9]*[a-z])[A-Za-z0-9]*$/;
-const HOOK = /^use[A-Z]/;
+// React 19's use() reads a context or a promise during render, as the use* hooks do.
+const HOOK = /^use(?:[A-Z]|$)/;
 const DERIVATIONS = new Set([
   'filter',
   'sort',

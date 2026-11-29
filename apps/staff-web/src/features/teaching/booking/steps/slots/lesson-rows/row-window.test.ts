@@ -67,3 +67,11 @@ describe('besideText: the viewer’s and the teacher’s clocks beside the famil
     expect(besideText(at, same, C24)).toBe('');
   });
 });
+
+describe('a weekday whose first-week time passed (Muscat, Sun 29 Nov 18:30)', () => {
+  it('Sunday 6 Dec with Tuesday 1 Dec has no row error', () => {
+    const now = new Date('2026-11-29T14:30:00Z');
+    const rows = [{ date: '2026-12-06', time: '16:30' }, { date: '2026-12-01', time: '16:30' }];
+    expect(rowErrors(rows, { tz: 'Asia/Muscat', now }).size).toBe(0);
+  });
+});
