@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { qrMatrix, qrPath } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
@@ -90,7 +91,7 @@ test('edit: PATCH the title, the limit and a new lifetime', async () => {
     mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0] ?? [];
   expect([method, path]).toEqual(['PATCH', '/short-links/K7q2M9xT']);
   expect(body).toMatchObject({ title: 'لقاء جديد', maxUsers: null });
-  expect(typeof body.expiresAt).toBe('string');
+  expect(typeof z.record(z.string(), z.unknown()).parse(body).expiresAt).toBe('string');
   await waitFor(() => expect(screen.queryByTestId('edit-sheet')).toBeNull());
 });
 
@@ -107,7 +108,7 @@ test('extend: «تمديد» opens a lifetime sheet and PATCHes only the expiry'
   const [method, path, body] =
     mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0] ?? [];
   expect([method, path]).toEqual(['PATCH', '/short-links/K7q2M9xT']);
-  expect(Object.keys(body)).toEqual(['expiresAt']);
+  expect(Object.keys(z.record(z.string(), z.unknown()).parse(body))).toEqual(['expiresAt']);
   await waitFor(() => expect(screen.queryByTestId('extend-sheet')).toBeNull());
 });
 
