@@ -2423,11 +2423,6 @@
       "count": 5
     }
   },
-  "src/features/people/assistants/commissions/CommissionLedger.test.tsx": {
-    "typescript/no-unnecessary-template-expression": {
-      "count": 1
-    }
-  },
   "src/features/people/assistants/commissions/CommissionLedger.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
