@@ -30,9 +30,8 @@ export { webPushEnv } from './env.web-push';
 export { iceServers } from './env.calls';
 export { googleEnv, googleRedirectUri, type GoogleEnv, type GoogleEndpoints } from './env.google';
 
-// Secrets via env or Vault (rule 9). Fails fast at boot when something required is missing.
-// WhatsApp and Expo values are all optional: without them messaging stays off (docs/12 §3).
-// The integration keys (@ab/shared INTEGRATION_KEYS) may also come from the database (loadEnv).
+// Boot fails fast when a required secret is missing. WhatsApp and Expo values are optional:
+// without them messaging stays off (docs/12 §3). Integration keys may come from the DB (loadEnv).
 const schema = z.object({
   PORT: z.coerce.number().default(3000),
   WEB_ORIGIN: webOrigin,
@@ -91,34 +90,32 @@ const schema = z.object({
   ...STRIPE_SHAPE,
   ...STORAGE_SHAPE, ...SENDER_SHAPE, ...RECORDING_SHAPE, ...EVENTS_SHAPE,
   /**
-   * How long the academy settings stay cached in memory (ms, default 30 s). A PATCH /settings on
-   * this instance clears the cache at once; the TTL covers other instances and direct SQL writes.
-   * e2e sets 0 (its specs write settings rows with SQL).
+   * Academy settings cache (ms, default 30 s). A PATCH /settings here clears it at once; the TTL
+   * covers other instances and direct SQL writes, so e2e (which writes rows with SQL) sets 0.
    */
   SETTINGS_CACHE_MS: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).default(30_000)),
   /** Integration config re-read interval (ms). Unset = SETTINGS_CACHE_MS, at least 60 s. */
   INTEGRATION_REFRESH_MS: z.preprocess(blankIsUnset, z.coerce.number().int().min(0).optional()),
   /** false = ignore the database's integration config (env only); tests set it so boots skip it. */
   INTEGRATION_CONFIG_FROM_DB: z.preprocess(blankIsUnset, z.stringbool().default(true)),
-  /**
-   * Shortest password an admin may type for a login (POST /users, reset-password); generated ones
-   * are at least as long. Keep it >= the Auth setting minimum_password_length.
-   */
   /** One database call's deadline (ms, default 15 s); a stall fails fast (common/db/db-timeout). */
   DB_TIMEOUT_MS: z.preprocess(
     blankIsUnset,
     z.coerce.number().int().min(1_000).max(120_000).default(DB_TIMEOUT_DEFAULT_MS),
   ),
-  AUTH_PASSWORD_MIN_LENGTH: z.preprocess(blankIsUnset, z.coerce.number().int().min(6).max(72).default(8)),
+  /** Shortest admin-typed login password; keep it >= Auth's minimum_password_length. */
+  AUTH_PASSWORD_MIN_LENGTH: z.preprocess(
+    blankIsUnset,
+    z.coerce.number().int().min(6).max(72).default(8),
+  ),
 });
 
 export type Env = z.infer<typeof schema> & LineMode;
 
 /**
- * The API's config. Called with no argument (every reader in app code): process.env with the
- * database's integration values on top (a non-empty DB value wins) and, in numbers mode only, the
- * numbers' line keys (envFrom). With an explicit source (tests, the import command): that source
- * alone. A DB value never makes this throw: a merge that fails falls back to env alone.
+ * With no argument: process.env under the DB's non-empty integration values and, in numbers mode,
+ * the numbers' line keys (envFrom); a bad merge falls back to env alone and never throws. With an
+ * explicit source (tests, the import command): that source alone.
  */
 export function loadEnv(source?: NodeJS.ProcessEnv): Env {
   if (source !== undefined) return schema.parse(source);
@@ -127,9 +124,10 @@ export function loadEnv(source?: NodeJS.ProcessEnv): Env {
 
 /** loadEnv() with these numbers' line keys (null = legacy, else marked linesFromNumbers). */
 export function envFrom(numbers: Readonly<Record<string, string>> | null): Env {
+  const mark = numbers === null ? {} : { linesFromNumbers: true as const };
   for (const candidate of envCandidates(process.env, numbers)) {
     const parsed = schema.safeParse(candidate);
-    if (parsed.success) return numbers === null ? parsed.data : { ...parsed.data, linesFromNumbers: true };
+    if (parsed.success) return { ...parsed.data, ...mark };
   }
   return schema.parse(process.env);
 }
@@ -138,7 +136,10 @@ export function envFrom(numbers: Readonly<Record<string, string>> | null): Env {
  * The DB values that may go into the overlay: registry keys only, non-blank, each valid for its
  * own key in this schema. A bad one is dropped and `onBad` gets its KEY (never the value).
  */
-export function validOverlay(raw: Readonly<Record<string, string>>, onBad: (key: string) => void): Record<string, string> {
+export function validOverlay(
+  raw: Readonly<Record<string, string>>,
+  onBad: (key: string) => void,
+): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(raw)) {
     if (!isIntegrationKey(key) || value.trim() === '') continue;
