@@ -11,6 +11,7 @@ import appConfig from '../app.config';
 
 type Profile = {
   channel?: string;
+  autoIncrement?: boolean;
   environment?: string;
   distribution?: string;
   env?: Record<string, string>;
