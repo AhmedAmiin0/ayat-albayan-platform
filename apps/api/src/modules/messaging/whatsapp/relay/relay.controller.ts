@@ -1,9 +1,10 @@
-import { Body, Controller, Headers, HttpCode, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, UseGuards } from '@nestjs/common';
 import { Route } from '@/common/http/route';
+import { ZodHeaders } from '@/common/http/zod-inputs';
 import { invalidRequest } from './relay.errors';
 import { RelayLimit } from './relay.limit';
 import { relayRoutes as routes } from './relay.routes';
-import { relayRequestSchema } from './relay.schema';
+import { relayHeadersSchema, relayRequestSchema, type RelayHeaders } from './relay.schema';
 import { RelayService, type RelaySent } from './relay.service';
 
 const ME = {
@@ -22,8 +23,8 @@ export class RelayController {
   constructor(private readonly relay: RelayService) {}
 
   @Route(routes.me)
-  async me(@Headers('authorization') auth?: string): Promise<{ data: typeof ME }> {
-    await this.relay.authorize(auth);
+  async me(@ZodHeaders(relayHeadersSchema) headers: RelayHeaders): Promise<{ data: typeof ME }> {
+    await this.relay.authorize(headers.authorization);
     return { data: ME };
   }
 
@@ -31,9 +32,9 @@ export class RelayController {
   @HttpCode(201)
   async send(
     @Body() body: unknown,
-    @Headers('authorization') auth?: string,
+    @ZodHeaders(relayHeadersSchema) headers: RelayHeaders,
   ): Promise<{ data: RelaySent }> {
-    const line = await this.relay.authorize(auth);
+    const line = await this.relay.authorize(headers.authorization);
     const parsed = relayRequestSchema.safeParse(body);
     if (!parsed.success) throw invalidRequest(parsed.error.issues);
     return { data: await this.relay.send(line, parsed.data) };

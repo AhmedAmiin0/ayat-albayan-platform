@@ -3,17 +3,19 @@ import {
   type NotificationEntryView,
   type NotificationsOverview,
 } from '@ab/shared';
-import { Body, Controller, Headers, Param } from '@nestjs/common';
+import { Body, Controller } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
 import { Route } from '@/common/http/route';
+import { ZodHeaders, ZodParam } from '@/common/http/zod-inputs';
 import {
   CLIENT_HEADER,
   parseClientTag,
   UNTAGGED,
 } from '@/common/telemetry/client-usage/client-tag';
+import { clientHeadersSchema, type ClientHeaders } from './rules-inputs.schemas';
 import { RulesService } from './rules.service';
 import { RulesWriter } from './store/rules.writer';
 
@@ -31,15 +33,15 @@ export class RulesController {
 
   @Route(routes.overview)
   async overview(
-    @Headers(CLIENT_HEADER) client: string | undefined,
+    @ZodHeaders(clientHeadersSchema) headers: ClientHeaders,
   ): Promise<NotificationsOverview> {
-    const v2 = parseClientTag(client) !== UNTAGGED;
+    const v2 = parseClientTag(headers[CLIENT_HEADER]) !== UNTAGGED;
     return asResponse(routes.overview.response, await this.rules.overview({ v2 }));
   }
 
   @Route(routes.update)
   async update(
-    @Param('key') key: string,
+    @ZodParam('key', routes.update.params.shape.key) key: string,
     @Body() body: unknown,
     @CurrentUser() user: AuthUser,
   ): Promise<NotificationEntryView> {
@@ -58,7 +60,7 @@ export class RulesAliasController {
 
   @Route(routes.updateAlias)
   async update(
-    @Param('key') key: string,
+    @ZodParam('key', routes.updateAlias.params.shape.key) key: string,
     @Body() body: unknown,
     @CurrentUser() user: AuthUser,
   ): Promise<NotificationEntryView> {
