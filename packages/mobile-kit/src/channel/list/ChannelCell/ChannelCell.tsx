@@ -8,15 +8,9 @@ import { useChannelCell } from './use-channel-cell';
  * is (top-band).
  */
 export function ChannelCell({ item, style, onLayout, children }: ChannelCellProps) {
-  const { report, key } = useChannelCell({ item });
+  const { onCellLayout } = useChannelCell({ item, onLayout });
   return (
-    <View
-      style={style}
-      onLayout={(e) => {
-        onLayout?.(e);
-        report(key, e.nativeEvent.layout);
-      }}
-    >
+    <View style={style} onLayout={onCellLayout}>
       {children}
     </View>
   );
