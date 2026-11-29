@@ -33,7 +33,7 @@ type CancelWrite = { id: string; actorId: string; reason: string | null };
 type LaterOf = { id: string; studentId: string; createdAt: string };
 /** The ids of the cancelled lessons; or the block the function or the DB guard raised (934). */
 type CancelResult = { block: CancelBlock; cancelled?: never } | { block: null; cancelled: string[] };
-export interface LessonCounts {
+interface LessonCounts {
   booked: number;
   held: number;
 }

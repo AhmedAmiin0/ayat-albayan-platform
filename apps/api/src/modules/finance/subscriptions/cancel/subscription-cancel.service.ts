@@ -14,13 +14,13 @@ import { SubscriptionCancelRepo } from './subscription-cancel.repo';
 type CancelInput = CancelBody & { actorId: string; now?: Date };
 
 /** Why the package may not be cancelled (null: it may) and the booked lessons that go with it. */
-export interface CancelCheck {
+interface CancelCheck {
   block: CancelBlock | null;
   booked: number;
 }
 
 /** The cancelled package and how many booked lessons were cancelled with it. */
-export interface CancelOutcome {
+interface CancelOutcome {
   subscription: SubscriptionView;
   cancelledLessons: number;
 }
