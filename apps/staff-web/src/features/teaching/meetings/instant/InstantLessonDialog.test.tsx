@@ -4,10 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { studentListItemFixture } from '@ab/shared/testing';
 import { InstantLessonDialog } from './InstantLessonDialog';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const STUDENT = studentListItemFixture({
   id: 's-1',
@@ -28,7 +35,12 @@ const TEACHER = {
   max_students: null,
   has_availability: true,
 };
-const CLASH = { kind: 'teacher_busy', startsAt: '2026-10-05T13:07:00.000Z', endsAt: '2026-10-05T13:37:00.000Z', lessonId: 'x' };
+const CLASH = {
+  kind: 'teacher_busy',
+  startsAt: '2026-10-05T13:07:00.000Z',
+  endsAt: '2026-10-05T13:37:00.000Z',
+  lessonId: 'x',
+};
 
 const onStarted = vi.fn();
 const show = () =>
@@ -41,7 +53,9 @@ const show = () =>
   );
 
 async function pickStudentAndTeacher() {
-  fireEvent.change(screen.getByRole('textbox', { name: t.common.search }), { target: { value: 'سهيلة' } });
+  fireEvent.change(screen.getByRole('textbox', { name: t.common.search }), {
+    target: { value: 'سهيلة' },
+  });
   fireEvent.submit(screen.getByRole('search'));
   fireEvent.click(await screen.findByRole('checkbox'));
   const select = screen.getByLabelText(new RegExp(t.meetings.teacher));
@@ -52,7 +66,9 @@ async function pickStudentAndTeacher() {
 describe('InstantLessonDialog «حلقة فورية»', () => {
   beforeEach(() => {
     apiFetch.mockImplementation(async (path: string) =>
-      path.startsWith('/students') ? { items: [STUDENT], total: 1, page: 1, pageSize: 25 } : [TEACHER],
+      path.startsWith('/students')
+        ? { items: [STUDENT], total: 1, page: 1, pageSize: 25 }
+        : [TEACHER],
     );
   });
   afterEach(() => {
@@ -90,7 +106,9 @@ describe('InstantLessonDialog «حلقة فورية»', () => {
     expect(await screen.findByText(t.meetings.conflict)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.meetings.start }));
     expect(apiSend).toHaveBeenCalledTimes(1);
-    fireEvent.change(screen.getByLabelText(new RegExp(t.meetings.overrideReason)), { target: { value: 'طارئ' } });
+    fireEvent.change(screen.getByLabelText(new RegExp(t.meetings.overrideReason)), {
+      target: { value: 'طارئ' },
+    });
     fireEvent.click(screen.getByRole('button', { name: t.meetings.start }));
     await vi.waitFor(() => expect(onStarted).toHaveBeenCalledWith('l-10'));
     expect(apiSend.mock.calls[1]?.[2]).toMatchObject({ override: { reason: 'طارئ' } });

@@ -6,14 +6,17 @@ import {
   recordSalesPayment,
   uploadSalesReceipt,
 } from '@/features/sales/sales-money/api';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 const uploadToSignedUrl = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { storage: { from: () => ({ uploadToSignedUrl }) } },
@@ -21,7 +24,12 @@ vi.mock('@ab/web-kit/lib/http/supabase', () => ({
 
 const MSG = 'c1111111-1111-4111-8111-111111111111';
 const REQ = '33333333-3333-4333-8333-333333333333';
-const SIGNED = { bucket: 'receipts', path: `${OPEN_SUB.id}/r.jpg`, token: 'tok', signed_url: 'https://x' };
+const SIGNED = {
+  bucket: 'receipts',
+  path: `${OPEN_SUB.id}/r.jpg`,
+  token: 'tok',
+  signed_url: 'https://x',
+};
 const BODY = {
   subscriptionId: OPEN_SUB.id,
   amount: 290,
@@ -59,7 +67,9 @@ describe('the sales payment writes of the chat money flow', () => {
     await expect(receiptFromChat(copy)).resolves.toEqual({ receipt_path: 'receipts/x.jpg' });
     expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payments/receipt-from-chat', copy);
     apiSend.mockResolvedValueOnce({});
-    expect(await failureOf(receiptFromChat(copy))).toMatchObject({ body: { code: 'bad_response' } });
+    expect(await failureOf(receiptFromChat(copy))).toMatchObject({
+      body: { code: 'bad_response' },
+    });
   });
 
   it('asks the slot with the file type and size, then uploads into it', async () => {

@@ -3,11 +3,14 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { thread } from '@/inbox/shared/thread-fixtures';
 import { useThreadList } from '@/inbox/threads-list/use-thread-list/use-thread-list';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...a: unknown[]) => mockApiFetch(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/ui/connecting/use-screen-focus', () => ({
   useScreenFocused: () => true,

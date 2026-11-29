@@ -3,15 +3,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { SETTINGS } from '@/test/settings-fixture';
 import { findRow, renderValues } from '@/features/platform/settings/values/values-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 const granted = vi.hoisted(() => ({ write: true }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({
-  usePermissions: () => ({ permissions: [], can: (p: string) => p !== 'settings.write' || granted.write }),
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
 }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({
+    permissions: [],
+    can: (p: string) => p !== 'settings.write' || granted.write,
+  }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const v = t.settingsValues;
 const HORIZON = t.settings.bookingHorizonWeeks;
@@ -19,7 +31,10 @@ const ALWAYS = t.settings.teachersAlwaysAvailable;
 const FIVE = v.units.weeks.few.replace('{n}', '5');
 
 beforeEach(() => {
-  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+  );
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -33,7 +48,9 @@ describe('«القيم» phone rows and sheet', () => {
     renderValues(apiFetch);
     const row = await findRow(HORIZON);
     const button = within(row).getByRole('button');
-    expect(button.getAttribute('aria-label')).toBe(`${v.sheet.edit.replace('{name}', HORIZON)}: ${FIVE}`);
+    expect(button.getAttribute('aria-label')).toBe(
+      `${v.sheet.edit.replace('{name}', HORIZON)}: ${FIVE}`,
+    );
     expect(within(button).getByText(FIVE).className).not.toContain('truncate');
     fireEvent.click(within(row).getByText(HORIZON));
     const sheet = screen.getByRole('dialog', { name: HORIZON });
@@ -74,7 +91,11 @@ describe('«القيم» phone rows and sheet', () => {
     expect(sw.parentElement?.className).toContain('min-h-11');
     fireEvent.click(sw);
     fireEvent.click(within(sheet).getByRole('button', { name: v.sheet.save }));
-    fireEvent.click(within(screen.getByRole('dialog', { name: v.confirm.plainTitle.replace('{name}', ALWAYS) })).getByRole('button', { name: t.common.cancel }));
+    fireEvent.click(
+      within(
+        screen.getByRole('dialog', { name: v.confirm.plainTitle.replace('{name}', ALWAYS) }),
+      ).getByRole('button', { name: t.common.cancel }),
+    );
     expect(screen.queryByRole('dialog', { name: ALWAYS })).not.toBeNull();
   });
 

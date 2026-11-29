@@ -5,18 +5,39 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { dateLabel } from '@/features/teaching/schedule';
 import { t, ApiError, locale } from '@ab/web-kit';
 import { BookingModeContext } from '@/features/teaching/booking/mode';
-import { CHANGE_VIEW, changeBodies, CHECK, COURSE, MON, NOW, routeChange, routeChangeSend, swapSundayForMonday } from '@/features/teaching/booking/course-change/change-fixture';
-import { currentDaysText, newDaysText } from '@/features/teaching/booking/course-change/change-text';
+import {
+  CHANGE_VIEW,
+  changeBodies,
+  CHECK,
+  COURSE,
+  MON,
+  NOW,
+  routeChange,
+  routeChangeSend,
+  swapSundayForMonday,
+} from '@/features/teaching/booking/course-change/change-fixture';
+import {
+  currentDaysText,
+  newDaysText,
+} from '@/features/teaching/booking/course-change/change-text';
 import { CourseChangeForm } from '@/features/teaching/booking/course-change/CourseChangeForm/CourseChangeForm';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
 const C12 = { cycle: '12', locale, tz: 'Asia/Riyadh' } as const;
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
-const day = (n: 0 | 1 | 3) => screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[n]} `) });
+const day = (n: 0 | 1 | 3) =>
+  screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[n]} `) });
 
 async function openSales(onDone = vi.fn()) {
   renderWithClient(
@@ -43,8 +64,14 @@ describe('«تغيير أيام الحلقات»: pick, review, save (owner 2026
     await openSales();
     const sunday = within(await day(0)).getByRole('button', { name: /5:00 م/ });
     expect(sunday.getAttribute('aria-pressed')).toBe('true');
-    expect(within(await day(3)).getByRole('button', { name: /7:30 م/ }).getAttribute('aria-pressed')).toBe('true');
-    const slots = apiFetch.mock.calls.map(([p]) => String(p)).find((p) => p.startsWith('/sales/booking/slots'));
+    expect(
+      within(await day(3))
+        .getByRole('button', { name: /7:30 م/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+    const slots = apiFetch.mock.calls
+      .map(([p]) => String(p))
+      .find((p) => p.startsWith('/sales/booking/slots'));
     expect(slots).toContain(`excludeCourse=${COURSE.subscriptionId}`);
     expect(slots).toContain(`studentIds=${CHANGE_VIEW.student.id}`);
   });
@@ -61,9 +88,16 @@ describe('«تغيير أيام الحلقات»: pick, review, save (owner 2026
   it('after the save the still-mounted check is not asked again (it would answer no_change)', async () => {
     let checks = 0;
     apiSend.mockImplementation((_m: string, path: string) => {
-      if (!path.endsWith('/change/check')) return Promise.resolve({ subscriptionId: COURSE.subscriptionId, ruleIds: ['9a1b2c3d-0000-4000-8000-000000000009'], endsOn: CHECK.endsOn });
+      if (!path.endsWith('/change/check'))
+        return Promise.resolve({
+          subscriptionId: COURSE.subscriptionId,
+          ruleIds: ['9a1b2c3d-0000-4000-8000-000000000009'],
+          endsOn: CHECK.endsOn,
+        });
       checks += 1;
-      return checks === 1 ? Promise.resolve(CHECK) : Promise.reject(new ApiError(400, { code: 'no_change' }));
+      return checks === 1
+        ? Promise.resolve(CHECK)
+        : Promise.reject(new ApiError(400, { code: 'no_change' }));
     });
     const onDone = await openSales();
     await swapSundayForMonday();
@@ -80,13 +114,29 @@ describe('«تغيير أيام الحلقات»: pick, review, save (owner 2026
     const onDone = await openSales();
     // Monday 18:00 instead of Sunday: three days until Sunday is removed.
     fireEvent.click(within(await day(1)).getByRole('button', { name: /6:00 م/ }));
-    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: t.booking.removeDay.replace('{day}', t.enums.weekday[0]) }));
+    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
+      true,
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: t.booking.removeDay.replace('{day}', t.enums.weekday[0]),
+      }),
+    );
     fireEvent.click(screen.getByRole('button', { name: t.booking.next }));
     const status = await screen.findByRole('status');
     expect(within(status).getByText(counted(t.booking.courseChange.remaining, 5))).toBeTruthy();
-    const lines = within(status).getAllByRole('listitem').map((li) => li.textContent);
-    const newDays = newDaysText({ byday: [1, 3], startTimeLocal: '18:00', dayTimes: [{ weekday: 3, startTimeLocal: '19:30' }] }, COURSE.tz, C12);
+    const lines = within(status)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+    const newDays = newDaysText(
+      {
+        byday: [1, 3],
+        startTimeLocal: '18:00',
+        dayTimes: [{ weekday: 3, startTimeLocal: '19:30' }],
+      },
+      COURSE.tz,
+      C12,
+    );
     // The current and the new days together, above what is left and the new end.
     expect(lines.slice(0, 3)).toEqual([
       currentDaysText(COURSE.days, COURSE.tz, C12),

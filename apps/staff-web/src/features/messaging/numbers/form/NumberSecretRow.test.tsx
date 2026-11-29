@@ -3,14 +3,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { numberView } from '@/features/messaging/numbers/numbers.fixture';
 import { renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
 const n = t.numbers;
-const field = (card: HTMLElement, name: 'access_token' | 'app_secret') => within(card).getByLabelText<HTMLInputElement>(n.fields[name]);
+const field = (card: HTMLElement, name: 'access_token' | 'app_secret') =>
+  within(card).getByLabelText<HTMLInputElement>(n.fields[name]);
 
 afterEach(() => {
   apiFetch.mockReset();
@@ -28,7 +38,11 @@ describe('a number’s secrets (write-only)', () => {
     apiSend.mockResolvedValue(numberView());
     const row = token.closest('div.grid') as HTMLElement;
     fireEvent.click(within(row).getByRole('button', { name: n.secret.replace }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/admin/numbers/num-1/secrets/access_token', { value: 'fake-token' }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/admin/numbers/num-1/secrets/access_token', {
+        value: 'fake-token',
+      }),
+    );
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(n.secret.saved));
     expect(field(card, 'access_token').value).toBe('');
   });
@@ -39,8 +53,12 @@ describe('a number’s secrets (write-only)', () => {
     const clears = within(card).getAllByRole('button', { name: n.secret.clear });
     expect(clears).toHaveLength(1);
     fireEvent.click(clears[0] as HTMLElement);
-    const dialog = screen.getByRole('dialog', { name: `${n.secret.clear}: ${n.fields.access_token}` });
-    expect(within(dialog).getByText(n.secret.clearConfirm.replace('{{name}}', n.fields.access_token))).toBeTruthy();
+    const dialog = screen.getByRole('dialog', {
+      name: `${n.secret.clear}: ${n.fields.access_token}`,
+    });
+    expect(
+      within(dialog).getByText(n.secret.clearConfirm.replace('{{name}}', n.fields.access_token)),
+    ).toBeTruthy();
     expect(apiSend).not.toHaveBeenCalled();
     apiSend.mockResolvedValue(numberView());
     fireEvent.click(within(dialog).getByRole('button', { name: n.secret.clear }));

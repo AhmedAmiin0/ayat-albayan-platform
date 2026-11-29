@@ -1,19 +1,36 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { draftFromLead } from '@/features/teaching/booking/booking-entries';
-import { ABRAR, next, pickSlot, pickTeacher, SLOT } from '@/features/teaching/booking/wizard-fixture';
+import {
+  ABRAR,
+  next,
+  pickSlot,
+  pickTeacher,
+  SLOT,
+} from '@/features/teaching/booking/wizard-fixture';
 import { t } from '@ab/web-kit';
 import { PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { registerDrafts } from './register-drafts';
 import { SalesChatActions } from '@/features/sales/sales-money/SalesChatActions';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => false }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => false }),
+}));
 
 const OTHER = '+966559999999';
 const RESULT = {
@@ -24,7 +41,11 @@ const RESULT = {
   message_ids: ['e7777777-7777-4777-8777-777777777774'],
   invoice_id: null,
 };
-const SLOTS = { teacher_tz: 'Africa/Cairo', step_min: 45, slots: [{ starts_at: SLOT, ends_at: SLOT, conflicts: [] }] };
+const SLOTS = {
+  teacher_tz: 'Africa/Cairo',
+  step_min: 45,
+  slots: [{ starts_at: SLOT, ends_at: SLOT, conflicts: [] }],
+};
 
 function renderAction(phone = PHONE) {
   routeFetch(apiFetch, [
@@ -32,10 +53,14 @@ function renderAction(phone = PHONE) {
     ['/sales/booking/teachers', [ABRAR]],
     ['/sales/booking/slots', SLOTS],
   ]);
-  apiSend.mockImplementation((_m: string, path: string) => Promise.resolve(path === '/sales/booking/check' ? { conflicts: [] } : RESULT));
+  apiSend.mockImplementation((_m: string, path: string) =>
+    Promise.resolve(path === '/sales/booking/check' ? { conflicts: [] } : RESULT),
+  );
   renderWithClient(
     <InboxModeContext.Provider value="sales">
-      <SalesChatActions thread={thread({ phone_e164: phone, lead_id: phone === PHONE ? 'lead-1' : 'lead-2' })} />
+      <SalesChatActions
+        thread={thread({ phone_e164: phone, lead_id: phone === PHONE ? 'lead-1' : 'lead-2' })}
+      />
     </InboxModeContext.Provider>,
   );
 }
@@ -74,7 +99,7 @@ describe('«تسجيل طالب جديد» keeps its draft and step (docs/20 W9)
     expect(field(dialog, t.leads.studentName).value).toBe('جود');
   });
 
-  it('another chat\'s phone opens a fresh draft from its own thread', async () => {
+  it("another chat's phone opens a fresh draft from its own thread", async () => {
     renderAction();
     const first = openDialog();
     fireEvent.change(field(first, t.guardians.name), { target: { value: 'أم جود' } });
@@ -110,7 +135,10 @@ describe('«تسجيل طالب جديد» keeps its draft and step (docs/20 W9)
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-03T09:00:00.000Z'));
     const old = draftFromLead({ leadId: 'lead-1', phone: PHONE }, null);
-    registerDrafts.set(PHONE, { draft: { ...old, teacher: ABRAR, startsAt: '2020-01-01T10:00:00.000Z' }, step: 'review' });
+    registerDrafts.set(PHONE, {
+      draft: { ...old, teacher: ABRAR, startsAt: '2020-01-01T10:00:00.000Z' },
+      step: 'review',
+    });
     renderAction();
     const dialog = openDialog();
     expect(await dialog.findByRole('region', { name: t.booking.steps.slot })).toBeTruthy();
@@ -118,7 +146,9 @@ describe('«تسجيل طالب جديد» keeps its draft and step (docs/20 W9)
     // Round 2 F: one line says why the slot is gone.
     expect(dialog.getByRole('alert').textContent).toContain(t.booking.firstLessonPast);
     // Round 3: the line goes once she picks a new time.
-    const sunday = await screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[0]} `) });
+    const sunday = await screen.findByRole('region', {
+      name: new RegExp(`^${t.enums.weekday[0]} `),
+    });
     fireEvent.click(await within(sunday).findByRole('button', { name: /5:00 م/ }));
     await waitFor(() => expect(dialog.queryByText(t.booking.firstLessonPast)).toBeNull());
   });

@@ -5,16 +5,31 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { teacherKeys } from '@/features/people/keys';
 import { StaffPhotoControl, type StaffPhotoControlProps } from './StaffPhotoControl';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 const uploadToSignedUrl = vi.hoisted(() => vi.fn());
 const granted = vi.hoisted(() => new Set<string>());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
-vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { storage: { from: () => ({ uploadToSignedUrl }) } } }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ can: (p: string) => granted.has(p) }) }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/lib/http/supabase', () => ({
+  supabase: { storage: { from: () => ({ uploadToSignedUrl }) } },
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ can: (p: string) => granted.has(p) }),
+}));
 
 const P = t.staffPhoto;
-const SIGNED = { bucket: 'avatars', path: 't1/avatar-1.png', token: 'tok', signed_url: 'https://sb.test/up' };
+const SIGNED = {
+  bucket: 'avatars',
+  path: 't1/avatar-1.png',
+  token: 'tok',
+  signed_url: 'https://sb.test/up',
+};
 const calls: string[] = [];
 
 function renderControl(props: Partial<StaffPhotoControlProps> = {}) {
@@ -43,7 +58,11 @@ beforeEach(() => {
   granted.add('teachers.write');
   apiSend.mockReset().mockImplementation((method: string, path: string) => {
     calls.push(`${method} ${path}`);
-    return Promise.resolve(path.endsWith('upload-url') ? SIGNED : { avatar_url: method === 'PUT' ? 'https://sb.test/a.png' : null });
+    return Promise.resolve(
+      path.endsWith('upload-url')
+        ? SIGNED
+        : { avatar_url: method === 'PUT' ? 'https://sb.test/a.png' : null },
+    );
   });
   uploadToSignedUrl.mockReset().mockImplementation(() => {
     calls.push('upload');
@@ -63,8 +82,15 @@ describe('StaffPhotoControl (owner 2026-10-28)', () => {
     const { invalidate } = renderControl();
     pick(png());
     expect(await screen.findByText(P.saved)).toBeTruthy();
-    expect(calls).toEqual(['POST /teachers/t1/avatar/upload-url', 'upload', 'PUT /teachers/t1/avatar']);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/teachers/t1/avatar/upload-url', { mime: 'image/png', size: 1024 });
+    expect(calls).toEqual([
+      'POST /teachers/t1/avatar/upload-url',
+      'upload',
+      'PUT /teachers/t1/avatar',
+    ]);
+    expect(apiSend).toHaveBeenCalledWith('POST', '/teachers/t1/avatar/upload-url', {
+      mime: 'image/png',
+      size: 1024,
+    });
     expect(apiSend).toHaveBeenLastCalledWith('PUT', '/teachers/t1/avatar', { path: SIGNED.path });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: teacherKeys.all });
   });

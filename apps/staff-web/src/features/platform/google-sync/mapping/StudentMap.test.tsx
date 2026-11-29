@@ -10,10 +10,17 @@ import {
   STUDENT_TWO,
 } from '@/features/platform/google-sync/google.fixture';
 import { renderGoogle } from '@/features/platform/google-sync/google-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.googleSync.students;
 const rowOf = async (name: string) => (await screen.findByText(name)).closest('li') as HTMLElement;
@@ -32,7 +39,10 @@ describe('student ↔ folder mapping', () => {
     apiSend.mockResolvedValue(googleStudents()[0]);
     fireEvent.click(within(row).getByRole('button', { name: t.googleSync.common.confirm }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PUT', `/admin/google/students/${STUDENT_ONE}`, { folder_id: FAKE_FOLDER, attendance_sheet_id: FAKE_SHEET }),
+      expect(apiSend).toHaveBeenCalledWith('PUT', `/admin/google/students/${STUDENT_ONE}`, {
+        folder_id: FAKE_FOLDER,
+        attendance_sheet_id: FAKE_SHEET,
+      }),
     );
   });
 
@@ -42,7 +52,10 @@ describe('student ↔ folder mapping', () => {
     apiSend.mockResolvedValue(googleStudents()[0]);
     fireEvent.click(within(row).getByRole('button', { name: s.createNew }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PUT', `/admin/google/students/${STUDENT_ONE}`, { folder_id: null, attendance_sheet_id: null }),
+      expect(apiSend).toHaveBeenCalledWith('PUT', `/admin/google/students/${STUDENT_ONE}`, {
+        folder_id: null,
+        attendance_sheet_id: null,
+      }),
     );
   });
 
@@ -60,7 +73,10 @@ describe('student ↔ folder mapping', () => {
     apiSend.mockResolvedValue(googleStudents()[0]);
     fireEvent.click(within(row).getByRole('button', { name: s.useLink }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PUT', `/admin/google/students/${STUDENT_ONE}`, { folder_id: FAKE_FOLDER, attendance_sheet_id: null }),
+      expect(apiSend).toHaveBeenCalledWith('PUT', `/admin/google/students/${STUDENT_ONE}`, {
+        folder_id: FAKE_FOLDER,
+        attendance_sheet_id: null,
+      }),
     );
   });
 
@@ -77,7 +93,9 @@ describe('student ↔ folder mapping', () => {
   it('the search asks the server with the typed text (debounced)', async () => {
     renderGoogle({ apiFetch });
     await rowOf('Student One');
-    fireEvent.change(screen.getByRole('searchbox', { name: s.search }), { target: { value: 'AB-0002' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: s.search }), {
+      target: { value: 'AB-0002' },
+    });
     await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/admin/google/students?q=AB-0002'));
     expect(apiFetch).toHaveBeenCalledWith('/admin/google/students');
   });

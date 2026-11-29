@@ -4,16 +4,31 @@ import { ABRAR, fillRow, next, rowInputs } from '@/features/teaching/booking/wiz
 import { t, locale } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { continueText } from '@/features/sales/sales-money/course/course-continue';
-import { COURSE_STUDENT_ID, NEXT_SUN, RENEWAL_VIEW, routeCourseSend, routeRenewal } from '@/features/sales/sales-money/course/course-fixture';
+import {
+  COURSE_STUDENT_ID,
+  NEXT_SUN,
+  RENEWAL_VIEW,
+  routeCourseSend,
+  routeRenewal,
+} from '@/features/sales/sales-money/course/course-fixture';
 import { SalesCourseDialog } from '@/features/sales/sales-money/course/SalesCourseDialog/SalesCourseDialog';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
 const C12 = { cycle: '12', locale, tz: 'Asia/Riyadh' } as const;
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 /** Lesson row `n` holds this date and time (the family's wall clock). */
 async function rowHolds(n: number, date: string, time: string): Promise<void> {
@@ -21,7 +36,8 @@ async function rowHolds(n: number, date: string, time: string): Promise<void> {
   expect(row.date).toHaveProperty('value', date);
   expect(row.time).toHaveProperty('value', time);
 }
-const taken = (n: 0 | 3) => t.booking.courseChange.continueTaken.replace('{day}', t.enums.weekday[n]);
+const taken = (n: 0 | 3) =>
+  t.booking.courseChange.continueTaken.replace('{day}', t.enums.weekday[n]);
 
 async function continueToSlots(): Promise<void> {
   renderWithClient(<SalesCourseDialog studentId={COURSE_STUDENT_ID} onClose={vi.fn()} />);
@@ -54,12 +70,21 @@ describe('«تابِع بنفس الأيام» in «أيام الحلقات» (o
     await rowHolds(2, '2026-10-14', '19:30');
     expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
     const check = apiSend.mock.calls.find(([, path]) => path === '/sales/booking/check');
-    expect(check?.[2]).toMatchObject({ teacherId: ABRAR.id, byday: [0, 3], startsOn: '2026-10-11', startsAt: NEXT_SUN });
-    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(false);
+    expect(check?.[2]).toMatchObject({
+      teacherId: ABRAR.id,
+      byday: [0, 3],
+      startsOn: '2026-10-11',
+      startsAt: NEXT_SUN,
+    });
+    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
+      false,
+    );
   });
 
   it('a prefilled day no longer free is named; another time that day replaces it', async () => {
-    routeCourseSend(apiSend, { conflicts: [{ kind: 'teacher_busy', startsAt: NEXT_SUN, endsAt: NEXT_SUN }] });
+    routeCourseSend(apiSend, {
+      conflicts: [{ kind: 'teacher_busy', startsAt: NEXT_SUN, endsAt: NEXT_SUN }],
+    });
     await continueToSlots();
     expect(await screen.findByText(taken(0))).toBeTruthy();
     expect(screen.queryByText(taken(3))).toBeNull();
@@ -67,7 +92,9 @@ describe('«تابِع بنفس الأيام» in «أيام الحلقات» (o
     fillRow(1, '2026-10-11', '18:00');
     await rowHolds(1, '2026-10-11', '18:00');
     await waitFor(() => expect(screen.queryByText(taken(0))).toBeNull());
-    const bodies = apiSend.mock.calls.filter(([, path]) => path === '/sales/booking/check').map(([, , b]) => b as { startsAt: string });
+    const bodies = apiSend.mock.calls
+      .filter(([, path]) => path === '/sales/booking/check')
+      .map(([, , b]) => b as { startsAt: string });
     expect(bodies.at(-1)?.startsAt).toBe('2026-10-11T15:00:00.000Z');
   });
 });

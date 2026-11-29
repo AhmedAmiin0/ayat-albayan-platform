@@ -4,16 +4,33 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { ApiError, t } from '@ab/web-kit';
 import { linkView } from './link.fixture';
 import { PaymentLinksSection } from './PaymentLinksSection';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const P = t.paymentLinks;
 const LINKS = [
   linkView(),
-  linkView({ id: 'link-2', status: 'paid', kind: 'renewal', paid_at: '2026-10-27T09:00:00Z', student: { id: 's2', code: 'AB-0190', name: 'جود' } }),
-  linkView({ id: 'link-3', expires_at: '2026-10-01T00:00:00Z', student: { id: 's3', code: 'AB-0191', name: 'مريم' } }),
+  linkView({
+    id: 'link-2',
+    status: 'paid',
+    kind: 'renewal',
+    paid_at: '2026-10-27T09:00:00Z',
+    student: { id: 's2', code: 'AB-0190', name: 'جود' },
+  }),
+  linkView({
+    id: 'link-3',
+    expires_at: '2026-10-01T00:00:00Z',
+    student: { id: 's3', code: 'AB-0191', name: 'مريم' },
+  }),
 ];
 
 function show() {
@@ -59,7 +76,9 @@ describe('«روابط الدفع» under «مدفوعاتي»', () => {
     const dialog = screen.getByRole('dialog', { name: P.cancel });
     expect(within(dialog).getByText(P.cancelConfirm)).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: P.cancel }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/link-1/cancel', undefined));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/link-1/cancel', undefined),
+    );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 

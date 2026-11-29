@@ -7,10 +7,17 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { PROFILE, REPLIES } from '@/features/messaging/inbox/saved-replies/lib/fixture';
 import { ReplyComposer } from '@/features/messaging/inbox/saved-replies/components/ReplyComposer/ReplyComposer';
 import { getStaged, setStaged } from '@/features/messaging/inbox/saved-replies/lib/staged-store';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const S = t.savedReplies;
 const OPEN = { session_open: true, last_inbound_at: new Date().toISOString() };
@@ -22,7 +29,8 @@ function show() {
   ]);
   renderWithClient(<ReplyComposer thread={thread(OPEN)} context={{}} leading={null} />);
 }
-const box = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
+const box = () =>
+  screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
 async function pick(search: string) {
   fireEvent.change(box(), { target: { value: `/${search}` } });
   const [option] = within(await screen.findByRole('listbox')).getAllByRole('option');
@@ -38,7 +46,7 @@ afterEach(() => {
 });
 
 describe('ReplyComposer: which file is staged', () => {
-  it('a pick that replaces the box without a file drops the earlier reply\'s file', async () => {
+  it("a pick that replaces the box without a file drops the earlier reply's file", async () => {
     show();
     await pick('الأسعار');
     expect(screen.getByText('الأسعار.pdf')).toBeTruthy();

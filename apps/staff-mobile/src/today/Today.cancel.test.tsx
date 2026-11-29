@@ -3,15 +3,18 @@ import { answered, uuidFor } from '@/today/testing/answered';
 import { ApiError, t } from '@ab/mobile-kit';
 import { lesson, muscat, pending } from './testing/fixtures';
 import { openSheet, openToday, inSheet } from './testing/today-sheet';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
   call: (r: { method?: string; path: string; body?: unknown }) =>
     r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
+  call: (request: unknown) => mockApi.call(request),
 }));
 // The bell reads its own API (notifications/BellButton.test); here it would take the day's mocked answers.
 jest.mock('@/notifications/BellButton', () => ({ BellButton: () => null }));

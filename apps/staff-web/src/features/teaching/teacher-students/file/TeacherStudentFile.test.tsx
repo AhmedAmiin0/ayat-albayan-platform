@@ -3,9 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { HEAD } from './file-data';
 import { renderFile } from './file-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
@@ -31,7 +37,9 @@ describe('TeacherStudentFile «ملف الطالب» (docs/47)', () => {
     expect(screen.getByText(t.enums.studentStatus.active)).toBeTruthy();
     expect(screen.getByText(/تنتهي الدورة بعد 3 حلقات/)).toBeTruthy();
     expect(screen.getByText(t.teacherFile.courseHint)).toBeTruthy();
-    expect(screen.queryByRole('note')?.textContent ?? '').not.toContain(t.teacherDash.trialChatViaSales);
+    expect(screen.queryByRole('note')?.textContent ?? '').not.toContain(
+      t.teacherDash.trialChatViaSales,
+    );
     expect(apiFetch).toHaveBeenCalledWith('/teachers/me/students/s-1');
     expect(document.body.textContent).not.toMatch(MONEY);
   });
@@ -48,7 +56,12 @@ describe('TeacherStudentFile «ملف الطالب» (docs/47)', () => {
   });
 
   it.each([403, 404])('a %i reads «forbidden»', async (status) => {
-    renderFile({ apiFetch, head: () => { throw new ApiError(status, { error: 'student_not_found' }); } });
+    renderFile({
+      apiFetch,
+      head: () => {
+        throw new ApiError(status, { error: 'student_not_found' });
+      },
+    });
     expect(await screen.findByText(t.common.forbidden)).toBeTruthy();
     expect(screen.queryByRole('tablist')).toBeNull();
   });
@@ -57,7 +70,9 @@ describe('TeacherStudentFile «ملف الطالب» (docs/47)', () => {
     renderFile({ apiFetch });
     const pending = await screen.findByRole('region', { name: t.reports.pending });
     expect(within(pending).getAllByRole('listitem')).toHaveLength(1);
-    expect(within(pending).getByRole('link', { name: t.reports.open }).getAttribute('href')).toBe('/teacher/report/l-1');
+    expect(within(pending).getByRole('link', { name: t.reports.open }).getAttribute('href')).toBe(
+      '/teacher/report/l-1',
+    );
     expect(within(pending).queryByText('آية')).toBeNull();
   });
 

@@ -5,14 +5,28 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { t } from '@ab/web-kit';
 import { LINES } from './lines/template-lines-fixture';
 import { TemplateHealth } from './TemplateHealth';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const BOOKING = template();
-const WELCOME = template({ key: 'academy_welcome', meta_name: 'academy_welcome', line: 'chat', sales_starter: true, status: 'missing' });
-const toggleOf = (name: string) => screen.getByRole('checkbox', { name: t.templates.salesStarterFor.replace('{name}', name) });
+const WELCOME = template({
+  key: 'academy_welcome',
+  meta_name: 'academy_welcome',
+  line: 'chat',
+  sales_starter: true,
+  status: 'missing',
+});
+const toggleOf = (name: string) =>
+  screen.getByRole('checkbox', { name: t.templates.salesStarterFor.replace('{name}', name) });
 const rowOf = (text: string) => {
   const row = screen.getAllByText(text)[0]?.closest('tr');
   if (!row) throw new Error(`no row ${text}`);
@@ -53,7 +67,11 @@ describe('template health — line and sales starters', () => {
     apiSend.mockResolvedValue({ ...BOOKING, sales_starter: true });
     fireEvent.click(booking);
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PATCH', '/messaging/templates/booking_confirmation_plain/starter', { sales_starter: true }),
+      expect(apiSend).toHaveBeenCalledWith(
+        'PATCH',
+        '/messaging/templates/booking_confirmation_plain/starter',
+        { sales_starter: true },
+      ),
     );
     expect((await screen.findByRole('status')).textContent).toContain(t.templates.starterOn);
     await waitFor(() =>

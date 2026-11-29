@@ -6,17 +6,29 @@ import { PHONE, template, thread } from '@/features/messaging/inbox/testing/inbo
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ReopenDialog } from './ReopenDialog';
 import { sentRow, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } },
 }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // The API is faked: nothing reaches WhatsApp.
 
-const chat = { line: 'chat' as const, sales_starter: true, params: ['contact_name'], body_ar: 'أهلًا {{1}}' };
+const chat = {
+  line: 'chat' as const,
+  sales_starter: true,
+  params: ['contact_name'],
+  body_ar: 'أهلًا {{1}}',
+};
 const WELCOME = template({ ...chat, key: 'welcome_greeting', meta_name: 'welcome_greeting' });
 const INVITE = template({ ...chat, key: 'free_trial_invite', meta_name: 'free_trial_invite' });
 const NOTICE = template({ key: 'renewal_due', params: [] }); // the notifications line
@@ -25,11 +37,19 @@ const onClose = vi.fn();
 const select = () => screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate });
 
 function open(preferred = 'welcome_greeting') {
-  routeFetch(apiFetch, [['/auth/me', ME], ['/messaging/templates', [INVITE, NOTICE, WELCOME]]]);
+  routeFetch(apiFetch, [
+    ['/auth/me', ME],
+    ['/messaging/templates', [INVITE, NOTICE, WELCOME]],
+  ]);
   const th = thread({ session_open: false, reopen_template: preferred });
   renderWithClient(
     <InboxModeContext.Provider value="sales">
-      <ReopenDialog thread={th} context={{ contactName: 'أم سهيلة' }} teacher={false} onClose={onClose} />
+      <ReopenDialog
+        thread={th}
+        context={{ contactName: 'أم سهيلة' }}
+        teacher={false}
+        onClose={onClose}
+      />
     </InboxModeContext.Provider>,
   );
 }

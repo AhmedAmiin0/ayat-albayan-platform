@@ -8,13 +8,24 @@ import { message, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture
 import { lastOwnSend } from '@/features/messaging/inbox/composer/lib/own-send';
 import { clearTabMemories } from '@/features/messaging/inbox/shared/tab-memory';
 import { TextComposer } from './TextComposer';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const uploadToSignedUrl = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: vi.fn(), apiSend }));
-vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { storage: { from: () => ({ uploadToSignedUrl }) } } }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/lib/http/supabase', () => ({
+  supabase: { storage: { from: () => ({ uploadToSignedUrl }) } },
+}));
 
-const SIGNED = { bucket: 'wa-media', path: 'out/u-1/r/abc.pdf', token: 'tok', signed_url: 'https://x' };
+const SIGNED = {
+  bucket: 'wa-media',
+  path: 'out/u-1/r/abc.pdf',
+  token: 'tok',
+  signed_url: 'https://x',
+};
 const PDF = new File([new Uint8Array(20)], 'جدول.pdf', { type: 'application/pdf' });
 const SENT_ID = 'c3333333-3333-4333-8333-333333333333';
 const SENT = message({
@@ -29,9 +40,15 @@ let client: QueryClient;
 
 /** The upload URL answers at once; POST /file answers with `send` (a promise or a row). */
 function route(send: () => unknown) {
-  apiSend.mockImplementation(async (_m: string, path: string) => (path.endsWith('/file-upload-url') ? SIGNED : send()));
+  mockApi.onWrite(async ({ method: _m, path }) =>
+    path.endsWith('/file-upload-url') ? SIGNED : send(),
+  );
 }
-const fileCalls = () => apiSend.mock.calls.filter(([, path]) => String(path).endsWith('/file'));
+const fileCalls = () =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter(([, path]) => String(path).endsWith('/file'));
 const show = (onDone = vi.fn(), withText = false) =>
   render(
     <QueryClientProvider client={client}>
@@ -45,7 +62,10 @@ const show = (onDone = vi.fn(), withText = false) =>
       )}
     </QueryClientProvider>,
   );
-const sendButton = (area = 'file') => within(screen.getByRole('region', { name: area })).getByRole<HTMLButtonElement>('button', { name: area === 'file' ? t.inbox.composer.sendFile : t.inbox.composer.send });
+const sendButton = (area = 'file') =>
+  within(screen.getByRole('region', { name: area })).getByRole<HTMLButtonElement>('button', {
+    name: area === 'file' ? t.inbox.composer.sendFile : t.inbox.composer.send,
+  });
 
 beforeEach(() => {
   client = new QueryClient({
@@ -54,7 +74,7 @@ beforeEach(() => {
   uploadToSignedUrl.mockResolvedValue({ error: null });
 });
 afterEach(() => {
-  apiSend.mockReset();
+  mockApi.reset('write');
   uploadToSignedUrl.mockReset();
   clearTabMemories();
 });
@@ -65,13 +85,17 @@ describe('FileComposer (D2)', () => {
     const onDone = vi.fn();
     show(onDone);
     expect(screen.getByText('جدول.pdf')).toBeTruthy();
-    fireEvent.change(screen.getByRole('textbox', { name: t.inbox.composer.captionPlaceholder }), { target: { value: ' الجدول ' } });
+    fireEvent.change(screen.getByRole('textbox', { name: t.inbox.composer.captionPlaceholder }), {
+      target: { value: ' الجدول ' },
+    });
     fireEvent.click(sendButton());
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const [, path, body] = fileCalls()[0] ?? [];
     expect(path).toBe('/threads/%2B966501234567/file');
     expect(body).toMatchObject({ path: SIGNED.path, filename: 'جدول.pdf', caption: 'الجدول' });
-    expect(uploadToSignedUrl).toHaveBeenCalledWith(SIGNED.path, 'tok', PDF, { contentType: 'application/pdf' });
+    expect(uploadToSignedUrl).toHaveBeenCalledWith(SIGNED.path, 'tok', PDF, {
+      contentType: 'application/pdf',
+    });
     expect(lastOwnSend(PHONE)).toBe(SENT_ID);
   });
 
@@ -125,7 +149,9 @@ describe('FileComposer: the chat’s send lock and sign-out', () => {
     show(vi.fn(), true);
     fireEvent.click(sendButton());
     await waitFor(() => expect(fileCalls()).toHaveLength(1));
-    fireEvent.change(screen.getByRole('textbox', { name: t.inbox.composer.messageLabel }), { target: { value: 'أهلًا' } });
+    fireEvent.change(screen.getByRole('textbox', { name: t.inbox.composer.messageLabel }), {
+      target: { value: 'أهلًا' },
+    });
     expect(sendButton('text').disabled).toBe(true);
     expect(sendButton().disabled).toBe(true);
     resolve(SENT);

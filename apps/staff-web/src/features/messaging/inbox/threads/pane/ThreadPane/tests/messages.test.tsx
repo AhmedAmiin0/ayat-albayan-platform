@@ -5,14 +5,29 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SETTINGS } from '@/test/settings-fixture';
 import { t } from '@ab/web-kit';
-import { detail, lead, message, PHONE, template } from '@/features/messaging/inbox/testing/inbox-fixture';
+import {
+  detail,
+  lead,
+  message,
+  PHONE,
+  template,
+} from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const LINK = 'https://wa.me/966501234567?text=x';
 const FAILED = message({
@@ -34,7 +49,12 @@ const WAITING = message({
   click_to_chat: LINK,
   created_at: '2026-10-01T12:00:00Z',
 });
-const PHOTO = message({ id: uid('m-p'), body: null, media_mime: 'image/jpeg', media_url: 'https://sb.test/signed/p.jpg' });
+const PHOTO = message({
+  id: uid('m-p'),
+  body: null,
+  media_mime: 'image/jpeg',
+  media_url: 'https://sb.test/signed/p.jpg',
+});
 const CONFIRM = message({
   id: uid('m-c'),
   body: 'تمام، هنحضر',
@@ -77,10 +97,16 @@ describe('message log (R-MSG-05, R-MSG-03)', () => {
   it('media placeholders open the signed file; a quick reply says what it did, not what it looked like', async () => {
     renderThread();
     await screen.findByRole('log');
-    const open = screen.getByRole('link', { name: t.inbox.openMedia.replace('{kind}', t.inbox.media.image) });
+    const open = screen.getByRole('link', {
+      name: t.inbox.openMedia.replace('{kind}', t.inbox.media.image),
+    });
     expect(open.getAttribute('href')).toBe(PHOTO.media_url);
     // In the viewer's zone (no /auth/me here: the browser's), as the app's reply note reads it.
-    const when = lessonWhenAt(new Date('2026-10-04T14:00:00Z'), { tz: viewerTz(), cycle: '12', locale: 'ar' });
+    const when = lessonWhenAt(new Date('2026-10-04T14:00:00Z'), {
+      tz: viewerTz(),
+      cycle: '12',
+      locale: 'ar',
+    });
     const confirmed = t.inbox.quickReply.confirmed.replace('{when}', when);
     expect(bubble('تمام، هنحضر').getByText(confirmed)).toBeTruthy();
     // An unlinked reply with no lesson to confirm shows no note.
@@ -94,10 +120,14 @@ describe('message log (R-MSG-05, R-MSG-03)', () => {
     const ticks = failed.getByRole('img', { name: t.enums.messageStatus.failed });
     expect(ticks.getAttribute('data-ticks')).toBe('failed');
     expect(ticks.getAttribute('class')).toContain('text-act');
-    expect(failed.getByText(t.messages.errorLine.replace('{reason}', t.messages.errors['131049']))).toBeTruthy();
+    expect(
+      failed.getByText(t.messages.errorLine.replace('{reason}', t.messages.errors['131049'])),
+    ).toBeTruthy();
     apiSend.mockResolvedValue({ ...FAILED, status: 'queued' });
     fireEvent.click(failed.getByRole('button', { name: t.messages.retry }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${FAILED.id}/retry`, undefined));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${FAILED.id}/retry`, undefined),
+    );
     expect(await screen.findByText(t.messages.retryQueued)).toBeTruthy();
   });
 
@@ -110,8 +140,16 @@ describe('message log (R-MSG-05, R-MSG-03)', () => {
     expect(held.queryByRole('button', { name: t.messages.retry })).toBeNull();
     apiSend.mockResolvedValue({ ...HANDED, status: 'sent_manually' });
     fireEvent.click(within(ask).getByRole('button', { name: t.messages.markSentManually }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HANDED.id}/sent-manually`, undefined));
-    await waitFor(() => expect(held.queryByRole('group', { name: t.messages.markSentManually })).toBeNull());
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'POST',
+        `/messages/${HANDED.id}/sent-manually`,
+        undefined,
+      ),
+    );
+    await waitFor(() =>
+      expect(held.queryByRole('group', { name: t.messages.markSentManually })).toBeNull(),
+    );
   });
 
   it('a held row: no = back to the queue', async () => {
@@ -120,7 +158,9 @@ describe('message log (R-MSG-05, R-MSG-03)', () => {
     const ask = bubble('رسالة باليد').getByRole('group', { name: t.messages.markSentManually });
     apiSend.mockResolvedValue({ ...HANDED, status: 'queued' });
     fireEvent.click(within(ask).getByRole('button', { name: t.messages.undoHandOff }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HANDED.id}/retry`, undefined));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HANDED.id}/retry`, undefined),
+    );
   });
 
   it('a queued row whose template Meta has not approved says so', async () => {
@@ -128,7 +168,9 @@ describe('message log (R-MSG-05, R-MSG-03)', () => {
     await screen.findByRole('log');
     const waiting = bubble('بقيت حلقتان');
     await waitFor(() => expect(waiting.getByText(t.messages.waitingTemplate)).toBeTruthy());
-    expect(waiting.getByText(t.inbox.templateLine.replace('{name}', t.templates.names.renewal_due))).toBeTruthy();
+    expect(
+      waiting.getByText(t.inbox.templateLine.replace('{name}', t.templates.names.renewal_due)),
+    ).toBeTruthy();
     expect(waiting.queryByRole('button', { name: t.messages.retry })).toBeNull();
     expect(waiting.getByRole('link', { name: t.messages.clickToChat })).toBeTruthy();
   });

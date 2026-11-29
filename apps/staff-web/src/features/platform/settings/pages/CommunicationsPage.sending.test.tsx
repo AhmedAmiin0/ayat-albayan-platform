@@ -3,10 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { SETTINGS } from '@/test/settings-fixture';
 import { renderCommunications } from './communications-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -34,11 +41,18 @@ describe('messaging kill switch on «نظرة عامة»', () => {
     expect(apiSend).not.toHaveBeenCalled();
     apiSend.mockResolvedValue({ ...SETTINGS, messaging_enabled: true });
     fireEvent.click(within(dialog).getByRole('button', { name: s.enableYes }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/messages/gate/sending', { on: true, confirmText: s.enableYes }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/messages/gate/sending', {
+        on: true,
+        confirmText: s.enableYes,
+      }),
+    );
     expect(await screen.findByText(s.on)).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
     // The head follows the switch.
-    await waitFor(() => expect(head().textContent).toBe(t.settingsPages.sendingState.replace('{state}', s.on)));
+    await waitFor(() =>
+      expect(head().textContent).toBe(t.settingsPages.sendingState.replace('{state}', s.on)),
+    );
   });
 
   it('turning it OFF asks first too (cancel is the default and changes nothing); cancel keeps it off', async () => {
@@ -52,15 +66,23 @@ describe('messaging kill switch on «نظرة عامة»', () => {
     expect(apiSend).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: s.disable }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: s.disableYes }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/messages/gate/sending', { on: false }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/messages/gate/sending', { on: false }),
+    );
     fireEvent.click(await screen.findByRole('button', { name: s.enableTitle }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: t.common.cancel }));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: t.common.cancel }),
+    );
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(apiSend).toHaveBeenCalledTimes(1);
   });
 
   it('WhatsApp not set up is named and the chip never says «يعمل»: the switch alone sends nothing', async () => {
-    renderCommunications({ apiFetch, settings: { messaging_enabled: true }, gate: { open: false, reason: 'not_configured', queued: 2 } });
+    renderCommunications({
+      apiFetch,
+      settings: { messaging_enabled: true },
+      gate: { open: false, reason: 'not_configured', queued: 2 },
+    });
     expect(await screen.findByText(s.gateNotConfigured)).toBeTruthy();
     expect(screen.getByText(s.onBlocked)).toBeTruthy();
     expect(screen.queryByText(s.on)).toBeNull();

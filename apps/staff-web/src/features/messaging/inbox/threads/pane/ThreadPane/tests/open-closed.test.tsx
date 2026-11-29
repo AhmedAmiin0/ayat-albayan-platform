@@ -3,18 +3,33 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SETTINGS } from '@/test/settings-fixture';
 import { t } from '@ab/web-kit';
-import { detail, message, PHONE, template, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
+import {
+  detail,
+  message,
+  PHONE,
+  template,
+  thread,
+} from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { InboxPage } from '@/features/messaging/inbox/threads/list/InboxPage';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // Opening a chat whose 24 h window is closed sends NOTHING (an admin
 // opened one at night and the family got the welcome template). The starter goes on send only.
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 function openThread(over: object) {
   routeFetch(apiFetch, [
@@ -50,7 +65,10 @@ describe('opening a closed chat', () => {
   });
 
   it('the list of closed chats never asks', async () => {
-    const items = [thread({ session_open: false }), thread({ phone_e164: '+201001234567', session_open: false })];
+    const items = [
+      thread({ session_open: false }),
+      thread({ phone_e164: '+201001234567', session_open: false }),
+    ];
     routeFetch(apiFetch, [['/threads?', { items, total: 2, page: 1, pageSize: 30 }]]);
     renderWithClient(<InboxPage search={{ page: 1 }} onSearch={vi.fn()} />);
     expect((await screen.findAllByRole('link')).length).toBeGreaterThan(0);

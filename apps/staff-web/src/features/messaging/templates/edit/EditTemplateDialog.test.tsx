@@ -4,9 +4,15 @@ import { template } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ApiError, t } from '@ab/web-kit';
 import { EditTemplateDialog } from './EditTemplateDialog';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // A code-bound template may change its words only.
 
@@ -26,7 +32,7 @@ function open(tpl: ReturnType<typeof template>, mode: 'admin' | 'author' = 'admi
 afterEach(() => apiSend.mockReset());
 
 describe('EditTemplateDialog', () => {
-  it('shows Meta\'s rules and, for a code-bound template, locks its buttons', () => {
+  it("shows Meta's rules and, for a code-bound template, locks its buttons", () => {
     open(template({ key: 'booking_confirmation', buttons: [jitsi] }));
     expect(screen.getByText(S.limitApproved)).toBeTruthy();
     expect(screen.getByText(S.limitReview)).toBeTruthy();
@@ -56,20 +62,24 @@ describe('EditTemplateDialog', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: S.save }).disabled).toBe(true);
   });
 
-  it('the author posts plain replies to the author route; the API\'s MSA reason is shown', async () => {
+  it("the author posts plain replies to the author route; the API's MSA reason is shown", async () => {
     const tpl = template({ key: 'offer', line: 'chat', sales_starter: true, params: [] });
     const onSaved = open({ ...tpl, body_ar: 'عرض خاص هذا الشهر' }, 'author');
     fireEvent.click(screen.getByRole('button', { name: C.addReply }));
     fireEvent.change(screen.getByLabelText(nth(C.buttonText, 1)), { target: { value: 'نعم' } });
     expect(screen.queryByLabelText(nth(C.buttonIntent, 1))).toBeNull();
-    apiSend.mockRejectedValueOnce(new ApiError(409, { code: 'edit_daily_limit', message_ar: 'انتظر' }));
+    apiSend.mockRejectedValueOnce(
+      new ApiError(409, { code: 'edit_daily_limit', message_ar: 'انتظر' }),
+    );
     save();
     expect(await screen.findByText('انتظر')).toBeTruthy();
     apiSend.mockResolvedValueOnce({ ...tpl, status: 'pending' });
     save();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(apiSend).toHaveBeenLastCalledWith('PATCH', '/messaging/templates/authored/offer', {
-      body: 'عرض خاص هذا الشهر', footer: 'أكاديمية آيات البيان', params: [],
+      body: 'عرض خاص هذا الشهر',
+      footer: 'أكاديمية آيات البيان',
+      params: [],
       buttons: [{ type: 'quick_reply', text: 'نعم' }],
     });
   });

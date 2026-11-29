@@ -12,10 +12,17 @@ const RATING_ID = 'c2222222-2222-4222-8222-222222222222';
 const rated = (template_key: string | null = null) =>
   aMessageView({ id: RATING_ID, phone_e164: PHONE, status: 'sent', template_key });
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 afterEach(() => {
   apiFetch.mockReset();
@@ -25,7 +32,12 @@ afterEach(() => {
 
 describe('«إرسال تقييم الحلقة» counts as her own send (round 2 I)', () => {
   it('a sent rating is recorded, so the log follows it when the row arrives', async () => {
-    routeFetch(apiFetch, [['/messaging/templates', [template({ key: 'lesson_rating', params: ['student_name', 'lesson_date'] })]]]);
+    routeFetch(apiFetch, [
+      [
+        '/messaging/templates',
+        [template({ key: 'lesson_rating', params: ['student_name', 'lesson_date'] })],
+      ],
+    ]);
     apiSend.mockResolvedValue(rated('lesson_rating'));
     renderWithClient(
       <InboxModeContext.Provider value="admin">
@@ -40,7 +52,7 @@ describe('«إرسال تقييم الحلقة» counts as her own send (round 2
     expect(lastOwnSend(PHONE)).toBe(RATING_ID);
   });
 
-  it('a sent rating joins the chat; the lists, the badge and the chat\'s newest rows read again', async () => {
+  it("a sent rating joins the chat; the lists, the badge and the chat's newest rows read again", async () => {
     routeFetch(apiFetch, [['/messaging/templates', [template({ key: 'lesson_rating' })]]]);
     const row = rated();
     apiSend.mockResolvedValue(row);

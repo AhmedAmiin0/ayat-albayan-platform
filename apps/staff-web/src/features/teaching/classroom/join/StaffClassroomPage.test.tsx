@@ -4,9 +4,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { fakeClient } from '@ab/web-kit/testing';
 import { StaffClassroomPage } from './StaffClassroomPage';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const JOIN = { url: 'wss://lk', token: 'staff', room: 'lesson-9', role: 'teacher' };
 
@@ -31,7 +37,9 @@ describe('StaffClassroomPage', () => {
   });
 
   it('too early: «تُفتح الساعة …» and a retry that asks again', async () => {
-    apiSend.mockRejectedValueOnce(new ApiError(403, { code: 'join_not_open_yet', opens_at: '2026-10-03T15:45:00.000Z' }));
+    apiSend.mockRejectedValueOnce(
+      new ApiError(403, { code: 'join_not_open_yet', opens_at: '2026-10-03T15:45:00.000Z' }),
+    );
     const client = open();
     expect((await screen.findByRole('alert')).textContent).toMatch(/\d{1,2}:\d{2} [صم]/);
     apiSend.mockResolvedValue(JOIN);

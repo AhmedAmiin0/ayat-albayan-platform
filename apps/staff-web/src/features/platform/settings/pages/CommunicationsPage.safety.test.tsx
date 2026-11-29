@@ -4,10 +4,17 @@ import { integrationItems } from '@/features/platform/integrations/integrations.
 import { t } from '@ab/web-kit';
 import { SETTINGS } from '@/test/settings-fixture';
 import { renderCommunications } from './communications-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -35,7 +42,9 @@ describe('«التواصل» › «الحماية»', () => {
     apiSend.mockResolvedValue({ ...SETTINGS, crm_cutover_done: true });
     fireEvent.click(screen.getByRole('button', { name: h.crmMark }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: h.crmMarkYes }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/messages/gate/cutover', { done: true }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/messages/gate/cutover', { done: true }),
+    );
     expect(await screen.findByText(h.crmDoneState)).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -47,7 +56,9 @@ describe('«التواصل» › «الحماية»', () => {
     expect(document.activeElement?.textContent).toBe(t.common.cancel);
     apiSend.mockResolvedValue({ ...SETTINGS, crm_cutover_done: false });
     fireEvent.click(within(dialog).getByRole('button', { name: h.crmUnmarkYes }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/messages/gate/cutover', { done: false }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/messages/gate/cutover', { done: false }),
+    );
     expect(await screen.findByText(h.crmPendingState)).toBeTruthy();
   });
 
@@ -70,11 +81,17 @@ describe('«التواصل» › «الحماية»', () => {
 
   it('emptying the allow-list asks first; only yes sends exactly {WA_ALLOWED_RECIPIENTS: null}', async () => {
     const items = integrationItems().map((i) =>
-      i.key === 'WA_ALLOWED_RECIPIENTS' ? { ...i, value: '+201001234567', source: 'db' as const, set: true } : i,
+      i.key === 'WA_ALLOWED_RECIPIENTS'
+        ? { ...i, value: '+201001234567', source: 'db' as const, set: true }
+        : i,
     );
     renderCommunications({ apiFetch, tab: 'safety', integrations: items });
-    const guards = await screen.findByRole('region', { name: t.settingsPages.communicationsTabs.safety });
-    fireEvent.change(await within(guards).findByLabelText(s.keys.WA_ALLOWED_RECIPIENTS.label), { target: { value: '' } });
+    const guards = await screen.findByRole('region', {
+      name: t.settingsPages.communicationsTabs.safety,
+    });
+    fireEvent.change(await within(guards).findByLabelText(s.keys.WA_ALLOWED_RECIPIENTS.label), {
+      target: { value: '' },
+    });
     fireEvent.click(within(guards).getByRole('button', { name: s.saveValues }));
     const dialog = screen.getByRole('dialog', { name: s.allowListEmptyTitle });
     expect(within(dialog).getByText(s.allowListEmptyConfirm)).toBeTruthy();
@@ -82,6 +99,8 @@ describe('«التواصل» › «الحماية»', () => {
     apiSend.mockResolvedValue(integrationItems());
     fireEvent.click(within(dialog).getByRole('button', { name: s.allowListEmptyYes }));
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
-    expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', { values: { WA_ALLOWED_RECIPIENTS: null } });
+    expect(apiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', {
+      values: { WA_ALLOWED_RECIPIENTS: null },
+    });
   });
 });

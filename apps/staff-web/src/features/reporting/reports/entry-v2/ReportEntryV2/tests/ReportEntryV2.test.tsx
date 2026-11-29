@@ -2,10 +2,17 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { openV2, pick, v2Content } from '@/features/reporting/reports/entry-v2/v2-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const v2 = t.reports.v2;
 const region = (name: string) => screen.queryByRole('region', { name });
@@ -46,20 +53,35 @@ describe('the new report form (form_version 2): sections', () => {
   });
 
   it('saved parts show their range, meta and grade; the homework and plan are suggested', async () => {
-    const content = v2Content({ segments: [{ kind: 'new', surah: 67, from: 16, to: 22, grade: 'very_good' }] });
+    const content = v2Content({
+      segments: [{ kind: 'new', surah: 67, from: 16, to: 22, grade: 'very_good' }],
+    });
     await openV2({ apiFetch, report: { content } });
     const part = region(v2.segment.new);
     expect(part?.textContent).toContain('سورة الملك · الآيات 16–22');
     expect(part?.textContent).toContain('7 آيات · ص 563');
-    expect(within(screen.getByRole('group', { name: 'تقييم الحفظ الجديد' })).getByRole('radio', { name: t.enums.grade.very_good })).toHaveProperty('checked', true);
+    expect(
+      within(screen.getByRole('group', { name: 'تقييم الحفظ الجديد' })).getByRole('radio', {
+        name: t.enums.grade.very_good,
+      }),
+    ).toHaveProperty('checked', true);
     expect(screen.getByText('مقترح من التقييمات: جيد جدًا')).toBeTruthy();
-    expect(screen.getByRole('textbox', { name: v2.homework })).toHaveProperty('value', 'مراجعة سورة الملك من الآية 16 إلى 22 يوميًا.');
+    expect(screen.getByRole('textbox', { name: v2.homework })).toHaveProperty(
+      'value',
+      'مراجعة سورة الملك من الآية 16 إلى 22 يوميًا.',
+    );
     expect(region(v2.nextTitle)?.textContent).toContain('الحفظ الجديد: سورة الملك 23–29');
     expect(screen.getByRole('button', { name: v2.addSegment })).toBeTruthy();
   });
 
   it('a full form (9 parts) offers no add on any track and says why', async () => {
-    const segments = Array.from({ length: 9 }, (_, i) => ({ kind: 'revision' as const, surah: 78 + i, from: 1, to: 5, grade: 'good' as const }));
+    const segments = Array.from({ length: 9 }, (_, i) => ({
+      kind: 'revision' as const,
+      surah: 78 + i,
+      from: 1,
+      to: 5,
+      grade: 'good' as const,
+    }));
     await openV2({ apiFetch, report: { content: v2Content({ segments }) } });
     expect(screen.queryByRole('button', { name: v2.pickRange })).toBeNull();
     expect(screen.queryByRole('button', { name: v2.addSegment })).toBeNull();
@@ -76,12 +98,14 @@ describe('the new report form (form_version 2): sections', () => {
     await openV2({ apiFetch });
     pick(v2.programTitle, t.enums.program.arabic);
     expect(screen.getByLabelText(new RegExp(v2.topic))).toBeTruthy();
-    for (const skill of Object.values(v2.skills)) expect(screen.getByRole('group', { name: skill })).toBeTruthy();
+    for (const skill of Object.values(v2.skills))
+      expect(screen.getByRole('group', { name: skill })).toBeTruthy();
     expect(region(v2.segment.recited)).toBeNull();
     pick(v2.programTitle, t.enums.program.islamic_studies);
     expect(screen.getByRole('group', { name: new RegExp(v2.domainTitle) })).toBeTruthy();
     expect(screen.getByLabelText(new RegExp(v2.memorized))).toBeTruthy();
-    for (const rate of Object.values(v2.islamicRates)) expect(screen.getByRole('group', { name: rate })).toBeTruthy();
+    for (const rate of Object.values(v2.islamicRates))
+      expect(screen.getByRole('group', { name: rate })).toBeTruthy();
   });
 
   it('absent hides every content section: one card, charged, optional note', async () => {
@@ -105,8 +129,13 @@ describe('the new report form (form_version 2): sections', () => {
   });
 
   it('a closed edit window disables the form and hides the send', async () => {
-    await openV2({ apiFetch, report: { status: 'submitted', version: 1, attendance: 'on_time', can_edit: false } });
-    expect(screen.getAllByRole('button', { name: v2.pickRange })[0]?.matches(':disabled')).toBe(true);
+    await openV2({
+      apiFetch,
+      report: { status: 'submitted', version: 1, attendance: 'on_time', can_edit: false },
+    });
+    expect(screen.getAllByRole('button', { name: v2.pickRange })[0]?.matches(':disabled')).toBe(
+      true,
+    );
     expect(screen.queryByRole('button', { name: v2.saveEdit })).toBeNull();
     expect(screen.getByText(t.reports.editClosed)).toBeTruthy();
   });

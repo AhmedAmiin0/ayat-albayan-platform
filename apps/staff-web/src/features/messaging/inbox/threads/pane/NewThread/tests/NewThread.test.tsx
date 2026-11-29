@@ -8,12 +8,23 @@ import { NewChatForm } from '@/features/messaging/inbox/threads/list/NewChatForm
 import { NewThread } from '@/features/messaging/inbox/threads/pane/NewThread/NewThread';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
-vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } } }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
+vi.mock('@ab/web-kit/lib/http/supabase', () => ({
+  supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } },
+}));
 
 const PATH = '/threads/%2B966501234567';
 const OPENER = template({
@@ -34,7 +45,12 @@ const EMPTY = {
 };
 
 function renderNew(mode: InboxMode) {
-  routeFetch(apiFetch, [ME, [PATH, EMPTY], ['/messaging/templates', [OPENER]], ['/messages/gate', { open: true, reason: null, queued: 0 }]]);
+  routeFetch(apiFetch, [
+    ME,
+    [PATH, EMPTY],
+    ['/messaging/templates', [OPENER]],
+    ['/messages/gate', { open: true, reason: null, queued: 0 }],
+  ]);
   renderWithClient(
     <InboxModeContext.Provider value={mode}>
       <ThreadPane phone={PHONE} listSearch={{ page: 1 }} />
@@ -56,7 +72,9 @@ describe('starting a conversation (no thread yet)', () => {
     const select = await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate });
     await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(2));
     fireEvent.change(select, { target: { value: 'follow_up_slots' } });
-    fireEvent.change(screen.getByLabelText(t.inbox.composer.paramNames.student_name), { target: { value: 'سهيلة' } });
+    fireEvent.change(screen.getByLabelText(t.inbox.composer.paramNames.student_name), {
+      target: { value: 'سهيلة' },
+    });
     apiSend.mockResolvedValue(message({ id: uid('m-1'), direction: 'outbound', status: 'queued' }));
     fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.sendTemplate }));
     await waitFor(() =>
@@ -69,23 +87,47 @@ describe('starting a conversation (no thread yet)', () => {
   });
 
   it('a booked family: the template that needs a lesson picks it from the family’s next lessons (rule 6)', async () => {
-    const lesson = { id: uid('l-1'), starts_at: '2026-10-04T14:00:00Z', meeting_link: null, student_names: ['سهيلة'], tz: 'Asia/Riyadh' };
-    routeFetch(apiFetch, [ME, [PATH, { ...EMPTY, lessons: [lesson] }], ['/messaging/templates', [template()]], ['/messages/gate', { open: true, reason: null, queued: 0 }]]);
+    const lesson = {
+      id: uid('l-1'),
+      starts_at: '2026-10-04T14:00:00Z',
+      meeting_link: null,
+      student_names: ['سهيلة'],
+      tz: 'Asia/Riyadh',
+    };
+    routeFetch(apiFetch, [
+      ME,
+      [PATH, { ...EMPTY, lessons: [lesson] }],
+      ['/messaging/templates', [template()]],
+      ['/messages/gate', { open: true, reason: null, queued: 0 }],
+    ]);
     renderWithClient(
       <InboxModeContext.Provider value="sales">
         <ThreadPane phone={PHONE} listSearch={{ page: 1 }} />
       </InboxModeContext.Provider>,
     );
-    fireEvent.change(await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate }), { target: { value: 'booking_confirmation_plain' } });
-    fireEvent.change(screen.getByRole('combobox', { name: t.inbox.composer.pickLesson }), { target: { value: uid('l-1') } });
+    fireEvent.change(
+      await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate }),
+      { target: { value: 'booking_confirmation_plain' } },
+    );
+    fireEvent.change(screen.getByRole('combobox', { name: t.inbox.composer.pickLesson }), {
+      target: { value: uid('l-1') },
+    });
     apiSend.mockResolvedValue(message({ id: uid('m-2'), direction: 'outbound', status: 'queued' }));
     fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.sendTemplate }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `${PATH}/template`, expect.objectContaining({ key: 'booking_confirmation_plain', lessonId: uid('l-1') })));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'POST',
+        `${PATH}/template`,
+        expect.objectContaining({ key: 'booking_confirmation_plain', lessonId: uid('l-1') }),
+      ),
+    );
   });
 
   it('the admin gets the same first template', async () => {
     renderNew('admin');
-    expect(await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate })).toBeTruthy();
+    expect(
+      await screen.findByRole('combobox', { name: t.inbox.composer.chooseTemplate }),
+    ).toBeTruthy();
   });
 
   it('W7 sales with no template allowed: why she cannot start it, and no form', async () => {
@@ -102,7 +144,9 @@ describe('starting a conversation (no thread yet)', () => {
   });
 
   it('round 2 J: sales without messages.read reads the permission line, not «no template»', async () => {
-    routeFetch(apiFetch, [['/auth/me', { id: uid('u1'), email: null, role: 'sales', permissions: [] }]]);
+    routeFetch(apiFetch, [
+      ['/auth/me', { id: uid('u1'), email: null, role: 'sales', permissions: [] }],
+    ]);
     renderWithClient(
       <InboxModeContext.Provider value="sales">
         <NewThread phone={PHONE} lessons={[]} />

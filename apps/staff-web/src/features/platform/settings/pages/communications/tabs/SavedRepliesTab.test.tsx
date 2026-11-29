@@ -4,10 +4,17 @@ import { PRICES, REPLIES, savedReply } from '@/features/messaging/inbox/saved-re
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { t } from '@ab/web-kit';
 import { SavedRepliesTab } from './SavedRepliesTab';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } },
 }));
@@ -34,7 +41,10 @@ describe('«التواصل» → «الردود السريعة»', () => {
   it('lists the shared replies only, in order, with the file (no scope column)', async () => {
     show(['saved_replies.manage']);
     const list = await rows();
-    expect(list.map((r) => within(r).getByRole('rowheader').textContent)).toEqual(['الترحيب', 'الأسعار']);
+    expect(list.map((r) => within(r).getByRole('rowheader').textContent)).toEqual([
+      'الترحيب',
+      'الأسعار',
+    ]);
     expect(within(list[1] as HTMLElement).getByText(S.hasAttachment)).toBeTruthy();
     expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).not.toContain('مشترك');
     expect(screen.queryByText('متابعة')).toBeNull();
@@ -45,11 +55,21 @@ describe('«التواصل» → «الردود السريعة»', () => {
     show(['saved_replies.manage']);
     await rows();
     await managed();
-    const up = (title: string) => screen.getByRole<HTMLButtonElement>('button', { name: S.moveUp.replace('{title}', title) });
+    const up = (title: string) =>
+      screen.getByRole<HTMLButtonElement>('button', { name: S.moveUp.replace('{title}', title) });
     expect(up('الترحيب').disabled).toBe(true);
     fireEvent.click(up('الأسعار'));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/saved-replies/${PRICES.id}/move`, { direction: 'up' }));
-    await waitFor(async () => expect((await rows()).map((r) => within(r).getByRole('rowheader').textContent)).toEqual(['الأسعار', 'الترحيب']));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', `/saved-replies/${PRICES.id}/move`, {
+        direction: 'up',
+      }),
+    );
+    await waitFor(async () =>
+      expect((await rows()).map((r) => within(r).getByRole('rowheader').textContent)).toEqual([
+        'الأسعار',
+        'الترحيب',
+      ]),
+    );
   });
 
   it('«رد جديد» opens the editor for a shared reply; edit opens it filled', async () => {
@@ -69,8 +89,12 @@ describe('«التواصل» → «الردود السريعة»', () => {
     show(['saved_replies.manage']);
     await rows();
     await managed();
-    fireEvent.click(screen.getByRole('button', { name: S.deleteReply.replace('{title}', 'الأسعار') }));
-    const dialog = await screen.findByRole('dialog', { name: S.deleteTitle.replace('{title}', 'الأسعار') });
+    fireEvent.click(
+      screen.getByRole('button', { name: S.deleteReply.replace('{title}', 'الأسعار') }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: S.deleteTitle.replace('{title}', 'الأسعار'),
+    });
     expect(apiSend).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: S.deleteYes }));
     const path = `/saved-replies/${PRICES.id}`;
@@ -82,8 +106,12 @@ describe('«التواصل» → «الردود السريعة»', () => {
     await rows();
     await screen.findByText(S.readOnly);
     expect(screen.queryByRole('button', { name: S.add })).toBeNull();
-    expect(screen.queryByRole('button', { name: S.moveUp.replace('{title}', 'الأسعار') })).toBeNull();
-    expect(screen.queryByRole('button', { name: S.deleteReply.replace('{title}', 'الأسعار') })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: S.moveUp.replace('{title}', 'الأسعار') }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: S.deleteReply.replace('{title}', 'الأسعار') }),
+    ).toBeNull();
   });
 
   it('a failed load says so and «أعد المحاولة» loads it again', async () => {

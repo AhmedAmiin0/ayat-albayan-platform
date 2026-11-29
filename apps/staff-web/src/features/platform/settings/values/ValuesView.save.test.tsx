@@ -4,17 +4,29 @@ import { ApiError, t } from '@ab/web-kit';
 import { answerPatch, entryOf } from '@/test/entries-fixture';
 import { findRow, renderValues } from './values-test-utils';
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const v = t.settingsValues;
 const HORIZON = t.settings.bookingHorizonWeeks;
 const MAKEUP = t.settings.makeupWindowDays;
-const saveOf = (row: HTMLElement, label = HORIZON) => within(row).getByRole('button', { name: `${t.common.save}: ${label}` });
+const saveOf = (row: HTMLElement, label = HORIZON) =>
+  within(row).getByRole('button', { name: `${t.common.save}: ${label}` });
 
 afterEach(() => {
   apiFetch.mockReset();
@@ -30,13 +42,22 @@ describe('«القيم» — each row saves on its own', () => {
     fireEvent.change(within(row).getByLabelText(HORIZON), { target: { value: '8' } });
     expect(within(row).getByText(v.unsavedRow)).toBeTruthy();
     fireEvent.click(saveOf(row));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/config/entries/booking_horizon_weeks', { value: 8, expectedVersion: 1 }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/config/entries/booking_horizon_weeks', {
+        value: 8,
+        expectedVersion: 1,
+      }),
+    );
     expect(row.getAttribute('aria-busy')).toBe('true');
     expect(within(row).getByRole('status').textContent).toBe(v.saving);
-    expect((within(row).getByLabelText<HTMLInputElement>(HORIZON)).disabled).toBe(true);
+    expect(within(row).getByLabelText<HTMLInputElement>(HORIZON).disabled).toBe(true);
     answer({ entry: entryOf('booking_horizon_weeks', { value: 8, version: 2 }) });
     const toast = await screen.findByText(v.saved);
-    expect(within(toast.closest('[data-undo-toast]') as HTMLElement).getByRole('button', { name: v.undo })).toBeTruthy();
+    expect(
+      within(toast.closest('[data-undo-toast]') as HTMLElement).getByRole('button', {
+        name: v.undo,
+      }),
+    ).toBeTruthy();
   });
 
   it('saving row A never resets dirty row B, and edits survive a group switch', async () => {
@@ -48,13 +69,17 @@ describe('«القيم» — each row saves on its own', () => {
     fireEvent.change(within(b).getByLabelText(MAKEUP), { target: { value: '30' } });
     fireEvent.click(saveOf(a));
     await screen.findByText(v.saved);
-    expect((within(b).getByLabelText<HTMLInputElement>(MAKEUP)).value).toBe('30');
+    expect(within(b).getByLabelText<HTMLInputElement>(MAKEUP).value).toBe('30');
     expect(apiSend).toHaveBeenCalledTimes(1);
     const nav = screen.getByRole('navigation', { name: v.groupsNav });
-    fireEvent.click(within(nav).getByRole('button', { name: new RegExp(t.settings.sections.reports) }));
-    fireEvent.click(within(nav).getByRole('button', { name: new RegExp(t.settings.sections.schedule) }));
+    fireEvent.click(
+      within(nav).getByRole('button', { name: new RegExp(t.settings.sections.reports) }),
+    );
+    fireEvent.click(
+      within(nav).getByRole('button', { name: new RegExp(t.settings.sections.schedule) }),
+    );
     const again = await findRow(MAKEUP);
-    expect((within(again).getByLabelText<HTMLInputElement>(MAKEUP)).value).toBe('30');
+    expect(within(again).getByLabelText<HTMLInputElement>(MAKEUP).value).toBe('30');
     expect(screen.getByRole('button', { name: new RegExp(v.unsaved.one) })).toBeTruthy();
   });
 
@@ -66,7 +91,9 @@ describe('«القيم» — each row saves on its own', () => {
     const message = v.invalidRange.replace('{min}', '1').replace('{max}', '12');
     expect(within(row).getByText(message)).toBeTruthy();
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.getAttribute('aria-describedby')).toContain(within(row).getByText(message).closest('p')?.id ?? 'x');
+    expect(input.getAttribute('aria-describedby')).toContain(
+      within(row).getByText(message).closest('p')?.id ?? 'x',
+    );
     // Named by aria-label, not a hidden span, which browsers space so the exact e2e name fails.
     expect(saveOf(row).getAttribute('aria-label')).toBe(`${t.common.save}: ${HORIZON}`);
     fireEvent.click(saveOf(row));
@@ -75,7 +102,9 @@ describe('«القيم» — each row saves on its own', () => {
   });
 
   it('a refused save shows «تعذّر حفظ القيمة», the server message and «أعد المحاولة»', async () => {
-    apiSend.mockRejectedValueOnce(new ApiError(400, { message: 'out of range' })).mockImplementation(answerPatch);
+    apiSend
+      .mockRejectedValueOnce(new ApiError(400, { message: 'out of range' }))
+      .mockImplementation(answerPatch);
     renderValues(apiFetch);
     const row = await findRow(HORIZON);
     fireEvent.change(within(row).getByLabelText(HORIZON), { target: { value: '8' } });
@@ -104,6 +133,8 @@ describe('«القيم» — each row saves on its own', () => {
     const row = await findRow(HORIZON);
     fireEvent.change(within(row).getByLabelText(HORIZON), { target: { value: '8' } });
     await client.refetchQueries({ queryKey: CONFIG_QUERY_KEYS.settings });
-    expect((within(await findRow(HORIZON)).getByLabelText<HTMLInputElement>(HORIZON)).value).toBe('8');
+    expect(within(await findRow(HORIZON)).getByLabelText<HTMLInputElement>(HORIZON).value).toBe(
+      '8',
+    );
   });
 });

@@ -4,19 +4,33 @@ import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { OPEN_SUB, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // Cancelling a package she made by mistake, with nothing paid.
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 function open(sub = OPEN_SUB) {
   routeFetch(apiFetch, [['/settings', {}]]);
   const onClose = vi.fn();
-  renderWithClient(<SalesMoneyFlow start="transfer" students={[student({ open: [sub] })]} onClose={onClose} />);
-  return { dialog: within(screen.getByRole('dialog', { name: t.salesMoney.stepTransfer })), onClose };
+  renderWithClient(
+    <SalesMoneyFlow start="transfer" students={[student({ open: [sub] })]} onClose={onClose} />,
+  );
+  return {
+    dialog: within(screen.getByRole('dialog', { name: t.salesMoney.stepTransfer })),
+    onClose,
+  };
 }
 
 describe('step 2: cancel a package made by mistake', () => {
@@ -28,10 +42,18 @@ describe('step 2: cancel a package made by mistake', () => {
   it('nothing paid: «إلغاء الباقة» → confirm → POST /sales/subscriptions/:id/cancel, and the flow closes', async () => {
     const { dialog, onClose } = open({ ...OPEN_SUB, paid: 0 });
     fireEvent.click(dialog.getByRole('button', { name: t.subscriptions.cancel.action }));
-    const confirm = within(await screen.findByRole('dialog', { name: t.subscriptions.cancel.title }));
+    const confirm = within(
+      await screen.findByRole('dialog', { name: t.subscriptions.cancel.title }),
+    );
     apiSend.mockResolvedValue({ ...OPEN_SUB, status: 'cancelled', due: 0 });
     fireEvent.click(confirm.getByRole('button', { name: t.subscriptions.cancel.confirm }));
-    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/sales/subscriptions/${OPEN_SUB.id}/cancel`, {}));
+    await vi.waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'POST',
+        `/sales/subscriptions/${OPEN_SUB.id}/cancel`,
+        {},
+      ),
+    );
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 

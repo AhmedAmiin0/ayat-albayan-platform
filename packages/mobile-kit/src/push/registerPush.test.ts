@@ -11,10 +11,13 @@ import {
   TOKEN_KEY,
   unregisterPush,
 } from './registerPush';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockIsDevice = jest.fn(() => true);
 const mockExtra = jest.fn((): unknown => ({ eas: { projectId: 'proj-1' } }));
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 
 jest.mock('expo-device', () => ({
   __esModule: true,
@@ -39,7 +42,7 @@ jest.mock('./permission', () => ({ ensurePushPermission: jest.fn() }));
 jest.mock('./live-session', () => ({ hasLiveSession: jest.fn() }));
 jest.mock('../lib/http/api', () => ({
   ...jest.requireActual('../lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const TOKEN = 'ExponentPushToken[abc-123]';

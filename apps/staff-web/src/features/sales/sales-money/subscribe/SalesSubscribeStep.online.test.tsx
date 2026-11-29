@@ -7,14 +7,26 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { answer, LINK_QUOTE } from '@/features/sales/sales-money/payment-link/link.fixture';
 import { SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({
-  usePermissions: () => ({ permissions: [], can: (p: string) => p === 'subscriptions.set_start_date' }),
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
 }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({
+    permissions: [],
+    can: (p: string) => p === 'subscriptions.set_start_date',
+  }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const P = t.paymentLinks;
 const TRIAL = '7a000000-0000-4000-8000-000000000001';
@@ -37,10 +49,20 @@ async function online(students: SalesFamilyStudent[] = [student({ teacher_id: TR
     ['/sales/subscriptions/teachers', [{ id: TRIAL, name: 'أبرار' }]],
   ]);
   answer(apiSend);
-  renderWithClient(<SalesMoneyFlow start="subscribe" students={students} phone={PHONE} canSend onClose={vi.fn()} />);
+  renderWithClient(
+    <SalesMoneyFlow
+      start="subscribe"
+      students={students}
+      phone={PHONE}
+      canSend
+      onClose={vi.fn()}
+    />,
+  );
   const dialog = within(screen.getByRole('dialog', { name: t.salesMoney.newSubscription }));
   const method = within(await dialog.findByRole('group', { name: t.payments.method }));
-  expect(method.getByRole('button', { name: t.enums.paymentMethod.bank, pressed: true })).toBeTruthy();
+  expect(
+    method.getByRole('button', { name: t.enums.paymentMethod.bank, pressed: true }),
+  ).toBeTruthy();
   fireEvent.click(method.getByRole('button', { name: t.salesMoney.payOnline }));
   expect(await screen.findByText(ref)).toBeTruthy();
   return dialog;
@@ -64,8 +86,16 @@ describe('«اشتراك جديد» → «دفع إلكتروني» (owner 2026-
   it('the calculator price is the reference; the agreed amount starts from it; the lowest allowed is said', async () => {
     await online();
     customOn();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/quote', expect.objectContaining({ studentId: student().id }));
-    expect(screen.getByText(P.minAmount.replace('{amount}', String(LINK_QUOTE.min_amount)).replace('{currency}', 'ر.س'))).toBeTruthy();
+    expect(apiSend).toHaveBeenCalledWith(
+      'POST',
+      '/sales/payment-links/quote',
+      expect.objectContaining({ studentId: student().id }),
+    );
+    expect(
+      screen.getByText(
+        P.minAmount.replace('{amount}', String(LINK_QUOTE.min_amount)).replace('{currency}', 'ر.س'),
+      ),
+    ).toBeTruthy();
     expect(amountBox().value).toBe(String(SALES_QUOTE.afterDiscount));
     expect(screen.queryByText(t.salesMoney.price)).toBeNull();
   });
@@ -96,8 +126,8 @@ describe('«اشتراك جديد» → «دفع إلكتروني» (owner 2026-
       currency: SALES_QUOTE.currency,
       teacherId: TRIAL,
     });
-    expect(body?.['startsOn']).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(typeof body?.['clientRequestId']).toBe('string');
+    expect(body?.startsOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(typeof body?.clientRequestId).toBe('string');
     expect(body).not.toHaveProperty('phone');
     expect(posted('/sales/subscriptions')).toHaveLength(0);
   });
@@ -126,9 +156,20 @@ describe('«اشتراك جديد» → «دفع إلكتروني» (owner 2026-
 
   it('a child listed through sales.renew_any (mine: false): no method to pick, the bank transfer only', async () => {
     vi.stubEnv('VITE_FEATURE_STRIPE', '1');
-    routeFetch(apiFetch, [['/stripe/feature', { stripe: true }], ['/settings', {}], ['/sales/subscriptions/teachers', []]]);
+    routeFetch(apiFetch, [
+      ['/stripe/feature', { stripe: true }],
+      ['/settings', {}],
+      ['/sales/subscriptions/teachers', []],
+    ]);
     answer(apiSend);
-    renderWithClient(<SalesMoneyFlow start="subscribe" students={[student({ mine: false })]} phone={PHONE} onClose={vi.fn()} />);
+    renderWithClient(
+      <SalesMoneyFlow
+        start="subscribe"
+        students={[student({ mine: false })]}
+        phone={PHONE}
+        onClose={vi.fn()}
+      />,
+    );
     await vi.waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/stripe/feature'));
     expect(await screen.findByText(t.salesMoney.price)).toBeTruthy();
     expect(screen.queryByRole('group', { name: t.payments.method })).toBeNull();

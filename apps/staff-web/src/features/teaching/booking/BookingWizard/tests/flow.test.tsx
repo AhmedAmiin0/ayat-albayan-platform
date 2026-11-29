@@ -21,12 +21,21 @@ import {
   SLOT,
   STUDENT_ID,
 } from '@/features/teaching/booking/wizard-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 const uploadToSignedUrl = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: { storage: { from: () => ({ uploadToSignedUrl }) } } }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/lib/http/supabase', () => ({
+  supabase: { storage: { from: () => ({ uploadToSignedUrl }) } },
+}));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     to,
@@ -81,18 +90,22 @@ describe('BookingWizard from a student profile (R-SCH-06)', () => {
     expect(apiFetch).toHaveBeenCalledWith('/booking/teachers?program=quran&gender=female');
     const noor = await screen.findByRole('radio', { name: new RegExp(NOOR.display_name_ar) });
     expect(noor.hasAttribute('disabled')).toBe(true);
-    expect(screen.getByText(`${t.booking.notAvailable}: ${t.booking.noAvailabilityWhy}`)).toBeTruthy();
+    expect(
+      screen.getByText(`${t.booking.notAvailable}: ${t.booking.noAvailabilityWhy}`),
+    ).toBeTruthy();
     await pickTeacher();
 
     const pkg = await screen.findByRole('radio', { name: new RegExp(t.enums.packageSize['8']) });
     expect(pkg).toHaveProperty('checked', true);
     expect(await screen.findAllByText('1,080')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith(expect.stringMatching(/^\/pricing\/quote\?country=SA&duration=45&tier=starter&students=2/));
+    expect(apiFetch).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/pricing\/quote\?country=SA&duration=45&tier=starter&students=2/),
+    );
 
     await pickSlot();
-    expect(String(apiFetch.mock.calls.find(([p]) => String(p).startsWith('/booking/slots'))?.[0])).toContain(
-      `studentIds=${STUDENT_ID}%2C${SISTER_ID}`,
-    );
+    expect(
+      String(apiFetch.mock.calls.find(([p]) => String(p).startsWith('/booking/slots'))?.[0]),
+    ).toContain(`studentIds=${STUDENT_ID}%2C${SISTER_ID}`);
     // The paid package came first, so a second day at its own time is set right in a second lesson
     // row (date + time), and the whole series is checked there before the review.
     expect(screen.getByText(t.booking.pickDayTimes)).toBeTruthy();
@@ -101,15 +114,23 @@ describe('BookingWizard from a student profile (R-SCH-06)', () => {
     expect(second.time).toHaveProperty('value', '19:30');
     expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
     const dayTimes = [{ weekday: 3, startTimeLocal: '19:30' }];
-    expect(apiSend).toHaveBeenCalledWith('POST', '/booking/check', expect.objectContaining({ byday: [0, 3], dayTimes }));
+    expect(apiSend).toHaveBeenCalledWith(
+      'POST',
+      '/booking/check',
+      expect.objectContaining({ byday: [0, 3], dayTimes }),
+    );
     next();
 
     // A paid package needs its invoice (R-PAY-03): next waits, the upload goes to the bucket.
     expect(screen.getByRole('region', { name: t.booking.steps.invoice })).toBeTruthy();
-    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
+      true,
+    );
     expect(screen.getByText(t.booking.invoice.hint)).toBeTruthy();
     await addInvoice(uploadToSignedUrl);
-    expect(uploadToSignedUrl).toHaveBeenCalledWith(INVOICE_PATH, 'tok', expect.any(File), { contentType: 'image/png' });
+    expect(uploadToSignedUrl).toHaveBeenCalledWith(INVOICE_PATH, 'tok', expect.any(File), {
+      contentType: 'image/png',
+    });
     next();
 
     fireEvent.click(screen.getByRole('button', { name: t.booking.submit }));
@@ -140,9 +161,15 @@ describe('BookingWizard from a student profile (R-SCH-06)', () => {
     await screen.findByRole('checkbox', { name: /جود/ });
     next();
     await screen.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
-    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
+      true,
+    );
     await pickTeacherAndSlot();
     expect((await rowInputs(1)).time).toHaveProperty('value', '17:00');
-    await waitFor(() => expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(false));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
+        false,
+      ),
+    );
   });
 });

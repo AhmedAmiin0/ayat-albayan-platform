@@ -7,15 +7,32 @@ import type { InboxLead } from '@/features/messaging/inbox/api/api';
 import { lead, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { LeadPanel } from '@/features/messaging/inbox/lead/LeadPanel/LeadPanel';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 function renderPanel(row: InboxLead = lead()) {
   routeFetch(apiFetch, [
-    ['/leads?', { items: [lead({ id: 'other', phone_e164: '+966501234500' }), row], total: 2, page: 1, pageSize: 5 }],
+    [
+      '/leads?',
+      {
+        items: [lead({ id: 'other', phone_e164: '+966501234500' }), row],
+        total: 2,
+        page: 1,
+        pageSize: 5,
+      },
+    ],
     ['/settings', SETTINGS],
   ]);
   renderWithClient(<LeadPanel phone={PHONE} />);
@@ -48,8 +65,12 @@ describe('lead panel in the thread (R-LEAD-02/03/05)', () => {
     fireEvent.change(screen.getByLabelText(t.leads.studentAge), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('checkbox', { name: t.enums.weekday['0'] }));
     const time = within(screen.getByRole('group', { name: t.leads.preferredTime }));
-    fireEvent.change(time.getByRole('combobox', { name: t.availability.from }), { target: { value: '16:00' } });
-    fireEvent.change(time.getByRole('combobox', { name: t.availability.to }), { target: { value: '18:30' } });
+    fireEvent.change(time.getByRole('combobox', { name: t.availability.from }), {
+      target: { value: '16:00' },
+    });
+    fireEvent.change(time.getByRole('combobox', { name: t.availability.to }), {
+      target: { value: '18:30' },
+    });
     apiSend.mockResolvedValue(leadRow({ id: 'lead-1', phone_e164: PHONE }));
     fireEvent.click(screen.getByRole('button', { name: t.common.save }));
     await waitFor(() =>
@@ -68,7 +89,9 @@ describe('lead panel in the thread (R-LEAD-02/03/05)', () => {
     renderPanel(lead({ qualification: { preferred_from: '18:00' } }));
     await openEdit();
     const time = within(screen.getByRole('group', { name: t.leads.preferredTime }));
-    fireEvent.change(time.getByRole('combobox', { name: t.availability.to }), { target: { value: '17:00' } });
+    fireEvent.change(time.getByRole('combobox', { name: t.availability.to }), {
+      target: { value: '17:00' },
+    });
     fireEvent.click(screen.getByRole('button', { name: t.common.save }));
     expect((await screen.findByRole('alert')).textContent).toBe(t.common.endBeforeStart);
     expect(apiSend).not.toHaveBeenCalled();
@@ -78,23 +101,37 @@ describe('lead panel in the thread (R-LEAD-02/03/05)', () => {
   it('a refused status move says why in words', async () => {
     renderPanel();
     apiSend.mockRejectedValue(new ApiError(409, { code: 'invalid_transition' }));
-    fireEvent.change(await screen.findByRole('combobox', { name: t.leads.changeStatus }), { target: { value: 'converted' } });
+    fireEvent.change(await screen.findByRole('combobox', { name: t.leads.changeStatus }), {
+      target: { value: 'converted' },
+    });
     fireEvent.click(screen.getByRole('button', { name: t.inbox.applyStatus }));
     expect((await screen.findByRole('status')).textContent).toContain(t.leads.invalidTransition);
     expect(apiSend).toHaveBeenCalledWith('PATCH', '/leads/lead-1/status', { status: 'converted' });
   });
 
   it('shows the next automatic follow-up and pauses it for this lead', async () => {
-    renderPanel(lead({ status: 'no_reply', next_follow_up_at: '2026-10-03T07:00:00Z', follow_up_stage: 1 }));
+    renderPanel(
+      lead({ status: 'no_reply', next_follow_up_at: '2026-10-03T07:00:00Z', follow_up_stage: 1 }),
+    );
     expect(await screen.findByText(/^المتابعة القادمة /)).toBeTruthy();
-    expect(await screen.findByText(t.followUps.stage.replace('{n}', '1').replace('{total}', '2'))).toBeTruthy();
+    expect(
+      await screen.findByText(t.followUps.stage.replace('{n}', '1').replace('{total}', '2')),
+    ).toBeTruthy();
     apiSend.mockResolvedValue(lead({ follow_up_paused: true }));
     fireEvent.click(screen.getByRole('button', { name: t.followUps.pause }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/leads/lead-1/follow-up', { paused: true }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/leads/lead-1/follow-up', { paused: true }),
+    );
   });
 
   it('says why the due follow-up has not gone out (no stale «المتابعة القادمة» in the past)', async () => {
-    renderPanel(lead({ status: 'no_reply', next_follow_up_at: '2026-09-27T07:00:00Z', follow_up_note: 'waiting_template' }));
+    renderPanel(
+      lead({
+        status: 'no_reply',
+        next_follow_up_at: '2026-09-27T07:00:00Z',
+        follow_up_note: 'waiting_template',
+      }),
+    );
     expect(await screen.findByText(t.followUps.waitingTemplate)).toBeTruthy();
     expect(screen.queryByText(/^المتابعة القادمة /)).toBeNull();
   });
@@ -107,7 +144,9 @@ describe('lead panel in the thread (R-LEAD-02/03/05)', () => {
     expect(apiSend).not.toHaveBeenCalled();
     apiSend.mockResolvedValue(lead({ follow_up_paused: false }));
     fireEvent.click(within(dialog).getByRole('button', { name: t.followUps.resumeLeadYes }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/leads/lead-1/follow-up', { paused: false }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/leads/lead-1/follow-up', { paused: false }),
+    );
   });
 
   it('a number that is not a lead has no panel', async () => {

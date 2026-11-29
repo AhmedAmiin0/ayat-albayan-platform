@@ -8,13 +8,20 @@ import { getDraft, setDraft } from '@/features/messaging/inbox/composer/lib/draf
 import { SEND_UNCONFIRMED } from '@ab/client-core';
 import { ReopenBar } from '@/features/messaging/inbox/composer/reopen/ReopenBar/ReopenBar';
 import { sentRow, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } },
 }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // The API is faked: nothing reaches WhatsApp.
 
@@ -28,7 +35,10 @@ const carry = () => screen.queryByRole('button', { name: t.inbox.reopenBar.carry
 
 function show(list = [WELCOME, ACADEMY], draft = 'سطر أول\n\nسطر   ثانٍ') {
   setDraft(PHONE, { text: draft, failed: null });
-  routeFetch(apiFetch, [['/auth/me', ME], ['/messaging/templates', list]]);
+  routeFetch(apiFetch, [
+    ['/auth/me', ME],
+    ['/messaging/templates', list],
+  ]);
   renderWithClient(
     <InboxModeContext.Provider value="sales">
       <ReopenBar {...base} thread={thread({ session_open: false })} />

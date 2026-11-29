@@ -6,23 +6,38 @@ import { PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture'
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { PROFILE, REPLIES } from '@/features/messaging/inbox/saved-replies/lib/fixture';
 import { ReplyComposer } from '@/features/messaging/inbox/saved-replies/components/ReplyComposer/ReplyComposer';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const S = t.savedReplies;
 
 function show(replies = REPLIES) {
-  routeFetch(apiFetch, [['/saved-replies', replies], ['/me/profile', PROFILE]]);
+  routeFetch(apiFetch, [
+    ['/saved-replies', replies],
+    ['/me/profile', PROFILE],
+  ]);
   renderWithClient(
     <div>
       <p>المحادثة</p>
-      <ReplyComposer thread={thread({ session_open: true, display_name: 'أم أحمد' })} context={{}} leading={null} />
+      <ReplyComposer
+        thread={thread({ session_open: true, display_name: 'أم أحمد' })}
+        context={{}}
+        leading={null}
+      />
     </div>,
   );
 }
-const box = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
+const box = () =>
+  screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
 const type = (text: string) => fireEvent.change(box(), { target: { value: text } });
 const listbox = () => screen.findByRole('listbox', { name: S.listLabel });
 
@@ -48,7 +63,9 @@ describe('the «/» list, as WhatsApp Business', () => {
     show();
     type('/قائمة');
     const [prices] = within(await listbox()).getAllByRole('option');
-    expect([...(prices?.querySelectorAll('strong') ?? [])].map((b) => b.textContent)).toEqual(['قائمة']);
+    expect([...(prices?.querySelectorAll('strong') ?? [])].map((b) => b.textContent)).toEqual([
+      'قائمة',
+    ]);
     type('/ترح');
     const [welcome] = within(await listbox()).getAllByRole('option');
     expect(welcome?.querySelector('bdi strong')?.textContent).toBe('ترح');

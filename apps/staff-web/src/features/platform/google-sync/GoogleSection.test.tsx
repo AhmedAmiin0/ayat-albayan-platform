@@ -5,10 +5,17 @@ import { t } from '@ab/web-kit';
 import { googleStatus } from './google.fixture';
 import { GoogleSection } from './GoogleSection';
 import { renderGoogle } from './google-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.googleSync;
 
@@ -68,7 +75,9 @@ describe('OAuth return (?google=…)', () => {
   it('error: an error toast naming the reason', async () => {
     window.history.replaceState(null, '', '/admin/settings/google?google=error&reason=denied');
     renderGoogle({ apiFetch });
-    expect((await screen.findByRole('status')).textContent).toContain(s.connection.failed.replace('{reason}', s.connection.reasons.denied));
+    expect((await screen.findByRole('status')).textContent).toContain(
+      s.connection.failed.replace('{reason}', s.connection.reasons.denied),
+    );
     await waitFor(() => expect(window.location.search).toBe(''));
   });
 });

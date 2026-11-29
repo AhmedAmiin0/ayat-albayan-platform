@@ -8,17 +8,27 @@ import { ApiError } from '@ab/web-kit';
 import { threadQuery } from '@/features/messaging/inbox/api/thread-query';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { detail, message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
-import { clearAllDrafts, draftGeneration, getDraft } from '@/features/messaging/inbox/composer/lib/draft-store';
+import {
+  clearAllDrafts,
+  draftGeneration,
+  getDraft,
+} from '@/features/messaging/inbox/composer/lib/draft-store';
 import { ownSendGeneration } from '@/features/messaging/inbox/composer/lib/own-send';
-import { type Sent, useTextSend } from '@/features/messaging/inbox/composer/lib/use-text-send/use-text-send';
+import {
+  type Sent,
+  useTextSend,
+} from '@/features/messaging/inbox/composer/lib/use-text-send/use-text-send';
 import { sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/44 BUG3 (web): the text shows at once as a queued bubble, the API's row takes its place,
 // and only the open chat's newest page is read again (docs/43 AU4), never every ['threads'] query.
 
-const apiSend = vi.hoisted(() => vi.fn());
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const PATH = '/threads/%2B966501234567';
 const ID = 'c0000000-0000-4000-8000-0000000000a1';
@@ -40,7 +50,12 @@ function setup() {
   const pages = [40, 30, 20, 10].map((n) => older(row(`m${n}`, n)));
   pages.push(detail([row('m01', 1)]));
   client.setQueryData(threadQuery(PHONE).queryKey, { pages, pageParams: pages.map(() => null) });
-  client.setQueryData(LIST, { items: [thread({ last_body: 'قديمة' })], total: 1, page: 1, pageSize: 30 });
+  client.setQueryData(LIST, {
+    items: [thread({ last_body: 'قديمة' })],
+    total: 1,
+    page: 1,
+    pageSize: 30,
+  });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
@@ -60,19 +75,23 @@ function setup() {
   return { client, hook, hooks, cached, ids, listRow };
 }
 
-const paths = () => apiFetch.mock.calls.map(([p]) => String(p));
+const paths = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]) => String(p));
 
 afterEach(() => {
-  apiSend.mockReset();
-  apiFetch.mockReset();
+  mockApi.reset('write');
+  mockApi.reset('read');
   clearAllDrafts();
 });
 
 describe('useTextSend: an optimistic send', () => {
   it('shows the provisional row at once, then the API row; five pages loaded, one GET', async () => {
     let answer: (v: MessageView) => void = () => undefined;
-    apiSend.mockReturnValue(new Promise<MessageView>((resolve) => (answer = resolve)));
-    apiFetch.mockResolvedValue(detail([row('m40', 40), { ...server, status: 'sent' }]));
+    mockApi.onWrite(() => new Promise<MessageView>((resolve) => (answer = resolve)));
+    mockApi.onRead(() => detail([row('m40', 40), { ...server, status: 'sent' }]));
     const s = setup();
     act(() => s.hook.result.current.mutate(sending()));
     await waitFor(() => expect(s.ids().at(-1)).toBe(ID));
@@ -87,8 +106,8 @@ describe('useTextSend: an optimistic send', () => {
 
   it('no double row when a read brought the server row in before the answer', async () => {
     let answer: (v: MessageView) => void = () => undefined;
-    apiSend.mockReturnValue(new Promise<MessageView>((resolve) => (answer = resolve)));
-    apiFetch.mockResolvedValue(detail([row('m40', 40), server]));
+    mockApi.onWrite(() => new Promise<MessageView>((resolve) => (answer = resolve)));
+    mockApi.onRead(() => detail([row('m40', 40), server]));
     const s = setup();
     act(() => s.hook.result.current.mutate(sending()));
     await waitFor(() => expect(s.ids().at(-1)).toBe(ID));
@@ -106,7 +125,7 @@ describe('useTextSend: an optimistic send', () => {
   });
 
   it('a refused send (4xx) takes the row out and puts the text back with its key', async () => {
-    apiSend.mockRejectedValue(new ApiError(422, null));
+    mockApi.onWrite(() => Promise.reject(new ApiError(422, null)));
     const s = setup();
     act(() => s.hook.result.current.mutate(sending()));
     await waitFor(() => expect(s.hooks.settled).toHaveBeenCalled());
@@ -116,16 +135,19 @@ describe('useTextSend: an optimistic send', () => {
   });
 
   it('no answer (a 5xx too): the bubble stays «unconfirmed», the text and its id pin the box', async () => {
-    apiSend.mockRejectedValue(new ApiError(502, null));
+    mockApi.onWrite(() => Promise.reject(new ApiError(502, null)));
     const s = setup();
     act(() => s.hook.result.current.mutate(sending()));
     await waitFor(() => expect(s.hooks.settled).toHaveBeenCalled());
     const bubble = s.cached()?.pages[0]?.messages.find((m) => m.id === ID);
     expect(bubble?.error_code).toBe(SEND_UNCONFIRMED);
-    expect(getDraft(PHONE)).toMatchObject({ text: 'وصلت', failed: { id: ID, code: SEND_UNCONFIRMED } });
+    expect(getDraft(PHONE)).toMatchObject({
+      text: 'وصلت',
+      failed: { id: ID, code: SEND_UNCONFIRMED },
+    });
     expect(paths()).toEqual([]);
     // The retry (edited) with the pinned id takes the old bubble's place: one bubble, not two.
-    apiSend.mockReturnValue(new Promise(() => undefined));
+    mockApi.onWrite(() => new Promise(() => undefined));
     act(() => s.hook.result.current.mutate({ ...sending(), text: 'وصلت الآن' }));
     await waitFor(() => expect(s.ids().filter((id) => id === ID)).toHaveLength(1));
     expect(s.cached()?.pages[0]?.messages.find((m) => m.id === ID)?.body).toBe('وصلت الآن');
@@ -133,12 +155,12 @@ describe('useTextSend: an optimistic send', () => {
 
   it('a read in flight at the answer is replaced by a full one; the badge refreshes too', async () => {
     let answer: (v: MessageView) => void = () => undefined;
-    apiSend.mockReturnValue(new Promise<MessageView>((resolve) => (answer = resolve)));
+    mockApi.onWrite(() => new Promise<MessageView>((resolve) => (answer = resolve)));
     const s = setup();
     act(() => s.hook.result.current.mutate(sending()));
     await waitFor(() => expect(s.ids().at(-1)).toBe(ID));
     // A focus refetch starts while the POST is in flight: it holds the queued row.
-    apiFetch.mockReturnValue(new Promise(() => undefined));
+    mockApi.onRead(() => new Promise(() => undefined));
     void act(() => s.client.refetchQueries({ queryKey: threadQuery(PHONE).queryKey }));
     const spy = vi.spyOn(s.client, 'invalidateQueries');
     act(() => answer(server));

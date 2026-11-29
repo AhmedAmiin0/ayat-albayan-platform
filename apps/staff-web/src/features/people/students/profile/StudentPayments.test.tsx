@@ -4,11 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PAYMENT } from '@/features/finance/subscriptions/money-fixture';
 import { t } from '@ab/web-kit';
 import { StudentPayments } from './StudentPayments';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const totals = [{ currency: 'SAR', net: 145, payments: 145, refunds: 0 }];
@@ -29,7 +32,9 @@ describe('StudentPayments «المدفوعات» (R-STU-06, R-PAY-01)', () => {
   it('shows the error line on a failed read, and retry reads again', async () => {
     apiFetch.mockRejectedValueOnce(new Error('down')).mockResolvedValue(page([PAYMENT]));
     renderPayments();
-    expect((await screen.findByRole('alert')).textContent).toContain(t.finance.studentPaymentsFailed);
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      t.finance.studentPaymentsFailed,
+    );
     fireEvent.click(screen.getByRole('button', { name: t.common.retry }));
     expect(await screen.findByRole('heading', { name: /المدفوعات/ })).toBeTruthy();
   });

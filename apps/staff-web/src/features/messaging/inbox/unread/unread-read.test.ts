@@ -1,8 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { unreadCountQuery } from './unread-count';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 describe('unreadCountQuery: the read', () => {
   it('asks the chats list for one unread row and answers its total', async () => {

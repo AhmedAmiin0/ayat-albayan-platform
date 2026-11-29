@@ -4,22 +4,51 @@ import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => false }) }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => false }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const TRIAL = '7a000000-0000-4000-8000-000000000001';
 const OTHER = '7a000000-0000-4000-8000-000000000002';
-const TEACHERS = [{ id: TRIAL, name: 'أبرار' }, { id: OTHER, name: 'هدى' }];
-const creates = () => apiSend.mock.calls.filter(([, path]) => path === '/sales/subscriptions').map((c) => c[2] as Record<string, unknown>);
+const TEACHERS = [
+  { id: TRIAL, name: 'أبرار' },
+  { id: OTHER, name: 'هدى' },
+];
+const creates = () =>
+  apiSend.mock.calls
+    .filter(([, path]) => path === '/sales/subscriptions')
+    .map((c) => c[2] as Record<string, unknown>);
 
 function open(teacherId: string | null) {
-  routeFetch(apiFetch, [['/settings', {}], ['/sales/money/chat-receipts', []], ['/sales/subscriptions/teachers', TEACHERS]]);
-  apiSend.mockImplementation(async (_m: string, path: string) => (path.endsWith('/quote') ? SALES_QUOTE : new Promise(() => undefined)));
-  renderWithClient(<SalesMoneyFlow start="subscribe" students={[student({ teacher_id: teacherId })]} onClose={vi.fn()} />);
+  routeFetch(apiFetch, [
+    ['/settings', {}],
+    ['/sales/money/chat-receipts', []],
+    ['/sales/subscriptions/teachers', TEACHERS],
+  ]);
+  apiSend.mockImplementation(async (_m: string, path: string) =>
+    path.endsWith('/quote') ? SALES_QUOTE : new Promise(() => undefined),
+  );
+  renderWithClient(
+    <SalesMoneyFlow
+      start="subscribe"
+      students={[student({ teacher_id: teacherId })]}
+      onClose={vi.fn()}
+    />,
+  );
   return within(screen.getByRole('dialog', { name: t.salesMoney.newSubscription }));
 }
 
@@ -43,14 +72,18 @@ describe('«المعلم/ة» in the subscribe step', () => {
   it('another pick is sent; no teacher at all sends none (the chat stays closed)', async () => {
     const dialog = open(TRIAL);
     await dialog.findByRole('option', { name: 'هدى' });
-    fireEvent.change(dialog.getByRole('combobox', { name: t.salesMoney.teacher }), { target: { value: OTHER } });
+    fireEvent.change(dialog.getByRole('combobox', { name: t.salesMoney.teacher }), {
+      target: { value: OTHER },
+    });
     fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
     await vi.waitFor(() => expect(creates()[0]).toMatchObject({ teacherId: OTHER }));
   });
 
   it('a student without a teacher: «لم يُعيَّن معلم/ة بعد», no teacherId', async () => {
     const dialog = open(null);
-    expect(dialog.getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.teacher }).value).toBe('');
+    expect(
+      dialog.getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.teacher }).value,
+    ).toBe('');
     fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
     await vi.waitFor(() => expect(creates()).toHaveLength(1));
     expect(creates()[0]).not.toHaveProperty('teacherId');

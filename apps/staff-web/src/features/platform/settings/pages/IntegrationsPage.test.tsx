@@ -4,10 +4,17 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { integrationItems } from '@/features/platform/integrations/integrations.fixture';
 import { t } from '@ab/web-kit';
 import { IntegrationsPage } from './IntegrationsPage';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -33,8 +40,10 @@ describe('«التكاملات» page', () => {
     routeFetch(apiFetch, [['/settings/integrations', integrationItems()]]);
     renderWithClient(<IntegrationsPage />);
     await screen.findByRole('button', { name: s.saveValues });
-    for (const g of ['livekit', 'expo', 'web_push', 'fx', 'google', 'stripe'] as const) expect(screen.getByRole('group', { name: s.groups[g] })).toBeTruthy();
-    for (const g of ['wa_notifications', 'wa_chat', 'kapso', 'wa_safety'] as const) expect(screen.queryByRole('group', { name: s.groups[g] })).toBeNull();
+    for (const g of ['livekit', 'expo', 'web_push', 'fx', 'google', 'stripe'] as const)
+      expect(screen.getByRole('group', { name: s.groups[g] })).toBeTruthy();
+    for (const g of ['wa_notifications', 'wa_chat', 'kapso', 'wa_safety'] as const)
+      expect(screen.queryByRole('group', { name: s.groups[g] })).toBeNull();
     expect(screen.getByText(t.communicationsHub.movedToComms)).toBeTruthy();
     const link = screen.getByRole('link', { name: t.communicationsHub.movedToCommsLink });
     expect(link.getAttribute('href')).toBe('/admin/settings/communications?tab=safety');
@@ -54,7 +63,9 @@ describe('«التكاملات» page', () => {
     await screen.findByRole('button', { name: s.saveValues });
     expect(screen.queryAllByRole('status')).toHaveLength(0);
     apiSend.mockResolvedValue(integrationItems());
-    fireEvent.change(screen.getByLabelText(s.keys.FX_API_URL.label), { target: { value: 'https://fx.example/latest' } });
+    fireEvent.change(screen.getByLabelText(s.keys.FX_API_URL.label), {
+      target: { value: 'https://fx.example/latest' },
+    });
     fireEvent.click(screen.getByRole('button', { name: s.saveValues }));
     await waitFor(() => expect(screen.getAllByRole('status')).toHaveLength(1));
   });

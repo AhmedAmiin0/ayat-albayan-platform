@@ -3,14 +3,17 @@ import { aThreadDetail } from '@ab/shared/testing';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { threadsQuery } from './api';
 import { threadQuery } from './thread-query';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // docs/43 AU8: the chat's and the list's reads carry TanStack's signal, so a superseded or
 // abandoned read is freed instead of finishing in the background.
 
 const mockApiFetch = vi.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args) as unknown,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 beforeEach(() => mockApiFetch.mockReset().mockResolvedValue(aThreadDetail()));

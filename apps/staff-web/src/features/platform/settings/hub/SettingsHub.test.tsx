@@ -4,9 +4,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { answerHub, renderHub, settingsWith } from './hub-test-utils';
 import { SettingsHub } from './SettingsHub';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const H = t.settingsHub;
 const search = () => screen.getByRole('searchbox', { name: t.config.search.label });
@@ -40,7 +46,9 @@ describe('SettingsHub (/admin/settings, R-MSG-01, docs/26b §1)', () => {
     renderHub(<SettingsHub />);
     fireEvent.change(search(), { target: { value: 'upload_max_mb' } });
     expect(screen.queryByRole('table')).toBeNull();
-    const link = screen.getAllByRole('link').find((a) => a.getAttribute('href')?.includes('group=uploads'));
+    const link = screen
+      .getAllByRole('link')
+      .find((a) => a.getAttribute('href')?.includes('group=uploads'));
     expect(link?.getAttribute('href')).toBe('/admin/settings/values?group=uploads&q=upload_max_mb');
   });
 

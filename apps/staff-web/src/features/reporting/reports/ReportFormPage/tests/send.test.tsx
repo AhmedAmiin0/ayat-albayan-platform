@@ -3,14 +3,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { formResponse, reportView } from '@/features/reporting/reports/report-fixture';
 import { gradeEverything, renderReportForm } from '@/features/reporting/reports/report-form-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // One send per tap, a read-only sent view, and edits only on the same report, never a second.
 const AT = '2026-10-03T14:05:00.000Z';
-const sent = { status: 'submitted' as const, version: 1, attendance: 'on_time' as const, submitted_at: AT, edit_until: '2026-10-04T14:05:00.000Z' };
+const sent = {
+  status: 'submitted' as const,
+  version: 1,
+  attendance: 'on_time' as const,
+  submitted_at: AT,
+  edit_until: '2026-10-04T14:05:00.000Z',
+};
 const posts = () => apiSend.mock.calls.filter(([method]) => method === 'POST');
 const sendButton = () => screen.getByRole('button', { name: t.reports.submitting });
 
@@ -28,7 +41,10 @@ describe('the report form: one send, then read-only, edit on demand', () => {
   it('a double tap while pending sends one request; the button is disabled with a spinner', async () => {
     let answer: (value: unknown) => void = () => undefined;
     apiSend.mockImplementation((method: string) =>
-      method === 'POST' ? new Promise((resolve) => (answer = resolve)) : Promise.resolve(reportView()));
+      method === 'POST'
+        ? new Promise((resolve) => (answer = resolve))
+        : Promise.resolve(reportView()),
+    );
     renderReportForm(apiFetch, formResponse());
     await screen.findByRole('region', { name: t.reports.identity });
     gradeEverything();
@@ -50,7 +66,8 @@ describe('the report form: one send, then read-only, edit on demand', () => {
 
   it('after the send: «تم استلام التقرير», the fields read-only, no send button', async () => {
     apiSend.mockImplementation((method: string) =>
-      Promise.resolve(method === 'POST' ? reportView(sent) : reportView()));
+      Promise.resolve(method === 'POST' ? reportView(sent) : reportView()),
+    );
     renderReportForm(apiFetch, formResponse());
     await screen.findByRole('region', { name: t.reports.identity });
     gradeEverything();
@@ -68,7 +85,9 @@ describe('the report form: one send, then read-only, edit on demand', () => {
     gradeEverything();
     fireEvent.click(screen.getByRole('button', { name: t.reports.resubmit }));
     expect(await screen.findByText(/تم حفظ التعديل بنجاح/)).toBeTruthy();
-    expect(posts()).toEqual([['POST', '/reports/r-1/submit', expect.objectContaining({ expectedVersion: 1 })]]);
+    expect(posts()).toEqual([
+      ['POST', '/reports/r-1/submit', expect.objectContaining({ expectedVersion: 1 })],
+    ]);
     expect(screen.getByRole('button', { name: t.reports.edit })).toBeTruthy();
   });
 

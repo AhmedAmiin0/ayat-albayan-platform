@@ -3,15 +3,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { FAILING_ITEM_ID, googleItems } from '@/features/platform/google-sync/google.fixture';
 import { renderGoogle } from '@/features/platform/google-sync/google-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.googleSync.log;
 /** A lazy rejection: routeFetch's async answer adopts it when the log asks. */
 const failing = { then: (_ok: unknown, fail: (e: Error) => void) => fail(new Error('down')) };
-const rowOf = async (subject: string) => (await screen.findByText(subject)).closest('li') as HTMLElement;
+const rowOf = async (subject: string) =>
+  (await screen.findByText(subject)).closest('li') as HTMLElement;
 
 afterEach(() => {
   apiFetch.mockReset();
@@ -42,7 +50,9 @@ describe('sync log', () => {
     const retried = `/admin/google/items/${FAILING_ITEM_ID}/retry`;
     await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', retried, undefined));
     await waitFor(() => expect(onNote).toHaveBeenCalledWith(s.retried));
-    await waitFor(() => expect(apiFetch.mock.calls.filter(([p]) => p === '/admin/google/items')).toHaveLength(2));
+    await waitFor(() =>
+      expect(apiFetch.mock.calls.filter(([p]) => p === '/admin/google/items')).toHaveLength(2),
+    );
   });
 
   it('«زامن الآن» says how many were queued', async () => {
@@ -51,7 +61,9 @@ describe('sync log', () => {
     await rowOf('Student One 2026-10-22');
     apiSend.mockResolvedValue({ queued: 4 });
     fireEvent.click(screen.getByRole('button', { name: s.reconcile }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/admin/google/reconcile', undefined));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', '/admin/google/reconcile', undefined),
+    );
     await waitFor(() => expect(onNote).toHaveBeenCalledWith(s.reconciled.replace('{n}', '4')));
   });
 

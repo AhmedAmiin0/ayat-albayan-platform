@@ -9,9 +9,15 @@ import { AnchorHarness } from '@/features/messaging/inbox/testing/anchor-harness
 import { useChatAnchor } from '@/features/messaging/inbox/shared/chat-anchor';
 import { ApiError, t } from '@ab/web-kit';
 import { useThreadLog } from './use-thread-log';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 const jump = vi.hoisted(() => vi.fn());
 vi.mock('@/features/messaging/inbox/messages/lib/jump-to-message', () => ({ jumpToMessage: jump }));
 

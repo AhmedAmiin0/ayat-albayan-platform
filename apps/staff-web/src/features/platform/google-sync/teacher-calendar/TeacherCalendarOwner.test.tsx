@@ -3,10 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { t } from '@ab/web-kit';
 import { TeacherCalendarOwner } from './TeacherCalendarOwner';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } },
 }));
@@ -14,7 +21,13 @@ vi.mock('@ab/web-kit/lib/http/supabase', () => ({
 const T = t.googleSync.teacherCalendar;
 const TEACHER = '7f3a4b5c-6d7e-4f80-9a12-b3c4d5e6f701';
 const PATH = `/admin/google/teachers/${TEACHER}/calendar-owner`;
-const VIEW = { teacher_id: TEACHER, owner: 'script', changed_at: null, managed: 4, script_event_present: 2 };
+const VIEW = {
+  teacher_id: TEACHER,
+  owner: 'script',
+  changed_at: null,
+  managed: 4,
+  script_event_present: 2,
+};
 
 function show(role: string) {
   routeFetch(apiFetch, [

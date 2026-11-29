@@ -3,10 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { googleStatus, googleTeachers } from './google.fixture';
 import { renderGoogle } from './google-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // What a mapping or a search changes elsewhere in the section is fetched again, not left stale.
 const calls = (prefix: string) =>
@@ -39,12 +46,17 @@ describe('Google section refreshes', () => {
   });
 
   it('turning sync on while the mode is live asks with the confirmation that names the targets', async () => {
-    renderGoogle({ apiFetch, status: googleStatus({ settings: { enabled: false, mode: 'live', window_days: 60 } }) });
+    renderGoogle({
+      apiFetch,
+      status: googleStatus({ settings: { enabled: false, mode: 'live', window_days: 60 } }),
+    });
     fireEvent.click(await screen.findByRole('button', { name: t.googleSync.confirm.enableOk }));
     const dialog = screen.getByRole('dialog', { name: t.googleSync.confirm.liveTitle });
     expect(within(dialog).getByText(/Calendar Teacher A/)).toBeTruthy();
     apiSend.mockResolvedValue(googleStatus());
     fireEvent.click(within(dialog).getByRole('button', { name: t.googleSync.confirm.ok }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/admin/google/settings', { enabled: true }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PUT', '/admin/google/settings', { enabled: true }),
+    );
   });
 });

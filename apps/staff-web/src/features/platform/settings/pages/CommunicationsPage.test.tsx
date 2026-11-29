@@ -4,9 +4,15 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { renderCommunications } from './communications-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -16,7 +22,11 @@ const p = t.settingsPages;
 const s = t.templates.settings;
 const tab = (name: string) => screen.getByRole('tab', { name });
 const CATALOGUE = {
-  entries: catalogueViews({ settings: SETTING_DEFAULTS, gateReason: 'switch_off', templates: new Map() }),
+  entries: catalogueViews({
+    settings: SETTING_DEFAULTS,
+    gateReason: 'switch_off',
+    templates: new Map(),
+  }),
   lines: [],
 };
 
@@ -27,7 +37,9 @@ describe('«التواصل» (/admin/settings/communications)', () => {
     renderCommunications({ apiFetch });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(p.communications);
     const crumbs = screen.getByRole('navigation', { name: p.crumbs });
-    expect(within(crumbs).getByRole('link', { name: t.settings.title }).getAttribute('href')).toMatch(/^\/admin\/settings\??$/);
+    expect(
+      within(crumbs).getByRole('link', { name: t.settings.title }).getAttribute('href'),
+    ).toMatch(/^\/admin\/settings\??$/);
     const state = await screen.findByRole('group', { name: p.sendingNow });
     expect(state.textContent).toBe(p.sendingState.replace('{state}', s.off));
   });
@@ -69,9 +81,16 @@ describe('«التواصل» (/admin/settings/communications)', () => {
     renderCommunications({ apiFetch, catalogue: CATALOGUE, tab: 'catalogue', audience: 'teacher' });
     await screen.findByRole('region', { name: t.notificationRules.title });
     const audience = t.notificationCatalogue.audience;
-    const selected = await screen.findByRole('tab', { name: new RegExp(audience.teacher), selected: true });
+    const selected = await screen.findByRole('tab', {
+      name: new RegExp(audience.teacher),
+      selected: true,
+    });
     expect(selected).toBeTruthy();
-    expect(screen.getByRole('tab', { name: new RegExp(audience.guardian) }).getAttribute('aria-selected')).toBe('false');
+    expect(
+      screen
+        .getByRole('tab', { name: new RegExp(audience.guardian) })
+        .getAttribute('aria-selected'),
+    ).toBe('false');
   });
 
   it('«الأرقام»: the numbers and the WhatsApp lines', async () => {
@@ -81,7 +100,9 @@ describe('«التواصل» (/admin/settings/communications)', () => {
     expect(screen.getByRole('button', { name: s.lines.check })).toBeTruthy();
     expect(screen.queryByRole('button', { name: s.enableTitle })).toBeNull();
     // Legacy line rows are still read while comms_source is legacy.
-    const legacy = screen.getByText(t.communicationsHub.linesLegacyTitle, { selector: 'summary' }).closest('details');
+    const legacy = screen
+      .getByText(t.communicationsHub.linesLegacyTitle, { selector: 'summary' })
+      .closest('details');
     expect(legacy?.open).toBe(false);
   });
 

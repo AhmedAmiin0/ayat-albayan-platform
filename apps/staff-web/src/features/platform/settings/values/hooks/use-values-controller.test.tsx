@@ -6,10 +6,17 @@ import { ApiError, t } from '@ab/web-kit';
 import { answerPatch, seedEntries } from '@/test/entries-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
 import { confirmKind, useValuesController } from './use-values-controller';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 function setup(canWrite = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -41,22 +48,35 @@ describe('useValuesController', () => {
   it('a row saves alone: PATCH /config/entries/:key with its version, and another dirty row stays dirty', async () => {
     apiSend.mockImplementation(answerPatch);
     const { result } = setup();
-    act(() => result.current.api.drafts.edit('booking_horizon_weeks', { bookingHorizonWeeks: '8' }));
+    act(() =>
+      result.current.api.drafts.edit('booking_horizon_weeks', { bookingHorizonWeeks: '8' }),
+    );
     act(() => result.current.api.drafts.edit('fx_fresh_hours', { fxFreshHours: '6' }));
     act(() => result.current.api.save('booking_horizon_weeks'));
     await waitFor(() => expect(result.current.note?.key).toBe('booking_horizon_weeks'));
     expect(apiSend).toHaveBeenCalledTimes(1);
-    expect(apiSend).toHaveBeenCalledWith(...patch('booking_horizon_weeks', { value: 8, expectedVersion: 1 }));
+    expect(apiSend).toHaveBeenCalledWith(
+      ...patch('booking_horizon_weeks', { value: 8, expectedVersion: 1 }),
+    );
     expect(result.current.api.drafts.dirty('fx_fresh_hours')).toBe(true);
-    expect(result.current.said).toBe(t.settingsValues.savedNamed.replace('{name}', t.settings.bookingHorizonWeeks));
+    expect(result.current.said).toBe(
+      t.settingsValues.savedNamed.replace('{name}', t.settings.bookingHorizonWeeks),
+    );
   });
 
   it('409 owned_by_module drops its edit and shows «تُدار من صفحة أخرى»', async () => {
     apiSend.mockRejectedValue(new ApiError(409, { code: 'owned_by_module' }));
     const { result } = setup();
-    act(() => result.current.api.drafts.edit('late_cancel_hours', { lateCancelHours: '12', lateCancelHoursOn: true }));
+    act(() =>
+      result.current.api.drafts.edit('late_cancel_hours', {
+        lateCancelHours: '12',
+        lateCancelHoursOn: true,
+      }),
+    );
     act(() => result.current.api.save('late_cancel_hours'));
-    await waitFor(() => expect(result.current.api.status('late_cancel_hours')).toEqual({ state: 'moved' }));
+    await waitFor(() =>
+      expect(result.current.api.status('late_cancel_hours')).toEqual({ state: 'moved' }),
+    );
     expect(result.current.api.drafts.dirty('late_cancel_hours')).toBe(false);
     expect(result.current.said).toBe(t.settingsValues.moved);
     expect(result.current.note).toBeNull();
@@ -67,14 +87,23 @@ describe('useValuesController', () => {
     const { result } = setup();
     act(() => result.current.api.drafts.edit('fx_fresh_hours', { fxFreshHours: '6' }));
     act(() => result.current.api.save('fx_fresh_hours'));
-    await waitFor(() => expect(result.current.api.status('fx_fresh_hours')).toEqual({ state: 'failed', message: 'out of range' }));
+    await waitFor(() =>
+      expect(result.current.api.status('fx_fresh_hours')).toEqual({
+        state: 'failed',
+        message: 'out of range',
+      }),
+    );
     expect(result.current.api.drafts.dirty('fx_fresh_hours')).toBe(true);
   });
 
   it('an invalid row is never sent; its error is live', () => {
     const { result } = setup();
-    act(() => result.current.api.drafts.edit('booking_horizon_weeks', { bookingHorizonWeeks: '40' }));
-    expect(result.current.api.error('booking_horizon_weeks')).toBe(t.settingsValues.invalidRange.replace('{min}', '1').replace('{max}', '12'));
+    act(() =>
+      result.current.api.drafts.edit('booking_horizon_weeks', { bookingHorizonWeeks: '40' }),
+    );
+    expect(result.current.api.error('booking_horizon_weeks')).toBe(
+      t.settingsValues.invalidRange.replace('{min}', '1').replace('{max}', '12'),
+    );
     act(() => result.current.api.save('booking_horizon_weeks'));
     expect(apiSend).not.toHaveBeenCalled();
   });
@@ -94,8 +123,13 @@ describe('useValuesController', () => {
     expect(confirmKind('recording_retention_days', null)).toBeUndefined();
     expect(confirmKind('fx_fresh_hours', 6)).toBeUndefined();
     const { result } = setup();
-    act(() => result.current.api.apply('teachers_always_available', { teachersAlwaysAvailable: false }));
-    expect(result.current.pending).toMatchObject({ key: 'teachers_always_available', kind: 'plain' });
+    act(() =>
+      result.current.api.apply('teachers_always_available', { teachersAlwaysAvailable: false }),
+    );
+    expect(result.current.pending).toMatchObject({
+      key: 'teachers_always_available',
+      kind: 'plain',
+    });
     act(() => result.current.cancel());
     expect(result.current.api.drafts.dirty('teachers_always_available')).toBe(false);
     apiSend.mockImplementation(answerPatch);
@@ -103,7 +137,9 @@ describe('useValuesController', () => {
     expect(result.current.pending?.kind).toBe('typed');
     act(() => result.current.confirm('30'));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith(...patch('activity_retention_days', { value: 30, expectedVersion: 1, confirmText: '30' })),
+      expect(apiSend).toHaveBeenCalledWith(
+        ...patch('activity_retention_days', { value: 30, expectedVersion: 1, confirmText: '30' }),
+      ),
     );
   });
 
@@ -114,7 +150,11 @@ describe('useValuesController', () => {
     await waitFor(() => expect(result.current.note).not.toBeNull());
     const note = result.current.note;
     if (note) act(() => result.current.undo(note));
-    await waitFor(() => expect(apiSend).toHaveBeenLastCalledWith(...patch('fx_fresh_hours', { value: 24, expectedVersion: 2 })));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenLastCalledWith(
+        ...patch('fx_fresh_hours', { value: 24, expectedVersion: 2 }),
+      ),
+    );
   });
 
   it('without the entries in the cache, the save reads them first (a failed read fails the save)', async () => {

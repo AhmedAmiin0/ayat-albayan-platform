@@ -4,14 +4,12 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { detail, people } from '@/short-links/testing/link-fixtures';
 import { NewLinkScreen } from './NewLinkScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (mockMethod: string, mockPath: string, mockBody?: unknown) =>
-    mockApiSend(mockMethod, mockPath, mockBody),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canDismiss: () => true },
@@ -22,8 +20,9 @@ const created = { ...detail(), send: null };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockResolvedValue(people);
-  mockApiSend.mockResolvedValue(created);
+  mockApi.clear();
+  mockApi.onRead(() => people);
+  mockApi.onWrite(() => created);
 });
 
 async function fillBasics() {
@@ -36,7 +35,7 @@ test('nothing typed: each field says what is wrong, no request', async () => {
   await fireEvent.press(screen.getByRole('button', { name: F.create }));
   expect(screen.getByText(F.errors.title_invalid)).toBeTruthy();
   expect(screen.getByText(F.errors.target_invalid)).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('open to anyone for the default 7 days: POST /short-links, then the link page', async () => {
@@ -45,7 +44,8 @@ test('open to anyone for the default 7 days: POST /short-links, then the link pa
   await fireEvent.changeText(screen.getByLabelText(F.maxUsers), '12');
   await fireEvent.press(screen.getByRole('button', { name: F.create }));
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/more/short-links/K7q2M9xT'));
-  const [method, path, body] = mockApiSend.mock.calls[0] ?? [];
+  const [method, path, body] =
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0] ?? [];
   expect([method, path]).toEqual(['POST', '/short-links']);
   expect(body).toMatchObject({
     title: 'لقاء أولياء الأمور',
@@ -61,7 +61,7 @@ test('open to anyone for the default 7 days: POST /short-links, then the link pa
 });
 
 test('a host off the allow-list comes back as target_not_allowed on the link field', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(400, { code: 'target_not_allowed' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(400, { code: 'target_not_allowed' })));
   await renderWithQuery(<NewLinkScreen base="/sales/more/short-links" />);
   await fillBasics();
   await fireEvent.press(screen.getByRole('button', { name: F.create }));
@@ -86,8 +86,10 @@ test('listed people and a number, sent by WhatsApp: the picks go in the body', a
   expect(screen.getByText(`أحمد علي ${F.andPhone}`)).toBeTruthy();
   await fireEvent(screen.getByRole('switch', { name: F.sendWhatsapp }), 'valueChange', true);
   await fireEvent.press(screen.getByRole('button', { name: F.createAndSend }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalled());
-  expect(mockApiSend.mock.calls[0]?.[2]).toMatchObject({
+  await waitFor(() => expect(mockApi.writes()).not.toHaveLength(0));
+  expect(
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2],
+  ).toMatchObject({
     audience: 'listed',
     profileIds: [people[0]?.id],
     phones: ['+966551234567'],

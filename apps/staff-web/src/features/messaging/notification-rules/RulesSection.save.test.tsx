@@ -2,12 +2,27 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { findRow, overview, renderRules, savedRow } from './rules-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async (orig) => ({ ...(await orig<object>()), Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: ['settings.read', 'notifications.manage'], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async (orig) => ({
+  ...(await orig<object>()),
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({
+    permissions: ['settings.read', 'notifications.manage'],
+    can: () => true,
+  }),
+}));
 
 const r = t.notificationRules;
 const name = t.notificationCatalogue.entries.lesson_reminder.name;
@@ -34,7 +49,9 @@ describe('«الإشعارات»: a row saves on its own', () => {
     apiSend.mockResolvedValue(updated);
     fireEvent.click(screen.getByRole('button', { name: saveName }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/lesson_reminder', { timing: { minutes_before: 45 } }),
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/lesson_reminder', {
+        timing: { minutes_before: 45 },
+      }),
     );
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(r.saved));
     expect(apiSend).toHaveBeenCalledTimes(1);
@@ -52,7 +69,11 @@ describe('«الإشعارات»: a row saves on its own', () => {
     fireEvent.change(select, { target: { value: 'num-2' } });
     apiSend.mockResolvedValue(savedRow('lesson_reminder'));
     fireEvent.click(screen.getByRole('button', { name: saveName }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/lesson_reminder', { number_id: 'num-2' }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/lesson_reminder', {
+        number_id: 'num-2',
+      }),
+    );
   });
 
   it('out of bounds: the reason under the box, «حفظ» aria-disabled, nothing sent', async () => {
@@ -71,19 +92,23 @@ describe('«الإشعارات»: a row saves on its own', () => {
   it('a 422 from the server is said in words under the row; the edit stays', async () => {
     renderRules({ apiFetch });
     const row = await findRow('lesson_reminder');
-    fireEvent.change(within(row).getByLabelText(r.timing.minutesLabel), { target: { value: '90' } });
+    fireEvent.change(within(row).getByLabelText(r.timing.minutesLabel), {
+      target: { value: '90' },
+    });
     const { ApiError } = await import('@ab/web-kit');
     apiSend.mockRejectedValue(new ApiError(422, { message: 'invalid' }));
     fireEvent.click(screen.getByRole('button', { name: saveName }));
     expect(await screen.findByText(r.errors.invalid)).toBeTruthy();
-    expect((within(row).getByLabelText<HTMLInputElement>(r.timing.minutesLabel)).value).toBe('90');
+    expect(within(row).getByLabelText<HTMLInputElement>(r.timing.minutesLabel).value).toBe('90');
   });
 
   it('an answer that is not a catalogue row is a failed save, not a saved one', async () => {
     const onSaved = vi.fn();
     renderRules({ apiFetch, onSaved });
     const row = await findRow('lesson_reminder');
-    fireEvent.change(within(row).getByLabelText(r.timing.minutesLabel), { target: { value: '90' } });
+    fireEvent.change(within(row).getByLabelText(r.timing.minutesLabel), {
+      target: { value: '90' },
+    });
     apiSend.mockResolvedValue({ key: 'lesson_reminder', state: 'maybe' });
     fireEvent.click(screen.getByRole('button', { name: saveName }));
     expect(await screen.findByText(r.errors.failed)).toBeTruthy();

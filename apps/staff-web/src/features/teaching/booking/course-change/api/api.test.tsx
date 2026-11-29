@@ -6,9 +6,15 @@ import { changeCourse, courseChangeCheckQuery } from './api';
 import type { CourseChangeBody } from './api.types';
 import { CHECK, COURSE, MON } from '@/features/teaching/booking/course-change/change-fixture';
 import { bookingKeys } from '@/features/teaching/booking/booking.keys';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const body: CourseChangeBody = {
   subscriptionId: COURSE.subscriptionId,
