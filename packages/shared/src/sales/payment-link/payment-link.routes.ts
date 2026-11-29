@@ -30,7 +30,7 @@ export const paymentLinkRoutes = {
     response: paymentLinkViewSchema,
     ...access,
   }),
-  /** 404 subscription_not_found; 409 not_unpaid, already_paid, subscription_cancelled or open_link_exists. */
+  /** 404 subscription_not_found; 409 not_unpaid, already_paid, subscription_cancelled, open_link_exists. */
   forPackage: defineRoute({
     method: 'POST',
     path: '/sales/payment-links/for-package',

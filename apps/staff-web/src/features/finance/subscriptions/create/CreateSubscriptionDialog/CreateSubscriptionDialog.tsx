@@ -1,14 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, Field, Input, Ltr, t } from '@ab/web-kit';
-import {
-  cancelSubscription,
-  createSubscription,
-  MONEY_KEY,
-} from '@/features/finance/subscriptions/api';
-import { CancelPackageDialog } from '@/features/finance/subscriptions/cancel/CancelPackageDialog';
-import { apiErrorText } from '@/features/finance/subscriptions/format';
+import { createSubscription, MONEY_KEY } from '@/features/finance/subscriptions/api';
 import { CustomAmountToggle } from '@/features/finance/subscriptions/custom-price/CustomAmountToggle';
 import { CustomPriceField } from '@/features/finance/subscriptions/custom-price/CustomPriceField';
 import { useCustomPrice } from '@/features/finance/subscriptions/custom-price/use-custom-price';
@@ -25,13 +18,15 @@ import {
   type PickedStudent,
 } from '@/features/finance/subscriptions/create/StudentPicker';
 import { UsedBeforeField } from '@/features/finance/subscriptions/create/UsedBeforeField';
-import { OpenPackageAlert } from '@/features/finance/subscriptions/create/OpenPackageAlert';
 import { useFormRequestId } from '@/features/finance/subscriptions/create/use-form-request-id';
 import { useStartDay } from '@/features/finance/subscriptions/create/use-start-day';
 import {
   usePricingBody,
   useSubscriptionQuote,
 } from '@/features/finance/subscriptions/create/use-subscription-quote';
+
+import { CancelUnpaid } from './CancelUnpaid';
+import { SaveFailure } from './SaveFailure';
 
 type Props = {
   /** Preset from the student profile; otherwise the admin picks one. */
@@ -55,7 +50,6 @@ export function CreateSubscriptionDialog({ student: preset, initial, onClose, on
   const price = useCustomPrice({ quote: quote.data, active: student !== null });
   const { startsOn, pickDay, usedBefore, extra } = useStartDay(pricingLessons(pricing));
   const clientRequestId = useFormRequestId();
-
   const save = useMutation({
     mutationFn: createSubscription,
     onSuccess: async () => {
@@ -71,7 +65,6 @@ export function CreateSubscriptionDialog({ student: preset, initial, onClose, on
     const body = { studentId: student.id, pricing, startsOn, ...notesBody, ...extra, ...custom };
     save.mutate({ ...body, clientRequestId });
   };
-
   return (
     <>
       <Dialog
@@ -132,32 +125,19 @@ export function CreateSubscriptionDialog({ student: preset, initial, onClose, on
             onChange={usedBefore.set}
           />
           {save.isError && (
-            <OpenPackageAlert
+            <SaveFailure
               error={save.error}
-              text={apiErrorText(save.error, {
-                ...t.subscriptions.error,
-                ...t.packagePayment.error,
-              })}
+              studentName={student?.name}
               onStartFrom={pickDay}
               onCancelUnpaid={setCancelId}
-              action={() => (
-                <Link
-                  to="/admin/subscriptions"
-                  search={{ status: 'unpaid', f_student: student?.name }}
-                  className="text-sm font-semibold text-lapis underline underline-offset-4"
-                >
-                  {t.openPackage.open}
-                </Link>
-              )}
             />
           )}
         </form>
       </Dialog>
       {cancelId && (
-        <CancelPackageDialog
+        <CancelUnpaid
           subscriptionId={cancelId}
-          label={student?.name ?? ''}
-          cancel={(body) => cancelSubscription(cancelId, body)}
+          studentName={student?.name ?? ''}
           onClose={() => setCancelId(null)}
           onDone={() => {
             setCancelId(null);

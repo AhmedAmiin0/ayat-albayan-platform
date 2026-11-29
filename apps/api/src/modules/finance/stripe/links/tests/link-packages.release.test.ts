@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SubscriptionCancel } from '@/modules/finance/subscriptions';
-import { LinkPackages } from '../link-packages';
-import type { PaymentLinksRepo } from '../payment-links.repo';
+import { LinkPackages } from '@/modules/finance/stripe/links/link-packages';
+import type { PaymentLinksRepo } from '@/modules/finance/stripe/links/payment-links.repo';
 import { linkRow } from '@/modules/finance/stripe/testing/stripe-mocks.fakes';
 
 const NOW = new Date('2026-11-29T12:00:00Z');

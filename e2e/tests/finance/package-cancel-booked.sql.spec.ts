@@ -4,7 +4,7 @@ import { booked, cancelUnused, stateOf } from '../../support/finance/package-can
 import { code, pay } from '../../support/sales/assistant';
 import { lesson } from '../../support/teaching/course-stop';
 
-// cancel_unused_package (migration 20261129000100): the package, its rule and its booked lessons go in
+// cancel_unused_package (20261129000100): the package, its rule and its booked lessons go in
 // one transaction; a refusal leaves all three untouched.
 
 const WEEK = [5, 9, 12, 16, 19, 23, 26, 30] as const;
@@ -14,7 +14,7 @@ test.describe('cancel_unused_package (20261129000100)', () => {
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
 
-  test('an unpaid package with 8 booked lessons: cancelled with them, rule ended, student kept', async () => {
+  test('an unpaid package with 8 booked lessons: cancelled with them, rule ended', async () => {
     await rolledBack(async (tx) => {
       const b = await booked(tx, { phone: '+966500001101', days: WEEK });
       const before = await stateOf(tx, b);
@@ -56,7 +56,7 @@ test.describe('cancel_unused_package (20261129000100)', () => {
     });
   });
 
-  test('a cancelled package is already_cancelled; an unknown one subscription_not_found', async () => {
+  test('a cancelled package is already_cancelled; an unknown one is not found', async () => {
     await rolledBack(async (tx) => {
       const b = await booked(tx, { phone: '+966500001104', days: [5] });
       await cancelUnused(tx, b);

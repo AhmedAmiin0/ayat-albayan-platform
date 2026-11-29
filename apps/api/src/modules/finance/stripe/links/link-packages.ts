@@ -18,7 +18,7 @@ export class LinkPackages {
     private readonly cancels: SubscriptionCancel,
   ) {}
 
-  /** The package a link was made for (404); the cancel view carries its status, money and student. */
+  /** The package a link was made for (404), with its status, money and student. */
   subscription(subscriptionId: string) {
     return this.cancels.view(subscriptionId);
   }
