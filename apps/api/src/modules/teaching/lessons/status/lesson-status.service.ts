@@ -27,6 +27,12 @@ export type StatusInput = LessonStatusRequest & { lessonId: string; actor: AuthU
 const teacherAfterEnd = (actor: AuthUser, lesson: LessonRow): boolean =>
   actor.role === 'teacher' && Date.parse(lesson.ends_at) <= Date.now();
 
+/** 400 student_not_in_lesson: a per-student outcome names only students of this lesson. */
+const assertOnLesson = (lesson: LessonRow, students: StatusInput['students']): void => {
+  const onLesson = new Set(studentIdsOf(lesson));
+  if (students?.some((s) => !onLesson.has(s.studentId))) throw badRequest('student_not_in_lesson');
+};
+
 const audit = (lesson: LessonRow, opts: { action: string; after: object }) => ({
   entity: 'lessons',
   entityId: lesson.id,
@@ -69,11 +75,15 @@ export class LessonStatusService {
         transition: { from: lesson.status, event: 'confirm' },
       });
     } catch (e) {
-      // Lost the compare-and-set: fine when someone else confirmed it meanwhile.
-      if (errorCode(e) !== 'invalid_transition') throw e;
-      if ((await this.store.get(lessonId)).status !== 'confirmed') throw e;
+      await this.rethrowUnlessConfirmed(lessonId, e);
     }
     return lesson.id;
+  }
+
+  /** Lost the compare-and-set: fine when someone else confirmed it meanwhile. */
+  private async rethrowUnlessConfirmed(lessonId: string, e: unknown): Promise<void> {
+    if (errorCode(e) !== 'invalid_transition') throw e;
+    if ((await this.store.get(lessonId)).status !== 'confirmed') throw e;
   }
 
   /**
@@ -102,9 +112,7 @@ export class LessonStatusService {
     if (!to) throw invalidTransition(lesson.status, event);
     const now = new Date();
     if (AFTER_START.has(event) && now < new Date(lesson.starts_at)) throw conflict('not_started');
-    const onLesson = new Set(studentIdsOf(lesson));
-    if (students?.some((s) => !onLesson.has(s.studentId)))
-      throw badRequest('student_not_in_lesson');
+    assertOnLesson(lesson, students);
     const { late_cancel_hours: lateCancelHours } = await this.settings.read();
     const change = outcomeChange({ lesson, to, event, students, now, lateCancelHours });
     await this.store.commit({
