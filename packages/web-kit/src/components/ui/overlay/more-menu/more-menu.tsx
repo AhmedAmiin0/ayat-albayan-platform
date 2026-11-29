@@ -37,6 +37,7 @@ export function MoreMenu({
           it opened) outlives the menu closing on the pick. */}
       <div
         ref={panel}
+        role="presentation"
         hidden={!open}
         onClick={(e) => {
           if (panel.current?.contains(e.target as Node)) close();

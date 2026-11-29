@@ -1,11 +1,12 @@
 import type { Glyph, Tone } from '@ab/money';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@ab/web-kit/lib/utils';
 import { pickLayout } from './dialog-classes';
 import { DialogHeader } from './dialog-header';
 import { jadwalClass } from '@ab/web-kit/components/ui/layout/page';
 import { useFocusTrap } from './use-focus-trap';
+import { useScrollLock } from './use-scroll-lock';
 
 export interface DialogProps {
   /** Bold title; also the dialog's accessible name. */
@@ -54,13 +55,7 @@ export function Dialog(props: DialogProps) {
   const descId = useId();
   const footer = !!(actions || hint);
   useFocusTrap(ref, onClose);
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+  useScrollLock();
 
   return createPortal(
     // Phones (< 640px): a full-screen sheet, no frame; title bar on top, actions bar at the bottom.

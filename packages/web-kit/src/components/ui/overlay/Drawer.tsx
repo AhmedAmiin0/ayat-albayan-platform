@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { IconButton } from '@ab/web-kit/components/ui/form/IconButton';
 import { useFocusTrap } from './use-focus-trap';
+import { useScrollLock } from './use-scroll-lock';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 
 export interface DrawerProps {
@@ -21,16 +22,10 @@ export function Drawer({ title, onClose, children }: DrawerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useFocusTrap(ref, onClose);
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+  useScrollLock();
 
   return createPortal(
-    <div className="fixed inset-0 z-50 animate-fade-in bg-scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div role="presentation" className="fixed inset-0 z-50 animate-fade-in bg-scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={ref}
         role="dialog"
