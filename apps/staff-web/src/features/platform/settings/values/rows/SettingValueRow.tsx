@@ -15,7 +15,7 @@ import { defaultNote, defaultText, valueText } from '@/features/platform/setting
 import { isOwnedGroup, type ValuesGroupId } from '@/features/platform/settings/values/lib/value-groups-view';
 import { useValues } from '@/features/platform/settings/values/values-context';
 import { OwnedValue } from './OwnedValue';
-import { cellClass, headClass, rowClass } from './row-classes';
+import { cellClass, sideCellClass, headClass, rowClass } from './row-classes';
 
 export interface SettingValueRowProps {
   settingKey: SettingKey;
@@ -67,14 +67,14 @@ export function SettingValueRow({ settingKey, group, groupName }: SettingValueRo
             </span>
           )}
         </td>
-        <td className={cellClass}>
+        <td className={sideCellClass}>
           <DefaultCell
             text={defaultText(settingKey)}
             note={defaultNote(settingKey)}
             noteId={ids.bounds}
           />
         </td>
-        <td className={cellClass}>
+        <td className={sideCellClass}>
           <LastCell meta={api.meta[settingKey]} unsavedWas={dirty ? stored : undefined} />
         </td>
         <td className={cellClass}>

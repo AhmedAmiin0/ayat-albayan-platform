@@ -1,5 +1,6 @@
 export {
   actionLabel,
+  durationText,
   entityLabel,
   entityLink,
   formatAt,

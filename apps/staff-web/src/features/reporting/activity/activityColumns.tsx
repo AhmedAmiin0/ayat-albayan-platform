@@ -3,7 +3,16 @@ import { Link } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { ColumnFilterDef, DataTableFeatures } from '@/components/data-table/DataTable';
 import { StatusChip, t, useClock, useViewerTz } from '@ab/web-kit';
-import { actionLabel, entityLabel, entityLink, formatAt, resultLabel, resultStyle, roleLabel } from './activity-format';
+import {
+  actionLabel,
+  durationText,
+  entityLabel,
+  entityLink,
+  formatAt,
+  resultLabel,
+  resultStyle,
+  roleLabel,
+} from './activity-format';
 
 const col = createColumnHelper<DataTableFeatures, ActivityView>();
 
@@ -65,9 +74,7 @@ export const activityColumns = col.columns([
   col.accessor('action', {
     header: () => t.activity.action,
     cell: (c) => (
-      <span className="font-semibold" title={c.getValue()}>
-        {actionLabel(c.getValue(), c.row.original.entity)}
-      </span>
+      <span className="font-semibold">{actionLabel(c.getValue(), c.row.original.entity)}</span>
     ),
     meta: { className: 'max-sm:order-1 max-sm:flex-[1_1_60%]', sortKey: 'action', filter: actionFilter },
   }),
@@ -84,7 +91,7 @@ export const activityColumns = col.columns([
   }),
   col.accessor('duration_ms', {
     header: () => t.activity.duration,
-    cell: (c) => <span className="tabular-nums text-ink-3">{t.activity.ms.replace('{n}', String(c.getValue()))}</span>,
+    cell: (c) => <span className="tabular-nums text-ink-3">{durationText(c.row.original)}</span>,
     meta: { className: 'max-sm:hidden', sortKey: 'duration_ms' },
   }),
 ]);

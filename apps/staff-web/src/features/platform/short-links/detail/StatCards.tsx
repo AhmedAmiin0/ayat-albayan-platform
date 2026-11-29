@@ -2,7 +2,7 @@ import { fillSlots, notOpenedCount, usageText } from '@ab/client-core';
 import type { ShortLinkDetail } from '@ab/shared';
 import { counted } from '@ab/core';
 import type { ReactNode } from 'react';
-import { t } from '@ab/web-kit';
+import { Button, t } from '@ab/web-kit';
 import { useLinkDates } from '@/features/platform/short-links/shared/use-link-dates';
 
 const D = t.shortLinks.detail;
@@ -32,18 +32,27 @@ function VisitorsStat({ link }: { link: ShortLinkDetail }) {
   );
 }
 
-function UsersStat({ link }: { link: ShortLinkDetail }) {
+interface StatCardsProps {
+  link: ShortLinkDetail;
+  /** The not-opened count opens the recipients tab. */
+  onRecipients: () => void;
+}
+
+function UsersStat({ link, onRecipients }: StatCardsProps) {
   const waiting = notOpenedCount(link);
   const value = link.users > 0 ? String(link.users) : t.shortLinks.audience.anyone;
   return (
     <Stat label={D.users} value={value}>
       {waiting > 0 && (
-        <a
-          href="#link-users"
-          className="text-xs font-semibold text-lapis underline underline-offset-4"
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="justify-self-start"
+          onClick={onRecipients}
         >
           {counted(D.notOpened, waiting)}
-        </a>
+        </Button>
       )}
     </Stat>
   );
@@ -62,11 +71,11 @@ function RemainingStat({ link }: { link: ShortLinkDetail }) {
   );
 }
 
-export function StatCards({ link }: { link: ShortLinkDetail }) {
+export function StatCards({ link, onRecipients }: StatCardsProps) {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <VisitorsStat link={link} />
-      <UsersStat link={link} />
+      <UsersStat link={link} onRecipients={onRecipients} />
       <RemainingStat link={link} />
     </div>
   );

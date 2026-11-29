@@ -51,14 +51,19 @@ describe('«التواصل» › «الحماية»', () => {
     expect(await screen.findByText(h.crmPendingState)).toBeTruthy();
   });
 
-  it('the test guards and Kapso, only those groups', async () => {
+  it('one driver at a time: the send guard first, Kapso on its segment; one save and one intro', async () => {
     renderCommunications({ apiFetch, tab: 'safety', integrations: integrationItems() });
     expect(await screen.findByRole('group', { name: s.groups.wa_safety })).toBeTruthy();
-    expect(screen.getByRole('group', { name: s.groups.kapso })).toBeTruthy();
     expect(screen.getByLabelText(s.keys.WA_ALLOWED_RECIPIENTS.label)).toBeTruthy();
+    expect(screen.queryByRole('group', { name: s.groups.kapso })).toBeNull();
+    expect(screen.getAllByRole('button', { name: s.saveValues })).toHaveLength(1);
+    expect(screen.getAllByText(s.secretNote)).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: h.safetyDrivers.kapso }));
+    expect(await screen.findByRole('group', { name: s.groups.kapso })).toBeTruthy();
+    expect(screen.queryByRole('group', { name: s.groups.wa_safety })).toBeNull();
     expect(screen.queryByRole('group', { name: s.groups.wa_notifications })).toBeNull();
     expect(screen.queryByRole('group', { name: s.groups.livekit })).toBeNull();
-    expect(screen.getByText(h.safetyIntro)).toBeTruthy();
+    expect(screen.getAllByText(h.safetyIntro)).toHaveLength(1);
   });
 
   it('the CRM state chip sits in a polite live region (the toast keeps the only role=status)', async () => {
@@ -73,7 +78,7 @@ describe('«التواصل» › «الحماية»', () => {
       i.key === 'WA_ALLOWED_RECIPIENTS' ? { ...i, value: '+201001234567', source: 'db' as const, set: true } : i,
     );
     renderCommunications({ apiFetch, tab: 'safety', integrations: items });
-    const guards = await screen.findByRole('region', { name: t.settingsPages.communicationsTabs.safety });
+    const guards = await screen.findByRole('region', { name: h.safetyDrivers.guard });
     fireEvent.change(await within(guards).findByLabelText(s.keys.WA_ALLOWED_RECIPIENTS.label), { target: { value: '' } });
     fireEvent.click(within(guards).getByRole('button', { name: s.saveValues }));
     const dialog = screen.getByRole('dialog', { name: s.allowListEmptyTitle });

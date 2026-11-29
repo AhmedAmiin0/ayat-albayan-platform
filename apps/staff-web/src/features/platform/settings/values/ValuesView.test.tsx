@@ -28,10 +28,11 @@ describe('«القيم» — one group per view', () => {
   it('the group list switches the view and puts the group in the search', async () => {
     const { searches } = renderValues(apiFetch);
     const nav = await screen.findByRole('navigation', { name: v.groupsNav });
-    fireEvent.click(within(nav).getByRole('button', { name: new RegExp(t.settings.sections.accounts) }));
+    fireEvent.click(within(nav).getByRole('tab', { name: new RegExp(t.settings.sections.accounts) }));
     expect(searches.at(-1)).toEqual({ group: 'accounts' });
     expect(await findRow(t.settings.reportingCurrency)).toBeTruthy();
-    expect(within(nav).getByText(v.ownedHeading)).toBeTruthy();
+    const owned = within(nav).getAllByRole('tab').filter((tab) => tab.hasAttribute('aria-label'));
+    expect(owned).toHaveLength(3);
   });
 
   it('search lists «الكل» with the group name under each label; «امسح البحث» returns to the group', async () => {

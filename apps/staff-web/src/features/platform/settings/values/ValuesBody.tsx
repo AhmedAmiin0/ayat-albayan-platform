@@ -44,7 +44,6 @@ export function ValuesBody({
       current={view.all ? null : view.group}
       counts={view.counts}
       allCount={view.all ? view.rows.length : undefined}
-      phone={chips}
       onPick={(id) => onSearch({ group: id })}
     />
   );

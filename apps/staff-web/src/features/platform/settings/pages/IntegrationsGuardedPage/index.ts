@@ -1,0 +1,1 @@
+export { IntegrationsGuardedPage } from './IntegrationsGuardedPage';
