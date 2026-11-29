@@ -1,9 +1,9 @@
 import { Pressable } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { t } from '../../../lib/i18n/i18n';
-import { shape, useTheme } from '../../../theme';
+import { useTheme } from '../../../theme';
 import type { PasswordToggleProps } from './PasswordToggle.types';
-import { EYE } from './password-toggle.helpers';
+import { EYE, togglePressStyle } from './password-toggle.helpers';
 
 /**
  * The eye at the inline-end of a password Field: a 44pt toggle that shows the typed text (an open
@@ -19,17 +19,7 @@ export function PasswordToggle({ shown, onToggle }: PasswordToggleProps) {
       accessibilityState={{ checked: shown }}
       onPress={onToggle}
       hitSlop={4}
-      style={({ pressed }) => ({
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        end: 0,
-        width: shape.control.touch,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: shape.radius.md,
-        backgroundColor: pressed ? color.lapisWash : 'transparent',
-      })}
+      style={togglePressStyle(color)}
     >
       <Svg
         viewBox="0 0 24 24"

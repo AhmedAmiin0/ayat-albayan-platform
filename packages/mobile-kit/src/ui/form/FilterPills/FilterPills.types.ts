@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { FilterPill } from '../PillButton';
 
 export interface FilterPillsProps<V extends string> {
@@ -18,4 +19,12 @@ export interface FilterPillsProps<V extends string> {
    * 358pt); it still scrolls sideways when a larger text size cannot fit them.
    */
   fit?: boolean;
+}
+
+/** The frame the pills sit in: a wrapping row or one sideways-scrolling row. */
+export interface PillsRowProps {
+  role: 'tablist' | 'radiogroup';
+  accessibilityLabel: string;
+  fit: boolean;
+  children: ReactNode;
 }
