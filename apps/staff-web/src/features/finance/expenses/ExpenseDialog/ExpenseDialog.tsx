@@ -1,94 +1,40 @@
-import { uploadOnce } from '@ab/client-core';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useId, useState, type SubmitEvent } from 'react';
-import { Button, Dialog, FormAlert, t, useUploadMaxBytes } from '@ab/web-kit';
-import { paidAtDay } from '@/features/finance/payments';
-import { ReceiptField, receiptProblem } from '@/features/finance/payments';
-import { MONEY_KEY } from '@/features/finance/subscriptions';
+import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
+import { ReceiptField } from '@/features/finance/payments';
 import { apiErrorText } from '@/features/finance/subscriptions';
-import { categoriesQuery, saveExpense, uploadExpenseReceipt, type ExpenseView } from './api';
-import { AddCategory } from './AddCategory';
-import { expenseBody, expenseForm, type ExpenseForm } from './expense-form';
-import { ExpenseFields } from './ExpenseFields';
-
-interface Props {
-  month: string;
-  expense: ExpenseView | null;
-  onClose: () => void;
-  onSaved: () => void;
-}
+import { AddCategory } from '@/features/finance/expenses/AddCategory';
+import { ExpenseFields } from '@/features/finance/expenses/ExpenseFields';
+import type { ExpenseDialogProps } from './ExpenseDialog.types';
+import { useExpenseDialog } from './use-expense-dialog';
 
 /** Add or edit an expense (R-RPT-02). */
-export function ExpenseDialog({ month, expense, onClose, onSaved }: Props) {
-  const queryClient = useQueryClient();
-  const formId = useId();
-  const categories = useQuery(categoriesQuery);
-  const maxBytes = useUploadMaxBytes();
-  const [form, setForm] = useState<ExpenseForm>(() =>
-    expenseForm(expense, expense ? '' : paidAtDay()),
-  );
-  const [amountError, setAmountError] = useState<string | undefined>();
-  const [file, setFile] = useState<File | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [receiptOnce] = useState(() => uploadOnce<File>());
-  const save = useMutation({
-    mutationFn: async (body: Parameters<typeof saveExpense>[0]['body']) => {
-      let receiptPath: string | undefined;
-      if (file) {
-        receiptPath = await receiptOnce(file, () => uploadExpenseReceipt(file));
-      }
-      return saveExpense({
-        id: expense?.id ?? null,
-        body: { ...body, ...(receiptPath ? { receiptPath } : {}) },
-      });
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: MONEY_KEY });
-      onSaved();
-    },
-  });
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const bad = receiptProblem(file, maxBytes);
-    setProblem(bad && t.payments.error[bad]);
-    const r = expenseBody(form, expense?.month ?? month);
-    setAmountError(r.ok ? undefined : r.errors.amount);
-    if (r.ok && !bad) save.mutate(r.body);
-  };
-
+export function ExpenseDialog(props: ExpenseDialogProps) {
+  const d = useExpenseDialog(props);
+  const errors = { ...t.expenses.error, ...t.finance.error, ...t.payments.error };
   return (
     <Dialog
-      title={expense ? t.common.edit : t.expenses.add}
-      onClose={onClose}
+      title={props.expense ? t.common.edit : t.expenses.add}
+      onClose={props.onClose}
       actions={
         <>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={props.onClose}>
             {t.common.cancel}
           </Button>
-          <Button type="submit" form={formId} disabled={save.isPending}>
-            {save.isPending ? t.common.saving : t.common.save}
+          <Button type="submit" form={d.formId} disabled={d.save.isPending}>
+            {d.save.isPending ? t.common.saving : t.common.save}
           </Button>
         </>
       }
     >
-      <form id={formId} className="grid gap-4" onSubmit={submit} noValidate>
+      <form id={d.formId} className="grid gap-4" onSubmit={d.submit} noValidate>
         <ExpenseFields
-          form={form}
-          set={(patch) => setForm((f) => ({ ...f, ...patch }))}
-          categories={categories.data ?? []}
-          amountError={amountError}
+          form={d.form}
+          set={d.patch}
+          categories={d.categories}
+          amountError={d.amountError}
         />
-        <AddCategory onAdded={(key) => setForm((f) => ({ ...f, category: key }))} />
-        <ReceiptField file={file} onChange={setFile} error={problem} />
-        {save.isError && (
-          <FormAlert>
-            {apiErrorText(save.error, {
-              ...t.expenses.error,
-              ...t.finance.error,
-              ...t.payments.error,
-            })}
-          </FormAlert>
-        )}
+        <AddCategory onAdded={(key) => d.patch({ category: key })} />
+        <ReceiptField file={d.file} onChange={d.setFile} error={d.problem} />
+        {d.save.isError && <FormAlert>{apiErrorText(d.save.error, errors)}</FormAlert>}
       </form>
     </Dialog>
   );

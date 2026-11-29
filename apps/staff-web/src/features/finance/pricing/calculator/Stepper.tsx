@@ -1,4 +1,5 @@
-import { Field, Icon, IconButton, Input, t } from '@ab/web-kit';
+import { Field, Icon, IconButton, t } from '@ab/web-kit';
+import { StepperValue } from './StepperValue';
 
 export interface StepperProps {
   label: string;
@@ -37,31 +38,14 @@ export function Stepper({
           >
             <Icon name="minus" />
           </IconButton>
-          {typed ? (
-            <Input
-              {...control}
-              type="number"
-              inputMode="numeric"
-              dir="ltr"
-              min={min}
-              max={max}
-              value={value}
-              onChange={(e) => {
-                const n = Number.parseInt(e.target.value, 10);
-                if (Number.isInteger(n)) set(n);
-              }}
-              className="w-20 text-center tabular-nums [&[dir=ltr]]:text-center"
-            />
-          ) : (
-            <output
-              {...control}
-              aria-live="polite"
-              dir="ltr"
-              className="w-12 text-center font-semibold tabular-nums text-ink"
-            >
-              {value}
-            </output>
-          )}
+          <StepperValue
+            control={control}
+            value={value}
+            min={min}
+            max={max}
+            typed={typed}
+            set={set}
+          />
           <IconButton
             label={names.more}
             disabled={value >= max}
