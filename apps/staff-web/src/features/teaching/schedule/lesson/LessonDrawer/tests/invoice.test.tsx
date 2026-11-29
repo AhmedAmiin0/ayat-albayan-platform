@@ -39,10 +39,22 @@ const INVOICE: InvoiceView = {
   students: [],
 };
 
+const LESSON_FILES = /^\/lessons\/[^/]+\/files$/;
+const noAssets = (path: string) => ({
+  lesson_id: path.split('/')[2],
+  starts_at: '2026-10-03T09:00:00.000Z',
+  ends_at: '2026-10-03T10:00:00.000Z',
+  students: [],
+  recordings: [],
+  reports: [],
+  files: [],
+});
+
 function renderDrawer(l: LessonView, invoices: InvoiceView[] = []) {
   mockApi.onRead(async ({ path }) => {
     if (path.startsWith('/invoices?')) return invoices;
     if (path === '/messaging/templates') return [];
+    if (LESSON_FILES.test(path)) return noAssets(path);
     return { url: 'https://signed/inv', expires_at: '2026-10-03T10:00:00.000Z' };
   });
   render(
