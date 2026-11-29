@@ -28,16 +28,24 @@ export function daysBefore(day: string, n: number): string {
 
 export function salesStartDate(input: SalesStartInput): SalesStartResult {
   const { startsOn, today } = input;
-  if (!input.canSet) {
-    if ((startsOn === undefined || startsOn === today) && !input.alreadyStarted)
-      return { ok: true, startsOn: today };
-    return { ok: false, code: 'start_date_not_allowed' };
-  }
+  if (!input.canSet) return withoutStartRight(input);
   if (startsOn === undefined || startsOn >= today) return { ok: true, startsOn: startsOn ?? today };
+  return pastStart(startsOn, input);
+}
+
+/** Without the right: only the default day, and only for a package not started yet. */
+function withoutStartRight({ startsOn, today, alreadyStarted }: SalesStartInput): SalesStartResult {
+  const onToday = startsOn === undefined || startsOn === today;
+  return onToday && !alreadyStarted
+    ? { ok: true, startsOn: today }
+    : { ok: false, code: 'start_date_not_allowed' };
+}
+
+function pastStart(startsOn: string, input: SalesStartInput): SalesStartResult {
   if (!input.alreadyStarted) return { ok: false, code: 'start_date_past' };
-  if (startsOn < daysBefore(today, SALES_START_BACK_DAYS))
-    return { ok: false, code: 'start_date_too_old' };
-  return { ok: true, startsOn };
+  return startsOn < daysBefore(input.today, SALES_START_BACK_DAYS)
+    ? { ok: false, code: 'start_date_too_old' }
+    : { ok: true, startsOn };
 }
 
 // Used before the platform (migration 932): only with a past start, never the whole package.

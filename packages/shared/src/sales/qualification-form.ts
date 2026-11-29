@@ -1,4 +1,5 @@
 import { GENDERS, type Gender } from '@ab/catalog';
+import { z } from 'zod';
 import { leadQualificationPatchSchema, type LeadQualificationPatch } from '../messaging/schemas';
 import { FILLED_BY, GROUP_KINDS, type FilledBy, type GroupKind } from '../people/schemas/leads';
 
@@ -51,14 +52,15 @@ export interface QualText {
   phoneErrors: Record<string, string | undefined>;
 }
 
-const str = (v: unknown): string =>
-  typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
+const qualString = z.union([z.string(), z.number().transform(String)]).catch('');
+const qualRecord = z.record(z.string(), z.unknown()).catch({});
+const str = (v: unknown): string => qualString.parse(v);
 const pick = <T extends string>(list: readonly T[], v: unknown): T | '' =>
   list.find((x) => x === v) ?? '';
 
 /** leads.qualification (jsonb, anything) → the form's strings. */
 export function leadQualForm(q: unknown): QualForm {
-  const r = q && typeof q === 'object' ? (q as Record<string, unknown>) : {};
+  const r = qualRecord.parse(q);
   const days = Array.isArray(r.available_days)
     ? r.available_days.filter((d): d is number => Number.isInteger(d))
     : [];
@@ -113,16 +115,20 @@ function errorsOf(
  * included).
  */
 export function leadQualPatch(form: QualForm, before: QualForm, text: QualText): QualResult {
-  const patch: Record<string, unknown> = {};
-  for (const key of Object.keys(form) as (keyof QualForm)[]) {
-    if (JSON.stringify(wire(key, form)) !== JSON.stringify(wire(key, before)))
-      patch[key] = wire(key, form);
-  }
-  if (form.preferred_from && form.preferred_to && form.preferred_from >= form.preferred_to) {
-    return { ok: false, errors: { preferred_to: text.endBeforeStart } };
-  }
-  const parsed = leadQualificationPatchSchema.safeParse(patch);
+  if (endsBeforeStart(form)) return { ok: false, errors: { preferred_to: text.endBeforeStart } };
+  const parsed = leadQualificationPatchSchema.safeParse(changedFields(form, before));
   return parsed.success
     ? { ok: true, patch: parsed.data }
     : { ok: false, errors: errorsOf(parsed.error.issues, text) };
+}
+
+const endsBeforeStart = ({ preferred_from: from, preferred_to: to }: QualForm): boolean =>
+  from !== '' && to !== '' && from >= to;
+
+/** The fields whose wire value differs from `before`, as the form sends them. */
+function changedFields(form: QualForm, before: QualForm): Record<string, unknown> {
+  const keys = (Object.keys(form) as (keyof QualForm)[]).filter(
+    (key) => JSON.stringify(wire(key, form)) !== JSON.stringify(wire(key, before)),
+  );
+  return Object.fromEntries(keys.map((key) => [key, wire(key, form)]));
 }
