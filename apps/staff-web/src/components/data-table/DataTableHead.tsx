@@ -1,16 +1,10 @@
 import type { Header, ReactTable, RowData } from '@tanstack/react-table';
-import { t, cn, Icon } from '@ab/web-kit';
+import { cn } from '@ab/web-kit';
 import { nextSortDir } from './client-sort';
-import type { DataTableFeatures, DataTableSort, SortDir } from './data-table-features';
+import type { DataTableFeatures, DataTableSort } from './data-table-features';
+import { HeadLabel, type SortState } from './HeadLabel';
 
 const ARIA_SORT = { asc: 'ascending', desc: 'descending', none: 'none' } as const;
-const HINT = { asc: t.table.sortAsc, desc: t.table.sortDesc, none: t.table.sortNone };
-const ICON = { asc: 'arrow-up', desc: 'arrow-down', none: 'arrows-up-down' } as const;
-
-interface SortState {
-  dir: SortDir | false;
-  toggle: () => void;
-}
 
 /** How a column sorts: server (`sort` prop + `meta.sortKey`), client (TanStack), or not at all. */
 function sortStateOf<T extends RowData>(
@@ -51,33 +45,20 @@ export function DataTableHead<T extends RowData>({ table, sort }: DataTableHeadP
         <tr key={group.id}>
           {group.headers.map((header) => {
             const state = header.isPlaceholder ? null : sortStateOf(header, sort);
-            const now = state ? state.dir || 'none' : null;
             return (
               <th
                 key={header.id}
                 scope="col"
-                aria-sort={now ? ARIA_SORT[now] : undefined}
+                aria-sort={state ? ARIA_SORT[state.dir || 'none'] : undefined}
                 className={cn(
                   'border-b border-rule px-2 py-[9px] text-start text-xs font-semibold whitespace-nowrap text-ink-3',
                   header.column.columnDef.meta?.headClassName,
                 )}
               >
-                {header.isPlaceholder ? null : now && state ? (
-                  <button
-                    type="button"
-                    onClick={state.toggle}
-                    title={HINT[now]}
-                    className="-mx-1 inline-flex items-center gap-1 rounded-sm px-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring"
-                  >
-                    <table.FlexRender header={header} />
-                    <Icon
-                      name={ICON[now]}
-                      className={cn('size-3.5', now === 'none' && 'opacity-50')}
-                    />
-                  </button>
-                ) : (
-                  <table.FlexRender header={header} />
-                )}
+                <HeadLabel
+                  label={header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                  state={state}
+                />
               </th>
             );
           })}
