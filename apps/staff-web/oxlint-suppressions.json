@@ -254,11 +254,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/calls/state/CallProvider/tests/cancel.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/messaging/calls/state/use-call-session.ts": {
     "complexity": {
       "count": 1
@@ -275,9 +270,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
     }
   },
   "src/features/messaging/inbox/composer/components/FileComposer.tsx": {
@@ -442,9 +434,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/features/messaging/inbox/messages/components/MessageMedia/MessageMedia.tsx": {
@@ -618,11 +607,6 @@
       "count": 5
     },
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/threads/pane/ThreadPane/tests/lists.test.tsx": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -1415,11 +1399,6 @@
       "count": 1
     }
   },
-  "src/features/reporting/reports/entry-v2/quran/SegmentCard.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/reporting/reports/entry-v2/quran/picker-state.ts": {
     "complexity": {
       "count": 1
@@ -1576,9 +1555,6 @@
   },
   "src/features/teaching/booking/BookingPage.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -2002,11 +1978,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/schedule/grid/WeekSchedule/tests/flags.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/lesson/LessonActions/LessonActions.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -2026,19 +1997,11 @@
   "src/features/teaching/schedule/lesson/LessonDetails/LessonDetails.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/features/teaching/schedule/lesson/LessonDrawer/LessonDrawer.tsx": {
     "ab/module-boundaries": {
       "count": 4
-    }
-  },
-  "src/features/teaching/schedule/lesson/LessonDrawer/tests/makeup.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/features/teaching/schedule/lesson/LessonInvoice.tsx": {
