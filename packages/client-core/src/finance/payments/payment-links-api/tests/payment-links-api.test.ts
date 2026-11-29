@@ -54,6 +54,13 @@ describe('paymentLinkCalls', () => {
     ]);
   });
 
+  it('makes a link for an existing package with its id and the retry key only', async () => {
+    const { client, apiSend } = clientAnswering(link);
+    const asked = { subscriptionId: ID, clientRequestId: ID };
+    await expect(paymentLinkCalls(client).forPackage(asked)).resolves.toEqual(link);
+    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/for-package', asked);
+  });
+
   it('sends the quote body and returns the price without the fx internals', async () => {
     const quote = {
       package: 'weekly',
