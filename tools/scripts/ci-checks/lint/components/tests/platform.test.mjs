@@ -44,3 +44,27 @@ test('a platform file outside its own folder fails check 1', () => {
   const checks = reports.get(`${loose}/RoleDialog.ios.tsx::RoleDialog`)?.failures ?? [];
   assert.ok(checks.map((f) => f.check).includes(1));
 });
+
+const PLAIN = `import type { RoleDialogProps } from './RoleDialog.types';
+
+export function RoleDialog(props: RoleDialogProps) {
+  return <Dialog id={props.id} />;
+}
+`;
+
+test('check 6: a hook file only a platform variant calls passes for the shared file too', () => {
+  const files = withFiles({
+    [`${DIR}/RoleDialog.tsx`]: PLAIN,
+    [`${DIR}/RoleDialog.android.tsx`]: SHARED,
+  });
+  assert.deepEqual(checksOf(files, 'RoleDialog.tsx'), []);
+  assert.deepEqual(checksOf(files, 'RoleDialog.android.tsx'), []);
+});
+
+test('check 6: a hook file that no variant calls still fails', () => {
+  const files = withFiles({
+    [`${DIR}/RoleDialog.tsx`]: PLAIN,
+    [`${DIR}/RoleDialog.ios.tsx`]: PLAIN,
+  });
+  assert.ok(checksOf(files, 'RoleDialog.tsx').includes(6));
+});
