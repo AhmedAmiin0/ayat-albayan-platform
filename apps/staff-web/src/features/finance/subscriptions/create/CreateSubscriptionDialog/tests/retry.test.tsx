@@ -19,8 +19,8 @@ const posts = () =>
     .filter((c) => c[1] === '/subscriptions')
     .map((c) => c[2] as { clientRequestId: string });
 
-describe('CreateSubscriptionDialog retries (rule 8: never two packages for one save)', () => {
-  it('a retry after a failed reply re-sends the same key; a changed day gets a new one', async () => {
+describe('CreateSubscriptionDialog retries (rule 8: never two packages for one open form)', () => {
+  it('a retry after a failed reply re-sends the same key, and so does a changed day (one key per open form)', async () => {
     let fail = true;
     mockApi.onWrite(async ({ method: _m, path }) => {
       if (path === '/subscriptions/quote') return WEEKLY.price_source;
@@ -54,6 +54,6 @@ describe('CreateSubscriptionDialog retries (rule 8: never two packages for one s
     });
     save();
     await vi.waitFor(() => expect(posts()).toHaveLength(3));
-    expect(posts()[2]?.clientRequestId).not.toBe(first?.clientRequestId);
+    expect(posts()[2]?.clientRequestId).toBe(first?.clientRequestId);
   });
 });
