@@ -1,7 +1,7 @@
 import { CHANNEL_BODY_MAX } from '@ab/shared';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { ChannelEditForm } from '../ChannelEditForm';
+import { ChannelEditForm } from './ChannelEditForm';
 
 const a = t.studentChannel.actions;
 const form = (over: { busy?: boolean; problem?: string | null } = {}) => {

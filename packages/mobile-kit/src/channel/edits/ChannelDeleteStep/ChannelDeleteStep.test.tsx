@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { ChannelDeleteStep } from '../ChannelDeleteStep';
+import { ChannelDeleteStep } from './ChannelDeleteStep';
 
 const a = t.studentChannel.actions;
 const exits = () => ({ onConfirm: jest.fn(), onCancel: jest.fn() });

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { palette } from '../../../theme';
+import { palette } from '../../../../theme';
 import { MenuRow } from '../MenuRow';
-import type { ChatIconProps } from '../../../chat-ui/icons/IconLine';
+import type { ChatIconProps } from '../../../../chat-ui/icons/IconLine';
 
 const iconColors: string[] = [];
 const Icon = ({ color }: ChatIconProps) => {
