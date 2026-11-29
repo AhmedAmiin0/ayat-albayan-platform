@@ -1,5 +1,5 @@
 import { counted } from '@ab/core';
-import { formatAmount } from '@ab/money';
+import { formatAmount, withSign } from '@ab/money';
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, ltr } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -41,7 +41,7 @@ function FactRow({ label, value }: { label: string; value: string }) {
 /** Every number is the API's quote, shown in Western digits. */
 export function QuoteCard({ quote: q }: { quote: QuoteResponse }) {
   const { color } = useTheme();
-  const money = (n: number) => `${ltr(formatAmount(n))} ${p.currencies[q.currency]}`;
+  const money = (n: number) => withSign(ltr(formatAmount(n)), p.currencies[q.currency]);
   const plan = planLine(q);
   return (
     <View

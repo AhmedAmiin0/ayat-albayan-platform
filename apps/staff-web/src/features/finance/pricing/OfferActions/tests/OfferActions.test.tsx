@@ -31,7 +31,7 @@ describe('OfferActions', () => {
     const link = screen.getByRole('link', { name: t.pricing.sendWhatsapp });
     const text = new URL(link.getAttribute('href') ?? '').searchParams.get('text');
     expect(text).toBe(offerText(KW, t.pricing));
-    expect(text).toContain('36 د.ك');
+    expect(text).toContain('36\u00A0د.ك');
     expect(link.getAttribute('rel')).toContain('noopener');
   });
 

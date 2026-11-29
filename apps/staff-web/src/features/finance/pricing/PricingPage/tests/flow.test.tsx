@@ -51,13 +51,13 @@ describe('PricingPage: free discount, stale offers, announcements (docs/08 §3)'
 
   it('disables the offer until the new choice is priced, then announces the price', async () => {
     renderPage();
-    await waitFor(() => expect(live()?.textContent).toContain('180 ر.س'));
+    await waitFor(() => expect(live()?.textContent).toContain('180\u00A0ر.س'));
     expect(copyButton()).toHaveProperty('disabled', false);
     fireEvent.click(screen.getByRole('button', { name: t.pricing.countries.KW }));
     // Debouncing: the card still shows the SAR price, so it cannot be copied or sent.
     expect(copyButton()).toHaveProperty('disabled', true);
     expect(live()?.textContent).toBe('');
-    await waitFor(() => expect(live()?.textContent).toContain('18 د.ك'));
+    await waitFor(() => expect(live()?.textContent).toContain('18\u00A0د.ك'));
     expect(copyButton()).toHaveProperty('disabled', false);
   });
 });
