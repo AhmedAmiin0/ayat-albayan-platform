@@ -8,6 +8,7 @@ export const linkQuote = (fields: Partial<PaymentLinkQuoteView> = {}): PaymentLi
   max_discount_pct: 10,
   min_amount: 162,
   converted_from: null,
+  open_packages: [],
   ...fields,
 });
 

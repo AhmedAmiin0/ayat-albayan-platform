@@ -3832,11 +3832,6 @@
       "count": 1
     }
   },
-  "src/sales-subscribe/payment-link/LinkPriceSection.tsx": {
-    "stylistic/max-len": {
-      "count": 4
-    }
-  },
   "src/sales-subscribe/payment-link/PaymentDoneScreen.tsx": {
     "complexity": {
       "count": 1
