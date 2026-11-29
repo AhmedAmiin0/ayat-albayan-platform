@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duplicateOpenPackageSchema } from '../subscriptions.schemas';
+import { duplicateOpenPackageSchema, renewalOverlapSchema } from '../subscriptions.schemas';
 
 const ID = '5b000000-0000-4000-8000-000000000001';
 
@@ -19,5 +19,20 @@ describe('duplicateOpenPackageSchema: the 409 body clients read', () => {
     expect(duplicateOpenPackageSchema.safeParse({ code: 'duplicate_open_package' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('renewalOverlapSchema: the 400 body clients read', () => {
+  it('keeps the first day and the package in the way', () => {
+    const body = { code: 'renewal_overlaps_current', from: '2026-12-27', id: ID, status: 'unpaid', until: '2026-12-26' };
+    expect(renewalOverlapSchema.parse(body)).toEqual(body);
+  });
+
+  it('an older API answers only the day; another code is refused', () => {
+    expect(renewalOverlapSchema.parse({ code: 'renewal_overlaps_current', from: '2026-12-27' })).toEqual({
+      code: 'renewal_overlaps_current',
+      from: '2026-12-27',
+    });
+    expect(renewalOverlapSchema.safeParse({ code: 'has_payments', from: '2026-12-27' }).success).toBe(false);
   });
 });

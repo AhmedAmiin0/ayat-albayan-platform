@@ -60,6 +60,7 @@ export function SalesTransferScreen() {
             <OpenPackagePicker packages={open} value={sub} onChange={setPicked} />
             {sub && cancelOffered(sub) && !bind.phone ? (
               <CancelPackage
+                subscriptionId={sub.id}
                 key={`cancel-${sub.id}`}
                 cancel={cancelSalesPackage(sub.id)}
                 stale={[salesKeys.family(phone)]}

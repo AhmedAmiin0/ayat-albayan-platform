@@ -3458,17 +3458,6 @@
       "count": 1
     }
   },
-  "src/payments/components/CancelPackage.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/payments/components/PaymentForm.tsx": {
     "max-lines-per-function": {
       "count": 1

@@ -63,9 +63,12 @@ export class LinkCreate {
       : this.fresh.insert(input, user, now);
   }
 
-  /** Own student only while SalesOwnershipRule enforces; sales.renew_any never widens it. */
+  /**
+   * Own student only while SalesOwnershipRule enforces (a teacher to assign, or an existing
+   * package to pay); sales.renew_any never widens it.
+   */
   private async mayAssign(input: PaymentLinkCreate, user: AuthUser): Promise<void> {
-    if (input.teacherId && !isAdmin(user)) {
+    if ((input.teacherId || input.subscriptionId) && !isAdmin(user)) {
       await this.extra.sales.scope.assertOwns(user, input.studentId);
     }
   }

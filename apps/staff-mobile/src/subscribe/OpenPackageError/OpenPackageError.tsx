@@ -1,16 +1,15 @@
-import { openPackageConflict } from '@ab/client-core';
-import { View } from 'react-native';
-import { t, Button, ErrorLine, space } from '@ab/mobile-kit';
+import { openPackageConflict, openPackageOverlap } from '@ab/client-core';
+import { ErrorLine } from '@ab/mobile-kit';
+import { DuplicateError } from '@/subscribe/OpenPackageError/DuplicateError';
+import { OverlapError } from '@/subscribe/OpenPackageError/OverlapError';
 import type { OpenPackageErrorProps } from './OpenPackageError.types';
 
-/** A save's failure; an identical open package (409) also offers to open it (docs/65 DATA-5). */
-export function OpenPackageError({ error, text, onOpen }: OpenPackageErrorProps) {
+/** A save's failure; a package in the way (409 identical, 400 overlap) says so, with a way out. */
+export function OpenPackageError({ error, text, onOpen, ...actions }: OpenPackageErrorProps) {
   const id = openPackageConflict(error);
-  if (id === null) return <ErrorLine message={text} />;
-  return (
-    <View style={{ gap: space[2] }}>
-      <ErrorLine message={t.openPackage.duplicate} />
-      <Button variant="secondary" label={t.openPackage.open} onPress={() => onOpen(id)} />
-    </View>
-  );
+  const overlap = openPackageOverlap(error);
+  const { cancelUnpaid } = actions;
+  if (id !== null) return <DuplicateError {...{ id, onOpen, cancelUnpaid }} />;
+  if (overlap !== null) return <OverlapError overlap={overlap} {...actions} />;
+  return <ErrorLine message={text} />;
 }

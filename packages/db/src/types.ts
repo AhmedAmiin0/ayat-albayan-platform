@@ -6109,6 +6109,7 @@ export type Database = {
       };
       booking_result: { Args: { p_rule: string }; Returns: Json };
       build_assistant_statement: { Args: { p_statement: string }; Returns: Json };
+      cancel_unused_package: { Args: { p: Json }; Returns: Json };
       change_course: { Args: { p: Json }; Returns: Json };
       claim_domain_events: {
         Args: { p_limit: number; p_stale_before: string; p_token: string };

@@ -1,5 +1,5 @@
 import { salesPaymentRoutes } from '@ab/shared';
-import type { SubscriptionPricing } from '@ab/money';
+import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { apiFetch, apiSend } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
@@ -74,8 +74,8 @@ export type SalesSubscriptionBody = SalesQuoteBody & {
 export const createSalesSubscription = (body: SalesSubscriptionBody) => subscribe.create(body);
 
 /** Cancels a package made by mistake: only when nothing is paid and no lessons. */
-export const cancelSalesSubscription = (id: string, body: { reason?: string }) =>
-  subscribe.cancel({ subscriptionId: id, body });
+export const cancelSalesSubscription = (id: string, body: SubscriptionCancel) =>
+  subscribe.cancel({ subscriptionId: id, body }).then((done) => done.cancelledLessons);
 
 /** Never kind, method or invoiceId (always a bank payment); 0 to 5 optional attachment paths. */
 export type SalesPaymentBody = Bind & {

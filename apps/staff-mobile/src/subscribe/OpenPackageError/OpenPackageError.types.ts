@@ -1,3 +1,5 @@
+import type { CancelUnpaid } from '@/subscribe/OpenPackageError/CancelUnpaidAction';
+
 export interface OpenPackageErrorProps {
   /** The failed save's error. */
   error: unknown;
@@ -5,4 +7,8 @@ export interface OpenPackageErrorProps {
   text: string;
   /** Opens the open package the save collided with (its id). */
   onOpen: (id: string) => void;
+  /** Sets the form's start day to the first allowed one; absent when the start cannot be set. */
+  onStartFrom?: (from: string) => void;
+  /** Absent when the screen cannot cancel packages. */
+  cancelUnpaid?: CancelUnpaid;
 }
