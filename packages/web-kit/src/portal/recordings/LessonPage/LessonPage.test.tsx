@@ -5,10 +5,13 @@ import { kid } from '@ab/web-kit/portal/portal.fixtures';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
 import { LessonPage } from './LessonPage';
 import { lessonPage, recording, signed } from '@ab/web-kit/portal/recordings/recordings.fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const F = t.lessonFiles;
 const onBack = vi.fn();
@@ -19,18 +22,21 @@ const show = () =>
   );
 
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
   vi.clearAllMocks();
 });
 
 describe('LessonPage (`/lesson/<id>`, board FamFilesWebNoRec)', () => {
   it('a lesson with no recording: its title, the files with the report PDF first, the report', async () => {
-    apiFetch.mockResolvedValue(lessonPage({ recordings: [] }));
+    mockApi.onRead(() => lessonPage({ recordings: [] }));
     show();
     expect(screen.getByRole('heading', { name: F.lessonPage })).toBeTruthy();
     expect(await screen.findByText('ورقة الواجب')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/portal/students/s1/lessons/L1/files');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/portal/students/s1/lessons/L1/files',
+    });
     expect(screen.getByRole('heading', { level: 1, name: /^حلقة / })).toBeTruthy();
     expect(screen.getByText(F.header.replace('{n}', '2'))).toBeTruthy();
     expect(screen.queryByLabelText(F.recording, { selector: 'audio' })).toBeNull();
@@ -41,8 +47,8 @@ describe('LessonPage (`/lesson/<id>`, board FamFilesWebNoRec)', () => {
   });
 
   it('a video recording plays with its picture, the student’s code over it', async () => {
-    apiFetch.mockResolvedValue(lessonPage({ recordings: [recording({ media: 'video' })] }));
-    apiSend.mockResolvedValue(signed('https://files.example/v.mp4'));
+    mockApi.onRead(() => lessonPage({ recordings: [recording({ media: 'video' })] }));
+    mockApi.onWrite(() => signed('https://files.example/v.mp4'));
     show();
     const video = await screen.findByLabelText(F.recording, { selector: 'video' });
     expect(video.getAttribute('src')).toBe('https://files.example/v.mp4');
@@ -52,7 +58,7 @@ describe('LessonPage (`/lesson/<id>`, board FamFilesWebNoRec)', () => {
   });
 
   it('a lesson the family cannot open (404): «صفحة الحلقة» with a retry', async () => {
-    apiFetch.mockRejectedValue(new Error('lesson_not_found'));
+    mockApi.onRead(() => Promise.reject(new Error('lesson_not_found')));
     show();
     expect(await screen.findByText(t.common.loadFailed)).toBeTruthy();
     expect(screen.getByRole('heading', { name: F.lessonPage })).toBeTruthy();

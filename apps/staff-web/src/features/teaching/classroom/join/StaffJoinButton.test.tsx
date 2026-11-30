@@ -4,11 +4,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { StaffJoinButton } from './StaffJoinButton';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
-const L = lesson({ id: '00000000-0000-4000-8000-0000000000a7', status: 'scheduled', starts_at: '2026-10-03T16:00:00.000Z', minutes: 60 });
+const L = lesson({
+  id: '00000000-0000-4000-8000-0000000000a7',
+  status: 'scheduled',
+  starts_at: '2026-10-03T16:00:00.000Z',
+  minutes: 60,
+});
 const show = (l = L) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -23,23 +32,35 @@ describe('StaffJoinButton «افتح الحلقة الآن»', () => {
   });
   afterEach(() => {
     cleanup();
-    apiSend.mockReset();
+    mockApi.reset('write');
     vi.useRealTimers();
   });
 
   it('before the window: the join button is off and «افتح الحلقة الآن» is offered', () => {
     show();
-    expect(screen.getByRole('button', { name: t.classroom.enter })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: t.classroom.enter })).toHaveProperty(
+      'disabled',
+      true,
+    );
     expect(screen.getByRole('button', { name: t.classroom.openNow })).toBeTruthy();
   });
 
   it('opening the room turns the join button on at once', async () => {
-    apiSend.mockResolvedValue({ state: 'open', opens_at: '2026-10-03T14:00:00.000Z', closes_at: 'x', room_opened_at: '2026-10-03T14:00:00.000Z' });
+    mockApi.onWrite(() => ({
+      state: 'open',
+      opens_at: '2026-10-03T14:00:00.000Z',
+      closes_at: 'x',
+      room_opened_at: '2026-10-03T14:00:00.000Z',
+    }));
     show();
     fireEvent.click(screen.getByRole('button', { name: t.classroom.openNow }));
     const link = await screen.findByRole('link', { name: t.classroom.enter });
     expect(link.getAttribute('href')).toBe('/classroom/00000000-0000-4000-8000-0000000000a7');
-    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/00000000-0000-4000-8000-0000000000a7/room/open', undefined);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/lessons/00000000-0000-4000-8000-0000000000a7/room/open',
+      body: undefined,
+    });
     expect(screen.queryByRole('button', { name: t.classroom.openNow })).toBeNull();
     expect(screen.getByText(t.classroom.openedHint)).toBeTruthy();
   });
@@ -51,7 +72,7 @@ describe('StaffJoinButton «افتح الحلقة الآن»', () => {
   });
 
   it('shows why the room could not be opened', async () => {
-    apiSend.mockRejectedValue(new ApiError(409, { code: 'lesson_not_open' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'lesson_not_open' })));
     show();
     fireEvent.click(screen.getByRole('button', { name: t.classroom.openNow }));
     expect(await screen.findByText(t.classroom.error.lesson_not_open)).toBeTruthy();

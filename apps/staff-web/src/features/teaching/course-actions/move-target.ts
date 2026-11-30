@@ -1,9 +1,9 @@
 import { courseMoveErrorCode, courseTeacherCalls, courseTimesCalls } from '@ab/client-core';
-import { apiFetch, apiSend, t } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 import type { CourseChangeTarget } from '@/features/teaching/booking';
 
-const teacherMoves = courseTeacherCalls({ apiFetch, apiSend });
-const timesMoves = courseTimesCalls({ apiFetch, apiSend });
+const teacherMoves = courseTeacherCalls(call);
+const timesMoves = courseTimesCalls(call);
 
 const OWN = new Set([
   'same_teacher',

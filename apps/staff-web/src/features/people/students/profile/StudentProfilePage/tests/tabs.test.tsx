@@ -5,10 +5,16 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { t } from '@ab/web-kit';
 import { StudentProfilePage } from '@/features/people/students/profile/StudentProfilePage';
 import type { StudentTab } from '@/features/people/students/profile/StudentProfilePage';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
 const can = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can }),
 }));

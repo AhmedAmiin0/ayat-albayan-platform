@@ -12,9 +12,15 @@ import {
   routeChat,
   stubLayout,
 } from '@/features/messaging/inbox/testing/chat-search-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
 }));
@@ -44,9 +50,12 @@ afterEach(() => {
 it('a jump lights the bubble but the keyboard stays in the field', async () => {
   routeChat(apiFetch, [NEW]);
   const box = await openAndType('اسلام');
-  await waitFor(() => expect(document.getElementById(`msg-${id(2)}`)?.hasAttribute('data-flash')).toBe(true), {
-    timeout: 5000,
-  });
+  await waitFor(
+    () => expect(document.getElementById(`msg-${id(2)}`)?.hasAttribute('data-flash')).toBe(true),
+    {
+      timeout: 5000,
+    },
+  );
   expect(document.activeElement).toBe(box);
 });
 

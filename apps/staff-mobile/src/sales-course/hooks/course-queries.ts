@@ -2,12 +2,12 @@ import type { BookingRequest } from '@ab/shared';
 import { salesCourseCalls } from '@ab/client-core';
 import type { BookingResult } from '@ab/schedule';
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { salesCourseKeys } from '@/core/lib/keys';
 import { bookingCallsOf } from '@/booking';
 
 const COURSE = '/sales/booking/course';
-const salesCourse = salesCourseCalls({ apiFetch, apiSend });
+const salesCourse = salesCourseCalls(call);
 
 /** GET /sales/booking/course?studentId=: the student, the plan and why she may not book it. */
 export function useSalesCourse(studentId: string) {

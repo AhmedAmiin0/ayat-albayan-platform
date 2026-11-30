@@ -3,10 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { channelPage } from '@ab/web-kit/components/channel/channel.fixtures';
 import { showThread } from '@ab/web-kit/components/channel/thread.testing';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 const upload = vi.hoisted(() => vi.fn(async () => ({ error: null })));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: {
@@ -21,16 +24,16 @@ const MESSAGES = '/portal/students/s1/channel/messages';
 const SLOT = { bucket: 'channel-media', path: 'ch/1.pdf', token: 'tk', signed_url: 'https://x/u' };
 
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
   upload.mockClear();
   sessionStorage.clear();
 });
 
 describe('ChannelThread composer: emoji and files (FamChatWebAttach)', () => {
   it('an emoji goes in at the caret (here the end); the grid stays open for another', async () => {
-    apiFetch.mockResolvedValue(channelPage());
-    apiSend.mockResolvedValue({});
+    mockApi.onRead(() => channelPage());
+    mockApi.onWrite(() => ({}));
     showThread('portal');
     const box = await screen.findByLabelText<HTMLTextAreaElement>(c.messageLabel);
     fireEvent.change(box, { target: { value: 'شكرًا' } });
@@ -41,26 +44,34 @@ describe('ChannelThread composer: emoji and files (FamChatWebAttach)', () => {
   });
 
   it('a PDF: the signed slot, the upload, then the message that carries it', async () => {
-    apiFetch.mockResolvedValue(channelPage());
-    apiSend.mockImplementation(async (_m: string, path: string) =>
-      path.endsWith('/upload-url') ? SLOT : {},
-    );
+    mockApi.onRead(() => channelPage());
+    mockApi.onWrite(async ({ method: _m, path }) => (path.endsWith('/upload-url') ? SLOT : {}));
     showThread('portal');
     fireEvent.click(await screen.findByRole('button', { name: c.media.attach }));
     const pdf = new File(['%PDF-1.7'], 'الخطة.pdf', { type: 'application/pdf' });
     fireEvent.change(screen.getByLabelText(c.media.pdf), { target: { files: [pdf] } });
     const fields = { mime: 'application/pdf', size: pdf.size, name: 'الخطة.pdf' };
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', `${MESSAGES.replace('/messages', '')}/attachments/upload-url`, fields),
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: `${MESSAGES.replace('/messages', '')}/attachments/upload-url`,
+        body: fields,
+      }),
     );
     expect(upload).toHaveBeenCalledWith('ch/1.pdf', 'tk', pdf, { contentType: 'application/pdf' });
-    const post = { body: '', client_id: expect.any(String), attachment: { ...fields, path: 'ch/1.pdf' } };
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', MESSAGES, post));
+    const post = {
+      body: '',
+      client_id: expect.any(String),
+      attachment: { ...fields, path: 'ch/1.pdf' },
+    };
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({ method: 'POST', path: MESSAGES, body: post }),
+    );
   });
 
   it('a type the chat does not take is refused in words, nothing is uploaded', async () => {
-    apiFetch.mockResolvedValue(channelPage());
-    apiSend.mockResolvedValue({});
+    mockApi.onRead(() => channelPage());
+    mockApi.onWrite(() => ({}));
     showThread('portal');
     fireEvent.click(await screen.findByRole('button', { name: c.media.attach }));
     const gif = new File(['GIF89a'], 'a.gif', { type: 'image/gif' });
@@ -71,8 +82,8 @@ describe('ChannelThread composer: emoji and files (FamChatWebAttach)', () => {
 
   it("a refused send says the API's reason (the chat closed), the words stay in the box", async () => {
     const { ApiError } = await import('@ab/web-kit/lib/http/api/api');
-    apiFetch.mockResolvedValue(channelPage());
-    apiSend.mockImplementation(async (_m: string, path: string) => {
+    mockApi.onRead(() => channelPage());
+    mockApi.onWrite(async ({ method: _m, path }) => {
       if (path === MESSAGES) throw new ApiError(409, { code: 'channel_not_open' });
       return {};
     });

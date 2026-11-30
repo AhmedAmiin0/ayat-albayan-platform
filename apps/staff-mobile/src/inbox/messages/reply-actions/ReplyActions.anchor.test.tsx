@@ -6,16 +6,15 @@ import { message, PHONE } from '@/inbox/shared/thread-fixtures';
 import { lesson } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
 import { ReplyActionsProvider, ReplyNoteLine } from './index';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/37 review correction 1: a reply action taken inside the window around an old search hit
 // refreshes that window too, not only the live chat.
 
-const mockGet = jest.fn();
-const mockPost = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockGet(p),
-  apiSend: (...a: unknown[]) => mockPost(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/teaching', () => ({
   ...jest.requireActual('@/teaching'),
@@ -55,14 +54,14 @@ async function note(body: string) {
 beforeEach(() => jest.clearAllMocks());
 
 test('ReplyConfirmButton: «تأكيد الحلقة» refreshes the anchored window', async () => {
-  mockPost.mockResolvedValue({ id: MOVED_ID, starts_at: NEXT.starts_at, status: 'confirmed' });
+  mockApi.onWrite(() => ({ id: MOVED_ID, starts_at: NEXT.starts_at, status: 'confirmed' }));
   const keys = await note('ايوة');
   await fireEvent.press(screen.getByRole('button', { name: /^تأكيد حلقة/ }));
   await waitFor(() => expect(keys()).toContainEqual([...anchoredThreadPrefix(PHONE)]));
 });
 
 test('ReplyActionsProvider: a moved lesson refreshes the anchored window', async () => {
-  mockGet.mockResolvedValue([ROW]);
+  mockApi.onRead(() => [ROW]);
   const keys = await note('تأجيل الحلقة إلى غدا');
   await fireEvent.press(screen.getByRole('button', { name: /^تغيير موعد حلقة/ }));
   await fireEvent.press(await screen.findByText('moved'));

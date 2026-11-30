@@ -5,13 +5,12 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { BookTrialScreen } from './BookTrialScreen';
 import { booked, maryam, SUN_17 } from '@/booking/testing/fixtures';
 import { fakeBookingApi, LEADS_KEY } from '@/booking/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() },
@@ -20,7 +19,8 @@ jest.mock('expo-router', () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(fakeBookingApi().fetch);
+  mockApi.clear();
+  mockApi.onRead(byPath(fakeBookingApi().fetch));
 });
 
 /** The inbox row as GET /leads returns it, with the student details already held. */
@@ -55,7 +55,7 @@ test('an impossible age is said in the form’s words and blocks «التالي�
   await fireEvent.changeText(screen.getByLabelText(t.leads.studentAge), '1');
   expect(screen.getByText(t.students.ageInvalid)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.booking.next }));
-  expect(mockApiFetch).not.toHaveBeenCalled();
+  expect(mockApi.reads()).toHaveLength(0);
 });
 
 test('the answers reach POST /booking: age, gender, length (the slots fit it) and source', async () => {
@@ -68,16 +68,20 @@ test('the answers reach POST /booking: age, gender, length (the slots fit it) an
   await fireEvent.press(screen.getByRole('button', { name: t.booking.next }));
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
   await fireEvent.press(await screen.findByRole('button', { name: /^17:00/ }));
-  const slots = mockApiFetch.mock.calls
+  const slots = mockApi
+    .reads()
+    .map((r): [string] => [r.path])
     .map((c: unknown[]) => String(c[0]))
     .find((p) => p.startsWith('/booking/slots'));
   expect(slots).toContain('durationMin=30');
   expect(screen.getByText(t.enums.duration['30'])).toBeTruthy();
 
-  mockApiSend.mockResolvedValue(booked(SUN_17));
+  mockApi.onWrite(() => booked(SUN_17));
   await fireEvent.press(await screen.findByRole('button', { name: t.booking.submit }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(1));
-  expect(mockApiSend.mock.calls[0]?.[2]).toMatchObject({
+  await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
+  expect(
+    mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2],
+  ).toMatchObject({
     durationMin: 30,
     newStudent: { name: 'يوسف', age: 8, gender: 'male', status: 'trial' },
     guardian: { source: 'referral' },

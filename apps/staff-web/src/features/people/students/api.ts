@@ -2,24 +2,24 @@ import type { StudentStatus } from '@ab/catalog';
 import type { DuplicateStudentBody, StudentRef } from '@ab/shared';
 import { studentCalls } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend } from '@ab/web-kit';
+import { ApiError, call } from '@ab/web-kit';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
 import { studentKeys } from '@/features/people/keys';
 import { filterParams, type StudentsFilters } from './list/filters';
 
 export const PAGE_SIZE = 20;
 
-const students = studentCalls({ apiFetch, apiSend });
+const students = studentCalls(call);
 
 /** Invalidate this after any write. */
 export const STUDENTS_KEY = studentKeys.all;
 
 /** The list filters (R-STU-01), the column sort and text filters (R-NFR-08) of GET /students. */
-export type StudentListView = {
+export interface StudentListView {
   filters?: StudentsFilters;
   sort?: SortSearch;
   columns?: FilterSearch;
-};
+}
 
 /** GET /students: search + page, and the filters / sort when given. */
 export const studentListQuery = (search: string, page: number, view: StudentListView = {}) =>

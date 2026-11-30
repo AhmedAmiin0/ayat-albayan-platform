@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { courseStopCalls } from './course-stop-api';
 
 const STUDENT = 'e1111111-1111-4111-8111-111111111111';
@@ -27,31 +27,36 @@ const RESULT = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('course stop calls', () => {
   it("reads the stop sheet of the student's named package", async () => {
-    const { client, apiFetch } = clientAnswering(PREVIEW);
+    const { client, request } = clientAnswering(PREVIEW);
     const calls = courseStopCalls(client);
     await expect(calls.preview(STUDENT, { subscriptionId: SUB })).resolves.toEqual(PREVIEW);
-    expect(apiFetch).toHaveBeenCalledWith(`/students/${STUDENT}/course-stop?subscriptionId=${SUB}`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/students/${STUDENT}/course-stop?subscriptionId=${SUB}` }),
+    );
   });
 
   it('reads the current package without a name', async () => {
-    const { client, apiFetch } = clientAnswering(PREVIEW);
+    const { client, request } = clientAnswering(PREVIEW);
     await expect(courseStopCalls(client).preview(STUDENT, {})).resolves.toEqual(PREVIEW);
-    expect(apiFetch).toHaveBeenCalledWith(`/students/${STUDENT}/course-stop`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/students/${STUDENT}/course-stop` }),
+    );
   });
 
   it('POSTs the stop body unchanged and answers what it did', async () => {
-    const { client, apiSend } = clientAnswering(RESULT);
+    const { client, request } = clientAnswering(RESULT);
     const body = { subscriptionId: SUB, reason: 'سفر', clientRequestId: REQ };
     await expect(courseStopCalls(client).stop(STUDENT, body)).resolves.toEqual(RESULT);
-    expect(apiSend).toHaveBeenCalledWith('POST', `/students/${STUDENT}/course-stop`, body);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: `/students/${STUDENT}/course-stop`, body }),
+    );
   });
 
   it('throws bad_response for a preview without its owe numbers', async () => {

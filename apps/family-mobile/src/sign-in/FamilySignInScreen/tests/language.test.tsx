@@ -2,13 +2,14 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { setLocale, t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { FamilySignInScreen } from '@/sign-in/FamilySignInScreen/FamilySignInScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Signed out, a phone in one language can switch to the other without signing in first.
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/lib/i18n/locale-switch', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/i18n/locale-switch'),
@@ -16,7 +17,7 @@ jest.mock('@ab/mobile-kit/lib/i18n/locale-switch', () => ({
 }));
 
 const show = async () => {
-  mockApiFetch.mockResolvedValue({ available: true, staff: false });
+  mockApi.onRead(() => ({ available: true, staff: false }));
   await renderWithQuery(<FamilySignInScreen />, freshQueryClient());
   await screen.findByLabelText(t.familyAuth.phone);
 };

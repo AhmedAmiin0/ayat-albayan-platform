@@ -5,7 +5,7 @@ import { createConnectivity } from './connectivity-store';
 import { probeApi } from './probe';
 
 /**
- * The app's one connection state (R-MOB-03). apiFetch reports every answer and every request that got
+ * The app's one connection state (R-MOB-03). call() reports every answer and every request that got
  * none; while `connecting` TanStack is told it is offline and `/health` is probed with backoff.
  * Mocked in jest.setup.cjs (no probe loop in other tests); connectivity-store.test.ts tests the logic.
  */

@@ -3,9 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { t } from '@ab/web-kit';
 import { CardLessons } from '@/features/teaching/course-actions/card/CardLessons';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn(() => new Promise(() => undefined)));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(() => new Promise(() => undefined));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const lesson = (n: number) => ({
   id: `l${n}`,

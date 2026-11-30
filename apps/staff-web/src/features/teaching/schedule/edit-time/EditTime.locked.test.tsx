@@ -1,3 +1,4 @@
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
@@ -5,10 +6,22 @@ import { fakeNow, HELD, openEditTime, pick, SAVED } from './edit-time-fixture';
 import { lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch: vi.fn(async () => []), apiSend }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+const mockApi = mockCall();
+mockApi.onRead(() => []);
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 
-const LOCKED = new ApiError(409, { code: 'payout_locked', message: 'payout_locked', month: '2026-09', status: 'approved' });
-const SAVE = () => screen.getByRole<HTMLButtonElement>('button', { name: t.lessons.timeEdit.submit });
+const LOCKED = new ApiError(409, {
+  code: 'payout_locked',
+  message: 'payout_locked',
+  month: '2026-09',
+  status: 'approved',
+});
+const SAVE = () =>
+  screen.getByRole<HTMLButtonElement>('button', { name: t.lessons.timeEdit.submit });
 
 describe('«عدّل الوقت» in a closed payout month (E3, R-SCH-11)', () => {
   fakeNow();
@@ -37,12 +50,20 @@ describe('«عدّل الوقت» in a closed payout month (E3, R-SCH-11)', () =
     pick.time('09:45');
     pick.reason('الساعة غلط');
     pick.save();
-    fireEvent.click(await screen.findByRole('button', { name: t.lessons.timeEdit.restoreLength.replace('{len}', t.enums.duration['45']) }));
-    expect((screen.getByLabelText<HTMLSelectElement>(t.lessons.timeEdit.duration)).value).toBe('45');
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: t.lessons.timeEdit.restoreLength.replace('{len}', t.enums.duration['45']),
+      }),
+    );
+    expect(screen.getByLabelText<HTMLSelectElement>(t.lessons.timeEdit.duration).value).toBe('45');
     await waitFor(() => expect(SAVE().disabled).toBe(false));
     pick.save();
     await waitFor(() => expect(onDone).toHaveBeenCalled());
-    expect(apiSend).toHaveBeenLastCalledWith('PATCH', '/lessons/l-9/time', expect.objectContaining({ durationMin: 45 }));
+    expect(apiSend).toHaveBeenLastCalledWith(
+      'PATCH',
+      '/lessons/l-9/time',
+      expect.objectContaining({ durationMin: 45 }),
+    );
   });
 
   it('a migrated 40-minute lesson shows «40 دقيقة» and asks for a valid length before saving', () => {

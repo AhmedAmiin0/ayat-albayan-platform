@@ -5,9 +5,13 @@ import { type Me, meQuery } from '@/features/people/auth';
 import { t } from '@ab/web-kit';
 import { UsersPage } from '@/features/people/users/UsersPage';
 import { fakeApi, granted, renderWithClient } from '@/features/people/users/users-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: {} }));
 vi.mock('@ab/client-core', async (orig) => ({
   ...(await orig<object>()),
@@ -34,7 +38,8 @@ function show(role: UserRole, tab: 'accounts' | 'online' = 'accounts', onTab = v
 
 describe('UsersPage: one list per view (UX-R2-20)', () => {
   beforeEach(() => {
-    apiFetch.mockReset().mockImplementation(api);
+    mockApi.reset('read');
+    mockApi.onRead(byPath(api));
     granted.clear();
     granted.add('users.read');
   });

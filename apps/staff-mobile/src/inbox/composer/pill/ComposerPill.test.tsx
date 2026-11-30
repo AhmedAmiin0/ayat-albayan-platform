@@ -7,14 +7,17 @@ import { threadKey } from '@/inbox/thread/hooks/thread-cache';
 import { cachedThread, detail, PHONE, thread } from '@/inbox/shared/thread-fixtures';
 import { type ThreadMode, ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { clearComposerDrafts } from '@/inbox/composer/draft-store';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // The pill: the emoji in the bar as WhatsApp (no camera), the paperclip's sheet's tiles, and the
 // teacher's own pill.
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath(jest.fn(async () => ({ open: true, reason: null, queued: 0 }))));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async () => ({ open: true, reason: null, queued: 0 })),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
   supabase: {

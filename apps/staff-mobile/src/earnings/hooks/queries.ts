@@ -1,11 +1,11 @@
 import type { TeacherEarningView, TeacherPaymentView } from '@ab/money';
 import { myEarningCalls, teacherEarningCalls, type SessionFilter } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
 import { earningsPath, type EarningsScope } from '@/earnings/lib/scope';
 
-const client = { apiFetch, apiSend };
+const client = call;
 const calls = teacherEarningCalls(client);
 const mine = myEarningCalls(client);
 

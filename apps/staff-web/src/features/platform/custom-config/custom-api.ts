@@ -1,9 +1,9 @@
 import { customConfigCalls } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
 
-const calls = customConfigCalls({ apiFetch, apiSend });
+const calls = customConfigCalls(call);
 
 /** The free-form entries (admin). */
 export const customConfigQuery = queryOptions({

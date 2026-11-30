@@ -6,12 +6,24 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { balanceOf, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { t } from '@ab/web-kit';
 import { StudentProfilePage } from '@/features/people/students/profile/StudentProfilePage/StudentProfilePage';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
-vi.mock('@/features/finance/subscriptions/balance/BalanceCard/BalanceCard', () => ({ BalanceCard: () => null }));
-vi.mock('@/features/people/students/profile/StudentProfileForm/StudentProfileForm', () => ({ StudentProfileForm: () => null }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
+}));
+vi.mock('@/features/finance/subscriptions/balance/BalanceCard/BalanceCard', () => ({
+  BalanceCard: () => null,
+}));
+vi.mock('@/features/people/students/profile/StudentProfileForm/StudentProfileForm', () => ({
+  StudentProfileForm: () => null,
+}));
 vi.mock('@/features/people/students/duplicates/SiblingMerge', () => ({ SiblingMerge: () => null }));
 
 const student = (status: StudentStatus) =>
@@ -23,7 +35,10 @@ const student = (status: StudentStatus) =>
   });
 
 /** The file's lists answer lists; '/students/s1' alone would also catch its sub-paths. */
-const LISTS = [['/students/s1/assistants', []], ['/assistants', []]] as const;
+const LISTS = [
+  ['/students/s1/assistants', []],
+  ['/assistants', []],
+] as const;
 
 function renderPage(status: StudentStatus) {
   routeFetch(apiFetch, [
@@ -38,7 +53,9 @@ describe('StudentProfilePage «جدّد الاشتراك» (owner 2026-10-15)', 
   it('a package-ended student: «جدّد الاشتراك» in the head, booking still linked', async () => {
     renderPage('pending_renewal');
     expect(await screen.findByRole('button', { name: t.students.renew })).toBeTruthy();
-    expect(screen.getByRole('link', { name: t.booking.open }).getAttribute('href')).toBe('/admin/book?studentId=s1');
+    expect(screen.getByRole('link', { name: t.booking.open }).getAttribute('href')).toBe(
+      '/admin/book?studentId=s1',
+    );
   });
 
   it('owner 2026-11-17: a subscribed student renews ANY time (the start day picked in the dialog)', async () => {

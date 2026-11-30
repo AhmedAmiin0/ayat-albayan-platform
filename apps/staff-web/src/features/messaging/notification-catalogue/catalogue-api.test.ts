@@ -3,9 +3,14 @@ import { SETTING_DEFAULTS } from '@ab/settings';
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueQuery } from './catalogue-api';
+import { mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall({ parse: parseResponse });
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const entries = catalogueViews({
   settings: SETTING_DEFAULTS,
@@ -14,17 +19,17 @@ const entries = catalogueViews({
 });
 const read = (version: number) => new QueryClient().query(catalogueQuery(version));
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('catalogueQuery', () => {
   it('reads GET /admin/notifications and answers the catalogue', async () => {
-    apiFetch.mockResolvedValue({ entries, lines: [] });
+    mockApi.onRead(() => ({ entries, lines: [] }));
     await expect(read(1)).resolves.toEqual({ entries, lines: [] });
-    expect(apiFetch).toHaveBeenCalledWith('/admin/notifications');
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/admin/notifications' });
   });
 
   it('fails the read when a row does not fit the catalogue schema', async () => {
-    apiFetch.mockResolvedValue({ entries: [{ ...entries[0], state: 'maybe' }], lines: [] });
+    mockApi.onRead(() => ({ entries: [{ ...entries[0], state: 'maybe' }], lines: [] }));
     await expect(read(2)).rejects.toMatchObject({ body: { code: 'bad_response' } });
   });
 });

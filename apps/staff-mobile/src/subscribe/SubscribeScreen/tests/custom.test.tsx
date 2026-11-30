@@ -5,14 +5,9 @@ import { balance, CHILD, profile, quote, saved } from '@/subscribe/fixtures';
 import { SubscribeScreen } from '@/subscribe/SubscribeScreen/SubscribeScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
 const mockApi = mockCall();
-mockApi.onWrite(({ method, path, body }) => mockApiSend(method, path, body));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockParams = jest.fn((): Record<string, string> => ({ studentId: CHILD }));
@@ -24,16 +19,24 @@ jest.mock('expo-router', () => ({
 const c = t.subscriptions.customPrice;
 const LABEL = new RegExp(c.label.split(' (')[0] ?? '');
 const saves = () =>
-  mockApiSend.mock.calls.filter((call: unknown[]) => call[1] === '/subscriptions').map((call: unknown[]) => call[2]);
-const toggle = () => fireEvent.press(screen.getByRole('checkbox', { name: t.paymentLinks.customAmount }));
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter((call: unknown[]) => call[1] === '/subscriptions')
+    .map((call: unknown[]) => call[2]);
+const toggle = () =>
+  fireEvent.press(screen.getByRole('checkbox', { name: t.paymentLinks.customAmount }));
 const make = async () =>
-  fireEvent.press(await screen.findByRole('button', { name: t.inbox.subscription.make, disabled: false }));
+  fireEvent.press(
+    await screen.findByRole('button', { name: t.inbox.subscription.make, disabled: false }),
+  );
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   mockParams.mockReturnValue({ studentId: CHILD });
-  mockApiFetch.mockImplementation(async (path: string) => (path.endsWith('/balance') ? balance(null) : profile));
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
+  mockApi.onRead(async ({ path }) => (path.endsWith('/balance') ? balance(null) : profile));
+  mockApi.onWrite(async ({ method: _m, path }) =>
     path === '/subscriptions/quote' ? quote : saved('new-sub'),
   );
 });
@@ -45,7 +48,9 @@ async function priced() {
 
 test('off (the default): no price field, and the body has no customPrice', async () => {
   await priced();
-  expect(screen.getByRole('checkbox', { name: t.paymentLinks.customAmount, checked: false })).toBeTruthy();
+  expect(
+    screen.getByRole('checkbox', { name: t.paymentLinks.customAmount, checked: false }),
+  ).toBeTruthy();
   expect(screen.queryByLabelText(LABEL)).toBeNull();
   await make();
   await waitFor(() => expect(saves()).toHaveLength(1));
@@ -67,8 +72,9 @@ test('an invalid price is said and nothing is saved; off again drops it', async 
   await toggle();
   await fireEvent.changeText(screen.getByLabelText(LABEL), '0');
   expect(screen.getByText(c.invalid)).toBeTruthy();
-  expect(screen.getByRole('button', { name: t.inbox.subscription.make }).props.accessibilityState)
-    .toMatchObject({ disabled: true });
+  expect(
+    screen.getByRole('button', { name: t.inbox.subscription.make }).props.accessibilityState,
+  ).toMatchObject({ disabled: true });
   await toggle();
   await make();
   await waitFor(() => expect(saves()).toHaveLength(1));
@@ -84,5 +90,8 @@ test('«جدّد الاشتراك»: the renewal carries the custom price too', 
   await fireEvent.changeText(screen.getByLabelText(LABEL), '199.5');
   await make();
   await waitFor(() => expect(saves()).toHaveLength(1));
-  expect(saves()[0]).toMatchObject({ pricing: { tier: 'premium', duration: 60 }, customPrice: 199.5 });
+  expect(saves()[0]).toMatchObject({
+    pricing: { tier: 'premium', duration: 60 },
+    customPrice: 199.5,
+  });
 });

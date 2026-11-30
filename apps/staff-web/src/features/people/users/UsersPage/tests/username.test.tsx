@@ -9,14 +9,14 @@ import {
   SARA,
   YOUSEF,
 } from '@/features/people/users/users-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // The users list shows a teacher's sign-in username (docs/30 §7).
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend: vi.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [...granted], can: (p: string) => granted.has(p) }),
@@ -33,7 +33,8 @@ const OMAR = {
 
 describe('UsersPage — username column', () => {
   beforeEach(() => {
-    apiFetch.mockReset().mockImplementation(fakeApi([OMAR, YOUSEF]));
+    mockApi.reset('read');
+    mockApi.onRead(byPath(fakeApi([OMAR, YOUSEF])));
     granted.clear();
     granted.add('users.read');
   });

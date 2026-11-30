@@ -7,11 +7,11 @@ import type {
   MessageView,
   StartCallInput,
 } from '@ab/shared';
-import type { ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 
-/** What an app injects: its API client and how it makes an idempotency id. */
+/** What an app injects: its bound call and how it makes an idempotency id. */
 export interface CallsApiDeps {
-  client: ApiClient;
+  call: Call;
   requestId: () => string;
 }
 

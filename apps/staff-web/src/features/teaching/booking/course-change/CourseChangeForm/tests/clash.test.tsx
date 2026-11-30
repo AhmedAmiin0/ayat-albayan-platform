@@ -5,18 +5,30 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { conflictText } from '@/features/teaching/schedule/reschedule/ConflictNotice';
 import { ApiError, t, locale } from '@ab/web-kit';
 import { BookingModeContext } from '@/features/teaching/booking/mode';
-import { CHANGE_VIEW, changeBodies, CHECK, CLASH, NOW, routeChange, routeChangeSend, swapSundayForMonday } from '@/features/teaching/booking/course-change/change-fixture';
+import {
+  CHANGE_VIEW,
+  changeBodies,
+  CHECK,
+  CLASH,
+  NOW,
+  routeChange,
+  routeChangeSend,
+  swapSundayForMonday,
+} from '@/features/teaching/booking/course-change/change-fixture';
 import { CourseChangeForm } from '@/features/teaching/booking/course-change/CourseChangeForm/CourseChangeForm';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
 const C12 = { cycle: '12', locale, tz: 'Asia/Riyadh' } as const;
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const reasonField = () =>
@@ -85,9 +97,14 @@ describe('«تغيير أيام الحلقات» over a clash (owner 2026-10-18,
   });
 
   it('the admin: a save over the clash that fails otherwise names its refusal, the clash still listed', async () => {
-    routeChangeSend(apiSend, { ...CHECK, conflicts: [CLASH] }, [new ApiError(409, { code: 'course_changed' })]);
+    routeChangeSend(apiSend, { ...CHECK, conflicts: [CLASH] }, [
+      new ApiError(409, { code: 'course_changed' }),
+    ]);
     await toReview('admin');
-    fireEvent.change(await screen.findByLabelText(new RegExp(t.booking.courseChange.overrideReason)), { target: { value: 'طلب' } });
+    fireEvent.change(
+      await screen.findByLabelText(new RegExp(t.booking.courseChange.overrideReason)),
+      { target: { value: 'طلب' } },
+    );
     fireEvent.click(screen.getByRole('button', { name: t.booking.courseChange.overrideSave }));
     expect(await screen.findByText(t.booking.error.course_changed)).toBeTruthy();
     expect(screen.getByText(t.booking.conflictTitle)).toBeTruthy();

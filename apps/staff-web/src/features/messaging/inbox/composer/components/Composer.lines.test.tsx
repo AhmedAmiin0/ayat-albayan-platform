@@ -6,14 +6,27 @@ import { ComposerPhone } from './ComposerPhone';
 import { detail, message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend: vi.fn() }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const replyFrom = t.inbox.line.replyFrom.replace('{line}', t.enums.waLine.chat);
 const fresh = new Date(Date.now() - 3_600_000).toISOString();
-const CHAT = { last_inbound_line: 'chat' as const, reply_line: 'chat' as const, last_inbound_at: fresh, session_open: true };
+const CHAT = {
+  last_inbound_line: 'chat' as const,
+  reply_line: 'chat' as const,
+  last_inbound_at: fresh,
+  session_open: true,
+};
 const phoneProps = { context: {} as never, mode: 'text' as const, onMode: vi.fn(), teacher: false };
 
 afterEach(() => apiFetch.mockReset());
@@ -30,7 +43,11 @@ describe('the reply line in the composer (review W1, W8)', () => {
     renderWithClient(<ThreadPane phone={PHONE} listSearch={{ page: 1 }} />);
     expect(await screen.findByText(replyFrom)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.modeTemplate }));
-    expect(screen.getByRole('button', { name: t.inbox.composer.modeTemplate }).getAttribute('aria-pressed')).toBe('true');
+    expect(
+      screen
+        .getByRole('button', { name: t.inbox.composer.modeTemplate })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
     expect(screen.queryByText(replyFrom)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t.inbox.composer.modeTemplate }));
     expect(screen.getByText(replyFrom)).toBeTruthy();
@@ -38,7 +55,9 @@ describe('the reply line in the composer (review W1, W8)', () => {
 
   it('W1 phone: no reply line among the notices in template mode', () => {
     routeFetch(apiFetch, [['/messaging/templates', []]]);
-    renderWithClient(<ComposerPhone thread={thread(CHAT)} {...phoneProps} gateNote={null} mode="template" />);
+    renderWithClient(
+      <ComposerPhone thread={thread(CHAT)} {...phoneProps} gateNote={null} mode="template" />,
+    );
     expect(screen.queryByText(replyFrom)).toBeNull();
   });
 

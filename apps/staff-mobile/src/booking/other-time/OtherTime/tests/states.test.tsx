@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 import { setViewerPersonTz } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
@@ -6,9 +8,11 @@ import { NOON, OUTSIDE_LIST, TEACHER_ID } from '@/booking/other-time/OtherTime.f
 import { OtherTime } from '@/booking/other-time/OtherTime/OtherTime';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const onPick = jest.fn();

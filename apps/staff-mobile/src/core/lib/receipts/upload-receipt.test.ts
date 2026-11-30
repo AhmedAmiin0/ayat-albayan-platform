@@ -1,14 +1,22 @@
-import { apiSend } from '@ab/mobile-kit';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import { SUB_ID } from '@/payments/fixtures';
 import type { Receipt } from './receipt';
 import { ReceiptUploadError, uploadReceipt } from './upload-receipt';
 
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiSend: jest.fn() }));
+const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
 const mockUpload = jest.fn();
 const mockFrom = jest.fn((bucket: string) => ({ bucket, uploadToSignedUrl: mockUpload }));
-jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({ supabase: { storage: { from: (b: string) => mockFrom(b) } } }));
+jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
+  supabase: { storage: { from: (b: string) => mockFrom(b) } },
+}));
 
-const send = jest.mocked(apiSend);
+const send = mockApiSend;
 const receipt: Receipt = {
   uri: 'file:///cache/receipt.jpg',
   mime: 'image/jpeg',

@@ -3,9 +3,12 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { LoginPage } from '@/features/people/auth/LoginPage/LoginPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/sign-in/sign-in', () => ({ signIn: vi.fn(), signInWithCode: vi.fn() }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn(), useSearch: () => ({}) }));
 
@@ -21,7 +24,7 @@ function renderPage() {
 const tab = (name: string) => screen.getByRole('tab', { name });
 
 describe('LoginPage tabs (docs/30 §7)', () => {
-  beforeEach(() => apiFetch.mockResolvedValue({ available: true }));
+  beforeEach(() => mockApi.onRead(() => ({ available: true })));
 
   it('«فريق الأكاديمية» is the default; only its panel is rendered', () => {
     renderPage();
@@ -34,7 +37,7 @@ describe('LoginPage tabs (docs/30 §7)', () => {
     expect(screen.getByLabelText(t.auth.email).getAttribute('autocomplete')).toBe('username');
     expect(screen.queryByLabelText(t.familyAuth.phone)).toBeNull();
     // Only the code status is fetched (docs/46 A6).
-    expect(apiFetch.mock.calls).toEqual([['/auth/code/status']]);
+    expect(mockApi.reads().map((r): [string] => [r.path])).toEqual([['/auth/code/status']]);
   });
 
   it('clicking «الأسرة والطلاب» shows the phone form instead', async () => {

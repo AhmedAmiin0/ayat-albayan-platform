@@ -1,4 +1,4 @@
-// Test helper (test-only): the portal's API answers by route, for a mocked apiFetch.
+// Test helper (test-only): the portal's API answers by route, for a mocked read.
 import { home, packageView } from './portal.fixtures';
 
 type Route =
@@ -35,7 +35,7 @@ const DEFAULTS: Record<Route, Answer> = {
   reportPage: new Error('not mocked'),
 };
 
-/** apiFetch's implementation: each route's answer (DEFAULTS unless given). */
+/** A read handler: each route's answer (DEFAULTS unless given). */
 export function portalApi(answers: Answers = {}) {
   return async (path: string): Promise<unknown> => {
     const route = ROUTES.find(([pattern]) => pattern.test(path))?.[1];

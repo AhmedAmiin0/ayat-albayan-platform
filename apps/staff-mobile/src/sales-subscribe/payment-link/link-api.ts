@@ -3,13 +3,13 @@ import type { PaymentLinkCreate, PaymentLinkView } from '@ab/shared';
 import type { SubscriptionPricing } from '@ab/money';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { salesKeys } from '@/core/lib/keys';
 
 // docs/30: requires FEATURE_STRIPE (test or live).
 
-const links = paymentLinkCalls({ apiFetch, apiSend });
+const links = paymentLinkCalls(call);
 
 /** POST /sales/payment-links/quote: the reference price and the admin's cap. Keyed by its body. */
 export function useLinkQuote(studentId: string, pricing: SubscriptionPricing) {

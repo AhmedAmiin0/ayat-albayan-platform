@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { salesTrialDateCalls, trialDateCalls } from './trial-date-api';
 
 const STUDENT = '11111111-1111-4111-8111-111111111111';
@@ -18,34 +18,45 @@ const BODY = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('trial date calls (R-SCH-06)', () => {
   it('reads the admin history by student id', async () => {
-    const { client, apiFetch } = clientAnswering({});
-    await trialDateCalls(client).history(STUDENT).catch(() => null);
-    expect(apiFetch).toHaveBeenCalledWith(`/booking/trial-dates?studentId=${STUDENT}`);
+    const { client, request } = clientAnswering({});
+    await trialDateCalls(client)
+      .history(STUDENT)
+      .catch(() => null);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/booking/trial-dates?studentId=${STUDENT}` }),
+    );
   });
 
   it('reads the sales history under the sales base', async () => {
-    const { client, apiFetch } = clientAnswering({});
-    await salesTrialDateCalls(client).history(STUDENT).catch(() => null);
-    expect(apiFetch).toHaveBeenCalledWith(`/sales/booking/trial-dates?studentId=${STUDENT}`);
+    const { client, request } = clientAnswering({});
+    await salesTrialDateCalls(client)
+      .history(STUDENT)
+      .catch(() => null);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/sales/booking/trial-dates?studentId=${STUDENT}` }),
+    );
   });
 
   it('POSTs the check and answers its clashes', async () => {
-    const { client, apiSend } = clientAnswering({ conflicts: [] });
+    const { client, request } = clientAnswering({ conflicts: [] });
     await expect(trialDateCalls(client).check(BODY)).resolves.toEqual({ conflicts: [] });
-    expect(apiSend).toHaveBeenCalledWith('POST', '/booking/trial-date/check', BODY);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/booking/trial-date/check', body: BODY }),
+    );
   });
 
   it('throws bad_response for a pick answer without its lesson', async () => {
     const { client } = clientAnswering({ moved_from_id: null });
-    const failure = await salesTrialDateCalls(client).pick(BODY).catch((e: unknown) => e);
+    const failure = await salesTrialDateCalls(client)
+      .pick(BODY)
+      .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);
     expect(failure).toMatchObject({ body: { code: 'bad_response' } });
   });

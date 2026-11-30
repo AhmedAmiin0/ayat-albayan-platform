@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { crmWebhookCalls } from '../crm-webhook-api';
 
 const ANSWER = {
@@ -7,17 +7,18 @@ const ANSWER = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('crm webhook calls', () => {
   it('posts the registration on the path of today, with no body', async () => {
-    const { client, apiSend } = clientAnswering(ANSWER);
+    const { client, request } = clientAnswering(ANSWER);
     await expect(crmWebhookCalls(client).register()).resolves.toEqual(ANSWER);
-    expect(apiSend.mock.calls).toEqual([['POST', '/settings/integrations/crm-webhook', undefined]]);
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ method: 'POST', path: '/settings/integrations/crm-webhook' })],
+    ]);
   });
 
   it('refuses an answer without its endpoint', async () => {

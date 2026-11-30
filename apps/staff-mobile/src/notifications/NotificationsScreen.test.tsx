@@ -15,7 +15,6 @@ mockApi.onWrite((request) => mockApiSend(request.method, request.path, request.b
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
-  apiFetch: (p: string) => mockApiFetch(p),
 }));
 
 const B = t.bell.mobile;

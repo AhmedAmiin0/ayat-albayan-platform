@@ -5,14 +5,13 @@ import { renderWithQuery } from '@/test/query';
 import { familyOf, kid, openSub, salesQuote, SUB } from '@/sales-subscribe/testing/fixtures';
 import { linkQuote } from '@/sales-subscribe/testing/link-fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 jest.mock('@/sales-subscribe/payment-link/flag', () => ({ STRIPE_FEATURE: true }));
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -27,9 +26,13 @@ jest.mock('expo-router', () => ({
 
 const o = t.openPackage;
 const LINKS = '/sales/payment-links';
-const posted = (path: string) => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === path);
+const posted = (path: string) =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter((c: unknown[]) => c[1] === path);
 const failing = (error: ApiError) =>
-  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+  mockApi.onWrite(async ({ method: _m, path }) => {
     if (path === `${LINKS}/quote`) return linkQuote();
     if (path === LINKS) throw error;
     return salesQuote;
@@ -47,7 +50,9 @@ async function createFailing(error: ApiError) {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(async (path: string) =>
+  mockApi.clear();
+  mockApi.answer('GET', '/sales/subscriptions/teachers', []);
+  mockApi.onRead(async ({ path }) =>
     path === '/stripe/feature' ? { stripe: true } : familyOf(kid({ open: [openSub()] })),
   );
 });

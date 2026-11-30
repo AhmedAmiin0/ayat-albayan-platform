@@ -3,13 +3,16 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { closeChildSwitch, openChildSwitch, useChildSwitch } from '@/nav';
 import { ChildSwitchSheet } from './ChildSwitchSheet';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The children sheet is the kit Sheet on the native @expo/ui BottomSheet (the kit's jest setup
 // stands in for it).
 
+const mockApi = mockCall();
+mockApi.onRead(async () => ({ kind: 'guardian', students: [], renew_url: null }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async () => ({ kind: 'guardian', students: [], renew_url: null })),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 beforeEach(() => closeChildSwitch());

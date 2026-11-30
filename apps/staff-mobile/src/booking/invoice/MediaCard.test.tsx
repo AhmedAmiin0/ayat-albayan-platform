@@ -3,11 +3,14 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import type { ThreadMediaItem } from '@/booking/shared/contract';
 import { MediaCard } from './MediaCard';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PHONE = '+966552147730';

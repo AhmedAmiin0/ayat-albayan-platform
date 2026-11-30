@@ -2,14 +2,18 @@ import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@ab/web-kit/testing/query-render';
 import { AcademyContactLink } from './AcademyContactLink';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
-const answer = (academy_contact: unknown) => apiFetch.mockResolvedValue({ academy_contact });
+const answer = (academy_contact: unknown) => mockApi.onRead(() => ({ academy_contact }));
 const FALLBACK = 'no contact';
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('AcademyContactLink: settings.academy_contact from GET /settings/public', () => {
   it('the email as a mailto link, LTR inside the RTL text', async () => {
@@ -18,7 +22,7 @@ describe('AcademyContactLink: settings.academy_contact from GET /settings/public
     const link = await screen.findByRole('link', { name: 'help@example.org' });
     expect(link.getAttribute('href')).toBe('mailto:help@example.org');
     expect(link.getAttribute('dir')).toBe('ltr');
-    expect(apiFetch).toHaveBeenCalledWith('/settings/public');
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/settings/public' });
   });
 
   it('no email: the site, opened over https in a new tab', async () => {
@@ -30,7 +34,7 @@ describe('AcademyContactLink: settings.academy_contact from GET /settings/public
   });
 
   it('while loading or when the API fails: the built-in site (the registry default)', async () => {
-    apiFetch.mockRejectedValue(new Error('offline'));
+    mockApi.onRead(() => Promise.reject(new Error('offline')));
     const { client } = renderWithClient(<AcademyContactLink fallback={FALLBACK} />);
     expect(screen.getByRole('link', { name: 'ayatalbayan.com' })).toBeTruthy();
     const state = () => client.getQueryState(['settings', 'public'])?.status;

@@ -6,17 +6,20 @@ import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { cachedThread, delivered, detail, inbound, PHONE } from '@/inbox/shared/thread-fixtures';
 import { threadKey, threadMessages, threadPath } from '@/inbox/thread/hooks/thread-cache';
 import { useThread } from '@/inbox/thread/hooks/use-thread';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/43 AU12 (BUG8): a page poll may answer with an older status than a delta merged while it
 // was out; that tick never goes back (✓✓ → ✓). A poll asked after the cache last moved is the
 // newest truth and replaces it (43-1); failed / a retry back to queued always come through.
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('@ab/mobile-kit/ui/connecting/use-screen-focus', () => ({ useScreenFocused: () => true }));
+jest.mock('@ab/mobile-kit/ui/connecting/use-screen-focus', () => ({
+  useScreenFocused: () => true,
+}));
 
 const PATH = threadPath(PHONE);
 const EMPTY_DELTA = { messages: [], has_more: false, pending: [] };
@@ -24,7 +27,7 @@ const EMPTY_DELTA = { messages: [], has_more: false, pending: [] };
 /** The page poll answers m2 with `status`; every delta answers nothing new. */
 function servePage(status: MessageStatus) {
   const page = detail([inbound, { ...delivered, status }]);
-  mockApiFetch.mockImplementation(async (path: string) => (path === PATH ? page : EMPTY_DELTA));
+  mockApi.onRead(async ({ path }) => (path === PATH ? page : EMPTY_DELTA));
 }
 
 async function openWith(cached: MessageStatus) {
@@ -42,14 +45,14 @@ async function openWith(cached: MessageStatus) {
 
 beforeEach(() => {
   jest.useFakeTimers();
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
 });
 afterEach(() => jest.useRealTimers());
 
 test('a delta that lands while the page poll is out keeps its ✓✓ read over the older answer', async () => {
   const { client, m2 } = await openWith('delivered');
   let answer: (page: unknown) => void = () => undefined;
-  mockApiFetch.mockImplementation((path: string) =>
+  mockApi.onRead(({ path }) =>
     path === PATH ? new Promise((resolve) => (answer = resolve)) : Promise.resolve(EMPTY_DELTA),
   );
   await act(() => jest.advanceTimersByTimeAsync(THREAD_FULL_MS)); // the page poll is out

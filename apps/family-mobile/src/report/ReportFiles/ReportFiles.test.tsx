@@ -3,11 +3,12 @@ import { Linking } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { ReportFiles } from './ReportFiles';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockSend = jest.fn<Promise<unknown>, unknown[]>();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...args: unknown[]) => mockSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const R = t.portal.app.report;
@@ -20,19 +21,22 @@ const show = (pdfUrl: string | null, recordingId: string | null = null) =>
     freshQueryClient(),
   );
 const sentTo = (part: string) =>
-  mockSend.mock.calls.some((args) => args.some((arg) => String(arg).includes(part)));
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .some((args) => args.some((arg) => String(arg).includes(part)));
 
 beforeEach(() => {
   jest.clearAllMocks();
   opened.mockResolvedValue(true);
-  mockSend.mockResolvedValue(SIGNED);
+  mockApi.onWrite(() => SIGNED);
 });
 
 test("the page's own link opens as it is, with no signing request", async () => {
   await show(PDF);
   await fireEvent.press(screen.getByRole('button', { name: R.pdf }));
   await waitFor(() => expect(opened).toHaveBeenCalledWith(PDF));
-  expect(mockSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
   expect(screen.queryByRole('button', { name: R.recording })).toBeNull();
 });
 
@@ -51,7 +55,7 @@ test('a visible recording opens through its own signed link', async () => {
 });
 
 test('a link that cannot be had shows the alert', async () => {
-  mockSend.mockRejectedValue(new Error('down'));
+  mockApi.onWrite(() => Promise.reject(new Error('down')));
   await show(null);
   await fireEvent.press(screen.getByRole('button', { name: R.pdf }));
   expect(await screen.findByRole('alert')).toBeTruthy();

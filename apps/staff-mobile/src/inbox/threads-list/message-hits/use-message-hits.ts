@@ -1,9 +1,9 @@
 import { inboxSearchCalls, messageHits, messageSearchPages } from '@ab/client-core';
 import { searchesMessages, type MessageSearchHit } from '@ab/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
-const searches = inboxSearchCalls({ apiFetch, apiSend });
+const searches = inboxSearchCalls(call);
 
 /** What the chats list knows of the global search. */
 export interface MessageHitsState {

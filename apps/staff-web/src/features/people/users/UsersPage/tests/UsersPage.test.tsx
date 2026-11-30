@@ -3,28 +3,29 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { UsersPage } from '@/features/people/users/UsersPage/UsersPage';
 import { fakeApi, granted, renderWithClient } from '@/features/people/users/users-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [...granted], can: (p: string) => granted.has(p) }),
 }));
 
 const lastListPath = () =>
-  apiFetch.mock.calls
-    .map((c) => String(c[0]))
+  mockApi
+    .reads()
+    .map((r) => r.path)
     .filter((p) => p.startsWith('/users?'))
     .at(-1) ?? '';
 
 describe('UsersPage «المستخدمون»', () => {
   beforeEach(() => {
-    apiFetch.mockReset().mockImplementation(fakeApi());
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.onRead(byPath(fakeApi()));
+    mockApi.reset('write');
     granted.clear();
     granted.add('users.read');
     granted.add('users.write');

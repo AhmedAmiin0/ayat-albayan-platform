@@ -4,10 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { channelPage } from '@ab/web-kit/components/channel/channel.fixtures';
 import { ChannelThread } from '@ab/web-kit/components/channel/ChannelThread/ChannelThread';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 /** A fake Supabase Realtime channel: the test fires the join and an insert. */
 const rt = vi.hoisted(() => {
   const fired: { status?: (s: string) => void; insert?: () => void; filter?: unknown } = {};
@@ -34,25 +37,25 @@ const show = (audience: 'teacher' | 'portal' | 'admin') =>
 
 describe('ChannelThread: closed until the subscription, live over the socket (owner 2026-10-29)', () => {
   afterEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
     rt.channel.mockClear();
   });
 
   it('closed: only the subscription line, no composer, no socket, nothing marked read', async () => {
-    apiFetch.mockResolvedValue(channelPage({ open: false, messages: [], channel_id: 'c1' }));
+    mockApi.onRead(() => channelPage({ open: false, messages: [], channel_id: 'c1' }));
     show('portal');
     expect((await screen.findByText(c.closedReasons.not_subscribed)).getAttribute('role')).toBe(
       'status',
     );
     expect(screen.queryByLabelText(c.messageLabel)).toBeNull();
     expect(rt.channel).not.toHaveBeenCalled();
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 
   it('open: the composer; the socket joins this channel and an insert re-reads the thread', async () => {
-    apiFetch.mockResolvedValue(channelPage({ channel_id: 'c1' }));
-    apiSend.mockResolvedValue({});
+    mockApi.onRead(() => channelPage({ channel_id: 'c1' }));
+    mockApi.onWrite(() => ({}));
     show('teacher');
     expect(await screen.findByLabelText(c.messageLabel)).toBeTruthy();
     await waitFor(() => expect(rt.channel).toHaveBeenCalled());
@@ -61,13 +64,15 @@ describe('ChannelThread: closed until the subscription, live over the socket (ow
       filter: 'channel_id=eq.c1',
     });
     rt.fired.status?.('SUBSCRIBED');
-    const before = apiFetch.mock.calls.length;
+    const before = mockApi.reads().map((r): [string] => [r.path]).length;
     rt.fired.insert?.();
-    await waitFor(() => expect(apiFetch.mock.calls.length).toBeGreaterThan(before));
+    await waitFor(() =>
+      expect(mockApi.reads().map((r): [string] => [r.path]).length).toBeGreaterThan(before),
+    );
   });
 
   it('a monitor of a closed channel still reads, told why the others cannot write', async () => {
-    apiFetch.mockResolvedValue(channelPage({ open: false, read_only: true, channel_id: 'c1' }));
+    mockApi.onRead(() => channelPage({ open: false, read_only: true, channel_id: 'c1' }));
     show('admin');
     expect(await screen.findByText(`${c.readOnly} ${c.closedMonitor}`)).toBeTruthy();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { guardianCalls } from './guardians-api';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -19,30 +19,35 @@ const guardian = {
 const detail = { ...guardian, students: [], phones: [] };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('guardian calls (R-STU-02, R-STU-04)', () => {
   it('reads GET /guardians/:id', async () => {
-    const { client, apiFetch } = clientAnswering(detail);
+    const { client, request } = clientAnswering(detail);
     await expect(guardianCalls(client).get(ID)).resolves.toEqual(detail);
-    expect(apiFetch).toHaveBeenCalledWith(`/guardians/${ID}`);
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: `/guardians/${ID}` }));
   });
 
   it('sends PATCH /guardians/:id with the patch', async () => {
-    const { client, apiSend } = clientAnswering(guardian);
+    const { client, request } = clientAnswering(guardian);
     await expect(guardianCalls(client).update(ID, { name: 'أم جود' })).resolves.toEqual(guardian);
-    expect(apiSend).toHaveBeenCalledWith('PATCH', `/guardians/${ID}`, { name: 'أم جود' });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PATCH',
+        path: `/guardians/${ID}`,
+        body: { name: 'أم جود' },
+      }),
+    );
   });
 
   it('removes the second number with the + encoded', async () => {
-    const { client, apiSend } = clientAnswering(undefined);
+    const { client, request } = clientAnswering(undefined);
     await guardianCalls(client).removePhone({ id: ID, phone: '+966552220000' });
     const url = `/guardians/${ID}/phones/%2B966552220000`;
-    expect(apiSend).toHaveBeenCalledWith('DELETE', url, undefined);
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ method: 'DELETE', path: url }));
   });
 
   it('throws bad_response for a guardian without its numbers', async () => {

@@ -3,7 +3,7 @@ import { usedBeforeEditOffered } from '@ab/shared';
 import { riyadhToday } from '@ab/time';
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { z } from 'zod';
-import { ApiError, apiFetch, apiSend, pathKey, t } from '@ab/mobile-kit';
+import { ApiError, pathKey, t, call } from '@ab/mobile-kit';
 
 /** The package as both cards hold it (the stepper's bounds come from the server's state). */
 export interface EditablePackage {
@@ -35,7 +35,7 @@ export function editErrorText(error: unknown): string {
 }
 
 const statePath = (id: string): string => `/subscriptions/${id}/lessons-used-before`;
-const usedBefore = usedBeforeCalls({ apiFetch, apiSend });
+const usedBefore = usedBeforeCalls(call);
 
 /** GET …/lessons-used-before: the stored number, the stepper's last value, why it is refused. */
 export function useUsedBeforeState(id: string) {

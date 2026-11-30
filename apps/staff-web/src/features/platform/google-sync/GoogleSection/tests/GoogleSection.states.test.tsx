@@ -5,13 +5,16 @@ import { t } from '@ab/web-kit';
 import { googleStatus } from '@/features/platform/google-sync/google.fixture';
 import { GoogleSection } from '@/features/platform/google-sync/GoogleSection';
 import { renderGoogle } from '@/features/platform/google-sync/google-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const s = t.googleSync;
@@ -24,7 +27,7 @@ afterEach(() => {
 
 describe('Google section: states', () => {
   it("shows a skeleton while the status loads, then the connection tab's cards", async () => {
-    renderGoogle({ apiFetch });
+    renderGoogle({ read: apiFetch });
     expect(screen.getByTestId('google-skeleton').getAttribute('aria-busy')).toBe('true');
     expect(await screen.findByRole('heading', { name: s.connection.title })).toBeTruthy();
     for (const title of [s.switches.title, s.drive.title]) {
@@ -57,7 +60,7 @@ describe('Google section: states', () => {
 describe('OAuth return (?google=…)', () => {
   it('connected: an info toast, and the query leaves the URL (same page)', async () => {
     window.history.replaceState(null, '', '/admin/settings/google?google=connected');
-    renderGoogle({ apiFetch });
+    renderGoogle({ read: apiFetch });
     expect((await screen.findByRole('status')).textContent).toContain(s.connection.connected);
     await waitFor(() => expect(window.location.search).toBe(''));
     expect(window.location.pathname).toBe('/admin/settings/google');
@@ -66,7 +69,7 @@ describe('OAuth return (?google=…)', () => {
 
   it('error: an error toast naming the reason', async () => {
     window.history.replaceState(null, '', '/admin/settings/google?google=error&reason=denied');
-    renderGoogle({ apiFetch });
+    renderGoogle({ read: apiFetch });
     expect((await screen.findByRole('status')).textContent).toContain(
       s.connection.failed.replace('{reason}', s.connection.reasons.denied),
     );

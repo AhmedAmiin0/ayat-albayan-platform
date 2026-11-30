@@ -6,14 +6,17 @@ import { huda } from '@/inbox/shared/fixtures';
 import { LeadAssign } from './LeadAssign';
 import { free, leadsBackend, owned } from '@/inbox/leads/list/leads-fixtures';
 import { leadKeys } from '@/core/lib/keys';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const OMAR = '5a1a0000-0000-4000-8000-000000000002';
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 beforeEach(() => {

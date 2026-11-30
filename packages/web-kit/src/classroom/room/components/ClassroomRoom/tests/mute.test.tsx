@@ -4,10 +4,16 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { joinAs } from '@ab/web-kit/classroom/board/board-fixture';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom/ClassroomRoom';
 import { fakeClient, tile } from '@ab/web-kit/classroom/room/livekit/fake-client';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import type * as ApiModule from '@ab/web-kit/lib/http/api/api';
 
 const apiSend = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<typeof ApiModule>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<typeof ApiModule>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const M = t.classroom.mute;
 const TILES = [
@@ -29,9 +35,13 @@ describe('ClassroomRoom «كتم الميكروفون» / «إيقاف الكا�
   it('the tile offers mute and camera-off on a guest, never on the admin or myself', async () => {
     open();
     fireEvent.click(screen.getByRole('button', { name: M.micOf.replace('{name}', 'سهيلة') }));
-    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/L1/room/participants/guest-1/mute', { source: 'microphone' });
+    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/L1/room/participants/guest-1/mute', {
+      source: 'microphone',
+    });
     fireEvent.click(screen.getByRole('button', { name: M.camOf.replace('{name}', 'سهيلة') }));
-    expect(apiSend).toHaveBeenLastCalledWith('POST', '/lessons/L1/room/participants/guest-1/mute', { source: 'camera' });
+    expect(apiSend).toHaveBeenLastCalledWith('POST', '/lessons/L1/room/participants/guest-1/mute', {
+      source: 'camera',
+    });
     expect(screen.queryByRole('button', { name: M.camOf.replace('{name}', 'مريم') })).toBeNull();
     expect(screen.queryByRole('button', { name: M.micOf.replace('{name}', 'المدير') })).toBeNull();
     expect(screen.queryByRole('button', { name: M.micOf.replace('{name}', 'أبرار') })).toBeNull();
@@ -47,7 +57,9 @@ describe('ClassroomRoom «كتم الميكروفون» / «إيقاف الكا�
       '/lessons/L1/room/participants/guest-1/mute',
       '/lessons/L1/room/participants/guest-2/mute',
     ]);
-    expect(within(sheet).getByRole('button', { name: M.micOf.replace('{name}', 'مريم') })).toBeTruthy();
+    expect(
+      within(sheet).getByRole('button', { name: M.micOf.replace('{name}', 'مريم') }),
+    ).toBeTruthy();
   });
 
   it('an assistant mutes a guest but has no «كتم الجميع»; a guest mutes nobody', () => {

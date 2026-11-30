@@ -6,14 +6,23 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { answer } from '@/features/sales/sales-money/payment-link/link.fixture';
 import { SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can: () => false }),
 }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const P = t.paymentLinks;
 const PRICE = SALES_QUOTE.afterDiscount;
@@ -21,7 +30,10 @@ const ref = P.referencePrice.replace('{amount}', String(PRICE)).replace('{curren
 const boxName = P.agreedAmount.replace('{currency}', 'ر.س');
 const amountBox = () => screen.getByRole<HTMLInputElement>('spinbutton', { name: boxName });
 const toggle = () => fireEvent.click(screen.getByRole('button', { name: P.customAmount }));
-const posted = () => apiSend.mock.calls.filter(([, p]) => p === '/sales/payment-links').map((c) => c[2] as Record<string, unknown>);
+const posted = () =>
+  apiSend.mock.calls
+    .filter(([, p]) => p === '/sales/payment-links')
+    .map((c) => c[2] as Record<string, unknown>);
 
 async function online() {
   vi.stubEnv('VITE_FEATURE_STRIPE', '1');
@@ -31,7 +43,15 @@ async function online() {
     ['/sales/subscriptions/teachers', []],
   ]);
   answer(apiSend);
-  renderWithClient(<SalesMoneyFlow start="subscribe" students={[student()]} phone={PHONE} canSend onClose={vi.fn()} />);
+  renderWithClient(
+    <SalesMoneyFlow
+      start="subscribe"
+      students={[student()]}
+      phone={PHONE}
+      canSend
+      onClose={vi.fn()}
+    />,
+  );
   const dialog = within(screen.getByRole('dialog', { name: t.salesMoney.newSubscription }));
   const method = within(await dialog.findByRole('group', { name: t.payments.method }));
   fireEvent.click(method.getByRole('button', { name: t.salesMoney.payOnline }));

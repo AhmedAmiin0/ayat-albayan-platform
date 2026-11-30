@@ -5,10 +5,23 @@ import { PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { AnchorHarness } from '@/features/messaging/inbox/testing/anchor-harness';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
-import { id, NEW, OLD, PATH, routeChat, stubLayout } from '@/features/messaging/inbox/testing/chat-search-fixture';
+import {
+  id,
+  NEW,
+  OLD,
+  PATH,
+  routeChat,
+  stubLayout,
+} from '@/features/messaging/inbox/testing/chat-search-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
 }));

@@ -1,12 +1,12 @@
 import { CHANNEL_REFRESH_MS, channelSeatKey, channelSeats } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
 // The assistant seat of a student chat (any assistant may take it, but only one at a time): its
 // read and its two writes live in @ab/client-core, the same as the staff app's; this hook binds
 // them to the web's API client.
 
-const seats = channelSeats({ apiFetch, apiSend });
+const seats = channelSeats(call);
 
 /** Each write re-reads the seat. */
 export function useChannelSeat(studentId: string) {

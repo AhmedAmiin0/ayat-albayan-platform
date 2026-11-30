@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Me, meQuery } from '@/features/people/auth';
 import { t } from '@ab/web-kit';
 import { StaffPresenceBody, useStaffPresence } from '@/features/platform/presence';
+import { mockCall } from '@ab/testing/mock-call';
 
 /** What the users page does: the online count beside the list, one region per test. */
 function Probe() {
@@ -20,8 +21,11 @@ function Probe() {
 }
 
 const p = t.presence;
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: {} }));
 /** No Realtime (as CI's e2e stack): online comes from a recent last seen. */
 vi.mock('@ab/client-core', async (orig) => ({
@@ -46,11 +50,11 @@ const show = (role: UserRole = 'admin') => {
     </QueryClientProvider>,
   );
 };
-const answer = (body: StaffPresence) => apiFetch.mockResolvedValue(body);
+const answer = (body: StaffPresence) => mockApi.onRead(() => body);
 const region = () => screen.getByRole('region', { name: p.staffTitle });
 
 describe('useStaffPresence + StaffPresenceBody: «حالة الفريق» (docs/33 §2)', () => {
-  afterEach(() => apiFetch.mockReset());
+  afterEach(() => mockApi.reset('read'));
 
   it('online first, then the newest last seen, never seen last; the online count', async () => {
     answer({
@@ -97,7 +101,7 @@ describe('useStaffPresence + StaffPresenceBody: «حالة الفريق» (docs/
   });
 
   it('a failed read: the error line', async () => {
-    apiFetch.mockRejectedValue(new Error('boom'));
+    mockApi.onRead(() => Promise.reject(new Error('boom')));
     show();
     expect((await screen.findByText(p.loadError)).getAttribute('role')).toBe('alert');
   });
@@ -105,6 +109,6 @@ describe('useStaffPresence + StaffPresenceBody: «حالة الفريق» (docs/
   it('not an admin: nothing, no request', () => {
     const { container } = show('sales');
     expect(container.textContent).toBe('');
-    expect(apiFetch).not.toHaveBeenCalled();
+    expect(mockApi.reads()).toHaveLength(0);
   });
 });

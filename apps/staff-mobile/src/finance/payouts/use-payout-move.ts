@@ -3,10 +3,10 @@ import type { PayoutView } from '@ab/money';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { uploadTeacherReceipt } from '@/earnings/hooks/upload-receipt';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { payBody, type PayDraft } from './payout-actions';
 
-const payouts = payoutCalls({ apiFetch, apiSend });
+const payouts = payoutCalls(call);
 
 /** Money moved: the month list, the teacher's ledger, the summaries and the money lists (payments, receivables) all re-read. */
 export const refreshMoney = (client: QueryClient) =>

@@ -4,11 +4,14 @@ import { t } from '@ab/web-kit';
 import { history, HISTORY_ID } from '@/features/sales/sales/academy.fixtures';
 import { renderWithQuery } from '@/features/sales/sales/academy.test-utils';
 import { SubscriptionHistory } from '@/features/sales/sales/subscriptions/SubscriptionHistory/SubscriptionHistory';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Edits the student's current package: the newest active one, whichever history it opened from.
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@/features/people/auth', async (orig) => ({
   ...(await orig<object>()),
   usePermissions: () => ({
@@ -29,14 +32,14 @@ const RESULT = {
 };
 
 function serve(opened: string) {
-  apiFetch.mockImplementation(async (path: string) =>
+  mockApi.onRead(async ({ path }) =>
     path === URL ? STATE : { ...history(), subscription_id: opened },
   );
 }
 
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
 });
 
 describe('the history’s «تعديل عدد الحلقات المستخدمة»', () => {
@@ -54,10 +57,20 @@ describe('the history’s «تعديل عدد الحلقات المستخدمة�
     fireEvent.click(await screen.findByRole('button', { name: e.action }));
     const dialog = within(screen.getByRole('dialog'));
     fireEvent.click(await dialog.findByRole('button', { name: t.salesMoney.usedBeforeMore }));
-    apiSend.mockResolvedValue(RESULT);
+    mockApi.onWrite(() => RESULT);
     fireEvent.click(dialog.getByRole('button', { name: e.save }));
-    await vi.waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', URL, { lessonsUsedBefore: 1 }));
-    const historyReads = () => apiFetch.mock.calls.filter((c) => c[0] !== URL).length;
+    await vi.waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'PATCH',
+        path: URL,
+        body: { lessonsUsedBefore: 1 },
+      }),
+    );
+    const historyReads = () =>
+      mockApi
+        .reads()
+        .map((r): [string] => [r.path])
+        .filter((c) => c[0] !== URL).length;
     await vi.waitFor(() => expect(historyReads()).toBe(2));
   });
 });

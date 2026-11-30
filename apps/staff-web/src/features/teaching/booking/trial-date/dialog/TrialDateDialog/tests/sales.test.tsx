@@ -4,20 +4,45 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { ApiError, t } from '@ab/web-kit';
 import { ABRAR, next, SLOT, STUDENT_ID } from '@/features/teaching/booking/wizard-fixture';
 import { TrialDateDialog } from '@/features/teaching/booking/trial-date/dialog/TrialDateDialog/TrialDateDialog';
-import { history, routeTrialFetch, routeTrialSend, row, sentTo } from '@/features/teaching/booking/trial-date/trial-fixture';
+import {
+  history,
+  routeTrialFetch,
+  routeTrialSend,
+  row,
+  sentTo,
+} from '@/features/teaching/booking/trial-date/trial-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const STUDENT = { id: STUDENT_ID, name: 'سهيلة', code: 'AB-0183' };
 const BASE = '/sales/booking';
-const DONE = { lesson_id: '8e3f0a4d-5f6a-4b7c-8d9e-0f1a2b3c4d5e', starts_at: SLOT, ends_at: SLOT, teacher_id: ABRAR.id, moved_from_id: null };
-const CONFLICT = new ApiError(409, { code: 'conflict', conflicts: [{ kind: 'teacher_busy', startsAt: SLOT, endsAt: SLOT }] });
+const DONE = {
+  lesson_id: '8e3f0a4d-5f6a-4b7c-8d9e-0f1a2b3c4d5e',
+  starts_at: SLOT,
+  ends_at: SLOT,
+  teacher_id: ABRAR.id,
+  moved_from_id: null,
+};
+const CONFLICT = new ApiError(409, {
+  code: 'conflict',
+  conflicts: [{ kind: 'teacher_busy', startsAt: SLOT, endsAt: SLOT }],
+});
 
 async function toReview(answers: unknown[]) {
   // No upcoming trial (the last one was missed): a new trial lesson.
-  routeTrialFetch(apiFetch, { base: BASE, history: history({ upcoming_id: null, items: [row({ outcome: 'absent' })] }) });
+  routeTrialFetch(apiFetch, {
+    base: BASE,
+    history: history({ upcoming_id: null, items: [row({ outcome: 'absent' })] }),
+  });
   routeTrialSend(apiSend, { base: BASE, answers });
   renderWithClient(<TrialDateDialog student={STUDENT} mode="sales" onClose={vi.fn()} />);
   const abrar = await screen.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
@@ -46,7 +71,11 @@ describe('TrialDateDialog, sales (R-ASST-01)', () => {
     expect(screen.getByText(t.trialDate.newLesson)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.trialDate.submit }));
     expect(await screen.findByText(t.trialDate.done)).toBeTruthy();
-    expect(sentTo(apiSend, `${BASE}/trial-date`)[0]).toMatchObject({ studentIds: [STUDENT_ID], kind: 'trial', teacherId: ABRAR.id });
+    expect(sentTo(apiSend, `${BASE}/trial-date`)[0]).toMatchObject({
+      studentIds: [STUDENT_ID],
+      kind: 'trial',
+      teacherId: ABRAR.id,
+    });
     expect(sentTo(apiSend, '/booking/trial-date')).toHaveLength(0);
   });
 
@@ -61,7 +90,9 @@ describe('TrialDateDialog, sales (R-ASST-01)', () => {
     await toReview([]);
     expect(screen.getByText('موعد واحد')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.trialDate.showHistory }));
-    expect(within(screen.getByTestId('trial-date-history')).getByText(t.trialDate.outcome.absent)).toBeTruthy();
+    expect(
+      within(screen.getByTestId('trial-date-history')).getByText(t.trialDate.outcome.absent),
+    ).toBeTruthy();
   });
 
   it('her own meeting link goes with the new date (owner 2026-11-02)', async () => {

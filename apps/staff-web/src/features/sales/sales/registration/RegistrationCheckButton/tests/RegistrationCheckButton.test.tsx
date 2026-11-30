@@ -4,11 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ApiError, t } from '@ab/web-kit';
 import { RegistrationCheckButton } from '@/features/sales/sales/registration/RegistrationCheckButton/RegistrationCheckButton';
+import { byPath, mockCall } from '@ab/testing/mock-call';
+import { parseResponse } from '@ab/client-core';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 const granted = vi.hoisted(() => new Set<string>());
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: (p: string) => granted.has(p) }) }));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: (p: string) => granted.has(p) }),
+}));
 
 const R = t.registrationCheck;
 const FOUND: RegistrationCheckView = {
@@ -56,7 +65,9 @@ describe('«التحقق من التسجيل»', () => {
     fireEvent.change(dialog.getByLabelText(R.query), { target: { value: 'مريم' } });
     fireEvent.click(screen.getByRole('button', { name: R.submit }));
     expect(await dialog.findByText(R.notFoundName)).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith(`/sales/registration-check?q=${encodeURIComponent('مريم')}`);
+    expect(apiFetch).toHaveBeenCalledWith(
+      `/sales/registration-check?q=${encodeURIComponent('مريم')}`,
+    );
   });
 
   it('a too-short name is refused without a request; the phone tab is a toggle', async () => {

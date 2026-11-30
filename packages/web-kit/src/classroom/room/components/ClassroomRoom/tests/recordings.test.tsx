@@ -2,6 +2,7 @@ import type { LessonRecordingView } from '@ab/schedule';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 import { ApiError } from '@ab/web-kit/lib/http/api';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { joinAs } from '@ab/web-kit/classroom/board/board-fixture';
@@ -9,10 +10,21 @@ import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRo
 import { fakeClient, tile } from '@ab/web-kit/classroom/room/livekit/fake-client';
 
 const api = vi.hoisted(() => ({ fetch: vi.fn() }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: api.fetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => api.fetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const REC: LessonRecordingView[] = [
-  { id: 'r1', status: 'done', started_at: '2026-10-03T15:00:00Z', ended_at: '2026-10-03T15:40:00Z', url: 'https://files.test/r1.mp4' },
+  {
+    id: 'r1',
+    status: 'done',
+    started_at: '2026-10-03T15:00:00Z',
+    ended_at: '2026-10-03T15:40:00Z',
+    url: 'https://files.test/r1.mp4',
+  },
   { id: 'r2', status: 'recording', started_at: '2026-10-03T16:00:00Z', ended_at: null, url: null },
 ];
 

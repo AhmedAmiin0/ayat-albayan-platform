@@ -1,14 +1,17 @@
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import { LOCALE_STORAGE_KEY } from '@ab/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { accessToken } from '../http/access-token';
-import { apiSend } from '../http/api';
 import { setLocale } from './locale-switch';
 import { chooseLocale, followProfileLocale } from './profile-locale';
 
 // The login's language (profiles.locale) wins after sign-in; the setting writes it first.
 jest.mock('./locale-switch', () => ({ setLocale: jest.fn(async () => 'reloading') }));
 jest.mock('../http/access-token', () => ({ accessToken: jest.fn(async () => null) }));
-jest.mock('../http/api', () => ({ apiFetch: jest.fn(), apiSend: jest.fn() }));
+const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
+jest.mock('../http/api', () => ({ call: (request: unknown) => mockApi.call(request) }));
 
 beforeEach(async () => {
   jest.clearAllMocks();
@@ -42,20 +45,20 @@ describe('followProfileLocale', () => {
 describe('chooseLocale («اللغة»)', () => {
   it('signed out (a sign-in screen): no profile to write, switches at once', async () => {
     expect(await chooseLocale('en')).toBe('reloading');
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApiSend).not.toHaveBeenCalled();
   });
 
   it('signed in: PATCH /me/locale first, then the switch', async () => {
     jest.mocked(accessToken).mockResolvedValueOnce('tok');
-    jest.mocked(apiSend).mockResolvedValueOnce({ locale: 'en' });
+    mockApiSend.mockResolvedValueOnce({ locale: 'en' });
     expect(await chooseLocale('en')).toBe('reloading');
-    expect(apiSend).toHaveBeenCalledWith('PATCH', '/me/locale', { locale: 'en' });
+    expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/me/locale', { locale: 'en' });
     expect(setLocale).toHaveBeenCalledWith('en');
   });
 
   it('a profile that could not be written changes nothing (the next /auth/me would undo it)', async () => {
     jest.mocked(accessToken).mockResolvedValueOnce('tok');
-    jest.mocked(apiSend).mockRejectedValueOnce(new Error('down'));
+    mockApiSend.mockRejectedValueOnce(new Error('down'));
     expect(await chooseLocale('en')).toBe('error');
     expect(setLocale).not.toHaveBeenCalled();
   });

@@ -1,3 +1,4 @@
+import { mockCall, byPath, bySend } from '@ab/testing/mock-call';
 import type { MeetingCreateResult } from '@ab/schedule';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -6,7 +7,13 @@ import { meQuery, type Me, t } from '@ab/web-kit';
 import { ScheduledMeetingDialog } from './ScheduledMeetingDialog';
 
 const api = vi.hoisted(() => ({ fetch: vi.fn(), send: vi.fn() }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: api.fetch, apiSend: api.send }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => api.fetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => api.send(...args)));
 
 const L = t.meetingInvites;
 const STUDENT_ID = '22222222-2222-4222-8222-222222222222';
@@ -18,8 +25,28 @@ const RESULT: MeetingCreateResult = {
   url: URL,
   replayed: false,
   invitees: [
-    { id: 'i-1', kind: 'student', display_name: 'سهيلة', channel: 'whatsapp', status: 'window_closed', error_code: 'session_closed', sent_at: null, link: 'https://app.example.test/m/family', invitation_text: TEXT },
-    { id: 'i-2', kind: 'phone', display_name: '+201000000101', channel: 'whatsapp', status: 'sent', error_code: null, sent_at: '2026-10-12T08:00:01.000Z', link: null, invitation_text: null },
+    {
+      id: 'i-1',
+      kind: 'student',
+      display_name: 'سهيلة',
+      channel: 'whatsapp',
+      status: 'window_closed',
+      error_code: 'session_closed',
+      sent_at: null,
+      link: 'https://app.example.test/m/family',
+      invitation_text: TEXT,
+    },
+    {
+      id: 'i-2',
+      kind: 'phone',
+      display_name: '+201000000101',
+      channel: 'whatsapp',
+      status: 'sent',
+      error_code: null,
+      sent_at: '2026-10-12T08:00:01.000Z',
+      link: null,
+      invitation_text: null,
+    },
   ],
 };
 
@@ -40,7 +67,9 @@ describe('ScheduledMeetingDialog «اجتماع مجدول»', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-12T08:00:00.000Z'));
-    api.fetch.mockResolvedValue([{ kind: 'student', id: STUDENT_ID, name: 'سهيلة', code: 'AB-0101' }]);
+    api.fetch.mockResolvedValue([
+      { kind: 'student', id: STUDENT_ID, name: 'سهيلة', code: 'AB-0101' },
+    ]);
     Object.assign(navigator, { clipboard: { writeText } });
     writeText.mockResolvedValue(undefined);
   });
@@ -70,7 +99,10 @@ describe('ScheduledMeetingDialog «اجتماع مجدول»', () => {
       title: 'لقاء الأسر',
       startsAt: '2026-10-14T15:00:00.000Z',
       durationMin: 45,
-      invitees: [{ kind: 'student', studentId: STUDENT_ID }, { kind: 'phone', phone: '+201000000101' }],
+      invitees: [
+        { kind: 'student', studentId: STUDENT_ID },
+        { kind: 'phone', phone: '+201000000101' },
+      ],
       clientRequestId: expect.any(String),
     });
   });
@@ -80,7 +112,7 @@ describe('ScheduledMeetingDialog «اجتماع مجدول»', () => {
     open();
     fireEvent.click(screen.getByRole('button', { name: L.create }));
     const results = await screen.findByRole('region', { name: L.results.title });
-    expect((screen.getByLabelText<HTMLInputElement>(t.meetings.internal.link)).value).toBe(URL);
+    expect(screen.getByLabelText<HTMLInputElement>(t.meetings.internal.link).value).toBe(URL);
     expect(within(results).getByText(L.results.windowClosed)).toBeTruthy();
     expect(within(results).getByText(L.results.windowClosedHint)).toBeTruthy();
     expect(within(results).getByText(L.results.sent)).toBeTruthy();

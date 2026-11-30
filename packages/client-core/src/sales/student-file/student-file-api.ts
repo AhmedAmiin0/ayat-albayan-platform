@@ -1,10 +1,9 @@
 import { salesStudentFileRoutes, studentAttendanceRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { SalesStudentFileCalls, StudentAttendanceCalls } from './student-file-api.types';
 
 /** A student's file as any salesperson reads it, on one api client. */
-export function salesStudentFileCalls(client: ApiClient): SalesStudentFileCalls {
-  const call = callWith(client);
+export function salesStudentFileCalls(call: Call): SalesStudentFileCalls {
   return {
     details: (studentId) =>
       call({ route: salesStudentFileRoutes.details, params: { id: studentId } }),
@@ -20,8 +19,7 @@ export function salesStudentFileCalls(client: ApiClient): SalesStudentFileCalls 
 }
 
 /** The admin's attendance log on the student file, on one api client. */
-export function studentAttendanceCalls(client: ApiClient): StudentAttendanceCalls {
-  const call = callWith(client);
+export function studentAttendanceCalls(call: Call): StudentAttendanceCalls {
   return {
     table: ({ studentId, month }) =>
       call({ route: studentAttendanceRoutes.table, params: { id: studentId }, query: { month } }),

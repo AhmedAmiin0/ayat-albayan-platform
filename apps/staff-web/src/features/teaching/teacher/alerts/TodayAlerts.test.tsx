@@ -10,11 +10,9 @@ import { t, publicConfigQuery } from '@ab/web-kit';
 import { reloadHomePrefs } from './home-prefs';
 import { TodayAlerts } from './TodayAlerts';
 
-const apiFetch = vi.hoisted(() => vi.fn());
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
   call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@/features/people/auth', async (orig) => ({
@@ -25,15 +23,30 @@ vi.mock('@/features/people/auth', async (orig) => ({
 const NOW = new Date('2026-11-14T09:00:00.000Z');
 // Unconfirmed, 10 minutes ahead: «soon» and «confirm»; another lesson cancelled by the office.
 const SOON = lesson({ id: 'l-1', starts_at: '2026-11-14T09:10:00.000Z' });
-const GONE = lesson({ id: 'l-2', starts_at: '2026-11-14T15:00:00.000Z', status: 'cancelled_by_admin' });
+const GONE = lesson({
+  id: 'l-2',
+  starts_at: '2026-11-14T15:00:00.000Z',
+  status: 'cancelled_by_admin',
+});
 const PAGE: NotificationsPage = {
-  items: [{ id: 'n-1', kind: 'new_student', title: 'طالب جديد', body: 'سهيلة', data: {},
-    created_at: '2026-11-14T08:00:00.000Z', read_at: null }],
-  total: 1, page: 1, pageSize: 20, unread: 1,
+  items: [
+    {
+      id: 'n-1',
+      kind: 'new_student',
+      title: 'طالب جديد',
+      body: 'سهيلة',
+      data: {},
+      created_at: '2026-11-14T08:00:00.000Z',
+      read_at: null,
+    },
+  ],
+  total: 1,
+  page: 1,
+  pageSize: 20,
+  unread: 1,
 };
 
 function renderAlerts(lessons = [SOON, GONE]) {
-  apiFetch.mockResolvedValue([]);
   mockApi.answer('GET', '/me/notifications', PAGE);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(publicConfigQuery.queryKey, { ...PUBLIC_SETTING_DEFAULTS, custom: {} });
@@ -52,7 +65,6 @@ describe('TodayAlerts «تنبيهات اليوم» (owner 2026-11-14)', () => {
   afterEach(() => {
     localStorage.clear();
     reloadHomePrefs();
-    apiFetch.mockReset();
     mockApi.reset();
   });
 
@@ -73,7 +85,6 @@ describe('TodayAlerts «تنبيهات اليوم» (owner 2026-11-14)', () => {
   });
 
   it('says «لا تنبيهات اليوم» on a quiet day', async () => {
-    apiFetch.mockResolvedValue([]);
     renderAlerts([]);
     expect(await list().findByText(t.teacherAlerts.empty)).toBeTruthy();
   });
@@ -85,7 +96,9 @@ describe('TodayAlerts «تنبيهات اليوم» (owner 2026-11-14)', () => {
     const dialog = within(screen.getByRole('dialog', { name: t.teacherAlerts.customizeTitle }));
     fireEvent.click(dialog.getByRole('switch', { name: t.teacherAlerts.kind.bell }));
     expect(list().queryByText(/طالب جديد/)).toBeNull();
-    expect(JSON.parse(localStorage.getItem(HOME_PREFS_KEY) ?? '{}')).toMatchObject({ alerts: { bell: false } });
+    expect(JSON.parse(localStorage.getItem(HOME_PREFS_KEY) ?? '{}')).toMatchObject({
+      alerts: { bell: false },
+    });
     fireEvent.click(dialog.getByRole('button', { name: t.teacherAlerts.done }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

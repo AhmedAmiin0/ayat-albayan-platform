@@ -1,9 +1,9 @@
 import { salesPackageCancelCalls, salesPackageCancelKey } from '@ab/client-core';
 import type { SubscriptionCancel } from '@ab/money';
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
-const packageCancel = salesPackageCancelCalls({ apiFetch, apiSend });
+const packageCancel = salesPackageCancelCalls(call);
 
 /** GET: whether the cancel may run (block null) and how many booked lessons it takes along. */
 export const packageCancelCheckQuery = (subscriptionId: string) =>

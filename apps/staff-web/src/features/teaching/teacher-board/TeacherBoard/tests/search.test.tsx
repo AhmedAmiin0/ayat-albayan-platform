@@ -3,9 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FILTER_DEBOUNCE_MS } from '@/components/data-table/ColumnFilterText';
 import { t } from '@ab/web-kit';
 import { FACTS, renderBoard } from '@/features/teaching/teacher-board/board-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
   useNavigate: () => vi.fn(),
@@ -23,7 +27,8 @@ async function search(q: string) {
 describe('TeacherBoard search (docs/48)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    apiFetch.mockReset().mockImplementation(FACTS);
+    mockApi.reset('read');
+    mockApi.onRead(byPath(FACTS));
   });
   afterEach(() => vi.useRealTimers());
 

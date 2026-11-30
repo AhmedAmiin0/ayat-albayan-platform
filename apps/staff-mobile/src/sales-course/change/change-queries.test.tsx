@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { createTestQueryClient, queryWrapper } from '@/test/query';
@@ -6,9 +8,11 @@ import type { ChangeBody } from './change-calls.types';
 import { SUB_ID } from '@/sales-course/testing/fixtures';
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const body: ChangeBody = {
@@ -29,7 +33,11 @@ test('the check is dropped once unmounted, so the same picks after a save ask th
   });
   await waitFor(() => expect(result.current.data).toEqual(check));
   await unmount();
-  await waitFor(() => expect(client.getQueryCache().findAll({ queryKey: ['sales', 'booking', 'course-change'] })).toHaveLength(0));
+  await waitFor(() =>
+    expect(
+      client.getQueryCache().findAll({ queryKey: ['sales', 'booking', 'course-change'] }),
+    ).toHaveLength(0),
+  );
 });
 
 afterEach(() => mockApiSend.mockReset());
@@ -42,7 +50,9 @@ test('the assistant checks on her own route without the idempotency key in the c
   });
   await waitFor(() => expect(result.current.data).toEqual(check));
   expect(mockApiSend).toHaveBeenCalledWith('POST', '/sales/booking/course/change/check', body);
-  const [query] = client.getQueryCache().findAll({ queryKey: ['sales', 'booking', 'course-change'] });
+  const [query] = client
+    .getQueryCache()
+    .findAll({ queryKey: ['sales', 'booking', 'course-change'] });
   expect(JSON.stringify(query?.queryKey)).not.toContain(body.clientRequestId);
 });
 

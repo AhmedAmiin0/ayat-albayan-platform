@@ -1,19 +1,10 @@
 import { TEACHER_CALENDAR_OWNERS, type TeacherCalendarOwner as Owner } from '@ab/catalog';
 import { googleMapCalls } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  useIsAdmin,
-  apiFetch,
-  apiSend,
-  t,
-  pathKey,
-  ErrorState,
-  FilterPills,
-  Section,
-} from '@ab/mobile-kit';
+import { useIsAdmin, t, pathKey, ErrorState, FilterPills, Section, call } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 
-const map = googleMapCalls({ apiFetch, apiSend });
+const map = googleMapCalls(call);
 
 const fill = (template: string, n: number) => template.replace('{n}', String(n));
 

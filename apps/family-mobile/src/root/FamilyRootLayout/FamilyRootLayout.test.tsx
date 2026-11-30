@@ -1,5 +1,5 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { t, queryClient, pathKey } from '@ab/mobile-kit';
+import { t, queryClient, pathKey, registerPush } from '@ab/mobile-kit';
 import Tabs from '../../../app/(tabs)/_layout';
 import Home from '../../../app/(tabs)/index';
 import Reports from '../../../app/(tabs)/reports';
@@ -7,17 +7,18 @@ import Child from '../../../app/child/[id]';
 import PickChild from '../../../app/pick-child';
 import Layout from '../../../app/_layout';
 import Login from '../../../app/login';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/50 §7: signed in goes to the tabs, out to sign-in; role rules live in their own test.
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('@ab/mobile-kit/push/registerPush', () => ({
   registerPush: jest.fn(async () => undefined),
 }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => {
   const { useState } = jest.requireActual('react');
@@ -34,9 +35,6 @@ jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => {
 const { mockGate } = jest.requireMock<{
   mockGate: { initial: string; set: (status: string) => void };
 }>('@ab/mobile-kit/auth/use-auth-gate');
-const { registerPush } = jest.requireMock<{ registerPush: jest.Mock }>(
-  '@ab/mobile-kit/push/registerPush',
-);
 
 const Blank = () => null;
 const routes = {
@@ -51,7 +49,11 @@ const routes = {
   'pick-child': PickChild,
 };
 const kid = (id: string, name: string) => ({
-  id, code: `AB-000${id.slice(1)}`, name, tz: 'Asia/Riyadh', contact_is_self: false,
+  id,
+  code: `AB-000${id.slice(1)}`,
+  name,
+  tz: 'Asia/Riyadh',
+  contact_is_self: false,
 });
 const sara = kid('s1', 'سارة');
 const yusuf = kid('s2', 'يوسف');
@@ -61,6 +63,7 @@ const EMPTY: Record<string, unknown> = {
   package: { package: null, payments: [], payment_instructions: '' },
   history: { rows: [], next_cursor: null },
 };
+const EMPTY_PAGE = { items: [], total: 0, page: 1, pageSize: 20, unread: 0 };
 const studentRead = (path: string): unknown => EMPTY[path.split('?')[0]?.split('/')[4] ?? ''];
 
 interface SignIn {
@@ -75,15 +78,13 @@ interface SignIn {
 /** Signs in as `gate` with /portal/me listing `students` (one child by default). */
 function open({ gate, kind = 'guardian', students = [sara], id = 'g1', url = '/' }: SignIn) {
   const me = { id, role: kind, permissions: ['self.portal'] };
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     const body: Record<string, unknown> = {
       '/auth/me': me,
       '/portal/me': { kind, students, renew_url: null },
       '/auth/code/status': { available: true, staff: false },
     };
-    return (
-      body[path] ?? studentRead(path) ?? { items: [], total: 0, page: 1, pageSize: 20, unread: 0 }
-    );
+    return body[path] ?? studentRead(path) ?? EMPTY_PAGE;
   });
   mockGate.initial = gate;
   if (gate !== 'out') queryClient.setQueryData(pathKey('/auth/me'), me);

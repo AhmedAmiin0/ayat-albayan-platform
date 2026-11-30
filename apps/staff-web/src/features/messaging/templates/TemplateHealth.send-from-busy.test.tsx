@@ -6,11 +6,20 @@ import { numberView } from '@/features/messaging/numbers/numbers.fixture';
 import { t } from '@ab/web-kit';
 import { LINES } from './lines/template-lines-fixture';
 import { TemplateHealth } from './TemplateHealth';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
 // While the save is in flight the dialog cannot be dismissed and the selects wait.
 
@@ -18,7 +27,10 @@ const s = t.templates.sendFrom;
 const NAME = t.templates.names.booking_confirmation_plain;
 const SPARE_ID = '00000000-0000-4000-8000-0000000000f2';
 const SPARE = numberView({
-  id: SPARE_ID, label: 'Spare line', is_default: false, fallback_rank: 5,
+  id: SPARE_ID,
+  label: 'Spare line',
+  is_default: false,
+  fallback_rank: 5,
 });
 const BOOKING = template({ number_id: null, numbers: [] });
 
@@ -35,9 +47,16 @@ describe('template health — «يُرسل من» busy', () => {
       ['/messaging/templates', [BOOKING]],
     ]);
     renderWithClient(<TemplateHealth headingId="h" />);
-    const box = () => screen.getByRole<HTMLSelectElement>('combobox', { name: s.labelFor.replace('{name}', NAME) });
-    const select = await screen.findByRole('combobox', { name: s.labelFor.replace('{name}', NAME) });
-    await within(select).findByRole('option', { name: s.option.replace('{label}', 'Spare line').replace('{role}', t.numbers.purpose.notifications) });
+    const box = () =>
+      screen.getByRole<HTMLSelectElement>('combobox', { name: s.labelFor.replace('{name}', NAME) });
+    const select = await screen.findByRole('combobox', {
+      name: s.labelFor.replace('{name}', NAME),
+    });
+    await within(select).findByRole('option', {
+      name: s.option
+        .replace('{label}', 'Spare line')
+        .replace('{role}', t.numbers.purpose.notifications),
+    });
     fireEvent.change(select, { target: { value: SPARE_ID } });
     const dialog = screen.getByRole('dialog', { name: s.confirmTitle });
     let settle: (v: unknown) => void = () => undefined;

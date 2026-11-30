@@ -3,9 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { UsersPage } from '@/features/people/users/UsersPage';
 import { fakeApi, granted, renderWithClient } from '@/features/people/users/users-test-kit';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [...granted], can: (p: string) => granted.has(p) }),
 }));
@@ -16,7 +20,8 @@ describe('UsersPage: a failed list is not «loading» (UX-R2-21)', () => {
     granted.add('users.read');
     const answers = fakeApi();
     let failed = false;
-    apiFetch.mockReset().mockImplementation(async (path: string) => {
+    mockApi.reset('read');
+    mockApi.onRead(async ({ path }) => {
       const firstList = path.startsWith('/users?') && !failed;
       failed ||= firstList;
       return firstList ? Promise.reject(new Error('offline')) : answers(path);

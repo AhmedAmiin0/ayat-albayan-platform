@@ -5,6 +5,7 @@ import { t, PUSH_OPT_OUT_KEY } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { PROFILE_HREF } from '@/nav';
 import { AccountScreen } from './AccountScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 const mockRegister = jest.fn(async () => undefined);
 const mockUnregister = jest.fn(async () => undefined);
@@ -15,9 +16,11 @@ jest.mock('@ab/mobile-kit/push/registerPush', () => ({
   unregisterPush: () => mockUnregister(),
 }));
 jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({ signOutDevice: () => mockSignOut() }));
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => mockAnswer(path));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async (path: string) => mockAnswer(path)),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const child = {

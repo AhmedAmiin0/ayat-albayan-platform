@@ -4,23 +4,43 @@ import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { OPEN_SUB, paymentView, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 // Why is this unpaid: 81 SAR, a receipt of 80 leaves it unpaid; say so before saving.
 const SUB = { ...OPEN_SUB, price: 81, due: 81 };
 const SHORT = 'المبلغ أقل من المستحق بـ 1 ر.س، ستبقى الباقة غير مدفوعة حتى يكتمل المبلغ';
-const payments = () => apiSend.mock.calls.filter(([, path]) => path === '/sales/payments').map((c) => c[2] as Record<string, unknown>);
+const payments = () =>
+  apiSend.mock.calls
+    .filter(([, path]) => path === '/sales/payments')
+    .map((c) => c[2] as Record<string, unknown>);
 
 function open(sub = SUB) {
-  routeFetch(apiFetch, [['/settings', {}], ['/sales/money/chat-receipts?', []]]);
+  routeFetch(apiFetch, [
+    ['/settings', {}],
+    ['/sales/money/chat-receipts?', []],
+  ]);
   apiSend.mockResolvedValue(paymentView('active'));
-  renderWithClient(<SalesMoneyFlow start="transfer" students={[student({ open: [sub] })]} onClose={vi.fn()} />);
+  renderWithClient(
+    <SalesMoneyFlow start="transfer" students={[student({ open: [sub] })]} onClose={vi.fn()} />,
+  );
   const dialog = within(screen.getByRole('dialog', { name: t.salesMoney.stepTransfer }));
-  const amount = (value: string) => fireEvent.change(dialog.getByRole('textbox', { name: t.salesMoney.amount }), { target: { value } });
+  const amount = (value: string) =>
+    fireEvent.change(dialog.getByRole('textbox', { name: t.salesMoney.amount }), {
+      target: { value },
+    });
   return { dialog, amount };
 }
 

@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { dashboardCalls } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { dashboardRoutes } from '@ab/money';
 import { addDays, riyadhToday, weekStart } from '@/calendar/lib/week';
 
-const dashboard = dashboardCalls({ apiFetch, apiSend });
+const dashboard = dashboardCalls(call);
 
 /** The Riyadh week (Saturday → Friday) holding `now`: the range of the web's KPI strip. */
 export function weekRange(now: Date): { from: string; to: string } {

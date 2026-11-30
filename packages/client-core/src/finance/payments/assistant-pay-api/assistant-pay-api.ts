@@ -1,10 +1,9 @@
 import { assistantPayRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { AssistantPayCalls } from './assistant-pay-api.types';
 
 /** An admin's view of the assistants' terms, commission ledger and attribution. */
-export function assistantPayCalls(client: ApiClient): AssistantPayCalls {
-  const call = callWith(client);
+export function assistantPayCalls(call: Call): AssistantPayCalls {
   return {
     terms: () => call({ route: assistantPayRoutes.list }),
     saveTerms: (assistantId, body) =>

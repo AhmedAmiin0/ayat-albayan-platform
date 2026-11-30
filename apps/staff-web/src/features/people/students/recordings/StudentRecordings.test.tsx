@@ -4,12 +4,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { pageOf, recordingView } from './recordings-fixture';
 import { StudentRecordings } from './StudentRecordings';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const R = t.studentRecordings;
-const listCalls = () => apiFetch.mock.calls.map(([p]) => String(p)).filter((p) => p.includes('/recordings'));
+const listCalls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]) => p)
+    .filter((p) => p.includes('/recordings'));
 
 function renderList(role: 'admin' | 'teacher' = 'teacher') {
   render(
@@ -21,9 +30,9 @@ function renderList(role: 'admin' | 'teacher' = 'teacher') {
   );
 }
 const answer = (recordings: unknown) =>
-  apiFetch.mockImplementation(async (path: string) => (path.includes('/recordings') ? recordings : []));
+  mockApi.onRead(async ({ path }) => (path.includes('/recordings') ? recordings : []));
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('StudentRecordings «تسجيلات الحلقات»', () => {
   it('lists a recording with its chip, teacher, duration, size and a video player', async () => {
@@ -44,7 +53,13 @@ describe('StudentRecordings «تسجيلات الحلقات»', () => {
     answer(
       pageOf([
         recordingView({ id: 'a', lesson_id: 'l-a', media: 'audio' }),
-        recordingView({ id: 'b', lesson_id: 'l-b', status: 'recording', url: null, duration_seconds: null }),
+        recordingView({
+          id: 'b',
+          lesson_id: 'l-b',
+          status: 'recording',
+          url: null,
+          duration_seconds: null,
+        }),
         recordingView({ id: 'c', lesson_id: 'l-c', status: 'failed', url: null }),
         recordingView({ id: 'd', lesson_id: 'l-d', status: 'deleted', url: null }),
       ]),
@@ -53,7 +68,8 @@ describe('StudentRecordings «تسجيلات الحلقات»', () => {
     await screen.findByText(R.status.recording);
     expect(document.querySelectorAll('audio')).toHaveLength(1);
     expect(document.querySelectorAll('video')).toHaveLength(0);
-    for (const s of ['recording', 'failed', 'deleted'] as const) expect(screen.getByText(R.status[s])).toBeTruthy();
+    for (const s of ['recording', 'failed', 'deleted'] as const)
+      expect(screen.getByText(R.status[s])).toBeTruthy();
   });
 
   it('shows loading, then the empty state; a filtered empty list says so', async () => {
@@ -63,7 +79,7 @@ describe('StudentRecordings «تسجيلات الحلقات»', () => {
   });
 
   it('an error offers a retry that asks again', async () => {
-    apiFetch.mockRejectedValue(new ApiError(500, null));
+    mockApi.onRead(() => Promise.reject(new ApiError(500, null)));
     renderList();
     expect(await screen.findByText(new RegExp(R.error))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: R.retry }));
@@ -71,7 +87,7 @@ describe('StudentRecordings «تسجيلات الحلقات»', () => {
   });
 
   it('renders nothing at all for a login the API refuses', async () => {
-    apiFetch.mockRejectedValue(new ApiError(403, null));
+    mockApi.onRead(() => Promise.reject(new ApiError(403, null)));
     renderList();
     await waitFor(() => expect(screen.queryByRole('heading', { name: R.title })).toBeNull());
   });
@@ -82,7 +98,9 @@ describe('StudentRecordings «تسجيلات الحلقات»', () => {
     await screen.findByText(R.status.done);
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t.table.filter) }));
     const dialog = await screen.findByRole('dialog');
-    fireEvent.change(within(dialog).getByLabelText(R.filters.from), { target: { value: '2026-10-01' } });
+    fireEvent.change(within(dialog).getByLabelText(R.filters.from), {
+      target: { value: '2026-10-01' },
+    });
     await waitFor(() => expect(listCalls().at(-1)).toContain('from=2026-10-01'));
     expect(screen.getAllByText(/2026-10-01/).length).toBeGreaterThan(0);
   });

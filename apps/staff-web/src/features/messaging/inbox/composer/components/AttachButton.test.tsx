@@ -5,15 +5,30 @@ import { ComposerPhone } from './ComposerPhone';
 import { thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
-  supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) }, storage: { from: vi.fn() } },
+  supabase: {
+    auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) },
+    storage: { from: vi.fn() },
+  },
 }));
 
 const MB = 1024 * 1024;
-const props = { context: {}, gateNote: null, mode: 'text' as const, onMode: vi.fn(), teacher: false };
+const props = {
+  context: {},
+  gateNote: null,
+  mode: 'text' as const,
+  onMode: vi.fn(),
+  teacher: false,
+};
 const clip = () => screen.queryByRole('button', { name: t.inbox.composer.attach });
 const fileInput = (): HTMLInputElement => {
   const el = document.querySelector<HTMLInputElement>('input[type="file"]');
@@ -26,7 +41,15 @@ const sized = (bytes: number, name: string, type: string) =>
 
 function show(input: { mode: InboxMode; open: boolean; permissions?: string[] }) {
   routeFetch(apiFetch, [
-    ['/auth/me', { id: 'u1', email: null, role: input.mode, permissions: input.permissions ?? ['inbox.send', 'messages.read'] }],
+    [
+      '/auth/me',
+      {
+        id: 'u1',
+        email: null,
+        role: input.mode,
+        permissions: input.permissions ?? ['inbox.send', 'messages.read'],
+      },
+    ],
     ['/messaging/templates', []],
   ]);
   renderWithClient(

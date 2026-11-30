@@ -4,15 +4,16 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { confirmingQueryClient, renderWithQuery } from '@/test/query';
 import { DayScheduleScreen } from '@/calendar/screens/DayScheduleScreen/DayScheduleScreen';
 import { answeredOverview, OVERVIEW, THIS_WEEK } from '@/calendar/overview/overview-fixtures';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
-  call: (r: { method?: string; path: string; body?: unknown }) =>
-    r.method === undefined ? mockApiFetch(r.path) : mockApiSend(r.method, r.path, r.body),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 
@@ -50,11 +51,7 @@ test('a row’s own button fires its action and does not open the sheet', async 
   await fireEvent.press(
     await screen.findByRole('button', { name: `${t.today.confirm} — يوسف أحمد` }),
   );
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/lessons/${uuidFor('l-pending')}/confirm`,
-    undefined,
-  );
+  expect(mockApiSend).toHaveBeenCalledWith('POST', `/lessons/${uuidFor('l-pending')}/confirm`);
   expect(sheetOpen()).toBe(false);
   await fireEvent.press(screen.getByRole('button', { name: `${t.today.cancel} — جنى وليد` }));
   expect(screen.getByText(t.lessons.cancelBy)).toBeTruthy();
@@ -68,11 +65,7 @@ test('«تأكيد» inside the sheet confirms, and the sheet shows the new stat
   const [, inSheet] = screen.getAllByRole('button', { name: `${t.today.confirm} — يوسف أحمد` });
   if (!inSheet) throw new Error('no sheet confirm');
   await fireEvent.press(inSheet);
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    `/lessons/${uuidFor('l-pending')}/confirm`,
-    undefined,
-  );
+  expect(mockApiSend).toHaveBeenCalledWith('POST', `/lessons/${uuidFor('l-pending')}/confirm`);
   await waitFor(() => expect(screen.getAllByText(t.enums.lessonStatus.confirmed)).toHaveLength(3));
 });
 

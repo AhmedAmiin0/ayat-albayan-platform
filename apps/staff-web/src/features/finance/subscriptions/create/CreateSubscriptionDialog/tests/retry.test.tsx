@@ -4,22 +4,25 @@ import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog';
 import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const posts = () =>
-  apiSend.mock.calls
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
     .filter((c) => c[1] === '/subscriptions')
     .map((c) => c[2] as { clientRequestId: string });
 
 describe('CreateSubscriptionDialog retries (rule 8: never two packages for one open form)', () => {
   it('a retry after a failed reply re-sends the same key, and so does a changed day (one key per open form)', async () => {
     let fail = true;
-    apiSend.mockImplementation(async (_m: string, path: string) => {
+    mockApi.onWrite(async ({ method: _m, path }) => {
       if (path === '/subscriptions/quote') return WEEKLY.price_source;
       if (fail) throw new Error('502 from the proxy, the row may exist');
       return WEEKLY;

@@ -7,12 +7,14 @@ import { PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { clearOwnSends, lastOwnSend } from '@/features/messaging/inbox/composer/lib/own-send';
 import { TextComposer } from './TextComposer';
 import { sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch: vi.fn(),
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const client = new QueryClient({
@@ -24,7 +26,8 @@ const show = () =>
       <TextComposer phone={PHONE} />
     </QueryClientProvider>,
   );
-const box = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
+const box = () =>
+  screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.inbox.composer.messageLabel });
 const button = () => screen.getByRole<HTMLButtonElement>('button', { name: t.inbox.composer.send });
 const type = (text: string) => fireEvent.change(box(), { target: { value: text } });
 const sentId = (call: number) =>

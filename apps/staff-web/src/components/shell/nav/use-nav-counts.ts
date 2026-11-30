@@ -3,7 +3,7 @@ import { useQueries } from '@tanstack/react-query';
 import type { AdminNavProps } from '@/components/shell/nav/AdminNav';
 import { unreadCountQuery, useInboxLive } from '@/features/messaging/inbox';
 import { studentCalls, teacherCalls } from '@ab/client-core';
-import { apiFetch, apiSend, t, call } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 import { navCountKey } from './nav-count.keys';
 
 interface Total {
@@ -11,8 +11,8 @@ interface Total {
 }
 
 const ONE_ROW = { page: '1', pageSize: '1' };
-const studentApi = studentCalls({ apiFetch, apiSend });
-const teacherApi = teacherCalls({ apiFetch, apiSend });
+const studentApi = studentCalls(call);
+const teacherApi = teacherCalls(call);
 
 /** `total` of a paged list endpoint at pageSize=1. Keys sit under each feature's prefix, so the
  *  features' own invalidateQueries(['students']) etc. refresh the counts too. */

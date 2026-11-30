@@ -5,14 +5,17 @@ import { threadsQuery } from '@/features/messaging/inbox/api/api';
 import { heldRead, listRow } from '@/features/messaging/inbox/api/patch-fixtures';
 import { rereadList } from '@/features/messaging/inbox/api/reread/reread';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // docs/44 K1 (#693 review): a list event during the list's FIRST load joins it (nothing to
 // cancel), so one more read follows that load: the event's change never waits for the 20 s poll.
 
 const mockApiFetch = vi.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args) as unknown,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const LIST = threadsQuery({ page: 1 });

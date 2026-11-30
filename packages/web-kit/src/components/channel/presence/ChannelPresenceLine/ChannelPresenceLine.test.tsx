@@ -4,9 +4,13 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ChannelPresenceLine } from './ChannelPresenceLine';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: {} }));
 interface WatchInput {
   profileIds: string[];
@@ -33,11 +37,15 @@ const answer = (over: Partial<ChannelPresence> = {}): ChannelPresence => ({
   ...over,
 });
 const show = (body: ChannelPresence) => {
-  apiFetch.mockResolvedValue(body);
+  mockApi.onRead(() => body);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <ChannelPresenceLine chat={{ audience: 'portal', studentId: 's1' }} tz="Asia/Riyadh" now={new Date()} />
+      <ChannelPresenceLine
+        chat={{ audience: 'portal', studentId: 's1' }}
+        tz="Asia/Riyadh"
+        now={new Date()}
+      />
     </QueryClientProvider>,
   );
 };
@@ -45,7 +53,7 @@ const p = t.presence;
 
 describe('ChannelPresenceLine: the student channel header (docs/33)', () => {
   afterEach(() => {
-    apiFetch.mockReset();
+    mockApi.reset('read');
     Object.assign(socket, { online: null, ids: [] });
   });
 
@@ -54,7 +62,10 @@ describe('ChannelPresenceLine: the student channel header (docs/33)', () => {
     show(answer());
     expect(await screen.findByText(p.online)).toBeTruthy();
     expect(socket.ids).toEqual(['t1', 't2']);
-    expect(apiFetch).toHaveBeenCalledWith('/portal/students/s1/channel/presence');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/portal/students/s1/channel/presence',
+    });
   });
 
   it('nobody online: «آخر ظهور» of the most recently seen peer', async () => {
@@ -64,13 +75,18 @@ describe('ChannelPresenceLine: the student channel header (docs/33)', () => {
     expect(screen.queryByText(p.online)).toBeNull();
   });
 
-  it('re-reads on the thread clock\'s tick (no timer of its own), keeping the last line meanwhile', async () => {
+  it("re-reads on the thread clock's tick (no timer of its own), keeping the last line meanwhile", async () => {
     const timers = vi.spyOn(globalThis, 'setInterval');
-    apiFetch.mockResolvedValue(answer());
+    const body = answer();
+    mockApi.onRead(() => body);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const line = (now: Date) => (
       <QueryClientProvider client={client}>
-        <ChannelPresenceLine chat={{ audience: 'portal', studentId: 's1' }} tz="Asia/Riyadh" now={now} />
+        <ChannelPresenceLine
+          chat={{ audience: 'portal', studentId: 's1' }}
+          tz="Asia/Riyadh"
+          now={now}
+        />
       </QueryClientProvider>
     );
     const { container, rerender } = render(line(new Date()));
@@ -78,7 +94,7 @@ describe('ChannelPresenceLine: the student channel header (docs/33)', () => {
     await screen.findByText(seen);
     rerender(line(new Date(Date.now() + 60_000)));
     expect(container.textContent).toContain(p.lastSeen.split('{when}')[0]);
-    await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(mockApi.reads()).toHaveLength(2));
     // waitFor's own 50 ms poll aside, nothing ticks here.
     expect(timers.mock.calls.filter((c) => c[1] !== 50)).toEqual([]);
     timers.mockRestore();
@@ -91,10 +107,10 @@ describe('ChannelPresenceLine: the student channel header (docs/33)', () => {
       answer({ peers: [{ profile_id: 't1', role: 'teacher', last_seen_at: null }] }),
     ]) {
       const { container, unmount } = show(body);
-      await waitFor(() => expect(apiFetch).toHaveBeenCalled());
+      await waitFor(() => expect(mockApi.reads()).not.toHaveLength(0));
       expect(container.textContent).toBe('');
       unmount();
-      apiFetch.mockReset();
+      mockApi.reset('read');
     }
   });
 });

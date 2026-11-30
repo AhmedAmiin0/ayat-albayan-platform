@@ -3,17 +3,18 @@ import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { paymentLink } from '@/sales-subscribe/testing/link-fixtures';
 import { salesKeys } from '@/core/lib/keys';
 import { useLinkForPackage } from './link-api';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PKG = { id: 'sub1', studentId: 'stu1', price: 8, currency: 'OMR' };
 
 test('a link for a package refreshes the link quote, the student file and the family money', async () => {
-  mockApiSend.mockResolvedValue(paymentLink({ subscription_id: PKG.id }));
+  mockApi.onWrite(() => paymentLink({ subscription_id: PKG.id }));
   const client = createTestQueryClient();
   const invalidate = jest.spyOn(client, 'invalidateQueries');
   const { result } = await renderHook(() => useLinkForPackage(), {

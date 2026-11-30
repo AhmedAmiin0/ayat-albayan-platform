@@ -7,6 +7,7 @@ import { numbersAnswer as mockNumbersAnswer } from '@/ops/numbers/numbers-fixtur
 import { CommunicationsScreen } from '@/ops/settings/CommunicationsScreen';
 import { SettingsScreen } from '@/ops/settings/SettingsScreen/SettingsScreen';
 import { ValuesScreen } from '@/ops/values/screens/ValuesScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   const actual = jest.requireActual('react-native/Libraries/ReactNative/I18nManager').default;
@@ -16,10 +17,11 @@ jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
 function mockAnswer(p: string) {
   return mockNumbersAnswer(p) ?? (p === '/admin/notifications' ? mockCatalogue : mockSettings);
 }
+const mockApi = mockCall();
+mockApi.onRead(byPath(async (p: string) => mockAnswer(p)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: async (p: string) => mockAnswer(p),
-  call: async ({ path }: { path: string }) => mockAnswer(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, push: jest.fn() } }));
 

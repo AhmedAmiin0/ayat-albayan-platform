@@ -1,12 +1,12 @@
 import { studentCalls, type ListParams } from '@ab/client-core';
 import type { StudentListItem } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { studentKeys } from '@/core/lib/keys';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
 import { countParams, type StudentFilters } from './student-filters';
 
-const students = studentCalls({ apiFetch, apiSend });
+const students = studentCalls(call);
 
 /** GET /students/status-counts: students per status under the other filters, for the pill counts. */
 export const useStatusCounts = (filters: StudentFilters) =>

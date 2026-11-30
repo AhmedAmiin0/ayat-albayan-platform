@@ -1,11 +1,11 @@
 import { evolutionCalls } from '@ab/client-core';
 import { z } from 'zod';
-import { ApiError, apiFetch, apiSend, t } from '@ab/web-kit';
+import { ApiError, t, call } from '@ab/web-kit';
 
 // An Evolution number's options (numbers.manage, docs/19 «Evolution driver»): every answer is the
 // sync view (each part pushed to Evolution, read back), parsed before it is shown.
 
-const evolution = evolutionCalls({ apiFetch, apiSend });
+const evolution = evolutionCalls(call);
 
 /** Saves every option, pushes them to Evolution and reads them back. */
 export const putEvolutionConfig = evolution.saveConfig;
@@ -18,8 +18,14 @@ export const readEvolutionSync = evolution.verify;
 
 /** The codes these routes answer (400 / 409 / 502); anything else is said generically. */
 export const EVOLUTION_CALL_ERRORS = [
-  'not_evolution', 'evolution_not_configured', 'evolution_auth', 'evolution_unreachable',
-  'evolution_rejected', 'evolution_cloud_ids', 'webhook_origin', 'cloud_ids_needed',
+  'not_evolution',
+  'evolution_not_configured',
+  'evolution_auth',
+  'evolution_unreachable',
+  'evolution_rejected',
+  'evolution_cloud_ids',
+  'webhook_origin',
+  'cloud_ids_needed',
 ] as const;
 const errorBodySchema = z.object({
   code: z.enum(EVOLUTION_CALL_ERRORS),

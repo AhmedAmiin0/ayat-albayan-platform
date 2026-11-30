@@ -7,22 +7,21 @@ import {
   mountBulk,
   pickOf,
 } from '@/features/people/assistants/students/BulkAssign/tests/bulk-harness';
+import { mockCall } from '@ab/testing/mock-call';
 
-const api = vi.hoisted(() => ({ fetch: vi.fn(), send: vi.fn() }));
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch: api.fetch,
-  apiSend: api.send,
+  call: (request: unknown) => mockApi.call(request),
 }));
-const sentBodies = () => api.send.mock.calls.map(([, , body]: unknown[]) => body);
+const sentBodies = () => mockApi.writes().map(({ body }) => body);
 
 const B = t.assistants.brought;
 
 beforeEach(() => {
-  api.send.mockReset();
-  api.send.mockResolvedValue({ changed: 1 });
-  api.fetch.mockReset();
-  api.fetch.mockResolvedValue(assistantRows());
+  mockApi.reset();
+  mockApi.onWrite(() => ({ changed: 1 }));
+  mockApi.onRead(() => assistantRows());
 });
 
 const openDialog = async () => {

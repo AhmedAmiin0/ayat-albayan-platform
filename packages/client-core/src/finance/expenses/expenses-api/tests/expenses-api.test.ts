@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { expenseCalls } from '../expenses-api';
 
 const ID = '00000000-0000-4000-8000-000000000001';
@@ -20,17 +20,18 @@ const expense = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('expenseCalls: reads', () => {
   it('reads a month with GET /expenses?month=', async () => {
-    const { client, apiFetch } = clientAnswering([expense]);
+    const { client, request } = clientAnswering([expense]);
     await expect(expenseCalls(client).list({ month: '2026-11' })).resolves.toEqual([expense]);
-    expect(apiFetch).toHaveBeenCalledWith('/expenses?month=2026-11');
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/expenses?month=2026-11' }),
+    );
   });
 
   it('reads the year table with GET /expenses/year?year=', async () => {
@@ -43,16 +44,20 @@ describe('expenseCalls: reads', () => {
       fx_missing: [],
       fx_date: null,
     };
-    const { client, apiFetch } = clientAnswering(year);
+    const { client, request } = clientAnswering(year);
     await expect(expenseCalls(client).year('2026')).resolves.toEqual(year);
-    expect(apiFetch).toHaveBeenCalledWith('/expenses/year?year=2026');
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/expenses/year?year=2026' }),
+    );
   });
 
   it('reads a receipt link with GET /expenses/:id/receipt', async () => {
     const link = { url: 'https://files.example/r.pdf', expires_at: '2026-11-02T10:05:00Z' };
-    const { client, apiFetch } = clientAnswering(link);
+    const { client, request } = clientAnswering(link);
     await expect(expenseCalls(client).receipt(ID)).resolves.toEqual(link);
-    expect(apiFetch).toHaveBeenCalledWith(`/expenses/${ID}/receipt`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/expenses/${ID}/receipt` }),
+    );
   });
 
   it('refuses a month whose rows lack the draft flag', async () => {
@@ -67,29 +72,41 @@ describe('expenseCalls: reads', () => {
 
 describe('expenseCalls: writes', () => {
   it('creates with POST /expenses', async () => {
-    const { client, apiSend } = clientAnswering(expense);
+    const { client, request } = clientAnswering(expense);
     const body = { category: 'rent', amount: 1500, month: '2026-11' };
     await expect(expenseCalls(client).create(body)).resolves.toEqual(expense);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/expenses', body);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/expenses', body }),
+    );
   });
 
   it('patches with PATCH /expenses/:id', async () => {
-    const { client, apiSend } = clientAnswering(expense);
+    const { client, request } = clientAnswering(expense);
     await expect(expenseCalls(client).update(ID, { isDraft: false })).resolves.toEqual(expense);
-    expect(apiSend).toHaveBeenCalledWith('PATCH', `/expenses/${ID}`, { isDraft: false });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PATCH',
+        path: `/expenses/${ID}`,
+        body: { isDraft: false },
+      }),
+    );
   });
 
   it('deletes with DELETE /expenses/:id and answers nothing', async () => {
-    const { client, apiSend } = clientAnswering(undefined);
+    const { client, request } = clientAnswering(undefined);
     await expect(expenseCalls(client).remove(ID)).resolves.toBeUndefined();
-    expect(apiSend).toHaveBeenCalledWith('DELETE', `/expenses/${ID}`, undefined);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'DELETE', path: `/expenses/${ID}` }),
+    );
   });
 
   it('asks for a receipt slot with POST /expenses/receipt-upload-url', async () => {
     const slot = { bucket: 'receipts', path: 'expenses/a.pdf', token: 't', signed_url: 'u' };
-    const { client, apiSend } = clientAnswering(slot);
+    const { client, request } = clientAnswering(slot);
     const body = { mime: 'application/pdf' as const, size: 10 };
     await expect(expenseCalls(client).receiptUploadUrl(body)).resolves.toEqual(slot);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/expenses/receipt-upload-url', body);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/expenses/receipt-upload-url', body }),
+    );
   });
 });

@@ -1,5 +1,6 @@
 import { courseCardSchema } from '@ab/shared';
-import { describe, expect, it, vi } from 'vitest';
+import { mockCall } from '@ab/testing/mock-call';
+import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../core/http';
 import { courseExtendErrorCode, extendOffered, readLessonAt, statusRoute } from './course-card';
 
@@ -36,13 +37,15 @@ describe('«الدورة والباقة» paths and rules (owner 2026-11-17)', (
   });
 
   it('a card lesson is read over the minute it starts, then picked by id', async () => {
-    const fetch = vi.fn(async () => [{ id: 'a' }, { id: 'b' }]);
-    expect(await readLessonAt(fetch, { id: 'b', startsAt: '2099-10-04T14:00:00Z' })).toEqual({
+    const api = mockCall();
+    api.onRead(() => [{ id: 'a' }, { id: 'b' }]);
+    expect(await readLessonAt(api.call, { id: 'b', startsAt: '2099-10-04T14:00:00Z' })).toEqual({
       id: 'b',
     });
-    expect(fetch).toHaveBeenCalledWith(
-      '/lessons?from=2099-10-04T14%3A00%3A00.000Z&to=2099-10-04T14%3A01%3A00.000Z',
-    );
-    expect(await readLessonAt(fetch, { id: 'c', startsAt: '2099-10-04T14:00:00Z' })).toBeNull();
+    expect(api.reads()).toContainEqual({
+      method: 'GET',
+      path: '/lessons?from=2099-10-04T14%3A00%3A00.000Z&to=2099-10-04T14%3A01%3A00.000Z',
+    });
+    expect(await readLessonAt(api.call, { id: 'c', startsAt: '2099-10-04T14:00:00Z' })).toBeNull();
   });
 });

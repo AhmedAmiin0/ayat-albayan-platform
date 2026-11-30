@@ -3,11 +3,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { RecentInbox } from './RecentInbox';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
@@ -51,12 +52,12 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
-  apiFetch.mockReset();
+  mockApi.reset('read');
 });
 
 it('«أحدث الرسائل» (compiled): one clock for the rows; «11:00 م» turns into the date after midnight', async () => {
   const timers = vi.spyOn(globalThis, 'setInterval');
-  apiFetch.mockResolvedValue({ items: [1, 2, 3].map(thread), total: 3, page: 1, pageSize: 30 });
+  mockApi.onRead(() => ({ items: [1, 2, 3].map(thread), total: 3, page: 1, pageSize: 30 }));
   render(
     <QueryClientProvider client={new QueryClient()}>
       <RecentInbox />

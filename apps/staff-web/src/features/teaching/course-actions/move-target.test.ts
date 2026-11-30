@@ -2,9 +2,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { teacherMoveTarget, timesMoveTarget } from './move-target';
 import { CHECK, NEW_T, SUB, SUN } from './course-actions-fixture';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const STUDENT = '0b6a7c1e-2222-4a8e-9b00-000000000002';
 const body = {
@@ -20,7 +26,7 @@ const clientRequestId = '00000000-0000-4000-8000-000000000001';
 describe('the profile move targets', () => {
   afterEach(() => apiSend.mockReset());
 
-  it('checks and saves new times on the student\'s course-times routes', async () => {
+  it("checks and saves new times on the student's course-times routes", async () => {
     apiSend.mockResolvedValueOnce(CHECK).mockResolvedValueOnce(saved);
     const target = timesMoveTarget(STUDENT);
     await expect(target.check(body)).resolves.toEqual(CHECK);

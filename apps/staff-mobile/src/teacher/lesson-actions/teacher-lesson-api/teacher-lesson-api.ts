@@ -3,7 +3,7 @@ import { teacherLessonCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { z } from 'zod';
-import { isNetworkError, ApiError, apiFetch, apiSend, t, pathKey } from '@ab/mobile-kit';
+import { isNetworkError, ApiError, t, pathKey, call } from '@ab/mobile-kit';
 import { patchCached, type Patch } from '@/core/lib/query/paging';
 
 // docs/46 C3/C4: the teacher's own lesson routes (self.teacher), never the admin's /lessons/:id/*.
@@ -28,7 +28,7 @@ export function teacherActionError(error: unknown): string {
   return ERROR_TEXT[codeOf(error) ?? ''] ?? t.teacherBoard.actionFailed;
 }
 
-const lessons = teacherLessonCalls({ apiFetch, apiSend });
+const lessons = teacherLessonCalls(call);
 
 /** Today, the schedule and the board share the ['lessons'] key, so refetch them. */
 function useRefreshLessons() {

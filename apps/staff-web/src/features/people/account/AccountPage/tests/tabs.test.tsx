@@ -7,12 +7,17 @@ import {
   accountTabSearch,
   accountTabSearchOf,
 } from '@/features/people/account/AccountPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 beforeEach(() => {
-  apiFetch.mockReset().mockResolvedValue(PROFILE);
+  mockApi.reset('read');
+  mockApi.onRead(() => PROFILE);
 });
 
 const regions = () => screen.getAllByRole('region').map((r) => r.getAttribute('aria-labelledby'));

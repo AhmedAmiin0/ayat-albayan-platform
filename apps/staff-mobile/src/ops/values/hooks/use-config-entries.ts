@@ -1,10 +1,10 @@
 import { configEntryCalls } from '@ab/client-core';
 import type { ConfigEntry, SettingKey } from '@ab/settings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, t, refreshOverrides, locale, pathKey } from '@ab/mobile-kit';
+import { t, refreshOverrides, locale, pathKey, call } from '@ab/mobile-kit';
 
 const ENTRIES = '/config/entries';
-const calls = configEntryCalls({ apiFetch, apiSend });
+const calls = configEntryCalls(call);
 
 /** docs/26 §2f: no retry since an older API lacks the route; the sheet then hides editing. */
 function useConfigEntries() {

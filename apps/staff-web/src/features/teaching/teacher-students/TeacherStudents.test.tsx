@@ -4,19 +4,31 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { TeacherStudents } from './TeacherStudents';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
   useNavigate: () => vi.fn(),
 }));
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const TEACHER = '00000000-0000-4000-8000-0000000000a1';
 const SUHAILA = '00000000-0000-4000-8000-0000000000c1';
 const ME: TeacherMe = {
-  id: TEACHER, display_name_ar: 'أبرار', gender: 'female', programs: ['quran'],
-  tz: 'Africa/Cairo', meeting_link: null, meeting_mode: null, platform_classroom: false,
+  id: TEACHER,
+  display_name_ar: 'أبرار',
+  gender: 'female',
+  programs: ['quran'],
+  tz: 'Africa/Cairo',
+  meeting_link: null,
+  meeting_mode: null,
+  platform_classroom: false,
   students: [{ id: SUHAILA, code: 'AB-0183', name: 'سهيلة', tz: 'Asia/Riyadh', status: 'active' }],
 };
 const answer = (path: string): unknown => (path === '/teachers/me' ? ME : []);
@@ -57,11 +69,15 @@ describe('TeacherStudents «الطلاب» (docs/48 thin page)', () => {
   });
 
   it('any other error offers a retry that refetches', async () => {
-    apiFetch.mockRejectedValueOnce(new Error('boom')).mockImplementation(async (p: string) => answer(p));
+    apiFetch
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockImplementation(async (p: string) => answer(p));
     open();
     expect((await screen.findByRole('alert')).textContent).toContain(t.teacherDash.loadError);
     fireEvent.click(screen.getByRole('button', { name: t.teacherStudents.retry }));
-    await waitFor(() => expect(screen.getByRole('table', { name: t.teacherBoard.tab })).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByRole('table', { name: t.teacherBoard.tab })).toBeTruthy(),
+    );
   });
 
   it('a lessons error with nothing cached offers a retry too', async () => {

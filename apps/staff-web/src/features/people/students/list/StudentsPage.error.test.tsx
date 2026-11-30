@@ -4,9 +4,13 @@ import { studentListItemFixture } from '@ab/shared/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { StudentsPage } from './StudentsPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const ROW = studentListItemFixture({ id: 's1' });
 const PAGE = { items: [ROW], total: 1, page: 1, pageSize: 20 };
@@ -23,7 +27,8 @@ function renderPage() {
 describe('StudentsPage: a failed list is not «loading» (UX-R2-21)', () => {
   beforeEach(() => {
     let failed = false;
-    apiFetch.mockReset().mockImplementation(async (path: string) => {
+    mockApi.reset('read');
+    mockApi.onRead(async ({ path }) => {
       const firstList = path.startsWith('/students?') && !failed;
       failed ||= firstList;
       const answer = path.startsWith('/students?') ? PAGE : [];

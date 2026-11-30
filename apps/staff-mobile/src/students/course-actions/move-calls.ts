@@ -1,11 +1,11 @@
 import { courseStopCalls, courseTeacherCalls, courseTimesCalls } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { z } from 'zod';
 import type { ChangeCalls } from '@/sales-course';
 
-const stops = courseStopCalls({ apiFetch, apiSend });
-const teacherMoves = courseTeacherCalls({ apiFetch, apiSend });
-const timesMoves = courseTimesCalls({ apiFetch, apiSend });
+const stops = courseStopCalls(call);
+const teacherMoves = courseTeacherCalls(call);
+const timesMoves = courseTimesCalls(call);
 
 /** The change flow on `/students/:id/course-times`. */
 export const timesChangeCalls = (studentId: string): ChangeCalls => ({

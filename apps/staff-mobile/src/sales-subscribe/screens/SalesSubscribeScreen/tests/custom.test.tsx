@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
@@ -9,10 +11,12 @@ import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeSc
 jest.mock('@/sales-subscribe/payment-link/flag', () => ({ STRIPE_FEATURE: true }));
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() },
@@ -21,15 +25,24 @@ jest.mock('expo-router', () => ({
 
 const pl = t.paymentLinks;
 const LABEL = new RegExp(pl.agreedAmount.split(' (')[0] ?? '');
-const created = () => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === '/sales/payment-links').map((c: unknown[]) => c[2]);
+const created = () =>
+  mockApiSend.mock.calls
+    .filter((c: unknown[]) => c[1] === '/sales/payment-links')
+    .map((c: unknown[]) => c[2]);
 const toggle = () => fireEvent.press(screen.getByRole('checkbox', { name: pl.customAmount }));
 const make = () => fireEvent.press(screen.getByRole('button', { name: pl.create }));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/stripe/feature' ? { stripe: true } : familyOf(kid())));
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path === '/stripe/feature' ? { stripe: true } : familyOf(kid()),
+  );
   mockApiSend.mockImplementation(async (_m: string, path: string) =>
-    path === '/sales/payment-links/quote' ? linkQuote() : path === '/sales/subscriptions/quote' ? salesQuote : paymentLink(),
+    path === '/sales/payment-links/quote'
+      ? linkQuote()
+      : path === '/sales/subscriptions/quote'
+        ? salesQuote
+        : paymentLink(),
   );
 });
 

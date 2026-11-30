@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 import { act, screen, waitFor } from '@testing-library/react-native';
 import { answered } from '@/today/testing/answered';
 import { ApiError, t } from '@ab/mobile-kit';
@@ -7,9 +9,11 @@ import { pending } from './testing/fixtures';
 
 // Today's saved day offline (R-MOB-03) and pull to refresh.
 const mockApiFetch = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 // The bell reads its own API (notifications/BellButton.test); here it would take the day's mocked answers.
 jest.mock('@/notifications/BellButton', () => ({ BellButton: () => null }));
