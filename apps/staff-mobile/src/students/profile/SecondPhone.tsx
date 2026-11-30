@@ -37,31 +37,32 @@ export function SecondPhone({
   const phone = secondPhoneOf(phones);
   if (remove.isSuccess) return <Note alert>{t.guardians.phoneRemoved}</Note>;
   if (!phone) return null;
+  const control = asking ? (
+    <InlineConfirm
+      message={t.guardians.removePhoneConfirm.replace('{phone}', ltr(formatPhone(phone)))}
+      confirmLabel={remove.isPending ? t.common.saving : t.guardians.removePhone}
+      busy={remove.isPending}
+      tone="danger"
+      onConfirm={() => remove.mutate(phone)}
+      onCancel={() => !remove.isPending && setAsking(false)}
+    />
+  ) : (
+    <Button
+      variant="danger"
+      label={t.guardians.removePhone}
+      onPress={() => {
+        remove.reset();
+        setAsking(true);
+      }}
+    />
+  );
   return (
     <View style={{ gap: 8 }}>
       <SectionLabel>{t.guardians.secondPhone}</SectionLabel>
       <Ltr style={{ alignSelf: 'flex-start', fontFamily: type.ui[500], fontSize: type.size.body, color: color.ink2 }}>
         {formatPhone(phone)}
       </Ltr>
-      {!canRemove ? null : asking ? (
-        <InlineConfirm
-          message={t.guardians.removePhoneConfirm.replace('{phone}', ltr(formatPhone(phone)))}
-          confirmLabel={remove.isPending ? t.common.saving : t.guardians.removePhone}
-          busy={remove.isPending}
-          tone="danger"
-          onConfirm={() => remove.mutate(phone)}
-          onCancel={() => !remove.isPending && setAsking(false)}
-        />
-      ) : (
-        <Button
-          variant="danger"
-          label={t.guardians.removePhone}
-          onPress={() => {
-            remove.reset();
-            setAsking(true);
-          }}
-        />
-      )}
+      {canRemove ? control : null}
       {remove.isError ? <ErrorLine message={removeError(remove.error)} /> : null}
     </View>
   );

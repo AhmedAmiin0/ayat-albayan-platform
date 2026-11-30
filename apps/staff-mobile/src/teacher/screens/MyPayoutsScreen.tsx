@@ -49,6 +49,11 @@ function PayoutCard({ payout }: { payout: PayoutView }) {
 /** Monthly payouts (R-TCH-04) in EGP, newest first; read-only. */
 export function MyPayoutsScreen() {
   const payouts = useMyPayouts();
+  const waiting = payouts.isError ? (
+    <ErrorState onRetry={() => void payouts.refetch()} />
+  ) : (
+    <Note>{t.common.loading}</Note>
+  );
   return (
     <Screen>
       <ScreenHeader
@@ -65,15 +70,7 @@ export function MyPayoutsScreen() {
         renderItem={({ item }) => <PayoutCard payout={item} />}
         refreshing={payouts.isRefetching}
         onRefresh={() => void payouts.refetch()}
-        ListEmptyComponent={
-          payouts.data ? (
-            <EmptyState title={t.payouts.empty} />
-          ) : payouts.isError ? (
-            <ErrorState onRetry={() => void payouts.refetch()} />
-          ) : (
-            <Note>{t.common.loading}</Note>
-          )
-        }
+        ListEmptyComponent={payouts.data ? <EmptyState title={t.payouts.empty} /> : waiting}
       />
     </Screen>
   );

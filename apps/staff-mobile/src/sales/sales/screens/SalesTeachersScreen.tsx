@@ -6,7 +6,7 @@ import {
 } from '@ab/shared';
 import { PROGRAMS } from '@ab/catalog';
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
   BackButton,
   EmptyState,
@@ -26,8 +26,7 @@ export function SalesTeachersScreen() {
   const [filter, setFilter] = useState(NO_TEACHER_FILTER);
   const all = list.data ?? [];
   const shown = filterSalesTeachers(all, filter);
-  const row = useCallback(({ item }: { item: SalesTeacherView }) => <SalesTeacherRow
-    teacher={item} />, []);
+  const row = ({ item }: { item: SalesTeacherView }) => <SalesTeacherRow teacher={item} />;
   const emptyTitle = all.length === 0 ? t.sales.teachers.empty : t.sales.teachers.noMatch;
   const empty = <EmptyState title={emptyTitle} />;
   return (

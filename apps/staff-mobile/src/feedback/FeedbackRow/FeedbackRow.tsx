@@ -1,10 +1,9 @@
-import { memo } from 'react';
 import { formatPhone } from '@ab/core';
 import { View } from 'react-native';
 import { phoneTz } from '@/core/lib/clock';
 import { t, shape, type, useTheme, AppText, ltr, NuqtaGlyph, StatusChip } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { localDate } from '@/today';
+import { localDate } from '@/core/lib/time/local-date';
 import { ContentText } from '@/core/ui/primitives/ContentText';
 import { answerLine } from '@/feedback/feedback-text';
 import type { FeedbackListRow } from '@ab/shared';
@@ -17,7 +16,7 @@ const text = t.mobile.feedback;
  * then the lesson type and day, the note (aligned by its own words), and the contact number when
  * the API sent it (admins only).
  */
-export const FeedbackRow = memo(function FeedbackRow({ row }: { row: FeedbackListRow }) {
+export function FeedbackRow({ row }: { row: FeedbackListRow }) {
   const { color } = useTheme();
   const answer = answerLine(row);
   const who = [row.student.name, row.teacher?.name].filter(Boolean).join(' · ');
@@ -59,4 +58,4 @@ export const FeedbackRow = memo(function FeedbackRow({ row }: { row: FeedbackLis
       {row.contact_phone ? <Note>{`${text.contact}: ${ltr(formatPhone(row.contact_phone))}`}</Note> : null}
     </View>
   );
-});
+}

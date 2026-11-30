@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t, notificationsQuery } from '@ab/web-kit';
-import { openWallet, row } from './my-wallet-kit';
+import { openWallet, row } from '@/features/sales/sales/money/testing/my-wallet-kit';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({

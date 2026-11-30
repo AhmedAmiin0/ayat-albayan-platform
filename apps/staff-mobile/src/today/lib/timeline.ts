@@ -1,5 +1,4 @@
 import type { LessonStatus } from '@ab/catalog';
-import { localDateIn } from '@ab/time';
 import type { TodayLesson } from './today-lesson';
 
 // Which lessons show and the summary counts (R-MOB-02, docs/29); pure.
@@ -36,9 +35,4 @@ export function filterCounts(lessons: readonly TodayLesson[]): Record<TodayFilte
     if (l.status === 'scheduled' || l.status === 'completed') counts[l.status] += 1;
   }
   return counts;
-}
-
-/** The local calendar day in `tz` as YYYY-MM-DD, for GET /lessons/day?date (a key, not display). */
-export function localDate(now: Date, tz: string): string {
-  return localDateIn(now, tz);
 }

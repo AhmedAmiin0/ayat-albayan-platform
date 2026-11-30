@@ -1,7 +1,6 @@
-import { SETTING_FIELD_OF, type AcademySettings, type SettingKey } from '@ab/settings';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { AcademySettings, SettingKey } from '@ab/settings';
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { t } from '@ab/web-kit';
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
 import { updateSettings } from '@/lib/settings/settings-api';
 import { isDefault, isDirty, resetPatch } from './settings-dirty';
@@ -12,14 +11,8 @@ import {
   type SettingsErrors,
   type SettingsForm,
 } from './settings-form';
-import {
-  afterSave,
-  changedKeys,
-  invalidKeys,
-  movedKeys,
-  refreshed,
-  type FormPair,
-} from './settings-scope';
+import { saveOutcome } from './save-outcome';
+import { afterSave, changedKeys, refreshed, type FormPair } from './settings-scope';
 
 export interface SettingsFormState {
   form: SettingsForm;
@@ -46,6 +39,31 @@ export interface SettingsFormOptions {
   onSaved: (result: { moved: SettingKey[] }) => void;
 }
 
+const REFRESHED = [
+  CONFIG_QUERY_KEYS.settings,
+  CONFIG_QUERY_KEYS.settingsMeta,
+  CONFIG_QUERY_KEYS.publicConfig,
+];
+
+const refreshSettings = (queryClient: QueryClient) => {
+  for (const queryKey of REFRESHED) void queryClient.invalidateQueries({ queryKey });
+};
+
+/** The form and its baseline; a refetch that brings new settings refreshes both. */
+function useFormPair(settings: AcademySettings) {
+  const [pair, setPair] = useState<FormPair>(() => {
+    const form = settingsForm(settings);
+    return { form, initial: form };
+  });
+  const seen = useRef(settings);
+  useEffect(() => {
+    if (seen.current === settings) return;
+    seen.current = settings;
+    setPair((p) => refreshed(p, settingsForm(settings)));
+  }, [settings]);
+  return [pair, setPair] as const;
+}
+
 /** Save sends only the page's changed keys, so values saved elsewhere are never overwritten. */
 export function useSettingsForm(
   settings: AcademySettings,
@@ -53,17 +71,8 @@ export function useSettingsForm(
 ): SettingsFormState {
   const keys = options.keys ?? FORM_KEYS;
   const queryClient = useQueryClient();
-  const [pair, setPair] = useState<FormPair>(() => {
-    const form = settingsForm(settings);
-    return { form, initial: form };
-  });
+  const [pair, setPair] = useFormPair(settings);
   const [errors, setErrors] = useState<SettingsErrors>({});
-  const seen = useRef(settings);
-  useEffect(() => {
-    if (seen.current === settings) return;
-    seen.current = settings;
-    setPair((p) => refreshed(p, settingsForm(settings)));
-  }, [settings]);
   const save = useMutation({ mutationFn: updateSettings });
   const set = (patch: SettingsForm) => setPair((p) => ({ ...p, form: { ...p.form, ...patch } }));
   const changed = changedKeys(keys, pair);
@@ -82,21 +91,11 @@ export function useSettingsForm(
     const snapshot = pair.form;
     save.mutate(result.value, {
       onSuccess: (res: unknown) => {
-        const moved = movedKeys(res, sent);
-        const invalid = invalidKeys(res, sent);
-        const written = sent.filter((k) => !moved.includes(k) && !invalid.includes(k));
-        setErrors(
-          Object.fromEntries(invalid.map((k) => [SETTING_FIELD_OF[k], t.settings.invalid])),
-        );
-        setPair((p) => afterSave(p, written, snapshot));
-        for (const queryKey of [
-          CONFIG_QUERY_KEYS.settings,
-          CONFIG_QUERY_KEYS.settingsMeta,
-          CONFIG_QUERY_KEYS.publicConfig,
-        ]) {
-          void queryClient.invalidateQueries({ queryKey });
-        }
-        if (written.length > 0 || moved.length > 0) options.onSaved({ moved });
+        const outcome = saveOutcome(res, sent);
+        setErrors(outcome.errors);
+        setPair((p) => afterSave(p, outcome.written, snapshot));
+        refreshSettings(queryClient);
+        if (outcome.notify) options.onSaved({ moved: outcome.moved });
       },
     });
   };

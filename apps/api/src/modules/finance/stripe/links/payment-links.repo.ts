@@ -57,7 +57,7 @@ export class PaymentLinksRepo {
     return this.change(id, { status: 'cancelled' }, (q) => q.eq('status', 'open'));
   }
 
-  /** Compare-and-set of the Checkout Session (null clears it); false when another request won. */
+  /** Compare-and-set of the Checkout Session (null clears it); false when another one won. */
   async setSession(input: {
     id: string;
     prev: string | null;
@@ -78,7 +78,7 @@ export class PaymentLinksRepo {
     await this.change(id, { processing });
   }
 
-  /** The paid link, whatever its status: the money is real, an expired link's late payment too. */
+  /** The paid link, whatever its status: the money is real, even paid late on an expired link. */
   async markPaid(
     id: string,
     paid: { paymentId: string; paidAt: string; paymentIntent: string | null },

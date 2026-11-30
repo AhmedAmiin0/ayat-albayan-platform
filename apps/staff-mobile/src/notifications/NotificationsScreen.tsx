@@ -50,6 +50,11 @@ export function NotificationsScreen({ tree }: NotificationsScreenProps) {
     <NotificationRow item={item} onPress={open} />
   );
   const back = <BackButton onPress={() => router.back()} />;
+  const settled = list.data ? (
+    <EmptyState title={bell.empty} />
+  ) : (
+    <ErrorState onRetry={() => void list.refetch()} message={bell.loadError} />
+  );
   return (
     <Screen>
       <ScreenHeader title={bell.screenTitle} size="h2" connecting leading={back} />
@@ -67,15 +72,7 @@ export function NotificationsScreen({ tree }: NotificationsScreenProps) {
         renderItem={renderRow}
         refreshing={pull.refreshing}
         onRefresh={pull.onRefresh}
-        ListEmptyComponent={
-          list.isPending ? (
-            <Note>{t.common.loading}</Note>
-          ) : list.data ? (
-            <EmptyState title={bell.empty} />
-          ) : (
-            <ErrorState onRetry={() => void list.refetch()} message={bell.loadError} />
-          )
-        }
+        ListEmptyComponent={list.isPending ? <Note>{t.common.loading}</Note> : settled}
       />
     </Screen>
   );

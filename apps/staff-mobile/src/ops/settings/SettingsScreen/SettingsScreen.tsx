@@ -1,23 +1,18 @@
 import { router } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
-import type { ReactNode } from 'react';
 import {
-  useHolds,
-  useIsAdmin,
   t,
   useTheme,
   BackButton,
   Chevron,
   ListRow,
-  NuqtaGlyph,
   Screen,
   ScreenHeader,
-  toneColors,
   InsetGroup,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { StripeSwitchRow } from '@/ops/settings/stripe/StripeSwitchRow';
-import { useSettings } from '@/ops/settings/use-settings';
+import { useSettingsScreen } from './use-settings-screen';
 
 const back = () => backWithin('/more');
 
@@ -28,29 +23,10 @@ export const SETTINGS_HREF = {
   savedReplies: '/more/ops/settings/saved-replies',
 } as const;
 
-/** docs/26b §5.4: a stopped send state stays visible; shape says it, colour only confirms. */
-function useSendLine(): { text: string; glyph: ReactNode } | undefined {
-  const { color } = useTheme();
-  const data = useSettings().data;
-  if (!data) return undefined;
-  const on = data.messaging_enabled;
-  const state = on ? t.numbers.chips.enabled : t.numbers.chips.disabled;
-  const fg = toneColors(color, on ? 'ok' : 'neutral').fg;
-  return {
-    text: t.settingsPages.sendingState.replace('{state}', state),
-    glyph: <NuqtaGlyph shape={on ? 'fill' : 'struck'} color={fg} />,
-  };
-}
-
 /** docs/26b §4, R-MSG-01: push deep links land here; credentials stay on the website. */
 export function SettingsScreen() {
   const { color } = useTheme();
-  // The Google screen is the admins' (settings.read AND base-role admin, as the API checks).
-  const holds = useHolds('settings.read');
-  const admin = useIsAdmin();
-  const google = holds && admin;
-  const replies = useHolds('saved_replies.manage');
-  const sendLine = useSendLine();
+  const { google, replies, sendLine } = useSettingsScreen();
   const next = <Chevron to="next" color={color.ink3} />;
   return (
     <Screen scroll>

@@ -6,7 +6,13 @@ import { classroomErrorKey, classroomErrorText, mediaErrorText, opensAtOf } from
 const named = (name: string) => Object.assign(new Error(name), { name });
 
 describe('classroom error mapping', () => {
-  it.each(['join_closed', 'link_expired', 'template_not_approved', 'forbidden', 'too_many_requests'])('%s has its own line', (code) => {
+  it.each([
+    'join_closed',
+    'link_expired',
+    'template_not_approved',
+    'forbidden',
+    'too_many_requests',
+  ])('%s has its own line', (code) => {
     expect(classroomErrorKey(code)).toBe(code);
     expect(classroomErrorText(new ApiError(400, { code }))).toBe(
       t.classroom.error[code as keyof typeof t.classroom.error],
@@ -28,8 +34,23 @@ describe('classroom error mapping', () => {
     expect(mediaErrorText('mic', 'weird')).toBe(t.classroom.error.device_missing);
   });
 
+  it('names every missing and denied error, and a missing screen is missing, not refused', () => {
+    const missing = ['OverconstrainedError', 'DevicesetNotFoundError'].map(named);
+    for (const e of missing)
+      expect(mediaErrorText('share', e)).toBe(t.classroom.error.device_missing);
+    expect(mediaErrorText('cam', named('SecurityError'))).toBe(t.classroom.error.cam_denied);
+    expect(mediaErrorText('mic', named('PermissionDeniedError'))).toBe(
+      t.classroom.error.mic_denied,
+    );
+    expect(mediaErrorText('share', 'weird')).toBe(t.classroom.error.share_failed);
+  });
+
   it('reads opens_at off a 403 body', () => {
-    expect(opensAtOf(new ApiError(403, { code: 'join_not_open_yet', opens_at: '2026-10-03T15:45:00.000Z' }))).toBe('2026-10-03T15:45:00.000Z');
+    expect(
+      opensAtOf(
+        new ApiError(403, { code: 'join_not_open_yet', opens_at: '2026-10-03T15:45:00.000Z' }),
+      ),
+    ).toBe('2026-10-03T15:45:00.000Z');
     expect(opensAtOf(new ApiError(403, null))).toBeNull();
   });
 });

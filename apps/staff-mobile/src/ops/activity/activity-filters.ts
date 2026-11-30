@@ -31,20 +31,27 @@ export const isDay = (v: string): boolean => {
 type DateError = 'dateInvalid' | 'dateOrder';
 
 /** A typed date that is not a day, or a start after the end; blank is fine (no bound). */
+const notADay = (s: string): boolean => s !== '' && !isDay(s);
+const outOfOrder = (from: string, to: string): boolean => from !== '' && to !== '' && from > to;
+
 export function dateError(f: Pick<ActivityFilters, 'from' | 'to'>): DateError | null {
   const [from, to] = [ascii(f.from), ascii(f.to)];
-  if ((from && !isDay(from)) || (to && !isDay(to))) return 'dateInvalid';
-  return from && to && from > to ? 'dateOrder' : null;
+  if (notADay(from) || notADay(to)) return 'dateInvalid';
+  return outOfOrder(from, to) ? 'dateOrder' : null;
 }
+
+const unlessAll = (v: string): string | undefined => (v === ALL ? undefined : v);
+const dayParam = (ok: boolean, v: string): string | undefined =>
+  ok && v !== '' ? ascii(v) : undefined;
 
 /** Query params of the filters; 'all' and an invalid or blank date are left out. */
 export function filterParams(f: ActivityFilters): ListParams {
   const ok = dateError(f) === null;
   return {
-    role: f.role === ALL ? undefined : f.role,
-    entity: f.entity === ALL ? undefined : f.entity,
-    from: ok && f.from ? ascii(f.from) : undefined,
-    to: ok && f.to ? ascii(f.to) : undefined,
+    role: unlessAll(f.role),
+    entity: unlessAll(f.entity),
+    from: dayParam(ok, f.from),
+    to: dayParam(ok, f.to),
   };
 }
 

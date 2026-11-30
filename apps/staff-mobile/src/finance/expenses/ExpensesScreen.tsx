@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import type { ExpenseView } from '@ab/money';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { BackButton, Button, LazyList, Screen, ScreenHeader, t } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -20,9 +20,8 @@ export function ExpensesScreen() {
   const categories = useExpenseCategories();
   const rows = expenses.data ?? [];
   const cats = categories.data;
-  const renderRow = useCallback(
-    ({ item }: { item: ExpenseView }) => <ExpenseRow expense={item} categories={cats} />,
-    [cats],
+  const renderRow = ({ item }: { item: ExpenseView }) => (
+    <ExpenseRow expense={item} categories={cats} />
   );
   const back = <BackButton onPress={() => (adding ? setAdding(false) : router.back())} />;
   if (adding) {

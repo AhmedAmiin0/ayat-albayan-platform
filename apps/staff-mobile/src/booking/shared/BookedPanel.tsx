@@ -1,10 +1,9 @@
 import type { BookingResult } from '@ab/schedule';
-import { router, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
 import { View } from 'react-native';
-import { useTabOpen } from '@/core/auth/use-tab-open';
-import { t, AppText, Button, NuqtaGlyph, type, useTheme, whenText } from '@ab/mobile-kit';
-import { viewerToday } from '@/calendar';
+import { t, AppText, NuqtaGlyph, type, useTheme, whenText } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
+import { BookedNext } from './BookedNext';
 
 export interface BookedPanelProps {
   result: BookingResult;
@@ -28,7 +27,6 @@ export function BookedPanel({ result, teacherName, tz, onDone, next, makeup }: B
   const viewerZone = useViewerTz();
   const viewer = { tz: viewerZone, cycle };
   const { color } = useTheme();
-  const toSchedule = useTabOpen('schedule');
   const first = [...result.lessons].sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
   const line = {
     fontFamily: type.ui[500],
@@ -63,22 +61,10 @@ export function BookedPanel({ result, teacherName, tz, onDone, next, makeup }: B
           {t.booking.confirmationNote}
         </AppText>
       ) : null}
-      {next && !makeup ? (
-        <Button label={t.inbox.subscription.make} onPress={() => router.replace(next)} />
-      ) : makeup ? (
-        <View style={{ gap: 8 }}>
-          {first && toSchedule ? (
-            <Button
-              label={t.booking.openSchedule}
-              // The schedule's `date` is a viewer day (docs/34): it pages by the viewer's days.
-              onPress={() => router.replace({ pathname: '/schedule', params: { date: viewerToday(new Date(first.starts_at), viewerZone) } })}
-            />
-          ) : null}
-          <Button variant="secondary" label={t.common.close} onPress={onDone} />
-        </View>
-      ) : (
-        <Button label={t.inbox.subscription.backToChat} onPress={onDone} />
-      )}
+      <BookedNext
+        firstStartsAt={first?.starts_at ?? null}
+        {...{ onDone, next, makeup }}
+      />
     </View>
   );
 }

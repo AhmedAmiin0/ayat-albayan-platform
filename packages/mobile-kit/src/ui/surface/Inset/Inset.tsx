@@ -1,4 +1,4 @@
-import { Children, createContext, Fragment, type ReactNode, useContext } from 'react';
+import { Children, createContext, Fragment, type ReactNode, use } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { useTheme } from '../../../theme';
 import { raisedCard } from '../surface';
@@ -11,7 +11,7 @@ const InsetContext = createContext(false);
 /**
  * True inside an inset group: a ListRow drops its own fill and bottom rule (the group draws them).
  */
-export const useInset = () => useContext(InsetContext);
+export const useInset = () => use(InsetContext);
 
 /** The rule between two rows, inset 16pt from both sides. */
 function Rule() {
@@ -33,7 +33,7 @@ export function InsetGroup({ children, testID }: { children: ReactNode; testID?:
   const rows = Children.toArray(children);
   if (rows.length === 0) return null;
   return (
-    <InsetContext.Provider value>
+    <InsetContext value>
       <View
         testID={testID}
         // A border, not raisedCard's outer ring: a scroll view without side padding would clip the
@@ -47,7 +47,7 @@ export function InsetGroup({ children, testID }: { children: ReactNode; testID?:
           </Fragment>
         ))}
       </View>
-    </InsetContext.Provider>
+    </InsetContext>
   );
 }
 
@@ -81,11 +81,11 @@ function cellStyle(color: { raised: string; rule: string }, { first, last }: Cel
 export function InsetCell({ place, children }: { place: CellPlace; children: ReactNode }) {
   const { color } = useTheme();
   return (
-    <InsetContext.Provider value>
+    <InsetContext value>
       <View testID="inset-cell" style={cellStyle(color, place)}>
         {children}
       </View>
-    </InsetContext.Provider>
+    </InsetContext>
   );
 }
 

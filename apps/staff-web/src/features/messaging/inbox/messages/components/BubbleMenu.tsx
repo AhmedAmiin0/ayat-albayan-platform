@@ -1,6 +1,5 @@
 import type { MessageView } from '@ab/shared';
-import { Icon, t, cn } from '@ab/web-kit';
-import { mediaKind } from '@/features/messaging/inbox/format';
+import { cn } from '@ab/web-kit';
 import { useChatActions } from '@/features/messaging/inbox/shared/chat-actions';
 import type { BubbleOffers } from '@/features/messaging/inbox/messages/lib/bubble-offers';
 import type { BubbleTools } from '@/features/messaging/inbox/messages/lib/use-bubble-tools';
@@ -9,6 +8,7 @@ import { HideItems } from '@/features/messaging/inbox/messages/hide/HideItems';
 import { WhatsAppSendItem } from '@/features/messaging/inbox/messages/whatsapp-send';
 import { focusFirstButtonOnMount } from '@/lib/dom/mount-refs';
 import { ReplyItem } from './ReplyItem';
+import { ToolItems } from './ToolItems';
 
 export interface BubbleMenuProps {
   message: MessageView;
@@ -20,10 +20,6 @@ export interface BubbleMenuProps {
   tools: Pick<BubbleTools, 'copy' | 'download'>;
   onHide?: () => void;
 }
-
-/** Falls back to the file's kind when it has no name. */
-const downloadLabel = (m: MessageView): string =>
-  t.inbox.download.label.replace('{name}', m.media_name ?? t.inbox.media[mediaKind(m.media_mime)]);
 
 const item =
   'flex min-h-11 w-full items-center gap-2 rounded-sm px-3 text-start text-sm text-ink hover:bg-sunk aria-disabled:cursor-not-allowed aria-disabled:opacity-45 sm:min-h-9';
@@ -51,34 +47,14 @@ export function BubbleMenu(props: BubbleMenuProps) {
       {offers.reply && (
         <ReplyItem blocked={blocked} onReply={pick(() => actions.reply(m))} className={item} />
       )}
-      {offers.copy && (
-        <button
-          type="button"
-          aria-label={t.inbox.copy.label}
-          onClick={pick(() => tools.copy(m))}
-          className={item}
-        >
-          <Icon name="copy" className="text-ink-3" />
-          {t.inbox.copy.action}
-        </button>
-      )}
-      {offers.forward && (
-        <button type="button" onClick={pick(() => actions.forward(m))} className={item}>
-          <Icon name="forward" className="text-ink-3" />
-          {t.inbox.forward.action}
-        </button>
-      )}
-      {offers.download && (
-        <button
-          type="button"
-          aria-label={downloadLabel(m)}
-          onClick={pick(() => tools.download(m))}
-          className={item}
-        >
-          <Icon name="download" className="text-ink-3" />
-          {t.inbox.download.action}
-        </button>
-      )}
+      <ToolItems
+        message={m}
+        offers={offers}
+        tools={tools}
+        onForward={actions.forward}
+        pick={pick}
+        className={item}
+      />
       {offers.whatsapp && <WhatsAppSendItem message={m} pick={pick} className={item} />}
       <HideItems
         offers={offers}

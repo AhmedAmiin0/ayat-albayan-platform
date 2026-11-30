@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { t, pathKey, type, useTheme, AppText, Button, ErrorLine } from '@ab/mobile-kit';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
+import { assignAllResult } from './lead-words';
 import { assignAllUnassigned } from './use-sales-people';
 
 /** Spreads every ownerless lead over the salespeople; asks first since it moves many rows. */
@@ -49,11 +50,7 @@ export function AssignUnassigned({ owners }: { owners: number }) {
           accessibilityRole="alert"
           style={{ fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 }}
         >
-          {done.assigned > 0
-            ? t.sales.assign.assignedN.replace('{n}', String(done.assigned))
-            : owners === 0
-              ? t.mobileLeads.assignNoOwners
-              : t.mobileLeads.assignAllNone}
+          {assignAllResult(done.assigned, owners)}
         </AppText>
       ) : null}
     </View>

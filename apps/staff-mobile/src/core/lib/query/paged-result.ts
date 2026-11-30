@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { usePullRefresh } from '@ab/mobile-kit';
 
 /**
@@ -28,9 +27,9 @@ export function usePagedActions({
   fetchNextPage,
   refetch,
 }: PagedQuery) {
-  const loadMore = useCallback(() => {
+  const loadMore = () => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  };
   const { refreshing: pulling, onRefresh: refresh } = usePullRefresh(refetch);
   return { loadMore, refresh, pulling };
 }

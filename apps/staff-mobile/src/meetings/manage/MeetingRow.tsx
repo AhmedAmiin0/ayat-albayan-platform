@@ -16,12 +16,17 @@ function detailLine(meeting: MeetingView, tz: string, cycle: ClockCycle): string
   return [when, count, meeting.my_invite ? M.invitedYou : null].filter(Boolean).join(' · ');
 }
 
+function chipLabel(meeting: MeetingView, open: boolean): string {
+  if (meeting.cancelled_at) return M.cancelled;
+  return open ? L.open : L.ended;
+}
+
 /** One meeting I created or am invited to: title, state chip, time and my allowed actions. */
 export function MeetingRow({ meeting, tz }: { meeting: MeetingView; tz: string }) {
   const { color } = useTheme();
   const cycle = useClockCycle();
   const open = meeting.state === 'open' && !meeting.cancelled_at;
-  const chip = meeting.cancelled_at ? M.cancelled : open ? L.open : L.ended;
+  const chip = chipLabel(meeting, open);
   const opens = opensLine(meeting, tz, cycle);
   const small = { fontFamily: type.ui[400], fontSize: type.size.xs, color: color.ink2, fontVariant: ['tabular-nums' as const] };
   return (

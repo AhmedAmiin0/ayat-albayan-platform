@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
   BackButton,
   EmptyState,
@@ -25,8 +25,9 @@ export function SalesSubscriptionsScreen() {
   const [kind, setKind] = useState<SalesSubscriptionKind>('pending');
   const list = useSalesSubscriptions(kind);
   const confirmed = kind === 'confirmed';
-  const row = useCallback(({ item }: { item: SalesSubscriptionView }) => <SalesSubscriptionRow
-    sub={item} withHistory={confirmed} />, [confirmed]);
+  const row = ({ item }: { item: SalesSubscriptionView }) => (
+    <SalesSubscriptionRow sub={item} withHistory={confirmed} />
+  );
   const empty = kind === 'pending' ? t.sales.subscriptions.emptyPending : t.sales.subscriptions.emptyConfirmed;
   return (
     <Screen list>

@@ -1,6 +1,6 @@
 import type { PayoutView } from '@ab/money';
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { BackButton, LazyList, Screen, ScreenHeader, t } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { currentMonth } from '@/finance/shared/month';
@@ -18,11 +18,8 @@ export function PayoutsScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const payouts = usePayouts(month);
   const open = payouts.data?.find((p) => p.id === openId) ?? null;
-  const renderRow = useCallback(
-    ({ item }: { item: PayoutView }) => (
-      <PayoutRow payout={item} onPress={() => setOpenId(item.id)} />
-    ),
-    [],
+  const renderRow = ({ item }: { item: PayoutView }) => (
+    <PayoutRow payout={item} onPress={() => setOpenId(item.id)} />
   );
   const back = () => {
     if (paying) setPaying(false);

@@ -1,5 +1,4 @@
 import type { SalesTeacherView } from '@ab/shared';
-import { memo } from 'react';
 import { router } from 'expo-router';
 import { t, ListRow, StatusChip, Avatar } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -8,7 +7,7 @@ import { useSalesHrefs } from '@/sales/sales/lib/sales-href';
 import { teacherCounts, teacherLabel, teacherSubtitle } from '@/sales/sales/lib/sales-text';
 
 /** Never pay, rates or phone; the fixed meeting link only on the teacher's page. */
-export const SalesTeacherRow = memo(function SalesTeacherRow({
+export function SalesTeacherRow({
   teacher,
 }: {
   teacher: SalesTeacherView;
@@ -30,4 +29,4 @@ export const SalesTeacherRow = memo(function SalesTeacherRow({
       onPress={() => router.push(href.teacher(teacher.id))}
     />
   );
-});
+}

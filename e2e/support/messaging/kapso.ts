@@ -3,7 +3,7 @@ import type { WaProvider } from '@ab/catalog';
 import { expect, type Page } from '@playwright/test';
 import { API, bearer } from '../core/messages';
 import { withSql } from '../core/schedule';
-import { stub, STUB_URL } from '../core/wa-stub';
+import { stub, stubInboundAnswerSchema, STUB_URL } from '../core/wa-stub';
 import { z } from 'zod';
 
 // Kapso driver (docs/19): switched in DB config, played by tools/wa-stub; no hosted service.
@@ -38,15 +38,15 @@ export async function switchNotifications(admin: Page, provider: WaProvider): Pr
     .toEqual(expect.objectContaining({ provider, configured: true, gaps: [] }));
 }
 
-interface StubRequest {
-  via: 'graph' | 'kapso';
-  method: string;
-  path: string;
-  auth: 'api-key' | 'bearer' | 'oauth' | 'none';
-}
+const stubRequestSchema = z.looseObject({
+  via: z.enum(['graph', 'kapso', 'crm']),
+  method: z.string(),
+  path: z.string(),
+  auth: z.enum(['api-key', 'bearer', 'oauth', 'none']),
+});
 
 /** Every Graph call the stub got since the last reset, with its prefix and credential kind. */
-export const stubRequests = () => stub<StubRequest[]>('/__stub/requests');
+export const stubRequests = () => stub('/__stub/requests', z.array(stubRequestSchema));
 
 /** A guardian writes; «Kapso» forwards Meta's raw payload to /webhooks/kapso, signed (or not). */
 export const kapsoInbound = (spec: {
@@ -54,4 +54,4 @@ export const kapsoInbound = (spec: {
   name?: string;
   text: string;
   signWith?: string;
-}) => stub<{ id: string; status: number }>('/__stub/kapso/inbound', spec);
+}) => stub('/__stub/kapso/inbound', stubInboundAnswerSchema, spec);

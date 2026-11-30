@@ -12,13 +12,3 @@ export interface SalesStudentScreenProps {
   /** The card link of an unpaid package; the app's route fills it (it lives in sales-subscribe). */
   packageLink?: ComponentType<PackageLinkSlotProps> | undefined;
 }
-
-/** The loaded file with what the screen derives from it. */
-export interface SalesStudentView {
-  data: SalesStudentDetails;
-  mine: boolean;
-  acts: boolean;
-  phone: string | null;
-  about: string[];
-  subtitle: string;
-}

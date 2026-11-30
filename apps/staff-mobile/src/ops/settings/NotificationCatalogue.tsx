@@ -26,6 +26,11 @@ export function NotificationCatalogue({ initialAudience }: { initialAudience?: A
   const toggles = useCatalogueToggles();
   const data = query.data;
   const editable = manage && anyEditable(data);
+  const waiting = query.isError ? (
+    <ErrorState message={c.loadError} onRetry={() => void query.refetch()} />
+  ) : (
+    <Note>{t.common.loading}</Note>
+  );
   return (
     <Section title={r.title}>
       <Note>{editable ? r.intro : r.readOnlyIntro}</Note>
@@ -43,10 +48,8 @@ export function NotificationCatalogue({ initialAudience }: { initialAudience?: A
             initialAudience={initialAudience}
           />
         </>
-      ) : query.isError ? (
-        <ErrorState message={c.loadError} onRetry={() => void query.refetch()} />
       ) : (
-        <Note>{t.common.loading}</Note>
+        waiting
       )}
       {data ? <TypedOffSheet entries={data.entries} toggles={toggles} /> : null}
     </Section>

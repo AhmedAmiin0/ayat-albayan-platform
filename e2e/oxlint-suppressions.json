@@ -1,14 +1,4 @@
 {
-  "support/core/wa-stub.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
-  "support/messaging/inbox.ts": {
-    "ab/no-unchecked-json": {
-      "count": 1
-    }
-  },
   "tests/finance/course-pause.sql.spec.ts": {
     "complexity": {
       "count": 1

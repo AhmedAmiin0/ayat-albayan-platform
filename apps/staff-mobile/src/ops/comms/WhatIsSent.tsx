@@ -71,6 +71,14 @@ export function WhatIsSent({ onOpen }: { onOpen: (audience: NotificationAudience
   const query = useCatalogue();
   const data = query.data;
   const settings = useSettings().data;
+  const waiting = query.isError ? (
+    <ErrorState
+      message={t.notificationCatalogue.loadError}
+      onRetry={() => void query.refetch()}
+    />
+  ) : (
+    <Note>{t.common.loading}</Note>
+  );
   return (
     <Section title={h().whatTitle}>
       {data ? (
@@ -90,13 +98,8 @@ export function WhatIsSent({ onOpen }: { onOpen: (audience: NotificationAudience
             ))}
           </InsetGroup>
         </View>
-      ) : query.isError ? (
-        <ErrorState
-          message={t.notificationCatalogue.loadError}
-          onRetry={() => void query.refetch()}
-        />
       ) : (
-        <Note>{t.common.loading}</Note>
+        waiting
       )}
       {data && settings && !settings.messaging_enabled ? <Note>{h().inAppOnlyNote}</Note> : null}
     </Section>

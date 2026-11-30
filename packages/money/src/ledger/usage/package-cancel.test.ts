@@ -58,7 +58,10 @@ describe('subscriptionCancelSchema', () => {
     expect(subscriptionCancelSchema.safeParse({ status: 'active' }).success).toBe(false);
   });
   it('lessons is the optional booked count the person saw: a whole number from 0', () => {
-    expect(subscriptionCancelSchema.parse({ reason: 'x', lessons: 8 })).toEqual({ reason: 'x', lessons: 8 });
+    expect(subscriptionCancelSchema.parse({ reason: 'x', lessons: 8 })).toEqual({
+      reason: 'x',
+      lessons: 8,
+    });
     expect(subscriptionCancelSchema.parse({ lessons: 0 })).toEqual({ lessons: 0 });
     expect(subscriptionCancelSchema.safeParse({ lessons: -1 }).success).toBe(false);
     expect(subscriptionCancelSchema.safeParse({ lessons: 1.5 }).success).toBe(false);

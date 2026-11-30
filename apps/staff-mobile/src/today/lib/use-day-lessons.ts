@@ -2,7 +2,7 @@ import { lessonListCalls } from '@ab/client-core';
 import { RIYADH_TZ } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
 import { pathKey, call } from '@ab/mobile-kit';
-import { localDate } from './timeline';
+import { localDate } from '@/core/lib/time/local-date';
 
 const lists = lessonListCalls(call);
 

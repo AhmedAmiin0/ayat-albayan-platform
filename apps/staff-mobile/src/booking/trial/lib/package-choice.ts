@@ -4,7 +4,7 @@ import { packagePerWeek } from '@ab/money';
 import type { BookingResult } from '@ab/schedule';
 import type { Href } from 'expo-router';
 import { t } from '@ab/mobile-kit';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 import type { TrialDraft } from './draft';
 import { NO_PICKS, picksOf } from '@/booking/shared/picks';
 import { ruleFromSlot } from '@/booking/shared/slots';

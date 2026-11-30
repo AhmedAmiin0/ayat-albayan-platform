@@ -6,7 +6,7 @@ import { Screen } from '../Screen';
 
 // The floating tab bar reaches 100pt up from the screen's bottom here (its gap + the capsule).
 const underBar = (ui: ReactElement) =>
-  render(<BottomTabBarHeightContext.Provider value={100}>{ui}</BottomTabBarHeightContext.Provider>);
+  render(<BottomTabBarHeightContext value={100}>{ui}</BottomTabBarHeightContext>);
 const row = <Text>row</Text>;
 
 test('default: the content stops above the bar, so nothing is ever covered', async () => {

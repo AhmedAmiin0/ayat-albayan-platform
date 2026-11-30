@@ -1,5 +1,5 @@
 import type { AnyPushKind } from '@ab/catalog';
-import type { TemplateKey } from '../../messaging/templates/templates';
+import type { TemplateKey } from '../../messaging';
 import type { SettingKey } from '@ab/settings';
 import type { CatalogueSettings } from './catalogue-settings';
 

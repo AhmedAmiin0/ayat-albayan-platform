@@ -31,7 +31,7 @@ export function MediaCard({ phone, item, onPick }: MediaCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={item.expired ? `${when} · ${t.booking.invoice.expiredBadge}` : failed ? `${when} · ${t.booking.invoice.thumbRetry}` : when}
+      accessibilityLabel={cardLabel(when, { expired: item.expired, failed })}
       accessibilityState={{ disabled: item.expired }}
       disabled={item.expired}
       onPress={() => (failed ? void file.refetch() : onPick(item, uri))}
@@ -54,6 +54,12 @@ export function MediaCard({ phone, item, onPick }: MediaCardProps) {
       </AppText>
     </Pressable>
   );
+}
+
+/** The date, and why the card cannot open the file now: it expired, or its thumbnail failed. */
+function cardLabel(when: string, p: { expired: boolean; failed: boolean }): string {
+  if (p.expired) return `${when} · ${t.booking.invoice.expiredBadge}`;
+  return p.failed ? `${when} · ${t.booking.invoice.thumbRetry}` : when;
 }
 
 /** The 96pt tile: the thumbnail, the PDF icon, the expired badge, the failure, or a spinner. */

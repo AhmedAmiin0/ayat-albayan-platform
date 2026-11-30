@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { fileError } from '@/inbox/composer/send-file';
 import { useSendVoice } from './send-voice';
+import { useVoiceAnim } from './use-voice-anim';
 import { useVoiceRecorder } from './use-voice-recorder';
 import type { VoiceNote } from './VoiceNoteLine';
 import { IDLE, isRecording, keptTake, onRelease, type Take, type VoiceEvent, type VoiceState, voiceReducer } from './voice-machine';
@@ -31,9 +32,11 @@ export function useVoice({ phone, onError, busy }: VoiceInput) {
     setState(now.current);
   };
   // One hook per declarator: the React Compiler cached an array of these refs and skipped them.
-  const down = useRef(false), startedAt = useRef(0), keeping = useRef(false), aborted = useRef(false);
-  const [drag] = useState(() => new Animated.Value(0));
-  const [hint] = useState(() => new Animated.Value(1));
+  const down = useRef(false),
+    startedAt = useRef(0),
+    keeping = useRef(false),
+    aborted = useRef(false);
+  const { drag, hint, settle } = useVoiceAnim();
   const sender = useSendVoice(phone);
 
   // A voice note started playing meanwhile: the recording is kept (keep, below).
@@ -107,12 +110,6 @@ export function useVoice({ phone, onError, busy }: VoiceInput) {
     startedAt.current = Date.now();
     go({ type: 'recording', locked });
     say(locked ? t.inbox.composer.voice.locked : t.inbox.composer.voice.started);
-  };
-
-  /** The round button back under the finger's start, the hint whole. */
-  const settle = () => {
-    drag.setValue(0);
-    hint.setValue(1);
   };
 
   const release = async () => {

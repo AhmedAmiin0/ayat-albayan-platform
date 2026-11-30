@@ -1,10 +1,6 @@
-import { useEffect } from 'react';
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, IconButton, CloseIcon } from '@ab/mobile-kit';
-import { useChatActions } from '@/inbox/thread/hooks/chat-actions';
-
-/** A notice with nothing to read twice goes by itself after this long (ms). */
-const NOTICE_MS = 5000;
+import { useChatActions, useNoticeExpiry } from '@/inbox/thread/hooks/chat-actions';
 
 /**
  * The chat's short notice over the composer: why a jump found no original, what a
@@ -13,12 +9,7 @@ const NOTICE_MS = 5000;
 export function ChatNotice() {
   const { color } = useTheme();
   const { notice, say } = useChatActions();
-  const lasting = !!notice?.details?.length;
-  useEffect(() => {
-    if (!notice || lasting) return;
-    const timer = setTimeout(() => say(null), NOTICE_MS);
-    return () => clearTimeout(timer);
-  }, [notice, lasting, say]);
+  useNoticeExpiry();
   if (!notice) return null;
   const line = {
     fontSize: type.size.sm,

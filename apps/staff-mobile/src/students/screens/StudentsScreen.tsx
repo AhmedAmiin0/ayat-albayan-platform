@@ -18,6 +18,7 @@ export function StudentsScreen() {
   const list = useStudentList({ search, ...listParams(filters) });
   const filtered = search !== '' || activeCount(filters) > 0;
   const empty = filtered ? t.common.notFound : t.students.empty;
+  const failed = list.isError ? <ErrorState onRetry={list.refresh} /> : null;
   return (
     <Screen list>
       <ScreenHeader title={t.nav.students} size="h2" connecting count={list.data ? list.total : undefined} />
@@ -27,13 +28,7 @@ export function StudentsScreen() {
         paged={list}
         keyExtractor={keyOf}
         renderItem={renderRow}
-        ListEmptyComponent={
-          list.data ? (
-            <EmptyState title={empty} />
-          ) : list.isError ? (
-            <ErrorState onRetry={list.refresh} />
-          ) : null
-        }
+        ListEmptyComponent={list.data ? <EmptyState title={empty} /> : failed}
       />
     </Screen>
   );

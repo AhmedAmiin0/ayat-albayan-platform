@@ -3,16 +3,17 @@ import { ListRow } from '../../layout/ListRow';
 import { InsetGroup, useInset } from './Inset';
 import { AppText } from '../../primitives/AppText';
 
+const shownIf = (show: boolean) => show && <AppText>never</AppText>;
+
 function Probe() {
   return <AppText>{useInset() ? 'inset' : 'alone'}</AppText>;
 }
 
 test('a group: one rounded raised card, skipped children leave no gap, rows know they are inset', async () => {
-  const hidden = false;
   await render(
     <InsetGroup testID="group">
       <Probe />
-      {hidden && <AppText>never</AppText>}
+      {shownIf(false)}
       <ListRow title="حسابي" onPress={jest.fn()} />
     </InsetGroup>,
   );

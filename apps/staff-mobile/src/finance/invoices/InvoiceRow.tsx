@@ -1,11 +1,10 @@
 import type { InvoiceView } from '@ab/schedule';
-import { memo } from 'react';
 import { t, ListRow, StatusChip } from '@ab/mobile-kit';
 import { invoiceStudents, invoiceSubtitle } from './invoice-text';
 import { useViewerTz } from '@/core/lib/clock';
 
 /** A booking invoice: its students, day, source, and whether a payment was recorded from it. */
-export const InvoiceRow = memo(function InvoiceRow({ invoice }: { invoice: InvoiceView }) {
+export function InvoiceRow({ invoice }: { invoice: InvoiceView }) {
   const tz = useViewerTz();
   return (
     <ListRow
@@ -20,4 +19,4 @@ export const InvoiceRow = memo(function InvoiceRow({ invoice }: { invoice: Invoi
       }
     />
   );
-});
+}

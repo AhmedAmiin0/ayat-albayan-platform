@@ -1,9 +1,8 @@
-// Did anything that needs a NEW native build change since the last build? (mobile.yml OTA guard) An
-// OTA update only swaps JavaScript; a native dependency, plugin or app.json native field needs an
-// APK. Usage: node tools/scripts/ci-checks/native-changes.mjs <lastBuildCommit> [easProfile] exit 1
-// = native change found. easProfile (default preview) is the build the OTA targets: a side profile
-// (stripe-test) compares ITS app. Env APP_DIR (default apps/staff-mobile): the Expo app compared;
-// mobile.yml app=family sets apps/family-mobile.
+// Did anything that needs a NEW native build change since the last build? (mobile.yml OTA guard)
+// An OTA only swaps JavaScript; a native dependency, plugin or app.json native field needs an APK.
+// Usage: node tools/scripts/ci-checks/native-changes.mjs <lastBuildCommit> [easProfile]; exit 1 =
+// native change. easProfile (default preview) is the build the OTA targets: a side profile
+// (stripe-test) compares ITS app. APP_DIR is the Expo app (default staff-mobile, or family-mobile).
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,18 +15,17 @@ const MOBILE = /^apps\/[a-z][a-z-]*$/.exec(process.env.APP_DIR ?? '')?.[0] ?? 'a
 const NATIVE_KEYS = ['version', 'sdkVersion', 'plugins', 'android', 'ios', 'scheme', 'newArchEnabled',
   'jsEngine', 'runtimeVersion', 'owner', 'slug', 'name', 'icon', 'splash', 'orientation', 'userInterfaceStyle',
   'notification', 'androidStatusBar', 'updates'];
-// Bundled into the binary (app.json icon/adaptive icon/splash = top-level assets) or deciding how
-// it is built: a change needs an APK. Images in assets/<folder>/ are imported from JS and travel in
-// the OTA bundle, so they are not native (family-mobile's app.json uses staff-mobile's).
+// Top-level assets (app.json icon, adaptive icon, splash) are bundled into the binary. Images in
+// assets/<folder>/ are imported from JS and ship in the OTA bundle; family-mobile uses staff's.
 const ASSETS = [...new Set([`${MOBILE}/assets`, 'apps/staff-mobile/assets'])];
 const NATIVE_PATHS = [...ASSETS, `${MOBILE}/eas.json`, `${MOBILE}/plugins`, 'patches'];
 const isNativeAsset = (f) => new RegExp(`^(${MOBILE}|apps/staff-mobile)/assets/[^/]+$`).test(f);
 // docs/38: config plugins write native code at prebuild, pnpm patches native sources (not tests).
 const isNativeSource = (f) =>
   new RegExp(`^(${MOBILE}/plugins|patches)/`).test(f) && !/(\.test\.|__snapshots__)/.test(f);
-// eas.json profiles that never build the normal app (docs/30 Stripe test app; docs/50 family-*):
-// editing one needs no new preview / production APK; the rest of eas.json still does. For a side
-// profile's own OTA it is the reverse: only that profile (and the non-build parts) decide.
+// eas.json profiles that never build the normal app (docs/30 Stripe test app, docs/50 family-*):
+// editing one needs no new preview / production APK. A side profile's own OTA is the reverse:
+// only that profile and the non-build parts of eas.json decide.
 export const SIDE_PROFILES = ['stripe-test', 'family-preview', 'family-production'];
 // A profile's EXPO_PUBLIC_* env is inlined into the JS bundle, never the binary: an OTA brings
 // its own value (mobile.yml's EAS update step), so changing one needs no APK (docs/30).
@@ -68,7 +66,8 @@ export function nativeChanges(before, after, { files: changedFiles = [], profile
   const a = JSON.parse(before.appJson || '{}').expo ?? {};
   const b = JSON.parse(after.appJson || '{}').expo ?? {};
   for (const k of NATIVE_KEYS) if (!same(a[k], b[k])) found.push(`app.json: expo.${k}`);
-  // configOut: the target app's evaluated config; unknown on either side → the text decides.
+  // configOut: the target app's evaluated config (configOut below); unknown on either side → the
+  // text decides.
   const evaluated = typeof before.configOut === 'string' && typeof after.configOut === 'string';
   const configSame =
     before.appConfig === after.appConfig || (evaluated && before.configOut === after.configOut);
@@ -92,9 +91,10 @@ export function nativeChanges(before, after, { files: changedFiles = [], profile
 }
 
 /**
- * app.config.ts evaluated as EAS does for one app (variant = its APP_VARIANT; undefined = the
- * normal app), from the same app.json on both sides, so a change that only touches a side variant
- * (docs/30) leaves the normal app's equal. null when it cannot be evaluated (the text decides).
+ * app.config.ts evaluated as EAS evaluates it for one app (variant = its APP_VARIANT; undefined =
+ * the normal app), from the same app.json on both sides, so only its own logic is compared: a
+ * change that only touches a side variant (docs/30) leaves the normal app's equal. null when it
+ * cannot be evaluated (the text decides then).
  */
 export async function configOut(source, appJson, variant) {
   if (!source) return null;

@@ -1,11 +1,10 @@
-import { useRef, useState } from 'react';
-import { t, useTheme, IconButton, EmojiIcon, insertAt } from '@ab/mobile-kit';
+import { t, useTheme, IconButton, EmojiIcon } from '@ab/mobile-kit';
 import { TemplateIcon } from '@/inbox/shared/chat-icons';
 import { AttachFile } from '@/inbox/composer/AttachFile';
-import { ComposerInput, type Selection } from '@/inbox/composer/ComposerInput';
+import { ComposerInput } from '@/inbox/composer/ComposerInput';
 import { EmojiSheet } from '@/inbox/composer/emoji/EmojiSheet';
 import { QuoteButton } from '@/inbox/composer/quote/QuoteButton';
-import { useEditFocus } from '@/inbox/composer/edit/use-edit-focus';
+import { usePillContents } from './use-pill-contents';
 
 export interface PillProps {
   phone: string;
@@ -30,23 +29,22 @@ export interface PillProps {
 /** An emoji is inserted at the caret through onText so the slash check runs too. */
 export function PillContents(p: PillProps) {
   const { color } = useTheme();
-  const [emoji, setEmoji] = useState(false);
-  const sel = useRef<Selection>({ start: p.text.length, end: p.text.length });
-  const input = useEditFocus();
-  const pick = (e: string) => {
-    const next = insertAt(p.text, sel.current, e);
-    sel.current = { start: next.caret, end: next.caret };
-    p.onText(next.text);
-  };
-  const close = () => {
-    setEmoji(false);
-    input.current?.focus();
-  };
-  const box = <ComposerInput value={p.text} onChange={p.onText} onBlur={p.onLeave} inputRef={input} onSelection={(s) => (sel.current = s)} />;
+  const pill = usePillContents({ text: p.text, onText: p.onText });
+  const box = (
+    <ComposerInput
+      value={p.text}
+      onChange={p.onText}
+      onBlur={p.onLeave}
+      inputRef={pill.box}
+      onSelection={pill.onSelection}
+    />
+  );
   const media = p.staff ? { phone: p.phone, onError: p.onFileError } : undefined;
-  const sheet = <EmojiSheet visible={emoji} onPick={pick} onClose={close} media={media} />;
+  const sheet = (
+    <EmojiSheet visible={pill.emoji} onPick={pill.pick} onClose={pill.close} media={media} />
+  );
   const smile = (
-    <IconButton label={t.inbox.composer.emoji} onPress={() => setEmoji(true)} compact>
+    <IconButton label={t.inbox.composer.emoji} onPress={pill.openEmoji} compact>
       <EmojiIcon color={color.ink3} />
     </IconButton>
   );
@@ -61,7 +59,7 @@ export function PillContents(p: PillProps) {
           onError={p.onFileError}
           onTemplate={p.onTemplate}
           onReplies={p.onReplies}
-          onEmoji={() => setEmoji(true)}
+          onEmoji={pill.openEmoji}
         />
         {sheet}
       </>

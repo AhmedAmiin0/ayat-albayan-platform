@@ -1,11 +1,11 @@
 import { useIsMutating } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { requestId } from '@/core/lib/http/request-id';
 import { chatSendError } from '@/inbox/thread/send/send-error';
 import { targetKey, useTextTarget } from '@/inbox/composer/edit/text-target';
-import { useSendStagedFile } from '@/inbox/saved-replies/hooks/send-staged';
 import type { StagedFile } from '@/inbox/saved-replies/hooks/use-saved-reply';
-import { fileError } from './send-file';
+import { fileError } from '@/inbox/composer/send-file';
+import { useStagedSend } from './use-staged-send';
 import { type Outgoing, sendKey, useSendMessage } from '@/inbox/thread/hooks/use-thread';
 import { useBoxId } from '@/inbox/thread/send/box-id';
 import { PINS, useReplayed } from '@/inbox/thread/send/pinned-send';
@@ -46,29 +46,20 @@ export function useComposerSend({ phone, text, setText, staged, clearStaged }: C
   const send = useSendMessage(phone);
   // Only one send per chat at a time, including the quote sheet's.
   const inFlight = useIsMutating({ mutationKey: sendKey(phone) }) > 0;
-  const sendStaged = useSendStagedFile(phone);
+  const file = useStagedSend({ phone, staged, clearStaged });
+  const sendStaged = file.mutation;
   const boxId = useBoxId(phone);
   const replayed = useReplayed('box', phone);
   const target = useTextTarget();
   const templateId = useTemplateId();
   const sendTemplate = (out: Outgoing, done?: () => void) =>
     send.mutate({ out, id: templateId.of(out) }, { onSuccess: () => templateId.sent(done) });
-  // The chip as it is now, not as it was at the tap: removed or replaced meanwhile → not this file.
-  const stagedNow = useRef(staged);
-  useEffect(() => {
-    stagedNow.current = staged;
-  }, [staged]);
-  const sendFile = (file: StagedFile | null) => {
-    if (!file) return;
-    const still = () => stagedNow.current?.requestId === file.requestId;
-    sendStaged.mutate(file, { onSuccess: () => still() && clearStaged() });
-  };
   const sendText = () => {
     if (inFlight || send.isPending || sendStaged.isPending) return;
     const body = text.trim();
     const tapped = staged?.requestId;
     if (target.bare(body)) {
-      sendFile(staged);
+      file.sendFile(staged);
       return;
     }
     setText('');
@@ -84,8 +75,7 @@ export function useComposerSend({ phone, text, setText, staged, clearStaged }: C
           boxId.sent();
           if (PINS.box.replayed(phone)) return;
           target.sent(out, session);
-          const now = stagedNow.current;
-          if (now && now.requestId === tapped) sendFile(now);
+          file.sendAfter(tapped);
         },
       },
     );
@@ -95,11 +85,22 @@ export function useComposerSend({ phone, text, setText, staged, clearStaged }: C
   const errors = [textLine, sendStaged.isError ? fileError(sendStaged.error) : null];
   const pending = inFlight || send.isPending || sendStaged.isPending;
   // A box with only the correction prefix, or no room for it, has nothing to send (#694).
-  return { sendTemplate, sendText, renew: boxId.renew, errors, pending, blocked: target.blocked(text) };
+  return {
+    sendTemplate,
+    sendText,
+    renew: boxId.renew,
+    errors,
+    pending,
+    blocked: target.blocked(text),
+  };
 }
 
 /** The failures under the box: the text's always; the file's only while the window is open. */
-export function errorLines(input: { errors: (string | null)[]; fileError: string | null; open: boolean }): string[] {
+export function errorLines(input: {
+  errors: (string | null)[];
+  fileError: string | null;
+  open: boolean;
+}): string[] {
   const [text, staged] = input.errors;
   const lines = input.open ? [text, input.fileError, staged] : [text];
   return lines.filter((l): l is string => !!l);

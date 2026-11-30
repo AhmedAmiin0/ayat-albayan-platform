@@ -31,8 +31,13 @@ export function editableRule(
   return rule && canManage && rule.editable && !entry.locked ? rule : null;
 }
 
+/** The row's save bar shows while it has unsaved edits or a failed save. */
+const unsavedRow = (row: RuleRowState | null): RuleRowState | null =>
+  row && (row.dirty || row.failure) ? row : null;
+
 function RowView({ entry, lines, row }: ViewProps) {
   const dirty = row?.dirty === true;
+  const unsaved = unsavedRow(row);
   const name = t.notificationCatalogue.entries[entry.key].name;
   return (
     <>
@@ -64,10 +69,10 @@ function RowView({ entry, lines, row }: ViewProps) {
           <RuleSwitch entry={entry} row={row} />
         </td>
       </tr>
-      {row && (dirty || row.failure) && (
+      {unsaved && (
         <tr data-unsaved={entry.key} className="bg-lapis-wash">
           <td colSpan={RULE_COLUMNS} className={cn(cell, 'border-s-[3px] border-s-lapis')}>
-            <RuleRowActions row={row} name={name} />
+            <RuleRowActions row={unsaved} name={name} />
           </td>
         </tr>
       )}

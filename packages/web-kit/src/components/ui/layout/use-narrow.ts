@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 const NARROW = '(max-width: 47.99rem)';
 /** Tailwind's `max-sm`: below 640px, where forms open as full-screen sheets. */
@@ -8,15 +8,12 @@ const BELOW_SHELL = '(max-width: 56.24rem)';
 const hasMedia = () => typeof matchMedia === 'function';
 
 function useMedia(media: string): boolean {
-  const subscribe = useCallback(
-    (onChange: () => void) => {
-      if (!hasMedia()) return () => undefined;
-      const query = matchMedia(media);
-      query.addEventListener('change', onChange);
-      return () => query.removeEventListener('change', onChange);
-    },
-    [media],
-  );
+  const subscribe = (onChange: () => void) => {
+    if (!hasMedia()) return () => undefined;
+    const query = matchMedia(media);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  };
   return useSyncExternalStore(
     subscribe,
     () => hasMedia() && matchMedia(media).matches,

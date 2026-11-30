@@ -6,13 +6,14 @@ import {
   type CallSession,
   type NoticeAction,
 } from '@ab/client-core';
-import type { ActiveCallView, CallConfigView } from '@ab/shared';
+import type { CallConfigView } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { t } from '@ab/mobile-kit';
 import { activeCallsQuery } from '@/inbox/thread/calls/api/calls-api';
 import type { RtcDeps } from '@/inbox/thread/calls/rtc/media';
 import { mobileCalls, peerMaker } from './call-platform';
+import { activeOf, callsOn, iceOf } from './call-gates';
 
 export interface CallSessionApi extends Pick<CallDerived, 'row' | 'phase' | 'incoming'> {
   store: CallStore;
@@ -20,8 +21,6 @@ export interface CallSessionApi extends Pick<CallDerived, 'row' | 'phase' | 'inc
   notice: string | null;
   noticeAction: NoticeAction | null;
 }
-
-const NO_ICE: CallConfigView['iceServers'] = [];
 
 /** Back in front mid-call: no foreground service (docs/28 §9), so the mic may have been off. */
 function useBackgroundNote(input: { store: CallStore; foreground: boolean; live: boolean }): void {
@@ -43,16 +42,15 @@ export function useCallSession(input: {
   const reread = () => void client.invalidateQueries({ queryKey: callsKeys.all });
   const [store] = useState(() => new CallStore(mobileCalls, reread));
   const state = useSyncExternalStore(store.subscribe, store.get);
-  const enabled = input.config?.enabled === true && input.config.canCall;
+  const enabled = callsOn(input.config);
   const active = useQuery(
     activeCallsQuery({ enabled, live: state.session !== null, polling: input.foreground }),
   );
-  const rows: readonly ActiveCallView[] = useMemo(() => active.data?.rows ?? [], [active.data]);
-  const d = deriveCall(state, { rows, startedAt: active.data?.startedAt ?? 0, enabled });
+  const d = deriveCall(state, { ...activeOf(active.data), enabled });
   const live = state.session !== null && !state.session.ended;
 
-  const iceServers = input.config?.iceServers ?? NO_ICE;
-  const makePeer = useMemo(() => peerMaker(input.rtc), [input.rtc]);
+  const iceServers = iceOf(input.config);
+  const makePeer = peerMaker(input.rtc);
   useEffect(() => store.configure(makePeer, iceServers), [store, makePeer, iceServers]);
   useEffect(() => () => store.dispose(), [store]);
   useBackgroundNote({ store, foreground: input.foreground, live });

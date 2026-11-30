@@ -38,6 +38,11 @@ function Body({ text }: { text: GoogleStatusText }) {
 export function GoogleSyncCard() {
   const { color } = useTheme();
   const query = useGoogleStatus();
+  const waiting = query.isError ? (
+    <ErrorState message={t.googleSync.mobile.loadError} onRetry={() => void query.refetch()} />
+  ) : (
+    <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis} />
+  );
   return (
     <Section title={t.googleSync.mobile.title}>
       <View
@@ -51,16 +56,7 @@ export function GoogleSyncCard() {
           backgroundColor: color.raised,
         }}
       >
-        {query.data ? (
-          <Body text={googleStatusText(query.data)} />
-        ) : query.isError ? (
-          <ErrorState
-            message={t.googleSync.mobile.loadError}
-            onRetry={() => void query.refetch()}
-          />
-        ) : (
-          <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis} />
-        )}
+        {query.data ? <Body text={googleStatusText(query.data)} /> : waiting}
         <Note>{t.googleSync.mobile.webOnly}</Note>
       </View>
     </Section>

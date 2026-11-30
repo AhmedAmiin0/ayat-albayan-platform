@@ -1,20 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
 import { ar, expect } from '../core/fixtures';
 import { withSql } from '../core/schedule';
-import { STUB_URL } from '../core/wa-stub';
+import { z } from 'zod';
+import { stub, stubInboundAnswerSchema } from '../core/wa-stub';
 
 // Inbox edge-path helpers (A4/A5): media inbound and one-shot send failures on tools/wa-stub,
 // message/push rows read straight from the DB, and opening a thread by its contact name.
-
-async function post<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${STUB_URL}${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`wa-stub ${path}: ${res.status} ${await res.text()}`);
-  return (await res.json()) as T;
-}
 
 interface StubMedia {
   kind: 'image' | 'audio' | 'video' | 'document' | 'sticker';
@@ -26,10 +17,10 @@ interface StubMedia {
 
 /** A guardian / lead sends a photo or a file (tools/wa-stub InboundSpec.media). */
 export const stubInboundMedia = (spec: { from: string; name?: string; media: StubMedia }) =>
-  post<{ id: string; status: number; mediaId: string | null }>('/__stub/inbound', spec);
+  stub('/__stub/inbound', stubInboundAnswerSchema.extend({ mediaId: z.string().nullable() }), spec);
 
 /** The NEXT send to `to` (wa_id digits) fails with Meta error `code`; one shot. */
-export const stubFail = (spec: { to: string; code: number }) => post<{ armed: boolean }>('/__stub/fail', spec);
+export const stubFail = (spec: { to: string; code: number }) => stub('/__stub/fail', z.looseObject({ armed: z.boolean() }), spec);
 
 /** Moves every inbound message of a phone (E.164) back in time: the 24 h window closes. */
 export async function backdateInbound(input: { phone: string; hoursAgo: number }): Promise<void> {

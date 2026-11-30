@@ -1,6 +1,6 @@
 import { avatarInitials } from '@ab/shared';
 import { avatarTone, avatarTones } from '@ab/catalog';
-import { memo, useState } from 'react';
+import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { type, useTheme, type Theme } from '../../theme';
@@ -96,7 +96,7 @@ function Letters({ name, size, theme }: { name: string; size: AvatarSize; theme:
  * way, so a photo that loads or fails never moves the row; a photo that fails falls back to the
  * initials, a name with no letter shows the person glyph.
  */
-export const Avatar = memo(function Avatar({
+export function Avatar({
   name,
   id,
   src,
@@ -139,4 +139,4 @@ export const Avatar = memo(function Avatar({
       <Letters name={name} size={size} theme={theme} />
     </View>
   );
-});
+}

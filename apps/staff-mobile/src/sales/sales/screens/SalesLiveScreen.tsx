@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useCallback } from 'react';
 import { View } from 'react-native';
 import { AssistantLessonItem } from '@/classroom/assistants/AssistantLessonItem';
 import { joinableRows } from '@/classroom/assistants/assistant-lessons';
@@ -23,13 +22,10 @@ export function SalesLiveScreen() {
   const live = useSalesLive();
   const pull = usePullRefresh(live.refetch);
   const rows = joinableRows(live.data ?? []);
-  const row = useCallback(
-    ({ item }: { item: Row }) => (
-      <View style={{ padding: 16 }}>
-        <AssistantLessonItem view={item.view} lesson={item.lesson} />
-      </View>
-    ),
-    [],
+  const row = ({ item }: { item: Row }) => (
+    <View style={{ padding: 16 }}>
+      <AssistantLessonItem view={item.view} lesson={item.lesson} />
+    </View>
   );
   return (
     <Screen list>

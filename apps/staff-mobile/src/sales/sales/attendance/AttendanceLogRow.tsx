@@ -1,6 +1,5 @@
 import type { AttendanceTableRow } from '@ab/shared';
 import type { ClockCycle } from '@ab/time';
-import { memo } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { clockIn, useViewerTz } from '@/core/lib/clock';
 import { t, type, useTheme, AppText, StatusChip } from '@ab/mobile-kit';
@@ -49,7 +48,7 @@ interface AttendanceLogRowProps {
   reportLabel?: string | null;
 }
 
-export const AttendanceLogRow = memo(function AttendanceLogRow({ row, striped, cycle, onOpen,
+export function AttendanceLogRow({ row, striped, cycle, onOpen,
   tz: zone, reportLabel }: AttendanceLogRowProps) {
   const { color } = useTheme();
   const tz = useLogTz(zone);
@@ -97,4 +96,4 @@ export const AttendanceLogRow = memo(function AttendanceLogRow({ row, striped, c
   ) : (
     <View style={style}>{body}</View>
   );
-});
+}

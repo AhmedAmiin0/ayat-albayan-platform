@@ -27,6 +27,18 @@ export function FeedbackScreen() {
   const list = useFeedbackList();
   const summary = useFeedbackSummary();
   const { color } = useTheme();
+  const averages = summary.data?.length ? (
+    <View style={{ gap: 8 }}>
+      {summary.data.map((row) => (
+        <AverageCard key={row.teacher.id} name={row.teacher.name} average={row} />
+      ))}
+    </View>
+  ) : null;
+  const settled = list.isError ? (
+    <ErrorState onRetry={list.refresh} />
+  ) : (
+    <EmptyState title={t.mobile.feedback.empty} />
+  );
   return (
     <Screen>
       <ScreenHeader
@@ -47,24 +59,14 @@ export function FeedbackScreen() {
           void summary.refetch();
         }}
         ListHeaderComponent={
-          summary.isError ? (
-            <ErrorLine message={t.common.error} />
-          ) : summary.data?.length ? (
-            <View style={{ gap: 8 }}>
-              {summary.data.map((row) => (
-                <AverageCard key={row.teacher.id} name={row.teacher.name} average={row} />
-              ))}
-            </View>
-          ) : null
+          summary.isError ? <ErrorLine message={t.common.error} /> : averages
         }
         ListEmptyComponent={
           list.isPending ? (
             <ActivityIndicator accessibilityLabel={t.common.loading} color={color.lapis}
               style={{ paddingVertical: 32 }} />
-          ) : list.isError ? (
-            <ErrorState onRetry={list.refresh} />
           ) : (
-            <EmptyState title={t.mobile.feedback.empty} />
+            settled
           )
         }
       />

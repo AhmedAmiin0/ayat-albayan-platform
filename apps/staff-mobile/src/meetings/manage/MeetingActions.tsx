@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
-import { manageOf, meetingsBase } from './meeting-text';
+import { confirmTone, manageOf, meetingsBase } from './meeting-text';
 import { MeetingLinkShare } from './MeetingLinkShare';
 import { MeetingManageButtons } from './MeetingManageButtons';
 import { RescheduleMeeting } from '@/meetings/create/RescheduleMeeting';
@@ -30,6 +30,10 @@ export function MeetingActions({ meeting, tz }: { meeting: MeetingView; tz: stri
       />
     );
   const c = m.confirm;
+  const move = () => setMoving(true);
+  const buttons = manage ? (
+    <MeetingManageButtons scheduled={startsAt !== null} onAsk={m.ask} onMove={move} />
+  ) : null;
   return (
     <View style={{ gap: 8 }}>
       {meeting.can_join ? (
@@ -41,20 +45,16 @@ export function MeetingActions({ meeting, tz }: { meeting: MeetingView; tz: stri
       ) : null}
       {c ? (
         <InlineConfirm
-          tone={c.danger ? 'danger' : meeting.can_join ? 'secondary' : undefined}
+          tone={confirmTone(c.danger, meeting.can_join)}
           message={c.message}
           confirmLabel={c.label}
           busy={c.busy}
           onConfirm={c.run}
           onCancel={() => !c.busy && m.close()}
         />
-      ) : manage ? (
-        <MeetingManageButtons
-          scheduled={startsAt !== null}
-          onAsk={m.ask}
-          onMove={() => setMoving(true)}
-        />
-      ) : null}
+      ) : (
+        buttons
+      )}
       {m.newUrl ? <MeetingLinkShare url={m.newUrl} note={t.mobileClassroom.newLinkReady} /> : null}
       {meeting.can_manage ? (
         <Button variant="secondary" label={t.classroom.recordings.title} onPress={() => router.push(`${base}/meetings/${meeting.id}`)} />

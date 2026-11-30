@@ -1,33 +1,16 @@
 import { backWithin } from '@/core/nav/back-within';
-import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { clockAt } from '@/inbox/shared/format';
-import { weekLabel } from '@/calendar';
-import { t, BackButton, ErrorState, Screen, ScreenHeader, Section, useNow } from '@ab/mobile-kit';
-import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
-import { useSummary, useWork, weekRange } from '@/ops/dashboard/dashboard-queries';
-import type { WorkTab } from '@ab/money';
-import { kpisOf } from '@/ops/dashboard/kpis';
+import { t, BackButton, ErrorState, Screen, ScreenHeader, Section } from '@ab/mobile-kit';
 import { KpiTile } from '@/ops/dashboard/KpiTile';
 import { WorkPanel } from '@/ops/dashboard/WorkPanel';
-import { useClockCycle, useViewerTz } from '@/core/lib/clock';
+import { useDashboardScreen } from './use-dashboard-screen';
 
 const back = () => backWithin('/more');
 
 /** R-RPT-01, R-RPT-02: the current Riyadh week; no charts; offline keeps saved numbers. */
 export function DashboardScreen() {
-  const cycle = useClockCycle();
-  const tz = useViewerTz();
-  const range = weekRange(useNow());
-  const summary = useSummary(range);
-  const work = useWork();
-  const [tab, setTab] = useState<WorkTab>('reports');
-  const { required } = useLessonStatusText();
-  const refresh = () => void Promise.all([summary.refetch(), work.refetch()]);
-  const stale = (summary.isError || work.isError) && summary.data !== undefined;
-  const subtitle = stale
-    ? `${weekLabel(range.from)} · ${t.mobile.lastUpdated.replace('{time}', clockAt(summary.dataUpdatedAt, cycle, tz))}`
-    : weekLabel(range.from);
+  const { subtitle, kpis, work, tab, setTab, summaryFailed, workFailed, refresh } =
+    useDashboardScreen();
   return (
     <Screen>
       <ScreenHeader
@@ -35,11 +18,11 @@ export function DashboardScreen() {
         subtitle={subtitle}
         leading={<BackButton onPress={back} />}
       />
-      {!summary.data && summary.isError ? <ErrorState onRetry={refresh} /> : null}
+      {summaryFailed ? <ErrorState onRetry={refresh} /> : null}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 20, paddingBottom: 32 }}>
-        {summary.data ? (
+        {kpis ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-            {kpisOf(summary.data, required).map((k) => (
+            {kpis.map((k) => (
               <KpiTile
                 key={k.key}
                 kpi={k}
@@ -49,13 +32,12 @@ export function DashboardScreen() {
             ))}
           </View>
         ) : null}
-        {work.data ? (
+        {work ? (
           <Section title={t.mobileAdmin.dashboard.needsAttention}>
-            <WorkPanel tab={tab} work={work.data} />
+            <WorkPanel tab={tab} work={work} />
           </Section>
-        ) : !summary.isError && work.isError ? (
-          <ErrorState onRetry={refresh} />
         ) : null}
+        {workFailed ? <ErrorState onRetry={refresh} /> : null}
       </ScrollView>
     </Screen>
   );

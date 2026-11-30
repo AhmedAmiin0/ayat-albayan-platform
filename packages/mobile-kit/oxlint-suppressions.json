@@ -50,16 +50,6 @@
       "count": 1
     }
   },
-  "src/lib/query/pull-refresh.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/push/permission.test.ts": {
-    "typescript/no-unsafe-enum-assignment": {
-      "count": 1
-    }
-  },
   "src/push/registerPush.ts": {
     "complexity": {
       "count": 1
@@ -78,41 +68,13 @@
       "count": 1
     }
   },
-  "src/ui/connecting/use-screen-focus.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/KeyboardFrame/KeyboardFrame.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/ui/layout/Screen/Screen.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/Screen/tests/inset.test.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/tab-bar-inset.ts": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
   "src/ui/lists/ListRowTitle/ListRowTitle.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/Avatar.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -124,16 +86,6 @@
   "src/ui/startup/StartupStatus.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/ui/surface/Inset/Inset.test.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/ui/surface/Inset/Inset.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 3
     }
   }
 }

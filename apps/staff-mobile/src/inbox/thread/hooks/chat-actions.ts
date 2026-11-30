@@ -1,5 +1,5 @@
 import type { MessageView } from '@ab/shared';
-import { createContext, type Dispatch, type SetStateAction, useContext } from 'react';
+import { createContext, type Dispatch, type SetStateAction, use, useEffect } from 'react';
 import type { CopyRequest } from '@/inbox/messages/copy-download/chat-tools';
 
 // Without a provider every action is off.
@@ -69,7 +69,7 @@ export const ChatActionsContext = createContext<ChatActions>({
   openFailed: noop,
 });
 
-export const useChatActions = (): ChatActions => useContext(ChatActionsContext);
+export const useChatActions = (): ChatActions => use(ChatActionsContext);
 
 /** The part a bubble reads: none of it changes when a reply is picked or a notice shows. */
 export type BubbleChatActions = Pick<
@@ -102,4 +102,18 @@ export const BubbleActionsContext = createContext<BubbleChatActions>({
   openFailed: noop,
 });
 
-export const useBubbleChatActions = (): BubbleChatActions => useContext(BubbleActionsContext);
+export const useBubbleChatActions = (): BubbleChatActions => use(BubbleActionsContext);
+
+/** A notice with nothing to read twice goes by itself after this long (ms). */
+const NOTICE_MS = 5000;
+
+/** Clears a short notice after NOTICE_MS; one with details stays until closed. */
+export function useNoticeExpiry(): void {
+  const { notice, say } = useChatActions();
+  const lasting = !!notice?.details?.length;
+  useEffect(() => {
+    if (!notice || lasting) return;
+    const timer = setTimeout(() => say(null), NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [notice, lasting, say]);
+}

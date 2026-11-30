@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { FEEDBACK_KINDS, FEEDBACK_RECOMMEND } from '@ab/catalog';
-import { LESSON_RATINGS } from '../messaging/lesson/rating';
+import { LESSON_RATINGS } from '../messaging';
 import { listSortShape, pageQuery, phoneE164 } from '@ab/core';
 import type { Attendance, LessonStatus } from '@ab/catalog';
 

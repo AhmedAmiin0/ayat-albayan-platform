@@ -1,3 +1,4 @@
+import { PermissionStatus } from 'expo';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert, Linking, type AlertButton } from 'react-native';
 import { t } from '@ab/mobile-kit';
@@ -11,8 +12,13 @@ jest.mock('expo-image-picker', () => ({
 const getPermission = jest.mocked(ImagePicker.getCameraPermissionsAsync);
 const requestPermission = jest.mocked(ImagePicker.requestCameraPermissionsAsync);
 type Perm = Awaited<ReturnType<typeof ImagePicker.getCameraPermissionsAsync>>;
-const perm = (granted: boolean, canAskAgain = true) =>
-  ({ granted, canAskAgain, status: granted ? 'granted' : 'undetermined', expires: 'never' }) as Perm;
+const { GRANTED, UNDETERMINED } = PermissionStatus;
+const perm = (granted: boolean, canAskAgain = true): Perm => ({
+  granted,
+  canAskAgain,
+  status: granted ? GRANTED : UNDETERMINED,
+  expires: 'never',
+});
 
 /** Answers the alert by pressing the button with this label. */
 function answer(label: string) {

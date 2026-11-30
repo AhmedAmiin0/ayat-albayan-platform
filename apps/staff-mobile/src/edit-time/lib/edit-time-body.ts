@@ -1,7 +1,7 @@
 import type { LessonTimeEdit } from '@ab/schedule';
 import { DURATIONS } from '@ab/catalog';
 import { lessonDuration, type LessonView } from '@ab/schedule';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 import { editMode } from './types';
 
 // PATCH /lessons/:id/time bodies and the pure rules behind the sheet (R-SCH-11, docs/10 §10), the

@@ -1,6 +1,7 @@
 import type { WaLine } from '@ab/catalog';
 import { withSql } from '../core/schedule';
-import { stub, stubSent, type StubSent } from '../core/wa-stub';
+import { z } from 'zod';
+import { stub, stubInboundAnswerSchema, stubSent, type StubSent } from '../core/wa-stub';
 
 // Two WhatsApp lines in e2e (docs/12 §13.12): the stub runs both numbers (playwright.config.ts
 // E2E_WA / E2E_WA_CHAT), records which phone-number id every send and read used, and signs each
@@ -29,7 +30,7 @@ interface LineInbound {
 
 /** A guardian / lead writes to one of the two numbers; `status` is the API webhook's answer. */
 export const stubInboundOn = (line: WaLine, spec: LineInbound) =>
-  stub<{ id: string; status: number }>('/__stub/inbound', { phoneNumberId: LINE_PN[line], ...spec });
+  stub('/__stub/inbound', stubInboundAnswerSchema, { phoneNumberId: LINE_PN[line], ...spec });
 
 /**
  * A family's message staff can answer (chat first, docs/23c decision 6): on the chat line when two
@@ -43,13 +44,10 @@ export async function sentVia(pn: string): Promise<StubSent[]> {
   return (await stubSent()).filter((m) => m.phoneNumberId === pn);
 }
 
-interface StubReadMark {
-  phoneNumberId: string;
-  messageId: string;
-}
+const stubReadMarkSchema = z.looseObject({ phoneNumberId: z.string(), messageId: z.string() });
 
 /** Read receipts with the phone-number id each was sent through. */
-export const stubReadsByLine = () => stub<StubReadMark[]>('/__stub/reads/by-line');
+export const stubReadsByLine = () => stub('/__stub/reads/by-line', z.array(stubReadMarkSchema));
 
 interface LineHealthPatch {
   subscribed?: boolean;
@@ -61,7 +59,7 @@ interface LineHealthPatch {
 }
 
 /** Plays an unhealthy / unsubscribed number for the diagnostics; /__stub/reset restores it. */
-export const stubLineHealth = (pn: string, patch: LineHealthPatch) => stub<unknown>(`/__stub/lines/${pn}`, patch);
+export const stubLineHealth = (pn: string, patch: LineHealthPatch) => stub(`/__stub/lines/${pn}`, z.unknown(), patch);
 
 interface QueuedTemplate {
   phone: string;

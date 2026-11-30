@@ -7,13 +7,15 @@ import { ASK_AGAIN_MS, ASKED_KEY, ensurePushPermission } from './permission';
 jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
+  PermissionStatus: { GRANTED: 'granted', UNDETERMINED: 'undetermined' },
 }));
 
 const getPermissions = jest.mocked(Notifications.getPermissionsAsync);
 const requestPermissions = jest.mocked(Notifications.requestPermissionsAsync);
+const { GRANTED, UNDETERMINED } = Notifications.PermissionStatus;
 type Perm = Awaited<ReturnType<typeof Notifications.getPermissionsAsync>>;
 const perm = (granted: boolean, canAskAgain = true) =>
-  ({ granted, canAskAgain, status: granted ? 'granted' : 'undetermined', expires: 'never' }) as Perm;
+  ({ granted, canAskAgain, status: granted ? GRANTED : UNDETERMINED, expires: 'never' }) as Perm;
 
 /** Answers the rationale alert by pressing the button with this label. */
 function answerRationale(label: string) {

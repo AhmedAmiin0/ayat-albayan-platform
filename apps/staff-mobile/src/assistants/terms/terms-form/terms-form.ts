@@ -1,7 +1,7 @@
 import { termsFormOf, TERMS_DEFAULT_CURRENCY, type TermsForm } from '@ab/client-core';
 import { CURRENCY_ISOS, type AssistantTermsView } from '@ab/money';
 import { addCalendarDays, RIYADH_TZ, shiftCalendarMonths } from '@ab/time';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 
 // The web's terms-form.ts on the phone: state, schema and start-day rule live in @ab/client-core
 // (docs/27 E5); this module keeps the phone's names, its default "today" and phone-only helpers.

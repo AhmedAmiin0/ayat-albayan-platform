@@ -1,5 +1,6 @@
 import { zoneNote } from '@/core/lib/clock';
-import { localDate, shortDate } from '@/today';
+import { localDate } from '@/core/lib/time/local-date';
+import { shortDate } from '@/today';
 
 /** The zone note only when her profile zone differs from the phone's (docs/48). */
 export function teacherDateLine(now: Date, zones: { viewer: string; device: string }): string {

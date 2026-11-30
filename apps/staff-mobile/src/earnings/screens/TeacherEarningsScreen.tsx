@@ -1,7 +1,7 @@
 import { teacherName } from '@ab/schedule';
 import type { TeacherEarningView } from '@ab/money';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { t, Button, BackButton, ErrorState, Screen, ScreenHeader, locale } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -24,16 +24,12 @@ export function TeacherEarningsScreen() {
   const [selected, setSelected] = useState<Map<string, TeacherEarningView>>(new Map());
   const [paying, setPaying] = useState(false);
   const [done, setDone] = useState<string | null>(null);
-  // Stable: the session rows are memo, a tick redraws only the ticked row.
-  const toggle = useCallback(
-    (row: TeacherEarningView) =>
-      setSelected((m) => {
-        const next = new Map(m);
-        if (!next.delete(row.id)) next.set(row.id, row);
-        return next;
-      }),
-    [],
-  );
+  const toggle = (row: TeacherEarningView) =>
+    setSelected((m) => {
+      const next = new Map(m);
+      if (!next.delete(row.id)) next.set(row.id, row);
+      return next;
+    });
   const back = <BackButton onPress={() => (paying ? setPaying(false) : router.back())} />;
   const title = balance.data ? `${t.earnings.title} · ${teacherName(balance.data.teacher, locale)}` : t.earnings.title;
 

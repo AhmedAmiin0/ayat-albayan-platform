@@ -1,6 +1,5 @@
 import type { StudentRecordingFilters, StudentRecordingsPage } from '@ab/schedule';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import { listKey, call } from '@ab/mobile-kit';
 import { usePagedActions, withTracked } from '@/core/lib/query/paged-result';
 import { flattenPages, nextPageParam, studentRecordingsApi } from '@ab/client-core';
@@ -28,7 +27,7 @@ export function useRecordings(studentId: string, params: StudentRecordingFilters
     meta,
   });
   const pages = query.data?.pages;
-  const items = useMemo(() => flattenPages(pages ?? []), [pages]);
+  const items = flattenPages(pages ?? []);
   const { loadMore, refresh, pulling } = usePagedActions(query);
   const freshUrl = (id: string) => freshRecordingUrl(loadPage, pages ?? [], id);
   return withTracked(query, {

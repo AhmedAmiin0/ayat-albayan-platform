@@ -19,15 +19,21 @@ const labelGroup = z.record(z.string(), z.unknown());
 type Dict = Record<string, string | undefined>;
 const lookup = (dict: object, key: string): string | undefined => (dict as Dict)[key];
 
+const exactLabel = (group: string, verb: string): string | undefined => {
+  const groupLabels = labelGroup.safeParse(Reflect.get(t.activity.actions, group));
+  return groupLabels.success ? lookup(groupLabels.data, verb) : undefined;
+};
+
+const composedLabel = (verb: string, entity: string | null): string | undefined => {
+  const verbLabel = lookup(t.activity.verbs, verb);
+  const entityLabel = entity ? lookup(t.activity.entities, entity) : undefined;
+  return verbLabel && entityLabel ? `${verbLabel} ${entityLabel}` : undefined;
+};
+
 /** An action key ('expenses.create') → its label; else «verb + entity»; else the raw key. */
 export function actionLabel(action: string, entity: string | null): string {
   const [group = '', verb = ''] = action.split('.');
-  const groupLabels = labelGroup.safeParse(Reflect.get(t.activity.actions, group));
-  const exact = groupLabels.success ? lookup(groupLabels.data, verb) : undefined;
-  if (exact) return exact;
-  const verbLabel = lookup(t.activity.verbs, verb);
-  const entityLabel = entity ? lookup(t.activity.entities, entity) : undefined;
-  return verbLabel && entityLabel ? `${verbLabel} ${entityLabel}` : action;
+  return exactLabel(group, verb) || composedLabel(verb, entity) || action;
 }
 
 export const roleLabel = (role: string): string => lookup(t.activity.roles, role) ?? role;

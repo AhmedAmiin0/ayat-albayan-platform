@@ -1,16 +1,14 @@
+import type { StatementAction } from '@ab/client-core';
 import type { AssistantStatementView } from '@ab/money';
-import { useState } from 'react';
 import { View } from 'react-native';
-import { t, ErrorLine } from '@ab/mobile-kit';
-import { statementMonth } from '@/sales-money';
+import { ErrorLine } from '@ab/mobile-kit';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
-import { assistantsErrorText } from '@/assistants/api/errors';
-import { useStatementMove } from '@/assistants/api/mutations';
 import { ReasonConfirm } from './ReasonConfirm';
 import { StatementButtons } from './StatementButtons';
+import { askText } from '@/assistants/statements/hooks/ask-text';
 import type { StatementCan } from '@/assistants/statements/hooks/statement-can';
+import { useStatementAsk } from '@/assistants/statements/hooks/use-statement-ask';
 
-type Move = 'approve' | 'reopen' | 'unpay';
 interface StatementActionBarProps {
   statement: AssistantStatementView;
   can: StatementCan;
@@ -29,29 +27,15 @@ export function StatementActionBar({
   onPay,
   onNotice,
 }: StatementActionBarProps) {
-  const [asking, setAsking] = useState<Move | null>(null);
-  const move = useStatementMove();
-  const S = t.assistants.statements;
-  const m = t.mobileSalesMoney;
-  const run = (next: Move, reason = '') =>
-    move.mutate(next === 'unpay' ? { id: s.id, move: next, reason } : { id: s.id, move: next }, {
-      onSuccess: () => {
-        setAsking(null);
-        onNotice(m.done[next]);
-      },
-    });
-  const cancel = () => {
-    move.reset();
-    setAsking(null);
-  };
-  const error = move.isError ? <ErrorLine message={assistantsErrorText(move.error)} /> : null;
+  const { asking, setAsking, busy, run, cancel, errorText } = useStatementAsk(s.id, onNotice);
+  const error = errorText === null ? null : <ErrorLine message={errorText} />;
   if (asking === 'unpay') {
     return (
       <View style={{ gap: 8 }}>
         <ReasonConfirm
-          message={`${S.unpayTitle.replace('{assistant}', s.assistant.name)}. ${S.unpayBody}`}
-          confirmLabel={t.finance.unpay}
-          busy={move.isPending}
+          message={askText('unpay', s).message}
+          confirmLabel={askText('unpay', s).label}
+          busy={busy}
           onConfirm={(reason) => run('unpay', reason)}
           onCancel={cancel}
         />
@@ -60,16 +44,13 @@ export function StatementActionBar({
     );
   }
   if (asking) {
-    const approve = asking === 'approve';
-    const message = approve
-      ? m.approveAsk.replace('{assistant}', s.assistant.name).replace('{month}', statementMonth(s))
-      : `${S.reopenTitle.replace('{assistant}', s.assistant.name)}. ${S.reopenBody}`;
+    const ask = askText(asking, s);
     return (
       <View style={{ gap: 8 }}>
         <InlineConfirm
-          message={message}
-          confirmLabel={approve ? t.payouts.approve : t.finance.reopen}
-          busy={move.isPending}
+          message={ask.message}
+          confirmLabel={ask.label}
+          busy={busy}
           onConfirm={() => run(asking)}
           onCancel={cancel}
         />
@@ -77,5 +58,14 @@ export function StatementActionBar({
       </View>
     );
   }
-  return <StatementButtons statement={s} can={can} linesOpen={linesOpen} onAction={(a) => (a === 'details' ? onLines() : a === 'pay' ? onPay() : setAsking(a))} />;
+  const act: Record<Exclude<StatementAction, 'receipt'>, () => void> = {
+    details: onLines,
+    pay: onPay,
+    approve: () => setAsking('approve'),
+    reopen: () => setAsking('reopen'),
+    unpay: () => setAsking('unpay'),
+  };
+  return (
+    <StatementButtons statement={s} can={can} linesOpen={linesOpen} onAction={(a) => act[a]()} />
+  );
 }

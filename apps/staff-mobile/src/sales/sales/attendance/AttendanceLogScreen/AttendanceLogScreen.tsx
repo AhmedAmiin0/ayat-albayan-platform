@@ -1,6 +1,6 @@
 import type { AttendanceTableRow } from '@ab/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import {
   ApiError,
@@ -36,30 +36,24 @@ export function AttendanceLogScreen() {
   const [error, setError] = useState<string | null>(null);
   const log = useAttendanceLog(base, id, month);
   const data = log.data;
-  const open = useCallback(
-    (row: AttendanceTableRow) => {
-      if (!row.report_id) return;
-      setError(null);
-      const report = { studentId: id, reportId: row.report_id };
-      void openAttendanceReport(base, report, to).catch((e: unknown) => setError(pdfError(e)));
-    },
-    [base, id, to],
+  const open = (row: AttendanceTableRow) => {
+    if (!row.report_id) return;
+    setError(null);
+    const report = { studentId: id, reportId: row.report_id };
+    void openAttendanceReport(base, report, to).catch((e: unknown) => setError(pdfError(e)));
+  };
+  const renderItem = ({ item, index }: { item: AttendanceTableRow; index: number }) => (
+    <AttendanceLogRow
+      row={item}
+      striped={index % 2 === 1}
+      cycle={cycle}
+      onOpen={item.report_id ? open : undefined}
+    />
   );
-  const renderItem = useCallback(
-    ({ item, index }: { item: AttendanceTableRow; index: number }) => (
-      <AttendanceLogRow
-        row={item}
-        striped={index % 2 === 1}
-        cycle={cycle}
-        onOpen={item.report_id ? open : undefined}
-      />
-    ),
-    [cycle, open],
-  );
-  const pick = useCallback((m: string) => {
+  const pick = (m: string) => {
     setError(null);
     setMonth(m);
-  }, []);
+  };
   const title = t.sales.student.log.title;
   if (!data) {
     return <SalesLoadScreen title={title} query={log} notFound={t.sales.student.notFound} />;

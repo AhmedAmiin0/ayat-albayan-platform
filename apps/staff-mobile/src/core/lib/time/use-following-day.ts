@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 /**
  * The picked day of a schedule (YYYY-MM-DD) that follows the clock: while the user is on `today`
@@ -10,7 +10,7 @@ export function useFollowingDay(today: string, initial?: string): [string, (date
   const [picked, setPicked] = useState<string | null>(
     initial && initial !== today ? initial : null,
   );
-  const setDate = useCallback((date: string) => setPicked(date === today ? null : date), [today]);
+  const setDate = (date: string) => setPicked(date === today ? null : date);
   // Once the clock reaches a day picked ahead, that day is today: follow the clock from there on
   // (React's adjust-state-while-rendering pattern: no effect, no extra frame).
   if (picked !== null && picked === today) setPicked(null);

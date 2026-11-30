@@ -1,7 +1,7 @@
 import { GENDERS, type Gender } from '@ab/catalog';
 import { z } from 'zod';
-import { leadQualificationPatchSchema, type LeadQualificationPatch } from '../messaging/schemas';
-import { FILLED_BY, GROUP_KINDS, type FilledBy, type GroupKind } from '../people/schemas/leads';
+import { leadQualificationPatchSchema, type LeadQualificationPatch } from '../messaging';
+import { FILLED_BY, GROUP_KINDS, type FilledBy, type GroupKind } from '../people/schemas';
 
 // R-LEAD-03: the lead's structured qualification form of both apps (docs/27 E5), with the questions
 // the first registration form asked (research-forms 8–9). All optional; a field emptied by the

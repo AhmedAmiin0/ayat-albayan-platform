@@ -1,5 +1,5 @@
 import { type MessageView, senderLine, type ThreadView } from '@ab/shared';
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, use } from 'react';
 import { t } from '@ab/mobile-kit';
 import { threadHref } from './thread-cache';
 
@@ -20,11 +20,11 @@ export function ThreadModeProvider({
   value: ThreadMode;
   children: ReactNode;
 }) {
-  return <ThreadModeContext.Provider value={value}>{children}</ThreadModeContext.Provider>;
+  return <ThreadModeContext value={value}>{children}</ThreadModeContext>;
 }
 
 export function useThreadMode(): ThreadMode {
-  return useContext(ThreadModeContext);
+  return use(ThreadModeContext);
 }
 
 export function threadBase(mode: ThreadMode): string {
@@ -33,7 +33,9 @@ export function threadBase(mode: ThreadMode): string {
 
 /** This mode's route of a thread (the + travels encoded, as in threadHref). */
 export function threadLink(phone: string, mode: ThreadMode): string {
-  return mode.kind === 'teacher' ? `/teacher/chats/${encodeURIComponent(phone)}` : threadHref(phone);
+  return mode.kind === 'teacher'
+    ? `/teacher/chats/${encodeURIComponent(phone)}`
+    : threadHref(phone);
 }
 
 /** The teacher's own chat with the academy: she reads it, the academy answers it (R-MSG-05). */
@@ -45,5 +47,7 @@ export function isOwnThread(mode: ThreadMode, thread: ThreadView | null): boolea
 export function senderText(m: MessageView): string | null {
   const line = senderLine(m);
   if (!line) return null;
-  return line.kind === 'name' ? t.inbox.sentBy.replace('{name}', line.name) : t.inbox.automaticMessage;
+  return line.kind === 'name'
+    ? t.inbox.sentBy.replace('{name}', line.name)
+    : t.inbox.automaticMessage;
 }

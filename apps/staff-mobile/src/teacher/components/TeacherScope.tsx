@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { NotLinkedScreen } from '@/teacher/screens/NotLinkedScreen';
 import { isNotLinked, useTeacherMe } from '@/teacher/lib/queries';
@@ -11,8 +11,7 @@ import { isNotLinked, useTeacherMe } from '@/teacher/lib/queries';
 export function TeacherScope({ children }: { children: ReactNode }) {
   const me = useTeacherMe();
   const teacherId = me.data?.id ?? '';
-  // One object per teacher: a new one each render would redraw every row of her chat list.
-  const mode = useMemo(() => ({ kind: 'teacher', teacherId }) as const, [teacherId]);
+  const mode = { kind: 'teacher', teacherId } as const;
   if (!me.data && isNotLinked(me.error)) return <NotLinkedScreen />;
   return (
     <ThreadModeProvider value={mode}>

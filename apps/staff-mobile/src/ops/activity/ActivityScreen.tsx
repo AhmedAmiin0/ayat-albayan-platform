@@ -29,6 +29,7 @@ export function ActivityScreen() {
   const list = usePagedList<ActivityView>({ path: '/activity', params: filterParams(filters) });
   const stale = list.isError && list.data !== undefined;
   const subtitle = stale ? t.mobile.lastUpdated.replace('{time}', clockAt(list.dataUpdatedAt, cycle, tz)) : undefined;
+  const waiting = list.isError ? <ErrorState onRetry={list.refresh} /> : null;
   return (
     <Screen list>
       <ScreenHeader
@@ -52,9 +53,9 @@ export function ActivityScreen() {
             <EmptyState
               title={isFiltered(filters) ? t.mobileAdmin.activity.emptyFiltered : t.activity.empty}
             />
-          ) : list.isError ? (
-            <ErrorState onRetry={list.refresh} />
-          ) : null
+          ) : (
+            waiting
+          )
         }
       />
     </Screen>

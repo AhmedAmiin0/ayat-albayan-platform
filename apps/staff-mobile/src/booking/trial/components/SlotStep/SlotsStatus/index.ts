@@ -1,0 +1,1 @@
+export { SlotsStatus } from './SlotsStatus';

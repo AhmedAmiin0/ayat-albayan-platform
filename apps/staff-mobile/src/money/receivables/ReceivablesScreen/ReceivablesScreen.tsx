@@ -1,6 +1,6 @@
 import type { ReceivableRow } from '@ab/money';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   BackButton,
   EmptyState,
@@ -24,7 +24,7 @@ export function ReceivablesScreen() {
   const [search, setSearch] = useState('');
   const q = useReceivables();
   const all = q.data?.rows;
-  const rows = useMemo(() => filterReceivables(all ?? [], search), [all, search]);
+  const rows = filterReceivables(all ?? [], search);
   const empty = search ? t.common.notFound : t.mobileMoney.receivablesEmpty;
   return (
     <Screen list>

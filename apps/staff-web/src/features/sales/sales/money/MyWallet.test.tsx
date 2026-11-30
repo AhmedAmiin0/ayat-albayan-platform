@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { formatDate } from '@/features/sales/leads';
 import { t } from '@ab/web-kit';
-import { openWallet, row } from './my-wallet-kit';
+import { openWallet, row } from '@/features/sales/sales/money/testing/my-wallet-kit';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({

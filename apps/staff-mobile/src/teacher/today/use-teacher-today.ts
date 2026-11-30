@@ -4,7 +4,7 @@ import { t, usePullRefresh, useScreenFocused, useNow } from '@ab/mobile-kit';
 import { clockAt } from '@/inbox';
 import { aheadWindow } from '@/teacher/lib/day';
 import { useMyLessons } from '@/teacher/lib/queries';
-import { localDate } from '@/today';
+import { localDate } from '@/core/lib/time/local-date';
 import { teacherDateLine } from './header-line';
 import { teacherDay } from './teacher-day';
 

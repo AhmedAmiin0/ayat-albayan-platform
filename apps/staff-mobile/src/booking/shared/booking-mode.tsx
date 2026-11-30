@@ -1,5 +1,5 @@
 import type { BookingMode } from '@ab/client-core';
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, use } from 'react';
 
 /** docs/16: sales mirror is her own leads only: trial, no price or invoice, credited to her. */
 const BookingModeContext = createContext<BookingMode>('admin');
@@ -11,11 +11,11 @@ export function BookingModeProvider({
   value: BookingMode;
   children: ReactNode;
 }) {
-  return <BookingModeContext.Provider value={value}>{children}</BookingModeContext.Provider>;
+  return <BookingModeContext value={value}>{children}</BookingModeContext>;
 }
 
 export function useBookingMode(): BookingMode {
-  return useContext(BookingModeContext);
+  return use(BookingModeContext);
 }
 
 /** A booking route of this mode: `/booking…` or `/sales/booking…`. */

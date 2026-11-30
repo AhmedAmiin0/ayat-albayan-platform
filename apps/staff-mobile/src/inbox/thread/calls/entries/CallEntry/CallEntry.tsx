@@ -20,6 +20,24 @@ interface CallEntryProps {
   onCallBack?: ((call: CallView) => void) | undefined;
 }
 
+const entryStyle = {
+  maxWidth: '80%',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 10,
+  paddingVertical: 8,
+  paddingHorizontal: 12,
+  borderRadius: shape.radius.lg,
+} as const;
+
+const iconStyle = {
+  width: 34,
+  height: 34,
+  borderRadius: 17,
+  alignItems: 'center',
+  justifyContent: 'center',
+} as const;
+
 /** docs/28 §5: calls merge by time with the messages; a tap calls back. */
 export function CallEntry({ call, onCallBack }: CallEntryProps) {
   const cycle = useClockCycle();
@@ -29,6 +47,7 @@ export function CallEntry({ call, onCallBack }: CallEntryProps) {
   const ink = callInk(kind, color);
   const ours = call.direction === 'outbound';
   const text = callEntryText(call);
+  const rest = ours ? color.lapisWash : color.raised;
   return (
     <Pressable
       testID={`call-entry-${call.id}`}
@@ -37,27 +56,32 @@ export function CallEntry({ call, onCallBack }: CallEntryProps) {
       disabled={!onCallBack}
       onPress={onCallBack ? () => onCallBack(call) : undefined}
       style={({ pressed }) => ({
+        ...entryStyle,
         alignSelf: bubbleSide(ours).align,
-        maxWidth: '80%',
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-        paddingVertical: 8,
-        paddingHorizontal: 12,
-        borderRadius: shape.radius.lg,
-        backgroundColor: pressed ? color.sunk : ours ? color.lapisWash : color.raised,
+        backgroundColor: pressed ? color.sunk : rest,
       })}
     >
-      <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: color.neutralSoft }}>
+      <View style={{ ...iconStyle, backgroundColor: color.neutralSoft }}>
         <PhoneIcon color={ink} size={18} />
       </View>
       <View style={{ flexShrink: 1 }}>
-        <AppText numberOfLines={1} style={{ fontFamily: type.ui[600], fontSize: type.size.sm, color: kind === 'missed' ? color.bad : color.ink }}>
+        <AppText
+          numberOfLines={1}
+          style={{
+            fontFamily: type.ui[600],
+            fontSize: type.size.sm,
+            color: kind === 'missed' ? color.bad : color.ink,
+          }}
+        >
           {text}
         </AppText>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <CallArrowIcon out={ours} color={ink} size={12} />
-          <AppText style={{ fontSize: type.size['2xs'], color: color.ink3, fontVariant: ['tabular-nums'] }}>{clockAt(Date.parse(call.started_at), cycle, tz)}</AppText>
+          <AppText
+            style={{ fontSize: type.size['2xs'], color: color.ink3, fontVariant: ['tabular-nums'] }}
+          >
+            {clockAt(Date.parse(call.started_at), cycle, tz)}
+          </AppText>
         </View>
       </View>
     </Pressable>

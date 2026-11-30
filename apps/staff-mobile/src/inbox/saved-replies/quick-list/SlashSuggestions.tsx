@@ -6,6 +6,7 @@ import { QuickReplyRow } from './QuickReplyRow';
 import { matchReplies } from '@/inbox/saved-replies/lib/reply-text';
 import type { ReplyFill } from '@/inbox/saved-replies/hooks/use-saved-reply';
 import { type ReplyContact, useFillReply } from './use-fill-reply';
+import { slashNote } from './slash-note';
 
 interface SlashSuggestionsProps {
   /** What was typed after «/». */
@@ -30,13 +31,7 @@ export function SlashSuggestions({ search, contact, onFill }: SlashSuggestionsPr
   const replies = useSavedReplies();
   const { pick } = useFillReply(contact, onFill);
   const shown = matchReplies(replies.data ?? [], search);
-  const note = replies.isError
-    ? t.savedReplies.loadError
-    : replies.isPending
-      ? t.common.loading
-      : search
-        ? t.savedReplies.noMatch
-        : t.savedReplies.emptyShared;
+  const note = slashNote({ failed: replies.isError, loading: replies.isPending, search });
   return (
     <View
       testID="slash-suggestions"

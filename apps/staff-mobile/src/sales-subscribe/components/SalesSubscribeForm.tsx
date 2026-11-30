@@ -8,7 +8,7 @@ import { CustomAmountPill } from '@/payments';
 import { CustomPriceField, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
 import { PricingInputs } from '@/subscribe/PricingInputs';
 import { INITIAL_FORM, pricingOf, startDays } from '@/subscribe/subscribe-form';
-import { localDate } from '@/today';
+import { localDate } from '@/core/lib/time/local-date';
 import { ChildPills } from './ChildPills';
 import { PayMethodPills, type PayMethod } from './PayMethodPills';
 import { SalesPriceSection } from './SalesPriceSection';

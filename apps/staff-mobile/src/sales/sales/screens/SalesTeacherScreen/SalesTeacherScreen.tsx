@@ -2,7 +2,7 @@ import { type SalesTeacherView, splitByStatus, type StudentListKind } from '@ab/
 import { studentStatusStyle } from '@ab/money';
 import { router, useLocalSearchParams } from 'expo-router';
 import { pushInTab } from '@/core/nav/back-within';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import {
   BackButton,
@@ -42,19 +42,16 @@ export function SalesTeacherScreen() {
   const teacher = list.data?.find((tc) => tc.id === id);
   const back = <BackButton onPress={() => router.back()} />;
   const rows = teacher ? splitByStatus(teacher.students, kind) : [];
-  const row = useCallback(
-    ({ item }: { item: SalesTeacherView['students'][number] }) => (
-      <ListRow
-        onPress={() => pushInTab(studentDetailsHref(base, item.id))}
-        accessibilityHint={t.sales.allStudents.detailsHint}
-        title={item.name}
-        meta={item.code}
-        subtitle={t.enums.program[item.program]}
-        tags={<Note>{nextLessonLine(item, cycle, tz)}</Note>}
-        trailing={<StatusChip {...studentStatusStyle[item.status]} size="sm" label={t.enums.studentStatus[item.status]} />}
-      />
-    ),
-    [base, cycle, tz],
+  const row = ({ item }: { item: SalesTeacherView['students'][number] }) => (
+    <ListRow
+      onPress={() => pushInTab(studentDetailsHref(base, item.id))}
+      accessibilityHint={t.sales.allStudents.detailsHint}
+      title={item.name}
+      meta={item.code}
+      subtitle={t.enums.program[item.program]}
+      tags={<Note>{nextLessonLine(item, cycle, tz)}</Note>}
+      trailing={<StatusChip {...studentStatusStyle[item.status]} size="sm" label={t.enums.studentStatus[item.status]} />}
+    />
   );
   if (!teacher) {
     return (

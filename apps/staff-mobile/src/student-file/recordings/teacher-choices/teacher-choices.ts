@@ -1,6 +1,6 @@
 import type { StudentRecordingView } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { studentCalls } from '@ab/client-core';
 import type { TeacherOptionView } from '@ab/shared';
 import { call } from '@ab/mobile-kit';
@@ -37,7 +37,7 @@ export function useTeacherChoices(rows: StudentRecordingView[], admin: boolean):
     enabled: admin,
     staleTime: 10 * 60_000,
   });
-  const current = useMemo(() => mergeChoices(rows, options.data ?? []), [rows, options.data]);
+  const current = mergeChoices(rows, options.data ?? []);
   // The server filters the rows: once one teacher is picked they hold only that teacher, so the
   // choices seen so far are remembered and the filter can be cleared again.
   const [seen, setSeen] = useState<TeacherChoice[]>([]);

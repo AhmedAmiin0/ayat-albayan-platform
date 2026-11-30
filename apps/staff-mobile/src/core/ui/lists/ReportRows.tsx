@@ -1,16 +1,16 @@
-import { memo } from 'react';
 import type { PendingReportView, ReportSummaryView, TeacherReportView } from '@ab/shared';
 import { gradeStyle } from '@ab/money';
 import { editableNow } from '@ab/client-core';
 import { router } from 'expo-router';
 import { t, Button, ListRow, StatusChip, useNow } from '@ab/mobile-kit';
 import { useClockCycle, whenIn } from '@/core/lib/clock';
+import { gradeOrAttendance } from './report-grade';
 
 // The API decides what may still change (can_edit).
 
 export const reportFormHref = (lessonId: string) => `/teacher/reports/${lessonId}`;
 
-export const PendingReportRow = memo(function PendingReportRow({
+export function PendingReportRow({
   row,
   tz,
 }: {
@@ -27,14 +27,14 @@ export const PendingReportRow = memo(function PendingReportRow({
       onPress={() => router.push(reportFormHref(row.lesson_id))}
     />
   );
-});
+}
 
 /**
  * A sent report: when, the overall grade (or the attendance), and edit while its window is open on
  * this clock (editableNow, docs/46 B5: not the cached can_edit, so a list left open never offers a
  * closed edit).
  */
-export const SubmittedReportRow = memo(function SubmittedReportRow({
+export function SubmittedReportRow({
   row,
   tz,
 }: {
@@ -44,11 +44,7 @@ export const SubmittedReportRow = memo(function SubmittedReportRow({
   const cycle = useClockCycle();
   const editable = editableNow(row, useNow());
   const when = whenIn(new Date(row.starts_at), tz, cycle);
-  const grade = row.grade_overall
-    ? t.enums.grade[row.grade_overall]
-    : row.attendance
-      ? t.enums.attendance[row.attendance]
-      : null;
+  const grade = gradeOrAttendance(row);
   const tone = row.grade_overall ? gradeStyle[row.grade_overall].tone : 'neutral';
   return (
     <ListRow
@@ -66,9 +62,9 @@ export const SubmittedReportRow = memo(function SubmittedReportRow({
       onPress={() => router.push(reportFormHref(row.lesson_id))}
     />
   );
-});
+}
 
-export const StudentHistoryRow = memo(function StudentHistoryRow({
+export function StudentHistoryRow({
   student,
 }: {
   student: { id: string; code: string; name: string };
@@ -81,17 +77,13 @@ export const StudentHistoryRow = memo(function StudentHistoryRow({
       onPress={() => router.push(`/teacher/reports/student/${student.id}`)}
     />
   );
-});
+}
 
 /** The lesson number, then the overall grade or, without grades, the attendance. */
 function summaryLine(r: ReportSummaryView): string {
   const no =
     r.lesson_no === null ? null : t.reports.lessonNoShort.replace('{n}', String(r.lesson_no));
-  const grade = r.grade_overall
-    ? t.enums.grade[r.grade_overall]
-    : r.attendance
-      ? t.enums.attendance[r.attendance]
-      : null;
+  const grade = gradeOrAttendance(r);
   return [no, grade].filter((part): part is string => part !== null).join(' · ');
 }
 
@@ -105,7 +97,7 @@ interface ReportHistoryRowProps {
 }
 
 /** Read-only for sales. */
-export const ReportHistoryRow = memo(function ReportHistoryRow({
+export function ReportHistoryRow({
   row,
   tz,
   onPdf,
@@ -120,4 +112,4 @@ export const ReportHistoryRow = memo(function ReportHistoryRow({
       onPress={onPress}
     />
   );
-});
+}

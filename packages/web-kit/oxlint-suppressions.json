@@ -70,16 +70,6 @@
       "count": 1
     }
   },
-  "src/classroom/kick/use-kick.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/classroom/mute/use-mute.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/classroom/room/components/VideoTile/VideoTile.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -96,9 +86,6 @@
   "src/classroom/room/livekit/errors.ts": {
     "ab/no-shape-checks": {
       "count": 3
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "src/classroom/room/livekit/livekit-room/livekit-room.ts": {
@@ -149,11 +136,6 @@
       "count": 1
     }
   },
-  "src/classroom/stage/use-maximize.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/components/ui/display/avatar.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -179,11 +161,6 @@
       "count": 1
     }
   },
-  "src/components/ui/layout/use-narrow.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/components/ui/overlay/toast.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -197,11 +174,6 @@
   "src/lib/i18n/locale-strings.ts": {
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/push/sw.test.ts": {
-    "typescript/no-implied-eval": {
-      "count": 1
     }
   },
   "src/push/web-push-session.ts": {
