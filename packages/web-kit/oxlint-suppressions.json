@@ -89,9 +89,6 @@
   "src/classroom/room/livekit/errors.ts": {
     "ab/no-shape-checks": {
       "count": 3
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "src/classroom/room/livekit/livekit-room/livekit-room.ts": {
