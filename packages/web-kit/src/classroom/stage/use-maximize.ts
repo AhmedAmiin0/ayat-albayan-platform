@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 /**
  * `fullscreen`: the Fullscreen API on the stage; `overlay`: a fixed full-viewport layer (iOS
@@ -35,11 +35,11 @@ const leaveFullscreen = () => {
 export function useMaximize(ref: RefObject<HTMLElement | null>): Maximize {
   const [mode, setMode] = useState<MaximizeMode | null>(null);
 
-  const exit = useCallback(() => {
+  const exit = () => {
     leaveFullscreen();
     setMode(null);
-  }, []);
-  const enter = useCallback(() => {
+  };
+  const enter = () => {
     const el = ref.current;
     if (el && maximizeModeOf(el, document) === 'fullscreen') {
       setMode('fullscreen');
@@ -47,7 +47,7 @@ export function useMaximize(ref: RefObject<HTMLElement | null>): Maximize {
       return;
     }
     setMode('overlay');
-  }, [ref]);
+  };
 
   useEffect(() => {
     const onChange = () => {

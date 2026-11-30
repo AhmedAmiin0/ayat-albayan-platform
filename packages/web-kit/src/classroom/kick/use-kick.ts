@@ -1,5 +1,5 @@
 import { canRemove, type JoinRole } from '@ab/schedule';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { classroomErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
 import { removeParticipant } from '@ab/web-kit/classroom/api/moderation-api';
@@ -43,10 +43,8 @@ export function useKick({
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<KickToast | null>(null);
 
-  const canKick = useCallback(
-    (tile: TileView) => lessonId !== null && !tile.isLocal && tile.kind === 'camera' && tile.role !== null && canRemove(role, tile.role),
-    [lessonId, role],
-  );
+  const canKick = (tile: TileView) =>
+    lessonId !== null && !tile.isLocal && tile.kind === 'camera' && tile.role !== null && canRemove(role, tile.role);
 
   const confirm = () => {
     if (!target || lessonId === null) return;

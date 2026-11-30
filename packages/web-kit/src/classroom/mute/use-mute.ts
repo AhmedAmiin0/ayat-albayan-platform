@@ -1,5 +1,5 @@
 import { canMute, canMuteAll, type JoinRole, type MuteSource } from '@ab/schedule';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { classroomErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
@@ -41,11 +41,8 @@ const DONE: Record<MuteSource, string> = {
  */
 export function useMute({ role, tiles, call }: MuteOptions): MuteController {
   const [toast, setToast] = useState<MuteToast | null>(null);
-  const may = useCallback(
-    (tile: TileView, source: MuteSource) =>
-      call !== null && !tile.isLocal && tile.kind === 'camera' && canMute(role, tile.role) && isOn(tile, source),
-    [call, role],
-  );
+  const may = (tile: TileView, source: MuteSource) =>
+    call !== null && !tile.isLocal && tile.kind === 'camera' && canMute(role, tile.role) && isOn(tile, source);
   const guestsOn = tiles.filter((x) => x.role === 'guest' && may(x, 'microphone'));
   const fail = (error: unknown) => setToast({ message: classroomErrorText(error), tone: 'error' });
 

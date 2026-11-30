@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 /**
  * Pull to refresh that spins only for the viewer's own pull, so the chat list's loader does not
@@ -7,12 +7,12 @@ import { useCallback, useState } from 'react';
  */
 export function usePullRefresh(refetch: () => unknown) {
   const [refreshing, setRefreshing] = useState(false);
-  const onRefresh = useCallback(() => {
+  const onRefresh = () => {
     setRefreshing(true);
     void Promise.resolve()
       .then(refetch)
       .catch(() => undefined)
       .finally(() => setRefreshing(false));
-  }, [refetch]);
+  };
   return { refreshing, onRefresh };
 }

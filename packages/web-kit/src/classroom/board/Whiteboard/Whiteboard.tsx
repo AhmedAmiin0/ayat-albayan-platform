@@ -29,7 +29,7 @@ export function Whiteboard({ board, canvasRef }: Props) {
 
   const down = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!board.canDraw) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     drawing.current = true;
     board.pen.begin(...pointOf(e));
   };
