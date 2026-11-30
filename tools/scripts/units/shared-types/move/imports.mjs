@@ -11,20 +11,23 @@ import {
 
 const isModuleStatement = (s) => ts.isImportDeclaration(s) || ts.isExportDeclaration(s);
 
+// A barrel above the declaring folder can re-export it with `export *`, so it counts as a source.
+const nests = (inner, outer) => inner === outer || inner.startsWith(`${outer}/`);
+
 const fromSource = (path, statement, source) => {
   const target = resolveSpecifier(statement.moduleSpecifier?.text ?? '', path);
-  return Boolean(target) && (target === source || target.startsWith(`${source}/`));
+  return Boolean(target) && (nests(target, source) || nests(source, target));
 };
 
-const bare = (el) =>
-  el.propertyName ? `${el.propertyName.text} as ${el.name.text}` : el.name.text;
+const bare = (el, exported) =>
+  exported === el.name.text ? exported : `${exported} as ${el.name.text}`;
 
-function split(statement, sf, name) {
+function split(statement, sf, { name, exported }) {
   const elements = elementsOf(statement);
   const typeOnly = Boolean(statement.importClause?.isTypeOnly ?? statement.isTypeOnly);
   const moved = elements
     .filter((el) => isMoved(el, name))
-    .map((el) => ({ text: bare(el), type: typeOnly || el.isTypeOnly }));
+    .map((el) => ({ text: bare(el, exported), type: typeOnly || el.isTypeOnly }));
   const kept = elements.filter((el) => !isMoved(el, name)).map((el) => el.getText(sf));
   return { statement, moved, kept };
 }
@@ -55,12 +58,15 @@ const ownEdit = (hit, sf) => ({
   text: hit.kept.length > 0 ? rebuild(hit.statement, sf, hit.kept) : '',
 });
 
-/** The text with `name` moved from imports of `source` (a folder) to imports of `to`. */
-export function rewriteImports(path, text, { name, source, to }) {
+/**
+ * The text with `name` moved from imports of `source` (a folder) to imports of `to`, where the
+ * package exports it as `exported` (default `name`).
+ */
+export function rewriteImports(path, text, { name, source, to, exported = name }) {
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const hits = sf.statements
     .filter((s) => isModuleStatement(s) && fromSource(path, s, source))
-    .map((statement) => split(statement, sf, name))
+    .map((statement) => split(statement, sf, { name, exported }))
     .filter((hit) => hit.moved.length > 0);
   const imported = hits.filter((hit) => ts.isImportDeclaration(hit.statement));
   const moved = imported.flatMap((hit) => hit.moved);
