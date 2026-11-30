@@ -375,14 +375,6 @@
       "count": 1
     }
   },
-  "src/features/sales/sales-money/transfer/SalesTransferStep/SalesTransferStep.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/BookingPage.tsx": {
     "complexity": {
       "count": 1
