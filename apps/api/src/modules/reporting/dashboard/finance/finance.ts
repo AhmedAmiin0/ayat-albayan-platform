@@ -1,6 +1,6 @@
 import { convert, round2, type Conversion } from '@/modules/reporting/dashboard/work/conversion';
 import type { SourceKey } from '@/modules/reporting/dashboard/dashboard.types';
-import type { MonthFinance } from '@ab/money';
+import { CENTS, footMonths, type MonthFinance } from '@ab/money';
 
 // Range finance in the reporting currency (R-RPT-02, docs/11 D1): revenue = payments by paid_at,
 // teacher cost = paid lessons × rate (EGP), expenses by their month. Amounts in a currency with
@@ -70,20 +70,9 @@ export function financeTotals(f: FinanceFacts): FinanceTotals {
     const v = book(e, 'expenses');
     if (v !== null) categories[e.category] = (categories[e.category] ?? 0) + v;
   }
-  const by_month = [...months.values()].map((m) => ({
-    month: m.month,
-    revenue: round2(m.revenue),
-    teacher_cost: round2(m.teacher_cost),
-    expenses: round2(m.expenses),
-    gross_margin: round2(m.revenue - m.teacher_cost - m.expenses),
-  }));
-  const sum = (key: MonthKey) => [...months.values()].reduce((n, m) => n + m[key], 0);
-  const [revenue, teacher_cost, expenses] = [sum('revenue'), sum('teacher_cost'), sum('expenses')];
+  const { by_month, ...totals } = footMonths([...months.values()], CENTS);
   return {
-    revenue: round2(revenue),
-    teacher_cost: round2(teacher_cost),
-    expenses: round2(expenses),
-    gross_margin: round2(revenue - teacher_cost - expenses),
+    ...totals,
     by_month,
     expenses_by_category: Object.fromEntries(Object.entries(categories).map(([c, v]) => [c, round2(v)])),
     by_source: bySource,
