@@ -3,7 +3,7 @@ import { Bar } from '@/features/reporting/dashboard/shared/Bar';
 import { amount, monthLabel } from '@/features/reporting/dashboard/shared/format';
 import { useHandSort } from '@/features/reporting/dashboard/shared/hand-sort';
 import { SortableTh } from '@/features/reporting/dashboard/shared/SortableTh';
-import type { MonthFinance } from '@ab/money';
+import { footMonths, WHOLE_UNITS, type MonthFinance } from '@ab/money';
 
 type Measure = 'revenue' | 'teacher_cost' | 'expenses';
 const MEASURES: { key: Measure; label: string }[] = [
@@ -31,7 +31,8 @@ function MoneyCell({ value, max }: { value: number; max: number }) {
  * R-RPT-02 monthly revenue, teacher cost, expenses and gross margin, in the reporting currency.
  * Each measure is a column (identity by its header, not by colour) and all three bars share ONE
  * scale, so a month's bars compare honestly. The margin is a signed number, no bar. Every column
- * sorts (months chronologically by their YYYY-MM key); a short summary, so no filters.
+ * sorts (months chronologically by their YYYY-MM key); a short summary, so no filters. Amounts
+ * show in whole units with the margin taken from them, so each row adds up (docs/65 DATA-10).
  */
 export function FinanceByMonth({
   months,
@@ -40,8 +41,9 @@ export function FinanceByMonth({
   months: readonly MonthFinance[];
   currency: string;
 }) {
-  const sorter = useHandSort(months, valueOf);
-  const max = Math.max(0, ...months.flatMap((m) => MEASURES.map((x) => m[x.key])));
+  const shown = footMonths(months, WHOLE_UNITS).by_month;
+  const sorter = useHandSort(shown, valueOf);
+  const max = Math.max(0, ...shown.flatMap((m) => MEASURES.map((x) => m[x.key])));
   return (
     <ScrollX label={`${t.dashboard.byMonth} (${currency})`}>
       <table className="w-full min-w-[640px] border-collapse text-sm">
