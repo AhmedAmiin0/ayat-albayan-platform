@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  "src/core/http/api-error.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/finance/payments/upload-once.ts": {
     "typescript/no-unnecessary-type-parameters": {
       "count": 1
@@ -27,19 +22,6 @@
   "src/messaging/calls/call-store.ts": {
     "complexity": {
       "count": 2
-    }
-  },
-  "src/messaging/calls/call-words.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/messaging/inbox/inbox-live.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/messaging/inbox/live-store/live-store.ts": {
@@ -62,44 +44,8 @@
       "count": 1
     }
   },
-  "src/people/users/errors.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/people/users/teacher-username.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/people/users/validation.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/teaching/booking/course-actions.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/teaching/booking/course-pause.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/teaching/reports/errors.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/teaching/reports/v2-text.ts": {
-    "ab/no-shape-checks": {
       "count": 1
     }
   }

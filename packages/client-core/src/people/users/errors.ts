@@ -1,5 +1,6 @@
 import type { UserReference } from '@ab/shared';
-import { ApiError } from '../../core/http';
+import { z } from 'zod';
+import { ApiError, apiErrorCode } from '../../core/http';
 
 /** The app's `t.users.errors` (with `generic`) and `t.users.tables`. */
 export interface UserErrorText {
@@ -7,12 +8,8 @@ export interface UserErrorText {
   tables: Record<string, string | undefined>;
 }
 
-function codeOf(error: unknown): string | null {
-  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null)
-    return null;
-  const code: unknown = Reflect.get(error.body, 'code');
-  return typeof code === 'string' ? code : null;
-}
+// The rows are passed on as the API sent them; only the list itself is checked.
+const withReferences = z.object({ references: z.array(z.custom<UserReference>()) });
 
 interface UserErrors {
   userErrorText: (error: unknown) => string;
@@ -24,18 +21,14 @@ interface UserErrors {
 export function userErrors(text: () => UserErrorText): UserErrors {
   /** The message of an API error by its `code`; the generic one for anything unknown. */
   function userErrorText(error: unknown): string {
-    const code = codeOf(error);
+    const code = apiErrorCode(error);
     return (code ? text().errors[code] : undefined) ?? text().errors.generic;
   }
 
   /** The tables holding rows of a user (409 users_has_history), or null for any other error. */
   function historyReferences(error: unknown): UserReference[] | null {
-    if (!(error instanceof ApiError) || codeOf(error) !== 'users_has_history') return null;
-    const refs: unknown =
-      typeof error.body === 'object' && error.body !== null
-        ? Reflect.get(error.body, 'references')
-        : null;
-    return Array.isArray(refs) ? (refs as UserReference[]) : [];
+    if (!(error instanceof ApiError) || apiErrorCode(error) !== 'users_has_history') return null;
+    return withReferences.safeParse(error.body).data?.references ?? [];
   }
 
   /** A table's name in the UI language, or the raw table name when none is written. */

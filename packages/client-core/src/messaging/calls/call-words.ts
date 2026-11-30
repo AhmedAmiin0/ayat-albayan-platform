@@ -5,7 +5,7 @@ import {
   type CallEntryKind,
   type CallView,
 } from '@ab/shared';
-import { ApiError } from '../../core/http';
+import { apiErrorCode } from '../../core/http';
 import { talkedSeconds, type CallPhase } from './call-phase';
 
 // The calls' sentences, shared by web and mobile. Each app injects its `t.calls`, read on every
@@ -24,31 +24,30 @@ export interface CallsText {
   };
 }
 
+const knownErrorText = (text: CallsText, code: string): string | undefined =>
+  Object.hasOwn(text.errors, code) ? text.errors[code] : undefined;
+
+const fallbackErrorText = (text: CallsText, code: string): string =>
+  code.startsWith('permission_') ? text.errors.no_permission : text.errors.call_failed;
+
 /** An unknown API `code` falls back to the generic call failure text. */
 export function callErrorText(error: unknown, text: CallsText): string {
-  const body = error instanceof ApiError ? error.body : null;
-  const code = typeof body === 'object' && body !== null && 'code' in body ? String(body.code) : '';
-  const known = Object.hasOwn(text.errors, code) ? text.errors[code] : undefined;
-  if (known !== undefined) return known;
-  if (code.startsWith('permission_')) return text.errors.no_permission;
-  return text.errors.call_failed;
+  const code = apiErrorCode(error) ?? '';
+  return knownErrorText(text, code) ?? fallbackErrorText(text, code);
 }
+
+const PHASE_TEXT: Readonly<Record<CallPhase, (text: CallsText) => string>> = {
+  preparing: (text) => text.status.connecting,
+  connecting: (text) => text.status.connecting,
+  ringing: (text) => text.status.ringing,
+  accepting: (text) => text.status.accepting,
+  active: (text) => text.entry.live,
+  ended: (text) => text.status.ended,
+};
 
 /** The phase in words, for the live region: announced on a change only, never every second. */
 export function callPhaseText(phase: CallPhase, text: CallsText): string {
-  switch (phase) {
-    case 'preparing':
-    case 'connecting':
-      return text.status.connecting;
-    case 'ringing':
-      return text.status.ringing;
-    case 'accepting':
-      return text.status.accepting;
-    case 'active':
-      return text.entry.live;
-    case 'ended':
-      return text.status.ended;
-  }
+  return PHASE_TEXT[phase](text);
 }
 
 export function callStatusText(

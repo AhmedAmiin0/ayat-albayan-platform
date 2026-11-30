@@ -1,5 +1,6 @@
 import { username as usernameSchema } from '@ab/shared';
-import { ApiError } from '../../core/http';
+import { z } from 'zod';
+import { ApiError, apiErrorCode } from '../../core/http';
 
 // A teacher's username in the admin teacher form (docs/30 §1, §7).
 
@@ -35,17 +36,18 @@ export function usernameChange(
     : { ok: false, error: text.invalid };
 }
 
+const usernameCode = z.enum(['username_taken', 'username_needs_login']);
+const textKey = z.enum(['taken', 'needsLogin']);
+const TEXT_OF_CODE = z
+  .record(usernameCode, textKey)
+  .readonly()
+  .decode({ username_taken: 'taken', username_needs_login: 'needsLogin' });
+
+const conflictCode = (error: unknown): unknown =>
+  error instanceof ApiError && error.status === 409 ? apiErrorCode(error) : null;
+
 /** 409 username_taken / username_needs_login → the app's words; null for any other error. */
 export function usernameApiError(error: unknown, text: TeacherUsernameText): string | null {
-  if (
-    !(error instanceof ApiError) ||
-    error.status !== 409 ||
-    typeof error.body !== 'object' ||
-    error.body === null
-  )
-    return null;
-  const code: unknown = Reflect.get(error.body, 'code');
-  if (code === 'username_taken') return text.taken;
-  if (code === 'username_needs_login') return text.needsLogin;
-  return null;
+  const code = usernameCode.safeParse(conflictCode(error));
+  return code.success ? text[TEXT_OF_CODE[code.data]] : null;
 }
