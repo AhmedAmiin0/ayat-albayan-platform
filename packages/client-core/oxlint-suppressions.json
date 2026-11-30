@@ -9,43 +9,8 @@
       "count": 1
     }
   },
-  "src/messaging/calls/call-actions.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/messaging/calls/call-phase.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/messaging/calls/call-store.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/messaging/inbox/live-store/live-store.ts": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/people/assistants/terms-form.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/people/users/create-form.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/people/users/edit-form.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/people/users/validation.ts": {
-    "complexity": {
       "count": 1
     }
   }
