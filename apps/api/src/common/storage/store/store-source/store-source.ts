@@ -1,14 +1,8 @@
 import type { StorageProvider } from '@ab/shared';
 import type { MinioEnv, StorageEnv } from '@/config/env/env.storage';
 import type { Bucket } from '@/common/storage/storage.paths';
-import type { ObjectStore } from './object-store';
-
-/** A MinIO read or write without a full MinIO config: an error, never a silent fallback. */
-export class StorageNotConfigured extends Error {
-  constructor() {
-    super('storage_not_configured');
-  }
-}
+import type { ObjectStore } from '@/common/storage/store/object-store';
+import { StorageNotConfigured } from './storage-not-configured.error';
 
 interface Sources {
   supabase: ObjectStore;

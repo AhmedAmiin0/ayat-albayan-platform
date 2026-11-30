@@ -1,5 +1,5 @@
 import type { Json } from '@ab/db';
-import { Global, Inject, Injectable, Module } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 
 export interface AuditEntry {
@@ -31,7 +31,3 @@ export class AuditService {
     if (error) throw new Error(`audit_log insert failed: ${error.message}`);
   }
 }
-
-@Global()
-@Module({ providers: [AuditService], exports: [AuditService] })
-export class AuditModule {}

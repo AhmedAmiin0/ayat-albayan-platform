@@ -221,11 +221,6 @@
       "count": 2
     }
   },
-  "src/modules/finance/assistant-pay/my/my.commissions.mapper.ts": {
-    "typescript/no-unnecessary-type-conversion": {
-      "count": 2
-    }
-  },
   "src/modules/finance/assistant-pay/my/my.controller.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -903,14 +898,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/report-pdf/report-pdf.job.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/report-pdf/report-pdf.source.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -941,11 +928,6 @@
   },
   "src/modules/reporting/reports/shared/report-lesson.queries.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/submit/report-pdf.queue.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },

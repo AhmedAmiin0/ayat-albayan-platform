@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ReportPdfJob } from '@/modules/reporting/report-pdf/report-pdf.job';
-import { PendingPdfQueue } from '@/modules/reporting/reports/submit/report-pdf.queue';
+import { PendingPdfQueue } from '@/modules/reporting/reports/submit/pending-pdf.queue';
 import type { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
 
 describe('PendingPdfQueue', () => {

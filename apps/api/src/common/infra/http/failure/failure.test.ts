@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mayHaveReached } from './failure';
-import { errno } from './http.fakes';
+import { errno } from '@/common/infra/http/http.fakes';
 
 describe('mayHaveReached', () => {
   it.each([
