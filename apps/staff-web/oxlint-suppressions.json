@@ -387,33 +387,12 @@
       "count": 1
     }
   },
-  "src/features/people/assistants/commissions/commission-columns.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/people/assistants/students/BulkAssign.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
   },
-  "src/features/people/roles/RoleDialog.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/people/students/create/CreateStudentForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/people/students/duplicates/DuplicateCompare.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
@@ -426,20 +405,10 @@
       "count": 1
     }
   },
-  "src/features/people/students/list/studentColumns.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/people/students/profile/StudentProfilePage/StudentProfilePage.tsx": {
     "complexity": {
       "count": 1
     },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/people/teachers/availability/AvailabilityDay.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
@@ -450,56 +419,6 @@
     }
   },
   "src/features/people/users/UsersPage/UsersPage.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/registry-form/use-settings-form.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/ValuesBody.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/ValuesView.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/description/DescriptionEditor.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/hooks/use-values-controller/use-values-controller.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/rows/SettingValueRow.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/platform/settings/values/sheet/ValueSheet/ValueSheet.tsx": {
     "complexity": {
       "count": 1
     },
