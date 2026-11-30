@@ -18,7 +18,12 @@ const routes = {
     partial: true,
     response: z.object({}),
   }),
-  whole: defineRoute({ method: 'PUT', path: '/probe/partial', body: update, response: z.object({}) }),
+  whole: defineRoute({
+    method: 'PUT',
+    path: '/probe/partial',
+    body: update,
+    response: z.object({}),
+  }),
 };
 
 @Controller()
@@ -48,9 +53,14 @@ beforeAll(async () => {
 afterAll(() => app.close());
 
 const send = (method: 'PATCH' | 'PUT', payload: unknown) =>
-  app.inject({ method, url: '/probe/partial', payload: JSON.stringify(payload), headers: {
-    'content-type': 'application/json',
-  } });
+  app.inject({
+    method,
+    url: '/probe/partial',
+    payload: JSON.stringify(payload),
+    headers: {
+      'content-type': 'application/json',
+    },
+  });
 
 describe('@RouteInput() on a partial route', () => {
   it('keeps only the keys the client sent, parsed', async () => {

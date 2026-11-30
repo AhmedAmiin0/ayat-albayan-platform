@@ -22,9 +22,7 @@ describe('PATCH /settings — body pipe', () => {
   it.each([null, undefined, [], [1], 'x', 3, true])('%j → 400 expected_object', async (raw) => {
     expect(await rejection(raw)).toEqual({
       message: 'validation_failed',
-      issues: [
-        { path: '', message: 'expected_object', code: 'invalid_type', expected: 'record' },
-      ],
+      issues: [{ path: '', message: 'expected_object', code: 'invalid_type', expected: 'record' }],
     });
   });
 
