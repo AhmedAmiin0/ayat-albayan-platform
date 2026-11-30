@@ -1,11 +1,12 @@
 import type { Duration } from '@ab/catalog';
 import type { BalanceView, StudentBalanceView, SubscriptionView } from '@ab/money';
 import { countsForMoney, livePackages, studentRemaining } from '@ab/money';
+import { studentIdLabel } from '@/common/rows';
 import { emptyBalance, type BalanceRow } from './money/balance.repo';
 import type { StudentRef, SubRow } from './shared/subscriptions.repo';
 
 export function studentRef(s: StudentRef | null, fallbackId: string): SubscriptionView['student'] {
-  return { id: s?.id ?? fallbackId, code: s?.code ?? '', name: s?.name ?? '' };
+  return studentIdLabel(s, fallbackId);
 }
 
 /**
