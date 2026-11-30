@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/messaging/lesson/trial-chat.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/messaging/numbers/schemas.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -22,38 +17,13 @@
       "count": 1
     }
   },
-  "src/messaging/schemas.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/notifications/catalogue/catalogue-state/catalogue-state.ts": {
     "ab/no-shape-checks": {
       "count": 1
     }
   },
-  "src/notifications/catalogue/catalogue.types.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/people/students/student-lists.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/reports/v2/suggest.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/sales/qualification-form.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/schemas/feedback.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   }
