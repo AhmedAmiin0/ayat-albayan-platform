@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, use } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../theme';
@@ -45,7 +45,7 @@ export function Screen({
   const bar = useTabBarInset();
   const inset = sheet ? 0 : bar;
   const { color } = useTheme();
-  const fullScreen = useContext(FullScreenContext);
+  const fullScreen = use(FullScreenContext);
   const tight = chat || list;
   return (
     <SafeAreaView

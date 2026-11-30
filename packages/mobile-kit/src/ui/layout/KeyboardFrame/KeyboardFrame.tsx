@@ -1,4 +1,4 @@
-import { type ReactNode, useContext } from 'react';
+import { type ReactNode, use } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -29,7 +29,7 @@ interface KeyboardFrameProps {
 export function KeyboardFrame(props: KeyboardFrameProps) {
   const { children, style, inScreen = true, testID = 'keyboard-frame' } = props;
   // ExpoRoot provides the insets; a test without a provider gets a frame at the window's top.
-  const top = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  const top = use(SafeAreaInsetsContext)?.top ?? 0;
   return (
     <KeyboardAvoidingView testID={testID} style={style} {...keyboardAvoidProps(inScreen ? top : 0)}>
       {children}

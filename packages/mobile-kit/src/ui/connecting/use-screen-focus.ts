@@ -1,5 +1,5 @@
 import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext';
-import { useContext, useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 
 /**
  * Whether this screen is the focused one (a tab or stack screen under it is not). Outside a
@@ -7,7 +7,7 @@ import { useContext, useEffect, useState } from 'react';
  * expo-router's useIsFocused, so it also works where a test mocks 'expo-router'.
  */
 export function useScreenFocused(): boolean {
-  const navigation = useContext(NavigationContext);
+  const navigation = use(NavigationContext);
   const [focused, setFocused] = useState(() => navigation?.isFocused() ?? true);
   useEffect(() => {
     if (!navigation) return undefined;
