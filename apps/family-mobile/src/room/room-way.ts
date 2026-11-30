@@ -1,9 +1,8 @@
 import type { PortalWayIn } from '@ab/shared';
 import { z } from 'zod';
+import type { WayIn as JoinWay } from '@ab/client-core';
 
 // Classroom opens in-app while family_meetings_in_app is on and the binary has LiveKit.
-
-export type JoinWay = 'room' | 'link';
 
 /** Only our classroom has an in-app room; a Meet lesson or none never does. */
 const HAS_ROOM: Readonly<Record<PortalWayIn, boolean>> = {
