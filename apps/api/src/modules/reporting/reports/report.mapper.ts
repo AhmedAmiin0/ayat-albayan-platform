@@ -86,14 +86,6 @@ type FormColumn =
 /** The lesson_reports columns forms write (content: v2 only); never identity or state. */
 export type FormColumns = Pick<TablesUpdate<'lesson_reports'>, FormColumn | 'content'>;
 
-type TextField =
-  | 'recited'
-  | 'newMemorization'
-  | 'revision'
-  | 'theory'
-  | 'notes'
-  | 'homework'
-  | 'nextPlan';
 const TEXT_COLUMN = {
   recited: 'recited',
   newMemorization: 'new_memorization',
@@ -102,24 +94,26 @@ const TEXT_COLUMN = {
   notes: 'notes',
   homework: 'homework',
   nextPlan: 'next_plan',
-} as const satisfies Record<TextField, FormColumn>;
+} as const satisfies Partial<Record<keyof ReportDraft, FormColumn>>;
+type TextField = keyof typeof TEXT_COLUMN;
+
+const sent = <V>(column: string, value: V | undefined): [string, V][] =>
+  value === undefined ? [] : [[column, value]];
+
+const sentColumns = (form: Partial<ReportDraft>): FormColumns =>
+  Object.fromEntries([
+    ...(Object.keys(TEXT_COLUMN) as TextField[]).flatMap((k) => sent(TEXT_COLUMN[k], form[k])),
+    ...REPORT_RUBRICS.flatMap((r) => sent(RUBRIC_COLUMN[r], form.grades?.[r])),
+  ]);
 
 /**
  * camelCase form (reportDraftSchema) → columns. Only keys present are written, so an autosave of
  * one field never clears the others; null clears (R-REP-02 drafts).
  */
 export function formColumns(form: Partial<ReportDraft>): FormColumns {
-  const out: FormColumns = {};
+  const out: FormColumns = sentColumns(form);
   if (form.attendance !== undefined) out.attendance = form.attendance;
   if (form.program !== undefined) out.program = form.program;
-  for (const key of Object.keys(TEXT_COLUMN) as TextField[]) {
-    const value = form[key];
-    if (value !== undefined) out[TEXT_COLUMN[key]] = value;
-  }
-  for (const r of REPORT_RUBRICS) {
-    const grade = form.grades?.[r];
-    if (grade !== undefined) out[RUBRIC_COLUMN[r]] = grade;
-  }
   if (form.overall !== undefined) out.grade_overall = form.overall;
   return out;
 }

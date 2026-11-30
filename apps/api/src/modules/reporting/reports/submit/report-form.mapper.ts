@@ -1,5 +1,6 @@
 import type { MemoryView, ReportFormEntry, ReportFormResponse } from '@ab/shared';
 import type { BalanceView } from '@ab/money';
+import { studentLabel } from '@/common/rows';
 import { reportView, type ViewContext } from '@/modules/reporting/reports/report.mapper';
 import type {
   ReportLessonRow,
@@ -16,8 +17,7 @@ function formStudent(s: ReportLessonStudent): ReportFormEntry['student'] {
   const st = s.student;
   return {
     id: s.student_id,
-    code: st?.code ?? '',
-    name: st?.name ?? '',
+    ...studentLabel(st),
     tz: st?.tz ?? '',
     program: st?.program ?? 'quran',
   };
