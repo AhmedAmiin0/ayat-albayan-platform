@@ -17,18 +17,27 @@ const PACKAGE_COLUMN: Record<StudentPackageFilter, [string, boolean]> = {
   unpaid: ['package_unpaid', true],
 };
 
+type FilterStep = <Q extends FilterableQuery<Q>>(q: Q, f: StudentListFilters) => Q;
+
+const byTeacher: FilterStep = (q, f) => {
+  if (f.teacher === NO_TEACHER) return q.is('teacher_id', null);
+  return f.teacher ? q.eq('teacher_id', f.teacher) : q;
+};
+
+/** In the order the list applies them; each one skips itself when its filter is unset. */
+const STEPS: readonly FilterStep[] = [
+  (q, f) => (f.status?.length ? q.in('status', f.status) : q),
+  byTeacher,
+  (q, f) => (f.program ? q.eq('program', f.program) : q),
+  (q, f) => (f.package ? q.eq(...PACKAGE_COLUMN[f.package]) : q),
+  (q, f) => (f.weekly ? q.eq('has_weekly', f.weekly === 'yes') : q),
+  (q, f) => (f.tz ? q.eq('tz', f.tz) : q),
+];
+
 /** Applies the list filters (R-STU-01) to a v_student_list query; unset filters are skipped. */
 export function applyStudentFilters<Q extends FilterableQuery<Q>>(
   query: Q,
   f: StudentListFilters,
 ): Q {
-  let q = query;
-  if (f.status?.length) q = q.in('status', f.status);
-  if (f.teacher === NO_TEACHER) q = q.is('teacher_id', null);
-  else if (f.teacher) q = q.eq('teacher_id', f.teacher);
-  if (f.program) q = q.eq('program', f.program);
-  if (f.package) q = q.eq(...PACKAGE_COLUMN[f.package]);
-  if (f.weekly) q = q.eq('has_weekly', f.weekly === 'yes');
-  if (f.tz) q = q.eq('tz', f.tz);
-  return q;
+  return STEPS.reduce((q, step) => step(q, f), query);
 }

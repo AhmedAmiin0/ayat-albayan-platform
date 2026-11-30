@@ -18,6 +18,20 @@ export type PasswordTarget =
   | { kind: 'staff'; profile: ProfileRec; code: CodeTarget }
   | { kind: 'student'; student: StudentRec; code: CodeTarget };
 
+/** An enabled staff login with a phone on file: its reset code goes to that phone. */
+function staffTarget(profile: ProfileRec | null): PasswordTarget | null {
+  if (!profile?.phone || profile.disabled || !isStaff(profile.role)) return null;
+  return {
+    kind: 'staff',
+    profile,
+    code: {
+      purpose: 'reset_password',
+      subject: { kind: 'profile', id: profile.id },
+      phone: profile.phone,
+    },
+  };
+}
+
 /**
  * Resolves a typed identifier (email | username | student code | phone) to an account and the phone
  * on file. A typed phone is only a lookup key: the code goes to the account's own phone. Family
@@ -35,17 +49,7 @@ export class PasswordTargets {
     const id = parseIdentifier(raw);
     if (!id) return null;
     if (id.kind === 'student') return this.student(id.value);
-    const profile = await this.staff(id);
-    if (!profile?.phone || profile.disabled || !isStaff(profile.role)) return null;
-    return {
-      kind: 'staff',
-      profile,
-      code: {
-        purpose: 'reset_password',
-        subject: { kind: 'profile', id: profile.id },
-        phone: profile.phone,
-      },
-    };
+    return staffTarget(await this.staff(id));
   }
 
   private async student(code: string): Promise<PasswordTarget | null> {

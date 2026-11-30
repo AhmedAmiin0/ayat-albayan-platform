@@ -1,8 +1,7 @@
 import type { LinkKind } from '@ab/shared';
 import { permissionSchema, userRoleSchema, type Permission, type UserRole } from '@ab/catalog';
 import { z } from 'zod';
-import { isSystemAdmin, roleView } from '@/modules/people/roles/roles.logic';
-import type { RoleRecord } from '@/modules/people/roles/roles.store';
+import { isSystemAdmin, roleView, type RoleRecord } from '@/modules/people/roles';
 import { forbidden } from '@/common/http/errors';
 import { assertOutranks, isSystemAdminProfile, missingFor, type UserState } from './users.logic';
 import type { StaffProfile } from './store/users.store';
@@ -59,18 +58,27 @@ function recordRefusal(actor: Actor, role: UserRole): Refusal | null {
   return need && !actor.permissions.includes(need) ? lacking(need) : null;
 }
 
+const needsAdminActor = (actor: Actor, state: UserState, role: RoleRecord): boolean =>
+  role.base_role === 'admin' && myProfile(state, actor)?.role !== 'admin';
+
+const needsSystemAdminActor = (actor: Actor, state: UserState, role: RoleRecord): boolean =>
+  isSystemAdmin(role) && !isSystemAdminActor(state, actor);
+
+/** The record write the role's base needs, then any grant of the role the actor lacks. */
+function grantRefusal(actor: Actor, state: UserState, role: RoleRecord): Refusal | null {
+  const gap = missingFor(actor.permissions, roleView(state, role).permissions);
+  return recordRefusal(actor, role.base_role) ?? (gap ? lacking(gap) : null);
+}
+
 /**
  * Why the actor may not give a login `role` (create, or a role change); null = may. Admin-base
  * roles (custom ones too) need an admin actor; the system admin role needs a system admin; then the
  * usual "no role beyond your own grants".
  */
 function assignRefusal(actor: Actor, state: UserState, role: RoleRecord): Refusal | null {
-  if (role.base_role === 'admin' && myProfile(state, actor)?.role !== 'admin')
-    return { code: 'admin_role_only' };
-  if (isSystemAdmin(role) && !isSystemAdminActor(state, actor))
-    return { code: 'system_admin_only' };
-  const gap = missingFor(actor.permissions, roleView(state, role).permissions);
-  return recordRefusal(actor, role.base_role) ?? (gap ? lacking(gap) : null);
+  if (needsAdminActor(actor, state, role)) return { code: 'admin_role_only' };
+  if (needsSystemAdminActor(actor, state, role)) return { code: 'system_admin_only' };
+  return grantRefusal(actor, state, role);
 }
 
 export function assertMayAssign(actor: Actor, state: UserState, role: RoleRecord): void {
