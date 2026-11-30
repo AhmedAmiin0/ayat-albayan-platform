@@ -8,7 +8,7 @@ import {
   type StatementLineKind,
 } from '@ab/money';
 import { z } from 'zod';
-import { studentLabel } from '@/common/rows';
+import { studentLabel } from '@/common/db/student-label';
 import { reasonText } from '@/modules/finance/assistant-pay/shared/reasons';
 
 interface LineRow {

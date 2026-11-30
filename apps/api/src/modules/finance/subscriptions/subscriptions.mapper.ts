@@ -1,7 +1,7 @@
 import type { Duration } from '@ab/catalog';
 import type { BalanceView, StudentBalanceView, SubscriptionView } from '@ab/money';
 import { countsForMoney, livePackages, studentRemaining } from '@ab/money';
-import { studentIdLabel } from '@/common/rows';
+import { studentIdLabel } from '@/common/db/student-label';
 import { emptyBalance, type BalanceRow } from './money/balance.repo';
 import type { StudentRef, SubRow } from './shared/subscriptions.repo';
 

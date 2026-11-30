@@ -12,7 +12,7 @@ import {
 } from '@ab/shared';
 import type { UserRole } from '@ab/catalog';
 import { pageWindow } from '@ab/core';
-import { studentIdLabel } from '@/common/rows';
+import { studentIdLabel } from '@/common/db/student-label';
 import { toPage } from '@/common/db/page';
 import type { PageQuery } from '@/common/http/http';
 import type { HistoryLesson, HistoryRow, PendingRow } from './report-history.queries';

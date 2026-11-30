@@ -7,7 +7,7 @@ import {
   type WalletState,
   type WalletVoidReason,
 } from '@ab/money';
-import { studentLabel } from '@/common/rows';
+import { studentLabel } from '@/common/db/student-label';
 
 /** A commission row as selected; never the price, the base amount or the actors. */
 export const MY_COMMISSION_SELECT =

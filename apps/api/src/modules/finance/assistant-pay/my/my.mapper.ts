@@ -1,6 +1,6 @@
 import type { Enums, Tables } from '@ab/db';
 import type { MyPaymentRow, MyStudentRow } from '@ab/money';
-import { studentIdLabel, studentLabel } from '@/common/rows';
+import { studentIdLabel, studentLabel } from '@/common/db/student-label';
 
 /** v_assistant_students, the columns the assistant's own list uses. */
 export interface MyStudentSource {

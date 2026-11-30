@@ -1,6 +1,6 @@
 import type { Tables } from '@ab/db';
 import { isCommissionKind, type AssistantCommissionView } from '@ab/money';
-import { studentLabel } from '@/common/rows';
+import { studentLabel } from '@/common/db/student-label';
 import { reasonText } from '@/modules/finance/assistant-pay/shared/reasons';
 
 export type CommissionRow = Tables<'assistant_commissions'> & {

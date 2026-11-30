@@ -1,7 +1,7 @@
 import type { TablesInsert } from '@ab/db';
 import type { PaymentView } from '@ab/money';
 import type { PaymentWrite } from '@ab/shared';
-import { studentIdLabel } from '@/common/rows';
+import { studentIdLabel } from '@/common/db/student-label';
 import type { Converted } from './payment-inputs';
 import type { PaymentRow } from './payments.repo';
 
