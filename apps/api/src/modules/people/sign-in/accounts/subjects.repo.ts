@@ -2,7 +2,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
 import { conflict } from '@/common/http/errors';
-import type { FamilyLogin, GuardianRec, NewProfile, ProfileRec, StudentRec, SubjectStore, TeacherRec } from '@/modules/people/sign-in/sign-in.ports';
+import type {
+  FamilyLogin,
+  GuardianRec,
+  NewProfile,
+  ProfileRec,
+  StudentRec,
+  SubjectStore,
+  TeacherRec,
+} from '@/modules/people/sign-in/sign-in.ports';
 import type { LinkKind } from '@ab/shared';
 import { isStaff } from '@/modules/people/sign-in/sign-in.roles';
 import { familyByPhone } from './family-subjects.repo';
