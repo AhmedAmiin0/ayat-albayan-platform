@@ -1,8 +1,12 @@
 import { DURATIONS } from '@ab/catalog';
-import { shiftByday, type LessonView, type RescheduleRequest } from '@ab/schedule';
+import {
+  shiftByday,
+  type LessonView,
+  type RescheduleRequest,
+  type RescheduleScope as Scope,
+} from '@ab/schedule';
 import { RIYADH_TZ } from '@ab/time';
 import { ruleFromSlot } from '@/booking/shared/slots';
-import type { RescheduleScope as Scope } from '@ab/schedule';
 
 // Reschedule bodies (R-SCH-07, docs/10 route 8), as the web builds them; mobile has no override.
 
