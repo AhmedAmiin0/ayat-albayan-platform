@@ -310,16 +310,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/notification-rules/rule-drafts.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/notification-rules/rule-text.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/features/messaging/notification-rules/rules-test-kit.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -341,9 +331,6 @@
   "src/features/messaging/notification-rules/table/use-rule-row.ts": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 5
     }
   },
   "src/features/messaging/notification-rules/timing/FollowUpEditor.tsx": {
@@ -537,9 +524,6 @@
   },
   "src/features/reporting/activity/activity-format/activity-format.ts": {
     "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
