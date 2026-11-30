@@ -57,7 +57,10 @@ export function pendingList(rows: readonly PendingIn[]): WorkList<PendingReportR
     const { starts_at, status, teacher } = r.lesson;
     out.push({ lesson_id: r.lesson_id, starts_at, status, teacher, student: s });
   }
-  out.sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.student.name.localeCompare(b.student.name, 'ar'));
+  out.sort(
+    (a, b) =>
+      a.starts_at.localeCompare(b.starts_at) || a.student.name.localeCompare(b.student.name, 'ar'),
+  );
   return list(out);
 }
 
@@ -93,6 +96,13 @@ export function unpaidList(rows: readonly UnpaidIn[]): WorkList<UnpaidRow> {
   );
 }
 
+const balanceOf = (subject: SubjectIn | undefined): TaskRow['balance'] => {
+  const b = subject?.balance;
+  return b && b.lessons_total !== null
+    ? { used: b.lessons_used ?? 0, total: b.lessons_total }
+    : null;
+};
+
 export function taskList(
   tasks: readonly TaskIn[],
   subjects: readonly SubjectIn[],
@@ -101,12 +111,7 @@ export function taskList(
   return list(
     tasks.map((t) => {
       const subject = t.subject_type === 'subscription' ? byId.get(t.subject_id) : undefined;
-      const b = subject?.balance;
-      const balance =
-        b && b.lessons_total !== null
-          ? { used: b.lessons_used ?? 0, total: b.lessons_total }
-          : null;
-      return { ...t, student: student(subject?.student ?? null), balance };
+      return { ...t, student: student(subject?.student ?? null), balance: balanceOf(subject) };
     }),
   );
 }
