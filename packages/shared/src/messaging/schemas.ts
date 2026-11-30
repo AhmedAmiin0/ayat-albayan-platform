@@ -1,7 +1,7 @@
 import { clientRequestId } from '@ab/core';
 import { z } from 'zod';
 import { WA_LINES } from '@ab/catalog';
-import { leadQualificationSchema } from '../people/schemas/leads';
+import { leadQualificationSchema } from '../people/schemas';
 import { CHAT_FILE_MIMES, WA_CAPTION_MAX } from './chat/chat-files';
 import { BODY_SLOTS, type BodySlot } from './templates/templates';
 
