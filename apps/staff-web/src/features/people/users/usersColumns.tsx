@@ -52,6 +52,66 @@ function NameCell({ user, onOpen }: { user: UserView; onOpen: (userId: string) =
   );
 }
 
+const DETAIL_COLUMNS = col.columns([
+  col.accessor('email', {
+    header: () => C.email,
+    cell: (c) => (c.getValue() ? <Ltr>{c.getValue()}</Ltr> : '—'),
+    meta: { className: quiet(stacked.email) },
+  }),
+  col.accessor((u) => u.username ?? null, {
+    id: 'username',
+    header: () => t.familyAuth.usersColumn,
+    cell: (c) => (c.getValue() ? <Ltr>{c.getValue()}</Ltr> : '—'),
+    meta: { className: quiet(stacked.username) },
+  }),
+  col.accessor('phone_e164', {
+    header: () => C.phone,
+    cell: (c) => (c.getValue() ? <Ltr>{c.getValue()}</Ltr> : '—'),
+    meta: { className: quiet(stacked.phone) },
+  }),
+  col.accessor('role', {
+    header: () => C.role,
+    cell: (c) => t.activity.roles[c.getValue()],
+    meta: { className: quiet(stacked.role) },
+  }),
+  col.display({
+    id: 'linked',
+    header: () => C.linked,
+    cell: (c) => {
+      const linked = c.row.original.linked;
+      if (!linked) return '—';
+      return (
+        <>
+          {linked.name}
+          {linked.code && (
+            <>
+              {' '}
+              <Ltr>{linked.code}</Ltr>
+            </>
+          )}
+        </>
+      );
+    },
+    meta: { className: quiet(stacked.linked) },
+  }),
+  col.accessor('status', {
+    header: () => C.status,
+    cell: (c) => (
+      <StatusChip
+        tone={c.getValue() === 'active' ? 'ok' : 'bad'}
+        glyph={c.getValue() === 'active' ? 'fill' : 'struck'}
+        label={t.users.status[c.getValue()]}
+      />
+    ),
+    meta: { className: stacked.status },
+  }),
+  col.accessor('last_sign_in_at', {
+    header: () => C.lastSignIn,
+    cell: (c) => <LastSignIn iso={c.getValue()} />,
+    meta: { className: quiet(stacked.last) },
+  }),
+]);
+
 /** The name is a button (keyboard path to the panel); a click on the row opens it too. */
 export function usersColumns(onOpen: (userId: string) => void) {
   return col.columns([
@@ -60,62 +120,6 @@ export function usersColumns(onOpen: (userId: string) => void) {
       cell: (c) => <NameCell user={c.row.original} onOpen={onOpen} />,
       meta: { className: stacked.name },
     }),
-    col.accessor('email', {
-      header: () => C.email,
-      cell: (c) => (c.getValue() ? <Ltr>{c.getValue()}</Ltr> : '—'),
-      meta: { className: quiet(stacked.email) },
-    }),
-    col.accessor((u) => u.username ?? null, {
-      id: 'username',
-      header: () => t.familyAuth.usersColumn,
-      cell: (c) => (c.getValue() ? <Ltr>{c.getValue()}</Ltr> : '—'),
-      meta: { className: quiet(stacked.username) },
-    }),
-    col.accessor('phone_e164', {
-      header: () => C.phone,
-      cell: (c) => (c.getValue() ? <Ltr>{c.getValue()}</Ltr> : '—'),
-      meta: { className: quiet(stacked.phone) },
-    }),
-    col.accessor('role', {
-      header: () => C.role,
-      cell: (c) => t.activity.roles[c.getValue()],
-      meta: { className: quiet(stacked.role) },
-    }),
-    col.display({
-      id: 'linked',
-      header: () => C.linked,
-      cell: (c) => {
-        const linked = c.row.original.linked;
-        if (!linked) return '—';
-        return (
-          <>
-            {linked.name}
-            {linked.code && (
-              <>
-                {' '}
-                <Ltr>{linked.code}</Ltr>
-              </>
-            )}
-          </>
-        );
-      },
-      meta: { className: quiet(stacked.linked) },
-    }),
-    col.accessor('status', {
-      header: () => C.status,
-      cell: (c) => (
-        <StatusChip
-          tone={c.getValue() === 'active' ? 'ok' : 'bad'}
-          glyph={c.getValue() === 'active' ? 'fill' : 'struck'}
-          label={t.users.status[c.getValue()]}
-        />
-      ),
-      meta: { className: stacked.status },
-    }),
-    col.accessor('last_sign_in_at', {
-      header: () => C.lastSignIn,
-      cell: (c) => <LastSignIn iso={c.getValue()} />,
-      meta: { className: quiet(stacked.last) },
-    }),
+    ...DETAIL_COLUMNS,
   ]);
 }

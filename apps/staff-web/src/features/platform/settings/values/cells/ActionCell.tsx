@@ -12,7 +12,7 @@ import {
   settingTarget,
 } from '@/features/platform/settings/values/description/row-description';
 import { valueText } from '@/features/platform/settings/values/lib/value-format';
-import type { ValuesApi } from '@/features/platform/settings/values/hooks/use-values-controller.types';
+import type { ValuesApi } from '@/features/platform/settings/values/hooks/use-values-controller';
 import { useValues } from '@/features/platform/settings/values/values-context';
 import { keyItem } from './key-item';
 

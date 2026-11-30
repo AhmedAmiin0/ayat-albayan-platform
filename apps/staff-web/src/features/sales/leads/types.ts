@@ -1,6 +1,7 @@
 import { NO_ASSIGNEE } from '@ab/shared';
 import { LEAD_SOURCES, LEAD_STATUSES, type LeadSource, type LeadStatus } from '@ab/catalog';
 import { parseLeadSort, type LeadSort } from '@ab/client-core';
+import { z } from 'zod';
 
 /** Server-side URL state (R-NFR-08); `assignee` is a profile id or `none`. */
 export type LeadSearch = LeadSort & {
@@ -12,6 +13,9 @@ export type LeadSearch = LeadSort & {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const assigneeParam = z.union([z.literal(NO_ASSIGNEE), z.string().regex(UUID)]);
+const queryParam = z.string().trim();
+
 export interface PageSearch {
   page: number;
 }
@@ -24,12 +28,11 @@ function toPage(value: unknown): number {
 /** Route `validateSearch`: unknown filters or sort → all, blank search dropped, bad page → 1. */
 export function parseLeadSearch(s: Record<string, unknown>): LeadSearch {
   const out: LeadSearch = { page: toPage(s.page), ...parseLeadSort(s.sort, s.dir) };
-  const assignee = s.assignee;
-  if (typeof assignee === 'string' && (assignee === NO_ASSIGNEE || UUID.test(assignee)))
-    out.assignee = assignee;
+  const assignee = assigneeParam.safeParse(s.assignee).data;
+  if (assignee) out.assignee = assignee;
   const status = LEAD_STATUSES.find((x) => x === s.status);
   const source = LEAD_SOURCES.find((x) => x === s.source);
-  const q = typeof s.q === 'string' ? s.q.trim() : '';
+  const q = queryParam.safeParse(s.q).data;
   if (status) out.status = status;
   if (source) out.source = source;
   if (q) out.q = q;

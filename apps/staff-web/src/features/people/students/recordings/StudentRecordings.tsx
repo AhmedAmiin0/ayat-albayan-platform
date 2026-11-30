@@ -1,5 +1,5 @@
 import type { UserRole } from '@ab/catalog';
-import { Button, EmptyState, FormAlert, Pager, ListSkeleton, ApiError, t } from '@ab/web-kit';
+import { Button, EmptyState, FormAlert, Pager, ListSkeleton, t } from '@ab/web-kit';
 import { RecordingFiltersBar } from './RecordingFiltersBar';
 import { StudentRecordingRow } from './StudentRecordingRow';
 import { useStudentRecordings } from './use-student-recordings';
@@ -8,12 +8,10 @@ const R = t.studentRecordings;
 
 /** `role` decides who may delete. */
 export function StudentRecordings({ studentId, role }: { studentId: string; role: UserRole }) {
-  const { filters, change, list, setPage, filtered, teacherChoices } = useStudentRecordings(
-    studentId,
-    role,
-  );
+  const { filters, change, list, setPage, teacherChoices, hidden, shown, emptyTitle } =
+    useStudentRecordings(studentId, role);
 
-  if (list.isError && list.error instanceof ApiError && list.error.status === 403) return null;
+  if (hidden) return null;
   return (
     <section aria-labelledby={`recordings-${studentId}`} className="mb-6 grid gap-2">
       <div>
@@ -32,18 +30,18 @@ export function StudentRecordings({ studentId, role }: { studentId: string; role
           </Button>
         </FormAlert>
       )}
-      {list.data?.total === 0 && <EmptyState title={filtered ? R.emptyFiltered : R.empty} />}
-      {list.data && list.data.total > 0 && (
+      {list.data?.total === 0 && <EmptyState title={emptyTitle} />}
+      {shown && (
         <>
           <ul aria-label={R.title} className={list.isPlaceholderData ? 'opacity-60' : undefined}>
-            {list.data.items.map((rec) => (
+            {shown.items.map((rec) => (
               <StudentRecordingRow key={rec.id} rec={rec} role={role} />
             ))}
           </ul>
           <Pager
-            page={list.data.page}
-            total={list.data.total}
-            pageSize={list.data.pageSize}
+            page={shown.page}
+            total={shown.total}
+            pageSize={shown.pageSize}
             onPage={setPage}
           />
         </>

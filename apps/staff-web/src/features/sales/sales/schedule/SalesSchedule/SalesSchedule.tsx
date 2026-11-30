@@ -1,37 +1,17 @@
-import { ACADEMY_TZ, zonedPartsIn } from '@ab/time';
-import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Cartouche,
-  EmptyState,
-  FormAlert,
-  PageHead,
-  ListSkeleton,
-  useNow,
-  t,
-} from '@ab/web-kit';
-import { salesScheduleQuery, salesTeachersQuery } from '@/features/sales/sales/academy-api';
+import { Button, Cartouche, EmptyState, FormAlert, PageHead, ListSkeleton, t } from '@ab/web-kit';
 import { SalesDayBoard } from '@/features/sales/sales/schedule/SalesDayBoard';
 import { SalesDayNav } from '@/features/sales/sales/schedule/SalesDayNav';
-import type { SalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search';
 import { TeacherSelect } from '@/features/sales/sales/teachers/TeacherSelect';
+import type { SalesScheduleProps } from './SalesSchedule.types';
+import { useSalesSchedule } from './use-sales-schedule';
 
-export interface SalesScheduleProps {
-  search: SalesScheduleSearch;
-  onSearch: (next: SalesScheduleSearch) => void;
-}
+const emptyTitle = (teacherId: string): string =>
+  teacherId ? t.sales.academySchedule.emptyTeacher : t.sales.academySchedule.empty;
 
 /** The academy's day, read-only; the drawer offers only confirm (lessons.confirm). */
-export function SalesSchedule({ search, onSearch }: SalesScheduleProps) {
-  const now = useNow();
-  // academy day (docs/34 b): GET /sales/schedule reads `date` as a Riyadh day (times: viewer's)
-  const today = zonedPartsIn(now, ACADEMY_TZ).date;
-  const date = search.date ?? today;
-  const day = useQuery(salesScheduleQuery({ date, teacherId: search.teacherId }));
-  const teachers = useQuery(salesTeachersQuery);
-  const patch = (next: SalesScheduleSearch) =>
-    onSearch(Object.fromEntries(Object.entries({ ...search, ...next }).filter(([, v]) => v)));
-  const lessons = day.data?.lessons ?? [];
+export function SalesSchedule(props: SalesScheduleProps) {
+  const { now, today, date, day, teachers, teacherId, lessons, onDate, onTeacher } =
+    useSalesSchedule(props);
   return (
     <>
       <PageHead>
@@ -39,8 +19,8 @@ export function SalesSchedule({ search, onSearch }: SalesScheduleProps) {
         <p className="text-sm text-ink-2">{t.sales.academySchedule.readOnly}</p>
       </PageHead>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <SalesDayNav date={date} today={today} onDate={(next) => patch({ date: next })} />
-        <TeacherSelect teachers={teachers.data ?? []} value={search.teacherId ?? ''} onChange={(id) => patch({ teacherId: id || undefined })} />
+        <SalesDayNav date={date} today={today} onDate={onDate} />
+        <TeacherSelect teachers={teachers} value={teacherId} onChange={onTeacher} />
       </div>
       {day.isPending && <ListSkeleton />}
       {day.isError && (
@@ -51,15 +31,12 @@ export function SalesSchedule({ search, onSearch }: SalesScheduleProps) {
           </Button>
         </FormAlert>
       )}
-      {day.isSuccess && lessons.length === 0 && (
-        <EmptyState
-          title={
-            search.teacherId ? t.sales.academySchedule.emptyTeacher : t.sales.academySchedule.empty
-          }
-        />
-      )}
+      {day.isSuccess && lessons.length === 0 && <EmptyState title={emptyTitle(teacherId)} />}
       {lessons.length > 0 && (
-        <div className={day.isPlaceholderData ? 'opacity-60' : undefined} aria-busy={day.isPlaceholderData || undefined}>
+        <div
+          className={day.isPlaceholderData ? 'opacity-60' : undefined}
+          aria-busy={day.isPlaceholderData || undefined}
+        >
           <SalesDayBoard lessons={lessons} now={now} />
         </div>
       )}

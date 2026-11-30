@@ -22,7 +22,7 @@ const STATUSES = ASSISTANT_COMMISSION_STATUSES.map((value) => ({
 
 /** Totals are per currency (R-ASST-02, R-ASST-05). */
 export function CommissionLedger({ assistants, assistantId = '', canWrite }: Props) {
-  const { filter, setFilter, list, voiding, setVoiding, columns, rows, totals } =
+  const { filter, setFilter, list, voiding, setVoiding, columns, rows, totals, empty } =
     useCommissionLedger(assistantId, canWrite);
   return (
     <>
@@ -36,7 +36,7 @@ export function CommissionLedger({ assistants, assistantId = '', canWrite }: Pro
       />
       {list.isError && <FormAlert>{t.common.error}</FormAlert>}
       {list.isPending && <ListSkeleton />}
-      {list.isSuccess && rows.length === 0 && (
+      {empty && (
         <TableBox center>
           <EmptyState title={t.assistants.ledger.empty} />
         </TableBox>

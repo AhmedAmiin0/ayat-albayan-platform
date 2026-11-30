@@ -1,5 +1,11 @@
-import { termsFormOf, type TermsForm } from '@ab/client-core';
-import type { AssistantTermsView } from '@ab/money';
+import {
+  termsFormOf,
+  termsToInput,
+  type TermsErrors,
+  type TermsForm,
+  type TermsRules,
+} from '@ab/client-core';
+import type { AssistantTermsInput, AssistantTermsView } from '@ab/money';
 import { paidAtDay } from '@/features/finance/payments';
 
 // The terms form lives in @ab/client-core (docs/27 E5), shared with the mobile app; this module
@@ -16,4 +22,12 @@ export {
 
 export function formOf(terms: AssistantTermsView | null, today = paidAtDay()): TermsForm {
   return termsFormOf(terms, today);
+}
+
+/** The checked terms as one shape: `value` only when they are valid, `errors` always. */
+export function termsOutcome(
+  form: TermsForm,
+  rules?: TermsRules,
+): { value?: AssistantTermsInput; errors: TermsErrors } {
+  return { errors: {}, ...termsToInput(form, rules) };
 }

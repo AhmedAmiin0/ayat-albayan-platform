@@ -7,8 +7,11 @@ import { payScreen, type PayReturn, type PayScreen } from './pay-screen';
 
 const P = t.paymentLinks.pay;
 
+type Tone = 'ok' | 'act';
+
 /** The line of each screen; `open` has none (the details and the button say it all). */
-const LINE: Record<Exclude<PayScreen, 'open'>, { text: string; tone: 'ok' | 'act' }> = {
+const LINE: Record<PayScreen, { text: string; tone: Tone } | null> = {
+  open: null,
   thanks: { text: P.thanks, tone: 'ok' },
   paid: { text: P.paid, tone: 'ok' },
   back: { text: P.back, tone: 'act' },
@@ -16,6 +19,14 @@ const LINE: Record<Exclude<PayScreen, 'open'>, { text: string; tone: 'ok' | 'act
   expired: { text: P.expired, tone: 'act' },
   cancelled: { text: P.cancelled, tone: 'act' },
 };
+
+const TONE_CLASS: Record<Tone, string> = {
+  ok: 'text-body font-semibold text-ok',
+  act: 'text-sm font-semibold text-ink',
+};
+
+/** The screens that still show the pay button. */
+const PAYABLE = new Set<PayScreen | null>(['open', 'back']);
 
 interface Props {
   token: string;
@@ -30,7 +41,7 @@ const loadErrorText = (e: unknown): string =>
 export function PayPage({ token, back }: Props) {
   const query = useQuery(publicLinkQuery(token));
   const screen = query.data ? payScreen(query.data.status, back) : null;
-  const line = screen && screen !== 'open' ? LINE[screen] : null;
+  const line = screen ? LINE[screen] : null;
   return (
     <main className="min-h-screen bg-page px-4 py-6 sm:py-10">
       <div className="mx-auto grid w-full max-w-[520px] gap-5">
@@ -47,24 +58,12 @@ export function PayPage({ token, back }: Props) {
         )}
         {query.isError && <FormAlert>{loadErrorText(query.error)}</FormAlert>}
         {line && (
-          <p
-            role="status"
-            data-tone={line.tone}
-            className={
-              line.tone === 'ok'
-                ? 'text-body font-semibold text-ok'
-                : 'text-sm font-semibold text-ink'
-            }
-          >
+          <p role="status" data-tone={line.tone} className={TONE_CLASS[line.tone]}>
             {line.text}
           </p>
         )}
         {query.data && (
-          <PayDetails
-            token={token}
-            link={query.data}
-            payable={screen === 'open' || screen === 'back'}
-          />
+          <PayDetails token={token} link={query.data} payable={PAYABLE.has(screen)} />
         )}
       </div>
     </main>

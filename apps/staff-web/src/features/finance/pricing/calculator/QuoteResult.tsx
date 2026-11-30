@@ -1,8 +1,9 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StatusChip, t } from '@ab/web-kit';
 import type { QuoteResponse } from '@/features/finance/pricing/api';
 import { durationLabel, packageCopy, sessionsOf } from '@/features/finance/pricing/format';
 import { FxNote } from './FxNote';
+import { QuotePrice } from './QuotePrice';
 import { Money } from '@/features/finance/pricing/Money';
 import { OfferActions } from '@/features/finance/pricing/OfferActions';
 
@@ -15,22 +16,6 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Both numbers come from the API. */
-function Savings({ q }: { q: QuoteResponse }) {
-  if (q.insteadOf === null || q.savingsPct === null) return null;
-  return (
-    <p className="flex flex-wrap items-center gap-2 text-sm text-ink-3">
-      <span>
-        {t.pricing.insteadOf}{' '}
-        <s>
-          <Money amount={q.insteadOf} currency={q.currency} />
-        </s>
-      </span>
-      <StatusChip tone="ok" size="sm" label={`${t.pricing.saveLabel} ${q.savingsPct}%`} />
-    </p>
-  );
-}
-
 export interface QuoteResultProps {
   quote: QuoteResponse;
   /** The quote belongs to the previous choice: the offer buttons are disabled. */
@@ -40,7 +25,6 @@ export interface QuoteResultProps {
 /** One quote from GET /pricing/quote (docs/08 §3): nothing here is computed on the client. */
 export function QuoteResult({ quote: q, stale }: QuoteResultProps) {
   const copy = packageCopy(q.package);
-  const captionId = useId();
   return (
     <div className="grid content-start gap-4">
       <div className="grid gap-1">
@@ -54,25 +38,7 @@ export function QuoteResult({ quote: q, stale }: QuoteResultProps) {
           {sessionsOf(q)} · {durationLabel(q.duration)} {t.pricing.perCircle}
         </p>
       </div>
-      <figure
-        aria-labelledby={captionId}
-        className="grid gap-2 border-y border-rule py-3.5"
-      >
-        <figcaption id={captionId} className="text-xs font-semibold text-ink-3">
-          {t.pricing.packagePrice}
-        </figcaption>
-        <p className="flex flex-wrap items-baseline gap-x-2 text-lg font-semibold text-ink">
-          <Money
-            amount={q.price}
-            currency={q.currency}
-            numberClassName="font-display text-[44px] font-bold leading-none"
-          />
-          {q.students > 1 && (
-            <span className="text-xs font-medium text-ink-3">{t.pricing.perStudent}</span>
-          )}
-        </p>
-        <Savings q={q} />
-      </figure>
+      <QuotePrice quote={q} />
       <dl className="text-sm">
         <Row label={t.pricing.perCircleLabel}>
           <Money amount={q.perLesson} currency={q.currency} />

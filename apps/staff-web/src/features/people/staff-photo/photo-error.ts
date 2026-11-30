@@ -1,14 +1,15 @@
 import { accountMessage } from '@/features/people/account';
 import { ApiError, t } from '@ab/web-kit';
+import { z } from 'zod';
 
 const OWN: Record<string, string | undefined> = t.staffPhoto.errors;
 const FILE_CODES = new Set(['avatar_type', 'avatar_too_large', 'avatar_path']);
 
+const codedBody = z.object({ code: z.string() });
+
 function codeOf(error: unknown): string {
-  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null)
-    return '';
-  const body = error.body;
-  return 'code' in body && typeof body.code === 'string' ? body.code : '';
+  const parsed = error instanceof ApiError ? codedBody.safeParse(error.body) : null;
+  return parsed?.success ? parsed.data.code : '';
 }
 
 export function photoErrorText(error: unknown): string {

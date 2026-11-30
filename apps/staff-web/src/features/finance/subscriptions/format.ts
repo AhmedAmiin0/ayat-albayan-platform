@@ -80,6 +80,9 @@ const errorBody = z.object({
 const withCurrency = (text: string, currency: string | undefined): string =>
   currency === undefined ? text : text.replace('{currency}', currency);
 
+const tableText = (table: ErrorTable, key: string | undefined): string | undefined =>
+  key === undefined ? undefined : table[key];
+
 /**
  * An API failure as Arabic: the domain `code`, else the first zod issue (paid_at_future,
  * receipt_type…), looked up in the feature's `error` table; anything else is the generic line.
@@ -88,7 +91,6 @@ export function apiErrorText(e: unknown, table: ErrorTable): string {
   const read = errorBody.safeParse(e instanceof ApiError ? e.body : null);
   if (!read.success) return t.common.error;
   const { code, issues, currency } = read.data;
-  const key = code ?? issues?.[0].message;
-  const text = key === undefined ? undefined : table[key];
+  const text = tableText(table, code ?? issues?.[0].message);
   return text ? withCurrency(text, currency) : t.common.error;
 }

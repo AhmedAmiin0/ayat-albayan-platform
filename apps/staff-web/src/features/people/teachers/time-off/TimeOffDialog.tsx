@@ -1,9 +1,6 @@
-import type { TimeOffCreate } from '@ab/schedule';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId, useState, type SubmitEvent } from 'react';
-import { Button, Dialog, Field, Input, t, FormAlert } from '@ab/web-kit';
-import { addTimeOff, timeOffQuery } from '@/features/people/teachers/api';
-import { emptyTimeOffDraft, toTimeOffBody, type TimeOffDraft } from './time-off';
+import { Button, Dialog, t, FormAlert } from '@ab/web-kit';
+import { TimeOffFields } from './TimeOffFields';
+import { useTimeOffDialog } from './use-time-off-dialog';
 
 interface Props {
   teacherId: string;
@@ -12,27 +9,7 @@ interface Props {
 
 /** Add one-off unavailability (R-TCH-02). Instants are sent as UTC (rule 6). */
 export function TimeOffDialog({ teacherId, onClose }: Props) {
-  const queryClient = useQueryClient();
-  const formId = useId();
-  const [draft, setDraft] = useState(emptyTimeOffDraft);
-  const [error, setError] = useState<string | null>(null);
-  const set = (patch: Partial<TimeOffDraft>) => setDraft((d) => ({ ...d, ...patch }));
-
-  const add = useMutation({
-    mutationFn: (body: TimeOffCreate) => addTimeOff(teacherId, body),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: timeOffQuery(teacherId).queryKey });
-      onClose();
-    },
-    onError: () => setError(t.common.error),
-  });
-
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const result = toTimeOffBody(draft);
-    setError(result.ok ? null : result.error);
-    if (result.ok) add.mutate(result.body);
-  };
+  const { formId, draft, set, error, add, submit } = useTimeOffDialog(teacherId, onClose);
 
   return (
     <Dialog
@@ -51,41 +28,7 @@ export function TimeOffDialog({ teacherId, onClose }: Props) {
       }
     >
       <form id={formId} className="grid gap-4 sm:grid-cols-2" onSubmit={submit} noValidate>
-        {/* Whole days, picked (rule 6: never a typed time). Dates are LTR islands. */}
-        <Field label={t.availability.startsAt}>
-          {(p) => (
-            <Input
-              {...p}
-              data-autofocus
-              type="date"
-              dir="ltr"
-              value={draft.from}
-              onChange={(e) => set({ from: e.target.value })}
-            />
-          )}
-        </Field>
-        <Field label={t.availability.endsAt}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              dir="ltr"
-              value={draft.to}
-              onChange={(e) => set({ to: e.target.value })}
-            />
-          )}
-        </Field>
-        <div className="sm:col-span-2">
-          <Field label={t.availability.reason}>
-            {(p) => (
-              <Input
-                {...p}
-                value={draft.reason}
-                onChange={(e) => set({ reason: e.target.value })}
-              />
-            )}
-          </Field>
-        </div>
+        <TimeOffFields draft={draft} set={set} />
         {error && <FormAlert className="sm:col-span-2">{error}</FormAlert>}
       </form>
     </Dialog>
