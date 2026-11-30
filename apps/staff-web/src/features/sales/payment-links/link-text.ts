@@ -6,9 +6,7 @@ import { t } from '@ab/web-kit';
 
 /** A paymentLinks string with its `{name}` slots filled. */
 export function fillText(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (slot, name: string) =>
-    name in values ? String(values[name]) : slot,
-  );
+  return template.replace(/\{(\w+)\}/g, (slot, name: string) => String(values[name] ?? slot));
 }
 
 export const moneySlots = (amount: number, currency: string) => ({

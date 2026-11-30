@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertedText, linkMessage } from './link-text';
+import { convertedText, fillText, linkMessage } from './link-text';
 
 const link = {
   student: { id: 's', code: 'AB-0001', name: 'سهيلة' },
@@ -34,5 +34,11 @@ describe('convertedText', () => {
     });
     expect(both).toContain('11 ر.ع = 107 ر.س');
     expect(convertedText({ amount: 107, currency: 'SAR' })).not.toContain('=');
+  });
+});
+
+describe('fillText', () => {
+  it('fills the known slots, numbers included, and keeps an unknown slot as written', () => {
+    expect(fillText('{n} حلقات {gone}', { n: 0 })).toBe('0 حلقات {gone}');
   });
 });
