@@ -8,10 +8,5 @@
     "typescript/no-unnecessary-type-parameters": {
       "count": 1
     }
-  },
-  "src/messaging/inbox/live-store/live-store.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
   }
 }
