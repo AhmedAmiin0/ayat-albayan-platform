@@ -7,8 +7,7 @@ import { Note } from '@/core/ui/feedback/Note';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 import { enableUser, signOutUser, USERS_KEY } from '@/users/shared/api';
 import { userErrorText } from '@/users/shared/errors';
-
-export type ActionMode = 'disable' | 'reset' | 'delete';
+import type { ActionMode } from '@ab/client-core';
 
 export interface UserActionsProps {
   user: UserDetail;

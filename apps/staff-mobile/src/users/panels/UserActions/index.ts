@@ -1,1 +1,1 @@
-export { type ActionMode, UserActions } from './UserActions';
+export { UserActions } from './UserActions';
