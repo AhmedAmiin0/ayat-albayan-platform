@@ -1,9 +1,4 @@
 {
-  "src/core/auth/permissions.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/finance/payments/upload-once.ts": {
     "typescript/no-unnecessary-type-parameters": {
       "count": 1

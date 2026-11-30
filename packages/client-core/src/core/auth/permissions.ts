@@ -1,4 +1,5 @@
 import { isPermission, type Permission } from '@ab/catalog';
+import { z } from 'zod';
 
 export type Can = (permission: Permission) => boolean;
 
@@ -10,18 +11,18 @@ export interface PermissionsView {
   can: Can;
 }
 
+const loadedMeSchema = z.looseObject({});
+const meWithListSchema = z.looseObject({ permissions: z.array(z.unknown()) });
+
 /**
  * Has /auth/me answered? (undefined while loading, null when signed out). No list = holds nothing.
  */
-export function meLoaded(me: unknown): me is object {
-  return typeof me === 'object' && me !== null;
-}
+export const meLoaded: (me: unknown) => me is Record<string, unknown> = (me) =>
+  loadedMeSchema.validate(me);
 
 /** The `permissions` of GET /auth/me, unknown keys dropped (an older app on a newer API). */
 export function permissionsOf(me: unknown): Permission[] {
-  if (!meLoaded(me)) return [];
-  const list: unknown = Reflect.get(me, 'permissions');
-  return Array.isArray(list) ? list.filter(isPermission) : [];
+  return (meWithListSchema.safeParse(me).data?.permissions ?? []).filter(isPermission);
 }
 
 /**
