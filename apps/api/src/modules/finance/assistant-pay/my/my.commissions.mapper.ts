@@ -22,8 +22,9 @@ interface PaymentFact {
 export interface MyCommissionSource {
   id: string;
   kind: string;
-  share_percent: number;
-  amount: number;
+  /** Postgres numeric: PostgREST may send it as a string. */
+  share_percent: number | string;
+  amount: number | string;
   currency: string;
   earned_at: string;
   status: AssistantCommissionStatus;
