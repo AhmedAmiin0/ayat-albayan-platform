@@ -5,20 +5,19 @@ import {
   type CallDerived,
   type CallSession,
 } from '@ab/client-core';
-import type { ActiveCallView, CallConfigView } from '@ab/shared';
+import type { CallConfigView } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { activeCallsQuery } from '@/features/messaging/calls/api/calls-api';
 import type { RtcDeps } from '@/features/messaging/calls/rtc/media';
 import { peerMaker, webCalls } from './call-platform';
+import { callSwitch, pollOf } from './call-session-input';
 
 export interface CallSessionApi extends Pick<CallDerived, 'row' | 'phase' | 'incoming'> {
   store: CallStore;
   session: CallSession | null;
   notice: string | null;
 }
-
-const NO_ICE: CallConfigView['iceServers'] = [];
 
 /** The device's call and the incoming rings (docs/28 §3), polled while the user has calls on. */
 export function useCallSession(input: {
@@ -32,12 +31,10 @@ export function useCallSession(input: {
     () => new CallStore(webCalls, () => void client.invalidateQueries({ queryKey: callsKeys.all })),
   );
   const state = useSyncExternalStore(store.subscribe, store.get);
-  const enabled = input.config?.enabled === true && input.config.canCall;
+  const { enabled, iceServers } = callSwitch(input.config);
   const active = useQuery(activeCallsQuery({ enabled, live: state.session !== null }));
-  const rows: readonly ActiveCallView[] = active.data?.rows ?? [];
-  const d = deriveCall(state, { rows, startedAt: active.data?.startedAt ?? 0, enabled });
+  const d = deriveCall(state, { ...pollOf(active.data), enabled });
 
-  const iceServers = input.config?.iceServers ?? NO_ICE;
   const makePeer = peerMaker(rtc, play);
   useEffect(() => store.configure(makePeer, iceServers), [store, makePeer, iceServers]);
   useEffect(() => () => store.dispose(), [store]);

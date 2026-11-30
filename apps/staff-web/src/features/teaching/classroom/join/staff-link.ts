@@ -22,3 +22,7 @@ export const lessonPathOfLink = async (token: string): Promise<string> => {
   const { lessonId } = await joins.staffLessonOf(token);
   return `/classroom/${lessonId}`;
 };
+
+/** The gate holds the page while it learns who signed in, then while a staff room is looked up. */
+export const gateWaiting = (s: { mePending: boolean; staff: boolean; lookupFailed: boolean }) =>
+  s.mePending || (s.staff && !s.lookupFailed);

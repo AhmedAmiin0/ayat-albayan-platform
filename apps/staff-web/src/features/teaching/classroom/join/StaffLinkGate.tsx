@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { meQuery, type Me, t } from '@ab/web-kit';
-import { isStaffRole } from './staff-link';
+import { gateWaiting, isStaffRole } from './staff-link';
 import { useGoTo } from './use-go-to';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 
@@ -31,8 +31,8 @@ export function StaffLinkGate({ linkKey, resolve, children, who, go = replace }:
   });
   useGoTo(target.data, go);
 
-  const waiting = me.isPending || (staff && !target.isError);
-  if (!waiting) return <>{children}</>;
+  if (!gateWaiting({ mePending: me.isPending, staff, lookupFailed: target.isError }))
+    return <>{children}</>;
   return (
     <main className="grid min-h-dvh place-items-center bg-page">
       <p role="status" className="text-sm text-ink-2">

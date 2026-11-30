@@ -16,7 +16,7 @@ type Drafts = Partial<Record<NotificationKey, RuleDraft>>;
 /** The map with `key` set to `draft`, or without it (null). */
 export function placeRuleDraft(all: Drafts, key: NotificationKey, draft: RuleDraft | null): Drafts {
   if (draft) return { ...all, [key]: draft };
-  if (!(key in all)) return all;
+  if (all[key] === undefined) return all;
   return Object.fromEntries(Object.entries(all).filter(([k]) => k !== key));
 }
 

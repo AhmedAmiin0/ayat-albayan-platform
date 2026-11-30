@@ -7,6 +7,7 @@ import {
   type NotificationsOverview,
 } from '@ab/shared';
 import { counted } from '@ab/core';
+import { z } from 'zod';
 import type { Clock } from '@ab/web-kit';
 import { hhmmText, t } from '@ab/web-kit';
 import { blockerText } from '@/features/messaging/notification-catalogue';
@@ -15,8 +16,11 @@ import type { RuleFailure } from './rules-api';
 const r = () => t.notificationRules;
 const fill = (text: string, values: Record<string, string | number>): string =>
   Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), text);
-const field = (timing: unknown, name: string): unknown =>
-  timing && typeof timing === 'object' ? (timing as Record<string, unknown>)[name] : undefined;
+const timingFields = z.record(z.string(), z.unknown());
+const field = (timing: unknown, name: string): unknown => {
+  const parsed = timingFields.safeParse(timing);
+  return parsed.success ? parsed.data[name] : undefined;
+};
 
 type TimingWords = (timing: unknown, clock: Clock) => string | null;
 

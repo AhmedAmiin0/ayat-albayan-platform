@@ -47,18 +47,11 @@ export interface RuleRowState {
   failure: RuleFailure | null;
 }
 
-const isEntry = (v: unknown): v is NotificationEntryView =>
-  typeof v === 'object' && v !== null && 'key' in v && 'audience' in v;
-
 /** The answer replaces the row in every cached catalogue, then catalogue and settings refetch. */
-function afterSave(client: QueryClient, updated: unknown) {
-  if (isEntry(updated)) {
-    client.setQueriesData<NotificationsOverview>({ queryKey: catalogueKeys.all }, (old) =>
-      old
-        ? { ...old, entries: old.entries.map((e) => (e.key === updated.key ? updated : e)) }
-        : old,
-    );
-  }
+function afterSave(client: QueryClient, updated: NotificationEntryView) {
+  client.setQueriesData<NotificationsOverview>({ queryKey: catalogueKeys.all }, (old) =>
+    old ? { ...old, entries: old.entries.map((e) => (e.key === updated.key ? updated : e)) } : old,
+  );
   void client.invalidateQueries({ queryKey: catalogueKeys.all });
   void client.invalidateQueries({ queryKey: CONFIG_QUERY_KEYS.settings });
 }
@@ -89,7 +82,7 @@ export function useRuleRow(rule: NotificationRuleView): RuleRowState {
       {
         onSuccess: (updated) => {
           afterSave(client, updated);
-          if (!('enabled' in body)) setEdits(null);
+          if (body.enabled === undefined) setEdits(null);
           api.onSaved(t.notificationRules.saved);
           onDone?.();
         },

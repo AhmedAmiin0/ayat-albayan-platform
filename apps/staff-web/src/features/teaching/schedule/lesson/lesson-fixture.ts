@@ -37,38 +37,54 @@ export interface LessonOverrides {
   time_edit?: LessonTimeEditView | null;
 }
 
-export function lesson(o: LessonOverrides = {}): LessonView {
-  const edit: Pick<LessonView, 'time_edit_mode' | 'time_edit'> = {
+function editOf(o: LessonOverrides): Pick<LessonView, 'time_edit_mode' | 'time_edit'> {
+  return {
     ...(o.time_edit_mode !== undefined && { time_edit_mode: o.time_edit_mode }),
     ...(o.time_edit !== undefined && { time_edit: o.time_edit }),
   };
-  const room =
-    o.platform_classroom === undefined ? {} : { platform_classroom: o.platform_classroom };
+}
+
+const roomOf = (o: LessonOverrides): Pick<LessonView, 'platform_classroom'> =>
+  o.platform_classroom === undefined ? {} : { platform_classroom: o.platform_classroom };
+
+export function lesson(o: LessonOverrides = {}): LessonView {
   return {
     ...core(o),
-    ...edit,
-    ...room,
+    ...editOf(o),
+    ...roomOf(o),
     conflicts: o.conflicts ?? [],
     pending_proposal: o.pending_proposal ?? null,
   };
 }
 
-function core(o: LessonOverrides): Omit<LessonView, 'conflicts' | 'pending_proposal'> {
+type Core = Omit<LessonView, 'conflicts' | 'pending_proposal'>;
+
+function timeOf(o: LessonOverrides): Pick<Core, 'starts_at' | 'ends_at'> {
   const startsAt = o.starts_at ?? '2026-10-04T14:00:00.000Z';
-  const status = o.status ?? 'scheduled';
+  const ends = Date.parse(startsAt) + (o.minutes ?? 45) * 60_000;
+  return { starts_at: startsAt, ends_at: new Date(ends).toISOString() };
+}
+
+function whoOf(o: LessonOverrides): Pick<Core, 'id' | 'rule_id' | 'teacher' | 'students'> {
   return {
     id: o.id ?? 'l-1',
     rule_id: o.rule_id === undefined ? 'r-1' : o.rule_id,
     teacher: o.teacher ?? ABRAR,
-    starts_at: startsAt,
-    ends_at: new Date(Date.parse(startsAt) + (o.minutes ?? 45) * 60_000).toISOString(),
+    students: o.students ?? [SUHAILA],
+  };
+}
+
+function core(o: LessonOverrides): Core {
+  const status = o.status ?? 'scheduled';
+  return {
+    ...whoOf(o),
+    ...timeOf(o),
     status,
     meeting_link: o.meeting_link === undefined ? 'https://meet.jit.si/ayat-abrar' : o.meeting_link,
     cancel_reason: null,
     override_reason: null,
     confirmed_at: null,
     rescheduled_from_id: null,
-    students: o.students ?? [SUHAILA],
     allowed_events: allowedLessonEvents(status),
     trial: o.trial ?? false,
   };

@@ -2,6 +2,7 @@ import type { StatusStyle } from '@ab/money';
 import { dateText } from '@ab/time';
 import type { Clock } from '@ab/web-kit';
 import { clockWithSeconds, t, locale } from '@ab/web-kit';
+import { z } from 'zod';
 
 // DB times are UTC, shown in the viewer's zone (docs/34) and chosen 12/24 h, Western digits.
 
@@ -14,14 +15,15 @@ export function formatAt(iso: string, clock: Clock & { tz: string }): string {
   return `${day}${JOIN}${clockWithSeconds(at, clock)}`;
 }
 
+const labelGroup = z.record(z.string(), z.unknown());
 type Dict = Record<string, string | undefined>;
 const lookup = (dict: object, key: string): string | undefined => (dict as Dict)[key];
 
 /** An action key ('expenses.create') → its label; else «verb + entity»; else the raw key. */
 export function actionLabel(action: string, entity: string | null): string {
   const [group = '', verb = ''] = action.split('.');
-  const groupLabels: unknown = Reflect.get(t.activity.actions, group);
-  const exact = groupLabels && typeof groupLabels === 'object' ? lookup(groupLabels, verb) : undefined;
+  const groupLabels = labelGroup.safeParse(Reflect.get(t.activity.actions, group));
+  const exact = groupLabels.success ? lookup(groupLabels.data, verb) : undefined;
   if (exact) return exact;
   const verbLabel = lookup(t.activity.verbs, verb);
   const entityLabel = entity ? lookup(t.activity.entities, entity) : undefined;

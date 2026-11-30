@@ -49,6 +49,12 @@ describe('«الإشعارات» words', () => {
     expect(timingText('constructor', null, H24)).toBeNull();
   });
 
+  it('a timing that is not an object reads as no fields', () => {
+    expect(timingText('lesson_reminder', 45, H24)).toBeNull();
+    expect(timingText('follow_up_slots', [1, 2], H24)).toBeNull();
+    expect(timingText('lesson_reminder_24h', 'x', H24)).toBe(r.timing.dayBeforeSame);
+  });
+
   it('reach: guardians and leads counted; zero says nobody; no counts says «كل …»', () => {
     expect(reachText({ audience: 'guardian' }, REACH)).toBe(
       r.familyOn.guardian.other.replace('{n}', '12'),
