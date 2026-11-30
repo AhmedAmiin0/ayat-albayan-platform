@@ -7,11 +7,13 @@ import { mockCall } from '@ab/testing/mock-call';
 
 let mockHeld: string[] = [];
 const mockApi = mockCall();
-mockApi.onRead(async ({ path }) =>
-  path === '/auth/me'
-    ? { role: 'admin', permissions: mockHeld }
-    : { items: [], total: 0, page: 1, pageSize: 25 },
-);
+const emptyPage = () => ({ items: [], total: 0, page: 1, pageSize: 25 });
+// /chat-lists answers an array; a page object there throws in the chips after the test's assertion.
+const mockReads: Record<string, () => unknown> = {
+  '/auth/me': () => ({ role: 'admin', permissions: mockHeld }),
+  '/chat-lists': () => [],
+};
+mockApi.onRead(async ({ path }) => (mockReads[path] ?? emptyPage)());
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
