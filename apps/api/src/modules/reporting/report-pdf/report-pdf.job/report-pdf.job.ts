@@ -1,9 +1,10 @@
 import { retry } from '@ab/core';
 import { Injectable, Logger } from '@nestjs/common';
 import { sleep } from '@/common/infra/cache/sleep';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
-import { ReportPdfPublisher } from './report-pdf.publisher';
-import { ReportPdfQueries } from './report-pdf.queries';
+import { NotificationPolicy } from '@/modules/messaging/notification-rules';
+import { ReportPdfPublisher } from '@/modules/reporting/report-pdf/report-pdf.publisher';
+import { ReportPdfQueries } from '@/modules/reporting/report-pdf/report-pdf.queries';
+import { RulesUnreadError } from './rules-unread.error';
 import { BackgroundJob } from '@/config/role/background-job';
 import { Ticker, TickerJob } from '@/common/jobs';
 
@@ -17,7 +18,7 @@ const STALE_MS = 10 * 60_000;
 /** Three attempts per claim, 2 s then 8 s apart; then `failed` and the admin retries (R12). */
 export const RETRY_DELAYS_MS = [2_000, 8_000] as const;
 
-export interface RunSummary {
+interface RunSummary {
   recovered: number;
   rendered: number;
   failed: number;
@@ -25,16 +26,6 @@ export interface RunSummary {
   held: number;
 }
 type Outcome = 'rendered' | 'failed' | 'skipped' | 'held';
-
-/**
- * The notification rules could not be read: hold the report (back to pending), never fail or send
- * it.
- */
-export class RulesUnreadError extends Error {
-  constructor() {
-    super('notification rules unread: report_ready held for the next run');
-  }
-}
 
 /**
  * R-REP-03 report PDF worker (docs/11 §5): claims `pending` reports one by one, renders the
@@ -78,12 +69,7 @@ export class ReportPdfJob extends TickerJob {
   async runOnce(now = new Date()): Promise<RunSummary> {
     const summary: RunSummary = { recovered: 0, rendered: 0, failed: 0, skipped: 0, held: 0 };
     try {
-      // Idle (the usual tick): one cheap read, no stale-recovery update and no pending read.
-      if (!(await this.queries.hasWork())) return summary;
-      summary.recovered = await this.queries.recoverStale(new Date(now.getTime() - STALE_MS));
-      for (const id of await this.queries.pendingIds(BATCH, now)) {
-        summary[await this.process(id)] += 1;
-      }
+      await this.drain(now, summary);
     } catch (e) {
       this.log.error(`report PDF run aborted: ${String(e)}`);
     } finally {
@@ -93,6 +79,15 @@ export class ReportPdfJob extends TickerJob {
       this.log.log(`report PDFs: ${JSON.stringify(summary)}`);
     }
     return summary;
+  }
+
+  private async drain(now: Date, summary: RunSummary): Promise<void> {
+    // Idle (the usual tick): one cheap read, no stale-recovery update and no pending read.
+    if (!(await this.queries.hasWork())) return;
+    summary.recovered = await this.queries.recoverStale(new Date(now.getTime() - STALE_MS));
+    for (const id of await this.queries.pendingIds(BATCH, now)) {
+      summary[await this.process(id)] += 1;
+    }
   }
 
   private async process(id: string): Promise<Outcome> {

@@ -1,5 +1,5 @@
 import type { Type } from '@nestjs/common';
-import { AuditModule } from '@/common/audit/audit.service';
+import { AuditModule } from '@/common/audit/audit.module';
 import { AuthModule } from '@/common/auth/auth.module';
 import { ConfigStoreModule } from '@/common/configuration/config-store/config-store.module';
 import { IntegrationConfigModule } from '@/common/configuration/integrations/integration-config.module';

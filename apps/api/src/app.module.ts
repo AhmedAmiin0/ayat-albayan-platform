@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ActivityModule } from './common/telemetry/activity/activity.module';
-import { AuditModule } from './common/audit/audit.service';
+import { AuditModule } from './common/audit/audit.module';
 import { AuthModule } from './common/auth/auth.module';
 import { CacheModule } from './common/infra/cache/cache.module';
 import { ClientUsageModule } from './common/telemetry/client-usage/client-usage.module';

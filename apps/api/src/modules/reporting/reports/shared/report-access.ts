@@ -4,18 +4,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { isAdmin } from '@/common/auth/roles';
-
-/**
- * A teacher acting through the signed per-lesson report link (no login, docs/19 «Teacher report
- * link»): the lesson's teacher, and their auth user when they have one (the audit actor; null =
- * none).
- */
-export class LinkCaller {
-  constructor(
-    readonly teacherId: string,
-    readonly profileId: string | null,
-  ) {}
-}
+import { LinkCaller } from './link-caller';
 
 /** Who calls a report service: a signed-in user, or a teacher through their report link. */
 export type ReportCaller = AuthUser | LinkCaller;

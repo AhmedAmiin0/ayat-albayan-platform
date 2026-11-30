@@ -14,7 +14,7 @@ export {
 } from './render/pdf-text';
 export { pdfAssets, type PdfAssets } from './pdf-assets';
 export { PdfRenderer } from './render/pdf-renderer';
-export { ReportPdfJob, RETRY_DELAYS_MS, RulesUnreadError, type RunSummary } from './report-pdf.job';
+export { ReportPdfJob, RETRY_DELAYS_MS } from './report-pdf.job';
 export { ReportPdfModule } from './report-pdf.module';
 export { ReportPdfSettings, type ReportPdfSettingsValues } from './report-pdf.settings';
 export {

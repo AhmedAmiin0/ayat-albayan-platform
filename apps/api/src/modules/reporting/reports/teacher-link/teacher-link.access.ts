@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { conflict, notFound } from '@/common/http/errors';
-import { LinkCaller } from '@/modules/reporting/reports/shared/report-access';
+import { LinkCaller } from '@/modules/reporting/reports/shared/link-caller';
 import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
 import { ReportsSettings } from '@/modules/reporting/reports/shared/reports.settings';
 import { TEACHER_LINK_CONFIG, type TeacherLinkConfig } from '@/modules/reporting/reports/shared/teacher-link.config';
