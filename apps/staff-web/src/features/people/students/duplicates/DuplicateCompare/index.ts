@@ -1,0 +1,1 @@
+export { DuplicateCompare } from './DuplicateCompare';
