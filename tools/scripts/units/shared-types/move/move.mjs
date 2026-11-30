@@ -2,6 +2,8 @@
 import { dirname } from 'node:path';
 import { cutDeclaration } from './cut.mjs';
 import { rewriteImports } from './imports.mjs';
+import { keepImported } from './own-import.mjs';
+import { freshImport } from './syntax.mjs';
 
 const appended = (target, declaration) =>
   target ? `${target.trimEnd()}\n\n${declaration}` : declaration;
@@ -10,11 +12,15 @@ const appended = (target, declaration) =>
 export function moveDeclaration(files, { from, name, to, specifier }) {
   const cut = cutDeclaration(files.get(from) ?? '', name);
   const spec = { name, source: dirname(from), to: specifier };
+  const line = freshImport({ typeOnly: cut.typeOnly, elements: [name], to: specifier });
+  const own = keepImported(rewriteImports(from, cut.text, spec), { name, line });
   const changed = new Map(
     [...files]
-      .map(([path, text]) => [path, rewriteImports(path, path === from ? cut.text : text, spec)])
+      .filter(([path]) => path !== from)
+      .map(([path, text]) => [path, rewriteImports(path, text, spec)])
       .filter(([path, text]) => text !== files.get(path)),
   );
+  changed.set(from, own);
   changed.set(to, appended(files.get(to), cut.declaration));
   return changed;
 }
