@@ -4,17 +4,16 @@ import { useSheetValue } from './use-sheet-value';
 
 /** Read-only keys show their value as text instead of an editor. */
 export function SheetValue(props: SheetValueProps) {
-  const { settingKey, ids, editable } = props;
   const { text, bounds } = useSheetValue(props);
   return (
     <>
-      {editable ? (
-        <ValueEditor settingKey={settingKey} ids={ids} sheet />
+      {props.editable ? (
+        <ValueEditor settingKey={props.settingKey} ids={props.ids} sheet />
       ) : (
         <p className="text-base">{text}</p>
       )}
       {bounds && (
-        <small id={ids.bounds} className="text-xs text-ink-3">
+        <small id={props.ids.bounds} className="text-xs text-ink-3">
           {bounds}
         </small>
       )}

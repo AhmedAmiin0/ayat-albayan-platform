@@ -1,3 +1,3 @@
 export interface CompareHeadProps {
-  code: string;
+  code: string | null;
 }

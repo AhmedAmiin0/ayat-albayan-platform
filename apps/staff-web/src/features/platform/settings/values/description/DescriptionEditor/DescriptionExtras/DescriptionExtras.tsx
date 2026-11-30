@@ -1,8 +1,6 @@
 import { Button, FormAlert, locale, t } from '@ab/web-kit';
 import type { DescriptionExtrasProps } from './DescriptionExtras.types';
 
-const d = t.settingsValues.describe;
-
 export function DescriptionExtras({ edited, saving, onRestore, alert }: DescriptionExtrasProps) {
   return (
     <>
@@ -15,10 +13,12 @@ export function DescriptionExtras({ edited, saving, onRestore, alert }: Descript
           disabled={saving}
           onClick={onRestore}
         >
-          {d.restore}
+          {t.settingsValues.describe.restore}
         </Button>
       )}
-      {locale === 'en' && <p className="text-xs text-ink-3">{d.englishNote}</p>}
+      {locale === 'en' && (
+        <p className="text-xs text-ink-3">{t.settingsValues.describe.englishNote}</p>
+      )}
       {alert && <FormAlert>{alert}</FormAlert>}
     </>
   );

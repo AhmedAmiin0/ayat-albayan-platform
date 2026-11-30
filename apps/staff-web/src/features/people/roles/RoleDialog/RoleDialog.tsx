@@ -7,44 +7,42 @@ import { useRoleDialog } from './use-role-dialog';
 
 /** Create or edit a role in the side panel: names, base role (fixed once created), the matrix. */
 export function RoleDialog(props: RoleDialogProps) {
-  const { role, onClose } = props;
   const dialog = useRoleDialog(props);
-  const { view, formId, form } = dialog;
   return (
     <Dialog
-      title={view.title}
-      onClose={onClose}
+      title={dialog.view.title}
+      onClose={props.onClose}
       wide
-      hint={view.hint}
+      hint={dialog.view.hint}
       actions={
         <RoleActions
-          formId={formId}
-          canDelete={view.canDelete}
+          formId={dialog.formId}
+          canDelete={dialog.view.canDelete}
           confirming={dialog.confirming}
           deleting={dialog.deleting}
           onDelete={dialog.onDelete}
-          resettable={view.resettable}
+          resettable={dialog.view.resettable}
           onReset={dialog.onReset}
           onResetError={dialog.onResetError}
           saving={dialog.saving}
-          onClose={onClose}
+          onClose={props.onClose}
         />
       }
     >
-      <form id={formId} className="grid gap-4" onSubmit={dialog.submit} noValidate>
+      <form id={dialog.formId} className="grid gap-4" onSubmit={dialog.submit} noValidate>
         <RoleFields
-          form={form}
+          form={dialog.form}
           nameError={dialog.nameError}
-          locked={role !== null}
-          baseHint={view.baseHint}
+          locked={props.role !== null}
+          baseHint={dialog.view.baseHint}
           onNameAr={dialog.setNameAr}
           onNameEn={dialog.setNameEn}
           onBaseRole={dialog.setBaseRole}
         />
         <h3 className="text-sm font-bold text-ink">{t.permissions.page.permissions}</h3>
         <PermissionMatrix
-          value={form.permissions}
-          disabled={view.fixedGrants}
+          value={dialog.form.permissions}
+          disabled={dialog.view.fixedGrants}
           onToggle={dialog.toggle}
           onToggleGroup={dialog.toggleGroup}
         />

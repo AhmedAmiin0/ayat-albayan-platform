@@ -1,6 +1,6 @@
 import type { ValueRow } from '@/features/platform/settings/values/lib/value-rows';
 import type { RowEnv } from '@/features/platform/settings/values/rows/ValueRowView';
-import type { Panels } from '@/features/platform/settings/values/ValuesBody/values-panels.types';
+import type { Panels } from '@/features/platform/settings/values/ValuesBody/values-panels';
 
 export interface ValuesContentProps {
   panels: Panels;

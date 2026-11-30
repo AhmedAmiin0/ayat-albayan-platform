@@ -10,37 +10,40 @@ import { useValuesView } from './use-values-view';
 /** One group per view (docs/26b §2), each row saves on its own; editors need settings.write. */
 export function ValuesView({ search, onSearch, renderGuard }: ValuesViewProps) {
   const view = useValuesView();
-  const { ctl, custom, describing } = view;
   return (
-    <ValuesContext.Provider value={ctl.api}>
+    <ValuesContext.Provider value={view.ctl.api}>
       <ValuesBody
         search={search}
         onSearch={onSearch}
         loading={view.loading}
         failed={view.failed}
         onRetry={view.retry}
-        custom={custom}
+        custom={view.custom}
       />
       <p aria-live="polite" className="sr-only">
-        {ctl.said}
+        {view.ctl.said}
       </p>
-      {ctl.pending && (
-        <ConfirmValueDialog pending={ctl.pending} onYes={ctl.confirm} onClose={ctl.cancel} />
-      )}
-      {describing && (
-        <DescriptionDialog
-          target={describing}
-          entry={ctl.api.entry(describing.key)}
-          rights={view.rights}
-          onClose={view.stopDescribing}
-          onDone={ctl.api.announce}
+      {view.ctl.pending && (
+        <ConfirmValueDialog
+          pending={view.ctl.pending}
+          onYes={view.ctl.confirm}
+          onClose={view.ctl.cancel}
         />
       )}
-      <CustomDialogs custom={custom} />
+      {view.describing && (
+        <DescriptionDialog
+          target={view.describing}
+          entry={view.ctl.api.entry(view.describing.key)}
+          rights={view.rights}
+          onClose={view.stopDescribing}
+          onDone={view.ctl.api.announce}
+        />
+      )}
+      <CustomDialogs custom={view.custom} />
       <ValuesToasts
-        note={ctl.note}
-        onDismiss={ctl.dismissNote}
-        onUndo={ctl.undo}
+        note={view.ctl.note}
+        onDismiss={view.ctl.dismissNote}
+        onUndo={view.ctl.undo}
         customNote={view.customNote}
         onDismissCustom={view.dismissCustomNote}
       />

@@ -1,10 +1,8 @@
 import { Button, t } from '@ab/web-kit';
 import type { SheetActionsProps } from './SheetActions.types';
 
-const v = t.settingsValues;
-
 export function SheetActions({ saving, onCancel, onSave }: SheetActionsProps) {
-  const label = saving ? v.saving : v.sheet.save;
+  const label = saving ? t.settingsValues.saving : t.settingsValues.sheet.save;
   return (
     <>
       <Button variant="ghost" onClick={onCancel}>

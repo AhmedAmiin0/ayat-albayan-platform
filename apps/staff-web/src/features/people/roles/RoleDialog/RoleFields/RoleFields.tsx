@@ -3,18 +3,16 @@ import { Field, Input, Select, t } from '@ab/web-kit';
 import { baseRoleLabel } from '@/features/people/roles/api';
 import type { RoleFieldsProps } from './RoleFields.types';
 
-const P = t.permissions.page;
-
 export function RoleFields({ form, nameError, locked, baseHint, ...on }: RoleFieldsProps) {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={P.nameAr} required error={nameError}>
+        <Field label={t.permissions.page.nameAr} required error={nameError}>
           {(p) => (
             <Input {...p} value={form.name_ar} onChange={(e) => on.onNameAr(e.target.value)} />
           )}
         </Field>
-        <Field label={P.nameEn}>
+        <Field label={t.permissions.page.nameEn}>
           {(p) => (
             <Input
               {...p}
@@ -25,7 +23,7 @@ export function RoleFields({ form, nameError, locked, baseHint, ...on }: RoleFie
           )}
         </Field>
       </div>
-      <Field label={P.baseRole} hint={baseHint}>
+      <Field label={t.permissions.page.baseRole} hint={baseHint}>
         {(p) => (
           <Select
             {...p}

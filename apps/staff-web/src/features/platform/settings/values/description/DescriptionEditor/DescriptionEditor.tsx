@@ -5,25 +5,28 @@ import type { DescriptionEditorProps } from './DescriptionEditor.types';
 import { DescriptionExtras } from './DescriptionExtras';
 import { useDescriptionEditor } from './use-description-editor';
 
-const d = t.settingsValues.describe;
-
 /** Arabic description editor, at most 500 characters with a live count; restore once edited. */
 export function DescriptionEditor(props: DescriptionEditorProps) {
-  const { target, entry, onClose } = props;
   const editor = useDescriptionEditor(props);
-  const { formId, saving } = editor;
   return (
     <Dialog
       layout="center"
-      title={d.title}
+      title={t.settingsValues.describe.title}
       glyph={{ tone: 'neutral', shape: 'hollow' }}
-      description={d.intro.replace('{name}', target.label)}
-      onClose={onClose}
-      hint={d.note}
-      actions={<DescriptionActions formId={formId} saving={saving} onClose={onClose} />}
+      description={t.settingsValues.describe.intro.replace('{name}', props.target.label)}
+      onClose={props.onClose}
+      hint={t.settingsValues.describe.note}
+      actions={
+        <DescriptionActions formId={editor.formId} saving={editor.saving} onClose={props.onClose} />
+      }
     >
-      <form id={formId} className="grid gap-3" onSubmit={editor.submit} noValidate>
-        <Field label={d.label} hint={editor.count} error={editor.error} required>
+      <form id={editor.formId} className="grid gap-3" onSubmit={editor.submit} noValidate>
+        <Field
+          label={t.settingsValues.describe.label}
+          hint={editor.count}
+          error={editor.error}
+          required
+        >
           {(control) => (
             <textarea
               {...control}
@@ -32,15 +35,15 @@ export function DescriptionEditor(props: DescriptionEditorProps) {
               rows={4}
               maxLength={DESCRIPTION_MAX}
               value={editor.text}
-              disabled={saving}
+              disabled={editor.saving}
               onChange={(e) => editor.setText(e.target.value)}
               className={cn(controlClass, 'field-sizing-content min-h-28 py-2 leading-relaxed')}
             />
           )}
         </Field>
         <DescriptionExtras
-          edited={entry.descriptionEdited}
-          saving={saving}
+          edited={props.entry.descriptionEdited}
+          saving={editor.saving}
           onRestore={editor.restore}
           alert={editor.alert}
         />

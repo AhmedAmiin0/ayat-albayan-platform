@@ -20,34 +20,32 @@ const DISCARD_WORDS = {
 
 /** Phone editor (docs/26b §2); closing with an unsaved edit asks first; read-only has no editor. */
 export function ValueSheet(props: ValueSheetProps) {
-  const { settingKey } = props;
   const sheet = useValueSheet(props);
-  const { ids, words, status, editable } = sheet;
   return (
     <Dialog
       layout="sheet"
-      title={words.label}
+      title={sheet.words.label}
       description={sheet.description}
       onClose={sheet.close}
       actions={
-        editable ? (
+        sheet.editable ? (
           <SheetActions saving={sheet.saving} onCancel={sheet.close} onSave={sheet.save} />
         ) : undefined
       }
     >
-      <span id={ids.label} className="sr-only">
-        {words.label}
+      <span id={sheet.ids.label} className="sr-only">
+        {sheet.words.label}
       </span>
       <div className="grid gap-3">
-        <SheetValue settingKey={settingKey} ids={ids} editable={editable} />
-        <SheetFacts settingKey={settingKey} editable={editable} />
-        {sheet.confirm && <ImpactNote settingKey={settingKey} />}
-        <ConflictNotice settingKey={settingKey} />
-        <SheetStatus status={status} />
+        <SheetValue settingKey={props.settingKey} ids={sheet.ids} editable={sheet.editable} />
+        <SheetFacts settingKey={props.settingKey} editable={sheet.editable} />
+        {sheet.confirm && <ImpactNote settingKey={props.settingKey} />}
+        <ConflictNotice settingKey={props.settingKey} />
+        <SheetStatus status={sheet.status} />
         <details className="text-xs text-ink-3">
           <summary className="min-h-11 cursor-pointer content-center">{v.sheet.dev}</summary>
           <bdi dir="ltr" className="font-mono">
-            {settingKey}
+            {props.settingKey}
           </bdi>
         </details>
       </div>

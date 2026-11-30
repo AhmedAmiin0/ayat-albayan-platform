@@ -18,27 +18,25 @@ import { useSettingValueRow } from './use-setting-value-row';
  * settings.write), else the value as text (a module-owned key also links to its page).
  */
 export function SettingValueRow(props: SettingValueRowProps) {
-  const { settingKey, groupName } = props;
   const row = useSettingValueRow(props);
-  const { ids, words, dirty } = row;
   return (
     <>
-      <tr aria-busy={row.busy} className={rowClass(dirty)}>
-        <th scope="row" abbr={words.label} className={headClass(dirty)}>
+      <tr aria-busy={row.busy} className={rowClass(row.dirty)}>
+        <th scope="row" abbr={row.words.label} className={headClass(row.dirty)}>
           <NameCell
-            label={words.label}
-            labelId={ids.label}
+            label={row.words.label}
+            labelId={row.ids.label}
             hint={row.hint}
             onDescribe={row.describe}
-            settingKey={settingKey}
+            settingKey={props.settingKey}
             modified={row.modified}
-            groupName={groupName}
+            groupName={props.groupName}
           />
         </th>
         <td className={cellClass}>
           <RowValue
-            settingKey={settingKey}
-            ids={ids}
+            settingKey={props.settingKey}
+            ids={row.ids}
             editable={row.editable}
             owned={row.owned}
             moved={row.moved}
@@ -47,19 +45,23 @@ export function SettingValueRow(props: SettingValueRowProps) {
         </td>
         <td className={sideCellClass}>
           <DefaultCell
-            text={defaultText(settingKey)}
-            note={defaultNote(settingKey)}
-            noteId={ids.bounds}
+            text={defaultText(props.settingKey)}
+            note={defaultNote(props.settingKey)}
+            noteId={row.ids.bounds}
           />
         </td>
         <td className={sideCellClass}>
           <LastCell meta={row.meta} unsavedWas={row.unsavedWas} />
         </td>
         <td className={cellClass}>
-          <RowAction settingKey={settingKey} label={words.label} editable={row.editable} />
+          <RowAction
+            settingKey={props.settingKey}
+            label={row.words.label}
+            editable={row.editable}
+          />
         </td>
       </tr>
-      <ConflictRow settingKey={settingKey} cols={5} />
+      <ConflictRow settingKey={props.settingKey} cols={5} />
     </>
   );
 }
