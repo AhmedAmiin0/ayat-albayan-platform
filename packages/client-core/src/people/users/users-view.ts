@@ -4,3 +4,5 @@ export interface UsersView {
   role: string;
   status: string;
 }
+
+export type ActionMode = 'disable' | 'reset' | 'delete';
