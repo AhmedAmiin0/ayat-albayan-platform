@@ -14,7 +14,7 @@ const stepSchema = z.discriminatedUnion('op', [
     exported: text.optional(),
   }),
 ]);
-const planSchema = z.array(stepSchema);
+export const planSchema = z.array(stepSchema);
 
 const RUN = { move: moveDeclaration, replace: replaceDeclaration };
 
