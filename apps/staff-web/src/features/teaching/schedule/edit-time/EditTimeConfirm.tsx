@@ -34,11 +34,15 @@ const Side = ({ children }: { children: string }) => (
   <span className="whitespace-nowrap">{children}</span>
 );
 
+/** A corrected length changes the payout unless the month is already locked. */
+const warnsPayout = (p: EditTimeConfirmProps): boolean =>
+  p.mode === 'correct' && p.change.duration && p.payoutLocked !== true;
+
 /** Shown once something differs (R-SCH-11); corrections show payout and report effects. */
 export function EditTimeConfirm(p: EditTimeConfirmProps) {
   const tz = useViewerTz();
   const clock = { ...useClock(), tz };
-  const { lesson, mode, next, change, canNotify, notify, onNotify, payoutLocked = false } = p;
+  const { lesson, mode, next, canNotify, notify, onNotify } = p;
   const teacherTz = lesson.teacher.tz;
   // The teacher's own clock is only worth a line when it reads differently from the viewer's.
   const sameClock = sameClockAt(new Date(next.startsAt), { a: teacherTz, b: tz });
@@ -69,7 +73,7 @@ export function EditTimeConfirm(p: EditTimeConfirmProps) {
       ))}
       <p className="text-xs text-ink-3">{t.lessons.timeEdit.sameLesson}</p>
       {correct && <Note>{t.lessons.timeEdit.heldNote}</Note>}
-      {correct && change.duration && !payoutLocked && <Note>{t.lessons.timeEdit.payoutWarn}</Note>}
+      {warnsPayout(p) && <Note>{t.lessons.timeEdit.payoutWarn}</Note>}
       {correct && <Note>{t.lessons.timeEdit.pdfRefresh}</Note>}
       {canNotify && (
         <label className="flex min-h-11 items-center gap-2 text-sm sm:min-h-8">
