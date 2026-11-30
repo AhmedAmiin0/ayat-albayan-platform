@@ -3,11 +3,14 @@ import { t } from '../../../lib/i18n/i18n';
 import { shape } from '../../../theme';
 import { freshQueryClient, renderWithQuery } from '../../../testing/query';
 import { BellButton } from '../BellButton';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
 jest.mock('../../../lib/http/api', () => ({
   ...jest.requireActual('../../../lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 beforeEach(() => {
