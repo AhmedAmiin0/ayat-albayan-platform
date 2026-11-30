@@ -392,11 +392,6 @@
       "count": 1
     }
   },
-  "src/features/people/students/create/CreateStudentForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/people/students/list/StudentsPage.tsx": {
     "complexity": {
       "count": 1
