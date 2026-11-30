@@ -83,14 +83,14 @@ test.each(['has_lessons', 'has_payments', 'already_cancelled', 'has_commission']
   },
 );
 
-test('a 409 the check did not see is said in Arabic', async () => {
+test('a 409 has_lessons while the check still allows it says the count changed', async () => {
   serve(null, () => {
     throw new ApiError(409, { code: 'has_lessons' });
   });
   await renderWithQuery(<SalesStudentScreen />, asSales(SALES));
   await fireEvent.press(await screen.findByRole('button', { name: c.action }));
   await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
-  expect(await screen.findByText(c.errors.has_lessons)).toBeTruthy();
+  expect(await screen.findByText(c.lessonsChanged)).toBeTruthy();
 });
 
 test('without subscriptions.stop: no check, no button', async () => {

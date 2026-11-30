@@ -7,8 +7,6 @@ import { readAll } from '@/common/db/read-all';
 import { pgError, rows } from '@/common/db/errors';
 import type { Window } from './finance/finance.types';
 
-const HOURS_48 = 48 * 3_600_000;
-
 interface CountResult {
   count: number | null;
   error: PostgrestError | null;
@@ -61,18 +59,6 @@ export class DashboardQueries {
   activeStudents(): Promise<number> {
     return counted(
       this.db.from('students').select('id', { count: 'exact', head: true }).eq('status', 'active'),
-    );
-  }
-
-  /** Scheduled lessons starting in [now, now + 48 h). */
-  needsConfirmation(now: Date): Promise<number> {
-    return counted(
-      this.db
-        .from('lessons')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'scheduled')
-        .gte('starts_at', now.toISOString())
-        .lt('starts_at', new Date(now.getTime() + HOURS_48).toISOString()),
     );
   }
 

@@ -16,6 +16,12 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
+const perms = vi.hoisted(() => ({ list: ['subscriptions.stop'] as string[] }));
+vi.mock('@/features/people/auth', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePermissions: () => ({ permissions: perms.list, can: (p: string) => perms.list.includes(p) }),
+}));
+
 const words = t.subscriptions.cancel;
 const URL = '/sales/packages/sub1/cancel';
 
@@ -40,6 +46,7 @@ describe('SalesPackageCancel «إلغاء الباقة» of the assistant (owner
   beforeEach(() => {
     apiFetch.mockReset();
     apiSend.mockReset();
+    perms.list = ['subscriptions.stop'];
   });
 
   it('an unused package: confirm, POST with the reason, the «done» line, a refresh', async () => {
@@ -94,13 +101,11 @@ describe('SalesPackageCancel «إلغاء الباقة» of the assistant (owner
     expect(await dialog.findByText(words.errors.has_payments)).toBeTruthy();
   });
 
-  it('without subscriptions.stop (403 from the check): nothing shown', async () => {
-    apiFetch.mockRejectedValue(new ApiError(403, { code: 'forbidden' }));
-    renderWithClient(
-      <SalesPackageCancel studentId="s1" subscriptionId="sub1" label="x" onDone={vi.fn()} />,
-    );
-    await vi.waitFor(() => expect(apiFetch).toHaveBeenCalledWith(URL));
+  it('without subscriptions.stop: nothing shown and the check is not even asked', async () => {
+    perms.list = ['subscriptions.write'];
+    show(null);
     await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(apiFetch).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: words.action })).toBeNull();
   });
 });

@@ -16,10 +16,12 @@ describe('the student profile course actions', () => {
       .sort();
 
   it('each key gates exactly its own routes', () => {
-    // The assistant's package cancel shares the stop's key.
+    // The assistant's package cancel shares the stop's key; its check is any-of for cancellers.
+    expect(gated('subscriptions.stop|subscriptions.write|self.sales_money')).toEqual([
+      'AnyPackageCancelController.check',
+    ]);
     expect(gated('subscriptions.stop')).toEqual([
       'AnyPackageCancelController.cancel',
-      'AnyPackageCancelController.check',
       'CourseStopController.preview',
       'CourseStopController.stop',
     ]);

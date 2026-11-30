@@ -2542,6 +2542,7 @@
       "done": "Package cancelled",
       "lessons": "{n} booked lessons will be cancelled with it and their schedules ended.",
       "doneLessons": "Package cancelled, with {n} booked lessons.",
+      "lessonsChanged": "The number of booked lessons changed. Check the count and confirm again.",
       "errors": {
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
         "has_lessons": "A package with held or counted lessons cannot be cancelled.",
@@ -3067,7 +3068,7 @@
     },
     "home": {
       "today": "Today at a glance",
-      "lessonsToday": "Lessons today",
+      "remainingToday": "Remaining today",
       "openNow": "Open now",
       "live": "Live now",
       "todayList": "Today's lessons",

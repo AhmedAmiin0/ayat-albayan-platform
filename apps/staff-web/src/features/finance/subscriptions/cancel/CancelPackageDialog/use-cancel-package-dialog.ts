@@ -17,6 +17,10 @@ const hasLessonsBody = z.object({ code: z.literal('has_lessons') });
 const isHasLessons = (error: unknown): boolean =>
   error instanceof ApiError && hasLessonsBody.safeParse(error.body).success;
 
+/** A refusal over a count that moved, once the refetched check allows the cancel again. */
+const countChanged = (error: unknown, allowed: boolean): boolean =>
+  isHasLessons(error) && allowed;
+
 /** The reason (when typed) and the booked count the person saw; none when the check failed. */
 function cancelBody(input: { reason: string; booked: number | null }): SubscriptionCancel {
   const text = input.reason.trim();
@@ -24,6 +28,12 @@ function cancelBody(input: { reason: string; booked: number | null }): Subscript
     ...(text ? { reason: text } : {}),
     ...(input.booked === null ? {} : { lessons: input.booked }),
   };
+}
+
+function errorText(error: unknown, ctx: { allowed: boolean; c: typeof t.subscriptions.cancel }) {
+  return countChanged(error, ctx.allowed)
+    ? ctx.c.lessonsChanged
+    : apiErrorText(error, ctx.c.errors);
 }
 
 export function useCancelPackageDialog(props: CancelPackageDialogProps) {
@@ -57,7 +67,7 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
     submit,
     pending: run.isPending,
     checking: check.loading,
-    errorText: run.isError ? apiErrorText(run.error, c.errors) : null,
+    errorText: run.isError ? errorText(run.error, { allowed: check.allowed, c }) : null,
     lessonsText: booked > 0 ? c.lessons.replace('{n}', String(booked)) : null,
   };
 }

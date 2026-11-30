@@ -68,7 +68,8 @@ export class LinkExisting {
   /**
    * The package as the card charges it: its own currency, or, when the account cannot charge it,
    * the package itself converted to SAR at the pegs (original kept in price_source), and the
-   * agreed amount converted the same way. 400 currency_not_supported without a peg.
+   * agreed amount converted the same way and checked against the cap in SAR before the package
+   * converts, so a refused amount never converts it. 400 currency_not_supported without a peg.
    */
   private async charged(
     sub: SubscriptionView,
@@ -76,11 +77,13 @@ export class LinkExisting {
   ): Promise<{ sub: SubscriptionView; amount: number; price: number }> {
     const charge = await this.charge.forPackage(sub);
     if (!charge) return { sub, amount: ask.input.amount, price: sub.price };
-    const converted = await this.subs.chargeIn(sub.id, charge, ask.actorId);
     const asked = isLinkCurrency(sub.currency)
       ? sarEquivalent(ask.input.amount, sub.currency)
       : null;
-    return { sub: converted, amount: asked ?? charge.price, price: converted.price };
+    const amount = asked ?? charge.price;
+    assertLinkAmount({ amount, currency: 'SAR' }, { reference: charge.price, currency: 'SAR' });
+    const converted = await this.subs.chargeIn(sub.id, charge, ask.actorId);
+    return { sub: converted, amount, price: converted.price };
   }
 }
 
