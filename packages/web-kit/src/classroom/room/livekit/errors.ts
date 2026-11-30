@@ -16,19 +16,23 @@ export function classroomErrorText(error: unknown): string {
   return TEXT[classroomErrorKey(errorCode(error))] ?? t.classroom.error.unknown;
 }
 
-const nameOf = (e: unknown): string => (typeof e === 'object' && e !== null && 'name' in e ? String(e.name) : '');
+const nameOf = (e: unknown): string =>
+  typeof e === 'object' && e !== null && 'name' in e ? String(e.name) : '';
+
+const MISSING_DEVICE = new Set(['NotFoundError', 'OverconstrainedError', 'DevicesetNotFoundError']);
+const DENIED = new Set(['NotAllowedError', 'SecurityError', 'PermissionDeniedError']);
+
+const deniedText = (device: MediaDevice): string =>
+  device === 'mic' ? t.classroom.error.mic_denied : t.classroom.error.cam_denied;
 
 /**
  * Permission denied / no device, worded for the device that failed (getUserMedia and screen share).
  */
 export function mediaErrorText(device: MediaDevice | 'share', error: unknown): string {
   const name = nameOf(error);
-  if (name === 'NotFoundError' || name === 'OverconstrainedError' || name === 'DevicesetNotFoundError') return t.classroom.error.device_missing;
+  if (MISSING_DEVICE.has(name)) return t.classroom.error.device_missing;
   if (device === 'share') return t.classroom.error.share_failed;
-  if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
-    return device === 'mic' ? t.classroom.error.mic_denied : t.classroom.error.cam_denied;
-  }
-  return t.classroom.error.device_missing;
+  return DENIED.has(name) ? deniedText(device) : t.classroom.error.device_missing;
 }
 
 /** The `opens_at` of a 403 join_not_open_yet, if the body carries one. */
