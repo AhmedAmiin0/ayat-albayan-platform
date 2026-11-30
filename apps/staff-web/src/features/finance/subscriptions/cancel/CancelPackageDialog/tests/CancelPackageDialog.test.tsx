@@ -73,6 +73,11 @@ describe('CancelPackageDialog from the BalanceCard', () => {
   it('no reason sends an empty body; a 409 has_lessons reads in Arabic and the dialog stays', async () => {
     renderCard();
     const dialog = await openDialog();
+    mockApi.onRead(({ path }) =>
+      path.startsWith('/sales/packages/')
+        ? { subscriptionId: WEEKLY.id, block: 'has_lessons', lessons: 0 }
+        : balanceOf([FRESH]),
+    );
     mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
     await clickConfirm(
       within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }),
@@ -83,6 +88,25 @@ describe('CancelPackageDialog from the BalanceCard', () => {
       path: `/subscriptions/${WEEKLY.id}/cancel`,
       body: {},
     });
+  });
+
+  it('a 409 has_lessons whose check cannot be read again keeps the refusal', async () => {
+    renderCard();
+    mockApi.onRead(({ path }) =>
+      path.startsWith('/sales/packages/')
+        ? { subscriptionId: WEEKLY.id, block: null, lessons: 8 }
+        : balanceOf([FRESH]),
+    );
+    const dialog = await openDialog();
+    await within(dialog).findByText(t.subscriptions.cancel.lessons.replace('{n}', '8'));
+    mockApi.onRead(async ({ path }) => {
+      if (path.startsWith('/sales/packages/')) throw new ApiError(500, {});
+      return balanceOf([FRESH]);
+    });
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
+    await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
+    expect(await within(dialog).findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
+    expect(within(dialog).queryByText(t.subscriptions.cancel.lessonsChanged)).toBeNull();
   });
 
   it('a package with money paid offers no cancel', async () => {

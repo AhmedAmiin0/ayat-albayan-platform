@@ -3,12 +3,13 @@ import { salesPackageCancelRoutes as routes } from '../package-cancel.routes';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const ACCESS = [['subscriptions.stop'], ['sales']];
+const CHECK = [['subscriptions.stop', 'subscriptions.write', 'self.sales_money'], ['sales']];
 
 describe('salesPackageCancelRoutes', () => {
-  it('keeps the paths, the permission and the tag the api serves today', () => {
+  it('keeps the paths and tags; the check is open to every role that may cancel, the POST is not', () => {
     const rows = Object.values(routes).map((r) => [r.method, r.path, r.permissions, r.tags]);
     expect(rows).toEqual([
-      ['GET', '/sales/packages/:id/cancel', ...ACCESS],
+      ['GET', '/sales/packages/:id/cancel', ...CHECK],
       ['POST', '/sales/packages/:id/cancel', ...ACCESS],
     ]);
   });

@@ -83,6 +83,19 @@ export async function startedPause(tx: Tx, b: Booked): Promise<void> {
       'active', now())`;
 }
 
+/** An open pause that took the first booked lesson without listing the rule; its id. */
+export async function pauseTook(tx: Tx, b: Booked): Promise<string> {
+  const taken = one(b.lessons);
+  const { id } = one(await tx<{ id: string }[]>`insert into public.course_pauses
+      (student_id, from_date, student_status_before, started_at)
+    values (${b.student}, current_date, 'active', now()) returning id`);
+  await tx`update public.lessons set status = 'cancelled_by_admin' where id = ${taken}`;
+  await tx`insert into public.course_pause_lessons
+      (pause_id, lesson_id, kind, chargeable_before)
+    values (${id}, ${taken}, 'cancelled', true)`;
+  return id;
+}
+
 /** The tombstone a move leaves on day `from`; the replacement is a lesson of the booked days. */
 export async function moved(tx: Tx, b: Booked, from: number): Promise<string> {
   const { id } = one(await tx<{ id: string }[]>`insert into public.lessons

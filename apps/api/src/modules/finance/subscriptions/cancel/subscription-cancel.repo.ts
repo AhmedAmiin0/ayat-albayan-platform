@@ -105,8 +105,9 @@ export class SubscriptionCancelRepo {
   }
 
   /**
-   * cancel_unused_package: the package, its active rules and its open future lessons in one
-   * transaction; the DB guard re-checks money, held lessons and commission and rolls all back.
+   * cancel_unused_package: the package, its active and paused rules and its open future
+   * lessons in one transaction; the DB guard re-checks money, held lessons and commission and
+   * rolls all back.
    */
   async cancel(w: CancelWrite): Promise<CancelResult> {
     const p = { subscription_id: w.id, actor: w.actorId, reason: w.reason };
