@@ -2,7 +2,8 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { FATMA, renderPage as renderWith } from './teacher-detail.testing';
+import { FATMA } from './teacher-detail.fixtures';
+import { renderPage as renderWith } from './teacher-detail.testing';
 
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
