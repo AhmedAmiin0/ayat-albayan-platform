@@ -9,6 +9,11 @@ interface Row {
   is_draft: boolean;
 }
 
+const countedIn =
+  (year: string) =>
+  (r: Row): boolean =>
+    !r.is_draft && r.month.startsWith(year);
+
 /**
  * The 12-month table (pure): each confirmed expense converted to the reporting currency and added
  * to its month and category. Drafts are left out; a currency without a rate is listed in
@@ -27,11 +32,10 @@ export function expenseYear(input: {
     by_category: noCategories(),
   }));
   const categories = new Set<string>();
-  for (const r of input.rows) {
-    if (r.is_draft) continue;
+  for (const r of input.rows.filter(countedIn(input.year))) {
     const v = convert(input.conversion, r.amount, r.currency);
     const m = months[Number(r.month.slice(5, 7)) - 1];
-    if (v === null || !m || !r.month.startsWith(input.year)) continue;
+    if (v === null || !m) continue;
     m.total += v;
     m.by_category[r.category] = (m.by_category[r.category] ?? 0) + v;
     categories.add(r.category);
