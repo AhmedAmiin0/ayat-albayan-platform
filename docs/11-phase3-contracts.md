@@ -303,7 +303,7 @@ Owner request 2026-10-28 «Also add option to pause the course». Before, a paus
   - `funnel`: leads created in the range, by current status.
   - `active_students`: `students.status = 'active'`.
   - `lessons_by_status`: lessons starting in the range.
-  - `needs_confirmation`: `scheduled` lessons in `[now, now + 48 h)`.
+  - `needs_confirmation`: `scheduled` lessons starting in the range (the set its schedule link opens, docs/65 DATA-4); 0 while no confirmation is required.
   - `pending_reports`: the R11 query across all teachers.
   - `unpaid_subscriptions`: `subscriptions.status = 'unpaid'`.
   - `open_tasks`: `admin_tasks.done_at is null`.

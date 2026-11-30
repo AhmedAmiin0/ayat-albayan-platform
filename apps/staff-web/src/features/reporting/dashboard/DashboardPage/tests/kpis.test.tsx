@@ -77,7 +77,9 @@ describe('DashboardPage KPIs and work queue (/admin, R-RPT-01/02/03)', () => {
     const confirm = await within(strip).findByRole('link', {
       name: `3 ${t.enums.lessonStatus.scheduled}`,
     });
-    expect(confirm.getAttribute('href')).toBe('/admin/schedule?status=scheduled');
+    expect(confirm.getAttribute('href')).toBe(
+      `/admin/schedule?status=scheduled&week=${SUMMARY.range.from}`,
+    );
     expect(confirm.querySelector('[data-act]')?.className).toContain('text-act');
     const reports = within(strip).getByRole('link', { name: `0 ${t.dashboard.pendingReports}` });
     expect(reports.querySelector('.font-display')?.className).not.toContain('text-act');
