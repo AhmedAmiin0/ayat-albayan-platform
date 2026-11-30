@@ -1,24 +1,16 @@
-import { ZOOM, zoomBy } from '@ab/client-core';
-import { useState } from 'react';
+import { ZOOM } from '@ab/client-core';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { IconButton } from '@ab/web-kit/components/ui/form/IconButton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-const V = t.familyFiles;
-
-/** The stage's inner height (58dvh less its padding) times the zoom; whole within it at 100 %. */
-const sized = (zoom: number) => ({
-  height: `calc((58dvh - 1.5rem) * ${zoom / 100})`,
-  maxWidth: zoom > ZOOM.start ? 'none' : '100%',
-});
+import type { ImageViewProps } from './ImageView.types';
+import { V, sized } from './image-view.helpers';
+import { useImageView } from './use-image-view';
 
 /** Zoom steps a quarter; a type the browser cannot draw (HEIC outside Safari) says so. */
-export function ImageView({ url, alt }: { url: string; alt: string }) {
-  const [zoom, setZoom] = useState<number>(ZOOM.start);
-  const [broken, setBroken] = useState(false);
-  const step = (direction: 1 | -1) => () => setZoom(zoomBy(zoom, direction));
+export function ImageView({ url, alt }: ImageViewProps) {
+  const { zoom, broken, setBroken, step } = useImageView();
   if (broken) return <FormAlert>{t.lessonFiles.fileFailed}</FormAlert>;
   return (
     <div className="grid gap-2">
