@@ -1,5 +1,0 @@
-export type { LessonStatus } from '@ab/shared';
-import type { LessonStatus } from '@ab/shared/lessons';
-
-export const SORTS = ['newest', 'oldest'] as const;
-export const view = (status: LessonStatus) => status;

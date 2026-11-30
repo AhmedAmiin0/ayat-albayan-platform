@@ -1,4 +1,0 @@
-import { type LessonState, type LessonRow } from '@/features/lessons/lesson.types';
-import { lessonStatus } from '@ab/shared';
-
-export const rows = (state: LessonState): LessonRow[] => [{ id: lessonStatus.parse(state) }];

@@ -1,3 +1,0 @@
-export type LessonRow = { title?: string; id: string };
-
-export const LESSON_TONE = { held: 'ok', missed: 'bad' } as const satisfies Record<string, string>;
