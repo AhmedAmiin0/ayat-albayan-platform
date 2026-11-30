@@ -1,44 +1,11 @@
 import { Pressable, View } from 'react-native';
-import { shape, type, useTheme, AppText } from '@ab/mobile-kit';
-import type { Kpi } from './kpis';
+import { shape, useTheme } from '@ab/mobile-kit';
+import { KpiBody } from './KpiBody';
+import type { KpiTileProps } from './KpiTile.types';
 
-/** One number with its label; saffron when work is waiting. A tile with a work list is a button. */
-export function KpiTile({
-  kpi,
-  selected,
-  onPress,
-}: {
-  kpi: Kpi;
-  selected: boolean;
-  onPress?: () => void;
-}) {
+/** One number with its label. A tile with a work list is a button. */
+export function KpiTile({ kpi, selected, onPress }: KpiTileProps) {
   const { color } = useTheme();
-  const body = (
-    <View style={{ gap: 4 }}>
-      <AppText
-        style={{
-          fontFamily: type.ui[700],
-          fontSize: type.size.h2,
-          lineHeight: type.lineHeight(type.size.h2),
-          color: kpi.act ? color.act : color.ink,
-          fontVariant: ['tabular-nums'],
-        }}
-      >
-        {String(kpi.value)}
-      </AppText>
-      <AppText
-        numberOfLines={2}
-        style={{
-          fontFamily: type.ui[500],
-          fontSize: type.size.xs,
-          lineHeight: type.lineHeight(type.size.xs),
-          color: color.ink2,
-        }}
-      >
-        {kpi.label}
-      </AppText>
-    </View>
-  );
   const box = {
     flexBasis: '47%' as const,
     flexGrow: 1,
@@ -49,7 +16,13 @@ export function KpiTile({
     borderColor: selected ? color.lapis : color.rule,
     backgroundColor: color.raised,
   };
-  if (!onPress) return <View style={box}>{body}</View>;
+  if (!onPress) {
+    return (
+      <View style={box}>
+        <KpiBody kpi={kpi} />
+      </View>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -58,7 +31,7 @@ export function KpiTile({
       onPress={onPress}
       style={box}
     >
-      {body}
+      <KpiBody kpi={kpi} />
     </Pressable>
   );
 }

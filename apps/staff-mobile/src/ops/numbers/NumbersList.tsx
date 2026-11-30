@@ -33,15 +33,19 @@ export function NumbersList() {
     if (numbers.isError) void numbers.refetch();
     if (parity.isError) void parity.refetch();
   };
+  const waiting =
+    numbers.isError || parity.isError ? (
+      <ErrorState message={n.loadError} onRetry={retry} />
+    ) : (
+      <Note>{t.common.loading}</Note>
+    );
   return (
     <Section title={n.title}>
       <Note>{n.mobile.note}</Note>
       {numbers.data && parity.data ? (
         <Loaded numbers={numbers.data} parity={parity.data} />
-      ) : numbers.isError || parity.isError ? (
-        <ErrorState message={n.loadError} onRetry={retry} />
       ) : (
-        <Note>{t.common.loading}</Note>
+        waiting
       )}
     </Section>
   );

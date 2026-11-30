@@ -11,7 +11,7 @@ import {
   usePullRefresh,
   LazyList,
 } from '@ab/mobile-kit';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Note } from '@/core/ui/feedback/Note';
 import { StudentRow } from '@/teacher/components/StudentRow';
 import { useMyStudents } from '@/teacher/lib/students-queries';
@@ -50,9 +50,8 @@ export function TeacherStudentsScreen() {
   // docs/48: the spinner only for her own pull, never a push refetch (no students poll).
   const pull = usePullRefresh(list.refetch);
   const tz = useViewerTz();
-  const renderRow = useCallback(
-    ({ item }: { item: TeacherStudentView }) => <StudentRow student={item} tz={tz} />,
-    [tz],
+  const renderRow = ({ item }: { item: TeacherStudentView }) => (
+    <StudentRow student={item} tz={tz} />
   );
   return (
     <Screen list>

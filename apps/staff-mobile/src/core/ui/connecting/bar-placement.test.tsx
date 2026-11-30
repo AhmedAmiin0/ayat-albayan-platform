@@ -38,7 +38,7 @@ test('outside a navigator a screen counts as focused; inside, it follows focus a
   expect((await renderHook(() => useScreenFocused())).result.current).toBe(true);
   const { navigation, set } = fakeNavigation(false);
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <NavigationContext.Provider value={navigation}>{children}</NavigationContext.Provider>
+    <NavigationContext value={navigation}>{children}</NavigationContext>
   );
   const { result } = await renderHook(() => useScreenFocused(), { wrapper });
   expect(result.current).toBe(false);
@@ -50,9 +50,9 @@ test('a focused screen title takes the bar, a blurred one gives it back, a sheet
   const { result } = await renderHook(() => useBarSlotClaimed());
   const { navigation, set } = fakeNavigation(true);
   const screen = await render(
-    <NavigationContext.Provider value={navigation}>
+    <NavigationContext value={navigation}>
       <ScreenHeader title="اليوم" />
-    </NavigationContext.Provider>,
+    </NavigationContext>,
   );
   expect(result.current).toBe(true);
   await act(async () => set(false));

@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 /**
  * A handler whose identity never changes but always runs the latest `fn` (last render's state).
@@ -10,5 +10,5 @@ export function useStableHandler<A extends unknown[], R>(fn: (...args: A) => R):
   useLayoutEffect(() => {
     latest.current = fn;
   });
-  return useCallback((...args: A) => latest.current(...args), []);
+  return (...args: A) => latest.current(...args);
 }

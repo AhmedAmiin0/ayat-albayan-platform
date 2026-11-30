@@ -1,0 +1,1 @@
+export { KpiBody } from './KpiBody';

@@ -1,5 +1,5 @@
 import type { Href } from 'expo-router';
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, use } from 'react';
 
 /**
  * The URL prefix of the tree a shared screen runs in: '' for the admin tabs (and the teacher tree,
@@ -12,11 +12,11 @@ export type TreeBase = '' | '/sales' | '/assistant';
 const TreeBaseContext = createContext<TreeBase>('');
 
 export function TreeBaseProvider({ value, children }: { value: TreeBase; children: ReactNode }) {
-  return <TreeBaseContext.Provider value={value}>{children}</TreeBaseContext.Provider>;
+  return <TreeBaseContext value={value}>{children}</TreeBaseContext>;
 }
 
 export function useTreeBase(): TreeBase {
-  return useContext(TreeBaseContext);
+  return use(TreeBaseContext);
 }
 
 /** An admin-tree link (`/inbox/thread/…` or `{ pathname, params }`) moved into this tree. */
@@ -34,7 +34,7 @@ const InChatContext = createContext(false);
 
 /** Set by ChatStack: the screens below run in a chat group ((admin-chat), (sales-chat), …). */
 export function InChatProvider({ children }: { children: ReactNode }) {
-  return <InChatContext.Provider value>{children}</InChatContext.Provider>;
+  return <InChatContext value>{children}</InChatContext>;
 }
 
 /** A push from a chat group stacks a second tab host at the root, so the chat's copy keeps back. */
@@ -47,9 +47,9 @@ export function chatStudentHref(href: Href): Href {
 const asIs = (href: Href): Href => href;
 
 /** Whether the screen runs inside a chat group (its stack already holds the chat). */
-export const useInChat = (): boolean => useContext(InChatContext);
+export const useInChat = (): boolean => use(InChatContext);
 
 /** Student links: the tab's routes in the tabs, the chat group's copies in a chat. */
 export function useStudentHref(): (href: Href) => Href {
-  return useContext(InChatContext) ? chatStudentHref : asIs;
+  return use(InChatContext) ? chatStudentHref : asIs;
 }

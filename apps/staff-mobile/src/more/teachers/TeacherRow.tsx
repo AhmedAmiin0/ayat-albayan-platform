@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { teacherStatusStyle } from '@ab/money';
 import { teacherName } from '@ab/schedule';
 import { router } from 'expo-router';
@@ -8,7 +7,7 @@ import { TeacherCountLinks } from './TeacherCountLinks';
 import type { TeacherListRow } from '@ab/shared';
 
 /** Two sibling buttons, never nested. */
-export const TeacherRow = memo(function TeacherRow({ teacher }: { teacher: TeacherListRow }) {
+export function TeacherRow({ teacher }: { teacher: TeacherListRow }) {
   const { color } = useTheme();
   const name = teacherName(teacher, locale);
   return (
@@ -53,4 +52,4 @@ export const TeacherRow = memo(function TeacherRow({ teacher }: { teacher: Teach
       <TeacherCountLinks teacher={teacher} name={name} />
     </View>
   );
-});
+}

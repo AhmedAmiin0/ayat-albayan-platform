@@ -9,6 +9,11 @@ import { useMyFeedback } from '@/feedback/queries';
 export function MyFeedbackScreen() {
   const feedback = useMyFeedback();
   const mine = feedback.data;
+  const waiting = feedback.isError ? (
+    <ErrorState onRetry={() => void feedback.refetch()} />
+  ) : (
+    <Note>{t.common.loading}</Note>
+  );
   return (
     <Screen>
       <ScreenHeader
@@ -26,15 +31,7 @@ export function MyFeedbackScreen() {
         refreshing={feedback.isRefetching}
         onRefresh={() => void feedback.refetch()}
         ListHeaderComponent={mine ? <AverageCard name={null} average={mine.average} /> : null}
-        ListEmptyComponent={
-          mine ? (
-            <EmptyState title={t.mobile.feedback.empty} />
-          ) : feedback.isError ? (
-            <ErrorState onRetry={() => void feedback.refetch()} />
-          ) : (
-            <Note>{t.common.loading}</Note>
-          )
-        }
+        ListEmptyComponent={mine ? <EmptyState title={t.mobile.feedback.empty} /> : waiting}
       />
     </Screen>
   );

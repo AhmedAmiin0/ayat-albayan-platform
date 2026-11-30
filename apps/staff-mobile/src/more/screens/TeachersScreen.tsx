@@ -10,6 +10,11 @@ const renderRow = ({ item }: { item: TeacherListRow }) => <TeacherRow teacher={i
 /** R-TCH-01: GET /teachers has no search or status filter yet, so none is offered. */
 export function TeachersScreen() {
   const list = usePagedList<TeacherListRow>({ path: '/teachers', read: teachers.list });
+  const settled = list.isError ? (
+    <ErrorState onRetry={list.refresh} />
+  ) : (
+    <EmptyState title={t.teachers.empty} />
+  );
   return (
     <Screen list>
       <ScreenHeader title={t.nav.teachers} size="h2" connecting count={list.data ? list.total : undefined} />
@@ -17,13 +22,7 @@ export function TeachersScreen() {
         paged={list}
         keyExtractor={keyOf}
         renderItem={renderRow}
-        ListEmptyComponent={
-          list.isPending ? null : list.isError ? (
-            <ErrorState onRetry={list.refresh} />
-          ) : (
-            <EmptyState title={t.teachers.empty} />
-          )
-        }
+        ListEmptyComponent={list.isPending ? null : settled}
       />
     </Screen>
   );

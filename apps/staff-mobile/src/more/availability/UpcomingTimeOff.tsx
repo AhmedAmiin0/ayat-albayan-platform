@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { t, ErrorState, InsetGroup, Section, useNow } from '@ab/mobile-kit';
+import { queryPhase, type QueryPhase } from '@/core/lib/query-phase';
 import { Note } from '@/core/ui/feedback/Note';
 import { upcomingTimeOff } from '@/more/schedule';
 import { TimeOffRow } from './TimeOffRow';
@@ -9,28 +10,28 @@ import { useTimeOff } from './use-teacher-availability';
 export function UpcomingTimeOff({ teacherId }: { teacherId: string }) {
   const now = useNow();
   const query = useTimeOff(teacherId);
-  const upcoming = useMemo(
-    () => (query.data ? upcomingTimeOff(query.data, now) : undefined),
-    [query.data, now],
-  );
+  const upcoming = query.data ? upcomingTimeOff(query.data, now) : undefined;
+  const phase = queryPhase({
+    isError: query.isError,
+    hasData: upcoming !== undefined,
+    empty: upcoming?.length === 0,
+  });
+  const body = {
+    loading: null,
+    error: <ErrorState onRetry={() => void query.refetch()} />,
+    empty: <Note>{t.availability.timeOffEmpty}</Note>,
+    ready: (
+      <InsetGroup>
+        {(upcoming ?? []).map((off) => (
+          <TimeOffRow key={off.id} off={off} />
+        ))}
+      </InsetGroup>
+    ),
+  } satisfies Record<QueryPhase, ReactNode>;
   return (
     <Section title={t.availability.timeOff}>
-      {upcoming ? (
-        <>
-          {upcoming.length ? (
-            <InsetGroup>
-              {upcoming.map((off) => (
-                <TimeOffRow key={off.id} off={off} />
-              ))}
-            </InsetGroup>
-          ) : (
-            <Note>{t.availability.timeOffEmpty}</Note>
-          )}
-          <Note>{t.availability.timeOffTzHint}</Note>
-        </>
-      ) : query.isError ? (
-        <ErrorState onRetry={() => void query.refetch()} />
-      ) : null}
+      {body[phase]}
+      {upcoming ? <Note>{t.availability.timeOffTzHint}</Note> : null}
     </Section>
   );
 }

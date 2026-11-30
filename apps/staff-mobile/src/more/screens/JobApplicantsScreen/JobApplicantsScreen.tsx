@@ -42,6 +42,11 @@ export function JobApplicantsScreen() {
     loaded && p.value === status ? { ...p, count: list.total } : p,
   );
   const filtered = status !== 'all';
+  const settled = list.isError ? (
+    <ErrorState onRetry={list.refresh} />
+  ) : (
+    <EmptyState title={filtered ? t.mobileLeads.noMatch : t.jobApplicants.empty} />
+  );
   return (
     <Screen list>
       <ScreenHeader title={t.nav.jobApplicants} size="h2" connecting />
@@ -62,13 +67,7 @@ export function JobApplicantsScreen() {
         paged={list}
         keyExtractor={keyOf}
         renderItem={renderRow}
-        ListEmptyComponent={
-          list.isPending ? null : list.isError ? (
-            <ErrorState onRetry={list.refresh} />
-          ) : (
-            <EmptyState title={filtered ? t.mobileLeads.noMatch : t.jobApplicants.empty} />
-          )
-        }
+        ListEmptyComponent={list.isPending ? null : settled}
       />
     </Screen>
   );

@@ -44,12 +44,15 @@ test.each(['development', 'preview', 'production'])(
   },
 );
 
-test('the normal APK (preview) has the Stripe UI flag, its own channel and the normal app; development and production do not', () => {
+test('the normal APK (preview) has the Stripe UI flag, its own channel and the normal app', () => {
   expect(profiles.preview?.env).toEqual({
     EXPO_PUBLIC_FEATURE_STRIPE: '1',
     ORG_GRADLE_PROJECT_reactNativeArchitectures: 'arm64-v8a',
   });
   expect(profiles.preview?.channel).toBe('preview');
+});
+
+test('development and production do not have the Stripe UI flag', () => {
   expect(profiles.development?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBeUndefined();
   expect(profiles.production?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBeUndefined();
 });
