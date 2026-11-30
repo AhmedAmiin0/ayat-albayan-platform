@@ -195,11 +195,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/sales/SendRatingButton.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/sales/SubscribePanel.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -682,16 +677,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/classroom/join/StaffJoinButton.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/classroom/join/StaffLinkGate.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/classroom/sessions/AssistantsManager.tsx": {
     "complexity": {
       "count": 1
@@ -739,11 +724,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/meetings/rows/MeetingRow.tsx": {
     "complexity": {
       "count": 1
     }
@@ -814,11 +794,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/student-channel/TeacherMessagesPage.tsx": {
     "complexity": {
       "count": 1
     }
