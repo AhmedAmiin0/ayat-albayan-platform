@@ -17,17 +17,6 @@
       "count": 1
     }
   },
-  "src/features/finance/subscriptions/SubscriptionsPage.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/messaging/calls/screen/CallScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
