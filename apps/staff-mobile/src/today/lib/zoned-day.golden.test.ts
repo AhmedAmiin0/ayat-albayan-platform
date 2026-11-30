@@ -1,5 +1,5 @@
 import { digest, GOLDEN_ZONES, goldenInstants } from '@ab/shared/testing';
-import { localDate } from './timeline';
+import { localDate } from '@/core/lib/time/local-date';
 import { greetingPart } from './today-plan';
 
 // Regression golden (docs/34 §7): the local day key (GET /lessons/day?date, the finance month, the

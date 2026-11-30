@@ -1,6 +1,6 @@
 import { addCalendarDays, formatRunningHead, RIYADH_TZ, wallToUtc } from '@ab/time';
 import { t, locale } from '@ab/mobile-kit';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 
 /**
  * paid_at for the day picked `daysAgo` back on the Riyadh calendar (no typed dates, rule 6):

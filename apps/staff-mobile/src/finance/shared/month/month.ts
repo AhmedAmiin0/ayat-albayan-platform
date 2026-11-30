@@ -1,5 +1,5 @@
 import { addCalendarMonths, RIYADH_TZ } from '@ab/time';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 
 /** This month in Riyadh, `YYYY-MM` (the academy's reporting clock, as the web's currentMonth). */
 // academy day (docs/34 b): the finance month is the academy's.

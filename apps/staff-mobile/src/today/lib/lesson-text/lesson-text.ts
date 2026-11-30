@@ -8,7 +8,7 @@ import {
 } from '@ab/time';
 import { clockIn } from '@/core/lib/clock';
 import { t, ltr, locale } from '@ab/mobile-kit';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 import type { TodayLesson } from '@/today/lib/today-lesson';
 
 // Viewer's clock first, student's clock when it differs (R-SCH-01, docs/34), from UTC instants.

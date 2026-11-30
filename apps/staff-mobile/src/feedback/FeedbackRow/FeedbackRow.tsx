@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { phoneTz } from '@/core/lib/clock';
 import { t, shape, type, useTheme, AppText, ltr, NuqtaGlyph, StatusChip } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { localDate } from '@/today';
+import { localDate } from '@/core/lib/time/local-date';
 import { ContentText } from '@/core/ui/primitives/ContentText';
 import { answerLine } from '@/feedback/feedback-text';
 import type { FeedbackListRow } from '@ab/shared';

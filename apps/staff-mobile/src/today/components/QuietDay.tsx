@@ -6,7 +6,8 @@ import Svg, { Path } from 'react-native-svg';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { t, AppText, type, useTheme, raisedCard } from '@ab/mobile-kit';
 import { lessonClock } from '@/today/lib/lesson-text';
-import { localDate, visibleLessons } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
+import { visibleLessons } from '@/today/lib/timeline';
 import type { TodayLesson } from '@/today/lib/today-lesson';
 import type { TodaySource } from '@/today/lib/today-source';
 

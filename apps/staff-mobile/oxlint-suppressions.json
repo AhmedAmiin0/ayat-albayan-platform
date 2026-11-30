@@ -64,11 +64,6 @@
       "count": 2
     }
   },
-  "src/assistants/terms/terms-form/terms-form.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/booking/invoice/InvoiceStep/InvoiceStep.tsx": {
     "complexity": {
       "count": 1
@@ -105,11 +100,6 @@
       "count": 1
     }
   },
-  "src/booking/shared/slots/slots.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/booking/trial/components/ContactStep/ContactStep.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -139,11 +129,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/booking/trial/lib/package-choice.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -279,11 +264,6 @@
       "count": 1
     }
   },
-  "src/core/lib/money/paid-day/paid-day.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/core/lib/money/payment-errors.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -383,11 +363,6 @@
       "count": 1
     }
   },
-  "src/edit-time/lib/edit-time-body.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/edit-time/lib/edit-time-errors.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -429,11 +404,6 @@
       "count": 1
     }
   },
-  "src/finance/expenses/expense-draft.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/finance/payouts/PayoutActionBar.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -468,11 +438,6 @@
     }
   },
   "src/finance/shared/format.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/finance/shared/month/month.ts": {
     "ab/module-boundaries": {
       "count": 1
     }
@@ -1650,18 +1615,13 @@
   },
   "src/subscribe/subscribe-form/subscribe-form.ts": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     },
     "ab/no-shape-checks": {
       "count": 2
     }
   },
   "src/teacher/components/TeacherScope.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/teacher/lib/day.ts": {
     "ab/module-boundaries": {
       "count": 1
     }

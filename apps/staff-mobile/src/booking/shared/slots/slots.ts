@@ -1,5 +1,5 @@
 import { clockTime, wallToUtc, weekdayOfDate } from '@ab/time';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 
 // Free trial slots (R-SCH-06, R-SCH-01): the next 7 days of GET /booking/slots, laid out by the
 // viewer's day, the viewer's time first and the student's own clock beside it when it differs

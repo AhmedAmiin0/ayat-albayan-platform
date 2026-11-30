@@ -4,7 +4,8 @@ import { clockIn, type ViewerClock } from '@/core/lib/clock';
 import { clockAt } from '@/inbox/shared/format';
 import { t, cityOf } from '@ab/mobile-kit';
 import { gridTz, slotRange } from '@/more/schedule';
-import { localDate, visibleLessons } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
+import { visibleLessons } from '@/today/lib/timeline';
 import { addDays, weekdayOf } from '@/calendar/lib/week';
 import type { AvailabilityRow } from '@ab/shared';
 

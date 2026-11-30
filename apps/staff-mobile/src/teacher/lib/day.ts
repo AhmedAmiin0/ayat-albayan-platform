@@ -1,5 +1,5 @@
 import { isClosedLesson, type LessonView } from '@ab/schedule';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 
 // Today (R-TCH-03): her own lessons on her own calendar day, in her zone; pure.
 

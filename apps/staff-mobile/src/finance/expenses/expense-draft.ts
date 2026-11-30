@@ -3,7 +3,7 @@ import { RIYADH_TZ } from '@ab/time';
 import { t } from '@ab/mobile-kit';
 import { paidAtFor } from '@/core/lib/money/paid-day';
 import type { Receipt } from '@/core/lib/receipts/receipt';
-import { localDate } from '@/today/lib/timeline';
+import { localDate } from '@/core/lib/time/local-date';
 
 /** The expense tracker is in EGP, the web's default currency. */
 export interface ExpenseDraft {

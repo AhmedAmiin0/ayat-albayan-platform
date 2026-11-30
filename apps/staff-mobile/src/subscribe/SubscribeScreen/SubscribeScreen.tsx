@@ -15,7 +15,7 @@ import {
   ScreenHeader,
 } from '@ab/mobile-kit';
 import { studentProfileQuery } from '@/students';
-import { localDate } from '@/today';
+import { localDate } from '@/core/lib/time/local-date';
 import { adminCancelPackage, CustomAmountPill } from '@/payments';
 import { CustomPriceField } from '@/subscribe/custom-price/CustomPriceField';
 import { useCustomPrice } from '@/subscribe/custom-price/use-custom-price';
