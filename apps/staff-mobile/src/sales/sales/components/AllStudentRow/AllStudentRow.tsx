@@ -1,7 +1,6 @@
 import type { SalesStudentView } from '@ab/shared';
 import { studentStatusStyle } from '@ab/money';
 import { pushInTab } from '@/core/nav/back-within';
-import { memo } from 'react';
 import { t, ListRow, StatusChip } from '@ab/mobile-kit';
 import { studentDetailsHref, useTreeBase } from '@/core/nav/tree-base';
 import { Note } from '@/core/ui/feedback/Note';
@@ -12,7 +11,7 @@ import { RosterLines } from '@/sales/sales/roster/RosterLines';
 const S = t.sales.allStudents;
 
 /** Never a price, payment, note or meeting link; every row opens the student's details. */
-export const AllStudentRow = memo(function AllStudentRow({
+export function AllStudentRow({
   student,
 }: {
   student: SalesStudentView;
@@ -42,4 +41,4 @@ export const AllStudentRow = memo(function AllStudentRow({
       }
     />
   );
-});
+}

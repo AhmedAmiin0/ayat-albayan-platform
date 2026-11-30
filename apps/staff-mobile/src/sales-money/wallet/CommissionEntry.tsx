@@ -1,12 +1,11 @@
 import { walletStateStyle, type MyCommissionRow } from '@ab/money';
-import { memo } from 'react';
 import { View } from 'react-native';
 import { StatusChip, AppText, type, useTheme } from '@ab/mobile-kit';
 import { commissionDay, commissionLine, walletMoney, walletStateText } from '@/sales-money/lib/money-text';
 import { useViewerTz } from '@/core/lib/clock';
 
 /** A voided entry shows the amount struck without a sign, then why. */
-export const CommissionEntry = memo(function CommissionEntry({
+export function CommissionEntry({
   entry,
 }: {
   entry: MyCommissionRow;
@@ -39,4 +38,4 @@ export const CommissionEntry = memo(function CommissionEntry({
       </AppText>
     </View>
   );
-});
+}
