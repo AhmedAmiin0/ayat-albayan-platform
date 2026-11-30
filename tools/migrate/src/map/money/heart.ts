@@ -26,7 +26,7 @@ export interface HeartSub {
   issues: RowIssue[];
 }
 
-type HeartResult = HeartSub | { ref: SourceRow['ref']; issues: RowIssue[] };
+type HeartResult = HeartSub | { ref: SourceRow['ref']; issues: RowIssue[]; key?: undefined };
 type Fields = SourceRow['fields'];
 type Located = { ok: true; student: NaturalKey } | { ok: false; issue: IssueInput };
 

@@ -19,7 +19,11 @@ export interface BookingRule {
   issues: RowIssue[];
 }
 
-export type RuleResult = BookingRule | { ref: SourceRow['ref']; issues: RowIssue[] };
+export type RuleResult =
+  | BookingRule
+  | { ref: SourceRow['ref']; issues: RowIssue[]; key?: undefined };
+
+export const isBookingRule = (r: RuleResult): r is BookingRule => r.key !== undefined;
 
 /** The first day lessons may be created: `--from`, else the run's local date. */
 export const importFrom = (bundle: Pick<SourceBundle, 'from' | 'today'>): string =>

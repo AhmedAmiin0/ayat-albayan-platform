@@ -7,7 +7,7 @@ import { bookingStatus } from '../../../sources/values.schedule.ts';
 import type { NaturalKey } from '../../../types.ts';
 import { bookingStudents } from '../../schedule/booking-row.ts';
 import { bookingRows } from '../../schedule/booking-slot.ts';
-import { bookingRules, importFrom } from '../../schedule/bookings.ts';
+import { bookingRules, importFrom, isBookingRule } from '../../schedule/bookings.ts';
 import type { StudentIndex } from '../match.ts';
 
 interface BookingFacts {
@@ -28,7 +28,7 @@ function runningSeries(bundle: SourceBundle, students: readonly Desired[]): Set<
   const earlier = new Map(bundle.earlier).set('students', students);
   const last = new Map<string, { running: boolean; students: NaturalKey[] }>();
   for (const r of bookingRules({ ...bundle, earlier })) {
-    if (!('key' in r)) continue;
+    if (!isBookingRule(r)) continue;
     const until = r.record.columns.ends_on;
     const running = subscribed.has(r.ref) && (typeof until !== 'string' || until >= from);
     last.set(keyId(r.key), { running, students: r.students });

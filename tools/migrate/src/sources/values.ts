@@ -17,7 +17,7 @@ export function teacherFromText(raw: string | null): string | null | undefined {
   if (!raw) return undefined;
   const dir = teacherDirectory();
   const slug = teacherSlug(raw);
-  if (slug in dir.names) return slug;
+  if (Object.hasOwn(dir.names, slug)) return slug;
   const ar = normalizeArabic(raw).replace(TEACHER_TITLES, '').trim();
   if (NOT_TEACHERS.has(ar)) return null;
   return dir.aliases[ar];

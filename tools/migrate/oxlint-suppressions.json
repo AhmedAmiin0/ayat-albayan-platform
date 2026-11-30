@@ -14,16 +14,6 @@
       "count": 1
     }
   },
-  "src/map/money/subscriptions.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/map/people/status/bookings.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/map/reports/parse.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -36,25 +26,10 @@
   },
   "src/map/schedule/one-offs.ts": {
     "ab/no-shape-checks": {
-      "count": 3
-    }
-  },
-  "src/map/schedule/rules.ts": {
-    "ab/no-shape-checks": {
-      "count": 4
+      "count": 1
     }
   },
   "src/map/templates/buttons.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/sources/extract-sheets.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/sources/values.ts": {
     "ab/no-shape-checks": {
       "count": 1
     }

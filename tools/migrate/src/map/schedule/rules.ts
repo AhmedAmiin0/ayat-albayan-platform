@@ -8,7 +8,7 @@ import type { EntityModule, SourceBundle, WriteContext } from '../../entities/co
 import { keyId, keys } from '../../keys.ts';
 import { accepted, issueOnly, issuesFor } from '../../sources/sheets/issues.ts';
 import type { Mapped, SourceRef } from '../../types.ts';
-import { type RuleResult, bookingRules } from './bookings.ts';
+import { type RuleResult, bookingRules, isBookingRule } from './bookings.ts';
 import { heartRules } from './heart.rules.ts';
 import { studentIndex } from '../people/match.ts';
 
@@ -21,10 +21,12 @@ const SLOT = /@\d{2}:\d{2}$/;
 function allRules(bundle: SourceBundle): RuleResult[] {
   const heart = heartRules(bundle, studentIndex(bundle.earlier.get('students')));
   const split = new Set(
-    heart.flatMap((r) => ('key' in r && SLOT.test(r.key.key) ? [r.key.key.replace(SLOT, '')] : [])),
+    heart.flatMap((r) =>
+      isBookingRule(r) && SLOT.test(r.key.key) ? [r.key.key.replace(SLOT, '')] : [],
+    ),
   );
   const booked = bookingRules(bundle).map((r): RuleResult => {
-    if (!('key' in r) || !split.has(r.key.key)) return r;
+    if (!isBookingRule(r) || !split.has(r.key.key)) return r;
     const detail = 'replaced by the HEART timetable (different times per day)';
     const issue = issuesFor(
       'schedule_rules',
@@ -37,7 +39,7 @@ function allRules(bundle: SourceBundle): RuleResult[] {
 
 function mapRules(bundle: SourceBundle): Mapped[] {
   return allRules(bundle).flatMap((r) =>
-    'key' in r
+    isBookingRule(r)
       ? [accepted({ key: r.key, ref: r.ref, ...r.record, issues: r.issues })]
       : issueOnly(r.issues),
   );
@@ -52,7 +54,7 @@ function mapRuleStudents(bundle: SourceBundle): Mapped[] {
     (bundle.earlier.get('schedule_rules') ?? []).map((d) => [keyId(d.key), d.ref]),
   );
   return allRules(bundle).flatMap((r) => {
-    if (!('key' in r) || !sameRow(r.ref, kept.get(keyId(r.key)))) return [];
+    if (!isBookingRule(r) || !sameRow(r.ref, kept.get(keyId(r.key)))) return [];
     return r.students.map((student) =>
       accepted({
         key: keys.scheduleRuleStudent({ rule: r.key.key, student: student.key }),

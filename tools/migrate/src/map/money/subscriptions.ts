@@ -13,7 +13,7 @@ import { type HeartSub, heartSubs, packageOf } from './heart.ts';
 /** FIN amounts are EGP (income statement currency). */
 const IMPORT_CURRENCY = 'EGP';
 
-const isSub = (r: ReturnType<typeof heartSubs>[number]): r is HeartSub => 'key' in r;
+const isSub = (r: ReturnType<typeof heartSubs>[number]): r is HeartSub => r.key !== undefined;
 
 function status(s: HeartSub): string {
   if (!s.paid) return 'unpaid';

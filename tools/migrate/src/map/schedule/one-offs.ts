@@ -21,7 +21,9 @@ interface OneOff {
   trial: boolean;
 }
 
-type OneOffResult = OneOff | { issues: RowIssue[] };
+type OneOffResult = OneOff | { issues: RowIssue[]; key?: undefined };
+
+const isOneOff = (r: OneOffResult): r is OneOff => r.key !== undefined;
 
 function oneOf(row: SourceRow, o: { ix: StudentIndex; from: string }): OneOffResult | null {
   const f = row.fields;
@@ -56,7 +58,7 @@ function oneOffs(bundle: SourceBundle): OneOffResult[] {
 /** Lessons (issues raised here, once). */
 export function oneOffLessons(bundle: SourceBundle): Mapped[] {
   return oneOffs(bundle).flatMap((r) => {
-    if (!('key' in r)) return issueOnly(r.issues);
+    if (!isOneOff(r)) return issueOnly(r.issues);
     return [
       accepted({
         key: r.key,
@@ -71,7 +73,7 @@ export function oneOffLessons(bundle: SourceBundle): Mapped[] {
 /** lesson_students: attendance left empty (the teacher marks it), a free trial not chargeable. */
 export function oneOffLessonStudents(bundle: SourceBundle): Mapped[] {
   return oneOffs(bundle).flatMap((r) =>
-    'key' in r
+    isOneOff(r)
       ? r.students.map((student) =>
           accepted({
             key: keys.lessonStudent({ lesson: r.key.key, student: student.key }),

@@ -40,7 +40,7 @@ function collectTab(out: Collected, o: { spec: SheetSpec; grids: SheetGrids; nam
 }
 
 const fileMissing = (spec: SheetSpec, files: Record<string, Uint8Array>): boolean =>
-  typeof spec.file === 'string' && !(spec.file in files);
+  typeof spec.file === 'string' && !Object.hasOwn(files, spec.file);
 
 /** Every workbook's tabs through their specs. Missing tabs/headers become problems (fail loud). */
 async function collect(files: Record<string, Uint8Array>): Promise<Collected> {
