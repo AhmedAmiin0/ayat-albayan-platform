@@ -28,22 +28,6 @@
       "count": 1
     }
   },
-  "src/features/finance/subscriptions/balance/BalanceCard/BalanceCard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/calls/screen/CallScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -380,21 +364,6 @@
   },
   "src/features/reporting/reports/entry/ReportEntry.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/sales/payment-links/link-text.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/features/sales/sales-money/payment-link/CreatedLink.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/sales/sales-money/payment-link/use-link-pay.ts": {
-    "complexity": {
       "count": 1
     }
   },
