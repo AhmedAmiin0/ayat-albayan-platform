@@ -1,16 +1,16 @@
 import { screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { t } from '../lib/i18n/i18n';
-import { freshQueryClient, renderWithQuery } from '../testing/query';
+import { t } from '../../lib/i18n/i18n';
+import { freshQueryClient, renderWithQuery } from '../../testing/query';
 import { ChannelScreen } from './ChannelScreen';
-import { channelMessage, channelPage } from './testing/channel-fixtures';
+import { channelMessage, channelPage } from '../testing/channel-fixtures';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
 mockApi.onWrite(async () => ({}));
 jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
-jest.mock('../lib/http/api', () => ({
-  ...jest.requireActual('../lib/http/api'),
+jest.mock('../../lib/http/api', () => ({
+  ...jest.requireActual('../../lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
 
