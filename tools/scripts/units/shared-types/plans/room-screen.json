@@ -1,0 +1,28 @@
+[
+  {
+    "op": "move",
+    "from": "apps/staff-mobile/src/core/root/room-screen.ts",
+    "name": "ROOM_SCREEN",
+    "to": "packages/mobile-kit/src/room/screen/room-screen-options.ts",
+    "specifier": "@ab/mobile-kit/room"
+  },
+  {
+    "op": "move",
+    "from": "apps/staff-mobile/src/core/root/room-screen.ts",
+    "name": "ROOM_CHAT_SCREEN",
+    "to": "packages/mobile-kit/src/room/screen/room-screen-options.ts",
+    "specifier": "@ab/mobile-kit/room"
+  },
+  {
+    "op": "replace",
+    "from": "apps/family-mobile/src/root/room-screen.ts",
+    "name": "ROOM_SCREEN",
+    "specifier": "@ab/mobile-kit/room"
+  },
+  {
+    "op": "replace",
+    "from": "apps/family-mobile/src/root/room-screen.ts",
+    "name": "ROOM_CHAT_SCREEN",
+    "specifier": "@ab/mobile-kit/room"
+  }
+]
