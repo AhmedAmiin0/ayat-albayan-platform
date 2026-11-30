@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { findRow, openTab, renderRules } from './rules-test-kit';
+import { findRow, openTab, renderRules, savedRow } from './rules-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
@@ -42,7 +42,7 @@ describe('«الإشعارات»: timing editors (selects and bounded numbers on
     expect(select.value).toBe('');
     expect(within(select).getByRole('option', { name: tm.dayBeforeSame })).toBeTruthy();
     fireEvent.change(select, { target: { value: '20:00' } });
-    apiSend.mockResolvedValue(undefined);
+    apiSend.mockResolvedValue(savedRow('lesson_reminder_24h'));
     fireEvent.click(save('lesson_reminder_24h'));
     await waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/lesson_reminder_24h', {
@@ -61,7 +61,7 @@ describe('«الإشعارات»: timing editors (selects and bounded numbers on
     expect(within(row).queryByLabelText(tm.minutesLabel)).toBeNull();
     fireEvent.click(same);
     fireEvent.change(within(row).getByLabelText(tm.minutesLabel), { target: { value: '30' } });
-    apiSend.mockResolvedValue(undefined);
+    apiSend.mockResolvedValue(savedRow('teacher_lesson_reminder'));
     fireEvent.click(save('teacher_lesson_reminder'));
     await waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith(
@@ -94,7 +94,7 @@ describe('«الإشعارات»: timing editors (selects and bounded numbers on
     fireEvent.change(within(row).getByLabelText(tm.slotsToLabel), { target: { value: '31' } });
     expect(within(row).getByText(r.errors.slotsTo)).toBeTruthy();
     fireEvent.change(within(row).getByLabelText(tm.slotsToLabel), { target: { value: '10' } });
-    apiSend.mockResolvedValue(undefined);
+    apiSend.mockResolvedValue(savedRow('follow_up_slots'));
     fireEvent.click(save('follow_up_slots'));
     await waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith('PATCH', '/admin/notifications/follow_up_slots', {
