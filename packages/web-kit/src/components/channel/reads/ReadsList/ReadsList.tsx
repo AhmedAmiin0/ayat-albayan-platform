@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
 import { Avatar } from '@ab/web-kit/components/ui/display/avatar';
 import { cn } from '@ab/web-kit/lib/utils';
@@ -6,22 +5,7 @@ import type { Props } from './ReadsList.types';
 import { c } from './reads-list.helpers';
 
 export function ReadsList({ title, read, people }: Props) {
-  const rows: ReactNode =
-    people.length === 0 ? (
-      <p className="text-sm text-ink-3">{c.reads.none}</p>
-    ) : (
-      <ul className="grid gap-2">
-        {people.map((p) => (
-          <li key={`${p.name}-${p.role}`} className="flex items-center gap-2.5">
-            <Avatar name={p.name || c.roles[p.role]} size="sm" decorative />
-            <span className="min-w-0 flex-1 truncate text-sm">
-              {p.name} · <span className="text-ink-3">{c.roles[p.role]}</span>
-            </span>
-            {p.when && <span className="text-2xs text-ink-3 tabular-nums">{p.when}</span>}
-          </li>
-        ))}
-      </ul>
-    );
+  const none = people.length === 0;
   return (
     <section className="grid gap-2">
       <h3 className="flex items-center gap-1.5 text-sm font-bold">
@@ -31,7 +15,20 @@ export function ReadsList({ title, read, people }: Props) {
         />
         {title}
       </h3>
-      {rows}
+      {none && <p className="text-sm text-ink-3">{c.reads.none}</p>}
+      {!none && (
+        <ul className="grid gap-2">
+          {people.map((p) => (
+            <li key={`${p.name}-${p.role}`} className="flex items-center gap-2.5">
+              <Avatar name={p.name || c.roles[p.role]} size="sm" decorative />
+              <span className="min-w-0 flex-1 truncate text-sm">
+                {p.name} · <span className="text-ink-3">{c.roles[p.role]}</span>
+              </span>
+              {p.when && <span className="text-2xs text-ink-3 tabular-nums">{p.when}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
