@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { ObserveInteractiveMarker } from 'expo-observe';
 import { BiometricGate, RootFrame, UpdateBar, useTheme } from '@ab/mobile-kit';
-import { ROOM_CHAT_SCREEN, ROOM_SCREEN } from '@/core/root/room-screen';
+import { ROOM_SCREEN, ROOM_CHAT_SCREEN } from '@ab/mobile-kit/room';
 import { StaffCalls } from '@/inbox';
 import type { StaffStackProps } from './StaffStack.types';
 import { useStaffStack } from './use-staff-stack';
