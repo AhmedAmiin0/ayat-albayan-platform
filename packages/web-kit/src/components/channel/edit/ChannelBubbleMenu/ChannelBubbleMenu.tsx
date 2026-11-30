@@ -9,7 +9,7 @@ import { useChannelBubbleMenu } from './use-channel-bubble-menu';
 
 /** Shown on hover and focus, always on touch; Esc and a pick return focus to the trigger. */
 export function ChannelBubbleMenu({ offers, mine, onPick }: Props) {
-  const { open, setOpen, boxRef, triggerRef, close } = useChannelBubbleMenu();
+  const { open, setOpen, boxRef, triggerRef, close, pick } = useChannelBubbleMenu({ onPick });
   if (!offersAny(offers)) return null;
   return (
     <div
@@ -30,15 +30,7 @@ export function ChannelBubbleMenu({ offers, mine, onPick }: Props) {
         <Icon name="more" />
       </IconButton>
       {open && (
-        <ChannelMenuItems
-          offers={offers}
-          mine={mine}
-          onEscape={() => close(true)}
-          onPick={(what) => {
-            close(true);
-            onPick(what);
-          }}
-        />
+        <ChannelMenuItems offers={offers} mine={mine} onEscape={() => close(true)} onPick={pick} />
       )}
     </div>
   );
