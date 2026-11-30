@@ -1,6 +1,6 @@
 import { t } from '@ab/web-kit';
+import type { RescheduleScope as Scope } from '@ab/schedule';
 
-export type Scope = 'one' | 'rule';
 const SCOPES: readonly Scope[] = ['one', 'rule'];
 
 export interface ScopeRadiosProps {

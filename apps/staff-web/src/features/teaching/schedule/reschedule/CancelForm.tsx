@@ -1,11 +1,11 @@
-import { CANCEL_BY, type CancelBy, type LessonView } from '@ab/schedule';
+import { CANCEL_BY, type CancelBy, type LessonView, type RescheduleScope as Scope } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Field, FormAlert, Input, ButtonRow, t } from '@ab/web-kit';
 import { cancelLesson, lessonErrorText, LESSONS_KEY } from '@/features/teaching/schedule/api';
 import { CORRECT_BY, type CorrectBy } from '@/features/teaching/schedule/correct/correct-by';
 import { CancelByRadios } from './CancelByRadios';
-import { ScopeRadios, type Scope } from './ScopeRadios';
+import { ScopeRadios } from './ScopeRadios';
 
 export interface CancelFormProps {
   lesson: LessonView;
