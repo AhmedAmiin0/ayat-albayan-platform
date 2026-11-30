@@ -20,6 +20,8 @@ export interface ForwardDialogState {
   threads: ThreadView[];
   state: ForwardListState;
   counter: string;
+  /** Said once the pick is full. */
+  maxText: string;
   toggle: (th: ThreadView) => void;
   submit: () => void;
   send: { isPending: boolean; isError: boolean };

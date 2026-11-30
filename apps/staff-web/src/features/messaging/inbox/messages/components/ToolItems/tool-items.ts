@@ -7,7 +7,7 @@ import type { ToolItem, ToolItemsProps } from './ToolItems.types';
 const downloadLabel = (m: MessageView): string =>
   t.inbox.download.label.replace('{name}', m.media_name ?? t.inbox.media[mediaKind(m.media_mime)]);
 
-export function toolItems(props: Omit<ToolItemsProps, 'pick' | 'className'>): ToolItem[] {
+function toolItems(props: Omit<ToolItemsProps, 'pick' | 'className'>): ToolItem[] {
   const { message: m, offers, tools, onForward } = props;
   return [
     {
@@ -35,3 +35,7 @@ export function toolItems(props: Omit<ToolItemsProps, 'pick' | 'className'>): To
     },
   ];
 }
+
+/** The tools this bubble offers, in menu order. */
+export const shownTools = (props: Omit<ToolItemsProps, 'pick' | 'className'>): ToolItem[] =>
+  toolItems(props).filter((tool) => tool.shown);

@@ -15,6 +15,7 @@ export interface AttachmentsFieldState {
   uploading: boolean;
   removing: boolean;
   error: string | null;
+  addLabel: string;
   pick: (file: File | undefined) => void;
   open: (attachmentId: string) => Promise<void>;
   remove: (attachmentId: string) => void;

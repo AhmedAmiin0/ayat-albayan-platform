@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
+import { t } from '@ab/web-kit';
 import { useReportApi } from '@/features/reporting/reports/report-api';
 import { attachmentError, refusal } from './attachment-error';
 import type { AttachmentsFieldProps, AttachmentsFieldState } from './AttachmentsField.types';
@@ -34,6 +35,7 @@ export function useAttachmentsField(props: AttachmentsFieldProps): AttachmentsFi
     uploading: upload.isPending,
     removing: remove.isPending,
     error: attachmentError(local, upload.error ?? remove.error),
+    addLabel: props.addLabel ?? t.reports.attach,
     pick,
     open,
     remove: (attachmentId) => remove.mutate({ id: reportId, attachmentId }),

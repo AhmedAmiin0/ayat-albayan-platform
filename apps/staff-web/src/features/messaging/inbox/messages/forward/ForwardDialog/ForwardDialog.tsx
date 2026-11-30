@@ -1,23 +1,12 @@
-import { FORWARD_MAX_TARGETS } from '@ab/shared';
-import type { ReactNode } from 'react';
 import { Button, Dialog, FormAlert, SearchInput, t } from '@ab/web-kit';
-import { ForwardList } from '@/features/messaging/inbox/messages/forward/ForwardList';
-import type { ForwardListState } from '@/features/messaging/inbox/messages/forward/forward-list-state';
+import { ForwardBody } from './ForwardBody';
 import type { ForwardDialogProps } from './ForwardDialog.types';
 import { useForwardDialog } from './use-forward-dialog';
 
-const max = String(FORWARD_MAX_TARGETS);
-
 /** An out-of-window chat can be picked and the server skips it; retries reuse the id (rule 8). */
 export function ForwardDialog(props: ForwardDialogProps) {
-  const { q, setQ, picked, full, threads, state, counter, toggle, submit, send } =
+  const { q, setQ, picked, full, threads, state, counter, maxText, toggle, submit, send } =
     useForwardDialog(props);
-  const body: Record<ForwardListState, ReactNode> = {
-    loading: <p className="text-sm text-ink-3">{t.inbox.forward.loading}</p>,
-    error: <FormAlert>{t.common.error}</FormAlert>,
-    empty: <p className="text-sm text-ink-3">{t.inbox.forward.empty}</p>,
-    list: <ForwardList threads={threads} picked={picked} full={full} onToggle={toggle} />,
-  };
   return (
     <Dialog
       title={t.inbox.forward.title}
@@ -27,7 +16,7 @@ export function ForwardDialog(props: ForwardDialogProps) {
       hint={
         <span aria-live="polite">
           {counter}
-          {full && <span className="block">{t.inbox.forward.max.replace('{max}', max)}</span>}
+          {full && <span className="block">{maxText}</span>}
         </span>
       }
       actions={
@@ -53,7 +42,13 @@ export function ForwardDialog(props: ForwardDialogProps) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        {body[state]}
+        <ForwardBody
+          state={state}
+          threads={threads}
+          picked={picked}
+          full={full}
+          onToggle={toggle}
+        />
       </div>
     </Dialog>
   );

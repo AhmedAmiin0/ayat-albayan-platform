@@ -4,14 +4,12 @@ import { AttachedFile } from './AttachedFile';
 import type { AttachmentFieldProps } from './AttachmentField.types';
 import { useAttachmentField } from './use-attachment-field';
 
-const S = t.savedReplies;
-
 /** One JPEG, PNG or PDF within the chat's limits, uploaded as soon as it is picked. */
 export function AttachmentField(props: AttachmentFieldProps) {
   const { input, shown, error, uploading, pickLabel, onPick } = useAttachmentField(props);
   return (
     <div className="grid gap-1.5">
-      <p className="text-sm font-semibold text-ink">{S.attachment}</p>
+      <p className="text-sm font-semibold text-ink">{t.savedReplies.attachment}</p>
       <AttachedFile attachment={shown} />
       <div className="flex flex-wrap gap-2">
         <Button
@@ -22,7 +20,7 @@ export function AttachmentField(props: AttachmentFieldProps) {
           onClick={() => input.current?.click()}
         >
           <Icon name="paperclip" />
-          {uploading ? S.attachUploading : pickLabel}
+          {uploading ? t.savedReplies.attachUploading : pickLabel}
         </Button>
         {shown && (
           <Button
@@ -32,17 +30,17 @@ export function AttachmentField(props: AttachmentFieldProps) {
             disabled={uploading}
             onClick={() => props.onChange({ kind: 'none' })}
           >
-            {S.attachRemove}
+            {t.savedReplies.attachRemove}
           </Button>
         )}
       </div>
-      <p className="text-xs text-ink-3">{S.attachHint}</p>
+      <p className="text-xs text-ink-3">{t.savedReplies.attachHint}</p>
       {error && <FormAlert>{error}</FormAlert>}
       <input
         ref={input}
         type="file"
         hidden
-        aria-label={S.attach}
+        aria-label={t.savedReplies.attach}
         accept={CHAT_SEND_MIMES.join(',')}
         onChange={onPick}
       />

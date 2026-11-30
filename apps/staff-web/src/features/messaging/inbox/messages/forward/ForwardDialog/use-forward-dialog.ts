@@ -47,5 +47,6 @@ export function useForwardDialog({
     count: threads.length,
   });
   const toggle = (th: ThreadView) => setPicked(togglePicked(picked, th, full));
-  return { q, setQ, picked, full, threads, state, counter, toggle, submit, send };
+  const maxText = t.inbox.forward.max.replace('{max}', String(FORWARD_MAX_TARGETS));
+  return { q, setQ, picked, full, threads, state, counter, maxText, toggle, submit, send };
 }

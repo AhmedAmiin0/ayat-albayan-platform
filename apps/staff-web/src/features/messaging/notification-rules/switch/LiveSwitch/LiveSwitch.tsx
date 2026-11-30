@@ -5,8 +5,6 @@ import { RuleSwitchInput } from '@/features/messaging/notification-rules/switch/
 import type { LiveSwitchProps } from './LiveSwitch.types';
 import { useLiveSwitch } from './use-live-switch';
 
-const r = t.notificationRules;
-
 /** The switch saves at once after its confirmation. */
 export function LiveSwitch({ entry, row }: LiveSwitchProps) {
   const { name, asking, failed, reach, change, close } = useLiveSwitch({ entry, row });
@@ -14,15 +12,15 @@ export function LiveSwitch({ entry, row }: LiveSwitchProps) {
     <>
       <RuleSwitchInput
         checked={row.rule.enabled}
-        label={fillText(r.switchName, { name })}
+        label={fillText(t.notificationRules.switchName, { name })}
         disabled={row.saving}
         onChange={change}
       />
       {asking === 'family-on' && (
         <ConfirmSwitchDialog
-          title={fillText(r.familyOn.title, { name })}
+          title={fillText(t.notificationRules.familyOn.title, { name })}
           description={reach}
-          yes={r.familyOn.yes}
+          yes={t.notificationRules.familyOn.yes}
           onYes={() => row.setEnabled({ on: true, onDone: close })}
           onClose={close}
           pending={row.saving}
@@ -31,9 +29,9 @@ export function LiveSwitch({ entry, row }: LiveSwitchProps) {
       )}
       {asking === 'family-off' && (
         <ConfirmSwitchDialog
-          title={fillText(r.familyOff.title, { name })}
-          description={r.familyOff.body}
-          yes={r.familyOff.yes}
+          title={fillText(t.notificationRules.familyOff.title, { name })}
+          description={t.notificationRules.familyOff.body}
+          yes={t.notificationRules.familyOff.yes}
           onYes={() => row.setEnabled({ on: false, onDone: close })}
           onClose={close}
           pending={row.saving}

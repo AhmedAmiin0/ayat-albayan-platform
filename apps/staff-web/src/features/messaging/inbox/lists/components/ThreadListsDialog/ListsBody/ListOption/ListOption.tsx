@@ -2,8 +2,6 @@ import { t } from '@ab/web-kit';
 import { AutoListChip } from '@/features/messaging/inbox/lists/components/AutoListNote';
 import type { ListOptionProps } from './ListOption.types';
 
-const L = t.inbox.lists;
-
 /** One list the chat can join or leave; an automatic list names its rule. */
 export function ListOption({ list: l, checked, onToggle }: ListOptionProps) {
   return (
@@ -24,7 +22,7 @@ export function ListOption({ list: l, checked, onToggle }: ListOptionProps) {
           </span>
           {l.auto_rule && (
             <span id={`auto-${l.id}`} className="text-xs text-ink-3">
-              {L.autoRule[l.auto_rule]}
+              {t.inbox.lists.autoRule[l.auto_rule]}
             </span>
           )}
         </span>

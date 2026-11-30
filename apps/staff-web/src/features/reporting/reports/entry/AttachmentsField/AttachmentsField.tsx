@@ -6,19 +6,19 @@ import { useAttachmentsField } from './use-attachments-field';
 
 /** Optional attachments (R-REP-02): signed upload to Storage, then registered on the report. */
 export function AttachmentsField(props: AttachmentsFieldProps) {
-  const { input, uploading, removing, error, pick, open, remove } = useAttachmentsField(props);
-  const { files, editable, addLabel = t.reports.attach } = props;
+  const { input, uploading, removing, error, addLabel, pick, open, remove } =
+    useAttachmentsField(props);
   return (
     <section aria-label={t.reports.attachments} className="grid gap-2">
       <h3 className="text-sm font-semibold text-ink-2">{t.reports.attachments}</h3>
       <AttachmentList
-        files={files}
-        editable={editable}
+        files={props.files}
+        editable={props.editable}
         removing={removing}
         onOpen={open}
         onRemove={remove}
       />
-      {editable && (
+      {props.editable && (
         <div className="flex flex-wrap items-center gap-3">
           <input
             ref={input}
