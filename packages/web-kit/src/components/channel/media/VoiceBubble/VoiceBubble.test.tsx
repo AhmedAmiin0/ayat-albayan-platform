@@ -36,6 +36,13 @@ describe('a chat voice note', () => {
     expect(nowPlaying.current()).toBeNull();
   });
 
+  it('while it plays from the start, the clock reads 0:00 rather than its length', () => {
+    render(<VoiceBubble id="v1" file={voice} />);
+    fire('play');
+    expect(screen.getByText('0:00')).toBeTruthy();
+    expect(screen.queryByText('0:42')).toBeNull();
+  });
+
   it('once moved, the clock shows where it is rather than its length', () => {
     render(<VoiceBubble id="v1" file={voice} />);
     const el = audio();
