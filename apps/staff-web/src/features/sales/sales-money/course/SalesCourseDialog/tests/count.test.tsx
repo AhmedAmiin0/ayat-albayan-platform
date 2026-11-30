@@ -29,6 +29,10 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
+vi.mock('@/features/people/auth', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePermissions: () => ({ permissions: [], can: () => false }),
+}));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
 }));

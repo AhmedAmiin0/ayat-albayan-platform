@@ -131,7 +131,7 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
     await vi.waitFor(() => cancelSent({}));
   });
 
-  it('a 409 has_lessons reads the check again so the dialog shows the new count', async () => {
+  it('a 409 has_lessons reads the check again: the new count and «changed», not «cannot»', async () => {
     renderCard(8);
     const dialog = await openDialog();
     await within(dialog).findByText(eight);
@@ -143,5 +143,7 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
     mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
     await clickConfirm(within(dialog).getByRole('button', { name: words.confirm }));
     expect(await within(dialog).findByText(words.lessons.replace('{n}', '9'))).toBeTruthy();
+    expect(within(dialog).getByText(words.lessonsChanged)).toBeTruthy();
+    expect(within(dialog).queryByText(words.errors.has_lessons)).toBeNull();
   });
 });
