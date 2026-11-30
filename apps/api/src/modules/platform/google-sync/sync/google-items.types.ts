@@ -3,7 +3,7 @@ import type {
   GoogleSkipReason,
   GoogleSyncKind,
   GoogleSyncState,
-} from '@ab/shared';
+} from '@ab/catalog';
 
 /** A claimed outbox row (google_sync_items). */
 export interface SyncItem {
