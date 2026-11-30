@@ -39,6 +39,7 @@
     "guard:comments": "node tools/scripts/ci-checks/comment-only/gate.mjs",
     "guard:comment-language": "node tools/scripts/ci-checks/comment-only/language/gate.mjs",
     "guard:units": "node tools/scripts/units/guard.ts",
+    "inventory:shared-types": "node tools/scripts/shared-types/inventory.mjs",
     "guard:structure": "node tools/scripts/ci-checks/lint/structure/guard.ts",
     "structure:move": "node tools/scripts/ci-checks/lint/structure/move.ts",
     "guard:move-only": "node tools/scripts/units/move-only/gate.mjs",
