@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyPlan } from '../plan.mjs';
+import { applyPlan, planSchema } from '../plan.mjs';
 
 const FILES = new Map(
   Object.entries({
@@ -48,4 +48,9 @@ test('rejects a step it does not know before changing anything', () => {
 test('names the step whose declaration is missing', () => {
   const step = { ...PLAN[1], name: 'Gone' };
   assert.throws(() => applyPlan(FILES, [PLAN[0], step]), /step 2: Gone is not declared/);
+});
+
+test('the plan schema reads a plan file and refuses a step with a missing field', () => {
+  assert.deepEqual(planSchema.parse(PLAN), PLAN);
+  assert.equal(planSchema.safeParse([{ op: 'replace', from: 'a', name: 'b' }]).success, false);
 });
