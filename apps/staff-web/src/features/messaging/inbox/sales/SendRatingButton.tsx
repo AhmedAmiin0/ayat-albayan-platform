@@ -22,6 +22,8 @@ const sentText = (sent: MessageView): string => (sent.status === 'queued' ? r.qu
 const doneText = (sent: MessageView | undefined): string | null => (sent ? sentText(sent) : null);
 const isApproved = (templates: readonly TemplateView[] | undefined): boolean =>
   templates?.some((x) => x.key === RATING_TEMPLATE && x.status === 'approved') ?? false;
+/** The note shows only once the templates loaded and the rating one is not approved. */
+const lacksApproval = (approved: boolean, loaded: boolean): boolean => loaded && !approved;
 
 /** Admin only; one request id per press kept across retries (rule 8); needs Meta approval. */
 export function SendRatingButton({
@@ -59,7 +61,9 @@ export function SendRatingButton({
       >
         {send.isPending ? r.sending : r.send}
       </Button>
-      {!approved && templates.isSuccess && <p className="text-xs text-ink-3">{r.notApproved}</p>}
+      {lacksApproval(approved, templates.isSuccess) && (
+        <p className="text-xs text-ink-3">{r.notApproved}</p>
+      )}
       {done && (
         <p role="status" className="text-xs text-ink-2">
           {done}
