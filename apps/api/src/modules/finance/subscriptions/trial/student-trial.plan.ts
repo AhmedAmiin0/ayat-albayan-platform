@@ -19,6 +19,8 @@ export interface TrialLessonRow {
   lesson: (TrialLesson & { status: LessonStatus }) | null;
 }
 
+type RowLesson = NonNullable<TrialLessonRow['lesson']>;
+
 const OPEN: readonly LessonStatus[] = ['scheduled', 'confirmed'];
 const HELD: readonly LessonStatus[] = ['completed', 'late'];
 const MISSED: readonly (Attendance | null)[] = ['absent', 'excused'];
@@ -35,6 +37,15 @@ export function isTrialLesson(lesson: TrialLesson, chargeable: boolean): boolean
   return lesson.rule_id === null && !lesson.instant && lesson.makeup_of_id === null && !chargeable;
 }
 
+const attendedHeld = (row: TrialLessonRow, lesson: RowLesson): boolean =>
+  HELD.includes(lesson.status) && !MISSED.includes(row.attendance);
+
+function withLesson(seen: TrialFacts, row: TrialLessonRow, lesson: RowLesson): TrialFacts {
+  if (OPEN.includes(lesson.status)) seen.open = true;
+  if (attendedHeld(row, lesson)) seen.attended = true;
+  return seen;
+}
+
 /**
  * Per student: open = a trial lesson still scheduled / confirmed; attended = a trial lesson
  * completed or late where the student was not marked absent / excused. Other lessons (packages,
@@ -46,10 +57,7 @@ export function trialFactsOf(rows: readonly TrialLessonRow[]): Map<string, Trial
   for (const row of rows) {
     const lesson = row.lesson;
     if (!lesson || !isTrialLesson(lesson, row.chargeable)) continue;
-    const seen = out.get(row.student_id) ?? { ...NO_TRIAL };
-    if (OPEN.includes(lesson.status)) seen.open = true;
-    if (HELD.includes(lesson.status) && !MISSED.includes(row.attendance)) seen.attended = true;
-    out.set(row.student_id, seen);
+    out.set(row.student_id, withLesson(out.get(row.student_id) ?? { ...NO_TRIAL }, row, lesson));
   }
   return out;
 }

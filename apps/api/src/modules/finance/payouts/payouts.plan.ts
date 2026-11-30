@@ -66,7 +66,13 @@ export type PayoutAction =
   | { kind: 'frozen' }
   | { kind: 'clear'; deleteId: string | null }
   | { kind: 'missing'; durations: number[]; deleteId: string | null }
-  | { kind: 'draft'; id: string | null; lessonsCount: number; amount: number; breakdown: PayoutBreakdown };
+  | {
+      kind: 'draft';
+      id: string | null;
+      lessonsCount: number;
+      amount: number;
+      breakdown: PayoutBreakdown;
+    };
 
 export interface PlanInput {
   teacher: PayoutTeacher;
@@ -76,17 +82,23 @@ export interface PlanInput {
   statuses: LessonStatus[];
 }
 
+const isFrozen = (existing: PlanInput['existing']): boolean =>
+  existing !== undefined && existing.status !== 'draft';
+
+const unratedMinutes = (lessons: readonly PayoutLesson[]): number[] =>
+  [...new Set(lessons.filter((l) => l.amount === null).map((l) => l.minutes))].sort(
+    (a, b) => a - b,
+  );
+
 /**
  * Approved and paid rows are frozen; no counted lessons → no row (a stale draft is deleted); a
  * lesson the teacher has no rate for → the teacher is skipped and listed; otherwise a draft.
  */
 export function planPayout(input: PlanInput): PayoutAction {
   const { existing, lessons } = input;
-  if (existing && existing.status !== 'draft') return { kind: 'frozen' };
+  if (isFrozen(existing)) return { kind: 'frozen' };
   const draftId = existing?.id ?? null;
-  const unrated = [...new Set(lessons.filter((l) => l.amount === null).map((l) => l.minutes))].sort(
-    (a, b) => a - b,
-  );
+  const unrated = unratedMinutes(lessons);
   if (unrated.length > 0) return { kind: 'missing', durations: unrated, deleteId: draftId };
   if (lessons.length === 0) return { kind: 'clear', deleteId: draftId };
   const lines = linesOf(lessons);

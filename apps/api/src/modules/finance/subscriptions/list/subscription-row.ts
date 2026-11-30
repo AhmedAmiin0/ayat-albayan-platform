@@ -9,6 +9,16 @@ function priced(quote: QuoteResponse, customPrice: number | undefined) {
   return { price: customPrice ?? quoted, price_source };
 }
 
+const fxOf = (quote: QuoteResponse) => ({
+  fx_rate: quote.fx?.rate ?? null,
+  fx_date: quote.fx?.date ?? null,
+});
+
+const optionalsOf = (input: SubscriptionCreate) => ({
+  renews_on: input.renewsOn ?? null,
+  notes: input.notes ?? null,
+});
+
 /** S2 step 3 (R-SUB-01, docs/08 §4): a new package starts unpaid; recompute sets status. */
 export function subscriptionRow(
   input: SubscriptionCreate,
@@ -23,12 +33,10 @@ export function subscriptionRow(
     lessons_used_before: input.lessonsUsedBefore ?? 0,
     ...priced(quote, input.customPrice),
     currency: quote.currency,
-    fx_rate: quote.fx?.rate ?? null,
-    fx_date: quote.fx?.date ?? null,
+    ...fxOf(quote),
     starts_on: input.startsOn,
     status: 'unpaid',
-    renews_on: input.renewsOn ?? null,
-    notes: input.notes ?? null,
+    ...optionalsOf(input),
     created_by: actorId,
     client_request_id: input.clientRequestId,
   };

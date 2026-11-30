@@ -7,15 +7,19 @@ import { readChunked } from '@/common/db/read-all';
 
 export type BalanceRow = BalanceView & { student_id: string; is_last: boolean };
 
+const lessonCounts = (r: Tables<'v_subscription_balance'>) => ({
+  lessons_total: r.lessons_total ?? 0,
+  lessons_used: r.lessons_used ?? 0,
+  remaining: r.remaining ?? 0,
+});
+
 /** A view row: every column is nullable in the generated types; null ids never happen. */
 export function toBalance(r: Tables<'v_subscription_balance'>): BalanceRow | null {
   if (r.subscription_id === null || r.student_id === null) return null;
   return {
     subscription_id: r.subscription_id,
     student_id: r.student_id,
-    lessons_total: r.lessons_total ?? 0,
-    lessons_used: r.lessons_used ?? 0,
-    remaining: r.remaining ?? 0,
+    ...lessonCounts(r),
     is_last: r.is_last ?? false,
     ended_at: r.ended_at,
     projected_end_at: r.projected_end_at,
