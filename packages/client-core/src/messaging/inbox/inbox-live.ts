@@ -2,6 +2,7 @@
 // is closed, a slow poll as the fallback). The database broadcasts ONE event per changed phone on a
 // private topic; a client never reads data from it, it only re-reads the same API routes sooner.
 
+import { z } from 'zod';
 import { THREAD_FULL_MS } from '../channels';
 
 /** The private Broadcast topic (realtime.messages policy: admin and sales with inbox.read). */
@@ -32,15 +33,15 @@ export type LiveKey = 'list' | 'badge' | `chat:${string}`;
 export const chatLiveKey = (phone: string): LiveKey => `chat:${phone}`;
 
 /** The phone of a chat key; null for the list and the badge. */
-export const phoneOfKey = (key: LiveKey): string | null => (key.startsWith('chat:') ? key.slice(5) : null);
+export const phoneOfKey = (key: LiveKey): string | null =>
+  key.startsWith('chat:') ? key.slice(5) : null;
 
 const E164 = /^\+[1-9]\d{6,14}$/;
+const changedSchema = z.object({ phone: z.string().regex(E164) });
 
 /** The event's phone (its only field), or null: a malformed event refreshes nothing. */
 export function changedPhone(payload: unknown): string | null {
-  if (typeof payload !== 'object' || payload === null) return null;
-  const phone = (payload as { phone?: unknown }).phone;
-  return typeof phone === 'string' && E164.test(phone) ? phone : null;
+  return changedSchema.safeParse(payload).data?.phone ?? null;
 }
 
 /**

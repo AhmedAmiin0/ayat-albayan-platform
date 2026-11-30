@@ -14,7 +14,7 @@ export interface RangeWords {
 /** `{name}` slots filled from vars; an unknown slot stays as written. */
 export function fillSlots(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (slot, name: string) =>
-    name in vars ? String(vars[name]) : slot,
+    Object.hasOwn(vars, name) ? String(vars[name]) : slot,
   );
 }
 

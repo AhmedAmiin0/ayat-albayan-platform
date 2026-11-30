@@ -1,18 +1,19 @@
-import { ApiError } from '../../core/http';
+import { z } from 'zod';
+import { ApiError, apiErrorCode } from '../../core/http';
 
 // The words for a failed report call (docs/11 §3), shared by both apps (docs/27 E5). Each app
 // injects its `t`; what a call that never reached the API says (no ApiError) stays the app's
 // choice.
+
+const issueBody = z.object({ issues: z.tuple([z.object({ message: z.string() })], z.unknown()) });
 
 /**
  * The domain `code` of an API error, else its first validation issue (`missing_grades`,
  * `attachment_type`, …).
  */
 export function reportErrorCode(error: unknown): string | null {
-  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null) return null;
-  const body = error.body as { code?: unknown; issues?: { message?: unknown }[] };
-  const code = typeof body.code === 'string' ? body.code : body.issues?.[0]?.message;
-  return typeof code === 'string' ? code : null;
+  const body = error instanceof ApiError ? error.body : null;
+  return apiErrorCode(error) ?? issueBody.safeParse(body).data?.issues[0].message ?? null;
 }
 
 /** The app's `t.reports.error`, `t.lessons.invalidTransition` and `t.common.error`. */

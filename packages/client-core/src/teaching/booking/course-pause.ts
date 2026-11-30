@@ -1,6 +1,6 @@
 import type { CoursePauseView } from '@ab/shared';
 import { counted, type PluralForm } from '@ab/core';
-import { ApiError } from '../../core/http';
+import { apiErrorCode } from '../../core/http';
 
 // Course pause (docs/11 §7b) for web and mobile; words are injected and dates arrive formatted.
 
@@ -54,8 +54,6 @@ export type CoursePauseErrorCode = (typeof CODES)[number] | 'generic';
 
 /** The `t.coursePause.errors` key of a failed write. */
 export function coursePauseErrorCode(error: unknown): CoursePauseErrorCode {
-  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null)
-    return 'generic';
-  const code = 'code' in error.body ? error.body.code : undefined;
+  const code = apiErrorCode(error);
   return CODES.find((c) => c === code) ?? 'generic';
 }
