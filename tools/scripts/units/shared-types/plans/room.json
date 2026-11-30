@@ -1,0 +1,9 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/inbox/thread/calls/rtc/media.ts",
+    "name": "MicAnswer",
+    "specifier": "@ab/mobile-kit/room",
+    "exported": "MediaAnswer"
+  }
+]
