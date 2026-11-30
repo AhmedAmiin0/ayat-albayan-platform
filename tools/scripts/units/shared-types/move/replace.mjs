@@ -5,8 +5,6 @@ import { cutDeclaration } from './cut.mjs';
 import { rewriteImports } from './imports.mjs';
 import { freshImport } from './syntax.mjs';
 
-const TYPE_ONLY = /^(?:\/[/*][^\n]*\n)*export (?:type|interface) /;
-
 function usesName(text, name) {
   const sf = ts.createSourceFile('x.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const visit = (node) =>
@@ -32,7 +30,7 @@ export function replaceDeclaration(files, { from, name, specifier, exported = na
   const spec = { name, source: dirname(from), to: specifier, exported };
   const element = exported === name ? name : `${exported} as ${name}`;
   const line = freshImport({
-    typeOnly: TYPE_ONLY.test(cut.declaration),
+    typeOnly: cut.typeOnly,
     elements: [element],
     to: specifier,
   });

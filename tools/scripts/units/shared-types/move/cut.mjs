@@ -14,19 +14,37 @@ const problems = (statement, name) => [
   [statement && namesOf(statement).length > 1, `${name} shares its statement with another name`],
 ];
 
-const commentStart = (text, statement) =>
-  ts.getLeadingCommentRanges(text, statement.getFullStart())?.[0]?.pos;
+const BLANK_LINE = /\n[^\S\n]*\n/;
 
-/** `{ text, declaration }`: the file without the statement, and the statement on its own. */
+/** Where the comments attached to the statement start: a blank line parts a comment from it. */
+function attachedStart(text, statement, sf) {
+  const ranges = ts.getLeadingCommentRanges(text, statement.getFullStart()) ?? [];
+  return ranges.reduceRight(
+    (start, range) => (BLANK_LINE.test(text.slice(range.end, start)) ? start : range.pos),
+    statement.getStart(sf),
+  );
+}
+
+const isTypeOnly = (statement) =>
+  ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement);
+
+/**
+ * `{ text, declaration, typeOnly }`: the file without the statement, the statement on its own, and
+ * whether it declares only a type.
+ */
 export function cutDeclaration(text, name) {
   const sf = ts.createSourceFile('x.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const statement = sf.statements.find((s) => isExported(s) && namesOf(s).includes(name));
   const [, problem] = problems(statement, name).find(([found]) => found) ?? [];
   if (problem) throw new Error(problem);
-  const start = commentStart(text, statement) ?? statement.getStart(sf);
-  const rest = text.slice(0, statement.getFullStart()) + text.slice(statement.end);
+  const start = attachedStart(text, statement, sf);
+  const rest = text.slice(0, start) + text.slice(statement.end);
   return {
-    text: rest.replace(/^\s+/, '').replace(/\n{3,}/g, '\n\n'),
+    text: rest
+      .replace(/^\s+/, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/\n+$/, '\n'),
     declaration: `${text.slice(start, statement.end)}\n`,
+    typeOnly: isTypeOnly(statement),
   };
 }
