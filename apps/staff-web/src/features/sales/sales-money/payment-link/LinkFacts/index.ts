@@ -1,0 +1,1 @@
+export { LinkFacts } from './LinkFacts';

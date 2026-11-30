@@ -1,10 +1,10 @@
-import { linkPrice, useLinkTarget } from '@ab/client-core';
-import { minLinkAmount } from '@ab/shared';
+import { useLinkTarget } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useDebounced } from '@/features/finance/pricing';
 import { createPaymentLink, quotePaymentLink } from '@/features/sales/payment-links';
 import { paymentLinkKeys } from '@/features/sales/keys';
+import { quoteNumbers } from './link-quote';
 import { useLinkAmount } from './use-link-amount';
 import type { LinkExtra, LinkPayOpts } from './use-link-pay.types';
 
@@ -30,11 +30,9 @@ export function useLinkPay({ studentId, pricing, onCreated }: LinkPayOpts) {
   });
   const q = quote.data;
   const target = useLinkTarget(studentId, q);
-  const price = q ? linkPrice(q, target.pkg) : null;
+  const { price, cap, minAmount } = quoteNumbers(q, target.pkg);
   const key = `${studentId}|${JSON.stringify(pricing)}|${target.value}`;
-  const cap = q?.max_discount_pct ?? null;
   const amount = useLinkAmount({ key, price, maxDiscountPct: cap });
-  const minAmount = price ? minLinkAmount(price.reference, cap) : null;
   const ready = !!q && settled === pricing && !quote.isFetching && !create.isPending;
   return {
     quote,
