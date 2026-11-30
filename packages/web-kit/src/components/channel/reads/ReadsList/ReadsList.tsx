@@ -1,24 +1,9 @@
-import type { ChannelSenderLabel } from '@ab/shared';
 import type { ReactNode } from 'react';
 import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
 import { Avatar } from '@ab/web-kit/components/ui/display/avatar';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
-
-const c = t.studentChannel;
-
-interface Person {
-  name: string;
-  role: ChannelSenderLabel;
-  /** When she read it, on the viewer's clock ('' = not yet). */
-  when: string;
-}
-
-interface Props {
-  title: string;
-  read: boolean;
-  people: readonly Person[];
-}
+import type { Props } from './ReadsList.types';
+import { c } from './reads-list.helpers';
 
 export function ReadsList({ title, read, people }: Props) {
   const rows: ReactNode =
@@ -40,7 +25,10 @@ export function ReadsList({ title, read, people }: Props) {
   return (
     <section className="grid gap-2">
       <h3 className="flex items-center gap-1.5 text-sm font-bold">
-        <ChatGlyph name={read ? 'checks' : 'check'} className={cn('size-4', read ? 'text-read' : 'text-tick')} />
+        <ChatGlyph
+          name={read ? 'checks' : 'check'}
+          className={cn('size-4', read ? 'text-read' : 'text-tick')}
+        />
         {title}
       </h3>
       {rows}
