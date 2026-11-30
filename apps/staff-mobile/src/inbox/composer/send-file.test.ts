@@ -1,10 +1,5 @@
 import { ApiError, t } from '@ab/mobile-kit';
-import {
-  ChatFileError,
-  fileError,
-  sendChatFile,
-  type ChatFilePick,
-} from '@/inbox/composer/send-file';
+import { ChatFileError, fileError, sendChatFile, type ChatFilePick } from './send-file';
 import { message, PHONE } from '@/inbox/shared/thread-fixtures';
 import { bySend, mockCall } from '@ab/testing/mock-call';
 

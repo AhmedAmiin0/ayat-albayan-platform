@@ -1,6 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { ChatFileError, pdfName, pickChatFile } from '@/inbox/composer/send-file';
+import { ChatFileError, pdfName, pickChatFile } from './send-file';
 
 jest.mock('expo-image-picker', () => ({
   launchCameraAsync: jest.fn(),

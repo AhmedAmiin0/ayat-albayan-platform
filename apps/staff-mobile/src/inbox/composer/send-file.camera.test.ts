@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
 import { t } from '@ab/mobile-kit';
-import { ChatFileError, pickChatFile, sendChatFile } from '@/inbox/composer/send-file';
+import { ChatFileError, pickChatFile, sendChatFile } from './send-file';
 import { message, PHONE } from '@/inbox/shared/thread-fixtures';
 import { bySend, mockCall } from '@ab/testing/mock-call';
 
