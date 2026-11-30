@@ -1,18 +1,11 @@
-import { lessonClock, lessonClockText, type LessonClock } from '@ab/client-core';
-import type { PortalLesson } from '@ab/shared';
+import { lessonClock, lessonClockText } from '@ab/client-core';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
-
-type Shown = LessonClock['kind'];
-
-const TONE: Record<Shown, string> = {
-  now: 'bg-ok-soft text-ok',
-  opensIn: 'bg-sunk text-ink-2',
-  startsIn: 'bg-act-soft text-act',
-};
+import type { LessonCountdownProps } from './LessonCountdown.types';
+import { TONE } from './lesson-countdown.helpers';
 
 /** A timer, not a live region, so it is never read out every second. */
-export function LessonCountdown({ lesson, now }: { lesson: PortalLesson; now: Date }) {
+export function LessonCountdown({ lesson, now }: LessonCountdownProps) {
   const clock = lessonClock(lesson, now);
   if (!clock) return null;
   return (
