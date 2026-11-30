@@ -1,9 +1,9 @@
 import type { ActiveCallView, CallIceServer } from '@ab/shared';
-import { acceptRinging, beginCall, hangUp, teardown } from './call-actions';
-import type { CallRuntime } from './call-actions.types';
-import type { CallPeer } from './call-peer';
-import { liveCallId, type CallDerived, type CallSession, type CallTarget } from './call-phase';
-import type { CallPlatform, NoticeAction, PeerMaker } from './call-platform';
+import { acceptRinging, beginCall, hangUp, teardown } from '../call-actions';
+import type { CallRuntime } from '../call-actions.types';
+import type { CallPeer } from '../call-peer';
+import { liveCallId, type CallDerived, type CallSession, type CallTarget } from '../call-phase';
+import type { CallPlatform, NoticeAction, PeerMaker } from '../call-platform';
 import type { CallStoreState } from './call-store.types';
 
 /** The server stopped listing a call that is still live here. */

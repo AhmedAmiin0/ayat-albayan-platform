@@ -1,5 +1,5 @@
-import type { CallSession } from './call-phase';
-import type { NoticeAction } from './call-platform';
+import type { CallSession } from '../call-phase';
+import type { NoticeAction } from '../call-platform';
 
 export interface CallStoreState {
   session: CallSession | null;

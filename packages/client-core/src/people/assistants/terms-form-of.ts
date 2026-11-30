@@ -1,5 +1,5 @@
 import type { AssistantTermsView } from '@ab/money';
-import type { TermsForm } from './terms-form.types';
+import type { TermsForm } from './terms-form';
 
 /** Teacher money and the owner's tracker are in EGP: the default for a new term. */
 export const TERMS_DEFAULT_CURRENCY = 'EGP';

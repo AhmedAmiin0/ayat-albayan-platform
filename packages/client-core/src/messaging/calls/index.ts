@@ -34,7 +34,7 @@ export {
 } from './call-phase';
 export type { CallPlatform, NoticeAction, PeerMaker } from './call-platform';
 export { CallStore } from './call-store';
-export type { CallStoreState } from './call-store.types';
+export type { CallStoreState } from './call-store';
 export {
   callEntryText,
   callErrorText,
