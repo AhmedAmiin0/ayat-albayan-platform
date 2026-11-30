@@ -21,19 +21,24 @@ export const colLetter = (index: number): string => {
   return s;
 };
 
+interface Cell {
+  col: number;
+  row: number | null;
+}
+
+const CELL = /^([A-Z]+)(\d+)?$/;
+
+function cellOf(ref: string, range: string): Cell {
+  const match = CELL.exec(ref);
+  if (!match?.[1]) throw new Error(`bad range ${range}`);
+  return { col: colIndex(match[1]), row: match[2] ? Number(match[2]) : null };
+}
+
 export function parseA1(range: string): A1 {
-  const ref = range.includes('!') ? range.slice(range.indexOf('!') + 1) : range;
-  const [a = '', b] = ref.split(':');
-  const start = /^([A-Z]+)(\d+)?$/.exec(a);
-  if (!start?.[1]) throw new Error(`bad range ${range}`);
-  const end = b ? /^([A-Z]+)(\d+)?$/.exec(b) : start;
-  if (!end?.[1]) throw new Error(`bad range ${range}`);
-  return {
-    col: colIndex(start[1]),
-    row: start[2] ? Number(start[2]) : null,
-    endCol: colIndex(end[1]),
-    endRow: end[2] ? Number(end[2]) : null,
-  };
+  const [a = '', b] = range.slice(range.indexOf('!') + 1).split(':');
+  const start = cellOf(a, range);
+  const end = b ? cellOf(b, range) : start;
+  return { col: start.col, row: start.row, endCol: end.col, endRow: end.row };
 }
 
 /** The first row number of an append's updatedRange ('Sheet1!A7:M7' → 7). */

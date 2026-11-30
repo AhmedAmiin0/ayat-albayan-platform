@@ -52,19 +52,18 @@ export function attendanceRow(r: AttendanceInput): CellValue[] {
  */
 type DateMatch = { kind: 'ours'; row: number } | { kind: 'script' } | { kind: 'none' };
 
+const isOurRow = (row: CellValue[], pdfFileId: string | null): boolean =>
+  Boolean(pdfFileId) && fileIdIn(row[12]) === pdfFileId;
+
 /** rows = A2:M (data rows, sheet row = index + 2). */
 export function matchDate(
   rows: Rows,
   input: { date: string; pdfFileId: string | null },
 ): DateMatch {
-  let script = false;
-  for (const [i, row] of rows.entries()) {
-    if (sheetDate(row[0] ?? null) !== input.date) continue;
-    if (input.pdfFileId && fileIdIn(row[12]) === input.pdfFileId)
-      return { kind: 'ours', row: i + 2 };
-    script = true;
-  }
-  return script ? { kind: 'script' } : { kind: 'none' };
+  const sameDay = [...rows.entries()].filter(([, row]) => sheetDate(row[0] ?? null) === input.date);
+  const ours = sameDay.find(([, row]) => isOurRow(row, input.pdfFileId));
+  if (ours) return { kind: 'ours', row: ours[0] + 2 };
+  return sameDay.length > 0 ? { kind: 'script' } : { kind: 'none' };
 }
 
 /** First/last lesson date and the data-row count, recomputed from the attendance sheet (§2.6). */

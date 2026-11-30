@@ -10,11 +10,17 @@ const TITLE = EVENT.titlePrefix.trim();
 const isTagged = (e: GoogleListedEvent): boolean =>
   e.extendedProperties?.private?.ab_source === PLATFORM_SOURCE;
 
+const isLive = (e: GoogleListedEvent): boolean => e.status !== 'cancelled' && !isTagged(e);
+
+const startsAtSame = (e: GoogleListedEvent, startsAt: string): boolean =>
+  Date.parse(e.start?.dateTime ?? '') === Date.parse(startsAt);
+
+const looksScripted = (e: GoogleListedEvent): boolean =>
+  (e.summary ?? '').startsWith(TITLE) || (e.description ?? '').includes(EVENT.scriptFooter);
+
 /** docs/24: untagged, not cancelled, same start, with the script's title or sheet line. */
 export function isScriptEvent(e: GoogleListedEvent, startsAt: string): boolean {
-  if (e.status === 'cancelled' || isTagged(e)) return false;
-  if (Date.parse(e.start?.dateTime ?? '') !== Date.parse(startsAt)) return false;
-  return (e.summary ?? '').startsWith(TITLE) || (e.description ?? '').includes(EVENT.scriptFooter);
+  return isLive(e) && startsAtSame(e, startsAt) && looksScripted(e);
 }
 
 /**

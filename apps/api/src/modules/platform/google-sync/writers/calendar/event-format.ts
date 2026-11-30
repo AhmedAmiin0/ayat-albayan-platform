@@ -54,24 +54,29 @@ const safeLink = (link: string | null): string | null => (link && !isJitsi(link)
 const repeatOf = (byday: readonly number[]): string =>
   byday.map((d) => ar.enums.weekday[String(d) as keyof typeof ar.enums.weekday]).join('/');
 
+const linkLines = (link: string | null): string[] => (link ? [`${EVENT.link}${link}`] : []);
+
+/** Only the main copy carries the family: the student names, then their phones when known. */
+function familyLines(l: EventLesson): string[] {
+  const phones = l.students.map((s) => s.phone).filter((p): p is string => !!p);
+  const phoneLines = phones.length ? [`${EVENT.studentPhone}${phones.join('، ')}`] : [];
+  return [`${EVENT.student}${names(l)}`, ...phoneLines];
+}
+
+const repeatLines = (l: EventLesson): string[] =>
+  l.byday?.length && l.kind !== 'trial' ? [`${EVENT.repeat}${repeatOf(l.byday)}`] : [];
+
 /**
  * The script's description lines, top to bottom; the main copy adds the family lines under the
  * link.
  */
 export function eventDescription(l: EventLesson, copy: EventCopy): string {
-  const link = safeLink(l.link);
-  const phones = l.students.map((s) => s.phone).filter((p): p is string => !!p);
   const lines = [
-    ...(link ? [`${EVENT.link}${link}`] : []),
-    ...(copy === 'main'
-      ? [
-          `${EVENT.student}${names(l)}`,
-          ...(phones.length ? [`${EVENT.studentPhone}${phones.join('، ')}`] : []),
-        ]
-      : []),
+    ...linkLines(safeLink(l.link)),
+    ...(copy === 'main' ? familyLines(l) : []),
     ...(l.kind === 'trial' ? [EVENT.trial] : []),
     `${EVENT.teacher}${l.teacherName}`,
-    ...(l.byday?.length && l.kind !== 'trial' ? [`${EVENT.repeat}${repeatOf(l.byday)}`] : []),
+    ...repeatLines(l),
     `${EVENT.kind}${EVENT.kinds[l.kind]}`,
     `${EVENT.status}${ar.enums.lessonStatus[l.status]}`,
     '',

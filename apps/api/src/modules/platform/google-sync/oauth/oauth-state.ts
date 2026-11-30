@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { safeEqual } from '@/common/infra/crypto/safe-equal';
+import { statePayloadSchema, type StatePayload } from './oauth-state.schemas';
 
 // The OAuth `state` (CSRF): base64url({ u: admin id, n: nonce, e: expiry }) + '.' + HMAC-SHA256.
 // The HMAC key is derived from the server's service key (never sent anywhere); the nonce's sha256
@@ -8,11 +9,6 @@ import { safeEqual } from '@/common/infra/crypto/safe-equal';
 
 export const STATE_TTL_MS = 10 * 60_000;
 
-interface StatePayload {
-  u: string;
-  n: string;
-  e: number;
-}
 
 const b64 = (buf: Buffer | string): string => Buffer.from(buf).toString('base64url');
 export const stateKey = (secret: string): Buffer => createHmac('sha256', secret).update('google-oauth-state:v1').digest();
@@ -31,16 +27,28 @@ export function newState(input: { userId: string; key: Buffer; now: number }): {
   return { state: `${body}.${sign(body, input.key)}`, nonce, expiresAt: new Date(payload.e) };
 }
 
-/** The payload of a well-signed, unexpired state, or null. */
-export function readState(input: { state: string; key: Buffer; now: number }): StatePayload | null {
-  const [body, mac, extra] = input.state.split('.');
-  if (!body || !mac || extra !== undefined) return null;
-  if (!safeEqual(sign(body, input.key), mac)) return null;
+const isTwoParts = (parts: readonly string[]): boolean =>
+  parts.length === 2 && parts.every((p) => p !== '');
+
+/** The body of a state of exactly two non-empty parts whose HMAC matches, or null. */
+function signedBody(input: { state: string; key: Buffer }): string | null {
+  const parts = input.state.split('.');
+  const [body = '', mac = ''] = parts;
+  return isTwoParts(parts) && safeEqual(sign(body, input.key), mac) ? body : null;
+}
+
+function payloadOf(body: string): StatePayload | null {
   try {
-    const p = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as Partial<StatePayload>;
-    if (typeof p.u !== 'string' || typeof p.n !== 'string' || typeof p.e !== 'number') return null;
-    return p.e > input.now ? { u: p.u, n: p.n, e: p.e } : null;
+    const json: unknown = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    return statePayloadSchema.safeParse(json).data ?? null;
   } catch {
     return null;
   }
+}
+
+/** The payload of a well-signed, unexpired state, or null. */
+export function readState(input: { state: string; key: Buffer; now: number }): StatePayload | null {
+  const body = signedBody(input);
+  const payload = body === null ? null : payloadOf(body);
+  return payload !== null && payload.e > input.now ? payload : null;
 }
