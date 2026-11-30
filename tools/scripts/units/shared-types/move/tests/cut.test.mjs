@@ -24,3 +24,16 @@ test('throws for a name the file does not export alone', () => {
     /a shares its statement/,
   );
 });
+
+test('leaves a comment that a blank line parts from the declaration', () => {
+  const text =
+    "import { a } from './a';\n\n// About the file.\n\nexport type Form = 'one';\n\nexport const b = a;\n";
+  const cut = cutDeclaration(text, 'Form');
+  assert.equal(cut.declaration, "export type Form = 'one';\n");
+  assert.equal(cut.text, "import { a } from './a';\n\n// About the file.\n\nexport const b = a;\n");
+  assert.equal(cut.typeOnly, true);
+});
+
+test('marks a value declaration as not type-only', () => {
+  assert.equal(cutDeclaration('export const A = { a: 1 } as const;\n', 'A').typeOnly, false);
+});
