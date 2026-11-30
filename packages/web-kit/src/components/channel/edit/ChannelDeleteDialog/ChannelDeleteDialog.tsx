@@ -1,15 +1,6 @@
 import { ConfirmSwitchDialog } from '@ab/web-kit/components/ui/overlay/ConfirmSwitchDialog';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-interface Props {
-  /** The admin's moderation: the body says so. */
-  moderator: boolean;
-  pending: boolean;
-  onConfirm: () => void;
-  onClose: () => void;
-}
-
-const a = t.studentChannel.actions;
+import type { Props } from './ChannelDeleteDialog.types';
+import { a } from './channel-delete-dialog.helpers';
 
 /** It goes for every participant and cannot be undone. */
 export function ChannelDeleteDialog({ moderator, pending, onConfirm, onClose }: Props) {

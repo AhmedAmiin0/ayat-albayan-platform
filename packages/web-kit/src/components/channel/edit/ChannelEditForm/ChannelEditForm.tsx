@@ -1,33 +1,12 @@
-import { CHANNEL_BODY_MAX } from '@ab/shared';
-import { useState, type KeyboardEvent, type SubmitEvent } from 'react';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-interface Props {
-  initial: string;
-  pending: boolean;
-  onSave: (body: string) => void;
-  onCancel: () => void;
-}
-
-const a = t.studentChannel.actions;
-
-/** Esc closes the edit box only, never the panel around the chat (its draft stays too). */
-function cancelOnEscape(e: KeyboardEvent, onCancel: () => void): void {
-  if (e.key !== 'Escape') return;
-  e.stopPropagation();
-  onCancel();
-}
+import type { Props } from './ChannelEditForm.types';
+import { a, cancelOnEscape } from './channel-edit-form.helpers';
+import { useChannelEditForm } from './use-channel-edit-form';
 
 /** Same limits as the composer; Esc closes only this box. */
 export function ChannelEditForm({ initial, pending, onSave, onCancel }: Props) {
-  const [text, setText] = useState(initial);
-  const body = text.trim();
-  const invalid = !body || body.length > CHANNEL_BODY_MAX || body === initial.trim();
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    if (!invalid && !pending) onSave(body);
-  };
+  const { text, setText, invalid, submit } = useChannelEditForm({ initial, pending, onSave });
   return (
     <form onSubmit={submit} className="grid gap-2">
       <textarea

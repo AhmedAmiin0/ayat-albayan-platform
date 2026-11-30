@@ -1,14 +1,8 @@
-import type { ChannelMessageView } from '@ab/shared';
 import { QuoteBlock } from '@ab/web-kit/components/channel/bubble/QuoteBlock';
 import { AttachmentBody } from '@ab/web-kit/components/channel/media/AttachmentBody';
 import { LinkedBody } from '@ab/web-kit/components/ui/display/linked-body';
 import { ChannelEditForm } from '@ab/web-kit/components/channel/edit/ChannelEditForm';
-import type { useBubbleEditing } from '@ab/web-kit/components/channel/edit/use-bubble-editing';
-
-interface Props {
-  message: ChannelMessageView;
-  tools: ReturnType<typeof useBubbleEditing>;
-}
+import type { Props } from './ChannelBubbleBody.types';
 
 /** A deleted message is drawn by the bubble itself. */
 export function ChannelBubbleBody({ message: m, tools }: Props) {
