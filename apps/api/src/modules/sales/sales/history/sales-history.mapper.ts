@@ -17,6 +17,23 @@ export function statusChanges(
     .filter((c) => c.to !== null && c.from !== c.to);
 }
 
+type Balance = HistoryBundle['balances'][number];
+
+/** A cancelled package has no balance row and nothing left. */
+const remainingOf = (sub: HistorySubscriptionRow, used: number, balance?: Balance): number =>
+  sub.status === 'cancelled' ? 0 : (balance?.remaining ?? Math.max(sub.lessons_total - used, 0));
+
+const paymentsOf = (sub: HistorySubscriptionRow, b: HistoryBundle) =>
+  b.payments
+    .filter((p) => p.subscription_id === sub.id)
+    .map((p) => ({
+      id: p.id,
+      paid_at: p.paid_at,
+      kind: p.kind,
+      amount: p.amount,
+      currency: p.currency,
+    }));
+
 function entry(sub: HistorySubscriptionRow, b: HistoryBundle): SalesHistoryEntry {
   const balance = b.balances.find((x) => x.subscription_id === sub.id);
   const used = balance?.lessons_used ?? 0;
@@ -31,21 +48,9 @@ function entry(sub: HistorySubscriptionRow, b: HistoryBundle): SalesHistoryEntry
     lessons_total: sub.lessons_total,
     lessons_used_before: sub.lessons_used_before,
     lessons_used: used,
-    // A cancelled package has no balance row and nothing left.
-    lessons_remaining:
-      sub.status === 'cancelled'
-        ? 0
-        : (balance?.remaining ?? Math.max(sub.lessons_total - used, 0)),
+    lessons_remaining: remainingOf(sub, used, balance),
     status_changes: statusChanges(b.audit.filter((a) => a.entity_id === sub.id)),
-    payments: b.payments
-      .filter((p) => p.subscription_id === sub.id)
-      .map((p) => ({
-        id: p.id,
-        paid_at: p.paid_at,
-        kind: p.kind,
-        amount: p.amount,
-        currency: p.currency,
-      })),
+    payments: paymentsOf(sub, b),
   };
 }
 

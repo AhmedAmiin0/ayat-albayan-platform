@@ -18,6 +18,13 @@ export function currentPackages(
   return out;
 }
 
+const NO_BALANCE: Omit<RosterBalanceRow, 'subscription_id'> = {
+  lessons_used: null,
+  remaining: null,
+  ended_at: null,
+  projected_end_at: null,
+};
+
 /**
  * Whitelist of the summary: size, status, dates, lessons used / left. Every
  * field named: nothing else of a row leaves (no price, currency, payment or commission).
@@ -26,19 +33,20 @@ export function toPackageSummary(
   row: RosterPackageRow,
   b?: RosterBalanceRow,
 ): SalesPackageSummary {
-  const used = b?.lessons_used ?? 0;
+  const balance = b ?? NO_BALANCE;
+  const used = balance.lessons_used ?? 0;
   return {
     id: row.id,
     package: row.package,
     status: row.status,
     starts_on: row.starts_on,
     renews_on: row.renews_on,
-    ended_at: b?.ended_at ?? null,
-    projected_end_at: b?.projected_end_at ?? null,
+    ended_at: balance.ended_at,
+    projected_end_at: balance.projected_end_at,
     created_at: row.created_at,
     lessons_total: row.lessons_total,
     lessons_used: used,
-    lessons_remaining: b?.remaining ?? Math.max(row.lessons_total - used, 0),
+    lessons_remaining: balance.remaining ?? Math.max(row.lessons_total - used, 0),
   };
 }
 
