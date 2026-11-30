@@ -76,7 +76,7 @@ export function ThreadScreen() {
   // Pushed from the tabs, back pops the whole chat group; a cold start on the chat opens its list.
   const title = thread?.display_name ?? (teacher ? kindLabel(thread) : ltr(formatPhone(phone)));
   const call = <CallButton phone={phone} name={title} canSend={callable(mode, thread)} />;
-  const students = useHeaderStudents(mode.kind === 'admin' ? (query.data?.pages[0]?.people.students ?? []) : []);
+  const students = useHeaderStudents(mode.kind === 'admin' ? (query.data?.pages[0]?.people?.students ?? []) : []);
   const back = () => backWithin(inTree(base, threadBase(mode)));
   return (
     // Reply and forward state belongs to this chat; another chat starts clean.
@@ -128,7 +128,7 @@ export function ThreadScreen() {
                 phone={phone}
                 thread={thread}
                 lessons={query.data.pages[0]?.lessons ?? []}
-                student={query.data.pages[0]?.people.students[0]?.name ?? null}
+                student={query.data.pages[0]?.people?.students[0]?.name ?? null}
                 fresh={query.isFetchedAfterMount && thread === null}
               />
             )}
