@@ -1,0 +1,4 @@
+apps/api/src/modules/teaching/classroom/classroom.public.controller.ts no PR: needs the owner's go (ab/zod-inputs, body parsed after the rate limit)
+apps/api/src/modules/teaching/classroom/internal-meetings/internal-meetings.controller.ts no PR: needs the owner's go (ab/zod-inputs, body parsed after the rate limit)
+apps/api/src/modules/teaching/classroom/student-link/student-link.controller.ts no PR: needs the owner's go (ab/zod-inputs, body parsed after the rate limit)
+apps/api/src/modules/teaching/feedback/public/feedback.public.controller.ts no PR: needs the owner's go (ab/zod-inputs, body parsed after the token checks)
