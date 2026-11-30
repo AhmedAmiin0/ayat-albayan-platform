@@ -1,27 +1,14 @@
-import { staffMaySend } from '@ab/client-core';
-import { canReact, type MessageView, type ThreadView } from '@ab/shared';
-import { formatPhone } from '@ab/core';
-import { type ReactNode, useMemo, useState } from 'react';
-import { ltr, useNow } from '@ab/mobile-kit';
-import {
-  BubbleActionsContext,
-  type BubbleChatActions,
-  type ChatActions,
-  ChatActionsContext,
-  type ChatNoticeValue,
-} from '@/inbox/thread/hooks/chat-actions';
+import type { ThreadView } from '@ab/shared';
+import type { ReactNode } from 'react';
+import { BubbleActionsContext, ChatActionsContext } from '@/inbox/thread/hooks/chat-actions';
 import { CopySheet } from '@/inbox/messages/copy-download/CopySheet';
 import { ForwardSheet } from './ForwardSheet';
-import type { CopyRequest } from '@/inbox/messages/copy-download/chat-tools';
 import { MessageMenu } from '@/inbox/messages/components/MessageMenu';
 import { FailedSheet } from '@/inbox/messages/resend/FailedSheet';
 import { ReactorsSheet } from '@/inbox/messages/reactions/ReactorsSheet';
-import { useReact } from '@/inbox/messages/reactions/use-react';
 import { EmojiSheet } from '@/inbox/composer/emoji/EmojiSheet';
-import { isOwnThread, useThreadMode } from '@/inbox/thread/hooks/thread-mode';
-import { sendState } from '@/inbox/thread/hooks/chat-window';
 import { ChatSearchProvider } from '@/inbox/thread/search';
-import { useComposeTarget } from '@/inbox/composer/edit/use-compose-target';
+import { useChatActionsState } from './use-chat-actions-state';
 
 export interface ChatActionsProviderProps {
   phone: string;
@@ -31,87 +18,43 @@ export interface ChatActionsProviderProps {
 
 /** State lives with the chat screen; the shared sheets are drawn once here, not per bubble. */
 export function ChatActionsProvider({ phone, thread, children }: ChatActionsProviderProps) {
-  const now = useNow();
-  const mode = useThreadMode();
-  // At most one of reply or correction.
-  const target = useComposeTarget(phone);
-  const { setReply } = target;
-  const [menu, setMenu] = useState<{ m: MessageView; at: number | null } | null>(null);
-  const [forward, setForward] = useState<MessageView | null>(null);
-  const [copy, setCopy] = useState<CopyRequest | null>(null);
-  const [notice, say] = useState<ChatNoticeValue | null>(null);
-  const [reactors, setReactors] = useState<MessageView | null>(null);
-  const [emojiFor, setEmojiFor] = useState<MessageView | null>(null);
-  const [failed, setFailed] = useState<MessageView | null>(null);
-  const { mutate: reactNow } = useReact(phone, (text) => say({ text }));
-  const own = isOwnThread(mode, thread);
-  const chat = sendState(thread, now);
-  // Reply follows the text rule; a reaction keeps the window.
-  const canSend = !own && staffMaySend(chat, mode.kind !== 'teacher');
-  const windowOpen = !own && chat.open;
-  const threadName = thread?.display_name ?? (phone ? ltr(formatPhone(phone)) : null);
-  const enabled = mode.kind === 'admin';
-  const reactableNow = thread?.reactable;
-  // The bubbles' value changes only with mode, window, name or reactions, avoiding rerenders.
-  const bubble = useMemo<BubbleChatActions>(
-    () => ({
-      enabled,
-      canSend,
-      setReply,
-      threadName,
-      openMenu: (m, at) => setMenu({ m, at: at ?? null }),
-      openForward: setForward,
-      showCopy: setCopy,
-      // The window as of now (windowOpen), not as of the last fetch.
-      reactable: (m) =>
-        enabled &&
-        windowOpen &&
-        canReact(m, { reactable: reactableNow, session_open: true }, new Date()),
-      react: (m, emoji) => reactNow({ message: m, emoji }),
-      openReactors: setReactors,
-      openFailed: setFailed,
-    }),
-    [enabled, canSend, setReply, windowOpen, threadName, reactableNow, reactNow],
-  );
-  const value = useMemo<ChatActions>(
-    () => ({ ...bubble, ...target, notice, say }),
-    [bubble, target, notice],
-  );
+  const { sheets, bubble, value, threadName } = useChatActionsState(phone, thread);
+  const { menu, forward, copy, reactors, emojiFor, failed, say } = sheets;
   const removable = reactors !== null && value.reactable(reactors);
   return (
-    <ChatActionsContext.Provider value={value}>
-      <BubbleActionsContext.Provider value={bubble}>
+    <ChatActionsContext value={value}>
+      <BubbleActionsContext value={bubble}>
         <ChatSearchProvider phone={phone}>{children}</ChatSearchProvider>
-      </BubbleActionsContext.Provider>
+      </BubbleActionsContext>
       <MessageMenu
         message={menu?.m ?? null}
         at={menu?.at ?? null}
         phone={phone}
-        onClose={() => setMenu(null)}
-        onMoreEmoji={setEmojiFor}
+        onClose={() => sheets.setMenu(null)}
+        onMoreEmoji={sheets.setEmojiFor}
       />
-      <ForwardSheet phone={phone} message={forward} onClose={() => setForward(null)} />
-      <CopySheet request={copy} onClose={() => setCopy(null)} />
+      <ForwardSheet phone={phone} message={forward} onClose={() => sheets.setForward(null)} />
+      <CopySheet request={copy} onClose={() => sheets.setCopy(null)} />
       <FailedSheet
         phone={phone}
         message={failed}
-        onClose={() => setFailed(null)}
+        onClose={() => sheets.setFailed(null)}
         onError={(text) => say({ text })}
       />
       <ReactorsSheet
         message={reactors}
         contact={threadName}
         onRemove={removable ? (m) => value.react(m, null) : undefined}
-        onClose={() => setReactors(null)}
+        onClose={() => sheets.setReactors(null)}
       />
       <EmojiSheet
         visible={emojiFor !== null}
         onPick={(e) => {
           if (emojiFor) value.react(emojiFor, e);
-          setEmojiFor(null);
+          sheets.setEmojiFor(null);
         }}
-        onClose={() => setEmojiFor(null)}
+        onClose={() => sheets.setEmojiFor(null)}
       />
-    </ChatActionsContext.Provider>
+    </ChatActionsContext>
   );
 }

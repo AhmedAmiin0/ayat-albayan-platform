@@ -1,9 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
 import { t, Button, Sheet } from '@ab/mobile-kit';
-
-/** iOS presents one modal at a time, so what an item opens waits for this one to close. */
-const AFTER_MENU_MS = Platform.OS === 'ios' ? 350 : 0;
+import { useAfterClose } from './use-after-close';
 
 export interface ThreadMenuItem {
   label: string;
@@ -20,14 +16,10 @@ interface ThreadMenuProps {
 
 /** One overflow button leaves the name the width on a 360dp Android; no item outranks another. */
 export function ThreadMenu({ open, items, label = t.inbox.chatMenu, onClose }: ThreadMenuProps) {
-  // A chat left within the wait never runs its pending action (a push from a closed chat).
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (pending.current) clearTimeout(pending.current);
-  }, []);
+  const afterClose = useAfterClose();
   const run = (item: ThreadMenuItem) => {
     onClose();
-    pending.current = setTimeout(item.onPress, AFTER_MENU_MS);
+    afterClose(item.onPress);
   };
   return (
     <Sheet open={open} label={label} testID="thread-menu" onClose={onClose}>

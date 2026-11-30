@@ -1,5 +1,5 @@
 import { act, screen } from '@testing-library/react-native';
-import { useContext } from 'react';
+import { use } from 'react';
 import { renderWithQuery } from '@/test/query';
 import { AppText } from '@ab/mobile-kit';
 import { inbound, PHONE, thread } from '@/inbox/shared/thread-fixtures';
@@ -22,11 +22,11 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 
 const seen: { bubble: BubbleChatActions[]; full: ChatActions[] } = { bubble: [], full: [] };
 function Probe() {
-  seen.bubble.push(useContext(BubbleActionsContext));
+  seen.bubble.push(use(BubbleActionsContext));
   return null;
 }
 function Composer() {
-  const full = useContext(ChatActionsContext);
+  const full = use(ChatActionsContext);
   seen.full.push(full);
   return <AppText>{full.reply ? 'رد' : 'لا رد'}</AppText>;
 }

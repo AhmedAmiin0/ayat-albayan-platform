@@ -14,9 +14,9 @@ const ui = (over: Partial<CallsUi> = {}): CallsUi => ({
 });
 const show = (value: CallsUi | null, canSend = true, client = createTestQueryClient()) =>
   renderWithQuery(
-    <CallsContext.Provider value={value}>
+    <CallsContext value={value}>
       <CallButton phone="+966501234567" name="أم سهيلة" canSend={canSend} />
-    </CallsContext.Provider>,
+    </CallsContext>,
     client,
   );
 
@@ -46,7 +46,9 @@ describe('CallButton (the phone icon in the chat header)', () => {
 
   it('says why it cannot call while the chat line is not on Kapso; waits during a call', async () => {
     await show(ui({ config: { ...ON, available: false } }));
-    expect(screen.getByLabelText(`${t.calls.call} — ${t.calls.errors.calls_unavailable}`)).toBeDisabled();
+    expect(
+      screen.getByLabelText(`${t.calls.call} — ${t.calls.errors.calls_unavailable}`),
+    ).toBeDisabled();
     await show(ui({ busy: true }));
     expect(screen.getAllByTestId('call-button').at(-1)).toBeDisabled();
   });

@@ -1,12 +1,17 @@
 import { FORWARD_MAX_TARGETS, type MessageView, type ThreadView } from '@ab/shared';
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { useChatActions } from '@/inbox/thread/hooks/chat-actions';
 import { ForwardRow } from './ForwardRow';
 import { ChatPickList } from '@/inbox/thread/pick/ChatPickList';
-import { chatName, forwardNotice, selectedLine } from '@/inbox/thread/hooks/forward-text';
+import {
+  chatName,
+  forwardNotice,
+  selectedLine,
+  togglePick,
+} from '@/inbox/thread/hooks/forward-text';
 import { useForward, useForwardId } from '@/inbox/thread/hooks/use-forward';
 
 const MAX = FORWARD_MAX_TARGETS;
@@ -26,28 +31,15 @@ export function ForwardPicker({ message, from, onDone }: ForwardPickerProps) {
   const forward = useForward();
   const idFor = useForwardId();
   const full = picked.length >= MAX;
-  const pickedPhones = useMemo(() => new Set(picked.map((p) => p.phone_e164)), [picked]);
-  // Stable (functional update): the rows are memo, a tick redraws only the row it changes (and the
-  // others' disabled state when the fifth pick fills the list).
-  const toggle = useCallback(
-    (th: ThreadView) =>
-      setPicked((now) =>
-        now.some((p) => p.phone_e164 === th.phone_e164)
-          ? now.filter((p) => p.phone_e164 !== th.phone_e164)
-          : now.length < MAX
-            ? [...now, th]
-            : now,
-      ),
-    [],
-  );
-  const renderItem = useCallback(
-    ({ item }: { item: ThreadView }) => {
-      const on = pickedPhones.has(item.phone_e164);
-      return <ForwardRow thread={item} checked={on} disabled={full && !on} onToggle={toggle} />;
-    },
-    [pickedPhones, full, toggle],
-  );
-
+  const pickedPhones = new Set(picked.map((p) => p.phone_e164));
+  const toggle = (th: ThreadView) => setPicked((now) => togglePick(now, th, MAX));
+  const renderItem = ({ item }: { item: ThreadView }) => {
+    const on = pickedPhones.has(item.phone_e164);
+    return <ForwardRow thread={item} checked={on} disabled={full && !on} onToggle={toggle} />;
+  };
+  const counter = full
+    ? t.inbox.forward.max.replace('{max}', String(MAX))
+    : selectedLine(picked.length, MAX);
   const send = () => {
     const targets = picked.map((p) => p.phone_e164);
     if (!targets.length) return;
@@ -60,18 +52,13 @@ export function ForwardPicker({ message, from, onDone }: ForwardPickerProps) {
       },
     });
   };
-
   return (
     <View style={{ flex: 1, gap: 8 }}>
       <ChatPickList
         renderItem={renderItem}
         exclude={(th) => th.phone_e164 === from}
         extraData={pickedPhones}
-        note={
-          <Note>
-            {full ? t.inbox.forward.max.replace('{max}', String(MAX)) : selectedLine(picked.length, MAX)}
-          </Note>
-        }
+        note={<Note>{counter}</Note>}
       />
       {forward.isError ? <ErrorLine message={t.inbox.forward.error} /> : null}
       <Button

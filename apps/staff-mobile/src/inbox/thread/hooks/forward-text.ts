@@ -23,3 +23,10 @@ export function forwardNotice(
 
 export const selectedLine = (count: number, max: number): string =>
   t.inbox.forward.selected.replace('{count}', String(count)).replace('{max}', String(max));
+
+/** Ticks a chat on or off; a full list takes no more. */
+export function togglePick(now: ThreadView[], th: ThreadView, max: number): ThreadView[] {
+  const isTh = (p: ThreadView) => p.phone_e164 === th.phone_e164;
+  if (now.some(isTh)) return now.filter((p) => !isTh(p));
+  return now.length < max ? [...now, th] : now;
+}

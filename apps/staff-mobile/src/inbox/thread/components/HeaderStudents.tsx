@@ -13,7 +13,12 @@ const detailsHref = (base: TreeBase, id: string, phone: string): Href | null =>
 const phoneQuery = (phone: string): string => (phone ? `?phone=${encodeURIComponent(phone)}` : '');
 
 export const studentLine = (s: ThreadStudentView): string =>
-  [s.name, s.code, t.enums.studentStatus[s.status], ...(s.teacher_name ? [s.teacher_name] : [])].join(' · ');
+  [
+    s.name,
+    s.code,
+    t.enums.studentStatus[s.status],
+    ...(s.teacher_name ? [s.teacher_name] : []),
+  ].join(' · ');
 
 /**
  * Tapping the chat's name or number opens the student's details, as WhatsApp opens the contact
@@ -29,7 +34,7 @@ export function useHeaderStudents(students: readonly ThreadStudentView[]) {
     return href ? [{ label: studentLine(s), onPress: () => router.push(href) }] : [];
   });
   const [first] = items;
-  const onPress = !first ? undefined : items.length === 1 ? first.onPress : () => setOpen(true);
+  const onPress = items.length > 1 ? () => setOpen(true) : first?.onPress;
   const sheet =
     items.length > 1 ? (
       <ThreadMenu
