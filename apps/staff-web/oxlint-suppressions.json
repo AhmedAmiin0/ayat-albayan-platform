@@ -7,11 +7,6 @@
       "count": 1
     }
   },
-  "src/components/shell/account/AccountChip.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/components/shell/layout/FixedTopBarLayout.test.tsx": {
     "complexity": {
       "count": 1
@@ -64,11 +59,6 @@
       "count": 1
     },
     "jsx-a11y/media-has-caption": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/calls/state/use-call-session.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -805,11 +795,6 @@
   "src/features/teaching/schedule/lesson/LessonDetails/LessonDetails.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/teaching/schedule/lesson/lesson-fixture.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/features/teaching/schedule/reschedule/CancelForm.tsx": {
