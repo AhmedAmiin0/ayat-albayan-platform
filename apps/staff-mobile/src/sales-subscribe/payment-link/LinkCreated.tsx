@@ -12,7 +12,7 @@ import { Note } from '@/more';
 import { instantDay } from '@/payments';
 import { fill } from '@/sales/sales';
 import { STRIPE_FEATURE } from './flag';
-import { agreedLine, linkMessage, referenceLine } from './link-text';
+import { agreedLine, amountText, linkMessage, referenceLine } from './link-text';
 import { useViewerTz } from '@/core/lib/clock';
 
 interface LinkCreatedProps {
@@ -54,6 +54,7 @@ export function LinkCreated({ link, phone, onSent }: LinkCreatedProps) {
       <AppText style={{ fontFamily: type.ui[600], fontSize: type.size.base, color: color.ink }}>
         {agreedLine(link.amount, link.currency)}
       </AppText>
+      {link.original ? <Note>{amountText(link)}</Note> : null}
       <AppText
         selectable
         style={{ fontFamily: type.ui[500], fontSize: type.size.sm, color: color.lapis }}
@@ -62,7 +63,11 @@ export function LinkCreated({ link, phone, onSent }: LinkCreatedProps) {
       </AppText>
       {closed ? <ErrorLine message={t.inbox.sessionClosed} /> : null}
       <Button label={pl.sendInChat} onPress={send} disabled={closed} />
-      <Button variant="secondary" label={pl.copy} onPress={() => void copyOrShare(link.url).then(setCopy)} />
+      <Button
+        variant="secondary"
+        label={pl.copy}
+        onPress={() => void copyOrShare(link.url).then(setCopy)}
+      />
       <Button variant="secondary" label={t.studentLists.openLink} onPress={open} />
       <Button variant="secondary" label={t.courseDraft.pick} onPress={() => router.push(wizard)} />
       {copy === 'copied' ? <Note>{pl.copied}</Note> : null}

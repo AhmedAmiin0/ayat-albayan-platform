@@ -2,12 +2,8 @@ import { packageCancelOffered } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, t } from '@ab/web-kit';
-import { CancelPackageDialog } from '@/features/finance/subscriptions';
-import {
-  cancelAnyPackage,
-  salesPackageCancelQuery,
-  useRefreshAfterPackageCancel,
-} from './package-cancel-api';
+import { CancelPackageDialog, packageCancelCheckQuery } from '@/features/finance/subscriptions';
+import { cancelAnyPackage, useRefreshAfterPackageCancel } from './package-cancel-api';
 
 interface SalesPackageCancelProps {
   studentId: string;
@@ -20,7 +16,7 @@ interface SalesPackageCancelProps {
 export function SalesPackageCancel(props: SalesPackageCancelProps) {
   const { studentId, subscriptionId, label, onDone } = props;
   // The server gates it (subscriptions.stop): a 403 without the key hides the button too.
-  const check = useQuery(salesPackageCancelQuery(subscriptionId));
+  const check = useQuery(packageCancelCheckQuery(subscriptionId));
   const [open, setOpen] = useState(false);
   const refresh = useRefreshAfterPackageCancel(studentId);
   if (!packageCancelOffered(check.data)) return null;
@@ -31,14 +27,15 @@ export function SalesPackageCancel(props: SalesPackageCancelProps) {
       </Button>
       {open && (
         <CancelPackageDialog
+          subscriptionId={subscriptionId}
           label={label}
           cancel={(body) => cancelAnyPackage(subscriptionId, body)}
           staleKey={['sales']}
           onClose={() => setOpen(false)}
-          onDone={() => {
+          onDone={(message) => {
             setOpen(false);
             void refresh();
-            onDone(t.subscriptions.cancel.done);
+            onDone(message);
           }}
         />
       )}

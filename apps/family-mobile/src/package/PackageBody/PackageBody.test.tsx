@@ -3,11 +3,14 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { student } from '@/portal/portal.fixtures';
 import { PackageBody } from './PackageBody';
+import { mockCall } from '@ab/testing/mock-call';
 
 let mockView: unknown = null;
+const mockApi = mockCall();
+mockApi.onRead(async () => mockView);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async () => mockView),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const kid = student();

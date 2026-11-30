@@ -5,11 +5,12 @@ import { SummaryScreen } from './SummaryScreen';
 import { summaryYears } from '@/finance/shared/month';
 import { receivablesView } from '@/money/shared/fixtures';
 import { summary } from '@/ops/shared/fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
 
@@ -42,7 +43,7 @@ beforeEach(() => {
     ['/dashboard/summary', { ...summary, finance }],
     ['/teacher-earnings/summary', teacherDues],
   ];
-  mockApiFetch.mockImplementation((p: string) =>
+  mockApi.onRead(({ path: p }) =>
     Promise.resolve(
       reads.find(([prefix]) => p.startsWith(prefix))?.[1] ?? { ...receivablesView([]), total: 20 },
     ),
@@ -66,19 +67,20 @@ test('the year pills re-read the summary for that year', async () => {
   await screen.findByLabelText(`${t.dashboard.revenue}: ⁦5,000⁩ ج.م`);
   const last = summaryYears()[1] ?? '';
   await fireEvent.press(screen.getByRole('tab', { name: last }));
-  expect(mockApiFetch).toHaveBeenCalledWith(
-    `/dashboard/summary?from=${last}-01-01&to=${last}-12-31`,
-  );
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/dashboard/summary?from=${last}-01-01&to=${last}-12-31`,
+  });
 });
 
 test('a failed load with nothing cached offers a retry', async () => {
-  mockApiFetch.mockRejectedValue(new Error('x'));
+  mockApi.onRead(() => Promise.reject(new Error('x')));
   await renderWithQuery(<SummaryScreen />);
   expect(await screen.findByText(t.mobileFinance.loadFailed)).toBeTruthy();
 });
 
 test('a summary in another shape is refused and offers a retry', async () => {
-  mockApiFetch.mockImplementation((p: string) =>
+  mockApi.onRead(({ path: p }) =>
     Promise.resolve(p.startsWith('/dashboard/summary') ? { finance } : teacherDues),
   );
   await renderWithQuery(<SummaryScreen />);

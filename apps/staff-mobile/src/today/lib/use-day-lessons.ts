@@ -1,10 +1,10 @@
 import { lessonListCalls } from '@ab/client-core';
 import { RIYADH_TZ } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { localDate } from './timeline';
 
-const lists = lessonListCalls({ apiFetch, apiSend });
+const lists = lessonListCalls(call);
 
 /**
  * GET /lessons/day for today in Riyadh (docs/10 route 2), every teacher. Academy day (docs/34 b):

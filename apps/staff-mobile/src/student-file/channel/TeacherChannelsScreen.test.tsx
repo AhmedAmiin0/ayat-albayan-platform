@@ -2,11 +2,12 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { TeacherChannelsScreen } from './TeacherChannelsScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const mockPush = jest.fn();
@@ -18,7 +19,7 @@ jest.mock('expo-router', () => ({
 const c = t.studentChannel;
 
 test('«رسائل الطلاب»: my current students with the last message and the unread count; a tap opens the thread', async () => {
-  mockApiFetch.mockResolvedValue([
+  mockApi.onRead(() => [
     {
       student_id: 's1',
       student_name: 'سلمى',
@@ -43,13 +44,13 @@ test('«رسائل الطلاب»: my current students with the last message and
   expect(await screen.findByText(`${c.roles.guardian}: متى الحلقة؟`)).toBeTruthy();
   expect(screen.getByLabelText(c.unread.replace('{n}', '2'))).toHaveTextContent('2');
   expect(screen.getByText(c.noMessageYet)).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith('/teachers/me/channels');
+  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/teachers/me/channels' });
   await fireEvent.press(screen.getByText('سلمى'));
   expect(mockPush).toHaveBeenCalledWith('/teacher/more/messages/s1');
 });
 
 test('no current student: the empty state', async () => {
-  mockApiFetch.mockResolvedValue([]);
+  mockApi.onRead(() => []);
   await renderWithQuery(<TeacherChannelsScreen />);
   expect(await screen.findByText(c.listEmpty)).toBeTruthy();
 });

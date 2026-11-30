@@ -1,7 +1,7 @@
 import { invoiceCalls, receivablesCall } from '@ab/client-core';
 import { invoiceRecentQuerySchema, invoiceRoutes } from '@ab/shared';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, call } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
 import { moneyKeys } from '@/features/finance/keys';
 
@@ -11,7 +11,7 @@ export type { InvoiceView } from '@ab/schedule';
 /** GET /receivables: who owes, how much, how long, with one total in the reporting currency. */
 export const receivablesQuery = queryOptions({
   queryKey: moneyKeys.receivables(),
-  queryFn: receivablesCall({ apiFetch, apiSend }),
+  queryFn: receivablesCall(call),
   staleTime: 60_000,
 });
 
@@ -42,7 +42,7 @@ export const invoicesQuery = (q: InvoicesList) =>
     placeholderData: keepPreviousData,
   });
 
-export const invoiceDownload = invoiceCalls({ apiFetch, apiSend }).download;
+export const invoiceDownload = invoiceCalls(call).download;
 
 /** «2026» → the dashboard summary range of that year (Riyadh days; this year ends today). */
 export function yearRange(year: string, today: string): { from: string; to: string } {

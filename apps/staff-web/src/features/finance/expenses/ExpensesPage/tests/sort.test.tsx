@@ -6,11 +6,12 @@ import { FILTER_DEBOUNCE_MS } from '@/components/data-table/ColumnFilterText';
 import { t } from '@ab/web-kit';
 import { clearAllFilters, openFilters } from '@/test/open-filters';
 import { ExpensesPage } from '@/features/finance/expenses/ExpensesPage/ExpensesPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: {} }));
 
@@ -61,9 +62,9 @@ const notes = () =>
     .map((r) => within(r).queryByText(/فيسبوك|المكتب|زوم/)?.textContent);
 
 function renderPage() {
-  apiFetch.mockImplementation(async (path: unknown) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === '/expense-categories') return CATEGORIES;
-    if (String(path).startsWith('/expenses/year')) {
+    if (path.startsWith('/expenses/year')) {
       const months = ['2026-01', '2026-02', '2026-03'].map((month, i) => ({
         month,
         total: [100, 900, 400][i] ?? 0,
@@ -89,7 +90,10 @@ function renderPage() {
 }
 
 describe('ExpensesPage sort + filter (client: the month is loaded whole)', () => {
-  beforeEach(() => (vi.useFakeTimers({ shouldAdvanceTime: true }), apiFetch.mockReset()));
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    mockApi.reset('read');
+  });
   afterEach(() => vi.useRealTimers());
 
   it('sorts by amount and filters by state, category and note', async () => {

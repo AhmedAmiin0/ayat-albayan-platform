@@ -106,6 +106,7 @@ function FlowStep({
       <SalesTransferStep
         fixed={sub}
         bindOf={bindOf}
+        chat={{ phone, canSend }}
         onBookCourse={sub ? course(sub.student.id) : undefined}
         packages={openPackages(students)}
         onClose={onClose}

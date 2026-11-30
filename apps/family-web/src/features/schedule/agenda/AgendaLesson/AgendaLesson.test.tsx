@@ -5,9 +5,13 @@ import { t } from '@ab/web-kit';
 import { kid, lesson, portalApi } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { AgendaLesson } from './AgendaLesson';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const L = t.portal.app.lesson;
 const NOW = new Date('2026-11-11T09:00:00.000Z');
@@ -42,8 +46,8 @@ const show = (entry = OPEN, guardian = true) =>
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });
   setViewerPersonTz('Asia/Riyadh');
-  apiFetch.mockReset();
-  apiFetch.mockImplementation(portalApi());
+  mockApi.reset('read');
+  mockApi.onRead(byPath(portalApi()));
 });
 
 afterEach(() => {

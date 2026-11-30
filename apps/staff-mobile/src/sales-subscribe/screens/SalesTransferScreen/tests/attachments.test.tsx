@@ -4,13 +4,12 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { familyOf, kid, openSub, salesPayment, SUB } from '@/sales-subscribe/testing/fixtures';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockUpload = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
@@ -24,15 +23,20 @@ jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 
 const m = t.salesMoney;
 const nth = (n: number) => m.attachmentN.replace('{n}', String(n));
-const sent = (path: string) => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === path);
+const sent = (path: string) =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter((c: unknown[]) => c[1] === path);
 let picked = 0;
 let signedCount = 0;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   picked = 0;
   signedCount = 0;
-  mockApiFetch.mockResolvedValue(familyOf(kid({ open: [openSub()] })));
+  mockApi.onRead(() => familyOf(kid({ open: [openSub()] })));
   mockUpload.mockResolvedValue({ data: {}, error: null });
   jest.mocked(ImagePicker.launchImageLibraryAsync).mockImplementation(async () => {
     picked += 1;
@@ -49,7 +53,7 @@ beforeEach(() => {
       ],
     };
   });
-  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+  mockApi.onWrite(async ({ method: _m, path }) => {
     if (path !== '/sales/payments/receipt-upload-url') return salesPayment('active');
     signedCount += 1;
     return {

@@ -71,7 +71,7 @@ describe('salesSubscribeRoutes', () => {
     expect(routes.cancel.body.parse(undefined)).toEqual({});
     expect(routes.cancel.body.parse({ reason: 'خطأ' })).toEqual({ reason: 'خطأ' });
     expect(routes.cancel.body.safeParse({ note: 'x' }).success).toBe(false);
-    const cancelled = { ...SUBSCRIPTION, status: 'cancelled' };
+    const cancelled = { ...SUBSCRIPTION, status: 'cancelled', cancelledLessons: 0 };
     expect(routes.cancel.response.parse(cancelled)).toEqual(cancelled);
   });
 });

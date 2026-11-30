@@ -4,15 +4,29 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { ApiError, t } from '@ab/web-kit';
 import { ABRAR, next, NOOR, STUDENT_ID } from '@/features/teaching/booking/wizard-fixture';
 import { TrialDateDialog } from '@/features/teaching/booking/trial-date/dialog/TrialDateDialog/TrialDateDialog';
-import { history, routeTrialFetch, routeTrialSend, row } from '@/features/teaching/booking/trial-date/trial-fixture';
+import {
+  history,
+  routeTrialFetch,
+  routeTrialSend,
+  row,
+} from '@/features/teaching/booking/trial-date/trial-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const STUDENT = { id: STUDENT_ID, name: 'سهيلة', code: 'AB-0183' };
-const historyCalls = () => apiFetch.mock.calls.filter(([p]) => String(p).startsWith('/booking/trial-dates')).length;
-const open = () => renderWithClient(<TrialDateDialog student={STUDENT} mode="admin" onClose={vi.fn()} />);
+const historyCalls = () =>
+  apiFetch.mock.calls.filter(([p]) => String(p).startsWith('/booking/trial-dates')).length;
+const open = () =>
+  renderWithClient(<TrialDateDialog student={STUDENT} mode="admin" onClose={vi.fn()} />);
 
 describe('TrialDateDialog states (PR #164 review)', () => {
   beforeEach(() => {
@@ -45,13 +59,18 @@ describe('TrialDateDialog states (PR #164 review)', () => {
 
   it('a failed pick (trial_changed) reads the history again', async () => {
     routeTrialFetch(apiFetch, { base: '/booking', history: history() });
-    routeTrialSend(apiSend, { base: '/booking', answers: [new ApiError(409, { code: 'trial_changed' })] });
+    routeTrialSend(apiSend, {
+      base: '/booking',
+      answers: [new ApiError(409, { code: 'trial_changed' })],
+    });
     open();
     const abrar = await screen.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
     await waitFor(() => expect(abrar).toHaveProperty('checked', true));
     next();
     next(); // The last trial's length is kept.
-    const sunday = await screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[0]} `) });
+    const sunday = await screen.findByRole('region', {
+      name: new RegExp(`^${t.enums.weekday[0]} `),
+    });
     fireEvent.click(within(sunday).getByRole('button', { name: /5:00 م/ }));
     next();
     const before = historyCalls();

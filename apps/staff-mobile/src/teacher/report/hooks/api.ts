@@ -9,7 +9,7 @@ import {
 import { reportAttachmentCalls, reportCalls, reportErrorWords } from '@ab/client-core';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { Linking } from 'react-native';
-import { ApiError, apiFetch, apiSend, t, pathKey } from '@ab/mobile-kit';
+import { ApiError, t, pathKey, call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 
@@ -17,7 +17,7 @@ import type { Receipt } from '@/core/lib/receipts/receipt';
 // is the signed-in teacher's own and that its edit window is open.
 
 /** Under ['reports'], so a submit's invalidation reaches the form, the pending list and history. */
-const reports = reportCalls({ apiFetch, apiSend });
+const reports = reportCalls(call);
 
 export const reportFormKey = (lessonId: string) => [...pathKey('/reports'), 'form', lessonId];
 
@@ -60,7 +60,7 @@ export const saveDraft = (id: string, body: DraftBody) => reports.draft({ id }, 
 
 export const submitReport = (id: string, body: SubmitBody) => reports.submit({ id }, body);
 
-const attachments = reportAttachmentCalls({ apiFetch, apiSend });
+const attachments = reportAttachmentCalls(call);
 
 /** R7 → Storage signed upload (the bytes, as the receipts do) → R8 register. */
 export async function uploadAttachment(id: string, file: Receipt): Promise<ReportAttachmentView> {

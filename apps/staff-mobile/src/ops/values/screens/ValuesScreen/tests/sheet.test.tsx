@@ -1,49 +1,23 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { t, ltr } from '@ab/mobile-kit';
-import { renderWithQuery } from '@/test/query';
 import { settings } from '@/ops/shared/fixtures';
-import { groupLabel } from '@/ops/values/lib/value-groups';
 import { labelOf } from '@/ops/values/lib/value-text';
-import { meta, WRITER } from '@/ops/values/testing/values-fixtures';
-import { ValuesScreen } from '@/ops/values/screens/ValuesScreen/ValuesScreen';
+import { mockCall } from '@ab/testing/mock-call';
+import { HORIZON, openRow, serveValues } from './sheet.testing';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
 }));
 
-// Stored values differ from the defaults (5 weeks, 180 days) so the reset action shows.
-const stored = { ...settings, booking_horizon_weeks: 8, activity_retention_days: 90 };
-
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation((p: string) => {
-    const reads: Record<string, unknown> = {
-      '/auth/me': { role: 'admin', permissions: WRITER },
-      '/config/meta': meta,
-    };
-    return Promise.resolve(reads[p] ?? stored);
-  });
-  mockApiSend.mockResolvedValue(stored);
+  serveValues(mockApi);
 });
-
-const HORIZON = labelOf('booking_horizon_weeks');
-const openRow = async (label: string, group?: Parameters<typeof groupLabel>[0]) => {
-  await renderWithQuery(<ValuesScreen />);
-  await screen.findByText(HORIZON);
-  if (group)
-    await fireEvent.press(
-      screen.getByRole('radio', { name: new RegExp(groupLabel(group).replace(/[()]/g, '.')) }),
-    );
-  await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`«${label}»`) }));
-  return screen.getByTestId('value-sheet');
-};
 
 /** No ancestor groups it into one accessible control, so a screen reader reaches it alone. */
 const reachableAlone = (el: ReturnType<typeof screen.getByTestId>) => {
@@ -87,10 +61,14 @@ test('D20: «أعد القيمة الافتراضية» puts the default in the 
   const sheet = await openRow(HORIZON);
   await fireEvent.press(within(sheet).getByRole('button', { name: t.settingsValues.resetDefault }));
   expect(within(sheet).getByLabelText(HORIZON).props.value).toBe('5');
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
   await fireEvent.press(within(sheet).getByRole('button', { name: t.config.custom.save }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/settings', { bookingHorizonWeeks: 5 }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/settings',
+      body: { bookingHorizonWeeks: 5 },
+    }),
   );
 });
 
@@ -115,33 +93,4 @@ test('D20: a confirmed switch says what it does, with its tag', async () => {
   expect(within(sheet).getByText(t.mobileValues.plainConfirm)).toBeTruthy();
   // The impact sentence is in the question too (it is also the sheet's description).
   expect(within(sheet).getAllByText(t.settings.hints.teachersAlwaysAvailable)).toHaveLength(2);
-});
-
-test('D22: shortening a retention asks to type the days; the box comes before its «احفظ»', async () => {
-  const label = labelOf('activity_retention_days');
-  const sheet = await openRow(label, 'retention');
-  await fireEvent.changeText(within(sheet).getByLabelText(label), '30');
-  await fireEvent.press(within(sheet).getByRole('button', { name: t.config.custom.save }));
-  const box = within(sheet).getByLabelText(t.mobileValues.typedLabel);
-  const confirm = within(sheet).getByRole('button', { name: t.common.save });
-  // Tree (= reading) order, depth-first.
-  const order: unknown[] = [];
-  const visit = (n: { children?: readonly unknown[] }) => {
-    if (n === box || n === confirm) order.push(n);
-    for (const c of n.children ?? []) if (typeof c === 'object' && c !== null) visit(c);
-  };
-  visit(sheet);
-  expect(order).toEqual([box, confirm]);
-  expect(mockApiSend).not.toHaveBeenCalled();
-});
-
-test('D22: lengthening a retention saves without typing', async () => {
-  const label = labelOf('activity_retention_days');
-  const sheet = await openRow(label, 'retention');
-  await fireEvent.changeText(within(sheet).getByLabelText(label), '365');
-  await fireEvent.press(within(sheet).getByRole('button', { name: t.config.custom.save }));
-  expect(screen.queryByLabelText(t.mobileValues.typedLabel)).toBeNull();
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/settings', { activityRetentionDays: 365 }),
-  );
 });

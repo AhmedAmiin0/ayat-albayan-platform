@@ -1,7 +1,7 @@
 import { translationCalls } from '@ab/client-core';
 import type { Locale } from '@ab/core';
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { translationKeys } from '@/features/platform/keys';
 
 export const TRANSLATIONS_PAGE_SIZE = 50;
@@ -12,7 +12,7 @@ export interface TranslationsSearch {
   page: number;
 }
 
-const translations = translationCalls({ apiFetch, apiSend });
+const translations = translationCalls(call);
 
 const textOrNone = (text: string): string | undefined => text.trim() || undefined;
 

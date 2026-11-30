@@ -5,24 +5,24 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { pending } from './testing/fixtures';
 import { TodayScreen } from './screens/TodayScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 // The bell reads its own API (BellButton.test); here it would take the day's mocked answers.
 jest.mock('@/notifications/BellButton', () => ({ BellButton: () => null }));
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
   jest.useFakeTimers({ now: new Date('2026-10-01T13:20:00Z'), advanceTimers: true });
 });
 afterEach(() => jest.useRealTimers());
 
 function serve(day: unknown[]) {
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path.startsWith('/lessons/day')) return day;
     if (path.startsWith('/booking/slots')) return GRID;
     return null;

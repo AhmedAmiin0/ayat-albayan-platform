@@ -3,13 +3,12 @@ import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { familyOf, kid, openSub, salesQuote } from '@/sales-subscribe/testing/fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
@@ -20,11 +19,13 @@ const m = t.salesMoney;
 const TRIAL = '7a000000-0000-4000-8000-000000000001';
 const OTHER = '7a000000-0000-4000-8000-000000000002';
 const creates = () =>
-  mockApiSend.mock.calls
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
     .filter((c: unknown[]) => c[1] === '/sales/subscriptions')
     .map((c) => c[2] as Record<string, unknown>);
 const answer = (teacherId: string | null) =>
-  mockApiFetch.mockImplementation(async (path: string) =>
+  mockApi.onRead(async ({ path }) =>
     path === '/sales/subscriptions/teachers'
       ? [
           { id: TRIAL, name: 'أبرار' },
@@ -37,7 +38,8 @@ const save = async () =>
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
+  mockApi.clear();
+  mockApi.onWrite(async ({ method: _m, path }) =>
     path === '/sales/subscriptions/quote' ? salesQuote : openSub(),
   );
 });

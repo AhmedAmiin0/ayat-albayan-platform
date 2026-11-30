@@ -4,10 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { channelPage } from '@ab/web-kit/testing';
 import { TeacherMessagesPage } from './TeacherMessagesPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const c = t.studentChannel;
 const ROWS = [
@@ -37,12 +40,12 @@ const show = (studentId: string | null, onPick = vi.fn()) => {
 
 describe('TeacherMessagesPage «رسائل الطلاب»', () => {
   afterEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('lists my current students with their unread count; a pick opens the thread', async () => {
-    apiFetch.mockResolvedValue(ROWS);
+    mockApi.onRead(() => ROWS);
     const onPick = show(null);
     expect(await screen.findByText(c.unread.replace('{n}', '2'))).toBeTruthy();
     expect(screen.getByText(c.pick)).toBeTruthy();
@@ -51,20 +54,26 @@ describe('TeacherMessagesPage «رسائل الطلاب»', () => {
   });
 
   it('a picked student shows the thread with the composer; «كل الطلاب» goes back', async () => {
-    apiSend.mockResolvedValue({});
-    apiFetch.mockImplementation(async (path: string) => (path.endsWith('/messages') ? channelPage() : ROWS));
+    mockApi.onWrite(() => ({}));
+    mockApi.onRead(async ({ path }) => (path.endsWith('/messages') ? channelPage() : ROWS));
     const onPick = show('s1');
     expect(await screen.findByLabelText(c.messageLabel)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'سلمى' })).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/channels/s1/messages');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/teachers/me/channels/s1/messages',
+    });
     fireEvent.click(screen.getByRole('button', { name: c.back }));
     expect(onPick).toHaveBeenCalledWith(null);
   });
 
   it('a student no longer mine (a teacher change) is not opened; no student: the empty state', async () => {
-    apiFetch.mockResolvedValue([]);
+    mockApi.onRead(() => []);
     show('s9');
     expect(await screen.findByText(c.listEmpty)).toBeTruthy();
-    expect(apiFetch).not.toHaveBeenCalledWith('/teachers/me/channels/s9/messages');
+    expect(mockApi.reads()).not.toContainEqual({
+      method: 'GET',
+      path: '/teachers/me/channels/s9/messages',
+    });
   });
 });

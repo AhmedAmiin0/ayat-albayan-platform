@@ -4,13 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { CommissionLedger } from './CommissionLedger';
 import { ASSISTANT, COMMISSION } from '@/features/people/assistants/fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
@@ -35,7 +34,7 @@ const VOIDED = {
 };
 
 function renderLedger(rows = [COMMISSION, EGP, VOIDED], canWrite = true) {
-  apiFetch.mockResolvedValue(rows);
+  mockApi.onRead(() => rows);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <CommissionLedger assistants={[ASSISTANT]} canWrite={canWrite} />
@@ -45,8 +44,8 @@ function renderLedger(rows = [COMMISSION, EGP, VOIDED], canWrite = true) {
 
 describe('CommissionLedger (R-ASST-02, R-ASST-05)', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('totals the earned commissions per currency, never across them, and leaves voided ones out', async () => {
@@ -55,7 +54,7 @@ describe('CommissionLedger (R-ASST-02, R-ASST-05)', () => {
     const total = screen.getByText(t.assistants.ledger.total).parentElement;
     const lines = [...(total?.querySelectorAll('li') ?? [])].map((li) => li.textContent);
     expect(lines).toEqual(['70 ج.م', '50 ر.س']);
-    expect(apiFetch).toHaveBeenCalledWith('/assistant-pay/commissions');
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/assistant-pay/commissions' });
   });
 
   it('shows the void reason on a voided row and offers «إلغاء العمولة» only on earned ones', async () => {
@@ -86,7 +85,10 @@ describe('CommissionLedger (R-ASST-02, R-ASST-05)', () => {
       target: { value: 'a1' },
     });
     await vi.waitFor(() =>
-      expect(apiFetch).toHaveBeenCalledWith('/assistant-pay/commissions?assistantId=a1'),
+      expect(mockApi.reads()).toContainEqual({
+        method: 'GET',
+        path: '/assistant-pay/commissions?assistantId=a1',
+      }),
     );
     fireEvent.change(screen.getByLabelText(t.assistants.ledger.month), {
       target: { value: '2026-09' },
@@ -95,27 +97,30 @@ describe('CommissionLedger (R-ASST-02, R-ASST-05)', () => {
       target: { value: 'voided' },
     });
     await vi.waitFor(() =>
-      expect(apiFetch).toHaveBeenCalledWith(
-        '/assistant-pay/commissions?assistantId=a1&status=voided&from=2026-09-01T00%3A00%3A00.000Z&to=2026-10-01T00%3A00%3A00.000Z',
-      ),
+      expect(mockApi.reads()).toContainEqual({
+        method: 'GET',
+        path: '/assistant-pay/commissions?assistantId=a1&status=voided&from=2026-09-01T00%3A00%3A00.000Z&to=2026-10-01T00%3A00%3A00.000Z',
+      }),
     );
   });
 
   it('voiding needs a reason, then posts it', async () => {
     renderLedger([COMMISSION]);
-    apiSend.mockResolvedValue(COMMISSION);
+    mockApi.onWrite(() => COMMISSION);
     fireEvent.click(await screen.findByRole('button', { name: t.assistants.ledger.void }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: t.assistants.ledger.void }));
     expect(await within(dialog).findByText(t.finance.reasonRequired)).toBeTruthy();
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
     fireEvent.change(within(dialog).getByLabelText(t.finance.reason), {
       target: { value: 'اشتراك مسترد' },
     });
     fireEvent.click(within(dialog).getByRole('button', { name: t.assistants.ledger.void }));
     await vi.waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', '/assistant-pay/commissions/c1/void', {
-        reason: 'اشتراك مسترد',
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: '/assistant-pay/commissions/c1/void',
+        body: { reason: 'اشتراك مسترد' },
       }),
     );
   });

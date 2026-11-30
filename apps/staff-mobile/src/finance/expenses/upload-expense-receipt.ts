@@ -1,10 +1,10 @@
 import { expenseCalls } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
-const calls = expenseCalls({ apiFetch, apiSend });
+const calls = expenseCalls(call);
 
 /**
  * POST /expenses/receipt-upload-url, then the signed upload into the private `receipts` bucket

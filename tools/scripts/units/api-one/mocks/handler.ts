@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { narrow } from '../ast.ts';
 import type { MockKind } from './mocks.types.ts';
 
+const ADAPTER: Record<MockKind, string> = { read: 'byPath', write: 'bySend' };
 const FIELDS: Record<MockKind, readonly string[]> = {
   read: ['path'],
   write: ['method', 'path', 'body'],
@@ -20,12 +21,17 @@ function headOf(names: readonly string[], kind: MockKind): string {
   return names.length === 0 ? '()' : `({ ${pattern} })`;
 }
 
+const isFunctionLike = (fn: ts.Node): boolean =>
+  ts.isArrowFunction(fn) || ts.isFunctionExpression(fn);
+
 /**
  * `(path) => …` → `({ path }) => …`, `(m, p, b) => …` → `({ method: m, path: p, body: b }) => …`:
- * the mock's positional arguments become the fields of the request mockCall saw.
+ * the mock's positional arguments become the fields of the request mockCall saw. A pair answer
+ * passed by reference keeps its positional form behind `byPath` / `bySend`.
  */
 export function handlerText(fn: ts.Node, kind: MockKind): string | undefined {
   const arrow = narrow(fn, ts.isArrowFunction);
+  if (!isFunctionLike(fn)) return `${ADAPTER[kind]}(${fn.getText()})`;
   if (arrow === undefined) return undefined;
   const names = arrow.parameters.map(paramName);
   const usable = names.length <= FIELDS[kind].length && !names.includes('');

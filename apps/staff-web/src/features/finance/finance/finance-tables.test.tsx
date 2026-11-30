@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { mockCall } from '@ab/testing/mock-call';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FILTER_DEBOUNCE_MS } from '@/components/data-table/ColumnFilterText';
 import { t } from '@ab/web-kit';
@@ -14,7 +14,7 @@ const apiFetch = vi.hoisted(() => vi.fn());
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
+
   call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
@@ -87,6 +87,7 @@ describe('finance tables: sort + filter (R-NFR-08)', () => {
       path === '/receivables' ? OWED : undefined,
     );
     mockApi.reset();
+    mockApi.onRead(byPath((path: string) => apiFetch(path)));
     mockApi.answer('GET', '/invoices/recent', {
       items: [INVOICE],
       total: 1,

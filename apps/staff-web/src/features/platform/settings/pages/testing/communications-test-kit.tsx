@@ -19,7 +19,7 @@ export interface Gate {
 }
 
 export interface RenderCommunications {
-  apiFetch: Mock;
+  read: Mock;
   tab?: CommunicationsTab;
   audience?: NotificationAudience;
   settings?: Partial<AcademySettings>;
@@ -58,7 +58,7 @@ export function renderCommunications(input: RenderCommunications): QueryClient {
     reason: settings.messaging_enabled ? null : 'switch_off',
     queued: 0,
   };
-  routeFetch(input.apiFetch, [
+  routeFetch(input.read, [
     ['/config/meta', { meta: {} }],
     ['/settings/integrations', input.integrations ?? []],
     ['/settings', settings],

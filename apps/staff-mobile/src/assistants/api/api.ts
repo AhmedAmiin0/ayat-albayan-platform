@@ -7,7 +7,7 @@ import {
   type StatementFilter,
 } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, call } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
 // apps/api assistant-pay (web features/assistants/api.ts), per currency. Reads need
 // assistantpay.read, writes assistantpay.write, approve/reopen/unpay assistantpay.approve.
@@ -16,7 +16,7 @@ import { apiFetch, apiSend, call } from '@ab/mobile-kit';
 export const ASSISTANTS_KEY = ['assistant-pay'] as const;
 
 /** The admin calls of this module, shared by its reads and writes. */
-export const calls = assistantPayCalls({ apiFetch, apiSend });
+export const calls = assistantPayCalls(call);
 
 const qs = (params: Record<string, string>): string => {
   const q = Object.entries(params)

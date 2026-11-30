@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../core/http';
 import { paymentLinkCalls } from '../payment-links-api';
 
 const ID = '00000000-0000-4000-8000-0000000000c1';
@@ -31,26 +31,25 @@ const body = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('paymentLinkCalls', () => {
   it('lists the links under /sales/payment-links', async () => {
-    const { client, apiFetch } = clientAnswering([link]);
+    const { client, request } = clientAnswering([link]);
     await expect(paymentLinkCalls(client).list()).resolves.toEqual([link]);
-    expect(apiFetch).toHaveBeenCalledWith('/sales/payment-links');
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: '/sales/payment-links' }));
   });
 
   it('quotes, makes and cancels a link with the body and id it is given', async () => {
-    const { client, apiSend } = clientAnswering(link);
+    const { client, request } = clientAnswering(link);
     await paymentLinkCalls(client).create(body);
     await paymentLinkCalls(client).cancel(ID);
-    expect(apiSend.mock.calls).toEqual([
-      ['POST', '/sales/payment-links', body],
-      ['POST', `/sales/payment-links/${ID}/cancel`, undefined],
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ method: 'POST', path: '/sales/payment-links', body })],
+      [expect.objectContaining({ method: 'POST', path: `/sales/payment-links/${ID}/cancel` })],
     ]);
   });
 
@@ -66,12 +65,14 @@ describe('paymentLinkCalls', () => {
     };
     const rest = { max_discount_pct: null, min_amount: null, converted_from: null };
     const answer = { quote: { ...quote, price: 145 }, ...rest };
-    const { client, apiSend } = clientAnswering(answer);
+    const { client, request } = clientAnswering(answer);
     const asked = { studentId: ID, pricing: body.pricing };
     // An answer without open_packages (an older API) reads as none.
     const read = { ...answer, quote, open_packages: [] };
     await expect(paymentLinkCalls(client).quote(asked)).resolves.toEqual(read);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/sales/payment-links/quote', asked);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: '/sales/payment-links/quote', body: asked }),
+    );
   });
 
   it('throws bad_response for a link of an unknown status', async () => {

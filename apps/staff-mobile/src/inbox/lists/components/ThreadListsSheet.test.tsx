@@ -4,13 +4,16 @@ import { renderWithQuery } from '@/test/query';
 import { detail, inbound } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { answer, PAID, TRIAL, withLists } from '@/inbox/lists/lib/list-fixtures';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -54,15 +57,11 @@ test('a tap saves at once (optimistic) with PUT / DELETE on the chat’s number'
   await fireEvent.press(box(TRIAL.name));
   // The optimistic write lands a tick after the press (TanStack runs onMutate asynchronously).
   await waitFor(() => expect(box(TRIAL.name).props.accessibilityState).toEqual({ checked: true }));
-  expect(mockApiSend).toHaveBeenCalledWith('PUT', `/chat-lists/${TRIAL.id}${MEMBERS}`, undefined);
+  expect(mockApiSend).toHaveBeenCalledWith('PUT', `/chat-lists/${TRIAL.id}${MEMBERS}`);
   mockApiSend.mockResolvedValueOnce(undefined);
   await fireEvent.press(box(PAID.name));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenLastCalledWith(
-      'DELETE',
-      `/chat-lists/${PAID.id}${MEMBERS}`,
-      undefined,
-    ),
+    expect(mockApiSend).toHaveBeenLastCalledWith('DELETE', `/chat-lists/${PAID.id}${MEMBERS}`),
   );
 });
 
@@ -89,11 +88,7 @@ test('«قائمة جديدة» creates the list and adds this chat in one go; a
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.lists.create }));
   expect(mockApiSend).toHaveBeenCalledWith('POST', '/chat-lists', { name: made.name });
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenLastCalledWith(
-      'PUT',
-      `/chat-lists/${made.id}${MEMBERS}`,
-      undefined,
-    ),
+    expect(mockApiSend).toHaveBeenLastCalledWith('PUT', `/chat-lists/${made.id}${MEMBERS}`),
   );
   await waitFor(async () =>
     expect(

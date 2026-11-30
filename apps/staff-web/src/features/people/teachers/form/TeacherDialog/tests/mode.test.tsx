@@ -6,13 +6,12 @@ import { t, publicConfigQuery } from '@ab/web-kit';
 import { TeacherDialog } from '@/features/people/teachers/form/TeacherDialog/TeacherDialog';
 import type { Teacher } from '@ab/shared';
 import { teacherFixture } from '@ab/shared/testing';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const T = t.teachers;
@@ -36,8 +35,8 @@ const SARA: Teacher = teacherFixture({
 });
 
 function open(teacher: Teacher | null) {
-  apiFetch.mockResolvedValue([]);
-  apiSend.mockResolvedValue({});
+  mockApi.onRead(() => []);
+  mockApi.onWrite(() => ({}));
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
@@ -54,12 +53,15 @@ function open(teacher: Teacher | null) {
 }
 
 const save = () => fireEvent.click(screen.getByRole('button', { name: t.common.save }));
-const sent = () => apiSend.mock.calls[0]?.[2] as Record<string, unknown> | undefined;
+const sent = () =>
+  mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2] as
+    | Record<string, unknown>
+    | undefined;
 
 describe('teacher dialog sends meeting_mode (owner 2026-10-19)', () => {
   afterEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
+    mockApi.reset('read');
+    mockApi.reset('write');
   });
 
   it('a new teacher left on the academy default sends null', async () => {
@@ -67,7 +69,11 @@ describe('teacher dialog sends meeting_mode (owner 2026-10-19)', () => {
     fireEvent.change(screen.getByLabelText(T.displayNameAr), { target: { value: 'أ. منى' } });
     save();
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('POST', '/teachers', expect.anything()),
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: '/teachers',
+        body: expect.anything(),
+      }),
     );
     expect(sent()).toHaveProperty('meeting_mode', null);
   });
@@ -84,7 +90,11 @@ describe('teacher dialog sends meeting_mode (owner 2026-10-19)', () => {
     expect(await screen.findByText(T.meetingModeNoLink)).toBeTruthy();
     save();
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PATCH', '/teachers/t1', expect.anything()),
+      expect(mockApi.writes()).toContainEqual({
+        method: 'PATCH',
+        path: '/teachers/t1',
+        body: expect.anything(),
+      }),
     );
     expect(sent()).toMatchObject({ meeting_mode: 'static', meeting_link: null });
   });

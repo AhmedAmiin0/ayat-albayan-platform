@@ -3,11 +3,8 @@ import {
   callWith,
   createApiClient,
   markSending,
-  parseResponse,
   readTimeoutFor,
-  type SchemaInit,
 } from '@ab/client-core';
-import type { z } from 'zod';
 import { connectivity } from '../connectivity/connectivity';
 import { isNetworkError } from '../connectivity/network-error';
 import { mobileClientTag } from './client-tag';
@@ -45,8 +42,6 @@ const client = createApiClient({
   onStall: reportStall,
 });
 
-type ReadInit = RequestInit & { schema?: z.ZodType };
-
 /**
  * One request to the API with the session's token (docs/62 part 3 §3b). A read with no answer
  * within readTimeoutFor(path) rejects as no answer and tells the connection state (docs/43 AU9).
@@ -54,22 +49,3 @@ type ReadInit = RequestInit & { schema?: z.ZodType };
 export const call = callWith(
   boundReads(client, (send, init, path) => withReadDeadline(send, init, readTimeoutFor(path))),
 );
-
-// docs/62 part 3 §3b F deletes the pair below.
-/**
- * fetch against the Nest API with the current Supabase access token and the client tag
- * (`X-AB-Client`); with a `schema` the answer is parsed and a mismatch is ApiError bad_response.
- */
-export function apiFetch<S extends z.ZodType>(
-  path: string,
-  init: SchemaInit<S>,
-): Promise<z.output<S>>;
-export function apiFetch<T>(path: string, init?: RequestInit): Promise<T>;
-export function apiFetch(path: string, init: ReadInit = {}): Promise<unknown> {
-  const { schema, ...rest } = init;
-  const read = withReadDeadline((sent) => client.apiFetch(path, sent), rest, readTimeoutFor(path));
-  return schema === undefined ? read : read.then((body) => parseResponse(schema, body, path));
-}
-
-/** JSON mutation helper for TanStack Query `mutationFn`s. Resolves undefined on 204. */
-export const apiSend = client.apiSend;

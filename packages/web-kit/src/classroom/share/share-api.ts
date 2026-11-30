@@ -1,17 +1,14 @@
 import { lessonRoomSends, roomModerationApi } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/web-kit/lib/http/api';
-import {
-  recordingSourceOf,
-  type RecordingSource,
-} from '@ab/web-kit/classroom/api/moderation-api';
+import { call } from '@ab/web-kit/lib/http/api';
+import { recordingSourceOf, type RecordingSource } from '@ab/web-kit/classroom/api/moderation-api';
 
 /** Allow or stop one guest's screen share: 204, or an ApiError. */
 export type GrantShare = (input: { identity: string; allow: boolean }) => Promise<void>;
 
 type RoomShare = (input: { id: string; identity: string; allow: boolean }) => Promise<void>;
 
-const lessonRoom = lessonRoomSends({ apiFetch, apiSend });
-const meetings = roomModerationApi({ apiFetch, apiSend });
+const lessonRoom = lessonRoomSends(call);
+const meetings = roomModerationApi(call);
 
 const SHARE: Record<RecordingSource['kind'], RoomShare> = {
   lesson: ({ id, ...rest }) => lessonRoom.share({ lessonId: id, ...rest }),

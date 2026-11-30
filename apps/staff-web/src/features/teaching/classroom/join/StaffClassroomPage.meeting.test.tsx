@@ -5,9 +5,13 @@ import { joinMeeting } from '@/features/teaching/meetings/internal/internal-api'
 import { ApiError, t } from '@ab/web-kit';
 import { fakeClient } from '@ab/web-kit/testing';
 import { StaffClassroomPage } from './StaffClassroomPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 function open() {
   const client = fakeClient();
@@ -22,18 +26,24 @@ function open() {
 describe('StaffClassroomPage for an internal meeting (/meeting/:id)', () => {
   afterEach(() => {
     cleanup();
-    apiSend.mockReset();
+    mockApi.reset('write');
   });
 
   it('joins through the meeting route and connects the same room UI', async () => {
-    apiSend.mockResolvedValue({ url: 'wss://lk', token: 'm', room: 'meeting-m-1', role: 'teacher' });
+    mockApi.onWrite(() => ({ url: 'wss://lk', token: 'm', room: 'meeting-m-1', role: 'teacher' }));
     const client = open();
     await waitFor(() => expect(client.connect).toHaveBeenCalledWith('wss://lk', 'm'));
-    expect(apiSend).toHaveBeenCalledWith('POST', '/meetings/m-1/join', undefined);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/meetings/m-1/join',
+      body: undefined,
+    });
   });
 
   it('410 meeting_ended is worded', async () => {
-    apiSend.mockRejectedValue(new ApiError(410, { code: 'meeting_ended', message: 'meeting_ended' }));
+    mockApi.onWrite(() =>
+      Promise.reject(new ApiError(410, { code: 'meeting_ended', message: 'meeting_ended' })),
+    );
     open();
     expect(await screen.findByText(t.classroom.error.meeting_ended)).toBeTruthy();
   });

@@ -2,11 +2,22 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { formResponse, reportView } from '@/features/reporting/reports/report-fixture';
-import { gradeEverything, pick, renderReportForm } from '@/features/reporting/reports/report-form-kit';
+import {
+  gradeEverything,
+  pick,
+  renderReportForm,
+} from '@/features/reporting/reports/report-form-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const renderForm = (form = formResponse()) => renderReportForm(apiFetch, form);
 
@@ -58,34 +69,57 @@ describe('ReportFormPage (R-REP-01/02, journey 2)', () => {
     apiSend.mockResolvedValue(reportView());
     renderForm();
     await screen.findByRole('region', { name: t.reports.identity });
-    fireEvent.change(screen.getByLabelText(t.reports.homework), { target: { value: 'سورة الملك' } });
+    fireEvent.change(screen.getByLabelText(t.reports.homework), {
+      target: { value: 'سورة الملك' },
+    });
     await act(() => vi.advanceTimersByTimeAsync(1000));
-    expect(apiSend).toHaveBeenCalledWith('PUT', '/reports/r-1/draft', expect.objectContaining({ homework: 'سورة الملك' }));
+    expect(apiSend).toHaveBeenCalledWith(
+      'PUT',
+      '/reports/r-1/draft',
+      expect.objectContaining({ homework: 'سورة الملك' }),
+    );
     expect((await screen.findByText(/حُفظت المسودة/)).textContent).toMatch(/\d{1,2}:\d\d [صم]/);
   });
 
   it('a full form is sent with the version; the page then reads «سُلِّم التقرير»', async () => {
     apiSend.mockImplementation((method: string) =>
-      Promise.resolve(method === 'POST' ? reportView({ status: 'submitted', version: 1, attendance: 'on_time', pdf_status: 'pending', edit_until: '2026-10-04T14:00:00.000Z' }) : reportView()),
+      Promise.resolve(
+        method === 'POST'
+          ? reportView({
+              status: 'submitted',
+              version: 1,
+              attendance: 'on_time',
+              pdf_status: 'pending',
+              edit_until: '2026-10-04T14:00:00.000Z',
+            })
+          : reportView(),
+      ),
     );
     renderForm();
     await screen.findByRole('region', { name: t.reports.identity });
     gradeEverything();
     fireEvent.click(screen.getByRole('button', { name: t.reports.submit }));
     expect(await screen.findByText(t.reports.submitted)).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/reports/r-1/submit', expect.objectContaining({ attendance: 'on_time', overall: 'excellent', expectedVersion: 0 }));
+    expect(apiSend).toHaveBeenCalledWith(
+      'POST',
+      '/reports/r-1/submit',
+      expect.objectContaining({ attendance: 'on_time', overall: 'excellent', expectedVersion: 0 }),
+    );
     // Sent: read-only; editing goes through the edit button (report-entry.send.test.tsx).
     expect(screen.queryByRole('button', { name: t.reports.resubmit })).toBeNull();
     expect(screen.getByRole('button', { name: t.reports.edit })).toBeTruthy();
     expect(screen.getByText(/يمكنك تعديل التقرير حتى/)).toBeTruthy();
     // A reopened form must load the sent version, so the cached form is refetched.
-    const formLoads = () => apiFetch.mock.calls.filter(([path]) => path === '/lessons/l-1/report-form').length;
+    const formLoads = () =>
+      apiFetch.mock.calls.filter(([path]) => path === '/lessons/l-1/report-form').length;
     await waitFor(() => expect(formLoads()).toBe(2));
   });
 
   it('a refusal reads in Arabic (409 version_conflict)', async () => {
     apiSend.mockImplementation((method: string) =>
-      method === 'POST' ? Promise.reject(new ApiError(409, { code: 'version_conflict' })) : Promise.resolve(reportView()),
+      method === 'POST'
+        ? Promise.reject(new ApiError(409, { code: 'version_conflict' }))
+        : Promise.resolve(reportView()),
     );
     renderForm();
     await screen.findByRole('region', { name: t.reports.identity });
@@ -95,7 +129,9 @@ describe('ReportFormPage (R-REP-01/02, journey 2)', () => {
   });
 
   it('closed edit window: read-only, «مدة التعديل خلصت», no send button', async () => {
-    renderForm(formResponse({}, { status: 'submitted', version: 1, attendance: 'on_time', can_edit: false }));
+    renderForm(
+      formResponse({}, { status: 'submitted', version: 1, attendance: 'on_time', can_edit: false }),
+    );
     expect(await screen.findByText(t.reports.editClosed)).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.reports.resubmit })).toBeNull();
     expect(screen.getByLabelText(t.reports.notes)).toHaveProperty('disabled', true);

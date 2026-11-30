@@ -4,20 +4,35 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settingText } from '@/components/settings/search/setting-text';
 import { t } from '@ab/web-kit';
 import { entryOf } from '@/test/entries-fixture';
-import { findRow, renderValues } from '@/features/platform/settings/values/testing/values-test-utils';
+import {
+  findRow,
+  renderValues,
+} from '@/features/platform/settings/values/testing/values-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 const granted = vi.hoisted(() => ({ perms: new Set<string>(['settings.write']) }));
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: (p: string) => granted.perms.has(p) }) }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: (p: string) => granted.perms.has(p) }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const d = t.settingsValues.describe;
 const HORIZON = t.settings.bookingHorizonWeeks;
 const MINE = 'عدد الأسابيع التي تظهر فيها الحلقات مسبقًا.';
 const edited = entryOf('booking_horizon_weeks', { description: MINE, descriptionEdited: true });
-const counter = (n: number) => d.count.replace('{n}', String(n)).replace('{max}', String(DESCRIPTION_MAX));
+const counter = (n: number) =>
+  d.count.replace('{n}', String(n)).replace('{max}', String(DESCRIPTION_MAX));
 
 afterEach(() => {
   apiFetch.mockReset();
@@ -26,7 +41,8 @@ afterEach(() => {
 });
 
 // The line's name is its text plus a screen-reader suffix, since the text alone names no action.
-const openLine = async (label: string, text: string) => fireEvent.click(within(await findRow(label)).getByRole('button', { name: `${text}${d.lineSr}` }));
+const openLine = async (label: string, text: string) =>
+  fireEvent.click(within(await findRow(label)).getByRole('button', { name: `${text}${d.lineSr}` }));
 
 describe('«القيم» — «تعديل الوصف»', () => {
   it('the muted line opens the editor: labelled textarea, live counter, «احفظ الوصف» sends PUT and announces', async () => {
@@ -42,7 +58,13 @@ describe('«القيم» — «تعديل الوصف»', () => {
     fireEvent.change(box, { target: { value: 'وصف أوضح' } });
     expect(within(dialog).getByText(counter('وصف أوضح'.length))).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: d.save }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/config/entries/booking_horizon_weeks/description', { text: 'وصف أوضح' }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'PUT',
+        '/config/entries/booking_horizon_weeks/description',
+        { text: 'وصف أوضح' },
+      ),
+    );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByText(d.saved).getAttribute('aria-live')).toBe('polite');
   });
@@ -54,22 +76,34 @@ describe('«القيم» — «تعديل الوصف»', () => {
     renderValues(apiFetch, { entries: [edited] });
     await openLine(HORIZON, MINE);
     const dialog = screen.getByRole('dialog', { name: d.title });
-    fireEvent.change(within(dialog).getByLabelText(new RegExp(d.label)), { target: { value: '   ' } });
+    fireEvent.change(within(dialog).getByLabelText(new RegExp(d.label)), {
+      target: { value: '   ' },
+    });
     fireEvent.click(within(dialog).getByRole('button', { name: d.save }));
     expect(within(dialog).getByText(d.required)).toBeTruthy();
     expect(apiSend).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: d.restore }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', '/config/entries/booking_horizon_weeks/description', { text: null }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'PUT',
+        '/config/entries/booking_horizon_weeks/description',
+        { text: null },
+      ),
+    );
     await screen.findByText(d.restored);
   });
 
   it('a seeded description has no «أعد الوصف الأصلي»; the row menu «اقرأ الوصف وعدّله» opens the same editor', async () => {
     renderValues(apiFetch);
     const row = await findRow(HORIZON);
-    fireEvent.click(within(row).getByRole('button', { name: t.settingsValues.menu.replace('{name}', HORIZON) }));
+    fireEvent.click(
+      within(row).getByRole('button', { name: t.settingsValues.menu.replace('{name}', HORIZON) }),
+    );
     fireEvent.click(within(row).getByRole('menuitem', { name: d.menu }));
     const dialog = screen.getByRole('dialog', { name: d.title });
-    expect((within(dialog).getByLabelText<HTMLTextAreaElement>(new RegExp(d.label))).value).toBe(settingText('booking_horizon_weeks').hint);
+    expect(within(dialog).getByLabelText<HTMLTextAreaElement>(new RegExp(d.label)).value).toBe(
+      settingText('booking_horizon_weeks').hint,
+    );
     expect(within(dialog).queryByRole('button', { name: d.restore })).toBeNull();
   });
 
@@ -98,7 +132,10 @@ describe('«القيم» — «تعديل الوصف»', () => {
 
   it('«comms_source» with numbers.manage opens the editor', async () => {
     granted.perms = new Set(['numbers.manage']);
-    renderValues(apiFetch, { search: { group: 'sending' }, entries: [entryOf('comms_source', { description: 'وصف المصدر' })] });
+    renderValues(apiFetch, {
+      search: { group: 'sending' },
+      entries: [entryOf('comms_source', { description: 'وصف المصدر' })],
+    });
     await openLine(settingText('comms_source').label, 'وصف المصدر');
     expect(screen.getByRole('dialog', { name: d.title })).toBeTruthy();
   });

@@ -4,6 +4,7 @@ import { effectiveLinkStatus, paymentLinkUrl } from '@ab/shared';
 import { firstName } from '@ab/schedule';
 import { loadEnv } from '@/config/env/env';
 import { stripeKeyIsLive } from '@/config/env/env.stripe';
+import { linkOriginal } from './link-original';
 import type { LinkRow } from './payment-links.repo';
 
 // Whitelists (docs/30): explicit keys, never a spread of the row (the token appears only inside the
@@ -26,6 +27,7 @@ export function toLinkView(row: LinkRow, ctx: { payOrigin: string; now: Date }):
     expires_at: row.expires_at,
     paid_at: row.paid_at,
     created_at: row.created_at,
+    original: linkOriginal(row),
   };
 }
 
@@ -43,6 +45,7 @@ export function toPublicLink(row: LinkRow, now: Date): PublicPaymentLink {
     package: row.package,
     lessons: row.lessons,
     sandbox: !stripeKeyIsLive(loadEnv()),
+    original: linkOriginal(row),
   };
 }
 

@@ -3,14 +3,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { kid, portalApi } from '@ab/web-kit/testing';
 import { ChildBody } from '@/features/children/ChildBody/ChildBody';
 import { renderAt } from '@/test/render-at';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 interface PanelProps {
   onOpenReport: (report: { reportId: string; recordingId: string | null }) => void;
   onOpenLesson: (lessonId: string) => void;
 }
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/room', async (orig) => ({
   ...(await orig<object>()),
   ChildPanel: ({ onOpenReport, onOpenLesson }: PanelProps) => (
@@ -32,8 +36,8 @@ const show = () =>
   renderAt(<ChildBody student={kid()} kind="guardian" onTab={vi.fn()} />, '/children/s1');
 
 beforeEach(() => {
-  apiFetch.mockReset();
-  apiFetch.mockImplementation(portalApi());
+  mockApi.reset('read');
+  mockApi.onRead(byPath(portalApi()));
 });
 
 describe('ChildBody opens what its panel asks for', () => {

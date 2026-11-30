@@ -6,21 +6,33 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { t } from '@ab/web-kit';
 import { balanceOf, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { RenewSubscriptionButton } from './RenewSubscriptionButton';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const LAST = {
   ...WEEKLY,
   duration: 60 as const,
-  price_source: { ...quote({ tier: 'premium', duration: 60, country: 'AE', students: 1, discount: 10 }), fx: null },
+  price_source: {
+    ...quote({ tier: 'premium', duration: 60, country: 'AE', students: 1, discount: 10 }),
+    fx: null,
+  },
 };
 
 function renderButton(status: StudentStatus) {
   routeFetch(apiFetch, [['/students/stu-1/balance', balanceOf([LAST])]]);
   apiSend.mockResolvedValue(LAST.price_source);
-  renderWithClient(<RenewSubscriptionButton student={{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183', status }} />);
+  renderWithClient(
+    <RenewSubscriptionButton student={{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183', status }} />,
+  );
 }
 
 afterEach(() => {
@@ -43,7 +55,11 @@ describe('«جدّد الاشتراك» on the student profile (owner 2026-10-15
 
   it('no package at all and not package-ended: hidden', async () => {
     routeFetch(apiFetch, [['/students/stu-1/balance', balanceOf([])]]);
-    renderWithClient(<RenewSubscriptionButton student={{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183', status: 'active' }} />);
+    renderWithClient(
+      <RenewSubscriptionButton
+        student={{ id: 'stu-1', name: 'سهيلة', code: 'AB-0183', status: 'active' }}
+      />,
+    );
     await waitFor(() => expect(apiFetch).toHaveBeenCalled());
     expect(screen.queryByRole('button', { name: t.students.renew })).toBeNull();
   });
@@ -55,7 +71,10 @@ describe('«جدّد الاشتراك» on the student profile (owner 2026-10-15
     fireEvent.click(button);
     const dialog = screen.getByRole('dialog', { name: t.subscriptions.new });
     expect(within(dialog).getByText('سهيلة')).toBeTruthy();
-    expect(within(dialog).getByLabelText(t.subscriptions.package)).toHaveProperty('value', 'premium');
+    expect(within(dialog).getByLabelText(t.subscriptions.package)).toHaveProperty(
+      'value',
+      'premium',
+    );
     expect(within(dialog).getByLabelText(t.subscriptions.duration)).toHaveProperty('value', '60');
     expect(within(dialog).getByLabelText(t.subscriptions.discount)).toHaveProperty('value', '10');
     expect(within(dialog).getByLabelText(t.subscriptions.country)).toHaveProperty('value', 'AE');

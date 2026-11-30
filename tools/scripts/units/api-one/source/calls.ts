@@ -23,7 +23,7 @@ function namedOf(call: ts.CallExpression, imported: ReadonlyMap<string, string>)
   const plain = plainName(call, imported);
   return plain === undefined
     ? { name: memberName(call) ?? '', target: MEMBER_TARGET, plain: false }
-    : { name: plain, target: PAIR_TARGET[plain] ?? '', plain: true };
+    : { name: plain, target: PAIR_TARGET.get(plain) ?? '', plain: true };
 }
 
 const typeArgs = (call: ts.CallExpression): string =>

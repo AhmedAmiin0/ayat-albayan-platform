@@ -4,14 +4,18 @@ import { courseView } from '@/sales-course/testing/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { familyOf, KID, kid, openSub, PHONE, salesQuote } from '@/sales-subscribe/testing/fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // sales.renew_any (docs/16 row 38): renewal for a child not hers.
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.answer('GET', '/sales/subscriptions/teachers', []);
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({

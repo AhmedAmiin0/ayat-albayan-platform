@@ -8,11 +8,20 @@ import { t } from '@ab/web-kit';
 import { detail, lead, PHONE, pupil } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const PHONE_QUERIES = ['(max-width: 39.99rem)', '(max-width: 56.24rem)'];
 const LEAD_PAGE: ThreadDetail = {
@@ -30,7 +39,10 @@ function renderThread(page: ThreadDetail) {
     ['/threads/%2B966501234567', page],
     ['/messaging/templates', []],
     ['/settings', SETTINGS],
-    ['/leads?', { items: [lead({ qualification: { student_name: 'عمر' } })], total: 1, page: 1, pageSize: 5 }],
+    [
+      '/leads?',
+      { items: [lead({ qualification: { student_name: 'عمر' } })], total: 1, page: 1, pageSize: 5 },
+    ],
   ]);
   renderWithClient(<ThreadPane phone={PHONE} listSearch={{ page: 1 }} />);
 }
@@ -85,7 +97,13 @@ describe('ThreadPane on phones (< 640px): the side panel is a full-screen sheet'
     let page = LEAD_PAGE;
     apiFetch.mockImplementation(async (path: string) => {
       if (path.startsWith('/threads/')) return page;
-      if (path.startsWith('/leads?')) return { items: [lead({ qualification: { student_name: 'عمر' } })], total: 1, page: 1, pageSize: 5 };
+      if (path.startsWith('/leads?'))
+        return {
+          items: [lead({ qualification: { student_name: 'عمر' } })],
+          total: 1,
+          page: 1,
+          pageSize: 5,
+        };
       if (path.startsWith('/settings')) return SETTINGS;
       return [];
     });
@@ -100,6 +118,8 @@ describe('ThreadPane on phones (< 640px): the side panel is a full-screen sheet'
     fireEvent.click(form.getByRole('button', { name: t.common.save }));
     const sheet = within(await screen.findByRole('dialog', { name: t.inbox.subscriptionSheet }));
     expect(sheet.getByRole('complementary', { name: t.inbox.subscription.title })).toBeTruthy();
-    await waitFor(() => expect(sheet.getByRole('status').textContent).toContain(t.students.created));
+    await waitFor(() =>
+      expect(sheet.getByRole('status').textContent).toContain(t.students.created),
+    );
   });
 });

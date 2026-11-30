@@ -4,16 +4,31 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { rowIn } from '@ab/web-kit/components/channel/bubble/jump';
 import { channelMessage, channelPage } from '@ab/web-kit/components/channel/channel.fixtures';
 import { showThread } from '@ab/web-kit/components/channel/thread.testing';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const c = t.studentChannel;
 const now = Date.now();
 const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
-const theirs = channelMessage({ id: 'a1', body: 'هل نبدأ بالصفحة الأولى؟', sender_role: 'teacher', sender_name: 'أ. فاطمة', created_at: ago(5) });
-const mine = channelMessage({ id: 'b2', body: 'جزاكم الله خيرًا', mine: true, read_by_all: true, created_at: ago(2) });
+const theirs = channelMessage({
+  id: 'a1',
+  body: 'هل نبدأ بالصفحة الأولى؟',
+  sender_role: 'teacher',
+  sender_name: 'أ. فاطمة',
+  created_at: ago(5),
+});
+const mine = channelMessage({
+  id: 'b2',
+  body: 'جزاكم الله خيرًا',
+  mine: true,
+  read_by_all: true,
+  created_at: ago(2),
+});
 const READS = { read: [{ name: 'أ. فاطمة', role: 'teacher', at: ago(1) }], unread: [] };
 
 const answer = (path: string) => {
@@ -28,15 +43,15 @@ const menuOf = (text: string) => {
 };
 
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
   sessionStorage.clear();
 });
 
 describe('ChannelThread: «ردّ» and «معلومات الرسالة» (the app parity)', () => {
   it("someone else's message offers «ردّ» only; the reply bar names her and the send quotes it", async () => {
-    apiFetch.mockImplementation(answer);
-    apiSend.mockResolvedValue(channelMessage());
+    mockApi.onRead(byPath(answer));
+    mockApi.onWrite(() => channelMessage());
     showThread('portal');
     await screen.findByText(theirs.body);
     fireEvent.click(menuOf(theirs.body));
@@ -46,13 +61,21 @@ describe('ChannelThread: «ردّ» and «معلومات الرسالة» (the a
     fireEvent.change(screen.getByLabelText(c.messageLabel), { target: { value: 'نعم' } });
     fireEvent.click(screen.getByRole('button', { name: c.send }));
     const body = { body: 'نعم', client_id: expect.any(String), reply_to_id: 'a1' };
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/portal/students/s1/channel/messages', body));
-    await waitFor(() => expect(screen.queryByText(c.reply.replyingTo.replace('{name}', 'أ. فاطمة'))).toBeNull());
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: '/portal/students/s1/channel/messages',
+        body: body,
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText(c.reply.replyingTo.replace('{name}', 'أ. فاطمة'))).toBeNull(),
+    );
   });
 
   it('«إلغاء الرد» drops the quote', async () => {
-    apiFetch.mockImplementation(answer);
-    apiSend.mockResolvedValue(channelMessage());
+    mockApi.onRead(byPath(answer));
+    mockApi.onWrite(() => channelMessage());
     showThread('teacher');
     await screen.findByText(theirs.body);
     fireEvent.click(menuOf(theirs.body));
@@ -62,8 +85,8 @@ describe('ChannelThread: «ردّ» and «معلومات الرسالة» (the a
   });
 
   it('my message: blue ✓✓ «قرأها الجميع», and «معلومات الرسالة» lists who read it', async () => {
-    apiFetch.mockImplementation(answer);
-    apiSend.mockResolvedValue(channelMessage());
+    mockApi.onRead(byPath(answer));
+    mockApi.onWrite(() => channelMessage());
     showThread('portal');
     await screen.findByText(mine.body);
     expect(screen.getByRole('img', { name: c.readByAll })).toBeTruthy();
@@ -72,7 +95,10 @@ describe('ChannelThread: «ردّ» and «معلومات الرسالة» (the a
     const dialog = await screen.findByRole('dialog', { name: c.reads.title });
     expect(await within(dialog).findByText(c.reads.none)).toBeTruthy();
     expect(within(dialog).getByText(c.roles.teacher)).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/portal/students/s1/channel/messages/b2/reads');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/portal/students/s1/channel/messages/b2/reads',
+    });
   });
 
   it('a reply shows its quote; a click on it goes to the original', async () => {
@@ -81,12 +107,21 @@ describe('ChannelThread: «ردّ» and «معلومات الرسالة» (the a
       body: 'سنبدأ',
       mine: true,
       created_at: ago(1),
-      reply_to: { id: 'a1', sender_name: 'أ. فاطمة', sender_role: 'teacher', body: theirs.body, kind: 'text', deleted: false },
+      reply_to: {
+        id: 'a1',
+        sender_name: 'أ. فاطمة',
+        sender_role: 'teacher',
+        body: theirs.body,
+        kind: 'text',
+        deleted: false,
+      },
     });
-    apiFetch.mockImplementation((path: string) =>
-      path.endsWith('/presence') ? answer(path) : Promise.resolve(channelPage({ messages: [theirs, reply] })),
+    mockApi.onRead(({ path }) =>
+      path.endsWith('/presence')
+        ? answer(path)
+        : Promise.resolve(channelPage({ messages: [theirs, reply] })),
     );
-    apiSend.mockResolvedValue(channelMessage());
+    mockApi.onWrite(() => channelMessage());
     showThread('portal');
     const quote = await screen.findByRole('button', { name: `${t.inbox.reply.jump}: أ. فاطمة` });
     fireEvent.click(quote);

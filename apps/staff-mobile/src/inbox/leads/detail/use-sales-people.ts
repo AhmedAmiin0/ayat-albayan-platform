@@ -1,10 +1,10 @@
 import { salesAssignCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { withTracked } from '@/core/lib/query/paged-result';
 
 const PATH = '/sales/people';
-const salesAssign = salesAssignCalls({ apiFetch, apiSend });
+const salesAssign = salesAssignCalls(call);
 
 /** GET /sales/people (admin, leads.assign). Same key as the web, so one refetch covers both. */
 export function useSalesPeople(enabled: boolean) {

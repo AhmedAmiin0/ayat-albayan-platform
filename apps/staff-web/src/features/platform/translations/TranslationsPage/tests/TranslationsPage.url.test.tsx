@@ -5,10 +5,16 @@ import { t } from '@ab/web-kit';
 import { sectionLabel } from '@/features/platform/translations/TranslationsPage/section-label';
 import { translationsUrl } from '@/features/platform/translations/translations-url.schemas';
 import { renderTranslations } from './translations-harness';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const w = t.translations;
 const ROW: TranslationKeyRow = {

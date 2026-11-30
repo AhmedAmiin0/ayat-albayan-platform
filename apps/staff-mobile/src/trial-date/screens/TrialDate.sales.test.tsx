@@ -6,14 +6,13 @@ import { renderWithQuery } from '@/test/query';
 import { historyOf, OLD, STUDENT, trialResult, trialRow } from '@/trial-date/testing/fixtures';
 import { TrialDateScreen } from './TrialDateScreen';
 import { fakeTrialApi, fakeTrialSend, walkToReview } from '@/trial-date/testing/test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // A salesperson, from her family chat (/sales/inbox/trial-date): everything under /sales/booking.
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
@@ -31,8 +30,9 @@ const history = historyOf([trialRow({ lesson_id: OLD, outcome: 'absent' })]);
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(fakeTrialApi(history, '/sales/booking').fetch);
-  mockApiSend.mockImplementation(fakeTrialSend(trialResult({ moved_from_id: null })));
+  mockApi.clear();
+  mockApi.onRead(byPath(fakeTrialApi(history, '/sales/booking').fetch));
+  mockApi.onWrite(bySend(fakeTrialSend(trialResult({ moved_from_id: null }))));
 });
 
 test('sales: /sales/booking reads and posts, «ستُحجز حلقة تجريبية جديدة», back to her chats', async () => {
@@ -42,10 +42,18 @@ test('sales: /sales/booking reads and posts, «ستُحجز حلقة تجريب�
     </TreeBaseProvider>,
   );
   await screen.findByText(t.trialDate.count.one);
-  expect(mockApiFetch).toHaveBeenCalledWith(`/sales/booking/trial-dates?studentId=${STUDENT}`);
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/sales/booking/trial-dates?studentId=${STUDENT}`,
+  });
   await walkToReview();
-  expect(mockApiFetch).toHaveBeenCalledWith(expect.stringMatching(/^\/sales\/booking\/teachers/));
-  const slots = mockApiFetch.mock.calls
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: expect.stringMatching(/^\/sales\/booking\/teachers/),
+  });
+  const slots = mockApi
+    .reads()
+    .map((r): [string] => [r.path])
     .map((c: unknown[]) => String(c[0]))
     .find((p) => p.includes('/slots'));
   expect(slots).toMatch(/^\/sales\/booking\/slots/);
@@ -54,21 +62,21 @@ test('sales: /sales/booking reads and posts, «ستُحجز حلقة تجريب�
 
   await fireEvent.press(await screen.findByRole('button', { name: t.trialDate.submit }));
   expect(await screen.findByText(t.trialDate.done)).toBeTruthy();
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    '/sales/booking/trial-date/check',
-    expect.objectContaining({ studentIds: [STUDENT] }),
-  );
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    '/sales/booking/trial-date',
-    expect.objectContaining({
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/sales/booking/trial-date/check',
+    body: expect.objectContaining({ studentIds: [STUDENT] }),
+  });
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/sales/booking/trial-date',
+    body: expect.objectContaining({
       studentIds: [STUDENT],
       kind: 'trial',
       package: 'trial',
       teacherId: maryam.id,
     }),
-  );
+  });
   await fireEvent.press(screen.getByRole('button', { name: t.trialDate.close }));
   expect(mockReplace).toHaveBeenCalledWith('/sales/inbox');
 });

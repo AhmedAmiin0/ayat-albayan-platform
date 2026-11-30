@@ -1,7 +1,7 @@
 import { ApiError } from '../lib/http/api';
 import { t } from '../lib/i18n/i18n';
 import { signIn } from './sign-in';
-import { mockCall } from '@ab/testing/mock-call';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 // docs/30 §5: an identifier without @ signs in through POST /auth/login, then setSession, then the
 // same role check.
@@ -23,7 +23,6 @@ jest.mock('../lib/http/supabase', () => ({
 jest.mock('../lib/http/api', () => ({
   ...jest.requireActual('../lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
 }));
 
 const creds = { identifier: 'sara.t', password: 'pw' };
@@ -32,6 +31,7 @@ const session = { access_token: 'at', refresh_token: 'rt', expires_in: 3600, exp
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.reset();
+  mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
   mockSetSession.mockResolvedValue({ error: null });
 });
 

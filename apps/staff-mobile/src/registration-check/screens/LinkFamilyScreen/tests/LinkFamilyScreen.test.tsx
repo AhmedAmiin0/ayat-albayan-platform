@@ -4,14 +4,15 @@ import { router } from 'expo-router';
 import { ApiError, t, ltr } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { LinkFamilyScreen } from '@/registration-check/screens/LinkFamilyScreen/LinkFamilyScreen';
+import { mockCall } from '@ab/testing/mock-call';
+
+const aRead = (path: string) => expect.objectContaining({ method: 'GET', path });
 
 // Linking to an existing student: search by name or code, pick, confirm, POST { code }.
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canDismiss: () => true, replace: jest.fn() },
@@ -33,7 +34,7 @@ const confirmOf = (name: string, code: string) =>
   lf.confirm.replace('{name}', name).replace('{code}', ltr(code));
 
 async function openAndPick(me: unknown = LINKER) {
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/auth/me' ? me : found));
+  mockApi.onRead(async ({ path }) => (path === '/auth/me' ? me : found));
   const client = createTestQueryClient({ meFromApi: true });
   await renderWithQuery(<LinkFamilyScreen />, client);
   const field = await screen.findByLabelText(t.registrationCheck.query);
@@ -45,14 +46,16 @@ async function openAndPick(me: unknown = LINKER) {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiSend.mockReset();
+  mockApi.clear();
+  mockApi.reset('write');
 });
 
 test('the hint, then the search by name: the children as buttons; picking one asks to confirm by name and code', async () => {
   await openAndPick();
-  expect(mockApiFetch).toHaveBeenCalledWith(
-    `/sales/registration-check?q=${encodeURIComponent('سلمى')}`,
-  );
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: `/sales/registration-check?q=${encodeURIComponent('سلمى')}`,
+  });
   expect(screen.getByText(confirmOf('سلمى', 'AB-0202'))).toBeTruthy();
   expect(screen.queryByText('ريم')).toBeNull();
   expect(screen.queryByText(lf.hint)).toBeNull();
@@ -60,17 +63,19 @@ test('the hint, then the search by name: the children as buttons; picking one as
   await fireEvent.press(screen.getByRole('button', { name: t.common.cancel }));
   expect(await screen.findByText('ريم')).toBeTruthy();
   expect(screen.getByText(lf.hint)).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('«ربط الرقم» posts the code, refreshes the chats, leads and family, then says it was linked', async () => {
-  mockApiSend.mockResolvedValue({ linked: true });
+  mockApi.onWrite(() => ({ linked: true }));
   const client = await openAndPick();
   const refresh = jest.spyOn(client, 'invalidateQueries');
   await fireEvent.press(screen.getByRole('button', { name: lf.submit }));
   expect(await screen.findByText(lf.done)).toBeTruthy();
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/leads/lead-1/link-family', {
-    code: 'AB-0202',
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/leads/lead-1/link-family',
+    body: { code: 'AB-0202' },
   });
   const keys = refresh.mock.calls.map((c) => c[0]?.queryKey);
   expect(keys).toEqual(
@@ -81,14 +86,14 @@ test('«ربط الرقم» posts the code, refreshes the chats, leads and famil
 });
 
 test('{ linked: false }: the number already was this family’s', async () => {
-  mockApiSend.mockResolvedValue({ linked: false });
+  mockApi.onWrite(() => ({ linked: false }));
   await openAndPick();
   await fireEvent.press(screen.getByRole('button', { name: lf.submit }));
   expect(await screen.findByText(lf.already)).toBeTruthy();
 });
 
 test('an answer that is not { linked } is the generic error, not a link', async () => {
-  mockApiSend.mockResolvedValue({ linked: 'yes' });
+  mockApi.onWrite(() => ({ linked: 'yes' }));
   await openAndPick();
   await fireEvent.press(screen.getByRole('button', { name: lf.submit }));
   expect(await screen.findByText(t.common.error)).toBeTruthy();
@@ -96,8 +101,10 @@ test('an answer that is not { linked } is the generic error, not a link', async 
 });
 
 test('a 409 says why in her words and keeps the confirm to try another child', async () => {
-  mockApiSend.mockRejectedValue(
-    new ApiError(409, { code: 'family_has_second_number', message: 'family_has_second_number' }),
+  mockApi.onWrite(() =>
+    Promise.reject(
+      new ApiError(409, { code: 'family_has_second_number', message: 'family_has_second_number' }),
+    ),
   );
   await openAndPick();
   await fireEvent.press(screen.getByRole('button', { name: lf.submit }));
@@ -109,7 +116,7 @@ test('a 409 says why in her words and keeps the confirm to try another child', a
 
 test('a one-letter name says it is too short and asks nothing; a search in flight says so', async () => {
   let answer: (v: RegistrationCheckView) => void = () => undefined;
-  mockApiFetch.mockImplementation((path: string) =>
+  mockApi.onRead(({ path }) =>
     path === '/auth/me'
       ? Promise.resolve(LINKER)
       : new Promise<RegistrationCheckView>((resolve) => {
@@ -121,8 +128,8 @@ test('a one-letter name says it is too short and asks nothing; a search in fligh
   await fireEvent.changeText(field, 'س');
   await fireEvent(field, 'submitEditing');
   expect(await screen.findByText(t.registrationCheck.error.query_too_short)).toBeTruthy();
-  expect(mockApiFetch).not.toHaveBeenCalledWith(
-    expect.stringContaining('/sales/registration-check'),
+  expect(mockApi.reads()).not.toContainEqual(
+    aRead(expect.stringContaining('/sales/registration-check')),
   );
   await fireEvent.changeText(field, 'سلمى');
   await fireEvent(field, 'submitEditing');
@@ -133,11 +140,11 @@ test('a one-letter name says it is too short and asks nothing; a search in fligh
 });
 
 test('without leads.link_family: the title only, no search', async () => {
-  mockApiFetch.mockImplementation(async (path: string) =>
+  mockApi.onRead(async ({ path }) =>
     path === '/auth/me' ? { role: 'sales', permissions: ['students.check_registration'] } : found,
   );
   await renderWithQuery(<LinkFamilyScreen />, createTestQueryClient({ meFromApi: true }));
   expect(await screen.findByRole('header', { name: lf.title })).toBeTruthy();
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalledWith('/auth/me'));
+  await waitFor(() => expect(mockApi.reads()).toContainEqual(aRead('/auth/me')));
   expect(screen.queryByLabelText(t.registrationCheck.query)).toBeNull();
 });

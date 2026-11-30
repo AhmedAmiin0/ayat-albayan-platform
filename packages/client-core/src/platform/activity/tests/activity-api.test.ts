@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { activityCalls } from '../activity-api';
 
 const ROW = {
@@ -20,15 +20,14 @@ const ROW = {
 const PAGE = { items: [ROW], total: 1, page: 2, pageSize: 25 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('activity calls', () => {
   it('reads one page with its filters and sort on the path of today', async () => {
-    const { client, apiFetch } = clientAnswering(PAGE);
+    const { client, request } = clientAnswering(PAGE);
     const query = {
       page: 2,
       pageSize: 25,
@@ -38,8 +37,12 @@ describe('activity calls', () => {
       dir: 'desc',
     } as const;
     await expect(activityCalls(client).list(query)).resolves.toEqual(PAGE);
-    expect(apiFetch.mock.calls).toEqual([
-      ['/activity?page=2&pageSize=25&entity=students&entity_id=AB-0001&sort=at&dir=desc'],
+    expect(request.mock.calls).toEqual([
+      [
+        expect.objectContaining({
+          path: '/activity?page=2&pageSize=25&entity=students&entity_id=AB-0001&sort=at&dir=desc',
+        }),
+      ],
     ]);
   });
 

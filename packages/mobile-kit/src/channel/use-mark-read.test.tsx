@@ -1,11 +1,14 @@
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { freshQueryClient, queryWrapper } from '../testing/query';
 import { useMarkRead } from './use-mark-read';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('../lib/http/api', () => ({
   ...jest.requireActual('../lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const AT = '2026-10-27T10:05:00.000Z';

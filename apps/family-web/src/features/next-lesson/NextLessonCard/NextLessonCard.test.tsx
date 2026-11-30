@@ -4,21 +4,25 @@ import { t } from '@ab/web-kit';
 import { portalApi, kid, lesson } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { NextLessonCard } from './NextLessonCard';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // lesson(): 16:00Z on 27 Oct, its join window 15:50–16:45.
 const OPEN = new Date('2026-10-27T15:55:00.000Z');
 const EARLY = new Date('2026-10-27T12:00:00.000Z');
 
 function show(lessons: object[], own = false) {
-  apiFetch.mockImplementation(portalApi({ lessons: { lessons } }));
+  mockApi.onRead(byPath(portalApi({ lessons: { lessons } })));
   renderAt(<NextLessonCard student={kid()} own={own} />);
 }
 
 beforeEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
   vi.useFakeTimers({ toFake: ['Date'] });
 });
 

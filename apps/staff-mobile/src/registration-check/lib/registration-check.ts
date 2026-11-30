@@ -3,7 +3,7 @@ import { REGISTRATION_NAME_MIN, searchChars } from '@ab/shared';
 import { normalizePhone } from '@ab/core';
 import type { RegistrationCheckBy, RegistrationCheckQuery } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { ApiError, t, call } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
 import { refusalBodySchema } from '@/core/lib/http/refusal-body.schemas';
 
@@ -27,7 +27,7 @@ export function searchOf(by: RegistrationCheckBy, text: string): SearchResult {
   return phone.ok ? { search: { by, phone: phone.e164 } } : { error: 'invalid_phone' };
 }
 
-const registration = registrationCheckCalls({ apiFetch, apiSend });
+const registration = registrationCheckCalls(call);
 
 const queryOf = (search: RegistrationCheckQuery) =>
   search.by === 'phone' ? { phone: search.phone } : { q: search.q };

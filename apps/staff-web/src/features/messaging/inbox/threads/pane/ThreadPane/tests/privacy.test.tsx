@@ -9,22 +9,47 @@ import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/sha
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
 import { ThreadRow } from '@/features/messaging/inbox/threads/list/ThreadRow';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
-const ME = { id: 't-abrar', display_name_ar: 'أبرار', tz: 'Africa/Cairo', students: [] } as unknown as TeacherMe;
-const FAMILY = { guardian_id: uid('g-1'), lead_id: null, lead_status: null, lead_source: null } as const;
+const ME = {
+  id: 't-abrar',
+  display_name_ar: 'أبرار',
+  tz: 'Africa/Cairo',
+  students: [],
+} as unknown as TeacherMe;
+const FAMILY = {
+  guardian_id: uid('g-1'),
+  lead_id: null,
+  lead_status: null,
+  lead_source: null,
+} as const;
 // Every way the number is written on screen: grouped, bare, and its last four digits.
 const SHOWN = ['+966 50 123 4567', '966501234567', '4567'];
 
 function page(patch: Partial<ThreadDetail['thread'] & object>): ThreadDetail {
-  return { ...detail([message({ body: 'السلام عليكم' })], { ...FAMILY, ...patch }), people: { guardian: null, lead: null, students: [] } };
+  return {
+    ...detail([message({ body: 'السلام عليكم' })], { ...FAMILY, ...patch }),
+    people: { guardian: null, lead: null, students: [] },
+  };
 }
 
 function renderPane(mode: InboxMode, body: ThreadDetail) {
-  routeFetch(apiFetch, [['/threads/%2B966501234567', body], ['/messaging/templates', []], ['/teachers/me', ME]]);
+  routeFetch(apiFetch, [
+    ['/threads/%2B966501234567', body],
+    ['/messaging/templates', []],
+    ['/teachers/me', ME],
+  ]);
   renderWithClient(
     <InboxModeContext.Provider value={mode}>
       <ThreadPane phone={PHONE} listSearch={{ page: 1 }} />

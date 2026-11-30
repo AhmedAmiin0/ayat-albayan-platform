@@ -10,13 +10,16 @@ import {
   STUDENT_TWO,
 } from '@/features/platform/google-sync/google.fixture';
 import { renderGoogle } from '@/features/platform/google-sync/testing/google-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const s = t.googleSync.students;
@@ -29,7 +32,7 @@ afterEach(() => {
 
 describe('student ↔ folder mapping', () => {
   it('«تأكيد» sends the suggestion ids', async () => {
-    renderGoogle({ tab: 'students', apiFetch });
+    renderGoogle({ tab: 'students', read: apiFetch });
     const row = await rowOf('Student One');
     expect(within(row).getByText(s.unmapped)).toBeTruthy();
     expect(within(row).getByText(s.suggested.replace('{name}', 'Student One'))).toBeTruthy();
@@ -44,7 +47,7 @@ describe('student ↔ folder mapping', () => {
   });
 
   it('«مجلد جديد» sends both null', async () => {
-    renderGoogle({ tab: 'students', apiFetch });
+    renderGoogle({ tab: 'students', read: apiFetch });
     const row = await rowOf('Student One');
     apiSend.mockResolvedValue(googleStudents()[0]);
     fireEvent.click(within(row).getByRole('button', { name: s.createNew }));
@@ -57,7 +60,7 @@ describe('student ↔ folder mapping', () => {
   });
 
   it('a manual link that is not a folder is flagged and nothing is sent; a good one sends its id', async () => {
-    renderGoogle({ tab: 'students', apiFetch });
+    renderGoogle({ tab: 'students', read: apiFetch });
     const row = await rowOf('Student One');
     fireEvent.click(within(row).getByRole('button', { name: s.manual }));
     const folder = within(row).getByLabelText(s.folderLink);
@@ -78,17 +81,17 @@ describe('student ↔ folder mapping', () => {
   });
 
   it('a confirmed student shows its state and «إلغاء التأكيد» sends DELETE', async () => {
-    renderGoogle({ tab: 'students', apiFetch });
+    renderGoogle({ tab: 'students', read: apiFetch });
     const row = await rowOf('Student Two');
     expect(within(row).getByText(s.existing)).toBeTruthy();
     apiSend.mockResolvedValue({ ...googleStudents()[1], confirmed_at: null });
     fireEvent.click(within(row).getByRole('button', { name: s.unmap }));
     const path = `/admin/google/students/${STUDENT_TWO}`;
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', path));
   });
 
   it('the search asks the server with the typed text (debounced)', async () => {
-    renderGoogle({ tab: 'students', apiFetch });
+    renderGoogle({ tab: 'students', read: apiFetch });
     await rowOf('Student One');
     fireEvent.change(screen.getByRole('searchbox', { name: s.search }), {
       target: { value: 'AB-0002' },
@@ -98,7 +101,7 @@ describe('student ↔ folder mapping', () => {
   });
 
   it('empty search result', async () => {
-    renderGoogle({ tab: 'students', apiFetch, routes: [['/admin/google/students', []]] });
+    renderGoogle({ tab: 'students', read: apiFetch, routes: [['/admin/google/students', []]] });
     expect(await screen.findByText(s.empty)).toBeTruthy();
   });
 });

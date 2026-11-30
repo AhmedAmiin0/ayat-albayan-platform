@@ -5,9 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import type { SalesSubscriptionKind, SalesSubscriptionView } from '@ab/shared';
 import { SalesSubscriptions } from '@/features/sales/sales/subscriptions/SalesSubscriptions/SalesSubscriptions';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const sub = (over: Partial<SalesSubscriptionView>): SalesSubscriptionView => ({
   id: 'p1',
@@ -32,7 +36,7 @@ function Harness() {
 function open(
   rows: Record<string, SalesSubscriptionView[]> = { pending: PENDING, confirmed: CONFIRMED },
 ) {
-  apiFetch.mockImplementation(async (path: string) => rows[path.split('kind=')[1] ?? ''] ?? []);
+  mockApi.onRead(async ({ path }) => rows[path.split('kind=')[1] ?? ''] ?? []);
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -42,13 +46,16 @@ function open(
   );
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('SalesSubscriptions «الاشتراكات»', () => {
   it('opens on «في الانتظار» and the «مؤكدة» tab swaps the list, never mixing the two', async () => {
     open();
     expect(await screen.findByText('سهيلة')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/sales/subscriptions?kind=pending');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/sales/subscriptions?kind=pending',
+    });
     expect(screen.queryByText('يوسف')).toBeNull();
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((x) => [x.textContent, x.getAttribute('aria-selected')])).toEqual([
@@ -57,7 +64,10 @@ describe('SalesSubscriptions «الاشتراكات»', () => {
     ]);
     fireEvent.click(tabs[1] as HTMLElement);
     expect(await screen.findByText('يوسف')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/sales/subscriptions?kind=confirmed');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/sales/subscriptions?kind=confirmed',
+    });
     expect(screen.queryByText('سهيلة')).toBeNull();
   });
 
@@ -78,7 +88,7 @@ describe('SalesSubscriptions «الاشتراكات»', () => {
   });
 
   it('a failed load shows the error with a retry', async () => {
-    apiFetch.mockRejectedValue(new Error('down'));
+    mockApi.onRead(() => Promise.reject(new Error('down')));
     render(
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}

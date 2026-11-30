@@ -3,17 +3,28 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { formResponse } from '@/features/reporting/reports/report-fixture';
 import { renderReportForm } from '@/features/reporting/reports/report-form-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // Review 11-11 (#709 follow-up): the close-time refetch never costs the teacher the form or shows
 // unsaved edits as if they had been sent.
 const AT = '2026-10-03T14:05:00.000Z';
 const sent = {
-  status: 'submitted' as const, version: 1, attendance: 'on_time' as const,
-  submitted_at: AT, edit_until: '2026-10-03T14:35:00.000Z', homework: 'الواجب المحفوظ',
+  status: 'submitted' as const,
+  version: 1,
+  attendance: 'on_time' as const,
+  submitted_at: AT,
+  edit_until: '2026-10-03T14:35:00.000Z',
+  homework: 'الواجب المحفوظ',
 };
 const homework = () => screen.getByLabelText<HTMLTextAreaElement>(t.reports.homework);
 
@@ -44,7 +55,8 @@ describe('the report form at the edit window close', () => {
     expect(homework().value).toBe('تعديل لم يُحفظ');
     const closed = formResponse({}, { ...sent, can_edit: false });
     apiFetch.mockImplementation((path: string) =>
-      path === '/lessons/l-1/report-form' ? Promise.resolve(closed) : Promise.resolve([]));
+      path === '/lessons/l-1/report-form' ? Promise.resolve(closed) : Promise.resolve([]),
+    );
     await act(() => client.invalidateQueries());
     await waitFor(() => expect(homework().value).toBe('الواجب المحفوظ'));
     expect(homework().disabled).toBe(true);

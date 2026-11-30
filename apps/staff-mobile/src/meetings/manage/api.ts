@@ -1,9 +1,9 @@
 import { meetingCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { openRoom } from '@/classroom';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const meetings = meetingCalls({ apiFetch, apiSend });
+const meetings = meetingCalls(call);
 
 /**
  * GET /meetings: all for an admin, else the caller's own and the ones they are invited to.

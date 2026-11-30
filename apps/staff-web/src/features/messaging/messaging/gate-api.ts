@@ -1,14 +1,14 @@
 import { sendGateCalls } from '@ab/client-core';
 import { type AcademySettings, GATE_CONFIRM_TEXT, type GateSwitch } from '@ab/settings';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
 import type { SettingSwitchOptions } from '@/lib/settings/use-setting-switch';
 
 /** One change to the messaging gate: sending, automatic messages, or the CRM cut-over tick. */
 export type GateChange = { sending: boolean } | { auto: boolean } | { cutover: boolean };
 
-const gate = sendGateCalls({ apiFetch, apiSend });
+const gate = sendGateCalls(call);
 
 /** ON carries the confirmation text (checked by the server), OFF never does. */
 function putSwitch(sw: GateSwitch, on: boolean): Promise<AcademySettings> {

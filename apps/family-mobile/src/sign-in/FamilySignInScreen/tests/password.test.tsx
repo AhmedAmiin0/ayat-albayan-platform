@@ -2,16 +2,15 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { FamilySignInScreen } from '@/sign-in/FamilySignInScreen/FamilySignInScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/50 §4: student code and password one tap from WhatsApp; while codes are off it opens there.
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 const mockSignIn = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@ab/mobile-kit/auth/sign-in', () => ({
   ...jest.requireActual('@ab/mobile-kit/auth/sign-in'),
@@ -24,7 +23,7 @@ jest.mock('expo-haptics', () => ({
 
 const s = t.familyApp.signIn;
 const show = async (available: boolean) => {
-  mockApiFetch.mockResolvedValue({ available, staff: false });
+  mockApi.onRead(() => ({ available, staff: false }));
   await renderWithQuery(<FamilySignInScreen />, freshQueryClient());
 };
 const toPassword = async () => {
@@ -36,7 +35,7 @@ const submit = () => screen.getByRole('button', { name: t.auth.submit });
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiSend.mockResolvedValue(undefined);
+  mockApi.onWrite(() => undefined);
 });
 
 test('codes off: the password form first, one quiet line, no WhatsApp and no «أول دخول؟»', async () => {
@@ -88,8 +87,12 @@ test('«أول دخول؟»: the student code → a code to the guardian', async
   await fireEvent.changeText(screen.getByLabelText(t.familyAuth.username), 'AB-1234');
   await fireEvent.press(screen.getByRole('button', { name: t.familyAuth.sendCode }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/auth/password/forgot', {
-      identifier: 'AB-1234',
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/auth/password/forgot',
+      body: {
+        identifier: 'AB-1234',
+      },
     }),
   );
 });

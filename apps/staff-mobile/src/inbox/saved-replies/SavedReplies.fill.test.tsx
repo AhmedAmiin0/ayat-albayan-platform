@@ -7,6 +7,7 @@ import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { REPLIES, WELCOME } from './testing/fixtures';
 import { clearComposerDrafts } from '@/inbox/composer/draft-store';
+import { mockCall } from '@ab/testing/mock-call';
 
 /** The signed-in staff member the composer greets with. */
 const ME = savedProfile({ full_name: 'سارة' });
@@ -21,12 +22,10 @@ const DEPOSIT: SavedReply = {
   attachment: { name: 'الحساب.pdf', mime: 'application/pdf', size: 1024 },
 };
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -38,7 +37,7 @@ async function open() {
   const th = detail([inbound], {
     thread: { ...thread, last_inbound_at: new Date(Date.now() - 5 * 60_000).toISOString() },
   });
-  mockApiFetch.mockImplementation(async (p: string) => {
+  mockApi.onRead(async ({ path: p }) => {
     const reads: Record<string, unknown> = {
       '/saved-replies': [...REPLIES, DEPOSIT],
       '/me/profile': ME,
@@ -64,8 +63,8 @@ async function pickFromSheet(title: string | RegExp) {
 afterEach(() => clearComposerDrafts());
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
 });
 
 test('no blanks, every name known: the tap fills the box at once, no form', async () => {
@@ -94,7 +93,7 @@ test('blanks: one input per slot (the name prefilled), a live preview, «أدر�
   expect(box().props.value).toBe('أهلًا هدى سالم، العربون 300 ريال قبل [التاريخ]. المبلغ: 300');
   expect(screen.queryByTestId('fill-reply-sheet')).toBeNull();
   expect(screen.getByTestId('saved-reply-chip')).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('«إلغاء» puts nothing in the box and stages nothing', async () => {

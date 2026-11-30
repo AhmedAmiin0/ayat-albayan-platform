@@ -9,13 +9,12 @@ import {
   renderWithClient,
   YOUSEF,
 } from '@/features/people/users/users-test-kit';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const open = () =>
@@ -29,8 +28,10 @@ const pickRole = async (role: string) =>
 
 describe('UserEditor: the record of a new teacher, student or guardian role', () => {
   beforeEach(() => {
-    apiFetch.mockReset().mockImplementation(fakeApi());
-    apiSend.mockReset().mockResolvedValue({});
+    mockApi.reset('read');
+    mockApi.onRead(byPath(fakeApi()));
+    mockApi.reset('write');
+    mockApi.onWrite(() => ({}));
   });
 
   it('shows no picker and no lock hint for a staff role', async () => {
@@ -49,7 +50,9 @@ describe('UserEditor: the record of a new teacher, student or guardian role', ()
     expect(save()).toHaveProperty('disabled', false);
     fireEvent.click(save());
     const body = { role: 'student', role_id: null, linked_id: CANDIDATES[0]?.id };
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/users/u1', body));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({ method: 'PATCH', path: '/users/u1', body: body }),
+    );
   });
 
   it('a teacher role offers an existing or a new teacher', async () => {
@@ -62,11 +65,13 @@ describe('UserEditor: the record of a new teacher, student or guardian role', ()
     fireEvent.click(save());
     const teacher = { display_name_ar: 'أبرار', gender: 'female' };
     const body = { role: 'teacher', role_id: null, new_teacher: teacher };
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/users/u1', body));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({ method: 'PATCH', path: '/users/u1', body: body }),
+    );
   });
 
   it('a linked login keeps its role: the hint shows and the picker never does', async () => {
-    apiFetch.mockImplementation(fakeApi(undefined, { ...DETAIL, ...YOUSEF, id: 'u1' }));
+    mockApi.onRead(byPath(fakeApi(undefined, { ...DETAIL, ...YOUSEF, id: 'u1' })));
     open();
     expect(await screen.findByText(t.users.form.roleLocked)).toBeTruthy();
     expect(await roleSelect()).toHaveProperty('disabled', true);

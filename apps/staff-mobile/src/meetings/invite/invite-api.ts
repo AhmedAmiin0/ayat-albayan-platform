@@ -1,13 +1,13 @@
 import { meetingCalls, meetingInviteCalls } from '@ab/client-core';
 import type { CreateMeeting, UpdateMeeting } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
 // Scheduled meetings and invitations (R-MEET-01..03). Every key sits under ['meetings'], so a
 // create, a reschedule or a cancel refreshes the list.
 
-const meetings = meetingCalls({ apiFetch, apiSend });
-const invites = meetingInviteCalls({ apiFetch, apiSend });
+const meetings = meetingCalls(call);
+const invites = meetingInviteCalls(call);
 
 /** Instant (no startsAt) or scheduled, with invitees; clientRequestId makes a retry safe. */
 export const createMeetingWith = (body: CreateMeeting) => meetings.create(body);

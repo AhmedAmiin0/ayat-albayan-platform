@@ -8,11 +8,12 @@ import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { details, trialLesson, upcoming } from '@/sales/sales/student/fixtures';
 import { SalesStudentScreen } from '@/sales/sales/student/SalesStudentScreen/SalesStudentScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
@@ -22,7 +23,7 @@ jest.mock('@ab/mobile-kit/lib/clock/device-clock', () => ({ deviceUses24: () => 
 
 const s = t.sales.student;
 beforeEach(() => {
-  mockApiFetch.mockReset();
+  mockApi.reset('read');
   fakeNow(new Date('2026-10-27T10:00:00Z'));
 });
 afterEach(() => jest.useRealTimers());
@@ -59,7 +60,7 @@ test('the trial first: date and time in Riyadh, the teacher, the outcome chip; s
     outcome: 'moved' as const,
     teacher_name: null,
   };
-  mockApiFetch.mockResolvedValue(details({ trial: [trialLesson, moved] }));
+  mockApi.onRead(() => details({ trial: [trialLesson, moved] }));
   await renderWithQuery(<SalesStudentScreen />);
   expect(await screen.findByRole('header', { name: s.trial.title })).toBeTruthy();
   expect(
@@ -73,21 +74,21 @@ test('the trial first: date and time in Riyadh, the teacher, the outcome chip; s
 });
 
 test('no trial: «لا توجد حلقة تجريبية»; an old cache without it shows no trial block', async () => {
-  mockApiFetch.mockResolvedValue(details());
+  mockApi.onRead(() => details());
   const view = await renderWithQuery(<SalesStudentScreen />);
   expect(await screen.findByText(s.trial.none)).toBeTruthy();
   await view.unmount();
   const old: Record<string, unknown> = { ...details() };
   delete old.trial;
   delete old.mine;
-  mockApiFetch.mockResolvedValue(old);
+  mockApi.onRead(() => old);
   await renderWithQuery(<SalesStudentScreen />);
   expect(await screen.findByText(s.current)).toBeTruthy();
   expect(screen.queryByRole('header', { name: s.trial.title })).toBeNull();
 });
 
 test('not hers: no note; trial, subscription, schedule, attendance and reports as hers; move / cancel stay', async () => {
-  mockApiFetch.mockResolvedValue(notMine());
+  mockApi.onRead(() => notMine());
   await renderWithQuery(<SalesStudentScreen />);
   expect(await screen.findByRole('header', { name: s.trial.title })).toBeTruthy();
   expect(screen.queryByText(/ليس من طلابك/)).toBeNull();
@@ -108,7 +109,7 @@ test('not hers: no note; trial, subscription, schedule, attendance and reports a
 });
 
 test('hers, the same lesson: «تغيير الموعد» and «إلغاء الحلقة» stay', async () => {
-  mockApiFetch.mockResolvedValue(
+  mockApi.onRead(() =>
     details({
       schedule: {
         student_tz: 'Africa/Cairo',
@@ -129,7 +130,7 @@ test('hers, the same lesson: «تغيير الموعد» and «إلغاء الح
 });
 
 test("not hers, with a phone: «فتح المحادثة» opens the family's chat in the sales inbox", async () => {
-  mockApiFetch.mockResolvedValue(notMine());
+  mockApi.onRead(() => notMine());
   await renderWithQuery(<SalesStudentScreen />);
   await fireEvent.press(
     await screen.findByRole('button', { name: `${s.chat} ${ltr(formatPhone('+201001112223'))}` }),

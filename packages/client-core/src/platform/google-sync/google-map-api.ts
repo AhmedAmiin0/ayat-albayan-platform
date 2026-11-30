@@ -1,10 +1,9 @@
 import { googleMapRoutes } from '@ab/catalog';
-import { callWith, type ApiClient } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { GoogleMapCalls } from './google-map-api.types';
 
 /** The teacher calendar and student folder mappings of the admin, on one api client. */
-export function googleMapCalls(client: ApiClient): GoogleMapCalls {
-  const call = callWith(client);
+export function googleMapCalls(call: Call): GoogleMapCalls {
   return {
     teachers: () => call({ route: googleMapRoutes.teachers }),
     setTeacher: (params, body) => call({ route: googleMapRoutes.setTeacher, params, body }),

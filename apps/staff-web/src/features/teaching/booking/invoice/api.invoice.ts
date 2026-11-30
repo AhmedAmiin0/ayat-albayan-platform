@@ -1,7 +1,7 @@
 import { bookingExtraCalls, chatFileCalls, invoiceCalls } from '@ab/client-core';
 import { invoiceUploadSchema, type InvoiceUpload } from '@ab/schedule';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import { invoiceMime } from './invoice-file';
 import {
@@ -13,7 +13,7 @@ import {
 // R-SCH-10 / R-PAY-03 / R-MSG-06 routes (spec section 4): the invoice upload, the chat's media,
 // the missed lessons of a student and the stored invoices (all admin only).
 
-const extras = bookingExtraCalls({ apiFetch, apiSend });
+const extras = bookingExtraCalls(call);
 
 export const invoiceUploadUrl = (body: InvoiceUpload) => extras.invoiceUploadUrl(body);
 
@@ -34,7 +34,7 @@ export async function uploadInvoiceFile(input: { requestId: string; file: File }
   return signed.path;
 }
 
-const chatFiles = chatFileCalls({ apiFetch, apiSend });
+const chatFiles = chatFileCalls(call);
 
 /** GET /threads/:phone/media — metadata of the family's recent inbound images and PDFs. */
 export const threadMediaQuery = (phone: string) =>
@@ -59,7 +59,7 @@ export const makeupCandidatesQuery = (studentId: string) =>
     queryFn: () => extras.makeupCandidates(studentId),
   });
 
-const invoices = invoiceCalls({ apiFetch, apiSend });
+const invoices = invoiceCalls(call);
 
 /** GET /invoices?ruleId= | ?studentId= (admin only). */
 export const invoicesQuery = (f: { ruleId: string } | { studentId: string }) =>

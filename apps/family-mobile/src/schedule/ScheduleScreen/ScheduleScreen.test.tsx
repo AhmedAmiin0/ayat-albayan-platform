@@ -3,9 +3,11 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { ScheduleScreen } from './ScheduleScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 const mockAnswers: Record<string, unknown> = {};
-const mockFetch = jest.fn(async (path: string) => {
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => {
   const answer = mockAnswers[path.split('?')[0] ?? ''];
   if (answer instanceof Error) throw answer;
   return answer;
@@ -13,7 +15,7 @@ const mockFetch = jest.fn(async (path: string) => {
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (path: string) => mockFetch(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const S = t.portal.app.schedule;
@@ -24,7 +26,11 @@ const asStudent = (lessons: unknown) => {
   mockAnswers[LESSONS] = lessons;
 };
 const show = () => renderWithQuery(<ScheduleScreen />, freshQueryClient());
-const lessonsAsked = () => mockFetch.mock.calls.filter(([path]) => path.startsWith(LESSONS));
+const lessonsAsked = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([path]) => path.startsWith(LESSONS));
 
 beforeEach(() => jest.clearAllMocks());
 

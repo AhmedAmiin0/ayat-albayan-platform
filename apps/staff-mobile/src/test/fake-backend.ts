@@ -1,7 +1,7 @@
 // An in-memory stand-in for the Nest API behind @/lib/api, for the multi-screen flow tests.
 // Handlers match "METHOD /path/:param"; every call is recorded; an unknown route rejects loudly.
 
-import { parseResponse, sendParts } from '@ab/client-core';
+import { parseResponse, sendParts, type ApiRequest } from '@ab/client-core';
 import type { z } from 'zod';
 
 const parsed = (answer: unknown, at: { schema?: z.ZodType | undefined; url: string }): unknown =>
@@ -102,6 +102,10 @@ export class FakeBackend {
     const { body, schema } = sendParts(arg);
     return parsed(await this.handle(method, url, body), { schema, url });
   };
+
+  /** call()'s one request, answered like fetch (GET) or send (any other method). */
+  request = async ({ method = 'GET', path, body, schema }: ApiRequest): Promise<unknown> =>
+    parsed(await this.handle(method, path, body), { schema, url: path });
 }
 
 let active = new FakeBackend();

@@ -5,17 +5,31 @@ import { renderWithQuery } from '@/test/query';
 import { pending } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
 import { TeacherCalendarScreen } from '@/calendar/screens/TeacherCalendarScreen/TeacherCalendarScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 jest.setTimeout(120_000);
 
-const mockApiFetch = jest.fn();
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiFetch: (mockPath: string) => mockApiFetch(mockPath) }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() }, useLocalSearchParams: () => ({ id: 't1' }) }));
+const mockApi = mockCall();
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn() },
+  useLocalSearchParams: () => ({ id: 't1' }),
+}));
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiFetch.mockImplementation(async (path: string) => {
-    if (path === '/teachers/t1') return { id: 't1', display_name_ar: 'أبرار', phone_e164: null, status: 'active', tz: 'Africa/Cairo' };
+  mockApi.reset('read');
+  mockApi.onRead(async ({ path }) => {
+    if (path === '/teachers/t1')
+      return {
+        id: 't1',
+        display_name_ar: 'أبرار',
+        phone_e164: null,
+        status: 'active',
+        tz: 'Africa/Cairo',
+      };
     if (path === '/teachers/t1/availability') return [];
     if (path.startsWith('/lessons')) return [answered({ ...pending, time_edit_mode: 'move' })];
     throw new ApiError(404);
@@ -26,8 +40,16 @@ afterEach(() => jest.useRealTimers());
 
 test('admin on a teacher’s calendar: a tap opens the details with the row’s «عدّل الوقت» and «غيّر الميعاد»', async () => {
   await renderWithQuery(<TeacherCalendarScreen />);
-  await fireEvent.press(await screen.findByRole('button', { name: t.lessons.sheet.openRow.replace('{names}', 'يوسف أحمد') }));
+  await fireEvent.press(
+    await screen.findByRole('button', {
+      name: t.lessons.sheet.openRow.replace('{names}', 'يوسف أحمد'),
+    }),
+  );
   expect(screen.getByText(t.lessons.sheet.about)).toBeTruthy();
-  expect(screen.getAllByRole('button', { name: `${t.lessons.rescheduleSubmit} — يوسف أحمد` })).toHaveLength(2);
-  expect(screen.getAllByRole('button', { name: new RegExp(`^${t.editTime.action}`) })).toHaveLength(2);
+  expect(
+    screen.getAllByRole('button', { name: `${t.lessons.rescheduleSubmit} — يوسف أحمد` }),
+  ).toHaveLength(2);
+  expect(screen.getAllByRole('button', { name: new RegExp(`^${t.editTime.action}`) })).toHaveLength(
+    2,
+  );
 });

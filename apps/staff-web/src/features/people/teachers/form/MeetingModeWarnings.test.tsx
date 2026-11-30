@@ -2,9 +2,15 @@ import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { settle, showMeetingMode } from './meeting-mode-test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const T = t.teachers;
 const LINK = 'https://meet.google.com/xqa-ngdu-fpe';
@@ -70,7 +76,11 @@ describe('notes under «طريقة حضور الحلقات»', () => {
   });
 
   it('no notes when the link is there, or the platform is fully ready', async () => {
-    showMeetingMode(apiFetch, { meeting_mode: 'static', meeting_link: LINK }, { status: 'not_submitted', livekit: false });
+    showMeetingMode(
+      apiFetch,
+      { meeting_mode: 'static', meeting_link: LINK },
+      { status: 'not_submitted', livekit: false },
+    );
     await loaded();
     expect(notes().textContent).toBe('');
   });

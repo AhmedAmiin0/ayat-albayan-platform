@@ -5,9 +5,13 @@ import { scheduleLesson, teacher } from '@/features/sales/sales/academy.fixtures
 import { renderWithQuery } from '@/features/sales/sales/academy.test-utils';
 import { SalesSchedule } from '@/features/sales/sales/schedule/SalesSchedule/SalesSchedule';
 import type { SalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const iso = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
 const NOW_LESSON = scheduleLesson({
@@ -31,7 +35,7 @@ const OTHER = scheduleLesson({
 });
 
 function renderDay(search: SalesScheduleSearch, lessons = [NOW_LESSON, LATER, OTHER]) {
-  apiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path.startsWith('/sales/schedule')) return { date: search.date ?? '2026-10-12', lessons };
     if (path === '/sales/teachers')
       return [teacher(), teacher({ id: 'c2000000-0000-4000-8000-0000000000c2', name: 'محمد' })];
@@ -42,13 +46,16 @@ function renderDay(search: SalesScheduleSearch, lessons = [NOW_LESSON, LATER, OT
   return onSearch;
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('SalesSchedule «جدول الحلقات» (read-only)', () => {
   it('the day by teacher: time, students, status, trial / makeup badges; join only on the running lesson', async () => {
     renderDay({ date: '2026-10-12' });
     const board = await screen.findByRole('region', { name: t.schedule.dayBoard });
-    expect(apiFetch).toHaveBeenCalledWith('/sales/schedule?date=2026-10-12');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/sales/schedule?date=2026-10-12',
+    });
     const abrar = within(board).getByRole('region', { name: 'أبرار' });
     expect(within(abrar).getAllByText('سهيلة')).toHaveLength(2);
     expect(within(abrar).getByText(t.schedule.trialTag)).toBeTruthy();
@@ -100,8 +107,9 @@ describe('SalesSchedule «جدول الحلقات» (read-only)', () => {
   it('an empty day for one teacher says so; the API gets the teacher', async () => {
     renderDay({ date: '2026-10-12', teacherId: 'c2000000-0000-4000-8000-0000000000c2' }, []);
     expect(await screen.findByText(t.sales.academySchedule.emptyTeacher)).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith(
-      '/sales/schedule?date=2026-10-12&teacherId=c2000000-0000-4000-8000-0000000000c2',
-    );
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/sales/schedule?date=2026-10-12&teacherId=c2000000-0000-4000-8000-0000000000c2',
+    });
   });
 });

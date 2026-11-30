@@ -5,7 +5,7 @@ import {
   withReactions,
 } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { t, call } from '@ab/mobile-kit';
 import { errorCode } from '@/core/lib/http/error-code';
 import { requestId } from '@/core/lib/http/request-id';
 import { threadKey, type ThreadCache } from '@/inbox/thread/hooks/thread-cache';
@@ -17,7 +17,7 @@ function reactionError(e: unknown): string {
     : t.inbox.reactions.failed;
 }
 
-const reactions = messageReactionCalls({ apiFetch, apiSend });
+const reactions = messageReactionCalls(call);
 
 /** `say` tells why a reaction did not go. */
 export function useReact(phone: string, say: (text: string) => void) {

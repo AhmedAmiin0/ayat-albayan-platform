@@ -54,6 +54,7 @@ describe('the public payment page: GET /pay/:token and GET /pay/:token/checkout'
       package: '4',
       lessons: 4,
       sandbox: true,
+      original: null,
     });
     expect(s.limit.check).toHaveBeenCalledWith(expect.any(String), TOKEN);
     s.links.byToken.mockResolvedValue(linkRow({ expires_at: '2020-01-01T00:00:00Z' }));

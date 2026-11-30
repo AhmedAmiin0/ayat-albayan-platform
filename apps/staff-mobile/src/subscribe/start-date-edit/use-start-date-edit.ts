@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { z } from 'zod';
 import { startDateEditCall } from '@ab/client-core';
-import { ApiError, apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { ApiError, t, call } from '@ab/mobile-kit';
 
 /** The package as both cards hold it. */
 export interface StartDatePackage {
@@ -22,7 +22,7 @@ export function startDateErrorText(error: unknown): string {
   return MESSAGES[code] ?? t.salesMoney.startDateEdit.errors.generic;
 }
 
-const editStartDate = startDateEditCall({ apiFetch, apiSend });
+const editStartDate = startDateEditCall(call);
 
 /**
  * PATCH /subscriptions/:id/start-date { startsOn }, then the screens holding

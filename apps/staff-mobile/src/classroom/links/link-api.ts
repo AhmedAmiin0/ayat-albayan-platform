@@ -1,8 +1,8 @@
 import { lessonJoinCalls, type JoinLinkSend } from '@ab/client-core';
-import { ApiError, apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { ApiError, t, call } from '@ab/mobile-kit';
 import { joinError } from './join-text';
 
-const joins = lessonJoinCalls({ apiFetch, apiSend });
+const joins = lessonJoinCalls(call);
 
 /** Admin: the family's one-lesson link, sent to the guardian on WhatsApp. */
 export const sendJoinLink = (send: JoinLinkSend) => joins.sendLink(send);

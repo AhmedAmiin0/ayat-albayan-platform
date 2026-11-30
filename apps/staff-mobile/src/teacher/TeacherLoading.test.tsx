@@ -12,8 +12,6 @@ const mockApi = mockCall();
 mockApi.onRead(() => new Promise(() => undefined));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  // Today still reads its day lessons through apiFetch until the call() pass reaches today/lib.
-  apiFetch: () => new Promise(() => undefined),
   call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));

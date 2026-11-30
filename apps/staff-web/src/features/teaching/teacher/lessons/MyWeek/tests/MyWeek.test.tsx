@@ -5,9 +5,13 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { t } from '@ab/web-kit';
 import { MyWeek } from '@/features/teaching/teacher/lessons/MyWeek/MyWeek';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
@@ -26,36 +30,49 @@ const ME: TeacherMe = {
 };
 // Sunday 4 Oct, 5:00 PM Riyadh.
 const SUNDAY = answered(lesson({ id: 'a', starts_at: '2026-10-04T14:00:00.000Z' }));
-const lessonCalls = () => apiFetch.mock.calls.map(([p]) => String(p)).filter((p) => p.startsWith('/teachers/me/lessons'));
+const lessonCalls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]) => p)
+    .filter((p) => p.startsWith('/teachers/me/lessons'));
 
 describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-03T09:00:00.000Z'));
-    apiFetch.mockImplementation((path: string) => {
+    mockApi.onRead(({ path }) => {
       if (path === '/teachers/me') return Promise.resolve(ME);
-      if (path.startsWith('/teachers/me/lessons')) return Promise.resolve(path.includes('2026-10-02T21') ? [SUNDAY] : []);
+      if (path.startsWith('/teachers/me/lessons'))
+        return Promise.resolve(path.includes('2026-10-02T21') ? [SUNDAY] : []);
       return Promise.resolve([]);
     });
   });
   afterEach(() => {
     vi.useRealTimers();
-    apiFetch.mockReset();
+    mockApi.reset('read');
   });
 
   it('this Riyadh week from my own lessons; a lesson opens my lesson card', async () => {
     renderWithClient(<MyWeek />);
     const grid = await screen.findByRole('table', { name: t.schedule.grid });
-    expect(lessonCalls()[0]).toBe('/teachers/me/lessons?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z');
+    expect(lessonCalls()[0]).toBe(
+      '/teachers/me/lessons?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
+    );
     fireEvent.click(within(grid).getByRole('button', { name: /5:00 م/ }));
     const drawer = screen.getByRole('dialog');
-    expect(within(drawer).getByRole('link', { name: t.teacherDash.join }).getAttribute('href')).toBe(ME.meeting_link);
+    expect(
+      within(drawer).getByRole('link', { name: t.teacherDash.join }).getAttribute('href'),
+    ).toBe(ME.meeting_link);
   });
 
   it('next / this week move the window; an empty week says so', async () => {
     renderWithClient(<MyWeek />);
     await screen.findByRole('table', { name: t.schedule.grid });
-    expect(screen.getByRole('button', { name: t.schedule.thisWeek })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: t.schedule.thisWeek })).toHaveProperty(
+      'disabled',
+      true,
+    );
     fireEvent.click(screen.getByRole('button', { name: t.schedule.nextWeek }));
     expect(await screen.findByText(t.teacherDash.noLessonsWeek)).toBeTruthy();
     expect(lessonCalls().at(-1)).toContain('from=2026-10-09T21');

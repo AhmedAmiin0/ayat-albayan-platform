@@ -5,10 +5,17 @@ import { t } from '@ab/web-kit';
 import { integrationItems } from './integrations.fixture';
 import { IntegrationsPanel } from './IntegrationsPanel';
 import { sendGateQuery } from '@/features/messaging/messaging/api';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.integrations;
 const field = (key: keyof typeof s.keys) =>
@@ -17,7 +24,9 @@ const GATE = { queryKey: sendGateQuery.queryKey };
 
 async function renderPanel() {
   const items = integrationItems().map((i) =>
-    i.key === 'WA_ALLOWED_RECIPIENTS' ? { ...i, value: '+201001234567', source: 'db' as const, set: true } : i,
+    i.key === 'WA_ALLOWED_RECIPIENTS'
+      ? { ...i, value: '+201001234567', source: 'db' as const, set: true }
+      : i,
   );
   routeFetch(apiFetch, [['/settings/integrations', items]]);
   const client = renderWithClient(<IntegrationsPanel query="" onSaved={vi.fn()} />);

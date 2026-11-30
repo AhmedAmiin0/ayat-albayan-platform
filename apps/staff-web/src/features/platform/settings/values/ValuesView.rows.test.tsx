@@ -3,13 +3,27 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { answerPatch } from '@/test/entries-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
-import { findRow, renderValues } from '@/features/platform/settings/values/testing/values-test-utils';
+import {
+  findRow,
+  renderValues,
+} from '@/features/platform/settings/values/testing/values-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const v = t.settingsValues;
 const HORIZON = t.settings.bookingHorizonWeeks;
@@ -38,20 +52,28 @@ describe('«القيم» rows — after a save', () => {
     apiSend.mockImplementation(answerPatch);
     renderValues(apiFetch, { search: { group: 'accounts' } });
     const row = await findRow(FX);
-    const menuButton = () => within(row).getByRole('button', { name: v.menu.replace('{name}', FX) });
+    const menuButton = () =>
+      within(row).getByRole('button', { name: v.menu.replace('{name}', FX) });
     fireEvent.click(menuButton());
     expect(within(row).queryByRole('menuitem', { name: new RegExp(v.restorePrevious) })).toBeNull();
     fireEvent.click(menuButton());
     fireEvent.change(within(row).getByLabelText(FX), { target: { value: '6' } });
     // The server now holds 6 (the refetch after the save answers with it).
     const routed = apiFetch.getMockImplementation();
-    apiFetch.mockImplementation(async (path: string) => (path === '/settings' ? { ...SETTINGS, fx_fresh_hours: 6 } : routed?.(path)));
+    apiFetch.mockImplementation(async (path: string) =>
+      path === '/settings' ? { ...SETTINGS, fx_fresh_hours: 6 } : routed?.(path),
+    );
     fireEvent.click(within(row).getByRole('button', named(t.common.save, FX)));
     await screen.findByText(v.saved);
-    await waitFor(() => expect((within(row).getByLabelText<HTMLInputElement>(FX)).value).toBe('6'));
+    await waitFor(() => expect(within(row).getByLabelText<HTMLInputElement>(FX).value).toBe('6'));
     fireEvent.click(menuButton());
     fireEvent.click(within(row).getByRole('menuitem', { name: new RegExp(v.restorePrevious) }));
-    await waitFor(() => expect(apiSend).toHaveBeenLastCalledWith('PATCH', '/config/entries/fx_fresh_hours', { value: SETTINGS.fx_fresh_hours, expectedVersion: 1 }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenLastCalledWith('PATCH', '/config/entries/fx_fresh_hours', {
+        value: SETTINGS.fx_fresh_hours,
+        expectedVersion: 1,
+      }),
+    );
   });
 
   it('tags are plain and neutral; «معدَّلة» is text with the half nuqta, not a coloured chip', async () => {

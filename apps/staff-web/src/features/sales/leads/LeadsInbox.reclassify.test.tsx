@@ -6,11 +6,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { LeadsInbox } from './LeadsInbox';
 import type { LeadListItem } from '@ab/shared';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: ReactNode }) => <a href="/admin/book">{children}</a> }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children }: { children: ReactNode }) => <a href="/admin/book">{children}</a>,
+}));
 
 const ROW = leadListItem({
   id: 'l1',
@@ -22,10 +26,11 @@ const ROW = leadListItem({
   last_outbound_at: null,
   created_at: '2026-09-28T10:00:00+00:00',
 });
-const askLabel = (row: LeadListItem) => t.leads.reclassifyRow.replace('{name}', row.name ?? row.phone_e164);
+const askLabel = (row: LeadListItem) =>
+  t.leads.reclassifyRow.replace('{name}', row.name ?? row.phone_e164);
 
 async function openConfirm(row: LeadListItem = ROW) {
-  apiFetch.mockResolvedValue({ items: [row], total: 1, page: 1, pageSize: 25 });
+  mockApi.onRead(() => ({ items: [row], total: 1, page: 1, pageSize: 25 }));
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -39,8 +44,8 @@ async function openConfirm(row: LeadListItem = ROW) {
 }
 
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
 });
 
 describe('LeadsInbox reclassify to job applicants (R-LEAD-04)', () => {
@@ -48,16 +53,22 @@ describe('LeadsInbox reclassify to job applicants (R-LEAD-04)', () => {
     const { ask, strip } = await openConfirm();
     expect(ask.getAttribute('aria-expanded')).toBe('true');
     expect(within(strip).getByText(t.leads.reclassifyConfirm)).toBeTruthy();
-    expect(document.activeElement).toBe(within(strip).getByRole('button', { name: t.leads.keepHere }));
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(
+      within(strip).getByRole('button', { name: t.leads.keepHere }),
+    );
+    expect(mockApi.writes()).toHaveLength(0);
   });
 
   it('moving POSTs, closes the strip and confirms in Arabic', async () => {
-    apiSend.mockResolvedValue(jobApplicant({ id: 'a1' }));
+    mockApi.onWrite(() => jobApplicant({ id: 'a1' }));
     const { strip } = await openConfirm();
     fireEvent.click(within(strip).getByRole('button', { name: t.leads.reclassifyAsApplicant }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(t.leads.reclassified));
-    expect(apiSend).toHaveBeenCalledWith('POST', '/leads/l1/reclassify', undefined);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/leads/l1/reclassify',
+      body: undefined,
+    });
     expect(screen.queryByRole('group', { name: t.leads.reclassifyAsApplicant })).toBeNull();
   });
 
@@ -66,19 +77,21 @@ describe('LeadsInbox reclassify to job applicants (R-LEAD-04)', () => {
     fireEvent.click(within(strip).getByRole('button', { name: t.leads.keepHere }));
     expect(screen.queryByRole('group', { name: t.leads.reclassifyAsApplicant })).toBeNull();
     expect(document.activeElement).toBe(ask);
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 
   it('Esc keeps the lead: the strip closes and focus returns to the briefcase', async () => {
     const { ask, strip } = await openConfirm();
-    fireEvent.keyDown(within(strip).getByRole('button', { name: t.leads.keepHere }), { key: 'Escape' });
+    fireEvent.keyDown(within(strip).getByRole('button', { name: t.leads.keepHere }), {
+      key: 'Escape',
+    });
     expect(screen.queryByRole('group', { name: t.leads.reclassifyAsApplicant })).toBeNull();
     expect(document.activeElement).toBe(ask);
-    expect(apiSend).not.toHaveBeenCalled();
+    expect(mockApi.writes()).toHaveLength(0);
   });
 
   it('a failed move keeps the strip open and says so', async () => {
-    apiSend.mockRejectedValue(new Error('boom'));
+    mockApi.onWrite(() => Promise.reject(new Error('boom')));
     const { strip } = await openConfirm();
     fireEvent.click(within(strip).getByRole('button', { name: t.leads.reclassifyAsApplicant }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(t.common.error));

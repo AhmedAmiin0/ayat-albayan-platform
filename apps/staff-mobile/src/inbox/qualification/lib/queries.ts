@@ -8,7 +8,7 @@ import type {
 import { leadReadCalls, leadWriteCalls } from '@ab/client-core';
 import { settingsCalls } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey, t } from '@ab/mobile-kit';
+import { pathKey, t, call } from '@ab/mobile-kit';
 import { patchCached } from '@/core/lib/query/paging';
 import { isOffline } from '@/core/lib/money/payment-errors';
 import { leadKeys } from '@/core/lib/keys';
@@ -29,7 +29,7 @@ export type LeadProfile = LeadView & {
   follow_up_note?: FollowUpNote | null;
 };
 
-const leadReads = leadReadCalls({ apiFetch, apiSend });
+const leadReads = leadReadCalls(call);
 
 /**
  * This lead fresh from the API, like the web's leadByPhoneQuery (there is no GET /leads/:id): the
@@ -56,7 +56,7 @@ interface LeadPatchInput<B> {
   body: B;
 }
 
-const leadWrites = leadWriteCalls({ apiFetch, apiSend });
+const leadWrites = leadWriteCalls(call);
 
 /** L1: only the changed fields; the API merges them and a null clears one. */
 export const saveQualification = ({ id, body }: LeadPatchInput<LeadQualificationPatch>) =>
@@ -87,7 +87,7 @@ export function saveErrorText(error: unknown): string {
   return isOffline(error) ? t.leads.mobile.offline : t.common.error;
 }
 
-const settings = settingsCalls({ apiFetch, apiSend });
+const settings = settingsCalls(call);
 
 /** How many follow-ups the settings send; undefined until a valid /settings answer loads. */
 export function useFollowUpTotal(): number | undefined {

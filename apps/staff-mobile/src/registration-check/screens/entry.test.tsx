@@ -5,13 +5,13 @@ import { t, pathKey } from '@ab/mobile-kit';
 import { TreeBaseProvider } from '@/core/nav/tree-base';
 import { AllStudentsScreen } from '@/sales/sales/screens/AllStudentsScreen';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The two ways in: the sales chat header (the number filled in) and the students tab header.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
@@ -32,7 +32,7 @@ function asSales(permissions: string[]) {
   const me = { role: 'sales', permissions };
   const body = detail([inbound]);
   const lists = (p: string) => (p.startsWith('/threads') ? body : { items: [], total: 0 });
-  mockApiFetch.mockImplementation(async (p: string) => (p === '/auth/me' ? me : lists(p)));
+  mockApi.onRead(async ({ path: p }) => (p === '/auth/me' ? me : lists(p)));
   const client = createTestQueryClient();
   client.setQueryData(pathKey('/auth/me'), me);
   return client;
@@ -86,6 +86,6 @@ test('hidden without students.check_registration, in both headers', async () => 
   expect(action()).toBeNull();
   await screen.unmount();
   await renderWithQuery(<AllStudentsScreen asTab />, asSales(BASE));
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalled());
+  await waitFor(() => expect(mockApi.reads()).not.toHaveLength(0));
   expect(action()).toBeNull();
 });

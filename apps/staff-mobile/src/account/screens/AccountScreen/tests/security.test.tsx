@@ -1,15 +1,25 @@
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { ApiError, apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { ApiError, t } from '@ab/mobile-kit';
 import { profileFixture, savedProfile } from '@/test/account';
 import { renderWithQuery } from '@/test/query';
 import { AccountScreen } from '@/account/screens/AccountScreen/AccountScreen';
 
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiFetch: jest.fn(), apiSend: jest.fn() }));
+const mockApiFetch = jest.fn();
+const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: jest.fn(() => true) } }));
 
-const send = jest.mocked(apiSend);
+const send = mockApiSend;
 const e = t.account.errors;
-const saveIn = (title: string) => screen.getByRole('button', { name: `${t.account.save} — ${title}` });
+const saveIn = (title: string) =>
+  screen.getByRole('button', { name: `${t.account.save} — ${title}` });
 /** The current-password inputs in screen order: phone, email, password. */
 function current(i: number) {
   const input = screen.getAllByLabelText(t.account.currentPassword)[i];
@@ -19,7 +29,7 @@ function current(i: number) {
 
 beforeEach(async () => {
   jest.clearAllMocks();
-  jest.mocked(apiFetch).mockResolvedValue(profileFixture);
+  mockApiFetch.mockResolvedValue(profileFixture);
   await renderWithQuery(<AccountScreen home="/more" />);
   await screen.findByLabelText(t.account.phone.label);
 });
@@ -32,7 +42,10 @@ test('R-ACC-02: a phone change needs the current password, then sends it', async
   send.mockResolvedValue(savedProfile({ phone_e164: '+201001234567' }));
   await fireEvent.changeText(current(0), 'secret-1');
   await fireEvent.press(saveIn(t.account.phone.title));
-  expect(send).toHaveBeenCalledWith('PATCH', '/me/profile', { phone_e164: '+201001234567', current_password: 'secret-1' });
+  expect(send).toHaveBeenCalledWith('PATCH', '/me/profile', {
+    phone_e164: '+201001234567',
+    current_password: 'secret-1',
+  });
   expect(await screen.findByText(t.account.toast.phone)).toBeTruthy();
 });
 
@@ -43,7 +56,12 @@ test('wrong_password shows at the current-password field; phone reasons read inv
   await fireEvent.press(saveIn(t.account.phone.title));
   expect(await screen.findByText(e.wrong_password)).toBeTruthy();
   expect(current(0).props.accessibilityHint).toBe(e.wrong_password);
-  send.mockRejectedValueOnce(new ApiError(400, { message: 'validation_failed', issues: [{ path: ['phone_e164'], message: 'invalid_length' }] }));
+  send.mockRejectedValueOnce(
+    new ApiError(400, {
+      message: 'validation_failed',
+      issues: [{ path: ['phone_e164'], message: 'invalid_length' }],
+    }),
+  );
   await fireEvent.press(saveIn(t.account.phone.title));
   expect(await screen.findByText(e.invalid_phone)).toBeTruthy();
   expect(screen.getByLabelText(t.account.phone.label).props.accessibilityHint).toBe(
@@ -56,7 +74,10 @@ test('«إزالة الرقم» empties the field and sends null', async () => {
   await fireEvent.press(screen.getByRole('button', { name: t.account.phone.remove }));
   await fireEvent.changeText(current(0), 'secret-1');
   await fireEvent.press(saveIn(t.account.phone.title));
-  expect(send).toHaveBeenCalledWith('PATCH', '/me/profile', { phone_e164: null, current_password: 'secret-1' });
+  expect(send).toHaveBeenCalledWith('PATCH', '/me/profile', {
+    phone_e164: null,
+    current_password: 'secret-1',
+  });
 });
 
 test('R-ACC-03: PUT /me/email; email_taken shows under the email', async () => {
@@ -64,7 +85,10 @@ test('R-ACC-03: PUT /me/email; email_taken shows under the email', async () => {
   await fireEvent.changeText(screen.getByLabelText(t.account.email.label), ' new@example.com ');
   await fireEvent.changeText(current(1), 'secret-1');
   await fireEvent.press(saveIn(t.account.email.title));
-  expect(send).toHaveBeenCalledWith('PUT', '/me/email', { email: 'new@example.com', current_password: 'secret-1' });
+  expect(send).toHaveBeenCalledWith('PUT', '/me/email', {
+    email: 'new@example.com',
+    current_password: 'secret-1',
+  });
   expect(await screen.findByText(e.email_taken)).toBeTruthy();
   expect(screen.getByLabelText(t.account.email.label).props.accessibilityHint).toBe(e.email_taken);
 });
@@ -84,7 +108,10 @@ test('R-ACC-04: PUT /me/password, the note, the inputs cleared', async () => {
   await fireEvent.changeText(screen.getByLabelText(t.account.password.new), 'new-secret-1');
   await fireEvent.changeText(screen.getByLabelText(t.account.password.confirm), 'new-secret-1');
   await fireEvent.press(saveIn(t.account.password.title));
-  expect(send).toHaveBeenCalledWith('PUT', '/me/password', { current_password: 'old-secret', new_password: 'new-secret-1' });
+  expect(send).toHaveBeenCalledWith('PUT', '/me/password', {
+    current_password: 'old-secret',
+    new_password: 'new-secret-1',
+  });
   expect(await screen.findByText(t.account.toast.password)).toBeTruthy();
   expect(screen.getByLabelText(t.account.password.new).props.value).toBe('');
 });

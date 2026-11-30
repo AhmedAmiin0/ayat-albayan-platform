@@ -7,9 +7,13 @@ import { kid, lesson, portalApi } from '@ab/web-kit/testing';
 import { useWeek } from '@/features/schedule/use-week';
 import { renderAt } from '@/test/render-at';
 import { WeekBody } from './WeekBody';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const S = t.portal.app.schedule;
 const NOW = new Date('2026-11-11T09:00:00.000Z');
@@ -30,12 +34,12 @@ function Harness({ guardian }: { guardian: boolean }) {
 }
 
 const answer = (lessons: PortalLesson[]) =>
-  apiFetch.mockImplementation(portalApi({ lessons: { lessons } }));
+  mockApi.onRead(byPath(portalApi({ lessons: { lessons } })));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });
   setViewerPersonTz('Asia/Riyadh');
-  apiFetch.mockReset();
+  mockApi.reset('read');
   Element.prototype.scrollIntoView = vi.fn();
 });
 

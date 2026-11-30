@@ -6,7 +6,7 @@ import {
   type SavedReplyUpdate,
 } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 import { ChatFileError, type ChatFilePick } from '@/inbox/composer/send-file';
 
@@ -14,7 +14,7 @@ import { ChatFileError, type ChatFilePick } from '@/inbox/composer/send-file';
 
 export const SAVED_REPLIES_KEY = ['saved-replies'] as const;
 
-export const savedReplies = savedReplyCalls({ apiFetch, apiSend });
+export const savedReplies = savedReplyCalls(call);
 
 /** Fetched only while a picker or the settings screen is open. */
 export function useSavedReplies(enabled = true) {
@@ -44,8 +44,7 @@ export const useSaveReply = () => useRefetching(save);
 export const useDeleteReply = () => useRefetching((id: string) => savedReplies.remove(id));
 
 /** One place up or down within its own list. */
-export const useMoveReply = () =>
-  useRefetching((step: SavedReplyStep) => savedReplies.move(step));
+export const useMoveReply = () => useRefetching((step: SavedReplyStep) => savedReplies.move(step));
 
 /** pickChatFile already refuses other types; a voice note's mime still never reaches the api. */
 function sendMime(mime: string): ChatSendMime {

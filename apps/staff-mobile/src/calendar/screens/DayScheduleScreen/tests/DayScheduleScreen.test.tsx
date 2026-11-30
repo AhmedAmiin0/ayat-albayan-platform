@@ -10,18 +10,19 @@ import {
   overviewPath,
   THIS_WEEK,
 } from '@/calendar/overview/overview-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 
 const NEXT_WEEK = overviewPath('2026-10-02T21:00:00.000Z', '2026-10-09T21:00:00.000Z');
 const empty = answeredOverview({ ...OVERVIEW, lessons: [] });
 const serve = () =>
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path === THIS_WEEK) return answeredOverview(OVERVIEW);
     if (path.startsWith('/lessons/overview')) return empty;
     throw new ApiError(404);
@@ -39,7 +40,7 @@ test('«الجدول» today: every teacher, the free one too, with load, window
   const { container } = await renderWithQuery(<DayScheduleScreen />);
   expect(screen.getByRole('header', { name: t.schedule.nav })).toBeTruthy();
   expect(await screen.findByRole('header', { name: 'أبرار' })).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith(THIS_WEEK);
+  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: THIS_WEEK });
   expect(screen.queryByRole('button', { name: t.common.back })).toBeNull();
   const names = screen.getAllByRole('header').map((h) => h.props.children);
   expect(names.filter((n) => ['أبرار', 'سارة', 'عمر'].includes(n))).toEqual([
@@ -94,7 +95,7 @@ test('the week: lessons under their day with the trial tag; ‹ › moves a week
   expect(screen.queryByRole('tab', { name: /الخميس 1 أكتوبر/ })).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: t.schedule.nextWeek }));
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalledWith(NEXT_WEEK));
+  await waitFor(() => expect(mockApi.reads()).toContainEqual({ method: 'GET', path: NEXT_WEEK }));
   expect(await screen.findByRole('header', { name: '3 أكتوبر – 9 أكتوبر' })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.schedule.today }));
   expect(await screen.findByText(t.schedule.trialTag)).toBeTruthy();
@@ -111,7 +112,7 @@ test('‹ › moves a day; pushed from «المزيد» it has «رجوع»', as
 });
 
 test('failed with nothing saved: error and retry', async () => {
-  mockApiFetch.mockRejectedValue(new ApiError(500));
+  mockApi.onRead(() => Promise.reject(new ApiError(500)));
   await renderWithQuery(<DayScheduleScreen />);
   const retry = await screen.findByRole('button', { name: t.mobile.retry });
   serve();

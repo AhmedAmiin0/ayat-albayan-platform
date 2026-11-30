@@ -2,16 +2,15 @@ import { meetingCalls, meetingInviteCalls, type MeetingInviteResend } from '@ab/
 import type { CreateMeeting, MeetingInviteeInput, UpdateMeeting } from '@ab/schedule';
 import { queryOptions } from '@tanstack/react-query';
 import { errorCode } from '@/features/teaching/schedule';
-import { apiFetch, apiSend, t } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 import { meetingKeys } from '@/features/teaching/meetings/internal/meeting.keys';
 
 // Scheduled meetings and invitations (R-MEET-01..03).
 
-const invites = meetingInviteCalls({ apiFetch, apiSend });
+const invites = meetingInviteCalls(call);
 
 /** POST /meetings: instant (no startsAt) or scheduled; one result per invitee. */
-export const createMeetingWith = (body: CreateMeeting) =>
-  meetingCalls({ apiFetch, apiSend }).create(body);
+export const createMeetingWith = (body: CreateMeeting) => meetingCalls(call).create(body);
 
 /** Creator or admin: a new time and/or duration. */
 export const updateMeeting = (input: { id: string; body: UpdateMeeting }) => invites.update(input);

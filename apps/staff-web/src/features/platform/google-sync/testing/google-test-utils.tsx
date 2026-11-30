@@ -7,7 +7,7 @@ import { GoogleSection, type GoogleTab } from '@/features/platform/google-sync/G
 // Shared by the Google section's component tests (not app code).
 
 export interface RenderGoogle {
-  apiFetch: Mock;
+  read: Mock;
   status?: GoogleStatusView;
   routes?: readonly (readonly [string, unknown])[];
   onNote?: (message: string) => void;
@@ -18,7 +18,7 @@ export interface RenderGoogle {
 
 /** GoogleSection with every GET answered from the fixture (extra routes first win). */
 export function renderGoogle({
-  apiFetch,
+  read: apiFetch,
   status = googleStatus(),
   routes = [],
   onNote = () => undefined,

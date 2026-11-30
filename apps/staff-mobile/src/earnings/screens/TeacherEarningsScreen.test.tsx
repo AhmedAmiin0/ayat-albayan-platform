@@ -3,13 +3,12 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { BALANCE, page, PAYMENT, SESSIONS } from '@/earnings/testing/fixtures';
 import { TeacherEarningsScreen } from './TeacherEarningsScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (...a: unknown[]) => mockApiSend(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
@@ -23,7 +22,8 @@ beforeEach(() => {
     ['/sessions', page(SESSIONS)],
     ['/payments', page([PAYMENT])],
   ];
-  mockApiFetch.mockImplementation((p: string) =>
+  mockApi.clear();
+  mockApi.onRead(({ path: p }) =>
     Promise.resolve(reads.find(([part]) => p.includes(part))?.[1] ?? BALANCE),
   );
 });
@@ -34,7 +34,9 @@ const rowFor = (label: string) =>
 test('the admin reads /teacher-earnings/:id and sees the balance of that teacher', async () => {
   await renderWithQuery(<TeacherEarningsScreen />);
   expect(await screen.findByText(/أبرار/)).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith('/teacher-earnings/t1');
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({ method: 'GET', path: '/teacher-earnings/t1' }),
+  );
   expect(await screen.findByText(t.earnings.statusName.partially_paid)).toBeTruthy();
 });
 
@@ -50,7 +52,7 @@ test('a fully paid lesson cannot be ticked; ticking names the count on the pay b
 });
 
 test('paying the ticked lesson: the form defaults to what it owes and posts its id', async () => {
-  mockApiSend.mockResolvedValue({ payment: PAYMENT, replayed: false });
+  mockApi.onWrite(() => ({ payment: PAYMENT, replayed: false }));
   await renderWithQuery(<TeacherEarningsScreen />);
   await screen.findByText(t.earnings.statusName.partially_paid);
   await fireEvent.press(screen.getAllByRole('checkbox')[1] as never);
@@ -59,12 +61,12 @@ test('paying the ticked lesson: the form defaults to what it owes and posts its 
   await fireEvent.changeText(screen.getByDisplayValue('60'), '25.5');
   await fireEvent.press(screen.getByText(t.enums.paymentMethod.cash));
   await fireEvent.press(screen.getByText(t.earnings.confirm));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalled());
-  expect(mockApiSend).toHaveBeenCalledWith(
-    'POST',
-    '/teacher-earnings/t1/payments',
-    expect.objectContaining({ amount: 25.5, method: 'cash', earningIds: ['e2'] }),
-  );
+  await waitFor(() => expect(mockApi.writes()).not.toHaveLength(0));
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/teacher-earnings/t1/payments',
+    body: expect.objectContaining({ amount: 25.5, method: 'cash', earningIds: ['e2'] }),
+  });
   expect(await screen.findByText(t.earnings.saved)).toBeTruthy();
 });
 
@@ -81,5 +83,5 @@ test('more than the ticked lesson owes is refused on the form and nothing is sen
   expect(
     await screen.findByText(t.earnings.overpayment.replace('{amount}', '⁦60⁩ ج.م')),
   ).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });

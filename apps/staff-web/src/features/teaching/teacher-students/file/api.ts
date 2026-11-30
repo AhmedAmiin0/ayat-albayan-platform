@@ -1,9 +1,9 @@
 import { teacherStudentFileCalls } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
 import { lessonKeys } from '@/features/teaching/schedule';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
-const studentFile = teacherStudentFileCalls({ apiFetch, apiSend });
+const studentFile = teacherStudentFileCalls(call);
 
 /**
  * GET /teachers/me/students/:id (docs/47): the file's head (name, status, course, next 14 days).

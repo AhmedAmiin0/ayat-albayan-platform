@@ -98,13 +98,14 @@ export class SubscriptionsRepo {
       .maybeSingle());
   }
 
-  async update(id: string, patch: TablesUpdate<'subscriptions'>): Promise<SubRow | null> {
-    return maybe(await this.db
-      .from('subscriptions')
-      .update(patch)
-      .eq('id', id)
-      .select(SELECT)
-      .maybeSingle());
+  async update(
+    id: string,
+    patch: TablesUpdate<'subscriptions'>,
+    still?: { status: SubRow['status']; currency: string },
+  ): Promise<SubRow | null> {
+    const write = this.db.from('subscriptions').update(patch).eq('id', id);
+    const held = still ? write.eq('status', still.status).eq('currency', still.currency) : write;
+    return maybe(await held.select(SELECT).maybeSingle());
   }
 
   async remove(id: string): Promise<void> {

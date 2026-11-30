@@ -1,8 +1,8 @@
 import { CHANNEL_REFRESH_MS, teacherChannelCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { TEACHER_CHANNELS_KEY, useScreenFocused, apiFetch, apiSend } from '@ab/mobile-kit';
+import { TEACHER_CHANNELS_KEY, useScreenFocused, call } from '@ab/mobile-kit';
 
-const teacherChannels = teacherChannelCalls({ apiFetch, apiSend });
+const teacherChannels = teacherChannelCalls(call);
 
 // The teacher's student-message list polls while shown (docs/31 §2).
 

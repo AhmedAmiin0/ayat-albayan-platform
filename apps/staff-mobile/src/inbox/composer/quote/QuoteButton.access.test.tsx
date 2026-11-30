@@ -6,11 +6,12 @@ import { fullAccessMe } from '@/test/staff-me';
 import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -26,7 +27,7 @@ async function open(opts: { teacher?: boolean; permissions?: string[]; last?: st
   });
   const rest = (p: string) =>
     p === '/messages/gate' ? { open: true, reason: null, queued: 0 } : th;
-  mockApiFetch.mockImplementation(async (p: string) =>
+  mockApi.onRead(async ({ path: p }) =>
     p.startsWith('/pricing/quote') ? bulkSa : rest(p),
   );
   const client = createTestQueryClient();
@@ -50,7 +51,7 @@ const paperclip = async () => {
   return clip;
 };
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('sales with pricing.read get «عرض سعر» in the bar; it opens the quote sheet', async () => {
   await open({ permissions: fullAccessMe('sales').permissions });

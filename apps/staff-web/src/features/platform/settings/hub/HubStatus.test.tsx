@@ -5,9 +5,15 @@ import { fill } from '@/features/platform/google-sync/google-format';
 import { t, THEME_KEY } from '@ab/web-kit';
 import { answerHub, googleStatus, item, renderHub, settingsWith } from './hub-test-utils';
 import { HubStatus } from './HubStatus';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const H = t.settingsHub;
 const GATE_OPEN = { open: true, reason: null, queued: 0 } as const;
@@ -40,7 +46,10 @@ describe('HubStatus («الحالة الآن» of each hub row)', () => {
   });
 
   it('«التكاملات» and «مزامنة Google» from their reads', async () => {
-    answerHub(apiFetch, { integrations: [item('FX_API_URL', 'fx', { set: true })], google: googleStatus() });
+    answerHub(apiFetch, {
+      integrations: [item('FX_API_URL', 'fx', { set: true })],
+      google: googleStatus(),
+    });
     renderHub(
       <>
         <HubStatus destination="integrations" />

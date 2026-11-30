@@ -5,9 +5,13 @@ import { t } from '@ab/web-kit';
 import { home, kid } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { WithPick } from './WithPick';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 // The profile the pick is saved under (the shell's guard reads the rest of the module).
 vi.mock('@ab/web-kit/auth/me/me', async (orig) => ({
   ...(await orig<object>()),
@@ -20,12 +24,12 @@ const page = (student: PortalStudent) => <h1>{`page ${student.id}`}</h1>;
 
 /** GET /portal/me answers `me`; the cards' own reads never do (only the picker is tested). */
 const meIs = (me: ReturnType<typeof home>) =>
-  apiFetch.mockImplementation((path?: string) =>
-    String(path).endsWith('/portal/me') ? Promise.resolve(me) : new Promise(() => undefined),
+  mockApi.onRead(({ path }) =>
+    path.endsWith('/portal/me') ? Promise.resolve(me) : new Promise(() => undefined),
   );
 
 beforeEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
 });
 
 describe('«اختر الطالب» (owner 2026-11-16)', () => {

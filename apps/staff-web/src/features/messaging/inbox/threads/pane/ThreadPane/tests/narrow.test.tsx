@@ -13,13 +13,16 @@ import {
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
@@ -121,10 +124,11 @@ describe('ThreadPane from 900px while the thread is under 48rem (docs/66 §2)', 
     const opener = await screen.findByRole('button', { name: t.inbox.leadSheet });
     expect(opener.closest('.\\@3xl\\/thread\\:hidden')).not.toBeNull();
     const side = document.querySelector('[data-thread-side]');
-    expect(side?.className.split(' ')).toEqual(expect.arrayContaining(['hidden', '@3xl/thread:flex']));
+    expect(side?.className.split(' ')).toEqual(
+      expect.arrayContaining(['hidden', '@3xl/thread:flex']),
+    );
     opener.click();
     const sheet = await screen.findByRole('dialog', { name: t.inbox.leadSheet });
     expect(within(sheet).getByRole('complementary', { name: t.inbox.leadPanel })).toBeTruthy();
   });
 });
-

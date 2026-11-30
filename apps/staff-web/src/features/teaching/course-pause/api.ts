@@ -1,9 +1,9 @@
 import { courseActionsKey, coursePauseCalls, coursePauseKey, pauseKeys } from '@ab/client-core';
 import type { CoursePauseStart } from '@ab/shared';
 import { keepPreviousData, queryOptions, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
-const pauses = coursePauseCalls({ apiFetch, apiSend });
+const pauses = coursePauseCalls(call);
 
 export const coursePauseQuery = (studentId: string) =>
   queryOptions({

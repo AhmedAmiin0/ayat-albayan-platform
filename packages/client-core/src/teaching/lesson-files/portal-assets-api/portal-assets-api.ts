@@ -1,6 +1,6 @@
 import { fillRoutePath, type RouteSpec } from '@ab/core';
 import { portalAssetsRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import { pathKey } from '../../../core/keys';
 import type { PortalAssetsApi, PortalRead } from './portal-assets-api.types';
 
@@ -15,8 +15,7 @@ const read = <T>(queryKey: string[], queryFn: () => Promise<T>): PortalRead<T> =
   refetchOnWindowFocus: true,
 });
 
-export function portalAssetsApi(client: ApiClient): PortalAssetsApi {
-  const call = callWith(client);
+export function portalAssetsApi(call: Call): PortalAssetsApi {
   return {
     portalRecordingsQuery: (studentId) => {
       const params = { id: studentId };

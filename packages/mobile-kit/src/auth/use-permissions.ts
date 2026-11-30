@@ -1,4 +1,10 @@
-import { meLoaded, meQueryOptions, permissionsOf, permissionsView, type Can } from '@ab/client-core';
+import {
+  meLoaded,
+  meQueryOptions,
+  permissionsOf,
+  permissionsView,
+  type Can,
+} from '@ab/client-core';
 import {
   canHideMessages,
   canUnhideMessages,
@@ -8,13 +14,13 @@ import {
 import type { Permission } from '@ab/catalog';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiFetch } from '../lib/http/api';
+import { call } from '../lib/http/api';
 import { useMeZone } from './use-me-zone';
 
 export { permissionsOf, type Can };
 
 /** GET /auth/me: role, permissions, tz and locale; one query for every hook that reads it. */
-export const meQuery = () => meQueryOptions({ apiFetch });
+export const meQuery = () => meQueryOptions(call);
 
 /**
  * Dynamic roles: the app stays role-gated (admin, teacher, sales and assistant trees,
@@ -56,12 +62,15 @@ export function useHolds(permission: Permission): boolean {
  */
 export function useIsAdmin(): boolean {
   const me = useQuery(meQuery());
-  return typeof me.data === 'object' && me.data !== null && Reflect.get(me.data, 'role') === 'admin';
+  return (
+    typeof me.data === 'object' && me.data !== null && Reflect.get(me.data, 'role') === 'admin'
+  );
 }
 
 /** /auth/me's base role, null until it answers. */
 function roleOf(data: unknown): string | null {
-  const role: unknown = typeof data === 'object' && data !== null ? Reflect.get(data, 'role') : null;
+  const role: unknown =
+    typeof data === 'object' && data !== null ? Reflect.get(data, 'role') : null;
   return typeof role === 'string' ? role : null;
 }
 

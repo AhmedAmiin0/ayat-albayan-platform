@@ -1,12 +1,14 @@
-import type { Tables, TablesInsert } from '@ab/db';
+import type { Json, Tables, TablesInsert } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-
-export type LinkRow = Tables<'payment_links'> & { student: { id: string; code: string | null; name: string } | null };
-const SELECT = '*, student:students(id, code, name)';
+export type LinkRow = Tables<'payment_links'> & {
+  student: { id: string; code: string | null; name: string } | null;
+  /** The package's price_source: where a converted link's original price is read from. */
+  subscription?: { price_source: Json } | null;
+};
+const SELECT = '*, student:students(id, code, name), subscription:subscriptions(price_source)';
 
 const fail = (what: string, message: string): Error => new Error(`payment_links ${what} failed: ${message}`);
-
 /** payment_links via the service role: the API is its only writer; RLS keeps clients to theirs. */
 @Injectable()
 export class PaymentLinksRepo {
@@ -142,9 +144,7 @@ export class PaymentLinksRepo {
   }
 }
 
-function updateQuery(db: Db, id: string, patch: Partial<Tables<'payment_links'>>) {
-  return db.from('payment_links').update({ ...patch, updated_at: now() }).eq('id', id);
-}
-
+const updateQuery = (db: Db, id: string, patch: Partial<Tables<'payment_links'>>) =>
+  db.from('payment_links').update({ ...patch, updated_at: now() }).eq('id', id);
 type Filter = ReturnType<typeof updateQuery>;
 const now = (): string => new Date().toISOString();

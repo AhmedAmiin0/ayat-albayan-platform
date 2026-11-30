@@ -1,4 +1,5 @@
 import {
+  leadReadRoutes,
   normaliseTemplateParams,
   type FollowUpNote,
   type LeadQualification,
@@ -17,23 +18,23 @@ import {
   threadSendCalls,
 } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, env } from '@ab/web-kit';
+import { env, call } from '@ab/web-kit';
 import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { inboxLive } from './live';
 import { threadListKey, threadListQuery } from './thread-list';
 import type { LeadView } from '@ab/shared';
-import type { Page } from '@ab/core';
+import { routePath, type Page } from '@ab/core';
 import { inboxLeadKeys, threadKeys } from '@/features/messaging/inbox/api/keys';
 
 // Inbox routes (docs/12 §4: H1–H4, M1–M2, L1–L2) plus the existing lead routes.
 
-const chatFiles = chatFileCalls({ apiFetch, apiSend });
-const leadWrites = leadWriteCalls({ apiFetch, apiSend });
-const ratings = lessonRatingCalls({ apiFetch, apiSend });
-const messageStatus = messageStatusCalls({ apiFetch, apiSend });
-const sends = threadSendCalls({ apiFetch, apiSend });
+const chatFiles = chatFileCalls(call);
+const leadWrites = leadWriteCalls(call);
+const ratings = lessonRatingCalls(call);
+const messageStatus = messageStatusCalls(call);
+const sends = threadSendCalls(call);
 /** The inbox's reads: the chats list and a chat's page or delta (docs/12 §4 H1–H2, docs/37). */
-export const threadReads = threadReadCalls({ apiFetch, apiSend });
+export const threadReads = threadReadCalls(call);
 
 /** Messages arrive by webhook; the open chat polls for them with a delta (10 s; e2e 1 s). */
 export const INBOX_REFRESH_MS = env.inboxRefreshMs;
@@ -111,7 +112,9 @@ export const leadByPhoneQuery = (phone: string) =>
     queryKey: inboxLeadKeys.byPhone(phone),
     queryFn: async () => {
       const params = new URLSearchParams({ q: phone, page: '1', pageSize: '5' });
-      const page = await apiFetch<Page<InboxLead>>(`/leads?${params}`);
+      const page = await call<Page<InboxLead>>({
+        path: `${routePath(leadReadRoutes.list)}?${params}`,
+      });
       return page.items.find((l) => l.phone_e164 === phone) ?? null;
     },
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { availabilityCalls } from './availability-api';
 
 const ID = '6f1c2b8e-0d0a-4c8e-9a51-2a6b0f6d9e11';
@@ -17,39 +17,52 @@ const timeOff = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('availability calls (R-TCH-02)', () => {
   it('reads the weekly grid and the time-off of one teacher', async () => {
     const grid = clientAnswering([slot]);
     await expect(availabilityCalls(grid.client).grid(ID)).resolves.toEqual([slot]);
-    expect(grid.apiFetch).toHaveBeenCalledWith(`/teachers/${ID}/availability`);
+    expect(grid.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/teachers/${ID}/availability` }),
+    );
     const off = clientAnswering([timeOff]);
     await expect(availabilityCalls(off.client).timeOff(ID)).resolves.toEqual([timeOff]);
-    expect(off.apiFetch).toHaveBeenCalledWith(`/teachers/${ID}/time-off`);
+    expect(off.request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/teachers/${ID}/time-off` }),
+    );
   });
 
   it('sends PUT of the grid and POST of a time-off with their bodies', async () => {
     const grid = clientAnswering([slot]);
     const { id: _, ...weekly } = slot;
     await availabilityCalls(grid.client).replaceGrid(ID, { slots: [weekly] });
-    expect(grid.apiSend).toHaveBeenCalledWith('PUT', `/teachers/${ID}/availability`, {
-      slots: [weekly],
-    });
+    expect(grid.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PUT',
+        path: `/teachers/${ID}/availability`,
+        body: {
+          slots: [weekly],
+        },
+      }),
+    );
     const off = clientAnswering(timeOff);
     await expect(availabilityCalls(off.client).addTimeOff(ID, span)).resolves.toEqual(timeOff);
-    expect(off.apiSend).toHaveBeenCalledWith('POST', `/teachers/${ID}/time-off`, span);
+    expect(off.request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'POST', path: `/teachers/${ID}/time-off`, body: span }),
+    );
   });
 
   it('sends DELETE of one time-off and answers nothing', async () => {
-    const { client, apiSend } = clientAnswering(undefined);
+    const { client, request } = clientAnswering(undefined);
     const removed = availabilityCalls(client).removeTimeOff({ id: ID, timeOffId: OFF });
     await expect(removed).resolves.toBeUndefined();
-    expect(apiSend).toHaveBeenCalledWith('DELETE', `/teachers/${ID}/time-off/${OFF}`, undefined);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 'DELETE', path: `/teachers/${ID}/time-off/${OFF}` }),
+    );
   });
 
   it('throws bad_response for a slot on a weekday past Saturday', async () => {

@@ -11,15 +11,14 @@ import { daysText } from '@/sales-course/lib/course-days';
 import { fakeCourseApi, isDisabled, pressEnabled } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView, SUB_ID } from '@/sales-course/testing/fixtures';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() },
@@ -27,19 +26,30 @@ jest.mock('expo-router', () => ({
 }));
 
 const TZ = 'Asia/Riyadh';
-const sent = (path: string) => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === path);
+const sent = (path: string) =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter((c: unknown[]) => c[1] === path);
 const serve = (patch: Parameters<typeof courseView>[0]) =>
-  mockApiFetch.mockImplementation(fakeCourseApi(courseView(patch)).fetch);
+  mockApi.onRead(byPath(fakeCourseApi(courseView(patch)).fetch));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.clear();
   fakeNow(new Date('2026-10-01T00:00:00Z')); // Thursday 1 Oct, 03:00 Riyadh
-  mockApiSend.mockResolvedValue({ conflicts: [] });
+  mockApi.onWrite(() => ({ conflicts: [] }));
 });
 afterEach(() => jest.useRealTimers());
 
 test('a previous course and a start weeks in the past: the days land in the coming week, from today', async () => {
-  const sub = { id: SUB_ID, package: '8' as const, duration: 45 as const, lessons_total: 8, starts_on: '2026-09-01' };
+  const sub = {
+    id: SUB_ID,
+    package: '8' as const,
+    duration: 45 as const,
+    lessons_total: 8,
+    starts_on: '2026-09-01',
+  };
   serve({ subscription: sub, previous: bookedCourse({ endsOn: '2026-08-20' }) });
   await renderWithQuery(<CourseScreen />);
   const hint = t.booking.courseChange.continueHint
@@ -59,9 +69,14 @@ test('a previous course and a start weeks in the past: the days land in the comi
 test('a plan of other days a week: said so, no «تابِع»; «عدّل الأيام السابقة» opens the days, prefilled, to add one', async () => {
   serve({ perWeek: 3, previous: bookedCourse() });
   await renderWithQuery(<CourseScreen />);
-  const adjust = counted(t.booking.courseChange.continueAdjust, 3).replace('{days}', daysText(bookedCourse().days, TZ, R24));
+  const adjust = counted(t.booking.courseChange.continueAdjust, 3).replace(
+    '{days}',
+    daysText(bookedCourse().days, TZ, R24),
+  );
   expect(await screen.findByText(adjust)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: t.booking.courseChange.continueSameDays })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: t.booking.courseChange.continueSameDays }),
+  ).toBeNull();
   await pressEnabled(t.booking.courseChange.adjustDays);
   await screen.findByTestId('lesson-date-0');
   expect(screen.getByText(dayLine('2026-10-11T14:00:00.000Z', TZ, R24))).toBeTruthy();
@@ -74,19 +89,29 @@ test('a plan of other days a week: said so, no «تابِع»; «عدّل الأ
 test.each([
   ['no longer listed', 'ffffffff-ffff-4fff-8fff-ffffffffffff'],
   ['without free time', noAvailability.id],
-])('the previous teacher %s: said so, «تابِع» disabled, «اختر أيامًا أخرى» still there', async (_why, teacherId) => {
-  serve({ previous: bookedCourse({ teacherId }) });
-  await renderWithQuery(<CourseScreen />);
-  expect(await screen.findByText(t.booking.courseChange.teacherUnavailable)).toBeTruthy();
-  expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(true);
-  expect(isDisabled(t.booking.courseChange.pickOtherDays)).toBe(false);
-});
+])(
+  'the previous teacher %s: said so, «تابِع» disabled, «اختر أيامًا أخرى» still there',
+  async (_why, teacherId) => {
+    serve({ previous: bookedCourse({ teacherId }) });
+    await renderWithQuery(<CourseScreen />);
+    expect(await screen.findByText(t.booking.courseChange.teacherUnavailable)).toBeTruthy();
+    expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(true);
+    expect(isDisabled(t.booking.courseChange.pickOtherDays)).toBe(false);
+  },
+);
 
 test('a bookable previous teacher: no unavailable line', async () => {
   serve({ previous: bookedCourse() });
   await renderWithQuery(<CourseScreen />);
   await screen.findByRole('button', { name: t.booking.courseChange.continueSameDays });
-  await waitFor(() => expect(mockApiFetch.mock.calls.some((c: unknown[]) => String(c[0]).startsWith('/sales/booking/teachers'))).toBe(true));
+  await waitFor(() =>
+    expect(
+      mockApi
+        .reads()
+        .map((r): [string] => [r.path])
+        .some((c: unknown[]) => String(c[0]).startsWith('/sales/booking/teachers')),
+    ).toBe(true),
+  );
   await waitFor(() => expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(false));
   expect(screen.queryByText(t.booking.courseChange.teacherUnavailable)).toBeNull();
 });

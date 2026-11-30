@@ -5,19 +5,20 @@ import { confirmingQueryClient, renderWithQuery } from '@/test/query';
 import { answer, evening, held, later } from '@/teacher/today/testing/day-fixtures';
 import { TeacherTodayScreen } from '@/teacher/screens/TeacherTodayScreen/TeacherTodayScreen';
 import { answered } from '@/today/testing/answered';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b?: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   router: { push: (h: string) => mockPush(h), navigate: jest.fn() },
 }));
-jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({ useNow: () => new Date('2026-10-01T14:00:00Z') }));
+jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({
+  useNow: () => new Date('2026-10-01T14:00:00Z'),
+}));
 
 const w = t.teacherBoard;
 const openRow = (names: string) =>
@@ -25,20 +26,25 @@ const openRow = (names: string) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(answer([later, held, evening]));
+  mockApi.clear();
+  mockApi.onRead(byPath(answer([later, held, evening])));
 });
 
 test('row → sheet → «إلغاء الحلقة» POSTs the reason; the notice says it once', async () => {
   const cancelled = { ...evening, status: 'cancelled_by_teacher' as const, cancel_reason: 'سفر' };
-  mockApiSend.mockResolvedValue(answered(cancelled));
+  mockApi.onWrite(() => answered(cancelled));
   await renderWithQuery(<TeacherTodayScreen />, confirmingQueryClient());
   await fireEvent.press(await openRow('سلمى علي'));
   await fireEvent.press(screen.getByRole('button', { name: w.cancel }));
   await fireEvent.changeText(screen.getByLabelText(new RegExp(w.reason)), 'سفر');
   await fireEvent.press(screen.getByRole('button', { name: w.cancelSubmit }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', `/teachers/me/lessons/${evening.id}/cancel`, {
-      reason: 'سفر',
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: `/teachers/me/lessons/${evening.id}/cancel`,
+      body: {
+        reason: 'سفر',
+      },
     }),
   );
   expect(await screen.findByText(w.cancelledOk)).toBeTruthy();
@@ -73,7 +79,7 @@ test('an excused lesson that started: its row leads with the report, shown once'
     starts_at: '2026-10-01T13:30:00.000Z',
     ends_at: '2026-10-01T14:30:00.000Z',
   };
-  mockApiFetch.mockImplementation(answer([later, excused], []));
+  mockApi.onRead(byPath(answer([later, excused], [])));
   await renderWithQuery(<TeacherTodayScreen />, confirmingQueryClient());
   await openRow('سلمى علي');
   // The row's lead is the one way into the report.

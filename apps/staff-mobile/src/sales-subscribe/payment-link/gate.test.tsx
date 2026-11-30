@@ -7,6 +7,7 @@ import { familyOf, kid, salesQuote } from '@/sales-subscribe/testing/fixtures';
 import { PaymentLinksRow } from './list/PaymentLinksRow';
 import { PaymentLinksScreen } from './list/PaymentLinksScreen';
 import { PaymentDoneScreen } from './PaymentDoneScreen';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // Hard rule (docs/30): Stripe exists only in the test build. The build flag is read first.
 const mockFlag = { on: false };
@@ -17,10 +18,12 @@ jest.mock('./flag', () => ({
 }));
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockRedirect = jest.fn();
 jest.mock('expo-router', () => ({

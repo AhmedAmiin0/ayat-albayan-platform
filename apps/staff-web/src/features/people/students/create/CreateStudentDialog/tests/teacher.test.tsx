@@ -4,15 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { CreateStudentDialog } from '@/features/people/students/create/CreateStudentDialog/CreateStudentDialog';
 import { EMPTY_STUDENT, toCreateBody } from '@/features/people/students/create/create-student';
+import { mockCall } from '@ab/testing/mock-call';
 
 const api = vi.hoisted(() => ({ createStudent: vi.fn(), mergeStudents: vi.fn() }));
 vi.mock('@/features/people/students/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...api,
 }));
+const mockApi = mockCall();
+mockApi.onRead(async () => [{ id: 't-abrar', display_name_ar: 'أبرار', meeting_link: null }]);
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch: vi.fn(async () => [{ id: 't-abrar', display_name_ar: 'أبرار', meeting_link: null }]),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 function renderDialog() {

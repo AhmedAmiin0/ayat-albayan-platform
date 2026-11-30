@@ -2,14 +2,14 @@ import type { StudentStatus } from '@ab/catalog';
 import type { DuplicateStudentBody, StudentRef } from '@ab/shared';
 import { studentCalls } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend } from '@ab/web-kit';
+import { ApiError, call } from '@ab/web-kit';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
 import { studentKeys } from '@/features/people/keys';
 import { filterParams, type StudentsFilters } from './list/filters';
 
 export const PAGE_SIZE = 20;
 
-const students = studentCalls({ apiFetch, apiSend });
+const students = studentCalls(call);
 
 /** Invalidate this after any write. */
 export const STUDENTS_KEY = studentKeys.all;

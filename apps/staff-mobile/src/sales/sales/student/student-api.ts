@@ -6,17 +6,18 @@ import {
 } from '@ab/client-core';
 import type { SalesCourseView } from '@ab/shared';
 import { useQuery, type QueryKey } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 import { useSalesCourse } from '@/sales-course';
+import { salesKeys } from '@/core/lib/keys';
 import { openDownload } from '@/core/lib/http/open-signed';
 
-const studentFile = salesStudentFileCalls({ apiFetch, apiSend });
-const packageCancel = salesPackageCancelCalls({ apiFetch, apiSend });
+const studentFile = salesStudentFileCalls(call);
+const packageCancel = salesPackageCancelCalls(call);
 
 /** GET /sales/students/:id: subscriptions, attendance and sent reports; 404 if not mine. */
 export const useSalesStudent = (id: string) =>
   useQuery({
-    queryKey: pathKey(`/sales/students/${id}`),
+    queryKey: salesKeys.student(id),
     queryFn: () => studentFile.details(id),
     enabled: id !== '',
   });
@@ -35,10 +36,7 @@ interface CourseState {
  * From the assistant's course view: nothing to change before a course exists (no more
  * course_not_found); while it loads nothing shows, a failed read keeps the moves (as before).
  */
-export const courseState = (
-  view: SalesCourseView | undefined,
-  failed: boolean,
-): CourseState => ({
+export const courseState = (view: SalesCourseView | undefined, failed: boolean): CourseState => ({
   book: view?.blocked === null,
   moves: view ? hasCourse(view) : failed,
   movesOf: view?.current?.subscriptionId ?? null,

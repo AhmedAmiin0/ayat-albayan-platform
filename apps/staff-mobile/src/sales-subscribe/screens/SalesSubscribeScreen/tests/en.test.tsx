@@ -4,19 +4,23 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { familyOf, kid, salesQuote } from '@/sales-subscribe/testing/fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   const actual = jest.requireActual('react-native/Libraries/ReactNative/I18nManager').default;
   const getConstants = () => ({ ...actual.getConstants(), isRTL: false });
   return { __esModule: true, default: { ...actual, isRTL: false, getConstants } };
 });
+const mockApi = mockCall({ strict: true });
+mockApi.onRead(async () =>
+  jest
+    .requireActual('@/sales-subscribe/testing/fixtures')
+    .familyOf(jest.requireActual('@/sales-subscribe/testing/fixtures').kid()),
+);
+mockApi.onWrite(async () => jest.requireActual('@/sales-subscribe/testing/fixtures').salesQuote);
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: async () =>
-    jest
-      .requireActual('@/sales-subscribe/testing/fixtures')
-      .familyOf(jest.requireActual('@/sales-subscribe/testing/fixtures').kid()),
-  apiSend: async () => jest.requireActual('@/sales-subscribe/testing/fixtures').salesQuote,
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },

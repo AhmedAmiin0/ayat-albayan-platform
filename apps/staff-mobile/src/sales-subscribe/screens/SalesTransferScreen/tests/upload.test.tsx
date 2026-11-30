@@ -11,13 +11,12 @@ import {
   SUB,
 } from '@/sales-subscribe/testing/fixtures';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockUpload = jest.fn();
 jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
@@ -30,7 +29,11 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 
 const m = t.salesMoney;
-const sent = (path: string) => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === path);
+const sent = (path: string) =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter((c: unknown[]) => c[1] === path);
 const signed = {
   bucket: 'receipts',
   path: `${SUB}/9f.jpg`,
@@ -45,9 +48,8 @@ const other = openSub({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockResolvedValue(
-    familyOf(kid({ open: [openSub()] }), kid({ id: KID2, open: [other] })),
-  );
+  mockApi.clear();
+  mockApi.onRead(() => familyOf(kid({ open: [openSub()] }), kid({ id: KID2, open: [other] })));
   mockUpload.mockResolvedValue({ data: { path: signed.path }, error: null });
   jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
     canceled: false,
@@ -65,7 +67,7 @@ beforeEach(() => {
 
 test('two owed packages: pick one → photo → sales upload once, one key across a retry → «تم تسجيل التحويل»', async () => {
   let posts = 0;
-  mockApiSend.mockImplementation(async (_m: string, path: string) => {
+  mockApi.onWrite(async ({ method: _m, path }) => {
     if (path === '/sales/payments/receipt-upload-url') return signed;
     posts += 1;
     if (posts === 1) throw new ApiError(400, { code: 'currency_mismatch', currency: 'SAR' });
@@ -106,5 +108,5 @@ test('no package picked among two: no form yet', async () => {
   await renderWithQuery(<SalesTransferScreen />);
   expect(await screen.findByRole('radio', { name: new RegExp('سلمى') })).toBeTruthy();
   expect(screen.queryByRole('button', { name: m.saveTransfer })).toBeNull();
-  await waitFor(() => expect(mockApiSend).not.toHaveBeenCalled());
+  await waitFor(() => expect(mockApi.writes()).toHaveLength(0));
 });

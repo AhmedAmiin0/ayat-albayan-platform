@@ -3,13 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadListsDialog } from '@/features/messaging/inbox/lists/components/ThreadListsDialog/ThreadListsDialog';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const L = t.inbox.lists;
@@ -37,13 +38,13 @@ function show(lists = [PAY, TRIAL]) {
 
 afterEach(() => {
   apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('write');
 });
 
 describe('ThreadListsDialog «القوائم» of one chat (docs/22 §4)', () => {
   it('checks the lists the chat is in; a toggle shows and saves at once (PUT in, DELETE out)', async () => {
     const answers: (() => void)[] = [];
-    apiSend.mockImplementation(() => new Promise<void>((r) => answers.push(r)));
+    mockApi.onWrite(() => new Promise<void>((r) => answers.push(r)));
     show();
     expect((await box(PAY.name)).checked).toBe(true);
     expect((await box(TRIAL.name)).checked).toBe(false);
@@ -51,23 +52,18 @@ describe('ThreadListsDialog «القوائم» of one chat (docs/22 §4)', () =>
     expect((await box(TRIAL.name)).checked).toBe(true);
     fireEvent.click(await box(PAY.name));
     expect((await box(PAY.name)).checked).toBe(false);
-    await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(2));
-    expect(apiSend).toHaveBeenCalledWith(
-      'PUT',
-      `/chat-lists/${TRIAL.id}/threads/%2B966501234567`,
-      undefined,
-    );
-    expect(apiSend).toHaveBeenCalledWith(
-      'DELETE',
-      `/chat-lists/${PAY.id}/threads/%2B966501234567`,
-      undefined,
-    );
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(2));
+    expect(mockApi.writes()).toEqual([
+      { method: 'PUT', path: `/chat-lists/${TRIAL.id}/threads/%2B966501234567` },
+      { method: 'DELETE', path: `/chat-lists/${PAY.id}/threads/%2B966501234567` },
+    ]);
     await act(async () => answers.forEach((a) => a()));
   });
 
   it('a failed save puts the box back and says so', async () => {
     let fail: (e: unknown) => void = () => undefined;
-    apiSend.mockReturnValue(new Promise((_r, reject) => (fail = reject)));
+    const failed = new Promise((_r, reject) => (fail = reject));
+    mockApi.onWrite(() => failed);
     show();
     fireEvent.click(await box(TRIAL.name));
     expect((await box(TRIAL.name)).checked).toBe(true);
@@ -83,7 +79,7 @@ describe('ThreadListsDialog «القوائم» of one chat (docs/22 §4)', () =>
       count: 0,
       auto_rule: null,
     };
-    apiSend.mockImplementation(async (method: string) => (method === 'POST' ? NEW : undefined));
+    mockApi.answer('POST', '/chat-lists', NEW);
     show();
     fireEvent.click(await screen.findByRole('button', { name: L.new }));
     fireEvent.change(screen.getByRole('textbox', { name: new RegExp(L.name) }), {
@@ -91,13 +87,11 @@ describe('ThreadListsDialog «القوائم» of one chat (docs/22 §4)', () =>
     });
     fireEvent.click(screen.getByRole('button', { name: L.create }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith(
-        'PUT',
-        `/chat-lists/${NEW.id}/threads/%2B966501234567`,
-        undefined,
-      ),
+      expect(mockApi.writes()).toEqual([
+        { method: 'POST', path: '/chat-lists', body: { name: 'متابعة' } },
+        { method: 'PUT', path: `/chat-lists/${NEW.id}/threads/%2B966501234567` },
+      ]),
     );
-    expect(apiSend).toHaveBeenCalledWith('POST', '/chat-lists', { name: 'متابعة' });
   });
 
   it('no list yet: says so and still offers «قائمة جديدة»', async () => {

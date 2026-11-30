@@ -2,12 +2,12 @@ import { salesSubscribeCalls } from '@ab/client-core';
 import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { refreshFamily, withOpenPackage } from '@/sales-subscribe/lib/family';
 import { salesKeys } from '@/core/lib/keys';
 
-const subscribe = salesSubscribeCalls({ apiFetch, apiSend });
+const subscribe = salesSubscribeCalls(call);
 
 /** POST /sales/subscriptions/quote: the price told to the family (no fx details), keyed by body. */
 export function useSalesQuote(

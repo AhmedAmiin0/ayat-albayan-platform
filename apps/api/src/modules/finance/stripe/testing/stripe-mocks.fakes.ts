@@ -80,6 +80,8 @@ export function linkRow(patch: Partial<LinkRow> = {}): LinkRow {
     paid_payment_id: null,
     paid_at: null,
     processing: false,
+    original_amount: null,
+    original_currency: null,
     client_request_id: REQ,
     created_at: '2026-10-28T08:00:00Z',
     updated_at: '2026-10-28T08:00:00Z',

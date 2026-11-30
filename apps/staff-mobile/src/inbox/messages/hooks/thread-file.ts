@@ -2,11 +2,11 @@ import type { ThreadFile } from '@ab/shared';
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { chatFileCalls, offPathKeys, pdfPageRetryable } from '@ab/client-core';
-import { ApiError, apiFetch, apiSend } from '@ab/mobile-kit';
+import { ApiError, call } from '@ab/mobile-kit';
 import { threadKeys } from '@/core/lib/keys';
 
 /** A bubble's file and a PDF's pages (W6, docs/20). */
-const chatFiles = chatFileCalls({ apiFetch, apiSend });
+const chatFiles = chatFileCalls(call);
 
 /**
  * The API signs for an hour (SIGNED_URL_SECONDS.ui); a URL is re-signed 5 minutes before it ends.

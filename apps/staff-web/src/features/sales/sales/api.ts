@@ -6,12 +6,12 @@ import {
 } from '@ab/client-core';
 import type { SalesSubscriptionKind } from '@ab/shared';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { myMoneyKeys, salesKeys, salesSubscriptionKeys } from '@/features/sales/keys';
 
-const salesPortal = salesPortalCalls({ apiFetch, apiSend });
-const salesAssign = salesAssignCalls({ apiFetch, apiSend });
-const salesPayments = salesPaymentCalls({ apiFetch, apiSend });
+const salesPortal = salesPortalCalls(call);
+const salesAssign = salesAssignCalls(call);
+const salesPayments = salesPaymentCalls(call);
 
 /** GET /sales/subscriptions?kind= — my pending or my confirmed subscriptions, one list per kind. */
 export const salesSubscriptionsQuery = (kind: SalesSubscriptionKind) =>
@@ -20,7 +20,7 @@ export const salesSubscriptionsQuery = (kind: SalesSubscriptionKind) =>
     queryFn: () => salesPortal.subscriptions(kind),
   });
 
-const mine = mySalesCalls({ apiFetch, apiSend });
+const mine = mySalesCalls(call);
 
 // The assistant's own pages (R-ASST-06). The API answers only for the caller: students they
 // brought, payments they recorded, their commission and statements. Amounts stay per currency.

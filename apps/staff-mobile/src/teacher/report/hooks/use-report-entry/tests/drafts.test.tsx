@@ -8,12 +8,15 @@ import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { readStoredDraft, REPORT_DRAFTS_KEY } from '@/teacher/report/drafts';
 import { reportView } from '@/teacher/report/testing/fixtures';
 import { useReportEntry } from '@/teacher/report/hooks/use-report-entry/use-report-entry';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath(jest.fn()));
+mockApi.onWrite(bySend((m: string, p: string, b?: unknown) => mockApiSend(m, p, b)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(),
-  apiSend: (m: string, p: string, b?: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const SLOW = { timeout: 3000 };

@@ -1,10 +1,9 @@
 import { integrationRoutes } from '@ab/catalog';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { IntegrationCalls } from './integrations-api.types';
 
 /** Integration keys (admin): a secret is write-only and never in an answer. */
-export function integrationCalls(client: ApiClient): IntegrationCalls {
-  const call = callWith(client);
+export function integrationCalls(call: Call): IntegrationCalls {
   return {
     list: () => call({ route: integrationRoutes.list }),
     saveValues: (body) => call({ route: integrationRoutes.saveValues, body }),

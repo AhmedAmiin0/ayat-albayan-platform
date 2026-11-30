@@ -5,17 +5,26 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { t } from '@ab/web-kit';
 import { integrationItems } from './integrations.fixture';
 import { IntegrationsPanel } from './IntegrationsPanel';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.integrations;
 const ALLOW = s.keys.WA_ALLOWED_RECIPIENTS.label;
 
 function renderPanel() {
   const items = integrationItems().map((i) =>
-    i.key === 'WA_ALLOWED_RECIPIENTS' ? { ...i, value: '+201001234567', source: 'db' as const, set: true } : i,
+    i.key === 'WA_ALLOWED_RECIPIENTS'
+      ? { ...i, value: '+201001234567', source: 'db' as const, set: true }
+      : i,
   );
   routeFetch(apiFetch, [['/settings/integrations', items]]);
   renderWithClient(<IntegrationsPanel query="" onSaved={vi.fn()} />);
@@ -30,7 +39,8 @@ afterEach(() => {
 describe('«التكاملات» speaks Arabic (docs/23a §E H3)', () => {
   it('no field shows a server key name; each one sits folded under «للمطوّر»', async () => {
     await renderPanel();
-    for (const input of screen.getAllByRole('textbox')) expect(input.getAttribute('placeholder') ?? '').not.toMatch(/^[A-Z][A-Z0-9_]+$/);
+    for (const input of screen.getAllByRole('textbox'))
+      expect(input.getAttribute('placeholder') ?? '').not.toMatch(/^[A-Z][A-Z0-9_]+$/);
     expect(screen.getAllByText(s.developer)).toHaveLength(INTEGRATION_KEYS.length);
     const details = screen.getAllByText(s.developer)[0]?.closest('details');
     expect(details?.open).toBe(false);
@@ -56,7 +66,9 @@ describe('emptying the allow-list asks first (docs/23a §E H5)', () => {
     expect(apiSend).not.toHaveBeenCalled();
     apiSend.mockResolvedValue(integrationItems());
     fireEvent.click(screen.getByRole('button', { name: s.saveValues }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: s.allowListEmptyYes }));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: s.allowListEmptyYes }),
+    );
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1));
     expect(JSON.stringify(apiSend.mock.calls[0])).toContain('"WA_ALLOWED_RECIPIENTS":null');
   });

@@ -3,12 +3,13 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { StudentsScreen } from '@/students/screens/StudentsScreen';
 import { listItem, page } from '@/students/shared/test-data';
+import { mockCall } from '@ab/testing/mock-call';
 
 const L = t.mobileStudentFile.list;
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -23,7 +24,7 @@ const counts = {
   churned: 3,
 };
 function serve() {
-  mockApiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path.startsWith('/students/status-counts')) return counts;
     if (path === '/students/teacher-options')
       return [
@@ -33,11 +34,13 @@ function serve() {
   });
 }
 const listCalls = () =>
-  mockApiFetch.mock.calls
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
     .map((c: unknown[]) => String(c[0]))
     .filter((p) => p.startsWith('/students?'));
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('status pills show the API counts, and picking one filters the list on the server', async () => {
   serve();
@@ -89,11 +92,14 @@ test('a time zone pill filters by tz; the counts follow the other filters', asyn
   await fireEvent.press(await screen.findByRole('tab', { name: new RegExp(t.tz['Africa/Cairo']) }));
   await waitFor(() => expect(listCalls().at(-1)).toContain('tz=Africa%2FCairo'));
   expect(
-    mockApiFetch.mock.calls.some(
-      (c: unknown[]) =>
-        String(c[0]).startsWith('/students/status-counts') &&
-        String(c[0]).includes('tz=Africa%2FCairo'),
-    ),
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .some(
+        (c: unknown[]) =>
+          String(c[0]).startsWith('/students/status-counts') &&
+          String(c[0]).includes('tz=Africa%2FCairo'),
+      ),
   ).toBe(true);
 });
 

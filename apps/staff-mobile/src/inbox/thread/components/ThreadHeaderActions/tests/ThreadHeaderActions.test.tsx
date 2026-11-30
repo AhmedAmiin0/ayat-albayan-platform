@@ -5,12 +5,13 @@ import { answer, withLists, withoutLists } from '@/inbox/lists/lib/list-fixtures
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { detail, inbound, PHONE } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // Review 2026-10-29 #13 / C5: the call and ONE «⋮» in the header, so the name gets the width.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -20,15 +21,18 @@ jest.mock('expo-router', () => ({
 
 const header = () => within(screen.getByTestId('chat-header'));
 const menu = () => within(screen.getByTestId('thread-menu'));
-const words = (): unknown[] => menu().getAllByRole('button').map((b) => within(b).getByText(/./).props.children);
+const words = (): unknown[] =>
+  menu()
+    .getAllByRole('button')
+    .map((b) => within(b).getByText(/./).props.children);
 
 async function open(me: unknown) {
-  mockApiFetch.mockImplementation(answer({ me, threads: () => detail([inbound]) }));
+  mockApi.onRead(byPath(answer({ me, threads: () => detail([inbound]) })));
   await renderWithQuery(<ThreadScreen />, createTestQueryClient({ meFromApi: true }));
   await screen.findByText(inbound.body ?? '');
 }
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('the header holds back, the call and «⋮» only; the menu lists «نسخ الرقم», «القوائم», then «إلغاء»', async () => {
   await open(withLists);
@@ -57,11 +61,11 @@ test('«إلغاء» closes the menu; without inbox.lists it has no «القوا
   expect(words()).toEqual([t.inbox.chatSearch.open, t.inbox.copy.phone, t.common.cancel]);
   await fireEvent.press(menu().getByRole('button', { name: t.common.cancel }));
   expect(screen.queryByTestId('thread-menu')).toBeNull();
-  expect(mockApiFetch).not.toHaveBeenCalledWith('/chat-lists');
+  expect(mockApi.reads()).not.toContainEqual({ method: 'GET', path: '/chat-lists' });
 });
 
 test('teacher mode is unchanged: no «⋮», even for a role holding inbox.lists', async () => {
-  mockApiFetch.mockImplementation(answer({ me: withLists, threads: () => detail([inbound]) }));
+  mockApi.onRead(byPath(answer({ me: withLists, threads: () => detail([inbound]) })));
   await renderWithQuery(
     <ThreadModeProvider value={{ kind: 'teacher', teacherId: 't-abrar' }}>
       <ThreadScreen />

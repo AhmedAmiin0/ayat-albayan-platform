@@ -3,12 +3,12 @@ import { paymentLinkCalls, stripeFeatureCall } from '@ab/client-core';
 import type { SubscriptionPricing } from '@ab/money';
 import { routePath } from '@ab/core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, call, env } from '@ab/web-kit';
+import { call, env } from '@ab/web-kit';
 import { paymentLinkKeys, publicLinkKeys, stripeKeys } from '@/features/sales/keys';
 
 // Payment links (docs/30) need FEATURE_STRIPE; reads go behind stripeBuild(); 404 means no Stripe.
 
-const links = paymentLinkCalls({ apiFetch, apiSend });
+const links = paymentLinkCalls(call);
 
 /** Her links and their quotes. */
 export const PAYMENT_LINKS_KEY = paymentLinkKeys.all;
@@ -16,7 +16,7 @@ export const PAYMENT_LINKS_KEY = paymentLinkKeys.all;
 /** GET /stripe/feature (public): never retried, a 404 is an answer (OFF). */
 export const stripeFeatureQuery = queryOptions({
   queryKey: stripeKeys.feature(),
-  queryFn: stripeFeatureCall({ apiFetch, apiSend }),
+  queryFn: stripeFeatureCall(call),
   retry: false,
   staleTime: 5 * 60_000,
 });
@@ -31,6 +31,9 @@ export const quotePaymentLink = (body: { studentId: string; pricing: Subscriptio
   links.quote(body);
 
 export const createPaymentLink = (body: PaymentLinkCreate) => links.create(body);
+
+/** The card link of one existing unpaid package; no new package is made. */
+export const createPackageLink = (body: PaymentLinkCreate) => links.create(body);
 
 export const cancelPaymentLink = (id: string) => links.cancel(id);
 

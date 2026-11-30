@@ -5,9 +5,15 @@ import { ComposerPhone } from './ComposerPhone';
 import { template, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } },
 }));
@@ -87,9 +93,9 @@ describe('ComposerPhone with no template allowed', () => {
 describe('ComposerPhone scroll', () => {
   it('scrolls on its own only below the shell width, so a wide window keeps one scroller', async () => {
     show({ mode: 'admin', open: true, rows: [] });
-    const box = (await screen.findByRole('textbox', { name: t.inbox.composer.messageLabel })).closest(
-      '.border-t',
-    );
+    const box = (
+      await screen.findByRole('textbox', { name: t.inbox.composer.messageLabel })
+    ).closest('.border-t');
     const scroll = (box?.className ?? '').split(' ').filter((c) => /(?:overflow|max-h)/.test(c));
     expect(scroll).toEqual(['max-shell:max-h-[70dvh]', 'max-shell:overflow-y-auto']);
   });

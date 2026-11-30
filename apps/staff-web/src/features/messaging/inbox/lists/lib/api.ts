@@ -1,6 +1,6 @@
 import { chatListCalls, chatListErrorWords } from '@ab/client-core';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, t } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import type { MemberIntent } from './member-queue';
 
@@ -8,7 +8,7 @@ import type { MemberIntent } from './member-queue';
 
 export const CHAT_LISTS_KEY = ['chat-lists'] as const;
 
-const lists = chatListCalls({ apiFetch, apiSend });
+const lists = chatListCalls(call);
 
 /** Every list, oldest first; refetched on focus: another assistant may have changed them. */
 export const chatListsQuery = queryOptions({

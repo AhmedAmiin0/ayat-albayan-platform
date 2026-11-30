@@ -1,19 +1,19 @@
+import { bySend, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t, ltr } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { salesPayment, SUB } from '@/sales-subscribe/testing/fixtures';
+import { familyOf, kid, openSub, salesPayment, SUB } from '@/sales-subscribe/testing/fixtures';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen';
 
 // A transfer below the package price leaves it unpaid, and she is told before saving.
 const mockApiSend = jest.fn();
-jest.mock('@ab/mobile-kit/lib/http/api', () => {
-  const f = jest.requireActual('@/sales-subscribe/testing/fixtures');
-  return {
-    ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-    apiFetch: async () => f.familyOf(f.kid({ open: [f.openSub({ price: 81, due: 81 })] })),
-    apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
-  };
-});
+const mockApi = mockCall();
+mockApi.onRead(async () => familyOf(kid({ open: [openSub({ price: 81, due: 81 })] })));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
   useLocalSearchParams: () => ({ phone: '+966501112223' }),

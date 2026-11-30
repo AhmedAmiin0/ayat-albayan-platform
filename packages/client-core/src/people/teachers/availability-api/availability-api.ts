@@ -1,10 +1,9 @@
 import { availabilityRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { AvailabilityCalls } from './availability-api.types';
 
 /** A teacher's weekly grid and time-off (R-TCH-02) on one api client, paths from routes. */
-export function availabilityCalls(client: ApiClient): AvailabilityCalls {
-  const call = callWith(client);
+export function availabilityCalls(call: Call): AvailabilityCalls {
   return {
     grid: (id) => call({ route: availabilityRoutes.grid, params: { id } }),
     replaceGrid: (id, body) =>

@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { salesAcademyDayCalls, salesAcademyListCalls } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { salesKeys, salesSubscriptionKeys } from '@/features/sales/keys';
 
 // The salesperson's assistant side (docs/16) and a subscription's history. Read-only, no money.
@@ -8,8 +8,8 @@ import { salesKeys, salesSubscriptionKeys } from '@/features/sales/keys';
 export const ALL_STUDENTS_PAGE_SIZE = 25;
 /** The running lessons are re-read every minute: one ends, another starts. */
 const LIVE_REFRESH_MS = 60_000;
-const academyDay = salesAcademyDayCalls({ apiFetch, apiSend });
-const academyLists = salesAcademyListCalls({ apiFetch, apiSend });
+const academyDay = salesAcademyDayCalls(call);
+const academyLists = salesAcademyListCalls(call);
 
 /** GET /sales/teachers — every active teacher with the students they teach. */
 export const salesTeachersQuery = queryOptions({

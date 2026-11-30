@@ -4,13 +4,16 @@ import { renderWithQuery } from '@/test/query';
 import { pauseState } from '@/students/course-pause/fixtures';
 import { BASE, serve, SUB } from '@/students/course-actions/fixtures';
 import { CourseCardSection } from './CourseCardSection';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string, init?: RequestInit) => mockApiFetch(mockPath, init)));
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string, init?: RequestInit) => mockApiFetch(mockPath, init),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const c = t.courseCard;

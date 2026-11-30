@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 import { ApiError } from '@ab/mobile-kit';
 import { createTestQueryClient } from '@/test/query';
 import { fetchDownload, pdfPageQuery, signedStaleTime, threadFileQuery } from './thread-file';
@@ -5,9 +7,11 @@ import { PHONE } from '@/inbox/shared/thread-fixtures';
 import { threadKeys } from '@/core/lib/keys';
 
 const mockApiFetch = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const FILE = { url: 'https://s.test/f', mime: 'audio/ogg', expires_at: '2026-10-19T10:00:00Z' };

@@ -1,3 +1,5 @@
+import { parseResponse } from '@ab/client-core';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -11,10 +13,12 @@ import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall({ parse: parseResponse });
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -27,7 +31,9 @@ const CLOSED = { ...thread, last_inbound_at: minutesAgo(3 * 24 * 60), session_op
 const GATE = { open: true, reason: null, queued: 0 };
 
 async function open(th: typeof thread) {
-  mockApiFetch.mockImplementation(async (p: string) => (p === '/messages/gate' ? GATE : detail([inbound], { thread: th })));
+  mockApiFetch.mockImplementation(async (p: string) =>
+    p === '/messages/gate' ? GATE : detail([inbound], { thread: th }),
+  );
   await renderWithQuery(<ThreadScreen />, createTestQueryClient());
   await screen.findByText(inbound.body ?? '');
 }
@@ -50,7 +56,12 @@ test('a closed chat with templates only: no request either', async () => {
 });
 
 test('the list of closed chats never asks', async () => {
-  mockApiFetch.mockResolvedValue({ items: [CLOSED, { ...CLOSED, phone_e164: '+966552147731', display_name: 'أم يوسف' }], total: 2, page: 1, pageSize: 25 });
+  mockApiFetch.mockResolvedValue({
+    items: [CLOSED, { ...CLOSED, phone_e164: '+966552147731', display_name: 'أم يوسف' }],
+    total: 2,
+    page: 1,
+    pageSize: 25,
+  });
   await renderWithQuery(<InboxScreen />);
   await screen.findByText('أم يوسف');
   expect(mockApiSend).not.toHaveBeenCalled();

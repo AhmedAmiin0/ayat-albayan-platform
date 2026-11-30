@@ -1,9 +1,9 @@
 import { studentCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { studentKeys } from '@/core/lib/keys';
 
-const students = studentCalls({ apiFetch, apiSend });
+const students = studentCalls(call);
 
 /** PATCH /students/:id with only `contact_is_self`; the student's cache is read again after. */
 export function useContactSelfSave(studentId: string) {

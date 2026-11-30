@@ -1,7 +1,9 @@
+import { mockCall } from '@ab/testing/mock-call';
 import en from '@ab/shared/i18n/en.json';
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
+import { familyOf, kid, openSub } from '@/sales-subscribe/testing/fixtures';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen';
 
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
@@ -9,13 +11,12 @@ jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
   const getConstants = () => ({ ...actual.getConstants(), isRTL: false });
   return { __esModule: true, default: { ...actual, isRTL: false, getConstants } };
 });
-jest.mock('@ab/mobile-kit/lib/http/api', () => {
-  const f = jest.requireActual('@/sales-subscribe/testing/fixtures');
-  return {
-    ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-    apiFetch: async () => f.familyOf(f.kid({ open: [f.openSub()] })),
-  };
-});
+const mockApi = mockCall();
+mockApi.onRead(async () => familyOf(kid({ open: [openSub()] })));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
   useLocalSearchParams: () => ({ phone: '+966501112223' }),

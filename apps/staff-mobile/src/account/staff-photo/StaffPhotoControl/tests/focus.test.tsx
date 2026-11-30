@@ -1,12 +1,17 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { apiSend, t } from '@ab/mobile-kit';
+import { mockCall } from '@ab/testing/mock-call';
+import { t } from '@ab/mobile-kit';
 import { focusNode } from '@/core/lib/a11y-focus';
 import { renderWithQuery } from '@/test/query';
 import { teacherPhotos } from '@/account/staff-photo/staff-photo-api';
 import { StaffPhotoControl } from '@/account/staff-photo/StaffPhotoControl/StaffPhotoControl';
 
 jest.mock('@/core/lib/a11y-focus', () => ({ focusNode: jest.fn(() => true) }));
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiSend: jest.fn() }));
+const mockApi = mockCall();
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const s = t.staffPhoto;
 const focused = jest.mocked(focusNode);
@@ -40,7 +45,7 @@ test('«حذف الصورة» moves focus to the confirm; «إلغاء» gives i
 });
 
 test('confirming the remove also gives focus back to «تغيير الصورة»', async () => {
-  jest.mocked(apiSend).mockResolvedValueOnce({ avatar_url: null });
+  mockApi.onWrite(() => ({ avatar_url: null }));
   await show();
   await fireEvent.press(screen.getByRole('button', { name: s.remove }));
   await fireEvent.press(screen.getByRole('button', { name: s.remove }));

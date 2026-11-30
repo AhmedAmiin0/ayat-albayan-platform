@@ -1,12 +1,19 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { apiSend, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { ChatActionsProvider } from '@/features/messaging/inbox/shared/ChatActionsProvider';
 import { message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { MessageLog } from '@/features/messaging/inbox/messages/components/MessageLog';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: vi.fn(), apiSend: vi.fn() }));
+const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const base = {
   phone: PHONE,
@@ -36,9 +43,13 @@ it('the menu item calls app-send, then opens WhatsApp Web', async () => {
   );
   fireEvent.click(screen.getByRole('button', { name: t.inbox.reply.menu }));
   const menu = screen.getByRole('button', { name: t.inbox.copy.label }).parentElement;
-  fireEvent.click(within(menu as HTMLElement).getByRole('button', { name: t.messages.whatsappSend.action }));
+  fireEvent.click(
+    within(menu as HTMLElement).getByRole('button', { name: t.messages.whatsappSend.action }),
+  );
   await waitFor(() => expect(tab.location.replace).toHaveBeenCalled());
-  expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${held.id}/app-send`, undefined);
-  expect(String(tab.location.replace.mock.calls[0]?.[0])).toMatch(/^https:\/\/web\.whatsapp\.com\/send\?phone=/);
+  expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${held.id}/app-send`);
+  expect(String(tab.location.replace.mock.calls[0]?.[0])).toMatch(
+    /^https:\/\/web\.whatsapp\.com\/send\?phone=/,
+  );
   open.mockRestore();
 });

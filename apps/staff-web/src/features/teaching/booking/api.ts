@@ -3,7 +3,7 @@ import { guardianCalls, salesCourseCalls, type BookingMode } from '@ab/client-co
 import { PACKAGE_SIZES, type Gender, type PackageSize, type Program } from '@ab/catalog';
 import type { BookingResult } from '@ab/schedule';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { BOOKING_KINDS, type BookingKind } from './draft/contract';
 import { bookingCallsOf } from './mode';
 import { guardianKeys } from '@/features/people/keys';
@@ -23,13 +23,13 @@ export const bookingTeachersQuery = (
   });
 };
 
-const guardians = guardianCalls({ apiFetch, apiSend });
+const guardians = guardianCalls(call);
 
 /** GET /guardians/:id: the stored country picks the price currency (docs/08 §1). */
 export const guardianQuery = (id: string) =>
   queryOptions({ queryKey: guardianKeys.detail(id), queryFn: () => guardians.get(id) });
 
-const salesCourse = salesCourseCalls({ apiFetch, apiSend });
+const salesCourse = salesCourseCalls(call);
 
 /** PUT /sales/booking/course/draft: null = kept until the payment. */
 async function saveCourseDraft(body: BookingRequest): Promise<BookingResult | null> {

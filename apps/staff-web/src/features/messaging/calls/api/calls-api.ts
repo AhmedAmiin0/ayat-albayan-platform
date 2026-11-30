@@ -1,12 +1,10 @@
 import { callQueries, callSends } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
 // WhatsApp voice calls (docs/28 §4): the routes and queries live in @ab/client-core, shared with
-// the phone; this module binds them to the web's API client.
-
-const client = { apiFetch, apiSend };
+// the phone; this module binds them to the web's call.
 
 export const { callConfigQuery, activeCallsQuery, callListQuery, callPermissionQuery } =
-  callQueries(client);
+  callQueries(call);
 
-export const callApi = callSends({ client, requestId: () => crypto.randomUUID() });
+export const callApi = callSends({ call, requestId: () => crypto.randomUUID() });

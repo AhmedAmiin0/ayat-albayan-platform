@@ -7,20 +7,33 @@ import { t } from '@ab/web-kit';
 import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { overview } from '@/features/teaching/schedule/overview-fixture';
 import { WeekSchedule } from '@/features/teaching/schedule/grid/WeekSchedule/WeekSchedule';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
 }));
 
-const CLASH = { kind: 'teacher_busy' as const, startsAt: '2026-10-04T14:00:00.000Z', endsAt: '2026-10-04T14:45:00.000Z' };
+const CLASH = {
+  kind: 'teacher_busy' as const,
+  startsAt: '2026-10-04T14:00:00.000Z',
+  endsAt: '2026-10-04T14:45:00.000Z',
+};
 const FLAGGED = lesson({ id: 'a', conflicts: [CLASH] });
 // Next week's lesson with a teacher's proposal: not in the week on screen.
 const PROPOSED = lesson({
   id: 'p',
   starts_at: '2026-10-11T14:00:00.000Z',
-  pending_proposal: { id: 'pp', proposed_starts_at: '2026-10-12T15:00:00.000Z', note: null, created_at: '2026-10-02T09:00:00.000Z' },
+  pending_proposal: {
+    id: 'pp',
+    proposed_starts_at: '2026-10-12T15:00:00.000Z',
+    note: null,
+    created_at: '2026-10-02T09:00:00.000Z',
+  },
 });
 
 function renderWeek(week: LessonView[]) {
@@ -28,7 +41,7 @@ function renderWeek(week: LessonView[]) {
     ['/lessons/overview', () => overview(week)],
     ['/lesson-proposals', () => [answered(PROPOSED)]],
   ];
-  apiFetch.mockImplementation((path: string) =>
+  mockApi.onRead(({ path }) =>
     Promise.resolve(routes.find(([prefix]) => path.startsWith(prefix))?.[1]() ?? []),
   );
   render(
@@ -47,7 +60,7 @@ describe('WeekSchedule — proposals and flags (R-SCH-08, R-SCH-04)', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
-    apiFetch.mockReset();
+    mockApi.reset('read');
   });
 
   it('lists pending proposals from any week; opening one shows approve / reject', async () => {
@@ -74,7 +87,9 @@ describe('WeekSchedule — proposals and flags (R-SCH-08, R-SCH-04)', () => {
   });
 
   it('an academy with no teachers yet says so', async () => {
-    apiFetch.mockImplementation((path: string) => Promise.resolve(path.startsWith('/lessons/overview') ? overview([], []) : []));
+    mockApi.onRead(({ path }) =>
+      Promise.resolve(path.startsWith('/lessons/overview') ? overview([], []) : []),
+    );
     render(
       <QueryClientProvider client={new QueryClient()}>
         <WeekSchedule search={{}} onSearch={vi.fn()} />

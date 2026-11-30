@@ -1,11 +1,11 @@
 import { courseActionsKey, coursePauseCalls, coursePauseKey, pauseKeys } from '@ab/client-core';
 import type { CoursePauseStart } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
 // Course pause (docs/11 §7b): same routes in admin and sales trees (courses.pause).
 
-const pauses = coursePauseCalls({ apiFetch, apiSend });
+const pauses = coursePauseCalls(call);
 
 /** GET /students/:id/course-pause: the open pause (or null) and the past ones. */
 export const useCoursePause = (studentId: string) =>

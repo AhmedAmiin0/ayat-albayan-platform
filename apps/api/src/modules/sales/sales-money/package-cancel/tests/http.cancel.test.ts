@@ -21,7 +21,7 @@ describe('POST /sales/subscriptions/:id/cancel', () => {
     resetMocks(m);
     salesDefaults(m);
     m.subs.get.mockReset().mockResolvedValueOnce(subRow()).mockResolvedValue(cancelled);
-    m.cancels.cancel.mockResolvedValue({ row: cancelled });
+    m.cancels.cancel.mockResolvedValue({ cancelled: [] });
   });
 
   it('her student: cancelled with her as the actor; her whitelisted view, never owed', async () => {
@@ -32,10 +32,24 @@ describe('POST /sales/subscriptions/:id/cancel', () => {
     expect(m.cancels.cancel).toHaveBeenCalledWith(expect.objectContaining({ actorId: SALES_A.id, reason: 'أُنشئت بالخطأ' }));
   });
 
+  it('booked lessons are cancelled with it and counted in her answer', async () => {
+    m.cancels.lessonCounts.mockResolvedValue({ booked: 2, held: 0 });
+    m.cancels.cancel.mockResolvedValue({ cancelled: ['l1', 'l2'] });
+    const res = await call({ method: 'POST', url, token: 'salesA', body: { lessons: 2 } });
+    expect([res.statusCode, res.json().cancelledLessons]).toEqual([200, 2]);
+  });
+
+  it('an old app sends no count: 409 has_lessons, nothing cancelled', async () => {
+    m.cancels.lessonCounts.mockResolvedValue({ booked: 2, held: 0 });
+    const res = await call({ method: 'POST', url, token: 'salesA' });
+    expect([res.statusCode, res.json().code]).toEqual([409, 'has_lessons']);
+    expect(m.cancels.cancel).not.toHaveBeenCalled();
+  });
+
   it('another salesperson’s student → 403 not_your_student, nothing read or written past the package', async () => {
     const res = await call({ method: 'POST', url, token: 'salesB' });
     expect([res.statusCode, res.json().code]).toEqual([403, 'not_your_student']);
-    expect(m.cancels.linkedLessons).not.toHaveBeenCalled();
+    expect(m.cancels.lessonCounts).not.toHaveBeenCalled();
     expect(m.cancels.cancel).not.toHaveBeenCalled();
   });
 

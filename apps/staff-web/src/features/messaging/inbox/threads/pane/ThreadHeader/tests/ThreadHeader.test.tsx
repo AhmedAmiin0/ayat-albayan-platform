@@ -8,18 +8,35 @@ import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/sha
 import { SalesChatActions } from '@/features/sales/sales-money/SalesChatActions';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadHeader } from '@/features/messaging/inbox/threads/pane/ThreadHeader/ThreadHeader';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
 function renderHeader(opts: { mode: InboxMode; th?: ThreadView; line?: ReactNode }) {
   const th = opts.th ?? thread();
   routeFetch(apiFetch, []);
   renderWithClient(
     <InboxModeContext.Provider value={opts.mode}>
-      <ThreadHeader thread={th} listSearch={{ page: 1 }} headingId="h" badge={null} action={<SalesChatActions thread={th} />} line={opts.line} />
+      <ThreadHeader
+        thread={th}
+        listSearch={{ page: 1 }}
+        headingId="h"
+        badge={null}
+        action={<SalesChatActions thread={th} />}
+        line={opts.line}
+      />
     </InboxModeContext.Provider>,
   );
   const header = document.querySelector('header');
@@ -27,7 +44,10 @@ function renderHeader(opts: { mode: InboxMode; th?: ThreadView; line?: ReactNode
   return header;
 }
 
-const visibleButtons = (el: HTMLElement) => within(el).queryAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
+const visibleButtons = (el: HTMLElement) =>
+  within(el)
+    .queryAllByRole('button')
+    .map((b) => b.getAttribute('aria-label') ?? b.textContent);
 
 describe('ThreadHeader: one row of name and actions, one row of chips (W3)', () => {
   afterEach(() => apiFetch.mockReset());
@@ -49,7 +69,9 @@ describe('ThreadHeader: one row of name and actions, one row of chips (W3)', () 
 
   it('never wraps: no flex-wrap anywhere in the header; the name truncates at text-base', () => {
     const header = renderHeader({ mode: 'sales' });
-    expect([header, ...header.querySelectorAll('*')].some((el) => el.classList.contains('flex-wrap'))).toBe(false);
+    expect(
+      [header, ...header.querySelectorAll('*')].some((el) => el.classList.contains('flex-wrap')),
+    ).toBe(false);
     const h2 = within(header).getByRole('heading', { level: 2 });
     expect(h2.className).toContain('truncate');
     expect(h2.className).toContain('text-base');

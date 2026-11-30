@@ -3,11 +3,12 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { TeacherReportsScreen } from '@/teacher/screens/TeacherReportsScreen/TeacherReportsScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (h: string) => mockPush(h) } }));
@@ -63,7 +64,7 @@ const submitted = [
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(async (p: string) => {
+  mockApi.onRead(async ({ path: p }) => {
     if (p === '/teachers/me') return me;
     if (p === '/teachers/me/pending-reports') return pending;
     return { items: submitted, total: 2, page: 1, pageSize: 25 };
@@ -82,7 +83,12 @@ test('sent: newest first from /teachers/me/reports, edit inside the window, else
   await renderWithQuery(<TeacherReportsScreen />);
   await fireEvent.press(await screen.findByRole('tab', { name: t.reports.submittedTitle }));
   expect(await screen.findByText('سلمى')).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith('/teachers/me/reports?page=1&pageSize=25');
+  expect(mockApi.reads()).toContainEqual(
+    expect.objectContaining({
+      method: 'GET',
+      path: '/teachers/me/reports?page=1&pageSize=25',
+    }),
+  );
   expect(screen.getByText(t.reports.edit)).toBeTruthy();
   expect(screen.getByText(t.reports.view)).toBeTruthy();
   expect(screen.getAllByText(new RegExp(t.enums.grade.excellent))).toHaveLength(2);
@@ -100,7 +106,7 @@ test('my students: each opens their «سجل التقارير»', async () => {
 test('nothing pending and nothing sent yet: each list says so', async () => {
   const lists = (p: string) =>
     p.endsWith('pending-reports') ? [] : { items: [], total: 0, page: 1, pageSize: 25 };
-  mockApiFetch.mockImplementation(async (p: string) => (p === '/teachers/me' ? me : lists(p)));
+  mockApi.onRead(async ({ path: p }) => (p === '/teachers/me' ? me : lists(p)));
   await renderWithQuery(<TeacherReportsScreen />);
   expect(await screen.findByText(t.reports.noPending)).toBeTruthy();
   await fireEvent.press(screen.getByRole('tab', { name: t.reports.submittedTitle }));

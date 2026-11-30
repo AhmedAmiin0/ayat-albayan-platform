@@ -1,6 +1,6 @@
 import { activityCalls } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { sortFilterParams } from '@/lib/list/list-search';
 import type { ListUrlState } from '@/lib/list/list-url';
 import { activityKeys } from '@/features/reporting/keys';
@@ -12,7 +12,7 @@ export interface ActivityScope {
   entityId: string;
 }
 
-const activity = activityCalls({ apiFetch, apiSend });
+const activity = activityCalls(call);
 
 const scopeQuery = (scope?: ActivityScope) =>
   scope ? { entity: scope.entity, entity_id: scope.entityId } : {};

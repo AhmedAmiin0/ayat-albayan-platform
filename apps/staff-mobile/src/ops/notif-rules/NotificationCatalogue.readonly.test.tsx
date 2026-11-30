@@ -4,20 +4,24 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { catalogue } from '@/ops/shared/fixtures';
 import { NotificationCatalogue } from '@/ops/settings/NotificationCatalogue';
 import { answer, catalogueV2, MANAGER, READER, withUnknownBlocker } from './testing/rules-fixtures';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const c = t.notificationCatalogue;
 const r = t.mobileNotificationRules;
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockApi.clear();
+});
 
 test('without notifications.manage the v2 list is read-only, as before', async () => {
-  mockApiFetch.mockImplementation(answer(catalogueV2, READER));
+  mockApi.onRead(byPath(answer(catalogueV2, READER)));
   await renderWithQuery(<NotificationCatalogue />, createTestQueryClient({ meFromApi: true }));
   expect(await screen.findByText(c.entries.report_ready.name)).toBeTruthy();
   expect(screen.queryAllByRole('switch')).toHaveLength(0);
@@ -28,7 +32,7 @@ test('without notifications.manage the v2 list is read-only, as before', async (
 });
 
 test('a v1 answer (no rule) renders read-only even for a manager', async () => {
-  mockApiFetch.mockImplementation(answer(catalogue, MANAGER));
+  mockApi.onRead(byPath(answer(catalogue, MANAGER)));
   await renderWithQuery(<NotificationCatalogue />, createTestQueryClient({ meFromApi: true }));
   expect(await screen.findByText(c.entries.report_ready.name)).toBeTruthy();
   expect(screen.queryAllByRole('switch')).toHaveLength(0);
@@ -38,28 +42,39 @@ test('a v1 answer (no rule) renders read-only even for a manager', async () => {
 });
 
 test('a row held by the classroom says why, and «معتمد جزئيًا» on its own line', async () => {
-  mockApiFetch.mockImplementation(answer(catalogueV2, MANAGER));
+  mockApi.onRead(byPath(answer(catalogueV2, MANAGER)));
   await renderWithQuery(<NotificationCatalogue />, createTestQueryClient({ meFromApi: true }));
   await screen.findByText(c.entries.lesson_join_link.name);
   expect(screen.getByText(r.heldNow.replace('{reason}', r.blockers.classroom_off))).toBeTruthy();
   expect(screen.getByText(r.partial)).toBeTruthy();
-  expect(screen.getAllByText(r.heldNow.replace('{reason}', r.blockers.auto_off)).length).toBeGreaterThan(0);
+  expect(
+    screen.getAllByText(r.heldNow.replace('{reason}', r.blockers.auto_off)).length,
+  ).toBeGreaterThan(0);
 });
 
 test('a blocker this build does not know renders no reason and nothing breaks', async () => {
-  mockApiFetch.mockImplementation(answer(withUnknownBlocker, MANAGER));
+  mockApi.onRead(byPath(answer(withUnknownBlocker, MANAGER)));
   await renderWithQuery(<NotificationCatalogue />, createTestQueryClient({ meFromApi: true }));
   expect(await screen.findByText(c.entries.renewal_due.name)).toBeTruthy();
   expect(screen.queryByText(/future_reason|undefined/)).toBeNull();
-  expect(screen.getByRole('switch', { name: r.switchLabel.replace('{name}', c.entries.renewal_due.name) })).toBeTruthy();
+  expect(
+    screen.getByRole('switch', {
+      name: r.switchLabel.replace('{name}', c.entries.renewal_due.name),
+    }),
+  ).toBeTruthy();
 });
 
 test('a key this build does not know is left out', async () => {
   const extra = { ...catalogueV2.entries[0], key: 'future_key' };
-  mockApiFetch.mockImplementation(
-    answer(
-      { ...catalogueV2, entries: [...catalogueV2.entries, extra] } as unknown as typeof catalogueV2,
-      MANAGER,
+  mockApi.onRead(
+    byPath(
+      answer(
+        {
+          ...catalogueV2,
+          entries: [...catalogueV2.entries, extra],
+        } as unknown as typeof catalogueV2,
+        MANAGER,
+      ),
     ),
   );
   await renderWithQuery(<NotificationCatalogue />, createTestQueryClient({ meFromApi: true }));

@@ -6,14 +6,15 @@ import { detail } from '@/inbox/shared/thread-fixtures';
 import { renderWithQuery } from '@/test/query';
 import { chat, found, stub } from './search.fixture';
 import { MID, NEW, OLD } from './search.data';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // docs/37 with a real anchor: the route's `?msg=` lives in a tiny store (router.setParams writes
 // it), so the list's useThreadLog / useAnchorJump run as in the app.
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (path: string) => mockApiFetch(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 type ReactModule = typeof React;
 const mockRoute = { params: {} as { msg?: string }, seen: new Set<() => void>() };
@@ -56,7 +57,7 @@ async function openOnOld() {
 
 beforeEach(() => {
   mockRoute.params = {};
-  mockApiFetch.mockImplementation(answer);
+  mockApi.onRead(byPath(answer));
   jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation(() => undefined);
 });
 afterEach(() => jest.restoreAllMocks());
@@ -65,7 +66,10 @@ test('↑ to a hit not loaded opens the window; ↓ back to a live hit jumps, no
   const home = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => undefined);
   await openOnOld();
   expect(mockRoute.params.msg).toBe(OLD.id);
-  const arounds = mockApiFetch.mock.calls.filter(([p]) => String(p).includes('?around='));
+  const arounds = mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([p]) => p.includes('?around='));
   expect(arounds).toHaveLength(1);
   home.mockClear();
   await fireEvent.press(screen.getByRole('button', { name: words.newer }));

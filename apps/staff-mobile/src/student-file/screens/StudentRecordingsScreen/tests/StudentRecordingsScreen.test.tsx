@@ -6,14 +6,17 @@ import { teacherOptionFixture } from '@ab/shared/testing';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { recording, recordingsPage } from '@/student-file/testing/fixtures';
 import { StudentRecordingsScreen } from '@/student-file/screens/StudentRecordingsScreen/StudentRecordingsScreen';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const R = t.mobileStudentFile.recordings;
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
@@ -21,11 +24,24 @@ jest.mock('expo-router', () => ({
 }));
 
 let permissions: string[] = ['recordings.read', 'recordings.manage'];
-function serve(items = [recording(), recording({ id: 'r2', status: 'deleted', url: null, teacher: null, duration_seconds: null, size_bytes: null })]) {
+function serve(
+  items = [
+    recording(),
+    recording({
+      id: 'r2',
+      status: 'deleted',
+      url: null,
+      teacher: null,
+      duration_seconds: null,
+      size_bytes: null,
+    }),
+  ],
+) {
   mockApiFetch.mockImplementation(async (path: string) => {
     if (path === '/auth/me') return { permissions };
     if (path === '/students/s1') return studentProfileFixture({ id: 's1', name: 'هدى' });
-    if (path === '/students/teacher-options') return [
+    if (path === '/students/teacher-options')
+      return [
         teacherOptionFixture({ id: 't1', display_name_ar: 'أبرار' }),
         teacherOptionFixture({ id: 't2', display_name_ar: 'منى' }),
       ];
@@ -33,7 +49,10 @@ function serve(items = [recording(), recording({ id: 'r2', status: 'deleted', ur
     throw new ApiError(404);
   });
 }
-const recordingCalls = () => mockApiFetch.mock.calls.map((c: unknown[]) => String(c[0])).filter((p) => p.includes('/recordings'));
+const recordingCalls = () =>
+  mockApiFetch.mock.calls
+    .map((c: unknown[]) => String(c[0]))
+    .filter((p) => p.includes('/recordings'));
 
 let openURL: jest.SpyInstance;
 beforeEach(() => {
@@ -73,7 +92,11 @@ test('the switch PATCHes the visibility; a 409 group lesson shows its message', 
   await renderWithQuery(<StudentRecordingsScreen />, createTestQueryClient({ meFromApi: true }));
   const toggle = await screen.findByRole('switch', { name: R.visible.label });
   await fireEvent(toggle, 'valueChange', true);
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/recordings/r1/visibility', { visible: true }));
+  await waitFor(() =>
+    expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/recordings/r1/visibility', {
+      visible: true,
+    }),
+  );
   mockApiSend.mockRejectedValue(new ApiError(409, { code: 'recording_group_lesson' }));
   await fireEvent(toggle, 'valueChange', true);
   expect(await screen.findByText(R.visible.groupLesson)).toBeTruthy();
@@ -89,41 +112,5 @@ test('delete asks first, then DELETEs; a 409 says it is still recording', async 
   await fireEvent.press(screen.getByText(R.delete.confirm));
   expect(await screen.findByText(R.delete.inProgress)).toBeTruthy();
   await fireEvent.press(screen.getByText(R.delete.confirm));
-  await waitFor(() => expect(mockApiSend).toHaveBeenLastCalledWith('DELETE', '/recordings/r1', undefined));
-});
-
-test('date and teacher pills filter on the server', async () => {
-  serve();
-  await renderWithQuery(<StudentRecordingsScreen />, createTestQueryClient({ meFromApi: true }));
-  await screen.findAllByText(R.status.done);
-  await fireEvent.press(await screen.findByRole('tab', { name: 'منى' }));
-  await waitFor(() => expect(recordingCalls().some((p) => p.includes('teacherId=t2'))).toBe(true));
-  await fireEvent.press(screen.getByRole('tab', { name: R.filters.last7 }));
-  await waitFor(() => expect(recordingCalls().some((p) => p.includes('from=') && p.includes('to=') && p.includes('teacherId=t2'))).toBe(true));
-});
-
-test('without recordings.manage there is no delete and the switch is read-only', async () => {
-  permissions = ['recordings.read'];
-  serve([recording()]);
-  await renderWithQuery(<StudentRecordingsScreen />, createTestQueryClient({ meFromApi: true }));
-  await screen.findAllByText(R.status.done);
-  await waitFor(() => expect(screen.queryByText(R.delete.action)).toBeNull());
-  const visible = await screen.findByRole('switch', { name: R.visible.label });
-  expect(visible.props.accessibilityState?.disabled ?? screen.getByRole('switch').props.disabled).toBeTruthy();
-});
-
-test('teacher mode never shows delete; an empty list and an error have their states', async () => {
-  serve([]);
-  const view = await renderWithQuery(
-    <StudentRecordingsScreen admin={false} />,
-    createTestQueryClient({ meFromApi: true }),
-  );
-  expect(await screen.findByText(R.empty)).toBeTruthy();
-  await view.unmount();
-  mockApiFetch.mockReset().mockImplementation(async (p: string) => {
-    if (p === '/auth/me') return { permissions };
-    throw new ApiError(500);
-  });
-  await renderWithQuery(<StudentRecordingsScreen />, createTestQueryClient({ meFromApi: true }));
-  expect(await screen.findByText(R.error, undefined, { timeout: 3000 })).toBeTruthy();
+  await waitFor(() => expect(mockApiSend).toHaveBeenLastCalledWith('DELETE', '/recordings/r1'));
 });

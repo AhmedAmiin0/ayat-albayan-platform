@@ -2,11 +2,11 @@ import { googleErrorKey, type GoogleAccountStatus, type GoogleStatusView } from 
 import type { Glyph, Tone } from '@ab/money';
 import { googleAdminCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, t, pathKey } from '@ab/mobile-kit';
+import { t, pathKey, call } from '@ab/mobile-kit';
 
 const GOOGLE_STATUS_PATH = '/admin/google/status';
 
-const google = googleAdminCalls({ apiFetch, apiSend });
+const google = googleAdminCalls(call);
 
 /** GET /admin/google/status (admin, read-only here: docs/24 §3, no OAuth on mobile). */
 export function useGoogleStatus() {
@@ -41,9 +41,19 @@ export function googleStatusText(view: GoogleStatusView): GoogleStatusText {
     chip: { ...CHIP[connection.status], label: g.connection.status[connection.status] },
     email: connection.email ? g.connection.email.replace('{email}', connection.email) : null,
     sync: g.mobile.sync.replace('{state}', settings.enabled ? g.switches.on : g.switches.off),
-    mode: g.mobile.mode.replace('{mode}', settings.mode === 'live' ? g.switches.live : g.switches.dryRun),
-    counts: g.mobile.counts.replace('{pending}', String(counts.pending)).replace('{failed}', String(counts.failed)),
-    lastError: error ? g.mobile.lastError.replace('{error}', g.errors[googleErrorKey(error)].replace('{code}', error)) : g.mobile.noError,
+    mode: g.mobile.mode.replace(
+      '{mode}',
+      settings.mode === 'live' ? g.switches.live : g.switches.dryRun,
+    ),
+    counts: g.mobile.counts
+      .replace('{pending}', String(counts.pending))
+      .replace('{failed}', String(counts.failed)),
+    lastError: error
+      ? g.mobile.lastError.replace(
+          '{error}',
+          g.errors[googleErrorKey(error)].replace('{code}', error),
+        )
+      : g.mobile.noError,
     failing: error !== null && error !== '',
   };
 }

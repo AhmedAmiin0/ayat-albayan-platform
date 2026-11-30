@@ -1,10 +1,9 @@
 import { teacherPhotoRoutes, userPhotoRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { StaffPhotoCalls } from './staff-photo-api.types';
 
 /** A teacher's photo, with or without a login. */
-export function teacherPhotoCalls(client: ApiClient): StaffPhotoCalls {
-  const call = callWith(client);
+export function teacherPhotoCalls(call: Call): StaffPhotoCalls {
   return {
     uploadUrl: (id, body) => call({ route: teacherPhotoRoutes.uploadUrl, params: { id }, body }),
     set: (id, body) => call({ route: teacherPhotoRoutes.set, params: { id }, body }),
@@ -13,8 +12,7 @@ export function teacherPhotoCalls(client: ApiClient): StaffPhotoCalls {
 }
 
 /** A staff login's photo. */
-export function userPhotoCalls(client: ApiClient): StaffPhotoCalls {
-  const call = callWith(client);
+export function userPhotoCalls(call: Call): StaffPhotoCalls {
   return {
     uploadUrl: (id, body) => call({ route: userPhotoRoutes.uploadUrl, params: { id }, body }),
     set: (id, body) => call({ route: userPhotoRoutes.set, params: { id }, body }),

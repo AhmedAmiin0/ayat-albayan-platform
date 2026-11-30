@@ -1,8 +1,8 @@
 import { messageStatusCalls } from '@ab/client-core';
 import { appSendRefusal } from '@ab/shared';
-import { ApiError, apiFetch, apiSend, t } from '@ab/web-kit';
+import { ApiError, t, call } from '@ab/web-kit';
 
-const messageStatus = messageStatusCalls({ apiFetch, apiSend });
+const messageStatus = messageStatusCalls(call);
 
 /** Keeps the platform off the row for 10 min (app_send_until); a repeat extends it (docs/19). */
 export const startAppSend = messageStatus.appSend;

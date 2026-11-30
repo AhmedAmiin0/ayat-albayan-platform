@@ -8,15 +8,15 @@ import {
   teacherLessonCalls,
 } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { ApiError, pathKey, call } from '@ab/mobile-kit';
 
 // The signed-in teacher's own reads (R-TCH-03, R-TCH-04). Every route is scoped by the session on
 // the API (no teacher id to tamper with); the persisted cache keeps them for an offline start.
 
 const ME = '/teachers/me';
-const history = reportHistoryCalls({ apiFetch, apiSend });
-const lessons = teacherLessonCalls({ apiFetch, apiSend });
-const availability = availabilityCalls({ apiFetch, apiSend });
+const history = reportHistoryCalls(call);
+const lessons = teacherLessonCalls(call);
+const availability = availabilityCalls(call);
 
 /** GET /teachers/me: name, tz, link, students. 404 `teacher_not_linked` without a teachers row. */
 export function useTeacherMe(enabled = true) {
@@ -52,7 +52,7 @@ export function usePendingReports(live = false) {
 export function useMyPayouts() {
   return useQuery({
     queryKey: pathKey(routePath(myPayoutRoutes.mine)),
-    queryFn: myPayoutCalls({ apiFetch, apiSend }).list,
+    queryFn: myPayoutCalls(call).list,
   });
 }
 

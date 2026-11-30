@@ -2,11 +2,11 @@ import { threadForwardCalls } from '@ab/client-core';
 import type { ThreadForward } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { refreshInbox } from './inbox-sync';
 
-const forwards = threadForwardCalls({ apiFetch, apiSend });
+const forwards = threadForwardCalls(call);
 
 /**
  * POST /threads/forward: one message to 1–5 chats, each answered alone (sent, or skipped and why).

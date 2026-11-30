@@ -5,12 +5,12 @@ import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
 import { errorCode } from '@/features/teaching/schedule';
 import { templateKeys } from '@/features/messaging/keys';
-import { ApiError, apiFetch, apiSend, t } from '@ab/web-kit';
+import { ApiError, t, call } from '@ab/web-kit';
 
 // Template registry routes (docs/12 §4: T1–T3). Submitting to Meta is only ever this explicit
 // admin action (owner's messaging-safety rule), never automatic.
 
-const catalog = adminTemplateCalls({ apiFetch, apiSend });
+const catalog = adminTemplateCalls(call);
 
 export const templatesQuery = queryOptions({
   queryKey: templateKeys.all,

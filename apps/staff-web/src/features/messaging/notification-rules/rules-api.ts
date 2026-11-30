@@ -1,9 +1,9 @@
 import { notificationRuleCalls } from '@ab/client-core';
 import { RULE_ERRORS, type RuleError } from '@ab/shared';
-import { ApiError, apiFetch, apiSend } from '@ab/web-kit';
+import { ApiError, call } from '@ab/web-kit';
 import { z } from 'zod';
 
-const rules = notificationRuleCalls({ apiFetch, apiSend });
+const rules = notificationRuleCalls(call);
 
 /** Why a save failed: the contract's errors, or no permission, or anything else. */
 export type RuleFailure = RuleError | 'forbidden' | 'failed';

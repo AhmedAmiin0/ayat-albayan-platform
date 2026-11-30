@@ -8,7 +8,7 @@ import {
 import { myEarningCalls, teacherEarningCalls, type SessionFilter } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { moneyKeys } from '@/features/finance/keys';
-import { apiFetch, apiSend, call } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 
@@ -19,7 +19,7 @@ export const EARNINGS_PAGE_SIZE = 20;
 /** Admin reads one teacher by id; a teacher always reads their own (id from the token). */
 export type Scope = { kind: 'admin'; teacherId: string } | { kind: 'mine' };
 
-const client = { apiFetch, apiSend };
+const client = call;
 const calls = teacherEarningCalls(client);
 const mine = myEarningCalls(client);
 const listPath = (s: Scope, list: 'sessions' | 'payments') =>

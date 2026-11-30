@@ -51,6 +51,19 @@ function stateText(status: PublicPaymentLink['status']): string | null {
   return null;
 }
 
+/**
+ * The amount the family was quoted. A link charged in SAR for a package quoted in another
+ * currency also says the riyal charge it equals, so the card statement is no surprise.
+ */
+function amountHtml(view: PublicPaymentLink): string {
+  const P = ar.paymentLinks.pay;
+  const charged = { amount: money(view.amount), currency: view.currency };
+  if (!view.original) return para(fill(P.amount, charged), 'amount');
+  const quoted = { amount: money(view.original.amount), currency: view.original.currency };
+  const equal = { ...charged, original: quoted.amount, originalCurrency: quoted.currency };
+  return para(fill(P.amount, quoted), 'amount') + para(fill(P.converted, equal));
+}
+
 /** Shows only the first name, package and amount; nothing else about the family. */
 export function payPageHtml(view: PublicPaymentLink, token: string): string {
   const P = ar.paymentLinks.pay;
@@ -64,7 +77,7 @@ export function payPageHtml(view: PublicPaymentLink, token: string): string {
     P.title,
     para(fill(P.greeting, { name: view.first_name })) +
       para(fill(P.packageLine, { lessons })) +
-      para(fill(P.amount, { amount: money(view.amount), currency: view.currency }), 'amount') +
+      amountHtml(view) +
       action,
   );
 }

@@ -5,11 +5,12 @@ import { thread, uid } from '@/inbox/shared/thread-fixtures';
 import { t } from '@ab/mobile-kit';
 import { TreeBaseProvider } from '@/core/nav/tree-base';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -33,7 +34,7 @@ const rowOf = (name: string) => within(screen.getByRole('button', { name: new Re
 async function open(base: '' | '/sales') {
   const threads = { items: [thread, owing], total: 2, page: 1, pageSize: 25 };
   const lists = (p: string) => (p.startsWith('/threads') ? threads : { items: [], total: 0 });
-  mockApiFetch.mockImplementation(async (p: string) => (p === '/auth/me' ? ME : lists(p)));
+  mockApi.onRead(async ({ path: p }) => (p === '/auth/me' ? ME : lists(p)));
   await renderWithQuery(
     <TreeBaseProvider value={base}>
       <InboxScreen />

@@ -1,10 +1,10 @@
 import { salesPaymentCalls } from '@ab/client-core';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
-const payments = salesPaymentCalls({ apiFetch, apiSend });
+const payments = salesPaymentCalls(call);
 
 /**
  * The admin's upload (payments/upload-receipt) through the salesperson's endpoint: POST

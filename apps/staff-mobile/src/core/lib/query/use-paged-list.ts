@@ -1,4 +1,4 @@
-import { apiFetch, toQueryString, listKey, type ListParams } from '@ab/mobile-kit';
+import { toQueryString, listKey, type ListParams, call } from '@ab/mobile-kit';
 import type { WithId } from '@ab/client-core';
 import type { Page } from '@ab/core';
 import { usePagedPages } from './use-paged-pages';
@@ -24,7 +24,7 @@ interface PagedListOptions<T> {
 const pathRead =
   <T>(path: string, params: ListParams): PageRead<T> =>
   (at, signal) =>
-    apiFetch<Page<T>>(`${path}${toQueryString({ ...params, ...at })}`, { signal });
+    call<Page<T>>({ path: `${path}${toQueryString({ ...params, ...at })}`, signal });
 
 /** usePagedPages over the list's route call, or a plain list path. */
 export function usePagedList<T extends WithId>({

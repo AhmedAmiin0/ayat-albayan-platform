@@ -3,13 +3,12 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { SalesChannelScreen } from './SalesChannelScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
@@ -25,13 +24,11 @@ const free: ChannelSeat = { holder: null, mine: false, bringer: false, canTake: 
 
 /** The seat answers; the thread itself stays loading (only the seat is under test). */
 const seatIs = (seat: ChannelSeat) =>
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path === SEAT ? seat : new Promise(() => undefined),
-  );
+  mockApi.onRead(async ({ path }) => (path === SEAT ? seat : new Promise(() => undefined)));
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
 });
 
 test('held by another assistant: a calm card with her name, nothing to take', async () => {
@@ -43,27 +40,33 @@ test('held by another assistant: a calm card with her name, nothing to take', as
 
 test('free: «تولَّ المحادثة» sends PUT; taken first by another (409) says so', async () => {
   seatIs(free);
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'channel_seat_taken' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'channel_seat_taken' })));
   await renderWithQuery(<SalesChannelScreen />);
   expect(await screen.findByText(S.takeHint)).toBeTruthy();
   await fireEvent.press(screen.getByText(S.take));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('PUT', SEAT, undefined));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'PUT', path: SEAT, body: undefined }),
+  );
   expect(await screen.findByText(S.taken)).toBeTruthy();
 });
 
 test('my own student, held by a colleague: her name, and «انقل المحادثة إليك» sends PUT', async () => {
   seatIs({ holder: { id: 'p-b', name: 'هدى' }, mine: false, bringer: true, canTake: true });
-  mockApiSend.mockReturnValue(new Promise(() => undefined));
+  mockApi.onWrite(() => new Promise(() => undefined));
   await renderWithQuery(<SalesChannelScreen />);
   expect(await screen.findByText(S.takeOverHint.replace('{name}', 'هدى'))).toBeTruthy();
   await fireEvent.press(screen.getByText(S.takeOver));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('PUT', SEAT, undefined));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'PUT', path: SEAT, body: undefined }),
+  );
 });
 
 test('mine: the chat with «مغادرة المحادثة» in its header, which frees the seat', async () => {
   seatIs({ holder: { id: 'p-a', name: 'سارة' }, mine: true, bringer: true, canTake: false });
-  mockApiSend.mockResolvedValue(undefined);
+  mockApi.onWrite(() => undefined);
   await renderWithQuery(<SalesChannelScreen />);
   await fireEvent.press(await screen.findByText(S.leave));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('DELETE', SEAT, undefined));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({ method: 'DELETE', path: SEAT, body: undefined }),
+  );
 });

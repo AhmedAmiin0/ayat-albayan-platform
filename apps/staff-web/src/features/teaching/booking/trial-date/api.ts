@@ -3,12 +3,12 @@ import type { BookingRequest } from '@ab/shared';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { lessonKeys, LESSONS_KEY } from '@/features/teaching/schedule';
 import { STUDENTS_KEY } from '@/features/people/students';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { bookingKeys } from '@/features/teaching/booking/booking.keys';
 
 // Admin or sales routes (R-SCH-06, R-ASST-01); sales covers her students only.
 
-const client = { apiFetch, apiSend };
+const client = call;
 const trialCalls = { admin: trialDateCalls(client), sales: salesTrialDateCalls(client) };
 
 /** Under LESSONS_KEY: every lesson write (booking, move, cancel) refreshes the history too. */

@@ -4,11 +4,14 @@ import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import type { PortalKind } from '@ab/shared';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { ChildSwitchRow } from '@/switch/ChildSwitchRow';
+import { mockCall } from '@ab/testing/mock-call';
 
 const mockAnswers: Record<string, unknown> = {};
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => mockAnswers[path.split('?')[0] ?? ''] ?? {});
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async (path: string) => mockAnswers[path.split('?')[0] ?? ''] ?? {}),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const kid = student({ id: 's1', name: 'سارة أحمد' });

@@ -3,6 +3,10 @@ import { quoteSchema } from '@ab/money';
 import { z } from 'zod';
 import { PAYMENT_LINK_STATUSES, paymentLinkKindSchema, paymentLinkStatusSchema } from './schemas';
 
+/** What the family was quoted, in the package's own currency, when the card charges SAR. */
+export const linkOriginalSchema = z.object({ amount: z.number().positive(), currency: z.string() });
+export type LinkOriginal = z.infer<typeof linkOriginalSchema>;
+
 /** One payment link as its assistant (or an admin) sees it; the token appears only in `url`. */
 export const paymentLinkViewSchema = z.object({
   id: z.string(),
@@ -23,6 +27,8 @@ export const paymentLinkViewSchema = z.object({
   expires_at: z.string(),
   paid_at: z.string().nullable(),
   created_at: z.string(),
+  /** Optional: an older API sends none. null = charged in the currency it was quoted in. */
+  original: linkOriginalSchema.nullish(),
 });
 export type PaymentLinkView = z.infer<typeof paymentLinkViewSchema>;
 
@@ -58,6 +64,8 @@ export const paymentLinkQuoteViewSchema = z.object({
   min_amount: z.number().nullable(),
   /** The currency this quote was converted to SAR from (a card cannot charge it); else null. */
   converted_from: z.string().nullable(),
+  /** The calculator price in the original currency when converted; optional for an older API. */
+  original: linkOriginalSchema.nullish(),
   /**
    * The student's open unpaid packages, newest first: a link may pay one instead of a new one.
    * An older API sends none, so a newer client reads that as no package.
@@ -80,5 +88,7 @@ export const publicPaymentLinkSchema = z.object({
   lessons: z.number(),
   /** The server's Stripe key is a sandbox one: the page says it is a test (live: no notice). */
   sandbox: z.boolean(),
+  /** Optional: an older API sends none. null = charged in the currency it was quoted in. */
+  original: linkOriginalSchema.nullish(),
 });
 export type PublicPaymentLink = z.infer<typeof publicPaymentLinkSchema>;

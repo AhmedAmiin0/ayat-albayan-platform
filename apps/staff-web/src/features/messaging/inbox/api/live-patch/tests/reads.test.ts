@@ -7,15 +7,18 @@ import { threadsQuery } from '@/features/messaging/inbox/api/api';
 import { patchLiveCaches } from '@/features/messaging/inbox/api/live-patch/live-patch';
 import { heldRead, listRow, live, msg, PHONE } from '@/features/messaging/inbox/api/patch-fixtures';
 import { threadQuery } from '@/features/messaging/inbox/api/thread-query';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // docs/44 K1: the live patch is visual only and no read is folded. The patch cancels no read (a
 // burst would starve them); the event's re-read (cancelRefetch: true, as live.ts) supersedes a
 // stale one in flight and lands exactly what the server sent.
 
 const mockApiFetch = vi.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args) as unknown,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const KEY = threadQuery(PHONE).queryKey;

@@ -7,12 +7,10 @@ import { AssistantsPage } from './AssistantsPage';
 import { ASSISTANT, COMMISSION, STATEMENT, termsRowOf } from './fixtures';
 import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
 const mockApi = mockCall();
 const held = vi.hoisted(() => ({ list: [] as string[] }));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
   call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
@@ -36,19 +34,17 @@ const NEW = {
 const STATEMENTS_OF_A1 = '/assistant-pay/statements?assistantId=a1&month=';
 
 function wrap(ui: React.ReactNode) {
-  apiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path.startsWith('/assistant-pay/terms')) return [ASSISTANT, NEW].map(termsRowOf);
     if (path.startsWith('/assistant-pay/commissions')) return [COMMISSION];
     return [STATEMENT];
   });
-  mockApi.onRead(() => [STATEMENT]);
   render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 }
 
 describe('AssistantsPage (R-ASST-05)', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
-    mockApi.reset();
+    mockApi.reset('read');
     held.list = ['assistantpay.read', 'assistantpay.write', 'assistantpay.approve'];
   });
 
@@ -76,8 +72,7 @@ describe('AssistantsPage (R-ASST-05)', () => {
 
 describe('AssistantDetailPage', () => {
   beforeEach(() => {
-    apiFetch.mockReset();
-    mockApi.reset();
+    mockApi.reset('read');
     held.list = ['assistantpay.read', 'assistantpay.write'];
   });
 
@@ -85,7 +80,10 @@ describe('AssistantDetailPage', () => {
     wrap(<AssistantDetailPage assistantId="a1" />);
     expect(await screen.findByRole('form', { name: t.assistants.terms.title })).toBeTruthy();
     await screen.findByText('سهيلة');
-    expect(apiFetch).toHaveBeenCalledWith('/assistant-pay/commissions?assistantId=a1');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/assistant-pay/commissions?assistantId=a1',
+    });
     await vi.waitFor(() =>
       expect(mockApi.reads().some(({ path }) => path.startsWith(STATEMENTS_OF_A1))).toBe(true),
     );

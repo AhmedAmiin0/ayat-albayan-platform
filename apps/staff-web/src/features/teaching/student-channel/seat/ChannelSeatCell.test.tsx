@@ -6,16 +6,28 @@ import { ApiError, t } from '@ab/web-kit';
 import { channelPage } from '@ab/web-kit/testing';
 import { ChannelSeatCell } from './ChannelSeatCell';
 import { OpenSeatChat } from './OpenSeatChat';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // Only one assistant may hold a student chat, and the student's bringer has priority.
 const S = t.studentChannel.seat;
 const SEAT = '/sales/students/s1/channel/seat';
 const free: ChannelSeat = { holder: null, mine: false, bringer: false, canTake: true };
-const mine: ChannelSeat = { holder: { id: 'p-a', name: 'سارة' }, mine: true, bringer: false, canTake: false };
+const mine: ChannelSeat = {
+  holder: { id: 'p-a', name: 'سارة' },
+  mine: true,
+  bringer: false,
+  canTake: false,
+};
 const huda: ChannelSeat = { ...free, holder: { id: 'p-b', name: 'هدى' }, canTake: false };
 
 const serve = (seat: ChannelSeat) =>
@@ -48,7 +60,7 @@ describe('ChannelSeatCell', () => {
       return mine;
     });
     fireEvent.click(await screen.findByRole('button', { name: S.take }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', SEAT, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', SEAT));
     expect(await screen.findByRole('button', { name: t.studentChannel.open })).toBeTruthy();
   });
 
@@ -65,7 +77,7 @@ describe('ChannelSeatCell', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.studentChannel.open }));
     expect(await screen.findByText('غدًا إن شاء الله')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: S.leave }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', SEAT, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('DELETE', SEAT));
   });
 
   it('my own student, held by a colleague: who, and «انقل المحادثة إليك» (PUT)', async () => {
@@ -73,7 +85,7 @@ describe('ChannelSeatCell', () => {
     apiSend.mockResolvedValue(mine);
     expect(await screen.findByText(S.heldBy.replace('{name}', 'هدى'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: S.takeOver }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', SEAT, undefined));
+    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PUT', SEAT));
   });
 
   it('taken over since the row was read: opening re-reads the seat and says who follows it', async () => {

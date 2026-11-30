@@ -1,17 +1,21 @@
 import { NuqtaGlyph, t, cn, useViewerTz } from '@ab/web-kit';
 import { financeNotes, rateLines } from './finance-notes';
 import { amount, currencyLabel } from '@/features/reporting/dashboard/shared/format';
-import type { DashboardResponse } from '@ab/money';
+import { footMonths, WHOLE_UNITS, type DashboardResponse } from '@ab/money';
 
-/** The period's four money totals (Plex, not the KPI Amiri: these are data) and the FX notes. */
+/**
+ * The period's four money totals (Plex, not the KPI Amiri: these are data) and the FX notes. The
+ * totals are sums of the whole-unit month rows the table shows, so both add up (docs/65 DATA-10).
+ */
 export function FinanceTotals({ finance }: { finance: DashboardResponse['finance'] }) {
   const tz = useViewerTz();
   const cur = currencyLabel(finance.currency);
+  const shown = footMonths(finance.by_month, WHOLE_UNITS);
   const items = [
-    { label: t.dashboard.revenue, value: finance.revenue },
-    { label: t.dashboard.teacherCost, value: finance.teacher_cost },
-    { label: t.dashboard.expenses, value: finance.expenses },
-    { label: t.dashboard.grossMargin, value: finance.gross_margin },
+    { label: t.dashboard.revenue, value: shown.revenue },
+    { label: t.dashboard.teacherCost, value: shown.teacher_cost },
+    { label: t.dashboard.expenses, value: shown.expenses },
+    { label: t.dashboard.grossMargin, value: shown.gross_margin },
   ];
   return (
     <div className="grid gap-3">

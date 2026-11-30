@@ -5,12 +5,12 @@ import {
   type RoomModerationApi,
 } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit/lib/http/api';
+import { call } from '@ab/web-kit/lib/http/api';
 import { CLASSROOM_KEY } from './api';
 
-const room = lessonRoomSends({ apiFetch, apiSend });
-const moderation = roomModerationApi({ apiFetch, apiSend });
-const meetings = meetingCalls({ apiFetch, apiSend });
+const room = lessonRoomSends(call);
+const moderation = roomModerationApi(call);
+const meetings = meetingCalls(call);
 
 const ROOM_PREFIX = 'lesson-';
 const MEETING_PREFIX = 'meeting-';

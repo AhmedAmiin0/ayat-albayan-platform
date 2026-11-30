@@ -6,11 +6,20 @@ import { numberView } from '@/features/messaging/numbers/numbers.fixture';
 import { t } from '@ab/web-kit';
 import { LINES } from './lines/template-lines-fixture';
 import { TemplateHealth } from './TemplateHealth';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
-  usePermissions: () => ({ permissions: ['settings.read'], can: (p: string) => p === 'settings.read' }),
+  usePermissions: () => ({
+    permissions: ['settings.read'],
+    can: (p: string) => p === 'settings.read',
+  }),
 }));
 
 const s = t.templates.sendFrom;
@@ -32,7 +41,8 @@ const BOOKING = template({
     { number_id: ID.c, status: 'rejected', ...at },
   ],
 });
-const chip = (label: string, status: string) => s.approvalChip.replace('{label}', label).replace('{status}', status);
+const chip = (label: string, status: string) =>
+  s.approvalChip.replace('{label}', label).replace('{status}', status);
 
 afterEach(() => apiFetch.mockReset());
 
@@ -44,9 +54,15 @@ describe('template health — «يُرسل من» read-only', () => {
       ['/messaging/templates', [BOOKING]],
     ]);
     renderWithClient(<TemplateHealth headingId="h" />);
-    const list = within(await screen.findByRole('list', { name: s.approvalsFor.replace('{name}', NAME) }));
+    const list = within(
+      await screen.findByRole('list', { name: s.approvalsFor.replace('{name}', NAME) }),
+    );
     expect(screen.queryByRole('combobox', { name: s.labelFor.replace('{name}', NAME) })).toBeNull();
-    expect(screen.getAllByText(s.option.replace('{label}', 'Line B').replace('{role}', t.numbers.purpose.notifications)).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(
+        s.option.replace('{label}', 'Line B').replace('{role}', t.numbers.purpose.notifications),
+      ).length,
+    ).toBeGreaterThan(0);
     expect(list.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       t.notificationRules.approval.some,
       chip('Line B', st.pending),

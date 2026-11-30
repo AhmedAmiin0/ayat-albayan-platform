@@ -2,7 +2,7 @@ import type { SalesScheduleDay, SalesSubscriptionKind } from '@ab/shared';
 import { riyadhToday } from '@ab/time';
 import { salesAcademyDayCalls, salesAcademyListCalls, salesPortalCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, listKey, pathKey } from '@ab/mobile-kit';
+import { listKey, pathKey, call } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
 import { usePagedPages } from '@/core/lib/query/use-paged-pages';
 
@@ -12,9 +12,9 @@ import { usePagedPages } from '@/core/lib/query/use-paged-pages';
 const LIVE_REFRESH_MS = 60_000;
 const ALL_STUDENTS_PAGE_SIZE = 25;
 
-const salesPortal = salesPortalCalls({ apiFetch, apiSend });
-const academyDay = salesAcademyDayCalls({ apiFetch, apiSend });
-const academyLists = salesAcademyListCalls({ apiFetch, apiSend });
+const salesPortal = salesPortalCalls(call);
+const academyDay = salesAcademyDayCalls(call);
+const academyLists = salesAcademyListCalls(call);
 
 /** GET /sales/subscriptions?kind= — my pending or my confirmed subscriptions, one list per kind. */
 export const useSalesSubscriptions = (kind: SalesSubscriptionKind) =>

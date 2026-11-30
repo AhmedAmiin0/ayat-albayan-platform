@@ -5,11 +5,20 @@ import { ApiError, t } from '@ab/web-kit';
 import { detail, lead, message, PHONE } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const LINK = 'https://wa.me/966501234567?text=x';
 const FAILED = message({
@@ -60,7 +69,7 @@ describe('«أرسلها بنفسك من واتساب» (R-MSG-03)', () => {
   it('tells the server first, then opens wa.me in the tab (the row is held: no second send)', async () => {
     apiSend.mockResolvedValue({ ...FAILED, error_code: 'handed_off' });
     await clickToChat();
-    expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${FAILED.id}/hand-off`, undefined);
+    expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${FAILED.id}/hand-off`);
     await waitFor(() => expect(tab.location.replace).toHaveBeenCalledWith(LINK));
     expect(tab.close).not.toHaveBeenCalled();
   });

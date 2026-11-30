@@ -2,18 +2,22 @@ import { screen, waitFor } from '@testing-library/react-native';
 import { booked, SUN_17 } from '@/booking/testing/fixtures';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { fakeCourseApi, isDisabled, press, walkToReview } from '@/sales-course/testing/course-test-utils';
+import {
+  fakeCourseApi,
+  isDisabled,
+  press,
+  walkToReview,
+} from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView, STUDENT_ID } from '@/sales-course/testing/fixtures';
 import { fakeNow } from '@/test/fake-now';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 // Unpaid with an open payment link, booking keeps a draft.
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockParams: { current: Record<string, string> } = { current: {} };
 jest.mock('expo-router', () => ({
@@ -38,30 +42,38 @@ const reply = (draft: unknown) => async (_m: string, path: string) =>
 beforeEach(() => {
   fakeNow(new Date('2026-10-02T06:00:00Z'));
   jest.clearAllMocks();
+  mockApi.clear();
   mockParams.current = { studentId: STUDENT_ID };
-  mockApiFetch.mockImplementation(fakeCourseApi(courseView({ hold: true })).fetch);
+  mockApi.onRead(byPath(fakeCourseApi(courseView({ hold: true })).fetch));
 });
 afterEach(() => jest.useRealTimers());
 
 test('the picks are saved as a draft (PUT), nothing booked; «تم» leaves', async () => {
-  mockApiSend.mockImplementation(reply({ state: 'draft', saved_at: '2026-11-06T09:00:00.000Z' }));
+  mockApi.onWrite(bySend(reply({ state: 'draft', saved_at: '2026-11-06T09:00:00.000Z' })));
   await renderWithQuery(<CourseScreen />);
   expect(await screen.findByText(t.courseDraft.held)).toBeTruthy();
   await walkToReview();
   await submit();
   expect(await screen.findByText(t.courseDraft.saved, {}, { timeout: 10_000 })).toBeTruthy();
-  const methods = mockApiSend.mock.calls.map((c: unknown[]) => `${String(c[0])} ${String(c[1])}`);
+  const methods = mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .map((c: unknown[]) => `${String(c[0])} ${String(c[1])}`);
   expect(methods).toContain('PUT /sales/booking/course/draft');
   expect(methods).not.toContain('POST /sales/booking');
 });
 
 test('paid meanwhile: the draft endpoint booked it, the usual booked panel shows', async () => {
-  mockApiSend.mockImplementation(reply({ state: 'booked', booking: BOOKING }));
+  mockApi.onWrite(bySend(reply({ state: 'booked', booking: BOOKING })));
   await renderWithQuery(<CourseScreen />);
   await walkToReview();
   await submit();
   const gone = () => expect(screen.queryByRole('button', { name: t.booking.submit })).toBeNull();
   await waitFor(gone, { timeout: 10_000 });
-  expect(mockApiSend).toHaveBeenCalledWith('PUT', '/sales/booking/course/draft', expect.anything());
+  expect(mockApi.writes()).toContainEqual({
+    method: 'PUT',
+    path: '/sales/booking/course/draft',
+    body: expect.anything(),
+  });
   expect(screen.queryByText(t.courseDraft.saved)).toBeNull();
 });

@@ -5,13 +5,13 @@ import { t, shape, type } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { detail, inbound, thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 // The one-row composer (as WhatsApp): [pill] [round], notes never cut, a compact closed state.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -34,14 +34,14 @@ interface Gate {
 }
 
 async function open(th: typeof thread, gate: Gate = { open: true, reason: null, queued: 0 }) {
-  mockApiFetch.mockImplementation(async (p: string) =>
+  mockApi.onRead(async ({ path: p }) =>
     p === '/messages/gate' ? gate : detail([inbound], { thread: th }),
   );
   await renderWithQuery(<ThreadScreen />, createTestQueryClient());
   await screen.findByText(inbound.body ?? '');
 }
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('open window: one pill with the box, «أرسل» once there is text; the template sits in the paperclip’s sheet', async () => {
   await open(OPEN);

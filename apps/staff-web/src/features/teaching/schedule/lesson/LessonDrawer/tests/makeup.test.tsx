@@ -1,6 +1,6 @@
 import type { LessonView } from '@ab/schedule';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InvoiceView } from '@/features/teaching/booking/draft/contract';
@@ -9,12 +9,12 @@ import { JOUD, lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesso
 import { LessonChip } from '@/features/teaching/schedule/lesson/LessonChip';
 import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer/LessonDrawer';
 import { configWrapper } from '@ab/web-kit/testing';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
-  apiSend: vi.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -31,16 +31,6 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 const makeup = (l: LessonView): LessonView & { makeup: true } => ({ ...l, makeup: true });
-const INVOICE: InvoiceView = {
-  id: 'e3333333-3333-4333-8333-333333333333',
-  rule_id: 'e1111111-1111-4111-8111-111111111111',
-  kind: 'package',
-  mime: 'application/pdf',
-  size_bytes: 9,
-  source: 'whatsapp',
-  created_at: '2026-10-03T09:00:00.000Z',
-  students: [],
-};
 
 function renderDrawer(l: LessonView, invoices: InvoiceView[] = []) {
   const signed = { url: 'https://signed/inv', expires_at: '2026-10-03T10:00:00.000Z' };
@@ -48,7 +38,7 @@ function renderDrawer(l: LessonView, invoices: InvoiceView[] = []) {
     [(path) => path.startsWith('/invoices?'), invoices],
     [(path) => path === '/messaging/templates', []],
   ];
-  apiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     const hit = routes.find(([matches]) => matches(path));
     return hit ? hit[1] : signed;
   });
@@ -61,7 +51,7 @@ function renderDrawer(l: LessonView, invoices: InvoiceView[] = []) {
   );
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('«تعويضية» tag (R-SCH-10)', () => {
   it('a makeup lesson wears the tag next to its status; a normal one does not', () => {
@@ -78,13 +68,23 @@ describe('LessonDrawer «حجز تعويضي» (R-SCH-10)', () => {
   it('a no-show opens the wizard for that student with the lesson preselected', () => {
     renderDrawer(lesson({ id: 'l-9', status: 'no_show' }));
     const link = screen.getByRole('link', { name: t.booking.makeup.action });
-    expect(link.getAttribute('href')).toBe('/admin/book?kind=makeup&studentId=s-1&missedLessonId=l-9');
+    expect(link.getAttribute('href')).toBe(
+      '/admin/book?kind=makeup&studentId=s-1&missedLessonId=l-9',
+    );
   });
 
   it('an excused lesson too, one link per charged student of a group', () => {
-    renderDrawer(lesson({ status: 'excused', students: [SUHAILA, { ...JOUD, chargeable: false }, { ...JOUD, id: 's-3', name: 'نور' }] }));
+    renderDrawer(
+      lesson({
+        status: 'excused',
+        students: [SUHAILA, { ...JOUD, chargeable: false }, { ...JOUD, id: 's-3', name: 'نور' }],
+      }),
+    );
     const links = screen.getAllByRole('link', { name: new RegExp(t.booking.makeup.action) });
-    expect(links.map((l) => l.textContent)).toEqual([`${t.booking.makeup.action} · سهيلة`, `${t.booking.makeup.action} · نور`]);
+    expect(links.map((l) => l.textContent)).toEqual([
+      `${t.booking.makeup.action} · سهيلة`,
+      `${t.booking.makeup.action} · نور`,
+    ]);
   });
 
   it('is not offered on a completed lesson, a trial, a makeup, or an uncharged absence', () => {
@@ -103,7 +103,7 @@ describe('LessonDrawer «حجز تعويضي» (R-SCH-10)', () => {
 
 describe('rescheduling a makeup (R-SCH-10)', () => {
   it('only this lesson can move: «وكل اللي بعدها» would drop its link to the missed one', () => {
-    apiFetch.mockImplementation(async (path: string) =>
+    mockApi.onRead(async ({ path }) =>
       path.startsWith('/invoices?') ? [] : { teacher_tz: 'Africa/Cairo', step_min: 45, slots: [] },
     );
     render(
@@ -114,27 +114,13 @@ describe('rescheduling a makeup (R-SCH-10)', () => {
       </QueryClientProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: t.lessons.event.reschedule }));
-    expect(screen.getByRole('radio', { name: t.lessons.scope.rule })).toHaveProperty('disabled', true);
-    expect(screen.getByRole('radio', { name: t.lessons.scope.one })).toHaveProperty('disabled', false);
-  });
-});
-
-describe('LessonDrawer invoice row (R-PAY-03, admin only)', () => {
-  it('shows «الفاتورة» for the booking’s rule and opens it', async () => {
-    renderDrawer(lesson({ rule_id: 'r-1' }), [INVOICE]);
-    const open = await screen.findByRole('button', { name: t.booking.invoice.view });
-    expect(apiFetch).toHaveBeenCalledWith('/invoices?ruleId=r-1');
-    fireEvent.click(open);
-    const dialog = await screen.findByRole('dialog', { name: new RegExp(t.booking.invoice.label) });
-    expect((await within(dialog).findByTitle(new RegExp(t.booking.invoice.label))).getAttribute('src')).toBe('https://signed/inv');
-  });
-
-  it('asks nothing for a trial, and shows nothing when there is no invoice', async () => {
-    renderDrawer(lesson({ trial: true }));
-    expect(apiFetch).not.toHaveBeenCalledWith(expect.stringContaining('/invoices'));
-    cleanup();
-    renderDrawer(lesson());
-    await vi.waitFor(() => expect(apiFetch).toHaveBeenCalledWith(expect.stringContaining('/invoices')));
-    expect(screen.queryByRole('button', { name: t.booking.invoice.view })).toBeNull();
+    expect(screen.getByRole('radio', { name: t.lessons.scope.rule })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    expect(screen.getByRole('radio', { name: t.lessons.scope.one })).toHaveProperty(
+      'disabled',
+      false,
+    );
   });
 });

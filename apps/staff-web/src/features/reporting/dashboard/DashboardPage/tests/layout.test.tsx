@@ -4,16 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { SUMMARY, WORK } from '@/features/reporting/dashboard/dashboard-fixture';
 import { DashboardPage } from '@/features/reporting/dashboard/DashboardPage/DashboardPage';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Overflow guard for the dashboard. jsdom has no layout, so this pins the class contract that
 // fixes it: a single-column grid is `grid-cols-1` (minmax(0, 1fr)), never the implicit `auto`
 // track that grows to a wide table's min-content; wide tables scroll in their own box; row
 // headers wrap instead of forcing the table wider. Measured for real by the responsive e2e.
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', async () => ({
   Link: (await import('@/features/reporting/dashboard/link-mock')).Link,
@@ -53,11 +54,11 @@ describe('dashboard layout never grows past the page', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-02T09:00:00.000Z'));
-    apiFetch.mockImplementation((path: string) => Promise.resolve(answer(path)));
+    mockApi.onRead(({ path }) => Promise.resolve(answer(path)));
   });
   afterEach(() => {
     vi.useRealTimers();
-    apiFetch.mockReset();
+    mockApi.reset('read');
   });
 
   it('every grid above a table has explicit tracks (no auto track that a 640px table can stretch)', async () => {

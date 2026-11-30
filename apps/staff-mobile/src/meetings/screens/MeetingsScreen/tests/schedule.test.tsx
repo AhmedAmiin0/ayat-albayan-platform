@@ -5,14 +5,16 @@ import { ApiError, t, ltr } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { MeetingsScreen } from '@/meetings/screens/MeetingsScreen/MeetingsScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() }, useSegments: () => ['(tabs)'] }));
+const mockApi = mockCall();
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn() },
+  useSegments: () => ['(tabs)'],
+}));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const I = t.meetingInvites;
@@ -22,8 +24,28 @@ const made = {
   url: 'https://app/m/new',
   replayed: false,
   invitees: [
-    { id: 'i1', kind: 'phone', display_name: '+201000000101', channel: 'link', status: 'window_closed', error_code: 'session_closed', sent_at: null, link: 'https://app/i/tok1', invitation_text: invitation },
-    { id: 'i2', kind: 'staff', display_name: 'أبرار', channel: 'in_app', status: 'sent', error_code: null, sent_at: null, link: null, invitation_text: null },
+    {
+      id: 'i1',
+      kind: 'phone',
+      display_name: '+201000000101',
+      channel: 'link',
+      status: 'window_closed',
+      error_code: 'session_closed',
+      sent_at: null,
+      link: 'https://app/i/tok1',
+      invitation_text: invitation,
+    },
+    {
+      id: 'i2',
+      kind: 'staff',
+      display_name: 'أبرار',
+      channel: 'in_app',
+      status: 'sent',
+      error_code: null,
+      sent_at: null,
+      link: null,
+      invitation_text: null,
+    },
   ],
 };
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
@@ -32,7 +54,9 @@ let share: jest.SpyInstance;
 beforeEach(() => {
   jest.clearAllMocks();
   fakeNow(new Date('2026-10-12T10:07:00Z')); // 13:07 in Riyadh → the form opens at 13:30
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/auth/me' ? { role: 'sales', permissions: ['meetings.read', 'meetings.write'] } : []));
+  mockApi.onRead(async ({ path }) =>
+    path === '/auth/me' ? { role: 'sales', permissions: ['meetings.read', 'meetings.write'] } : [],
+  );
   share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
 });
 afterEach(() => jest.useRealTimers());
@@ -55,7 +79,7 @@ test('the form: 14 day chips from today, hour/minute/length steppers, the zone n
 });
 
 test('tomorrow 14:45 for 75 minutes in Riyadh is sent as 11:45 UTC, with the typed phone', async () => {
-  mockApiSend.mockResolvedValue(made);
+  mockApi.onWrite(() => made);
   await openForm();
   await fireEvent.press(screen.getAllByRole('radio')[1] as never);
   const more = () => screen.getAllByRole('button', { name: t.pricing.increase });
@@ -65,20 +89,28 @@ test('tomorrow 14:45 for 75 minutes in Riyadh is sent as 11:45 UTC, with the typ
   await fireEvent.press(screen.getByRole('tab', { name: I.tabs.phone }));
   await fireEvent.changeText(screen.getByLabelText(I.tabs.phone), '+20 100 000 0101');
   await press(I.addPhone);
-  expect(screen.getByRole('button', { name: I.removeInvitee.replace('{name}', ltr(formatPhone('+201000000101'))) })).toBeTruthy();
+  expect(
+    screen.getByRole('button', {
+      name: I.removeInvitee.replace('{name}', ltr(formatPhone('+201000000101'))),
+    }),
+  ).toBeTruthy();
   await press(t.meetings.internal.create);
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/meetings', {
-      startsAt: '2026-10-13T11:45:00.000Z',
-      durationMin: 75,
-      invitees: [{ kind: 'phone', phone: '+201000000101' }],
-      clientRequestId: expect.any(String),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/meetings',
+      body: {
+        startsAt: '2026-10-13T11:45:00.000Z',
+        durationMin: 75,
+        invitees: [{ kind: 'phone', phone: '+201000000101' }],
+        clientRequestId: expect.any(String),
+      },
     }),
   );
 });
 
 test('after create: each recipient outcome; a closed window has the hint and shares its invitation', async () => {
-  mockApiSend.mockResolvedValue(made);
+  mockApi.onWrite(() => made);
   await openForm();
   await press(t.meetings.internal.create);
   expect(await screen.findByText(I.results.windowClosed)).toBeTruthy();
@@ -94,14 +126,16 @@ test('after create: each recipient outcome; a closed window has the hint and sha
 });
 
 test('«رقم هاتف» is offered to admin and sales only', async () => {
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/auth/me' ? { role: 'teacher', permissions: ['meetings.write'] } : []));
+  mockApi.onRead(async ({ path }) =>
+    path === '/auth/me' ? { role: 'teacher', permissions: ['meetings.write'] } : [],
+  );
   await openForm();
   expect(screen.getByRole('tab', { name: I.tabs.students })).toBeTruthy();
   expect(screen.queryByRole('tab', { name: I.tabs.phone })).toBeNull();
 });
 
 test('a wrong phone is refused before any call; a coded refusal reads its own line', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(400, { code: 'starts_in_past' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(400, { code: 'starts_in_past' })));
   await openForm();
   await fireEvent.press(screen.getByRole('tab', { name: I.tabs.phone }));
   await fireEvent.changeText(screen.getByLabelText(I.tabs.phone), '0100');

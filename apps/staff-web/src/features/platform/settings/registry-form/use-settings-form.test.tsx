@@ -4,9 +4,15 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useSettingsForm } from './use-settings-form';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const SAVED: AcademySettings = { ...SETTING_DEFAULTS, booking_horizon_weeks: 6 };
 const lists = (saved: string[], moved: string[] = []) => ({ saved, moved, invalid: [] });
@@ -56,7 +62,11 @@ describe('useSettingsForm (a page’s settings form)', () => {
   });
 
   it('one PATCH with the changed key only; settings, meta and public config refetched (cache never written); then the baseline', async () => {
-    apiSend.mockResolvedValue({ ...SAVED, booking_horizon_weeks: 8, ...lists(['booking_horizon_weeks']) });
+    apiSend.mockResolvedValue({
+      ...SAVED,
+      booking_horizon_weeks: 8,
+      ...lists(['booking_horizon_weeks']),
+    });
     const { client, invalidate, onSaved, result } = setup(KEYS);
     act(() => result.current.set({ bookingHorizonWeeks: '8' }));
     act(() => result.current.submit());

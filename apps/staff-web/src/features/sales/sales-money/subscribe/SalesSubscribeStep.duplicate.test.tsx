@@ -1,16 +1,15 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
+import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { SALES_QUOTE, OPEN_SUB, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can: () => false }),
@@ -20,9 +19,10 @@ vi.mock('@tanstack/react-router', async () => ({
 }));
 
 const creates = () =>
-  apiSend.mock.calls
-    .filter(([, path]) => path === '/sales/subscriptions')
-    .map((c) => c[2] as Record<string, unknown>);
+  mockApi
+    .writes()
+    .filter(({ path }) => path === '/sales/subscriptions')
+    .map((r) => r.body as Record<string, unknown>);
 const duplicate = new ApiError(409, {
   code: 'duplicate_open_package',
   message: 'duplicate_open_package',
@@ -30,20 +30,15 @@ const duplicate = new ApiError(409, {
 });
 
 describe('step 1: the same package saved twice (docs/65 DATA-5)', () => {
-  afterEach(() => {
-    apiFetch.mockReset();
-    apiSend.mockReset();
-  });
+  afterEach(() => mockApi.reset());
 
   it('409: «already open», one key for every tap, and «open» continues with the open package', async () => {
-    apiSend.mockImplementation(async (_m: string, path: string) => {
+    mockApi.onWrite(async ({ path }) => {
       if (path === '/sales/subscriptions/quote') return SALES_QUOTE;
       throw duplicate;
     });
-    routeFetch(apiFetch, [
-      ['/settings', {}],
-      ['/sales/money/chat-receipts', []],
-    ]);
+    mockApi.answer('GET', '/settings', {});
+    mockApi.answer('GET', '/sales/money/chat-receipts', []);
     renderWithClient(
       <SalesMoneyFlow
         start="subscribe"
