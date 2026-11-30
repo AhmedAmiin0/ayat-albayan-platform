@@ -8,6 +8,7 @@ export { nativeRoomQuery, useNativeRoom } from './native/native-room-query';
 export { liveKitNative } from './native/livekit-native';
 export { credentialsOf, handOff, takeHandoff } from './model/join-handoff';
 export type {
+  MediaAnswer,
   MediaWish,
   RoomCredentials,
   RoomKind,
