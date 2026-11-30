@@ -14,13 +14,17 @@ interface Props {
   variant?: 'primary' | 'secondary';
 }
 
+/** Once this page opened the room, the lesson shows it open before the list refetches. */
+const withOpened = <L extends JoinableLesson>(lesson: L, openedAt: string | null): L =>
+  openedAt ? { ...lesson, room_opened_at: openedAt } : lesson;
+
 /** Opening early opens the room for everyone (POST /lessons/:id/room/open); join enables now. */
 export function StaffJoinButton({ lesson, size = 'md', variant }: Props) {
   const now = useNow();
   const win = useJoinWindow();
   const client = useQueryClient();
   const [openedAt, setOpenedAt] = useState<string | null>(null);
-  const shown = openedAt ? { ...lesson, room_opened_at: openedAt } : lesson;
+  const shown = withOpened(lesson, openedAt);
   const open = useMutation({
     mutationFn: openRoom,
     // The server's instant may lag this page's minute clock: open from whichever comes first.
