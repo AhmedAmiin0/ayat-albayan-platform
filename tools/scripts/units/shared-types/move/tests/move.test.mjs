@@ -51,3 +51,16 @@ test('creates the target file when it is new', () => {
     'export interface Row {\n  id: string;\n}\n',
   );
 });
+
+test('imports the moved name back into its old file when that file still uses it', () => {
+  const from = 'apps/staff-web/src/features/x/Actions.tsx';
+  const files = new Map([
+    ...FILES,
+    [from, "import { t } from '@ab/web-kit';\n\nexport type Mode = 'a' | 'b';\n\nexport const pick = (m: Mode) => m;\n"],
+  ]);
+  const changed = moveDeclaration(files, { ...spec, from, name: 'Mode' });
+  assert.equal(
+    changed.get(from),
+    "import { t } from '@ab/web-kit';\nimport type { Mode } from '@ab/client-core';\n\nexport const pick = (m: Mode) => m;\n",
+  );
+});
