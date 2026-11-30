@@ -3068,7 +3068,7 @@
     },
     "home": {
       "today": "Today at a glance",
-      "lessonsToday": "Lessons today",
+      "remainingToday": "Remaining today",
       "openNow": "Open now",
       "live": "Live now",
       "todayList": "Today's lessons",

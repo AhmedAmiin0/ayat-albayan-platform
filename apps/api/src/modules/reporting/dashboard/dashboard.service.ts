@@ -26,26 +26,32 @@ export class DashboardService {
     private readonly settings: DashboardSettings,
   ) {}
 
-  /** Zero unless confirmation is required. */
-  private async needsConfirmation(now: Date): Promise<number> {
+  /**
+   * The window's `scheduled` lessons, so the count is the set the linked schedule week shows
+   * (docs/65 DATA-4); zero unless confirmation is required.
+   */
+  private async needsConfirmation(scheduled: number): Promise<number> {
     const { lesson_confirmation_required: required } = await this.settings.read();
-    return required ? this.counts.needsConfirmation(now) : 0;
+    return required ? scheduled : 0;
   }
 
   async summary(range: DateRangeQuery, now = new Date()): Promise<DashboardResponse> {
     const w = rangeWindow(range);
-    const [leads, lessons, active, needs, pending, unpaid, tasks, teachers, students] =
+    const [leads, lessons, active, pending, unpaid, tasks, teachers, students] =
       await Promise.all([
         this.counts.leads(w),
         this.counts.lessons(w),
         this.counts.activeStudents(),
-        this.needsConfirmation(now),
         this.work.pendingReports(now),
         this.counts.unpaidSubscriptions(),
         this.counts.openTasks(),
         this.counts.teachers(),
         this.counts.loadStudents(),
       ]);
+    const byStatus = countBy(
+      LESSON_STATUSES,
+      lessons.map((l) => l.status),
+    );
     return asResponse(dashboardResponseSchema, {
       range,
       funnel: countBy(
@@ -53,11 +59,8 @@ export class DashboardService {
         leads.map((l) => l.status),
       ),
       active_students: active,
-      lessons_by_status: countBy(
-        LESSON_STATUSES,
-        lessons.map((l) => l.status),
-      ),
-      needs_confirmation: needs,
+      lessons_by_status: byStatus,
+      needs_confirmation: await this.needsConfirmation(byStatus.scheduled),
       pending_reports: pendingList(pending).total,
       unpaid_subscriptions: unpaid,
       open_tasks: tasks,
