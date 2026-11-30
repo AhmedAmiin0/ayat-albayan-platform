@@ -54,25 +54,48 @@ export interface InboxLiveOptions {
   chatOwnsBadge?: boolean;
 }
 
-export function createInboxLive({ chatOwnsBadge = false }: InboxLiveOptions = {}): InboxLive {
-  let live = false;
-  let targets: LiveTargets | null = null;
-  const listeners = new Set<() => void>();
-  const registry = createLiveRegistry();
+interface Refreshes {
+  fire(key: LiveKey): void;
+  cancel(key: LiveKey): void;
+  cancelAll(): void;
+}
+
+/** One throttled refresh per key, sent to the targets bound at the time it runs. */
+function createRefreshes(targetsOf: () => LiveTargets | null): Refreshes {
   const throttles = new Map<LiveKey, Throttle>();
   const run = (key: LiveKey) => {
+    const targets = targetsOf();
     const phone = phoneOfKey(key);
     if (phone !== null) targets?.chat(phone);
     else if (key === 'list') targets?.list();
     else targets?.badge();
   };
-  const fire = (key: LiveKey) => {
-    if (!targets) return;
-    let throttle = throttles.get(key);
-    if (!throttle)
-      throttles.set(key, (throttle = createThrottle(() => run(key), throttleMsOf(key))));
-    throttle.call();
+  return {
+    fire(key) {
+      if (!targetsOf()) return;
+      let throttle = throttles.get(key);
+      if (!throttle)
+        throttles.set(key, (throttle = createThrottle(() => run(key), throttleMsOf(key))));
+      throttle.call();
+    },
+    cancel(key) {
+      throttles.get(key)?.cancel();
+      throttles.delete(key);
+    },
+    cancelAll() {
+      throttles.forEach((t) => t.cancel());
+      throttles.clear();
+    },
   };
+}
+
+export function createInboxLive({ chatOwnsBadge = false }: InboxLiveOptions = {}): InboxLive {
+  let live = false;
+  let targets: LiveTargets | null = null;
+  const listeners = new Set<() => void>();
+  const registry = createLiveRegistry();
+  const refreshes = createRefreshes(() => targets);
+  const fire = (key: LiveKey) => refreshes.fire(key);
   const store: InboxLive = {
     isLive: () => live,
     setLive(next) {
@@ -90,8 +113,7 @@ export function createInboxLive({ chatOwnsBadge = false }: InboxLiveOptions = {}
     },
     forget(key) {
       registry.forget(key);
-      throttles.get(key)?.cancel();
-      throttles.delete(key);
+      refreshes.cancel(key);
     },
     changed(payload) {
       const event = liveEvent(payload);
@@ -111,8 +133,7 @@ export function createInboxLive({ chatOwnsBadge = false }: InboxLiveOptions = {}
       return () => {
         if (targets !== next) return;
         targets = null;
-        throttles.forEach((t) => t.cancel());
-        throttles.clear();
+        refreshes.cancelAll();
         store.setLive(false);
       };
     },

@@ -28,12 +28,30 @@ const NO_CONTEXT: TeacherContext = { facts: new Map(), next: new Map() };
 // Whitelists, not omit-lists (docs/16): a column added to teachers or students later never reaches
 // sales.
 
+const todayOf = (ctx: TeacherContext, id: string) => {
+  const today = ctx.facts.get(id);
+  return { lessons_today: today?.lessons_today ?? 0, live_now: today?.live_now ?? false };
+};
+
+const meetingLink = (row: SalesTeacherRow): string | null => row.meeting_link?.trim() || null;
+
+const teacherStudents = (current: SalesTeacherRow['students'], ctx: TeacherContext) =>
+  current
+    .map((s) => ({
+      id: s.id,
+      code: s.code ?? '',
+      name: s.name,
+      program: s.program,
+      status: s.status,
+      next_lesson_at: ctx.next.get(s.id) ?? null,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+
 /** A churned student is no longer the teacher's; meeting link null when unset. */
 export function toSalesTeacher(
   row: SalesTeacherRow,
   ctx: TeacherContext = NO_CONTEXT,
 ): SalesTeacherView {
-  const today = ctx.facts.get(row.id);
   const current = row.students.filter((s) => s.status !== 'churned');
   const counts = countByKind(current);
   return asResponse(salesTeacherViewSchema, {
@@ -42,25 +60,20 @@ export function toSalesTeacher(
     name_en: row.display_name_en,
     gender: row.gender,
     programs: row.programs,
-    lessons_today: today?.lessons_today ?? 0,
-    live_now: today?.live_now ?? false,
+    ...todayOf(ctx, row.id),
     active_count: counts.active,
     trial_count: counts.trial,
-    meeting_link: row.meeting_link?.trim() || null,
+    meeting_link: meetingLink(row),
     platform_classroom: usesPlatform(meetingModeOf(row.meeting_mode), ctx.academyAuto ?? false),
     avatar_url: row.avatar_url ?? null,
-    students: current
-      .map((s) => ({
-        id: s.id,
-        code: s.code ?? '',
-        name: s.name,
-        program: s.program,
-        status: s.status,
-        next_lesson_at: ctx.next.get(s.id) ?? null,
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'ar')),
+    students: teacherStudents(current, ctx),
   });
 }
+
+const guardianOf = (row: SalesStudentRow) => ({
+  guardian_name: row.guardian?.name ?? '',
+  guardian_phone: row.guardian?.phone_e164 || null,
+});
 
 export function toSalesStudent(row: SalesStudentRow): SalesStudentView {
   return {
@@ -70,8 +83,7 @@ export function toSalesStudent(row: SalesStudentRow): SalesStudentView {
     status: row.status,
     program: row.program,
     teacher_name: row.teacher?.display_name_ar ?? null,
-    guardian_name: row.guardian?.name ?? '',
-    guardian_phone: row.guardian?.phone_e164 || null,
+    ...guardianOf(row),
   };
 }
 

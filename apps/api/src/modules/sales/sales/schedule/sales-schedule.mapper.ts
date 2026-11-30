@@ -40,12 +40,34 @@ function wayIn(
   };
 }
 
+const withTz = (tz: string | null | undefined) => (tz ? { tz } : {});
+
+const NO_TEACHER: SalesScheduleLesson['teacher'] = {
+  id: '',
+  display_name_ar: '',
+  display_name_en: null,
+};
+
+const scheduleTeacher = (teacher: SalesScheduleRow['teacher']): SalesScheduleLesson['teacher'] =>
+  teacher
+    ? {
+        id: teacher.id,
+        display_name_ar: teacher.display_name_ar,
+        display_name_en: teacher.display_name_en,
+        ...withTz(teacher.tz),
+      }
+    : NO_TEACHER;
+
+const scheduleStudents = (row: SalesScheduleRow): SalesScheduleLesson['students'] =>
+  row.lesson_students.flatMap(({ student: s }) =>
+    s ? [{ id: s.id, code: s.code ?? '', name: s.name, ...withTz(s.tz) }] : [],
+  );
+
 /**
  * One lesson for sales. `academyAuto` is settings.meeting_link_auto: the default of a teacher whose
  * meeting_mode is null (same resolver as the admin lessons and the sales teachers).
  */
 export function toScheduleLesson(row: SalesScheduleRow, academyAuto: boolean): SalesScheduleLesson {
-  const teacher = row.teacher;
   return {
     id: row.id,
     starts_at: row.starts_at,
@@ -55,15 +77,8 @@ export function toScheduleLesson(row: SalesScheduleRow, academyAuto: boolean): S
     makeup: row.makeup_of_id !== null,
     teacher_confirmed_at: row.teacher_confirmed_at ?? null,
     ...wayIn(row, academyAuto),
-    teacher: {
-      id: teacher?.id ?? '',
-      display_name_ar: teacher?.display_name_ar ?? '',
-      display_name_en: teacher?.display_name_en ?? null,
-      ...(teacher?.tz ? { tz: teacher.tz } : {}),
-    },
-    students: row.lesson_students.flatMap(({ student: s }) =>
-      s ? [{ id: s.id, code: s.code ?? '', name: s.name, ...(s.tz ? { tz: s.tz } : {}) }] : [],
-    ),
+    teacher: scheduleTeacher(row.teacher),
+    students: scheduleStudents(row),
   };
 }
 
@@ -86,6 +101,14 @@ export interface TeacherDayFacts {
   live_now: boolean;
 }
 
+const isRunning = (row: SalesScheduleRow, at: number): boolean =>
+  isOpenLesson(row.status) && Date.parse(row.starts_at) <= at && at < Date.parse(row.ends_at);
+
+const counted = (prev: TeacherDayFacts | undefined, running: boolean): TeacherDayFacts => {
+  const { lessons_today, live_now } = prev ?? { lessons_today: 0, live_now: false };
+  return { lessons_today: lessons_today + 1, live_now: live_now || running };
+};
+
 /** Per teacher id: today's lessons (not cancelled) and whether one of them is running now. */
 export function teacherDayFacts(
   rows: readonly SalesScheduleRow[],
@@ -97,10 +120,8 @@ export function teacherDayFacts(
     const id = row.teacher?.id;
     // Cancelled lessons are not counted; moved-away ones are never read.
     if (!id || isCancelledLesson(row.status)) continue;
-    const running =
-      isOpenLesson(row.status) && Date.parse(row.starts_at) <= at && at < Date.parse(row.ends_at);
-    const prev = facts.get(id) ?? { lessons_today: 0, live_now: false };
-    facts.set(id, { lessons_today: prev.lessons_today + 1, live_now: prev.live_now || running });
+    const running = isRunning(row, at);
+    facts.set(id, counted(facts.get(id), running));
   }
   return facts;
 }

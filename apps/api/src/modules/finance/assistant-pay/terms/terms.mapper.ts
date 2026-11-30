@@ -53,19 +53,31 @@ export function termsColumns(
   };
 }
 
+type CommissionTerms = NonNullable<AssistantTermsInput['commission']>;
+
+const NO_COMMISSION = {
+  commission_type: null,
+  commission_value: null,
+  commission_currency: null,
+  commission_starts_on: null,
+};
+
+const NO_SALARY = { salary_amount: null, salary_currency: null, salary_starts_on: null };
+
+const fixedCurrency = (c: CommissionTerms): string | null =>
+  c.type === 'fixed' ? (c.currency ?? null) : null;
+
 function commissionColumns(c: AssistantTermsInput['commission']) {
+  if (c === null) return NO_COMMISSION;
   return {
-    commission_type: c?.type ?? null,
-    commission_value: c?.value ?? null,
-    commission_currency: c?.type === 'fixed' ? (c.currency ?? null) : null,
-    commission_starts_on: c?.startsOn ?? null,
+    commission_type: c.type,
+    commission_value: c.value,
+    commission_currency: fixedCurrency(c),
+    commission_starts_on: c.startsOn,
   };
 }
 
 function salaryColumns(s: AssistantTermsInput['salary']) {
-  return {
-    salary_amount: s?.amount ?? null,
-    salary_currency: s?.currency ?? null,
-    salary_starts_on: s?.startsOn ?? null,
-  };
+  if (s === null) return NO_SALARY;
+  return { salary_amount: s.amount, salary_currency: s.currency, salary_starts_on: s.startsOn };
 }

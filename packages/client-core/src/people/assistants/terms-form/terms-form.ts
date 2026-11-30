@@ -2,46 +2,13 @@ import {
   assistantTermsSchema,
   earliestTermStart,
   termStartError,
-  type AssistantCommissionType,
   type AssistantTermsInput,
-  type AssistantTermsView,
 } from '@ab/money';
+import type { TermsErrors, TermsField, TermsForm, TermsRules } from './terms-form.types';
 
 // The assistant terms editor of both apps (docs/27 E5): the same state, the shared schema and the
 // start-day rule. Each app passes its own "today" (YYYY-MM-DD, Riyadh); the app modules keep their
 // old default.
-
-/** The terms editor's state: every field a string, so half-typed input never throws. */
-export interface TermsForm {
-  salaryAmount: string;
-  salaryCurrency: string;
-  salaryStartsOn: string;
-  commType: '' | AssistantCommissionType;
-  commValue: string;
-  commCurrency: string;
-  commStartsOn: string;
-}
-
-export type TermsField = keyof TermsForm;
-/** Error keys of t.assistants.error, per field. */
-export type TermsErrors = Partial<Record<TermsField, string>>;
-
-/** Teacher money and the owner's tracker are in EGP: the default for a new term. */
-export const TERMS_DEFAULT_CURRENCY = 'EGP';
-
-/** The saved terms (null = none yet) → the editor's state; a part not set yet starts on `today`. */
-export function termsFormOf(terms: AssistantTermsView | null, today: string): TermsForm {
-  const { salary, commission } = terms ?? { salary: null, commission: null };
-  return {
-    salaryAmount: salary ? String(salary.amount) : '',
-    salaryCurrency: salary?.currency ?? TERMS_DEFAULT_CURRENCY,
-    salaryStartsOn: salary?.starts_on ?? today,
-    commType: commission?.type ?? '',
-    commValue: commission ? String(commission.value) : '',
-    commCurrency: commission?.currency ?? TERMS_DEFAULT_CURRENCY,
-    commStartsOn: commission?.starts_on ?? today,
-  };
-}
 
 const num = (s: string) => (s.trim() === '' ? Number.NaN : Number(s.trim()));
 
@@ -54,15 +21,6 @@ const FIELD_OF: Record<string, TermsField> = {
   'commission.currency': 'commCurrency',
   'commission.startsOn': 'commStartsOn',
 };
-
-/**
- * What the start days are checked against: the saved terms (null = none yet) and today (YYYY-MM-DD,
- * Riyadh).
- */
-export interface TermsRules {
-  current: AssistantTermsView | null;
-  today: string;
-}
 
 /**
  * The earliest start day each part accepts now: its saved day, or today for a part that is not set
@@ -78,23 +36,27 @@ export const termStartMins = ({
 
 const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
+function salaryStartErrors(f: TermsForm, { current, today }: TermsRules): TermsErrors {
+  const checked = f.salaryAmount.trim() !== '' && isDay(f.salaryStartsOn);
+  const error = checked
+    ? termStartError(f.salaryStartsOn, current?.salary?.starts_on, today)
+    : null;
+  return error ? { salaryStartsOn: `salary_${error}` } : {};
+}
+
+function commissionStartErrors(f: TermsForm, { current, today }: TermsRules): TermsErrors {
+  const checked = f.commType !== '' && isDay(f.commStartsOn);
+  const starts = current?.commission?.starts_on;
+  const error = checked ? termStartError(f.commStartsOn, starts, today) : null;
+  return error ? { commStartsOn: `commission_${error}` } : {};
+}
+
 /**
  * Nothing is retroactive (termStartError, as the API's RPC): keys of t.assistants.error, per start
  * field.
  */
-function startErrors(f: TermsForm, { current, today }: TermsRules): TermsErrors {
-  const out: TermsErrors = {};
-  const salary =
-    f.salaryAmount.trim() !== '' && isDay(f.salaryStartsOn)
-      ? termStartError(f.salaryStartsOn, current?.salary?.starts_on, today)
-      : null;
-  if (salary) out.salaryStartsOn = `salary_${salary}`;
-  const commission =
-    f.commType !== '' && isDay(f.commStartsOn)
-      ? termStartError(f.commStartsOn, current?.commission?.starts_on, today)
-      : null;
-  if (commission) out.commStartsOn = `commission_${commission}`;
-  return out;
+function startErrors(f: TermsForm, rules: TermsRules): TermsErrors {
+  return { ...salaryStartErrors(f, rules), ...commissionStartErrors(f, rules) };
 }
 
 /**

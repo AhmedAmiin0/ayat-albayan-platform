@@ -106,14 +106,21 @@ const outboundWaiting = (session: CallSession | null, phase: CallPhase | null): 
 const liveWhileOff = (session: CallSession | null, enabled: boolean | undefined): boolean =>
   enabled === false && session !== null && !session.ended;
 
+const rowOf = (
+  session: CallSession | null,
+  rows: readonly ActiveCallView[],
+): ActiveCallView | undefined => (session?.id ? rows.find((r) => r.id === session.id) : undefined);
+
+const answerOf = (row: ActiveCallView | undefined): string | null =>
+  row?.direction === 'outbound' ? row.answer_sdp : null;
+
 export function deriveCall(
   state: { session: CallSession | null; dismissed: ReadonlySet<string>; idAt: number },
   poll: { rows: readonly ActiveCallView[]; startedAt: number; enabled?: boolean },
 ): CallDerived {
   const { session } = state;
-  const row = session?.id ? poll.rows.find((r) => r.id === session.id) : undefined;
+  const row = rowOf(session, poll.rows);
   const phase = session ? callPhase(session, row) : null;
-  const unanswered = outboundWaiting(session, phase);
   return {
     row,
     phase,
@@ -125,9 +132,13 @@ export function deriveCall(
     }),
     // Counted from when the server knows the call (its id), not from the tap: the mic prompt may
     // take a while.
-    deadline: unanswered && session?.id ? state.idAt + UNANSWERED_MS : null,
+    deadline: outboundWaiting(session, phase) && session?.id ? state.idAt + UNANSWERED_MS : null,
     incoming: session ? undefined : ringingFor(poll.rows, state.dismissed)[0],
-    answer: row?.direction === 'outbound' ? row.answer_sdp : null,
+    answer: answerOf(row),
     off: liveWhileOff(session, poll.enabled),
   };
 }
+
+/** The server id of a call not ended yet. */
+export const liveCallId = (session: CallSession | null): string | null | undefined =>
+  session?.ended ? null : session?.id;

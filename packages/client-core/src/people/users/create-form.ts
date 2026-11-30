@@ -28,16 +28,19 @@ export interface Prefill {
   linked?: LinkCandidate;
 }
 
+const prefilledName = (linked: LinkCandidate | null): string => linked?.name ?? '';
+
 export function initialCreateForm(prefill?: Prefill): CreateForm {
+  const linked = prefill?.linked ?? null;
   return {
     email: '',
-    full_name: prefill?.linked?.name ?? '',
+    full_name: prefilledName(linked),
     phone: '',
     role: prefill?.role ?? 'assistant',
     role_id: '',
     credential: 'generate',
     password: '',
-    linked: prefill?.linked ?? null,
+    linked,
     teacherMode: 'existing',
     newTeacher: { display_name_ar: '', display_name_en: '', gender: 'female' },
   };

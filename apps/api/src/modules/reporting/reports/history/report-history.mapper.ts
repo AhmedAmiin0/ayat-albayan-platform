@@ -12,6 +12,7 @@ import {
 } from '@ab/shared';
 import type { UserRole } from '@ab/catalog';
 import { pageWindow } from '@ab/core';
+import { studentIdLabel } from '@/common/db/student-label';
 import { toPage } from '@/common/db/page';
 import type { PageQuery } from '@/common/http/http';
 import type { HistoryLesson, HistoryRow, PendingRow } from './report-history.queries';
@@ -116,8 +117,12 @@ export function pendingViews(rows: readonly PendingRow[]): PendingReportView[] {
       lesson_id: r.lesson_id,
       starts_at: iso(r.lessons.starts_at),
       status: r.lessons.status,
-      student: { id: r.student?.id ?? '', code: r.student?.code ?? '', name: r.student?.name ?? '' },
+      student: studentIdLabel(r.student),
       report_id: r.lesson_reports?.id ?? null,
     }))
-    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at) || a.student.name.localeCompare(b.student.name, 'ar'));
+    .sort(
+      (a, b) =>
+        Date.parse(a.starts_at) - Date.parse(b.starts_at) ||
+        a.student.name.localeCompare(b.student.name, 'ar'),
+    );
 }

@@ -6,6 +6,7 @@ import {
 import { DEFAULT_JOIN_WINDOW, joinWindow, type JoinWindowConfig } from '@ab/schedule';
 import { asResponse } from '@/common/http/returns';
 import { ar } from '@/common/infra/i18n/server-text';
+import { studentIdLabel } from '@/common/db/student-label';
 import type { SalesLessonRow } from './schedule/sales-lessons';
 import type { SalesSubscriptionRow } from '@/modules/sales/sales/shared';
 
@@ -21,11 +22,7 @@ export const KIND_STATUSES = {
 export function toSalesSubscription(row: SalesSubscriptionRow): SalesSubscriptionView {
   return {
     id: row.id,
-    student: {
-      id: row.student?.id ?? '',
-      code: row.student?.code ?? '',
-      name: row.student?.name ?? '',
-    },
+    student: studentIdLabel(row.student),
     package: row.package,
     status: row.status,
     starts_on: row.starts_on,
@@ -33,20 +30,24 @@ export function toSalesSubscription(row: SalesSubscriptionRow): SalesSubscriptio
   };
 }
 
+const meetingName = (row: SalesLessonRow): string | null => {
+  const students = row.lesson_students.flatMap((s) => (s.student ? [s.student.name] : []));
+  return row.rule?.lead?.name ?? (students.join(ar.common.listSeparator) || null);
+};
+
 /** `win`: the classroom window from settings (default: the registry's 15 / 120 minutes). */
 export function toSalesMeeting(
   row: SalesLessonRow,
   at: { now: Date; win?: JoinWindowConfig },
 ): SalesMeetingView {
   const { now, win = DEFAULT_JOIN_WINDOW } = at;
-  const students = row.lesson_students.flatMap((s) => (s.student ? [s.student.name] : []));
   return asResponse(salesMeetingViewSchema, {
     lesson_id: row.id,
     starts_at: row.starts_at,
     ends_at: row.ends_at,
     status: row.status,
     teacher_name: row.teacher?.display_name_ar ?? null,
-    lead_or_student_name: row.rule?.lead?.name ?? (students.join(ar.common.listSeparator) || null),
+    lead_or_student_name: meetingName(row),
     joinable_window: joinWindow(row, now, win),
   });
 }

@@ -55,6 +55,31 @@ export function v2DraftColumns(form: Partial<ReportV2Draft>): FormColumns {
   return out;
 }
 
+/** Left untouched on the form: the suggestion it showed, in Arabic (the family's report). */
+const orSuggested = (
+  sent: string | null | undefined,
+  quran: boolean,
+  suggest: () => string | null,
+) => (sent === undefined && quran ? suggest() : sent);
+
+/** The v1 columns an attended lesson also fills, for the history. */
+function attendedFields(form: ReportV2Submit, content: ReportContent) {
+  const legacy = legacyGrades(content);
+  const quran = form.program === 'quran';
+  const suggest = ar.reports.v2.suggest;
+  return {
+    ...legacyTexts(content, (topic) => ar.reports.v2.tajweed[topic]),
+    overall: form.overall,
+    homework: orSuggested(form.homework, quran, () => suggestHomework(content, suggest)),
+    nextPlan: orSuggested(form.nextPlan, quran, () => suggestNextPlan(content, suggest)),
+    grades: {
+      recitation: legacy.grade_recitation,
+      memorization: legacy.grade_memorization,
+      revision: legacy.grade_revision,
+    },
+  };
+}
+
 /** Absent or excused stores only the note; attended also fills v1 columns for history. */
 export function v2SubmitColumns(form: ReportV2Submit): {
   columns: FormColumns;
@@ -64,33 +89,11 @@ export function v2SubmitColumns(form: ReportV2Submit): {
   const content = form.attendance
     ? keptContent(form.attendance, form.program, form.content)
     : form.content;
-  const legacy = legacyGrades(content);
-  const quran = form.program === 'quran';
-  const texts = legacyTexts(content, (topic) => ar.reports.v2.tajweed[topic]);
   const columns = submitColumns({
     attendance: form.attendance,
     program: form.program,
     notes: form.notes,
-    ...(present
-      ? {
-          ...texts,
-          overall: form.overall,
-          // Left untouched on the form: the suggestion it showed, in Arabic (the family's report).
-          homework:
-            form.homework === undefined && quran
-              ? suggestHomework(content, ar.reports.v2.suggest)
-              : form.homework,
-          nextPlan:
-            form.nextPlan === undefined && quran
-              ? suggestNextPlan(content, ar.reports.v2.suggest)
-              : form.nextPlan,
-          grades: {
-            recitation: legacy.grade_recitation,
-            memorization: legacy.grade_memorization,
-            revision: legacy.grade_revision,
-          },
-        }
-      : {}),
+    ...(present ? attendedFields(form, content) : {}),
   });
   return { columns, content };
 }

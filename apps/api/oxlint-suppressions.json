@@ -221,15 +221,7 @@
       "count": 2
     }
   },
-  "src/modules/finance/assistant-pay/commissions/commissions.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/finance/assistant-pay/my/my.commissions.mapper.ts": {
-    "complexity": {
-      "count": 2
-    },
     "typescript/no-unnecessary-type-conversion": {
       "count": 2
     }
@@ -237,11 +229,6 @@
   "src/modules/finance/assistant-pay/my/my.controller.ts": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/modules/finance/assistant-pay/my/my.mapper.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/modules/finance/assistant-pay/my/my.repo.ts": {
@@ -257,22 +244,9 @@
       "count": 1
     }
   },
-  "src/modules/finance/assistant-pay/statements/statements.mapper.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 3
-    }
-  },
   "src/modules/finance/assistant-pay/statements/statements.service.ts": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/modules/finance/assistant-pay/terms/terms.mapper.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/modules/finance/expenses/expense-year.service.ts": {
@@ -283,14 +257,6 @@
   "src/modules/finance/expenses/expense-year.ts": {
     "ab/module-boundaries": {
       "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/expenses/expense.write.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/modules/finance/expenses/expenses.controller.ts": {
@@ -334,14 +300,6 @@
     }
   },
   "src/modules/finance/payments/payments.list-query.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/payments/payments.mapper.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     }
@@ -530,11 +488,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/subscriptions/subscriptions.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/finance/subscriptions/trial/student-trial.plan.ts": {
     "complexity": {
       "count": 1
@@ -610,16 +563,6 @@
   "src/modules/people/portal/home/chat-number.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/modules/people/portal/lessons/portal-lessons.mapper.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/modules/people/portal/reports/portal-reports.mapper.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/people/sign-in/accounts/provision.ts": {
@@ -904,11 +847,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/dashboard/work/work.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/exports/csv.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -929,9 +867,6 @@
   },
   "src/modules/reporting/exports/exports.rows.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
@@ -999,27 +934,12 @@
       "count": 1
     }
   },
-  "src/modules/reporting/reports/history/report-history.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/report.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/reports/shared/report-access.ts": {
     "ab/module-boundaries": {
       "count": 1
     }
   },
   "src/modules/reporting/reports/shared/report-lesson.queries.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/submit/report-form.mapper.ts": {
     "complexity": {
       "count": 1
     }
@@ -1046,11 +966,6 @@
     "ab/module-boundaries": {
       "count": 2
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/v2/report-v2.mapper.ts": {
     "complexity": {
       "count": 1
     }
@@ -1126,24 +1041,9 @@
       "count": 1
     }
   },
-  "src/modules/sales/sales-students/attendance/student-attendance.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales-students/details/sales-student.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/sales/sales-students/lessons/tests/sales-lesson-actions.parity.test.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/modules/sales/sales/academy/sales-academy.mapper.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/modules/sales/sales/academy/sales-academy.repo.ts": {
@@ -1151,17 +1051,7 @@
       "count": 1
     }
   },
-  "src/modules/sales/sales/academy/sales-package.mapper.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/sales/sales/assign/sales-assign.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales/history/sales-history.mapper.ts": {
     "complexity": {
       "count": 1
     }
@@ -1179,19 +1069,9 @@
       "count": 1
     }
   },
-  "src/modules/sales/sales/sales.mapper.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/modules/sales/sales/schedule/sales-lessons.ts": {
     "ab/forbidden-imports": {
       "count": 1
-    }
-  },
-  "src/modules/sales/sales/schedule/sales-schedule.mapper.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/modules/sales/sales/schedule/weekly-slot.ts": {

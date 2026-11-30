@@ -1,13 +1,6 @@
-export {
-  TERMS_DEFAULT_CURRENCY,
-  termsFormOf,
-  termStartMins,
-  termsToInput,
-  type TermsErrors,
-  type TermsField,
-  type TermsForm,
-  type TermsRules,
-} from './terms-form';
+export { TERMS_DEFAULT_CURRENCY, termsFormOf } from './terms-form-of';
+export { termStartMins, termsToInput } from './terms-form';
+export type { TermsErrors, TermsField, TermsForm, TermsRules } from './terms-form';
 export {
   statementActions,
   type StatementAction,

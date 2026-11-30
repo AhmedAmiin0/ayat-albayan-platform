@@ -63,12 +63,18 @@ export function userChecks(text: () => UserCheckText): UserChecks {
       : V().passwordLong;
   }
 
-  function linkErrors(f: CreateForm): FormErrors {
-    if (f.role === 'teacher' && f.teacherMode === 'new') {
-      return longEnough(f.newTeacher.display_name_ar, 2) ? {} : { teacher_name: V().teacherName };
-    }
+  function newTeacherErrors(f: CreateForm): FormErrors {
+    return longEnough(f.newTeacher.display_name_ar, 2) ? {} : { teacher_name: V().teacherName };
+  }
+
+  function existingRecordErrors(f: CreateForm): FormErrors {
     const needs = needsExistingRecord(f.role) || f.role === 'teacher';
     return needs && !f.linked ? { linked: V().linkRequired } : {};
+  }
+
+  function linkErrors(f: CreateForm): FormErrors {
+    const newTeacher = f.role === 'teacher' && f.teacherMode === 'new';
+    return newTeacher ? newTeacherErrors(f) : existingRecordErrors(f);
   }
 
   function collect(out: FormErrors, checks: readonly Check[]): FormErrors {

@@ -1,5 +1,6 @@
 import type { Enums, Tables } from '@ab/db';
 import type { MyPaymentRow, MyStudentRow } from '@ab/money';
+import { studentIdLabel, studentLabel } from '@/common/db/student-label';
 
 /** v_assistant_students, the columns the assistant's own list uses. */
 export interface MyStudentSource {
@@ -23,43 +24,49 @@ export const MY_STUDENT_COLUMNS =
  * A whitelist: no price, no subscription; of the guardian the phone only (from
  * `phones` by student id). Only whether the first subscription is paid, and the commission.
  */
+const commissionOf = (r: MyStudentSource): MyStudentRow['commission'] => {
+  const { commission_status: status, commission_currency: currency } = r;
+  const earnedAt = r.commission_earned_at;
+  const whole = r.commission_id && status && currency && earnedAt;
+  return whole
+    ? { amount: Number(r.commission_amount), currency, status, earned_at: earnedAt }
+    : null;
+};
+
+const guardianPhone = (phones: ReadonlyMap<string, string>, id: string): string | null =>
+  phones.get(id) || null;
+
 export function toMyStudent(
   r: MyStudentSource,
   phones: ReadonlyMap<string, string> = new Map(),
 ): MyStudentRow | null {
   if (!r.student_id || !r.brought_at) return null;
-  const {
-    commission_status: status,
-    commission_currency: currency,
-    commission_earned_at: earnedAt,
-  } = r;
   return {
     id: r.student_id,
-    code: r.code ?? '',
-    name: r.name ?? '',
+    ...studentLabel(r),
     brought_at: r.brought_at,
-    guardian_phone: phones.get(r.student_id) || null,
+    guardian_phone: guardianPhone(phones, r.student_id),
     first_subscription_paid: r.first_subscription_paid === true,
-    commission:
-      r.commission_id && status && currency && earnedAt
-        ? { amount: Number(r.commission_amount), currency, status, earned_at: earnedAt }
-        : null,
+    commission: commissionOf(r),
     renewal_commissions: r.renewal_commission_count ?? 0,
   };
 }
 
-export type MyPaymentSource = Pick<Tables<'payments'>, 'id' | 'kind' | 'amount' | 'currency' | 'method' | 'paid_at' | 'note'> & {
+export type MyPaymentSource = Pick<
+  Tables<'payments'>,
+  'id' | 'kind' | 'amount' | 'currency' | 'method' | 'paid_at' | 'note'
+> & {
   subscription: { student: { id: string; code: string | null; name: string } | null } | null;
 };
 
 /** What the payment's select asks for: never the subscription's price, fx or notes. */
-export const MY_PAYMENT_SELECT = 'id, kind, amount, currency, method, paid_at, note, subscription:subscriptions(student:students(id, code, name))';
+export const MY_PAYMENT_SELECT =
+  'id, kind, amount, currency, method, paid_at, note, subscription:subscriptions(student:students(id, code, name))';
 
 export function toMyPayment(r: MyPaymentSource): MyPaymentRow {
-  const s = r.subscription?.student;
   return {
     id: r.id,
-    student: { id: s?.id ?? '', code: s?.code ?? '', name: s?.name ?? '' },
+    student: studentIdLabel(r.subscription?.student),
     kind: r.kind,
     amount: r.amount,
     currency: r.currency,

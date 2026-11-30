@@ -48,6 +48,16 @@ const studentHeader = (): Cell[] => [
   S.createdAt,
 ];
 
+function guardianCells(g: StudentIn['guardian']): Cell[] {
+  if (!g) return ['', '', '', ''];
+  return [
+    safeText(g.name),
+    g.phone_e164,
+    g.country ?? '',
+    g.source ? ar.enums.leadSource[g.source] : '',
+  ];
+}
+
 export function studentRows(rows: readonly StudentIn[]): Cell[][] {
   return [
     studentHeader(),
@@ -58,10 +68,7 @@ export function studentRows(rows: readonly StudentIn[]): Cell[][] {
       ar.enums.program[s.program],
       s.age,
       safeText(s.teacher?.display_name_ar),
-      safeText(s.guardian?.name),
-      s.guardian?.phone_e164 ?? '',
-      s.guardian?.country ?? '',
-      s.guardian?.source ? ar.enums.leadSource[s.guardian.source] : '',
+      ...guardianCells(s.guardian),
       s.tz,
       riyadhStamp(s.created_at),
     ]),

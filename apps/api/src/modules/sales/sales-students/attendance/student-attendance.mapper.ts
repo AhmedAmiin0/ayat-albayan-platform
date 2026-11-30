@@ -32,6 +32,15 @@ interface RowOptions {
   reader: AttendanceReader;
 }
 
+const minutesOf = (l: AttendanceLessonRow): number =>
+  Math.round((Date.parse(l.ends_at) - Date.parse(l.starts_at)) / 60_000);
+
+const flagsOf = (l: AttendanceLessonRow, own: AttendanceLessonRow['own'][number] | undefined) => ({
+  is_trial: isTrialLesson(l, own?.chargeable ?? true),
+  is_makeup: l.makeup_of_id !== null,
+  is_rescheduled: l.rescheduled_from_id !== null,
+});
+
 /** One lesson as a log row (no `report` key: the teacher's table adds it). */
 function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
   const own = l.own[0];
@@ -39,7 +48,7 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
   return {
     lesson_id: l.id,
     starts_at: new Date(l.starts_at).toISOString(),
-    duration_min: Math.round((Date.parse(l.ends_at) - Date.parse(l.starts_at)) / 60_000),
+    duration_min: minutesOf(l),
     teacher_name: l.teacher?.display_name_ar ?? null,
     status: l.status,
     attendance,
@@ -47,9 +56,7 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
     report_sent: o.reportId !== null,
     report_id: o.reportId,
     cancel_reason: reasonShown[o.reader](l) ? l.cancel_reason : null,
-    is_trial: isTrialLesson(l, own?.chargeable ?? true),
-    is_makeup: l.makeup_of_id !== null,
-    is_rescheduled: l.rescheduled_from_id !== null,
+    ...flagsOf(l, own),
     ...moveOf(l),
   };
 }

@@ -48,22 +48,41 @@ export function initialEditForm(d: UserDetail, options: readonly UserRoleOption[
   };
 }
 
+const when = (changed: boolean, part: UserUpdate): UserUpdate => (changed ? part : {});
+
+function typedE164(typed: string): string | null {
+  const phone = typed.trim() ? normalizePhone(typed) : null;
+  return phone?.ok ? phone.e164 : null;
+}
+
+function profileChanges(d: UserDetail, f: EditForm): UserUpdate {
+  const email = f.email.trim().toLowerCase();
+  const fullName = f.full_name.trim();
+  const e164 = typedE164(f.phone);
+  return {
+    ...when(email !== (d.email ?? ''), { email }),
+    ...when(fullName !== d.full_name, { full_name: fullName }),
+    ...when(e164 !== d.phone_e164, { phone_e164: e164 }),
+    ...when(f.locale !== d.locale, { locale: f.locale }),
+    ...when(f.tz !== d.tz, { tz: f.tz }),
+  };
+}
+
+function roleChanges(d: UserDetail, f: EditForm, options: readonly UserRoleOption[]): UserUpdate {
+  const roleChanged = f.role !== d.role;
+  return {
+    ...when(roleChanged, { role: f.role }),
+    ...when(roleChanged || f.role_id !== customRoleId(d, options), { role_id: f.role_id || null }),
+    ...when(opensRecord(d, f), linkFields(f)),
+  };
+}
+
 /** The PATCH body: only what changed (null when nothing did). Call after editErrors is empty. */
 export function editBody(
   d: UserDetail,
   f: EditForm,
   options: readonly UserRoleOption[],
 ): UserUpdate | null {
-  const body: UserUpdate = {};
-  const phone = f.phone.trim() ? normalizePhone(f.phone) : null;
-  const e164 = phone?.ok ? phone.e164 : null;
-  if (f.email.trim().toLowerCase() !== (d.email ?? '')) body.email = f.email.trim().toLowerCase();
-  if (f.full_name.trim() !== d.full_name) body.full_name = f.full_name.trim();
-  if (e164 !== d.phone_e164) body.phone_e164 = e164;
-  if (f.locale !== d.locale) body.locale = f.locale;
-  if (f.tz !== d.tz) body.tz = f.tz;
-  if (f.role !== d.role) body.role = f.role;
-  if (f.role !== d.role || f.role_id !== customRoleId(d, options)) body.role_id = f.role_id || null;
-  if (opensRecord(d, f)) Object.assign(body, linkFields(f));
+  const body: UserUpdate = { ...profileChanges(d, f), ...roleChanges(d, f, options) };
   return Object.keys(body).length > 0 ? body : null;
 }

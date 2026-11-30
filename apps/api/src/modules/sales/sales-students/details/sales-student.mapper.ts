@@ -101,6 +101,16 @@ function attendanceDays(
   });
 }
 
+const studentOf = (s: DetailsParts['student']): SalesStudentDetails['student'] => ({
+  id: s.id,
+  code: s.code ?? '',
+  name: s.name,
+  status: s.status,
+  program: s.program,
+  teacher_name: s.teacher?.display_name_ar ?? null,
+  guardian_phone: s.guardian?.phone_e164 || null,
+});
+
 /** docs/16 row 36: no payment, note or meeting link; a price only as part_paid. */
 export function toStudentDetails(p: DetailsParts): SalesStudentDetails {
   const subscriptions = subscriptionsOf(p.history, p.prices ?? []);
@@ -109,15 +119,7 @@ export function toStudentDetails(p: DetailsParts): SalesStudentDetails {
   const items = attendanceDays(p.student.id, p.lessons);
   return {
     mine: p.mine,
-    student: {
-      id: p.student.id,
-      code: p.student.code ?? '',
-      name: p.student.name,
-      status: p.student.status,
-      program: p.student.program,
-      teacher_name: p.student.teacher?.display_name_ar ?? null,
-      guardian_phone: p.student.guardian?.phone_e164 || null,
-    },
+    student: studentOf(p.student),
     subscriptions,
     current_id: current?.id ?? null,
     attendance: { items, totals: attendanceTotals(items) },

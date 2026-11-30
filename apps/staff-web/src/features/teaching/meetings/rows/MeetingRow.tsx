@@ -10,6 +10,9 @@ import { MeetingRowInfo } from './MeetingRowInfo';
 
 const L = t.meetings.internal;
 const M = t.meetingInvites.list;
+/** Its creator or an admin may still change an open meeting that was not called off. */
+const manageable = (m: MeetingView): boolean =>
+  m.can_manage && m.state === 'open' && !m.cancelled_at;
 
 /** Join only inside its window (can_join); management for its creator or an admin. */
 export function MeetingRow({ meeting, tz }: { meeting: MeetingView; tz: string }) {
@@ -24,7 +27,7 @@ export function MeetingRow({ meeting, tz }: { meeting: MeetingView; tz: string }
     },
   });
   const [dialog, setDialog] = useState<RowDialog | null>(null);
-  const manage = meeting.can_manage && meeting.state === 'open' && !meeting.cancelled_at;
+  const manage = manageable(meeting);
   return (
     <li className="grid gap-2 border-b border-rule py-3">
       <div className="flex flex-wrap items-center gap-2">

@@ -28,6 +28,14 @@ export function externalLink(row: PortalLessonRow, override: string | null): str
   return own || row.meeting_link?.trim() || null;
 }
 
+const opensClassroom = (classroom: boolean, platform: boolean, link: string | null): boolean =>
+  classroom && (platform || !link);
+
+const teacherNames = (teacher: PortalLessonRow['teacher']): PortalLesson['teacher'] => ({
+  display_name_ar: teacher?.display_name_ar ?? '',
+  display_name_en: teacher?.display_name_en ?? null,
+});
+
 /**
  * The reminders' rule (reminders.links.ts roomFor): our room for a platform lesson, or for a lesson
  * with no link of its own, once LiveKit is configured; a platform lesson never falls back to a
@@ -39,7 +47,7 @@ export function wayIn(
 ): PortalWayIn {
   const platform = usesPlatform(meetingModeOf(row.teacher?.meeting_mode), ctx.academyAuto);
   const link = externalLink(row, ctx.override);
-  if (ctx.classroom && (platform || !link)) return 'classroom';
+  if (opensClassroom(ctx.classroom, platform, link)) return 'classroom';
   return !platform && link ? 'external' : 'none';
 }
 
@@ -56,10 +64,7 @@ export function toPortalLesson(row: PortalLessonRow, ctx: WayContext): PortalLes
     starts_at: row.starts_at,
     ends_at: row.ends_at,
     status: row.status,
-    teacher: {
-      display_name_ar: row.teacher?.display_name_ar ?? '',
-      display_name_en: row.teacher?.display_name_en ?? null,
-    },
+    teacher: teacherNames(row.teacher),
     way_in: way,
     meeting_url: open ? externalLink(row, ctx.override) : null,
     window,
