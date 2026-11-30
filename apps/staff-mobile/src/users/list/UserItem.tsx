@@ -1,4 +1,3 @@
-import { memo, useCallback } from 'react';
 import type { UserView } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { View } from 'react-native';
@@ -8,13 +7,13 @@ import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 
 interface UserItemProps {
   user: UserView;
-  /** Stable: opens the user by id. */
+  /** Opens the user by id. */
   onOpen: (id: string) => void;
 }
 
 /** As the web's stacked row: name + status, then role, record, email, username, phone, sign-in. */
-export const UserItem = memo(function UserItem({ user, onOpen }: UserItemProps) {
-  const open = useCallback(() => onOpen(user.id), [onOpen, user.id]);
+export function UserItem({ user, onOpen }: UserItemProps) {
+  const open = () => onOpen(user.id);
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const { color } = useTheme();
@@ -44,4 +43,4 @@ export const UserItem = memo(function UserItem({ user, onOpen }: UserItemProps) 
       onPress={open}
     />
   );
-});
+}

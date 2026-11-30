@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { usePermissions } from '@ab/mobile-kit';
 
 export interface StatementCan {
@@ -15,5 +14,5 @@ export function useStatementCan(): StatementCan {
     can('assistantpay.write'),
     can('assistantpay.approve'),
   ];
-  return useMemo(() => ({ read, write, approve }), [read, write, approve]);
+  return { read, write, approve };
 }

@@ -38,6 +38,11 @@ export function StudentPills(p: {
 }
 
 export function PriceSection({ quote }: { quote: UseQueryResult<QuoteResponse> }) {
+  const ready = quote.data ? (
+    <QuotePreview quote={quote.data} stale={quote.isPlaceholderData} />
+  ) : (
+    <Note>{t.common.loading}</Note>
+  );
   return (
     <Section title={t.subscriptions.price}>
       {quote.isError ? (
@@ -45,10 +50,8 @@ export function PriceSection({ quote }: { quote: UseQueryResult<QuoteResponse> }
           message={subscribeErrorText(quote.error, 'quote')}
           onRetry={() => void quote.refetch()}
         />
-      ) : quote.data ? (
-        <QuotePreview quote={quote.data} stale={quote.isPlaceholderData} />
       ) : (
-        <Note>{t.common.loading}</Note>
+        ready
       )}
     </Section>
   );

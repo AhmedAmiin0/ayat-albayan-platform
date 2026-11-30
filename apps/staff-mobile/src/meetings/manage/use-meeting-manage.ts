@@ -4,8 +4,7 @@ import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { t } from '@ab/mobile-kit';
 import { endMeeting, newMeetingLink } from './api';
 import { cancelMeeting } from '@/meetings/invite/invite-api';
-import { inviteError } from '@/meetings/invite/invite-text';
-import { meetingError } from './meeting-text';
+import { manageError } from './meeting-text';
 
 export type Asking = 'end' | 'link' | 'cancel';
 
@@ -58,9 +57,8 @@ export function useMeetingManage(id: string) {
     cancel.reset();
     setAsking(next);
   };
-  const plain = end.error ?? link.error;
-  const failed = plain ? meetingError(plain, cycle, tz) : null;
-  const error = cancel.error ? inviteError(cancel.error) : failed;
+  const failed = { plain: end.error ?? link.error, cancel: cancel.error };
+  const error = manageError(failed, { cycle, tz });
   const confirm = asking ? confirms[asking] : null;
   return { confirm, ask, close: () => setAsking(null), newUrl: link.data?.url ?? null, error };
 }

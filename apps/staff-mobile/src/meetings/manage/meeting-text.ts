@@ -1,6 +1,9 @@
+import { apiErrorCode } from '@ab/client-core';
 import type { MeetingView } from '@ab/schedule';
 import { dateText, type ClockCycle } from '@ab/time';
+import { z } from 'zod';
 import { clockIn, dateWithClock } from '@/core/lib/clock';
+import { inviteError } from '@/meetings/invite/invite-text';
 import { ApiError, t, locale } from '@ab/mobile-kit';
 
 const errors: Record<string, string | undefined> = t.classroom.error;
@@ -15,22 +18,49 @@ export function meetingWhen(iso: string, timeZone: string, cycle: ClockCycle): s
 const R = t.meetings.internal.refusal;
 
 /** Refused join, in meeting words (not lesson ones); not open yet names the opening time. */
-function refusal(code: unknown, opensAt: unknown, clock: { tz: string; cycle: ClockCycle }) {
+function refusal(
+  code: string | null,
+  opensAt: string | null,
+  clock: { tz: string; cycle: ClockCycle },
+) {
   if (code !== 'join_not_open_yet') return code === 'join_closed' ? R.closed : null;
-  if (typeof opensAt !== 'string') return R.notOpen;
+  if (opensAt === null) return R.notOpen;
   return R.notOpenAt.replace('{when}', meetingWhen(opensAt, clock.tz, clock.cycle));
 }
 
+const opensAtBody = z.object({ opens_at: z.string() });
+
+function opensAtOf(error: unknown): string | null {
+  const parsed = error instanceof ApiError ? opensAtBody.safeParse(error.body) : null;
+  return parsed?.success ? parsed.data.opens_at : null;
+}
+
+const isForbidden = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
+
+const otherError = (error: unknown): string =>
+  isForbidden(error) ? t.classroom.error.forbidden : t.meetings.internal.actionError;
+
 export function meetingError(error: unknown, cycle: ClockCycle, tz: string): string {
-  const body = error instanceof ApiError ? error.body : null;
-  const read = (key: string): unknown => (typeof body === 'object' && body !== null ? Reflect.get(body, key) : undefined);
-  const code = read('code');
-  const meeting = refusal(code, read('opens_at'), { tz, cycle });
+  const code = apiErrorCode(error);
+  const meeting = refusal(code, opensAtOf(error), { tz, cycle });
   if (meeting) return meeting;
-  if (code === undefined && error instanceof ApiError && error.status === 403) return R.forbidden;
-  if (typeof code === 'string' && errors[code]) return errors[code];
-  if (error instanceof ApiError && error.status === 403) return t.classroom.error.forbidden;
-  return t.meetings.internal.actionError;
+  if (code === null && isForbidden(error)) return R.forbidden;
+  return errors[code ?? ''] || otherError(error);
+}
+
+/** A refused cancel reads in invite words; a refused end or new link in meeting words. */
+export function manageError(
+  failed: { plain: unknown; cancel: unknown },
+  clock: { cycle: ClockCycle; tz: string },
+): string | null {
+  if (failed.cancel) return inviteError(failed.cancel);
+  return failed.plain ? meetingError(failed.plain, clock.cycle, clock.tz) : null;
+}
+
+/** The confirm strip's tone: a destructive step is danger, otherwise quiet beside Enter. */
+export function confirmTone(danger: boolean, canJoin: boolean): 'danger' | 'secondary' | undefined {
+  if (danger) return 'danger';
+  return canJoin ? 'secondary' : undefined;
 }
 
 export function meetingsBase(segment: string | undefined): string {

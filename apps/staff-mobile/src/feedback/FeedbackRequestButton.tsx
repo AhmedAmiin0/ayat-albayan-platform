@@ -16,13 +16,23 @@ interface RequestForProps {
   approved: boolean;
 }
 
+function sendLabel(
+  send: { isSuccess: boolean; isPending: boolean },
+  many: boolean,
+  name: string,
+): string {
+  if (send.isSuccess) return text.sent;
+  if (send.isPending) return text.sending;
+  return many ? text.sendFor.replace('{name}', name) : text.send;
+}
+
 function RequestFor({ lessonId, studentId, name, many, approved }: RequestForProps) {
   const send = useSendFeedbackRequest(lessonId);
   return (
     <View style={{ gap: 2 }}>
       <Button
         variant="secondary"
-        label={send.isSuccess ? text.sent : send.isPending ? text.sending : many ? text.sendFor.replace('{name}', name) : text.send}
+        label={sendLabel(send, many, name)}
         accessibilityLabel={text.sendFor.replace('{name}', name)}
         busy={send.isPending}
         disabled={send.isSuccess || !approved}

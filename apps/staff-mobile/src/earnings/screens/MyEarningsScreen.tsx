@@ -28,6 +28,12 @@ export function MyEarningsScreen() {
       onFilter={setFilter}
     />
   );
+  const list =
+    tab === 'sessions' ? (
+      <SessionsList scope={MINE} header={header} filter={filter} />
+    ) : (
+      <PaymentsList scope={MINE} header={header} />
+    );
   return (
     <Screen>
       <ScreenHeader
@@ -36,10 +42,8 @@ export function MyEarningsScreen() {
       />
       {balance.isError && !balance.data ? (
         <ErrorState onRetry={() => void balance.refetch()} message={t.earnings.mobile.loadFailed} />
-      ) : tab === 'sessions' ? (
-        <SessionsList scope={MINE} header={header} filter={filter} />
       ) : (
-        <PaymentsList scope={MINE} header={header} />
+        list
       )}
       {statements && (
         <Button variant="secondary" label={t.earnings.monthly} onPress={() => router.push('/teacher/more/payouts')} />

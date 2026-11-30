@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import type { PaymentView } from '@ab/money';
 import { View } from 'react-native';
 import { t, type, useTheme, AppText, Ltr, money } from '@ab/mobile-kit';
@@ -9,12 +8,14 @@ import { ReceiptViewer } from '@/money/attachments/ReceiptViewer';
 import { useViewerTz } from '@/core/lib/clock';
 import { AdminAmountEdit } from '@/payments';
 
-export const PaymentItem = memo(function PaymentItem({ payment }: { payment: PaymentView }) {
+/** A booking invoice standing in for a receipt has its own viewer. */
+const isInvoiceOnly = (p: PaymentView): boolean => p.invoice_id !== null && p.receipt_path === null;
+
+export function PaymentItem({ payment }: { payment: PaymentView }) {
   const tz = useViewerTz();
   const { color } = useTheme();
   const refund = payment.kind === 'refund';
-  // A booking invoice standing in for a receipt has its own viewer.
-  const invoiceOnly = payment.invoice_id !== null && payment.receipt_path === null;
+  const invoiceOnly = isInvoiceOnly(payment);
   const files = hasAttachments(payment);
   const line = [
     t.enums.paymentMethod[payment.method],
@@ -48,4 +49,4 @@ export const PaymentItem = memo(function PaymentItem({ payment }: { payment: Pay
       <AdminAmountEdit payment={payment} />
     </View>
   );
-});
+}

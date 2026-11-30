@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { studentStatusStyle } from '@ab/money';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -7,7 +6,7 @@ import { studentNote } from '@/students/profile/student-note';
 import { StudentNote } from '@/students/profile/StudentNote';
 import type { StudentListItem } from '@ab/shared';
 
-export const StudentRow = memo(function StudentRow({ student }: { student: StudentListItem }) {
+export function StudentRow({ student }: { student: StudentListItem }) {
   const note = studentNote(student);
   return (
     <ListRow
@@ -27,4 +26,4 @@ export const StudentRow = memo(function StudentRow({ student }: { student: Stude
       }
     />
   );
-});
+}

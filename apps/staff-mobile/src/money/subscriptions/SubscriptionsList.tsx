@@ -1,6 +1,6 @@
 import { SUBSCRIPTION_STATUSES } from '@ab/catalog';
 import { subscriptionStatusStyle, type SubscriptionView } from '@ab/money';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
   EmptyState,
   ErrorState,
@@ -39,15 +39,12 @@ export function SubscriptionsList() {
     params: subscriptionParams(filter, search),
   });
   // Keyed by package because FlashList recycling would carry an open cancel confirm to another row.
-  const renderItem = useCallback(
-    ({ item }: { item: SubscriptionView }) => (
-      <SubscriptionItem
-        key={item.id}
-        sub={item}
-        {...(threshold === undefined ? {} : { threshold })}
-      />
-    ),
-    [threshold],
+  const renderItem = ({ item }: { item: SubscriptionView }) => (
+    <SubscriptionItem
+      key={item.id}
+      sub={item}
+      {...(threshold === undefined ? {} : { threshold })}
+    />
   );
   const empty = search ? t.common.notFound : t.mobileMoney.subscriptionsEmpty;
   return (

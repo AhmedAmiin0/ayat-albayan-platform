@@ -1,5 +1,13 @@
 import { ApiError, t } from '@ab/mobile-kit';
-import { manageOf, meetingError, meetingsBase, meetingWhen } from './meeting-text';
+import { inviteError } from '@/meetings/invite/invite-text';
+import {
+  confirmTone,
+  manageError,
+  manageOf,
+  meetingError,
+  meetingsBase,
+  meetingWhen,
+} from './meeting-text';
 
 test('the time is on the Riyadh clock with Western digits', () => {
   expect(meetingWhen('2026-10-05T11:30:00.000Z', 'Asia/Riyadh', '24')).toMatch(/14:30/);
@@ -43,4 +51,19 @@ test('a refused join reads in a meeting\u2019s words, before the classroom lines
     expect(line).not.toContain('الحلقة');
     expect(line).not.toMatch(/\b15\b/);
   }
+});
+
+test('a refused cancel reads in invite words before a refused end or link', () => {
+  const clock = { cycle: '24', tz: 'UTC' } as const;
+  const ended = new ApiError(410, { code: 'meeting_ended' });
+  expect(manageError({ plain: null, cancel: null }, clock)).toBeNull();
+  expect(manageError({ plain: ended, cancel: null }, clock)).toBe(t.classroom.error.meeting_ended);
+  expect(manageError({ plain: new Error('x'), cancel: ended }, clock)).toBe(inviteError(ended));
+});
+
+test('the confirm strip is danger for a destructive step, else quiet beside Enter', () => {
+  expect(confirmTone(true, true)).toBe('danger');
+  expect(confirmTone(true, false)).toBe('danger');
+  expect(confirmTone(false, true)).toBe('secondary');
+  expect(confirmTone(false, false)).toBeUndefined();
 });

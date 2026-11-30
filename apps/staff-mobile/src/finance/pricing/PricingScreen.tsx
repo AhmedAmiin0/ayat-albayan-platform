@@ -15,6 +15,11 @@ export function PricingScreen() {
   const quote = useQuote(selection);
   const data = quote.data;
   const back = <BackButton onPress={() => router.back()} />;
+  const waiting = quote.isError ? (
+    <ErrorState onRetry={() => void quote.refetch()} />
+  ) : (
+    <ActivityIndicator color={color.lapis} />
+  );
   return (
     <Screen>
       <ScrollView
@@ -32,10 +37,8 @@ export function PricingScreen() {
               <QuoteCard quote={data} />
               <OfferActions quote={data} stale={quote.isPlaceholderData} />
             </>
-          ) : quote.isError ? (
-            <ErrorState onRetry={() => void quote.refetch()} />
           ) : (
-            <ActivityIndicator color={color.lapis} />
+            waiting
           )}
         </Section>
       </ScrollView>

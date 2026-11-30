@@ -1,5 +1,5 @@
 import type { InvoiceView } from '@ab/schedule';
-import { memo, useState } from 'react';
+import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { invoiceSubtitle } from '@/finance/invoices/invoice-text';
 import { t, type, useTheme, AppText, Button, ErrorLine } from '@ab/mobile-kit';
@@ -9,7 +9,7 @@ import { useViewerTz } from '@/core/lib/clock';
 const M = t.mobileStudentFile.money;
 
 /** Opens a fresh signed link in the system viewer; the list's inset card draws fill and rules. */
-export const StudentInvoiceRow = memo(function StudentInvoiceRow({
+export function StudentInvoiceRow({
   invoice,
 }: {
   invoice: InvoiceView;
@@ -40,4 +40,4 @@ export const StudentInvoiceRow = memo(function StudentInvoiceRow({
       {failed ? <ErrorLine message={M.invoiceFailed} /> : null}
     </View>
   );
-});
+}

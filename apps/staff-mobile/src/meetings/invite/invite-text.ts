@@ -1,7 +1,8 @@
-import type { MeetingInviteResult, MeetingView } from '@ab/schedule';
+import { apiErrorCode } from '@ab/client-core';
+import type { MeetingInviteResult, MeetingInviteStatus, MeetingView } from '@ab/schedule';
 import { dateText, type ClockCycle } from '@ab/time';
 import { whenIn } from '@/core/lib/clock';
-import { ApiError, t, locale, cityOf } from '@ab/mobile-kit';
+import { t, locale, cityOf } from '@ab/mobile-kit';
 
 const L = t.meetingInvites;
 const errors: Record<string, string | undefined> = L.errors;
@@ -29,13 +30,15 @@ type Outcome = Pick<MeetingInviteResult, 'status' | 'channel'> & { error_code?: 
 /** The creator may not send WhatsApp: the invitation is a link to share. */
 const linkOnly = (r: Outcome): boolean => r.error_code === 'chat_not_allowed';
 
-export function resultLabel(r: Outcome): string {
-  if (r.status === 'sent') return r.channel === 'in_app' ? L.results.inApp : L.results.sent;
-  if (r.status === 'window_closed') return linkOnly(r) ? L.results.linkOnly : L.results.windowClosed;
-  if (r.status === 'failed') return r.error_code === 'invite_limit' ? L.results.inviteLimit : L.results.failed;
-  if (r.status === 'cancelled') return L.results.cancelled;
-  return L.results.pending;
-}
+const RESULT_LABEL: Record<MeetingInviteStatus, (r: Outcome) => string> = {
+  sent: (r) => (r.channel === 'in_app' ? L.results.inApp : L.results.sent),
+  window_closed: (r) => (linkOnly(r) ? L.results.linkOnly : L.results.windowClosed),
+  failed: (r) => (r.error_code === 'invite_limit' ? L.results.inviteLimit : L.results.failed),
+  cancelled: () => L.results.cancelled,
+  pending: () => L.results.pending,
+};
+
+export const resultLabel = (r: Outcome): string => RESULT_LABEL[r.status](r);
 
 /** Why nothing went out on WhatsApp (a window_closed result), or null. */
 export function notSentHint(r: Outcome): string | null {
@@ -45,9 +48,8 @@ export function notSentHint(r: Outcome): string | null {
 
 /** A refused invite call: the API's `code` in words when there is one, else `fallback`. */
 export function inviteError(error: unknown, fallback: string = L.error): string {
-  const body = error instanceof ApiError ? error.body : null;
-  const code: unknown = typeof body === 'object' && body !== null ? Reflect.get(body, 'code') : undefined;
-  return (typeof code === 'string' ? (errors[code] ?? extra[code]) : undefined) ?? fallback;
+  const code = apiErrorCode(error) ?? '';
+  return errors[code] ?? extra[code] ?? fallback;
 }
 
 const CHIP = { weekday: 'short', day: 'numeric', month: 'short' } as const;

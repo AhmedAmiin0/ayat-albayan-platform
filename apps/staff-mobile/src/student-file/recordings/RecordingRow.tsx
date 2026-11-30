@@ -1,4 +1,3 @@
-import { memo, useCallback } from 'react';
 import type { StudentRecordingView } from '@ab/schedule';
 import { View } from 'react-native';
 import { t, type, useTheme, AppText, StatusChip } from '@ab/mobile-kit';
@@ -29,17 +28,21 @@ interface RecordingRowProps {
   canDelete: boolean;
   /** The admin's list opens lesson files in the students tab, else in the teacher's. */
   admin: boolean;
-  /** Stable: a fresh signed link for this recording's id. */
+  /** A fresh signed link for this recording's id. */
   getUrl: (id: string) => Promise<string | null>;
 }
 
 /**
  * No fill or rule of its own: the list's inset card draws them (one container rule).
  */
-const RecordingRow = memo(function RecordingRow(props: RecordingRowProps) {
+/** A recording still there and not being made, on a row its viewer may manage. */
+const deletable = (rec: StudentRecordingView, canDelete: boolean): boolean =>
+  canDelete && rec.can_manage && rec.status !== 'deleted' && rec.status !== 'recording';
+
+function RecordingRow(props: RecordingRowProps) {
   const { rec, studentId, tz, canManage, canDelete, admin, getUrl } = props;
   const cycle = useClockCycle();
-  const url = useCallback(() => getUrl(rec.id), [getUrl, rec.id]);
+  const url = () => getUrl(rec.id);
   const { color } = useTheme();
   const when = whenIn(new Date(rec.lesson_starts_at), tz, cycle);
   const fact = (label: string, value: string) => (
@@ -66,12 +69,12 @@ const RecordingRow = memo(function RecordingRow(props: RecordingRowProps) {
           editable={canManage && rec.can_manage} />
       ) : null}
       <LessonFilesLink lessonId={rec.lesson_id} admin={admin} />
-      {canDelete && rec.can_manage && rec.status !== 'deleted' && rec.status !== 'recording' ? (
+      {deletable(rec, canDelete) ? (
         <RecordingDelete id={rec.id} studentId={studentId} />
       ) : null}
     </View>
   );
-});
+}
 
 interface RecordingRowsOptions {
   studentId: string;
@@ -81,24 +84,21 @@ interface RecordingRowsOptions {
   freshUrl: (id: string) => Promise<string | null>;
 }
 
-/** Stable renderItem while its options are: a refetch redraws only the changed recordings. */
+/** The list's renderItem for these options. */
 export function useRecordingRow({ studentId, manage, admin, freshUrl }: RecordingRowsOptions) {
   const tz = useViewerTz();
   const getUrl = useStableHandler(freshUrl);
   // Keyed by the recording: play and delete hold state that a recycled row must not carry over.
-  return useCallback(
-    ({ item }: { item: StudentRecordingView }) => (
-      <RecordingRow
-        key={item.id}
-        rec={item}
-        studentId={studentId}
-        tz={tz}
-        canManage={manage}
-        canDelete={admin && manage && item.can_manage}
-        admin={admin}
-        getUrl={getUrl}
-      />
-    ),
-    [studentId, tz, manage, admin, getUrl],
+  return ({ item }: { item: StudentRecordingView }) => (
+    <RecordingRow
+      key={item.id}
+      rec={item}
+      studentId={studentId}
+      tz={tz}
+      canManage={manage}
+      canDelete={admin && manage && item.can_manage}
+      admin={admin}
+      getUrl={getUrl}
+    />
   );
 }

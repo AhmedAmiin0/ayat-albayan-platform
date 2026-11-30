@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import type { TeacherPaymentView } from '@ab/money';
 import { View } from 'react-native';
 import { t, type, useTheme, AppText } from '@ab/mobile-kit';
@@ -7,7 +6,7 @@ import { egp } from '@/earnings/lib/format';
 import { useViewerTz } from '@/core/lib/clock';
 
 /** One payment made to the teacher: amount, method, day, and how many lessons it covered. */
-export const PaymentItem = memo(function PaymentItem({ payment }: { payment: TeacherPaymentView }) {
+export function PaymentItem({ payment }: { payment: TeacherPaymentView }) {
   const tz = useViewerTz();
   const { color } = useTheme();
   const covers = payment.payout_id ? t.earnings.fromPayout : t.earnings.paymentSessions.replace('{count}', String(payment.sessions));
@@ -22,4 +21,4 @@ export const PaymentItem = memo(function PaymentItem({ payment }: { payment: Tea
       </AppText>
     </View>
   );
-});
+}

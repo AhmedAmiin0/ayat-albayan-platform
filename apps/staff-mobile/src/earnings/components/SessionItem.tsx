@@ -1,4 +1,3 @@
-import { memo, useCallback } from 'react';
 import { earningStatusStyle, type TeacherEarningView } from '@ab/money';
 import { View } from 'react-native';
 import { t, type, useTheme, AppText, Checkbox, StatusChip } from '@ab/mobile-kit';
@@ -9,12 +8,12 @@ interface SessionItemProps {
   row: TeacherEarningView;
   /** Admin only: tick the session for the next payment. A teacher's list has no ticks. */
   checked?: boolean;
-  /** Stable (useCallback): the row hands itself back. */
+  /** The row hands itself back. */
   onToggle?: (row: TeacherEarningView) => void;
 }
 
 /** One session: when, length and students, what it earned and still owes, its status. */
-export const SessionItem = memo(function SessionItem({
+export function SessionItem({
   row,
   checked = false,
   onToggle,
@@ -23,7 +22,7 @@ export const SessionItem = memo(function SessionItem({
   const tz = useViewerTz();
   const { color } = useTheme();
   const payable = row.outstanding > 0;
-  const toggle = useCallback(() => onToggle?.(row), [onToggle, row]);
+  const toggle = () => onToggle?.(row);
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
       <View style={{ flex: 1, gap: 2 }}>
@@ -54,4 +53,4 @@ export const SessionItem = memo(function SessionItem({
       {body}
     </Checkbox>
   );
-});
+}

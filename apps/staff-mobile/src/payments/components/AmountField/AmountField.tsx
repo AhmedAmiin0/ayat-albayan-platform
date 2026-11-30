@@ -22,6 +22,7 @@ export function AmountField({
 }: AmountFieldProps) {
   const { color } = useTheme();
   const [focused, setFocused] = useState(false);
+  const ring = focused ? color.lapis : color.ruleInput;
   return (
     <View style={{ gap: 6 }}>
       <FormLabel>{label}</FormLabel>
@@ -39,7 +40,7 @@ export function AmountField({
             minHeight: shape.control.touch,
             paddingHorizontal: 12,
             borderWidth: 1,
-            borderColor: error ? color.bad : focused ? color.lapis : color.ruleInput,
+            borderColor: error ? color.bad : ring,
             outlineWidth: focused ? 1 : 0,
             outlineColor: color.lapis,
             borderRadius: shape.radius.md,

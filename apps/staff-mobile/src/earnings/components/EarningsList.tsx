@@ -1,5 +1,5 @@
 import type { TeacherEarningView, TeacherPaymentView } from '@ab/money';
-import { type ReactElement, useCallback } from 'react';
+import type { ReactElement } from 'react';
 
 import { EmptyState, ErrorState, LazyList, t } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -38,17 +38,12 @@ interface SessionsListProps extends Common {
 /** The sessions, newest first, paged; with `onToggle` (admin) each payable one can be ticked. */
 export function SessionsList({ scope, header, filter, selected, onToggle }: SessionsListProps) {
   const list = useEarningsSessions(scope, filter);
-  // A tick changes `selected`: the visible rows get the new map, memo redraws only the one whose
-  // tick changed.
-  const renderItem = useCallback(
-    ({ item }: { item: TeacherEarningView }) => (
-      <SessionItem
-        row={item}
-        checked={selected?.has(item.id) ?? false}
-        {...(onToggle ? { onToggle } : {})}
-      />
-    ),
-    [selected, onToggle],
+  const renderItem = ({ item }: { item: TeacherEarningView }) => (
+    <SessionItem
+      row={item}
+      checked={selected?.has(item.id) ?? false}
+      {...(onToggle ? { onToggle } : {})}
+    />
   );
   return (
     <LazyList
