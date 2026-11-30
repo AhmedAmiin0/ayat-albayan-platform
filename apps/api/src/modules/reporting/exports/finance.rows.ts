@@ -24,6 +24,9 @@ interface ExpenseIn {
   cat: { label_ar: string } | null;
 }
 
+const categoryLabel = (e: ExpenseIn): string => e.cat?.label_ar ?? seeded[e.category] ?? e.category;
+const yesIf = (flag: boolean): string => (flag ? F.yes : '');
+
 export function expenseCsv(rows: readonly ExpenseIn[]): Cell[][] {
   const head: Cell[] = [
     E.month,
@@ -42,13 +45,13 @@ export function expenseCsv(rows: readonly ExpenseIn[]): Cell[][] {
     ...rows.map((e): Cell[] => [
       e.month.slice(0, 7),
       e.paid_on ?? '',
-      e.cat?.label_ar ?? seeded[e.category] ?? e.category,
+      categoryLabel(e),
       e.amount,
       e.currency,
       safeText(e.vendor),
       method(e.method),
-      e.recurring ? F.yes : '',
-      e.is_draft ? F.yes : '',
+      yesIf(e.recurring),
+      yesIf(e.is_draft),
       safeText(e.note),
     ]),
   ];

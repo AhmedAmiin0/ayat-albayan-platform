@@ -64,6 +64,11 @@ const byStart = (a: SlotPackage, b: SlotPackage) =>
   Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
   a.id.localeCompare(b.id);
 
+const isLessonNumber = (n: number | null): n is number => n !== null && n >= 1;
+const usedBefore = (p: SlotPackage): number => p.lessonsUsedBefore ?? 0;
+/** The units this package gives the platform: up to its stop, less those used before it. */
+const capOf = (p: SlotPackage): number => (p.lessonsUsedAtStop ?? p.lessonsTotal) - usedBefore(p);
+
 /**
  * Which package unit lesson `n` used (n = v_package_lessons.n, the student's nth consuming
  * lesson): packages fill FIFO in (starts_on, created_at, id) order and overflow lands on the
@@ -74,14 +79,13 @@ export function packageSlot(
   n: number | null,
   packages: readonly SlotPackage[],
 ): PackageSlot | null {
-  if (n === null || n < 1) return null;
+  if (!isLessonNumber(n)) return null;
   const sorted = [...packages].sort(byStart);
   let capFrom = 0;
   for (const [i, p] of sorted.entries()) {
-    const before = p.lessonsUsedBefore ?? 0;
-    const cap = (p.lessonsUsedAtStop ?? p.lessonsTotal) - before;
+    const cap = capOf(p);
     if (n <= capFrom + cap || i === sorted.length - 1) {
-      return { position: n - capFrom + before, total: p.lessonsTotal };
+      return { position: n - capFrom + usedBefore(p), total: p.lessonsTotal };
     }
     capFrom += cap;
   }

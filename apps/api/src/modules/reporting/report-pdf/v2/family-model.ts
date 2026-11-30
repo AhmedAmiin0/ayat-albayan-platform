@@ -33,6 +33,8 @@ export interface FamilyModel {
   contact?: PdfContact;
 }
 
+const dateOrNull = (at: string | null): Date | null => (at === null ? null : new Date(at));
+
 /**
  * DB rows → the v2 family report. Throws on a report without attendance or without its v2 reads.
  */
@@ -55,7 +57,7 @@ export function toFamilyModel(source: ReportSource, now: Date): FamilyModel {
     notes: report.notes,
     homework: report.homework,
     nextPlan: report.next_plan,
-    nextLessonAt: family.nextLessonAt === null ? null : new Date(family.nextLessonAt),
+    nextLessonAt: dateOrNull(family.nextLessonAt),
     progress: program === 'quran' ? juzProgress(family.content, family.history) : null,
     generatedAt: now,
   };

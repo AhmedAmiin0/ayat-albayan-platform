@@ -6,7 +6,15 @@ import type { SalesWeeklySlot } from '@ab/shared';
 /** An active rule of a student: never its meeting_link, subscription or creator. */
 export type WeeklyRuleRow = Pick<
   Tables<'schedule_rules'>,
-  'id' | 'byday' | 'start_time_local' | 'tz' | 'duration_min' | 'package' | 'starts_on' | 'ends_on' | 'status'
+  | 'id'
+  | 'byday'
+  | 'start_time_local'
+  | 'tz'
+  | 'duration_min'
+  | 'package'
+  | 'starts_on'
+  | 'ends_on'
+  | 'status'
 > & { teacher: { display_name_ar: string; display_name_en: string | null } | null };
 
 /** The rule columns every sales read selects (a whitelist). */
@@ -17,6 +25,8 @@ const utcDay = (date: string): number => Date.parse(`${date}T00:00:00Z`);
 
 type RuleClock = Pick<WeeklyRuleRow, 'byday' | 'start_time_local' | 'tz' | 'starts_on' | 'ends_on'>;
 
+const lastDayOf = (rule: RuleClock): number => (rule.ends_on ? utcDay(rule.ends_on) : Infinity);
+
 /**
  * The next start of each of the rule's weekdays after `now` (not before its starts_on, not after
  * its ends_on), as UTC instants by time. Read in the rule's zone, so DST moves the instant, not the
@@ -24,7 +34,7 @@ type RuleClock = Pick<WeeklyRuleRow, 'byday' | 'start_time_local' | 'tz' | 'star
  */
 export function nextStarts(rule: RuleClock, now: Date): string[] {
   const from = Math.max(dayInZone(now.getTime(), rule.tz), utcDay(rule.starts_on));
-  const last = rule.ends_on ? utcDay(rule.ends_on) : Infinity;
+  const last = lastDayOf(rule);
   const minutes = minutesOfHhmm(rule.start_time_local);
   const seen = new Set<number>();
   const out: number[] = [];
