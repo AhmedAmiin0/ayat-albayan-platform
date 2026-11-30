@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { t, type, useTheme, AppText, Button, ErrorLine } from '@ab/mobile-kit';
+import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
-import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
-import { followUpLines } from '@/inbox/qualification/lib/follow-up-text';
 import { Heading } from './Heading';
+import { FollowUpLines } from './FollowUpLines';
 import {
   saveErrorText,
   useFollowUpTotal,
@@ -13,9 +12,9 @@ import {
   savePause,
   type LeadProfile,
 } from '@/inbox/qualification/lib/queries';
-import { useClockCycle } from '@/core/lib/clock';
 
 const f = t.followUps;
+const toggleLabel = (paused: boolean) => (paused ? f.resume : f.pause);
 
 interface FollowUpCardProps {
   lead: LeadProfile;
@@ -25,8 +24,6 @@ interface FollowUpCardProps {
 
 /** R-LEAD-05: a lead who opted out of marketing needs a confirm before resuming. */
 export function FollowUpCard({ lead, offline }: FollowUpCardProps) {
-  const cycle = useClockCycle();
-  const { color } = useTheme();
   const total = useFollowUpTotal();
   const pause = useLeadPatch(savePause);
   const [confirming, setConfirming] = useState(false);
@@ -49,7 +46,7 @@ export function FollowUpCard({ lead, offline }: FollowUpCardProps) {
   ) : (
     <Button
       variant="secondary"
-      label={pause.isPending ? t.common.saving : paused ? f.resume : f.pause}
+      label={pause.isPending ? t.common.saving : toggleLabel(paused)}
       busy={pause.isPending}
       onPress={() => (byLead ? setConfirming(true) : set(!paused))}
     />
@@ -58,23 +55,7 @@ export function FollowUpCard({ lead, offline }: FollowUpCardProps) {
   return (
     <View style={{ gap: 6 }}>
       <Heading>{f.title}</Heading>
-      <View
-        style={{ borderStartWidth: 3, borderStartColor: color.goldSoft, paddingStart: 12, gap: 2 }}
-      >
-        {followUpLines(lead, total, { tz: deviceTimeZone(), cycle }).map((line) => (
-          <AppText
-            key={line}
-            style={{
-              fontFamily: type.ui[500],
-              fontSize: type.size.sm,
-              lineHeight: type.lineHeight(type.size.sm),
-              color: color.ink2,
-            }}
-          >
-            {line}
-          </AppText>
-        ))}
-      </View>
+      <FollowUpLines lead={lead} total={total} />
       {offline ? null : action}
       {pause.isError ? <ErrorLine message={saveErrorText(pause.error)} /> : null}
       {pause.isSuccess ? <Note>{t.inbox.followUpSaved}</Note> : null}

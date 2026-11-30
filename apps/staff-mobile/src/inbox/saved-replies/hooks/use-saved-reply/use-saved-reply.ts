@@ -1,21 +1,8 @@
-import type { SavedReply, SavedReplyAttachment } from '@ab/shared';
+import type { SavedReply } from '@ab/shared';
 import { useState } from 'react';
-import { requestId } from '@/core/lib/http/request-id';
 import { filledText, slashAt, slashSearch } from '@/inbox/saved-replies/lib/reply-text';
-
-export interface StagedFile {
-  replyId: string;
-  file: SavedReplyAttachment;
-  /** Minted once at staging: every retry of this file's send reuses it (rule 8). */
-  requestId: string;
-}
-
-/** One prop carries all three so the slash list and the sheet reach the same draft. */
-export interface ReplyFill {
-  (text: string, reply: SavedReply): void;
-  ask: (reply: SavedReply) => void;
-  asking: SavedReply | null;
-}
+import type { ReplyFill } from './use-saved-reply.types';
+import { useStagedFile } from './use-staged-file';
 
 /** A pick only changes the box and chip, nothing is sent; slash is plain text for teachers. */
 export function useSavedReplyDraft(input: {
@@ -25,7 +12,7 @@ export function useSavedReplyDraft(input: {
 }) {
   const [slash, setSlash] = useState<number | null>(null);
   const [sheet, setSheet] = useState(false);
-  const [staged, setStaged] = useState<StagedFile | null>(null);
+  const { staged, clearStaged, stage } = useStagedFile();
   const [asking, setAsking] = useState<SavedReply | null>(null);
   const search = sheet ? null : slashSearch(input.text, slash);
   return {
@@ -47,7 +34,7 @@ export function useSavedReplyDraft(input: {
     dismiss: () => {
       if (!asking) setSlash(null);
     },
-    clearStaged: () => setStaged(null),
+    clearStaged,
     /** Call with each new box text: «/» at the start of the box or of a line docks the list. */
     typed: (next: string) => {
       const at = input.enabled ? slashAt(input.text, next) : null;
@@ -59,14 +46,7 @@ export function useSavedReplyDraft(input: {
         // A «/search» left in the box is replaced; else the reply follows the text.
         const open = slashSearch(input.text, slash) === null ? null : slash;
         input.setText(filledText({ text: input.text, reply, slash: open }));
-        const file = picked.attachment;
-        // The same reply again keeps its id; a different reply is a new request.
-        if (file)
-          setStaged((now) =>
-            now?.replyId === picked.id
-              ? { ...now, file }
-              : { replyId: picked.id, file, requestId: requestId() },
-          );
+        stage(picked);
         setSheet(false);
         setSlash(null);
         setAsking(null);

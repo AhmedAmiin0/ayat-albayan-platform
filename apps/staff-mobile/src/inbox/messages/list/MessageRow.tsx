@@ -38,9 +38,8 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps) {
         <Corrected to={correctedBy} onJump={onJump}>
           <MessageBubble message={message} phone={phone} onJump={onJump} highlight={highlight} />
         </Corrected>
-      ) : call ? (
-        <CallEntry call={call} onCallBack={onCallBack} />
       ) : null}
+      {!message && call ? <CallEntry call={call} onCallBack={onCallBack} /> : null}
     </View>
   );
 });

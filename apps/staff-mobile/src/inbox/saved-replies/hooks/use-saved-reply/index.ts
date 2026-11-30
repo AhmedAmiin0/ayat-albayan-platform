@@ -1,1 +1,2 @@
-export { type ReplyFill, type StagedFile, useSavedReplyDraft } from './use-saved-reply';
+export type { ReplyFill, StagedFile } from './use-saved-reply.types';
+export { useSavedReplyDraft } from './use-saved-reply';

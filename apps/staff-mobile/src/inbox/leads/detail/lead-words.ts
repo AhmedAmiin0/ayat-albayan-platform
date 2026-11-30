@@ -16,3 +16,9 @@ export function leadStatusChip(status: string): StatusStyle & { label: string } 
 /** Falls back to the raw value. */
 export const leadSourceWord = (source: string): string =>
   (t.enums.leadSource as Record<string, string | undefined>)[source] ?? source;
+
+/** After «assign all»: how many leads moved, or why none did. */
+export function assignAllResult(assigned: number, owners: number): string {
+  if (assigned > 0) return t.sales.assign.assignedN.replace('{n}', String(assigned));
+  return owners === 0 ? t.mobileLeads.assignNoOwners : t.mobileLeads.assignAllNone;
+}
