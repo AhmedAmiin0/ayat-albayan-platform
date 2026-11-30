@@ -21,7 +21,11 @@ export function StaffPhotoControl({ name, id, ...options }: StaffPhotoControlPro
   const { confirm, back } = useConfirmFocus(confirming);
   const busy = photo.uploading || photo.removing;
   return (
-    <AccountCard title={s.title} error={photo.error ?? undefined} notice={photo.notice ?? undefined}>
+    <AccountCard
+      title={s.title}
+      error={photo.error ?? undefined}
+      notice={photo.notice ?? undefined}
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Avatar name={name} id={id} src={photo.photo} size="lg" decorative />
         <View style={{ flex: 1, gap: 8 }}>
@@ -44,7 +48,14 @@ export function StaffPhotoControl({ name, id, ...options }: StaffPhotoControlPro
           ) : null}
         </View>
       </View>
-      <AppText style={{ fontFamily: type.ui[400], fontSize: type.size.xs, lineHeight: type.lineHeight(type.size.xs), color: color.ink3 }}>
+      <AppText
+        style={{
+          fontFamily: type.ui[400],
+          fontSize: type.size.xs,
+          lineHeight: type.lineHeight(type.size.xs),
+          color: color.ink3,
+        }}
+      >
         {s.hint}
       </AppText>
       {confirming ? (

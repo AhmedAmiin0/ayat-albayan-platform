@@ -1,4 +1,9 @@
-import { SAVED_REPLY_BODY_MAX, SAVED_REPLY_TITLE_MAX, type SavedReply, type SavedReplyScope } from '@ab/shared';
+import {
+  SAVED_REPLY_BODY_MAX,
+  SAVED_REPLY_TITLE_MAX,
+  type SavedReply,
+  type SavedReplyScope,
+} from '@ab/shared';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { t, Button, Field, ErrorLine } from '@ab/mobile-kit';
@@ -16,7 +21,13 @@ interface ReplyEditorProps {
 }
 
 /** POST a new reply; PATCH sends the file only if changed (null removes, a new path replaces). */
-function saveInput(input: { reply: SavedReply | null; scope: SavedReplyScope; title: string; body: string; file: EditorFile }): ReplySave {
+function saveInput(input: {
+  reply: SavedReply | null;
+  scope: SavedReplyScope;
+  title: string;
+  body: string;
+  file: EditorFile;
+}): ReplySave {
   const { reply, scope, title, body, file } = input;
   const attachment = file?.path ? { path: file.path, name: file.name } : null;
   if (!reply) return { id: null, create: { scope, title, body, attachment } };
@@ -25,7 +36,8 @@ function saveInput(input: { reply: SavedReply | null; scope: SavedReplyScope; ti
 }
 
 /** A title and a text, and no upload still running. */
-const canSave = (d: { title: string; body: string; uploading: boolean }): boolean => d.title.trim() !== '' && d.body.trim() !== '' && !d.uploading;
+const canSave = (d: { title: string; body: string; uploading: boolean }): boolean =>
+  d.title.trim() !== '' && d.body.trim() !== '' && !d.uploading;
 
 /** Add or edit a reply: title (≤ 60), text (≤ 4096) with placeholder pills, an optional file. */
 export function ReplyEditor({ reply, scope, onDone }: ReplyEditorProps) {
@@ -40,13 +52,22 @@ export function ReplyEditor({ reply, scope, onDone }: ReplyEditorProps) {
   const ready = canSave({ title, body, uploading });
   const submit = () => {
     if (!ready) return;
-    save.mutate(saveInput({ reply, scope, title: title.trim(), body: body.trim(), file }),
-      { onSuccess: onDone });
+    save.mutate(saveInput({ reply, scope, title: title.trim(), body: body.trim(), file }), {
+      onSuccess: onDone,
+    });
   };
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingBottom: 32 }}>
-      <Field label={t.savedReplies.fieldTitle} value={title} onChangeText={setTitle}
-        maxLength={SAVED_REPLY_TITLE_MAX} required />
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ gap: 14, paddingBottom: 32 }}
+    >
+      <Field
+        label={t.savedReplies.fieldTitle}
+        value={title}
+        onChangeText={setTitle}
+        maxLength={SAVED_REPLY_TITLE_MAX}
+        required
+      />
       <Field
         label={t.savedReplies.fieldBody}
         value={body}
@@ -72,7 +93,12 @@ export function ReplyEditor({ reply, scope, onDone }: ReplyEditorProps) {
       <ReplyFileField file={file} onChange={setFile} onBusy={setUploading} />
       {save.isError ? <ErrorLine message={replyError(save.error)} /> : null}
       <ButtonRow>
-        <Button label={save.isPending ? t.common.saving : t.common.save} busy={save.isPending} disabled={!ready} onPress={submit} />
+        <Button
+          label={save.isPending ? t.common.saving : t.common.save}
+          busy={save.isPending}
+          disabled={!ready}
+          onPress={submit}
+        />
         <Button variant="secondary" label={t.common.cancel} onPress={onDone} />
       </ButtonRow>
     </ScrollView>

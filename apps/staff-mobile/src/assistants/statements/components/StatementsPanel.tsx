@@ -24,8 +24,17 @@ interface StatementsPanelProps {
   onNotice: (text: string) => void;
 }
 
-export function StatementsPanel({ assistants, assistantId = '', can, onNotice }: StatementsPanelProps) {
-  const [filter, setFilter] = useState<StatementFilter>({ assistantId, month: currentMonth(), status: '' });
+export function StatementsPanel({
+  assistants,
+  assistantId = '',
+  can,
+  onNotice,
+}: StatementsPanelProps) {
+  const [filter, setFilter] = useState<StatementFilter>({
+    assistantId,
+    month: currentMonth(),
+    status: '',
+  });
   const [payingId, setPayingId] = useState<string | null>(null);
   const set = (patch: Partial<StatementFilter>) => setFilter((f) => ({ ...f, ...patch }));
   const chosen = assistantId || filter.assistantId;
@@ -38,7 +47,11 @@ export function StatementsPanel({ assistants, assistantId = '', can, onNotice }:
       onNotice(t.mobileSalesMoney.done.pay);
     };
     return (
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <PayStatementForm statement={paying} onDone={done} onCancel={() => setPayingId(null)} />
       </ScrollView>
     );
@@ -53,24 +66,50 @@ export function StatementsPanel({ assistants, assistantId = '', can, onNotice }:
       endSpace={24}
       data={rows}
       keyExtractor={(s) => s.id}
-      renderItem={({ item }) => <StatementItem statement={item} can={can}
-        onPay={() => setPayingId(item.id)} onNotice={onNotice} />}
+      renderItem={({ item }) => (
+        <StatementItem
+          statement={item}
+          can={can}
+          onPay={() => setPayingId(item.id)}
+          onNotice={onNotice}
+        />
+      )}
       refreshing={list.isRefetching}
       onRefresh={() => void list.refetch()}
       ListHeaderComponent={
-        <View accessibilityLabel={t.assistants.statements.filters}
-          style={{ gap: 8, paddingBottom: 12 }}>
-          {assistantId ? null : <AssistantPills assistants={assistants} value={filter.assistantId} onChange={(id) => set({ assistantId: id })} />}
+        <View
+          accessibilityLabel={t.assistants.statements.filters}
+          style={{ gap: 8, paddingBottom: 12 }}
+        >
+          {assistantId ? null : (
+            <AssistantPills
+              assistants={assistants}
+              value={filter.assistantId}
+              onChange={(id) => set({ assistantId: id })}
+            />
+          )}
           <MonthPicker month={filter.month} onChange={(month) => set({ month })} />
-          <StatusPills statuses={PAYOUT_STATUSES} labels={t.enums.payoutStatus} styles={payoutStatusStyle} value={filter.status} onChange={(status) => set({ status })} />
+          <StatusPills
+            statuses={PAYOUT_STATUSES}
+            labels={t.enums.payoutStatus}
+            styles={payoutStatusStyle}
+            value={filter.status}
+            onChange={(status) => set({ status })}
+          />
           {can.write ? (
-            <GenerateBar targets={generateTargets(ids, rows)} month={filter.month}
-              hasRows={rows.length > 0} disabled={assistants.length === 0} onNotice={onNotice} />
+            <GenerateBar
+              targets={generateTargets(ids, rows)}
+              month={filter.month}
+              hasRows={rows.length > 0}
+              disabled={assistants.length === 0}
+              onNotice={onNotice}
+            />
           ) : null}
         </View>
       }
-      ListEmptyComponent={<LoadState status={list} empty
-        emptyTitle={t.assistants.statements.empty} />}
+      ListEmptyComponent={
+        <LoadState status={list} empty emptyTitle={t.assistants.statements.empty} />
+      }
     />
   );
 }

@@ -18,7 +18,11 @@ export interface ReplyFill {
 }
 
 /** A pick only changes the box and chip, nothing is sent; slash is plain text for teachers. */
-export function useSavedReplyDraft(input: { text: string; setText: (text: string) => void; enabled: boolean }) {
+export function useSavedReplyDraft(input: {
+  text: string;
+  setText: (text: string) => void;
+  enabled: boolean;
+}) {
   const [slash, setSlash] = useState<number | null>(null);
   const [sheet, setSheet] = useState(false);
   const [staged, setStaged] = useState<StagedFile | null>(null);
@@ -50,22 +54,30 @@ export function useSavedReplyDraft(input: { text: string; setText: (text: string
       if (at !== null) setSlash(at);
       else if (slashSearch(next, slash) === null) setSlash(null);
     },
-    fill: Object.assign((reply: string, picked: SavedReply) => {
-      // A «/search» left in the box is replaced; else the reply follows the text.
-      const open = slashSearch(input.text, slash) === null ? null : slash;
-      input.setText(filledText({ text: input.text, reply, slash: open }));
-      const file = picked.attachment;
-      // The same reply again keeps its id; a different reply is a new request.
-      if (file) setStaged((now) => (now?.replyId === picked.id ? { ...now, file } : { replyId: picked.id, file, requestId: requestId() }));
-      setSheet(false);
-      setSlash(null);
-      setAsking(null);
-    }, {
-      ask: (picked: SavedReply) => {
-        setAsking(picked);
-        setSheet(true);
+    fill: Object.assign(
+      (reply: string, picked: SavedReply) => {
+        // A «/search» left in the box is replaced; else the reply follows the text.
+        const open = slashSearch(input.text, slash) === null ? null : slash;
+        input.setText(filledText({ text: input.text, reply, slash: open }));
+        const file = picked.attachment;
+        // The same reply again keeps its id; a different reply is a new request.
+        if (file)
+          setStaged((now) =>
+            now?.replyId === picked.id
+              ? { ...now, file }
+              : { replyId: picked.id, file, requestId: requestId() },
+          );
+        setSheet(false);
+        setSlash(null);
+        setAsking(null);
       },
-      asking,
-    }) satisfies ReplyFill,
+      {
+        ask: (picked: SavedReply) => {
+          setAsking(picked);
+          setSheet(true);
+        },
+        asking,
+      },
+    ) satisfies ReplyFill,
   };
 }

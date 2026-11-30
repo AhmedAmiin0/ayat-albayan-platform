@@ -1,4 +1,10 @@
-import { askOf, ringWhile, type CallTarget, type CallsUi, type PermissionAsk } from '@ab/client-core';
+import {
+  askOf,
+  ringWhile,
+  type CallTarget,
+  type CallsUi,
+  type PermissionAsk,
+} from '@ab/client-core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
@@ -16,7 +22,8 @@ import { useCallSession, type CallSessionApi } from './use-call-session';
 import { startRingtone } from '@/inbox/thread/calls/rtc/ringtone';
 
 /** Calls are on for this user: the setting, and allowed to call (inbox.send). */
-const callsOn = (config: CallsUi['config'] | undefined): boolean => config?.enabled === true && config.canCall;
+const callsOn = (config: CallsUi['config'] | undefined): boolean =>
+  config?.enabled === true && config.canCall;
 
 /** An inbound call rings here unless the user silenced it (back on the incoming screen). */
 const ringsHere = (id: string | undefined, silenced: string | null): boolean =>
@@ -44,8 +51,12 @@ interface CallProviderProps {
  * the one call of this device, the incoming ring on any screen (foreground only, no push), the
  * full-screen call and its minimised bar. Dormant (no poll, no subscription) while calls are off.
  */
-export function CallProvider({ children, enabled = true, showsPhone = true,
-  rtc }: CallProviderProps) {
+export function CallProvider({
+  children,
+  enabled = true,
+  showsPhone = true,
+  rtc,
+}: CallProviderProps) {
   const client = useQueryClient();
   const config = useQuery({ ...callConfigQuery, enabled }).data;
   const live = enabled ? config : undefined;
@@ -75,7 +86,9 @@ export function CallProvider({ children, enabled = true, showsPhone = true,
       starting.current = false;
     }
   };
-  const ui: CallsUi | null = live ? { config: live, busy: s.session !== null, call: (target) => void call(target) } : null;
+  const ui: CallsUi | null = live
+    ? { config: live, busy: s.session !== null, call: (target) => void call(target) }
+    : null;
   const onAsk = (next: 'closed' | 'sent') => {
     setAsk(null);
     if (next === 'sent') s.store.notify(t.calls.permission.requestSent);
@@ -85,7 +98,16 @@ export function CallProvider({ children, enabled = true, showsPhone = true,
     <CallsContext.Provider value={ui}>
       <View style={{ flex: 1 }}>
         {children}
-        {on ? <CallOverlay s={s} showsPhone={showsPhone} ask={ask} onAsk={onAsk} onSilence={setSilenced} notice={notice} /> : null}
+        {on ? (
+          <CallOverlay
+            s={s}
+            showsPhone={showsPhone}
+            ask={ask}
+            onAsk={onAsk}
+            onSilence={setSilenced}
+            notice={notice}
+          />
+        ) : null}
       </View>
     </CallsContext.Provider>
   );

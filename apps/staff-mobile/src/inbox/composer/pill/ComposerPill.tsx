@@ -42,7 +42,15 @@ export function PillContents(p: PillProps) {
     setEmoji(false);
     input.current?.focus();
   };
-  const box = <ComposerInput value={p.text} onChange={p.onText} onBlur={p.onLeave} inputRef={input} onSelection={(s) => (sel.current = s)} />;
+  const box = (
+    <ComposerInput
+      value={p.text}
+      onChange={p.onText}
+      onBlur={p.onLeave}
+      inputRef={input}
+      onSelection={(s) => (sel.current = s)}
+    />
+  );
   const media = p.staff ? { phone: p.phone, onError: p.onFileError } : undefined;
   const sheet = <EmojiSheet visible={emoji} onPick={pick} onClose={close} media={media} />;
   const smile = (
