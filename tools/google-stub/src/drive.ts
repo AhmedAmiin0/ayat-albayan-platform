@@ -11,7 +11,7 @@ import {
   type StubFile,
   type StubState,
 } from './state.ts';
-import { fileMeta, newFileBody, type FileMeta } from './bodies.schemas.ts';
+import { fileMeta, jsonText, newFileBody, type FileMeta } from './bodies.schemas.ts';
 
 const unquote = (s: string) => s.replace(/\\'/g, "'").replace(/\\\\/g, '\\');
 const clause = (q: string, re: RegExp) => {
@@ -54,7 +54,7 @@ function multipart(body: Buffer, type: string): { meta: FileMeta; size: number }
   ).toString('utf8');
   const media = parts[1] ?? '';
   return {
-    meta: fileMeta.parse(JSON.parse(json || '{}')),
+    meta: jsonText(fileMeta).parse(json),
     size: Math.max(0, media.length - media.indexOf('\r\n\r\n') - 6),
   };
 }

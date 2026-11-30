@@ -24,6 +24,15 @@ const fileFields = {
 /** Drive files.create: a folder or a spreadsheet. */
 export const newFileBody = z.object({ name: z.string(), mimeType: z.string(), ...fileFields });
 
+const decodeJson: (text: string) => unknown = JSON.parse;
+
+/** JSON text read by zod (empty is `{}`): bad JSON throws a SyntaxError, a bad shape a ZodError. */
+export const jsonText = <S extends z.ZodType>(schema: S) =>
+  z
+    .string()
+    .transform((text) => decodeJson(text || '{}'))
+    .pipe(schema);
+
 /** The JSON part of a multipart upload or content replace. */
 export const fileMeta = z.object({
   name: z.string().optional(),

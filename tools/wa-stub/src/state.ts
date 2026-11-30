@@ -140,7 +140,11 @@ export async function readBytes(req: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-export async function readJson(req: IncomingMessage): Promise<Json> {
-  const bytes = await readBytes(req);
-  return bytes.length ? (JSON.parse(bytes.toString('utf8')) as Json) : {};
-}
+const decodeJson: (text: string) => unknown = JSON.parse;
+const jsonBody = z
+  .string()
+  .transform((text) => (text ? decodeJson(text) : {}))
+  .pipe(z.record(z.string(), z.unknown()));
+
+export const readJson = async (req: IncomingMessage): Promise<Json> =>
+  jsonBody.parse((await readBytes(req)).toString('utf8'));

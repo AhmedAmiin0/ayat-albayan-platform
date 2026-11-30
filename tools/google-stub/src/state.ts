@@ -2,7 +2,7 @@
 // one-tab sheets. Fake ids and names only; reset between specs through /__stub/reset.
 import type { IncomingMessage } from 'node:http';
 import type { z } from 'zod';
-import type { EventBody } from './bodies.schemas.ts';
+import { type EventBody, jsonText } from './bodies.schemas.ts';
 
 export type Cell = string | number | boolean | null;
 export type StubEvent = EventBody & { id: string; status: string };
@@ -109,7 +109,7 @@ export async function readJson<S extends z.ZodType>(
   schema: S,
 ): Promise<z.infer<S>> {
   const raw = (await readBody(req)).toString('utf8');
-  return schema.parse(raw ? JSON.parse(raw) : {});
+  return jsonText(schema).parse(raw);
 }
 
 export const notFound = (): Reply => [
