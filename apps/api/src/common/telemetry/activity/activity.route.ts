@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 // Pure helpers of the activity log: what is logged, and how a request becomes a stable action key,
 // route pattern and entity. Nothing here reads a raw URL, a query string or a body value.
 
@@ -53,10 +55,25 @@ interface EntityRef {
   entityId: string | null;
 }
 
+const idValue = z.string().min(1).max(MAX_ID);
+
 function paramValue(params: unknown, name: string): string | null {
-  if (params === null || typeof params !== 'object') return null;
-  const value: unknown = Reflect.get(params, name);
-  return typeof value === 'string' && value !== '' && value.length <= MAX_ID ? value : null;
+  return z.object({ [name]: idValue }).safeParse(params).data?.[name] ?? null;
+}
+
+const plainSegment = (seg: string | undefined): string | null =>
+  seg && !seg.startsWith(':') ? seg : null;
+
+/** Where the id param sits: a `:id` after some segment, else the first `:fooId`; -1 for none. */
+function idSegmentAt(segs: readonly string[]): number {
+  const at = segs.indexOf(':id');
+  return at > 0 ? at : segs.findIndex((s) => ID_PARAM.test(s));
+}
+
+function idEntity(segs: readonly string[], idAt: number, params: unknown): EntityRef {
+  const name = segs[idAt]?.slice(1) ?? '';
+  const entity = name === 'id' ? plainSegment(segs[idAt - 1]) : entityOfParam(name);
+  return { entity, entityId: paramValue(params, name) };
 }
 
 /**
@@ -66,15 +83,8 @@ function paramValue(params: unknown, name: string): string | null {
  */
 export function entityOf(route: string, params: unknown): EntityRef {
   const segs = route.split('/').filter((s) => s !== '');
-  const at = segs.indexOf(':id');
-  const idAt = at > 0 ? at : segs.findIndex((s) => ID_PARAM.test(s));
-  if (idAt >= 0) {
-    const name = segs[idAt]?.slice(1) ?? '';
-    const before = segs[idAt - 1];
-    const plain = before && !before.startsWith(':') ? before : null;
-    const entity = name === 'id' ? plain : entityOfParam(name);
-    return { entity, entityId: paramValue(params, name) };
-  }
+  const idAt = idSegmentAt(segs);
+  if (idAt >= 0) return idEntity(segs, idAt, params);
   const first = segs.find((s) => !s.startsWith(':') && s !== 'public');
   return { entity: first ?? null, entityId: null };
 }
