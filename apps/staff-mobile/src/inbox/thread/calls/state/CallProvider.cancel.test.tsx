@@ -3,7 +3,7 @@ import { setAudioModeAsync } from 'expo-audio';
 import { Vibration } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { PLAYBACK } from '@/inbox/thread/calls/rtc/audio-route';
-import type { MicAnswer } from '@/inbox/thread/calls/rtc/media';
+import type { MediaAnswer as MicAnswer } from '@ab/mobile-kit/room';
 import { deferred, fakeRtc, IN_ID, ON, OUT_ID, ringing, routes } from './call-test-kit';
 import { mountCalls as mount, placed } from './call-test-mount';
 import { byPath, mockCall } from '@ab/testing/mock-call';
