@@ -1,6 +1,6 @@
-import { t } from '../../../lib/i18n/i18n';
-import { shape, type, useTheme } from '../../../theme';
-import { AppText } from '../../../ui/primitives/AppText';
+import { t } from '../../../../lib/i18n/i18n';
+import { shape, type, useTheme } from '../../../../theme';
+import { AppText } from '../../../../ui/primitives/AppText';
 
 export function CurrentPill() {
   const { color } = useTheme();

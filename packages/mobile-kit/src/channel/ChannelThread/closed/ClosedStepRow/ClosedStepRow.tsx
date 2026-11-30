@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import { t } from '../../../lib/i18n/i18n';
-import { type, useTheme } from '../../../theme';
-import { AppText } from '../../../ui/primitives/AppText';
+import { t } from '../../../../lib/i18n/i18n';
+import { type, useTheme } from '../../../../theme';
+import { AppText } from '../../../../ui/primitives/AppText';
 import { CurrentPill } from '../CurrentPill';
 import { StepMark } from '../StepMark';
 import type { ClosedStepRowProps } from './ClosedStepRow.types';

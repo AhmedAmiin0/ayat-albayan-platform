@@ -1,8 +1,8 @@
 import { closedReasonKey, closedSteps } from '@ab/client-core';
 import { View } from 'react-native';
-import { t } from '../../../lib/i18n/i18n';
-import { shape, type, useTheme } from '../../../theme';
-import { AppText } from '../../../ui/primitives/AppText';
+import { t } from '../../../../lib/i18n/i18n';
+import { shape, type, useTheme } from '../../../../theme';
+import { AppText } from '../../../../ui/primitives/AppText';
 import { ClosedStepRow } from '../ClosedStepRow';
 import { DiamondOrnament } from '../DiamondOrnament';
 import type { ChannelClosedProps } from './ChannelClosed.types';

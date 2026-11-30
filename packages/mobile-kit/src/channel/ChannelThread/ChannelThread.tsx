@@ -2,9 +2,9 @@ import { ActivityIndicator } from 'react-native';
 import { t } from '../../lib/i18n/i18n';
 import { useTheme } from '../../theme';
 import { ErrorState } from '../../ui/feedback/ErrorState';
-import { ChannelClosed } from '../closed/ChannelClosed';
+import { ChannelClosed } from './closed/ChannelClosed';
 import { ChannelMediaContext, NO_MEDIA } from '../media-port';
-import { ThreadBody } from '../ThreadBody';
+import { ThreadBody } from './ThreadBody';
 import { useChannelThread } from './use-channel-thread';
 import type { ChannelThreadProps } from './ChannelThread.types';
 

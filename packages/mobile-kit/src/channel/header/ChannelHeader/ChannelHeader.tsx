@@ -4,7 +4,7 @@ import { type, useTheme } from '../../../theme';
 import { BackButton } from '../../../ui/navigation/BackButton';
 import { AppText } from '../../../ui/primitives/AppText';
 import { Avatar } from '../../../ui/primitives/Avatar';
-import { ChannelPresenceLine } from '../../ChannelPresenceLine';
+import { ChannelPresenceLine } from '../ChannelPresenceLine';
 import type { ChannelHeaderProps } from './ChannelHeader.types';
 
 /** Presence shows only when allowed. */

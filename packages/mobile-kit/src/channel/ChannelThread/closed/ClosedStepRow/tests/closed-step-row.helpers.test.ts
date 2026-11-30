@@ -1,4 +1,4 @@
-import { t } from '../../../../lib/i18n/i18n';
+import { t } from '../../../../../lib/i18n/i18n';
 import { noteOf, stepLabel } from '../closed-step-row.helpers';
 
 const c = t.studentChannel.closedCard;

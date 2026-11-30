@@ -1,6 +1,6 @@
 import Svg, { Path } from 'react-native-svg';
-import { hiddenIcon } from '../../../chat-ui/icons/IconLine';
-import { useTheme } from '../../../theme';
+import { hiddenIcon } from '../../../../chat-ui/icons/IconLine';
+import { useTheme } from '../../../../theme';
 
 /** The closed card's gold diamond (ChatXClosed): 56pt, a solid edge round a dotted one. */
 export function DiamondOrnament() {

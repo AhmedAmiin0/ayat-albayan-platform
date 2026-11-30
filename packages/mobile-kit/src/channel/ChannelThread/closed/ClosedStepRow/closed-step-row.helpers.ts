@@ -1,4 +1,4 @@
-import { t } from '../../../lib/i18n/i18n';
+import { t } from '../../../../lib/i18n/i18n';
 import type { ClosedStep } from '@ab/client-core';
 
 export const noteOf = (step: ClosedStep): string => {
