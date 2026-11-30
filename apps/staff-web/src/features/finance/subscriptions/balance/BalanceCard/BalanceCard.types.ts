@@ -17,4 +17,6 @@ export interface BalanceCardView {
   toast: string | null;
   dismissToast: () => void;
   saved: (message: string) => () => void;
+  /** Closes the dialog and shows its message. */
+  done: (message: string) => void;
 }

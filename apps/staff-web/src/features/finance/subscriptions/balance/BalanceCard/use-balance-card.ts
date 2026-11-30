@@ -8,7 +8,7 @@ export function useBalanceCard(studentId: string): BalanceCardView {
   const balance = useQuery(studentBalanceQuery(studentId));
   const [dialog, setDialog] = useState<BalanceDialogKind | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const saved = (message: string) => () => {
+  const done = (message: string) => {
     setDialog(null);
     setToast(message);
   };
@@ -23,6 +23,7 @@ export function useBalanceCard(studentId: string): BalanceCardView {
     open: setDialog,
     toast,
     dismissToast: () => setToast(null),
-    saved,
+    saved: (message: string) => () => done(message),
+    done,
   };
 }

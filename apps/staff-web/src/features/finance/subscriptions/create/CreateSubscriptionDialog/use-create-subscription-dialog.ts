@@ -41,6 +41,7 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
   return {
     formId,
     student,
+    studentName: student?.name,
     setStudent,
     form,
     patchForm,

@@ -13,20 +13,22 @@ import { useCreateSubscriptionDialog } from './use-create-subscription-dialog';
 /** Priced by the API's quote (R-SUB-01); a past start with set_start_date asks used lessons. */
 export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
   const { formId, student, save, price, start, cancel, ...d } = useCreateSubscriptionDialog(props);
-  const name = student?.name;
-  const actions = (
-    <>
-      <Button type="button" variant="ghost" onClick={props.onClose}>
-        {t.common.cancel}
-      </Button>
-      <Button type="submit" form={formId} disabled={!student || save.isPending}>
-        {save.isPending ? t.common.saving : t.common.save}
-      </Button>
-    </>
-  );
   return (
     <>
-      <Dialog title={t.subscriptions.new} onClose={props.onClose} actions={actions}>
+      <Dialog
+        title={t.subscriptions.new}
+        onClose={props.onClose}
+        actions={
+          <>
+            <Button type="button" variant="ghost" onClick={props.onClose}>
+              {t.common.cancel}
+            </Button>
+            <Button type="submit" form={formId} disabled={!student || save.isPending}>
+              {save.isPending ? t.common.saving : t.common.save}
+            </Button>
+          </>
+        }
+      >
         <form id={formId} className="grid gap-5" onSubmit={d.submit} noValidate>
           <StudentLine student={student} preset={!!props.student} onPick={d.setStudent} />
           <PricingFields form={d.form} set={d.patchForm} />
@@ -41,7 +43,7 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
           {save.isError && (
             <SaveFailure
               error={save.error}
-              studentName={name}
+              studentName={d.studentName}
               onStartFrom={start.pickDay}
               onCancelUnpaid={cancel.ask}
             />
@@ -51,7 +53,7 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
       {cancel.id && (
         <CancelUnpaid
           subscriptionId={cancel.id}
-          studentName={name ?? ''}
+          studentName={d.studentName ?? ''}
           onClose={cancel.close}
           onDone={cancel.done}
         />

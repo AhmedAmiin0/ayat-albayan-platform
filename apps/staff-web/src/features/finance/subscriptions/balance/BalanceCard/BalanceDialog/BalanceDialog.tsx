@@ -9,13 +9,12 @@ import type { BalanceDialogProps } from './BalanceDialog.types';
 /** The dialog the card opened: record a payment, cancel the current package or add one. */
 export function BalanceDialog({ card, student }: BalanceDialogProps) {
   const { dialog, current, saved } = card;
-  const close = () => card.open(null);
   return (
     <>
       {dialog === 'pay' && current && (
         <RecordPaymentDialog
           subscription={current}
-          onClose={close}
+          onClose={() => card.open(null)}
           onSaved={saved(t.payments.saved)}
         />
       )}
@@ -24,14 +23,14 @@ export function BalanceDialog({ card, student }: BalanceDialogProps) {
           subscriptionId={current.id}
           label={`${packageName(current)} · ${student.name}`}
           cancel={(body) => cancelSubscription(current.id, body)}
-          onClose={close}
-          onDone={(message) => saved(message)()}
+          onClose={() => card.open(null)}
+          onDone={card.done}
         />
       )}
       {dialog === 'new' && (
         <CreateSubscriptionDialog
           student={student}
-          onClose={close}
+          onClose={() => card.open(null)}
           onSaved={saved(t.subscriptions.saved)}
         />
       )}
