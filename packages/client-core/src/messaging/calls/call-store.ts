@@ -1,18 +1,14 @@
 import type { ActiveCallView, CallIceServer } from '@ab/shared';
-import { acceptRinging, beginCall, hangUp, teardown, type CallRuntime } from './call-actions';
+import { acceptRinging, beginCall, hangUp, teardown } from './call-actions';
+import type { CallRuntime } from './call-actions.types';
 import type { CallPeer } from './call-peer';
-import type { CallDerived, CallSession, CallTarget } from './call-phase';
+import { liveCallId, type CallDerived, type CallSession, type CallTarget } from './call-phase';
 import type { CallPlatform, NoticeAction, PeerMaker } from './call-platform';
+import type { CallStoreState } from './call-store.types';
 
-export interface CallStoreState {
-  session: CallSession | null;
-  notice: string | null;
-  noticeAction: NoticeAction | null;
-  /** Inbound calls declined here: they stop ringing at once, before the next poll. */
-  dismissed: ReadonlySet<string>;
-  /** When the session learnt its server id (endedOnServer compares polls with it). */
-  idAt: number;
-}
+/** The server stopped listing a call that is still live here. */
+const goneWhileLive = (gone: boolean, session: CallSession | null): boolean =>
+  gone && session?.ended === false;
 
 /**
  * The one call of this device (docs/28 §3), outside React: WebRTC is imperative, so the steps run
@@ -105,7 +101,7 @@ export class CallStore implements CallRuntime {
   follow(d: Pick<CallDerived, 'answer' | 'gone' | 'deadline' | 'off'>): void {
     if (d.off) { this.hangup(); return; }
     if (d.answer && d.answer !== this.answered) this.applyAnswer((this.answered = d.answer));
-    if (d.gone && this.state.session?.ended === false) this.serverEnded();
+    if (goneWhileLive(d.gone, this.state.session)) this.serverEnded();
     this.schedule(d.deadline);
   }
 
@@ -124,13 +120,17 @@ export class CallStore implements CallRuntime {
    * WhatsApp too.
    */
   dispose(): void {
-    if (this.clearTimer) clearTimeout(this.clearTimer);
-    if (this.deadline) clearTimeout(this.deadline.timer);
-    this.deadline = null;
-    const id = this.state.session?.ended ? null : this.state.session?.id;
+    this.stopTimers();
+    const id = liveCallId(this.state.session);
     this.attempt.current += 1;
     teardown(this);
     if (id) void this.platform.sends.endCall(id).catch(() => undefined);
+  }
+
+  private stopTimers(): void {
+    if (this.clearTimer) clearTimeout(this.clearTimer);
+    if (this.deadline) clearTimeout(this.deadline.timer);
+    this.deadline = null;
   }
 
   /** The unanswered call's end (Date.now() ms), replaced when it moves; null = no timer. */

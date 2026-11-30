@@ -1,26 +1,9 @@
-import type { ActiveCallView, CallIceServer } from '@ab/shared';
+import type { ActiveCallView } from '@ab/shared';
+import type { CallRuntime } from './call-actions.types';
 import { MicError, type CallPeer } from './call-peer';
 import type { CallSession, CallTarget } from './call-phase';
-import type { CallPlatform, NoticeAction, PeerMaker } from './call-platform';
+import type { CallPlatform } from './call-platform';
 import { callErrorText } from './call-words';
-
-/** What the async call steps read and write (CallStore). */
-export interface CallRuntime {
-  platform: CallPlatform;
-  /** Null means the device has no WebRTC, so calls are unsupported. */
-  makePeer: PeerMaker | null;
-  iceServers: readonly CallIceServer[];
-  peer: { current: CallPeer | null };
-  /** Bumped by every attempt and hang-up: a step that awaited across one is cancelled. */
-  attempt: { current: number };
-  setSession: (update: (s: CallSession | null) => CallSession | null) => void;
-  currentSession: () => CallSession | null;
-  /** When the session learnt its server id (endedOnServer and the 45 s timer count from it). */
-  markId: () => void;
-  notify: (text: string | null, action?: NoticeAction) => void;
-  /** Re-reads /calls/active now. */
-  refresh: () => void;
-}
 
 /** The sentence for a failed step: the microphone's own words, else the API's code. */
 function failureText(e: unknown, platform: CallPlatform): string {
@@ -59,9 +42,7 @@ async function peerFor(rt: CallRuntime, live: () => boolean): Promise<CallPeer |
     return null;
   }
   rt.peer.current = peer;
-  const session = rt.currentSession();
-  peer.setMuted(session?.muted ?? false);
-  void rt.platform.audio?.route(session?.speaker ?? false);
+  applyChoices(rt, peer);
   // The media dropped for good: say so and end the call (WhatsApp terminate through the API).
   peer.onFailed(() => {
     rt.notify(rt.platform.text().errors.media_failed);
@@ -69,6 +50,16 @@ async function peerFor(rt: CallRuntime, live: () => boolean): Promise<CallPeer |
   });
   return peer;
 }
+
+/** The mute and speaker chosen while the peer was being made. */
+function applyChoices(rt: CallRuntime, peer: CallPeer): void {
+  const session = rt.currentSession();
+  peer.setMuted(session?.muted ?? false);
+  void rt.platform.audio?.route(session?.speaker ?? false);
+}
+
+const answerFor = (peer: CallPeer | null, row: ActiveCallView): Promise<string | null> =>
+  peer ? peer.answer(row.offer_sdp ?? '') : Promise.resolve(null);
 
 /** Cancelled after the peer existed: close ours if the hang-up did not (it closes the current). */
 function dropLocal(rt: CallRuntime, peer: CallPeer | null): void {
@@ -126,7 +117,7 @@ export async function acceptRinging(rt: CallRuntime, input: RingingInput): Promi
   rt.setSession(() => fresh({ phone: row.phone_e164, name: input.name }, 'inbound', row.id));
   try {
     const peer = await peerFor(rt, live);
-    const sdp = peer ? await peer.answer(row.offer_sdp ?? '') : null;
+    const sdp = await answerFor(peer, row);
     if (!sdp || !live()) { dropLocal(rt, peer); return; }
     await sends.acceptCall(row.id, sdp);
     if (!live()) {

@@ -4,6 +4,7 @@ import {
   callPhase,
   deriveCall,
   endedOnServer,
+  liveCallId,
   ringingFor,
   talkedSeconds,
   UNANSWERED_MS,
@@ -115,5 +116,13 @@ describe('deriveCall: what CallStore.follow acts on', () => {
         { rows, startedAt: 0, enabled: false },
       ).off,
     ).toBe(false);
+  });
+});
+
+describe('liveCallId: the server id of a call that has not ended', () => {
+  it('gives the id of a live call, null once ended, nothing without a session', () => {
+    expect(liveCallId(session())).toBe('c1');
+    expect(liveCallId(session({ ended: true }))).toBeNull();
+    expect(liveCallId(null)).toBeUndefined();
   });
 });
