@@ -5,3 +5,8 @@ export interface Props {
   page: ViewerPage<PortalLessonFile>;
   onGo: (file: PortalLessonFile) => void;
 }
+
+export interface GoTo {
+  onGo: Props['onGo'];
+  file: PortalLessonFile | null;
+}

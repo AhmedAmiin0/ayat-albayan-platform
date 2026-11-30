@@ -2,7 +2,7 @@ import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { IconButton } from '@ab/web-kit/components/ui/form/IconButton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { Props } from './ViewerPager.types';
-import { V } from './viewer-pager.helpers';
+import { V, goTo } from './viewer-pager.helpers';
 
 /** One step each way, none past the ends. */
 export function ViewerPager({ page, onGo }: Props) {
@@ -10,11 +10,11 @@ export function ViewerPager({ page, onGo }: Props) {
   const count = V.pageOf.replace('{n}', String(page.number)).replace('{total}', String(page.total));
   return (
     <nav aria-label={t.lessonFiles.title} className="flex items-center justify-center gap-2">
-      <IconButton label={V.prevFile} disabled={!prev} onClick={() => prev && onGo(prev)}>
+      <IconButton label={V.prevFile} disabled={!prev} onClick={goTo({ onGo, file: prev })}>
         <Icon name="chevron-right" />
       </IconButton>
       <span className="text-sm font-semibold tabular-nums">{count}</span>
-      <IconButton label={V.nextFile} disabled={!next} onClick={() => next && onGo(next)}>
+      <IconButton label={V.nextFile} disabled={!next} onClick={goTo({ onGo, file: next })}>
         <Icon name="chevron-left" />
       </IconButton>
     </nav>
