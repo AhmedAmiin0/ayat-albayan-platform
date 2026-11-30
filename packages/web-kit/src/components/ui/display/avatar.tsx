@@ -1,6 +1,6 @@
 import { avatarInitials } from '@ab/shared';
 import { avatarTone } from '@ab/catalog';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { Icon } from './icon';
@@ -66,7 +66,7 @@ function Initials({ props, frame }: { props: AvatarProps; frame: string }) {
  * glyph. Fixed size and shrink-0, so a loading photo never moves the row. Students, guardians and
  * WhatsApp contacts never get `src`.
  */
-export function Avatar(props: AvatarProps) {
+function AvatarBase(props: AvatarProps) {
   const { src, size = 'md', className } = props;
   const [failed, setFailed] = useState<string | null>(null);
   const frame = cn(FRAME, SIZES[size], className);
@@ -79,3 +79,5 @@ export function Avatar(props: AvatarProps) {
   );
 }
 
+/** Memoised: list rows re-render often and the props are plain values. */
+export const Avatar = memo(AvatarBase);
