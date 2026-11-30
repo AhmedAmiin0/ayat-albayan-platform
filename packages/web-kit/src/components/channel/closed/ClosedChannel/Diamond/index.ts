@@ -1,0 +1,1 @@
+export { Diamond } from './Diamond';
