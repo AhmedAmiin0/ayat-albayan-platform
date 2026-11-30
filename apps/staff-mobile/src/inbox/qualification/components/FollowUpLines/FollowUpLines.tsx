@@ -1,23 +1,16 @@
 import { View } from 'react-native';
 import { type, useTheme, AppText } from '@ab/mobile-kit';
-import { useClockCycle } from '@/core/lib/clock';
-import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
-import { followUpLines } from '@/inbox/qualification/lib/follow-up-text';
-import type { LeadProfile } from '@/inbox/qualification/lib/queries';
+import type { FollowUpLinesProps } from './FollowUpLines.types';
+import { useFollowUpLines } from './use-follow-up-lines';
 
-interface FollowUpLinesProps {
-  lead: LeadProfile;
-  total: number | undefined;
-}
-
-export function FollowUpLines({ lead, total }: FollowUpLinesProps) {
-  const cycle = useClockCycle();
+export function FollowUpLines(props: FollowUpLinesProps) {
   const { color } = useTheme();
+  const lines = useFollowUpLines(props);
   return (
     <View
       style={{ borderStartWidth: 3, borderStartColor: color.goldSoft, paddingStart: 12, gap: 2 }}
     >
-      {followUpLines(lead, total, { tz: deviceTimeZone(), cycle }).map((line) => (
+      {lines.map((line) => (
         <AppText
           key={line}
           style={{

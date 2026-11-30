@@ -7,6 +7,7 @@ import { StatusPills } from '@/assistants/list/StatusPills';
 import { generateTargets } from '@/assistants/statements/hooks/generate-targets';
 import { GenerateBar } from '@/assistants/statements/components/GenerateBar';
 import type { StatementFiltersProps } from './StatementFilters.types';
+import { targetIds } from './target-ids';
 
 /** Salesperson, month and status filters, then the generate bar for those who may write. */
 export function StatementFilters({
@@ -19,8 +20,6 @@ export function StatementFilters({
   onNotice,
   rows,
 }: StatementFiltersProps) {
-  const chosen = assistantId || filter.assistantId;
-  const ids = chosen ? [chosen] : assistants.map((a) => a.id);
   return (
     <View
       accessibilityLabel={t.assistants.statements.filters}
@@ -43,7 +42,7 @@ export function StatementFilters({
       />
       {canWrite ? (
         <GenerateBar
-          targets={generateTargets(ids, rows)}
+          targets={generateTargets(targetIds(assistantId || filter.assistantId, assistants), rows)}
           month={filter.month}
           hasRows={rows.length > 0}
           disabled={assistants.length === 0}

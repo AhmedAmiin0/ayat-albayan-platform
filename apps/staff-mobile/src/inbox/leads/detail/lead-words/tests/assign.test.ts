@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { assignAllResult } from './lead-words';
+import { assignAllResult } from '@/inbox/leads/detail/lead-words/lead-words';
 
 test('some leads moved: their count', () => {
   expect(assignAllResult(3, 2)).toBe(t.sales.assign.assignedN.replace('{n}', '3'));

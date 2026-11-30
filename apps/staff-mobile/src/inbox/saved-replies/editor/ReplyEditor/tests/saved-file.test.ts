@@ -1,5 +1,5 @@
 import type { SavedReply } from '@ab/shared';
-import { savedFile } from './use-reply-editor';
+import { savedFile } from '@/inbox/saved-replies/editor/ReplyEditor/saved-file';
 
 const reply = (attachment: SavedReply['attachment']): SavedReply => ({
   id: 'r1',

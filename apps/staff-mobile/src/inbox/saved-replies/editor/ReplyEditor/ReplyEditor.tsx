@@ -2,10 +2,10 @@ import { SAVED_REPLY_BODY_MAX, SAVED_REPLY_TITLE_MAX } from '@ab/shared';
 import { ScrollView } from 'react-native';
 import { t, Button, Field, ErrorLine } from '@ab/mobile-kit';
 import { ButtonRow } from '@/core/ui/actions';
-import { PlaceholderChips } from './PlaceholderChips';
+import { PlaceholderChips } from '@/inbox/saved-replies/editor/PlaceholderChips';
 import { useReplyEditor } from './use-reply-editor';
 import { replyError } from '@/inbox/saved-replies/lib/reply-error';
-import { ReplyFileField } from './ReplyFileField';
+import { ReplyFileField } from '@/inbox/saved-replies/editor/ReplyFileField';
 import type { ReplyEditorProps } from './ReplyEditor.types';
 
 /** Add or edit a reply: title (≤ 60), text (≤ 4096) with placeholder pills, an optional file. */

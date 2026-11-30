@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { t, palette } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { ReplyEditor } from './ReplyEditor';
+import { ReplyEditor } from '@/inbox/saved-replies/editor/ReplyEditor';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

@@ -1,0 +1,1 @@
+export { SalesRescheduleSlot } from './SalesRescheduleSlot';

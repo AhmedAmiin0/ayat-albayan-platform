@@ -1,8 +1,9 @@
 import type { SavedReply, SavedReplyScope } from '@ab/shared';
 import { useState } from 'react';
 import { type ReplySave, useSaveReply } from '@/inbox/saved-replies/hooks/api';
-import type { EditorFile } from './ReplyFileField';
+import type { EditorFile } from '@/inbox/saved-replies/editor/ReplyFileField';
 import type { ReplyEditorProps } from './ReplyEditor.types';
+import { savedFile } from './saved-file';
 import { useReplyBody } from './use-reply-body';
 
 /** POST a new reply; PATCH sends the file only if changed (null removes, a new path replaces). */
@@ -25,9 +26,6 @@ const canSave = (d: { title: string; body: string; uploading: boolean }): boolea
   d.title.trim() !== '' && d.body.trim() !== '' && !d.uploading;
 
 /** The reply's file as the field shows it: its name only, no path until a new upload. */
-export const savedFile = (reply: SavedReply | null): EditorFile =>
-  reply?.attachment ? { name: reply.attachment.name } : null;
-
 export function useReplyEditor({ reply, scope, onDone }: ReplyEditorProps) {
   const save = useSaveReply();
   const [title, setTitle] = useState(reply?.title ?? '');

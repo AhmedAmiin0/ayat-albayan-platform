@@ -1,7 +1,7 @@
 import type { SavedReplyPlaceholder } from '@ab/shared';
 import { useState } from 'react';
 import type { TextInputSelectionChangeEvent } from 'react-native';
-import { insertToken } from './PlaceholderChips';
+import { insertToken } from '@/inbox/saved-replies/editor/PlaceholderChips';
 
 /** The reply text and its cursor: a placeholder pill goes in at the cursor, the cursor after it. */
 export function useReplyBody(initial: string) {
@@ -14,8 +14,7 @@ export function useReplyBody(initial: string) {
       setBody(next);
       setSel({ start: next.length, end: next.length });
     },
-    onSelectionChange: (e: TextInputSelectionChangeEvent) =>
-      setSel(e.nativeEvent.selection),
+    onSelectionChange: (e: TextInputSelectionChangeEvent) => setSel(e.nativeEvent.selection),
     onInsert: (key: SavedReplyPlaceholder) => {
       const next = insertToken({ text: body, key, selection: sel });
       const at = sel.start + next.length - body.length;

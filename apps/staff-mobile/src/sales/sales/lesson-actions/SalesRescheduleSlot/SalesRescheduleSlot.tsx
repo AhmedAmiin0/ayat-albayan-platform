@@ -1,16 +1,7 @@
-import type { SalesScheduleLesson } from '@ab/shared';
 import { ConflictNotice } from '@/booking';
 import { t, ErrorLine } from '@ab/mobile-kit';
-import { LessonSlotPicker, type rescheduleFailure } from '@/teaching';
-
-interface SalesRescheduleSlotProps {
-  lesson: SalesScheduleLesson;
-  durationMin: number | null;
-  tz: string;
-  value: string | null;
-  failure: ReturnType<typeof rescheduleFailure> | null;
-  onPick: (slot: string | null) => void;
-}
+import { LessonSlotPicker } from '@/teaching';
+import type { SalesRescheduleSlotProps } from './SalesRescheduleSlot.types';
 
 /** The new start: a clash lists its lessons, a lesson without a length cannot move. */
 export function SalesRescheduleSlot(props: SalesRescheduleSlotProps) {

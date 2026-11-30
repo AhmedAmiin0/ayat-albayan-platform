@@ -1,5 +1,5 @@
 import { AppText, ErrorState, t, type, useTheme } from '@ab/mobile-kit';
-import type { SlotsQuery } from './SlotStep.types';
+import type { SlotsQuery } from '@/booking/trial/components/SlotStep/SlotStep.types';
 
 /** Loading, a failed read (retry) or no free start at all. */
 export function SlotsStatus({ slots, empty }: { slots: SlotsQuery; empty: boolean }) {

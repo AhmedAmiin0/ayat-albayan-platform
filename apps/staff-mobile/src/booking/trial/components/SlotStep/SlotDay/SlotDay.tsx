@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { AppText, SlotButton, type, useTheme } from '@ab/mobile-kit';
-import type { SlotDayProps } from './SlotStep.types';
+import type { SlotDayProps } from '@/booking/trial/components/SlotStep/SlotStep.types';
 
 /** One viewer day: its heading and a button per free start. */
 export function SlotDay({ day, tz, viewer, multi, picks, onPick }: SlotDayProps) {

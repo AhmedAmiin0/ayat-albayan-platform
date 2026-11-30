@@ -1,3 +1,4 @@
+import type { TextStyle } from 'react-native';
 import type { ViewerClock } from '@ab/mobile-kit';
 import type { useSlots } from '@/booking/shared/queries';
 
@@ -53,6 +54,11 @@ export interface SlotStepView {
   tap: (slot: string) => void;
   /** One slot only, with starts to pick: the «starts on» label. */
   startsOn: boolean;
+  /** What «another time» asks the API with. */
+  other: { teacherId: string; tz: string; durationMin: number } & ExcludeParams;
+  note: TextStyle;
+  multi: SlotMulti | undefined;
+  tz: string;
 }
 
 export interface SlotDayProps {

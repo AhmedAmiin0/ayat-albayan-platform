@@ -1,10 +1,9 @@
 import { counted } from '@ab/core';
 import { View } from 'react-native';
 import { zoneNote } from '@/core/lib/clock';
-import { t, AppText, type, useTheme, FormLabel } from '@ab/mobile-kit';
+import { t, AppText, useTheme, FormLabel } from '@ab/mobile-kit';
 import { MultiFooter } from '@/booking/trial/components/MultiFooter';
 import { OtherTime } from '@/booking/other-time';
-import { excludeParams } from './exclude-params';
 import { SlotDay } from './SlotDay';
 import { SlotsStatus } from './SlotsStatus';
 import type { SlotStepProps } from './SlotStep.types';
@@ -19,10 +18,7 @@ import { useSlotStep } from './use-slot-step';
  */
 export function SlotStep(props: SlotStepProps) {
   const { color } = useTheme();
-  const { viewer, slots, days, picks, tap, startsOn } = useSlotStep(props);
-  const { teacherId, tz, durationMin, multi, exclude, excludeLessonId, onPickOther } = props;
-  const other = { teacherId, tz, durationMin, ...excludeParams(exclude, excludeLessonId) };
-  const note = { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 };
+  const { viewer, slots, days, picks, tap, startsOn, other, note, multi, tz } = useSlotStep(props);
   return (
     <View style={{ gap: 12 }}>
       <FormLabel required>{multi ? t.booking.pickDayTimes : t.booking.pickTime}</FormLabel>
@@ -43,7 +39,7 @@ export function SlotStep(props: SlotStepProps) {
         />
       ))}
       {multi ? <MultiFooter multi={multi} tz={tz} /> : null}
-      {onPickOther && !multi ? <OtherTime {...other} onPick={onPickOther} /> : null}
+      {props.onPickOther && !multi ? <OtherTime {...other} onPick={props.onPickOther} /> : null}
     </View>
   );
 }
