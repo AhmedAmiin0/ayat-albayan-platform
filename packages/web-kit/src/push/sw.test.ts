@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import source from '../../public/sw.js?raw';
 
-// public/sw.js is plain JS served as is: run its text against a fake worker global.
+// public/sw.js is plain JS served as is: load it fresh against a fake worker global.
 
 type Handler = (event: object) => void;
 const ORIGIN = 'https://app.test';
+const WORKER_FILE = '../../public/sw.js';
 let handlers: Record<string, Handler>;
 let worker: ReturnType<typeof fakeWorker>;
 
@@ -33,10 +34,12 @@ const shown = () =>
     Record<string, unknown>,
   ];
 
-beforeEach(() => {
+beforeEach(async () => {
   handlers = {};
   worker = fakeWorker();
-  new Function('self', source)(worker);
+  vi.resetModules();
+  vi.stubGlobal('self', worker);
+  await import(WORKER_FILE);
 });
 
 describe('sw.js push', () => {
