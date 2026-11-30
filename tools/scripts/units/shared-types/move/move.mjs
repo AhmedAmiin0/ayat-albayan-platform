@@ -1,0 +1,20 @@
+// Moves one exported declaration to a package file and rewrites every importer (docs/62 part 3 §4).
+import { dirname } from 'node:path';
+import { cutDeclaration } from './cut.mjs';
+import { rewriteImports } from './imports.mjs';
+
+const appended = (target, declaration) =>
+  target ? `${target.trimEnd()}\n\n${declaration}` : declaration;
+
+/** path → new text of every file the move changes; `files` is path → text. */
+export function moveDeclaration(files, { from, name, to, specifier }) {
+  const cut = cutDeclaration(files.get(from) ?? '', name);
+  const spec = { name, source: dirname(from), to: specifier };
+  const changed = new Map(
+    [...files]
+      .map(([path, text]) => [path, rewriteImports(path, path === from ? cut.text : text, spec)])
+      .filter(([path, text]) => text !== files.get(path)),
+  );
+  changed.set(to, appended(files.get(to), cut.declaration));
+  return changed;
+}
