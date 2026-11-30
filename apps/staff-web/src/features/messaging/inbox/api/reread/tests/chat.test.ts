@@ -7,13 +7,16 @@ import { heldRead, live, msg, PHONE } from '@/features/messaging/inbox/api/patch
 import { rereadChat } from '@/features/messaging/inbox/api/reread/reread';
 import { threadQuery } from '@/features/messaging/inbox/api/thread-query';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // docs/44 K1: a live event never drops an older-page load in flight nor joins a first load.
 
 const mockApiFetch = vi.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args) as unknown,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const KEY = threadQuery(PHONE).queryKey;

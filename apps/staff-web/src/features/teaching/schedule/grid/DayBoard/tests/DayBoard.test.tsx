@@ -7,11 +7,12 @@ import { guidOf, lesson } from '@/features/teaching/schedule/lesson/lesson-fixtu
 import { overview } from '@/features/teaching/schedule/overview-fixture';
 import type { ScheduleSearch } from '@/features/teaching/schedule/filters/search';
 import { WeekSchedule } from '@/features/teaching/schedule/grid/WeekSchedule';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -34,7 +35,9 @@ vi.mock('@tanstack/react-router', () => ({
 const TRIAL = lesson({ id: 'a', trial: true }); // Sunday 5:00 PM–5:45 PM Riyadh, Abrar
 
 function renderDay(search: ScheduleSearch) {
-  apiFetch.mockImplementation((path: string) => Promise.resolve(path.startsWith('/lessons/overview') ? overview([TRIAL]) : []));
+  mockApi.onRead(({ path }) =>
+    Promise.resolve(path.startsWith('/lessons/overview') ? overview([TRIAL]) : []),
+  );
   const onSearch = vi.fn();
   render(
     <QueryClientProvider
@@ -55,14 +58,21 @@ describe('DayBoard — one day across every teacher (R-SCH-01)', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
-    apiFetch.mockReset();
+    mockApi.reset('read');
   });
 
   it('asks for the Riyadh day and gives every teacher a row', async () => {
     renderDay({ day: '2026-10-04' });
     const board = await screen.findByRole('region', { name: t.schedule.dayBoard });
-    expect(apiFetch).toHaveBeenCalledWith('/lessons/overview?from=2026-10-03T21%3A00%3A00.000Z&to=2026-10-04T21%3A00%3A00.000Z');
-    expect(within(board).getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['أبرار', 'فاطمة الزهراء', 'نور']);
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/lessons/overview?from=2026-10-03T21%3A00%3A00.000Z&to=2026-10-04T21%3A00%3A00.000Z',
+    });
+    expect(
+      within(board)
+        .getAllByRole('region')
+        .map((r) => r.getAttribute('aria-label')),
+    ).toEqual(['أبرار', 'فاطمة الزهراء', 'نور']);
     expect(within(await row('نور')).getByText(t.schedule.noLessons)).toBeTruthy();
     expect(within(await row('نور')).getByText(t.schedule.noWindows)).toBeTruthy();
   });
@@ -70,8 +80,12 @@ describe('DayBoard — one day across every teacher (R-SCH-01)', () => {
   it('a teacher row: profile link, load, the trial chip and free gaps that open the booking', async () => {
     renderDay({ day: '2026-10-04' });
     const abrar = await row('أبرار');
-    expect(within(abrar).getByRole('link', { name: 'أبرار' }).getAttribute('href')).toBe('/admin/teachers/$teacherId');
-    expect(within(abrar).getByText(t.dashboard.ofMax.replace('{n}', '4').replace('{max}', '10'))).toBeTruthy();
+    expect(within(abrar).getByRole('link', { name: 'أبرار' }).getAttribute('href')).toBe(
+      '/admin/teachers/$teacherId',
+    );
+    expect(
+      within(abrar).getByText(t.dashboard.ofMax.replace('{n}', '4').replace('{max}', '10')),
+    ).toBeTruthy();
     const chip = within(abrar).getByRole('button', { name: /5:00 م/ });
     expect(within(chip).getByText(t.schedule.trialTag)).toBeTruthy();
     const gaps = within(abrar).getAllByRole('link', { name: /متاح/ });
@@ -109,7 +123,9 @@ describe('DayBoard — one day across every teacher (R-SCH-01)', () => {
   it('today is the default day, so «اليوم» is off and the week view opens on today', async () => {
     const onSearch = renderDay({});
     await row('أبرار');
-    expect(screen.getByRole('button', { name: t.schedule.today }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: t.schedule.today }).hasAttribute('disabled')).toBe(
+      true,
+    );
     fireEvent.click(screen.getByRole('button', { name: t.schedule.prevDay }));
     expect(onSearch).toHaveBeenLastCalledWith({ view: 'day', day: '2026-10-02' });
   });

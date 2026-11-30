@@ -3,13 +3,16 @@ import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { APPROVED, PAID, PAYOUT } from '@/finance/shared/fixtures';
 import { PayoutsScreen } from '@/finance/payouts/PayoutsScreen/PayoutsScreen';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((p: string) => mockApiFetch(p)));
+mockApi.onWrite(bySend((...a: unknown[]) => mockApiSend(...a)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (...a: unknown[]) => mockApiSend(...a),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
 jest.mock('@/core/ui/form/ReceiptPicker', () => ({ ReceiptPicker: () => null }));
@@ -67,9 +70,7 @@ test('a draft asks once, then POSTs /approve and re-reads the month', async () =
   expect(screen.getByText(/اعتماد مستحقات أبرار/)).toBeTruthy();
   mockApiFetch.mockResolvedValue([{ ...PAYOUT, status: 'approved' }]);
   await fireEvent.press(screen.getAllByRole('button', { name: t.payouts.approve })[0] as never);
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/payouts/p1/approve', undefined),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/payouts/p1/approve'));
   expect(await screen.findByText(t.mobileFinance.payouts.done.approve)).toBeTruthy();
   expect(await screen.findByRole('button', { name: t.finance.confirmPaid })).toBeTruthy();
 });
@@ -93,9 +94,7 @@ test('reopen an approved month', async () => {
   await open('سلمى');
   await fireEvent.press(screen.getByRole('button', { name: t.finance.reopen }));
   await fireEvent.press(screen.getAllByRole('button', { name: t.finance.reopen })[0] as never);
-  await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('POST', '/payouts/p2/reopen', undefined),
-  );
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/payouts/p2/reopen'));
 });
 
 test('cancelling a payment needs a reason of 3 letters and sends it', async () => {

@@ -6,26 +6,30 @@ import { groupLabel } from '@/ops/values/lib/value-groups';
 import { labelOf } from '@/ops/values/lib/value-text';
 import { valuesAnswer, WRITER } from '@/ops/values/testing/values-fixtures';
 import { ValuesScreen } from '@/ops/values/screens/ValuesScreen/ValuesScreen';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(valuesAnswer(WRITER));
-  mockApiSend.mockResolvedValue(settings);
+  mockApi.clear();
+  mockApi.onRead(byPath(valuesAnswer(WRITER)));
+  mockApi.onWrite(() => settings);
 });
 
 const open = async (group: 'retention' | 'schedule', label: string) => {
   await renderWithQuery(<ValuesScreen />);
   await screen.findByText(labelOf('booking_horizon_weeks'));
-  await fireEvent.press(screen.getByRole('radio', { name: new RegExp(groupLabel(group).replace(/[()]/g, '.')) }));
+  await fireEvent.press(
+    screen.getByRole('radio', { name: new RegExp(groupLabel(group).replace(/[()]/g, '.')) }),
+  );
   await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`«${label}»`) }));
 };
 
@@ -34,15 +38,19 @@ test('«مدة الاحتفاظ بسجل النشاط» asks to type the number 
   await fireEvent.changeText(screen.getByLabelText(labelOf('activity_retention_days')), '30');
   await fireEvent.press(screen.getByRole('button', { name: t.config.custom.save }));
   expect(screen.getByText(t.mobileValues.typedConfirm.replace('{n}', '30'))).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
   await fireEvent.changeText(screen.getByLabelText(t.mobileValues.typedLabel), '31');
   await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
   expect(await screen.findByText(t.mobileValues.typedMismatch)).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
   await fireEvent.changeText(screen.getByLabelText(t.mobileValues.typedLabel), '٣٠');
   await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/settings', { activityRetentionDays: 30 }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/settings',
+      body: { activityRetentionDays: 30 },
+    }),
   );
 });
 
@@ -55,11 +63,15 @@ test('«كل المعلمين متاحون» asks a plain question; «إلغاء
   expect(screen.getByText(t.mobileValues.plainConfirm)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.common.cancel }));
   expect(screen.queryByText(t.mobileValues.plainConfirm)).toBeNull();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
   await fireEvent.press(screen.getByRole('button', { name: t.config.custom.save }));
   await fireEvent.press(screen.getByRole('button', { name: t.common.save }));
   await waitFor(() =>
-    expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/settings', { teachersAlwaysAvailable: on }),
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/settings',
+      body: { teachersAlwaysAvailable: on },
+    }),
   );
 });
 
@@ -68,5 +80,11 @@ test('«الإلغاء المتأخر» can be turned on and sends the hours', a
   await fireEvent.press(screen.getByRole('radio', { name: t.mobileAdmin.settings.on }));
   await fireEvent.changeText(screen.getByLabelText(labelOf('late_cancel_hours')), '12');
   await fireEvent.press(screen.getByRole('button', { name: t.config.custom.save }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('PATCH', '/settings', { lateCancelHours: 12 }));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/settings',
+      body: { lateCancelHours: 12 },
+    }),
+  );
 });

@@ -1,7 +1,9 @@
 import type { AssistantStatementView, AssistantTermsInput } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { ASSISTANTS_KEY, calls } from './api';
+import { routePath } from '@ab/core';
+import { assistantStatementRoutes } from '@ab/shared';
 
 // The admin's writes (web api.ts + the dialogs): each re-reads everything under ['assistant-pay'] on success.
 
@@ -30,18 +32,20 @@ export function useVoidCommission() {
   });
 }
 
-type StatementMove = { id: string; move: 'approve' | 'reopen' } | { id: string; move: 'unpay'; reason: string };
+type StatementMove =
+  | { id: string; move: 'approve' | 'reopen' }
+  | { id: string; move: 'unpay'; reason: string };
 
 /** POST /assistant-pay/statements/:id/{approve|reopen|unpay}; un-paying carries its reason. */
 export function useStatementMove() {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: (m: StatementMove) =>
-      apiSend<AssistantStatementView>(
-        'POST',
-        `/assistant-pay/statements/${m.id}/${m.move}`,
-        m.move === 'unpay' ? { reason: m.reason } : undefined,
-      ),
+      call<AssistantStatementView>({
+        method: 'POST',
+        path: routePath(assistantStatementRoutes[m.move], { id: m.id }),
+        body: m.move === 'unpay' ? { reason: m.reason } : undefined,
+      }),
     onSuccess: refresh,
   });
 }
@@ -53,7 +57,11 @@ export function useGenerateStatements() {
     mutationFn: async (input: { assistantIds: readonly string[]; month: string }) => {
       const results = await Promise.allSettled(
         input.assistantIds.map((assistantId) =>
-          apiSend<AssistantStatementView>('POST', '/assistant-pay/statements', { assistantId, month: input.month }),
+          call<AssistantStatementView>({
+            method: 'POST',
+            path: routePath(assistantStatementRoutes.generate),
+            body: { assistantId, month: input.month },
+          }),
         ),
       );
       const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');

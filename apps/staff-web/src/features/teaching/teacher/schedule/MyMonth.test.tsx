@@ -6,17 +6,34 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answered, lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { t, publicConfigQuery } from '@ab/web-kit';
 import { MyMonth } from './MyMonth';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend: vi.fn() }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const ME: TeacherMe = {
-  id: 't-1', display_name_ar: 'معلمة', gender: 'female', programs: ['quran'], tz: 'Africa/Cairo',
-  meeting_link: null, meeting_mode: null, platform_classroom: false, students: [],
+  id: 't-1',
+  display_name_ar: 'معلمة',
+  gender: 'female',
+  programs: ['quran'],
+  tz: 'Africa/Cairo',
+  meeting_link: null,
+  meeting_mode: null,
+  platform_classroom: false,
+  students: [],
 };
 // Saturday 14 November 2026, 09:00 UTC; lessons at midday on the 14th and the 20th.
 const TODAY = answered(lesson({ id: 'l-1', starts_at: '2026-11-14T12:00:00.000Z' }));
-const LATER = answered(lesson({ id: 'l-2', starts_at: '2026-11-20T12:00:00.000Z', students: [{ ...SUHAILA, name: 'جود' }] }));
+const LATER = answered(
+  lesson({
+    id: 'l-2',
+    starts_at: '2026-11-20T12:00:00.000Z',
+    students: [{ ...SUHAILA, name: 'جود' }],
+  }),
+);
 
 const ANSWERS: [string, unknown][] = [
   ['/teachers/me/lessons', [TODAY, LATER]],
@@ -27,7 +44,7 @@ const answer = (path: string) => ANSWERS.find(([p]) => path.startsWith(p))?.[1] 
 function renderMonth() {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-11-14T09:00:00.000Z'));
-  apiFetch.mockImplementation((path: string) => Promise.resolve(answer(path)));
+  mockApi.onRead(({ path }) => Promise.resolve(answer(path)));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(publicConfigQuery.queryKey, { ...PUBLIC_SETTING_DEFAULTS, custom: {} });
   render(
@@ -37,12 +54,18 @@ function renderMonth() {
   );
 }
 
-const lessonsPath = () => String(apiFetch.mock.calls.find(([p]) => String(p).includes('/lessons?'))?.[0]);
+const lessonsPath = () =>
+  String(
+    mockApi
+      .reads()
+      .map((r): [string] => [r.path])
+      .find(([p]) => p.includes('/lessons?'))?.[0],
+  );
 
 describe('MyMonth «جدولي» month (owner 2026-11-14)', () => {
   afterEach(() => {
     vi.useRealTimers();
-    apiFetch.mockReset();
+    mockApi.reset('read');
   });
 
   it('reads one window for the whole grid and counts each day', async () => {
@@ -57,7 +80,9 @@ describe('MyMonth «جدولي» month (owner 2026-11-14)', () => {
     renderMonth();
     expect(await screen.findByRole('button', { name: /سهيلة/ })).toBeTruthy();
     const grid = screen.getByRole('table', { name: t.teacherSchedule.monthGrid });
-    const day20 = within(grid).getAllByRole('button').find((b) => b.getAttribute('aria-label')?.startsWith('20 '));
+    const day20 = within(grid)
+      .getAllByRole('button')
+      .find((b) => b.getAttribute('aria-label')?.startsWith('20 '));
     fireEvent.click(day20 ?? grid);
     const row = await screen.findByRole('button', { name: /جود/ });
     expect(screen.queryByRole('button', { name: /سهيلة/ })).toBeNull();

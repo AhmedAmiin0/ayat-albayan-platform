@@ -2,16 +2,25 @@ import { Field, Input, t } from '@ab/web-kit';
 import { currencySymbol } from '@/features/finance/subscriptions';
 import { fillText } from '@/features/sales/payment-links';
 import { LinkQuote } from './LinkQuote';
+import { LinkTargetField } from './LinkTargetField';
 import type { LinkPay } from './use-link-pay';
 
 export function OnlinePayFields({ pay }: { pay: LinkPay }) {
-  const q = pay.quote.data;
-  const error = pay.quote.error;
-  const currency = q ? currencySymbol(q.quote.currency) : '';
+  const { price, target } = pay;
+  const currency = price ? currencySymbol(price.currency) : '';
   return (
     <>
-      <LinkQuote quote={q} fetching={pay.quote.isFetching} error={error} custom={pay.custom} />
-      {q && pay.custom && (
+      <LinkTargetField open={target.open} value={target.value} onChange={target.pick} />
+      <LinkQuote
+        price={price}
+        minAmount={pay.minAmount}
+        converted={target.pkg ? null : (pay.quote.data?.converted_from ?? null)}
+        original={pay.original}
+        fetching={pay.quote.isFetching}
+        error={pay.quote.error}
+        custom={pay.custom}
+      />
+      {price && pay.custom && (
         <Field
           label={fillText(t.paymentLinks.agreedAmount, { currency })}
           {...(pay.amountError ? { error: pay.amountError } : {})}

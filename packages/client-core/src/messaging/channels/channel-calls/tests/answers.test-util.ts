@@ -1,6 +1,3 @@
-import { vi } from 'vitest';
-import type { ApiClient } from '../../../../core/http';
-
 // Answers of the chat routes for the call file tests (test-only); made-up names.
 
 export const STUDENT = '00000000-0000-4000-8000-000000000001';
@@ -37,17 +34,3 @@ export const page = {
 
 export const presence = { enabled: true, peers: [] };
 export const reads = { read: [], unread: [{ name: 'سالم', role: 'student' }] };
-
-const answering = (answer: unknown) => vi.fn((..._ask: unknown[]) => Promise.resolve(answer));
-
-interface Answering {
-  client: ApiClient;
-  apiFetch: ReturnType<typeof answering>;
-  apiSend: ReturnType<typeof answering>;
-}
-
-export function clientAnswering(answer: unknown): Answering {
-  const apiFetch = answering(answer);
-  const apiSend = answering(answer);
-  return { client: { apiFetch, apiSend }, apiFetch, apiSend };
-}

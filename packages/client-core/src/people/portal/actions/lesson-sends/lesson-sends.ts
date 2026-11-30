@@ -1,6 +1,6 @@
 import { routePath } from '@ab/core';
 import { portalLessonRoutes, type PortalSlots } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../../core/http';
+import type { Call } from '../../../../core/http';
 import { pathKey } from '../../../../core/keys';
 import type { PortalRead } from '../../portal-api';
 import type { FamilyLessonInput, FamilySlotsInput, PortalLessonSends } from './lesson-sends.types';
@@ -10,8 +10,7 @@ import type { FamilyLessonInput, FamilySlotsInput, PortalLessonSends } from './l
 const lesson = (i: FamilyLessonInput) => ({ id: i.studentId, lessonId: i.lessonId });
 
 /** An empty reason or note is not sent at all, as the family never typed one. */
-export function portalLessonSends(client: ApiClient): PortalLessonSends {
-  const call = callWith(client);
+export function portalLessonSends(call: Call): PortalLessonSends {
   return {
     confirm: (i) => call({ route: portalLessonRoutes.confirm, params: lesson(i) }),
     cancel: (i) =>
@@ -31,8 +30,7 @@ export function portalLessonSends(client: ApiClient): PortalLessonSends {
 }
 
 /** GET …/slots for one week: the free starts, on the student's clock (`tz`). */
-export function portalSlotsQuery(client: ApiClient) {
-  const call = callWith(client);
+export function portalSlotsQuery(call: Call) {
   return (input: FamilySlotsInput): PortalRead<PortalSlots> => {
     const params = lesson(input);
     const query = { from: input.from, to: input.to };

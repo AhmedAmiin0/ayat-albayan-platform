@@ -7,10 +7,18 @@ import { detail, message, PHONE } from '@/features/messaging/inbox/testing/inbox
 import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
 import { routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const READ_SEND: Permission[] = ['inbox.read', 'inbox.send', 'messages.read'];
 
@@ -26,7 +34,12 @@ function open(mode: InboxMode, permissions: Permission[], session_open = true) {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   // The shells load /auth/me before the page (requireRole): seeded the same way here.
-  const me: Me = { id: 'u-1', email: null, role: mode === 'admin' ? 'admin' : 'sales', permissions };
+  const me: Me = {
+    id: 'u-1',
+    email: null,
+    role: mode === 'admin' ? 'admin' : 'sales',
+    permissions,
+  };
   client.setQueryData(meQuery.queryKey, me);
   render(
     <QueryClientProvider client={client}>
@@ -37,7 +50,8 @@ function open(mode: InboxMode, permissions: Permission[], session_open = true) {
   );
 }
 
-const templateCalls = () => apiFetch.mock.calls.filter(([path]) => String(path).startsWith('/messaging/templates'));
+const templateCalls = () =>
+  apiFetch.mock.calls.filter(([path]) => String(path).startsWith('/messaging/templates'));
 const box = () => screen.queryByRole('textbox', { name: t.inbox.composer.messageLabel });
 
 describe('the chat follows the editable sales role (W12)', () => {

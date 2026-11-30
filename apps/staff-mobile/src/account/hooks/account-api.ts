@@ -1,13 +1,13 @@
 import { accountCalls, type PhotoSteps } from '@ab/client-core';
 import type { AccountProfile } from '@ab/shared';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { uploadSigned } from '@/core/lib/http/upload-slot';
 import type { PickedAvatar } from '@/account/lib/avatar';
 
 // The /me writes (R-ACC-02..05). Each answers the fresh profile
 // (the password, which every login may change, is the kit's: @ab/mobile-kit account).
 
-const account = accountCalls({ apiFetch, apiSend });
+const account = accountCalls(call);
 
 export const patchProfile = account.updateProfile;
 

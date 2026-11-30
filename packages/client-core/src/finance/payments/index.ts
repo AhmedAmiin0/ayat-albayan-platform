@@ -8,3 +8,5 @@ export * from './payments-api';
 export * from './assistant-pay-api';
 export * from './my-sales-api';
 export * from './payment-links-api';
+export * from './link-target';
+export * from './link-equivalent';

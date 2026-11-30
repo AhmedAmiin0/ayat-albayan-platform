@@ -7,12 +7,25 @@ import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/sha
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
 import { OPEN_SUB, student } from '@/features/sales/sales-money/sales-money-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
-const FAMILY = { guardian_id: uid('g-1'), lead_id: null, lead_status: null, guardian_name: 'أم سهيلة' } as const;
+const FAMILY = {
+  guardian_id: uid('g-1'),
+  lead_id: null,
+  lead_status: null,
+  guardian_name: 'أم سهيلة',
+} as const;
 
 function open(
   mode: InboxMode,
@@ -32,7 +45,8 @@ function open(
   );
 }
 
-const familyCalls = () => apiFetch.mock.calls.filter(([path]) => String(path).startsWith('/sales/money/family'));
+const familyCalls = () =>
+  apiFetch.mock.calls.filter(([path]) => String(path).startsWith('/sales/money/family'));
 
 describe('«اشتراك جديد» / «سجّل تحويلًا بنكيًا» in a sales chat: who sees them (R-ASST-01/04)', () => {
   afterEach(() => apiFetch.mockReset());

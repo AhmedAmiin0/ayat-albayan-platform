@@ -5,24 +5,37 @@ import { thread, uid } from '@/inbox/shared/thread-fixtures';
 import { t } from '@ab/mobile-kit';
 import { TreeBaseProvider } from '@/core/nav/tree-base';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 // Even a salesperson granted leads.read gets no leads list in the sales tree (its rows are admin routes).
-const ME = { role: 'sales', permissions: ['inbox.read', 'inbox.send', 'messages.read', 'leads.read', 'self.sales'] };
+const ME = {
+  role: 'sales',
+  permissions: ['inbox.read', 'inbox.send', 'messages.read', 'leads.read', 'self.sales'],
+};
 
 // A family on file whose running package owes money: the payload's flag, as an admin's list carries it.
-const owing = { ...thread, phone_e164: '+966552147731', display_name: 'أم إيمان', guardian_id: uid('g1'), lead_status: null, unpaid: true };
+const owing = {
+  ...thread,
+  phone_e164: '+966552147731',
+  display_name: 'أم إيمان',
+  guardian_id: uid('g1'),
+  lead_status: null,
+  unpaid: true,
+};
 const rowOf = (name: string) => within(screen.getByRole('button', { name: new RegExp(name) }));
 
 async function open(base: '' | '/sales') {
   const threads = { items: [thread, owing], total: 2, page: 1, pageSize: 25 };
-  mockApiFetch.mockImplementation(async (p: string) => (p === '/auth/me' ? ME : p.startsWith('/threads') ? threads : { items: [], total: 0 }));
+  mockApi.onRead(async ({ path: p }) =>
+    p === '/auth/me' ? ME : p.startsWith('/threads') ? threads : { items: [], total: 0 },
+  );
   await renderWithQuery(
     <TreeBaseProvider value={base}>
       <InboxScreen />

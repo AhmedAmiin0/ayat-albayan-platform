@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { offerText, type Quote } from '@ab/money';
 import ar from '@ab/shared/i18n/ar.json';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
@@ -10,13 +11,12 @@ import { thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { QuoteDialog } from '@/features/messaging/inbox/composer/quote/QuoteDialog/QuoteDialog';
 import { sentText, uid } from '@/features/messaging/inbox/testing/sent-fixture';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PHONE = '+966501234567';
@@ -35,24 +35,26 @@ async function show(open = true) {
 }
 
 beforeEach(() => {
-  apiFetch.mockImplementation(async (path: string) => fakePricingApi(path));
+  mockApi.onRead(async ({ path }) => fakePricingApi(path));
   setDraft(PHONE, { text: '', failed: null });
 });
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
   cleanup();
 });
 
 it('«أرسل العرض» posts the offer once through the chat text route, even on a double click', async () => {
-  apiSend.mockReturnValue(new Promise(() => undefined));
+  mockApi.onWrite(() => new Promise(() => undefined));
   await show();
   const send = button(q.send);
   fireEvent.click(send);
   fireEvent.click(send);
-  await waitFor(() => expect(apiSend).toHaveBeenCalled());
-  expect(apiSend).toHaveBeenCalledTimes(1);
-  const [method, path, body] = apiSend.mock.calls[0] as [
+  await waitFor(() => expect(mockApi.writes()).not.toHaveLength(0));
+  expect(mockApi.writes()).toHaveLength(1);
+  const [method, path, body] = mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])[0] as [
     string,
     string,
     { text: string; clientRequestId: string },
@@ -67,8 +69,8 @@ it('«أرسل العرض» posts the offer once through the chat text route, ev
 
 it('a sent offer closes the sheet', async () => {
   // The API echoes the offer it sent (another body would be a replay of a first offer).
-  apiSend.mockImplementation(async (_m: string, _p: string, b: { text: string }) =>
-    sentText({ id: uid('m1'), body: b.text }),
+  mockApi.onWrite(async ({ body }) =>
+    sentText({ id: uid('m1'), body: z.object({ text: z.string() }).parse(body).text }),
   );
   const { onClose } = await show();
   fireEvent.click(button(q.send));
@@ -76,7 +78,7 @@ it('a sent offer closes the sheet', async () => {
 });
 
 it('a 2xx carrying another offer (a replay of the first) keeps the sheet open with the note', async () => {
-  apiSend.mockResolvedValue(sentText({ id: uid('m0'), body: 'عرض سابق', replayed: true }));
+  mockApi.onWrite(() => sentText({ id: uid('m0'), body: 'عرض سابق', replayed: true }));
   const { onClose } = await show();
   fireEvent.click(button(q.send));
   expect(await screen.findByText(t.inbox.error.send_replayed)).toBeTruthy();
@@ -90,7 +92,7 @@ it('«عدّل قبل الإرسال» puts the offer in the box after what was 
   expect(getDraft(PHONE).text).toBe(`مرحبًا\n${TEXT}`);
   expect(onFilled).toHaveBeenCalled();
   expect(onClose).toHaveBeenCalled();
-  expect(apiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 it('outside the 24 h window: send and edit are disabled with the closed note; copy still works', async () => {
@@ -103,12 +105,12 @@ it('outside the 24 h window: send and edit are disabled with the closed note; co
   fireEvent.click(button(q.copy));
   await waitFor(() => expect(writeText).toHaveBeenCalledWith(TEXT));
   expect(await screen.findByText(q.copied)).toBeTruthy();
-  expect(apiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 it('a 409 session_closed refetches the thread so the sheet locks send and edit', async () => {
   const { ApiError } = await import('@ab/web-kit');
-  apiSend.mockRejectedValue(new ApiError(409, { code: 'session_closed' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'session_closed' })));
   const client = renderWithClient(
     <QuoteDialog
       thread={thread({ phone_e164: PHONE, session_open: true })}

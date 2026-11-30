@@ -17,6 +17,7 @@ test('packageOverrides: base rules, .ts complexity, JS-only rules, tests, then t
   assert.equal(level(overrides[0], 'ab/no-hand-paging'), 'error');
   assert.equal(level(overrides[0], 'ab/route-from-contract'), 'error');
   assert.equal(level(overrides[0], 'ab/no-api-path-literal'), 'error');
+  assert.equal(level(overrides[0], 'ab/no-api-pair'), 'error');
   assert.deepEqual(level(overrides[1], 'complexity'), ['error', { max: 6, variant: 'classic' }]);
   assert.deepEqual(overrides[2].files, ['e2e/**/*.{js,mjs,cjs,jsx}']);
   assert.equal(level(overrides[3], 'typescript/no-unsafe-call'), 'off');

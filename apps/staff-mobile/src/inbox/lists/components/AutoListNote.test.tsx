@@ -4,21 +4,29 @@ import { renderWithQuery } from '@/test/query';
 import { ThreadsList } from '@/inbox/threads-list/ThreadsList';
 import { EditListSheet } from './EditListSheet';
 import { ListCheckRow } from './ListCheckRow';
-import { answer, page, PAID, SUBSCRIBED, TEACHERS, withLists } from '@/inbox/lists/lib/list-fixtures';
+import {
+  answer,
+  page,
+  PAID,
+  SUBSCRIBED,
+  TEACHERS,
+  withLists,
+} from '@/inbox/lists/lib/list-fixtures';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const L = t.inbox.lists;
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiFetch.mockImplementation(
-    answer({ me: withLists, lists: [SUBSCRIBED, TEACHERS, PAID], threads: () => page([]) }),
+  mockApi.reset('read');
+  mockApi.onRead(
+    byPath(answer({ me: withLists, lists: [SUBSCRIBED, TEACHERS, PAID], threads: () => page([]) })),
   );
 });
 

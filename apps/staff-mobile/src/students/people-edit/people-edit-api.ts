@@ -6,11 +6,11 @@ import {
   peopleEditWrites,
 } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, t, pathKey } from '@ab/mobile-kit';
+import { t, pathKey, call } from '@ab/mobile-kit';
 
 // The /people endpoints for the assistant and the admin; shared via @ab/client-core.
 
-const people = peopleEditCalls({ apiFetch, apiSend });
+const people = peopleEditCalls(call);
 
 /** GET /people/students/:id, once a sheet is open. */
 export const usePeopleEditView = (studentId: string, enabled: boolean) =>
@@ -29,7 +29,7 @@ export const useFamilySearch = (search: string) =>
   });
 
 /** The people writes in the forms' input shape. */
-export const peopleWrites = peopleEditWrites({ apiFetch, apiSend });
+export const peopleWrites = peopleEditWrites(call);
 
 /** The API's refusal in MSA, the generic sentence for anything else. */
 const peopleErrorText = (e: unknown): string => peopleEditErrorText(e, t.peopleEdit.errors);

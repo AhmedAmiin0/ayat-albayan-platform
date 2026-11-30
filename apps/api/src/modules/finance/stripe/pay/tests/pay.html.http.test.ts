@@ -33,6 +33,15 @@ describe('the family pages: GET /pay/:token (HTML), /done and /cancelled', () =>
     expect(s.limit.check).toHaveBeenCalledWith(expect.any(String), TOKEN);
   });
 
+  it('a rial package charged in SAR: the quoted amount, then the charge it equals', async () => {
+    const row = linkRow({ amount: 107, original_amount: 11, original_currency: 'OMR' });
+    s.links.byToken.mockResolvedValue(row);
+    const res = await open(`/pay/${TOKEN}`);
+    expect(res.body).toContain('المبلغ: 11 OMR');
+    expect(res.body).toContain('11 OMR = 107 SAR · يُخصم المبلغ بالريال السعودي بما يعادله');
+    expect(res.body).not.toContain('المبلغ: 107 SAR');
+  });
+
   it('a strict CSP (no script, the inline style by hash only), never cached, framed or referred', async () => {
     const h = (await open(`/pay/${TOKEN}`)).headers;
     expect(h['content-security-policy']).toMatch(/^default-src 'none'; style-src 'sha256-[A-Za-z0-9+/=]+'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'$/);

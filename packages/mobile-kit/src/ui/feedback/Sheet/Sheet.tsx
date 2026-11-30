@@ -1,13 +1,14 @@
 import { BottomSheet } from '@expo/ui';
-import { ScrollView, View } from 'react-native';
-import { space, type, useTheme } from '../../../theme';
-import { AppText } from '../../primitives/AppText';
+import { View } from 'react-native';
+import { space, useTheme } from '../../../theme';
 import type { SheetProps } from './Sheet.types';
+import { SheetBody } from './SheetBody';
 import { useSheet } from './use-sheet';
 
 /**
  * The one bottom sheet of the apps: the native sheet (@expo/ui), closed by a drag down, the scrim,
- * Android's back or the content's own action; the owner holds `open`.
+ * Android's back or the content's own action; the owner holds `open`. iOS draws it through the
+ * universal sheet; Android hosts the rows itself (Sheet.android.tsx).
  */
 export function Sheet(props: SheetProps) {
   const { color } = useTheme();
@@ -23,26 +24,7 @@ export function Sheet(props: SheetProps) {
       testID={props.testID}
     >
       <View accessibilityLabel={props.label} style={{ gap: space[3] }}>
-        {props.title ? (
-          <AppText
-            ref={title}
-            accessibilityRole="header"
-            style={{ fontFamily: type.ui[700], fontSize: type.size.lg, color: color.ink }}
-          >
-            {props.title}
-          </AppText>
-        ) : null}
-        {props.scroll ? (
-          <ScrollView
-            testID={`${props.testID}-scroll`}
-            style={{ flexGrow: 0 }}
-            contentContainerStyle={{ gap: space[3] }}
-          >
-            {props.children}
-          </ScrollView>
-        ) : (
-          props.children
-        )}
+        <SheetBody {...props} titleRef={title} />
       </View>
     </BottomSheet>
   );

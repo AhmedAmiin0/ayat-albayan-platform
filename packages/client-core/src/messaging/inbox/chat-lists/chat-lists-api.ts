@@ -1,10 +1,9 @@
 import { chatListRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { ChatListCalls } from './chat-lists-api.types';
 
 /** The shared chat lists' calls on one api client (docs/22 §3); answers parsed strictly. */
-export function chatListCalls(client: ApiClient): ChatListCalls {
-  const call = callWith(client);
+export function chatListCalls(call: Call): ChatListCalls {
   return {
     all: () => call({ route: chatListRoutes.all }),
     create: (name) => call({ route: chatListRoutes.create, body: { name } }),

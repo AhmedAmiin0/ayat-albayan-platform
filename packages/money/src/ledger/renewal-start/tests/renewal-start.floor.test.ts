@@ -48,10 +48,20 @@ describe('renewalStart: the server decides the first day', () => {
     expect(ask({ packages, startsOn: '2026-11-01' })).toEqual({
       ok: false,
       code: 'renewal_overlaps_current',
-      details: { from: '2026-12-21' },
+      details: { from: '2026-12-21', id: packages[0]?.id, status: packages[0]?.status, until: '2026-12-20' },
     });
     expect(ask({ packages, startsOn: '2026-12-20' })).toMatchObject({
       code: 'renewal_overlaps_current',
+    });
+  });
+
+  it('the overlap names the unpaid package in the way (id, status, last day) so staff can cancel it', () => {
+    const unpaid = aStartPackage({ status: 'unpaid', ends_on: '2026-12-26' }).build();
+    const result = ask({ packages: [unpaid], startsOn: '2026-12-01', terms: { package: null, duration: 30, lessons_total: 4 } });
+    expect(result).toEqual({
+      ok: false,
+      code: 'renewal_overlaps_current',
+      details: { from: '2026-12-27', id: unpaid.id, status: 'unpaid', until: '2026-12-26' },
     });
   });
 
@@ -60,7 +70,7 @@ describe('renewalStart: the server decides the first day', () => {
     expect(ask({ packages, startsOn: '2026-11-05' })).toEqual({
       ok: false,
       code: 'renewal_overlaps_current',
-      details: { from: TODAY },
+      details: { from: TODAY, id: packages[0]?.id, status: packages[0]?.status, until: '2026-11-10' },
     });
   });
 

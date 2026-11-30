@@ -3,13 +3,16 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { EditTimeSheet } from './components/EditTimeSheet';
 import { GRID, NOW, result, SAT_17, upcoming } from './testing/fixtures';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...args: unknown[]) => mockApiSend(...args)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const lessonsKey = ['lessons', 'day', { date: '2026-10-01', tz: 'Asia/Riyadh' }];

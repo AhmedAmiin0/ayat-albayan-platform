@@ -9,9 +9,14 @@ export function mocks() {
       update: vi.fn(), remove: vi.fn(), hasPayments: vi.fn(), paid: vi.fn(), studentForQuote: vi.fn(),
       byRequest: vi.fn(), withStudentFor: vi.fn(),
     },
-    cancels: { linkedLessons: vi.fn(), laterCommission: vi.fn(), cancel: vi.fn() },
+    cancels: {
+      lessonCounts: vi.fn(),
+      laterCommission: vi.fn(),
+      pausedRules: vi.fn(),
+      cancel: vi.fn(),
+    },
     leads: { afterPackage: vi.fn() },
-    activation: { afterPayment: vi.fn() },
+    activation: { afterPayment: vi.fn(), afterPackage: vi.fn() },
     commissionBell: { notify: vi.fn() },
     received: { adminIds: vi.fn(), ownerIds: vi.fn() },
     courseDue: { unbooked: vi.fn(), overdue: vi.fn() },
@@ -103,8 +108,10 @@ export function resetMocks(m: Mocks): void {
   m.earnings.settlePayout.mockResolvedValue(null);
   m.earnings.paidOnLessons.mockResolvedValue(new Map());
   m.subs.byRequest.mockResolvedValue(null);
-  m.cancels.linkedLessons.mockResolvedValue(0);
+  m.cancels.lessonCounts.mockResolvedValue({ booked: 0, held: 0 });
   m.cancels.laterCommission.mockResolvedValue(false);
+  m.cancels.pausedRules.mockResolvedValue(false);
+  m.cancels.cancel.mockResolvedValue({ cancelled: [] });
   m.settings.all.mockResolvedValue(ENFORCED_SETTINGS);
   m.storage.remove.mockResolvedValue(undefined);
   m.attachments.forPayment.mockResolvedValue([]);

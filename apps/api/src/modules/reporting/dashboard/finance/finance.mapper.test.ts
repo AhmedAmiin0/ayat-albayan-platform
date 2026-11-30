@@ -33,14 +33,14 @@ const conversion = {
 };
 const months = ['2026-09', '2026-10'];
 
-describe('cardFacts (the aggregate rows give the totals of the row-by-row mapper)', () => {
+describe('cardFacts (aggregate rows; totals are sums of the month rows, docs/65 DATA-10)', () => {
   it('equals the totals the old per-row mapper computed on the same fixture', () => {
     const facts = cardFacts(ROWS);
     const t = financeTotals({ conversion, months, ...facts });
     expect(facts.unrated).toBe(1);
     expect(t).toMatchObject({
       revenue: 460,
-      teacher_cost: 14.44,
+      teacher_cost: 14.45,
       expenses: 1507.69,
       gross_margin: -1062.14,
       expenses_by_category: { ads: 1407.69, rent: 100 },

@@ -1,9 +1,13 @@
-import type { Tables, TablesInsert } from '@ab/db';
+import type { Json, Tables, TablesInsert } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 
-export type LinkRow = Tables<'payment_links'> & { student: { id: string; code: string | null; name: string } | null };
-const SELECT = '*, student:students(id, code, name)';
+export type LinkRow = Tables<'payment_links'> & {
+  student: { id: string; code: string | null; name: string } | null;
+  /** The package's price_source: where a converted link's original price is read from. */
+  subscription?: { price_source: Json } | null;
+};
+const SELECT = '*, student:students(id, code, name), subscription:subscriptions(price_source)';
 
 const fail = (what: string, message: string): Error => new Error(`payment_links ${what} failed: ${message}`);
 
@@ -99,6 +103,17 @@ export class PaymentLinksRepo {
     if (error) throw fail('student', error.message);
     if (!data) return null;
     return { broughtBy: data.brought_by, priced: data.subscriptions.filter((s) => s.price > 0 && s.status !== 'cancelled').map((s) => s.id) };
+  }
+
+  /** The form id the package was made with: a link made its package when it is the link's own. */
+  async packageRequestId(subscriptionId: string): Promise<string | null> {
+    const { data, error } = await this.db
+      .from('subscriptions')
+      .select('client_request_id')
+      .eq('id', subscriptionId)
+      .maybeSingle();
+    if (error) throw fail('package', error.message);
+    return data?.client_request_id ?? null;
   }
 
   /** set_student_brought_by (migration 751): the attribution the first-package commission needs. */

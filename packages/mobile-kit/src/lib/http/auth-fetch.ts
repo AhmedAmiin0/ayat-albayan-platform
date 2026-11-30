@@ -4,11 +4,11 @@ import { reportStall } from './stall-report';
 /**
  * Long enough for a slow but live line: a refresh the server already rotated that we abort would
  * be retried with the old refresh token, and past the server's reuse window that answer signs the
- * user out. A dead connection still settles, and every apiFetch keeps its own 20 s deadline.
+ * user out. A dead connection still settles, and every read keeps its own 20 s deadline.
  */
 export const AUTH_TIMEOUT_MS = 60_000;
 
-/** The reads every apiFetch and the realtime setAuth wait for: the token refresh and GET /user. */
+/** The reads every call() and the realtime setAuth wait for: the token refresh and GET /user. */
 const isSessionRead = (url: URL, init: RequestInit): boolean =>
   url.pathname.endsWith('/auth/v1/token') ?
     url.searchParams.get('grant_type') === 'refresh_token'

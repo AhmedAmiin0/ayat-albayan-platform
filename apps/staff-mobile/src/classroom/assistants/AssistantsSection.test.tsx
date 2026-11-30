@@ -2,13 +2,12 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t, pathKey } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { AssistantsSection, freeAssistants } from './AssistantsSection';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (...args: unknown[]) => mockApiFetch(...args),
-  apiSend: (...args: unknown[]) => mockApiSend(...args),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const A = t.classroom.assistants;
@@ -19,7 +18,7 @@ let mine = [sara];
 beforeEach(() => {
   jest.clearAllMocks();
   mine = [sara];
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/assistants' ? [sara, huda] : mine));
+  mockApi.onRead(async ({ path }) => (path === '/assistants' ? [sara, huda] : mine));
 });
 
 test('freeAssistants offers only those not yet on the student', () => {
@@ -30,12 +29,16 @@ test('freeAssistants offers only those not yet on the student', () => {
 test('lists the assigned assistants; «إزالة» deletes one and refreshes the list', async () => {
   await renderWithQuery(<AssistantsSection studentId="s-1" />);
   expect(await screen.findByText('سارة')).toBeTruthy();
-  mockApiSend.mockImplementation(async () => {
+  mockApi.onWrite(async () => {
     mine = [];
     return mine;
   });
   await fireEvent.press(screen.getByRole('button', { name: `${A.remove} سارة` }));
-  expect(mockApiSend).toHaveBeenCalledWith('DELETE', '/students/s-1/assistants/p1', undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'DELETE',
+    path: '/students/s-1/assistants/p1',
+    body: undefined,
+  });
   expect(await screen.findByText(A.none)).toBeTruthy();
 });
 
@@ -43,9 +46,15 @@ test('«أضف مساعدًا/ة» opens the picker of the free ones; a tap assi
   await renderWithQuery(<AssistantsSection studentId="s-1" />);
   await fireEvent.press(await screen.findByRole('button', { name: A.add }));
   expect(screen.queryAllByText('سارة')).toHaveLength(1);
-  mockApiSend.mockResolvedValue([sara, huda]);
+  mockApi.onWrite(() => [sara, huda]);
   await fireEvent.press(screen.getByRole('button', { name: 'هدى' }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/students/s-1/assistants', { profileId: 'p2' }));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/students/s-1/assistants',
+      body: { profileId: 'p2' },
+    }),
+  );
 });
 
 test('every assistant already assigned says there is nobody left to add', async () => {
@@ -56,24 +65,24 @@ test('every assistant already assigned says there is nobody left to add', async 
 });
 
 test('a failed read with nothing cached leaves the section out (offline: the profile stays quiet)', async () => {
-  mockApiFetch.mockRejectedValue(new Error('x'));
+  mockApi.onRead(() => Promise.reject(new Error('x')));
   await renderWithQuery(<AssistantsSection studentId="s-1" />);
   await waitFor(() => expect(screen.queryByRole('header', { name: A.title })).toBeNull());
 });
 
 test('a refused change shows the error line', async () => {
   await renderWithQuery(<AssistantsSection studentId="s-1" />);
-  mockApiSend.mockRejectedValue(new Error('x'));
+  mockApi.onWrite(() => Promise.reject(new Error('x')));
   await fireEvent.press(await screen.findByRole('button', { name: `${A.remove} سارة` }));
   expect(await screen.findByText(t.common.error)).toBeTruthy();
 });
 
 test('without assistants.read nothing is fetched for the student', async () => {
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/auth/me' ? { permissions: [] } : mine));
+  mockApi.onRead(async ({ path }) => (path === '/auth/me' ? { permissions: [] } : mine));
   const client = createTestQueryClient({ meFromApi: true });
   client.setQueryData(pathKey('/auth/me'), { permissions: [] }); // the signed-in session already knows its role
   await renderWithQuery(<AssistantsSection studentId="s1" />, client);
-  await waitFor(() => expect(mockApiFetch).toHaveBeenCalledWith('/auth/me'));
-  expect(mockApiFetch).not.toHaveBeenCalledWith('/students/s1/assistants');
+  await waitFor(() => expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/auth/me' }));
+  expect(mockApi.reads()).not.toContainEqual({ method: 'GET', path: '/students/s1/assistants' });
   expect(screen.queryByText(A.title)).toBeNull();
 });

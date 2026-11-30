@@ -3,12 +3,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { answerPatch } from '@/test/entries-fixture';
 import { findRow, renderValues } from '@/features/platform/settings/values/values-test-utils';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const v = t.settingsValues;
 
@@ -54,12 +65,19 @@ describe('«القيم» editors by type', () => {
     renderValues(apiFetch, { search: { group: 'academy' } });
     const row = await findRow(t.config.academyContact);
     expect(within(row).getAllByText('ayatalbayan.com')).toHaveLength(2); // value and default
-    fireEvent.click(within(row).getByRole('button', { name: `${v.shapeEdit}: ${t.config.academyContact}` }));
+    fireEvent.click(
+      within(row).getByRole('button', { name: `${v.shapeEdit}: ${t.config.academyContact}` }),
+    );
     const dialog = screen.getByRole('dialog', { name: t.config.academyContact });
-    fireEvent.change(within(dialog).getByLabelText(t.config.fields.email), { target: { value: 'a@b.co' } });
+    fireEvent.change(within(dialog).getByLabelText(t.config.fields.email), {
+      target: { value: 'a@b.co' },
+    });
     fireEvent.click(within(dialog).getByRole('button', { name: v.shapeSave }));
     await waitFor(() =>
-      expect(apiSend).toHaveBeenCalledWith('PATCH', '/config/entries/academy_contact', { value: { site: 'ayatalbayan.com', email: 'a@b.co' }, expectedVersion: 1 }),
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/config/entries/academy_contact', {
+        value: { site: 'ayatalbayan.com', email: 'a@b.co' },
+        expectedVersion: 1,
+      }),
     );
   });
 
@@ -67,14 +85,26 @@ describe('«القيم» editors by type', () => {
     apiSend.mockImplementation(answerPatch);
     renderValues(apiFetch, { search: { group: 'accounts' } });
     const row = await findRow(t.settings.reportingCurrency);
-    fireEvent.change(within(row).getByLabelText(t.settings.reportingCurrency), { target: { value: 'USD' } });
-    fireEvent.click(within(row).getByRole('button', { name: `${t.common.save}: ${t.settings.reportingCurrency}` }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/config/entries/reporting_currency', { value: 'USD', expectedVersion: 1 }));
+    fireEvent.change(within(row).getByLabelText(t.settings.reportingCurrency), {
+      target: { value: 'USD' },
+    });
+    fireEvent.click(
+      within(row).getByRole('button', {
+        name: `${t.common.save}: ${t.settings.reportingCurrency}`,
+      }),
+    );
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/config/entries/reporting_currency', {
+        value: 'USD',
+        expectedVersion: 1,
+      }),
+    );
   });
 });
 
 describe('«قالب إعادة فتح المحادثة»: a template or «بدون قالب» (owner 2026-11-06)', () => {
-  const choice = (row: HTMLElement) => within(row).getByRole('combobox', { name: t.settings.chatReopenTemplate });
+  const choice = (row: HTMLElement) =>
+    within(row).getByRole('combobox', { name: t.settings.chatReopenTemplate });
 
   it('«بدون قالب» saves none and hides the name box; «قالب ترحيب» brings back the default', async () => {
     apiSend.mockImplementation(answerPatch);
@@ -83,14 +113,25 @@ describe('«قالب إعادة فتح المحادثة»: a template or «بد�
     expect((choice(row) as HTMLSelectElement).value).toBe('template');
     fireEvent.change(choice(row), { target: { value: 'wait' } });
     expect(within(row).queryByRole('textbox')).toBeNull();
-    fireEvent.click(within(row).getByRole('button', { name: `${t.common.save}: ${t.settings.chatReopenTemplate}` }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('PATCH', '/config/entries/chat_reopen_template', { value: 'none', expectedVersion: 1 }));
+    fireEvent.click(
+      within(row).getByRole('button', {
+        name: `${t.common.save}: ${t.settings.chatReopenTemplate}`,
+      }),
+    );
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('PATCH', '/config/entries/chat_reopen_template', {
+        value: 'none',
+        expectedVersion: 1,
+      }),
+    );
   });
 
   it('the template choice keeps the name box', async () => {
     renderValues(apiFetch, { search: { group: 'messages' } });
     const row = await findRow(t.settings.chatReopenTemplate);
     expect(within(row).getByRole('textbox')).toBeTruthy();
-    expect(within(row).getByRole('option', { name: t.settingsValues.reopenChoice.wait })).toBeTruthy();
+    expect(
+      within(row).getByRole('option', { name: t.settingsValues.reopenChoice.wait }),
+    ).toBeTruthy();
   });
 });

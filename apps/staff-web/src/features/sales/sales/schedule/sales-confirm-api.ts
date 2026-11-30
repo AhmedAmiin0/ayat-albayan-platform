@@ -1,9 +1,9 @@
 import { salesLessonActionCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { salesKeys } from '@/features/sales/keys';
 
-const lessons = salesLessonActionCalls({ apiFetch, apiSend });
+const lessons = salesLessonActionCalls(call);
 
 /** Scheduled to confirmed, any lesson, no message sent. */
 export function useSalesConfirmLesson(lessonId: string, onConfirmed: () => void) {

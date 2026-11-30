@@ -1,9 +1,9 @@
 import { lessonRoomSends } from '@ab/client-core';
 import type { RoomKind, RoomTarget, RoomHost } from '@ab/mobile-kit/room';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
 function lessonHost(lessonId: string): RoomHost {
-  const sends = lessonRoomSends({ apiFetch, apiSend });
+  const sends = lessonRoomSends(call);
   return {
     mute: ({ identity, source }) => sends.mute({ lessonId, identity, source }),
     muteAll: (identities) => sends.muteAll({ lessonId, identities }),

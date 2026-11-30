@@ -25,7 +25,9 @@ export type Bound = Binding | Inline;
 export type Use = { ok: true; edit: TextEdit } | { ok: false; refused: string };
 
 /** Edits for a file, or why the file stays as it is. */
-export type Plan = { ok: true; edits: TextEdit[] } | { ok: false; refused: string };
+export type Plan =
+  | { ok: true; reason: 'mocks' | 'mocks: forwarded'; edits: TextEdit[] }
+  | { ok: false; refused: string };
 
 /** Where a mock is declared, and the implementation its mock function was made with. */
 export interface Declared {

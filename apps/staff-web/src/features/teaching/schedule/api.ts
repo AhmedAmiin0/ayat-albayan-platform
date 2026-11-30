@@ -7,14 +7,9 @@ import {
   type BookingMode,
 } from '@ab/client-core';
 import type { CorrectTo, LessonTimeEdit } from '@ab/schedule';
-import type {
-  CancelRequest,
-  Conflict,
-  RescheduleRequest,
-  StatusRouteEvent,
-} from '@ab/schedule';
+import type { CancelRequest, Conflict, RescheduleRequest, StatusRouteEvent } from '@ab/schedule';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend, errorCode, t } from '@ab/web-kit';
+import { ApiError, errorCode, t, call } from '@ab/web-kit';
 import { bookingCallsOf } from '@/features/teaching/booking/mode';
 import type { Window } from '@ab/web-kit';
 import { lessonKeys } from './lesson.keys';
@@ -24,7 +19,7 @@ import { lessonKeys } from './lesson.keys';
 /** Invalidate after any lesson write: the week grid, the teacher dashboard and slot pickers. */
 export const LESSONS_KEY = lessonKeys.all;
 
-const lists = lessonListCalls({ apiFetch, apiSend });
+const lists = lessonListCalls(call);
 
 /**
  * GET /lessons/overview?from&to (≤ 31 days): every teacher with hours, time off, load and free
@@ -73,9 +68,9 @@ export const slotsQuery = (p: SlotsParams, mode: BookingMode = 'admin') => {
 };
 
 /** POST /schedule-rules/refresh (admin): generate every lesson the weekly rules owe, now. */
-export const syncSchedule = () => scheduleRuleCalls({ apiFetch, apiSend }).refresh();
+export const syncSchedule = () => scheduleRuleCalls(call).refresh();
 
-const actions = lessonActionCalls({ apiFetch, apiSend });
+const actions = lessonActionCalls(call);
 
 export const confirmLesson = (id: string) => actions.confirm({ id });
 
@@ -88,7 +83,7 @@ export const cancelLesson = ({ id, body }: { id: string; body: CancelRequest }) 
 /** An ended lesson set to another outcome on the admin's route; sales has its own. */
 export const correctLesson = (id: string, to: CorrectTo) => actions.correct({ id }, { to });
 
-const moves = lessonMoveCalls({ apiFetch, apiSend });
+const moves = lessonMoveCalls(call);
 
 export const rescheduleLesson = ({ id, body }: { id: string; body: RescheduleRequest }) =>
   moves.reschedule({ id }, body);
@@ -97,7 +92,7 @@ export const rescheduleLesson = ({ id, body }: { id: string; body: RescheduleReq
 export const editLessonTime = ({ id, body }: { id: string; body: LessonTimeEdit }) =>
   moves.editTime({ id }, body);
 
-const proposals = proposalDecisionCalls({ apiFetch, apiSend });
+const proposals = proposalDecisionCalls(call);
 
 /** Pending alternative-time proposals of a teacher or family (R-SCH-08). */
 export const proposalsQuery = queryOptions({

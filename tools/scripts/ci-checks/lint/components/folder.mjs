@@ -65,13 +65,23 @@ function hookFileFailure(path, text, own) {
     : null;
 }
 
+const callsHook = (node, own) =>
+  findIn(node, (n) => ts.isCallExpression(n) && calleeName(n) === own) !== undefined;
+
+// A hook only one platform needs (Android's Compose switch props) is still the folder's own.
+const variantCalls = (tree, dir, { name, own }) =>
+  ['', ...PLATFORMS.map((p) => `.${p}`)]
+    .map((suffix) => `${dir}/${name}${suffix}.tsx`)
+    .some((file) => tree.has(file) && callsHook(parse(tree.read(file), file), own));
+
 export function hookFailure(tree, c, path) {
   const dir = dirname(path);
   const own = `use${c.name}`;
   const file = ownHookFile(tree, dir, c.name);
-  const calls = findIn(c.fn, (n) => ts.isCallExpression(n) && calleeName(n) === own) !== undefined;
+  const calls = callsHook(c.fn, own);
   if (calls && file === undefined) return `${own} is called but ${dir}/use-*.ts for it is missing`;
-  if (!calls && file !== undefined) return `${file} exists but ${c.name}.tsx does not call ${own}`;
+  const called = calls || variantCalls(tree, dir, { name: c.name, own });
+  if (!called && file !== undefined) return `${file} exists but ${c.name}.tsx does not call ${own}`;
   return file === undefined
     ? null
     : hookFileFailure(`${dir}/${file}`, tree.read(`${dir}/${file}`), own);

@@ -6,10 +6,18 @@ import { detail, message, PHONE } from '@/features/messaging/inbox/testing/inbox
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
 const ROUTES = [
   ['/threads/%2B966501234567', detail([message({ body: 'السلام عليكم' })], { session_open: true })],
@@ -37,7 +45,9 @@ describe('a failed background poll keeps the chat (W5)', () => {
     const status = await screen.findByRole('status');
     expect(status.textContent).toBe(t.common.error);
     expect(status.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(screen.getByRole('log', { name: t.messages.log })).getByText('السلام عليكم')).toBeTruthy();
+    expect(
+      within(screen.getByRole('log', { name: t.messages.log })).getByText('السلام عليكم'),
+    ).toBeTruthy();
     expect(screen.getByRole('textbox', { name: t.inbox.composer.messageLabel })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(document.body.textContent).not.toContain(t.inbox.error.send_failed);

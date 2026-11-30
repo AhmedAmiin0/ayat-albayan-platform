@@ -5,13 +5,12 @@ import { freshQueryClient, renderWithQuery } from '../../../testing/query';
 import type { ChannelRef } from '../../channel-api';
 import { ChannelThread } from '../ChannelThread';
 import { channelMessage, channelPage } from '../../testing/channel-fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('../../../lib/http/api', () => ({
   ...jest.requireActual('../../../lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 /** A fake Supabase Realtime channel: the test fires the join and an insert. */
 interface MockRealtime {
@@ -51,13 +50,14 @@ const thread = (refs: ChannelRef) =>
   renderWithQuery(<ChannelThread refs={refs} />, freshQueryClient());
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiSend.mockReset().mockResolvedValue({});
+  mockApi.reset('read');
+  mockApi.reset('write');
+  mockApi.onWrite(() => ({}));
   mockRt.channel.mockClear();
 });
 
 test('closed (no subscription or teacher yet): the closed line and no socket', async () => {
-  mockApiFetch.mockResolvedValue(page({ open: false, messages: [] }));
+  mockApi.onRead(() => page({ open: false, messages: [] }));
   await thread({ audience: 'teacher', studentId: 's1' });
   expect(await screen.findByText(c.closedCard.title)).toBeTruthy();
   expect(screen.getByText(c.closedCard.body)).toBeTruthy();
@@ -68,24 +68,26 @@ test('closed (no subscription or teacher yet): the closed line and no socket', a
   ).toBeTruthy();
   expect(screen.queryByLabelText(c.messageLabel)).toBeNull();
   expect(mockRt.channel).not.toHaveBeenCalled();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('open: the composer; the socket joins this channel and an insert re-reads it', async () => {
-  mockApiFetch.mockResolvedValue(page());
+  mockApi.onRead(() => page());
   await thread({ audience: 'teacher', studentId: 's1' });
   expect(await screen.findByLabelText(c.messageLabel)).toBeTruthy();
   await waitFor(() => expect(mockRt.channel).toHaveBeenCalled());
   const filter = { table: 'channel_messages', filter: 'channel_id=eq.c1' };
   expect(mockRt.filter).toMatchObject(filter);
   await act(async () => mockRt.status?.('SUBSCRIBED'));
-  const before = mockApiFetch.mock.calls.length;
+  const before = mockApi.reads().map((r): [string] => [r.path]).length;
   await act(async () => mockRt.insert?.());
-  await waitFor(() => expect(mockApiFetch.mock.calls.length).toBeGreaterThan(before));
+  await waitFor(() =>
+    expect(mockApi.reads().map((r): [string] => [r.path]).length).toBeGreaterThan(before),
+  );
 });
 
 test('a monitor of a closed channel still reads, told why the others cannot write', async () => {
-  mockApiFetch.mockResolvedValue(page({ open: false, read_only: true }));
+  mockApi.onRead(() => page({ open: false, read_only: true }));
   await thread({ audience: 'admin', studentId: 's1' });
   expect(await screen.findByText(`${c.readOnly} ${c.closedMonitor}`)).toBeTruthy();
   expect(screen.getByText('السلام عليكم')).toBeTruthy();
@@ -93,7 +95,7 @@ test('a monitor of a closed channel still reads, told why the others cannot writ
 
 test('the closed card follows the reason: no teacher yet → subscribed, the teacher is next', async () => {
   const closed = page({ open: false, messages: [], closed_reason: 'no_teacher' });
-  mockApiFetch.mockResolvedValue(closed);
+  mockApi.onRead(() => closed);
   await thread({ audience: 'portal', studentId: 's1' });
   const steps = c.closedCard.steps;
   expect(await screen.findByLabelText(`${steps.subscribe}، ${c.closedCard.done}`)).toBeTruthy();
@@ -103,7 +105,7 @@ test('the closed card follows the reason: no teacher yet → subscribed, the tea
 
 test('the chat switched off for the family: the title only, no steps', async () => {
   const closed = page({ open: false, messages: [], closed_reason: 'family_chat_off' });
-  mockApiFetch.mockResolvedValue(closed);
+  mockApi.onRead(() => closed);
   await thread({ audience: 'portal', studentId: 's1' });
   expect(await screen.findByText(c.closedReasons.family_chat_off)).toBeTruthy();
   expect(screen.queryByText(c.closedCard.body)).toBeNull();

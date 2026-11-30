@@ -1,21 +1,36 @@
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { apiFetch, apiSend, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { profileFixture, savedProfile } from '@/test/account';
 import { renderWithQuery } from '@/test/query';
 import { AccountScreen } from '@/account/screens/AccountScreen/AccountScreen';
 
-jest.mock('@ab/mobile-kit/lib/http/api', () => ({ ...jest.requireActual('@ab/mobile-kit/lib/http/api'), apiFetch: jest.fn(), apiSend: jest.fn() }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), canDismiss: jest.fn(() => false), replace: jest.fn() } }));
+const mockApiFetch = jest.fn();
+const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => mockApiFetch(path)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), canDismiss: jest.fn(() => false), replace: jest.fn() },
+}));
 
-const fetchMock = jest.mocked(apiFetch);
-const send = jest.mocked(apiSend);
-const saveIn = (title: string) => screen.getByRole('button', { name: `${t.account.save} — ${title}` });
+const fetchMock = mockApiFetch;
+const send = mockApiSend;
+const saveIn = (title: string) =>
+  screen.getByRole('button', { name: `${t.account.save} — ${title}` });
 
 beforeEach(() => jest.clearAllMocks());
 
 test('R-ACC-01: Arabic title, role, admin hint, current email (LTR) and the five sections', async () => {
-  fetchMock.mockResolvedValue({ ...profileFixture, role: { ...profileFixture.role, name_ar: 'مدير' } });
+  fetchMock.mockResolvedValue({
+    ...profileFixture,
+    role: { ...profileFixture.role, name_ar: 'مدير' },
+  });
   await renderWithQuery(<AccountScreen home="/more" />);
   expect(screen.getByRole('header', { name: 'حسابي' })).toBeTruthy();
   expect(await screen.findByText(t.account.role.replace('{role}', 'مدير'))).toBeTruthy();

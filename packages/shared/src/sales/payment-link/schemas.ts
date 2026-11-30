@@ -50,6 +50,11 @@ export const paymentLinkCreateSchema = z.strictObject({
   lessonsUsedBefore: z.int().min(0).max(LESSONS_USED_BEFORE_MAX).optional(),
   /** students.teacher_id once the link is made, as POST /sales/subscriptions. */
   teacherId: z.uuid().optional(),
+  /**
+   * Pays this open unpaid package of the student as it is: no package is built, so pricing,
+   * startsOn and lessonsUsedBefore are not used, and the amount is checked against its price.
+   */
+  subscriptionId: z.uuid().optional(),
   amount: moneyAmount,
   currency: currencyIso,
   clientRequestId,

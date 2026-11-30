@@ -1,6 +1,6 @@
 import { Linking } from 'react-native';
 import { z } from 'zod';
-import { apiFetch } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 
 /** The signed download answer: only its URL is read. */
 const signedUrl = z.object({ url: z.string() });
@@ -10,7 +10,7 @@ const signedUrl = z.object({ url: z.string() });
  * core so the sales and teacher features can both use it without importing each other (cycle).
  */
 export async function openSigned(path: string): Promise<void> {
-  const { url } = signedUrl.parse(await apiFetch(path));
+  const { url } = signedUrl.parse(await call({ path }));
   await Linking.openURL(url);
 }
 

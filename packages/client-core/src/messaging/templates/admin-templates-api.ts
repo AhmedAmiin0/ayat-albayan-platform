@@ -1,10 +1,9 @@
 import { templateCatalogRoutes, templateEditRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../core/http';
+import type { Call } from '../../core/http';
 import type { AdminTemplateCalls } from './templates-api';
 
 /** The template registry for any reader, and a template manager's catalog and edits. */
-export function adminTemplateCalls(client: ApiClient): AdminTemplateCalls {
-  const call = callWith(client);
+export function adminTemplateCalls(call: Call): AdminTemplateCalls {
   return {
     list: () => call({ route: templateCatalogRoutes.list }),
     create: (body) => call({ route: templateCatalogRoutes.create, body }),

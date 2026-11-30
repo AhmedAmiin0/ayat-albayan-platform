@@ -5,19 +5,26 @@ import { renderWithQuery } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
 import { TeacherScheduleScreen } from '@/teacher/screens/TeacherScheduleScreen/TeacherScheduleScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
-jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({ useNow: () => new Date('2026-10-01T09:00:00Z') }));
+jest.mock('@ab/mobile-kit/lib/time/use-now', () => ({
+  useNow: () => new Date('2026-10-01T09:00:00Z'),
+}));
 
 const me = {
   id: '00000000-0000-4000-8000-0000000000a1',
-  display_name_ar: 'أبرار', gender: 'female', programs: ['quran'], tz: 'Africa/Cairo',
-  meeting_link: null, meeting_mode: null,
+  display_name_ar: 'أبرار',
+  gender: 'female',
+  programs: ['quran'],
+  tz: 'Africa/Cairo',
+  meeting_link: null,
+  meeting_mode: null,
   students: [],
 };
 // Thursday 1 October (today) and Thursday 15 October, both mid-morning in Riyadh.
@@ -27,13 +34,15 @@ const later = answered(
     id: 'l2',
     starts_at: '2026-10-15T09:00:00.000Z',
     ends_at: '2026-10-15T09:45:00.000Z',
-    students: [{ ...today.students[0], id: 's9', name: 'ريم سالم' } as (typeof today.students)[number]],
+    students: [
+      { ...today.students[0], id: 's9', name: 'ريم سالم' } as (typeof today.students)[number],
+    ],
   }),
 );
 
 beforeEach(() => {
-  mockApiFetch.mockReset();
-  mockApiFetch.mockImplementation(async (p: string) => {
+  mockApi.reset('read');
+  mockApi.onRead(async ({ path: p }) => {
     if (p === '/teachers/me') return me;
     if (p.startsWith('/teachers/me/lessons')) return [today, later];
     return [];
@@ -41,7 +50,11 @@ beforeEach(() => {
 });
 
 const lessonsCalls = () =>
-  mockApiFetch.mock.calls.map(([p]) => String(p)).filter((p) => p.startsWith('/teachers/me/lessons'));
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .map(([p]) => p)
+    .filter((p) => p.startsWith('/teachers/me/lessons'));
 
 test('«الشهر»: one read of the whole grid, today picked; another day lists its lessons', async () => {
   await renderWithQuery(<TeacherScheduleScreen />);

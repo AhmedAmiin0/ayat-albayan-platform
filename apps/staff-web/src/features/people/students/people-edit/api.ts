@@ -7,11 +7,11 @@ import {
 } from '@ab/client-core';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { meQuery } from '@/features/people/auth';
-import { apiFetch, apiSend, t } from '@ab/web-kit';
+import { t, call } from '@ab/web-kit';
 
 // Needs people.edit, students.attach_guardian or people.switch_role.
 
-const people = peopleEditCalls({ apiFetch, apiSend });
+const people = peopleEditCalls(call);
 
 export const peopleEditQuery = (studentId: string) =>
   queryOptions({
@@ -27,7 +27,7 @@ export const familySearchQuery = (search: string) =>
   });
 
 /** The people writes in the forms' input shape. */
-export const peopleWrites = peopleEditWrites({ apiFetch, apiSend });
+export const peopleWrites = peopleEditWrites(call);
 
 const ME = JSON.stringify(meQuery.queryKey);
 

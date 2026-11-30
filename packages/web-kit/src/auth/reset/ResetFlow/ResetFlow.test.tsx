@@ -3,9 +3,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ResetFlow } from './ResetFlow';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch: vi.fn(), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const F = t.familyAuth;
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
@@ -16,11 +19,13 @@ async function toCodeStep(label: string, identifier: string) {
   type(label, identifier);
   click(F.sendCode);
   await screen.findByRole('status');
-  fireEvent.paste(screen.getByLabelText(F.codeDigit.replace('{n}', '1')), { clipboardData: { getData: () => '٦٥٤٣٢١' } });
+  fireEvent.paste(screen.getByLabelText(F.codeDigit.replace('{n}', '1')), {
+    clipboardData: { getData: () => '٦٥٤٣٢١' },
+  });
 }
 
 describe('ResetFlow (docs/30 §6)', () => {
-  beforeEach(() => apiSend.mockReset().mockResolvedValue(undefined));
+  beforeEach(() => mockApi.reset());
 
   it('«نسيت»: identifier → code → new password twice → saved', async () => {
     const onDone = vi.fn();
@@ -28,15 +33,19 @@ describe('ResetFlow (docs/30 §6)', () => {
     expect(screen.getByRole('heading', { name: F.forgotTitle })).toBeTruthy();
     expect(screen.getByText(F.forgotIntro)).toBeTruthy();
     await toCodeStep(F.identifier, ' sara.t ');
-    expect(apiSend).toHaveBeenCalledWith('POST', '/auth/password/forgot', { identifier: 'sara.t' });
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/auth/password/forgot',
+      body: { identifier: 'sara.t' },
+    });
     type(F.newPassword, 'new-secret-1');
     type(F.confirmPassword, 'new-secret-1');
     click(F.savePassword);
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(true));
-    expect(apiSend).toHaveBeenLastCalledWith('POST', '/auth/password/reset', {
-      identifier: 'sara.t',
-      code: '654321',
-      password: 'new-secret-1',
+    expect(mockApi.writes().at(-1)).toEqual({
+      method: 'POST',
+      path: '/auth/password/reset',
+      body: { identifier: 'sara.t', code: '654321', password: 'new-secret-1' },
     });
   });
 
@@ -49,14 +58,15 @@ describe('ResetFlow (docs/30 §6)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(F.passwordsDiffer);
     type(F.newPassword, 'short');
     click(F.savePassword);
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(t.users.validation.passwordShort.replace('{n}', '8')));
-    expect(apiSend).toHaveBeenCalledTimes(1);
+    const short = t.users.validation.passwordShort.replace('{n}', '8');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(short));
+    expect(mockApi.writes()).toHaveLength(1);
   });
 
   it('a wrong code shows the API error and stays on the code step', async () => {
     render(<ResetFlow mode="forgot" onDone={vi.fn()} />);
     await toCodeStep(F.identifier, 'AB-1234');
-    apiSend.mockRejectedValueOnce(new ApiError(401, { code: 'invalid_code' }));
+    mockApi.onWrite(() => Promise.reject(new ApiError(401, { code: 'invalid_code' })));
     type(F.newPassword, 'new-secret-1');
     type(F.confirmPassword, 'new-secret-1');
     click(F.savePassword);

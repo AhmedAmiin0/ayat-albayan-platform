@@ -8,13 +8,27 @@ import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
 import { answer } from '@/features/sales/sales-money/payment-link/link.fixture';
 import { student } from '@/features/sales/sales-money/sales-money-fixture';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
-const FAMILY = { guardian_id: uid('g-1'), lead_id: null, lead_status: null, guardian_name: 'أم سهيلة' } as const;
+const FAMILY = {
+  guardian_id: uid('g-1'),
+  lead_id: null,
+  lead_status: null,
+  guardian_name: 'أم سهيلة',
+} as const;
 
 function open(stripe: boolean) {
   routeFetch(apiFetch, [
@@ -72,7 +86,9 @@ describe('the payment method inside «اشتراك جديد» (docs/30, the onli
     open(true);
     const step = await subscribe();
     const method = within(await step.findByRole('group', { name: t.payments.method }));
-    expect(method.getByRole('button', { name: t.enums.paymentMethod.bank, pressed: true })).toBeTruthy();
+    expect(
+      method.getByRole('button', { name: t.enums.paymentMethod.bank, pressed: true }),
+    ).toBeTruthy();
     fireEvent.click(method.getByRole('button', { name: t.salesMoney.payOnline }));
     expect(await step.findByRole('button', { name: t.paymentLinks.create })).toBeTruthy();
   });

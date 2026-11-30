@@ -27,13 +27,21 @@ describe('GET /sales/packages/:id/cancel', () => {
 
   it('an unused package: block null; nothing written', async () => {
     const res = await call({ method: 'GET', url, token: 'salesB' });
-    expect([res.statusCode, res.json()]).toEqual([200, { subscriptionId: SUB_ID, block: null }]);
+    const answer = { subscriptionId: SUB_ID, block: null, lessons: 0 };
+    expect([res.statusCode, res.json()]).toEqual([200, answer]);
     expect(m.cancels.cancel).not.toHaveBeenCalled();
+  });
+
+  it('booked lessons do not block: block null and the count it will cancel', async () => {
+    m.cancels.lessonCounts.mockResolvedValue({ booked: 8, held: 0 });
+    const res = await call({ method: 'GET', url, token: 'salesA' });
+    const answer = { subscriptionId: SUB_ID, block: null, lessons: 8 };
+    expect([res.statusCode, res.json()]).toEqual([200, answer]);
   });
 
   it('the POST’s refusal codes: has_lessons, has_payments, already_cancelled', async () => {
     const rows = [subRow(), subRow(), subRow({ status: 'cancelled' })];
-    m.cancels.linkedLessons.mockResolvedValueOnce(1);
+    m.cancels.lessonCounts.mockResolvedValueOnce({ booked: 0, held: 1 });
     m.subs.paid.mockResolvedValueOnce(new Map()).mockResolvedValueOnce(new Map([[SUB_ID, 9]]));
     const codes: unknown[] = [];
     for (const row of rows) {
@@ -67,13 +75,16 @@ describe('without subscriptions.stop (a role it was switched off for)', () => {
 
   beforeAll(async () => ({ app, m, call } = await salesMoneyApp(withoutStop)));
   afterAll(() => app.close());
-  beforeEach(() => resetMocks(m));
+  beforeEach(() => {
+    resetMocks(m);
+    salesDefaults(m);
+    m.settings.all.mockResolvedValue(SETTING_DEFAULTS);
+  });
 
-  it('403 for GET and POST; nothing read or written', async () => {
-    for (const method of ['GET', 'POST'] as const) {
-      expect((await call({ method, url, token: 'salesA' })).statusCode).toBe(403);
-    }
-    expect(m.subs.get).not.toHaveBeenCalled();
+  it('the POST is 403 and nothing is written; the check stays open to her own students', async () => {
+    expect((await call({ method: 'POST', url, token: 'salesA' })).statusCode).toBe(403);
     expect(m.cancels.cancel).not.toHaveBeenCalled();
+    expect((await call({ method: 'GET', url, token: 'teacher' })).statusCode).toBe(403);
+    expect((await call({ method: 'GET', url, token: 'salesA' })).statusCode).toBe(200);
   });
 });

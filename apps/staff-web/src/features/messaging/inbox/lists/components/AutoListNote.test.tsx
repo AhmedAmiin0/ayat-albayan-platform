@@ -6,13 +6,16 @@ import { ChatListsBar } from './ChatListsBar';
 import { DeleteListDialog } from './DeleteListDialog';
 import { EditListDialog } from './EditListDialog';
 import { ThreadListsDialog } from './ThreadListsDialog';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch,
-  apiSend,
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const L = t.inbox.lists;
@@ -87,11 +90,7 @@ describe('automatic lists «تُحدَّث تلقائيًا» (docs/22 «الق�
         .getAttribute('aria-describedby'),
     ).toBeNull();
     fireEvent.click(box);
-    expect(apiSend).toHaveBeenCalledWith(
-      'DELETE',
-      expect.stringContaining(SUBSCRIBED.id),
-      undefined,
-    );
+    expect(apiSend).toHaveBeenCalledWith('DELETE', expect.stringContaining(SUBSCRIBED.id));
   });
 
   it('«تعديل القائمة» of an automatic list says who is added; rename and delete stay', () => {

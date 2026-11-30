@@ -4,14 +4,14 @@ import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { detail, inbound, plainReminder, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
 // After the 24 h window a known chat shows the reopen bar.
 // A Kapso chat line (try_after_window) keeps the box under it: staff texts are held as before.
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: jest.fn(),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: jest.fn(),
@@ -23,20 +23,25 @@ const threeDaysAgo = new Date(Date.now() - 3 * 24 * 3_600_000).toISOString();
 const CLOSED = { ...thread, last_inbound_at: threeDaysAgo, session_open: false };
 const GATE = { open: true, reason: null, queued: 0 };
 const WELCOME: TemplateView = {
-  ...plainReminder, key: 'welcome_greeting', meta_name: 'welcome_greeting',
-  body_ar: 'أهلًا بكم', params: [], line: 'chat', sales_starter: true,
+  ...plainReminder,
+  key: 'welcome_greeting',
+  meta_name: 'welcome_greeting',
+  body_ar: 'أهلًا بكم',
+  params: [],
+  line: 'chat',
+  sales_starter: true,
 };
 const ANSWERS: Record<string, unknown> = { '/messages/gate': GATE };
 
 async function open(th: typeof thread, templates: TemplateView[] = [WELCOME]) {
   const answers: Record<string, unknown> = { ...ANSWERS, '/messaging/templates': templates };
   const page = detail([inbound], { thread: th });
-  mockApiFetch.mockImplementation(async (p: string) => answers[p] ?? page);
+  mockApi.onRead(async ({ path: p }) => answers[p] ?? page);
   await renderWithQuery(<ThreadScreen />, createTestQueryClient());
   await screen.findByText(inbound.body ?? '');
 }
 
-beforeEach(() => mockApiFetch.mockReset());
+beforeEach(() => mockApi.reset('read'));
 
 test('a Kapso chat line after the window: the reopen bar over the box and the paperclip', async () => {
   await open({ ...CLOSED, try_after_window: true });

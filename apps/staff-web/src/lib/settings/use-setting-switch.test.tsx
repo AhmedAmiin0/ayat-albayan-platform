@@ -4,9 +4,13 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useSettingSwitch, type SettingSwitchOptions } from './use-setting-switch';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const NEXT: AcademySettings = { ...SETTING_DEFAULTS, sales_auto_assign: true };
 const ANSWER = { ...NEXT, saved: ['sales_auto_assign'], moved: [], invalid: [] };
@@ -23,11 +27,11 @@ function setup(opts?: SettingSwitchOptions) {
   return { client, invalidate, result };
 }
 
-afterEach(() => apiSend.mockReset());
+afterEach(() => mockApi.reset('write'));
 
 describe('useSettingSwitch', () => {
   it('one PATCH /settings, the answer into [settings], then onSaved; no other key is invalidated', async () => {
-    apiSend.mockResolvedValue(ANSWER);
+    mockApi.onWrite(() => ANSWER);
     const order: string[] = [];
     const onSaved = vi.fn(() => {
       order.push('saved');
@@ -39,8 +43,12 @@ describe('useSettingSwitch', () => {
     });
     act(() => result.current.mutate({ salesAutoAssign: true }));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(apiSend).toHaveBeenCalledTimes(1);
-    expect(apiSend).toHaveBeenCalledWith('PATCH', '/settings', { salesAutoAssign: true });
+    expect(mockApi.writes()).toHaveLength(1);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/settings',
+      body: { salesAutoAssign: true },
+    });
     expect(set).toHaveBeenCalledWith(['settings'], ANSWER);
     expect(client.getQueryData(['settings'])).toEqual(ANSWER);
     expect(onSaved).toHaveBeenCalledWith(ANSWER);
@@ -50,7 +58,7 @@ describe('useSettingSwitch', () => {
   });
 
   it('works without options and waits for an async onSaved before settling', async () => {
-    apiSend.mockResolvedValue(ANSWER);
+    mockApi.onWrite(() => ANSWER);
     const plain = setup();
     act(() => plain.result.current.mutate({ feedbackMode: 'link' }));
     await waitFor(() => expect(plain.result.current.isSuccess).toBe(true));
@@ -71,7 +79,7 @@ describe('useSettingSwitch', () => {
   });
 
   it('a failed PATCH leaves the cache alone and skips onSaved', async () => {
-    apiSend.mockRejectedValue(new Error('down'));
+    mockApi.onWrite(() => Promise.reject(new Error('down')));
     const onSaved = vi.fn();
     const { client, result } = setup({ onSaved });
     act(() => result.current.mutate({ autoMessagesEnabled: true }));

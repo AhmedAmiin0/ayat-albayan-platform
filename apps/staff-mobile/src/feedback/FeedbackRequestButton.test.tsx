@@ -5,13 +5,12 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { meetReminder } from '@/inbox/shared/thread-fixtures';
 import { FeedbackRequestButton } from './FeedbackRequestButton';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
-const mockApiFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
-  apiFetch: (...mockArgs: unknown[]) => mockApiFetch(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const template = (status: TemplateView['status']): TemplateView[] => [
   { ...meetReminder, key: 'lesson_feedback_request', status },
@@ -28,7 +27,7 @@ const named = (name: string) => ({ name: text.sendFor.replace('{name}', name) })
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockResolvedValue(template('approved'));
+  mockApi.onRead(() => template('approved'));
 });
 
 const queued = {
@@ -39,7 +38,7 @@ const queued = {
 };
 
 test('a completed lesson: «أرسل طلب الرأي» posts the student, then says «اتبعت» and stays off', async () => {
-  mockApiSend.mockResolvedValue(queued);
+  mockApi.onWrite(() => queued);
   await renderWithQuery(<FeedbackRequestButton lesson={lesson('completed')} />);
   await waitFor(() =>
     expect(screen.getByRole('button', named('يوسف أحمد')).props.accessibilityState.disabled).toBe(
@@ -47,8 +46,12 @@ test('a completed lesson: «أرسل طلب الرأي» posts the student, then
     ),
   );
   await fireEvent.press(screen.getByRole('button', named('يوسف أحمد')));
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/lessons/l-1/feedback-request', {
-    studentId: 's-1',
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/lessons/l-1/feedback-request',
+    body: {
+      studentId: 's-1',
+    },
   });
   const sent = await screen.findByText(text.sent);
   expect(sent).toBeTruthy();
@@ -70,7 +73,7 @@ test.each([
 });
 
 test('the template not approved yet: the refusal is said in words, and the button stays usable', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'template_not_approved' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'template_not_approved' })));
   await renderWithQuery(<FeedbackRequestButton lesson={lesson('completed')} />);
   await waitFor(() =>
     expect(screen.getByRole('button', named('يوسف أحمد')).props.accessibilityState.disabled).toBe(
@@ -85,7 +88,7 @@ test('the template not approved yet: the refusal is said in words, and the butto
 });
 
 test('a group lesson: one button per student, each with its own state', async () => {
-  mockApiSend.mockResolvedValue(queued);
+  mockApi.onWrite(() => queued);
   await renderWithQuery(
     <FeedbackRequestButton lesson={lesson('completed', ['يوسف أحمد', 'مريم علي'])} />,
   );
@@ -95,8 +98,12 @@ test('a group lesson: one button per student, each with its own state', async ()
     ),
   );
   await fireEvent.press(screen.getByRole('button', named('مريم علي')));
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/lessons/l-1/feedback-request', {
-    studentId: 's-2',
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/lessons/l-1/feedback-request',
+    body: {
+      studentId: 's-2',
+    },
   });
   expect(await screen.findAllByText(text.sent)).toHaveLength(1);
   expect(screen.getByRole('button', named('يوسف أحمد')).props.accessibilityState.disabled).toBe(
@@ -105,7 +112,7 @@ test('a group lesson: one button per student, each with its own state', async ()
 });
 
 test('the template not approved on WhatsApp yet: the button is off and the note says why', async () => {
-  mockApiFetch.mockResolvedValue(template('pending'));
+  mockApi.onRead(() => template('pending'));
   await renderWithQuery(<FeedbackRequestButton lesson={lesson('completed')} />);
   expect(await screen.findByText(t.feedback.templateNotApproved)).toBeTruthy();
   expect(screen.getByRole('button', named('يوسف أحمد')).props.accessibilityState.disabled).toBe(

@@ -7,13 +7,12 @@ import { localDay } from '@/core/lib/money/format';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { balance, CHILD, profile, quote, saved, SISTER } from '@/subscribe/fixtures';
 import { SubscribeScreen } from '@/subscribe/SubscribeScreen/SubscribeScreen';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockBack = jest.fn();
 const mockParams = jest.fn((): Record<string, string> => ({ studentId: CHILD }));
@@ -24,16 +23,20 @@ jest.mock('expo-router', () => ({
 
 const p = t.pricing;
 const radio = (name: string) => fireEvent.press(screen.getByRole('radio', { name }));
-const sent = (path: string) => mockApiSend.mock.calls.filter((c: unknown[]) => c[1] === path);
-const saveButton = () => screen.findByRole('button', { name: t.inbox.subscription.make, disabled: false });
+const sent = (path: string) =>
+  mockApi
+    .writes()
+    .map((r): [string, string, unknown] => [r.method, r.path, r.body])
+    .filter((c: unknown[]) => c[1] === path);
+const saveButton = () =>
+  screen.findByRole('button', { name: t.inbox.subscription.make, disabled: false });
 
 beforeEach(() => {
   jest.useFakeTimers({ now: new Date('2026-10-02T09:00:00Z'), advanceTimers: true });
   jest.clearAllMocks();
-  mockApiFetch.mockImplementation(async (path: string) =>
-    path.endsWith('/balance') ? balance(null) : profile,
-  );
-  mockApiSend.mockImplementation(async (_method: string, path: string) =>
+  mockApi.clear();
+  mockApi.onRead(async ({ path }) => (path.endsWith('/balance') ? balance(null) : profile));
+  mockApi.onWrite(async ({ method: _method, path }) =>
     path === '/subscriptions/quote' ? quote : saved('new-sub'),
   );
 });
@@ -45,16 +48,22 @@ test('pick the package → the API’s price → a day on the date dialog → «
   await renderWithQuery(<SubscribeScreen />, client);
   expect(await screen.findByText(money(180, 'SAR'))).toBeTruthy();
   expect(screen.getByText(`يوسف · ${ltr('AB-0183')}`)).toBeTruthy();
-  expect(mockApiFetch).toHaveBeenCalledWith(`/students/${CHILD}`);
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/subscriptions/quote', {
-    studentId: CHILD,
-    pricing: { duration: 45, discount: 0, tier: 'standard' },
+  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: `/students/${CHILD}` });
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/subscriptions/quote',
+    body: {
+      studentId: CHILD,
+      pricing: { duration: 45, discount: 0, tier: 'standard' },
+    },
   });
 
   await radio(p.packages.premium.sessions);
   await radio(p.durations['60']);
   // The admin keeps the free 0–100 field beside the pills.
-  const free = screen.getAllByLabelText(p.steps.discount).filter((e) => e.props.keyboardType === 'decimal-pad');
+  const free = screen
+    .getAllByLabelText(p.steps.discount)
+    .filter((e) => e.props.keyboardType === 'decimal-pad');
   expect(free).toHaveLength(1);
   await radio(p.discounts['10']);
   await radio(p.countries.AE);
@@ -70,7 +79,17 @@ test('pick the package → the API’s price → a day on the date dialog → «
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.subscription.backToChat }));
   expect(mockBack).toHaveBeenCalledTimes(1);
   expect(sent('/subscriptions')).toEqual([
-    ['POST', '/subscriptions', { studentId: CHILD, pricing, startsOn: '2026-10-03', notes: null, clientRequestId: expect.any(String) }],
+    [
+      'POST',
+      '/subscriptions',
+      {
+        studentId: CHILD,
+        pricing,
+        startsOn: '2026-10-03',
+        notes: null,
+        clientRequestId: expect.any(String),
+      },
+    ],
   ]);
   expect(client.getQueryState(threadKey(PHONE))?.isInvalidated).toBe(true);
 });
@@ -89,18 +108,24 @@ test('after booking a package: its size, length and first lesson day are already
   mockParams.mockReturnValue({ studentId: CHILD, pkg: '8', minutes: '60', startsOn: '2026-10-04' });
   await renderWithQuery(<SubscribeScreen />);
   await screen.findByText(money(180, 'SAR'));
-  expect(mockApiSend).toHaveBeenCalledWith('POST', '/subscriptions/quote', {
-    studentId: CHILD,
-    pricing: { duration: 60, discount: 0, tier: 'starter' },
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: '/subscriptions/quote',
+    body: {
+      studentId: CHILD,
+      pricing: { duration: 60, discount: 0, tier: 'starter' },
+    },
   });
   expect(screen.getByText(localDay('2026-10-04'))).toBeTruthy();
 });
 
 test('no price yet (offline): «أنشئ الاشتراك» stays off and the quote offers a retry', async () => {
-  mockApiSend.mockRejectedValue(new TypeError('Network request failed'));
+  mockApi.onWrite(() => Promise.reject(new TypeError('Network request failed')));
   await renderWithQuery(<SubscribeScreen />);
   expect(await screen.findByText(t.common.error)).toBeTruthy();
-  expect(screen.getByRole('button', { name: t.inbox.subscription.make, disabled: true })).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: t.inbox.subscription.make, disabled: true }),
+  ).toBeTruthy();
 });
 
 test('from «جدّد الاشتراك» the screen says so in its title', async () => {

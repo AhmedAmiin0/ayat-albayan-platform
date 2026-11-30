@@ -9,12 +9,12 @@ import type { InvoiceView } from '@ab/schedule';
 import { routePath } from '@ab/core';
 import { payoutRoutes, teacherEarningRoutes } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, listKey, pathKey } from '@ab/mobile-kit';
+import { listKey, pathKey, call } from '@ab/mobile-kit';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
 
 // Admin finance reads. Keys are the API path's segments, so invalidating ['payouts'] reaches a month.
 
-const payouts = payoutCalls({ apiFetch, apiSend });
+const payouts = payoutCalls(call);
 
 export const usePayouts = (month: string) =>
   useQuery({
@@ -22,8 +22,8 @@ export const usePayouts = (month: string) =>
     queryFn: () => payouts.month(month),
   });
 
-const calls = expenseCalls({ apiFetch, apiSend });
-const earnings = teacherEarningCalls({ apiFetch, apiSend });
+const calls = expenseCalls(call);
+const earnings = teacherEarningCalls(call);
 
 export const useExpenses = (month: string) =>
   useQuery({
@@ -31,7 +31,7 @@ export const useExpenses = (month: string) =>
     queryFn: () => calls.list({ month }),
   });
 
-const categoryCalls = expenseCategoryCalls({ apiFetch, apiSend });
+const categoryCalls = expenseCategoryCalls(call);
 
 export const useExpenseCategories = () =>
   useQuery({
@@ -43,7 +43,7 @@ export const useExpenseCategories = () =>
 /** GET /invoices/recent (the web's list): newest first, each with the payment recorded from it. */
 export const useInvoices = () => usePagedList<InvoiceView>({ path: '/invoices/recent' });
 
-const dashboard = dashboardCalls({ apiFetch, apiSend });
+const dashboard = dashboardCalls(call);
 
 export const useFinanceSummary = (range: { from: string; to: string }) =>
   useQuery({

@@ -6,26 +6,49 @@ import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { OPEN_SUB, SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({
-  usePermissions: () => ({ permissions: ['subscriptions.set_start_date'], can: (p: string) => p === 'subscriptions.set_start_date' }),
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
 }));
-vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink }));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({
+    permissions: ['subscriptions.set_start_date'],
+    can: (p: string) => p === 'subscriptions.set_start_date',
+  }),
+}));
+vi.mock('@tanstack/react-router', async () => ({
+  Link: (await import('@/features/messaging/inbox/testing/test-utils')).MockLink,
+}));
 
-const creates = () => apiSend.mock.calls.filter(([, path]) => path === '/sales/subscriptions').map((c) => c[2] as Record<string, unknown>);
+const creates = () =>
+  apiSend.mock.calls
+    .filter(([, path]) => path === '/sales/subscriptions')
+    .map((c) => c[2] as Record<string, unknown>);
 const today = todayIn('Asia/Riyadh');
 
 function open() {
-  routeFetch(apiFetch, [['/settings', {}], ['/sales/money/chat-receipts', []]]);
-  apiSend.mockImplementation(async (_m: string, path: string) => (path === '/sales/subscriptions/quote' ? SALES_QUOTE : OPEN_SUB));
+  routeFetch(apiFetch, [
+    ['/settings', {}],
+    ['/sales/money/chat-receipts', []],
+  ]);
+  apiSend.mockImplementation(async (_m: string, path: string) =>
+    path === '/sales/subscriptions/quote' ? SALES_QUOTE : OPEN_SUB,
+  );
   renderWithClient(<SalesMoneyFlow start="subscribe" students={[student()]} onClose={vi.fn()} />);
   const dialog = within(screen.getByRole('dialog', { name: t.salesMoney.newSubscription }));
   const date = dialog.getByLabelText<HTMLInputElement>(t.salesMoney.startsOn);
-  const box = dialog.getByRole<HTMLInputElement>('checkbox', { name: new RegExp(t.salesMoney.alreadyStarted) });
-  const save = () => fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
+  const box = dialog.getByRole<HTMLInputElement>('checkbox', {
+    name: new RegExp(t.salesMoney.alreadyStarted),
+  });
+  const save = () =>
+    fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
   return { dialog, date, box, save };
 }
 

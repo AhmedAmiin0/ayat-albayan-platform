@@ -61,4 +61,9 @@ describe('sourceRows (R-RPT-02, issue E4)', () => {
     const rows = sourceRows([], new Map([['unknown', { revenue: 0, teacher_cost: 5 }]]));
     expect(rows.at(-1)).toEqual({ source: 'unknown', leads: 0, converted: 0, revenue: 0, teacher_cost: 5, gross_margin: -5 });
   });
+
+  it('the margin is revenue minus cost as shown, each rounded once', () => {
+    const rows = sourceRows([], new Map([['unknown', { revenue: 1.006, teacher_cost: 0.004 }]]));
+    expect(rows.at(-1)).toMatchObject({ revenue: 1.01, teacher_cost: 0, gross_margin: 1.01 });
+  });
 });

@@ -1,9 +1,9 @@
 import { feedbackCalls } from '@ab/client-core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend, listKey, pathKey } from '@ab/mobile-kit';
+import { listKey, pathKey, call } from '@ab/mobile-kit';
 import { usePagedPages } from '@/core/lib/query/use-paged-pages';
 
-const feedback = feedbackCalls({ apiFetch, apiSend });
+const feedback = feedbackCalls(call);
 const PAGE_SIZE = 25;
 
 /** GET /feedback (admin): every request and answer, newest first, paged. */

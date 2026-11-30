@@ -4,10 +4,14 @@ import { t } from '@ab/web-kit';
 import { home, kid, soonLesson } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { AccountPage } from './AccountPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 const pick = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@/features/shell', async () => {
   const fixtures = await import('@ab/web-kit/testing');
   return {
@@ -20,9 +24,9 @@ const A = t.portal.app.account;
 const guardian = { name: 'أحمد علي', phone: '+201001234567' };
 
 beforeEach(() => {
-  apiFetch.mockReset();
+  mockApi.reset('read');
   pick.mockReset();
-  apiFetch.mockResolvedValue({ lessons: [] });
+  mockApi.onRead(() => ({ lessons: [] }));
 });
 
 describe('«حسابي»: who is in', () => {
@@ -66,7 +70,7 @@ describe('«حسابي»: who is in', () => {
 
 describe('«حسابي»: the children', () => {
   it('one row per child; the one in view is marked, the next teacher shows once read', async () => {
-    apiFetch.mockResolvedValue({ lessons: [soonLesson()] });
+    mockApi.onRead(() => ({ lessons: [soonLesson()] }));
     renderAt(<AccountPage home={home({ guardian })} />);
     expect(await screen.findByRole('heading', { name: A.children })).toBeTruthy();
     const rows = await screen.findAllByRole('button', { name: /AB-020/ });

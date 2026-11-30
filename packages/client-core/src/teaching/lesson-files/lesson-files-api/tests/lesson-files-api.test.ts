@@ -1,69 +1,78 @@
-import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../../core/http';
+import { describe, expect, it } from 'vitest';
+import { ApiError, callWith } from '../../../../core/http';
+import { answeringCall } from '../../../../core/http/testing/answering-call';
 import { lessonFilesApi } from '..';
 
 const view = {
-  id: 'F', lesson_id: 'L', kind: 'homework', title: null, mime: 'image/png', size: 1,
-  media: 'image', visible_to_family: false, created_at: '2026-11-16T17:00:00.000Z',
+  id: 'F',
+  lesson_id: 'L',
+  kind: 'homework',
+  title: null,
+  mime: 'image/png',
+  size: 1,
+  media: 'image',
+  visible_to_family: false,
+  created_at: '2026-11-16T17:00:00.000Z',
 };
 const upload = { mime: 'image/png', size: 1, kind: 'homework' } as const;
 const signed = { bucket: 'b', path: 'p', token: 't', signed_url: 'https://x.test/u' };
 
-const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const apiSend = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend };
-  return { client, apiFetch, apiSend };
-};
-
 describe('lessonFilesApi (R-REC)', () => {
   it('patches the visibility and parses the answer', async () => {
-    const { client, apiSend } = clientAnswering(view);
-    const out = await lessonFilesApi(client).setVisible({ id: 'F', visible: false });
-    expect(apiSend).toHaveBeenCalledWith('PATCH', '/lesson-files/F/visibility', { visible: false });
+    const api = answeringCall(view);
+    const out = await lessonFilesApi(api.call).setVisible({ id: 'F', visible: false });
+    const path = '/lesson-files/F/visibility';
+    expect(api.writes()).toEqual([{ method: 'PATCH', path, body: { visible: false } }]);
     expect(out.visible_to_family).toBe(false);
   });
 
   it('reads the lesson page under its own key, off the schedule key', async () => {
-    const { client, apiFetch } = clientAnswering({
-      lesson_id: 'L', starts_at: 'a', ends_at: 'b', students: [], recordings: [], reports: [],
+    const api = answeringCall({
+      lesson_id: 'L',
+      starts_at: 'a',
+      ends_at: 'b',
+      students: [],
+      recordings: [],
+      reports: [],
       files: [view],
     });
-    const query = lessonFilesApi(client).lessonAssetsQuery('L');
+    const query = lessonFilesApi(api.call).lessonAssetsQuery('L');
     expect(query.queryKey).toEqual(['lesson-files', 'L']);
     await query.queryFn();
-    expect(apiFetch).toHaveBeenCalledWith('/lessons/L/files');
+    expect(api.reads()).toEqual([{ method: 'GET', path: '/lessons/L/files' }]);
   });
 
   it('asks for an upload link, then registers the file under the lesson', async () => {
-    const { client, apiSend } = clientAnswering(signed);
-    await expect(lessonFilesApi(client).uploadUrl({ lessonId: 'L', file: upload })).resolves
-      .toEqual(signed);
-    expect(apiSend).toHaveBeenCalledWith('POST', '/lessons/L/files/upload-url', upload);
-    apiSend.mockResolvedValueOnce(view);
+    const api = answeringCall(signed);
+    await expect(
+      lessonFilesApi(api.call).uploadUrl({ lessonId: 'L', file: upload }),
+    ).resolves.toEqual(signed);
+    const asked = { method: 'POST', path: '/lessons/L/files/upload-url', body: upload };
+    expect(api.writes()).toEqual([asked]);
+    api.answer('POST', '/lessons/L/files', view);
     const file = { ...upload, path: 'p', visible_to_family: true };
-    await lessonFilesApi(client).register({ lessonId: 'L', file });
-    expect(apiSend).toHaveBeenLastCalledWith('POST', '/lessons/L/files', file);
+    await lessonFilesApi(api.call).register({ lessonId: 'L', file });
+    expect(api.writes().at(-1)).toEqual({ method: 'POST', path: '/lessons/L/files', body: file });
   });
 
   it('deletes with no answer and asks for a download link with no body', async () => {
-    const { client, apiSend } = clientAnswering(undefined);
-    await expect(lessonFilesApi(client).remove('F')).resolves.toBeUndefined();
-    expect(apiSend).toHaveBeenCalledWith('DELETE', '/lesson-files/F', undefined);
-    apiSend.mockResolvedValueOnce({ url: 'https://x.test/f', expires_at: 'x' });
-    await lessonFilesApi(client).fileUrl('F');
-    expect(apiSend).toHaveBeenLastCalledWith('POST', '/lesson-files/F/url', undefined);
+    const api = answeringCall(undefined);
+    await expect(lessonFilesApi(api.call).remove('F')).resolves.toBeUndefined();
+    expect(api.writes()).toEqual([{ method: 'DELETE', path: '/lesson-files/F' }]);
+    api.answer('POST', '/lesson-files/F/url', { url: 'https://x.test/f', expires_at: 'x' });
+    await lessonFilesApi(api.call).fileUrl('F');
+    expect(api.writes().at(-1)).toEqual({ method: 'POST', path: '/lesson-files/F/url' });
   });
 
   it('encodes an id that holds a slash', async () => {
-    const { client, apiSend } = clientAnswering(undefined);
-    await lessonFilesApi(client).remove('a/b');
-    expect(apiSend).toHaveBeenCalledWith('DELETE', '/lesson-files/a%2Fb', undefined);
+    const api = answeringCall(undefined);
+    await lessonFilesApi(callWith({ request: api.call })).remove('a/b');
+    expect(api.writes()).toEqual([{ method: 'DELETE', path: '/lesson-files/a%2Fb' }]);
   });
 
   it('throws bad_response on a file of an unknown kind', async () => {
-    const { client } = clientAnswering({ ...view, kind: 'gift' });
-    const failure = await lessonFilesApi(client)
+    const api = answeringCall({ ...view, kind: 'gift' });
+    const failure = await lessonFilesApi(api.call)
       .setVisible({ id: 'F', visible: true })
       .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);

@@ -3,11 +3,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { importResult } from '@/features/messaging/numbers/numbers.fixture';
 import { fetchCount, renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => true }),
+}));
 
 const im = t.numbers.import;
 
@@ -22,7 +31,9 @@ describe('«استيراد الإعداد الحالي»: dry run, then confirm'
     await screen.findByRole('article', { name: 'Notifications line' });
     apiSend.mockResolvedValueOnce(importResult());
     fireEvent.click(screen.getByRole('button', { name: im.title }));
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/admin/numbers/import', { dryRun: true }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', '/admin/numbers/import', { dryRun: true }),
+    );
     const dialog = await screen.findByRole('dialog', { name: im.preview });
     const role = within(dialog).getByRole('region', { name: t.numbers.purpose.notifications });
     expect(within(role).getByText(im.action.create)).toBeTruthy();
@@ -35,7 +46,9 @@ describe('«استيراد الإعداد الحالي»: dry run, then confirm'
     expect(within(dialog).queryByText(im.nothing)).toBeNull();
     apiSend.mockResolvedValueOnce(importResult({ dry_run: false }));
     fireEvent.click(within(dialog).getByRole('button', { name: im.confirm }));
-    await waitFor(() => expect(apiSend).toHaveBeenLastCalledWith('POST', '/admin/numbers/import', { dryRun: false }));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenLastCalledWith('POST', '/admin/numbers/import', { dryRun: false }),
+    );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(onSaved).toHaveBeenCalledWith(im.done);
     expect(fetchCount(apiFetch, '/admin/numbers')).toBe(2);

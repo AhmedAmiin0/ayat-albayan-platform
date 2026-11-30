@@ -1,9 +1,9 @@
 import { messageHideCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { refreshInbox } from '@/inbox/thread/hooks/inbox-sync';
 
-const hides = messageHideCalls({ apiFetch, apiSend });
+const hides = messageHideCalls(call);
 
 /** Staff only: nothing goes to WhatsApp; the placeholder comes from the API on re-read. */
 export function useHideMessage(phone: string) {

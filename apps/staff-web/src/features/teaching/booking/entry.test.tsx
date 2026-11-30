@@ -5,11 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { StudentProfilePage } from '@/features/people/students/profile/StudentProfilePage';
 import { t } from '@ab/web-kit';
 import { respond, STUDENT_ID } from './wizard-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  apiFetch,
+  call: (request: unknown) => mockApi.call(request),
 }));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -31,7 +32,7 @@ vi.mock('@tanstack/react-router', () => ({
 
 describe('booking entry on the student profile (R-SCH-06)', () => {
   it('«احجز حلقات» opens the wizard for this student, as a secondary next to the status', async () => {
-    apiFetch.mockImplementation(respond);
+    mockApi.onRead(byPath(respond));
     render(
       <QueryClientProvider client={new QueryClient()}>
         <StudentProfilePage studentId={STUDENT_ID} />

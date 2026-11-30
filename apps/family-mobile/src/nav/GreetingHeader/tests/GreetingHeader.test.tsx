@@ -6,13 +6,16 @@ import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { student } from '@/portal/portal.fixtures';
 import { GreetingHeader } from '@/nav/GreetingHeader';
 import { closeChildSwitch, useChildSwitch } from '@/nav/switch-store';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Home's header as the child switch (canvas SwitchHome).
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+const mockApi = mockCall();
+mockApi.onRead(async ({ path }) => mockAnswers[path.split('?')[0] ?? ''] ?? {});
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async (path: string) => mockAnswers[path.split('?')[0] ?? ''] ?? {}),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const ME = { id: 'g1', role: 'guardian', permissions: ['self.portal'] };

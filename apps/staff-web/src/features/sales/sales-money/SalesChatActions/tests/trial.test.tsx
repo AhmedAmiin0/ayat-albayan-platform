@@ -8,18 +8,34 @@ import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { SalesChatActions } from '@/features/sales/sales-money/SalesChatActions/SalesChatActions';
 import { student } from '@/features/sales/sales-money/sales-money-fixture';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
-vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => false }) }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@ab/web-kit/auth/use-permissions', () => ({
+  usePermissions: () => ({ permissions: [], can: () => false }),
+}));
 
-const FAMILY = thread({ guardian_id: 'g-1', lead_id: null, lead_status: null, guardian_name: 'أم سهيلة' });
+const FAMILY = thread({
+  guardian_id: 'g-1',
+  lead_id: null,
+  lead_status: null,
+  guardian_name: 'أم سهيلة',
+});
 const JUD = 'f7c1a0de-3333-4a8e-9b00-000000000003';
 const TRIAL = { name: t.trialDate.action };
 const trialFor = (name: string) => ({ name: t.trialDate.title.replace('{name}', name) });
 
 function renderFamily(statuses: [StudentStatus, StudentStatus]) {
-  const students = [student({ status: statuses[0] }), student({ id: JUD, name: 'جود', status: statuses[1] })];
+  const students = [
+    student({ status: statuses[0] }),
+    student({ id: JUD, name: 'جود', status: statuses[1] }),
+  ];
   routeFetch(apiFetch, [
     ['/sales/money/family', { students }],
     ['/sales/booking/trial-dates', history()],
@@ -40,14 +56,17 @@ const openMenu = async () => {
 describe('«موعد تجريبي جديد» in the sales family chat (R-ASST-01, owner 2026-10-25)', () => {
   afterEach(() => apiFetch.mockReset());
 
-  it.each<StudentStatus>(['new', 'trial', 'pending_subscription'])('ONE entry, no name: a %s child beside a subscriber opens straight away', async (status) => {
-    renderFamily([status, 'active']);
-    await openMenu();
-    expect(screen.getAllByRole('button', TRIAL)).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: / — / })).toBeNull();
-    fireEvent.click(screen.getByRole('button', TRIAL));
-    expect(await screen.findByRole('dialog', trialFor('سهيلة'))).toBeTruthy();
-  });
+  it.each<StudentStatus>(['new', 'trial', 'pending_subscription'])(
+    'ONE entry, no name: a %s child beside a subscriber opens straight away',
+    async (status) => {
+      renderFamily([status, 'active']);
+      await openMenu();
+      expect(screen.getAllByRole('button', TRIAL)).toHaveLength(1);
+      expect(screen.queryByRole('button', { name: / — / })).toBeNull();
+      fireEvent.click(screen.getByRole('button', TRIAL));
+      expect(await screen.findByRole('dialog', trialFor('سهيلة'))).toBeTruthy();
+    },
+  );
 
   it('several children: «لأيّ طالب؟» first, then the dialog for the one picked, with the history’s count', async () => {
     renderFamily(['trial', 'trial']);

@@ -1,9 +1,9 @@
 import { inboxSearchCalls, messageHits, messageSearchPages } from '@ab/client-core';
 import { searchesMessages } from '@ab/shared';
 import { infiniteQueryOptions, useInfiniteQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 
-const searches = inboxSearchCalls({ apiFetch, apiSend });
+const searches = inboxSearchCalls(call);
 
 const messageSearchQuery = (q: string) => infiniteQueryOptions(messageSearchPages(q, searches));
 

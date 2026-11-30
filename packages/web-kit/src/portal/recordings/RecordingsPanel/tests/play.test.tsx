@@ -5,28 +5,35 @@ import { kid } from '@ab/web-kit/portal/portal.fixtures';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
 import { RecordingsPanel } from '@ab/web-kit/portal/recordings/RecordingsPanel/RecordingsPanel';
 import { lessonPage, recording, signed } from '@ab/web-kit/portal/recordings/recordings.fixtures';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const FF = t.familyFiles;
 const items = [
   recording(),
-  recording({ id: 'B', lesson_id: 'L2', lesson_starts_at: '2026-11-10T14:00:00.000Z', media: 'video' }),
+  recording({
+    id: 'B',
+    lesson_id: 'L2',
+    lesson_starts_at: '2026-11-10T14:00:00.000Z',
+    media: 'video',
+  }),
 ];
 
 beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
-  apiFetch.mockImplementation(async (path: string) =>
-    path.endsWith('/recordings') ? { items } : lessonPage());
-  apiSend.mockResolvedValue(signed());
+  mockApi.onRead(async ({ path }) => (path.endsWith('/recordings') ? { items } : lessonPage()));
+  mockApi.onWrite(() => signed());
 });
 
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
 });
 
 describe('RecordingsPanel: what plays, and audio beside video (boards FamRecWebParts, FamRecWebVideo)', () => {

@@ -398,6 +398,19 @@
         "lesson_not_completed": "A feedback request is sent after the lesson is finished"
       }
     },
+    "updates": {
+      "ready": "Update ready",
+      "restart": "Restart",
+      "restartHint": "Restarts the app to apply the new update"
+    },
+    "build": {
+      "title": "App version",
+      "version": "Version",
+      "buildNumber": "Build number",
+      "update": "Update",
+      "embedded": "Original version",
+      "updatedAt": "Update date"
+    },
     "connection": {
       "connecting": "Connecting…",
       "startupConnecting": "Connecting",
@@ -447,7 +460,8 @@
     "showing": "Showing {shown} of {total}",
     "breadcrumbs": "Breadcrumbs",
     "listSeparator": ", ",
-    "more": "More"
+    "more": "More",
+    "rowActions": "Actions for {name}"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -2526,9 +2540,12 @@
       "reason": "Reason (optional)",
       "confirm": "Cancel package",
       "done": "Package cancelled",
+      "lessons": "{n} booked lessons will be cancelled with it and their schedules ended.",
+      "doneLessons": "Package cancelled, with {n} booked lessons.",
+      "lessonsChanged": "The number of booked lessons changed. Check the count and confirm again.",
       "errors": {
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
-        "has_lessons": "A package with booked or used lessons cannot be cancelled.",
+        "has_lessons": "A package with held or counted lessons cannot be cancelled.",
         "has_commission": "This package cannot be cancelled: a later package of the same student already earned a commission.",
         "already_cancelled": "This package is already cancelled.",
         "subscription_not_found": "This package no longer exists.",
@@ -2641,8 +2658,10 @@
       "confirm": "Confirm the change",
       "same": "The new amount equals the current amount",
       "saved": "Amount updated",
-      "fromStripe": "Online payment: the amount comes from Stripe"
-    }
+      "fromStripe": "Online payment: the amount comes from Stripe",
+      "elsewhere": "Change the amount with «Edit amount»."
+    },
+    "editDetails": "Edit date, method and note"
   },
   "payouts": {
     "title": "Teacher payouts",
@@ -3049,7 +3068,7 @@
     },
     "home": {
       "today": "Today at a glance",
-      "lessonsToday": "Lessons today",
+      "remainingToday": "Remaining today",
       "openNow": "Open now",
       "live": "Live now",
       "todayList": "Today's lessons",
@@ -9006,16 +9025,22 @@
       "renewal": "Renewal"
     },
     "referencePrice": "Calculator price: {amount} {currency}",
+    "convertedNote": "This link is paid in Saudi riyals because cards cannot be charged in the client's currency.",
+    "equalAmounts": "{original} {originalCurrency} = {amount} {currency}",
+    "convertedAmounts": "{original} {originalCurrency} = {amount} {currency}: the link is paid in Saudi riyals at the equivalent amount, because cards cannot be charged in the client's currency.",
     "agreedAmount": "Agreed amount ({currency})",
     "customAmount": "Custom amount",
     "minAmount": "Lowest allowed amount: {amount} {currency}",
     "create": "Create link",
+    "forPackage": "Card payment link",
+    "forPackageNote": "The link is made for this package at its own price; no new package is created.",
     "creating": "Creating the link…",
     "created": "Payment link created; it expires {when}.",
     "sendInChat": "Send in the chat",
     "copy": "Copy",
     "copied": "Link copied",
     "message": "Hello, here is the payment link for {student}'s package ({lessons} lessons): {amount} {currency}\n{url}",
+    "messageConverted": "Hello, here is the payment link for {student}'s package ({lessons} lessons). The amount is {original} {originalCurrency}, paid by card at its equivalent: {amount} {currency}.\n{url}",
     "list": "Payment links",
     "empty": "No payment links.",
     "cancel": "Cancel link",
@@ -9039,6 +9064,13 @@
       "stripe_not_configured": "The Stripe keys are not saved in the settings yet.",
       "stripe_unavailable": "Stripe could not be reached; the link was not cancelled. Try again.",
       "currency_not_supported": "A payment link cannot be made in this package's currency ({currency}). Record the payment as a bank transfer.",
+      "subscription_not_found": "This package no longer exists for this student. Refresh and pick the package again.",
+      "package_not_unpaid": "This package is no longer unpaid (it was paid or cancelled). Send a link for a new package instead.",
+      "has_payments": "A payment is already recorded on this package, so no link can be sent for it. Record the rest as a bank transfer or ask the admin.",
+      "link_already_open": "This package already has an open payment link. Send that link to the family, or cancel it and create a new one.",
+      "duplicate_open_package": "This student already has an unpaid package with these terms. Choose «Pay this package» to send the link for that package.",
+      "renewal_overlaps_current": "This student has a package that has not ended, so a new one cannot start before it. If it is unpaid, choose «Pay this package»; otherwise keep today's date.",
+      "used_before_on_renewal": "A renewal carries no lessons used before. If the student has an unpaid package, choose «Pay this package»; otherwise set the used lessons to zero.",
       "generic": "Could not create the link; try again."
     },
     "web": {
@@ -9065,6 +9097,7 @@
       "title": "Pay Ayat Al-Bayan Academy",
       "greeting": "Hello {name}",
       "amount": "Amount: {amount} {currency}",
+      "converted": "{original} {originalCurrency} = {amount} {currency} · the card is charged in Saudi riyals at the equivalent amount",
       "button": "Pay now",
       "redirecting": "Taking you to the payment page…",
       "paid": "Paid, thank you.",
@@ -9093,6 +9126,12 @@
       "ready": "Online payments are working.",
       "missing": "Online payments will not work until you save: {keys}. Keys are saved in «Integrations» on the web.",
       "failed": "Could not save the change. Try again."
+    },
+    "target": {
+      "label": "What does the link pay for?",
+      "existing": "Pay this package",
+      "fresh": "A new package",
+      "package": "{lessons} lessons · {amount} {currency} · starts {date}"
     }
   },
   "courseActions": {
@@ -10152,6 +10191,11 @@
   },
   "openPackage": {
     "duplicate": "This student already has this package open.",
-    "open": "Open the package"
+    "open": "Open the package",
+    "overlapUnpaid": "The student has an unpaid package until {until}. If it was made by mistake, cancel it, or start the new one from {from}.",
+    "overlap": "The student has a running package until {until}. Start the new one from {from}.",
+    "overlapFrom": "The student has a running package. Start the new one from {from}.",
+    "startFrom": "Start from {from}",
+    "cancelUnpaid": "Cancel the unpaid package"
   }
 }

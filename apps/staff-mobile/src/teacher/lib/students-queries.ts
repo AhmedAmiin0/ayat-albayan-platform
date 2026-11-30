@@ -1,9 +1,9 @@
 import { myStudentsCall } from '@ab/client-core';
 import type { TeacherStudentKind } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const myStudents = myStudentsCall({ apiFetch, apiSend });
+const myStudents = myStudentsCall(call);
 
 /** GET /teachers/me/students?kind= (R-TCH-03): my subscribed or my trial students, never both. */
 export function useMyStudents(kind: TeacherStudentKind) {

@@ -12,7 +12,7 @@ import {
   type PortalReports,
   type ReportPageView,
 } from '@ab/shared';
-import { callWith, type ApiClient } from '../../core/http';
+import type { Call } from '../../core/http';
 import { listKey, pathKey } from '../../core/keys';
 import { portalUnreadPath } from '../../messaging/channels';
 
@@ -64,8 +64,7 @@ interface Schema<T> {
 }
 
 /** A read of `path`, parsed, keyed by its path segments, re-read when the family comes back. */
-function reader(client: ApiClient) {
-  const call = callWith(client);
+function reader(call: Call) {
   return <T>(path: string, schema: Schema<T>): PortalRead<T> => ({
     queryKey: pathKey(path),
     queryFn: async (): Promise<T> => schema.parse(await call({ path })),
@@ -80,9 +79,8 @@ const keyed = <T>(path: string, queryFn: () => Promise<T>): PortalRead<T> => ({
   refetchOnWindowFocus: true,
 });
 
-export function portalQueries(client: ApiClient): PortalQueries {
-  const read = reader(client);
-  const call = callWith(client);
+export function portalQueries(call: Call): PortalQueries {
+  const read = reader(call);
   const of = (studentId: string) => ({ id: studentId });
   return {
     /** GET /portal/me: the login's kind and students. */

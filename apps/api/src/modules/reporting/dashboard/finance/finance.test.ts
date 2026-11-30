@@ -64,4 +64,17 @@ describe('financeTotals (R-RPT-02)', () => {
     expect(t.gross_margin).toBe(-100);
     expect(t.expenses).toBe(0);
   });
+
+  it('totals and margin are sums of the rounded month rows (docs/65 DATA-10)', () => {
+    const cost = (month: string) => ({
+      amount: 1,
+      currency: 'EGP',
+      month,
+      sources: ['other' as const],
+    });
+    const t = financeTotals(facts({ costs: [cost('2026-09'), cost('2026-10')] }));
+    expect(t.by_month.map((m) => m.teacher_cost)).toEqual([0.08, 0.08]);
+    expect(t).toMatchObject({ teacher_cost: 0.16, gross_margin: -0.16 });
+  });
 });
+

@@ -5,13 +5,13 @@ import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvid
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { inbound, PHONE, thread } from '@/inbox/shared/thread-fixtures';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
+import { mockCall } from '@ab/testing/mock-call';
 
 // Hide and show are staff only; nothing is sent to WhatsApp.
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: jest.fn(async () => null),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const PATH = `/threads/%2B966552147730/messages/${inbound.id}/hide`;
@@ -36,16 +36,16 @@ const menu = async (m: MessageView) => {
   return within(screen.getByTestId('message-menu'));
 };
 
-beforeEach(() => mockApiSend.mockReset().mockResolvedValue(undefined));
+beforeEach(() => mockApi.reset());
 
 test("sales hides after a confirm that says it stays on the customer's phone", async () => {
   await open(inbound, 'sales');
   const m = await menu(inbound);
   await fireEvent.press(m.getByRole('button', { name: t.inbox.hide.action }));
   expect(m.getByText(new RegExp(t.inbox.hide.body))).toBeTruthy();
-  expect(mockApiSend).not.toHaveBeenCalled();
+  expect(mockApi.writes()).toEqual([]);
   await fireEvent.press(m.getByRole('button', { name: t.inbox.hide.confirm }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', PATH, undefined));
+  await waitFor(() => expect(mockApi.writes()).toContainEqual({ method: 'POST', path: PATH }));
 });
 
 test('a teacher gets no «حذف من المنصة»', async () => {
@@ -62,7 +62,7 @@ test('hidden: the placeholder with who, never the text; the admin shows it again
   const m = await menu(hidden);
   expect(m.queryByRole('button', { name: t.inbox.hide.action })).toBeNull();
   await fireEvent.press(m.getByRole('button', { name: t.inbox.hide.unhide }));
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('DELETE', PATH, undefined));
+  await waitFor(() => expect(mockApi.writes()).toContainEqual({ method: 'DELETE', path: PATH }));
 });
 
 test("hidden, for sales: the placeholder and no menu at all («إظهار» is the admin's)", async () => {

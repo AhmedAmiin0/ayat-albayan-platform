@@ -20,7 +20,7 @@ const answers = (head: () => unknown): Answer[] => [
 ];
 
 export interface RenderFileOptions {
-  apiFetch: Mock;
+  read: Mock;
   /** The head's answer: a value, or a function that throws (an ApiError). */
   head?: () => unknown;
 }
@@ -29,7 +29,7 @@ export interface RenderFileOptions {
 export function renderFile(o: RenderFileOptions) {
   const table = answers(o.head ?? (() => HEAD));
   const answer = (path: string) => table.find(([match]) => match(path))?.[1]() ?? [];
-  o.apiFetch.mockImplementation(async (path: string) => answer(path));
+  o.read.mockImplementation(async (path: string) => answer(path));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>

@@ -6,10 +6,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { LeadsInbox } from './LeadsInbox';
 import type { LeadListItem } from '@ab/shared';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', () => ({ apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     to,
@@ -28,9 +30,16 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 const ROW = leadListItem({
-  id: 'l1', phone_e164: '+966501234567', name: 'أم سهيلة', source: 'facebook_ad', status: 'new',
-  last_inbound_at: null, last_outbound_at: null, created_at: '2026-09-28T10:00:00+00:00',
-  assigned_to: null, assigned_to_name: null,
+  id: 'l1',
+  phone_e164: '+966501234567',
+  name: 'أم سهيلة',
+  source: 'facebook_ad',
+  status: 'new',
+  last_inbound_at: null,
+  last_outbound_at: null,
+  created_at: '2026-09-28T10:00:00+00:00',
+  assigned_to: null,
+  assigned_to_name: null,
 });
 const P1 = 'a0000000-0000-4000-8000-000000000001';
 const P2 = 'a0000000-0000-4000-8000-000000000002';
@@ -40,8 +49,9 @@ const PEOPLE = [
 ];
 
 function open(row: LeadListItem = ROW) {
-  apiFetch.mockImplementation(async (path: string) =>
-    path.startsWith('/sales/people') ? PEOPLE : { items: [row], total: 1, page: 1, pageSize: 25 });
+  mockApi.onRead(async ({ path }) =>
+    path.startsWith('/sales/people') ? PEOPLE : { items: [row], total: 1, page: 1, pageSize: 25 },
+  );
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -52,36 +62,60 @@ function open(row: LeadListItem = ROW) {
 }
 
 afterEach(() => {
-  apiFetch.mockReset();
-  apiSend.mockReset();
+  mockApi.reset('read');
+  mockApi.reset('write');
 });
 
 describe('leads: «مسؤول المبيعات» (admin)', () => {
   it('each lead has a select: «بدون مسؤول» plus the salespeople; picking one POSTs the assignment', async () => {
     open();
-    const select = await screen.findByRole<HTMLSelectElement>('combobox', { name: /مسؤول المبيعات لـ أم سهيلة/ });
+    const select = await screen.findByRole<HTMLSelectElement>('combobox', {
+      name: /مسؤول المبيعات لـ أم سهيلة/,
+    });
     await waitFor(() => expect(select.options).toHaveLength(3));
-    expect([...select.options].map((o) => o.textContent)).toEqual([t.sales.assign.none, 'منى', 'خالد']);
+    expect([...select.options].map((o) => o.textContent)).toEqual([
+      t.sales.assign.none,
+      'منى',
+      'خالد',
+    ]);
     expect(select.value).toBe('');
-    apiSend.mockResolvedValue({});
+    mockApi.onWrite(() => ({}));
     fireEvent.change(select, { target: { value: P2 } });
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/leads/l1/assign', { profileId: P2 }));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: '/leads/l1/assign',
+        body: { profileId: P2 },
+      }),
+    );
   });
 
   it('choosing «بدون مسؤول» sends profileId null', async () => {
     open({ ...ROW, assigned_to: P1, assigned_to_name: 'منى' });
-    const select = await screen.findByRole<HTMLSelectElement>('combobox', { name: /مسؤول المبيعات لـ/ });
+    const select = await screen.findByRole<HTMLSelectElement>('combobox', {
+      name: /مسؤول المبيعات لـ/,
+    });
     await waitFor(() => expect(select.value).toBe(P1));
-    apiSend.mockResolvedValue({});
+    mockApi.onWrite(() => ({}));
     fireEvent.change(select, { target: { value: '' } });
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', '/leads/l1/assign', { profileId: null }));
+    await waitFor(() =>
+      expect(mockApi.writes()).toContainEqual({
+        method: 'POST',
+        path: '/leads/l1/assign',
+        body: { profileId: null },
+      }),
+    );
   });
 
   it('«عيّن العملاء الذين بلا مسؤول» assigns them all and says how many', async () => {
     open();
-    apiSend.mockResolvedValue({ assigned: 7 });
+    mockApi.onWrite(() => ({ assigned: 7 }));
     fireEvent.click(await screen.findByRole('button', { name: t.sales.assign.assignAll }));
     expect(await screen.findByText('عُيّن 7 عميل')).toBeTruthy();
-    expect(apiSend).toHaveBeenCalledWith('POST', '/leads/assign-unassigned', undefined);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/leads/assign-unassigned',
+      body: undefined,
+    });
   });
 });

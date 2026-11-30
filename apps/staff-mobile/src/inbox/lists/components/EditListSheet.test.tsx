@@ -3,13 +3,16 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { ThreadsList } from '@/inbox/threads-list/ThreadsList';
 import { answer, page, PAID, TRIAL, withLists } from '@/inbox/lists/lib/list-fixtures';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
+const mockApi = mockCall();
+mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+mockApi.onWrite(bySend((...mockArgs: unknown[]) => mockApiSend(...mockArgs)));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (mockPath: string) => mockApiFetch(mockPath),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -78,7 +81,7 @@ test('delete asks first (the chats stay); «إلغاء» keeps it, yes deletes a
   mockApiSend.mockResolvedValueOnce(undefined);
   mockLists = [TRIAL];
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.lists.deleteYes }));
-  expect(mockApiSend).toHaveBeenCalledWith('DELETE', `/chat-lists/${PAID.id}`, undefined);
+  expect(mockApiSend).toHaveBeenCalledWith('DELETE', `/chat-lists/${PAID.id}`);
   await waitFor(() => expect(screen.queryByRole('tab', { name: PAID.name })).toBeNull());
   expect(chips().getByRole('tab', { name: t.inbox.filterAll, selected: true })).toBeTruthy();
   expect(screen.queryByText(editTitle)).toBeNull();

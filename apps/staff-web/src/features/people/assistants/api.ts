@@ -20,7 +20,7 @@ import {
   type StatementFilter,
 } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend, call } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import { assistantPayKeys } from '@/features/people/keys';
 
@@ -33,7 +33,7 @@ export type {
 
 export const ASSISTANTS_KEY = assistantPayKeys.all;
 
-const calls = assistantPayCalls({ apiFetch, apiSend });
+const calls = assistantPayCalls(call);
 
 /** GET /assistant-pay/terms: every assistant (base role sales) with their terms, reshaped to the list's row. */
 export const assistantsQuery = queryOptions({

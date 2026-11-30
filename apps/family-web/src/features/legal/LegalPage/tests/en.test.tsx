@@ -3,15 +3,18 @@ import { screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { renderAt } from '@/test/render-at';
 import { LegalPage } from '@/features/legal/LegalPage/LegalPage';
+import { mockCall } from '@ab/testing/mock-call';
 
 vi.mock('@ab/web-kit/lib/i18n/i18n', async (orig) => ({ ...(await orig<object>()), t: en }));
 vi.mock('@ab/web-kit/lib/i18n/locale', async (orig) => ({
   ...(await orig<object>()),
   locale: 'en',
 }));
+const mockApi = mockCall();
+mockApi.onRead(() => Promise.resolve({ academy_contact: { email: 'help@example.org' } }));
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
-  apiFetch: () => Promise.resolve({ academy_contact: { email: 'help@example.org' } }),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 it.each(['privacy', 'deleteAccount'] as const)('%s reads English, no Arabic letters', async (p) => {

@@ -21,3 +21,8 @@ test('claude-code-review: PRs only, skips forks and drafts, writes only comments
     contents: 'read', 'pull-requests': 'write', issues: 'read', 'id-token': 'write',
   });
 });
+
+test('claude-code-review: a head the lane updated with the bot token skips the review, not fails it', () => {
+  // claude-code-action refuses a bot actor (allowed_bots is empty); a skipped job is green.
+  assert.match(w.jobs['claude-review'].if, /github\.actor != 'github-actions\[bot\]'/);
+});

@@ -5,23 +5,27 @@ import { portalApi, lessonPage } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { FamilyLessonPage } from './FamilyLessonPage';
 import { FamilyRecordingsPage } from '@/features/recordings/FamilyRecordingsPage';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const F = t.lessonFiles;
 
 /** The portal's answers, the lesson page and the recordings list beside them. */
 function answer(recordings: unknown[] = []) {
   const portal = portalApi();
-  apiFetch.mockImplementation(async (path: string) => {
+  mockApi.onRead(async ({ path }) => {
     if (path.endsWith('/files')) return lessonPage({ recordings: [] });
     if (path.endsWith('/recordings')) return { items: recordings };
     return portal(path);
   });
 }
 
-afterEach(() => apiFetch.mockReset());
+afterEach(() => mockApi.reset('read'));
 
 describe('`/lesson/<id>` and `/recordings/<id>` (the app’s lesson and recordings screens)', () => {
   it('a child’s lesson: its files and the way back; the report opens on its own page', async () => {
@@ -39,7 +43,10 @@ describe('`/lesson/<id>` and `/recordings/<id>` (the app’s lesson and recordin
     expect(await screen.findByText(t.common.notFound)).toBeTruthy();
     const home = screen.getByRole('link', { name: t.familyWeb.routeError.home });
     expect(home.getAttribute('href')).toBe('/portal');
-    expect(apiFetch).not.toHaveBeenCalledWith('/portal/students/other/lessons/L1/files');
+    expect(mockApi.reads()).not.toContainEqual({
+      method: 'GET',
+      path: '/portal/students/other/lessons/L1/files',
+    });
   });
 
   it('the recordings page: «التسجيلات» over the child’s name, the empty note when none', async () => {

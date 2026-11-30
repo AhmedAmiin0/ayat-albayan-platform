@@ -6,10 +6,17 @@ import { ApiError } from '@ab/web-kit';
 import { answerPatch, seedEntries } from '@/test/entries-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
 import { useValuesController } from './use-values-controller';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiSend = vi.hoisted(() => vi.fn());
 const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -30,7 +37,14 @@ function setup() {
   );
 }
 
-const CONFLICT = { code: 'conflict', key: 'fx_fresh_hours', current: 12, version: 5, updatedAt: '2026-10-23T10:00:00Z', updatedByName: 'سارة' };
+const CONFLICT = {
+  code: 'conflict',
+  key: 'fx_fresh_hours',
+  current: 12,
+  version: 5,
+  updatedAt: '2026-10-23T10:00:00Z',
+  updatedByName: 'سارة',
+};
 const URL = '/config/entries/fx_fresh_hours';
 
 afterEach(() => {
@@ -46,7 +60,10 @@ describe('useValuesController — 409 conflict and 428', () => {
     act(() => result.current.api.drafts.edit('fx_fresh_hours', { fxFreshHours: '6' }));
     act(() => result.current.api.save('fx_fresh_hours'));
     await waitFor(() => expect(result.current.api.status('fx_fresh_hours').state).toBe('conflict'));
-    expect(result.current.api.status('fx_fresh_hours')).toMatchObject({ conflict: { current: 12, version: 5 }, mine: 6 });
+    expect(result.current.api.status('fx_fresh_hours')).toMatchObject({
+      conflict: { current: 12, version: 5 },
+      mine: 6,
+    });
     expect(result.current.api.drafts.dirty('fx_fresh_hours')).toBe(true);
     expect(result.current.note).toBeNull();
     // A new edit keeps the conflict (the choice is still pending).
@@ -72,11 +89,21 @@ describe('useValuesController — 409 conflict and 428', () => {
   });
 
   it('428 without a typed text opens the typed confirmation; the typed text is then sent', async () => {
-    apiSend.mockRejectedValueOnce(new ApiError(428, { code: 'confirmation_required' })).mockImplementation(answerPatch);
+    apiSend
+      .mockRejectedValueOnce(new ApiError(428, { code: 'confirmation_required' }))
+      .mockImplementation(answerPatch);
     const { result } = setup();
     // Lengthening asks nothing here, but the server's stored value is shorter: it asks (428).
-    act(() => result.current.api.apply('activity_retention_days', { activityRetentionDays: '200' }));
-    await waitFor(() => expect(result.current.pending).toMatchObject({ key: 'activity_retention_days', kind: 'typed', value: 200 }));
+    act(() =>
+      result.current.api.apply('activity_retention_days', { activityRetentionDays: '200' }),
+    );
+    await waitFor(() =>
+      expect(result.current.pending).toMatchObject({
+        key: 'activity_retention_days',
+        kind: 'typed',
+        value: 200,
+      }),
+    );
     act(() => result.current.confirm('٢٠٠'));
     await waitFor(() =>
       expect(apiSend).toHaveBeenLastCalledWith('PATCH', '/config/entries/activity_retention_days', {
@@ -88,11 +115,18 @@ describe('useValuesController — 409 conflict and 428', () => {
   });
 
   it('428 after a typed text (it did not match) is a failed save', async () => {
-    apiSend.mockRejectedValue(new ApiError(428, { code: 'confirmation_required', message: 'mismatch' }));
+    apiSend.mockRejectedValue(
+      new ApiError(428, { code: 'confirmation_required', message: 'mismatch' }),
+    );
     const { result } = setup();
     act(() => result.current.api.apply('activity_retention_days', { activityRetentionDays: '30' }));
     act(() => result.current.confirm('30'));
-    await waitFor(() => expect(result.current.api.status('activity_retention_days')).toEqual({ state: 'failed', message: 'mismatch' }));
+    await waitFor(() =>
+      expect(result.current.api.status('activity_retention_days')).toEqual({
+        state: 'failed',
+        message: 'mismatch',
+      }),
+    );
     expect(result.current.pending).toBeNull();
   });
 });

@@ -4,28 +4,44 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { LessonAction } from './LessonAction';
 import { lesson } from '@ab/web-kit/portal/portal.fixtures';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const NOW_OPEN = new Date('2026-10-27T15:55:00.000Z');
 const onJoined = vi.fn();
 const show = (over: Parameters<typeof lesson>[0], now = NOW_OPEN) =>
-  renderPortal(<LessonAction lesson={lesson(over)} studentId="s1" tz="Africa/Cairo" now={now} onJoined={onJoined} />);
+  renderPortal(
+    <LessonAction
+      lesson={lesson(over)}
+      studentId="s1"
+      tz="Africa/Cairo"
+      now={now}
+      onJoined={onJoined}
+    />,
+  );
 
 describe('LessonAction «ادخل الحلقة»', () => {
   afterEach(() => {
-    apiSend.mockReset();
+    mockApi.reset('write');
     onJoined.mockReset();
   });
 
   it('a classroom lesson inside the window asks the API to admit the student and hands the room on', async () => {
     const room = { url: 'wss://lk.example.org', token: 'tok', room: 'lesson-l1', role: 'guest' };
-    apiSend.mockResolvedValue(room);
+    mockApi.onWrite(() => room);
     show({});
     fireEvent.click(screen.getByRole('button', { name: t.portal.join }));
     await vi.waitFor(() => expect(onJoined).toHaveBeenCalledWith(room));
-    expect(apiSend).toHaveBeenCalledWith('POST', '/portal/students/s1/lessons/l1/join', undefined);
+    expect(mockApi.writes()).toContainEqual({
+      method: 'POST',
+      path: '/portal/students/s1/lessons/l1/join',
+      body: undefined,
+    });
   });
 
   it('our classroom says «تُسجَّل هذه الجلسة» before the join, as every other door into the room', () => {
@@ -57,14 +73,30 @@ describe('LessonAction «ادخل الحلقة»', () => {
   it('before the window on a card that counts down to it: no second «يُتاح الدخول…» line', () => {
     const early = new Date('2026-10-27T15:00:00.000Z');
     const { container } = renderPortal(
-      <LessonAction lesson={lesson({})} studentId="s1" tz="Africa/Cairo" now={early} onJoined={onJoined} counted />,
+      <LessonAction
+        lesson={lesson({})}
+        studentId="s1"
+        tz="Africa/Cairo"
+        now={early}
+        onJoined={onJoined}
+        counted
+      />,
     );
     expect(container.textContent).toBe('');
   });
 
   it('a counting card still says why there is no button once the window is over', () => {
     const late = new Date('2026-10-27T17:00:00.000Z');
-    renderPortal(<LessonAction lesson={lesson({})} studentId="s1" tz="Africa/Cairo" now={late} onJoined={onJoined} counted />);
+    renderPortal(
+      <LessonAction
+        lesson={lesson({})}
+        studentId="s1"
+        tz="Africa/Cairo"
+        now={late}
+        onJoined={onJoined}
+        counted
+      />,
+    );
     expect(screen.getByText(t.portal.closed)).toBeTruthy();
   });
 
@@ -77,7 +109,11 @@ describe('LessonAction «ادخل الحلقة»', () => {
   it('an external lesson opens its own link in a new tab, only when the API sent it', () => {
     show({ way_in: 'external', meeting_url: 'https://meet.example.org/abc' });
     const link = screen.getByRole('link', { name: t.portal.join });
-    expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')]).toEqual(['https://meet.example.org/abc', '_blank', 'noopener noreferrer']);
+    expect([
+      link.getAttribute('href'),
+      link.getAttribute('target'),
+      link.getAttribute('rel'),
+    ]).toEqual(['https://meet.example.org/abc', '_blank', 'noopener noreferrer']);
   });
 
   it('no way in known yet, or no link yet: says the link will come', () => {
@@ -86,7 +122,7 @@ describe('LessonAction «ادخل الحلقة»', () => {
   });
 
   it('a refused join shows the classroom’s own message', async () => {
-    apiSend.mockRejectedValue(new Error('down'));
+    mockApi.onWrite(() => Promise.reject(new Error('down')));
     show({});
     fireEvent.click(screen.getByRole('button', { name: t.portal.join }));
     expect(await screen.findByRole('alert')).toBeTruthy();

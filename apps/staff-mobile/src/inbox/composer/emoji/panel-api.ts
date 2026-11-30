@@ -1,7 +1,7 @@
 import { stickerPanelCalls } from '@ab/client-core';
 import { type MessageView, stickerKey } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { sendError } from '@/inbox/messages/hooks/message-text';
 import { markOwnSend } from '@/inbox/thread/anchor/own-send';
@@ -19,7 +19,7 @@ import { threadKeys } from '@/core/lib/keys';
 // (the key never reaches the app) and the stickers of every chat, plus this user's favourites.
 
 const STICKERS_KEY = ['stickers'] as const;
-const panel = stickerPanelCalls({ apiFetch, apiSend });
+const panel = stickerPanelCalls(call);
 
 /** The chat a GIF or sticker goes to, and the composer's error line for a refused send. */
 export interface PanelMedia {
@@ -81,9 +81,7 @@ export function useStickerFavourite(m: Pick<MessageView, 'id' | 'interactive_pay
   const saved = list.data?.favourites.some((f) => f.key === stickerKey(m)) === true;
   const toggle = useMutation({
     mutationFn: () =>
-      saved
-        ? panel.unfavourite({ messageId: m.id })
-        : panel.favourite({ messageId: m.id }),
+      saved ? panel.unfavourite({ messageId: m.id }) : panel.favourite({ messageId: m.id }),
     onSettled: () => client.invalidateQueries({ queryKey: STICKERS_KEY }),
   });
   return { saved, toggle };

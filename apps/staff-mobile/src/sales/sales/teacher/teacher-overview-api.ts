@@ -1,8 +1,8 @@
 import { teacherOverviewCalls } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch, apiSend, pathKey } from '@ab/mobile-kit';
+import { pathKey, call } from '@ab/mobile-kit';
 
-const teacherOverview = teacherOverviewCalls({ apiFetch, apiSend });
+const teacherOverview = teacherOverviewCalls(call);
 
 export const useTeacherOverview = (id: string) =>
   useQuery({

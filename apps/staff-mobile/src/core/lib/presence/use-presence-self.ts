@@ -1,11 +1,11 @@
 import { presenceSelfCall, presenceSelfKey, trackSelf } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { apiFetch, apiSend, supabase, useAppActive } from '@ab/mobile-kit';
+import { supabase, useAppActive, call } from '@ab/mobile-kit';
 
 /** The setting rarely changes: read once in a while, not per screen. */
 const SELF_STALE_MS = 15 * 60_000;
-const readSelf = presenceSelfCall({ apiFetch, apiSend });
+const readSelf = presenceSelfCall(call);
 
 /**
  * Online now for everyone else (docs/33 §1.1): the signed-in user tracks their own presence topic

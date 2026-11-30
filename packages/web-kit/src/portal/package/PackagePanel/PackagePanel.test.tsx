@@ -7,18 +7,24 @@ import { locale } from '@ab/web-kit/lib/i18n/locale';
 import { PackagePanel } from './PackagePanel';
 import { kid, packageView } from '@ab/web-kit/portal/portal.fixtures';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch }));
+const mockApi = mockCall({ strict: true });
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const day = (iso: string) =>
-  new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+  new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
 
 describe('PackagePanel «الباقة» (guardian / adult)', () => {
-  afterEach(() => apiFetch.mockReset());
+  afterEach(() => mockApi.reset('read'));
 
   it('name, «8 من 12», dates, status, the amount due, payments and the transfer text', async () => {
-    apiFetch.mockResolvedValue(packageView());
+    mockApi.onRead(() => packageView());
     renderPortal(<PackagePanel student={kid()} />);
     expect(await screen.findByText(t.enums.packageSize['12'])).toBeTruthy();
     expect(screen.getByText('8 من 12')).toBeTruthy();
@@ -28,14 +34,14 @@ describe('PackagePanel «الباقة» (guardian / adult)', () => {
     expect(screen.getByText(moneyText(150, 'SAR'))).toBeTruthy();
     expect(screen.getByText(moneyText(300, 'SAR'))).toBeTruthy();
     expect(screen.getByText('تحويل بنكي إلى الحساب 0000')).toBeTruthy();
-    expect(apiFetch).toHaveBeenCalledWith('/portal/students/s1/package');
+    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/portal/students/s1/package' });
     expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('nothing owed, no payments, empty instructions: those parts are hidden', async () => {
     const base = packageView();
     const pkg = base.package && { ...base.package, amount_due: null, renews_on: null };
-    apiFetch.mockResolvedValue({ package: pkg, payments: [], payment_instructions: ' ' });
+    mockApi.onRead(() => ({ package: pkg, payments: [], payment_instructions: ' ' }));
     renderPortal(<PackagePanel student={kid()} />);
     expect(await screen.findByText(t.portal.remaining)).toBeTruthy();
     const { amountDue, payments, paymentInstructions, renewsOn } = t.portal;
@@ -45,7 +51,7 @@ describe('PackagePanel «الباقة» (guardian / adult)', () => {
   });
 
   it('no package: the empty state, with no link to chat on WhatsApp', async () => {
-    apiFetch.mockResolvedValue({ package: null });
+    mockApi.onRead(() => ({ package: null }));
     renderPortal(<PackagePanel student={kid()} />);
     expect(await screen.findByText(t.portal.packageEmpty)).toBeTruthy();
     expect(screen.queryByRole('link')).toBeNull();

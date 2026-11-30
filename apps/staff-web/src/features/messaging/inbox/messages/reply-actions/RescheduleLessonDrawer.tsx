@@ -3,14 +3,14 @@ import type { ReplyLesson } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { Drawer, RescheduleForm, studentNames } from '@/features/teaching/schedule';
-import { apiFetch, t } from '@ab/web-kit';
+import { call, t } from '@ab/web-kit';
 
 /**
  * The reply's lesson as the admin's form needs it: GET /lessons?from&to (lessons.read) over the minute
  * it starts, picked by id. Not under ['lessons']: the form's own refresh would empty the drawer.
  */
 const readLesson = (lesson: ReplyLesson): Promise<LessonView | null> =>
-  readLessonAt<LessonView>(apiFetch, { id: lesson.id, startsAt: lesson.starts_at });
+  readLessonAt<LessonView>(call, { id: lesson.id, startsAt: lesson.starts_at });
 
 export interface RescheduleLessonDrawerProps {
   lesson: ReplyLesson;
@@ -21,7 +21,11 @@ export interface RescheduleLessonDrawerProps {
 
 /** Opens the admin's lesson drawer straight on its reschedule form (R-SCH-07). */
 export function RescheduleLessonDrawer({ lesson, onClose, onMoved }: RescheduleLessonDrawerProps) {
-  const read = useQuery({ queryKey: offPathKeys.replyLesson('admin', lesson.id), queryFn: () => readLesson(lesson), staleTime: 0 });
+  const read = useQuery({
+    queryKey: offPathKeys.replyLesson('admin', lesson.id),
+    queryFn: () => readLesson(lesson),
+    staleTime: 0,
+  });
   const done = () => {
     onMoved();
     onClose();

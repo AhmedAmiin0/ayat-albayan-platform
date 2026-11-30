@@ -2,11 +2,12 @@ import { Linking } from 'react-native';
 import { takeHandoff } from '@ab/mobile-kit/room';
 import { ApiError } from '@ab/mobile-kit';
 import { openRoom } from './open-room';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiSend: (...mockArgs: unknown[]) => mockApiSend(...mockArgs),
+  call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (...a: unknown[]) => mockPush(...a) } }));
@@ -23,15 +24,24 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockNative = {};
   jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
-  mockApiSend.mockResolvedValue({ url: 'wss://lk', token: 'tok', room: 'meeting-x', role: 'admin' });
+  mockApi.onWrite(() => ({ url: 'wss://lk', token: 'tok', room: 'meeting-x', role: 'admin' }));
 });
 
 test('with LiveKit in the binary and the setting on: the room route, the token in memory only', async () => {
   await openRoom(meeting, true);
-  expect(mockApiSend).toHaveBeenCalledWith('POST', `/meetings/${ID}/join`, undefined);
+  expect(mockApi.writes()).toContainEqual({
+    method: 'POST',
+    path: `/meetings/${ID}/join`,
+    body: undefined,
+  });
   expect(mockPush).toHaveBeenCalledWith(`/room/meeting/${ID}`);
   expect(Linking.openURL).not.toHaveBeenCalled();
-  expect(takeHandoff(meeting)).toEqual({ url: 'wss://lk', token: 'tok', role: 'admin', chat: true });
+  expect(takeHandoff(meeting)).toEqual({
+    url: 'wss://lk',
+    token: 'tok',
+    role: 'admin',
+    chat: true,
+  });
 });
 
 test('the setting off: the web room in the browser, as before', async () => {
@@ -57,7 +67,7 @@ test('from a page sheet (#bug: the room hid under the Modal): the sheet closes, 
 });
 
 test('a refusal throws before anything opens', async () => {
-  mockApiSend.mockRejectedValue(new ApiError(409, { code: 'meeting_ended' }));
+  mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'meeting_ended' })));
   await expect(openRoom(meeting, true)).rejects.toBeInstanceOf(ApiError);
   expect(mockPush).not.toHaveBeenCalled();
   expect(Linking.openURL).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '../../../core/http';
+import { describe, expect, it } from 'vitest';
+import { answeringCall } from '../../../core/http/testing/answering-call';
 import { reportHistoryCalls } from '../report-history-api';
 
 const ID = '6f1c2b0e-8a4d-4c1e-9b7a-3d2e1f0a9b8c';
@@ -12,34 +12,32 @@ const PENDING = {
   report_id: null,
 };
 
-const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend: vi.fn() };
-  return { client, apiFetch };
-};
-
 describe('report history calls', () => {
   it("reads a student's history page with its series on the path of today", async () => {
     const answer = { ...PAGE, series: [] };
-    const { client, apiFetch } = clientAnswering(answer);
-    const calls = reportHistoryCalls(client);
+    const api = answeringCall(answer);
+    const calls = reportHistoryCalls(api.call);
     await expect(calls.student({ id: ID }, { page: 2, pageSize: 10 })).resolves.toEqual(answer);
-    expect(apiFetch).toHaveBeenCalledWith(`/students/${ID}/reports?page=2&pageSize=10`);
+    expect(api.reads()).toEqual([
+      { method: 'GET', path: `/students/${ID}/reports?page=2&pageSize=10` },
+    ]);
   });
 
   it('reads my missing reports and my sent ones, with the filters as a query', async () => {
-    const { client, apiFetch } = clientAnswering([PENDING]);
-    const calls = reportHistoryCalls(client);
+    const api = answeringCall([PENDING]);
+    const calls = reportHistoryCalls(api.call);
     await expect(calls.pending()).resolves.toEqual([PENDING]);
-    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/pending-reports');
-    apiFetch.mockResolvedValueOnce(PAGE);
+    expect(api.reads()).toEqual([{ method: 'GET', path: '/teachers/me/pending-reports' }]);
+    api.answer('GET', '/teachers/me/reports', PAGE);
     await expect(calls.mine({ attendance: 'late', page: 2 })).resolves.toEqual(PAGE);
-    expect(apiFetch).toHaveBeenLastCalledWith('/teachers/me/reports?attendance=late&page=2');
+    expect(api.reads().at(-1)).toMatchObject({
+      path: '/teachers/me/reports?attendance=late&page=2',
+    });
   });
 
   it('refuses an answer that is not the list it promised', async () => {
-    const { client } = clientAnswering([{ ...PENDING, status: 'missed' }]);
-    await expect(reportHistoryCalls(client).pending()).rejects.toMatchObject({
+    const api = answeringCall([{ ...PENDING, status: 'missed' }]);
+    await expect(reportHistoryCalls(api.call).pending()).rejects.toMatchObject({
       body: { code: 'bad_response' },
     });
   });

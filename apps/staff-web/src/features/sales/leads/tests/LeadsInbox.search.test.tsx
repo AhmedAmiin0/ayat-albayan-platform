@@ -1,0 +1,115 @@
+import { leadListItem } from '@ab/shared/testing';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { t } from '@ab/web-kit';
+import { openFilters } from '@/test/open-filters';
+import { LeadsInbox } from '@/features/sales/leads/LeadsInbox';
+import type { LeadSearch } from '@/features/sales/leads/types';
+import type { LeadListItem } from '@ab/shared';
+import { mockCall } from '@ab/testing/mock-call';
+
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', () => ({
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    to,
+    search,
+    children,
+    ...rest
+  }: {
+    to: string;
+    search: Record<string, string>;
+    children: ReactNode;
+  }) => (
+    <a href={`${to}?${new URLSearchParams(search)}`} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+const ROW = leadListItem({
+  id: 'l1',
+  phone_e164: '+966501234567',
+  name: 'أم سهيلة',
+  source: 'facebook_ad',
+  status: 'interested_no_slot',
+  last_inbound_at: '2026-10-01T10:00:00+00:00',
+  last_outbound_at: null,
+  created_at: '2026-09-28T10:00:00+00:00',
+});
+
+function renderInbox(
+  search: LeadSearch = { page: 1 },
+  opts: { total?: number; items?: LeadListItem[] } = {},
+) {
+  const items = opts.items ?? [ROW];
+  mockApi.onRead(() => ({
+    items,
+    total: opts.total ?? items.length,
+    page: search.page,
+    pageSize: 25,
+  }));
+  const onSearch = vi.fn();
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <LeadsInbox search={search} onSearch={onSearch} />
+    </QueryClientProvider>,
+  );
+  return { onSearch };
+}
+
+afterEach(() => mockApi.reset('read'));
+
+describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
+  it('search applies the trimmed term (Enter) and the source select in «تصفية» filters, both from page 1', async () => {
+    const { onSearch } = renderInbox({ status: 'new', page: 2 });
+    await screen.findByText('أم سهيلة');
+    const box = screen.getByRole('searchbox', { name: t.common.search });
+    fireEvent.change(box, { target: { value: '  سهيلة ' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onSearch).toHaveBeenLastCalledWith({ status: 'new', q: 'سهيلة', page: 1 });
+    expect(screen.queryByRole('combobox', { name: t.leads.source })).toBeNull(); // in the panel, not the row
+    openFilters();
+    fireEvent.change(screen.getByRole('combobox', { name: t.leads.source }), {
+      target: { value: 'referral' },
+    });
+    expect(onSearch).toHaveBeenLastCalledWith({ status: 'new', source: 'referral', page: 1 });
+  });
+
+  it('sends source and search to the API', async () => {
+    renderInbox({ source: 'instagram_ad', q: '0501', page: 1 });
+    await screen.findByText('أم سهيلة');
+    expect(mockApi.reads()).toContainEqual({
+      method: 'GET',
+      path: '/leads?page=1&pageSize=25&source=instagram_ad&q=0501',
+    });
+  });
+
+  it('pages through server-side results', async () => {
+    const { onSearch } = renderInbox({ page: 1 }, { total: 60 });
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(t.common.nextPage) }));
+    expect(onSearch).toHaveBeenCalledWith({ page: 2 });
+  });
+
+  it('the count names what it counts: «N محادثة», or «N جديد» under a status filter', async () => {
+    renderInbox({ page: 1 }, { total: 10 });
+    expect(await screen.findByText(t.leads.count.replace('{n}', '10'))).toBeTruthy();
+    cleanup();
+    renderInbox({ status: 'new', page: 1 }, { total: 3 });
+    const filtered = t.leads.countStatus
+      .replace('{n}', '3')
+      .replace('{status}', t.enums.leadStatus.new);
+    expect(await screen.findByText(filtered)).toBeTruthy();
+  });
+
+  it('shows the Arabic empty state', async () => {
+    renderInbox({ page: 1 }, { items: [] });
+    expect(await screen.findByRole('heading', { name: t.leads.empty })).toBeTruthy();
+  });
+});

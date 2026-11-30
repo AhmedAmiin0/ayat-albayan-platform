@@ -5,6 +5,7 @@ import { STRIPE_FEATURE_KEY } from '@/core/lib/stripe-flag';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { seedFullAccess } from '@/test/staff-me';
 import { StripeSwitchRow } from './StripeSwitchRow';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/30: the online payment switch exists only in the Stripe test app.
 const mockFlag = { on: false };
@@ -13,30 +14,49 @@ jest.mock('@/sales-subscribe/payment-link/flag', () => ({
     return mockFlag.on;
   },
 }));
-const mockApiFetch = jest.fn();
-const mockApiSend = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (p: string) => mockApiFetch(p),
-  apiSend: (m: string, p: string, b: unknown) => mockApiSend(m, p, b),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const S = t.paymentLinks.settings;
-const item = (key: IntegrationConfigItem['key'], over: Partial<IntegrationConfigItem> = {}): IntegrationConfigItem => ({
-  key, group: 'stripe', secret: false, value: null, set: false, source: 'unset', updated_at: null, ...over,
+const item = (
+  key: IntegrationConfigItem['key'],
+  over: Partial<IntegrationConfigItem> = {},
+): IntegrationConfigItem => ({
+  key,
+  group: 'stripe',
+  secret: false,
+  value: null,
+  set: false,
+  source: 'unset',
+  updated_at: null,
+  ...over,
 });
-const ITEMS = [item('STRIPE_ENABLED'), item('STRIPE_API_KEY', { secret: true, set: true }), item('STRIPE_WEBHOOK_SECRET', { secret: true })];
+const ITEMS = [
+  item('STRIPE_ENABLED'),
+  item('STRIPE_API_KEY', { secret: true, set: true }),
+  item('STRIPE_WEBHOOK_SECRET', { secret: true }),
+];
 const as = (role: 'admin' | 'sales') => {
   const client = createTestQueryClient({ meFromApi: true });
   seedFullAccess(client, role);
   return client;
 };
-const integrationCalls = () => mockApiFetch.mock.calls.filter(([p]) => p === '/settings/integrations');
+const integrationCalls = () =>
+  mockApi
+    .reads()
+    .map((r): [string] => [r.path])
+    .filter(([p]) => p === '/settings/integrations');
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockApiFetch.mockResolvedValue(ITEMS);
-  mockApiSend.mockResolvedValue(ITEMS.map((i) => (i.key === 'STRIPE_ENABLED' ? { ...i, value: 'true', set: true } : i)));
+  mockApi.clear();
+  mockApi.onRead(() => ITEMS);
+  mockApi.onWrite(() =>
+    ITEMS.map((i) => (i.key === 'STRIPE_ENABLED' ? { ...i, value: 'true', set: true } : i)),
+  );
 });
 
 test('a normal build (flag false): nothing, and nothing asked, even for an admin', async () => {
@@ -55,7 +75,7 @@ test('the test app, not an admin: nothing, and the integrations are never asked'
 
 test('a server without Stripe (no Stripe key listed): nothing', async () => {
   mockFlag.on = true;
-  mockApiFetch.mockResolvedValue([item('FX_API_URL')]);
+  mockApi.onRead(() => [item('FX_API_URL')]);
   const row = await renderWithQuery(<StripeSwitchRow />, as('admin'));
   await waitFor(() => expect(integrationCalls()).toHaveLength(1));
   expect(row.toJSON()).toBeNull();
@@ -69,7 +89,13 @@ test('the test app, an admin: the switch (off by default) saves STRIPE_ENABLED a
   const toggle = await screen.findByLabelText(S.enabled);
   expect(screen.getByText(S.hint)).toBeTruthy();
   await fireEvent(toggle, 'valueChange', true);
-  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('PUT', '/settings/integrations', { values: { STRIPE_ENABLED: 'true' } }));
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PUT',
+      path: '/settings/integrations',
+      body: { values: { STRIPE_ENABLED: 'true' } },
+    }),
+  );
   // The chat's payment actions follow the switch at once.
   await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: STRIPE_FEATURE_KEY }));
   const missing = new RegExp(t.integrations.keys.STRIPE_WEBHOOK_SECRET.label);

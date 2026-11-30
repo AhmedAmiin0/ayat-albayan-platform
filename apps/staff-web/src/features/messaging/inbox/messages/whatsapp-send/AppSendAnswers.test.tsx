@@ -1,10 +1,17 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiSend, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { message } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { action, button, fakeTab, held, HELD_ID, renderBubble } from './whatsapp-send.test-util';
+import { bySend, mockCall } from '@ab/testing/mock-call';
 
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch: vi.fn(), apiSend: vi.fn() }));
+const apiSend = vi.hoisted(() => vi.fn());
+const mockApi = mockCall();
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 // The platform never sends a row handed to WhatsApp itself (docs/19).
 
@@ -18,7 +25,9 @@ describe('«أرسلتها» while pending', () => {
     vi.mocked(apiSend).mockResolvedValue(message({ ...held, status: 'sent_manually' }));
     renderBubble({ app_send_until: PENDING });
     fireEvent.click(button(t.messages.whatsappSend.sentIt) as HTMLElement);
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`, undefined));
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`),
+    );
   });
 
   it('not on the plain offer', () => {
@@ -42,8 +51,10 @@ describe('unconfirmed: «هل أرسلتها من واتساب؟»', () => {
     vi.mocked(apiSend).mockResolvedValue(message({ ...held, status: 'sent_manually' }));
     renderBubble(unconfirmed);
     fireEvent.click(button(t.messages.whatsappSend.yes) as HTMLElement);
-    await waitFor(() => expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`, undefined));
-    expect(apiSend).not.toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/retry`, undefined);
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/sent-manually`),
+    );
+    expect(apiSend).not.toHaveBeenCalledWith('POST', `/messages/${HELD_ID}/retry`);
   });
 
   it('tapped again (pending): «جارٍ الإرسال من واتساب…» with «أرسلتها», no question', () => {

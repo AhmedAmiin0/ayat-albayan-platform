@@ -21,7 +21,7 @@ describe('/sales/packages/:id/cancel while the ownership rule is enforced', () =
     resetMocks(m);
     salesDefaults(m);
     m.subs.get.mockReset().mockResolvedValueOnce(subRow()).mockResolvedValue(cancelled);
-    m.cancels.cancel.mockResolvedValue({ row: cancelled });
+    m.cancels.cancel.mockResolvedValue({ cancelled: [] });
   });
 
   it('another assistant’s student → 403 not_your_student for GET and POST; nothing written', async () => {
@@ -30,13 +30,13 @@ describe('/sales/packages/:id/cancel while the ownership rule is enforced', () =
       const res = await call({ method, url, token: 'salesB' });
       expect([res.statusCode, res.json().code]).toEqual([403, 'not_your_student']);
     }
-    expect(m.cancels.linkedLessons).not.toHaveBeenCalled();
+    expect(m.cancels.lessonCounts).not.toHaveBeenCalled();
     expect(m.cancels.cancel).not.toHaveBeenCalled();
   });
 
   it('her own student → cancelled', async () => {
     const res = await call({ method: 'POST', url, token: 'salesA' });
-    expect([res.statusCode, res.json()]).toEqual([200, { id: SUB_ID, status: 'cancelled' }]);
+    expect([res.statusCode, res.json()]).toEqual([200, { id: SUB_ID, status: 'cancelled', cancelledLessons: 0 }]);
   });
 
   it('the system admin (subscriptions.stop) is never bound by the assistant rule', async () => {

@@ -23,7 +23,7 @@ export const v2Report = (over: Partial<ReportView> = {}): ReportView =>
 
 /** Opens the report page on a v2 entry (role teacher unless said) and waits for its article. */
 export async function openV2(opts: {
-  apiFetch: Mock;
+  read: Mock;
   report?: Partial<ReportView>;
   role?: UserRole;
   memory?: MemoryView | null;
@@ -38,7 +38,7 @@ export async function openV2(opts: {
       memory: opts.memory === undefined ? MEMORY : opts.memory,
     },
   ];
-  opts.apiFetch.mockImplementation((path: string) =>
+  opts.read.mockImplementation((path: string) =>
     Promise.resolve(path === '/lessons/l-1/report-form' ? form : []),
   );
   render(
@@ -53,4 +53,6 @@ export async function openV2(opts: {
 
 /** Picks a radio option inside a named group (fieldset legend). */
 export const pick = (group: string, option: string) =>
-  fireEvent.click(within(screen.getByRole('group', { name: group })).getByRole('radio', { name: option }));
+  fireEvent.click(
+    within(screen.getByRole('group', { name: group })).getByRole('radio', { name: option }),
+  );

@@ -3,11 +3,12 @@ import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { AskTimeSheet } from './AskTimeSheet';
+import { mockCall } from '@ab/testing/mock-call';
 
-const mockFetch = jest.fn();
+const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
-  apiFetch: (path: string) => mockFetch(path),
+  call: (request: unknown) => mockApi.call(request),
 }));
 
 const now = new Date('2026-11-16T10:00:00.000Z');
@@ -31,18 +32,18 @@ const show = (open: boolean, error: string | null = null) => {
 };
 
 beforeEach(() => {
-  mockFetch.mockReset();
-  mockFetch.mockResolvedValue({
+  mockApi.reset('read');
+  mockApi.onRead(() => ({
     tz: 'Asia/Riyadh',
     step_min: 45,
     slots: [{ starts_at: free, ends_at: free }],
-  });
+  }));
 });
 
 test('closed: no body and no slots fetched', async () => {
   await show(false).view;
   expect(screen.queryByText(student().name)).toBeNull();
-  expect(mockFetch).not.toHaveBeenCalled();
+  expect(mockApi.reads()).toHaveLength(0);
 });
 
 test('open: the student, the current time, and «أرسل الطلب» waits for a pick', async () => {

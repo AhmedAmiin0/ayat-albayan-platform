@@ -1,10 +1,15 @@
 import { lessonJoinCalls, meetingCalls } from '@ab/client-core';
 import type { RoomJoinResult } from '@ab/schedule';
-import { credentialsOf, type RoomCredentials, type RoomKind, type RoomTarget } from '@ab/mobile-kit/room';
-import { apiFetch, apiSend } from '@ab/mobile-kit';
+import {
+  credentialsOf,
+  type RoomCredentials,
+  type RoomKind,
+  type RoomTarget,
+} from '@ab/mobile-kit/room';
+import { call } from '@ab/mobile-kit';
 
-const lessons = lessonJoinCalls({ apiFetch, apiSend });
-const meetings = meetingCalls({ apiFetch, apiSend });
+const lessons = lessonJoinCalls(call);
+const meetings = meetingCalls(call);
 
 /** The web room's own join routes; each answer is parsed, as the room needs its token and role. */
 const JOIN_BY_KIND: Record<RoomKind, (id: string) => Promise<RoomJoinResult>> = {

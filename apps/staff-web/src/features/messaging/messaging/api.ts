@@ -1,11 +1,11 @@
 import { lineCheckCalls, messageStatusCalls } from '@ab/client-core';
 import type { LineCheckView } from '@ab/shared';
 import { queryOptions, skipToken } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { messagingKeys } from '@/features/messaging/keys';
 
-const lines = lineCheckCalls({ apiFetch, apiSend });
-const status = messageStatusCalls({ apiFetch, apiSend });
+const lines = lineCheckCalls(call);
+const status = messageStatusCalls(call);
 
 /** GET /messages/gate: the effective send gate (env, WhatsApp config, kill switch) and the queue. */
 export const sendGateQuery = queryOptions({

@@ -41,3 +41,15 @@ test('«اختر أيام الحلقات» (owner 2026-11-06): the course wizard
   await fireEvent.press(screen.getByRole('button', { name: t.courseDraft.pick }));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/inbox/sales-course', params: { studentId: link.student.id } });
 });
+
+test('a converted link shows both amounts: 11 ر.ع = 107 ر.س; a normal link shows neither', async () => {
+  const original = { amount: 11, currency: 'OMR' };
+  const converted = paymentLink({ amount: 107, original });
+  const { unmount } = await renderWithQuery(
+    <LinkCreated link={converted} phone={PHONE} onSent={jest.fn()} />,
+  );
+  expect(screen.getByText(/11.*ر\.ع = .*107.*ر\.س/)).toBeTruthy();
+  await unmount();
+  await show();
+  expect(screen.queryByText(/ر\.ع =/)).toBeNull();
+});

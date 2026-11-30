@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { sortFilterParams } from '@/lib/list/list-search';
 import type { ListUrlState } from '@/lib/list/list-url';
 import type { LeadSearch } from './types';
@@ -9,9 +9,9 @@ import { applicantKeys, leadKeys } from '@/features/sales/keys';
 
 export const PAGE_SIZE = 25;
 
-const applicants = jobApplicantCalls({ apiFetch, apiSend });
-const leadWrites = leadWriteCalls({ apiFetch, apiSend });
-const leadReads = leadReadCalls({ apiFetch, apiSend });
+const applicants = jobApplicantCalls(call);
+const leadWrites = leadWriteCalls(call);
+const leadReads = leadReadCalls(call);
 
 export const leadsQuery = (s: LeadSearch) =>
   queryOptions({

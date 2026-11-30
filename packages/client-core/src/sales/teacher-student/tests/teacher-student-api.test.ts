@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, type ApiClient } from '../../../core/http';
+import { ApiError, callWith } from '../../../core/http';
 import { teacherStudentFileCalls } from '../teacher-student-api';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -24,26 +24,28 @@ const HEAD = {
 };
 
 const clientAnswering = (answer: unknown) => {
-  const apiFetch = vi.fn(async () => answer);
-  const client: ApiClient = { apiFetch, apiSend: vi.fn() };
-  return { client, apiFetch };
+  const request = vi.fn(async () => answer);
+  const client = callWith({ request });
+  return { client, request };
 };
 
 describe('teacher student file calls', () => {
   it('reads the head on the path of today', async () => {
-    const { client, apiFetch } = clientAnswering(HEAD);
+    const { client, request } = clientAnswering(HEAD);
     await expect(teacherStudentFileCalls(client).head(ID)).resolves.toEqual(HEAD);
-    expect(apiFetch).toHaveBeenCalledWith(`/teachers/me/students/${ID}`);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ path: `/teachers/me/students/${ID}` }),
+    );
   });
 
   it('reads one month, or the current one without a month', async () => {
-    const { client, apiFetch } = clientAnswering(TABLE);
+    const { client, request } = clientAnswering(TABLE);
     const calls = teacherStudentFileCalls(client);
     await expect(calls.attendance({ studentId: ID, month: '2026-11' })).resolves.toEqual(TABLE);
     await calls.attendance({ studentId: ID, month: undefined });
-    expect(apiFetch.mock.calls).toEqual([
-      [`/teachers/me/students/${ID}/attendance?month=2026-11`],
-      [`/teachers/me/students/${ID}/attendance`],
+    expect(request.mock.calls).toEqual([
+      [expect.objectContaining({ path: `/teachers/me/students/${ID}/attendance?month=2026-11` })],
+      [expect.objectContaining({ path: `/teachers/me/students/${ID}/attendance` })],
     ]);
   });
 

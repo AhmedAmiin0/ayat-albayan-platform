@@ -3,10 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { evolutionView } from '@/features/messaging/numbers/numbers.fixture';
 import { renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({ ...(await orig<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+mockApi.onRead(byPath((path: string) => apiFetch(path)));
+mockApi.onWrite(bySend((...args: unknown[]) => apiSend(...args)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({
   usePermissions: () => ({ permissions: [], can: () => true }),
 }));
@@ -19,7 +26,9 @@ async function openAddOnEvolution() {
   await screen.findByRole('article', { name: 'Notifications line' });
   fireEvent.click(screen.getByRole('button', { name: n.actions.add }));
   const dialog = screen.getByRole('dialog', { name: n.form.addTitle });
-  fireEvent.change(within(dialog).getByLabelText(n.fields.provider), { target: { value: 'evolution' } });
+  fireEvent.change(within(dialog).getByLabelText(n.fields.provider), {
+    target: { value: 'evolution' },
+  });
   return dialog;
 }
 
@@ -51,7 +60,9 @@ describe('«إضافة رقم» on Evolution', () => {
 
   it('POSTs the instance name with the engine and the switch', async () => {
     const dialog = await openAddOnEvolution();
-    fireEvent.change(within(dialog).getByLabelText(n.fields.label, { exact: false }), { target: { value: 'Staff' } });
+    fireEvent.change(within(dialog).getByLabelText(n.fields.label, { exact: false }), {
+      target: { value: 'Staff' },
+    });
     const instance = within(dialog).getByLabelText(e.instance, { exact: false });
     fireEvent.change(instance, { target: { value: 'academy-staff' } });
     fireEvent.click(within(dialog).getByLabelText(e.autoSends));
@@ -59,8 +70,15 @@ describe('«إضافة رقم» on Evolution', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: n.actions.save }));
     await waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith('POST', '/admin/numbers', {
-        label: 'Staff', purpose: 'notifications', provider: 'evolution', phone_number_id: 'academy-staff',
-        waba_id: null, app_id: null, enabled: false, evolution_mode: 'baileys', evolution_auto_sends: true,
+        label: 'Staff',
+        purpose: 'notifications',
+        provider: 'evolution',
+        phone_number_id: 'academy-staff',
+        waba_id: null,
+        app_id: null,
+        enabled: false,
+        evolution_mode: 'baileys',
+        evolution_auto_sends: true,
       }),
     );
   });

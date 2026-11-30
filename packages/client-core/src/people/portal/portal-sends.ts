@@ -1,6 +1,6 @@
 import { portalRoutes, type PortalFileUrl, type PortalRoomLink } from '@ab/shared';
 import type { RoomJoinResult } from '@ab/schedule';
-import { callWith, type ApiClient } from '../../core/http';
+import type { Call } from '../../core/http';
 
 // The family portal's writes: the guest admission to our classroom (inside the window only), the
 // signed /join link that opens it in the phone's browser (no second sign-in), and a signed link
@@ -26,8 +26,7 @@ export interface PortalSends {
   fileUrl: (input: PortalFileInput) => Promise<PortalFileUrl>;
 }
 
-export function portalSends(client: ApiClient): PortalSends {
-  const call = callWith(client);
+export function portalSends(call: Call): PortalSends {
   const fileUrls: Record<PortalFileKind, (i: PortalFileInput) => Promise<PortalFileUrl>> = {
     reports: (i) =>
       call({ route: portalRoutes.reportUrl, params: { id: i.studentId, reportId: i.id } }),

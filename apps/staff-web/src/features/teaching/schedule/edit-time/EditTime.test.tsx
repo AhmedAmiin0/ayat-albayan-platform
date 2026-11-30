@@ -6,27 +6,33 @@ import { confirmLine, fakeNow, openEditTime, pick, SAVED, SCHEDULED } from './ed
 import { lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { LessonDetails } from '@/features/teaching/schedule/lesson/LessonDetails';
 import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer';
+import { mockCall } from '@ab/testing/mock-call';
 
-const apiSend = vi.hoisted(() => vi.fn());
-const apiFetch = vi.hoisted(() => vi.fn());
-vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({ ...(await importOriginal<object>()), apiFetch, apiSend }));
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const MONDAY = new RegExp(`^${t.enums.weekday[1]} 5`);
-const TIMES = (select: HTMLElement) => within(select).getAllByRole('option').map((o) => o.getAttribute('value'));
+const TIMES = (select: HTMLElement) =>
+  within(select)
+    .getAllByRole('option')
+    .map((o) => o.getAttribute('value'));
 
 describe('«عدّل الوقت» on a scheduled lesson (R-SCH-11)', () => {
   fakeNow();
   afterEach(() => {
-    apiSend.mockReset();
-    apiFetch.mockReset();
+    mockApi.reset('write');
+    mockApi.reset('read');
   });
   const open = (l = SCHEDULED) => {
-    apiFetch.mockResolvedValue([]);
+    mockApi.onRead(() => []);
     return openEditTime(l);
   };
 
   it('is offered only when the API allows it, next to the time and apart from «غيّر الموعد»', () => {
-    apiFetch.mockResolvedValue([]);
+    mockApi.onRead(() => []);
     render(
       <QueryClientProvider client={new QueryClient()}>
         <LessonDrawer
@@ -63,12 +69,14 @@ describe('«عدّل الوقت» on a scheduled lesson (R-SCH-11)', () => {
   });
 
   it('picks day + time + length, shows before ← after, and PATCHes the same lesson', async () => {
-    apiSend.mockResolvedValue({ ...SAVED, notified: 1 });
+    mockApi.onWrite(() => ({ ...SAVED, notified: 1 }));
     const { onDone, onClose } = open();
     const form = screen.getByRole('region', { name: t.lessons.timeEdit.title });
     expect(within(form).getByText(t.lessons.timeEdit.vsReschedule)).toBeTruthy();
     expect(screen.getByText(t.lessons.timeEdit.unchanged)).toBeTruthy();
-    expect((screen.getByRole<HTMLButtonElement>('button', { name: t.lessons.timeEdit.submit })).disabled).toBe(true);
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: t.lessons.timeEdit.submit }).disabled,
+    ).toBe(true);
 
     pick.day(MONDAY);
     pick.time('18:00');
@@ -76,29 +84,35 @@ describe('«عدّل الوقت» on a scheduled lesson (R-SCH-11)', () => {
     const line = confirmLine(/الأحد 4 أكتوبر 5:00 م \(45 دقيقة\).*5 أكتوبر 6:00 م \(60 دقيقة\)/);
     expect(line.textContent).toContain(t.schedule.viewerTime);
     expect(screen.getByText(t.lessons.timeEdit.sameLesson)).toBeTruthy();
-    expect((screen.getByLabelText<HTMLInputElement>(t.lessons.timeEdit.notify)).checked).toBe(true);
+    expect(screen.getByLabelText<HTMLInputElement>(t.lessons.timeEdit.notify).checked).toBe(true);
     expect(screen.queryByText(t.lessons.timeEdit.payoutWarn)).toBeNull(); // only a held lesson's payout moves
 
     pick.save();
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(t.lessons.timeEdit.savedNotified));
-    expect(apiSend).toHaveBeenCalledWith('PATCH', '/lessons/l-1/time', {
-      expectedStartsAt: '2026-10-04T14:00:00.000Z',
-      expectedEndsAt: '2026-10-04T14:45:00.000Z',
-      startsAt: '2026-10-05T15:00:00.000Z',
-      durationMin: 60,
-      notify: true,
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PATCH',
+      path: '/lessons/l-1/time',
+      body: {
+        expectedStartsAt: '2026-10-04T14:00:00.000Z',
+        expectedEndsAt: '2026-10-04T14:45:00.000Z',
+        startsAt: '2026-10-05T15:00:00.000Z',
+        durationMin: 60,
+        notify: true,
+      },
     });
     expect(onClose).toHaveBeenCalled();
   });
 
   it('«ابعت تأكيد…» can be switched off; a length-only change has nothing to send', async () => {
-    apiSend.mockResolvedValue(SAVED);
+    mockApi.onWrite(() => SAVED);
     const { onDone } = open();
     pick.time('17:30');
     fireEvent.click(screen.getByLabelText(t.lessons.timeEdit.notify));
     pick.save();
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(t.lessons.timeEdit.saved));
-    expect(apiSend.mock.calls[0]?.[2]).toMatchObject({ startsAt: '2026-10-04T14:30:00.000Z', notify: false });
+    expect(
+      mockApi.writes().map((r): [string, string, unknown] => [r.method, r.path, r.body])[0]?.[2],
+    ).toMatchObject({ startsAt: '2026-10-04T14:30:00.000Z', notify: false });
   });
 
   it('a length-only change shows no guardian checkbox', () => {
@@ -111,10 +125,12 @@ describe('«عدّل الوقت» on a scheduled lesson (R-SCH-11)', () => {
   it('today only offers later times; «تاريخ آخر» is a native date, never typed text', () => {
     open();
     pick.day(new RegExp(`^${t.enums.weekday[6]} 3`));
-    const times = TIMES(screen.getByLabelText(new RegExp(t.lessons.timeEdit.time.replace('{city}', '.+'))));
+    const times = TIMES(
+      screen.getByLabelText(new RegExp(t.lessons.timeEdit.time.replace('{city}', '.+'))),
+    );
     expect(times).toContain('12:15');
     expect(times).not.toContain('11:45');
-    expect((screen.getByLabelText<HTMLInputElement>(t.lessons.timeEdit.otherDate)).type).toBe('date');
+    expect(screen.getByLabelText<HTMLInputElement>(t.lessons.timeEdit.otherDate).type).toBe('date');
   });
 
   it('a migrated lesson with an odd length (40) shows it instead of a wrong preset', () => {

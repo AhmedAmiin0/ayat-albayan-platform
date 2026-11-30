@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../../core/http';
+import { answeringCall } from '../../../../core/http/testing/answering-call';
 import { teacherChannelCalls } from '..';
-import {
-  BEFORE,
-  clientAnswering,
-  MESSAGE,
-  message,
-  page,
-  presence,
-  reads,
-  STUDENT,
-} from './answers.test-util';
+import { BEFORE, MESSAGE, message, page, presence, reads, STUDENT } from './answers.test-util';
 
 const CHAT = `/teachers/me/channels/${STUDENT}`;
 
@@ -23,38 +15,40 @@ describe('teacherChannelCalls (docs/31 §2)', () => {
       last_message: null,
       unread: 2,
     };
-    const { client, apiFetch } = clientAnswering([row]);
-    await expect(teacherChannelCalls(client).list()).resolves.toEqual([row]);
-    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/channels');
+    const api = answeringCall([row]);
+    await expect(teacherChannelCalls(api.call).list()).resolves.toEqual([row]);
+    expect(api.reads()).toEqual([{ method: 'GET', path: '/teachers/me/channels' }]);
   });
 
   it('reads the newest page with no cursor, then an older one', async () => {
-    const { client, apiFetch } = clientAnswering(page);
-    const calls = teacherChannelCalls(client);
+    const api = answeringCall(page);
+    const calls = teacherChannelCalls(api.call);
     await calls.page({ studentId: STUDENT });
     await calls.page({ studentId: STUDENT, before: BEFORE });
-    expect(apiFetch.mock.calls).toEqual([
-      [`${CHAT}/messages`],
-      [`${CHAT}/messages?before=${encodeURIComponent(BEFORE)}`],
+    expect(api.reads().map((r) => r.path)).toEqual([
+      `${CHAT}/messages`,
+      `${CHAT}/messages?before=${encodeURIComponent(BEFORE)}`,
     ]);
   });
 
   it('reads the presence, the read info, and deletes for everyone', async () => {
-    const { client, apiFetch, apiSend } = clientAnswering(presence);
-    const calls = teacherChannelCalls(client);
+    const api = answeringCall(presence);
+    const calls = teacherChannelCalls(api.call);
     await expect(calls.presence(STUDENT)).resolves.toEqual(presence);
-    apiFetch.mockResolvedValueOnce(reads);
+    api.answer('GET', `${CHAT}/messages/${MESSAGE}/reads`, reads);
     await expect(calls.reads({ studentId: STUDENT, messageId: MESSAGE })).resolves.toEqual(reads);
-    apiSend.mockResolvedValueOnce(message);
+    api.answer('DELETE', `${CHAT}/messages/${MESSAGE}`, message);
     await calls.remove({ studentId: STUDENT, messageId: MESSAGE });
-    expect(apiFetch).toHaveBeenCalledWith(`${CHAT}/presence`);
-    expect(apiFetch).toHaveBeenCalledWith(`${CHAT}/messages/${MESSAGE}/reads`);
-    expect(apiSend).toHaveBeenCalledWith('DELETE', `${CHAT}/messages/${MESSAGE}`, undefined);
+    expect(api.requests()).toEqual([
+      { method: 'GET', path: `${CHAT}/presence` },
+      { method: 'GET', path: `${CHAT}/messages/${MESSAGE}/reads` },
+      { method: 'DELETE', path: `${CHAT}/messages/${MESSAGE}` },
+    ]);
   });
 
   it('throws bad_response on a page the schema refuses', async () => {
-    const { client } = clientAnswering({ ...page, has_more: 'yes' });
-    const failure = await teacherChannelCalls(client)
+    const api = answeringCall({ ...page, has_more: 'yes' });
+    const failure = await teacherChannelCalls(api.call)
       .page({ studentId: STUDENT })
       .catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(ApiError);

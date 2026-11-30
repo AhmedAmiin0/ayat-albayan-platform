@@ -1,0 +1,1 @@
+export { UpdateBarCard } from './UpdateBarCard';

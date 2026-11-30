@@ -1,29 +1,26 @@
 import { PUBLIC_SETTING_DEFAULTS } from '@ab/settings';
 import { describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '../../../../core/http';
+import { callWith } from '../../../../core/http';
+import { answeringCall } from '../../../../core/http/testing/answering-call';
 import { publicConfigCalls } from '..';
-
-const clientAnswering = (answer: unknown): ApiClient => ({
-  apiFetch: vi.fn(async () => answer),
-  apiSend: vi.fn(async () => answer),
-});
 
 describe('public config calls', () => {
   it('reads the public settings on the path of today', async () => {
     const answer = { ...PUBLIC_SETTING_DEFAULTS, upload_max_mb: 3, custom: { promo: 'hi' } };
-    const client = clientAnswering(answer);
-    await expect(publicConfigCalls(client).get()).resolves.toEqual(answer);
-    expect(client.apiFetch).toHaveBeenCalledWith('/settings/public');
+    const api = answeringCall(answer);
+    await expect(publicConfigCalls(api.call).get()).resolves.toEqual(answer);
+    expect(api.reads()).toEqual([{ method: 'GET', path: '/settings/public' }]);
   });
 
   it('reads an odd value as its default', async () => {
-    const client = clientAnswering({ upload_max_mb: 'ten', custom: 7 });
+    const api = answeringCall({ upload_max_mb: 'ten', custom: 7 });
     const defaults = { ...PUBLIC_SETTING_DEFAULTS, custom: {} };
-    await expect(publicConfigCalls(client).get()).resolves.toEqual(defaults);
+    await expect(publicConfigCalls(api.call).get()).resolves.toEqual(defaults);
   });
 
   it('fails when no body came back', async () => {
-    await expect(publicConfigCalls(clientAnswering(undefined)).get()).rejects.toMatchObject({
+    const request = vi.fn(async (): Promise<unknown> => undefined);
+    await expect(publicConfigCalls(callWith({ request })).get()).rejects.toMatchObject({
       body: { code: 'bad_response' },
     });
   });

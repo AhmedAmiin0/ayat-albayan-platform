@@ -8,7 +8,7 @@ import { done, maybe, pgError, rows, uniqueViolationMentions } from '@/common/db
 import { readChunked, readChunkedAll } from '@/common/db/read-all';
 import { listSelect, SELECT, SUB_SORT, type SubListQuery } from '@/modules/finance/subscriptions/list/subscriptions.list-query';
 import type { Page } from '@ab/core';
-
+import { CURRENCY_ERRORS } from './subscriptions.errors';
 export type { SubListQuery } from '@/modules/finance/subscriptions/list/subscriptions.list-query';
 
 export type StudentRef = { id: string; code: string | null; name: string };
@@ -98,13 +98,14 @@ export class SubscriptionsRepo {
       .maybeSingle());
   }
 
-  async update(id: string, patch: TablesUpdate<'subscriptions'>): Promise<SubRow | null> {
-    return maybe(await this.db
-      .from('subscriptions')
-      .update(patch)
-      .eq('id', id)
-      .select(SELECT)
-      .maybeSingle());
+  async update(
+    id: string,
+    patch: TablesUpdate<'subscriptions'>,
+    still?: { status: SubRow['status']; currency: string },
+  ): Promise<SubRow | null> {
+    const write = this.db.from('subscriptions').update(patch).eq('id', id);
+    const held = still ? write.eq('status', still.status).eq('currency', still.currency) : write;
+    return maybe(await held.select(SELECT).maybeSingle(), CURRENCY_ERRORS);
   }
 
   async remove(id: string): Promise<void> {

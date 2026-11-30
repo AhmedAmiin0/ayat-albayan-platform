@@ -20,6 +20,8 @@ export const salesKeys: SalesKeys = {
   chatReceipt: (studentId, messageId) => [...receipts, studentId, messageId],
   registrationCheck: (search) => [...pathKey('/sales/registration-check'), search],
   attendance: (path, month) => [...pathKey(path), month ?? 'current'],
+  links,
+  student: (id) => pathKey(`/sales/students/${id}`),
   linkList: () => [...links, 'list'],
   linkQuote: (studentId, pricing) => [...links, 'quote', studentId, pricing],
 };

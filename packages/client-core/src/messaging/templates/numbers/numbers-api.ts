@@ -1,10 +1,9 @@
 import { numbersRoutes } from '@ab/shared';
-import { callWith, type ApiClient } from '../../../core/http';
+import type { Call } from '../../../core/http';
 import type { NumbersCalls } from './numbers-api.types';
 
 /** The academy's WhatsApp numbers on one api client; secrets are written, never read. */
-export function numbersCalls(client: ApiClient): NumbersCalls {
-  const call = callWith(client);
+export function numbersCalls(call: Call): NumbersCalls {
   return {
     list: () => call({ route: numbersRoutes.list }),
     ownTraffic: () => call({ route: numbersRoutes.ownTraffic }),

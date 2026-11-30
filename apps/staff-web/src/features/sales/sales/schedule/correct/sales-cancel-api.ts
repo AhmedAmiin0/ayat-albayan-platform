@@ -1,10 +1,10 @@
 import { salesLessonActionCalls } from '@ab/client-core';
 import type { SalesCancel } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, apiSend } from '@ab/web-kit';
+import { call } from '@ab/web-kit';
 import { salesKeys } from '@/features/sales/keys';
 
-const lessons = salesLessonActionCalls({ apiFetch, apiSend });
+const lessons = salesLessonActionCalls(call);
 
 /**
  * This lesson only (lessons.cancel), no message to the family; by teacher | student also after the

@@ -19,7 +19,10 @@ export interface SheetProps {
   /** Drawn as the heading; the reader lands on it when the sheet opens. */
   title?: string;
   size?: SheetSize;
-  /** The body scrolls once it is taller than the sheet. */
+  /**
+   * The rows scroll under the heading once they are taller than the sheet. iOS: off unless set.
+   * Android: a content-fit sheet scrolls unless this is false, for an owner with its own list.
+   */
   scroll?: boolean;
   surface?: SheetSurface;
   /** The control that opened the sheet: the reader goes back to it on close. */
