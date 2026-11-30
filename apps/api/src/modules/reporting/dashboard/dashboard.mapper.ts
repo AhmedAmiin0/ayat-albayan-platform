@@ -1,7 +1,6 @@
 import { LEAD_SOURCES, type LeadSource, type LeadStatus, type LessonStatus } from '@ab/catalog';
-import type { DashboardSummary, SourceRow } from '@ab/money';
+import { CENTS, footLine, type DashboardSummary, type SourceRow } from '@ab/money';
 import { OCCUPYING_LESSON_STATUSES } from '@ab/schedule';
-import { round2 } from './work/conversion';
 import type { SourceKey } from './dashboard.types';
 import type { SourceMoney } from './finance/finance';
 
@@ -63,9 +62,7 @@ export function sourceRows(
         source,
         leads: of.length,
         converted: of.filter((l) => l.status === 'converted').length,
-        revenue: round2(m.revenue),
-        teacher_cost: round2(m.teacher_cost),
-        gross_margin: round2(m.revenue - m.teacher_cost),
+        ...footLine({ revenue: m.revenue, teacher_cost: m.teacher_cost }, CENTS),
       },
     ];
   });
