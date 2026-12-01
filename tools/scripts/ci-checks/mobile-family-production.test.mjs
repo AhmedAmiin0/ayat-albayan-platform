@@ -1,6 +1,7 @@
-// The Google Play builds: mobile.yml action=build-android-apk profile=production builds eas.json
-// `production` (an AAB) and tags it KIND aab: the family app on EAS environment production, the staff
-// app on channel and environment preview (internal testing; the preview OTAs reach it too).
+// The Google Play builds: mobile.yml action=build-android-apk profile=production builds
+// eas.json `production` (an AAB) and tags it KIND aab: the family app on EAS environment
+// production, the staff app on channel and environment preview (internal testing; the preview
+// OTAs reach it too).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
