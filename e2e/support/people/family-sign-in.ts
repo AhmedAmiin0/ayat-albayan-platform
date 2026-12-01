@@ -8,7 +8,7 @@ import { templateParam } from '../core/stub-template';
 // code as the stub captured it. Example data only; «Meta» is tools/wa-stub.
 
 const TEMPLATE = 'account_code';
-/** Codes leave from the NOTIFICATIONS line: the template lives on its WABA (playwright.config.ts). */
+/** Codes leave from the NOTIFICATIONS line: the template is on its WABA (playwright.config.ts). */
 const CODE_WABA = 'e2e-waba';
 
 /** Codes can go out: the template exists and is approved (stub + DB), sending and family sign-in are on. */
