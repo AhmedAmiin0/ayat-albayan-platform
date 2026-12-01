@@ -83,6 +83,9 @@ export function plan(tags, release, now) {
   return { tag: `${prefix(release)}${day}-${n}`, previous };
 }
 
+/** The staff app's normal APK: the repository's «Latest» release, so its file is on the landing page. */
+const isStaffApk = (release) => release.kind === 'apk' && release.profile === 'preview';
+
 /** `gh release create` arguments: a line on what shipped, then GitHub's notes since the previous tag. */
 export function createArgs(step, release, runUrl) {
   const notes = `${about(release)}\n\nCommit ${release.sha}, released by ${runUrl}`;
@@ -98,8 +101,7 @@ export function createArgs(step, release, runUrl) {
     notes,
     '--generate-notes',
     ...(step.previous ? ['--notes-start-tag', step.previous] : []),
-    // The repository's «Latest» release stays the live web app.
-    `--latest=${String(release.kind === 'app')}`,
+    `--latest=${String(isStaffApk(release))}`,
   ];
 }
 

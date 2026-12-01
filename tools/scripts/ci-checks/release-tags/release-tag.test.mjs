@@ -86,16 +86,25 @@ test('familyTags sorts by day, then n as a number', () => {
   assert.deepEqual(names.map((t) => t.name), ['v2026.09.30-12', 'v2026.10.30-9', 'v2026.10.30-10']);
 });
 
-test('createArgs: target commit, title, generated notes from the previous tag, Latest = the app only', () => {
+test('createArgs: target commit, title, generated notes from the previous tag, Latest = the staff APK', () => {
   const run = 'https://github.com/o/r/actions/runs/1';
   const first = createArgs({ tag: 'v2026.10.30-1', previous: '' }, readRelease(app), run);
   assert.deepEqual(first.slice(0, 7), ['release', 'create', 'v2026.10.30-1', '--target', sha('a'), '--title', 'Release v2026.10.30-1']);
-  assert.ok(first.includes('--generate-notes') && first.includes('--latest=true'));
+  assert.ok(first.includes('--generate-notes') && first.includes('--latest=false'));
   assert.ok(!first.includes('--notes-start-tag'), 'the first release has no start tag');
   assert.match(first[first.indexOf('--notes') + 1], /app\.ayatalbayan\.com[\s\S]*released by https:\/\/github\.com\/o\/r\/actions\/runs\/1/);
   const url = 'https://expo.dev/accounts/o/projects/p/builds/1';
   const next = createArgs({ tag: 'mobile-v0.3.0-b57', previous: 'mobile-v0.3.0-b12' }, readRelease({ ...apk, EAS_URL: url }), run);
   assert.deepEqual(next.slice(next.indexOf('--notes-start-tag'), -1), ['--notes-start-tag', 'mobile-v0.3.0-b12']);
-  assert.equal(next.at(-1), '--latest=false');
+  assert.equal(next.at(-1), '--latest=true');
   assert.match(next[next.indexOf('--notes') + 1], /EAS profile preview, app version 0\.3\.0\. EAS build: https:\/\/expo\.dev/);
+});
+
+test('only the staff preview APK is Latest: never the family or Stripe test APK, an OTA or an AAB', () => {
+  const latest = (env) =>
+    createArgs({ tag: 't', previous: '' }, readRelease(env), 'https://run').at(-1);
+  assert.equal(latest({ ...apk, PROFILE: 'family' }), '--latest=false');
+  assert.equal(latest({ ...apk, PROFILE: 'stripe-test' }), '--latest=false');
+  assert.equal(latest(ota('preview')), '--latest=false');
+  assert.equal(latest({ ...apk, KIND: 'aab', PROFILE: 'staff-production' }), '--latest=false');
 });
