@@ -76,6 +76,8 @@ test('eas.json: a side profile (the Stripe test app, docs/30) is not native; a n
   const before = { ...snap(base), eas: eas(PROFILES) };
   const side = { ...snap(base), eas: eas({ ...PROFILES, 'stripe-test': { channel: 'stripe-test', env: { APP_VARIANT: 'stripetest' } } }) };
   assert.deepEqual(nativeChanges(before, side, { files: ['apps/staff-mobile/eas.json'] }), []);
+  const store = { ...snap(base), eas: eas({ ...PROFILES, production: { channel: 'preview', android: { buildType: 'app-bundle' } } }) };
+  assert.deepEqual(nativeChanges(before, store, { files: ['apps/staff-mobile/eas.json'] }), []);
   const preview = { ...snap(base), eas: eas({ ...PROFILES, preview: { channel: 'preview', env: { X: '1' } } }) };
   assert.deepEqual(nativeChanges(before, preview, { files: ['apps/staff-mobile/eas.json'] }), ['apps/staff-mobile/eas.json changed']);
 });
