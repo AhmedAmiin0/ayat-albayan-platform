@@ -74,6 +74,17 @@ describe('CodeSend — the account_code template, sent now, never queued (docs/3
   it('a provider refusal is a short code, never the payload', async () => {
     dispatch.send.mockRejectedValueOnce(new WaError('bad', { code: 132000, status: 400 }));
     await expect(make().send({ phone: '+966500000001', code: '1' })).resolves.toEqual({ status: 'failed', error: 'wa_132000' });
+  });
+
+  it('a provider refusal without a Meta code keeps the HTTP status or the CRM code', async () => {
+    const failed = (error: string) => ({ status: 'failed', error });
+    const sendOne = () => make().send({ phone: '+966500000001', code: '1' });
+    dispatch.send.mockRejectedValueOnce(new WaError('no credit', { code: null, status: 402 }));
+    await expect(sendOne()).resolves.toEqual(failed('wa_http_402'));
+    const crmCode = 'template_not_found';
+    const crm = new WaError('CRM 422', { code: null, status: 422, crmCode });
+    dispatch.send.mockRejectedValueOnce(crm);
+    await expect(sendOne()).resolves.toEqual(failed('wa_crm_template_not_found'));
     dispatch.send.mockRejectedValueOnce(new Error('boom'));
     await expect(make().send({ phone: '+966500000001', code: '1' })).resolves.toEqual({ status: 'failed', error: 'send_failed' });
   });

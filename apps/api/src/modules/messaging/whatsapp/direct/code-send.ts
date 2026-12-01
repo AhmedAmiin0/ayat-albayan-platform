@@ -8,6 +8,7 @@ import { NumberRoutes } from '@/modules/messaging/whatsapp/numbers/number-routes
 import { MessageDispatch, type SendVia } from '@/modules/messaging/whatsapp/sender/message.dispatch';
 import type { DueMessage } from '@/modules/messaging/whatsapp/sender/sender.due';
 import { SenderRepo } from '@/modules/messaging/whatsapp/sender/sender.repo';
+import { errorCode } from '@/modules/messaging/whatsapp/sender/send-plan';
 import { WaError, type TemplateRow } from '@/modules/messaging/whatsapp/whatsapp.types';
 
 /** The line every sign-in / password code leaves from (docs/30 §4). */
@@ -27,6 +28,10 @@ type CodeSendResult = { status: 'sent' } | { status: 'unavailable' } | { status:
  * The CRM may send codes (docs/30 §4): its inbox users see them.
  */
 const NO_CODES: ReadonlySet<string | undefined> = new Set(['evolution']);
+
+/** login_codes.send_error: the outbox's code (Meta, CRM or HTTP status), never the payload. */
+const failure = (e: unknown): string =>
+  e instanceof WaError ? `wa_${errorCode(e)}`.slice(0, 100) : 'send_failed';
 
 const legacyLine = (): SendVia | null =>
   NO_CODES.has(lineProvider(loadEnv(), CODE_LINE)) ? null : CODE_LINE;
@@ -58,7 +63,7 @@ export class CodeSend {
       await this.dispatch.send(row, template, via);
       return { status: 'sent' };
     } catch (e) {
-      return { status: 'failed', error: e instanceof WaError && e.info.code !== null ? `wa_${e.info.code}` : 'send_failed' };
+      return { status: 'failed', error: failure(e) };
     }
   }
 

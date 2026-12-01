@@ -122,8 +122,9 @@ blocks the family, and the guardian login is made without the phone when a teach
   COPY_CODE button).
 - **crm driver** (production's notifications line): the CRM builds Meta's components from its own synced
   list and gets only body values and `buttonParams`. Meta lists an authentication template's copy-code
-  button as a URL button with `{{1}}`, which the CRM keeps on «Sync from Meta» and fills from
-  `buttonParams[0]`. The CRM cannot create an authentication template itself: it is made in Meta's
+  button as a URL button with `{{1}}` (seen on the chat WABA's `account_code`), which the CRM keeps on
+  «Sync from Meta» and fills from `buttonParams[0]`; it drops a button listed as `OTP`. Check the CRM's
+  synced row once the template exists. The CRM cannot create an authentication template itself: it is made in Meta's
   WhatsApp Manager on the notifications WABA, then synced. The CRM's inbox shows each code to its users;
   that is accepted. Codes never go out on an **evolution** line or number (an unofficial number).
 - Settings (registry, «القيم» → academy group): `family_login_enabled` (bool, default **false**),
@@ -177,10 +178,10 @@ still answer `202`) while §4's gates are closed. Password rules are the existin
 
 ## 8. Owner steps
 
-1. Create the authentication template `account_code` (Arabic, copy-code button) on the
-   **notifications** WABA: in Meta's WhatsApp Manager when the line is on crm (then «Sync from Meta» in
-   the CRM), else «القوالب» → submit. Name it exactly `account_code`, language `ar`. Meta reviews
-   authentication templates within minutes. The line must not be on evolution.
+1. Create the authentication template `account_code` (language `ar`, copy-code button) on the
+   **notifications** WABA in Meta's WhatsApp Manager, then «Sync from Meta» in the CRM. «القوالب» →
+   submit does not do it: the catalog row is still on the chat line, so it submits to the chat WABA.
+   Meta reviews authentication templates within minutes. The line must not be on evolution.
 2. Set `LOGIN_CODE_PEPPER` (a random 32+ character secret, `openssl rand -base64 48`): the GitHub secret
    `LOGIN_CODE_PEPPER` (the `deploy-staging` run merges it into the server .env; empty keeps the server's
    value, docs/09), or the API's env / Vault directly.
