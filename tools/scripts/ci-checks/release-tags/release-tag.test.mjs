@@ -86,7 +86,7 @@ test('familyTags sorts by day, then n as a number', () => {
   assert.deepEqual(names.map((t) => t.name), ['v2026.09.30-12', 'v2026.10.30-9', 'v2026.10.30-10']);
 });
 
-test('createArgs: target commit, title, generated notes from the previous tag, Latest = the staff APK', () => {
+test('createArgs: target, title, notes from the previous tag, Latest = the staff APK', () => {
   const run = 'https://github.com/o/r/actions/runs/1';
   const first = createArgs({ tag: 'v2026.10.30-1', previous: '' }, readRelease(app), run);
   assert.deepEqual(first.slice(0, 7), ['release', 'create', 'v2026.10.30-1', '--target', sha('a'), '--title', 'Release v2026.10.30-1']);
@@ -100,7 +100,7 @@ test('createArgs: target commit, title, generated notes from the previous tag, L
   assert.match(next[next.indexOf('--notes') + 1], /EAS profile preview, app version 0\.3\.0\. EAS build: https:\/\/expo\.dev/);
 });
 
-test('only the staff preview APK is Latest: never the family or Stripe test APK, an OTA or an AAB', () => {
+test('only the staff preview APK is Latest: never family, Stripe test, an OTA or an AAB', () => {
   const latest = (env) =>
     createArgs({ tag: 't', previous: '' }, readRelease(env), 'https://run').at(-1);
   assert.equal(latest({ ...apk, PROFILE: 'family' }), '--latest=false');
