@@ -11,7 +11,7 @@ import { SenderRepo } from '@/modules/messaging/whatsapp/sender/sender.repo';
 import { WaError, type TemplateRow } from '@/modules/messaging/whatsapp/whatsapp.types';
 
 /** The line every sign-in / password code leaves from (docs/30 §4). */
-const CODE_LINE = 'chat' as const;
+const CODE_LINE = 'notifications' as const;
 
 /** sent | unavailable (gate closed, template not approved, no line / number can send it) | failed (the provider refused). */
 type CodeSendResult = { status: 'sent' } | { status: 'unavailable' } | { status: 'failed'; error: string };
@@ -23,10 +23,13 @@ type CodeSendResult = { status: 'sent' } | { status: 'unavailable' } | { status:
  * send gate and WA_ALLOWED_RECIPIENTS (dispatch.ready). Never retried: the user asks again.
  */
 /**
- * Drivers a login code never leaves from: the CRM (its inbox shows the code) and Evolution (an
- * Evolution Baileys number is unofficial; a code must come from the academy's official number).
+ * An Evolution Baileys number is unofficial; a code must come from the academy's official number.
+ * The CRM may send codes (docs/30 §4): its inbox users see them.
  */
-const NO_CODES: ReadonlySet<string | undefined> = new Set(['crm', 'evolution']);
+const NO_CODES: ReadonlySet<string | undefined> = new Set(['evolution']);
+
+const legacyLine = (): SendVia | null =>
+  NO_CODES.has(lineProvider(loadEnv(), CODE_LINE)) ? null : CODE_LINE;
 
 @Injectable()
 export class CodeSend {
@@ -38,7 +41,7 @@ export class CodeSend {
     @Optional() @Inject(NumberRoutes) private readonly routes?: NumberRoutes,
   ) {}
 
-  /** Can a code go out now? The template approved, the gate open and a chat line / number that can send it. */
+  /** Can a code go out now? The template approved, the gate open and a line that can send it. */
   async available(): Promise<boolean> {
     const template = await this.template();
     if (!template || !(await this.gate.open())) return false;
@@ -64,20 +67,16 @@ export class CodeSend {
   }
 
   /**
-   * The CHAT line only (login codes leave from the chat number), never a fallback to
-   * notifications: no chat line (or number) that can send = unavailable. Legacy: the chat line's own
-   * client. Module mode: routing over the enabled chat numbers only. Never a crm line or number
-   * (docs/30 §4): the CRM's inbox would show the code to its users, and its OTP button is untested.
+   * The NOTIFICATIONS line only, never a fallback to chat: no notifications line (or number)
+   * that can send = unavailable. Legacy: that line's own client (dispatch.ready checks it).
+   * Module mode: routing over the enabled notifications numbers only.
    */
   private async via(row: DueMessage, template: TemplateRow): Promise<SendVia | null> {
     const numbers = overlayNumbers();
-    if (numbers === null) {
-      if (!this.queries.chatConfigured) return null;
-      return NO_CODES.has(lineProvider(loadEnv(), CODE_LINE)) ? null : CODE_LINE;
-    }
+    if (numbers === null) return legacyLine();
     if (!this.routes) return null;
-    const chat = numbers.filter((n) => n.purpose === CODE_LINE && !NO_CODES.has(n.env?.provider));
-    const { pass } = await this.routes.pass(chat);
+    const lines = numbers.filter((n) => n.purpose === CODE_LINE && !NO_CODES.has(n.env?.provider));
+    const { pass } = await this.routes.pass(lines);
     const route = routeOf(pass, { row, template: { ...template, line: CODE_LINE, number_id: null } });
     return route?.line === CODE_LINE ? route : null;
   }

@@ -34,12 +34,12 @@ describe('CodeSend — the account_code template, sent now, never queued (docs/3
     dispatch.send.mockResolvedValue({ waMessageId: 'wamid.c' });
   });
 
-  it('sends the code in {{1}} and the copy-code button, from the chat line (owner 2026-10-29)', async () => {
+  it('sends the code in {{1}} and the copy-code button, from the notifications line', async () => {
     await expect(make().send({ phone: '+966500000001', code: '123456' })).resolves.toEqual({ status: 'sent' });
     const [row, template, via] = dispatch.send.mock.calls[0] ?? [];
     expect(row).toMatchObject({ phone_e164: '+966500000001', template_key: 'account_code', template_params: { '1': '123456', button: '123456' } });
     expect(template).toBe(ACCOUNT_CODE);
-    expect(via).toBe('chat');
+    expect(via).toBe('notifications');
   });
 
   it('is unavailable while the template is not approved, the gate is closed or the line cannot send', async () => {
@@ -52,8 +52,8 @@ describe('CodeSend — the account_code template, sent now, never queued (docs/3
     expect(dispatch.send).not.toHaveBeenCalled();
   });
 
-  it('never over a crm chat line (its inbox would show the code)', async () => {
-    vi.stubEnv('WA_CHAT_PROVIDER', 'crm');
+  it('never over an evolution notifications line (an unofficial number)', async () => {
+    vi.stubEnv('WA_PROVIDER', 'evolution');
     try {
       await expect(make().send({ phone: '+966500000001', code: '1' })).resolves.toEqual({ status: 'unavailable' });
     } finally {

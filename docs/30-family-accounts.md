@@ -28,8 +28,8 @@ forgot password), R-NFR-02/03 (RLS, audit).
 | Teacher | «فريق الأكاديمية» | the username the admin picked **or** their email | password | `teacher` (unchanged) |
 | Admin, sales, classroom assistant | «فريق الأكاديمية» | email | password | unchanged |
 
-Every code (sign-in, «أول دخول», forgot password) is sent from the academy's **chat** WhatsApp line, the
-number families already talk to (owner, 2026-10-29: «For login make it with chat number»; §4).
+Every code (sign-in, «أول دخول», forgot password) is sent from the academy's **notifications** WhatsApp
+line (§4).
 
 `docs/03` line 17 stays true: the role `guardian` = a parent OR an adult student.
 
@@ -106,10 +106,11 @@ blocks the family, and the guardian login is made without the phone when a teach
 ## 4. Sending: an authentication template, behind two gates
 
 - The code is the WhatsApp **authentication**-category template `account_code` (Meta's fixed text with a
-  copy-code button; no custom words) on the **chat** line (owner, 2026-10-29: «For login make it with chat
-  number»; until then it was the notifications line), sent through the existing `MessageDispatch` (per-line
-  driver meta | kapso | crm). Module mode routes it over the enabled **chat** numbers only. There is no
-  fallback to the notifications line: no chat line (or chat number) that can send = codes unavailable, as below.
+  copy-code button; no custom words) on the **notifications** line, sent through the existing
+  `MessageDispatch` (per-line driver meta | kapso | crm). It moved there from the chat line when the chat
+  line's Kapso account ran out of credit (HTTP 402) and every code failed. Module mode routes it over the
+  enabled **notifications** numbers only. There is no fallback to the chat line: no notifications line
+  (or number) that can send = codes unavailable, as below.
 - The allow-list (`WA_ALLOWED_RECIPIENTS`) and the send gate (`settings.messaging_enabled`) apply to codes like
   any message; nothing bypasses them.
 - It is sent directly, **not** queued in `messages`: a queued row would keep the code in
@@ -119,15 +120,16 @@ blocks the family, and the guardian login is made without the phone when a teach
   submitted to Meta or Kapso: the owner approves the submission separately (§8). The submit payload for an
   authentication template is Meta's OTP shape (BODY with the security line, FOOTER with the expiry, an OTP
   COPY_CODE button).
-- **crm driver**: the CRM builds Meta's components from its own synced list and gets only body values and
-  `buttonParams`. Whether it fills an OTP copy-code button is not documented, so authentication codes are
-  **not supported on a crm line**, and the CRM's inbox would show the code to its users: `CodeSend` refuses a
-  crm chat line or chat number (the code is then unavailable). Keep the chat line on meta or kapso for codes
-  (staging: kapso); the notifications line's driver does not matter for codes.
+- **crm driver** (production's notifications line): the CRM builds Meta's components from its own synced
+  list and gets only body values and `buttonParams`. Meta lists an authentication template's copy-code
+  button as a URL button with `{{1}}`, which the CRM keeps on «Sync from Meta» and fills from
+  `buttonParams[0]`. The CRM cannot create an authentication template itself: it is made in Meta's
+  WhatsApp Manager on the notifications WABA, then synced. The CRM's inbox shows each code to its users;
+  that is accepted. Codes never go out on an **evolution** line or number (an unofficial number).
 - Settings (registry, «القيم» → academy group): `family_login_enabled` (bool, default **false**),
   `login_code_ttl_minutes` (default 10, 3–30), `login_code_max_attempts` (default 5, 3–10).
 - Codes are available only when `family_login_enabled` is on, `account_code` is approved, the pepper is
-  set, the send gate is open and the chat line can send it (configured, not crm). Otherwise:
+  set, the send gate is open and the notifications line can send it (configured, not evolution). Otherwise:
   - the family tab and «أول دخول» show «الدخول للأسر غير متاح بعد»;
   - staff «نسيت كلمة السر؟» shows «تواصل مع الإدارة لإعادة تعيين كلمة السر» (the admin's existing
     «إعادة تعيين كلمة السر» dialog on «المستخدمون»).
@@ -175,9 +177,10 @@ still answer `202`) while §4's gates are closed. Password rules are the existin
 
 ## 8. Owner steps
 
-1. Approve submitting `account_code` on the **chat** line («القوالب» → submit; it goes to the chat line's
-   WABA, on staging through Kapso). Meta reviews authentication templates within minutes; the health
-   check then marks it approved. The chat line must be on meta or kapso (never crm) and enabled.
+1. Create the authentication template `account_code` (Arabic, copy-code button) on the
+   **notifications** WABA: in Meta's WhatsApp Manager when the line is on crm (then «Sync from Meta» in
+   the CRM), else «القوالب» → submit. Name it exactly `account_code`, language `ar`. Meta reviews
+   authentication templates within minutes. The line must not be on evolution.
 2. Set `LOGIN_CODE_PEPPER` (a random 32+ character secret, `openssl rand -base64 48`): the GitHub secret
    `LOGIN_CODE_PEPPER` (the `deploy-staging` run merges it into the server .env; empty keeps the server's
    value, docs/09), or the API's env / Vault directly.
@@ -243,7 +246,7 @@ still answer `202`) while §4's gates are closed. Password rules are the existin
 3. `.invalid` synthetic emails: the e2e suite provisions a family login on the local GoTrue to prove it
    accepts them. If a later version validates MX records, switch the domain (one constant,
    `FAMILY_EMAIL_DOMAIN`); the logins already made keep working.
-4. The crm driver and authentication templates (§4): codes never go out on a crm chat line.
+4. The crm driver and authentication templates (§4): the CRM's inbox users can read the codes.
 5. `POST /auth/login` signs in from the API server, so GoTrue's own per-IP limit on password sign-ins (the
    project's «sign-ins and sign-ups» rate limit) counts every username sign-in together. Watch it once
    children use usernames; raising that limit is a project setting (an owner decision, not changed here).
