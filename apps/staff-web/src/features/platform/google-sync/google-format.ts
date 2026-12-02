@@ -5,10 +5,9 @@ import {
   type GoogleSyncState,
 } from '@ab/catalog';
 import { intlLocale } from '@ab/core';
-import type { Glyph, Tone } from '@ab/money';
+import type { StatusStyle as ChipStyle } from '@ab/money';
 import type { Clock } from '@ab/web-kit';
 import { dateAndClock, t, locale } from '@ab/web-kit';
-import type { StatusStyle as ChipStyle } from '@ab/money';
 
 // Display helpers of the Google section. DB times are UTC; they read in the viewer's zone
 // (docs/34), 12 or 24 h as the viewer chose, Western digits.

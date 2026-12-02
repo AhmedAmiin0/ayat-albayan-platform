@@ -4,7 +4,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readChunked } from '@/common/db/read-all';
 import { maybe, pgError, rows } from '@/common/db/errors';
-import type { AttendanceLessonRow, AttendanceReportRow, CoursePackageRow, TaughtQuery } from './student-attendance.rows';
+import type {
+  AttendanceLessonRow,
+  AttendanceReportRow,
+  CoursePackageRow,
+  TaughtQuery,
+} from './student-attendance.rows';
 import type { StudentRef as AttendanceStudent } from '@ab/shared';
 
 /** docs/46 C5: `teacherId` keeps one teacher's lessons only. */

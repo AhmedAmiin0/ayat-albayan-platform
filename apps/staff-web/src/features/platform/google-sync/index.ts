@@ -17,4 +17,14 @@ export {
   reconcileGoogle,
   retryGoogleItem,
 } from './google-api';
-export { accountStyle, errorText, fill, formatAt, listOf, oauthReturnNote, RETRYABLE, skipLabel, stateStyle } from './google-format';
+export {
+  accountStyle,
+  errorText,
+  fill,
+  formatAt,
+  listOf,
+  oauthReturnNote,
+  RETRYABLE,
+  skipLabel,
+  stateStyle,
+} from './google-format';
