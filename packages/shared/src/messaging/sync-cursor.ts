@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { KeysetCursor as SyncCursor } from '@ab/core';
 
 /**
  * GET /threads/sync cursor (docs/43 §5): the last row's `updated_at` (Postgres' own microsecond
@@ -12,11 +13,6 @@ export const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 export const SYNC_OVERLAP_MS = 10_000;
 
 const cursorParts = z.tuple([z.iso.datetime({ offset: true }), z.uuid()]);
-
-export interface SyncCursor {
-  at: string;
-  id: string;
-}
 
 export const syncCursorSchema = z
   .string()
