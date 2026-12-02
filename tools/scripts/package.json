@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@ab/core": "workspace:*",
+    "@ab/time": "workspace:*",
     "zod": "^4.6.5"
   },
   "devDependencies": {

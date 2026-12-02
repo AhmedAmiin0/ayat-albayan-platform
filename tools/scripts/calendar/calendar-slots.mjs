@@ -1,4 +1,5 @@
 // Duplicate series (docs/02 B1) collapse into one slot with a `series` count.
+import { hhmmIn, localDateIn } from '@ab/time';
 
 export const ACADEMY_TZ = 'Asia/Riyadh';
 const WEEK_MS = 7 * 86_400_000;
@@ -18,11 +19,7 @@ export function studentOf(summary) {
 export function localParts(stamp) {
   if (!stamp.utc) return { date: stamp.date, time: stamp.time ?? '00:00', tz: stamp.tz ?? ACADEMY_TZ };
   const at = new Date(`${stamp.date}T${stamp.time}:00Z`);
-  const f = new Intl.DateTimeFormat('en-CA', {
-    timeZone: ACADEMY_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  });
-  const p = Object.fromEntries(f.formatToParts(at).map((x) => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}`, tz: ACADEMY_TZ };
+  return { date: localDateIn(at, ACADEMY_TZ), time: hhmmIn(at, ACADEMY_TZ), tz: ACADEMY_TZ };
 }
 
 const weekdayOf = (date) => new Date(`${date}T12:00:00Z`).getUTCDay();
