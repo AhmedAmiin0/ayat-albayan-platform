@@ -7,6 +7,7 @@ import { refreshChat } from '@/inbox/thread/hooks/inbox-sync';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
 import { ReplyActionsContext, replyMovedKey, type ReplyActionsValue, type ReplyMove } from './reply-actions-context';
 import { ReplyRescheduleSheet } from './ReplyRescheduleSheet';
+import { replyFlow } from './reply-flow';
 
 interface ReplyActionsProviderProps {
   phone: string;
@@ -28,7 +29,7 @@ export function ReplyActionsProvider({ phone, lessons, children }: ReplyActionsP
     staleTime: Infinity,
     gcTime: Infinity,
   });
-  const flow = teacher ? null : sales ? 'sales' : 'admin';
+  const flow = replyFlow(teacher, sales);
   const rights = replyRights(can, flow);
   const { reschedule } = rights;
   // Confirm is offered only while the academy requires confirmation.

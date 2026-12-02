@@ -49,6 +49,8 @@ interface Valid {
 const field = (row: CrmRow, col: string): string => text(row, col) ?? '';
 
 type Problem = Pick<RowIssue, 'code' | 'field'>;
+type Checked = { ok: true; valid: Valid } | { ok: false; why: Problem };
+const problem = (why: Problem): Checked => ({ ok: false, why });
 
 function contactPhone(
   row: CrmRow,
@@ -62,16 +64,16 @@ function contactPhone(
 }
 
 /** The row's phone, direction, status and time — or why it cannot be imported. */
-function check(row: CrmRow, ctx: Ctx): Valid | Problem {
+function check(row: CrmRow, ctx: Ctx): Checked {
   const contact = contactPhone(row, ctx);
-  if (!contact.ok) return contact.issue;
+  if (!contact.ok) return { ok: false, why: contact.issue };
   const direction = SENDER_DIRECTION[field(row, 'sender_type')];
-  if (!direction) return { code: 'unmapped_value', field: 'sender_type' };
+  if (!direction) return problem({ code: 'unmapped_value', field: 'sender_type' });
   const status = MESSAGE_STATUS[field(row, 'status')];
-  if (!status) return { code: 'unmapped_value', field: 'status' };
+  if (!status) return problem({ code: 'unmapped_value', field: 'status' });
   const createdAt = text(row, 'created_at');
-  if (!createdAt) return { code: 'missing_field', field: 'created_at' };
-  return { e164: contact.e164, direction, status, createdAt };
+  if (!createdAt) return problem({ code: 'missing_field', field: 'created_at' });
+  return { ok: true, valid: { e164: contact.e164, direction, status, createdAt } };
 }
 
 /**
@@ -113,9 +115,10 @@ function columnsOf(row: CrmRow, v: Valid, ctx: Ctx): Record<string, ColumnValue>
 
 function mapMessage(row: CrmRow, ctx: Ctx): Mapped {
   const ref: SourceRef = crmRef('messages', row);
-  const v = check(row, ctx);
-  if ('code' in v)
-    return { ok: false, ref, issues: [{ entity: 'messages', severity: 'reject', ref, ...v }] };
+  const c = check(row, ctx);
+  if (!c.ok)
+    return { ok: false, ref, issues: [{ entity: 'messages', severity: 'reject', ref, ...c.why }] };
+  const v = c.valid;
   const key = keys.message({ waMessageId: text(row, 'message_id'), crmId: field(row, 'id') });
   const value = { columns: columnsOf(row, v, ctx), refs: personRefs(v.e164, ctx) };
   return { ok: true, key, value, ref, issues: [] };

@@ -7,6 +7,9 @@ describe('stableJson', () => {
       '{"a":{"c":null,"d":[2,1]},"b":1}',
     );
   });
+  it('sorts the keys of objects inside arrays and keeps the array order', () => {
+    expect(stableJson([{ b: 2, a: 1 }, [{ d: 4, c: 3 }]])).toBe('[{"a":1,"b":2},[{"c":3,"d":4}]]');
+  });
   it('handles scalars', () => {
     expect(stableJson('x')).toBe('"x"');
     expect(stableJson(undefined)).toBe('null');

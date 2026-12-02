@@ -1,5 +1,5 @@
 import { ApiError, t } from '@ab/mobile-kit';
-import { isOffline, paymentErrorText } from './payment-errors';
+import { isOffline, paymentErrorText, paymentFailure } from './payment-errors';
 import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
 const e = t.payments.error;
@@ -40,4 +40,11 @@ test('anything else is the common error', () => {
   expect(paymentErrorText(new ApiError(400, 'text body'))).toBe(t.common.error);
   expect(paymentErrorText(new ApiError(400, { issues: 'x' }))).toBe(t.common.error);
   expect(paymentErrorText(new Error('boom'))).toBe(t.common.error);
+});
+
+test('the form says offline before any save error, and nothing without one', () => {
+  const failed = { isError: true, error: new ApiError(500) };
+  expect(paymentFailure(true, failed)).toBe(t.payments.mobile.offline);
+  expect(paymentFailure(false, failed)).toBe(paymentErrorText(failed.error));
+  expect(paymentFailure(false, { isError: false, error: null })).toBeUndefined();
 });

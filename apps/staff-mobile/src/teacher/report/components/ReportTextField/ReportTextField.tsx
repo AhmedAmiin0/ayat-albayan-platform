@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { t, shape, type, useTheme, AppText } from '@ab/mobile-kit';
+import { borderTone } from '@/teacher/report/components/border-tone';
 
 export interface ReportTextFieldProps {
   label: string;
@@ -54,7 +55,7 @@ export function ReportTextField(p: ReportTextFieldProps) {
           paddingHorizontal: 12,
           paddingVertical: 10,
           borderWidth: 1,
-          borderColor: invalid ? color.bad : focused ? color.lapis : color.ruleInput,
+          borderColor: color[borderTone([[invalid, 'bad'], [focused, 'lapis']])],
           borderRadius: shape.radius.md,
           backgroundColor: disabled ? color.sunk : color.raised,
           color: color.ink,

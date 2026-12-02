@@ -66,3 +66,9 @@ test('cli: --export prints the read-only select; a file is required otherwise', 
   assert.doesNotMatch(exported, /update|insert|delete/i);
   assert.throws(() => run({ file: null, dryRun: true, export: false }, () => ''), /usage/);
 });
+
+test('cli: an export that is not a list of message rows is refused', () => {
+  const args = { file: 'm.json', dryRun: true, export: false };
+  assert.throws(() => run(args, () => '{"rows":[]}'));
+  assert.throws(() => run(args, () => JSON.stringify([{ id: 1, direction: 'outbound' }])));
+});

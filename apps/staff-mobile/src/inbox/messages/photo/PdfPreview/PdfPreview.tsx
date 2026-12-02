@@ -29,6 +29,12 @@ const WIDTH = 240;
 /** Messages whose PDF thumb was re-signed once after a failed load; kept across a remount. */
 const resigned = new Set<string>();
 
+/** No line while a page shows or loads; after that, the failure or an empty line. */
+const stripNote = (busy: boolean, failed: boolean): string | null => {
+  if (busy) return null;
+  return failed ? t.inbox.pdf.pageFailed : '';
+};
+
 /** Page 1 is asked once on screen (useSeen) so long threads never burst; a 4xx drops the card. */
 export function PdfPreview({ message: m, phone, kind, onLongPress, fallback }: PdfPreviewProps) {
   const { color } = useTheme();
@@ -49,7 +55,7 @@ export function PdfPreview({ message: m, phone, kind, onLongPress, fallback }: P
   const failed = !doc && first.error !== null && !first.isFetching;
   const uri = doc && !noThumb ? doc.url : null;
   const waiting = uri ? loaded !== uri : !doc && !failed;
-  const note = uri || waiting ? null : failed ? t.inbox.pdf.pageFailed : '';
+  const note = stripNote(Boolean(uri) || waiting, failed);
   const name = pdfBubbleName(m, t.inbox.pdf.untitled);
   // Never the name twice («File / File»): «PDF» until page 1 tells the count and size.
   const meta = doc ? pdfMetaLine(doc, t.inbox.pdf) : t.inbox.pdf.type;

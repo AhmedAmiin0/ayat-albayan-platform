@@ -85,7 +85,6 @@ export const MessageBubble = memo(function MessageBubble({
   // The screen reader's way to the menu sits on the text; a file-only bubble keeps its own buttons.
   // A PDF's caption that is only its name stays off: its card shows it.
   const caption = pdfCaptionIsName(m) ? null : m.body;
-  const a11yOn = caption ? 'body' : m.template_key ? 'template' : null;
   const side = bubbleSide(ours);
   // A template's buttons span the bubble (WhatsApp): never a sliver, rows clipped to its corners.
   const box: ViewStyle = {
@@ -97,7 +96,7 @@ export const MessageBubble = memo(function MessageBubble({
       {m.forwarded ? <AppText style={small}>{t.inbox.forward.forwarded}</AppText> : null}
       {m.reply_to ? <QuoteBlock quote={m.reply_to} phone={phone} onJump={onJump} /> : null}
       {m.template_key ? (
-        <AppText style={small} {...(a11yOn === 'template' ? touch.a11y : {})}>
+        <AppText style={small} {...(caption ? {} : touch.a11y)}>
           {templateLine(m.template_key)}
         </AppText>
       ) : null}
@@ -110,7 +109,7 @@ export const MessageBubble = memo(function MessageBubble({
           <MediaLine label={media} url={m.media_url} file={m.media_mime !== null} />
         ) : null}
         <ResendAsk message={m} phone={phone} />
-        {caption ? <LinkedText text={caption} touch={touch} a11y={a11yOn === 'body'} /> : null}
+        {caption ? <LinkedText text={caption} touch={touch} a11y /> : null}
       </TemplateFrame>
       <ReplyNoteLine message={m} />
       {/* A held hand-off's «!» too: its sheet reopens WhatsApp if the admin left unsent. */}

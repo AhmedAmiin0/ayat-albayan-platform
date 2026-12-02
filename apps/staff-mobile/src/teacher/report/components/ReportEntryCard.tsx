@@ -1,7 +1,6 @@
 import {
   AFTER_FIELDS,
   DONE_FIELDS,
-  REPORT_RUBRICS,
   textRequired,
   type ReportFormEntry,
   type ReportFormResponse,
@@ -21,6 +20,7 @@ import { RubricSection } from './RubricSection';
 import { LessonFilesLink } from '@/core/nav/LessonFilesLink';
 import { useReportEntry } from '@/teacher/report/hooks/use-report-entry';
 import { useScrollToInvalid } from '@/teacher/report/hooks/use-scroll-to-invalid';
+import { firstInvalidQuestion } from '@/teacher/report/hooks/first-invalid';
 
 const attendances = ATTENDANCES.map((a) => ({ value: a, label: t.enums.attendance[a] }));
 const programs = PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] }));
@@ -39,14 +39,7 @@ export function ReportEntryCard({ form, entry, tz, scroll }: ReportEntryCardProp
   const { report, values } = s;
   const { locked } = s.mode;
   const needsText = (k: TextKey) => textRequired(k, values.attendance, report.version);
-  const firstInvalid =
-    s.problem === 'missing_attendance'
-      ? 'attendance'
-      : s.problem === 'missing_grades'
-        ? (REPORT_RUBRICS.find((r) => !values.grades[r]) ?? 'overall')
-        : s.problem === 'missing_text'
-          ? [...DONE_FIELDS, ...AFTER_FIELDS].find((k) => needsText(k) && !values[k].trim()) ?? null
-          : null;
+  const firstInvalid = firstInvalidQuestion(s.problem, values, needsText);
   const register = useScrollToInvalid(scroll, { problem: s.problem, firstInvalid });
   const text = (k: TextKey) => (
     <ReportTextField

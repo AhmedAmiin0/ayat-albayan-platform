@@ -8,7 +8,7 @@ import { AttachmentsField } from '@/payments/receipts/AttachmentsField';
 import { PackagePicker } from './PackagePicker';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ShortfallNote } from './ShortfallNote';
-import { paymentErrorText } from '@/core/lib/money/payment-errors';
+import { paymentFailure } from '@/core/lib/money/payment-errors';
 import { checkDraft, chosenPackage, emptyDraft, payablePackages, type PaymentDraft, withMethod } from '@/payments/lib/payment-form';
 import { ReceiptPicker } from '@/core/ui/form/ReceiptPicker';
 import { useRecordPayment } from '@/payments/hooks/use-record-payment';
@@ -50,11 +50,7 @@ export function PaymentForm({ studentId, balance, offline, onRetry, onDone }: Pa
     setTried(true);
     if (check.input) record.mutate(check.input, { onSuccess: onDone });
   };
-  const failure = offline
-    ? t.payments.mobile.offline
-    : record.isError
-      ? paymentErrorText(record.error)
-      : undefined;
+  const failure = paymentFailure(offline, record);
 
   return (
     <View style={{ gap: 20 }}>

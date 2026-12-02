@@ -17,9 +17,14 @@ export interface AttachmentsFieldProps {
   addLabel?: string;
 }
 
+const fileKind = (mime: string): 'pdf' | 'audio' | 'image' => {
+  if (mime === 'application/pdf') return 'pdf';
+  return mime.startsWith('audio/') ? 'audio' : 'image';
+};
+
 /** Size in MB with one decimal and Western digits, as on the web. */
 export function fileLabel(file: Pick<ReportAttachmentView, 'mime' | 'size'>): string {
-  const kind = file.mime === 'application/pdf' ? 'pdf' : file.mime.startsWith('audio/') ? 'audio' : 'image';
+  const kind = fileKind(file.mime);
   const mb = t.reports.sizeMb.replace('{n}', Math.max(0.1, file.size / 1_048_576).toFixed(1));
   return `${t.reports.fileKind[kind]} · ${mb}`;
 }

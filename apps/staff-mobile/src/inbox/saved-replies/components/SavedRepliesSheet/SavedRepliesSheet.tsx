@@ -7,7 +7,7 @@ import { SearchField } from '@/core/ui/form/SearchField';
 import { useSavedReplies } from '@/inbox/saved-replies/hooks/api';
 import { ManageReplies } from '@/inbox/saved-replies/quick-list/ManageReplies';
 import { QuickReplyRow } from '@/inbox/saved-replies/quick-list/QuickReplyRow';
-import { filterReplies } from '@/inbox/saved-replies/lib/reply-text';
+import { emptyLine, filterReplies, loadState } from '@/inbox/saved-replies/lib/reply-text';
 import { FILL_FRAME } from '@/inbox/saved-replies/quick-list/FillReplyForm';
 import { ReplySheetFrame } from '@/inbox/saved-replies/quick-list/ReplySheetFrame';
 import { ScopeTabs } from '@/inbox/saved-replies/quick-list/ScopeTabs';
@@ -28,7 +28,7 @@ export function SavedRepliesSheet({ onClose, onPick, form }: SavedRepliesSheetPr
   const [query, setQuery] = useState('');
   const [manage, setManage] = useState(false);
   const shown = filterReplies(replies.data ?? [], { scope: tab, query });
-  const empty = query ? t.savedReplies.noMatch : tab === 'shared' ? t.savedReplies.emptyShared : t.savedReplies.emptyMine;
+  const empty = emptyLine(query, tab);
   if (form) {
     return (
       <ReplySheetFrame onClose={onClose} tall name={FILL_FRAME}>
@@ -47,7 +47,7 @@ export function SavedRepliesSheet({ onClose, onPick, form }: SavedRepliesSheetPr
       {manage ? (
         <ManageReplies
           mine={filterReplies(replies.data ?? [], { scope: 'mine', query: '' })}
-          state={replies.isError ? 'failed' : replies.isPending ? 'loading' : 'ready'}
+          state={loadState(replies)}
         />
       ) : (
         <View style={{ flex: 1, gap: 8, paddingTop: 4 }}>

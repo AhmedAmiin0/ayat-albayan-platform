@@ -5,7 +5,14 @@ import { ScrollView, View } from 'react-native';
 import { t, FilterPills } from '@ab/mobile-kit';
 import { PillButton } from '@/core/ui/primitives/PillButton';
 import { StudentFilterGroups } from './StudentFilterGroups';
-import { activeCount, countOf, NO_FILTERS, totalOf, type StudentFilters } from './student-filters';
+import {
+  activeCount,
+  countOf,
+  filtersButtonLabel,
+  NO_FILTERS,
+  totalOf,
+  type StudentFilters,
+} from './student-filters';
 import { useStatusCounts, useTeacherOptions } from './use-student-list-data';
 
 const L = t.mobileStudentFile.list;
@@ -38,7 +45,7 @@ export function StudentFilterBar({ value, onChange, searching = false }: Student
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <PillButton
-          label={open ? L.filtersHide : n > 0 ? L.active.replace('{n}', String(n)) : L.filtersShow}
+          label={filtersButtonLabel(open, n)}
           onPress={() => setOpen((v) => !v)}
         />
         {n > 0 || value.sort !== 'newest' ? <PillButton label={L.clear} onPress={() => onChange(NO_FILTERS)} /> : null}

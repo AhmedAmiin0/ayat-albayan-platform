@@ -28,6 +28,14 @@ export function parseDeployTitle(title) {
 
 const onDevelop = (run) => run.head_branch === 'develop' && run.conclusion === 'success';
 
+/** The title of a green develop run that shipped code; null for env-only and untrusted runs. */
+function shippedTitle(run) {
+  const t = parseDeployTitle(run.display_title);
+  return onDevelop(run) && t?.marker !== 'env-only' ? t : null;
+}
+
+const bothFound = (out) => Boolean(out.migrate_base && out.code_base);
+
 /**
  * Newest first. `deployed(run)` says whether the run's «deploy» job passed (a green run can have
  * skipped it, e.g. no SSH key yet). Old runs without a sha in their title are never trusted.
@@ -35,12 +43,11 @@ const onDevelop = (run) => run.head_branch === 'develop' && run.conclusion === '
 export async function pickDeployBases(runs, deployed) {
   const out = { migrate_base: '', code_base: '' };
   for (const run of runs) {
-    if (out.migrate_base && out.code_base) break;
-    const t = parseDeployTitle(run.display_title);
-    if (!onDevelop(run) || !t || t.marker === 'env-only') continue;
-    if (!(await deployed(run))) continue;
-    if (!out.code_base) out.code_base = t.sha;
-    if (!out.migrate_base && t.marker === '') out.migrate_base = t.sha;
+    if (bothFound(out)) break;
+    const t = shippedTitle(run);
+    if (!t || !(await deployed(run))) continue;
+    out.code_base ||= t.sha;
+    if (t.marker === '') out.migrate_base ||= t.sha;
   }
   return out;
 }
@@ -114,7 +121,7 @@ export async function deployJobPassed(api, run) {
 }
 
 async function main() {
-  const api = githubApi(process.env, fetch);
+  const api = githubApi(process.env);
   const runs = await greenRuns(api, 'deploy-staging.yml');
   const out = await pickDeployBases(runs, (run) => deployJobPassed(api, run));
   const mobile = await greenRuns(api, 'mobile.yml');

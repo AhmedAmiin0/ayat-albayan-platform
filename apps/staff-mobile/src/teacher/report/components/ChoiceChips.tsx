@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { t, shape, type, useTheme, AppText } from '@ab/mobile-kit';
+import { borderTone } from './border-tone';
 
 interface ChoiceChipsProps<V extends string> {
   /** The question text is verbatim from the original Google Form. */
@@ -53,7 +54,7 @@ export function ChoiceChips<V extends string>(p: ChoiceChipsProps<V>) {
                 paddingHorizontal: 12,
                 borderRadius: shape.radius.md,
                 borderWidth: 1,
-                borderColor: on ? color.lapis : p.invalid ? color.bad : color.ruleInput,
+                borderColor: color[borderTone([[on, 'lapis'], [p.invalid, 'bad']])],
                 backgroundColor: on ? color.lapisWash : color.raised,
                 opacity: p.disabled && !on ? 0.6 : 1,
               }}

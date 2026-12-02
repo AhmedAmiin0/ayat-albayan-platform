@@ -1,5 +1,6 @@
 import type { SavedReply, SavedReplyScope } from '@ab/shared';
 import { matchesQuery } from '@ab/core';
+import { t } from '@ab/mobile-kit';
 
 /**
  * One tab's replies whose title or body holds the search (Arabic letter variants and case ignored),
@@ -47,4 +48,19 @@ export function slashSearch(text: string, slash: number | null): string | null {
 /** The «/» list: both tabs in one list, as WhatsApp, the served order kept. */
 export function matchReplies(list: readonly SavedReply[], query: string): SavedReply[] {
   return [...filterReplies(list, { scope: 'shared', query }), ...filterReplies(list, { scope: 'mine', query })];
+}
+
+/** The empty list's line: no match for a search, else the open tab's own line. */
+export function emptyLine(query: string, scope: SavedReplyScope): string {
+  if (query) return t.savedReplies.noMatch;
+  return scope === 'shared' ? t.savedReplies.emptyShared : t.savedReplies.emptyMine;
+}
+
+/** The manage list's state from its query: the failure wins over the first load. */
+export function loadState(q: {
+  isError: boolean;
+  isPending: boolean;
+}): 'failed' | 'loading' | 'ready' {
+  if (q.isError) return 'failed';
+  return q.isPending ? 'loading' : 'ready';
 }

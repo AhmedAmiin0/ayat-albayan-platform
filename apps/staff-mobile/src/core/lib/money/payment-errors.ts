@@ -36,3 +36,12 @@ export function paymentErrorText(error: unknown): string {
   const currency = isRecord(error.body) ? error.body.currency : undefined;
   return text.replace('{currency}', typeof currency === 'string' ? currency : '');
 }
+
+/** A payment form's failure line: offline first, else the last save's error, else none. */
+export function paymentFailure(
+  offline: boolean,
+  save: { isError: boolean; error: unknown },
+): string | undefined {
+  if (offline) return t.payments.mobile.offline;
+  return save.isError ? paymentErrorText(save.error) : undefined;
+}
