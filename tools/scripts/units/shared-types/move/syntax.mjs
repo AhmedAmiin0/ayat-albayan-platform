@@ -8,6 +8,9 @@ const RESOLVERS = [
   [(spec) => spec.startsWith('.'), (spec, path) => posix.join(dirname(path), spec)],
 ];
 
+/** The module a file declares, as importers name it: its path without the extension. */
+export const moduleOf = (path) => path.replace(/\.[cm]?[jt]sx?$/, '');
+
 /** The repo path an app-local or relative specifier names, or null for a package. */
 export function resolveSpecifier(spec, path) {
   const found = RESOLVERS.find(([accepts]) => accepts(spec));

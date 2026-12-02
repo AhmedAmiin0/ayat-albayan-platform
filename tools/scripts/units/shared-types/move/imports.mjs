@@ -11,7 +11,7 @@ import {
 
 const isModuleStatement = (s) => ts.isImportDeclaration(s) || ts.isExportDeclaration(s);
 
-// A barrel above the declaring folder can re-export it with `export *`, so it counts as a source.
+// A barrel above the declaring module can re-export it with `export *`, so it counts as a source.
 const nests = (inner, outer) => inner === outer || inner.startsWith(`${outer}/`);
 
 const fromSource = (path, statement, source) => {
@@ -59,8 +59,8 @@ const ownEdit = (hit, sf) => ({
 });
 
 /**
- * The text with `name` moved from imports of `source` (a folder) to imports of `to`, where the
- * package exports it as `exported` (default `name`).
+ * The text with `name` moved from imports of `source` (the declaring module, or a folder) to
+ * imports of `to`, where the package exports it as `exported` (default `name`).
  */
 export function rewriteImports(path, text, { name, source, to, exported = name }) {
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
