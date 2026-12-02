@@ -14,7 +14,10 @@ const WORDS = { maintenance: S.planned, down: S.outage } as const;
 const DOT = 'size-1.5 rounded-full bg-gold motion-safe:animate-pulse';
 /** Planned: a calm green tile with a clock. Outage: a gold wash with three slow dots. */
 const TILE: Record<MaintenanceCover, { tone: string; glyph: ReactNode }> = {
-  maintenance: { tone: 'bg-lapis-wash text-lapis', glyph: <Icon name="clock" className="size-6" /> },
+  maintenance: {
+    tone: 'bg-lapis-wash text-lapis',
+    glyph: <Icon name="clock" className="size-6" />,
+  },
   down: {
     tone: 'bg-gold-wash',
     glyph: (
@@ -37,7 +40,10 @@ export function MaintenanceScreen({ kind, checking, onRetry }: MaintenanceScreen
         <div className="grid w-full max-w-[400px] gap-6">
           <BrandLockup />
           <Card className="grid justify-items-center gap-4 p-6 text-center">
-            <span aria-hidden className={cn('grid size-11 place-items-center rounded-md', tile.tone)}>
+            <span
+              aria-hidden
+              className={cn('grid size-11 place-items-center rounded-md', tile.tone)}
+            >
               {tile.glyph}
             </span>
             <div role="status" className="grid gap-2">
