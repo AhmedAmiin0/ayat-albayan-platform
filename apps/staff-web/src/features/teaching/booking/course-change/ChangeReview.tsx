@@ -59,6 +59,42 @@ function useChangeErrorText(): (error: unknown) => string {
   return (error) => target?.errorText?.(error) ?? lessonErrorText(error);
 }
 
+/** The check's refusal, with the way back to the slot picker. */
+function CheckRefusal({ error, onChangeSlot }: { error: Error; onChangeSlot: () => void }) {
+  const errorText = useChangeErrorText();
+  return (
+    <FormAlert>
+      {errorText(error)}
+      <Button type="button" variant="secondary" size="sm" className="ms-3" onClick={onChangeSlot}>
+        {t.booking.changeSlot}
+      </Button>
+    </FormAlert>
+  );
+}
+
+interface FooterProps {
+  canSave: boolean;
+  busy: boolean;
+  onBack: () => void;
+  onSave: () => void;
+}
+
+/** Back always; save only while no clash is shown. */
+function ReviewFooter({ canSave, busy, onBack, onSave }: FooterProps) {
+  return (
+    <div className="flex flex-wrap justify-end gap-2.5 border-t border-rule pt-4">
+      <Button type="button" variant="ghost" onClick={onBack}>
+        {t.booking.back}
+      </Button>
+      {canSave && (
+        <Button type="button" disabled={busy} onClick={onSave}>
+          {busy ? t.booking.courseChange.submitting : t.booking.courseChange.submit}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 const OVERRIDE = {
   override: t.booking.courseChange.overrideSave,
   reason: t.booking.courseChange.overrideReason,
@@ -78,17 +114,7 @@ export function ChangeReview({ body, course, onChangeSlot, onDone }: ChangeRevie
       onDone(t.booking.courseChange.done);
     },
   });
-  const errorText = useChangeErrorText();
-  if (check.isError) {
-    return (
-      <FormAlert>
-        {errorText(check.error)}
-        <Button type="button" variant="secondary" size="sm" className="ms-3" onClick={onChangeSlot}>
-          {t.booking.changeSlot}
-        </Button>
-      </FormAlert>
-    );
-  }
+  if (check.isError) return <CheckRefusal error={check.error} onChangeSlot={onChangeSlot} />;
   if (!check.data) return <p className="text-sm text-ink-3">{t.booking.courseChange.checking}</p>;
   const clashes = check.data.conflicts.length > 0 ? check.data.conflicts : null;
   const conflicts = conflictsOf(save.error) ?? clashes;
@@ -106,16 +132,12 @@ export function ChangeReview({ body, course, onChangeSlot, onDone }: ChangeRevie
         />
       )}
       <SaveRefusal error={save.error} />
-      <div className="flex flex-wrap justify-end gap-2.5 border-t border-rule pt-4">
-        <Button type="button" variant="ghost" onClick={onChangeSlot}>
-          {t.booking.back}
-        </Button>
-        {!conflicts && (
-          <Button type="button" disabled={save.isPending} onClick={() => save.mutate(undefined)}>
-            {save.isPending ? t.booking.courseChange.submitting : t.booking.courseChange.submit}
-          </Button>
-        )}
-      </div>
+      <ReviewFooter
+        canSave={!conflicts}
+        busy={save.isPending}
+        onBack={onChangeSlot}
+        onSave={() => save.mutate(undefined)}
+      />
     </section>
   );
 }
