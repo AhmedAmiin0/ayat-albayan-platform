@@ -1,5 +1,6 @@
 import { RIYADH_TZ } from '@ab/time';
 import { Inject, Injectable } from '@nestjs/common';
+import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import type { SortSpec } from '@/common/db/list-sort';
 import { readPage } from '@/common/db/page';
@@ -32,6 +33,11 @@ export type MyAdjustment = StatementState & {
   currency: string;
   effective_month: string;
 };
+
+/** RLS can hide the guardian row, so the embed may be null although the FK is not. */
+const GUARDIAN_PHONES = z.array(
+  z.object({ id: z.string(), guardian: z.object({ phone_e164: z.string() }).nullable() }),
+);
 
 /** Cap on the assistant's own payment list (newest first). */
 export const MY_PAYMENTS_LIMIT = 500;
@@ -67,10 +73,7 @@ export class MyRepo {
     return data;
   }
 
-  /**
-   * The guardian's phone of each student this assistant brought (student id → E.164), nothing else
-   * of the guardian.
-   */
+  /** Guardian phone of each student this assistant brought (student id → E.164), only that. */
   async guardianPhones(assistantId: string): Promise<Map<string, string>> {
     const { data, error } = await this.db
       .from('students')
@@ -78,7 +81,9 @@ export class MyRepo {
       .eq('brought_by', assistantId);
     if (error) throw pgError(error);
     return new Map(
-      data.flatMap((s) => (s.guardian?.phone_e164 ? [[s.id, s.guardian.phone_e164] as const] : [])),
+      GUARDIAN_PHONES.parse(data).flatMap((s) =>
+        s.guardian?.phone_e164 ? [[s.id, s.guardian.phone_e164] as const] : [],
+      ),
     );
   }
 
