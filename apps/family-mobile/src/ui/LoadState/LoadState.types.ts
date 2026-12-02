@@ -1,10 +1,5 @@
 import type { ReactNode } from 'react';
-
-export interface Read<T> {
-  data: T | undefined;
-  isError: boolean;
-  refetch: () => unknown;
-}
+import type { QueryRead as Read } from '@ab/client-core';
 
 export interface LoadStateProps<T> {
   query: Read<T>;
