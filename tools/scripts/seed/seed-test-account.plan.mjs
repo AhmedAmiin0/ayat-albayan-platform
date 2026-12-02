@@ -1,6 +1,9 @@
 // Pure helpers for tools/scripts/seed-test-account.mjs (no I/O). Error messages name the missing
 // variable, never its value: the staging workflow's log is public while the repo is.
+import { z } from 'zod';
 import { TEST_ACCOUNT_MARKER } from './seed-test-account.data.mjs';
+
+const testAccountMeta = z.looseObject({ test_account: z.literal(TEST_ACCOUNT_MARKER) });
 
 const LOCAL_HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,7 +65,7 @@ export const accountMetadata = () => ({ test_account: TEST_ACCOUNT_MARKER });
 
 /** True only for a login this script made (a real account with the same email is never touched). */
 export function isTestAccount(meta) {
-  return meta !== null && typeof meta === 'object' && meta.test_account === TEST_ACCOUNT_MARKER;
+  return testAccountMeta.safeParse(meta).success;
 }
 
 /** Admin API endpoint for one user, or the collection. */
