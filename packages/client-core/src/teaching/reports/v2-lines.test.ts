@@ -8,7 +8,8 @@ import { reportV2Lines, type ReportV2Text } from '../..';
 const AR: ReportV2Text = { v2: ar.reports.v2, grade: ar.enums.grade, program: ar.enums.program, lang: 'ar' };
 const content = (over: Partial<ReportContent>): ReportContent => ({ ...emptyContent(), ...over });
 const v2 = (over: Partial<ReportView>) => reportView({ form_version: 2, attendance: 'on_time', ...over });
-const values = (r: ReportView, text = AR) => Object.fromEntries(reportV2Lines(r, text).map((l) => [l.key, l.value]));
+const values = (r: ReportView, text = AR) =>
+  Object.fromEntries(reportV2Lines(r, text).map((l) => [l.key, l.value]));
 
 describe('reportV2Lines (admin read view)', () => {
   it('a Quran lesson: each part with its range and grade, tajweed, overall, plan and note', () => {
