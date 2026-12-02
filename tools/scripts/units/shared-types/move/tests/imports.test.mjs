@@ -36,3 +36,27 @@ test('removes a re-export of the name from the source index', () => {
   const out = rewriteImports('apps/staff-web/src/features/x/index.ts', text, spec);
   assert.equal(out, "export type { Keep } from './x.types';\n");
 });
+
+const kit = {
+  name: 'RoomTarget',
+  source: 'packages/mobile-kit/src/room/model/room-types',
+  to: '@ab/schedule',
+};
+
+test('rewrites an importer that reaches a package declaration through its subpath export', () => {
+  const text = "import { credentialsOf, type RoomTarget } from '@ab/mobile-kit/room';\n";
+  const out = rewriteImports('apps/family-mobile/src/room/a.ts', text, kit);
+  assert.equal(
+    out,
+    "import { credentialsOf } from '@ab/mobile-kit/room';\n" +
+      "import type { RoomTarget } from '@ab/schedule';\n",
+  );
+});
+
+test('rewrites an importer of the package root and leaves other packages alone', () => {
+  const text = "import type { RoomTarget } from '@ab/mobile-kit';\n";
+  const out = rewriteImports('apps/staff-mobile/src/a.ts', text, kit);
+  assert.equal(out, "import type { RoomTarget } from '@ab/schedule';\n");
+  const other = "import type { RoomTarget } from '@ab/web-kit/room';\n";
+  assert.equal(rewriteImports('apps/staff-web/src/a.ts', other, kit), other);
+});
