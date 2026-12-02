@@ -3,3 +3,4 @@ export type { AuthExit, AuthExitDeps } from './auth-exit';
 export { shouldRetry, shouldRetryUnanswered } from './retry';
 export { routeQuery } from './route-query';
 export type { QuerySpec, RouteQueryContext, RouteQueryOptions } from './route-query';
+export type { QueryRead } from './query-read.types';
