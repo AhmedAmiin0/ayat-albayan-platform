@@ -30,11 +30,19 @@ export async function claimDevice(
     p_profile: claim.userId,
     p_session: claim.sessionId,
     p_new_hash: deviceKeyHash(fresh),
-    ...(claim.deviceKey ? { p_presented: deviceKeyHash(claim.deviceKey) } : {}),
+    ...presented(claim.deviceKey),
   });
   if (error) throw pgError(error);
-  if (data === 'no_session') throw new UnauthorizedException('no_session');
-  if (data === 'in_use') throw new ConflictException(DEVICE_IN_USE);
-  if (data !== 'bound' && data !== 'proven') throw new Error(`claim_push_device: ${data}`);
+  assertClaimed(data);
   return data === 'proven' && claim.deviceKey ? claim.deviceKey : fresh;
+}
+
+function presented(deviceKey: string | undefined): { p_presented?: string } {
+  return deviceKey ? { p_presented: deviceKeyHash(deviceKey) } : {};
+}
+
+function assertClaimed(outcome: string): void {
+  if (outcome === 'no_session') throw new UnauthorizedException('no_session');
+  if (outcome === 'in_use') throw new ConflictException(DEVICE_IN_USE);
+  if (outcome !== 'bound' && outcome !== 'proven') throw new Error(`claim_push_device: ${outcome}`);
 }
