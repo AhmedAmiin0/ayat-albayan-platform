@@ -81,6 +81,6 @@ export const NUMBER_ERRORS = [
   'not_enabled',
   'calls_need_kapso',
 ] as const;
-export type NumberError = (typeof NUMBER_ERRORS)[number];
-export const isNumberError = (code: unknown): code is NumberError =>
-  NUMBER_ERRORS.some((c) => c === code);
+export const numberErrorSchema = z.enum(NUMBER_ERRORS);
+export type NumberError = z.infer<typeof numberErrorSchema>;
+export const isNumberError = (code: unknown): boolean => numberErrorSchema.safeParse(code).success;

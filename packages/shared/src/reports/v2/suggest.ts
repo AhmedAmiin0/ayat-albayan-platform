@@ -17,7 +17,7 @@ export interface SuggestWords {
 
 const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (slot, name: string) =>
-    name in vars ? String(vars[name]) : slot,
+    Object.hasOwn(vars, name) ? String(vars[name]) : slot,
   );
 
 const langOf = (words: SuggestWords): 'ar' | 'en' => (words.lang === 'en' ? 'en' : 'ar');

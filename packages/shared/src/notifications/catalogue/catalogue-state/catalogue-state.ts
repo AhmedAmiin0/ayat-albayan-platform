@@ -106,7 +106,7 @@ export function entryView(
   return {
     key: entry.key,
     audience: entry.audience,
-    ...('alsoTo' in entry && entry.alsoTo ? { also_to: [...entry.alsoTo] } : {}),
+    ...(entry.alsoTo ? { also_to: [...entry.alsoTo] } : {}),
     channels: [...entry.channels],
     automatic: entry.automatic,
     manual: entry.manual,
