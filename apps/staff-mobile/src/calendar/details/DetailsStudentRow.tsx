@@ -13,7 +13,14 @@ import {
   StatusChip,
   useNow,
 } from '@ab/mobile-kit';
-import { reportHref, reportState, studentHref, type DetailsLesson, type DetailsStudent, type ReportState } from './details-text';
+import {
+  reportHref,
+  reportState,
+  studentHref,
+  type DetailsLesson,
+  type DetailsStudent,
+  type ReportState,
+} from './details-text';
 import type { StaffTree as DetailsRole } from '@ab/client-core';
 import { StudentPackageLine } from './StudentPackageLine';
 
