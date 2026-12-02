@@ -5,6 +5,7 @@ import type { ItemResult } from '@/modules/platform/google-sync/sync/google-item
 import { SUMMARY_HEADER } from '@/modules/platform/google-sync/google-format';
 import type { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
 import { FakeGoogle } from '@/modules/platform/google-sync/http/google-client.fake';
+import { fileById, fileNamed, sheetRows } from './google-reads';
 import type { GoogleData } from '@/modules/platform/google-sync/google-data';
 import type { GoogleMapQueries, StudentFiles } from '@/modules/platform/google-sync/map/google-map.queries';
 import type { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source';
@@ -56,18 +57,17 @@ describe('report PDF + attendance + summary (docs/24 §3, §2.5, §2.6)', () => 
 
   it('a confirmed «new folder» student: folder + styled sheet created and recorded, PDF, 13-column row, summary row', async () => {
     const { pdf, att, sum } = await runAll();
-    const folder = [...s.google.files.values()].find((f) => f.name === 'طالب تجربة');
-    expect(folder?.parentId).toBe(ROOT);
-    const sheet = [...s.google.files.values()].find((f) => f.name === 'سجل حضور — طالب تجربة');
+    expect(fileNamed(s.google, 'طالب تجربة').parentId).toBe(ROOT);
+    const sheet = fileNamed(s.google, 'سجل حضور — طالب تجربة');
     expect(s.map.recordCreated).toHaveBeenCalledTimes(2);
-    expect(s.google.files.get(pdf.googleId ?? '')).toMatchObject({ name: 'طالب تجربة — 2026-10-21.pdf', appProperties: { ab_source: 'platform', ab_report_id: REPORT_ID } });
-    const rows = s.google.sheets.get(sheet?.id ?? '') ?? [];
+    expect(fileById(s.google, pdf.googleId)).toMatchObject({ name: 'طالب تجربة — 2026-10-21.pdf', appProperties: { ab_source: 'platform', ab_report_id: REPORT_ID } });
+    const rows = sheetRows(s.google, sheet.id);
     expect(rows[0]).toHaveLength(13);
     expect(rows[1]?.[0]).toBe('2026-10-21');
     expect(att).toMatchObject({ state: 'synced' });
     expect(s.google.log.some((l) => l.startsWith('batchUpdate'))).toBe(true);
     expect(sum).toMatchObject({ state: 'synced', googleId: 'A2' });
-    expect(s.google.sheets.get(SUMMARY)?.[1]?.slice(3, 6)).toEqual(['2026-10-21', '2026-10-21', 1]);
+    expect(sheetRows(s.google, SUMMARY)[1]?.slice(3, 6)).toEqual(['2026-10-21', '2026-10-21', 1]);
   });
 
   it('the old script already has that date: PDF « (المنصة)», no second attendance row', async () => {

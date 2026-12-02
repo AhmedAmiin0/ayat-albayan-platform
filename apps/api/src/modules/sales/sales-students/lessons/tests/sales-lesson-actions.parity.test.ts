@@ -70,6 +70,12 @@ function normalised(writer: ReturnType<typeof fakeStore>['writer']) {
   return JSON.parse(JSON.stringify({ ...change, actor: 'ACTOR' }).replaceAll(newId, 'NEW'));
 }
 
+function applied(writer: Parameters<typeof appliedChange>[0]) {
+  const change = appliedChange(writer);
+  if (!change) throw new Error('no change applied');
+  return change;
+}
+
 describe('sales move / cancel = the admin path (docs/16 row 37)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -113,10 +119,10 @@ describe('sales move / cancel = the admin path (docs/16 row 37)', () => {
     });
     const sales = rig();
     await sales.actions.cancel({ lessonId: LESSON_ID, body: {}, actor: SALES });
-    const { cancel_reason: reason, ...adminChange } = appliedChange(admin.writer)?.changes[0] ?? {};
+    const { cancel_reason: reason, ...adminChange } = applied(admin.writer).changes[0] ?? {};
     expect(reason).toBe('ظرف');
-    expect(appliedChange(sales.writer)?.changes).toEqual([adminChange]);
-    expect(appliedChange(sales.writer)?.changes[0]).toMatchObject({
+    expect(applied(sales.writer).changes).toEqual([adminChange]);
+    expect(applied(sales.writer).changes[0]).toMatchObject({
       to_status: 'cancelled_by_admin',
       chargeable: false,
     });
