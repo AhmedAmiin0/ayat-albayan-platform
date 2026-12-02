@@ -11,7 +11,7 @@ import type { MediaChoice } from '@ab/web-kit/classroom/room/components/room-typ
 import { CheckControls } from '@ab/web-kit/classroom/entry/CheckControls';
 import { CheckPreview } from '@ab/web-kit/classroom/entry/CheckPreview';
 import type { JoinPick } from '@ab/web-kit/classroom/entry/saved-choice';
-import { useDeviceCheck, type DeviceCheckController } from '@ab/web-kit/classroom/entry/use-device-check';
+import { useDeviceControls, type DeviceCheckController } from '@ab/web-kit/classroom/entry/use-device-check';
 
 interface Props {
   join: RoomJoinResult;
@@ -42,7 +42,7 @@ function Problems({ check }: { check: DeviceCheckController }) {
 
 /** A refused or missing device offers a retry; consent line unless the room records nothing. */
 export function DeviceCheck({ join, context, onJoin, onBack }: Props) {
-  const check = useDeviceCheck(FIRST);
+  const check = useDeviceControls(FIRST);
   return (
     <main className="flex min-h-dvh flex-col bg-page">
       <ContextHeader context={context} />
