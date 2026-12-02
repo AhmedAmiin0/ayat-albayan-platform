@@ -17,20 +17,18 @@ function serverIssues(e: unknown): FormIssueWithPath[] {
 }
 
 const hasIssues = (e: unknown) => serverIssues(e).length > 0;
-const hasCode = (e: unknown) => apiErrorCode(e) !== null;
 
 /**
  * Ordered, the first test that holds wins: a 400 also has a code and a 5xx may have one, so
- * issues come before no-answer and no-answer before the code.
+ * issues come before no-answer, and both before the domain code the fallback reads.
  */
 const FAILURES: readonly (readonly [(e: unknown) => boolean, Handler])[] = [
   [hasIssues, (e, isPlaced) => placeIssues(serverIssues(e), isPlaced)],
   [isNoAnswer, () => formLine('no_answer')],
-  [hasCode, (e) => formLine(apiErrorCode(e) ?? 'error')],
 ];
 
 /** Where a refused or unanswered send shows: server issues by field, anything else on the form. */
 export function failureErrors(e: unknown, isPlaced: IsPlaced): RouteFormErrors {
   const hit = FAILURES.find(([test]) => test(e));
-  return hit ? hit[1](e, isPlaced) : formLine('error');
+  return hit ? hit[1](e, isPlaced) : formLine(apiErrorCode(e) ?? 'error');
 }
