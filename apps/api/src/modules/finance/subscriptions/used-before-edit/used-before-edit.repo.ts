@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, pgError } from '@/common/db/errors';
+import { maybe } from '@/common/db/errors';
 import type { SubRow } from '@/modules/finance/subscriptions/shared/subscriptions.repo';
 import { SELECT } from '@/modules/finance/subscriptions/list/subscriptions.list-query';
 
@@ -14,16 +14,6 @@ interface UsedBeforeWrite {
 @Injectable()
 export class UsedBeforeEditRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
-
-  /** A course rule tied to the package, any status (SalesCourseRepo.subscriptionBooked's rule). */
-  async courseBooked(subscriptionId: string): Promise<boolean> {
-    const { count, error } = await this.db
-      .from('schedule_rules')
-      .select('id', { count: 'exact', head: true })
-      .eq('subscription_id', subscriptionId);
-    if (error) throw pgError(error);
-    return (count ?? 0) > 0;
-  }
 
   /** null: another write changed the number (or cancelled the package) since it was read. */
   async setUsedBefore(write: UsedBeforeWrite): Promise<SubRow | null> {

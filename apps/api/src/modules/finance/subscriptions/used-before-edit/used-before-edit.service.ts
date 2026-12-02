@@ -19,7 +19,6 @@ type HttpError = (code: string) => Error;
 
 const ERRORS: Record<UsedBeforeEditProblem, HttpError> = {
   already_cancelled: conflict,
-  used_before_course_booked: conflict,
   used_before_needs_past_start: badRequest,
   used_before_too_many: badRequest,
 };
@@ -39,7 +38,6 @@ const resultOf = (view: SubscriptionView): UsedBeforeEditResult => ({
   remaining: view.balance.remaining,
 });
 
-/** The course check and the write are two statements: an accepted narrow race. */
 @Injectable()
 export class UsedBeforeEdit {
   constructor(
@@ -52,14 +50,14 @@ export class UsedBeforeEdit {
   /** GET: what the editor may offer (the stored number, the max, an outright refusal). */
   async state(id: string, now = new Date()): Promise<UsedBeforeState> {
     const view = await this.subs.get(id);
-    const facts = await this.factsOf(view, now);
+    const facts = this.factsOf(view, now);
     return usedBeforeState({ ...facts, id: view.id, current: view.lessons_used_before ?? 0 });
   }
 
   async edit(input: UsedBeforeEditInput): Promise<UsedBeforeEditResult> {
     const view = await this.subs.get(input.id);
     const from = view.lessons_used_before ?? 0;
-    const facts = await this.factsOf(view, input.now);
+    const facts = this.factsOf(view, input.now);
     const problem = usedBeforeEditProblem({ ...facts, next: input.lessonsUsedBefore });
     if (problem) throw ERRORS[problem](problem);
     if (from === input.lessonsUsedBefore) return resultOf(view);
@@ -79,12 +77,11 @@ export class UsedBeforeEdit {
     return resultOf(await this.subs.get(view.id));
   }
 
-  private async factsOf(view: SubscriptionView, now: Date): Promise<Omit<Facts, 'next'>> {
+  private factsOf(view: SubscriptionView, now: Date): Omit<Facts, 'next'> {
     return {
       lessonsTotal: view.lessons_total,
       platformUsed: view.balance.lessons_used - (view.lessons_used_before ?? 0),
       cancelled: view.status === 'cancelled',
-      courseBooked: await this.repo.courseBooked(view.id),
       pastStart: view.starts_on < riyadhToday(now),
     };
   }
