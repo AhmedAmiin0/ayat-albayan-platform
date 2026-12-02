@@ -1,12 +1,6 @@
 import { z } from 'zod';
-import { ATTENDANCES, GRADES, PROGRAMS, type Program } from '@ab/catalog';
-import { attended } from '../rules';
-import {
-  ARABIC_SKILLS,
-  ISLAMIC_RATES,
-  reportContentSchema,
-  type ReportContent,
-} from './content';
+import { ATTENDANCES, GRADES, PROGRAMS } from '@ab/catalog';
+import { MAX_SEGMENTS, reportContentSchema } from './content';
 
 // v2 report commands (PUT /reports/:id/v2/draft, POST /reports/:id/v2/submit). camelCase like the
 // v1 commands; the identity is never sent (R-REP-01). Notes, homework and the next plan keep the
@@ -19,72 +13,38 @@ const longText = z
   .transform((v) => (v === '' ? null : v))
   .nullish();
 
+const sentContent = reportContentSchema.refine((c) => c.segments.length <= MAX_SEGMENTS, {
+  message: 'too_many_segments',
+  path: ['segments'],
+});
+
 /** Autosave: every field optional; only the fields sent are written. */
 export const reportV2DraftSchema = z.object({
   attendance: z.enum(ATTENDANCES).nullish(),
   program: z.enum(PROGRAMS).optional(),
-  content: reportContentSchema.optional(),
+  content: sentContent.optional(),
   overall: z.enum(GRADES).nullish(),
   notes: longText,
   homework: longText,
   nextPlan: longText,
 });
 
-export type V2Problem =
-  | 'missing_attendance'
-  | 'missing_segments'
-  | 'missing_topic'
-  | 'missing_domain'
-  | 'missing_grades';
-
-const allGraded = (grades: Record<string, unknown>, keys: readonly string[]) =>
-  keys.every((k) => grades[k] != null);
-
-const quranProblem = (c: ReportContent): V2Problem | null => {
-  if (c.segments.length === 0) return 'missing_segments';
-  return c.segments.every((s) => s.grade !== null) ? null : 'missing_grades';
-};
-
-const arabicProblem = (c: ReportContent): V2Problem | null => {
-  if (!c.arabic?.topic) return 'missing_topic';
-  return allGraded(c.arabic.skills, ARABIC_SKILLS) ? null : 'missing_grades';
-};
-
-const islamicProblem = (c: ReportContent): V2Problem | null => {
-  if (!c.islamic?.domain) return 'missing_domain';
-  if (!c.islamic.topic) return 'missing_topic';
-  return allGraded(c.islamic.rates, ISLAMIC_RATES) ? null : 'missing_grades';
-};
-
-const PROBLEM_OF: Record<Program, (c: ReportContent) => V2Problem | null> = {
-  quran: quranProblem,
-  arabic: arabicProblem,
-  islamic_studies: islamicProblem,
-};
-
-/** What a program's content still lacks for a send (null = complete). Grades come last, as on the form. */
-export function contentProblem(program: Program, content: ReportContent): V2Problem | null {
-  return PROBLEM_OF[program](content);
-}
+/** What a send still lacks: only the attendance (everything else is optional). */
+export type V2Problem = 'missing_attendance';
 
 /**
- * Submit: the whole form. Attendance and program are required; when the student attended, the
- * program's content (contentProblem) and the overall grade too. Absent / excused: nothing else.
+ * Submit: the whole form. Only attendance and program are required; the program's content, the
+ * grades and the overall grade are all optional.
  */
 export const reportV2SubmitSchema = reportV2DraftSchema
   .extend({
     expectedVersion: z.int().min(0),
     program: z.enum(PROGRAMS),
-    content: reportContentSchema.prefault({}),
+    content: sentContent.prefault({}),
   })
   .superRefine((r, ctx) => {
-    if (!r.attendance) {
+    if (!r.attendance)
       ctx.addIssue({ code: 'custom', path: ['attendance'], message: 'missing_attendance' });
-      return;
-    }
-    if (!attended(r.attendance)) return;
-    const problem = contentProblem(r.program, r.content) ?? (r.overall ? null : 'missing_grades');
-    if (problem) ctx.addIssue({ code: 'custom', path: ['content'], message: problem });
   });
 
 export type ReportV2Draft = z.output<typeof reportV2DraftSchema>;

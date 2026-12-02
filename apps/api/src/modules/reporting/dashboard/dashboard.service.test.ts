@@ -33,7 +33,6 @@ function service(required = true) {
     leads: vi.fn().mockResolvedValue(LEADS),
     lessons: vi.fn().mockResolvedValue([{ id: 'x', status: 'completed', teacher_id: 't1' }]),
     activeStudents: vi.fn().mockResolvedValue(9),
-    needsConfirmation: vi.fn().mockResolvedValue(3),
     unpaidSubscriptions: vi.fn().mockResolvedValue(2),
     openTasks: vi.fn().mockResolvedValue(1),
     teachers: vi.fn().mockResolvedValue([{ id: 't1', display_name_ar: 'أبرار', max_students: 10 }]),
@@ -102,7 +101,7 @@ describe('DashboardService.summary (R-RPT-01)', () => {
     expect(s.funnel).toMatchObject({ new: 1, converted: 1, lost: 0 });
     expect(s).toMatchObject({
       active_students: 9,
-      needs_confirmation: 3,
+      needs_confirmation: 0,
       pending_reports: 1,
       unpaid_subscriptions: 2,
       open_tasks: 1,
@@ -113,12 +112,9 @@ describe('DashboardService.summary (R-RPT-01)', () => {
     ]);
     expect(s.finance).toEqual(FINANCE);
     expect(money.finance).toHaveBeenCalledWith({ range, leads: LEADS });
-    expect(counts.needsConfirmation).toHaveBeenCalledWith(NOW);
     expect(counts.leads.mock.calls[0]?.[0].from.toISOString()).toBe('2026-08-31T21:00:00.000Z');
   });
-});
 
-describe('DashboardService answers', () => {
   it('a summary whose finance misses its months is 500 response_invalid', async () => {
     const { svc, money } = service();
     money.finance.mockResolvedValue({ ...FINANCE, by_month: undefined });
@@ -137,10 +133,18 @@ describe('DashboardService.queue', () => {
     expect(q.unpaid).toEqual({ total: 0, items: [] });
   });
 
-  it('«يحتاج تأكيد» is 0 and never counted while no confirmation is required (owner 2026-11-02)', async () => {
+  it('«يحتاج تأكيد» counts the window\'s scheduled lessons, the set the schedule link opens', async () => {
+    const { svc, counts } = service();
+    const of = (id: string, status: string) => ({ id, status, teacher_id: 't1' });
+    counts.lessons.mockResolvedValue([of('a', 'scheduled'), of('b', 'scheduled'), of('c', 'confirmed'), of('d', 'rescheduled')]);
+    const s = await svc.summary({ from: '2026-10-03', to: '2026-10-09' }, NOW);
+    expect([s.needs_confirmation, s.lessons_by_status.scheduled]).toEqual([2, 2]);
+  });
+
+  it('«يحتاج تأكيد» is 0 while no confirmation is required', async () => {
     const { svc, counts } = service(false);
+    counts.lessons.mockResolvedValue([{ id: 'a', status: 'scheduled', teacher_id: 't1' }]);
     const s = await svc.summary({ from: '2026-09-01', to: '2026-10-02' }, NOW);
-    expect(s.needs_confirmation).toBe(0);
-    expect(counts.needsConfirmation).not.toHaveBeenCalled();
+    expect([s.needs_confirmation, s.lessons_by_status.scheduled]).toEqual([0, 1]);
   });
 });

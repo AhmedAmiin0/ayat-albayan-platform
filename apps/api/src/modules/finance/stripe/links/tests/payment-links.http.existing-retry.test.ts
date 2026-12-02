@@ -85,6 +85,28 @@ describe('POST /sales/payment-links with subscriptionId: a retry after the conve
     );
   });
 
+  it('a 10 % cap: 7.2 OMR on an 8 OMR package is refused on the first call and on the retry', async () => {
+    newDay();
+    vi.stubEnv('STRIPE_MAX_DISCOUNT_PCT', '10');
+    s.stripe.accounts.retrieveCurrent.mockResolvedValue({ id: 'acct_1', country: 'US' });
+    s.stripe.countrySpecs.retrieve.mockResolvedValue(US);
+    m.subs.get.mockResolvedValue(omr());
+    const first = await create({ amount: 7.2, currency: 'OMR' });
+    expect([first.statusCode, first.json().code, first.json().min]).toEqual([
+      400,
+      'discount_too_large',
+      70.2,
+    ]);
+    expect(m.subs.update).not.toHaveBeenCalled();
+    const done = unpaid({
+      price: 78,
+      currency: 'SAR',
+      price_source: { converted_from: { currency: 'OMR', price: 8 } },
+    });
+    m.subs.get.mockResolvedValue(done);
+    expect(await refused({ amount: 7.2, currency: 'OMR' })).toEqual([400, 'discount_too_large']);
+  });
+
   it('a payment recorded in between: 409 package_not_unpaid and the package is unchanged', async () => {
     newDay();
     s.stripe.accounts.retrieveCurrent.mockResolvedValue({ id: 'acct_1', country: 'US' });
