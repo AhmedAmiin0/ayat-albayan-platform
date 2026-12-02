@@ -236,11 +236,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/fx/fx.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/finance/invoices/invoices.dto.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -259,16 +254,6 @@
   "src/modules/finance/payments/payment-inputs.ts": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/modules/finance/payments/payment-precheck.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/payments/payments.list-query.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/finance/payments/payments.module.ts": {
@@ -299,9 +284,6 @@
   "src/modules/finance/payouts/payouts.payment.ts": {
     "ab/module-boundaries": {
       "count": 2
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/finance/payouts/payouts.repo.ts": {
@@ -332,16 +314,6 @@
   "src/modules/finance/receivables/receivables.service.ts": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/modules/finance/stripe/links/link-cancel.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/stripe/links/link-packages.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/finance/stripe/pay/pay-limit.ts": {
