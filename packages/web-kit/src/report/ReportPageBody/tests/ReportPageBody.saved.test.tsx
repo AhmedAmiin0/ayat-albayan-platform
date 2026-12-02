@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { pageView } from '@ab/web-kit/report/page.fixture';
-import { ReportPageBody } from './ReportPageBody';
+import { ReportPageBody } from '@ab/web-kit/report/ReportPageBody';
 
 const s = () => t.reportPage;
 const teacherLine = () => s().teacher.replace('{name}', 'أبرار');
@@ -19,9 +19,10 @@ describe('ReportPageBody: the saved report, read-only', () => {
     expect(screen.queryByText(s().edited)).toBeNull();
   });
 
-  it('a blank line reads «no content»', () => {
+  it('a blank line is left out, with no «no content» placeholder', () => {
     render(<ReportPageBody view={pageView()} />);
-    expect(screen.getAllByText(t.mobileAdmin.reports.noContent).length).toBeGreaterThan(0);
+    expect(screen.queryByText(t.mobileAdmin.reports.noContent)).toBeNull();
+    expect(screen.queryByText('—')).toBeNull();
   });
 
   it('inside a lesson row (head false) the header is left out; an edit is marked', () => {

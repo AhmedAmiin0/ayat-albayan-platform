@@ -1,4 +1,3 @@
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ReportPageFiles } from '@ab/web-kit/report/ReportPageFiles';
 import type { ReportPageBodyProps } from './ReportPageBody.types';
 import { useReportPageBody } from './use-report-page-body';
