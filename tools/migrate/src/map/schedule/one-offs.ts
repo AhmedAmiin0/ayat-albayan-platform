@@ -9,7 +9,7 @@ import type { Mapped, NaturalKey, RowIssue, SourceRow } from '../../types.ts';
 import { type StudentIndex, studentIndex } from '../people/match.ts';
 import { bookingWho } from './booking-row.ts';
 import { bookingRows, bookingSlot } from './booking-slot.ts';
-import { SHEET_TZ, importFrom } from './bookings.ts';
+import { SHEET_TZ, importFrom } from './bookings/index.ts';
 
 interface OneOff {
   ref: SourceRow['ref'];

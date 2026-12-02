@@ -9,7 +9,7 @@ import { inWindow, zonedToUtc } from '../../time.ts';
 import type { ColumnValue, NaturalKey, RowIssue, SourceRow } from '../../types.ts';
 import { meetingLink } from '../teachers/teachers.ts';
 import type { StudentIndex } from '../people/match.ts';
-import { SHEET_TZ } from '../schedule/bookings.ts';
+import { SHEET_TZ } from '../schedule/bookings/index.ts';
 import { TEXT_FIELDS, isTrial, lessonNumber, reportBody, reportNames, wasSent } from './fields.ts';
 import { reportWho } from './parse.who.ts';
 import { type Slot, UNKNOWN_TIME } from './times.ts';

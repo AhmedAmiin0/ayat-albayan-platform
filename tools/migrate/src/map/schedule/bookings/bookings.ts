@@ -1,13 +1,13 @@
 // Rules from the import date on, Asia/Riyadh wall clock; the horizon job makes lessons.
-import type { SourceBundle } from '../../entities/contract.ts';
-import { keys } from '../../keys.ts';
-import { text } from '../../sources/sheets/cells.ts';
-import { type IssueInput, issuesFor } from '../../sources/sheets/issues.ts';
-import { packageSize } from '../../sources/values.ts';
-import type { NaturalKey, RowIssue, SourceRow, TargetRecord } from '../../types.ts';
-import { type StudentIndex, studentIndex } from '../people/match.ts';
-import { bookingWho } from './booking-row.ts';
-import { bookingRows, bookingSlot } from './booking-slot.ts';
+import type { SourceBundle } from '../../../entities/contract.ts';
+import { keys } from '../../../keys.ts';
+import { text } from '../../../sources/sheets/cells.ts';
+import { type IssueInput, issuesFor } from '../../../sources/sheets/issues.ts';
+import { packageSize } from '../../../sources/values.ts';
+import type { NaturalKey, RowIssue, SourceRow, TargetRecord } from '../../../types.ts';
+import { type StudentIndex, studentIndex } from '../../people/match.ts';
+import { bookingWho } from '../booking-row.ts';
+import { bookingRows, bookingSlot } from '../booking-slot.ts';
 
 export const SHEET_TZ = 'Asia/Riyadh';
 

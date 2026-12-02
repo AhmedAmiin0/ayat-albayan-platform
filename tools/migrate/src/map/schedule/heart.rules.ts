@@ -11,7 +11,7 @@ import { teacherFromText } from '../../sources/values.ts';
 import type { NaturalKey, SourceRow } from '../../types.ts';
 import { packageOf } from '../money/heart.ts';
 import { type StudentIndex, findStudent } from '../people/match.ts';
-import { type RuleResult, SHEET_TZ } from './bookings.ts';
+import { type RuleResult, SHEET_TZ } from './bookings/index.ts';
 
 const HEART_TIMETABLES = ['heart_abrar', 'heart_rabia', 'heart_hend'] as const;
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;

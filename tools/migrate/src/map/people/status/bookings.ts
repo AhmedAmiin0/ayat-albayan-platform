@@ -7,7 +7,7 @@ import { bookingStatus } from '../../../sources/values.schedule.ts';
 import type { NaturalKey } from '../../../types.ts';
 import { bookingStudents } from '../../schedule/booking-row.ts';
 import { bookingRows } from '../../schedule/booking-slot.ts';
-import { bookingRules, importFrom, isBookingRule } from '../../schedule/bookings.ts';
+import { bookingRules, importFrom, isBookingRule } from '../../schedule/bookings/index.ts';
 import type { StudentIndex } from '../match.ts';
 
 interface BookingFacts {

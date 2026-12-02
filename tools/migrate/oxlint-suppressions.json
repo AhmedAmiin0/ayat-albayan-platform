@@ -19,7 +19,7 @@
       "count": 1
     }
   },
-  "src/map/schedule/bookings.ts": {
+  "src/map/schedule/bookings/bookings.ts": {
     "ab/no-shape-checks": {
       "count": 1
     }

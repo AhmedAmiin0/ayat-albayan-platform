@@ -6,7 +6,7 @@ import { keyId } from '../../../keys.ts';
 import type { Desired } from '../../../plan/resolve.ts';
 import { phoneCell } from '../../../sources/sheets/cells.ts';
 import type { RowIssue } from '../../../types.ts';
-import { importFrom } from '../../schedule/bookings.ts';
+import { importFrom } from '../../schedule/bookings/index.ts';
 import type { Person } from '../collect.ts';
 import { studentIndex } from '../match.ts';
 import { bookingFacts } from './bookings.ts';

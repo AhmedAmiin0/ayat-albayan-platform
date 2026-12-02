@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { keys } from '../../keys.ts';
-import { LAYAN, booking } from './bookings.fixture.ts';
-import { type RuleResult, isBookingRule } from './bookings.ts';
+import { keys } from '../../../../keys.ts';
+import { LAYAN, booking } from '../../bookings.fixture.ts';
+import { type RuleResult, isBookingRule } from '../bookings.ts';
 
 const { ref } = booking({});
 const rule: RuleResult = {

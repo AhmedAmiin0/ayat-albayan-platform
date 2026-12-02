@@ -7,7 +7,7 @@ import { keys } from '../../keys.ts';
 import { accepted, issueOnly } from '../../sources/sheets/issues.ts';
 import { zonedToUtc } from '../../time.ts';
 import type { Mapped } from '../../types.ts';
-import { SHEET_TZ } from '../schedule/bookings.ts';
+import { SHEET_TZ } from '../schedule/bookings/index.ts';
 import { type HeartSub, heartSubs, packageOf } from './heart.ts';
 
 /** FIN amounts are EGP (income statement currency). */

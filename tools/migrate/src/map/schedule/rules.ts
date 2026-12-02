@@ -8,7 +8,7 @@ import type { EntityModule, SourceBundle, WriteContext } from '../../entities/co
 import { keyId, keys } from '../../keys.ts';
 import { accepted, issueOnly, issuesFor } from '../../sources/sheets/issues.ts';
 import type { Mapped, SourceRef } from '../../types.ts';
-import { type RuleResult, bookingRules, isBookingRule } from './bookings.ts';
+import { type RuleResult, bookingRules, isBookingRule } from './bookings/index.ts';
 import { heartRules } from './heart.rules.ts';
 import { studentIndex } from '../people/match.ts';
 

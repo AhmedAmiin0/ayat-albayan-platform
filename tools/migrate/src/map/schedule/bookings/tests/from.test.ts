@@ -1,9 +1,9 @@
 // Needs-confirmation bookings become active rules generating unconfirmed lessons; until is ends_on.
 import { describe, expect, it } from 'vitest';
-import { studentRow } from '../../sources/sheets/fixtures.ts';
-import { clampRuleStarts } from '../../delta/scope.ts';
-import { bookingSkips } from './booking-slot.ts';
-import { TODAY, booking, runBookings } from './bookings.fixture.ts';
+import { studentRow } from '../../../../sources/sheets/fixtures.ts';
+import { clampRuleStarts } from '../../../../delta/scope.ts';
+import { bookingSkips } from '../../booking-slot.ts';
+import { TODAY, booking, runBookings } from '../../bookings.fixture.ts';
 
 const cols = (r: ReturnType<typeof runBookings>) =>
   r.by('schedule_rules').map((d) => d.record.columns);
