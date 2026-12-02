@@ -1,0 +1,9 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/platform/google-sync/google-format.ts",
+    "name": "ChipStyle",
+    "specifier": "@ab/money",
+    "exported": "StatusStyle"
+  }
+]

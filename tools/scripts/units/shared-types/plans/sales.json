@@ -1,0 +1,9 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/sales/sales-students/attendance/student-attendance.rows.ts",
+    "name": "AttendanceStudent",
+    "specifier": "@ab/shared",
+    "exported": "StudentRef"
+  }
+]
