@@ -49,3 +49,13 @@ export function clampRange(range: SurahRange, change: { from?: number; to?: numb
   }
   return range;
 }
+
+/** Multi-select: a tapped surah joins the picked ones (in tap order) or, if already picked, leaves. */
+export const toggleSurah = (picked: readonly number[], surah: number): number[] =>
+  picked.includes(surah) ? picked.filter((n) => n !== surah) : [...picked, surah];
+
+/** One picked surah keeps the (narrowed) range; several take their whole surahs. */
+export function pickedRanges(picked: readonly number[], range: SurahRange | null): SurahRange[] {
+  if (picked.length === 1 && range) return [range];
+  return picked.map((surah) => ({ surah, from: 1, to: ayahCount(surah) }));
+}

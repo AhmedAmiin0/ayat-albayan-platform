@@ -26,14 +26,23 @@ export type IslamicRate = (typeof ISLAMIC_RATES)[number];
 export const QUICK_NOTES = ['keep_going', 'daily_revision', 'tajweed_focus'] as const;
 export type QuickNote = (typeof QUICK_NOTES)[number];
 
-/** A form holds at most this many surah parts. */
-export const MAX_SEGMENTS = 9;
+/** A form holds at most this many surah parts (several surahs per track). */
+export const MAX_SEGMENTS = 40;
 
 const grade = z.enum(GRADES).nullable().default(null);
 const shortText = z
   .string()
   .trim()
   .max(300)
+  .transform((v) => (v === '' ? null : v))
+  .nullable()
+  .default(null);
+/** The longest note a Quran track takes. */
+export const TRACK_NOTE_MAX = 1000;
+const trackNote = z
+  .string()
+  .trim()
+  .max(TRACK_NOTE_MAX)
   .transform((v) => (v === '' ? null : v))
   .nullable()
   .default(null);
@@ -68,6 +77,13 @@ export const islamicContentSchema = z.object({
   rates: gradesOf(ISLAMIC_RATES).prefault({}),
 });
 
+/** One free-text line per Quran track (optional); contents saved before it existed lack it. */
+export const trackNotesSchema = z.object({
+  recited: trackNote,
+  new: trackNote,
+  revision: trackNote,
+});
+
 /** lesson_reports.content for form_version 2. Every part has a default, so `{}` is an empty form. */
 export const reportContentSchema = z.object({
   segments: z.array(segmentSchema).max(MAX_SEGMENTS, { message: 'too_many_segments' }).default([]),
@@ -75,9 +91,11 @@ export const reportContentSchema = z.object({
   arabic: arabicContentSchema.nullable().default(null),
   islamic: islamicContentSchema.nullable().default(null),
   quick: z.array(z.enum(QUICK_NOTES)).max(QUICK_NOTES.length).default([]),
+  notes: trackNotesSchema.prefault({}),
 });
 
 export type ReportSegment = z.output<typeof segmentSchema>;
+export type TrackNotes = z.output<typeof trackNotesSchema>;
 export type ArabicContent = z.output<typeof arabicContentSchema>;
 export type IslamicContent = z.output<typeof islamicContentSchema>;
 export type ReportContent = z.output<typeof reportContentSchema>;

@@ -3,6 +3,7 @@ import {
   attended,
   emptyContent,
   ISLAMIC_RATES,
+  SEGMENT_KINDS,
   type ArabicSkill,
   type IslamicDomain,
   type IslamicRate,
@@ -14,7 +15,7 @@ import {
 } from '@ab/shared';
 import type { Attendance, Grade, Program } from '@ab/catalog';
 import type { Locale } from '@ab/core';
-import { rangeLabel, type RangeWords } from './v2-text';
+import { fillSlots, rangeLabel, type RangeWords } from './v2-text';
 
 /** What the lines read: a ReportView, or the live page's report (ReportPageReport). */
 type LinesReport = Pick<
@@ -43,9 +44,8 @@ export interface ReportV2Words extends RangeWords {
   homework: string;
   nextTitle: string;
   note: string;
+  trackNote: string;
   quick: Record<QuickNote, string>;
-  family: { doneToday: string };
-  admin: { noContent: string };
 }
 
 export interface ReportV2Text {
@@ -55,7 +55,7 @@ export interface ReportV2Text {
   lang: Locale;
 }
 
-/** One line: a label over its value; null = left blank (the app says so). */
+/** One line: a label over its value. */
 export interface ReportLine {
   key: string;
   label: string;
@@ -71,9 +71,13 @@ function quranLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
     const grade = gradeOf(s.grade, text);
     return { key: `segment.${i}`, label: v2.segment[s.kind], value: grade ? `${range} · ${grade}` : range };
   });
-  if (parts.length === 0) parts.push({ key: 'segments', label: v2.family.doneToday, value: v2.admin.noContent });
-  if (c.tajweed) parts.push({ key: 'tajweed', label: v2.tajweedTitle, value: v2.tajweed[c.tajweed] });
-  return parts;
+  const notes = SEGMENT_KINDS.map((k) => ({
+    key: `note.${k}`,
+    label: fillSlots(v2.trackNote, { track: v2.segment[k] }),
+    value: c.notes[k],
+  }));
+  const tajweed = { key: 'tajweed', label: v2.tajweedTitle, value: c.tajweed ? v2.tajweed[c.tajweed] : null };
+  return [...parts, ...notes, tajweed];
 }
 
 function arabicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
@@ -87,13 +91,10 @@ function arabicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
 function islamicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
   const i = c.islamic;
   const { v2 } = text;
-  const lines: ReportLine[] = [
+  return [
     { key: 'domain', label: v2.domainTitle, value: i?.domain ? v2.domains[i.domain] : null },
     { key: 'topic', label: v2.topic, value: i?.topic ?? null },
-  ];
-  if (i?.memorized) lines.push({ key: 'memorized', label: v2.memorized, value: i.memorized });
-  return [
-    ...lines,
+    { key: 'memorized', label: v2.memorized, value: i?.memorized ?? null },
     ...ISLAMIC_RATES.map((k) => ({ key: `rate.${k}`, label: v2.islamicRates[k], value: gradeOf(i?.rates[k] ?? null, text) })),
   ];
 }
@@ -111,15 +112,17 @@ function noteLine(r: LinesReport, text: ReportV2Text): ReportLine {
   return { key: 'note', label: text.v2.note, value: parts.length > 0 ? parts.join('. ') : null };
 }
 
+const filled = (line: ReportLine) => line.value !== null && line.value !== '';
+
 /**
- * The lines of a form_version 2 report: attendance, then (attended or still open) the program,
+ * The lines of a form_version 2 report, empty ones left out: attendance, then (attended or still open) the program,
  * its content per track, the overall grade, homework, next plan and note. Absent / excused: the
  * attendance and the note only, as the family receives it.
  */
 export function reportV2Lines(r: LinesReport, text: ReportV2Text): ReportLine[] {
   const { v2 } = text;
   const attendance = { key: 'attendance', label: v2.attendanceTitle, value: r.attendance ? v2.attendance[r.attendance] : null };
-  if (r.attendance && !attended(r.attendance)) return [attendance, noteLine(r, text)];
+  if (r.attendance && !attended(r.attendance)) return [attendance, noteLine(r, text)].filter(filled);
   const program = r.program ?? 'quran';
   const content: ReportContent = r.content ?? emptyContent();
   return [
@@ -130,5 +133,5 @@ export function reportV2Lines(r: LinesReport, text: ReportV2Text): ReportLine[] 
     { key: 'homework', label: v2.homework, value: r.homework },
     { key: 'nextPlan', label: v2.nextTitle, value: r.next_plan },
     noteLine(r, text),
-  ];
+  ].filter(filled);
 }

@@ -1,35 +1,35 @@
 import { surahName, type SurahRange } from '@ab/shared';
 import { fillSlots, rangeSummary } from '@ab/client-core';
-import { useState } from 'react';
 import { Modal, TextInput, View } from 'react-native';
 import { t, locale, shape, type, useTheme, AppText, Button } from '@ab/mobile-kit';
 import { Pills } from '@/teacher/report/v2/ui/Pills';
-import { applyTyped, pickSurah, rangeOf, type PendingText, type PickerStart } from './picker-state';
+import { rangeOf, type PickerStart } from './picker-state';
 import { RangeSteppers } from './RangeSteppers';
+import { PickerHint as Hint } from './PickerHint';
 import { SurahList } from './SurahList';
+import { useSurahPicker } from './use-surah-picker';
 
 interface SurahPickerSheetProps {
   title: string;
   start: PickerStart;
   recent: readonly number[];
+  /** Several surahs can be ticked at once (a new part); else one surah and its range. */
+  multi: boolean;
   onCancel: () => void;
-  onDone: (range: SurahRange) => void;
+  onDone: (ranges: SurahRange[]) => void;
 }
 
 export function SurahPickerSheet(p: SurahPickerSheetProps) {
   const { color } = useTheme();
   const v2 = t.reports.v2;
-  const [query, setQuery] = useState('');
-  const [draft, setDraft] = useState(p.start.draft);
-  const [typed, setTyped] = useState<PendingText>({});
+  const { query, setQuery, draft, setDraft, setTyped, picked, pick, ranges } = useSurahPicker({
+    start: p.start,
+    multi: p.multi,
+  });
+  const several = picked.length > 1;
   const range = rangeOf(draft);
-  // A new surah drops digits typed for the old one, so done writes the range the sheet shows.
-  const pick = (surah: number) => {
-    setTyped({});
-    setDraft((d) => pickSurah(d, surah));
-  };
   const afterLast = p.start.afterAyah !== null && draft.surah === p.start.draft.surah;
-  const summary = range
+  const summary = range && !several
     ? rangeSummary(range, { ayahs: v2.ayahs, summary: v2.picker.summary })
     : null;
   const recent = p.recent.map((n) => ({ value: String(n), label: surahName(n, locale) }));
@@ -96,13 +96,18 @@ export function SurahPickerSheet(p: SurahPickerSheetProps) {
               <Pills
                 label={v2.picker.recent}
                 items={recent}
-                isOn={(n) => Number(n) === draft.surah}
+                isOn={(n) => picked.includes(Number(n))}
                 onPress={(n) => pick(Number(n))}
               />
             </View>
           ) : null}
-          <SurahList query={query} selected={draft.surah} onPick={pick} />
-          <RangeSteppers draft={draft} setDraft={setDraft} setTyped={setTyped} />
+          {p.multi ? <Hint>{v2.picker.multiHint}</Hint> : null}
+          <SurahList query={query} selected={picked} multi={p.multi} onPick={pick} />
+          {several ? (
+            <Hint>{fillSlots(v2.picker.selectedCount, { n: picked.length })}</Hint>
+          ) : (
+            <RangeSteppers draft={draft} setDraft={setDraft} setTyped={setTyped} />
+          )}
           {summary ? (
             <AppText
               style={{
@@ -118,11 +123,8 @@ export function SurahPickerSheet(p: SurahPickerSheetProps) {
           ) : null}
           <Button
             label={v2.picker.done}
-            disabled={!range}
-            onPress={() => {
-              const typedRange = rangeOf(applyTyped(draft, typed));
-              if (typedRange) p.onDone(typedRange);
-            }}
+            disabled={picked.length === 0}
+            onPress={() => p.onDone(ranges())}
           />
         </View>
       </View>

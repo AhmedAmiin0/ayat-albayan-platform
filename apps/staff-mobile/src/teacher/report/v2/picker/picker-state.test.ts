@@ -1,4 +1,13 @@
-import { applyTyped, pickSurah, rangeOf, setBound, startDraft } from './picker-state';
+import {
+  applyTyped,
+  draftAfterToggle,
+  pickedRanges,
+  pickSurah,
+  rangeOf,
+  setBound,
+  startDraft,
+  toggleSurah,
+} from './picker-state';
 
 test('an existing part opens on its own range, not on the history', () => {
   const current = { surah: 67, from: 1, to: 15 };
@@ -52,4 +61,26 @@ describe('applyTyped: «تمّ» with digits not yet applied', () => {
       to: 1,
     });
   });
+});
+
+test('toggleSurah keeps the tap order and a second tap unpicks', () => {
+  expect(toggleSurah(toggleSurah([], 114), 113)).toEqual([114, 113]);
+  expect(toggleSurah([114, 113], 114)).toEqual([113]);
+});
+
+test('one picked surah keeps the narrowed range; several take whole surahs; none gives none', () => {
+  const draft = { surah: 67, from: 5, to: 9 };
+  expect(pickedRanges([67], draft)).toEqual([{ surah: 67, from: 5, to: 9 }]);
+  expect(pickedRanges([112, 114], draft)).toEqual([
+    { surah: 112, from: 1, to: 4 },
+    { surah: 114, from: 1, to: 6 },
+  ]);
+  expect(pickedRanges([], draft)).toEqual([]);
+});
+
+test('the stepper follows the only picked surah and clears when none is left', () => {
+  const draft = { surah: 67, from: 5, to: 9 };
+  expect(draftAfterToggle(draft, [68])).toEqual({ surah: 68, from: 1, to: 52 });
+  expect(draftAfterToggle(draft, [67, 68])).toBe(draft);
+  expect(draftAfterToggle(draft, [])).toEqual({ surah: null, from: 1, to: 1 });
 });

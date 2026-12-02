@@ -59,3 +59,21 @@ export function applyTyped(d: PickerDraft, typed: PendingText): PickerDraft {
     return digits === '' ? acc : setBound(acc, { end, value: Number(digits) });
   }, d);
 }
+
+/** Multi-select: a tapped surah joins the picked ones (in tap order) or, if already picked, leaves. */
+export const toggleSurah = (picked: readonly number[], surah: number): number[] =>
+  picked.includes(surah) ? picked.filter((n) => n !== surah) : [...picked, surah];
+
+/** The draft after a toggle: one picked surah is the stepper's surah; none or several leave it unset. */
+export function draftAfterToggle(d: PickerDraft, picked: readonly number[]): PickerDraft {
+  const [only] = picked;
+  if (picked.length === 1 && only !== undefined) return pickSurah(d, only);
+  return picked.length === 0 ? { surah: null, from: 1, to: 1 } : d;
+}
+
+/** One picked surah keeps the draft's (narrowed) range; several take their whole surahs. */
+export function pickedRanges(picked: readonly number[], draft: PickerDraft): SurahRange[] {
+  const only = rangeOf(draft);
+  if (picked.length === 1 && only) return [only];
+  return picked.map((surah) => ({ surah, from: 1, to: ayahCount(surah) }));
+}

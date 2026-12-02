@@ -9,7 +9,6 @@ import {
   type QuickNote,
   type ReportContent,
   type SegmentKind,
-  type SurahRange,
   type TajweedTopic,
 } from '@ab/shared';
 import type { Grade } from '@ab/catalog';
@@ -55,18 +54,6 @@ export function gradeRate(
   change: { rate: IslamicRate; grade: Grade },
 ): ReportContent {
   return withIslamic(c, { rates: { ...islamicOf(c).rates, [change.rate]: change.grade } });
-}
-
-/** Index -1 adds a new part; the existing grade is kept. */
-export function placeRange(
-  c: ReportContent,
-  change: { kind: SegmentKind; index: number; range: SurahRange },
-): ReportContent {
-  const grade = change.index >= 0 ? (c.segments[change.index]?.grade ?? null) : null;
-  return withSegment(c, {
-    index: change.index,
-    segment: { kind: change.kind, ...change.range, grade },
-  });
 }
 
 /** A part's grade. */

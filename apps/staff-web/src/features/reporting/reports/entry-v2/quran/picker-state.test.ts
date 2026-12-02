@@ -1,6 +1,6 @@
 import { emptyContent, type MemoryView } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { clampRange, pickTarget, surahStart } from './picker-state';
+import { clampRange, pickedRanges, pickTarget, surahStart, toggleSurah } from './picker-state';
 
 const memory: MemoryView = {
   last: {
@@ -63,5 +63,21 @@ describe('picker state (surah / ayah range)', () => {
     expect(clampRange(r, { to: 99 })).toEqual({ surah: 67, from: 16, to: 30 });
     expect(clampRange(r, { to: 10 })).toEqual({ surah: 67, from: 10, to: 10 });
     expect(clampRange(r, {})).toBe(r);
+  });
+});
+
+describe('multi-select', () => {
+  it('toggleSurah keeps the tap order and a second tap unpicks', () => {
+    expect(toggleSurah(toggleSurah([], 114), 113)).toEqual([114, 113]);
+    expect(toggleSurah([114, 113], 114)).toEqual([113]);
+  });
+
+  it('one picked surah keeps its narrowed range; several take whole surahs; none gives none', () => {
+    expect(pickedRanges([67], { surah: 67, from: 5, to: 9 })).toEqual([{ surah: 67, from: 5, to: 9 }]);
+    expect(pickedRanges([112, 114], null)).toEqual([
+      { surah: 112, from: 1, to: 4 },
+      { surah: 114, from: 1, to: 6 },
+    ]);
+    expect(pickedRanges([], null)).toEqual([]);
   });
 });

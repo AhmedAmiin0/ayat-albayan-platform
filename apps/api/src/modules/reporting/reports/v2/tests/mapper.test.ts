@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { storedContent, v2DraftColumns, v2Fields, v2SubmitColumns } from '@/modules/reporting/reports/v2/report-v2.mapper';
 
 const segments = [{ kind: 'new' as const, surah: 67, from: 16, to: 22, grade: 'excellent' as const }];
-const content = { segments, tajweed: null, arabic: null, islamic: null, quick: [] };
+const content = { segments, tajweed: null, arabic: null, islamic: null, quick: [], notes: { recited: null, new: null, revision: null } };
 
 describe('report-v2.mapper', () => {
   it('reads content only on a v2 row; unreadable content reads as null', () => {
