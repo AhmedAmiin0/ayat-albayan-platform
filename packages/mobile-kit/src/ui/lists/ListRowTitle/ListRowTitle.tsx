@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 import { shape, type, useTheme } from '../../../theme';
 import { AppText } from '../../primitives/AppText';
 import { Ltr } from '../../primitives/Ltr';
+import { metaStyle } from './meta-style';
 
 /** A row's header turned into a link: what a tap opens, and what the reader says for it. */
 export interface TitleLink {
@@ -40,19 +41,7 @@ export function ListRowTitle({ title, meta, metaStrong, link }: ListRowTitleProp
       >
         {title}
       </AppText>
-      {meta ? (
-        <Ltr
-          style={{
-            fontFamily: type.ui[metaStrong ? 500 : 400],
-            fontSize: type.size[metaStrong ? 'xs' : '2xs'],
-            color: metaStrong ? color.ink2 : color.ink3,
-            // The quiet meta (a phone beside a name) steps back so the name leads.
-            opacity: metaStrong ? 1 : 0.85,
-          }}
-        >
-          {meta}
-        </Ltr>
-      ) : null}
+      {meta ? <Ltr style={metaStyle(metaStrong, color)}>{meta}</Ltr> : null}
     </View>
   );
   if (!link) return line;
