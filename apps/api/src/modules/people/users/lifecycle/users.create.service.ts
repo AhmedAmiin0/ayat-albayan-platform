@@ -1,14 +1,27 @@
-import type { UserCreate, UserWithCredential } from '@ab/shared';
+import type { LinkKind, UserCreate, UserWithCredential } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { UserJournal } from '@/modules/people/users/audit/users.journal';
 import { UserLogins } from '@/modules/people/users/auth/users.logins';
 import { chooseRole } from '@/modules/people/users/users.logic';
+import type { Chosen } from '@/modules/people/users/users.logic.types';
 import { userDetailOf } from '@/modules/people/users/users.mapper';
 import { UserAccess } from '@/modules/people/users/users.access';
 import { assertMayAssign, type Actor } from '@/modules/people/users/users.rules';
 import { USER_STORE, type UserStore } from '@/modules/people/users/store/users.store';
 import { linkKindOf, UserRecordLinker } from './users.record-linker';
+
+type Picked = Exclude<Chosen, string | null>;
+interface Login {
+  id: string;
+  adopted: boolean;
+}
+interface ProfileJob {
+  input: UserCreate;
+  picked: Picked;
+  kind: LinkKind | null;
+  login: Login;
+}
 
 const profileDefaults = (input: UserCreate) => ({
   full_name: input.full_name,
@@ -36,27 +49,43 @@ export class UsersCreateService {
    * 400 password_* / link_target_not_found / unknown_role / role_mismatch.
    */
   async create(input: UserCreate, actor: Actor): Promise<UserWithCredential> {
-    const state = await this.access.state();
-    const chosen = chooseRole(state.roles, input);
-    if (typeof chosen === 'string' || chosen === null) throw badRequest(chosen ?? 'unknown_role');
-    assertMayAssign(actor, state, chosen.record);
+    const picked = await this.role(input, actor);
     const kind = linkKindOf(input.role);
     if (kind) await this.records.assertLinkable(kind, input);
     const prepared = this.logins.prepare({ mode: input.credential, password: input.password });
-    const { id, adopted } = await this.login(input, prepared.password);
-    try {
-      const profile = { id, ...profileDefaults(input) };
-      await this.store.upsertProfile({ ...profile, ...chosen.choice });
-      if (kind) await this.records.link({ kind, request: input, profile });
-    } catch (e) {
-      if (!adopted) await this.logins.remove(id);
-      throw e;
-    }
+    const login = await this.login(input, prepared.password);
+    await this.saveProfile({ input, picked, kind, login });
     const issued = await this.logins.issue({
       email: input.email,
       prepared,
       mode: input.credential,
     });
+    const row = await this.journalled(login.id, input, actor);
+    return { user: userDetailOf(row), credential: issued };
+  }
+
+  private async role(input: UserCreate, actor: Actor): Promise<Picked> {
+    const state = await this.access.state();
+    const chosen = chooseRole(state.roles, input);
+    if (typeof chosen === 'string' || chosen === null) throw badRequest(chosen ?? 'unknown_role');
+    assertMayAssign(actor, state, chosen.record);
+    return chosen;
+  }
+
+  /** A failed profile or record write removes a login this request made, never an adopted one. */
+  private async saveProfile(job: ProfileJob): Promise<void> {
+    const { input, kind, login } = job;
+    try {
+      const profile = { id: login.id, ...profileDefaults(input) };
+      await this.store.upsertProfile({ ...profile, ...job.picked.choice });
+      if (kind) await this.records.link({ kind, request: input, profile });
+    } catch (e) {
+      if (!login.adopted) await this.logins.remove(login.id);
+      throw e;
+    }
+  }
+
+  private async journalled(id: string, input: UserCreate, actor: Actor) {
     const row = await this.store.get(id);
     if (!row) throw notFound('user_not_found');
     await this.journal.record({
@@ -66,7 +95,7 @@ export class UsersCreateService {
       after: row,
       extra: { credential_mode: input.credential },
     });
-    return { user: userDetailOf(row), credential: issued };
+    return row;
   }
 
   /**
@@ -75,10 +104,7 @@ export class UsersCreateService {
    * request (a random one in link mode) with its sessions revoked: whatever the failed attempt or
    * its owner left behind no longer opens it.
    */
-  private async login(
-    input: UserCreate,
-    password: string | undefined,
-  ): Promise<{ id: string; adopted: boolean }> {
+  private async login(input: UserCreate, password: string | undefined): Promise<Login> {
     const existing = await this.logins.findIdByEmail(input.email);
     if (!existing)
       return {
