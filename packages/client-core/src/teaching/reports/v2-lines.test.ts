@@ -38,11 +38,25 @@ describe('reportV2Lines (admin read view)', () => {
     expect(v.note).toBe('أحسنت، استمر. تحسّن واضح');
   });
 
-  it('attended without parts says there is no content; a blank note is null', () => {
-    const v = values(v2({ content: null }));
-    expect(v.segments).toBe(ar.reports.v2.admin.noContent);
-    expect(v.note).toBeNull();
-    expect(v.overall).toBeNull();
+  it('leaves every empty item out: attendance and the program only', () => {
+    for (const program of ['quran', 'arabic', 'islamic_studies'] as const)
+      expect(reportV2Lines(v2({ program, content: null }), AR).map((l) => l.key)).toEqual([
+        'attendance',
+        'program',
+      ]);
+  });
+
+  it('a Quran part without a grade has no grade text; a track note is its own line', () => {
+    const r = v2({
+      content: content({
+        segments: [{ kind: 'new', surah: 112, from: 1, to: 4, grade: null }],
+        notes: { recited: null, new: 'من الآية ١', revision: 'مراجعة سريعة' },
+      }),
+    });
+    const lines = reportV2Lines(r, AR);
+    expect(lines.map((l) => l.key)).toEqual(['attendance', 'program', 'segment.0', 'note.new', 'note.revision']);
+    expect(lines[2]?.value).toBe('سورة الإخلاص · الآيات 1–4');
+    expect(lines[3]).toMatchObject({ label: 'ملاحظات الحفظ الجديد', value: 'من الآية ١' });
   });
 
   it('absent: the attendance line and the note only', () => {
@@ -53,14 +67,17 @@ describe('reportV2Lines (admin read view)', () => {
     ]);
   });
 
-  it('Arabic and Islamic studies: topic, area, memorized and the graded rows', () => {
-    const arabic = values(v2({ program: 'arabic', content: content({ arabic: { topic: 'الجملة الاسمية', skills: { reading: 'good', writing: null, listening: null, grammar: null } } }) }));
+  it('Arabic and Islamic studies: only the filled rows', () => {
+    const skills = { reading: 'good', writing: null, listening: null, grammar: null } as const;
+    const arabic = values(v2({ program: 'arabic', content: content({ arabic: { topic: 'الجملة الاسمية', skills } }) }));
     expect(arabic.topic).toBe('الجملة الاسمية');
     expect(arabic['skill.reading']).toBe(ar.enums.grade.good);
-    expect(arabic['skill.writing']).toBeNull();
-    const islamic = values(v2({ program: 'islamic_studies', content: content({ islamic: { domain: 'fiqh', topic: 'الوضوء', memorized: null, rates: { comprehension: 'excellent', participation: null } } }) }));
+    expect('skill.writing' in arabic).toBe(false);
+    expect('topic' in values(v2({ program: 'arabic', content: content({ arabic: { topic: null, skills } }) }))).toBe(false);
+    const rates = { comprehension: 'excellent', participation: null } as const;
+    const islamic = values(v2({ program: 'islamic_studies', content: content({ islamic: { domain: 'fiqh', topic: null, memorized: null, rates } }) }));
     expect(islamic.domain).toBe('الفقه');
-    expect('memorized' in islamic).toBe(false);
+    for (const gone of ['topic', 'memorized', 'rate.participation', 'overall', 'homework', 'note']) expect(gone in islamic).toBe(false);
     expect(islamic['rate.comprehension']).toBe(ar.enums.grade.excellent);
   });
 

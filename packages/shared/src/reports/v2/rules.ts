@@ -74,7 +74,13 @@ export function keptContent(
   const empty = emptyContent();
   if (!attended(attendance)) return empty;
   if (program === 'quran')
-    return { ...empty, segments: content.segments, tajweed: content.tajweed, quick: content.quick };
+    return {
+      ...empty,
+      segments: content.segments,
+      tajweed: content.tajweed,
+      quick: content.quick,
+      notes: content.notes,
+    };
   if (program === 'arabic') return { ...empty, arabic: content.arabic, quick: content.quick };
   return { ...empty, islamic: content.islamic, quick: content.quick };
 }

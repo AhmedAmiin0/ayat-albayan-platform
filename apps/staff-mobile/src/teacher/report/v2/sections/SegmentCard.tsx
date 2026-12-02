@@ -1,4 +1,11 @@
-import { MAX_SEGMENTS, segmentsOf, type ReportSegment, type SegmentKind } from '@ab/shared';
+import {
+  MAX_SEGMENTS,
+  segmentsOf,
+  TRACK_NOTE_MAX,
+  withTrackNote,
+  type ReportSegment,
+  type SegmentKind,
+} from '@ab/shared';
 import { fillSlots, rangeLabel, rangeMeta } from '@ab/client-core';
 import { View } from 'react-native';
 import { t, locale, Button } from '@ab/mobile-kit';
@@ -7,6 +14,7 @@ import { gradePart } from '@/teacher/report/v2/hooks/content-edit';
 import type { V2EntryState } from '@/teacher/report/v2/hooks/use-v2-entry';
 import { Card } from '@/teacher/report/v2/ui/Card';
 import { GradePills } from '@/teacher/report/v2/ui/GradePills';
+import { ReportTextField } from '@/teacher/report/components/ReportTextField';
 import { RangeButton } from '@/teacher/report/v2/ui/RangeButton';
 
 interface SegmentCardProps {
@@ -70,6 +78,14 @@ export function SegmentCard(p: SegmentCardProps) {
       ) : full ? null : (
         <Part {...p} segment={null} index={-1} later={false} />
       )}
+      <ReportTextField
+        label={fillSlots(v2.trackNote, { track: v2.segment[p.kind] })}
+        placeholder={v2.trackNotePlaceholder}
+        value={content.notes[p.kind] ?? ''}
+        onChange={(text) => p.s.edit((c) => withTrackNote(c, { kind: p.kind, text }))}
+        disabled={p.s.locked}
+        maxLength={TRACK_NOTE_MAX}
+      />
       {canAdd ? (
         <Button variant="secondary" label={v2.addSegment} onPress={() => p.onOpen(-1)} />
       ) : null}

@@ -18,7 +18,6 @@ export function AfterLesson({ s }: { s: ReportEntryV2State }) {
         value={shown.overall}
         suggested={suggestOverall(values.program, values.content)}
         onChange={(g) => s.set('overall', g)}
-        invalid={s.problem === 'missing_grades'}
       />
       <section aria-label={v2.homework} className={CARD}>
         <ReportTextField label={v2.homework} value={shown.homework} onChange={(h) => s.set('homework', h)} />
