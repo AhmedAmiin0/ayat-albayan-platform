@@ -12,41 +12,8 @@
       "count": 2
     }
   },
-  "src/lib/connectivity/connectivity-store.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/i18n/locale-switch.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/lib/log/log.ts": {
     "no-console": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/Screen/Screen.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/ui/lists/ListRowTitle/ListRowTitle.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/ui/startup/StartupOverlay.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/startup/StartupStatus.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   }
