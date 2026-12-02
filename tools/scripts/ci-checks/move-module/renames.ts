@@ -1,6 +1,8 @@
 import { Node, type Project, type SourceFile } from 'ts-morph';
 import type { RewriteInput } from './rewrite.ts';
 import { applyEdits } from './specifiers.ts';
+import { z } from 'zod';
+import { parseJson } from '../../units/json.ts';
 
 const IDENT = /^[A-Za-z_$][\w$]*$/;
 
@@ -95,7 +97,7 @@ export function renameIdentifiers(
  * sorted.
  */
 export function renameGuardNames(table: Map<string, string>, text: string): string {
-  const lines = JSON.parse(text) as string[];
+  const lines = parseJson(text, z.array(z.string()));
   const renamed = lines.map((line) => {
     const at = line.lastIndexOf(' ');
     const to = table.get(line.slice(at + 1));

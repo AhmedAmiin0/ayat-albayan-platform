@@ -1,5 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
+import { z } from 'zod';
+import { parseJson } from '../../units/json.ts';
 
 /** One line of a move map: a file, a `dir/` (moved whole) or a one-folder glob (`dir/meta-*`). */
 export interface MoveEntry {
@@ -31,13 +33,13 @@ const TEST = /\.(test|spec)\.[cm]?[jt]sx?$/;
 const CODE = /\.[cm]?[jt]sx?$/;
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', '.turbo', '.expo']);
 
+const mapHead = z.looseObject({ id: z.string(), seq: z.number(), moves: z.array(z.unknown()) });
+
 export const isTest = (file: string): boolean => TEST.test(file);
 
 export function readMap(file: string): MoveMap {
-  const map = JSON.parse(readFileSync(file, 'utf8')) as MoveMap;
-  if (typeof map.id !== 'string' || typeof map.seq !== 'number' || !Array.isArray(map.moves)) {
-    throw new Error(`${file}: a move map needs id, seq and moves`);
-  }
+  const map = parseJson(readFileSync(file, 'utf8'), z.unknown()) as MoveMap;
+  if (!mapHead.safeParse(map).success) throw new Error(`${file}: a move map needs id, seq and moves`);
   return map;
 }
 
