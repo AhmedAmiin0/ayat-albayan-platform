@@ -12,6 +12,12 @@ interface RoleName {
   name_en: string | null;
 }
 
+const NO_NAME = { key: null, name_ar: null, name_en: null };
+const roleView = (base: UserRole, name: RoleName | null): AccountRow['role'] => ({
+  base,
+  ...(name ?? NO_NAME),
+});
+
 /**
  * AccountStore on the service-role client: the caller's own profile row, whitelisted writes only.
  */
@@ -32,12 +38,7 @@ export class AccountRepo implements AccountStore {
     if (!data) return null;
     const name = await this.roleName(data.role, data.role_id);
     const teacher_id = [data.teacher].flat()[0]?.id ?? null;
-    const role = {
-      base: data.role,
-      key: name?.key ?? null,
-      name_ar: name?.name_ar ?? null,
-      name_en: name?.name_en ?? null,
-    };
+    const role = roleView(data.role, name);
     return {
       id: data.id,
       full_name: data.full_name,
