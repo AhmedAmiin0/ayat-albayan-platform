@@ -78,7 +78,9 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
   it('rejects a handle instead of a phone with 400 (R-STU-02)', async () => {
     const res = await send({ method: 'POST', url: '/students', payload: { ...BODY, guardian: { ...BODY.guardian, phone_e164: '@ahmed' } } });
     expect(res.statusCode).toBe(400);
-    expect(res.json().issues).toEqual([{ path: 'guardian.phone_e164', message: 'not_a_number' }]);
+    expect(res.json().issues).toEqual([
+      { path: 'guardian.phone_e164', message: 'not_a_number', code: 'custom' },
+    ]);
   });
 
   it('same phone in another format + similar name → 409 with candidates', async () => {

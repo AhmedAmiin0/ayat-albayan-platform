@@ -108,7 +108,9 @@ describe('TeachersController (R-TCH-01)', () => {
   it('returns 400 with the phone reason for a bad phone', async () => {
     const res = await call('POST', '/teachers', { ...VALID, phone_e164: '@ayat' });
     expect(res.statusCode).toBe(400);
-    expect(res.json().issues).toEqual([{ path: 'phone_e164', message: 'not_a_number' }]);
+    expect(res.json().issues).toEqual([
+      { path: 'phone_e164', message: 'not_a_number', code: 'custom' },
+    ]);
     expect(teachers.insert).not.toHaveBeenCalled();
   });
 
