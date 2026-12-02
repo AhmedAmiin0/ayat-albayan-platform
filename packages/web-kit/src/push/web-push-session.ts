@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { forgetTabMemories } from '@ab/web-kit/lib/session/session-end';
+import { sessionStep } from './session-step';
 import { dropLocalWebPush, rebindWebPush } from './web-push';
 
 /**
@@ -16,13 +17,11 @@ export function bindWebPushToSession(
 ): () => void {
   let userId: string | null = null;
   const { data } = auth.onAuthStateChange((event, session) => {
-    const next = session?.user.id ?? null;
-    const switched = event === 'SIGNED_IN' && userId !== null && next !== userId;
-    if (event !== 'SIGNED_OUT') userId = next ?? userId;
-    else userId = null;
+    const step = sessionStep({ event, prev: userId, next: session?.user.id ?? null });
+    userId = step.userId;
     // Deferred: an auth call inside this callback would wait on the lock the callback holds.
-    if (event === 'INITIAL_SESSION' && next) setTimeout(() => void rebindWebPush().catch(() => undefined), 0);
-    if (event !== 'SIGNED_OUT' && !switched) return;
+    if (step.rebind) setTimeout(() => void rebindWebPush().catch(() => undefined), 0);
+    if (!step.drop) return;
     forgetTabMemories();
     void dropLocalWebPush();
   });
