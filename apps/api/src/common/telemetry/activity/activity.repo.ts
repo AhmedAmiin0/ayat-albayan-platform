@@ -1,3 +1,4 @@
+import type { Tables } from '@ab/db';
 import { addCalendarDays } from '@ab/time';
 import type {
   ActivityListQuery,
@@ -34,9 +35,7 @@ export function nextDayStart(day: string): string {
 export const likePrefix = (value: string): string =>
   `${value.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
-type Row = {
-  [K in keyof ActivityView]: ActivityView[K] | null;
-};
+type Row = Tables<'v_activity_log'>;
 
 /** The view's columns are typed nullable (PostgREST); the table's are not, so these never fire. */
 const text = (v: string | null): string => v ?? '';
@@ -127,7 +126,6 @@ export class ActivityRepo {
   }
 
   private filtered(f: ActivityListQuery) {
-    const query = FILTERS.reduce((q, apply) => apply(q, f), baseQuery(this.db));
-    return query.returns<Row[]>();
+    return FILTERS.reduce((q, apply) => apply(q, f), baseQuery(this.db));
   }
 }
