@@ -6,6 +6,19 @@ import { StripeClients } from '@/modules/finance/stripe/gate/stripe-clients';
 import { StripeEventsRepo } from './stripe-events.repo';
 import { WebhookHandlers } from './webhook-handlers';
 
+type EventByType = { [E in Stripe.Event as E['type']]: E };
+type Routes = { [K in keyof EventByType]?: (event: EventByType[K]) => Promise<string> };
+
+/** The handler of this event type; any other type is acknowledged and ignored. */
+function runRoute<K extends keyof EventByType>(
+  routes: Routes,
+  type: K,
+  event: EventByType[K],
+): Promise<string> {
+  const run = routes[type];
+  return run ? run(event) : Promise.resolve('ignored');
+}
+
 interface WebhookPost {
   rawBody: Buffer | undefined;
   signature: string | undefined;
@@ -72,24 +85,21 @@ export class StripeWebhookService {
     throw new HttpException({ code, message: code }, HttpStatus.SERVICE_UNAVAILABLE);
   }
 
-  private async dispatch(event: Stripe.Event): Promise<string> {
-    switch (event.type) {
-      case 'checkout.session.completed':
-      case 'checkout.session.async_payment_succeeded': {
-        const session = event.data.object;
-        if (session.payment_status === 'unpaid') return this.handlers.fulfil.pending(session);
-        return this.handlers.fulfil.paid(session, event.created);
-      }
-      case 'checkout.session.async_payment_failed':
-        return this.handlers.fulfil.failed(event.data.object);
-      case 'charge.refunded':
-        return this.handlers.refunds.refunded(event.data.object);
-      case 'refund.updated':
-        return this.handlers.refunds.updated(event.data.object);
-      case 'charge.dispute.created':
-        return this.handlers.refunds.disputed(event.data.object);
-      default:
-        return 'ignored';
-    }
+  private dispatch(event: Stripe.Event): Promise<string> {
+    return runRoute(this.routes, event.type, event);
+  }
+
+  private readonly routes: Routes = {
+    'checkout.session.completed': (e) => this.checkout(e.data.object, e.created),
+    'checkout.session.async_payment_succeeded': (e) => this.checkout(e.data.object, e.created),
+    'checkout.session.async_payment_failed': (e) => this.handlers.fulfil.failed(e.data.object),
+    'charge.refunded': (e) => this.handlers.refunds.refunded(e.data.object),
+    'refund.updated': (e) => this.handlers.refunds.updated(e.data.object),
+    'charge.dispute.created': (e) => this.handlers.refunds.disputed(e.data.object),
+  };
+
+  private checkout(session: Stripe.Checkout.Session, created: number): Promise<string> {
+    if (session.payment_status === 'unpaid') return this.handlers.fulfil.pending(session);
+    return this.handlers.fulfil.paid(session, created);
   }
 }
