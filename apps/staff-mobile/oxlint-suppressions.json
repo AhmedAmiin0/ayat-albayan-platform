@@ -15,14 +15,8 @@
     }
   },
   "src/app-config.stripe.test.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/assistants/api/errors.ts": {
@@ -877,11 +871,6 @@
       "count": 1
     }
   },
-  "src/money/subscriptions/SubscriptionItem/SubscriptionItem.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/money/subscriptions/SubscriptionsList.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -1200,11 +1189,6 @@
       "count": 1
     }
   },
-  "src/sales-money/wallet/MyWalletView.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/sales-subscribe/components/SalesQuotePreview.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -1499,11 +1483,6 @@
   },
   "src/teacher/report/v2/picker/AyahStepper.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/teacher/report/v2/picker/SurahList.tsx": {
-    "stylistic/max-len": {
       "count": 1
     }
   },

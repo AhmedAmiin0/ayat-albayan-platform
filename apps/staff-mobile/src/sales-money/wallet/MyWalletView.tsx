@@ -5,7 +5,7 @@ import { useBellSignal } from '@/notifications';
 import { LoadState } from '@/sales-money/components/LoadState';
 import { useMyEarnings } from '@/sales-money/lib/my-api';
 import { CommissionEntry } from './CommissionEntry';
-import { WalletCard } from './WalletCard';
+import { WalletHeader } from './WalletHeader';
 
 const W = t.assistantPortal.wallet;
 /** One shared prefix so one invalidation refreshes both queries. */
@@ -32,13 +32,7 @@ export function MyWalletView() {
       onRefresh={pull}
       keyExtractor={keyOf}
       renderItem={renderEntry}
-      ListHeaderComponent={
-        earnings.data ? (
-          <WalletCard wallet={earnings.data.wallet} />
-        ) : list.data ? (
-          <LoadState status={earnings} empty={false} emptyTitle="" />
-        ) : null
-      }
+      ListHeaderComponent={<WalletHeader earnings={earnings} listLoaded={Boolean(list.data)} />}
       ListEmptyComponent={
         <LoadState
           status={{ data: list.data, isError: list.isError, refetch: pull }}
