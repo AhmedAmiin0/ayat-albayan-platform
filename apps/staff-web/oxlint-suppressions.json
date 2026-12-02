@@ -346,6 +346,16 @@
       "count": 1
     }
   },
+  "src/features/reporting/reports/entry-v2/quran/SegmentCard.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/reporting/reports/entry-v2/quran/SurahPicker.tsx": {
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
   "src/features/reporting/reports/entry-v2/use-report-entry-v2.ts": {
     "max-lines-per-function": {
       "count": 1

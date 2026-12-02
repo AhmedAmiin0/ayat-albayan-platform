@@ -8,11 +8,20 @@ const ROW = 52;
 
 interface SurahListProps {
   query: string;
-  selected: number | null;
+  selected: readonly number[];
+  /** Several rows can be ticked (checkbox rows) instead of one. */
+  multi?: boolean;
   onPick: (surah: number) => void;
 }
 
-function SurahRow({ n, on, onPick }: { n: number; on: boolean; onPick: (surah: number) => void }) {
+interface SurahRowProps {
+  n: number;
+  on: boolean;
+  multi: boolean;
+  onPick: (surah: number) => void;
+}
+
+function SurahRow({ n, on, multi, onPick }: SurahRowProps) {
   const { color } = useTheme();
   const name = fillSlots(t.reports.v2.picker.surahItem, { name: surahName(n, locale) });
   const meta = fillSlots(t.reports.v2.picker.surahMeta, {
@@ -21,9 +30,9 @@ function SurahRow({ n, on, onPick }: { n: number; on: boolean; onPick: (surah: n
   });
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={multi ? 'checkbox' : 'button'}
       accessibilityLabel={`${n} · ${name} · ${meta}`}
-      accessibilityState={{ selected: on }}
+      accessibilityState={multi ? { checked: on } : { selected: on }}
       onPress={() => onPick(n)}
       style={{
         height: ROW,
@@ -56,11 +65,11 @@ function SurahRow({ n, on, onPick }: { n: number; on: boolean; onPick: (surah: n
   );
 }
 
-/** The 114 surahs or the search's matches: number, name, ayahs and juz; the picked one in mint. */
-export function SurahList({ query, selected, onPick }: SurahListProps) {
+/** The 114 surahs (or those matching the search): number, name, ayahs, juz; picked in mint. */
+export function SurahList({ query, selected, multi = false, onPick }: SurahListProps) {
   const { color } = useTheme();
   const found = searchSurahs(query);
-  const at = selected === null ? -1 : found.indexOf(selected);
+  const at = found.findIndex((n) => selected.includes(n));
   return (
     <View
       style={{
@@ -74,7 +83,7 @@ export function SurahList({ query, selected, onPick }: SurahListProps) {
       <FlatList
         data={found}
         keyExtractor={(n) => String(n)}
-        renderItem={({ item }) => <SurahRow n={item} on={item === selected} onPick={onPick} />}
+        renderItem={({ item }) => <SurahRow n={item} on={selected.includes(item)} multi={multi} onPick={onPick} />}
         getItemLayout={(_d, index) => ({ length: ROW, offset: ROW * index, index })}
         initialScrollIndex={at > 0 ? at : undefined}
         keyboardShouldPersistTaps="handled"

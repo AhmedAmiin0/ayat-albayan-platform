@@ -9,7 +9,30 @@ import { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';
 const TO = '+966500000001';
 const DOC = { bucket: 'reports', path: 'r/1.pdf', filename: 'report.pdf' };
 
+const OTP_URL = 'https://www.whatsapp.com/otp/code/?otp_type=COPY_CODE&code=otp{{1}}';
+/** account_code as Meta lists it (docs/30 §4): the copy-code button is a URL button with {{1}}. */
+const ACCOUNT_CODE = templateRow({
+  key: 'account_code',
+  meta_name: 'account_code',
+  category: 'authentication',
+  body_ar: '*{{1}}* هو كود التحقق الخاص بك.',
+  buttons: [{ type: 'url', text: 'نسخ الرمز', url: OTP_URL }],
+});
+
 describe('crmTemplateBody', () => {
+  it('a sign-in code: account_code in ar, the code in {{1}} and in the copy-code button', () => {
+    const params = { '1': '482913', button: '482913' };
+    expect(crmTemplateBody({ to: TO, template: ACCOUNT_CODE, params })).toEqual({
+      to: TO,
+      type: 'template',
+      template: {
+        name: 'account_code',
+        language: 'ar',
+        params: { body: ['482913'], buttonParams: { '0': '482913' } },
+      },
+    });
+  });
+
   it('body only: the Meta name and language, the body values in order (a quick-reply payload by index)', () => {
     const body = crmTemplateBody({ to: TO, template: REMINDER_24H, params: { '1': 'سارة', '2': '5 م' }, payloads: ['confirm:l1', ''] });
     expect(body).toEqual({

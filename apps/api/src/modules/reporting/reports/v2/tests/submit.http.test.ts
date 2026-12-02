@@ -63,13 +63,27 @@ describe('POST /reports/:id/v2/submit (the new form)', () => {
     expect(h.reports.submit.mock.calls[1]?.[0]?.content).toMatchObject({ segments: [], islamic });
   });
 
+  it.each(['quran', 'arabic', 'islamic_studies'])(
+    '%s with only attendance (no parts, grades, notes or overall) is sent',
+    async (program) => {
+      const res = await submit({ expectedVersion: 0, attendance: 'on_time', program });
+      expect(res.statusCode).toBe(200);
+      expect(payload()?.report).toMatchObject({ attendance: 'on_time', grade_overall: null });
+    },
+  );
+
+  it('several surahs of one track and a note per track are stored', async () => {
+    const segments = [seg('new', [112, 1, 4]), seg('new', [113, 1, 5]), seg('new', [114, 1, 6])];
+    const notes = { new: 'من الآية ١', revision: 'مراجعة' };
+    await submit({ ...FORM, content: { segments, notes } });
+    expect(payload()?.content).toMatchObject({ segments, notes: { recited: null, ...notes } });
+  });
+
   it.each([
-    [{ ...FORM, content: {} }, 'missing_segments'],
-    [{ ...FORM, content: { segments: [{ ...seg('new', [67, 16, 22]), grade: null }] } }, 'missing_grades'],
-    [{ ...FORM, program: 'arabic', content: { arabic: { topic: '' } } }, 'missing_topic'],
-    [{ ...FORM, program: 'islamic_studies', content: { islamic: { topic: 'x' } } }, 'missing_domain'],
+    [{ ...FORM, attendance: undefined }, 'missing_attendance'],
     [{ ...FORM, content: { segments: [seg('new', [67, 16, 31])] } }, 'invalid_range'],
-  ])('400 when the program’s content is incomplete (%#: %s)', async (body, code) => {
+    [{ ...FORM, content: { notes: { new: 'ا'.repeat(1001) } } }, 'validation_failed'],
+  ])('400 on a bad body (%#: %s)', async (body, code) => {
     const res = await submit(body);
     expect(res.statusCode).toBe(400);
     expect(JSON.stringify(res.json())).toContain(code);

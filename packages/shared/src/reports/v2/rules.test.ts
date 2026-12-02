@@ -77,6 +77,11 @@ describe('keptContent: what a send stores', () => {
     arabic: { topic: 'x' },
     quick: ['keep_going'],
   });
+  it('attended Quran keeps the track notes; the other programs drop them', () => {
+    const noted = content({ ...mixed, notes: { new: 'من الآية ١' } });
+    expect(keptContent('on_time', 'quran', noted).notes.new).toBe('من الآية ١');
+    expect(keptContent('on_time', 'arabic', noted).notes.new).toBeNull();
+  });
   it('absent / excused: nothing', () => {
     expect(keptContent('absent', 'quran', mixed)).toEqual(content({}));
     expect(keptContent('excused', 'quran', mixed)).toEqual(content({}));

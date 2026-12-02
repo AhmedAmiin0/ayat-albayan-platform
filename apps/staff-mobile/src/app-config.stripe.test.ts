@@ -5,18 +5,18 @@ import eas from '../eas.json';
 import appConfig from '../app.config';
 
 // docs/30: EXPO_PUBLIC_FEATURE_STRIPE is inlined at bundle time, so a
-// profile that sets it ships the Stripe UI (still gated by GET /stripe/feature): `preview` and
-// `stripe-test`. Only `stripe-test`'s APP_VARIANT makes a separate app installable beside
+// profile that sets it ships the Stripe UI (still gated by GET /stripe/feature): the normal APK (`preview`) and
+// `stripe-test`. Only `stripe-test`'s APP_VARIANT makes a separate app (own package, own name) installable beside
 // the normal one, on its own update channel.
 
-interface Profile {
+type Profile = {
   channel?: string;
   autoIncrement?: boolean;
   environment?: string;
   distribution?: string;
   env?: Record<string, string>;
   android?: { buildType?: string };
-}
+};
 const profiles: Record<string, Profile> = eas.build;
 
 const configFor = (variant: string | undefined): ExpoConfig => {
@@ -44,17 +44,15 @@ test.each(['development', 'preview', 'production'])(
   },
 );
 
-test('the normal APK (preview) has the Stripe UI flag, its own channel and the normal app', () => {
+test('the normal APK (preview) and its Play bundle (production) have the Stripe UI flag; development does not', () => {
   expect(profiles.preview?.env).toEqual({
     EXPO_PUBLIC_FEATURE_STRIPE: '1',
     ORG_GRADLE_PROJECT_reactNativeArchitectures: 'arm64-v8a',
   });
   expect(profiles.preview?.channel).toBe('preview');
-});
-
-test('development and production do not have the Stripe UI flag', () => {
   expect(profiles.development?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBeUndefined();
-  expect(profiles.production?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBeUndefined();
+  expect(profiles.production?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBe('1');
+  expect(profiles.production?.channel).toBe('preview');
 });
 
 test('the stripe-test profile: the flag and its variant; an internal APK on its own channel, preview environment', () => {
@@ -75,7 +73,7 @@ test('the stripe-test profile: the flag and its variant; an internal APK on its 
   const flagged = Object.entries(profiles).filter(
     ([, p]) => p.env?.EXPO_PUBLIC_FEATURE_STRIPE !== undefined,
   );
-  expect(flagged.map(([name]) => name)).toEqual(['preview', 'stripe-test']);
+  expect(flagged.map(([name]) => name)).toEqual(['preview', 'stripe-test', 'production']);
 });
 
 test('preview and stripe-test builds get their own Android versionCode', () => {
@@ -90,7 +88,7 @@ test('APP_VARIANT=stripetest: .stripetest ids, the test name, no share target; n
   expect(test.android?.package).toBe(`${app.expo.android.package}.stripetest`);
   expect(test.ios?.bundleIdentifier).toBe(`${app.expo.ios.bundleIdentifier}.stripetest`);
   expect(test.name).toBe('Ayat – Stripe test');
-  // The API's pay page names this package to return the payer to the test app (pay-return.ts).
+  // The API's pay page names this package to bring the payer back into the test app (pay-return.ts).
   expect(test.android?.package).toBe(STRIPE_TEST_APP_PACKAGE);
   // docs/38: expo-sharing is off in the test app (app-config.share.test.ts): one share target.
   const { name, android, ios, plugins } = normal;

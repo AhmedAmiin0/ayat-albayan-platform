@@ -1,4 +1,4 @@
-import { SEGMENT_KINDS, TAJWEED_TOPICS, withSegment, type MemoryView, type SurahRange } from '@ab/shared';
+import { placeRanges, SEGMENT_KINDS, TAJWEED_TOPICS, type MemoryView, type SurahRange } from '@ab/shared';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
 import type { ReportEntryV2State } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
@@ -18,15 +18,9 @@ export function QuranSection({ s, memory }: QuranSectionProps) {
   const v2 = t.reports.v2;
   const [target, setTarget] = useState<PickTarget | null>(null);
   const { content } = s.values;
-  const done = (range: SurahRange) => {
+  const done = (ranges: SurahRange[]) => {
     if (!target) return;
-    const { kind, index } = target;
-    s.setContent((c) =>
-      withSegment(c, {
-        index,
-        segment: { kind, ...range, grade: c.segments[index]?.grade ?? null },
-      }),
-    );
+    s.setContent((c) => placeRanges(c, { ...target, ranges }));
     setTarget(null);
   };
   const tajweed = TAJWEED_TOPICS.map((k) => ({ value: k, label: v2.tajweed[k] }));
@@ -56,6 +50,7 @@ export function QuranSection({ s, memory }: QuranSectionProps) {
           title={v2.segment[target.kind]}
           target={target}
           recent={memory?.recent_surahs ?? []}
+          multi={target.index < 0}
           onDone={done}
           onClose={() => setTarget(null)}
         />

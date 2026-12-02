@@ -35,11 +35,11 @@
     }
   },
   "ci-checks/native-changes.mjs": {
-    "ab/no-shape-checks": {
-      "count": 8
-    },
     "complexity": {
       "count": 2
+    },
+    "ab/no-shape-checks": {
+      "count": 8
     }
   },
   "ci-checks/pure-move-check.mjs": {
@@ -68,10 +68,10 @@
     }
   },
   "env/deploy-baseline.mjs": {
-    "complexity": {
+    "no-restricted-globals": {
       "count": 1
     },
-    "no-restricted-globals": {
+    "complexity": {
       "count": 1
     }
   }

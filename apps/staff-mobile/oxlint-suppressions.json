@@ -14,6 +14,17 @@
       "count": 1
     }
   },
+  "src/app-config.stripe.test.ts": {
+    "typescript/consistent-type-definitions": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 3
+    }
+  },
   "src/assistants/api/errors.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -1536,8 +1547,8 @@
       "count": 1
     }
   },
-  "src/teacher/report/v2/picker/SurahPickerSheet.tsx": {
-    "max-lines-per-function": {
+  "src/teacher/report/v2/picker/SurahList.tsx": {
+    "stylistic/max-len": {
       "count": 1
     }
   },
