@@ -2,6 +2,7 @@ import { isOpenLesson, type LessonView } from '@ab/schedule';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button, FormAlert, t, sendJoinLink, classroomErrorText } from '@ab/web-kit';
 import { templatesQuery } from '@/features/messaging/templates';
+import { sendLinkLabel, sentLinkText } from './send-link-text';
 
 const TEMPLATE = 'lesson_join_link';
 
@@ -14,11 +15,8 @@ interface OneProps {
 
 function OneLinkButton({ lessonId, student, named, approved }: OneProps) {
   const send = useMutation({ mutationFn: sendJoinLink });
-  const label = named
-    ? `${t.classroom.sendLink} ${t.classroom.sendLinkTo.replace('{name}', student.name)}`
-    : t.classroom.sendLink;
-  const sentText = send.data?.replayed ? t.classroom.linkResent : t.classroom.linkSent;
-  const done = send.data ? sentText : null;
+  const label = sendLinkLabel(student.name, named);
+  const done = sentLinkText(send.data);
   return (
     <div className="grid gap-1.5">
       <Button

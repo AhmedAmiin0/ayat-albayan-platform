@@ -59,14 +59,51 @@ function sendFor({ known, linkToken, name, joinWith }: SendInput): Send | null {
   return parsed.success ? () => joinWith({ linkToken, name: parsed.data.name }) : null;
 }
 
+interface NameFieldProps {
+  known: boolean;
+  name: string;
+  missing: boolean;
+  onName: (name: string) => void;
+}
+
+/** Asked only when the link does not name its student. */
+function NameField({ known, name, missing, onName }: NameFieldProps) {
+  if (known) return null;
+  return (
+    <Field label={t.classroom.guest.name} required {...(missing && { error: t.common.required })}>
+      {(p) => (
+        <Input
+          {...p}
+          value={name}
+          maxLength={30}
+          autoComplete="off"
+          placeholder={t.classroom.guest.namePlaceholder}
+          onChange={(e) => onName(e.target.value)}
+        />
+      )}
+    </Field>
+  );
+}
+
+function JoinProblem({ error, problem }: { error: unknown; problem: Props['problem'] }) {
+  const { cycle } = useClock();
+  return <FormAlert>{problem ? problem(error) : problemText(error, cycle)}</FormAlert>;
+}
+
+function JoinSubmit({ pending }: { pending: boolean }) {
+  return (
+    <Button type="submit" size="lg" disabled={pending}>
+      {pending ? t.classroom.joining : t.classroom.guest.join}
+    </Button>
+  );
+}
+
 /** No login or app shell; the family app's link already names the student. */
 export function GuestJoinPage(props: Props) {
   const known = props.knownStudent === true;
   const words = known ? t.classroom.guest.introKnown : t.classroom.guest.intro;
   const { linkToken, make, joinWith = joinAsGuest, problem } = props;
   const { title = t.classroom.guest.title, intro = words } = props;
-  const { cycle } = useClock();
-  const problemOf = problem ?? ((e: unknown) => problemText(e, cycle));
   const [name, setName] = useState('');
   const [missing, setMissing] = useState(false);
   const join = useMutation({ mutationFn: (send: Send) => send() });
@@ -89,22 +126,10 @@ export function GuestJoinPage(props: Props) {
         </div>
         <Cartouche>{title}</Cartouche>
         <p className="text-body text-ink-2">{intro}</p>
-        {known ? null : (
-          <Field
-            label={t.classroom.guest.name}
-            required
-            {...(missing && { error: t.common.required })}
-          >
-            {(p) => (
-              <Input {...p} value={name} maxLength={30} autoComplete="off" placeholder={t.classroom.guest.namePlaceholder} onChange={(e) => setName(e.target.value)} />
-            )}
-          </Field>
-        )}
-        {join.isError && <FormAlert>{problemOf(join.error)}</FormAlert>}
+        <NameField known={known} name={name} missing={missing} onName={setName} />
+        {join.isError && <JoinProblem error={join.error} problem={problem} />}
         <RecordedNotice />
-        <Button type="submit" size="lg" disabled={join.isPending}>
-          {join.isPending ? t.classroom.joining : t.classroom.guest.join}
-        </Button>
+        <JoinSubmit pending={join.isPending} />
       </form>
     </main>
   );
