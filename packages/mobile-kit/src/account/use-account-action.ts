@@ -1,8 +1,8 @@
-import type { AccountProfile } from '@ab/shared';
+import type { AccountProfile, AccountField } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { PROFILE_KEY } from '../lib/profile/my-profile';
-import { type AccountField, type AccountFieldErrors, accountErrors } from './account-errors';
+import { type AccountFieldErrors, accountErrors } from './account-errors';
 
 interface AccountActionOptions<V> {
   /** The /me call; a returned profile replaces ['me','profile'] (header, row and form update). */
