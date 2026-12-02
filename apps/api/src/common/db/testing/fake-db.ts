@@ -21,17 +21,18 @@ interface FakeCall {
 export function fakeDb(results: Record<string, FakeResult[]>) {
   const calls: FakeCall[] = [];
   const trips: string[] = [];
+  const settle = (table: string) => {
+    trips.push(table);
+    const r = results[table]?.shift() ?? {};
+    const value = { data: r.data ?? null, error: r.error ?? null, count: r.count ?? null };
+    return (resolve: (v: unknown) => unknown) => resolve(value);
+  };
   const builder = (table: string): unknown => {
     const proxy: unknown = new Proxy(
       {},
       {
         get(_target, prop) {
-          if (prop === 'then') {
-            trips.push(table);
-            const r = results[table]?.shift() ?? {};
-            const value = { data: r.data ?? null, error: r.error ?? null, count: r.count ?? null };
-            return (resolve: (v: unknown) => unknown) => resolve(value);
-          }
+          if (prop === 'then') return settle(table);
           return (...args: unknown[]) => {
             calls.push({ table, method: String(prop), args });
             return proxy;
