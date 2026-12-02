@@ -4,7 +4,8 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
 import { signed } from '@ab/web-kit/portal/recordings/recordings.fixtures';
 import { mockCall } from '@ab/testing/mock-call';
-import { RecordingPlayer, VoiceNotePlayer } from './RecordingPlayer';
+import { RecordingPlayer } from './RecordingPlayer';
+import { VoiceNotePlayer } from './VoiceNotePlayer';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
