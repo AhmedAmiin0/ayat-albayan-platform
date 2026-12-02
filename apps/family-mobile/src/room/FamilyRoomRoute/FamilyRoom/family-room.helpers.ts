@@ -1,4 +1,5 @@
-import { credentialsOf, type RoomTarget } from '@ab/mobile-kit/room';
+import { credentialsOf } from '@ab/mobile-kit/room';
+import type { RoomTarget } from '@ab/schedule';
 import { Linking } from 'react-native';
 import { portalSend } from '@/portal';
 import type { RoomLink } from '@/room/room-way';
