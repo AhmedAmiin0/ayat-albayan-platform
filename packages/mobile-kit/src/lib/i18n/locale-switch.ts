@@ -54,24 +54,38 @@ export function phoneLocale(): Locale {
   }
 }
 
-/** A saved choice wins; otherwise follow the phone, reloading once if the native flag disagrees. */
-export async function syncLocale(current: Locale = locale): Promise<boolean> {
-  let saved: string | null;
-  let pending: string | null;
+/** The saved choice and the pending reload target; null when storage cannot be read. */
+async function readStored(): Promise<{ saved: string | null; pending: string | null } | null> {
   try {
-    saved = await AsyncStorage.getItem(LOCALE_STORAGE_KEY);
-    pending = await AsyncStorage.getItem(RELOAD_KEY);
+    const saved = await AsyncStorage.getItem(LOCALE_STORAGE_KEY);
+    const pending = await AsyncStorage.getItem(RELOAD_KEY);
+    return { saved, pending };
   } catch {
-    return false; // Unreadable storage: keep this run's language rather than guess.
+    return null;
   }
-  const wanted = saved !== null ? parseLocale(saved) : phoneLocale();
-  if (wanted === current) {
-    if (pending !== null) await AsyncStorage.removeItem(RELOAD_KEY).catch(() => undefined);
-    return false;
-  }
-  if (pending !== wanted) return reloadInto(wanted, current);
+}
+
+/** The language already matches: a pending reload is done. */
+async function settled(pending: string | null): Promise<false> {
+  if (pending !== null) await AsyncStorage.removeItem(RELOAD_KEY).catch(() => undefined);
+  return false;
+}
+
+/** The reload already ran and the native direction still disagrees: keep this run's language. */
+function stuck(wanted: Locale): false {
   if (__DEV__) logWarning(`locale: the native direction did not switch to ${wanted}`);
   return false;
+}
+
+/** A saved choice wins; otherwise follow the phone, reloading once if the native flag disagrees. */
+export async function syncLocale(current: Locale = locale): Promise<boolean> {
+  const stored = await readStored();
+  // Unreadable storage: keep this run's language rather than guess.
+  if (!stored) return false;
+  const wanted = stored.saved !== null ? parseLocale(stored.saved) : phoneLocale();
+  if (wanted === current) return settled(stored.pending);
+  if (stored.pending !== wanted) return reloadInto(wanted, current);
+  return stuck(wanted);
 }
 
 /** Not saved changes nothing (the gate would undo it); a failed reload applies on cold start. */
