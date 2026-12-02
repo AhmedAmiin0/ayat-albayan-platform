@@ -32,7 +32,11 @@ export function separatorsOf(
 
 /** The topmost row on screen (the highest index of the inverted list), if any. */
 export function topmost(tokens: readonly ViewToken<DayRow>[]): DayRow | null {
-  let top: ViewToken<DayRow> | null = null;
-  for (const v of tokens) if ((v.index ?? -1) > (top?.index ?? -1)) top = v;
+  const top = tokens.reduce<ViewToken<DayRow> | null>(
+    (best, v) => (indexOf(v) > indexOf(best) ? v : best),
+    null,
+  );
   return top?.item ?? null;
 }
+
+const indexOf = (v: ViewToken<DayRow> | null): number => v?.index ?? -1;

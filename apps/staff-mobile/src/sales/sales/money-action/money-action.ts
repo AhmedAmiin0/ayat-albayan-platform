@@ -23,8 +23,23 @@ export function pickMoneyAction(
   const { studentId, phone, subscriptionId } = target;
   const student = family?.students.find((s) => s.id === studentId);
   if (!student || phone === '') return null;
-  const owed = student.open.find((o) => o.id === subscriptionId) ?? student.open[0];
-  if (owed) return { kind: 'transfer', href: { pathname: '/inbox/sales-transfer', params: { phone, subscriptionId: owed.id } } };
-  if (!student.renew_due) return null;
-  return { kind: 'renew', href: { pathname: '/inbox/sales-subscribe', params: { phone, studentId, renew: '1' } } };
+  const owed = owedPackage(student, subscriptionId);
+  if (owed) return transferTo(phone, owed.id);
+  return student.renew_due ? renewFor(phone, studentId) : null;
 }
+
+type FamilyStudent = SalesFamilyView['students'][number];
+
+/** The pending row's own package when it is owed, else the first owed one. */
+const owedPackage = (student: FamilyStudent, subscriptionId: string | undefined) =>
+  student.open.find((o) => o.id === subscriptionId) ?? student.open[0];
+
+const transferTo = (phone: string, subscriptionId: string): MoneyAction => ({
+  kind: 'transfer',
+  href: { pathname: '/inbox/sales-transfer', params: { phone, subscriptionId } },
+});
+
+const renewFor = (phone: string, studentId: string): MoneyAction => ({
+  kind: 'renew',
+  href: { pathname: '/inbox/sales-subscribe', params: { phone, studentId, renew: '1' } },
+});

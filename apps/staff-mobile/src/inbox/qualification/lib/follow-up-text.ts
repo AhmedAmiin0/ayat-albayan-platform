@@ -28,10 +28,12 @@ export function followUpLines(
   if (lead.follow_up_paused)
     return [lead.follow_up_paused_by === 'lead' ? f.pausedByLead : f.paused];
   if (!statuses.includes(lead.status)) return [f.none];
-  const lines = [dueLine(lead, at)];
-  const stage = lead.follow_up_stage ?? 0;
-  if (stage > 0 && total) {
-    lines.push(f.stage.replace('{n}', String(stage)).replace('{total}', String(total)));
-  }
-  return lines;
+  return [dueLine(lead, at), ...stageLines(lead.follow_up_stage ?? 0, total)];
+}
+
+/** «stage n of total» once a follow-up went out and the sequence length is known. */
+function stageLines(stage: number, total: number | undefined): string[] {
+  return stage > 0 && total
+    ? [f.stage.replace('{n}', String(stage)).replace('{total}', String(total))]
+    : [];
 }

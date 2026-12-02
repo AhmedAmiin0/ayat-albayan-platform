@@ -3,14 +3,15 @@ import { t, locale } from '@ab/mobile-kit';
 
 const seeded: Record<string, string | undefined> = t.enums.expenseCategory;
 
+const rowLabel = (row: ExpenseCategoryView | undefined): string | null | undefined =>
+  locale === 'en' ? (row?.label_en ?? row?.label_ar) : row?.label_ar;
+
 /** The table's label in the UI language, else the seeded word, else the key itself (as the web). */
 export function categoryLabel(
   categories: readonly ExpenseCategoryView[] | undefined,
   key: string,
 ): string {
-  const row = categories?.find((c) => c.key === key);
-  const own = locale === 'en' ? (row?.label_en ?? row?.label_ar) : row?.label_ar;
-  return own ?? seeded[key] ?? key;
+  return rowLabel(categories?.find((c) => c.key === key)) ?? seeded[key] ?? key;
 }
 
 /** A new expense offers the active categories; the seeded words until the table loads. */

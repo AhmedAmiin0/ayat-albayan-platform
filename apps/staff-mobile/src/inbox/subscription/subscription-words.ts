@@ -86,8 +86,12 @@ interface ActionInput {
 export function subscribeAction({ people, phone, thread }: ActionInput): SubscribeAction | null {
   if (people.guardian) return guardianAction(people.students, phone);
   if (!people.lead || people.lead.status === 'lost') return null;
+  return leadAction(people.lead.id, phone, thread);
+}
+
+function leadAction(leadId: string, phone: string, thread: ActionInput['thread']): SubscribeLink {
   const name = thread?.lead_name ?? thread?.display_name;
-  const params = { leadId: people.lead.id, phone, mode: 'subscribe', ...(name ? { name } : {}) };
+  const params = { leadId, phone, mode: 'subscribe', ...(name ? { name } : {}) };
   return { label: s().subscribe, href: { pathname: '/inbox/book', params } };
 }
 

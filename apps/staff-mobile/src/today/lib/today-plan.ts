@@ -11,11 +11,16 @@ type GreetingPart = 'morning' | 'afternoon' | 'evening' | 'night';
  * The part of the day by the local clock (never «Good morning» at 3:36): morning
  * 04:00–11:59 (about dawn), afternoon 12:00–16:59, evening 17:00–21:59, night 22:00–03:59.
  */
+const PART_FROM: readonly (readonly [number, GreetingPart])[] = [
+  [22, 'night'],
+  [17, 'evening'],
+  [12, 'afternoon'],
+  [4, 'morning'],
+];
+
 export function greetingPart(now: Date, tz: string): GreetingPart {
   const { hour } = zonedFieldsIn(now, tz);
-  if (hour >= 4 && hour < 12) return 'morning';
-  if (hour >= 12 && hour < 17) return 'afternoon';
-  return hour >= 17 && hour < 22 ? 'evening' : 'night';
+  return PART_FROM.find(([from]) => hour >= from)?.[1] ?? 'night';
 }
 
 /** Null when the name is missing or blank. */

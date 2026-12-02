@@ -52,8 +52,11 @@ export function kindCounts(counts: unknown): Partial<Record<StudentListKind, num
 export function presetKind(status: string | undefined): StudentListKind {
   const text = status?.trim() ?? '';
   if (text === '') return 'active';
-  const named = STUDENT_LIST_KINDS.find((kind) => kind === text);
-  if (named) return named;
+  return STUDENT_LIST_KINDS.find((kind) => kind === text) ?? listedKind(text);
+}
+
+/** A status list opens on its kind; one that spans every kind, or none, opens on subscribed. */
+function listedKind(text: string): StudentListKind {
   const listed = kindOfStatusParam(text);
   return listed === null || listed === 'all' ? 'active' : listed;
 }

@@ -376,11 +376,6 @@
       "count": 1
     }
   },
-  "src/finance/expenses/categories.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/finance/payouts/PayoutActionBar.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -416,11 +411,6 @@
   },
   "src/finance/summary/SummaryCards.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/finance/summary/summary-cards.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -516,11 +506,6 @@
       "count": 3
     }
   },
-  "src/inbox/leads/sales/register-href.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/lists/components/ChatListChips/ChatListChips.tsx": {
     "ab/no-shape-checks": {
       "count": 2
@@ -573,11 +558,6 @@
   "src/inbox/messages/days/DayCell.tsx": {
     "ab/no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "src/inbox/messages/days/day-separators.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/inbox/messages/days/use-day-band.ts": {
@@ -685,11 +665,6 @@
       "count": 1
     }
   },
-  "src/inbox/qualification/lib/follow-up-text.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/rating/SendRating.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -757,11 +732,6 @@
     },
     "ab/no-shape-checks": {
       "count": 3
-    }
-  },
-  "src/inbox/subscription/subscription-words.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/inbox/thread/calls/screen/CallNotice.tsx": {
@@ -1294,11 +1264,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/money-action/money-action.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales/sales/money-action/use-money-action.ts": {
     "complexity": {
       "count": 1
@@ -1395,11 +1360,6 @@
   },
   "src/students/list/student-filters.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/students/list/student-kinds.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -1557,11 +1517,6 @@
   },
   "src/today/hero/HeroActions.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/today/lib/today-plan.ts": {
-    "complexity": {
       "count": 1
     }
   },
