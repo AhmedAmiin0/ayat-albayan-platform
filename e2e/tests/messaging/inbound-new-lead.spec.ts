@@ -9,6 +9,14 @@ import { setMessaging, stubInbound, stubReset } from '../../support/core/wa-stub
 
 const POLL = { timeout: 30_000, intervals: [500, 1_000, 2_000] };
 
+type Push = Awaited<ReturnType<typeof pushesLike>>[number];
+
+function expectLeadPush(push: Push | undefined, name: string, text: string): void {
+  expect(push?.title).toBe(ar.notifications.new_lead.title);
+  expect(push?.body).toContain(name);
+  expect(push?.body).toContain(text);
+}
+
 test.describe('inbound WhatsApp — a new lead', () => {
   test.beforeEach(async () => {
     await stubReset();
@@ -40,9 +48,7 @@ test.describe('inbound WhatsApp — a new lead', () => {
     await expect.poll(async () => (await leadPushes()).length, POLL).toBeGreaterThan(0);
     const [push, ...rest] = await leadPushes();
     const pushes = rest.length + 1; // one row per admin profile
-    expect(push?.title).toBe(ar.notifications.new_lead.title);
-    expect(push?.body).toContain(name);
-    expect(push?.body).toContain(hello);
+    expectLeadPush(push, name, hello);
 
     // The same number again: one more message row, still one lead, no second new_lead push.
     const again = 'ممكن حلقة تجريبية لبنتي؟';

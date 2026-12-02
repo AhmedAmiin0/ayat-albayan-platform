@@ -26,6 +26,11 @@ async function submitRow(page: Page, key: keyof typeof t.names): Promise<void> {
   await expect(page.getByText(t.submitted)).toBeVisible();
 }
 
+type StubTemplate = Awaited<ReturnType<typeof stubTemplates>>[number];
+
+const headerOf = (meta: StubTemplate | undefined) =>
+  meta?.components.find((c) => c.type === 'HEADER');
+
 test.describe('templates — health check and submit', () => {
   let saved: TemplateRow[] = [];
   test.beforeEach(async () => {
@@ -90,7 +95,7 @@ test.describe('templates — health check and submit', () => {
     // The stub only accepts a header_handle from a finished upload (session + file at offset 0).
     const meta = (await stubTemplates()).find((m) => m.name === 'report_ready');
     expect(meta?.status).toBe('PENDING');
-    const header = meta?.components.find((c) => c.type === 'HEADER');
+    const header = headerOf(meta);
     expect(header?.format).toBe('DOCUMENT');
     expect(header?.example?.header_handle?.[0]).toMatch(/^4::/);
   });

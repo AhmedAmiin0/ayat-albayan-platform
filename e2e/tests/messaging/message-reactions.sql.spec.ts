@@ -111,15 +111,16 @@ test.describe('message reactions (migration 900)', () => {
         { id: string }[]
       >`insert into public.messages (direction, status, phone_e164, body, interactive_payload)
         values ('outbound', 'queued', ${A}, '👍', ${payload}) returning id`;
-      await tx`update public.messages set status = 'failed', error_code = '131047' where id = ${send?.id ?? ''}`;
+      const sendId = send?.id ?? '';
+      await tx`update public.messages set status = 'failed', error_code = '131047' where id = ${sendId}`;
       const [back] = await tx<
         { r: string | null }[]
       >`select our_reaction as r from public.messages where id = ${x}`;
       expect(back?.r).toBe('❤️');
       // A newer tap (😂) after this send: its failure leaves the newer one alone.
       await tx`update public.messages set our_reaction = '😂' where id = ${x}`;
-      await tx`update public.messages set status = 'queued' where id = ${send?.id ?? ''}`;
-      await tx`update public.messages set status = 'failed' where id = ${send?.id ?? ''}`;
+      await tx`update public.messages set status = 'queued' where id = ${sendId}`;
+      await tx`update public.messages set status = 'failed' where id = ${sendId}`;
       const [kept] = await tx<
         { r: string | null }[]
       >`select our_reaction as r from public.messages where id = ${x}`;
