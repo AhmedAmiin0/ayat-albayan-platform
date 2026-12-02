@@ -143,6 +143,8 @@ export default defineConfig({
       // The open inbox refreshes every second (10 s in the app): a status chip shows without a 10 s wait.
       env: { VITE_API_URL: `http://localhost:${API_PORT}`, VITE_INBOX_REFRESH_MS: '1000' },
       reuseExistingServer: !process.env.CI,
+      // A page stuck on the boot screen after «server connection lost» needs Vite's own log.
+      stdout: process.env.CI ? 'pipe' : 'ignore',
     },
     familyWebServer({ apiUrl: `http://localhost:${API_PORT}`, staffUrl: WEB_URL, reuse: !process.env.CI }),
   ],
