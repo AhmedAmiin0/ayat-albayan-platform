@@ -23,6 +23,8 @@ export const threadSubscriptionViewSchema = z.object({
   paid_amount: z.number(),
   /** max(0, price − paid_amount). */
   due_amount: z.number(),
+  /** Refunds of this package in `currency`; paid_amount is already net of them (DATA-2). */
+  refunded_amount: z.number(),
   renews_on: localDate.nullable(),
   starts_on: localDate,
 });

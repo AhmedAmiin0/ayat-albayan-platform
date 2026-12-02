@@ -50,13 +50,24 @@ export function packageText(sub: ThreadSubscriptionView | null): string {
   return [name, remainingLabel].filter(Boolean).join(' · ');
 }
 
-/** Null unless the newest package owes money; a partial payment says how much came. */
-export function dueLine(sub: ThreadSubscriptionView | null): string | null {
-  const part = sub
-    ? partPaidLine({ paid: sub.paid_amount, price: sub.price, currency: sub.currency })
-    : null;
+function owedLine(sub: ThreadSubscriptionView): string | null {
+  const part = partPaidLine({ paid: sub.paid_amount, price: sub.price, currency: sub.currency });
   if (part) return part;
-  return sub && sub.due_amount > 0 ? s().due.replace('{amount}', money(sub.due_amount, sub.currency)) : null;
+  return sub.due_amount > 0 ? s().due.replace('{amount}', money(sub.due_amount, sub.currency)) : null;
+}
+
+const refundLine = (sub: ThreadSubscriptionView): string | null =>
+  sub.refunded_amount > 0
+    ? s().refunded.replace('{amount}', money(sub.refunded_amount, sub.currency))
+    : null;
+
+/**
+ * Null unless the newest package owes money or had a refund; a partial payment says how much
+ * came; a refund is named beside it and never changes the status (DATA-2).
+ */
+export function dueLine(sub: ThreadSubscriptionView | null): string | null {
+  if (!sub) return null;
+  return [owedLine(sub), refundLine(sub)].filter(Boolean).join(' · ') || null;
 }
 
 export const running = (student: ThreadStudentView) => subscriptionBadge([student]) === 'subscribed';

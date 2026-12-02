@@ -60,6 +60,7 @@ export function threadStudent(over: Partial<ThreadStudentView> = {}): ThreadStud
       currency: 'SAR',
       paid_amount: 100,
       due_amount: 190,
+      refunded_amount: 0,
       renews_on: null,
       starts_on: '2026-09-01',
     },

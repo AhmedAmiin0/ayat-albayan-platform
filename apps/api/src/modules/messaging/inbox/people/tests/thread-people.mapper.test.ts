@@ -42,11 +42,14 @@ function s6(subs: SubRow[], ctx: { balances: BalanceRow[]; paid: Record<string, 
   );
 }
 
+const NO_REFUNDS: ReadonlyMap<string, number> = new Map();
+
 describe('toThreadStudent (R-SUB-01): the chat’s student card', () => {
   it('no package yet → subscription null; a missing code reads as empty', () => {
     const v = toThreadStudent(
       { ...STUDENT, code: null, teacher: null },
       s6([], { balances: [], paid: {} }),
+      NO_REFUNDS,
     );
     expect(v).toEqual({
       id: STUDENT_ID,
@@ -74,23 +77,24 @@ describe('toThreadStudent (R-SUB-01): the chat’s student card', () => {
     const v = toThreadStudent(
       STUDENT,
       s6([old, renewal], { balances, paid: { old: 145, new: 100.2 } }),
+      NO_REFUNDS,
     );
     expect(v.teacher_name).toBe('أبرار');
     expect(v.subscription).toEqual({
       ...{ id: 'new', status: 'unpaid', package_size: '8', lessons_total: 12, lessons_used: 2, lessons_remaining: 10, open_packages: 2 },
-      ...{ price: 290.5, currency: 'SAR', paid_amount: 100.2, due_amount: 190.3, renews_on: null, starts_on: '2026-10-20' },
+      ...{ price: 290.5, currency: 'SAR', paid_amount: 100.2, due_amount: 190.3, refunded_amount: 0, renews_on: null, starts_on: '2026-10-20' },
     });
   });
 
   it('a cancelled newest package: the card is the running one, its lessons never counted (owner 2026-10-28)', () => {
     const old = subRow({ id: 'old', status: 'active' });
     const x = subRow({ id: 'x', status: 'cancelled', lessons_total: 8, starts_on: '2026-10-28' });
-    const v = toThreadStudent(STUDENT, s6([old, x], { balances: [unit({ id: 'old', used: 1, total: 4, last: true })], paid: { old: 145 } }));
+    const v = toThreadStudent(STUDENT, s6([old, x], { balances: [unit({ id: 'old', used: 1, total: 4, last: true })], paid: { old: 145 } }), NO_REFUNDS);
     expect(v.subscription).toMatchObject({ id: 'old', lessons_total: 4, lessons_used: 1, lessons_remaining: 3, due_amount: 0 });
   });
 
   it('paid in full or over → nothing due', () => {
-    const v = toThreadStudent(STUDENT, s6([subRow({ status: 'active' })], { balances: [], paid: { [subRow().id]: 150 } }));
+    const v = toThreadStudent(STUDENT, s6([subRow({ status: 'active' })], { balances: [], paid: { [subRow().id]: 150 } }), NO_REFUNDS);
     expect([v.subscription?.due_amount, v.subscription?.lessons_remaining]).toEqual([0, 4]);
   });
 });

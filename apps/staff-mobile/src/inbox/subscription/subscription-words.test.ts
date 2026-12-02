@@ -12,6 +12,13 @@ test('lessons left from two open packages: the count of packages, never one pack
   expect(packageText(two)).toBe(`${s.openPackages.replace('{n}', '2')} · بقيت حلقتان`);
 });
 
+test('a refund is named beside the paid state, the status untouched (DATA-2)', () => {
+  const refunded = s.refunded.replace('{amount}', money(120, 'SAR'));
+  const full = sub({ status: 'active', refunded_amount: 120 });
+  expect(dueLine(full)).toBe(`${s.due.replace('{amount}', money(120, 'SAR'))} · ${refunded}`);
+  expect(dueLine(sub({ due_amount: 0, refunded_amount: 120 }))).toBe(refunded);
+});
+
 test('the badge chip: shape from the shared map, the word from ar.json', () => {
   expect(badgeChip('subscribed')).toEqual({
     ...subscriptionStatusStyle.active,

@@ -28,6 +28,15 @@ export function netPaidIn(
   return netPaid(rows.filter((r) => r.currency === currency));
 }
 
+/** Refunds alone in `currency`: shown beside the paid state, never a status change (DATA-2). */
+export function refundedIn(
+  rows: readonly { amount: number; kind: 'payment' | 'refund'; currency: string }[],
+  currency: string,
+): number {
+  const back = rows.filter((r) => r.kind === 'refund' && r.currency === currency);
+  return fromCents(back.reduce((n, r) => n + toCents(r.amount), 0));
+}
+
 /**
  * An amount sent in another currency, in the package currency: `rate` = package units per 1 unit
  * of what was sent (cross rate through SAR: rate(SAR→package) / rate(SAR→sent)), 2 decimals.

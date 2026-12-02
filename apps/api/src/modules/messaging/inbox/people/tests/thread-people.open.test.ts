@@ -30,7 +30,7 @@ function card(subs: SubRow[], balances: BalanceRow[]) {
     paid: new Map<string, number>(),
   };
   const view = toStudentBalance(STUDENT_ID, subs.map((s) => toSubscriptionView(s, maps)));
-  return toThreadStudent(STUDENT, view).subscription;
+  return toThreadStudent(STUDENT, view, new Map()).subscription;
 }
 
 const pkg = (id: string, status: SubRow['status'] = 'unpaid') =>

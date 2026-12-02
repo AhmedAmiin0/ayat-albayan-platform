@@ -19,6 +19,7 @@ export function sub(fields: Partial<ThreadSubscriptionView> = {}): ThreadSubscri
     currency: 'SAR',
     paid_amount: 0,
     due_amount: 120,
+    refunded_amount: 0,
     renews_on: null,
     starts_on: '2026-09-20',
     ...fields,

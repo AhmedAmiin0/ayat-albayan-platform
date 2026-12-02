@@ -27,11 +27,10 @@ export interface PeopleStudentRow {
 }
 
 /** The newest package with the BalanceCard numbers: lessons across every live package (never a cancelled one), money of this one. */
-function subscriptionOf({
-  current,
-  packages,
-  remaining,
-}: StudentBalanceView): ThreadSubscriptionView | null {
+function subscriptionOf(
+  { current, packages, remaining }: StudentBalanceView,
+  refunded: ReadonlyMap<string, number>,
+): ThreadSubscriptionView | null {
   if (!current) return null;
   const live = livePackages(packages);
   const sum = (pick: (b: BalanceView) => number) => live.reduce((n, p) => n + pick(p.balance), 0);
@@ -47,15 +46,20 @@ function subscriptionOf({
     currency: current.currency,
     paid_amount: current.paid,
     due_amount: dueOf(current, current.paid),
+    refunded_amount: refunded.get(current.id) ?? 0,
     renews_on: current.renews_on,
     starts_on: current.starts_on,
   };
 }
 
-/** A guardian's student + GET /students/:id/balance (S6) → the chat's student card. */
+/**
+ * A guardian's student + GET /students/:id/balance (S6) + refunds per package → the chat's
+ * student card.
+ */
 export function toThreadStudent(
   row: PeopleStudentRow,
   balance: StudentBalanceView,
+  refunded: ReadonlyMap<string, number>,
 ): ThreadStudentView {
   return {
     id: row.id,
@@ -63,7 +67,7 @@ export function toThreadStudent(
     code: row.code ?? '',
     teacher_name: row.teacher?.display_name_ar ?? null,
     status: row.status,
-    subscription: subscriptionOf(balance),
+    subscription: subscriptionOf(balance, refunded),
   };
 }
 

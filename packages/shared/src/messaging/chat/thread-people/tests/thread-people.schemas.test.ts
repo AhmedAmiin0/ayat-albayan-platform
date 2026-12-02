@@ -13,6 +13,7 @@ const SUB = {
   currency: 'SAR',
   paid_amount: 400,
   due_amount: 0,
+  refunded_amount: 0,
   renews_on: null,
   starts_on: '2026-10-01',
 };

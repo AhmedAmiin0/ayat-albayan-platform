@@ -83,6 +83,7 @@ export function pupil(
     currency: 'SAR',
     paid_amount: 0,
     due_amount: 290,
+    refunded_amount: 0,
     renews_on: null,
     starts_on: '2026-09-01',
   };
