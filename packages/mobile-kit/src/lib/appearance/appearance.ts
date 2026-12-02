@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Appearance } from 'react-native';
+import type { ThemePref as AppearancePref } from '@ab/catalog';
 
 // Appearance.setColorScheme does not survive a restart, so the choice is restored on boot.
 
-export type AppearancePref = 'auto' | 'light' | 'dark';
 export const APPEARANCE_PREFS: readonly AppearancePref[] = ['auto', 'light', 'dark'];
 export const APPEARANCE_KEY = 'appearance';
 

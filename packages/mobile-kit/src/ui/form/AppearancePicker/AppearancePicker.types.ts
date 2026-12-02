@@ -1,5 +1,5 @@
 import type { SegmentedButtonColors } from '@expo/ui/jetpack-compose';
-import type { AppearancePref } from '../../../lib/appearance/appearance';
+import type { ThemePref as AppearancePref } from '@ab/catalog';
 import type { FilterPill } from '../FilterPills';
 
 export interface AppearanceChoice {

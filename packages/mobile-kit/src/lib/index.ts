@@ -1,12 +1,4 @@
-export {
-  APPEARANCE_KEY,
-  APPEARANCE_PREFS,
-  type AppearancePref,
-  loadAppearance,
-  restoreAppearance,
-  saveAppearance,
-  toColorScheme,
-} from './appearance/appearance';
+export { APPEARANCE_KEY, APPEARANCE_PREFS, loadAppearance, restoreAppearance, saveAppearance, toColorScheme } from './appearance/appearance';
 export { useAppearancePref } from './appearance/useAppearancePref';
 export { clockCycle, setClockPref, useClockCycle, useClockPref } from './clock/clock-store';
 export { phoneTz } from './clock/phone-tz';
