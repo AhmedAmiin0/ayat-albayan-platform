@@ -15,14 +15,20 @@ export interface PushEnv {
   isStandalone: boolean;
 }
 
+/** iPhone/iPad Safari outside the Home Screen app: push needs the install first. */
+const needsInstall = (env: PushEnv): boolean => env.isIos && !env.isStandalone;
+
+const lacksPush = (env: PushEnv): boolean =>
+  !env.hasServiceWorker || !env.hasPushManager || !env.hasNotification;
+
 export function webPushSupport(env: PushEnv): WebPushSupport {
-  if (env.isIos && !env.isStandalone) return 'ios-install';
-  if (!env.hasServiceWorker || !env.hasPushManager || !env.hasNotification) return 'unsupported';
+  if (needsInstall(env)) return 'ios-install';
+  if (lacksPush(env)) return 'unsupported';
   return env.permission === 'denied' ? 'denied' : 'ready';
 }
 
 /** iPadOS reports a Mac user agent; touch points tell it apart. */
-function isIosDevice(nav: Navigator): boolean {
+function isIosDevice(nav: Pick<Navigator, 'userAgent' | 'platform' | 'maxTouchPoints'>): boolean {
   return (
     /iPad|iPhone|iPod/.test(nav.userAgent) ||
     (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)
@@ -31,7 +37,11 @@ function isIosDevice(nav: Navigator): boolean {
 
 /** The window parts read here; an older or embedded browser may lack the optional ones. */
 interface PushWindow {
-  navigator: Navigator & { standalone?: boolean };
+  navigator: Omit<Navigator, 'serviceWorker'> & {
+    standalone?: boolean;
+    serviceWorker?: ServiceWorkerContainer;
+  };
+  PushManager?: unknown;
   matchMedia?: Window['matchMedia'];
   Notification?: Pick<typeof Notification, 'permission'>;
 }
@@ -41,12 +51,16 @@ function isStandalone(win: PushWindow): boolean {
   return legacy || (win.matchMedia?.('(display-mode: standalone)').matches ?? false);
 }
 
+/** Does this browser expose service workers (absent outside a secure context)? */
+export const hasServiceWorker = (win: PushWindow = window): boolean =>
+  win.navigator.serviceWorker !== undefined;
+
 /** The environment of this window. */
 export function readPushEnv(win: PushWindow = window): PushEnv {
   const notification = win.Notification;
   return {
-    hasServiceWorker: 'serviceWorker' in win.navigator,
-    hasPushManager: 'PushManager' in win,
+    hasServiceWorker: hasServiceWorker(win),
+    hasPushManager: win.PushManager !== undefined,
     hasNotification: notification !== undefined,
     permission: notification?.permission ?? 'default',
     isIos: isIosDevice(win.navigator),

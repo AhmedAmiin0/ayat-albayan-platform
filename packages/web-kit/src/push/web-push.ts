@@ -1,4 +1,5 @@
 import { deleteWebPush, saveWebPush } from './web-push-api';
+import { hasServiceWorker } from './web-push-support';
 
 // R-NOT-01: subscribing asks for permission, so it only runs from a click, never on load.
 
@@ -8,13 +9,14 @@ export const FORGET_TIMEOUT_MS = 1_500;
 
 /** The VAPID public key (base64url) as the bytes pushManager.subscribe takes. */
 export function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
-  const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4);
+  const padded =
+    value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4);
   return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
 }
 
 /** The subscription of this browser, or null (no worker, never subscribed, no push support). */
 export async function currentSubscription(): Promise<PushSubscription | null> {
-  if (!('serviceWorker' in navigator)) return null;
+  if (!hasServiceWorker()) return null;
   const registration = await navigator.serviceWorker.getRegistration(SW_URL);
   return (await registration?.pushManager.getSubscription()) ?? null;
 }
