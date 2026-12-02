@@ -1,6 +1,7 @@
 import { threadBadge } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
+import { progressOf } from '@/features/finance/subscriptions';
 import { pupil } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { badgeStyle, dueText, leadChip, packageChipProps, packageLine, subscribeLabel } from './subscription';
 
@@ -46,6 +47,14 @@ describe('the package line', () => {
     expect(packageLine({ ...sub, package_size: null, lessons_used: 10 })).toBe(
       t.subscriptions.progress.over.two,
     );
+  });
+
+  it('lessons left from two open packages: the count of packages, never one package name (DATA-2)', () => {
+    const two = { open_packages: 2, lessons_total: 16, lessons_remaining: 11 };
+    const sub = pupil({}, two).subscription;
+    if (!sub) throw new Error('fixture');
+    const count = t.inbox.subscription.openPackages.replace('{n}', '2');
+    expect(packageLine(sub)).toBe(`${count} — ${progressOf(sub).remainingLabel}`);
   });
 
   it('an expired package shows its name only: no «بقيت 4 حلقات» under «انتهت الباقة»', () => {

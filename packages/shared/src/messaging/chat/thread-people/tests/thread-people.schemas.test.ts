@@ -8,6 +8,7 @@ const SUB = {
   lessons_total: 8,
   lessons_used: 9,
   lessons_remaining: -1,
+  open_packages: 0,
   price: 400,
   currency: 'SAR',
   paid_amount: 400,

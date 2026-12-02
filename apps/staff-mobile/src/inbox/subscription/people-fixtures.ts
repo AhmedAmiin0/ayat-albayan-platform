@@ -14,6 +14,7 @@ export function sub(fields: Partial<ThreadSubscriptionView> = {}): ThreadSubscri
     lessons_total: 8,
     lessons_used: 6,
     lessons_remaining: 2,
+    open_packages: 1,
     price: 120,
     currency: 'SAR',
     paid_amount: 0,
@@ -28,6 +29,7 @@ export const usedUp = sub({
   status: 'expired',
   lessons_used: 8,
   lessons_remaining: 0,
+  open_packages: 0,
   due_amount: 0,
 });
 

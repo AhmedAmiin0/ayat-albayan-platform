@@ -77,7 +77,7 @@ describe('toThreadStudent (R-SUB-01): the chat’s student card', () => {
     );
     expect(v.teacher_name).toBe('أبرار');
     expect(v.subscription).toEqual({
-      ...{ id: 'new', status: 'unpaid', package_size: '8', lessons_total: 12, lessons_used: 2, lessons_remaining: 10 },
+      ...{ id: 'new', status: 'unpaid', package_size: '8', lessons_total: 12, lessons_used: 2, lessons_remaining: 10, open_packages: 2 },
       ...{ price: 290.5, currency: 'SAR', paid_amount: 100.2, due_amount: 190.3, renews_on: null, starts_on: '2026-10-20' },
     });
   });

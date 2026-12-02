@@ -55,6 +55,7 @@ export function threadStudent(over: Partial<ThreadStudentView> = {}): ThreadStud
       lessons_total: 8,
       lessons_used: 5,
       lessons_remaining: 3,
+      open_packages: 1,
       price: 290,
       currency: 'SAR',
       paid_amount: 100,

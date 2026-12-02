@@ -3568,6 +3568,7 @@
       },
       "subscribedOf": "مشترك: {n} من {total}",
       "noPackage": "بلا باقة: {names}",
+      "openPackages": "باقات مفتوحة: {n}",
       "showStudents": "عرض الطلاب",
       "hideStudents": "إخفاء الطلاب",
       "pickStudent": "لأيّ طالب؟"

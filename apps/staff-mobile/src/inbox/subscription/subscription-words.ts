@@ -1,4 +1,5 @@
 import {
+  namesOnePackage,
   packageChip,
   subscribeKind,
   subscriptionBadge,
@@ -32,12 +33,16 @@ export function childChip(sub: ThreadSubscriptionView | null): Chip | null {
   return { ...subscriptionStatusStyle[status], label: t.enums.subscriptionStatus[status] };
 }
 
-/** An expired package shows only its name. */
+const sizeName = (sub: ThreadSubscriptionView): string =>
+  sub.package_size ? t.enums.packageSize[sub.package_size] : t.pricing.packages.custom.name;
+
+const openPackages = (sub: ThreadSubscriptionView): string =>
+  s().openPackages.replace('{n}', String(sub.open_packages));
+
+/** An expired package shows only its name; several open packages show their count (DATA-2). */
 export function packageText(sub: ThreadSubscriptionView | null): string {
   if (!sub) return t.subscriptions.empty;
-  const name = sub.package_size
-    ? t.enums.packageSize[sub.package_size]
-    : t.pricing.packages.custom.name;
+  const name = namesOnePackage(sub) ? sizeName(sub) : openPackages(sub);
   if (sub.status === 'expired') return name;
   const { remainingLabel } = packageProgress(sub.lessons_used, sub.lessons_total, {
     forms: t.subscriptions.progress,

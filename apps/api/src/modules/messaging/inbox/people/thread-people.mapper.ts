@@ -33,8 +33,8 @@ function subscriptionOf({
   remaining,
 }: StudentBalanceView): ThreadSubscriptionView | null {
   if (!current) return null;
-  const sum = (pick: (b: BalanceView) => number) =>
-    livePackages(packages).reduce((n, p) => n + pick(p.balance), 0);
+  const live = livePackages(packages);
+  const sum = (pick: (b: BalanceView) => number) => live.reduce((n, p) => n + pick(p.balance), 0);
   return {
     id: current.id,
     status: current.status,
@@ -42,6 +42,7 @@ function subscriptionOf({
     lessons_total: sum((b) => b.lessons_total),
     lessons_used: sum((b) => b.lessons_used),
     lessons_remaining: remaining,
+    open_packages: live.filter((p) => p.balance.remaining > 0).length,
     price: current.price,
     currency: current.currency,
     paid_amount: current.paid,

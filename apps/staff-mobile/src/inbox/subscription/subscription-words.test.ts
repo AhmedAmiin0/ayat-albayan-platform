@@ -7,6 +7,11 @@ import { badgeChip, childChip, dueLine, packageText, subscribeAction } from './s
 const s = t.inbox.subscription;
 const PHONE = '+966552147730';
 
+test('lessons left from two open packages: the count of packages, never one package name (DATA-2)', () => {
+  const two = sub({ open_packages: 2, lessons_total: 16, lessons_used: 14 });
+  expect(packageText(two)).toBe(`${s.openPackages.replace('{n}', '2')} · بقيت حلقتان`);
+});
+
 test('the badge chip: shape from the shared map, the word from ar.json', () => {
   expect(badgeChip('subscribed')).toEqual({
     ...subscriptionStatusStyle.active,
