@@ -67,11 +67,6 @@
       "count": 2
     }
   },
-  "ci-checks/roll-fake.mjs": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "env/deploy-baseline.mjs": {
     "complexity": {
       "count": 1
