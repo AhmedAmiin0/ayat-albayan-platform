@@ -62,9 +62,11 @@ function bookingTeacher(
 export function bookingWho(
   row: SourceRow,
   ix: StudentIndex,
-): { students: NaturalKey[]; teacher: string } | IssueInput {
+): { ok: true; students: NaturalKey[]; teacher: string } | { ok: false; issue: IssueInput } {
   const students = bookingStudents(row, ix);
-  if (!Array.isArray(students)) return students;
+  if (!Array.isArray(students)) return { ok: false, issue: students };
   const teacher = bookingTeacher(row, ix, students);
-  return typeof teacher === 'string' ? { students, teacher } : teacher;
+  return typeof teacher === 'string'
+    ? { ok: true, students, teacher }
+    : { ok: false, issue: teacher };
 }

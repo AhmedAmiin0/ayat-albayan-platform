@@ -1,12 +1,16 @@
 // Content hash of a planned record: same input → same hash on every run, so re-runs plan `skip`.
 import { createHash } from 'node:crypto';
+import { z } from 'zod';
 import type { TargetRecord } from './types.ts';
+
+const plainObject = z.record(z.string(), z.unknown());
 
 /** JSON with object keys sorted at every depth; arrays keep their order. */
 export function stableJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    const entries = Object.entries(value)
+  const object = plainObject.safeParse(value);
+  if (object.success) {
+    const entries = Object.entries(object.data)
       .filter(([, v]) => v !== undefined)
       .sort(([a], [b]) => Number(a > b) - Number(a < b));
     return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(',')}}`;

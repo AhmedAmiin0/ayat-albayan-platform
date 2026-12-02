@@ -55,7 +55,7 @@ function ruleOf(
   if (slot.kind === 'issue' && text(f.recurrence)) return fail(slot.issue);
   if (slot.kind !== 'rule') return null;
   const who = bookingWho(row, o.ix);
-  if (!('teacher' in who)) return fail(who);
+  if (!who.ok) return fail(who.issue);
   const { pkg, issues } = rowPackage(f, issue);
   const { rec } = slot;
   return {

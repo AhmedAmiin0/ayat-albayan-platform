@@ -11,6 +11,7 @@ import { type StudentIndex, findStudent } from '../people/match.ts';
 import { reportNames, reportTeacher } from './fields.ts';
 
 export interface Who {
+  ok: true;
   student: Desired;
   teacher: string;
   issues: IssueInput[];
@@ -53,12 +54,17 @@ const REGISTRY_TEACHER_USED: IssueInput = {
   detail: 'registry_teacher_used',
 };
 
-export function reportWho(f: SourceRow['fields'], ix: StudentIndex): Who | IssueInput {
+interface Rejected {
+  ok: false;
+  issue: IssueInput;
+}
+
+export function reportWho(f: SourceRow['fields'], ix: StudentIndex): Who | Rejected {
   const named = reportTeacher(f);
   const found = studentOf(f, { ix, teacher: named ?? null });
   const teacher = named ?? ownTeacher(found);
-  if (!teacher) return unknownTeacher(named);
-  if (!found.ok) return unmatchedStudent(f, found.reason);
+  if (!teacher) return { ok: false, issue: unknownTeacher(named) };
+  if (!found.ok) return { ok: false, issue: unmatchedStudent(f, found.reason) };
   const issues: IssueInput[] = named ? [] : [REGISTRY_TEACHER_USED];
-  return { student: found.student, teacher, issues };
+  return { ok: true, student: found.student, teacher, issues };
 }

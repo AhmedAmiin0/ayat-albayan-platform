@@ -78,7 +78,7 @@ export function parseReport(row: SourceRow, ctx: ReportCtx): ParsedReport | RowI
   const date = gate(row, ctx.today);
   if (typeof date !== 'string') return [issue(date)];
   const who = reportWho(f, ctx.ix);
-  if (!('teacher' in who)) return [issue(who)];
+  if (!who.ok) return [issue(who.issue)];
   const { teacher } = who;
   const att = attendance(text(f.attendance));
   if (!att) return [issue({ code: 'unmapped_value', severity: 'reject', field: 'attendance' })];

@@ -32,7 +32,7 @@ function oneOf(row: SourceRow, o: { ix: StudentIndex; from: string }): OneOffRes
   if (slot.kind === 'issue' && !text(f.recurrence)) return { issues: [issue(slot.issue)] };
   if (slot.kind !== 'once') return null;
   const who = bookingWho(row, o.ix);
-  if (!('teacher' in who)) return { issues: [issue(who)] };
+  if (!who.ok) return { issues: [issue(who.issue)] };
   const start = zonedToUtc({ date: slot.date, time: slot.time, tz: SHEET_TZ });
   const startsAt = start.toISOString();
   return {
