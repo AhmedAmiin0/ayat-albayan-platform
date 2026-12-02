@@ -5909,7 +5909,7 @@
   },
   "src/modules/reporting/reports/teacher/teacher-reports.queries.ts": {
     "typescript/consistent-type-definitions": {
-      "count": 2
+      "count": 1
     },
     "stylistic/max-len": {
       "count": 3

@@ -569,7 +569,7 @@
       "count": 7
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/finance/payments/record/ShortfallNote.tsx": {
@@ -812,9 +812,6 @@
     }
   },
   "src/features/finance/subscriptions/create/StudentPicker.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -1553,7 +1550,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/messaging/inbox/sales/register-drafts.ts": {
@@ -4824,9 +4821,6 @@
     }
   },
   "src/features/teaching/booking/draft/draft.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     },
