@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { lessonFile } from '@ab/web-kit/portal/recordings/recordings.fixtures';
-import { ViewerBody } from '@ab/web-kit/portal/recordings/viewer/ViewerParts';
+import { ViewerBody } from '@ab/web-kit/portal/recordings/viewer/ViewerBody';
 
 const url = 'https://files.example/x';
 

@@ -4,7 +4,7 @@ import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
 import { lessonFile } from '@ab/web-kit/portal/recordings/recordings.fixtures';
-import { ViewerActions } from '@ab/web-kit/portal/recordings/viewer/ViewerParts';
+import { ViewerActions } from '@ab/web-kit/portal/recordings/viewer/ViewerActions';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
