@@ -1,27 +1,16 @@
-import { formatClock } from '@ab/client-core';
-import type { ChannelAttachmentView } from '@ab/shared';
 import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
 import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { useVoiceNote } from '@ab/web-kit/components/channel/media/use-voice-note';
 import { Waveform } from '@ab/web-kit/components/channel/media/Waveform';
-
-interface Props {
-  id: string;
-  file: ChannelAttachmentView & { url: string };
-}
-
-const m = t.studentChannel.media;
+import type { Props } from './VoiceBubble.types';
+import { m } from './voice-bubble.helpers';
+import { useVoiceBubble } from './use-voice-bubble';
 
 /**
  * A voice note played in the page (FamChatWebThread): the round play / pause, the waveform as
  * its seek bar, and the clock (where it is while it plays, else its length).
  */
 export function VoiceBubble({ id, file }: Props) {
-  const note = useVoiceNote(file.duration_ms);
-  const playing = note.state.status === 'playing';
-  const moved = playing || note.state.position > 0;
-  const clock = formatClock(moved ? note.state.position : note.duration);
+  const { note, playing, clock } = useVoiceBubble({ file });
   return (
     <div className="flex w-60 max-w-full items-center gap-2.5">
       <audio src={file.url} preload="metadata" {...note.media}>

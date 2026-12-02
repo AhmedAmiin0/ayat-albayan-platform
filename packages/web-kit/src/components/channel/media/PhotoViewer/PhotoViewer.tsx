@@ -2,12 +2,7 @@ import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { buttonVariants } from '@ab/web-kit/components/ui/form/Button';
 import { Dialog } from '@ab/web-kit/components/ui/overlay/dialog';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-interface Props {
-  url: string;
-  title: string;
-  onClose: () => void;
-}
+import type { Props } from './PhotoViewer.types';
 
 /** Esc, the close button and the scrim close it; focus returns to the photo. */
 export function PhotoViewer({ url, title, onClose }: Props) {
