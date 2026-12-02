@@ -69,3 +69,16 @@ export async function earningId(tx: Tx, lesson: string): Promise<string> {
   if (!e) throw new Error('no earning');
   return e.id;
 }
+
+/** A teacher's row of v_teacher_earnings_summary as numbers (0 when the teacher has none). */
+export async function earningsSummary(tx: Tx, teacher: string) {
+  const [s] = await tx<{ earned: string; paid: string; owed: string; unpaid_sessions: number }[]>`
+    select earned, paid, owed, unpaid_sessions from public.v_teacher_earnings_summary where teacher_id = ${teacher}`;
+  const row = s ?? { earned: 0, paid: 0, owed: 0, unpaid_sessions: 0 };
+  return {
+    earned: Number(row.earned),
+    paid: Number(row.paid),
+    owed: Number(row.owed),
+    unpaid: row.unpaid_sessions,
+  };
+}

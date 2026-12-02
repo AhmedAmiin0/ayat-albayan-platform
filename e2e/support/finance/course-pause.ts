@@ -117,3 +117,14 @@ export const statuses = async (tx: Tx, s: PauseSeed) => {
 };
 export const codeOf = (tx: Tx, run: (sp: Tx) => Promise<unknown>) =>
   tx.savepoint((sp) => run(sp as unknown as Tx)).then(() => 'ok', errorMessage);
+
+/** Queues a reminder for the solo lesson on day `n`; returns that lesson's id. */
+export async function queueReminder(tx: Tx, s: PauseSeed, n: number): Promise<string> {
+  const [lesson] = await tx<{ id: string; guardian_id: string }[]>`select l.id, st.guardian_id
+    from public.lessons l, public.students st where l.rule_id = ${s.solo} and st.id = ${s.student}
+    and (l.starts_at at time zone 'Asia/Riyadh')::date = ${day(s.today, n)}::date`;
+  const id = lesson?.id ?? '';
+  await tx`insert into public.messages (direction, phone_e164, body, status, guardian_id, lesson_id)
+    values ('outbound', '+966500000001', 'تذكير', 'queued', ${lesson?.guardian_id ?? ''}, ${id})`;
+  return id;
+}

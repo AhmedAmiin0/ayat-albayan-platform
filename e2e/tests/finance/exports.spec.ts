@@ -74,6 +74,19 @@ async function factsOf(studentId: string): Promise<Facts> {
   });
 }
 
+async function expectStudents(page: Page, facts: Facts, student: string): Promise<void> {
+  const students = await download(page, 'students');
+  expect(students.name).toBe(`students-${today}.csv`);
+  expect(students.text.startsWith(BOM)).toBe(true);
+  expect(students.rows[0]).toEqual(HEADERS.students);
+  const me = students.rows.find((r) => r[0] === facts.code);
+  expect(me?.[0]).toMatch(/^AB-\d{4,}$/);
+  expect(me?.[1]).toBe(student);
+  expect(me?.[7]).toBe(facts.phone);
+  expect(me?.[7]).toMatch(/^\+\d{8,15}$/);
+  expect(me?.[11]).toBe(facts.created);
+}
+
 test.describe('CSV exports (R-RPT-03)', () => {
   test('students, lessons, payments and payouts: BOM, header, E.164, Riyadh times, file names', async ({ asRole }) => {
     const student = uniqueName('تصدير');
@@ -82,16 +95,7 @@ test.describe('CSV exports (R-RPT-03)', () => {
     const page = await asRole('admin');
     await page.goto(`/admin?from=${range.from}&to=${range.to}`);
 
-    const students = await download(page, 'students');
-    expect(students.name).toBe(`students-${today}.csv`);
-    expect(students.text.startsWith(BOM)).toBe(true);
-    expect(students.rows[0]).toEqual(HEADERS.students);
-    const me = students.rows.find((r) => r[0] === facts.code);
-    expect(me?.[0]).toMatch(/^AB-\d{4,}$/);
-    expect(me?.[1]).toBe(student);
-    expect(me?.[7]).toBe(facts.phone);
-    expect(me?.[7]).toMatch(/^\+\d{8,15}$/);
-    expect(me?.[11]).toBe(facts.created);
+    await expectStudents(page, facts, student);
 
     const lessons = await download(page, 'lessons');
     expect(lessons.name).toBe(`lessons-${range.from}_${range.to}.csv`);

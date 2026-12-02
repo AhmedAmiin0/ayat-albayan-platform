@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { earningId, earningOf, pastLesson, pay, teacherWithRates } from '../../support/finance/earnings';
+import { earningId, earningOf, earningsSummary, pastLesson, pay, teacherWithRates } from '../../support/finance/earnings';
 import { approvedPayout } from '../../support/finance/pay-rule';
 import { rolledBack } from '../../support/core/rls';
 import { resetAbrar } from '../../support/core/schedule';
@@ -121,16 +121,7 @@ test.describe('teacher payment corrections (20261005000201)', () => {
     await rolledBack(async (tx) => {
       const t = await teacherWithRates(tx);
       // The shared e2e teacher may already have sessions from other specs: compare against before.
-      const summary = async () => {
-        const [s] = await tx<{ earned: string; paid: string; owed: string; unpaid_sessions: number }[]>`
-          select earned, paid, owed, unpaid_sessions from public.v_teacher_earnings_summary where teacher_id = ${t.id}`;
-        return {
-          earned: Number(s?.earned ?? 0),
-          paid: Number(s?.paid ?? 0),
-          owed: Number(s?.owed ?? 0),
-          unpaid: s?.unpaid_sessions ?? 0,
-        };
-      };
+      const summary = () => earningsSummary(tx, t.id);
       const before = await summary();
       const a = await pastLesson(tx, { teacher: t.id, minutes: 45, status: 'completed', daysAgo: 4 });
       await pastLesson(tx, { teacher: t.id, minutes: 60, status: 'completed', daysAgo: 3 });

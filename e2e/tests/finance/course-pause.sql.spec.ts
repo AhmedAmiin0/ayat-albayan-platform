@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { begin, codeOf, day, generate, groupOf, lessonsOf, pauseOf, resume, seedPause, setUntil, start, statuses } from '../../support/finance/course-pause';
+import { begin, codeOf, day, generate, groupOf, lessonsOf, pauseOf, queueReminder, resume, seedPause, setUntil, start, statuses } from '../../support/finance/course-pause';
 import { rolledBack } from '../../support/edit-time';
 
 // Course pause RPCs (migrations 955-957, docs/11 §7b) on a daily and a shared group rule.
@@ -10,10 +10,7 @@ test.describe('course pause RPCs (docs/11 §7b)', () => {
   test('a pause cancels only the window\'s open lessons, by the academy, not chargeable, and drops their queued reminders', async () => {
     await rolledBack(async (tx) => {
       const s = await seedPause(tx);
-      const [l3] = await tx<{ id: string; guardian_id: string }[]>`select l.id, st.guardian_id from public.lessons l, public.students st
-        where l.rule_id = ${s.solo} and st.id = ${s.student} and (l.starts_at at time zone 'Asia/Riyadh')::date = ${day(s.today, 3)}::date`;
-      await tx`insert into public.messages (direction, phone_e164, body, status, guardian_id, lesson_id)
-        values ('outbound', '+966500000001', 'تذكير', 'queued', ${l3?.guardian_id ?? ''}, ${l3?.id ?? ''})`;
+      const l3 = await queueReminder(tx, s, 3);
       const out = await start(tx, pauseOf(s, 3, 5));
       expect((out.cancelled as string[]).length).toBe(3);
       const rows = await lessonsOf(tx, { rule: s.solo, student: s.student });
@@ -21,7 +18,7 @@ test.describe('course pause RPCs (docs/11 §7b)', () => {
       expect(cancelled.map((r) => r.day)).toEqual([3, 4, 5]);
       expect(cancelled.every((r) => r.cancel_reason === 'إيقاف مؤقت' && r.chargeable === false)).toBe(true);
       expect(rows.filter((r) => r.status === 'scheduled').map((r) => r.day)).toEqual([1, 2, 6, 7, 8, 9, 10]);
-      const [queued] = await tx<{ n: number }[]>`select count(*)::int as n from public.messages where lesson_id = ${l3?.id ?? ''}`;
+      const [queued] = await tx<{ n: number }[]>`select count(*)::int as n from public.messages where lesson_id = ${l3}`;
       expect(queued?.n).toBe(0);
       const [used] = await tx<{ n: number }[]>`select count(*)::int as n from public.v_package_lessons where student_id = ${s.student}`;
       expect(used?.n).toBe(0);
