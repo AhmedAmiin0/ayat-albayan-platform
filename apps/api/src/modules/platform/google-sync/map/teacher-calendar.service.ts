@@ -7,8 +7,28 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
 
-const fail = (what: string, error: { message: string }) => new Error(`google ${what} failed: ${error.message}`);
-const ownerOf = (v: string): TeacherCalendarOwner => (TEACHER_CALENDAR_OWNERS as readonly string[]).includes(v) ? (v as TeacherCalendarOwner) : 'script';
+const fail = (what: string, error: { message: string }) =>
+  new Error(`google ${what} failed: ${error.message}`);
+type Counts = Pick<TeacherCalendarView, 'managed' | 'script_event_present'>;
+
+function dataOf<T>(
+  r: { data: T | null; error: { message: string } | null },
+  what: string,
+): T | null {
+  if (r.error) throw fail(what, r.error);
+  return r.data;
+}
+
+/** The rpc returns one row; a missing row counts as nothing managed. */
+function countsOf(rows: Counts[] | null): Counts {
+  const [row] = rows ?? [];
+  return { managed: row?.managed ?? 0, script_event_present: row?.script_event_present ?? 0 };
+}
+
+const ownerOf = (v: string): TeacherCalendarOwner =>
+  (TEACHER_CALENDAR_OWNERS as readonly string[]).includes(v)
+    ? (v as TeacherCalendarOwner)
+    : 'script';
 
 /** docs/24: a column write; the DB stamps, audits and queues the teacher's lessons. */
 @Injectable()
@@ -20,19 +40,21 @@ export class TeacherCalendarService {
 
   async view(teacherId: string): Promise<TeacherCalendarView> {
     const [t, c] = await Promise.all([
-      this.db.from('teachers').select('id, calendar_owner, calendar_owner_changed_at').eq('id', teacherId).maybeSingle(),
+      this.db
+        .from('teachers')
+        .select('id, calendar_owner, calendar_owner_changed_at')
+        .eq('id', teacherId)
+        .maybeSingle(),
       this.db.rpc('google_teacher_calendar_counts', { p_teacher_id: teacherId }),
     ]);
-    if (t.error) throw fail('teacher read', t.error);
-    if (c.error) throw fail('teacher counts', c.error);
-    if (!t.data) throw new NotFoundException();
-    const counts = c.data[0];
+    const teacher = dataOf(t, 'teacher read');
+    const counts = countsOf(dataOf(c, 'teacher counts'));
+    if (!teacher) throw new NotFoundException();
     return {
-      teacher_id: t.data.id,
-      owner: ownerOf(t.data.calendar_owner),
-      changed_at: t.data.calendar_owner_changed_at,
-      managed: counts?.managed ?? 0,
-      script_event_present: counts?.script_event_present ?? 0,
+      teacher_id: teacher.id,
+      owner: ownerOf(teacher.calendar_owner),
+      changed_at: teacher.calendar_owner_changed_at,
+      ...counts,
     };
   }
 
