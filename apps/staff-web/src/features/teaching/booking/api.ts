@@ -74,26 +74,40 @@ const text = (v: unknown): string | undefined =>
   typeof v === 'string' && v.trim() ? v.trim() : undefined;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function parseBookSearch(s: Record<string, unknown>): BookSearch {
-  const out: BookSearch = { ...hintOf(s) };
+/** An existing student's booking kind; a makeup also carries its missed lesson's uuid. */
+function studentPart(studentId: string, s: Record<string, unknown>): BookSearch {
+  const kind = BOOKING_KINDS.find((k) => k === s.kind);
+  const missed = text(s.missedLessonId);
+  const isMakeup = kind === 'makeup' && missed !== undefined && UUID.test(missed);
+  return {
+    studentId,
+    ...(kind ? { kind } : {}),
+    ...(isMakeup ? { missedLessonId: missed } : {}),
+  };
+}
+
+/** A lead's prefill: its phone, name and package, each only when present and valid. */
+function leadPart(leadId: string, s: Record<string, unknown>): BookSearch {
+  const phone = text(s.phone);
+  const name = text(s.name);
+  const pkg = PACKAGE_SIZES.find((p) => p === String(s.pkg));
+  return {
+    leadId,
+    ...(phone ? { phone } : {}),
+    ...(name ? { name } : {}),
+    ...(pkg ? { pkg } : {}),
+  };
+}
+
+function personPart(s: Record<string, unknown>): BookSearch {
   const studentId = text(s.studentId);
   const leadId = text(s.leadId);
-  if (studentId) {
-    out.studentId = studentId;
-    const kind = BOOKING_KINDS.find((k) => k === s.kind);
-    const missed = text(s.missedLessonId);
-    if (kind) out.kind = kind;
-    if (kind === 'makeup' && missed && UUID.test(missed)) out.missedLessonId = missed;
-  } else if (leadId) {
-    out.leadId = leadId;
-    const phone = text(s.phone);
-    const name = text(s.name);
-    const pkg = PACKAGE_SIZES.find((p) => p === String(s.pkg));
-    if (phone) out.phone = phone;
-    if (name) out.name = name;
-    if (pkg) out.pkg = pkg;
-  }
-  return out;
+  if (studentId) return studentPart(studentId, s);
+  return leadId ? leadPart(leadId, s) : {};
+}
+
+export function parseBookSearch(s: Record<string, unknown>): BookSearch {
+  return { ...hintOf(s), ...personPart(s) };
 }
 
 /** The calendar's free-gap hint: a teacher uuid, and its start (an instant) only with it. */

@@ -67,4 +67,11 @@ describe('public feedback contract', () => {
     expect(publicProblem(new ApiError(500))).toBe('failed');
     expect(publicProblem(new TypeError('network'))).toBe('failed');
   });
+
+  it('publicProblem: 410 is expired; the already-sent code is already unless rate limited', () => {
+    const sent = { code: 'already_submitted' };
+    expect(publicProblem(new ApiError(410))).toBe('expired');
+    expect(publicProblem(new ApiError(400, sent))).toBe('already');
+    expect(publicProblem(new ApiError(429, sent))).toBe('too_many');
+  });
 });

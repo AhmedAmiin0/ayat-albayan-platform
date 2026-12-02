@@ -31,12 +31,24 @@ export const submitFeedback = ({ token, body }: { token: string; body: FeedbackS
 /** What a failed public call means to the page. */
 export type PublicProblem = 'expired' | 'invalid' | 'already' | 'too_many' | 'failed';
 
+const PROBLEM_BY_STATUS = new Map<number, PublicProblem>([
+  [429, 'too_many'],
+  [409, 'already'],
+  [410, 'expired'],
+]);
+
+const isClientStatus = (status: number) => status >= 400 && status < 500;
+
+/** A rate limit wins over the already-sent code; a 409 and that code both mean already sent. */
+function apiProblem(error: ApiError): PublicProblem {
+  if (error.status !== 429 && errorCode(error) === 'already_submitted') return 'already';
+  return (
+    PROBLEM_BY_STATUS.get(error.status) ?? (isClientStatus(error.status) ? 'invalid' : 'failed')
+  );
+}
+
 export function publicProblem(error: unknown): PublicProblem {
-  if (!(error instanceof ApiError)) return 'failed';
-  if (error.status === 429) return 'too_many';
-  if (error.status === 409 || errorCode(error) === 'already_submitted') return 'already';
-  if (error.status === 410) return 'expired';
-  return error.status >= 400 && error.status < 500 ? 'invalid' : 'failed';
+  return error instanceof ApiError ? apiProblem(error) : 'failed';
 }
 
 // ---- Admin and teacher ----
