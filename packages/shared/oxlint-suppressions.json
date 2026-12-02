@@ -417,11 +417,6 @@
       "count": 1
     }
   },
-  "src/reports/v2/schema.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/reports/v2/suggest.ts": {
     "stylistic/max-len": {
       "count": 1

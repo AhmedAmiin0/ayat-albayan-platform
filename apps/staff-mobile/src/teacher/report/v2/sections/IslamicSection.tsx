@@ -27,7 +27,6 @@ export function IslamicSection({ s }: { s: V2EntryState }) {
           value={islamic?.topic ?? ''}
           onChange={(topic) => s.edit((c) => withIslamic(c, { topic }))}
           disabled={s.locked}
-          invalid={s.problem === 'missing_topic'}
           maxLength={300}
         />
         <ReportTextField

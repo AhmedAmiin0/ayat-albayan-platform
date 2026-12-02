@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
-import { startDraft } from './picker-state';
-import { SurahPickerSheet } from './SurahPickerSheet';
+import { startDraft } from '@/teacher/report/v2/picker/picker-state';
+import { SurahPickerSheet } from '@/teacher/report/v2/picker/SurahPickerSheet/SurahPickerSheet';
 
 const p = t.reports.v2.picker;
 const onDone = jest.fn();
@@ -15,6 +15,7 @@ async function open(
       title="الحفظ الجديد"
       start={start}
       recent={recent}
+      multi={false}
       onCancel={jest.fn()}
       onDone={onDone}
     />,
@@ -52,7 +53,7 @@ test('a recent surah chip picks the whole surah; «تمّ» writes that range', 
   expect(stepperValue(p.to)).toBe('52');
   expect(screen.getByText(/^52 آية · الصفحة 564–566 · الجزء 29\.$/)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: p.done }));
-  expect(onDone).toHaveBeenCalledWith({ surah: 68, from: 1, to: 52 });
+  expect(onDone).toHaveBeenCalledWith([{ surah: 68, from: 1, to: 52 }]);
 });
 
 test('starts right after the last saved ayah and says so', async () => {
@@ -82,7 +83,7 @@ test('the steppers clamp to the surah and keep from ≤ to; a typed number too',
   await fireEvent.press(fromDec);
   expect(stepperValue(p.from)).toBe('1');
   await fireEvent.press(screen.getByRole('button', { name: p.done }));
-  expect(onDone).toHaveBeenCalledWith({ surah: 67, from: 1, to: 29 });
+  expect(onDone).toHaveBeenCalledWith([{ surah: 67, from: 1, to: 29 }]);
 });
 
 test('«تمّ» applies a number still being typed (editing never ended), clamped and from ≤ to', async () => {
@@ -90,11 +91,11 @@ test('«تمّ» applies a number still being typed (editing never ended), clamp
   await fireEvent.press(screen.getByRole('radio', { name: 'القلم' }));
   await fireEvent.changeText(screen.getByLabelText(p.to), '20');
   await fireEvent.press(screen.getByRole('button', { name: p.done }));
-  expect(onDone).toHaveBeenLastCalledWith({ surah: 68, from: 1, to: 20 });
+  expect(onDone).toHaveBeenLastCalledWith([{ surah: 68, from: 1, to: 20 }]);
   await fireEvent.changeText(screen.getByLabelText(p.from), '30');
   await fireEvent.changeText(screen.getByLabelText(p.to), '999');
   await fireEvent.press(screen.getByRole('button', { name: p.done }));
-  expect(onDone).toHaveBeenLastCalledWith({ surah: 68, from: 30, to: 52 });
+  expect(onDone).toHaveBeenLastCalledWith([{ surah: 68, from: 30, to: 52 }]);
 });
 
 test('a step after typing drops the typed digits: «تمّ» writes the stepped value', async () => {
@@ -104,7 +105,7 @@ test('a step after typing drops the typed digits: «تمّ» writes the stepped 
   if (!toInc) throw new Error('stepper');
   await fireEvent.press(toInc);
   await fireEvent.press(screen.getByRole('button', { name: p.done }));
-  expect(onDone).toHaveBeenLastCalledWith({ surah: 67, from: 1, to: 11 });
+  expect(onDone).toHaveBeenLastCalledWith([{ surah: 67, from: 1, to: 11 }]);
 });
 
 test('digits typed before a surah change are dropped: «تمّ» writes the range shown', async () => {
@@ -112,5 +113,5 @@ test('digits typed before a surah change are dropped: «تمّ» writes the rang
   await fireEvent.changeText(screen.getByLabelText(p.to), '25');
   await fireEvent.press(screen.getByRole('radio', { name: 'القلم' }));
   await fireEvent.press(screen.getByRole('button', { name: p.done }));
-  expect(onDone).toHaveBeenLastCalledWith({ surah: 68, from: 1, to: 52 });
+  expect(onDone).toHaveBeenLastCalledWith([{ surah: 68, from: 1, to: 52 }]);
 });
