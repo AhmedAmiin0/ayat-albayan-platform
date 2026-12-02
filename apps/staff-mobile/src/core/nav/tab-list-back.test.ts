@@ -21,3 +21,11 @@ test('a screen beneath, another tab focused, or the list itself: left to the nav
   expect(tabListBack({ ...lone, pathname: '/students' })).toBeNull();
   expect(tabListBack({ ...lone, tab: '' })).toBeNull();
 });
+
+test('a list reachable from a row (TabItem.under): back opens the list it was opened from', () => {
+  const reports = { ...lone, pathname: '/teacher/reports', tab: 'reports' };
+  expect(tabListBack(reports)).toBe('/teacher/students');
+  expect(tabListBack({ ...reports, pathname: '/teacher/chats', tab: 'chats' })).toBe('/teacher/more');
+  expect(tabListBack({ ...reports, canDismiss: true })).toBeNull();
+  expect(tabListBack({ ...reports, focused: false })).toBeNull();
+});
