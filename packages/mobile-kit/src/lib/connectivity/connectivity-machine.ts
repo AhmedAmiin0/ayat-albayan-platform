@@ -35,15 +35,23 @@ export function backoffMs(attempt: number): number {
   return Math.min(FIRST_PROBE_MS * 2 ** attempt, MAX_PROBE_MS);
 }
 
+const isConnecting = (state: ConnState): boolean => state.status === 'connecting';
+
+// An HTTP error is an answer, so only a request with no response at all starts connecting.
+const startConnecting = (state: ConnState, at: number): ConnState =>
+  isConnecting(state) ? state : { ...state, status: 'connecting', since: at, attempt: 0 };
+
+const countFailedProbe = (state: ConnState): ConnState =>
+  isConnecting(state) ? { ...state, attempt: state.attempt + 1 } : state;
+
 export function reduceConn(state: ConnState, event: ConnEvent): ConnState {
   switch (event.type) {
     case 'networkFailure':
-      // An HTTP error is an answer, so only a request with no response at all lands here.
-      return state.status === 'connecting' ? state : { ...state, status: 'connecting', since: event.at, attempt: 0 };
+      return startConnecting(state, event.at);
     case 'reached':
       return { ...state, status: 'online', since: null, attempt: 0 };
     case 'probeFailed':
-      return state.status === 'connecting' ? { ...state, attempt: state.attempt + 1 } : state;
+      return countFailedProbe(state);
     case 'background':
       return { ...state, active: false, hiddenAt: event.at };
     case 'foreground':
