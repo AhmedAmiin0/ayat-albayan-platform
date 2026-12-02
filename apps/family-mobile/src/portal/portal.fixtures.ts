@@ -1,9 +1,10 @@
-import type {
-  PortalHistoryRow,
-  PortalLesson,
-  PortalReport,
-  PortalStudent,
-  ReportPageView,
+import {
+  emptyContent,
+  type PortalHistoryRow,
+  type PortalLesson,
+  type PortalReport,
+  type PortalStudent,
+  type ReportPageView,
 } from '@ab/shared';
 
 // Sample family data for the app's tests (names made up).
@@ -76,7 +77,7 @@ export const reportPage = (over: Partial<ReportPageView['report']> = {}): Report
     notes: null,
     homework: 'مراجعة سورة الملك',
     next_plan: null,
-    content: { segments: [], tajweed: null, arabic: null, islamic: null, quick: [] },
+    content: emptyContent(),
     version: 1,
     submitted_at: '2026-11-04T15:00:00Z',
     edited_at: null,

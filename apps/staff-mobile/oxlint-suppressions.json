@@ -4700,11 +4700,6 @@
       "count": 1
     }
   },
-  "src/teacher/report/v2/picker/SurahPickerSheet.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/teacher/report/v2/picker/picker-state.ts": {
     "stylistic/max-len": {
       "count": 1

@@ -1,8 +1,9 @@
 name: store-screenshots
 
-# Google Play phone screenshots of the family app (1080 x 1920 PNGs), taken from the family web on
-# demo data in the local Supabase this job starts: e2e/tests/store/store-screenshots.spec.ts with
-# STORE_SHOTS=1. Never production, no secrets. Same setup as ci.yml «e2e», on one machine.
+# Google Play phone screenshots (1080 x 1920 PNGs) of the family app (family web) and the staff
+# app (the staff web's teacher pages), on demo data in the local Supabase this job starts: every
+# spec in e2e/tests/store/ with STORE_SHOTS=1. Never production, no secrets. Same setup as ci.yml
+# «e2e», on one machine.
 on:
   workflow_dispatch:
   pull_request:
@@ -70,7 +71,7 @@ jobs:
         env:
           CI: 'true'
           STORE_SHOTS: '1'
-        run: pnpm --filter e2e exec playwright test --project=desktop store/store-screenshots.spec.ts
+        run: pnpm --filter e2e exec playwright test --project=desktop tests/store/
       - uses: actions/upload-artifact@v4
         with:
           name: store-screenshots
