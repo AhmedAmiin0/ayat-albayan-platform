@@ -14,9 +14,11 @@ import {
 import { Injectable } from '@nestjs/common';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { toEarningView, toPaymentView } from './earnings.mapper';
-import { EarningsRepo, type PaymentRow } from './earnings.repo';
+import { EarningsRepo, type EarningRow, type PaymentRow } from './earnings.repo';
 import { EarningsReceipts } from './earnings.receipts';
 import type { Page } from '@ab/core';
+
+type Items = { earning_id: string; amount: number }[];
 
 interface Pay {
   teacherId: string;
@@ -59,17 +61,26 @@ export class EarningsService {
   async record(ctx: Pay, input: TeacherPaymentCreate): Promise<TeacherPaymentResult> {
     const replay = await this.replayOf(ctx.teacherId, input.clientRequestId);
     if (replay) return { payment: replay, replayed: true };
-    if (!(await this.queries.teacher(ctx.teacherId))) throw notFound('teacher_not_found');
-    if (input.receiptPath) await this.receipts.check(ctx.teacherId, input.receiptPath);
-    const ids = input.earningIds ? [...new Set(input.earningIds)] : undefined;
-    const earnings = await this.queries.forPayment(ctx.teacherId, ids);
-    if (ids && earnings.length !== ids.length) throw notFound('earning_not_found');
+    const items = await this.allocate(ctx.teacherId, input);
+    const result = await this.queries.record(payload(ctx, input, items));
+    return { payment: await this.payment(result.payment_id), replayed: result.replayed };
+  }
+
+  private async allocate(teacherId: string, input: TeacherPaymentCreate): Promise<Items> {
+    if (!(await this.queries.teacher(teacherId))) throw notFound('teacher_not_found');
+    if (input.receiptPath) await this.receipts.check(teacherId, input.receiptPath);
+    const earnings = await this.chosen(teacherId, input.earningIds);
     const plan = allocatePayment({ amount: input.amount, earnings });
     if (!plan.ok) throw allocationError(plan.error);
-    const result = await this.queries.record(payload(ctx, input, plan.items));
-    const payment = await this.queries.payment(result.payment_id);
-    if (!payment) throw notFound('payment_not_found');
-    return { payment: toPaymentView(payment), replayed: result.replayed };
+    return plan.items;
+  }
+
+  /** The ticked sessions (each once), or every unpaid one; a ticked id not found is a 404. */
+  private async chosen(teacherId: string, earningIds?: string[]): Promise<EarningRow[]> {
+    const ids = earningIds ? [...new Set(earningIds)] : undefined;
+    const earnings = await this.queries.forPayment(teacherId, ids);
+    if (ids && earnings.length !== ids.length) throw notFound('earning_not_found');
+    return earnings;
   }
 
   /** resync_teacher_earnings: after a rate or a payout_count_* setting changed. */
@@ -103,11 +114,7 @@ function allocationError(error: AllocationError): Error {
   return conflict(error);
 }
 
-function payload(
-  ctx: Pay,
-  input: TeacherPaymentCreate,
-  items: { earning_id: string; amount: number }[],
-): Json {
+function payload(ctx: Pay, input: TeacherPaymentCreate, items: Items): Json {
   return {
     actor: ctx.actorId,
     teacher_id: ctx.teacherId,
