@@ -1,5 +1,5 @@
 import { round2 } from '@ab/core';
-import { egp } from '@/earnings/lib/format';
+import { egp } from '@/earnings';
 import { money } from '@ab/mobile-kit';
 
 /** Western digits, isolated; EGP is the academy's own currency (docs/11). */

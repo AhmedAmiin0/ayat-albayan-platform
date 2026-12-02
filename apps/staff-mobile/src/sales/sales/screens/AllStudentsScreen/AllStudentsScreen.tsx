@@ -11,8 +11,8 @@ import {
   ScreenHeader,
   t,
 } from '@ab/mobile-kit';
-import { CheckRegistrationButton } from '@/registration-check/components/CheckRegistrationButton';
-import { MyStudentsView } from '@/sales-money/screens/MyStudentsView';
+import { CheckRegistrationButton } from '@/registration-check';
+import { MyStudentsView } from '@/sales-money';
 import { SearchField } from '@/core/ui/form/SearchField';
 import { AllStudentRow } from '@/sales/sales/components/AllStudentRow';
 import { useAllStudents } from '@/sales/sales/lib/sales-api';

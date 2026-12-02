@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
+import { ThreadModeProvider } from '@/inbox';
 import { NotLinkedScreen } from '@/teacher/screens/NotLinkedScreen';
 import { isNotLinked, useTeacherMe } from '@/teacher/lib/queries';
 

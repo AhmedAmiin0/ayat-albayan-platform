@@ -12,3 +12,4 @@ export {
   statementWhen,
 } from './lib/money-text';
 export { type MoneyView, MyMoneyScreen } from './screens/MyMoneyScreen';
+export { MyStudentsView } from './screens/MyStudentsView';

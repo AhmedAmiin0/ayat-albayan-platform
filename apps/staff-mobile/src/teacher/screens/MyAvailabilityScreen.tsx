@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { ScrollView } from 'react-native';
 import { t, BackButton, Screen, ScreenHeader } from '@ab/mobile-kit';
-import { UpcomingTimeOff } from '@/more/availability/UpcomingTimeOff';
-import { WeeklyAvailability } from '@/more/availability/WeeklyAvailability';
+import { UpcomingTimeOff } from '@/more';
+import { WeeklyAvailability } from '@/more';
 import { useTeacherMe } from '@/teacher/lib/queries';
 
 /** My weekly availability and upcoming time-off, read-only (R-TCH-02): the admin edits them. */

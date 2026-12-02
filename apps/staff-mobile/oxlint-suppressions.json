@@ -14,21 +14,6 @@
       "count": 1
     }
   },
-  "src/assistant-app/AssistantHomeScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/assistant-app/AssistantMoreScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/assistant-app/assistant-day.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/assistants/api/errors.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -292,11 +277,6 @@
       "count": 2
     }
   },
-  "src/core/push/useNotificationHandling/useNotificationHandling.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/core/ui/form/SearchField.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -412,11 +392,6 @@
       "count": 1
     }
   },
-  "src/finance/payouts/use-payout-move.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/finance/pricing/QuoteCard.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -430,11 +405,6 @@
   "src/finance/shared/errors.ts": {
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/finance/shared/format.ts": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/finance/summary/MonthRow.tsx": {
@@ -859,11 +829,6 @@
       "count": 1
     }
   },
-  "src/inbox/threads-list/InboxHeaderActions.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/inbox/threads-list/LeadChips.tsx": {
     "ab/no-shape-checks": {
       "count": 2
@@ -906,11 +871,6 @@
       "count": 1
     }
   },
-  "src/meetings/create/ScheduleFields.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/meetings/create/schedule-time/schedule-time.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -933,7 +893,7 @@
   },
   "src/more/screens/MoreScreen/MoreScreen.tsx": {
     "ab/module-boundaries": {
-      "count": 3
+      "count": 1
     }
   },
   "src/more/screens/TeacherDetailScreen/TeacherDetailScreen.tsx": {
@@ -1263,9 +1223,6 @@
   "src/sales-subscribe/components/SalesReceiptField.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/sales-subscribe/components/SalesSubscribeForm.tsx": {
@@ -1273,25 +1230,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/sales-subscribe/components/TransferForm.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/hooks/use-sales-payment.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1302,11 +1240,6 @@
   },
   "src/sales-subscribe/lib/start-date.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/lib/transfer-form.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1338,22 +1271,6 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
-  "src/sales/app/screens/SalesMoreScreen/SalesMoreScreen.tsx": {
-    "ab/module-boundaries": {
       "count": 2
     }
   },
@@ -1413,11 +1330,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/screens/AllStudentsScreen/AllStudentsScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/sales/sales/screens/SalesLiveScreen.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -1454,11 +1366,6 @@
     }
   },
   "src/student-file/components/StudentFileSections.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/student-file/money/StudentInvoiceRow.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }
@@ -1536,9 +1443,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/students/screens/StudentScreen/StudentScreen.tsx": {
@@ -1551,14 +1455,6 @@
   },
   "src/subscribe/PricingInputs.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/subscribe/QuotePreview.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1575,22 +1471,9 @@
       "count": 5
     }
   },
-  "src/subscribe/form-prefill.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/subscribe/subscribe-form/subscribe-form.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/teacher/components/TeacherScope.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/teacher/report/components/AttachmentsField.tsx": {
@@ -1641,9 +1524,6 @@
     },
     "no-nested-ternary": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/teacher/report/v2/hooks/use-v2-entry.ts": {
@@ -1679,27 +1559,7 @@
       "count": 1
     }
   },
-  "src/teacher/screens/MyAvailabilityScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/teacher/screens/MyFeedbackScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/teacher/screens/MyPayoutsScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/teacher/screens/StudentReportsScreen/StudentReportsScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/teacher/screens/TeacherChatsScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }
@@ -1747,11 +1607,6 @@
       "count": 2
     },
     "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/today/components/TodayHeader.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },

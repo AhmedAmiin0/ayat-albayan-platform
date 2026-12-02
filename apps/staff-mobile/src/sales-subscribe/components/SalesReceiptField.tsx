@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Button, ErrorLine, FormLabel } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { AttachmentRow } from '@/payments/receipts/AttachmentRow';
+import { AttachmentRow } from '@/payments';
 import {
   attachmentsFull,
   withAttachment,
   withoutAttachment,
-} from '@/payments/receipts/attachments';
-import { PhotoButtons } from '@/payments/receipts/PhotoButtons';
+} from '@/payments';
+import { PhotoButtons } from '@/payments';
 import { ChatReceiptList } from '@/sales-subscribe/receipts/ChatReceiptList';
 import { useCopyChatReceipt } from '@/sales-subscribe/receipts/chat-receipts';
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';

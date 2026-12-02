@@ -8,9 +8,9 @@ import {
 import type { ReactNode } from 'react';
 import { t, FilterPills, type FilterPill, Section } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { DiscountField } from '@/finance/pricing/DiscountField';
-import type { PlanChoice } from '@/finance/pricing/selection';
-import { Stepper } from '@/finance/pricing/Stepper';
+import { DiscountField } from '@/finance';
+import type { PlanChoice } from '@/finance';
+import { Stepper } from '@/finance';
 import type { SubscribeForm } from './subscribe-form';
 
 const p = t.pricing;

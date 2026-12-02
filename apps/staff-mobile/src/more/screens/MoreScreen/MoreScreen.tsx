@@ -2,8 +2,8 @@ import type { Permission } from '@ab/catalog';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { AccountHeaderAvatar } from '@/account/components/AccountHeaderAvatar';
-import { AccountRow } from '@/account/components/AccountRow';
+import { AccountHeaderAvatar } from '@/account';
+import { AccountRow } from '@/account';
 import {
   t,
   BiometricSwitchRow,

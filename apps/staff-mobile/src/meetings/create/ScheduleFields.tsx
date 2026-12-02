@@ -4,7 +4,7 @@ import { useClockCycle } from '@/core/lib/clock';
 import { locale, t, type, useTheme, AppText, FilterPills, useNow } from '@ab/mobile-kit';
 import { View } from 'react-native';
 import { Note } from '@/core/ui/feedback/Note';
-import { Stepper } from '@/finance/pricing/Stepper';
+import { Stepper } from '@/finance';
 import { dayChipLabel, minutesText, tzNote } from '@/meetings/invite/invite-text';
 import { dateChoices, type Slot } from './schedule-time';
 

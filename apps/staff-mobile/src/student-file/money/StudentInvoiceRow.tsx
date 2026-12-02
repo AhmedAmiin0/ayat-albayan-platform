@@ -1,7 +1,7 @@
 import type { InvoiceView } from '@ab/schedule';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
-import { invoiceSubtitle } from '@/finance/invoices/invoice-text';
+import { invoiceSubtitle } from '@/finance';
 import { t, type, useTheme, AppText, Button, ErrorLine } from '@ab/mobile-kit';
 import { invoiceDownloadUrl } from './money-queries';
 import { useViewerTz } from '@/core/lib/clock';

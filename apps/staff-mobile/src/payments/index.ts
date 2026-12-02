@@ -15,3 +15,11 @@ export { AdminAmountEdit } from './amount-edit/AdminAmountEdit';
 export { SalesAmountEdit } from './amount-edit/SalesAmountEdit';
 // Renewal waits for the balance.
 export { useStudentBalance } from './hooks/queries';
+export { useRenewalThreshold } from './hooks/queries';
+export { packageLine } from './lib/package-line';
+export { RecentPayments } from './components/RecentPayments';
+export { type Attachment } from './receipts/attachments';
+export { useAttachmentPaths } from './receipts/attachments';
+export { AttachmentRow } from './receipts/AttachmentRow';
+export { attachmentsFull, withAttachment, withoutAttachment } from './receipts/attachments';
+export { PhotoButtons } from './receipts/PhotoButtons';

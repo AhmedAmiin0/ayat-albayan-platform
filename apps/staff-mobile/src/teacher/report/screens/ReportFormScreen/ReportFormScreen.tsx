@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useRef, type ComponentProps } from 'react';
 import { ScrollView, View } from 'react-native';
-import { clockAt } from '@/inbox/shared/format';
+import { clockAt } from '@/inbox';
 import {
   ApiError,
   t,

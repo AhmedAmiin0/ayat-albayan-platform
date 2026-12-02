@@ -17,3 +17,4 @@ export {
   weekStart,
   weekWindow,
 } from './lib/week';
+export { riyadhMidnight } from './lib/week';

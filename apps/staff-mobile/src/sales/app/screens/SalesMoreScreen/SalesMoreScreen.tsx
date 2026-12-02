@@ -12,8 +12,8 @@ import {
   LanguageRow,
 } from '@ab/mobile-kit';
 import type { Can } from '@ab/mobile-kit';
-import { AccountHeaderAvatar } from '@/account/components/AccountHeaderAvatar';
-import { AccountRow } from '@/account/components/AccountRow';
+import { AccountHeaderAvatar } from '@/account';
+import { AccountRow } from '@/account';
 import { ClockFormatPicker } from '@/more';
 import { PaymentLinksRow } from '@/sales-subscribe';
 

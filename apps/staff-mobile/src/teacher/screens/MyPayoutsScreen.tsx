@@ -16,7 +16,7 @@ import {
   StatusChip,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { egp } from '@/earnings/lib/format';
+import { egp } from '@/earnings';
 import { breakdownLines, monthLabel, payoutSummary, payoutWhen } from '@/teacher/lib/payout-text';
 import { useMyPayouts } from '@/teacher/lib/queries';
 

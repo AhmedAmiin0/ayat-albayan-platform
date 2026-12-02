@@ -3,7 +3,7 @@ import type { QuoteResponse } from '@ab/money';
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, ltr, money } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { FxNote } from '@/finance/pricing/FxNote';
+import { FxNote } from '@/finance';
 
 const p = t.pricing;
 const minutes: Readonly<Record<string, string | undefined>> = p.durations;

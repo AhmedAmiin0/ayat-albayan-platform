@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { usePermissions } from '@ab/mobile-kit';
 import { resumeInbox } from '@/inbox';
-import { refreshInbox, refreshLists } from '@/inbox/thread/hooks/inbox-sync';
+import { refreshInbox, refreshLists } from '@/inbox';
 import { pushKind, pushPhone, routeIn, type PushTree } from '@/core/push/notification-route';
 import { refreshForPush } from '@/core/push/push-refresh';
 import { tapRouter } from '@/core/push/tap-route';

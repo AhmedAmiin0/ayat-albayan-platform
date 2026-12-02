@@ -6,9 +6,9 @@ import { pathKey, t, shape, type, useTheme, AppText, StatusChip, call } from '@a
 import { CancelPackage } from '@/payments';
 import { StartDateEdit, UsedBeforeEdit } from '@/subscribe';
 import { packageName, paidLine, usedOf } from '@/core/lib/money/format';
-import { packageLine } from '@/payments/lib/package-line';
-import { useRenewalThreshold, useStudentBalance } from '@/payments/hooks/queries';
-import { RecentPayments } from '@/payments/components/RecentPayments';
+import { packageLine } from '@/payments';
+import { useRenewalThreshold, useStudentBalance } from '@/payments';
+import { RecentPayments } from '@/payments';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 
 /** Balance (R-SUB-01/03, R-MOB-02): saffron only when renewal is due; nothing while unknown. */

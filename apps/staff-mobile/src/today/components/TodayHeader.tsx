@@ -8,7 +8,7 @@ import {
   useTheme,
   hairline,
 } from '@ab/mobile-kit';
-import { BellButton } from '@/notifications/BellButton';
+import { BellButton } from '@/notifications';
 import { shortDate } from '@/today/lib/lesson-text';
 import { useGreeting } from '@/today/lib/use-greeting';
 

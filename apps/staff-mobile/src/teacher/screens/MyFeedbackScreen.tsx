@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { t, BackButton, EmptyState, ErrorState, LazyList, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { AverageCard } from '@/feedback/AverageCard';
-import { FeedbackRow } from '@/feedback/FeedbackRow';
-import { useMyFeedback } from '@/feedback/queries';
+import { AverageCard } from '@/feedback';
+import { FeedbackRow } from '@/feedback';
+import { useMyFeedback } from '@/feedback';
 
 /** The API serves only her rows, without the parent's contact number; read-only. */
 export function MyFeedbackScreen() {

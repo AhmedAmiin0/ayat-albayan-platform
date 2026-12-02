@@ -10,7 +10,7 @@ import {
 import { addCalendarDays } from '@ab/time';
 import { ApiError, t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
-import type { PlanChoice } from '@/finance/pricing/selection';
+import type { PlanChoice } from '@/finance';
 import { localDate } from '@/core/lib/time/local-date';
 
 // One student per package (R-SUB-01); pure, the API computes the price.

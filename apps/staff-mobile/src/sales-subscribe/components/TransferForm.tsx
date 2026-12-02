@@ -2,7 +2,7 @@ import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Button, Field, ErrorLine, useNow } from '@ab/mobile-kit';
-import { AmountField } from '@/payments/components/AmountField';
+import { AmountField } from '@/payments';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ShortfallNote } from '@/payments';
 import { SalesReceiptField } from './SalesReceiptField';

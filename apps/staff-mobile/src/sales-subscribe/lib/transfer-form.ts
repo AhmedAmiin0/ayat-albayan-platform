@@ -1,7 +1,7 @@
 import type { SalesMoneySubscriptionView } from '@ab/shared';
 import { parseAmount } from '@ab/money';
 import { t } from '@ab/mobile-kit';
-import type { Attachment } from '@/payments/receipts/attachments';
+import type { Attachment } from '@/payments';
 import { paidAtFor } from '@/core/lib/money/paid-day';
 
 // R-ASST-04: the API sets the bank method; currency is the package's; attachments optional.

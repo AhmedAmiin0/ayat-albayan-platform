@@ -19,3 +19,6 @@ export { MessageSearchRow } from './thread/anchor';
 export { chatMaySend } from './thread/hooks/chat-window';
 export { TemplateCreateScreen, TemplateEditScreen, TemplatesScreen } from './composer/templates';
 export { useSendGate } from './shared/use-send-gate';
+export { refreshInbox, refreshLists } from './thread/hooks/inbox-sync';
+export { ThreadsList } from './threads-list/ThreadsList';
+export { ThreadModeProvider } from './thread/hooks/thread-mode';

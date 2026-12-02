@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import type { TreeBase } from '@/core/nav/tree-base';
 import { LiveDot } from '@/inbox/thread/live';
-import { HeldBell } from '@/notifications/HeldBell';
+import { HeldBell } from '@/notifications';
 
 interface InboxHeaderActionsProps {
   base: TreeBase;

@@ -13,11 +13,11 @@ import {
 import type { Can } from '@ab/mobile-kit';
 import { addDays, riyadhToday } from '@/calendar';
 import { useViewerTz, zoneNote } from '@/core/lib/clock';
-import { AssistantLessonsList } from '@/classroom/assistants/AssistantLessonsList';
-import { DaySwitcher } from '@/classroom/sessions/DaySwitcher';
+import { AssistantLessonsList } from '@/classroom';
+import { DaySwitcher } from '@/classroom';
 import { useFollowingDay } from '@/core/lib/time/use-following-day';
 import { Note } from '@/core/ui/feedback/Note';
-import { HeldBell } from '@/notifications/HeldBell';
+import { HeldBell } from '@/notifications';
 import { assistantDay } from './assistant-day';
 
 /**
