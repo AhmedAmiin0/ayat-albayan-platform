@@ -17,6 +17,7 @@ interface Ctx {
   payment: DeletedPayment;
   ids: { studentId: string; actorId: string };
   current: StudentStatus;
+  tz: string;
 }
 
 /**
@@ -45,20 +46,27 @@ export class StudentDeactivation {
     if (!isFlipBy(last, payment.id)) return false;
     const student = await this.statuses.student(ids.studentId);
     if (!student) return false;
-    const ctx: Ctx = { payment, ids, current: student.status };
-    const from = recordedFrom(last);
+    const ctx: Ctx = { payment, ids, current: student.status, tz: student.tz };
+    return this.revert(ctx, recordedFrom(last));
+  }
+
+  private async revert(ctx: Ctx, from: StudentStatus | null): Promise<boolean> {
     if (from && !isNotSubscribed(from)) return this.revertTo(from, ctx);
-    const otherPayment = await this.statuses.hasPositivePayment(ids.studentId);
+    const otherPayment = await this.statuses.hasPositivePayment(ctx.ids.studentId);
     if (from && !otherPayment) return this.revertTo(from, ctx);
-    const ended = otherPayment && (await this.renewal.ended(ids.studentId, student.tz));
-    const facts = otherPayment ? NO_TRIAL : await this.trialFacts(ids.studentId);
+    return this.revertToTarget(ctx, otherPayment);
+  }
+
+  private async revertToTarget(ctx: Ctx, otherPayment: boolean): Promise<boolean> {
+    const { studentId, actorId } = ctx.ids;
+    const ended = otherPayment && (await this.renewal.ended(studentId, ctx.tz));
+    const facts = otherPayment ? NO_TRIAL : await this.trialFacts(studentId);
     const to = revertTarget({ otherPayment, ended, facts });
-    if (to === student.status) return false;
-    const move = { studentId: ids.studentId, from: student.status, to };
-    return this.statuses.move(move, {
-      actorId: ids.actorId,
-      after: { via: 'payment_deleted', payment_id: payment.id },
-    });
+    if (to === ctx.current) return false;
+    return this.statuses.move(
+      { studentId, from: ctx.current, to },
+      { actorId, after: { via: 'payment_deleted', payment_id: ctx.payment.id } },
+    );
   }
 
   private async trialFacts(studentId: string): Promise<TrialFacts> {
