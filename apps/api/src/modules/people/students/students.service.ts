@@ -18,6 +18,14 @@ import type { StudentCreateRequest } from '@ab/shared';
 import { toStudentInsert, toStudentPatch } from './students.mapper';
 
 type Student = Tables<'students'>;
+type Status = Student['status'];
+type Patch = ReturnType<typeof toStudentPatch>;
+interface StatusMove {
+  from: Status;
+  to?: Status;
+}
+
+const isStatusMove = (m: StatusMove): boolean => m.to !== undefined && m.to !== m.from;
 
 /** Students writes (R-STU-01..05). Reads live in students.queries.ts. */
 @Injectable()
@@ -78,24 +86,31 @@ export class StudentsService {
   async update(id: string, dto: StudentUpdate, actorId: string): Promise<Student> {
     const { expected_status: expected, ...fields } = dto;
     const before = await this.getRow(id);
-    const base = this.db.from('students').update(toStudentPatch(fields)).eq('id', id);
-    const query = expected ? base.eq('status', expected) : base;
-    const data = maybe(await query.select().maybeSingle(), peopleErrors());
-    if (!data && expected)
-      throw new ConflictException({ code: 'status_changed', message: 'status_changed' });
-    if (!data) throw new NotFoundException();
-    const from = expected ?? before.status;
-    if (fields.status && fields.status !== from) {
-      await this.audit.record({
-        actorId,
-        entity: 'students',
-        entityId: id,
-        action: 'status_change',
-        before: { status: from },
-        after: { status: fields.status },
-      });
-    }
+    const data = await this.write({ id, patch: toStudentPatch(fields), expected });
+    const change = { from: expected ?? before.status, to: fields.status };
+    if (isStatusMove(change)) await this.auditStatus(id, change, actorId);
     return data;
+  }
+
+  private async write(input: { id: string; patch: Patch; expected?: Status }): Promise<Student> {
+    const base = this.db.from('students').update(input.patch).eq('id', input.id);
+    const query = input.expected ? base.eq('status', input.expected) : base;
+    const data = maybe(await query.select().maybeSingle(), peopleErrors());
+    if (data) return data;
+    throw input.expected
+      ? new ConflictException({ code: 'status_changed', message: 'status_changed' })
+      : new NotFoundException();
+  }
+
+  private async auditStatus(id: string, change: StatusMove, actorId: string): Promise<void> {
+    await this.audit.record({
+      actorId,
+      entity: 'students',
+      entityId: id,
+      action: 'status_change',
+      before: { status: change.from },
+      after: { status: change.to },
+    });
   }
 
   /**
