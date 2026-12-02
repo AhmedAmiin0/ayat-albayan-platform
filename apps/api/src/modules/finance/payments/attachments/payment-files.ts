@@ -97,24 +97,32 @@ export class PaymentFiles {
     const sent = [...new Set(input.attachments ?? [])];
     if (sent.length === 0 || row.subscription_id !== input.subscriptionId) return;
     try {
-      if (row.method !== 'bank') {
-        this.log.warn(`payment ${row.id}: ${row.method} payment, replayed files dropped`);
-        return;
-      }
-      // By key: a file the move marked «minio:» is the same file (docs/45 §6).
-      const stored = new Set((await this.attachments.paths(row.id)).map(storageKeyOf));
-      const fresh = sent.filter((p) => !stored.has(storageKeyOf(p)));
-      if (fresh.length === 0) return;
-      const kept = fresh.slice(0, Math.max(0, PAYMENT_ATTACHMENTS_MAX - stored.size));
-      if (kept.length < fresh.length)
-        this.log.warn(
-          `payment ${row.id}: ${fresh.length - kept.length} file(s) over the limit dropped`,
-        );
-      const files = await this.checked(row, kept);
-      await this.attachments.save(row.id, files, actorId);
+      await this.replay(row, sent, actorId);
     } catch (e) {
       this.log.error(`payment ${row.id}: replayed attachments not saved (${reason(e)})`);
     }
+  }
+
+  private async replay(row: BookedRow, sent: string[], actorId: string): Promise<void> {
+    if (row.method !== 'bank') {
+      this.log.warn(`payment ${row.id}: ${row.method} payment, replayed files dropped`);
+      return;
+    }
+    const kept = await this.unstored(row, sent);
+    if (!kept) return;
+    await this.attachments.save(row.id, await this.checked(row, kept), actorId);
+  }
+
+  /** The paths not stored yet, cut to the room left; null when every path is stored. */
+  private async unstored(row: BookedRow, sent: string[]): Promise<string[] | null> {
+    // By key: a file the move marked «minio:» is the same file (docs/45 §6).
+    const stored = new Set((await this.attachments.paths(row.id)).map(storageKeyOf));
+    const fresh = sent.filter((p) => !stored.has(storageKeyOf(p)));
+    if (fresh.length === 0) return null;
+    const kept = fresh.slice(0, Math.max(0, PAYMENT_ATTACHMENTS_MAX - stored.size));
+    const over = fresh.length - kept.length;
+    if (over > 0) this.log.warn(`payment ${row.id}: ${over} file(s) over the limit dropped`);
+    return kept;
   }
 
   /** Each path on its own: a failing one is logged and left out. */
