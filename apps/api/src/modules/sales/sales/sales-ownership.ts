@@ -27,35 +27,45 @@ export const NO_OWNERSHIP: SalesOwnership = {
 
 const uniq = (ids: readonly string[]): string[] => [...new Set(ids)];
 
-// ponytail: the chain goes in the URL (.in); a salesperson has tens to low hundreds of leads and
-// students, fine until thousands.
-export async function ownershipOf(db: Db, profileId: string): Promise<SalesOwnership> {
+async function ownedRows(db: Db, profileId: string) {
   const [leads, brought] = await Promise.all([
     db.from('leads').select('id, phone_e164, converted_guardian_id').eq('assigned_to', profileId),
     db.from('students').select('id, guardian_id').eq('brought_by', profileId),
   ]);
   if (leads.error) throw pgError(leads.error);
   if (brought.error) throw pgError(brought.error);
-  const leadGuardians = uniq(
-    leads.data.flatMap((l) => (l.converted_guardian_id ? [l.converted_guardian_id] : [])),
-  );
-  const guardianIds = uniq([...leadGuardians, ...brought.data.map((s) => s.guardian_id)]);
-  const phones = new Set(leads.data.map((l) => l.phone_e164));
-  const leadIds = leads.data.map((l) => l.id);
-  if (guardianIds.length === 0) return { ...NO_OWNERSHIP, leadIds, phones: [...phones] };
+  return { leads: leads.data, brought: brought.data };
+}
+
+async function familyRows(db: Db, ids: { guardianIds: string[]; leadGuardians: string[] }) {
   const [guardians, families] = await Promise.all([
     // Every family number, main and second (guardian_phones), as my_sales_phones (migration 974).
-    db.from('guardian_phones').select('phone_e164').in('guardian_id', guardianIds),
+    db.from('guardian_phones').select('phone_e164').in('guardian_id', ids.guardianIds),
     // Their lead families' children (as before); a brought student is theirs wherever the family
     // came from.
-    leadGuardians.length > 0
-      ? db.from('students').select('id').in('guardian_id', leadGuardians)
+    ids.leadGuardians.length > 0
+      ? db.from('students').select('id').in('guardian_id', ids.leadGuardians)
       : { data: [], error: null },
   ]);
   if (guardians.error) throw pgError(guardians.error);
   if (families.error) throw pgError(families.error);
-  for (const g of guardians.data) if (g.phone_e164) phones.add(g.phone_e164);
-  const studentIds = uniq([...families.data.map((s) => s.id), ...brought.data.map((s) => s.id)]);
+  return { guardians: guardians.data, children: families.data };
+}
+
+// The chain goes in the URL (.in); a salesperson has tens to low hundreds of leads and
+// students, fine until thousands.
+export async function ownershipOf(db: Db, profileId: string): Promise<SalesOwnership> {
+  const { leads, brought } = await ownedRows(db, profileId);
+  const leadGuardians = uniq(
+    leads.flatMap((l) => (l.converted_guardian_id ? [l.converted_guardian_id] : [])),
+  );
+  const guardianIds = uniq([...leadGuardians, ...brought.map((s) => s.guardian_id)]);
+  const phones = new Set(leads.map((l) => l.phone_e164));
+  const leadIds = leads.map((l) => l.id);
+  if (guardianIds.length === 0) return { ...NO_OWNERSHIP, leadIds, phones: [...phones] };
+  const { guardians, children } = await familyRows(db, { guardianIds, leadGuardians });
+  for (const g of guardians) if (g.phone_e164) phones.add(g.phone_e164);
+  const studentIds = uniq([...children.map((s) => s.id), ...brought.map((s) => s.id)]);
   return { leadIds, guardianIds, studentIds, phones: [...phones] };
 }
 
