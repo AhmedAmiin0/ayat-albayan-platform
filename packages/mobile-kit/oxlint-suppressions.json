@@ -12,21 +12,11 @@
       "count": 2
     }
   },
-  "src/auth/use-permissions.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/lib/connectivity/connectivity-store.ts": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/i18n/i18n-overrides.ts": {
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -37,24 +27,6 @@
   },
   "src/lib/log/log.ts": {
     "no-console": {
-      "count": 1
-    }
-  },
-  "src/push/registerPush.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/ui/connecting/ConnectingBar/ConnectingBar.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/ui/connecting/use-bar-reveal.ts": {
-    "complexity": {
       "count": 1
     }
   },
