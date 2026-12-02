@@ -6,6 +6,7 @@ import { discover, readDiscovery } from '@/modules/platform/google-sync/map/disc
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
 import { GOOGLE_ENTITY_ID } from '@/modules/platform/google-sync/oauth/google-oauth.service';
+import { confirmedRoot, wentLive, windowOpened } from './google-admin.rules';
 
 /**
  * The admin's actions on the sync: settings, discovery, the Drive root. Each one re-queues what it
@@ -38,10 +39,8 @@ export class GoogleAdminService {
     await this.data.settings.write(input);
     const after = await this.data.settings.read();
     await this.record({ actorId: input.actorId, action: 'settings', after: { ...after } });
-    if (after.enabled && after.mode === 'live' && (before.mode !== 'live' || !before.enabled))
-      await this.data.items.requeue('dry_run');
-    if (after.enabled && (!before.enabled || after.window_days !== before.window_days))
-      await this.run.job.reconcile();
+    if (wentLive(before, after)) await this.data.items.requeue('dry_run');
+    if (windowOpened(before, after)) await this.run.job.reconcile();
     void this.run.job.kick();
   }
 
@@ -71,11 +70,8 @@ export class GoogleAdminService {
   /** Confirm the root folder (and summary sheet) — only ones discovery found. */
   async confirmDrive(input: { values: GoogleDriveInput; actorId: string }): Promise<void> {
     const d = readDiscovery((await this.data.account.get()).discovery);
-    const root = d?.root_folder?.id === input.values.root_folder_id ? d.root_folder : null;
-    const sheetOk =
-      input.values.summary_sheet_id === null ||
-      d?.summary_sheet?.id === input.values.summary_sheet_id;
-    if (!root || !sheetOk) throw new ConflictException({ message: 'not_discovered' });
+    const root = confirmedRoot(d, input.values);
+    if (!root) throw new ConflictException({ message: 'not_discovered' });
     await this.data.account.update({
       root_folder_id: root.id,
       root_folder_name: root.name,
