@@ -1,6 +1,6 @@
 import { counted } from '@ab/core';
 import { amountWithSign, type Quote } from '@ab/money';
-import { formatDate } from '@/features/sales/leads';
+import { formatDate } from '@/lib/time/format-date';
 import { t } from '@ab/web-kit';
 import type { FxRate } from './api';
 

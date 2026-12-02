@@ -1,7 +1,8 @@
 import { intlLocale } from '@ab/core';
-import { dateText } from '@ab/time';
 import type { Clock } from '@ab/web-kit';
 import { dateAndClock, viewerZone, locale } from '@ab/web-kit';
+
+export { formatDate } from '@/lib/time/format-date';
 
 // Display helpers for the inbox. DB times are UTC; these render in the viewer's zone (rule 6).
 // `nu-latn` (in intlLocale): Western digits everywhere (docs/07 §2 Numerals), either language.
@@ -15,11 +16,6 @@ const DAY = 24 * HOUR;
 
 export function formatDateTime(iso: string | null, clock: Clock): string {
   return iso ? dateAndClock(new Date(iso), { ...clock, tz: viewerZone() }, DATE_ONLY) : '—';
-}
-
-/** A day with no time (e.g. an application date: minutes add nothing, and need no zone). */
-export function formatDate(iso: string | null): string {
-  return iso ? dateText(new Date(iso), { tz: viewerZone(), locale }, DATE_ONLY) : '—';
 }
 
 /** Minutes under an hour, hours under a day. */
