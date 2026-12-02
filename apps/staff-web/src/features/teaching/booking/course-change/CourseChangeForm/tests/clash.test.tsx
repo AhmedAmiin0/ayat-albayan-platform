@@ -1,4 +1,4 @@
-import type { BookingMode } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';

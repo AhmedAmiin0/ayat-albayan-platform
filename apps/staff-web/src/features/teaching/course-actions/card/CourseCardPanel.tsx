@@ -1,4 +1,5 @@
-import { extendOffered, type CardTree } from '@ab/client-core';
+import { extendOffered } from '@ab/client-core';
+import type { RouteOwner as CardTree } from '@ab/catalog';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { CoursePauseAction, CoursePausePanel } from '@/features/teaching/course-pause';

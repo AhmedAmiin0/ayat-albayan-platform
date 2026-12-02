@@ -1,4 +1,4 @@
-import type { ConfirmRoute } from '@ab/shared';
+import type { RouteOwner as ConfirmRoute } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, t } from '@ab/web-kit';
 import { salesKeys } from '@/features/sales/keys';

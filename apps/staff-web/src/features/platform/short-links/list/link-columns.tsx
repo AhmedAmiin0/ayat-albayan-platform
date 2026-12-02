@@ -3,7 +3,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableColumn, DataTableFeatures } from '@/components/data-table/DataTable';
 import { t } from '@ab/web-kit';
 import { StateChip } from '@/features/platform/short-links/shared/LinkChips';
-import type { LinkSection } from '@/features/platform/short-links/shared/link-routes';
+import type { RouteOwner as LinkSection } from '@ab/catalog';
 import { ExpiryCell, OwnerCell, ShortUrlCell, TitleCell, UsageCell } from './LinkCells';
 
 // The owner column shows only with short_links.all; phones stack each row as a card.

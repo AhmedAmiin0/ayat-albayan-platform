@@ -2,7 +2,7 @@ import type { ShortLinkPage } from '@ab/shared';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
 import { EmptyState, ListSkeleton, Button, FormAlert, t } from '@ab/web-kit';
-import type { LinkSection } from '@/features/platform/short-links/shared/link-routes';
+import type { RouteOwner as LinkSection } from '@ab/catalog';
 import { linkColumns } from './link-columns';
 
 const L = t.shortLinks.list;

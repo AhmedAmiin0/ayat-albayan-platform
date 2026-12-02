@@ -1,4 +1,4 @@
-import type { BookingMode } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import type { QueryClient } from '@tanstack/react-query';
 import { refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
 import { LESSONS_KEY } from '@/features/teaching/schedule';

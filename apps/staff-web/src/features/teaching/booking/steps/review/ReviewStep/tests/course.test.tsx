@@ -1,4 +1,4 @@
-import type { BookingMode } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';

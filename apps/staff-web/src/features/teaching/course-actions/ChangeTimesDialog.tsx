@@ -1,4 +1,4 @@
-import type { BookingMode } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { courseMoveErrorCode } from '@ab/client-core';
 import type { ProfileCourseView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';

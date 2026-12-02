@@ -6,11 +6,8 @@ import { EditLinkDialog } from '@/features/platform/short-links/edit/EditLinkDia
 import { ExtendDialog } from '@/features/platform/short-links/edit/ExtendDialog';
 import { RevokeDialog } from '@/features/platform/short-links/edit/RevokeDialog';
 import { failureText, useLinkActions } from '@/features/platform/short-links/edit/use-link-actions';
-import {
-  LINK_ROUTES,
-  type LinkDetailTab,
-  type LinkSection,
-} from '@/features/platform/short-links/shared/link-routes';
+import { LINK_ROUTES, type LinkDetailTab } from '@/features/platform/short-links/shared/link-routes';
+import type { RouteOwner as LinkSection } from '@ab/catalog';
 import { DetailHead } from './DetailHead';
 import { MetaLine } from './MetaLine';
 import { QrCard } from './QrCard';
