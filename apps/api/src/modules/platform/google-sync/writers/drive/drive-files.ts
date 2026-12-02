@@ -5,17 +5,15 @@ import { ATTENDANCE_HEADER, MIME } from '@/modules/platform/google-sync/google-f
 import { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.queries';
 import { attendanceSheetName, studentFolderName } from './pdf-name';
 import { brandStyle } from '@/modules/platform/google-sync/writers/sheets/sheet-style';
+import { mappedNeed } from './drive-need';
+import type { DriveNeed, StudentDrive } from './drive.types';
 
-/** A confirmed student's folder and attendance sheet; `null` = not confirmed / no Drive root. */
-interface StudentDrive {
-  folderId: string;
-  sheetId: string;
+interface EnsureInput {
+  google: GoogleClient;
+  studentId: string;
+  studentName: string;
 }
-type DriveNeed =
-  | { kind: 'ready'; drive: StudentDrive }
-  | { kind: 'create'; folder: boolean; sheet: boolean; rootId: string | null }
-  | { kind: 'unmapped' }
-  | { kind: 'no_root' };
+type Placed = EnsureInput & { folderId: string };
 
 /** docs/24 §3: each new id is recorded at once, so a retry never makes a twin. */
 @Injectable()
@@ -28,62 +26,70 @@ export class DriveFiles {
   async need(studentId: string): Promise<DriveNeed> {
     const files = await this.map.files(studentId);
     if (!files) return { kind: 'unmapped' };
-    if (files.folder_id && files.attendance_sheet_id)
-      return {
-        kind: 'ready',
-        drive: { folderId: files.folder_id, sheetId: files.attendance_sheet_id },
-      };
-    if (files.folder_id) return { kind: 'create', folder: false, sheet: true, rootId: null };
+    return mappedNeed(files) ?? (await this.rootNeed());
+  }
+
+  /** Live only: makes what is missing and returns the place. */
+  async ensure(input: EnsureInput): Promise<StudentDrive | null> {
+    const need = await this.need(input.studentId);
+    if (need.kind === 'ready') return need.drive;
+    if (need.kind !== 'create') return null;
+    const folderId = await this.folder(input, need.rootId);
+    if (!folderId) return null;
+    const placed = { ...input, folderId };
+    const reused = need.folder ? undefined : await this.reuseSheet(placed);
+    return reused === undefined ? this.newSheet(placed) : reused;
+  }
+
+  private async rootNeed(): Promise<DriveNeed> {
     const acct = await this.account.get();
     if (!acct.root_folder_id || !acct.drive_confirmed_at) return { kind: 'no_root' };
     return { kind: 'create', folder: true, sheet: true, rootId: acct.root_folder_id };
   }
 
-  /** Live only: makes what is missing and returns the place. */
-  async ensure(input: {
-    google: GoogleClient;
-    studentId: string;
-    studentName: string;
-  }): Promise<StudentDrive | null> {
-    const { google, studentId, studentName } = input;
-    const need = await this.need(studentId);
-    if (need.kind === 'ready') return need.drive;
-    if (need.kind !== 'create') return null;
-    const files = await this.map.files(studentId);
-    let folderId = files?.folder_id ?? null;
-    if (!folderId && need.rootId) {
-      folderId = (
-        await google.createFolder({ name: studentFolderName(studentName), parentId: need.rootId })
-      ).id;
-      await this.map.recordCreated({ studentId, patch: { folder_id: folderId } });
-    }
-    if (!folderId) return null;
-    if (!need.folder) {
-      // A script folder without a confirmed sheet reuses its attendance sheet, never a twin.
-      const found = await google.findFiles({
-        name: attendanceSheetName(studentName),
-        parentId: folderId,
-        mimeType: MIME.sheet,
-      });
-      if (found.length > 1) return null;
-      if (found[0]) {
-        await this.map.recordSheet({ studentId, sheetId: found[0].id });
-        return { folderId, sheetId: found[0].id };
-      }
-    }
-    const sheetId = (
-      await google.createSpreadsheet({ name: attendanceSheetName(studentName), parentId: folderId })
-    ).id;
-    await this.map.recordCreated({ studentId, patch: { attendance_sheet_id: sheetId } });
-    await google.updateValues({
+  private async folder(input: EnsureInput, rootId: string | null): Promise<string | null> {
+    const files = await this.map.files(input.studentId);
+    const known = files?.folder_id ?? null;
+    if (known || !rootId) return known;
+    const name = studentFolderName(input.studentName);
+    const { id } = await input.google.createFolder({ name, parentId: rootId });
+    await this.map.recordCreated({ studentId: input.studentId, patch: { folder_id: id } });
+    return id;
+  }
+
+  /**
+   * A script folder without a confirmed sheet reuses its attendance sheet, never a twin: `null`
+   * when the folder holds several, `undefined` when it holds none.
+   */
+  private async reuseSheet(p: Placed): Promise<StudentDrive | null | undefined> {
+    const found = await p.google.findFiles({
+      name: attendanceSheetName(p.studentName),
+      parentId: p.folderId,
+      mimeType: MIME.sheet,
+    });
+    if (found.length > 1) return null;
+    const [sheet] = found;
+    if (!sheet) return undefined;
+    await this.map.recordSheet({ studentId: p.studentId, sheetId: sheet.id });
+    return { folderId: p.folderId, sheetId: sheet.id };
+  }
+
+  private async newSheet(p: Placed): Promise<StudentDrive> {
+    const name = attendanceSheetName(p.studentName);
+    const { id: sheetId } = await p.google.createSpreadsheet({ name, parentId: p.folderId });
+    await this.map.recordCreated({
+      studentId: p.studentId,
+      patch: { attendance_sheet_id: sheetId },
+    });
+    await p.google.updateValues({
       spreadsheetId: sheetId,
       range: 'A1:M1',
       values: [[...ATTENDANCE_HEADER]],
     });
-    await google.batchUpdate({
+    await p.google.batchUpdate({
       spreadsheetId: sheetId,
       requests: brandStyle(ATTENDANCE_HEADER.length),
     });
-    return { folderId, sheetId };
+    return { folderId: p.folderId, sheetId };
   }
 }
