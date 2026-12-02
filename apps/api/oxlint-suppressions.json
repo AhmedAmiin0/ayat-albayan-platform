@@ -47,11 +47,6 @@
       "count": 2
     }
   },
-  "src/common/db/testing/fake-db.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/common/http/errors.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -150,11 +145,6 @@
   },
   "src/common/telemetry/activity/activity.controller.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/common/telemetry/activity/activity.repo.ts": {
-    "typescript/no-deprecated": {
       "count": 1
     }
   },
@@ -434,9 +424,6 @@
     }
   },
   "src/modules/people/me/push/push-device.claim.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 1
     }
@@ -597,19 +584,9 @@
       "count": 2
     }
   },
-  "src/modules/platform/google-sync/writers/calendar/calendar.writer.ts": {
-    "complexity": {
-      "count": 3
-    }
-  },
   "src/modules/platform/google-sync/writers/calendar/content-hash.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    }
-  },
-  "src/modules/platform/google-sync/writers/drive/drive-files.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/modules/platform/google-sync/writers/drive/report-pdf.writer.ts": {
@@ -813,9 +790,6 @@
     }
   },
   "src/modules/sales/sales/sales-ownership.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 1
     }
