@@ -14,6 +14,19 @@ const cell = (row: Locator, n: number) => row.getByRole('cell').nth(n);
 const figure = (page: Page, label: string) => page.locator('dt', { hasText: label }).locator('xpath=following-sibling::dd');
 const rowOf = (page: Page, name: string) => page.getByRole('row').filter({ has: page.getByRole('rowheader', { name }) });
 
+type ReferralKey = 'revenue' | 'leads' | 'converted';
+
+const referral = (s: Summary) => s.finance.by_source.find((r) => r.source === 'referral');
+const referralOf = (s: Summary, key: ReferralKey) => referral(s)?.[key] ?? 0;
+
+async function expectReferralRow(page: Page, after: Summary): Promise<void> {
+  const source = rowOf(page, ar.enums.leadSource.referral);
+  const row = referral(after);
+  await expect(cell(source, 0)).toHaveText(String(row?.leads));
+  await expect(cell(source, 1)).toHaveText(String(row?.converted));
+  await expect(cell(source, 3)).toContainText(money(row?.revenue ?? 0));
+}
+
 test.describe('dashboard numbers (R-RPT-01/02)', () => {
   test.afterEach(removeDashboardExpense);
 
@@ -40,10 +53,10 @@ test.describe('dashboard numbers (R-RPT-01/02)', () => {
     expect(d((s) => s.finance.expenses)).toBeCloseTo(seed.expense, 2);
     const f = after.finance;
     expect(f.gross_margin).toBeCloseTo(f.revenue - f.teacher_cost - f.expenses, 1);
-    const src = (s: Summary) => s.finance.by_source.find((r) => r.source === 'referral');
-    expect((src(after)?.revenue ?? 0) - (src(before)?.revenue ?? 0)).toBeCloseTo(seed.price, 2);
-    expect((src(after)?.leads ?? 0) - (src(before)?.leads ?? 0)).toBe(3);
-    expect((src(after)?.converted ?? 0) - (src(before)?.converted ?? 0)).toBe(1);
+    const delta = (key: ReferralKey) => referralOf(after, key) - referralOf(before, key);
+    expect(delta('revenue')).toBeCloseTo(seed.price, 2);
+    expect(delta('leads')).toBe(3);
+    expect(delta('converted')).toBe(1);
 
     // The page shows exactly those numbers.
     await page.goto(`/admin?from=${period.from}&to=${period.to}`);
@@ -74,10 +87,7 @@ test.describe('dashboard numbers (R-RPT-01/02)', () => {
     await expect(figure(page, ar.dashboard.revenue)).toContainText(`${money(f.revenue)} ${SAR}`);
     await expect(figure(page, ar.dashboard.expenses)).toContainText(`${money(f.expenses)} ${SAR}`);
     await expect(figure(page, ar.dashboard.grossMargin)).toContainText(`${money(f.gross_margin)} ${SAR}`);
-    const source = rowOf(page, ar.enums.leadSource.referral);
-    await expect(cell(source, 0)).toHaveText(String(src(after)?.leads));
-    await expect(cell(source, 1)).toHaveText(String(src(after)?.converted));
-    await expect(cell(source, 3)).toContainText(money(src(after)?.revenue ?? 0));
+    await expectReferralRow(page, after);
 
     // Narrowing the period to today re-queries: the figures follow the API for that range.
     const narrow = await summaryOf(page, { from: today, to: today });
