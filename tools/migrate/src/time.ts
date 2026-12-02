@@ -1,6 +1,7 @@
 // Sheet wall-clock values → UTC (rule 6). read-excel-file returns serial dates as Date objects
 // whose UTC parts are the sheet's wall clock; extraction keeps them zone-less and mappers add the
 // tz here.
+import { localDateIn, wallInstant } from '@ab/time';
 
 /**
  * Date cell → 'YYYY-MM-DD' (midnight), 'HH:mm' (time-only, Excel day 0) or 'YYYY-MM-DDTHH:mm:ss'.
@@ -12,45 +13,12 @@ export function wallClock(d: Date): string {
   return iso.slice(0, 19);
 }
 
-function utcOf(date: string): number {
-  const [y = 0, m = 1, d = 1] = date.split('-').map(Number);
-  return Date.UTC(y, m - 1, d);
-}
-
-const formatters = new Map<string, Intl.DateTimeFormat>();
-function partsIn(instant: number, tz: string): number {
-  let f = formatters.get(tz);
-  if (!f) {
-    f = new Intl.DateTimeFormat('en-CA', {
-      timeZone: tz,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    });
-    formatters.set(tz, f);
-  }
-  const p = Object.fromEntries(f.formatToParts(new Date(instant)).map((x) => [x.type, x.value]));
-  const day = [p.year, p.month, p.day].map((x) => x ?? '').join('-');
-  return utcOf(day) + (Number(p.hour) * 60 + Number(p.minute)) * 60_000;
-}
-
-/** Minutes `tz` is ahead of UTC at `instant`. */
-function offsetMin(instant: number, tz: string): number {
-  return (partsIn(instant, tz) - Math.floor(instant / 60_000) * 60_000) / 60_000;
-}
-
 /**
  * The UTC instant of wall clock `date` `time` ('HH:mm') in `tz`; DST-safe (second pass). Same as
  * web zonedToUtc.
  */
 export function zonedToUtc(o: { date: string; time: string; tz: string }): Date {
-  const [h = 0, mi = 0] = o.time.split(':').map(Number);
-  const wall = utcOf(o.date) + (h * 60 + mi) * 60_000;
-  const first = wall - offsetMin(wall, o.tz) * 60_000;
-  return new Date(wall - offsetMin(first, o.tz) * 60_000);
+  return wallInstant(o.date, o.time, o.tz);
 }
 
 /** Inclusive local-day window check on 'YYYY-MM-DD' strings (A6: reports 2026-08-01..today). */
@@ -60,5 +28,5 @@ export function inWindow(o: { date: string; from: string; to: string }): boolean
 
 /** Today's local date in `tz`. */
 export function localToday(o: { now: Date; tz: string }): string {
-  return new Date(partsIn(o.now.getTime(), o.tz)).toISOString().slice(0, 10);
+  return localDateIn(o.now, o.tz);
 }
