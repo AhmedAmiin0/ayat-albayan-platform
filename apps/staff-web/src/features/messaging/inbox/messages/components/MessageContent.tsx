@@ -22,7 +22,8 @@ import { TemplateFrame } from '@/features/messaging/inbox/messages/template/Temp
 // The inside of a MessageBubble: what was said, and who sent ours.
 
 /** Staff forwarded it here: a small label with the forward arrow, as WhatsApp does. */
-function ForwardedLabel() {
+function ForwardedLabel({ message: m }: { message: MessageView }) {
+  if (!m.forwarded) return null;
   return (
     <p className="mb-1 flex items-center gap-1 text-2xs font-semibold text-ink-3">
       <Icon name="forward" className="size-3.5" />
@@ -55,7 +56,9 @@ export function emptyText(m: Pick<MessageView, 'interactive_payload'>): string {
   return isUnsupportedMessage(m.interactive_payload) ? t.inbox.unsupported : t.inbox.media.other;
 }
 
+/** A message with a note of its own shows the note instead of the empty text. */
 function EmptyLine({ message: m }: { message: MessageView }) {
+  if (messageNote(m) !== null) return <NoteLine message={m} />;
   return (
     <>
       <p className="text-xs text-ink-3">{emptyText(m)}</p>
@@ -74,12 +77,10 @@ const shownCaption = (m: MessageView): string | null => (pdfCaptionIsName(m) ? n
 export function Content({ message: m }: { message: MessageView }) {
   const caption = shownCaption(m);
   if (m.deleted) return <NoteLine message={m} />;
-  const empty = isEmpty(m);
-  const noted = messageNote(m) !== null;
   const media = hasMedia(m);
   return (
     <>
-      {m.forwarded && <ForwardedLabel />}
+      <ForwardedLabel message={m} />
       {m.reply_to && <QuoteBlock quote={m.reply_to} outbound={m.direction === 'outbound'} />}
       {m.template_key && (
         <p className="mb-1 text-2xs font-semibold text-ink-3">{templateLine(m.template_key)}</p>
@@ -89,7 +90,7 @@ export function Content({ message: m }: { message: MessageView }) {
         {media && <MessageMedia message={m} />}
         {caption && <SearchableBody text={caption} />}
       </TemplateFrame>
-      {empty && (noted ? <NoteLine message={m} /> : <EmptyLine message={m} />)}
+      {isEmpty(m) && <EmptyLine message={m} />}
       {m.edited && <p className="mt-0.5 text-2xs text-ink-3">{t.inbox.edited}</p>}
       <ReplyNoteLine message={m} />
       <RatingChip message={m} />
