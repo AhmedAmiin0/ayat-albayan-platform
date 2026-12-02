@@ -3,14 +3,8 @@ import { useState, type ActionDispatch } from 'react';
 import { mediaWish } from '../model/cam-mic';
 import { takeHandoff } from '../model/join-handoff';
 import type { PhaseEvent } from '../model/room-phase';
-import type {
-  CamMicAnswer,
-  MediaWish,
-  RoomClient,
-  RoomCredentials,
-  RoomPlatform,
-  RoomTarget,
-} from '../model/room-types';
+import type { CamMicAnswer, MediaWish, RoomClient, RoomCredentials, RoomPlatform } from '../model/room-types';
+import type { RoomTarget } from '@ab/schedule';
 import { roomFailure } from './room-failure';
 
 interface JoinInput {

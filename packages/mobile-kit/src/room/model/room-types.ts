@@ -1,14 +1,7 @@
 import type { JoinRole } from '@ab/schedule';
 import type { ComponentType } from 'react';
 import type { AudioOutput } from './audio-output';
-
-/** A platform room: a lesson's classroom or an internal / sales meeting (docs/35). */
-export type RoomKind = 'lesson' | 'meeting';
-
-export interface RoomTarget {
-  kind: RoomKind;
-  id: string;
-}
+import type { RoomKind } from '@ab/schedule';
 
 /**
  * The LiveKit connection as the room screen sees it (the client maps LiveKit's events to these).

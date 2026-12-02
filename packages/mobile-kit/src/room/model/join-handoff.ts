@@ -1,5 +1,5 @@
-import { chatOpen, type RoomJoinResult } from '@ab/schedule';
-import type { RoomCredentials, RoomTarget } from './room-types';
+import { chatOpen, type RoomJoinResult, type RoomTarget } from '@ab/schedule';
+import type { RoomCredentials } from './room-types';
 
 // The token the press already fetched, handed to the room screen in memory: never a route param, a
 // log or the query cache. Read once (take), so a stale token is never reused; the screen asks the

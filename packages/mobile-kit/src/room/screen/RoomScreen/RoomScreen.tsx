@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { RoomCredentials, RoomPlatform, RoomTarget } from '../../model/room-types';
+import type { RoomCredentials, RoomPlatform } from '../../model/room-types';
+import type { RoomTarget } from '@ab/schedule';
 import { t } from '../../../lib/i18n/i18n';
 import { useTheme } from '../../../theme';
 import { RoomBody } from '../RoomBody';
