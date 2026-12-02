@@ -37,14 +37,6 @@ export interface AttendanceReportRow {
   sent_at: string | null;
 }
 
-/** The file head's student (docs/47): never notes, phones or a link. */
-export interface AttendanceStudent {
-  id: string;
-  code: string | null;
-  name: string;
-  status: StudentStatus;
-}
-
 /** A package that counts (COUNTS_FOR_MONEY): dates and size only, never a price. */
 export type CoursePackageRow = Pick<
   Tables<'subscriptions'>,
