@@ -1,5 +1,4 @@
-import { lessonRoomName, meetingRoomName } from '@ab/schedule';
-import type { RoomTarget } from '@ab/schedule';
+import { lessonRoomName, meetingRoomName, type RoomTarget } from '@ab/schedule';
 
 export const lessonTarget = (id: string): RoomTarget => ({ kind: 'lesson', id });
 export const meetingTarget = (id: string): RoomTarget => ({ kind: 'meeting', id });

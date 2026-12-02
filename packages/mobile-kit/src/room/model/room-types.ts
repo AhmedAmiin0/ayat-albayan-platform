@@ -1,7 +1,6 @@
 import type { JoinRole } from '@ab/schedule';
 import type { ComponentType } from 'react';
 import type { AudioOutput } from './audio-output';
-import type { RoomKind } from '@ab/schedule';
 
 /**
  * The LiveKit connection as the room screen sees it (the client maps LiveKit's events to these).
