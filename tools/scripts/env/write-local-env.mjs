@@ -2,11 +2,21 @@
 // Usage: pnpm env:local (after `pnpm supabase start`). Local-only keys; never used for prod.
 import { execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
+import { z } from 'zod';
+import { parseJson } from '../ci-checks/lint/json-file.mjs';
+
+const stackStatus = z.looseObject({
+  API_URL: z.string(),
+  ANON_KEY: z.string(),
+  JWT_SECRET: z.string(),
+  SERVICE_ROLE_KEY: z.string(),
+  DB_URL: z.string(),
+});
 
 const raw = execSync('pnpm --silent --filter @ab/db exec supabase status -o json', {
   encoding: 'utf8',
 });
-const s = JSON.parse(raw.slice(raw.indexOf('{')));
+const s = parseJson(raw.slice(raw.indexOf('{')), stackStatus);
 const web = {
   VITE_SUPABASE_URL: s.API_URL,
   VITE_SUPABASE_ANON_KEY: s.ANON_KEY,
