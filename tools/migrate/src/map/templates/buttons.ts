@@ -1,31 +1,23 @@
 // CRM (Meta) template buttons → message_templates.buttons ({ type: 'url', url, text? }, docs/12).
 // Quick-reply buttons need an intent (confirm / reschedule / stop) the CRM does not know: such a
 // template goes to review instead of guessing.
+import { z } from 'zod';
 
-interface UrlButton {
-  type: 'url';
-  url: string;
-  text?: string;
-}
+const filled = z.string().trim().min(1);
 
-const str = (v: unknown): string | undefined =>
-  typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined;
+const urlButtonSchema = z
+  .object({
+    type: filled.refine((t) => t.toUpperCase() === 'URL'),
+    url: filled,
+    text: filled.optional().catch(undefined),
+  })
+  .transform(({ url, text }) => ({ type: 'url' as const, url, ...(text ? { text } : {}) }));
 
-const isUrlType = (rec: Record<string, unknown>): boolean => str(rec.type)?.toUpperCase() === 'URL';
+const buttonsSchema = z.array(urlButtonSchema);
 
-function urlButton(b: unknown): UrlButton | undefined {
-  if (!b || typeof b !== 'object') return undefined;
-  const rec = b as Record<string, unknown>;
-  const url = str(rec.url);
-  if (!isUrlType(rec) || !url) return undefined;
-  const text = str(rec.text);
-  return { type: 'url', url, ...(text ? { text } : {}) };
-}
+type UrlButton = z.infer<typeof buttonsSchema>[number];
 
 /** undefined = a button we cannot represent (quick reply, phone, malformed). null/[] = none. */
 export function templateButtons(raw: unknown): UrlButton[] | undefined {
-  if (raw === null || raw === undefined) return [];
-  if (!Array.isArray(raw)) return undefined;
-  const out = (raw as unknown[]).map(urlButton);
-  return out.every((b): b is UrlButton => b !== undefined) ? out : undefined;
+  return buttonsSchema.safeParse(raw ?? []).data;
 }
