@@ -1021,12 +1021,6 @@
   "src/payments/components/PaymentForm.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/payments/hooks/use-record-payment.ts": {
