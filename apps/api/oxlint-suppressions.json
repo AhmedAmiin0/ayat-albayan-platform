@@ -24,11 +24,6 @@
       "count": 2
     }
   },
-  "src/common/configuration/config-store/boundaries/config-seeder.test.ts": {
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "src/common/configuration/config-store/boundaries/config-seeder.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -115,11 +110,6 @@
       "count": 1
     }
   },
-  "src/common/push/web/web-push.sender.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/common/rules/confirmations.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -195,11 +185,6 @@
   },
   "src/modules/finance/assistant-pay/my/my.controller.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/assistant-pay/my/my.repo.ts": {
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -322,9 +307,6 @@
     }
   },
   "src/modules/finance/stripe/pay/pay.controller.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/zod-inputs": {
       "count": 1
     }
@@ -348,9 +330,6 @@
     }
   },
   "src/modules/finance/subscriptions/money/commission-bell.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 2
     }
@@ -371,9 +350,6 @@
     }
   },
   "src/modules/finance/subscriptions/student-lifecycle/student-access.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 2
     },
@@ -450,9 +426,6 @@
     }
   },
   "src/modules/people/me/account/account.repo.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -476,11 +449,6 @@
   "src/modules/people/portal/home/chat-number.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/modules/people/sign-in/accounts/provision.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/people/sign-in/codes/code-issuer.ts": {
@@ -565,11 +533,6 @@
       "count": 1
     }
   },
-  "src/modules/people/users/update/users.update.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/people/users/users.access.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -592,11 +555,6 @@
   },
   "src/modules/platform/google-sync/google-settings.ts": {
     "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/platform/google-sync/http/tests/google-http.client.test.ts": {
-    "complexity": {
       "count": 2
     }
   },
@@ -664,11 +622,6 @@
       "count": 1
     }
   },
-  "src/modules/platform/google-sync/writers/drive/tests/drive.writers.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/platform/google-sync/writers/sheets/sheet-rows.writer.ts": {
     "complexity": {
       "count": 2
@@ -677,11 +630,6 @@
   "src/modules/platform/process-role/jobs.controller.ts": {
     "ab/zod-inputs": {
       "count": 2
-    }
-  },
-  "src/modules/platform/process-role/roles.boot.probe.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/platform/translations/translations.controller.ts": {
@@ -742,14 +690,6 @@
       "count": 2
     }
   },
-  "src/modules/reporting/exports/money.rows.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/modules/reporting/report-pdf/render/pdf-text.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -797,9 +737,6 @@
     }
   },
   "src/modules/reporting/reports/submit/submit-plan.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -845,11 +782,6 @@
       "count": 2
     }
   },
-  "src/modules/sales/sales-money/sales-start.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/sales/sales-money/shared/sales-money.scope.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -875,18 +807,8 @@
       "count": 1
     }
   },
-  "src/modules/sales/sales-students/lessons/tests/sales-lesson-actions.parity.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/sales/sales/academy/sales-academy.repo.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales/assign/sales-assign.service.ts": {
-    "complexity": {
       "count": 1
     }
   },
