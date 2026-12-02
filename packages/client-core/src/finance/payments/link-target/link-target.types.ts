@@ -15,11 +15,6 @@ export interface LinkTarget {
   value: string;
 }
 
-export interface LinkPrice {
-  reference: number;
-  currency: string;
-}
-
 /** What a card link needs of an existing unpaid package: its id, student, price and currency. */
 export interface ExistingLinkPackage {
   id: string;
