@@ -1,16 +1,7 @@
 import { pathKey } from '@ab/mobile-kit';
-import type { AssistantPayKeys, EarningsKeys, UserKeys } from './people.keys.types';
+import type { AssistantPayKeys, EarningsKeys } from './people.keys.types';
 
-const users = pathKey('/users');
 const assistantPay = pathKey('/assistant-pay');
-
-// Every user read sits under ['users'], so one invalidation after a write reaches them all.
-export const userKeys: UserKeys = {
-  all: users,
-  roleOptions: [...users, 'role-options'],
-  candidates: (kind, q) => [...users, 'candidates', kind, q],
-  detail: (id) => [...users, 'detail', id],
-};
 
 export const assistantPayKeys: AssistantPayKeys = {
   all: assistantPay,

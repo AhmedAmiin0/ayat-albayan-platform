@@ -1,8 +1,8 @@
 import type { UserDetail } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { t, type, useTheme, AppText, ErrorLine, Section } from '@ab/mobile-kit';
-import { userKeys } from '@/core/lib/keys';
-import { deleteUser, disableUser, USERS_KEY } from '@/users/shared/api';
+import { userKeys } from '@ab/client-core';
+import { USERS_KEY, usersApi } from '@/users/shared/api';
 import { historyReferences, userErrorText } from '@/users/shared/errors';
 import { HistoryReferences } from './HistoryReferences';
 import { backToUsers } from '@/users/shared/nav';
@@ -20,7 +20,7 @@ export function DeletePanel({ user, onBack, onDone }: DeletePanelProps) {
   const { color } = useTheme();
   const queryClient = useQueryClient();
   const remove = useMutation({
-    mutationFn: deleteUser,
+    mutationFn: usersApi.deleteUser,
     // Leave first: refetching the open detail of a deleted user would 404.
     onSuccess: () => {
       backToUsers();
@@ -29,7 +29,7 @@ export function DeletePanel({ user, onBack, onDone }: DeletePanelProps) {
     },
   });
   const disable = useMutation({
-    mutationFn: disableUser,
+    mutationFn: usersApi.disableUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
       onDone(t.users.toast.disabled);

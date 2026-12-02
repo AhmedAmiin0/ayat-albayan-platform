@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Dialog, FormAlert, t } from '@ab/web-kit';
-import { roleOptionsQuery, userQuery } from '@/features/people/users/api';
+import { usersApi } from '@/features/people/users/api';
 import { UserEditor } from '@/features/people/users/edit/UserEditor';
 
 export interface UserDetailDialogProps {
@@ -12,8 +12,8 @@ export interface UserDetailDialogProps {
 
 /** Loads the user and the role options, then hands over to the editor. */
 export function UserDetailDialog({ userId, canWrite, onClose, onDone }: UserDetailDialogProps) {
-  const user = useQuery(userQuery(userId));
-  const options = useQuery(roleOptionsQuery);
+  const user = useQuery(usersApi.userQuery(userId));
+  const options = useQuery(usersApi.roleOptionsQuery);
   if (user.data && !options.isPending) {
     return (
       <UserEditor

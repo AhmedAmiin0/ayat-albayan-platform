@@ -2,7 +2,7 @@ import type { CredentialMode, IssuedCredential, UserDetail } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
-import { resetPassword } from '@/features/people/users/api';
+import { usersApi } from '@/features/people/users/api';
 import { CredentialPicker } from '@/features/people/users/create/CredentialPicker';
 import { CredentialResult } from '@/features/people/users/create/CredentialResult';
 import { userErrorText } from '@/features/people/users/errors';
@@ -23,7 +23,7 @@ export function ResetPasswordDialog({ user, onBack, onClose }: ResetPasswordDial
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | undefined>();
   const [issued, setIssued] = useState<{ credential: IssuedCredential | null } | null>(null);
-  const reset = useMutation({ mutationFn: resetPassword, gcTime: 0, onSuccess: (r) => setIssued({ credential: r.credential }) });
+  const reset = useMutation({ mutationFn: usersApi.resetPassword, gcTime: 0, onSuccess: (r) => setIssued({ credential: r.credential }) });
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
     const problem = mode === 'set' ? passwordError(password) : undefined;

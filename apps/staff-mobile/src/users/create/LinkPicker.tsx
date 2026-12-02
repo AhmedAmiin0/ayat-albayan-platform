@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { t, shape, type, useTheme, AppText, Button, ErrorLine, FormLabel } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { SearchField } from '@/core/ui/form/SearchField';
-import { candidatesQuery } from '@/users/shared/api';
+import { usersApi } from '@/users/shared/api';
 import { recordText } from '@/users/shared/format';
 
 export interface LinkPickerProps {
@@ -21,7 +21,7 @@ export function LinkPicker({ kind, value, onChange, error, locked = false }: Lin
   const L = t.users.link;
   const { color } = useTheme();
   const [q, setQ] = useState('');
-  const found = useQuery({ ...candidatesQuery(kind, q), enabled: !value });
+  const found = useQuery({ ...usersApi.candidatesQuery(kind, q), enabled: !value });
   const box = {
     minHeight: 44,
     borderWidth: 1,

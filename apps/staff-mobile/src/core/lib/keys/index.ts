@@ -8,6 +8,6 @@ export {
   notifRuleKeys,
   paymentKeys,
 } from './ops.keys';
-export { assistantPayKeys, earningsKeys, userKeys } from './people.keys';
+export { assistantPayKeys, earningsKeys } from './people.keys';
 export { salesKeys, subscriptionKeys } from './sales.keys';
 export { invoiceKeys, salesCourseKeys, studentKeys } from './staff.keys';
