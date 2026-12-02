@@ -1,13 +1,6 @@
 [
   {
     "op": "replace",
-    "from": "apps/api/src/modules/finance/subscriptions/shared/subscriptions.repo.ts",
-    "name": "StudentRef",
-    "specifier": "@ab/shared",
-    "exported": "StudentLabel"
-  },
-  {
-    "op": "replace",
     "from": "apps/api/src/modules/reporting/reports/teacher/teacher-reports.queries.ts",
     "name": "ReportStudent",
     "specifier": "@ab/shared",
