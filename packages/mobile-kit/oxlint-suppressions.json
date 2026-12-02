@@ -7,11 +7,6 @@
       "count": 1
     }
   },
-  "src/account/password-checks.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/auth/role-claim.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -20,11 +15,6 @@
   "src/auth/use-permissions.ts": {
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/lib/connectivity/connectivity-machine.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/lib/connectivity/connectivity-store.ts": {
