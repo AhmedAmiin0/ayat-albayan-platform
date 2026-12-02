@@ -14,11 +14,10 @@ const normalSales = systemResolver;
 describe('GET /subscriptions/:id/lessons-used-before', () => {
   let app: NestFastifyApplication;
   let m: Mocks;
-  let edits: Awaited<ReturnType<typeof editApp>>['edits'];
   let call: Awaited<ReturnType<typeof editApp>>['call'];
 
   beforeAll(async () => {
-    ({ app, m, call, edits } = await editApp());
+    ({ app, m, call } = await editApp());
   });
   afterAll(async () => {
     await app.close();
