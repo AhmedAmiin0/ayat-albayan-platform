@@ -11,17 +11,13 @@ import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/reac
 import { useState } from 'react';
 import { ApiError, pathKey, call } from '@ab/mobile-kit';
 import { currentSource, readCurrentPackage } from './move-calls';
+import type { CourseRef as SubRef } from '@ab/client-core';
 
 // The same routes in the admin and sales trees, each with its own key; shared with web.
 
 const stops = courseStopCalls(call);
 const teacherMoves = courseTeacherCalls(call);
 const moves = { teacher: teacherMoves, times: courseTimesCalls(call) };
-
-export interface SubRef {
-  studentId: string;
-  subscriptionId: string;
-}
 
 interface Keys {
   stop: boolean;

@@ -1,4 +1,4 @@
-import { courseStopBody, stopFormCheck, type StopDone } from '@ab/client-core';
+import { courseStopBody, stopFormCheck, type StopDone, type CourseRef as SubRef } from '@ab/client-core';
 import type { CourseStopResult } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -7,7 +7,7 @@ import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { useViewerTz } from '@/core/lib/clock';
 import { Note } from '@/more';
 import { SheetActions } from '@/students/course-pause/SheetActions';
-import { useStopCourse, useStopPreview, type SubRef } from './course-actions-api';
+import { useStopCourse, useStopPreview } from './course-actions-api';
 import { stopDoneOf, stopErrorText, stopLines, stoppedLines } from './course-actions-text';
 import { StopDoneView } from './StopDoneView';
 import { StopMoneyChoice, useStopMoney } from './StopMoneyChoice';
