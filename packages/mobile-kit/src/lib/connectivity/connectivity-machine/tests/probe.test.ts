@@ -1,4 +1,4 @@
-import { initialConnState, probeOutcome, reduceConn } from './connectivity-machine';
+import { initialConnState, probeOutcome, reduceConn } from '../connectivity-machine';
 
 const online = initialConnState;
 const connecting = reduceConn(online, { type: 'networkFailure', at: 1000 });

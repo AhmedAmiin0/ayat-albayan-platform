@@ -1,4 +1,4 @@
-import { AWAY_CHECK_MS, backoffMs, initialConnState, probeOnForeground, reduceConn } from './connectivity-machine';
+import { AWAY_CHECK_MS, backoffMs, initialConnState, probeOnForeground, reduceConn } from '../connectivity-machine';
 
 const connecting = reduceConn(initialConnState, { type: 'networkFailure', at: 1000 });
 
