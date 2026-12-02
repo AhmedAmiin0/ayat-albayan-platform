@@ -190,9 +190,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 3
     }
@@ -984,9 +981,6 @@
   "src/payments/screens/PaymentScreen/PaymentScreen.tsx": {
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/payments/screens/PaymentScreen/tests/submit.test.tsx": {

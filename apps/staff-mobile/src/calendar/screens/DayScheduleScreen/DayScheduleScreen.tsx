@@ -77,6 +77,11 @@ export function DayScheduleScreen({
     <AgendaLessonRow key={lesson.id} lesson={lesson} onReschedule={setMoving}
       actions={actionsOf(lesson)} onOpen={details.open} />
   );
+  const settled = data ? (
+    <EmptyState title={t.booking.noTeachers} />
+  ) : (
+    <ErrorState onRetry={() => void overview.refetch()} />
+  );
 
   return (
     <Screen list>
@@ -118,13 +123,7 @@ export function DayScheduleScreen({
         refreshing={overview.isRefetching}
         onRefresh={() => void overview.refetch()}
         ListEmptyComponent={
-          overview.isPending ? (
-            <Note>{t.common.loading}</Note>
-          ) : data ? (
-            <EmptyState title={t.booking.noTeachers} />
-          ) : (
-            <ErrorState onRetry={() => void overview.refetch()} />
-          )
+          overview.isPending ? <Note>{t.common.loading}</Note> : settled
         }
       />
       <LessonDetailsSheet

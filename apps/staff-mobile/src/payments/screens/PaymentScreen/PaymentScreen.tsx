@@ -28,6 +28,10 @@ export function PaymentScreen() {
   const current = data?.current;
   const offline = balance.isError && isOffline(balance.error);
   const retry = () => void balance.refetch();
+  const failed = balance.isError ? (
+    <ErrorState onRetry={retry} message={offline ? t.payments.mobile.offline : undefined} />
+  ) : null;
+  const fallback = data ? <EmptyState title={t.subscriptions.empty} /> : failed;
 
   return (
     <Screen>
@@ -50,11 +54,9 @@ export function PaymentScreen() {
             onDone={back}
           />
         </KeyboardScroll>
-      ) : data ? (
-        <EmptyState title={t.subscriptions.empty} />
-      ) : balance.isError ? (
-        <ErrorState onRetry={retry} message={offline ? t.payments.mobile.offline : undefined} />
-      ) : null}
+      ) : (
+        fallback
+      )}
     </Screen>
   );
 }
