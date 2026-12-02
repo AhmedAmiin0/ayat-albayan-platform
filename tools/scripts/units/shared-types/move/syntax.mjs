@@ -3,15 +3,24 @@ import { dirname, posix } from 'node:path';
 import ts from 'typescript';
 import { workspaceOf } from '../files.mjs';
 
+// Every package's exports map `@ab/<pkg>/<sub>` to `src/<sub>` and its root to `src/index`, so
+// the root names the whole src folder: a barrel there can re-export any module below it.
+const PACKAGE = /^@ab\/([^/]+)(?:\/(.+))?$/;
+const packageModule = (spec) => {
+  const [, pkg, sub] = PACKAGE.exec(spec) ?? [];
+  return sub ? `packages/${pkg}/src/${sub}` : `packages/${pkg}/src`;
+};
+
 const RESOLVERS = [
   [(spec) => spec.startsWith('@/'), (spec, path) => `${workspaceOf(path)}/src/${spec.slice(2)}`],
   [(spec) => spec.startsWith('.'), (spec, path) => posix.join(dirname(path), spec)],
+  [(spec) => PACKAGE.test(spec), packageModule],
 ];
 
 /** The module a file declares, as importers name it: its path without the extension. */
 export const moduleOf = (path) => path.replace(/\.[cm]?[jt]sx?$/, '');
 
-/** The repo path an app-local or relative specifier names, or null for a package. */
+/** The repo path an app-local, relative or package specifier names, or null for any other. */
 export function resolveSpecifier(spec, path) {
   const found = RESOLVERS.find(([accepts]) => accepts(spec));
   return found ? found[1](spec, path) : null;
