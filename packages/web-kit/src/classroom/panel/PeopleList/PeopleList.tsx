@@ -1,7 +1,8 @@
 import { Avatar } from '@ab/web-kit/components/ui/display/avatar';
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { roleWord, type RoomVariant } from '@ab/web-kit/classroom/flow/room-variant';
+import { roleWord } from '@ab/web-kit/classroom/flow/room-variant';
+import type { AppSide as RoomVariant } from '@ab/catalog';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
 
 const nameOf = (tile: TileView): string =>
