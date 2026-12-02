@@ -6,7 +6,7 @@ import { mockClipboard } from '@/test/native-mocks';
 import { renderWithQuery } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { DetailsAbout } from './DetailsAbout';
-import type { DetailsRole } from './details-text';
+import type { StaffTree as DetailsRole } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

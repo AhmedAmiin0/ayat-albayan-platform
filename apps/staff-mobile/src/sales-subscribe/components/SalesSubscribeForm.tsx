@@ -1,4 +1,4 @@
-import { chatBinding, type SalesFamilyStudent } from '@ab/shared';
+import { chatBinding, type SalesFamilyStudent, type SalesPayMethod as PayMethod } from '@ab/shared';
 import { RIYADH_TZ } from '@ab/time';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -10,7 +10,7 @@ import { PricingInputs } from '@/subscribe/PricingInputs';
 import { INITIAL_FORM, pricingOf, startDays } from '@/subscribe/subscribe-form';
 import { localDate } from '@/today';
 import { ChildPills } from './ChildPills';
-import { PayMethodPills, type PayMethod } from './PayMethodPills';
+import { PayMethodPills } from './PayMethodPills';
 import { SalesPriceSection } from './SalesPriceSection';
 import { openTransferOf, salesCancelUnpaid, startFrom } from '@/sales-subscribe/lib/open-package-actions';
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';

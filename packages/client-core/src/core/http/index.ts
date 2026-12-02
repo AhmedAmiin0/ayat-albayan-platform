@@ -39,4 +39,4 @@ export {
   type UploadFile,
 } from './signed-upload';
 export { installErrorReporting, type UncaughtSource } from './error-report';
-export { probe, PROBE_TIMEOUT_MS, type ProbeAnswer, type ProbeOptions } from './probe';
+export { probe, PROBE_TIMEOUT_MS, type ProbeOptions } from './probe';

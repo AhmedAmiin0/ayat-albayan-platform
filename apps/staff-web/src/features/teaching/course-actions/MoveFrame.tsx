@@ -1,4 +1,4 @@
-import type { BookingMode } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import type { ReactNode } from 'react';
 import {
   BookingModeContext,

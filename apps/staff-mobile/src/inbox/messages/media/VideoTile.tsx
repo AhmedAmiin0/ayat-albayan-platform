@@ -16,9 +16,8 @@ import { DownloadLink } from '@/inbox/messages/copy-download/DownloadLink';
 import { MediaNote, problemText, RetryLine } from '@/inbox/messages/photo/MediaNote';
 import { useFileOnTap } from './use-file-on-tap';
 import { VideoModal } from './VideoModal';
+import { videoTile as VIDEO_TILE } from '@ab/catalog';
 
-/** Fixed, so the inverted list never jumps (as photoBox); about WhatsApp's video bubble. */
-export const VIDEO_TILE = { width: 220, height: 160 } as const;
 const PLAY = 56;
 
 /** Fetched only on tap (W6); a failure stays in the bubble with a retry. */

@@ -1,4 +1,5 @@
-import { courseChangeCalls, salesCourseCalls, type BookingMode } from '@ab/client-core';
+import { courseChangeCalls, salesCourseCalls } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { queryOptions } from '@tanstack/react-query';
 import { createContext, useContext } from 'react';
 import { call } from '@ab/web-kit';

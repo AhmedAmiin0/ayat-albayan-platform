@@ -1,4 +1,4 @@
-import type { ProbeAnswer } from '../../../core/http';
+import type { HttpAnswer as ProbeAnswer } from '@ab/core';
 import { MaintenanceOnSchema } from '../maintenance.schema';
 import type {
   MaintenanceFacts,

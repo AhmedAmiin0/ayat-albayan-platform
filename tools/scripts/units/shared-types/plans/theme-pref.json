@@ -1,0 +1,22 @@
+[
+  {
+    "op": "replace",
+    "from": "packages/web-kit/src/lib/theme.ts",
+    "name": "ThemePref",
+    "specifier": "@ab/catalog"
+  },
+  {
+    "op": "replace",
+    "from": "packages/web-kit/src/lib/theme.ts",
+    "name": "Theme",
+    "specifier": "@ab/catalog",
+    "exported": "ThemeName"
+  },
+  {
+    "op": "replace",
+    "from": "packages/mobile-kit/src/lib/appearance/appearance.ts",
+    "name": "AppearancePref",
+    "specifier": "@ab/catalog",
+    "exported": "ThemePref"
+  }
+]

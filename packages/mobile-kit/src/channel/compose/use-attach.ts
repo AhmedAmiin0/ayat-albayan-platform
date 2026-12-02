@@ -1,6 +1,5 @@
-import { newClientId } from '@ab/client-core';
+import { newClientId, type ChannelRef } from '@ab/client-core';
 import { useState } from 'react';
-import type { ChannelRef } from '../channel-api';
 import { useChannelMedia, type ChannelPickedFile } from '../media-port';
 import { fileErrorText } from '../send/channel-file';
 import { useSendFile } from '../send/use-channel-send';

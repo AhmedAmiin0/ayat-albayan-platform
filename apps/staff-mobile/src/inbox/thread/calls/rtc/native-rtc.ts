@@ -1,6 +1,7 @@
 import type * as WebRtcModule from '@livekit/react-native-webrtc';
 import { PermissionsAndroid, Platform } from 'react-native';
-import type { MicAnswer, RtcDeps } from './media';
+import type { RtcDeps } from './media';
+import type { MediaAnswer as MicAnswer } from '@ab/mobile-kit/room';
 
 type WebRtc = typeof WebRtcModule;
 

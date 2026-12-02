@@ -1,0 +1,16 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/sales/sales-money/subscribe/SalesSubscribeStep.types.ts",
+    "name": "PayMethod",
+    "specifier": "@ab/shared",
+    "exported": "SalesPayMethod"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/sales-subscribe/components/PayMethodPills.tsx",
+    "name": "PayMethod",
+    "specifier": "@ab/shared",
+    "exported": "SalesPayMethod"
+  }
+]

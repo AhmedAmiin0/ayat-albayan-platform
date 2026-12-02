@@ -1,11 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { AuditService } from '@/common/audit/audit.service';
-import type {
-  AuthGate,
-  LinkKind,
-  NewProfile,
-  SubjectStore,
-} from '@/modules/people/sign-in/sign-in.ports';
+import type { AuthGate, NewProfile, SubjectStore } from '@/modules/people/sign-in/sign-in.ports';
+import type { LinkKind } from '@ab/shared';
 
 export interface MakeInput {
   email: string;

@@ -1,0 +1,8 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/people/sign-in/sign-in.ports.ts",
+    "name": "LinkKind",
+    "specifier": "@ab/shared"
+  }
+]
