@@ -24,14 +24,22 @@ export interface NumberPartProps {
   lines: readonly LineHealthView[];
 }
 
+/** The row sends on WhatsApp now or once its draft is saved. */
+function sendsWhatsapp(entry: NotificationEntryView, row: RuleRowState | null): boolean {
+  const channels = row?.draft.channels ?? entry.rule?.channels ?? entry.channels;
+  return entry.channels.includes('whatsapp') || channels.includes('whatsapp');
+}
+
+const chosenNumber = (entry: NotificationEntryView, row: RuleRowState | null): string | null =>
+  row ? row.draft.number_id : (entry.rule?.number_id ?? null);
+
 /** Null number means the template's own number; partly approved when only some variants are. */
 export function NumberPart({ entry, row, lines }: NumberPartProps) {
   const api = useRules();
   const id = useId();
-  const channels = row?.draft.channels ?? entry.rule?.channels ?? entry.channels;
-  if (!entry.channels.includes('whatsapp') && !channels.includes('whatsapp')) return <span className="text-xs text-ink-3">{r.noNumber}</span>;
+  if (!sendsWhatsapp(entry, row)) return <span className="text-xs text-ink-3">{r.noNumber}</span>;
   const name = t.notificationCatalogue.entries[entry.key].name;
-  const chosen = row ? row.draft.number_id : (entry.rule?.number_id ?? null);
+  const chosen = chosenNumber(entry, row);
   return (
     <span className="grid gap-1">
       {row ? (
