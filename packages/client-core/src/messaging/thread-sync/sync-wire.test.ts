@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jsonText } from '../../core/json';
+import { jsonText } from '@ab/core';
 import { parseThreadSync, syncMessageSchema } from './sync-wire';
 
 const ID = 'c0000000-0000-4000-8000-000000000001';

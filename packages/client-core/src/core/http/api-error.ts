@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { jsonText } from '../json';
+import { jsonText } from '@ab/core';
 
 /**
  * Non-2xx API response. `body` is the parsed JSON error (e.g. duplicate candidates on 409), if any.

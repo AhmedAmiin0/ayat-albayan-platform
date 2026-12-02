@@ -1,4 +1,4 @@
-import { jsonText } from '@ab/client-core';
+import { jsonText } from '@ab/core';
 import { keptDraftSchema, type KeptDraft } from './kept-draft.schemas';
 
 // An unfinished admin booking stays for the browser tab's session, so answering a chat and coming

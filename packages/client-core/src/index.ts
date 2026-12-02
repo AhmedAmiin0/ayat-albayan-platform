@@ -5,7 +5,6 @@ export * from './core/keys';
 export * from './core/query';
 export * from './core/paging';
 export * from './core/auth';
-export * from './core/json';
 export * from './people/users';
 export * from './people/family-auth';
 export * from './people/phone-countries';

@@ -1,4 +1,4 @@
-import { jsonText } from '@ab/client-core';
+import { jsonText } from '@ab/core';
 import { PUSH_WAKE_KINDS } from '@ab/shared';
 import { BackgroundNotificationTaskResult as Result } from 'expo-notifications';
 import { z } from 'zod';

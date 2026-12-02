@@ -4,7 +4,7 @@ import {
   type CustomConfigUpsert,
   type CustomConfigView,
 } from '@ab/settings';
-import { jsonText } from '@ab/client-core';
+import { jsonText } from '@ab/core';
 import { t } from '@ab/web-kit';
 import { z } from 'zod';
 

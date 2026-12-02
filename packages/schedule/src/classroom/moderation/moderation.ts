@@ -1,3 +1,4 @@
+import { jsonText } from '@ab/core';
 import { z } from 'zod';
 import { JOIN_ROLES, type JoinRole } from '../room';
 
@@ -13,12 +14,12 @@ export interface ParticipantMeta {
 export const participantMeta = (role: JoinRole): string =>
   JSON.stringify({ role } satisfies ParticipantMeta);
 
-const participantMetaSchema = z.object({ role: z.enum(JOIN_ROLES) });
+const participantMetaSchema = jsonText(z.object({ role: z.enum(JOIN_ROLES) }));
 
 /** The role in a participant's metadata, or null when absent or malformed. */
 export function roleOfMeta(metadata: string | undefined | null): JoinRole | null {
   try {
-    return participantMetaSchema.safeParse(JSON.parse(metadata ?? '')).data?.role ?? null;
+    return participantMetaSchema.safeParse(metadata ?? '').data?.role ?? null;
   } catch {
     return null;
   }

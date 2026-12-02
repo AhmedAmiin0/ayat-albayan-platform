@@ -1,10 +1,10 @@
 import {
   EMPTY_SYNC,
-  jsonText,
   syncMessageSchema,
   syncThreadSchema,
   type SyncState,
 } from '@ab/client-core';
+import { jsonText } from '@ab/core';
 import type { SyncMessage, ThreadView } from '@ab/shared';
 import { z } from 'zod';
 import type { SqlPort } from './sql-port';
