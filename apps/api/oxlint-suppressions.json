@@ -347,11 +347,6 @@
       "count": 3
     }
   },
-  "src/modules/finance/subscriptions/student-lifecycle/student-deactivation.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/finance/subscriptions/student-lifecycle/student-renewal.plan.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -374,11 +369,6 @@
   },
   "src/modules/finance/teacher-earnings/earnings.module.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/teacher-earnings/earnings.service.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -654,11 +644,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/reports/shared/report-lesson.queries.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/reports/submit/report-rpc.ts": {
     "ab/forbidden-imports": {
       "count": 1
@@ -706,9 +691,6 @@
     }
   },
   "src/modules/sales/leads/leads.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -745,11 +727,6 @@
   },
   "src/modules/sales/sales/academy/sales-academy.repo.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales/history/sales-history.repo.ts": {
-    "complexity": {
       "count": 1
     }
   },
