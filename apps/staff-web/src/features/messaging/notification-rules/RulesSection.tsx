@@ -27,6 +27,38 @@ function Loading() {
   );
 }
 
+interface BodyProps {
+  list: ReturnType<typeof useCatalogue>;
+  tab: AudienceTab;
+  onTab: (tab: AudienceTab) => void;
+}
+
+/** The catalogue's loading bars, its load error with a retry, or its numbers and rules. */
+function CatalogueBody({ list, tab, onTab }: BodyProps) {
+  return (
+    <>
+      {list.isPending && <Loading />}
+      {list.isError && (
+        <div className="grid justify-items-start gap-2">
+          <p role="alert" className="flex items-start gap-2 text-sm text-danger">
+            <NuqtaGlyph shape="struck" className="mt-1" />
+            <span>{c.loadError}</span>
+          </p>
+          <Button size="sm" variant="secondary" onClick={() => void list.refetch()}>
+            {c.retry}
+          </Button>
+        </div>
+      )}
+      {list.data && (
+        <>
+          <NumbersLine lines={list.data.lines} />
+          <RulesTable entries={list.data.entries} lines={list.data.lines} tab={tab} onTab={onTab} />
+        </>
+      )}
+    </>
+  );
+}
+
 interface RulesSectionProps {
   onSaved: (message: string) => void;
   drafts?: RuleDrafts | undefined;
@@ -57,26 +89,7 @@ export function RulesSection({ onSaved, drafts, audience }: RulesSectionProps) {
         <RulesHead canManage={canManage} unsaved={held.keys.length} onUnsaved={showFirstUnsaved} />
         {settings.data && <RulesStateStrip settings={settings.data} />}
         <p className="max-w-[70ch] text-xs text-ink-2">{canManage ? r.intro : r.readOnlyHint}</p>
-        {list.isPending && <Loading />}
-        {list.isError && (
-          <div className="grid justify-items-start gap-2">
-            <p role="alert" className="flex items-start gap-2 text-sm text-danger">
-              <NuqtaGlyph shape="struck" className="mt-1" />
-              <span>{c.loadError}</span>
-            </p>
-            <Button size="sm" variant="secondary" onClick={() => void list.refetch()}>
-              {c.retry}
-            </Button>
-          </div>
-        )}
-        {list.data && (
-          <>
-            <NumbersLine lines={list.data.lines} />
-            <RulesTable
-              entries={list.data.entries} lines={list.data.lines} tab={tab} onTab={setTab}
-            />
-          </>
-        )}
+        <CatalogueBody list={list} tab={tab} onTab={setTab} />
         {/* One polite region, always mounted and empty until a row's save fails (docs/26b §7b). */}
         <p aria-live="polite" className="sr-only" data-testid="rules-live">
           {live}

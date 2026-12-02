@@ -92,31 +92,38 @@ function CallErrors({ errors }: { errors: LineCheckView['errors'] }) {
   );
 }
 
-/** An unconfigured notifications line means nothing can send; the chat line is optional. */
-export function LineRow({ line, view }: { line: WaLine; view: LineCheckView | null }) {
+/** An unconfigured notifications line is a problem; an unconfigured chat line is not. */
+function LineStatus({ line, view }: { line: WaLine; view: LineCheckView }) {
   const s = t.templates.settings.lines;
   const clock = useClock();
   const required = line === 'notifications';
   return (
+    <>
+      {view.configured ? (
+        <StatusChip size="sm" tone="ok" glyph="fill" label={s.configured} />
+      ) : (
+        <StatusChip
+          size="sm"
+          tone={required ? 'act' : 'neutral'}
+          glyph={required ? 'struck' : 'hollow'}
+          label={s.notConfigured}
+        />
+      )}
+      <span className="ms-auto text-2xs text-ink-3">
+        {s.checkedAt.replace('{time}', fullTime(view.checked_at, clock))}
+      </span>
+    </>
+  );
+}
+
+/** An unconfigured notifications line means nothing can send; the chat line is optional. */
+export function LineRow({ line, view }: { line: WaLine; view: LineCheckView | null }) {
+  const s = t.templates.settings.lines;
+  return (
     <div data-testid="line-row" data-line={line} className="grid gap-2 border-t border-rule py-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-semibold">{t.enums.waLine[line]}</p>
-        {view &&
-          (view.configured ? (
-            <StatusChip size="sm" tone="ok" glyph="fill" label={s.configured} />
-          ) : (
-            <StatusChip
-              size="sm"
-              tone={required ? 'act' : 'neutral'}
-              glyph={required ? 'struck' : 'hollow'}
-              label={s.notConfigured}
-            />
-          ))}
-        {view && (
-          <span className="ms-auto text-2xs text-ink-3">
-            {s.checkedAt.replace('{time}', fullTime(view.checked_at, clock))}
-          </span>
-        )}
+        {view && <LineStatus line={line} view={view} />}
       </div>
       <LineDriver view={view} />
       {view && !view.configured && line === 'chat' && (

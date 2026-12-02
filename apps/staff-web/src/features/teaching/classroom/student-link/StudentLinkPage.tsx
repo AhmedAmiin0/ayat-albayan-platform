@@ -16,6 +16,36 @@ import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys'
 
 const REFRESH_MS = 30_000;
 
+interface LinkBodyProps {
+  data: Awaited<ReturnType<typeof studentLinkView>> | undefined;
+  now: Date;
+  pending: boolean;
+  error: unknown;
+  onJoin: (name: string) => void;
+}
+
+/** The student's greeting, then their lesson, or a note that none is coming. */
+function LinkBody({ data, now, pending, error, onJoin }: LinkBodyProps) {
+  if (!data) return null;
+  return (
+    <>
+      <Cartouche>{t.studentLink.page.greeting.replace('{name}', data.first_name)}</Cartouche>
+      {data.lesson ? (
+        <StudentLessonPanel
+          lesson={data.lesson}
+          firstName={data.first_name}
+          now={now}
+          pending={pending}
+          error={error}
+          onJoin={onJoin}
+        />
+      ) : (
+        <p className="text-body text-ink-2">{t.studentLink.page.none}</p>
+      )}
+    </>
+  );
+}
+
 /** No login or shell; join enables only while the room is open, re-read every 30 seconds. */
 export function StudentLinkPage({ token, make }: { token: string; make?: () => RoomClient }) {
   const now = useNow(REFRESH_MS);
@@ -29,7 +59,6 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
 
   if (join.data)
     return <ClassroomRoom join={join.data} {...(make && { make })} onRejoin={() => join.reset()} />;
-  const data = view.data;
   return (
     <main className="min-h-dvh bg-page px-4 py-6 sm:py-10">
       <div className="mx-auto grid w-full max-w-[520px] gap-5">
@@ -39,20 +68,13 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
         </div>
         {view.isPending && <p className="text-ink-3">{t.common.loading}</p>}
         {view.isError && <FormAlert>{classroomErrorText(view.error)}</FormAlert>}
-        {data && (
-          <Cartouche>{t.studentLink.page.greeting.replace('{name}', data.first_name)}</Cartouche>
-        )}
-        {data && !data.lesson && <p className="text-body text-ink-2">{t.studentLink.page.none}</p>}
-        {data?.lesson && (
-          <StudentLessonPanel
-            lesson={data.lesson}
-            firstName={data.first_name}
-            now={now}
-            pending={join.isPending}
-            error={join.error}
-            onJoin={(name) => join.mutate({ token, ...(name && { name }) })}
-          />
-        )}
+        <LinkBody
+          data={view.data}
+          now={now}
+          pending={join.isPending}
+          error={join.error}
+          onJoin={(name) => join.mutate({ token, ...(name && { name }) })}
+        />
       </div>
     </main>
   );

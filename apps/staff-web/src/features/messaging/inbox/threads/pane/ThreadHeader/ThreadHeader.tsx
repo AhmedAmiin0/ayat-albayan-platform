@@ -2,18 +2,19 @@ import type { ChatListRef, SubscriptionBadge, ThreadView } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { Avatar, Icon, Ltr, StatusChip, t } from '@ab/web-kit';
+import { Avatar, Icon, Ltr, t } from '@ab/web-kit';
 import { LastMessageLine } from '@/features/platform/presence';
-import { threadKind, threadTitle, timesInText } from '@/features/messaging/inbox/format';
+import { threadTitle, timesInText } from '@/features/messaging/inbox/format';
 import { inboxBase, showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { ThreadListChips } from '@/features/messaging/inbox/lists/components/ThreadListChips';
-import { leadChip } from '@/features/messaging/inbox/sales/subscription';
 import { SubscriptionChip } from '@/features/messaging/inbox/sales/SubscriptionChip';
 import { CopyPhoneButton } from '@/features/messaging/inbox/threads/pane/CopyPhoneButton';
 import { WindowBanner } from '@/features/messaging/inbox/threads/pane/WindowBanner';
 import { CallButton } from '@/features/messaging/calls';
 import { ChatSearchBar, ChatSearchToggle } from '@/features/messaging/inbox/search';
+import { KindChip } from './KindChip';
+import { LeadSourceTag } from './LeadSourceTag';
 
 export interface ThreadHeaderProps {
   thread: ThreadView;
@@ -37,7 +38,6 @@ export interface ThreadHeaderProps {
 export function ThreadHeader({
   thread: th, listSearch, headingId, badge, action, line, lists, callable = false,
 }: ThreadHeaderProps) {
-  const kind = threadKind(th);
   const mode = useInboxMode();
   return (
     <header className="mb-2 shrink-0 border-b border-rule pb-2">
@@ -63,15 +63,11 @@ export function ThreadHeader({
         </span>
       </div>
       <div className="mt-1 flex items-center gap-1.5 overflow-x-auto text-2xs whitespace-nowrap text-ink-3 [scrollbar-width:none]">
-        {kind === 'lead' && th.lead_status ? (
-          <StatusChip size="sm" {...leadChip(th.lead_status)} />
-        ) : (
-          <span className="font-semibold text-ink-2">{kind ? t.inbox.kind[kind] : t.inbox.unknownNumber}</span>
-        )}
+        <KindChip thread={th} />
         <LastMessageLine lastInboundAt={th.last_inbound_at} />
         <WindowBanner thread={th} compact />
         {badge && <SubscriptionChip size="sm" badge={badge} />}
-        {mode === 'admin' && th.lead_source && <span>{t.enums.leadSource[th.lead_source]}</span>}
+        <LeadSourceTag thread={th} />
         {line}
         <ThreadListChips phone={th.phone_e164} lists={lists} listSearch={listSearch} />
         <span>{timesInText()}</span>

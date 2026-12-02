@@ -1,12 +1,11 @@
 import { formatPhone } from '@ab/core';
 import { Link } from '@tanstack/react-router';
-import { Icon, iconButtonClass, Ltr, StatusChip, t, cn } from '@ab/web-kit';
-import { threadKind, threadTitle, timesInText } from '@/features/messaging/inbox/format';
+import { Icon, iconButtonClass, Ltr, t, cn } from '@ab/web-kit';
+import { threadTitle, timesInText } from '@/features/messaging/inbox/format';
 import { inboxBase, showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { ThreadListChips } from '@/features/messaging/inbox/lists/components/ThreadListChips';
-import { leadChip } from '@/features/messaging/inbox/sales/subscription';
 import { SubscriptionChip } from '@/features/messaging/inbox/sales/SubscriptionChip';
-import type { ThreadHeaderProps } from './ThreadHeader';
+import { KindChip, LeadSourceTag, type ThreadHeaderProps } from './ThreadHeader';
 import { CopyPhoneButton } from './CopyPhoneButton';
 import { WindowBanner } from './WindowBanner';
 import { CallButton } from '@/features/messaging/calls';
@@ -15,7 +14,6 @@ import { ChatSearchBar, ChatSearchToggle } from '@/features/messaging/inbox/sear
 export function ThreadHeaderPhone({
   thread: th, listSearch, headingId, badge, action, line, lists, callable = false,
 }: ThreadHeaderProps) {
-  const kind = threadKind(th);
   const mode = useInboxMode();
   const title = threadTitle(th, mode);
   return (
@@ -45,14 +43,10 @@ export function ThreadHeaderPhone({
       </div>
       <ChatSearchBar />
       <div className="-mx-1.5 mt-1 flex items-center gap-1.5 overflow-x-auto px-3 text-2xs whitespace-nowrap text-ink-3 [scrollbar-width:none]">
-        {kind === 'lead' && th.lead_status ? (
-          <StatusChip size="sm" {...leadChip(th.lead_status)} />
-        ) : (
-          <span className="font-semibold text-ink-2">{kind ? t.inbox.kind[kind] : t.inbox.unknownNumber}</span>
-        )}
+        <KindChip thread={th} />
         <WindowBanner thread={th} compact />
         {badge && <SubscriptionChip size="sm" badge={badge} />}
-        {mode === 'admin' && th.lead_source && <span>{t.enums.leadSource[th.lead_source]}</span>}
+        <LeadSourceTag thread={th} />
         {line}
         <ThreadListChips phone={th.phone_e164} lists={lists} listSearch={listSearch} />
         <span>{timesInText()}</span>
