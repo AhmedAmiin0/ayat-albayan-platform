@@ -1,3 +1,4 @@
+import { refundedIn, type StudentBalanceView } from '@ab/money';
 import type { ThreadPeople } from '@ab/shared';
 import type { Db } from '@/common/db/db.module';
 import type { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
@@ -34,8 +35,27 @@ export async function threadPeople(deps: PeopleDeps, row: PeopleOf | null): Prom
       .order('created_at'),
   );
   const balances = await deps.packages.studentBalances(data);
-  const students = balances.map(([s, balance]) => toThreadStudent(s, balance));
+  const refunded = await refundsOf(deps.db, balances.map(([, balance]) => balance));
+  const students = balances.map(([s, balance]) => toThreadStudent(s, balance, refunded));
   return { guardian, lead, students };
+}
+
+/** Each newest package's refunds in its own currency, one read for the family (DATA-2). */
+async function refundsOf(
+  db: Db,
+  balances: readonly StudentBalanceView[],
+): Promise<Map<string, number>> {
+  const subs = balances.flatMap((b) => (b.current ? [b.current] : []));
+  if (subs.length === 0) return new Map(); // .in() with no ids is a PostgREST error
+  const data = rows(
+    await db
+      .from('payments')
+      .select('subscription_id, amount, currency, kind')
+      .eq('kind', 'refund')
+      .in('subscription_id', subs.map((s) => s.id)),
+  );
+  const own = (id: string) => data.filter((p) => p.subscription_id === id);
+  return new Map(subs.map((s) => [s.id, refundedIn(own(s.id), s.currency)]));
 }
 
 /** H1: the page's guardians' tags (familyTags, ring at `threshold`), one read for the page. */

@@ -15,12 +15,16 @@ export const threadSubscriptionViewSchema = z.object({
   lessons_used: count,
   /** lessons_total − lessons_used; negative = attended past every package. */
   lessons_remaining: count,
+  /** Live packages with lessons left: above 1, the line must not name one package (DATA-2). */
+  open_packages: count,
   /** This package's price after discount, in `currency`. */
   price: z.number(),
   currency: z.string(),
   paid_amount: z.number(),
   /** max(0, price − paid_amount). */
   due_amount: z.number(),
+  /** Refunds of this package in `currency`; paid_amount is already net of them (DATA-2). */
+  refunded_amount: z.number(),
   renews_on: localDate.nullable(),
   starts_on: localDate,
 });
