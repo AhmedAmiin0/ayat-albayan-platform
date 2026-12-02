@@ -15,7 +15,9 @@ function row(title: string, input: { value?: string; grade: Grade | null }): str
 
 const line = (text: string) => `<p class="muted">${text}</p>`;
 
-const gradedRows = (titles: Record<string, string>, grades: Partial<Record<string, Grade | null>>) =>
+type Grades = Partial<Record<string, Grade | null>>;
+
+const gradedRows = (titles: Record<string, string>, grades: Grades) =>
   Object.entries(titles)
     .filter(([k]) => grades[k])
     .map(([k, title]) => row(title, { grade: grades[k] ?? null }));
@@ -39,7 +41,9 @@ function quranParts({ content }: FamilyModel): string[] {
 
 function arabicParts({ content }: FamilyModel): string[] {
   const a = content.arabic;
-  const topic = a?.topic ? [line(esc(fill(f.domainLine, { domain: v.topic, topic: a.topic })))] : [];
+  const topic = a?.topic
+    ? [line(esc(fill(f.domainLine, { domain: v.topic, topic: a.topic })))]
+    : [];
   return [...topic, ...gradedRows(v.skills, a?.skills ?? {})];
 }
 
@@ -54,7 +58,8 @@ function islamicParts({ content }: FamilyModel): string[] {
   const i = content.islamic;
   if (!i) return [];
   const memorized = i.memorized ? [fill(f.memorizedLine, { text: i.memorized })] : [];
-  return [...[...subject(i), ...memorized].map((t) => line(esc(t))), ...gradedRows(v.islamicRates, i.rates)];
+  const texts = [...subject(i), ...memorized].map((text) => line(esc(text)));
+  return [...texts, ...gradedRows(v.islamicRates, i.rates)];
 }
 
 const PARTS: Record<Program, (m: FamilyModel) => string[]> = {

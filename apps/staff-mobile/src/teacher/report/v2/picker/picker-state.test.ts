@@ -68,7 +68,7 @@ test('toggleSurah keeps the tap order and a second tap unpicks', () => {
   expect(toggleSurah([114, 113], 114)).toEqual([113]);
 });
 
-test('one picked surah keeps the narrowed range; several take whole surahs; none gives none', () => {
+test('one picked surah keeps its range; several take whole surahs; none gives none', () => {
   const draft = { surah: 67, from: 5, to: 9 };
   expect(pickedRanges([67], draft)).toEqual([{ surah: 67, from: 5, to: 9 }]);
   expect(pickedRanges([112, 114], draft)).toEqual([

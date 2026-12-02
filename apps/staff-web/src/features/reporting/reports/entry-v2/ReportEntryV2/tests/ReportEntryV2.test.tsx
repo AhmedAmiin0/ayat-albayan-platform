@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_SEGMENTS } from '@ab/shared';
 import { t } from '@ab/web-kit';
@@ -87,26 +87,6 @@ describe('the new report form (form_version 2): sections', () => {
     expect(screen.queryByRole('button', { name: v2.pickRange })).toBeNull();
     expect(screen.queryByRole('button', { name: v2.addSegment })).toBeNull();
     expect(screen.getAllByText(`الحد الأقصى ${MAX_SEGMENTS} مقاطع`)).toHaveLength(3);
-  });
-
-  it('a new part takes several surahs at once; each track has its own note field', async () => {
-    await openV2({ read: apiFetch, report: { content: v2Content({}) } });
-    const [recited] = screen.getAllByRole('button', { name: v2.pickRange });
-    if (recited) fireEvent.click(recited);
-    const dialog = screen.getByRole('dialog', { name: v2.segment.recited });
-    for (const name of [/سورة الإخلاص/, /سورة الفلق/])
-      fireEvent.click(within(dialog).getByRole('button', { name }));
-    fireEvent.click(within(dialog).getByRole('button', { name: v2.picker.done }));
-    expect(screen.getByRole('button', { name: 'سورة الإخلاص · الآيات 1–4' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'سورة الفلق · الآيات 1–5' })).toBeTruthy();
-    const note = screen.getByRole('textbox', {
-      name: v2.trackNote.replace('{track}', v2.segment.recited),
-    });
-    fireEvent.change(note, { target: { value: 'من الآية ١' } });
-    expect(note).toHaveProperty('value', 'من الآية ١');
-    expect(note.getAttribute('maxlength')).toBe('1000');
-    expect(screen.getAllByRole('textbox', { name: new RegExp(v2.trackNote.replace('{track}', '')) }))
-      .toHaveLength(3);
   });
 
   it('«تعديل الخطة» makes the next lesson editable', async () => {

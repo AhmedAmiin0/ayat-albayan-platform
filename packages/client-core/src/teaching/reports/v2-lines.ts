@@ -76,7 +76,8 @@ function quranLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
     label: fillSlots(v2.trackNote, { track: v2.segment[k] }),
     value: c.notes[k],
   }));
-  const tajweed = { key: 'tajweed', label: v2.tajweedTitle, value: c.tajweed ? v2.tajweed[c.tajweed] : null };
+  const topic = c.tajweed ? v2.tajweed[c.tajweed] : null;
+  const tajweed = { key: 'tajweed', label: v2.tajweedTitle, value: topic };
   return [...parts, ...notes, tajweed];
 }
 
@@ -88,11 +89,14 @@ function arabicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
   ];
 }
 
+const domainOf = (i: ReportContent['islamic'], v2: ReportV2Words) =>
+  i?.domain ? v2.domains[i.domain] : null;
+
 function islamicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
   const i = c.islamic;
   const { v2 } = text;
   return [
-    { key: 'domain', label: v2.domainTitle, value: i?.domain ? v2.domains[i.domain] : null },
+    { key: 'domain', label: v2.domainTitle, value: domainOf(i, v2) },
     { key: 'topic', label: v2.topic, value: i?.topic ?? null },
     { key: 'memorized', label: v2.memorized, value: i?.memorized ?? null },
     ...ISLAMIC_RATES.map((k) => ({ key: `rate.${k}`, label: v2.islamicRates[k], value: gradeOf(i?.rates[k] ?? null, text) })),
@@ -115,14 +119,19 @@ function noteLine(r: LinesReport, text: ReportV2Text): ReportLine {
 const filled = (line: ReportLine) => line.value !== null && line.value !== '';
 
 /**
- * The lines of a form_version 2 report, empty ones left out: attendance, then (attended or still open) the program,
- * its content per track, the overall grade, homework, next plan and note. Absent / excused: the
- * attendance and the note only, as the family receives it.
+ * The lines of a form_version 2 report, empty ones left out: attendance, then (attended or still
+ * open) the program, its content per track, the overall grade, homework, next plan and note.
+ * Absent / excused: the attendance and the note only, as the family receives it.
  */
 export function reportV2Lines(r: LinesReport, text: ReportV2Text): ReportLine[] {
   const { v2 } = text;
-  const attendance = { key: 'attendance', label: v2.attendanceTitle, value: r.attendance ? v2.attendance[r.attendance] : null };
-  if (r.attendance && !attended(r.attendance)) return [attendance, noteLine(r, text)].filter(filled);
+  const attendance = {
+    key: 'attendance',
+    label: v2.attendanceTitle,
+    value: r.attendance ? v2.attendance[r.attendance] : null,
+  };
+  if (r.attendance && !attended(r.attendance))
+    return [attendance, noteLine(r, text)].filter(filled);
   const program = r.program ?? 'quran';
   const content: ReportContent = r.content ?? emptyContent();
   return [

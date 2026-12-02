@@ -73,7 +73,8 @@ describe('multi-select', () => {
   });
 
   it('one picked surah keeps its narrowed range; several take whole surahs; none gives none', () => {
-    expect(pickedRanges([67], { surah: 67, from: 5, to: 9 })).toEqual([{ surah: 67, from: 5, to: 9 }]);
+    const narrowed = { surah: 67, from: 5, to: 9 };
+    expect(pickedRanges([67], narrowed)).toEqual([narrowed]);
     expect(pickedRanges([112, 114], null)).toEqual([
       { surah: 112, from: 1, to: 4 },
       { surah: 114, from: 1, to: 6 },

@@ -60,11 +60,11 @@ export function applyTyped(d: PickerDraft, typed: PendingText): PickerDraft {
   }, d);
 }
 
-/** Multi-select: a tapped surah joins the picked ones (in tap order) or, if already picked, leaves. */
+/** Multi-select: a tapped surah joins the picked ones (tap order); a picked one leaves. */
 export const toggleSurah = (picked: readonly number[], surah: number): number[] =>
   picked.includes(surah) ? picked.filter((n) => n !== surah) : [...picked, surah];
 
-/** The draft after a toggle: one picked surah is the stepper's surah; none or several leave it unset. */
+/** The draft after a toggle: the only picked surah is the stepper's; none clears it. */
 export function draftAfterToggle(d: PickerDraft, picked: readonly number[]): PickerDraft {
   const [only] = picked;
   if (picked.length === 1 && only !== undefined) return pickSurah(d, only);

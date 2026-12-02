@@ -1,5 +1,7 @@
 import type { SurahRange } from '@ab/shared';
+import { fillSlots } from '@ab/client-core';
 import { useState } from 'react';
+import { t } from '@ab/mobile-kit';
 import {
   applyTyped,
   draftAfterToggle,
@@ -7,11 +9,12 @@ import {
   pickSurah,
   toggleSurah,
   type PendingText,
-  type PickerStart,
-} from './picker-state';
+} from '@/teacher/report/v2/picker/picker-state';
+import { summaryLine } from '@/teacher/report/v2/picker/picker-summary';
+import type { SurahPickerSheetProps } from './SurahPickerSheet.types';
 
 /** The sheet's state: one surah (steppers) or, with `multi`, several ticked ones. */
-export function useSurahPicker(opts: { start: PickerStart; multi: boolean }) {
+export function useSurahPickerSheet(opts: Pick<SurahPickerSheetProps, 'start' | 'multi'>) {
   const { start, multi } = opts;
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState(start.draft);
@@ -27,5 +30,9 @@ export function useSurahPicker(opts: { start: PickerStart; multi: boolean }) {
     setDraft((d) => (multi ? draftAfterToggle(d, next) : pickSurah(d, surah)));
   };
   const ranges = (): SurahRange[] => pickedRanges(picked, applyTyped(draft, typed));
-  return { query, setQuery, draft, setDraft, setTyped, picked, pick, ranges };
+  const summary = summaryLine({ draft, start, several: picked.length > 1 });
+  const picker = t.reports.v2.picker;
+  const count = fillSlots(picker.selectedCount, { n: picked.length });
+  const state = { query, setQuery, draft, setDraft, setTyped, picked, pick, ranges, summary };
+  return { ...state, picker, count };
 }

@@ -8,7 +8,6 @@ import {
   type IslamicRate,
   type QuickNote,
   type ReportContent,
-  type SegmentKind,
   type TajweedTopic,
 } from '@ab/shared';
 import type { Grade } from '@ab/catalog';

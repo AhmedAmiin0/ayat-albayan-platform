@@ -65,7 +65,7 @@ function SurahRow({ n, on, multi, onPick }: SurahRowProps) {
   );
 }
 
-/** The 114 surahs (or those matching the search): number, name, ayah count and juz; the picked ones in mint. */
+/** The 114 surahs (or those matching the search): number, name, ayahs, juz; picked in mint. */
 export function SurahList({ query, selected, multi = false, onPick }: SurahListProps) {
   const { color } = useTheme();
   const found = searchSurahs(query);

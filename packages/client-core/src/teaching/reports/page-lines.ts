@@ -26,5 +26,5 @@ export function pageLines(
     { key: 'revision', label: words.v1.revision, value: report.revision },
     { key: 'theory', label: words.v1.theory, value: report.theory },
   ];
-  return [...lines.slice(0, 2), ...answers, ...lines.slice(2)];
+  return [...lines.slice(0, 2), ...answers.filter((a) => a.value), ...lines.slice(2)];
 }

@@ -3,7 +3,7 @@ import { controlClass, cn } from '@ab/web-kit';
 import type { TrackNoteProps } from './TrackNote.types';
 import { useTrackNote } from './use-track-note';
 
-/** One optional free-text line for a Quran track (e.g. «من الآية ... إلى ...»). */
+/** One optional free-text line for a Quran track, e.g. the ayah range or a remark. */
 export function TrackNote(props: TrackNoteProps) {
   const { id, label, placeholder } = useTrackNote(props);
   return (

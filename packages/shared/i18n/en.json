@@ -203,8 +203,7 @@
       "report": {
         "title": "Lesson report",
         "pdf": "Download the PDF report",
-        "recording": "Watch the recording",
-        "blank": "Not written"
+        "recording": "Watch the recording"
       },
       "reports": {
         "title": "My reports",
