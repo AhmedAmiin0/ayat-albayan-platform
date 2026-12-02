@@ -1,5 +1,5 @@
 import { ApiError, t } from '@ab/mobile-kit';
-import { joinError, opensAtLine } from './join-text';
+import { joinError, opensAtLine, sentNote } from './join-text';
 
 test.each([
   'classroom_not_configured',
@@ -20,4 +20,23 @@ test('an unknown code or a non-API error reads «unknown»', () => {
 test('the opening time is on the Riyadh clock (UTC+3)', () => {
   const line = opensAtLine('2026-10-03T12:45:00.000Z', '24', 'Asia/Riyadh');
   expect(line).toBe(t.classroom.opensAt.replace('{time}', '15:45'));
+});
+
+describe('sentNote', () => {
+  const result = {
+    expires_at: '2026-01-01T00:00:00Z',
+    replayed: false,
+    message_status: 'sent' as const,
+  };
+
+  it('says the gate is closed when the message is only queued', () => {
+    expect(sentNote({ ...result, message_status: 'queued', replayed: true })).toBe(
+      t.inbox.messagingOff,
+    );
+  });
+
+  it('says sent, or sent again on a replay', () => {
+    expect(sentNote(result)).toBe(t.classroom.linkSent);
+    expect(sentNote({ ...result, replayed: true })).toBe(t.classroom.linkResent);
+  });
 });

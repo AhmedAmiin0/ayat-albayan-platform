@@ -1,1 +1,9 @@
-export { filledText, filterReplies, matchReplies, slashAt, slashSearch } from './reply-text';
+export {
+  emptyLine,
+  filledText,
+  filterReplies,
+  loadState,
+  matchReplies,
+  slashAt,
+  slashSearch,
+} from './reply-text';

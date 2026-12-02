@@ -1,4 +1,4 @@
-import type { JoinLinkResult, LessonView } from '@ab/schedule';
+import type { LessonView } from '@ab/schedule';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -6,12 +6,9 @@ import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 import { linkError, sendJoinLink } from '@/classroom/links/link-api';
+import { sentNote } from '@/classroom/links/join-text';
 
 type Student = LessonView['students'][number];
-
-/** Queued (the sending gate is closed) is not «sent»; a replay says so. */
-const sentNote = (r: JoinLinkResult): string =>
-  r.message_status === 'queued' ? t.inbox.messagingOff : r.replayed ? t.classroom.linkResent : t.classroom.linkSent;
 
 /** It messages the guardian, so a press asks first; a double tap must not reach a family twice. */
 export function SendLinkAction({
