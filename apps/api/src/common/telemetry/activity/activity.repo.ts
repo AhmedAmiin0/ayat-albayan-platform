@@ -1,5 +1,12 @@
 import { addCalendarDays } from '@ab/time';
-import type { ActivityListQuery, ActivityPage, ActivitySortKey, ActivityView } from '@ab/shared';
+import type {
+  ActivityListQuery,
+  ActivityPage,
+  ActivityResult,
+  ActivitySortKey,
+  ActivityView,
+} from '@ab/shared';
+import { activityViewSchema } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { SortSpec } from '@/common/db/list-sort';
@@ -24,7 +31,8 @@ export function nextDayStart(day: string): string {
 }
 
 /** `like` prefix with the wildcards escaped ('students_x' matches literally). */
-export const likePrefix = (value: string): string => `${value.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+export const likePrefix = (value: string): string =>
+  `${value.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 type Row = {
   [K in keyof ActivityView]: ActivityView[K] | null;
@@ -34,8 +42,11 @@ type Row = {
 const text = (v: string | null): string => v ?? '';
 const num = (v: number | null): number => v ?? 0;
 
+/** A meta that is not a plain object reads as empty. */
+const ANY_META = activityViewSchema.shape.meta.catch({});
+
 function toView(r: Row): ActivityView {
-  const meta = r.meta !== null && typeof r.meta === 'object' && !Array.isArray(r.meta) ? r.meta : {};
+  const meta = ANY_META.parse(r.meta);
   return {
     id: text(r.id),
     at: text(r.at),
@@ -53,6 +64,58 @@ function toView(r: Row): ActivityView {
   };
 }
 
+const baseQuery = (db: Db) => db.from('v_activity_log').select('*', { count: 'exact' });
+type Query = ReturnType<typeof baseQuery>;
+type Filter = (q: Query, f: ActivityListQuery) => Query;
+
+const when =
+  <V>(pick: (f: ActivityListQuery) => V | undefined, apply: (q: Query, v: V) => Query): Filter =>
+  (q, f) => {
+    const value = pick(f);
+    return value === undefined ? q : apply(q, value);
+  };
+
+const BY_RESULT: Record<ActivityResult, (q: Query) => Query> = {
+  ok: (q) => q.lt('status', 400),
+  error: (q) => q.gte('status', 400),
+};
+
+/** Each set filter narrows the view, in this order. */
+const FILTERS: readonly Filter[] = [
+  when(
+    (f) => f.actor_id,
+    (q, v) => q.eq('actor_id', v),
+  ),
+  when(
+    (f) => f.role,
+    (q, v) => q.eq('actor_role', v),
+  ),
+  when(
+    (f) => f.action,
+    (q, v) => q.like('action', likePrefix(v)),
+  ),
+  when(
+    (f) => f.entity,
+    (q, v) => q.eq('entity', v),
+  ),
+  when(
+    (f) => f.entity_id,
+    (q, v) => q.eq('entity_id', v),
+  ),
+  when(
+    (f) => f.result,
+    (q, v) => BY_RESULT[v](q),
+  ),
+  when(
+    (f) => f.from,
+    (q, v) => q.gte('at', dayStart(v)),
+  ),
+  when(
+    (f) => f.to,
+    (q, v) => q.lt('at', nextDayStart(v)),
+  ),
+];
+
 /** GET /activity: one page of v_activity_log (service role; the controller is admin only). */
 @Injectable()
 export class ActivityRepo {
@@ -64,16 +127,7 @@ export class ActivityRepo {
   }
 
   private filtered(f: ActivityListQuery) {
-    let q = this.db.from('v_activity_log').select('*', { count: 'exact' });
-    if (f.actor_id) q = q.eq('actor_id', f.actor_id);
-    if (f.role) q = q.eq('actor_role', f.role);
-    if (f.action) q = q.like('action', likePrefix(f.action));
-    if (f.entity) q = q.eq('entity', f.entity);
-    if (f.entity_id) q = q.eq('entity_id', f.entity_id);
-    if (f.result === 'ok') q = q.lt('status', 400);
-    if (f.result === 'error') q = q.gte('status', 400);
-    if (f.from) q = q.gte('at', dayStart(f.from));
-    if (f.to) q = q.lt('at', nextDayStart(f.to));
-    return q.returns<Row[]>();
+    const query = FILTERS.reduce((q, apply) => apply(q, f), baseQuery(this.db));
+    return query.returns<Row[]>();
   }
 }
