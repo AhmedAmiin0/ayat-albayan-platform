@@ -1697,11 +1697,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/shared/mode.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/shared/search.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
