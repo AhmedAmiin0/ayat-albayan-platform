@@ -5,9 +5,13 @@
 //   --strict  exit 1 on any of those (CI runs it since Wave F; the allow-lists may only shrink)
 //   --write   rewrite refactor/folder-cap/<app>.json from today's tree (one file per app, so
 //             lanes never share one)
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { z } from 'zod';
+import { readJson } from './lint/json-file.mjs';
+
+const allowList = z.record(z.string(), z.looseObject({ files: z.number(), dirs: z.number() }));
 
 export const MAX = 12;
 const CODE = /\.[cm]?[jt]sx?$/;
@@ -94,7 +98,7 @@ function main(args) {
     if (write.includes(app))
       writeFileSync(allowFile(root, app), `${JSON.stringify(crowded(counts), null, 2)}\n`);
     const file = allowFile(root, app);
-    const allow = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+    const allow = existsSync(file) ? readJson(file, allowList) : {};
     const problems = check(counts, allow);
     console.log(
       `folder-cap ${app}: ${Object.keys(crowded(counts)).length} crowded folders, ${Object.keys(allow).length} allow-listed`,
