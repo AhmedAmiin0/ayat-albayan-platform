@@ -92,20 +92,16 @@ function FileView({ message: m, kind }: { message: MessageView; kind: string }) 
     );
   }
   if (file.isPending) return <p className="text-xs text-ink-3">{t.common.loading}</p>;
-  return <FileFailure error={file.error} kind={kind} />;
-}
-
-const isForbidden = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
-
-/** 403 media_forbidden (a role that may not open files): the label, as in teacher mode. */
-function FileFailure({ error, kind }: { error: unknown; kind: string }) {
-  if (isForbidden(error)) return <Label kind={kind} forbidden />;
+  // 403 media_forbidden (a role that may not open files): the label, as in teacher mode.
+  if (isForbidden(file.error)) return <Label kind={kind} forbidden />;
   return (
     <p role="status" className="text-xs font-semibold text-ink-2">
-      {fileErrorText(error)}
+      {fileErrorText(file.error)}
     </p>
   );
 }
+
+const isForbidden = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
 
 /**
  * 410: gone from WhatsApp; 409 crm_no_media: the number runs through the CRM, which holds its

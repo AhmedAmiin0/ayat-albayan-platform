@@ -1,10 +1,11 @@
-import { Button, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { JumpToLatest } from '@/features/messaging/inbox/messages/components/JumpToLatest';
 import { useCallsEnabled, WithThreadCalls } from '@/features/messaging/calls';
 import { ReplyActionsProvider } from '@/features/messaging/inbox/messages/reply-actions';
 import { LogItems } from './LogItems';
 import { useLogView } from './use-log-view';
 import type { LogViewProps, MessageLogProps } from './MessageLog.types';
+import { OlderButton } from './OlderButton';
 
 const BOX = {
   shell:
@@ -28,23 +29,6 @@ export function MessageLog({ lessons, ...props }: MessageLogProps) {
     </ReplyActionsProvider>
   ) : (
     log
-  );
-}
-
-interface OlderProps {
-  hasMore: boolean;
-  loading: boolean;
-  onOlder: () => void;
-}
-
-function OlderButton({ hasMore, loading, onOlder }: OlderProps) {
-  if (!hasMore) return null;
-  return (
-    <div className="mb-3 flex justify-center">
-      <Button size="sm" variant="ghost" disabled={loading} onClick={onOlder}>
-        {loading ? t.common.loading : t.inbox.loadOlder}
-      </Button>
-    </div>
   );
 }
 

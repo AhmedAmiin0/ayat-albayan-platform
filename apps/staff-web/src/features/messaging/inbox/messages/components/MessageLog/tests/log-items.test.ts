@@ -2,9 +2,11 @@ import type { CallView } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { message } from '@/features/messaging/inbox/testing/inbox-fixture';
 import {
+  itemKey,
   logItems,
   logStamps,
   unseenCount,
+  waitsForTemplate,
 } from '@/features/messaging/inbox/messages/components/MessageLog/log-items';
 
 const call = (id: string, started_at: string): CallView => ({
@@ -75,5 +77,35 @@ describe('unseenCount', () => {
 
   it('is 0 when the last seen message is no longer loaded', () => {
     expect(unseenCount([A, B, C], 'gone')).toBe(0);
+  });
+});
+
+describe('waitsForTemplate', () => {
+  const waiting = new Set(['welcome']);
+
+  it('holds a queued row whose template is not approved yet', () => {
+    expect(waitsForTemplate(message({ status: 'queued', template_key: 'welcome' }), waiting)).toBe(
+      true,
+    );
+  });
+
+  it('does not hold a sent row, a plain row or an approved template', () => {
+    expect(waitsForTemplate(message({ status: 'sent', template_key: 'welcome' }), waiting)).toBe(
+      false,
+    );
+    expect(waitsForTemplate(message({ status: 'queued', template_key: null }), waiting)).toBe(
+      false,
+    );
+    expect(waitsForTemplate(message({ status: 'queued', template_key: 'other' }), waiting)).toBe(
+      false,
+    );
+  });
+});
+
+describe('itemKey', () => {
+  it('keys a day by its key, a call and a message by their ids', () => {
+    expect(itemKey({ kind: 'day', key: '2026-10-26', label: 'اليوم' })).toBe('2026-10-26');
+    expect(itemKey({ kind: 'call', call: call('x', '2026-10-26T08:30:00Z') })).toBe('x');
+    expect(itemKey({ kind: 'message', message: A })).toBe('a');
   });
 });

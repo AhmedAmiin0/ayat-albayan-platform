@@ -1,6 +1,5 @@
 import type { CallView, MessageView, ThreadLesson } from '@ab/shared';
 import type { LogAnchor } from '@/features/messaging/inbox/messages/lib/use-anchor-scroll';
-import type { LogItem } from '@/features/messaging/inbox/messages/lib/day-groups';
 
 export interface MessageLogProps {
   /** The chat's number: her own last send in it (own-send) snaps the log down. */
@@ -36,12 +35,4 @@ export interface LogItemsInput {
   calls?: readonly CallView[] | undefined;
   hasMore: boolean;
   anchor?: LogAnchor | undefined;
-}
-
-export interface LogItemsProps {
-  items: readonly LogItem[];
-  now: Date;
-  corrected: ReadonlyMap<string, string>;
-  waitingKeys: ReadonlySet<string>;
-  canCall: boolean;
 }

@@ -25,3 +25,13 @@ export function unseenCount(messages: readonly MessageView[], awayAt: string | n
   const seen = awayAt === null ? -1 : messages.findIndex((m) => m.id === awayAt);
   return seen < 0 ? 0 : messages.length - 1 - seen;
 }
+
+/** A queued template row waits while its template is not approved on Meta. */
+export const waitsForTemplate = (m: MessageView, waitingKeys: ReadonlySet<string>): boolean =>
+  m.status === 'queued' && !!m.template_key && waitingKeys.has(m.template_key);
+
+/** The React key of a log row: the day's key, the call's or the message's id. */
+export function itemKey(item: LogItem): string {
+  if (item.kind === 'day') return item.key;
+  return item.kind === 'call' ? item.call.id : item.message.id;
+}
