@@ -7,9 +7,10 @@
 // fakes not counted.
 // Usage: jscpd && [GUARD_BASE=<base checkout>] node tools/scripts/ci-checks/jscpd-gate.mjs
 //   (GUARD_BASE: jscpd has run in that checkout too; without it the measure is only printed)
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { z } from 'zod';
+import { readJson } from './lint/json-file.mjs';
 
 const FIXTURE = /fixture|\.fakes?\.|\/testing\/|\/test\//;
 const unitOf = (f) => f.match(/^(apps\/[^/]+|packages|tools\/[^/]+|e2e)\//)?.[1] ?? f;
@@ -31,12 +32,19 @@ export function check(now, base) {
     .map(([k, v]) => `${k}: ${v} > the base branch's ${base[k] ?? 0}`);
 }
 
-const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const jscpdConfig = z.looseObject({ output: z.string() });
+const cloneFile = z.looseObject({ name: z.string() });
+const jscpdReport = z.looseObject({
+  statistics: z.looseObject({
+    total: z.looseObject({ clones: z.number(), duplicatedLines: z.number() }),
+  }),
+  duplicates: z.array(z.looseObject({ firstFile: cloneFile, secondFile: cloneFile })),
+});
 
 /** The measure of the jscpd report written in the tree at `dir` (its own .jscpd.json output). */
 function measured(dir) {
-  const { output } = read(join(dir, '.jscpd.json'));
-  return measure(read(join(dir, output, 'jscpd-report.json')));
+  const { output } = readJson(join(dir, '.jscpd.json'), jscpdConfig);
+  return measure(readJson(join(dir, output, 'jscpd-report.json'), jscpdReport));
 }
 
 function main() {

@@ -7,6 +7,14 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { z } from 'zod';
+import { parseJson, readJson } from './lint/json-file.mjs';
+
+const knipReport = z.looseObject({
+  files: z.array(z.string()).optional(),
+  issues: z.array(z.looseObject({ file: z.string() })).optional(),
+});
+const lines = z.array(z.string());
 
 const nameOf = (item) =>
   Array.isArray(item) ? item.map(nameOf).join('|') : (item?.name ?? String(item));
@@ -39,10 +47,10 @@ export function compare(now, baseline) {
 
 function main(args) {
   const root = fileURLToPath(new URL('../../..', import.meta.url));
-  const now = flatten(JSON.parse(readFileSync(0, 'utf8')));
+  const now = flatten(parseJson(readFileSync(0, 'utf8'), knipReport));
   const file = join(root, 'refactor', 'guards', 'knip.json');
   if (args.includes('--write')) writeFileSync(file, `${JSON.stringify(now, null, 2)}\n`);
-  const baseline = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+  const baseline = existsSync(file) ? readJson(file, lines) : [];
   const { added, fixed } = compare(now, baseline);
   console.log(
     `knip: ${now.length} issues, baseline ${baseline.length}, new ${added.length}, fixed ${fixed.length}`,

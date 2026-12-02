@@ -8,6 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { z } from 'zod';
+import { readJson } from './json-file.mjs';
 
 const ROOTS = ['apps', 'packages', 'e2e'];
 const NAME = /queries\.tsx?$/;
@@ -43,7 +45,7 @@ function main(args) {
   const now = paths.filter((p) => isQueries(p, () => readFileSync(join(root, p), 'utf8'))).sort();
   const file = join(root, 'refactor', 'guards', 'queries.json');
   if (args.includes('--write')) writeFileSync(file, `${JSON.stringify(now, null, 2)}\n`);
-  const listed = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+  const listed = existsSync(file) ? readJson(file, z.array(z.string())) : [];
   const { added, fixed } = compare(now, listed);
   console.log(`queries: ${now.length} files, listed ${listed.length}, new ${added.length}, gone ${fixed.length}`);
   for (const f of added) console.log(`  new: ${f} (a repository: x.repo.ts with class XRepo)`);
