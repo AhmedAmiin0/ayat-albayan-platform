@@ -6,7 +6,8 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { BrandLockup } from '@ab/web-kit/components/shell/BrandLockup';
 import { LanguageSwitch } from '@ab/web-kit/components/shell/LanguageSwitch';
-import type { MaintenanceCover, MaintenanceScreenProps } from './MaintenanceScreen.types';
+import type { MaintenanceScreenProps } from './MaintenanceScreen.types';
+import type { MaintenanceCover } from '@ab/client-core';
 
 const S = t.maintenance;
 const WORDS = { maintenance: S.planned, down: S.outage } as const;
