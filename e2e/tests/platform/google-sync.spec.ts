@@ -1,5 +1,5 @@
 import { expect, test, ar } from '../../support/core/fixtures';
-import { googleApi, itemsOf, readyReport, resetGoogle, STUB_TEACHER_CAL, stubState } from '../../support/platform/google';
+import { googleApi, itemsOf, readyReport, resetGoogle, STUB_TEACHER_CAL, stubState, type StubEvent, type StubState } from '../../support/platform/google';
 import { resetAbrar, seedFamily, seedLesson, withSql } from '../../support/core/schedule';
 
 // docs/24 §5: connect (stubbed OAuth) → map one teacher + one student → a platform lesson is a
@@ -9,6 +9,21 @@ import { resetAbrar, seedFamily, seedLesson, withSql } from '../../support/core/
 const WAIT = { timeout: 45_000, intervals: [500, 1_000, 2_000] };
 const g = ar.googleSync;
 const returnCleared = (url: URL) => url.pathname === '/admin/settings/google' && !url.searchParams.has('google');
+
+const firstEvent = (calendars: StubState['calendars'], id: string): StubEvent | undefined =>
+  (calendars[id] ?? [])[0];
+
+/** The teacher's copy never carries the meeting link or a phone number. */
+function expectNoPrivateText(ev: StubEvent | undefined): void {
+  expect(`${String(ev?.description)}${String(ev?.location)}`).not.toContain('jit.si');
+  expect(ev?.description).not.toContain('+966');
+}
+
+function expectTeacherEvent(ev: StubEvent | undefined, lessonId: string): void {
+  expect(ev?.summary).toBe('حلقة — طالب Google · المنصة (يحتاج تأكيد)');
+  expect(ev?.extendedProperties?.private).toEqual({ ab_source: 'platform', ab_lesson_id: lessonId });
+  expectNoPrivateText(ev);
+}
 
 test.describe('Google sync alongside the old script (docs/24)', () => {
   test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'one shared stub: one run'));
@@ -69,13 +84,8 @@ test.describe('Google sync alongside the old script (docs/24)', () => {
       return [cals[STUB_TEACHER_CAL]?.length ?? 0, cals.primary?.length ?? 0];
     }, WAIT).toEqual([1, 1]);
     const state = await stubState();
-    const [teacherEv] = state.calendars[STUB_TEACHER_CAL] ?? [];
-    const [mainEv] = state.calendars.primary ?? [];
-    expect(teacherEv?.summary).toBe('حلقة — طالب Google · المنصة (يحتاج تأكيد)');
-    expect(teacherEv?.extendedProperties?.private).toEqual({ ab_source: 'platform', ab_lesson_id: lessonId });
-    expect(`${String(teacherEv?.description)}${String(teacherEv?.location)}`).not.toContain('jit.si');
-    expect(teacherEv?.description).not.toContain('+966');
-    expect(mainEv?.description).toContain('رقم الطالب: +966');
+    expectTeacherEvent(firstEvent(state.calendars, STUB_TEACHER_CAL), lessonId);
+    expect(firstEvent(state.calendars, 'primary')?.description).toContain('رقم الطالب: +966');
 
     // Cancel in the platform: both of OUR events are deleted.
     await withSql(
