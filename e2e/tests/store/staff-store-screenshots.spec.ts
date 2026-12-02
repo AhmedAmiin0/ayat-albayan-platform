@@ -9,7 +9,7 @@ import type { Shot } from '../../support/store/store.types';
 // .github/workflows/store-screenshots.yml runs it with STORE_SHOTS=1. Every other e2e run skips it.
 // The chat pages stay out: their teacher switches are off by default.
 
-const SCREENS: ReadonlyArray<readonly [string, Shot]> = [
+const SCREENS: readonly (readonly [string, Shot])[] = [
   ['/teacher', 'staff-01-board'],
   ['/teacher/calendar', 'staff-02-calendar'],
   ['/teacher/availability', 'staff-03-availability'],
