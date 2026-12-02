@@ -12,7 +12,8 @@ import {
   t,
   teacherLabel,
 } from '@ab/web-kit';
-import { RecordingFiltersBar, type TeacherChoice } from './RecordingFiltersBar';
+import { RecordingFiltersBar } from './RecordingFiltersBar';
+import type { TeacherChoice } from '@ab/client-core';
 import { studentRecordingsQuery } from './recordings-api';
 import { StudentRecordingRow } from './StudentRecordingRow';
 import { teacherOptionsQuery } from '@/features/people/students/api';

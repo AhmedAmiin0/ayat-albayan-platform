@@ -3,13 +3,9 @@ import { STUDENT_RECORDING_STATUSES, type StudentRecordingStatus } from '@ab/sch
 import { DateFilterField, SelectFilterField, chipIfSet } from '@/components/table-toolbar/fields';
 import { TableToolbar } from '@/components/table-toolbar/TableToolbar';
 import { t } from '@ab/web-kit';
+import type { TeacherChoice } from '@ab/client-core';
 
 const F = t.studentRecordings.filters;
-
-export interface TeacherChoice {
-  id: string;
-  name: string;
-}
 
 export interface RecordingFiltersBarProps {
   value: StudentRecordingFilters;
