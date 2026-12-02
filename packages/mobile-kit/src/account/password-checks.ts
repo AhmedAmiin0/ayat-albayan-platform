@@ -18,21 +18,28 @@ function problemMessage(problem: PasswordProblem): string {
   return messages[problem];
 }
 
+const reusesCurrent = ({ current, next }: PasswordDraft): boolean =>
+  current !== '' && next === current;
+
+/** The new password's error: its own problem first, then reusing the current one. */
+function newPasswordError(draft: PasswordDraft, min: number): string | undefined {
+  const problem = passwordProblem(draft.next, min);
+  if (problem) return problemMessage(problem);
+  return reusesCurrent(draft) ? t.account.errors.password_same : undefined;
+}
+
 /**
  * The checks before PUT /me/password (R-ACC-04): the current password typed, the new one long
  * enough (the API's minimum still decides), and the confirmation equal to it. Empty when sendable.
  */
 export function passwordChecks(
-  { current, next, confirm }: PasswordDraft,
+  draft: PasswordDraft,
   min = DEFAULT_PASSWORD_MIN,
 ): AccountFieldErrors {
-  const e = t.account.errors;
   const found: AccountFieldErrors = {};
-  if (current === '') found.current_password = e.password_required;
-  const problem = passwordProblem(next, min);
-  if (problem) found.new_password = problemMessage(problem);
-  if (!found.new_password && current !== '' && next === current)
-    found.new_password = e.password_same;
-  if (confirm !== next) found.confirm = t.account.password.mismatch;
+  if (draft.current === '') found.current_password = t.account.errors.password_required;
+  const newError = newPasswordError(draft, min);
+  if (newError) found.new_password = newError;
+  if (draft.confirm !== draft.next) found.confirm = t.account.password.mismatch;
   return found;
 }
