@@ -1,7 +1,8 @@
 import type { TablesInsert } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { afterCursor, type AtId } from '@/common/db/page';
+import { afterCursor } from '@/common/db/page';
+import type { KeysetCursor as AtId } from '@ab/core';
 import {
   MESSAGE_SELECT, NOT_A_REACTION, type ThreadMessageRow,
 } from '@/modules/messaging/whatsapp';

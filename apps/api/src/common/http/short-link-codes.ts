@@ -1,14 +1,10 @@
+import type { ShortLinkPhone as LinkVisitor } from '@ab/shared';
+
 // The managed short links' WhatsApp codes (docs/19) as a port, like REPORT_CODES:
 // the sign-in module (codes, limits, pepper, account_code template) provides it globally, and the
 // short-link gate injects the token. No import runs between the two modules.
 
 export const SHORT_LINK_CODES = Symbol('SHORT_LINK_CODES');
-
-/** One visitor of one link: the code is bound to both (another link or phone never opens). */
-export interface LinkVisitor {
-  code: string;
-  phone: string;
-}
 
 export interface ShortLinkCodes {
   /** Codes can go out: the pepper and the account_code template's send (no family flag). */

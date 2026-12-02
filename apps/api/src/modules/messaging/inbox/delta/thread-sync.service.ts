@@ -1,9 +1,5 @@
-import {
-  encodeSyncCursor,
-  type SyncCursor,
-  type ThreadSync,
-  type ThreadSyncQuery,
-} from '@ab/shared';
+import { encodeSyncCursor, type ThreadSync, type ThreadSyncQuery } from '@ab/shared';
+import type { KeysetCursor as SyncCursor } from '@ab/core';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { OwnNumbers } from '@/modules/messaging/numbers';

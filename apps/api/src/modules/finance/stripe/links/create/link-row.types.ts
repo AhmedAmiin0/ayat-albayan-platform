@@ -19,9 +19,3 @@ export interface LinkTerms {
   /** What the family was quoted when the card charges its SAR equivalent. */
   original?: { amount: number; currency: string } | null;
 }
-
-/** The price and currency an agreed amount is checked against. */
-export interface LinkPrice {
-  reference: number;
-  currency: string;
-}

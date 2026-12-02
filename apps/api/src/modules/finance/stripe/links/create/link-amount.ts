@@ -1,7 +1,7 @@
 import { isLinkCurrency, linkAmountProblem, minLinkAmount } from '@ab/shared';
 import { badRequest } from '@/common/http/errors';
 import { loadEnv } from '@/config/env/env';
-import type { LinkPrice } from './link-row.types';
+import type { ReferencePrice as LinkPrice } from '@ab/money';
 
 interface Asked {
   amount: number;

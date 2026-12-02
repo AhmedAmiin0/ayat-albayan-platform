@@ -8,7 +8,7 @@ import { readPage, toPage } from '@/common/db/page';
 import type { PageQuery } from '@/common/http/http';
 import { maybe, pgError } from '@/common/db/errors';
 import { studentRef } from '@/modules/finance/subscriptions/subscriptions.mapper';
-import type { StudentRef } from '@/modules/finance/subscriptions/shared/subscriptions.repo';
+import type { StudentLabel as StudentRef } from '@ab/shared';
 
 type TaskRow = Tables<'admin_tasks'>;
 

@@ -1,4 +1,5 @@
-import { compareCursors, type SyncCursor } from '@ab/shared';
+import { compareCursors } from '@ab/shared';
+import type { KeysetCursor as SyncCursor } from '@ab/core';
 import type { ThreadMessageRow } from '@/modules/messaging/whatsapp';
 import type { TombstoneRow } from './sync.repo';
 

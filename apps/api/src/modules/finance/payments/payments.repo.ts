@@ -4,7 +4,7 @@ import { netPaid } from '@ab/money';
 import { type HttpException, Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readPage, toPage } from '@/common/db/page';
-import type { StudentRef } from '@/modules/finance/subscriptions/shared/subscriptions.repo';
+import type { StudentLabel as StudentRef } from '@ab/shared';
 import { readAll } from '@/common/db/read-all';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { done, maybe, pgError, uniqueViolationMentions } from '@/common/db/errors';

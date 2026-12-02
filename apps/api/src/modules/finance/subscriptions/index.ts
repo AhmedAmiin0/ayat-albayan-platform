@@ -20,12 +20,7 @@ export {
   toSubscriptionView,
 } from './subscriptions.mapper';
 export { SubscriptionsModule } from './subscriptions.module';
-export {
-  type StudentRef,
-  type SubListQuery,
-  type SubRow,
-  SubscriptionsRepo,
-} from './shared/subscriptions.repo';
+export { type SubListQuery, type SubRow, SubscriptionsRepo } from './shared/subscriptions.repo';
 export { SubscriptionsService } from './shared/subscriptions.service';
 export { StudentTrialStatus } from './trial/student-trial-status';
 export {
