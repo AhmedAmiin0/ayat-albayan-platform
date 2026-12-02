@@ -78,13 +78,13 @@ test('her own lesson’s report opens its form; another teacher’s stays a line
   await fireEvent.press(await screen.findByText(new RegExp(t.enums.attendance.absent)));
   expect(mockPush).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByText(new RegExp(t.enums.grade.excellent)));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/l-1');
+  expect(mockPush).toHaveBeenCalledWith('/teacher/students/report/l-1');
 });
 
 test('the teacher gets the recordings way; it opens her recordings route', async () => {
   await renderWithQuery(<ReportsPane id="s1" who={mine} />);
   await fireEvent.press(await screen.findByText(t.mobileStudentFile.recordings.button));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/student/recordings/s1');
+  expect(mockPush).toHaveBeenCalledWith('/teacher/students/recordings/s1');
 });
 
 test('no report yet: the empty line', async () => {

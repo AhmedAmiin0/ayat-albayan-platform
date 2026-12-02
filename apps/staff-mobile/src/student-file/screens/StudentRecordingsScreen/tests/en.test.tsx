@@ -19,6 +19,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => ({ id: 's1' }),
+  usePathname: () => '/students/recordings/s1',
 }));
 
 test('an English run reads en.json: title, count, English teacher name, status, sizes, actions', async () => {

@@ -7,13 +7,13 @@ import { View } from 'react-native';
 import { useClockCycle } from '@/core/lib/clock';
 import { EmptyState, ErrorState, LazyList, t, useNow } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { reportFormHref } from '@/core/ui/lists/ReportRows';
+import { studentReportHref } from '@/core/ui/lists/ReportRows';
 import { AttendanceLogHead, AttendanceLogRow } from '@/sales/sales';
 import { useTeacherAttendance } from '@/teacher/board/teacher-board-api';
 import { UpcomingLessons } from './UpcomingLessons';
 
 const keyOf = (row: AttendanceTableRow) => row.lesson_id;
-const openRow = (row: AttendanceTableRow) => router.push(reportFormHref(row.lesson_id));
+const openRow = (row: AttendanceTableRow) => router.push(studentReportHref(row.lesson_id));
 
 /** The report cell's word for her action on a row (docs/47). */
 const LABEL: Record<LogReportAction, () => string> = {

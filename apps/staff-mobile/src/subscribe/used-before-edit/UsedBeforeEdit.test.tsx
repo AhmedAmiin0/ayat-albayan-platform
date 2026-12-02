@@ -33,11 +33,11 @@ test('a start in the future with nothing counted: no action', async () => {
   expect(screen.queryByRole('button', { name: e.action })).toBeNull();
 });
 
-test('a booked course (the server state): its words, no stepper, «إلغاء» only', async () => {
-  mockApi.onRead(() => stateOf({ blocked: 'used_before_course_booked' }));
+test('a cancelled package (the server state): its words, no stepper, «إلغاء» only', async () => {
+  mockApi.onRead(() => stateOf({ blocked: 'already_cancelled' }));
   await show();
   await press(e.action);
-  expect(await screen.findByText(e.errors.used_before_course_booked)).toBeTruthy();
+  expect(await screen.findByText(e.errors.already_cancelled)).toBeTruthy();
   expect(screen.queryByRole('button', { name: e.save })).toBeNull();
   expect(screen.queryByRole('button', { name: t.salesMoney.usedBeforeMore })).toBeNull();
   await press(e.cancel);

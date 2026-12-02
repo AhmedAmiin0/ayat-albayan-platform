@@ -29,5 +29,5 @@ test('a studentId that is not a uuid opens the list in every route that opens a 
   expect(salesRouteFor({ kind: 'channel_message', ...bad })).toBe('/sales/students');
   expect(salesRouteFor({ kind: 'payment_due', open: 'course', ...bad })).toBe('/sales/students');
   expect(routeFor({ kind: 'report_submitted', ...bad })).toBe('/students');
-  expect(teacherRouteFor({ kind: 'channel_message', ...bad })).toBe('/teacher/more/messages');
+  expect(teacherRouteFor({ kind: 'channel_message', ...bad })).toBe('/teacher/messages');
 });

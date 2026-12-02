@@ -54,7 +54,7 @@ test('this student’s pending reports only, each opening its form', async () =>
   const [first] = screen.getAllByText(t.reports.open);
   if (!first) throw new Error('no pending row');
   await fireEvent.press(first);
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/${LESSON.write}`);
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/report/${LESSON.write}`);
 });
 
 test('many pending: the oldest two rows under the full count, so the lessons keep the screen', async () => {

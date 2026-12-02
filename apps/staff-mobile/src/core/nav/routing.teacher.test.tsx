@@ -62,8 +62,8 @@ test('teacher: her five native tabs in RTL order, «اليوم» first, and this
   expect(tabs.map((tab) => tab.props.accessibilityLabel)).toEqual([
     t.teacherNav.today,
     t.teacherNav.calendar,
-    t.nav.conversations,
-    t.teacherNav.reports,
+    t.teacherNav.messages,
+    t.teacherNav.students,
     t.mobile.more,
   ]);
   expect(registerPush).toHaveBeenCalledTimes(1);

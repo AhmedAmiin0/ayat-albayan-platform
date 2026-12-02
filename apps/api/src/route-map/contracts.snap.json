@@ -35268,8 +35268,7 @@
       {
        "type": "string",
        "enum": [
-        "already_cancelled",
-        "used_before_course_booked"
+        "already_cancelled"
        ]
       },
       {

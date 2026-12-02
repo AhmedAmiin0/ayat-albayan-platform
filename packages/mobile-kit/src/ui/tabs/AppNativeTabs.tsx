@@ -10,6 +10,8 @@ export interface TabItem {
   icon: TabIconName;
   /** The held role lacks the permission: the tab leaves the bar (permission-aware nav). */
   hidden?: boolean;
+  /** Not drawn on the bar: a route of the navigator that keeps this other tab lit. */
+  under?: string;
   /** Count text on the tab (already formatted); none, no badge. */
   badge?: string;
 }

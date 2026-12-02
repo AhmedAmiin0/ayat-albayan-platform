@@ -68,6 +68,6 @@ test('«التقارير»: read only once chosen; her own report opens its form
       path: `/students/${STUDENT_ID}/reports?page=1&pageSize=10`,
     }),
   );
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/${LESSON.edit}`);
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/report/${LESSON.edit}`);
   expect(screen.getByText(t.mobileStudentFile.recordings.button)).toBeTruthy();
 });

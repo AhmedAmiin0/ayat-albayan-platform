@@ -11,7 +11,14 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (h: string) => mockPush(h) } }));
+const mockReplace = jest.fn();
+jest.mock('expo-router', () => ({
+  router: {
+    push: (h: string) => mockPush(h),
+    replace: (h: string) => mockReplace(h),
+    canDismiss: () => false,
+  },
+}));
 
 const YUSUF = '00000000-0000-4000-8000-0000000000c1';
 const student = { id: YUSUF, code: 'AB-0182', name: 'يوسف أحمد' };
@@ -100,7 +107,7 @@ test('my students: each opens their «سجل التقارير»', async () => {
   await renderWithQuery(<TeacherReportsScreen />);
   await fireEvent.press(await screen.findByRole('tab', { name: t.teacherDash.myStudents }));
   await fireEvent.press(await screen.findByText(t.reports.history));
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/student/${YUSUF}`);
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/${YUSUF}`);
 });
 
 test('nothing pending and nothing sent yet: each list says so', async () => {
@@ -115,4 +122,10 @@ test('nothing pending and nothing sent yet: each list says so', async () => {
   expect(await screen.findByText(t.reports.noPending)).toBeTruthy();
   await fireEvent.press(screen.getByRole('tab', { name: t.reports.submittedTitle }));
   expect(await screen.findByText(t.reports.noSubmitted)).toBeTruthy();
+});
+
+test('opened from the students tab, not drawn as a tab: back returns to the students list', async () => {
+  await renderWithQuery(<TeacherReportsScreen />);
+  await fireEvent.press(await screen.findByLabelText(t.common.back));
+  expect(mockReplace).toHaveBeenCalledWith('/teacher/students');
 });

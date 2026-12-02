@@ -17,6 +17,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => ({ id: 's1' }),
+  usePathname: () => '/students/recordings/s1',
 }));
 
 let permissions: string[] = ['recordings.read', 'recordings.manage'];
