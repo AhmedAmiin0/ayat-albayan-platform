@@ -3,22 +3,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { readDiscovery } from './discovery';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
-import { GoogleMapQueries, type StudentRow } from './google-map.queries';
-import { suggestCalendar, suggestFolder, type SummaryLink } from './suggest';
-
-function studentView(r: StudentRow, links: readonly SummaryLink[]): GoogleStudentMapRow {
-  const s = suggestFolder(r.name, links);
-  return {
-    student_id: r.id,
-    code: r.code,
-    name: r.name,
-    folder_id: r.files?.folder_id ?? null,
-    attendance_sheet_id: r.files?.attendance_sheet_id ?? null,
-    create_new: r.files?.folder_id === null,
-    confirmed_at: r.files?.confirmed_at ?? null,
-    suggestion: s ? { folder_id: s.folderId, attendance_sheet_id: s.sheetId, name: s.name } : null,
-  };
-}
+import { GoogleMapQueries } from './google-map.queries';
+import { studentView, teacherView } from './google-map.mapper';
 
 /** Teacher ↔ calendar and student ↔ folder mappings: discovery suggests, confirmed ones apply. */
 @Injectable()
@@ -35,14 +21,7 @@ export class GoogleMapService {
 
   async teachers(): Promise<GoogleTeacherMapRow[]> {
     const [rows, d] = await Promise.all([this.map.teachers(), this.discovery()]);
-    return rows.map((t) => ({
-      teacher_id: t.id,
-      name: t.display_name_ar,
-      calendar_id: t.calendar?.calendar_id ?? null,
-      calendar_name: t.calendar?.calendar_name ?? null,
-      confirmed_at: t.calendar?.confirmed_at ?? null,
-      suggestion: suggestCalendar(t, d?.calendars ?? []),
-    }));
+    return rows.map((t) => teacherView(t, d?.calendars ?? []));
   }
 
   async setTeacher(input: {
@@ -51,15 +30,11 @@ export class GoogleMapService {
     actorId: string;
   }): Promise<void> {
     const { teacherId, calendarId, actorId } = input;
-    if (!(await this.map.teachers()).some((t) => t.id === teacherId)) throw new NotFoundException();
-    const name = calendarId
-      ? ((await this.discovery())?.calendars.find((c) => c.id === calendarId)?.name ?? null)
+    await this.assertTeacher(teacherId);
+    const calendar = calendarId
+      ? { id: calendarId, name: await this.calendarName(calendarId) }
       : null;
-    await this.map.setTeacher({
-      teacherId,
-      calendar: calendarId ? { id: calendarId, name } : null,
-      actorId,
-    });
+    await this.map.setTeacher({ teacherId, calendar, actorId });
     await this.run.audit.record({
       actorId,
       entity: 'google_teacher_calendars',
@@ -95,6 +70,19 @@ export class GoogleMapService {
     });
     if (files) await this.data.items.requeue('student_unmapped');
     void this.run.job.kick();
+    return this.studentRow(studentId);
+  }
+
+  private async assertTeacher(teacherId: string): Promise<void> {
+    if (!(await this.map.teachers()).some((t) => t.id === teacherId)) throw new NotFoundException();
+  }
+
+  private async calendarName(calendarId: string): Promise<string | null> {
+    const found = (await this.discovery())?.calendars.find((c) => c.id === calendarId);
+    return found?.name ?? null;
+  }
+
+  private async studentRow(studentId: string): Promise<GoogleStudentMapRow> {
     const row = await this.map.student(studentId);
     if (!row) throw new NotFoundException();
     return studentView(row, (await this.discovery())?.students ?? []);
