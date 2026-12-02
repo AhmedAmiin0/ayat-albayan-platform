@@ -2,7 +2,7 @@ import { ESSENTIAL_OFF_TEXT } from '@ab/shared';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { findRow, openTab, overview, renderRules, savedRow } from './rules-test-kit';
+import { findRow, openTab, overview, renderRules, savedRow } from './testing/rules-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());

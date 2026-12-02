@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { findRow, overview, renderRules, savedRow } from './rules-test-kit';
+import { findRow, overview, renderRules, savedRow } from './testing/rules-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { parseResponse } from '@ab/client-core';
 

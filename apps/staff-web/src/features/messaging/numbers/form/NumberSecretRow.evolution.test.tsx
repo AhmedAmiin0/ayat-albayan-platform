@@ -6,7 +6,7 @@ import {
   evolutionView,
   NUMBERS,
 } from '@/features/messaging/numbers/numbers.fixture';
-import { renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { renderPanel } from '@/features/messaging/numbers/testing/numbers-test-kit';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());

@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { PARITY_DIFF } from '@/features/messaging/numbers/numbers.fixture';
-import { renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { renderPanel } from '@/features/messaging/numbers/testing/numbers-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());

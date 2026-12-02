@@ -2,8 +2,8 @@ import type { NumberView, ParityView } from '@ab/shared';
 import type { QueryClient } from '@tanstack/react-query';
 import { vi, type Mock } from 'vitest';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
-import { NUMBERS, PARITY_SAME } from './numbers.fixture';
-import { NumbersPanel } from './NumbersPanel';
+import { NUMBERS, PARITY_SAME } from '@/features/messaging/numbers/numbers.fixture';
+import { NumbersPanel } from '@/features/messaging/numbers/NumbersPanel';
 
 export interface PanelRoutes {
   numbers?: NumberView[];

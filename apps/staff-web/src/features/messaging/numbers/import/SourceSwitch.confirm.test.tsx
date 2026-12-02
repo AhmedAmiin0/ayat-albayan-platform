@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
 import { catalogueKeys } from '@/features/messaging/keys';
-import { fetchCount, renderPanel } from '@/features/messaging/numbers/numbers-test-kit';
+import { fetchCount, renderPanel } from '@/features/messaging/numbers/testing/numbers-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());

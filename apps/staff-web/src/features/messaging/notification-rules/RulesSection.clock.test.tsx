@@ -2,7 +2,7 @@ import { fireEvent, within } from '@testing-library/react';
 import { CLOCK_STORAGE_KEY } from '@ab/time';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { findRow, renderRules } from './rules-test-kit';
+import { findRow, renderRules } from './testing/rules-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
