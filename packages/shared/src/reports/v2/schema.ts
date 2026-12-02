@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ATTENDANCES, GRADES, PROGRAMS } from '@ab/catalog';
-import { reportContentSchema } from './content';
+import { MAX_SEGMENTS, reportContentSchema } from './content';
 
 // v2 report commands (PUT /reports/:id/v2/draft, POST /reports/:id/v2/submit). camelCase like the
 // v1 commands; the identity is never sent (R-REP-01). Notes, homework and the next plan keep the
@@ -13,11 +13,16 @@ const longText = z
   .transform((v) => (v === '' ? null : v))
   .nullish();
 
+const sentContent = reportContentSchema.refine((c) => c.segments.length <= MAX_SEGMENTS, {
+  message: 'too_many_segments',
+  path: ['segments'],
+});
+
 /** Autosave: every field optional; only the fields sent are written. */
 export const reportV2DraftSchema = z.object({
   attendance: z.enum(ATTENDANCES).nullish(),
   program: z.enum(PROGRAMS).optional(),
-  content: reportContentSchema.optional(),
+  content: sentContent.optional(),
   overall: z.enum(GRADES).nullish(),
   notes: longText,
   homework: longText,
@@ -35,7 +40,7 @@ export const reportV2SubmitSchema = reportV2DraftSchema
   .extend({
     expectedVersion: z.int().min(0),
     program: z.enum(PROGRAMS),
-    content: reportContentSchema.prefault({}),
+    content: sentContent.prefault({}),
   })
   .superRefine((r, ctx) => {
     if (!r.attendance)

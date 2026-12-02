@@ -26,8 +26,13 @@ export type IslamicRate = (typeof ISLAMIC_RATES)[number];
 export const QUICK_NOTES = ['keep_going', 'daily_revision', 'tajweed_focus'] as const;
 export type QuickNote = (typeof QUICK_NOTES)[number];
 
-/** A form holds at most this many surah parts (several surahs per track). */
-export const MAX_SEGMENTS = 40;
+/**
+ * A form holds and sends at most this many surah parts: apps already on phones read reports with
+ * their own copy of this schema, capped at 9, so the send cap rises only after they update.
+ */
+export const MAX_SEGMENTS = 9;
+/** What a saved report may hold when read: above the send cap, so raising it breaks no reader. */
+export const MAX_SEGMENTS_READ = 40;
 
 const grade = z.enum(GRADES).nullable().default(null);
 const shortText = z
@@ -86,7 +91,10 @@ export const trackNotesSchema = z.object({
 
 /** lesson_reports.content for form_version 2. Every part has a default, so `{}` is an empty form. */
 export const reportContentSchema = z.object({
-  segments: z.array(segmentSchema).max(MAX_SEGMENTS, { message: 'too_many_segments' }).default([]),
+  segments: z
+    .array(segmentSchema)
+    .max(MAX_SEGMENTS_READ, { message: 'too_many_segments' })
+    .default([]),
   tajweed: z.enum(TAJWEED_TOPICS).nullable().default(null),
   arabic: arabicContentSchema.nullable().default(null),
   islamic: islamicContentSchema.nullable().default(null),
