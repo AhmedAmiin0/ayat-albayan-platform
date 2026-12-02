@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { Ltr, t } from '@ab/web-kit';
 import { studentListQuery } from '@/features/people/students/api';
 import { StudentSearch } from '@/features/people/students/list/StudentSearch';
-import type { PickedStudent } from '@/features/teaching/booking/draft/draft';
-import type { StudentRef } from '@ab/shared';
+import type { StudentRef, StudentLabel as PickedStudent } from '@ab/shared';
 
 export interface StudentStepProps {
   /** The student the wizard opened for; null when it opened without one. */

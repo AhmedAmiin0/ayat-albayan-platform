@@ -1,6 +1,6 @@
 import type { ChannelMessageView, ChannelPage } from '@ab/shared';
 import { useState } from 'react';
-import type { ChannelRef } from '@ab/web-kit/components/channel/api';
+import type { ChannelRef } from '@ab/client-core';
 import { BubbleToolsContext } from '@ab/web-kit/components/channel/bubble/bubble-tools';
 import { ChannelComposer } from '@ab/web-kit/components/channel/composer/ChannelComposer';
 import { draftKey } from '@ab/web-kit/components/channel/composer/draft-store';

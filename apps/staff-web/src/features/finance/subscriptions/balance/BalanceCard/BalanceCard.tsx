@@ -10,7 +10,7 @@ import { EditUsedBeforeAction } from '@/features/finance/subscriptions/used-befo
 import { EditStartDateAction } from '@/features/finance/subscriptions/start-date/EditStartDateAction';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog';
 import { packageName, unpaidFlagged } from '@/features/finance/subscriptions/format';
-import type { PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 /** Packages on the profile (R-SUB-01/02/03); cancel only when made by mistake with nothing paid. */
 export function BalanceCard({ student }: { student: PickedStudent }) {

@@ -18,10 +18,10 @@ import {
   reportState,
   studentHref,
   type DetailsLesson,
-  type DetailsRole,
   type DetailsStudent,
   type ReportState,
 } from './details-text';
+import type { StaffTree as DetailsRole } from '@ab/client-core';
 import { StudentPackageLine } from './StudentPackageLine';
 
 const REPORT: Record<ReportState, { tone: Tone; glyph: Glyph }> = {

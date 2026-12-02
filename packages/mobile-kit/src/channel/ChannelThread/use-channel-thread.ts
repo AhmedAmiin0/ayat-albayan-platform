@@ -1,6 +1,7 @@
 import { channelMode, isPending, liveChannelId } from '@ab/client-core';
 import { useState } from 'react';
-import { useChannel, type ChannelRef } from '../channel-api';
+import type { ChannelRef } from '@ab/client-core';
+import { useChannel } from '../channel-api';
 import { useChannelLive } from '../use-channel-live';
 import { useMarkRead } from '../use-mark-read';
 

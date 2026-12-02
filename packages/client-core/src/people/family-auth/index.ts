@@ -1,4 +1,4 @@
-export { CODE_STATUS_KEY, CODE_STATUS_STALE_MS, codesOpen, type CodesSide } from './codes-open';
+export { CODE_STATUS_KEY, CODE_STATUS_STALE_MS, codesOpen } from './codes-open';
 export { CODE_LENGTH, codeDigits, isWholeCode } from './code-digits';
 export { COUNTRIES, defaultCountry, nameOf, USUAL, type Country } from './countries';
 export { mainCountryOf, splitInternational } from './country-dial';

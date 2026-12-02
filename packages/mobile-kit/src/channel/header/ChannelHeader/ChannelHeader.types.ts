@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ChannelRef } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 
 export interface ChannelHeaderProps {
   refs: ChannelRef;

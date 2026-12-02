@@ -1,4 +1,4 @@
-import type { CodesSide } from '@ab/client-core';
+import type { AppSide as CodesSide } from '@ab/catalog';
 import { t } from '../../lib/i18n/i18n';
 
 /** One flow, three word sets; firstTime sends the code to the guardian's WhatsApp (docs/50 §6). */

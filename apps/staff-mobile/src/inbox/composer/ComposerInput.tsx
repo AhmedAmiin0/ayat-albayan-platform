@@ -3,11 +3,7 @@ import { Platform, TextInput } from 'react-native';
 import { t, shape, type, useTheme } from '@ab/mobile-kit';
 import { textMax } from '@/inbox/composer/edit/text-target';
 import { useChatActions } from '@/inbox/thread/hooks/chat-actions';
-
-export interface Selection {
-  start: number;
-  end: number;
-}
+import type { TextSpan as Selection } from '@ab/core';
 
 interface ComposerInputProps {
   value: string;

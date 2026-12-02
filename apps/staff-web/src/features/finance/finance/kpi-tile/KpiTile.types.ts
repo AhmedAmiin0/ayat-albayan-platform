@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { QueryStateQuery } from '@ab/web-kit';
+import type { QueryRead as QueryStateQuery } from '@ab/client-core';
 
 export interface KpiTileProps<T> {
   label: string;

@@ -1,5 +1,4 @@
-/** The two covers: the admin's switch, or an API that stopped answering. */
-export type MaintenanceCover = 'maintenance' | 'down';
+import type { MaintenanceCover } from '@ab/client-core';
 
 export interface MaintenanceScreenProps {
   kind: MaintenanceCover;

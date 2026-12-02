@@ -1,5 +1,5 @@
 import type { RoomContext } from '@ab/web-kit/classroom/flow/room-kit';
-import type { RoomVariant } from '@ab/web-kit/classroom/flow/room-variant';
+import type { AppSide } from '@ab/catalog';
 import type { ClosingKind } from '@ab/web-kit/classroom/closing/closing-kinds';
 
 /** The page's own rejoin: under way, or refused (its words). */
@@ -11,7 +11,7 @@ export interface RejoinState {
 export interface RoomClosingProps {
   kind: ClosingKind;
   /** Staff keep their plain left screen (closing-kinds.ts). */
-  variant: RoomVariant;
+  variant: AppSide;
   /** A failed connect's own words. */
   failure: string | null;
   context: RoomContext | null;

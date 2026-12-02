@@ -1,6 +1,6 @@
 import type { IconName } from '@ab/web-kit/components/ui/display/icon';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import type { RoomVariant } from '@ab/web-kit/classroom/flow/room-variant';
+import type { AppSide as RoomVariant } from '@ab/catalog';
 import type { RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 
 /** left may rejoin; closed checks on rejoin; final is 410 lesson_ended; failed never connected. */

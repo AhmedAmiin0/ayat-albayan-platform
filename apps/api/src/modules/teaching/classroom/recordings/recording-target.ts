@@ -1,10 +1,4 @@
-import { lessonRoomName, meetingRoomName } from '@ab/schedule';
-
-/** What a recording belongs to: a lesson's room or an internal meeting's. */
-export interface RoomTarget {
-  kind: 'lesson' | 'meeting';
-  id: string;
-}
+import { lessonRoomName, meetingRoomName, type RoomTarget } from '@ab/schedule';
 
 export const lessonTarget = (id: string): RoomTarget => ({ kind: 'lesson', id });
 export const meetingTarget = (id: string): RoomTarget => ({ kind: 'meeting', id });

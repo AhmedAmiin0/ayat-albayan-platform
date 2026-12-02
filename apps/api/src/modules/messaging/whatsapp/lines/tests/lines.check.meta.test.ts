@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { STUB_ENV, type Recorded } from '@/modules/messaging/whatsapp/whatsapp.fakes';
+import { STUB_ENV } from '@/modules/messaging/whatsapp/whatsapp.fakes';
+import type { HttpAnswer as Recorded } from '@ab/core';
 import { LINES_RECORDED as R, routedFetch, stubEnvs, TWO_LINES_ENV } from '@/modules/messaging/whatsapp/whatsapp.lines.fakes';
 import { LinesCheck } from '@/modules/messaging/whatsapp/lines/lines.check';
 import { appSubscribed } from '@/modules/messaging/whatsapp/lines/lines.check.meta';

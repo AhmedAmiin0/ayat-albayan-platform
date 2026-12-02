@@ -1,0 +1,20 @@
+[
+  {
+    "op": "replace",
+    "from": "packages/mobile-kit/src/ui/startup/MaintenanceScreen/MaintenanceScreen.types.ts",
+    "name": "MaintenanceCover",
+    "specifier": "@ab/client-core"
+  },
+  {
+    "op": "replace",
+    "from": "packages/web-kit/src/components/shell/MaintenanceScreen/MaintenanceScreen.types.ts",
+    "name": "MaintenanceCover",
+    "specifier": "@ab/client-core"
+  },
+  {
+    "op": "replace",
+    "from": "packages/mobile-kit/src/ui/motion/use-step-motion.ts",
+    "name": "StepDirection",
+    "specifier": "@ab/client-core"
+  }
+]

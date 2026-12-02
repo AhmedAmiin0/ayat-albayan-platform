@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ROOM_VARIANTS, type RoomFeatures, type RoomVariant } from './room-variant';
+import { ROOM_VARIANTS, type RoomFeatures } from './room-variant';
+import type { AppSide as RoomVariant } from '@ab/catalog';
 
 /** What the page that opened the room knows about the lesson (the portal card; staff: nothing). */
 export interface RoomContext {

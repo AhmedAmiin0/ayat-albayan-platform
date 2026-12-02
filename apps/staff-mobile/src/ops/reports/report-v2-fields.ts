@@ -1,6 +1,6 @@
-import { reportV2Lines } from '@ab/client-core';
+import { reportV2Lines, type ReportLine as ReportField } from '@ab/client-core';
 import { t, locale } from '@ab/mobile-kit';
-import { reportFields, type FieldsReport, type ReportField } from './report-fields';
+import { reportFields, type FieldsReport } from './report-fields';
 
 /**
  * A new-form report (form_version 2) in the admin's words: attendance, program, each surah part

@@ -1,5 +1,6 @@
 import { MicError, type PeerLike, type StreamLike, type TrackLike } from '@ab/client-core';
 import type { CallIceServer } from '@ab/shared';
+import type { MediaAnswer as MicAnswer } from '@ab/mobile-kit/room';
 
 // The phone side of a WhatsApp call (docs/28 §2): this device IS the WebRTC peer, its audio flows
 // directly to Meta; only the SDP goes through our API. The shapes below are the part of
@@ -16,8 +17,6 @@ export interface RtcDeps {
   askMic: () => Promise<MicAnswer>;
   getMic: () => Promise<StreamLike>;
 }
-
-export type MicAnswer = 'granted' | 'denied' | 'blocked';
 
 /** The microphone (asked for at call time); MicError when it cannot be had. */
 export async function openMic(deps: RtcDeps | null): Promise<StreamLike> {

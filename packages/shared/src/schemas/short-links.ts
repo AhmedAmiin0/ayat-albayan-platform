@@ -78,5 +78,8 @@ export type ShortLinkPeopleQuery = z.infer<typeof shortLinkPeopleQuerySchema>;
 /** POST /public/short-links/:code/otp/start: any country's number. */
 export const shortLinkOtpStartSchema = z.object({ phone: phoneE164 });
 export type ShortLinkOtpStart = z.infer<typeof shortLinkOtpStartSchema>;
+/** One visitor of one link: a sign-in code is bound to both the link code and the phone. */
+const shortLinkPhoneSchema = shortLinkOtpStartSchema.extend({ code: z.string().min(1) });
+export type ShortLinkPhone = z.infer<typeof shortLinkPhoneSchema>;
 export const shortLinkOtpVerifySchema = z.object({ phone: phoneE164, code: loginCode });
 export type ShortLinkOtpVerify = z.infer<typeof shortLinkOtpVerifySchema>;

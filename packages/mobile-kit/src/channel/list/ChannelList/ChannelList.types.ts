@@ -1,4 +1,5 @@
-import type { ChannelRef, useChannel } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
+import type { useChannel } from '../../channel-api';
 import type { RowActions } from '../ChannelRowItem';
 
 export interface ChannelListProps {

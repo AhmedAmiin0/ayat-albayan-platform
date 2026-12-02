@@ -446,6 +446,8 @@ jobs:
       # Rule 16: one folder per component with its local hook; new and regressed components fail, and
       # every offender in a finished (STRICT) workspace (docs/63 §3).
       - run: pnpm guard:components
+      # A type, enum or object two workspaces use lives once in a package (docs/62 part 3 §4).
+      - run: pnpm guard:shared-types
       # A response mapper this branch adds returns its package type through asResponse, never a
       # hand copy of the fields (docs/62 part 2 §4, guard B). Diff-scoped: no baseline.
       - run: pnpm guard:mappers
