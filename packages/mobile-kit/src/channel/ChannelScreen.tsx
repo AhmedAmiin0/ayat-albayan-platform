@@ -1,4 +1,9 @@
-import { headerPeople, threadMessages, type ChannelAudience, type ChannelRef } from '@ab/client-core';
+import {
+  headerPeople,
+  threadMessages,
+  type ChannelAudience,
+  type ChannelRef,
+} from '@ab/client-core';
 import type { ChannelPage, ChannelParticipantView } from '@ab/shared';
 import type { ReactNode } from 'react';
 import { t } from '../lib/i18n/i18n';

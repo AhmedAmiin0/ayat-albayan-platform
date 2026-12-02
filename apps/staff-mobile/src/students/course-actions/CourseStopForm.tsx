@@ -1,4 +1,9 @@
-import { courseStopBody, stopFormCheck, type StopDone, type CourseRef as SubRef } from '@ab/client-core';
+import {
+  courseStopBody,
+  stopFormCheck,
+  type StopDone,
+  type CourseRef as SubRef,
+} from '@ab/client-core';
 import type { CourseStopResult } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -54,7 +59,12 @@ export function CourseStopForm({ sub, onDone, onClose, chatPhone }: CourseStopFo
     <View style={{ gap: 12 }}>
       <SheetLines lines={[s.intro, ...stopLines({ preview: preview.data, keeps, tz })]} />
       <StopMoneyChoice preview={preview.data} view={view} />
-      <Field label={`${s.reason} *`} placeholder={s.reasonHint} value={reason} onChangeText={setReason} />
+      <Field
+        label={`${s.reason} *`}
+        placeholder={s.reasonHint}
+        value={reason}
+        onChangeText={setReason}
+      />
       {check.reason ? <ErrorLine message={s.reasonRequired} /> : null}
       {check.money ? <ErrorLine message={t.courseActions.errors[check.money]} /> : null}
       <Note>{t.courseCard.notifyNone}</Note>

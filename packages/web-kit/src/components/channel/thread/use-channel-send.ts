@@ -1,4 +1,13 @@
-import { channelKey, channelSeatKey, pendingMessage, sendIdFor, withPending, withoutPending, type SendAttempt, type ChannelRef } from '@ab/client-core';
+import {
+  channelKey,
+  channelSeatKey,
+  pendingMessage,
+  sendIdFor,
+  withPending,
+  withoutPending,
+  type SendAttempt,
+  type ChannelRef,
+} from '@ab/client-core';
 import type { ChannelPage } from '@ab/shared';
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useRef } from 'react';

@@ -1,4 +1,8 @@
-import { courseMoveErrorCode, type CourseMoveKind, type CourseRef as SubRef } from '@ab/client-core';
+import {
+  courseMoveErrorCode,
+  type CourseMoveKind,
+  type CourseRef as SubRef,
+} from '@ab/client-core';
 import { useState, type ReactNode } from 'react';
 import { Modal, ScrollView } from 'react-native';
 import { useIsAdmin, t, Screen, ScreenHeader, Button, ErrorLine } from '@ab/mobile-kit';
