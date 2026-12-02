@@ -1,4 +1,4 @@
-import { chatBinding, type PaymentLinkView } from '@ab/shared';
+import { chatBinding, type PaymentLinkView, type SalesPayMethod as PayMethod } from '@ab/shared';
 import { DISCOUNTS } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
@@ -25,7 +25,7 @@ import { SalesStartField } from './SalesStartField';
 import { SalesTeacherField, useTeacherPick } from './SalesTeacherField';
 import { startBody } from './lib/start-body';
 import { useSalesCustomPrice } from './use-sales-quote';
-import type { PayMethod, SalesSubscribeStepProps } from './SalesSubscribeStep.types';
+import type { SalesSubscribeStepProps } from './SalesSubscribeStep.types';
 import { useSalesSave } from './use-sales-save';
 import { useStudentPick } from './use-student-pick';
 import { useUnpaidCancel } from './use-unpaid-cancel';
