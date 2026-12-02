@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { t } from '../lib/i18n/i18n';
-import { type Audience, audience } from './audience';
+import { audience } from './audience';
+import type { AppSide as Audience } from '@ab/catalog';
 
 export { isOtherAppRole } from './role-claim';
 
