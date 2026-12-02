@@ -1,0 +1,44 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/finance/subscriptions/shared/subscriptions.repo.ts",
+    "name": "StudentRef",
+    "specifier": "@ab/shared",
+    "exported": "StudentLabel"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/reporting/reports/teacher/teacher-reports.queries.ts",
+    "name": "ReportStudent",
+    "specifier": "@ab/shared",
+    "exported": "StudentLabel"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/teaching/student-recordings/lesson-files/lesson-assets.repo.ts",
+    "name": "AssetStudent",
+    "specifier": "@ab/shared",
+    "exported": "StudentLabel"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/booking/shared/booking-errors.ts",
+    "name": "Candidate",
+    "specifier": "@ab/shared",
+    "exported": "StudentLabel"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/finance/subscriptions/create/StudentPicker.tsx",
+    "name": "PickedStudent",
+    "specifier": "@ab/shared",
+    "exported": "StudentLabel"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/teaching/booking/draft/draft.ts",
+    "name": "PickedStudent",
+    "specifier": "@ab/shared",
+    "exported": "StudentLabel"
+  }
+]
