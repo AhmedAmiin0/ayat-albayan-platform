@@ -1,4 +1,5 @@
 import { normalizeArabic } from './arabic';
+import type { TextSpan } from './text-span.types';
 
 // Which letters of `text` differ from `other` (duplicate dialog, R-STU-03, docs/07 §14.2).
 // Both names are aligned on their normalizeArabic() letters (so tashkeel / tatweel never shift the
@@ -7,10 +8,7 @@ import { normalizeArabic } from './arabic';
 // points), so the UI slices the raw name into ONE inline run and wraps only the differing letter
 // (colour + underline, no box).
 
-export interface DiffRange {
-  start: number;
-  end: number;
-}
+export type DiffRange = TextSpan;
 export interface DiffSegment {
   text: string;
   diff: boolean;
