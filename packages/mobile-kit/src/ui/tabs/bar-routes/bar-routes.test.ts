@@ -1,5 +1,5 @@
 import { barRoutes } from './bar-routes';
-import type { TabItem } from './AppNativeTabs';
+import type { TabItem } from '../AppNativeTabs';
 
 const tabs: TabItem[] = [
   { name: 'a', title: 'a', icon: 'today' },

@@ -2,7 +2,7 @@ import type { TeacherStudentView } from '@ab/shared';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { TeacherStudentsScreen } from './TeacherStudentsScreen';
+import { TeacherStudentsScreen } from '@/teacher/screens/TeacherStudentsScreen/TeacherStudentsScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

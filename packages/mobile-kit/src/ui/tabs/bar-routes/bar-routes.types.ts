@@ -1,4 +1,4 @@
-import type { TabItem } from './AppNativeTabs';
+import type { TabItem } from '../AppNativeTabs';
 
 export interface BarRoute {
   key: string;
