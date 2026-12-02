@@ -4,7 +4,11 @@ import { Icon, IconButton, useDismiss, t, cn } from '@ab/web-kit';
 import { BubbleMenu } from './BubbleMenu';
 import { useChatActions } from '@/features/messaging/inbox/shared/chat-actions';
 import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
-import { bubbleOffers, offersAny, type BubbleOffers } from '@/features/messaging/inbox/messages/lib/bubble-offers';
+import {
+  bubbleOffers,
+  offersAny,
+  type BubbleOffers,
+} from '@/features/messaging/inbox/messages/lib/bubble-offers';
 import { useBubbleTools } from '@/features/messaging/inbox/messages/lib/use-bubble-tools';
 import { HideConfirm } from '@/features/messaging/inbox/messages/hide/HideConfirm';
 import {
@@ -34,6 +38,23 @@ export function useHasBubbleActions(m: MessageView): boolean {
   return useChatActions().enabled && offersAny(offers);
 }
 
+/** A blocked reply names why in its title; the composer shows the notice itself. */
+function ReplyButton({ blocked, onReply }: { blocked: string | null; onReply: () => void }) {
+  return (
+    <IconButton
+      label={t.inbox.reply.action}
+      aria-disabled={blocked ? true : undefined}
+      // No hidden copy of the notice: the composer shows it once (e2e reads it by text).
+      aria-description={blocked ?? undefined}
+      title={blocked ?? t.inbox.reply.action}
+      onClick={blocked ? undefined : onReply}
+      className="rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-45 pointer-coarse:hidden"
+    >
+      <Icon name="reply" />
+    </IconButton>
+  );
+}
+
 /** On touch screens only the 44px menu button shows; outside the 24 h window reply is disabled. */
 export function BubbleActions({ message: m, menu, onMenu }: BubbleActionsProps) {
   const actions = useChatActions();
@@ -48,7 +69,6 @@ export function BubbleActions({ message: m, menu, onMenu }: BubbleActionsProps) 
   };
   useDismiss(box, { open: menu, onDismiss: (how) => close(how === 'escape') });
   if (!actions.enabled || !offersAny(offers)) return null;
-  const blocked = actions.replyBlocked;
   const outbound = m.direction === 'outbound';
 
   return (
@@ -60,25 +80,25 @@ export function BubbleActions({ message: m, menu, onMenu }: BubbleActionsProps) 
       )}
     >
       {offers.reply && (
-        <IconButton
-          label={t.inbox.reply.action}
-          aria-disabled={blocked ? true : undefined}
-          // No hidden copy of the notice: the composer shows it once (e2e reads it by text).
-          aria-description={blocked ?? undefined}
-          title={blocked ?? t.inbox.reply.action}
-          onClick={blocked ? undefined : () => actions.reply(m)}
-          className="rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-45 pointer-coarse:hidden"
-        >
-          <Icon name="reply" />
-        </IconButton>
+        <ReplyButton blocked={actions.replyBlocked} onReply={() => actions.reply(m)} />
       )}
-      <IconButton ref={trigger} label={t.inbox.reply.menu} aria-expanded={menu} className="rounded-full" onClick={() => onMenu(!menu)}>
+      <IconButton
+        ref={trigger}
+        label={t.inbox.reply.menu}
+        aria-expanded={menu}
+        className="rounded-full"
+        onClick={() => onMenu(!menu)}
+      >
         <Icon name="more" />
       </IconButton>
       {menu && (
         <BubbleMenu
-          message={m} outbound={outbound} offers={offers} tools={tools}
-          onClose={() => close(true)} onHide={() => setAsking(true)}
+          message={m}
+          outbound={outbound}
+          offers={offers}
+          tools={tools}
+          onClose={() => close(true)}
+          onHide={() => setAsking(true)}
         />
       )}
       <HideConfirm message={m} open={asking} onClose={() => setAsking(false)} />

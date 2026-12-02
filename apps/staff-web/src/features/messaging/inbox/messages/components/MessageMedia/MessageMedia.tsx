@@ -92,12 +92,17 @@ function FileView({ message: m, kind }: { message: MessageView; kind: string }) 
     );
   }
   if (file.isPending) return <p className="text-xs text-ink-3">{t.common.loading}</p>;
-  // 403 media_forbidden (a role that may not open files): the label, as in teacher mode.
-  if (file.error instanceof ApiError && file.error.status === 403)
-    return <Label kind={kind} forbidden />;
+  return <FileFailure error={file.error} kind={kind} />;
+}
+
+const isForbidden = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
+
+/** 403 media_forbidden (a role that may not open files): the label, as in teacher mode. */
+function FileFailure({ error, kind }: { error: unknown; kind: string }) {
+  if (isForbidden(error)) return <Label kind={kind} forbidden />;
   return (
     <p role="status" className="text-xs font-semibold text-ink-2">
-      {fileErrorText(file.error)}
+      {fileErrorText(error)}
     </p>
   );
 }

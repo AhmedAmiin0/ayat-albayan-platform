@@ -67,29 +67,36 @@ function EmptyLine({ message: m }: { message: MessageView }) {
 const isEmpty = (m: MessageView): boolean => !m.body && !m.media_mime && !m.template_key;
 const hasMedia = (m: MessageView): boolean => Boolean(m.media_mime || m.media_url);
 
-/** A message deleted for everyone shows only that. */
-/** The caption under the media; none when it is only a PDF's name (on its card, 2026-11-01). */
+/** A message with no body, media or template: its note, else why it is empty. */
+function EmptyBody({ message: m }: { message: MessageView }) {
+  if (!isEmpty(m)) return null;
+  return messageNote(m) === null ? <EmptyLine message={m} /> : <NoteLine message={m} />;
+}
+
+function TemplateKeyLine({ templateKey }: { templateKey: MessageView['template_key'] }) {
+  if (!templateKey) return null;
+  return <p className="mb-1 text-2xs font-semibold text-ink-3">{templateLine(templateKey)}</p>;
+}
+
+/** The caption under the media; none when it is only a PDF's name (shown on its card). */
 const shownCaption = (m: MessageView): string | null => (pdfCaptionIsName(m) ? null : m.body);
 
+/** A message deleted for everyone shows only that. */
 export function Content({ message: m }: { message: MessageView }) {
   const caption = shownCaption(m);
   if (m.deleted) return <NoteLine message={m} />;
-  const empty = isEmpty(m);
-  const noted = messageNote(m) !== null;
   const media = hasMedia(m);
   return (
     <>
       {m.forwarded && <ForwardedLabel />}
       {m.reply_to && <QuoteBlock quote={m.reply_to} outbound={m.direction === 'outbound'} />}
-      {m.template_key && (
-        <p className="mb-1 text-2xs font-semibold text-ink-3">{templateLine(m.template_key)}</p>
-      )}
+      <TemplateKeyLine templateKey={m.template_key} />
       <TappedLabel message={m} />
       <TemplateFrame block={m.template} hasMedia={media}>
         {media && <MessageMedia message={m} />}
         {caption && <SearchableBody text={caption} />}
       </TemplateFrame>
-      {empty && (noted ? <NoteLine message={m} /> : <EmptyLine message={m} />)}
+      <EmptyBody message={m} />
       {m.edited && <p className="mt-0.5 text-2xs text-ink-3">{t.inbox.edited}</p>}
       <ReplyNoteLine message={m} />
       <RatingChip message={m} />
