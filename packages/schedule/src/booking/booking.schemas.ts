@@ -1,8 +1,7 @@
 import { GENDERS, PROGRAMS } from '@ab/catalog';
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
-import { conflictSchema } from '../lessons';
-import { lessonDuration } from '../schemas';
+import { conflictSchema, lessonDuration } from '../schemas';
 
 /** GET /booking/teachers?studentId | program & gender? (docs/10 §5 #12). */
 export const teacherOptionsQuerySchema = z

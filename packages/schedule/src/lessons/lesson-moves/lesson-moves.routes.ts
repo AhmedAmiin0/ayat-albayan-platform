@@ -1,12 +1,8 @@
 import { defineRoute } from '@ab/core';
 import { z } from 'zod';
-import {
-  lessonTimeEditSchema,
-  rescheduleRequestSchema,
-  ruleCancelRequestSchema,
-  timeEditResultSchema,
-} from '../../schemas';
+import { rescheduleRequestSchema, ruleCancelRequestSchema } from '../../schemas';
 import { lessonViewSchema } from '../lesson-view';
+import { lessonTimeEditSchema, timeEditResultSchema } from '../series/lesson-time';
 import { ruleCancelResultSchema } from './lesson-moves.schemas';
 
 const byId = z.object({ id: z.uuid() });

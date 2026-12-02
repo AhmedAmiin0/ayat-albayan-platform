@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conflictSchema } from './conflicts.schemas';
+import { conflictSchema } from '../conflicts.schemas';
 
 const AT = { startsAt: '2026-10-05T14:00:00.000Z', endsAt: '2026-10-05T14:45:00.000Z' };
 const LESSON = '00000000-0000-4000-8000-0000000000b1';

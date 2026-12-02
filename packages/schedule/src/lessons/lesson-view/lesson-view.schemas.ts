@@ -2,7 +2,7 @@ import { attendanceSchema, lessonStatusSchema, REPORT_STATUSES } from '@ab/catal
 import { id } from '@ab/core';
 import { z } from 'zod';
 import { lessonRoomStateSchema } from '../../classroom';
-import { conflictSchema } from '../conflicts';
+import { conflictSchema } from '../../schemas';
 import { proposalRequesterSchema } from '../proposals/proposals';
 import { lessonEventSchema } from '../state-machine/state-machine';
 

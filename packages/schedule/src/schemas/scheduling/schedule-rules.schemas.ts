@@ -1,6 +1,6 @@
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
-import { conflictSchema } from '../../lessons';
+import { conflictSchema } from './conflicts.schemas';
 
 const count = z.int().nonnegative();
 

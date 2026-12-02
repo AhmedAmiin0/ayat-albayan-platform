@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { lessonViewSchema } from '../lessons/lesson-view';
+import { lessonViewSchema } from '../lesson-view';
 import { instant } from '@ab/core';
-import { lessonDuration, overrideSchema } from './scheduling';
+import { lessonDuration, overrideSchema } from '../../schemas';
 
 /**
  * PATCH /lessons/:id/time (R-SCH-11, admin only): the lesson's date, start and length in place.
