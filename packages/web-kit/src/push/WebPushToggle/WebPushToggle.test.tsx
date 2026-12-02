@@ -14,7 +14,7 @@ const push = vi.hoisted(() => ({
   unsubscribeWebPush: vi.fn(),
 }));
 const mockApi = mockCall();
-vi.mock('@ab/web-kit/push/web-push-support', async (orig) => ({ ...(await orig<object>()), readPushEnv: () => env.current }));
+vi.mock('@ab/web-kit/push/web-push-support/web-push-support', async (orig) => ({ ...(await orig<object>()), readPushEnv: () => env.current }));
 vi.mock('@ab/web-kit/push/web-push', () => push);
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),

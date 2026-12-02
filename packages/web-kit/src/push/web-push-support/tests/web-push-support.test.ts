@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readPushEnv, webPushSupport, type PushEnv } from './web-push-support';
+import { readPushEnv, webPushSupport, type PushEnv } from '@ab/web-kit/push/web-push-support/web-push-support';
 
 const READY: PushEnv = {
   hasServiceWorker: true,

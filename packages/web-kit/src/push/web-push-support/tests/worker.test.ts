@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasServiceWorker } from './web-push-support';
+import { hasServiceWorker } from '@ab/web-kit/push/web-push-support/web-push-support';
 
 const browser = (nav: object) => ({ navigator: nav }) as unknown as Window;
 
