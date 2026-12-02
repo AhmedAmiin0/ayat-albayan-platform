@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { env, optionalOrigin } from '@ab/web-kit/lib/http/env/env';
+import { env } from '@ab/web-kit/lib/http/env/env';
+import { optionalOrigin } from '@ab/web-kit/lib/http/env/env-values';
 
 describe('optionalOrigin: the other web app (docs/51 §3)', () => {
   it('unset, blank or not an http(s) URL → "" (no link, no redirect)', () => {
