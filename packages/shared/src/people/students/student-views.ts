@@ -1,6 +1,7 @@
 import type { Gender, Program, StudentStatus } from '@ab/catalog';
 import type { z } from 'zod';
 import type { familyPhoneSchema } from '../guardians';
+import type { studentLabelSchema } from './roster';
 
 // Response shapes of apps/api people/students (students.mapper.ts), as the clients read them.
 
@@ -8,11 +9,7 @@ import type { familyPhoneSchema } from '../guardians';
 export type FamilyPhone = z.infer<typeof familyPhoneSchema>;
 
 /** How a list or a picker names a student: never a phone, a note or a link. */
-export interface StudentLabel {
-  id: string;
-  code: string | null;
-  name: string;
-}
+export type StudentLabel = z.infer<typeof studentLabelSchema>;
 
 export interface StudentRef {
   id: string;
