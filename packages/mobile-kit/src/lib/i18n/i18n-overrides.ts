@@ -1,4 +1,4 @@
-import type { Locale } from '@ab/core';
+import { jsonText, type Locale } from '@ab/core';
 import { overridesSchema, readOverrides } from '@ab/client-core';
 import { applyStrings, type FlatStrings } from '@ab/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,14 +12,14 @@ import { locale } from './locale';
 // GET /i18n/:locale/overrides runs in the background (≤ 1.5 s) and saves the fresh map for the
 // next start. Strings already copied into module constants pick up an edit on the next start.
 
+const savedOverrides = jsonText(overridesSchema);
+
 export const cacheKey = (l: Locale): string => `ab.i18n.overrides.${l}`;
 
 /** The saved map of the last run; {} when nothing (or nothing readable) is saved. */
 export async function restoreCachedOverrides(target: object, l: Locale): Promise<number> {
   try {
-    const saved = overridesSchema.safeParse(
-      JSON.parse((await AsyncStorage.getItem(cacheKey(l))) ?? '{}'),
-    );
+    const saved = savedOverrides.safeParse((await AsyncStorage.getItem(cacheKey(l))) ?? '{}');
     return applyStrings(target, saved.success ? saved.data : {});
   } catch {
     return 0;
