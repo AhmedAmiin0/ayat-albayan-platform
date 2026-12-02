@@ -12,10 +12,18 @@ import {
   t,
   cn,
 } from '@ab/web-kit';
-import { publicProblem, submitFeedback, type PublicProblem } from '@/features/teaching/feedback/api';
+import {
+  publicProblem,
+  submitFeedback,
+  type PublicProblem,
+} from '@/features/teaching/feedback/api';
 import { RatingScale } from './RatingScale';
 import { KindLine } from './KindLine';
-import { FEEDBACK_RECOMMEND, type FeedbackFormView, type FeedbackRecommend } from '@/features/teaching/feedback/types';
+import {
+  FEEDBACK_RECOMMEND,
+  type FeedbackFormView,
+  type FeedbackRecommend,
+} from '@/features/teaching/feedback/types';
 import type { FeedbackRating } from '@ab/catalog';
 
 const RECOMMEND = FEEDBACK_RECOMMEND.map((r) => ({
@@ -66,7 +74,11 @@ export function FeedbackForm({ token, form, onDone }: FeedbackFormProps) {
         e.preventDefault();
         setTried(true);
         if (!rating || !recommend || typed?.ok === false) {
-          queueMicrotask(() => ref.current?.querySelector<HTMLElement>('[aria-invalid] input, input[aria-invalid]')?.focus());
+          queueMicrotask(() =>
+            ref.current
+              ?.querySelector<HTMLElement>('[aria-invalid] input, input[aria-invalid]')
+              ?.focus(),
+          );
           return;
         }
         const trimmed = note.trim();
@@ -104,12 +116,24 @@ export function FeedbackForm({ token, form, onDone }: FeedbackFormProps) {
             maxLength={2000}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className={cn(controlClass, 'field-sizing-content min-h-24 py-2 leading-relaxed sm:min-h-24')}
+            className={cn(
+              controlClass,
+              'field-sizing-content min-h-24 py-2 leading-relaxed sm:min-h-24',
+            )}
           />
         )}
       </Field>
       <Field label={t.feedback.contact} error={badPhone ? t.feedback.phoneInvalid : undefined}>
-        {(p) => <Input {...p} dir="ltr" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />}
+        {(p) => (
+          <Input
+            {...p}
+            dir="ltr"
+            type="tel"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        )}
       </Field>
       {tried && !rating && <FormAlert>{t.feedback.pickRating}</FormAlert>}
       {tried && !recommend && <FormAlert>{t.feedback.pickRecommend}</FormAlert>}

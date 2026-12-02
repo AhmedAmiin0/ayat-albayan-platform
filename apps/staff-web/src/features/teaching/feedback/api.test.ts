@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@ab/web-kit';
 import { ROW_DONE } from './feedback-fixture';
-import { feedbackListQuery, myFeedbackQuery, publicProblem } from './api';
+import { feedbackListQuery, isRetryable, myFeedbackQuery, publicProblem } from './api';
 import { mockCall } from '@ab/testing/mock-call';
 import { parseResponse } from '@ab/client-core';
 
@@ -73,5 +73,12 @@ describe('public feedback contract', () => {
     expect(publicProblem(new ApiError(410))).toBe('expired');
     expect(publicProblem(new ApiError(400, sent))).toBe('already');
     expect(publicProblem(new ApiError(429, sent))).toBe('too_many');
+  });
+
+  it('isRetryable: only throttling and failures keep a retry', () => {
+    expect(isRetryable('too_many')).toBe(true);
+    expect(isRetryable('failed')).toBe(true);
+    expect(isRetryable('expired')).toBe(false);
+    expect(isRetryable(null)).toBe(false);
   });
 });

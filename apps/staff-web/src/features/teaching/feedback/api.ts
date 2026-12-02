@@ -47,6 +47,10 @@ function apiProblem(error: ApiError): PublicProblem {
   );
 }
 
+/** Throttling and server failures keep a retry; every other problem closes the page. */
+export const isRetryable = (problem: PublicProblem | null) =>
+  problem === 'too_many' || problem === 'failed';
+
 export function publicProblem(error: unknown): PublicProblem {
   return error instanceof ApiError ? apiProblem(error) : 'failed';
 }

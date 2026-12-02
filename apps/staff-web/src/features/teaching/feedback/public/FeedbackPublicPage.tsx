@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { LanguageSwitch, Button, Cartouche, FormAlert, Logo, t } from '@ab/web-kit';
+import { LanguageSwitch, Cartouche, Logo, t } from '@ab/web-kit';
 import {
   publicFeedbackQuery,
   publicProblem,
@@ -8,8 +8,12 @@ import {
 } from '@/features/teaching/feedback/api';
 import { FeedbackForm } from './FeedbackForm';
 import { ThankYou } from './ThankYou';
+import { FormSkeleton } from './FormSkeleton';
+import { RetryNotice } from './RetryNotice';
 
 type Closing = 'sent' | 'already' | 'expired' | 'invalid';
+
+const CLOSING_ORDER = ['already', 'expired', 'invalid'] as const;
 
 /** Which closing screen applies, if any: a sent form, a used link, or a link that is not valid. */
 function closingOf(
@@ -18,10 +22,8 @@ function closingOf(
   used: boolean,
 ): Closing | null {
   if (outcome === 'sent') return 'sent';
-  if (outcome === 'already' || loadProblem === 'already' || used) return 'already';
-  if (outcome === 'expired' || loadProblem === 'expired') return 'expired';
-  if (outcome === 'invalid' || loadProblem === 'invalid') return 'invalid';
-  return null;
+  const seen = new Set([outcome, loadProblem, used ? 'already' : null]);
+  return CLOSING_ORDER.find((c) => seen.has(c)) ?? null;
 }
 
 /** No login; wrong, expired or used links get a closing screen; throttling keeps a retry. */
@@ -30,7 +32,6 @@ export function FeedbackPublicPage({ token }: { token: string }) {
   const [outcome, setOutcome] = useState<'sent' | PublicProblem | null>(null);
   const loadProblem = query.isError ? publicProblem(query.error) : null;
   const closing = closingOf(outcome, loadProblem, query.data?.alreadySubmitted === true);
-  const retryable = loadProblem === 'too_many' || loadProblem === 'failed';
 
   return (
     <main className="min-h-screen bg-page px-4 py-6 sm:py-10">
@@ -40,28 +41,8 @@ export function FeedbackPublicPage({ token }: { token: string }) {
           <LanguageSwitch />
         </div>
         <Cartouche>{t.feedback.title}</Cartouche>
-        {query.isPending && (
-          <div role="status" aria-busy="true" className="grid gap-4 py-2">
-            <span className="sr-only">{t.feedback.loading}</span>
-            {[0, 1, 2].map((i) => (
-              <span key={i} aria-hidden="true" className="h-12 animate-pulse rounded-md bg-sunk" />
-            ))}
-          </div>
-        )}
-        {retryable && (
-          <div className="grid gap-3">
-            <FormAlert>
-              {loadProblem === 'too_many' ? t.feedback.tooMany : t.feedback.loadFailed}
-            </FormAlert>
-            <Button
-              variant="secondary"
-              onClick={() => void query.refetch()}
-              className="justify-self-start"
-            >
-              {t.feedback.retry}
-            </Button>
-          </div>
-        )}
+        {query.isPending && <FormSkeleton />}
+        <RetryNotice problem={loadProblem} onRetry={() => void query.refetch()} />
         {closing && <ThankYou kind={closing} />}
         {query.data && !closing && (
           <FeedbackForm token={token} form={query.data} onDone={setOutcome} />
