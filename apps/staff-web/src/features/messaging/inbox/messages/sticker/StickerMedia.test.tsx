@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { message } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { MessageBubble } from '@/features/messaging/inbox/messages/components/MessageBubble';
-import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
+import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 
 // Stickers and GIFs in the chat: shown at once, a sticker with no bubble.

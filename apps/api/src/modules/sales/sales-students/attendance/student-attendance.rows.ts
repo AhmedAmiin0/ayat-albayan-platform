@@ -1,5 +1,5 @@
 import type { Json, Tables } from '@ab/db';
-import type { Attendance, LessonStatus, PackageSize, StudentStatus } from '@ab/catalog';
+import type { Attendance, LessonStatus, PackageSize } from '@ab/catalog';
 
 // The rows StudentAttendanceRepo reads (whitelisted columns; docs/46 C5, docs/47).
 
@@ -35,14 +35,6 @@ export interface AttendanceReportRow {
   lesson_id: string;
   submitted_at: string | null;
   sent_at: string | null;
-}
-
-/** The file head's student (docs/47): never notes, phones or a link. */
-export interface AttendanceStudent {
-  id: string;
-  code: string | null;
-  name: string;
-  status: StudentStatus;
 }
 
 /** A package that counts (COUNTS_FOR_MONEY): dates and size only, never a price. */

@@ -1,11 +1,11 @@
-import { channelPresenceKey } from '@ab/client-core';
+import { channelPresenceKey, type ChannelRef } from '@ab/client-core';
 import { presenceLine, type ChannelPresence, type PresencePeer } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { chatStatus } from '../lib/presence/presence-peers';
 import { usePresenceClock } from '../lib/presence/use-presence-clock';
 import { usePresenceWatch } from '../lib/presence/use-presence-watch';
 import { useScreenFocused } from '../ui/connecting/use-screen-focus';
-import { channelCalls, type ChannelRef } from './channel-api';
+import { channelCalls } from './channel-api';
 
 /** Last seen moves by the minute at most (the API's throttle): re-read it once a minute. */
 const PRESENCE_REFRESH_MS = 60_000;

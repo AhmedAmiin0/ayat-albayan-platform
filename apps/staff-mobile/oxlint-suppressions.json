@@ -747,7 +747,7 @@
   },
   "src/classroom/recordings/recording-format.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/classroom/recordings/recordings-api.ts": {

@@ -1,4 +1,4 @@
-import type { LessonRecordingView } from '@ab/schedule';
+import type { LessonRecordingView, RoomTarget } from '@ab/schedule';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { BUCKETS, SIGNED_URL_SECONDS } from '@/common/storage/storage.paths';
@@ -9,7 +9,7 @@ import { canManageMeeting } from '@/modules/teaching/classroom/internal-meetings
 import { LessonRoleService } from '@/modules/teaching/classroom/join/lesson-role.service';
 import { RecordingRepo, type ListedRecording } from './recording.repo';
 import { toRecordingView } from './recording.mapper';
-import { lessonTarget, meetingTarget, type RoomTarget } from './recording-target';
+import { lessonTarget, meetingTarget } from './recording-target';
 
 type SignableRecording = Pick<ListedRecording, 'id' | 'status' | 'file_path'>;
 

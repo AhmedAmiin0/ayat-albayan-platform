@@ -1,4 +1,4 @@
-import type { ThemePref } from '@ab/web-kit/lib/theme';
+import type { ThemePref } from '@ab/catalog';
 import type { SegmentSize } from '@ab/web-kit/components/ui/form/SegmentedControl';
 
 export interface ThemeToggleProps {

@@ -8,9 +8,3 @@ export interface ProbeOptions {
   /** Tests pass their own; default the global fetch. */
   fetch?: typeof fetch | undefined;
 }
-
-/** What came back: the status (0 for an opaque `no-cors` reply) and the body (null when opaque). */
-export interface ProbeAnswer {
-  status: number;
-  body: unknown;
-}

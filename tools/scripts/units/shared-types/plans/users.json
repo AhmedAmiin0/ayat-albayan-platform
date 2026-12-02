@@ -1,0 +1,15 @@
+[
+  {
+    "op": "move",
+    "from": "apps/staff-web/src/features/people/users/actions/UserActions.tsx",
+    "name": "ActionMode",
+    "to": "packages/client-core/src/people/users/users-view.ts",
+    "specifier": "@ab/client-core"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/users/panels/UserActions/UserActions.tsx",
+    "name": "ActionMode",
+    "specifier": "@ab/client-core"
+  }
+]

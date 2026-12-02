@@ -1,16 +1,9 @@
 import { REPORT_RUBRICS, type ReportPageReport } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
+import type { ReportLine as ReportField } from '@ab/client-core';
 
 /** What the fields read: a ReportView (GET /reports/:id) or the live page's saved report. */
 export type FieldsReport = Omit<ReportPageReport, 'version' | 'submitted_at' | 'edited_at'>;
-
-export interface ReportField {
-  /** Must be unique because the rubric repeats some labels. */
-  key: string;
-  label: string;
-  /** null = the teacher left it blank. */
-  value: string | null;
-}
 
 /** The report's text in the form's order and words (the web's form, read-only); blank stays visible. */
 export function reportFields(r: FieldsReport): ReportField[] {

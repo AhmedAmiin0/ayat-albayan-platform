@@ -3,14 +3,9 @@ import type { ClockCycle } from '@ab/time';
 import { whenIn } from '@/core/lib/clock';
 import { ApiError, t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
+import type { StudentLabel as Candidate } from '@ab/shared';
 
 // What a failed POST /booking means for the trial wizard (docs/10 §3: clients switch on `code`).
-
-export interface Candidate {
-  id: string;
-  name: string;
-  code: string | null;
-}
 
 export type BookFailure =
   /** 409 conflict: one line per clash, then a prompt to pick another time. */

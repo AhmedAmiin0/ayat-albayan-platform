@@ -1,11 +1,6 @@
 import { lessonJoinCalls, meetingCalls } from '@ab/client-core';
-import type { RoomJoinResult } from '@ab/schedule';
-import {
-  credentialsOf,
-  type RoomCredentials,
-  type RoomKind,
-  type RoomTarget,
-} from '@ab/mobile-kit/room';
+import type { RoomJoinResult, RoomKind, RoomTarget } from '@ab/schedule';
+import { credentialsOf, type RoomCredentials } from '@ab/mobile-kit/room';
 import { call } from '@ab/mobile-kit';
 
 const lessons = lessonJoinCalls(call);

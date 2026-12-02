@@ -1,0 +1,26 @@
+[
+  {
+    "op": "replace",
+    "from": "packages/mobile-kit/src/account/account-errors.ts",
+    "name": "AccountField",
+    "specifier": "@ab/shared"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/people/account/errors.ts",
+    "name": "AccountField",
+    "specifier": "@ab/shared"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/sales/sales/students/SalesStudents.tsx",
+    "name": "StudentsView",
+    "specifier": "@ab/shared"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/sales/sales/screens/AllStudentsScreen/AllStudentsScreen.tsx",
+    "name": "StudentsView",
+    "specifier": "@ab/shared"
+  }
+]

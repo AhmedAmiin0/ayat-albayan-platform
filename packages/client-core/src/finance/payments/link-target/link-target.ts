@@ -1,5 +1,6 @@
 import type { OpenUnpaidPackage, PaymentLinkQuoteView } from '@ab/shared';
-import type { LinkPrice, LinkTarget, TargetPick } from './link-target.types';
+import type { LinkTarget, TargetPick } from './link-target.types';
+import type { ReferencePrice as LinkPrice } from '@ab/money';
 
 /** The choice that builds a new package instead of paying an open one. */
 export const NEW_PACKAGE = 'new';

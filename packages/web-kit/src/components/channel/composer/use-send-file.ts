@@ -8,6 +8,7 @@ import {
   uploadChannelFile,
   type ChannelSlotAsk,
   type ChannelFileToSend,
+  type ChannelRef,
 } from '@ab/client-core';
 import type { ChannelAttachmentInput } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,7 +17,6 @@ import {
   channelCountKeys,
   channelWrites,
   sendChannelMessage,
-  type ChannelRef,
 } from '@ab/web-kit/components/channel/api';
 import { errorCode } from '@ab/web-kit/lib/http/error-code';
 import { supabase } from '@ab/web-kit/lib/http/supabase';

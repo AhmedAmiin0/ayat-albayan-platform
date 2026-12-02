@@ -5,6 +5,7 @@ import {
   type LessonAssetRecording,
   type LessonFileView,
   type PortalLessonFile,
+  type StudentLabel as AssetStudent,
 } from '@ab/shared';
 import {
   durationSeconds,
@@ -13,7 +14,7 @@ import {
   type StudentRecordingStatus,
 } from '@ab/schedule';
 import { uploadName } from '@/common/storage/storage.paths';
-import type { AssetRecordingRow, AssetReportRow, AssetStudent } from './lesson-assets.repo';
+import type { AssetRecordingRow, AssetReportRow } from './lesson-assets.repo';
 import type { LessonFileRow } from './lesson-files.repo';
 
 /** report-attachments/{lesson_id}/{uuid}.{ext}: one object per upload, never overwritten. */

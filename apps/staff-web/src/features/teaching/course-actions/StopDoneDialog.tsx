@@ -1,4 +1,5 @@
-import type { BookingMode, StopDone } from '@ab/client-core';
+import type { StopDone } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { Link } from '@tanstack/react-router';
 import { Button, buttonVariants, Dialog, t } from '@ab/web-kit';
 

@@ -5,7 +5,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { OwnNumbers } from '@/modules/messaging/numbers';
 import { readAll } from '@/common/db/read-all';
 import { pgError, rows } from '@/common/db/errors';
-import type { Window } from './finance/finance.types';
+import type { UtcRange as Window } from '@ab/time';
 
 type CountResult = { count: number | null; error: PostgrestError | null };
 

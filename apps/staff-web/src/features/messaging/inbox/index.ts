@@ -76,12 +76,6 @@ export { LinkFamilyDialog } from './lead/LinkFamilyDialog';
 export { SalesRegisterButton, SalesRegisterDialog } from './sales/SalesRegisterAction';
 export { canRegisterFrom } from './sales/sales-register';
 export { useThreadListsAction } from './lists/lib/use-thread-lists-action';
-export {
-  inboxBase,
-  type InboxMode,
-  InboxModeContext,
-  showsPhone,
-  useInboxMode,
-} from './shared/mode';
+export { inboxBase, InboxModeContext, showsPhone, useInboxMode } from './shared/mode';
 export { TemplateButtons } from './messages/template/TemplateButtons';
 export { TemplateFrame } from './messages/template/TemplateFrame';
