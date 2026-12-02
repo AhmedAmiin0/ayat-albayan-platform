@@ -1,6 +1,5 @@
-import { headerPeople, threadMessages } from '@ab/client-core';
+import { headerPeople, threadMessages, type ChannelRef } from '@ab/client-core';
 import type { ChannelPage } from '@ab/shared';
-import type { ChannelRef } from '@ab/web-kit/components/channel/api';
 import { ChannelPresenceLine } from '@ab/web-kit/components/channel/presence/ChannelPresenceLine';
 import { Avatar } from '@ab/web-kit/components/ui/display/avatar';
 import { t } from '@ab/web-kit/lib/i18n/i18n';

@@ -1,23 +1,8 @@
-import {
-  ChannelFileError,
-  channelFileCapMb,
-  channelKey,
-  channelWriterOf,
-  newClientId,
-  slotUploader,
-  uploadChannelFile,
-  type ChannelSlotAsk,
-  type ChannelFileToSend,
-} from '@ab/client-core';
+import { ChannelFileError, channelFileCapMb, channelKey, channelWriterOf, newClientId, slotUploader, uploadChannelFile, type ChannelSlotAsk, type ChannelFileToSend, type ChannelRef } from '@ab/client-core';
 import type { ChannelAttachmentInput } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import {
-  channelCountKeys,
-  channelWrites,
-  sendChannelMessage,
-  type ChannelRef,
-} from '@ab/web-kit/components/channel/api';
+import { channelCountKeys, channelWrites, sendChannelMessage } from '@ab/web-kit/components/channel/api';
 import { errorCode } from '@ab/web-kit/lib/http/error-code';
 import { supabase } from '@ab/web-kit/lib/http/supabase';
 import { t } from '@ab/web-kit/lib/i18n/i18n';

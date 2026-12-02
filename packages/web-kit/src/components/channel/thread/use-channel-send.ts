@@ -1,20 +1,8 @@
-import {
-  channelKey,
-  channelSeatKey,
-  pendingMessage,
-  sendIdFor,
-  withPending,
-  withoutPending,
-  type SendAttempt,
-} from '@ab/client-core';
+import { channelKey, channelSeatKey, pendingMessage, sendIdFor, withPending, withoutPending, type SendAttempt, type ChannelRef } from '@ab/client-core';
 import type { ChannelPage } from '@ab/shared';
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useRef } from 'react';
-import {
-  channelCountKeys,
-  sendChannelMessage,
-  type ChannelRef,
-} from '@ab/web-kit/components/channel/api';
+import { channelCountKeys, sendChannelMessage } from '@ab/web-kit/components/channel/api';
 import { draftKey } from '@ab/web-kit/components/channel/composer/draft-store';
 import { errorCode } from '@ab/web-kit/lib/http/error-code';
 import { t } from '@ab/web-kit/lib/i18n/i18n';

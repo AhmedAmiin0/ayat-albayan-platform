@@ -1,7 +1,6 @@
-import { menuOffers, type MenuOffers } from '@ab/client-core';
+import { menuOffers, type MenuOffers, type ChannelRef } from '@ab/client-core';
 import type { ChannelMessageView } from '@ab/shared';
 import { useState } from 'react';
-import type { ChannelRef } from '@ab/web-kit/components/channel/api';
 import { useBubbleTools } from '@ab/web-kit/components/channel/bubble/bubble-tools';
 import { useChannelEdits } from './use-channel-edits';
 

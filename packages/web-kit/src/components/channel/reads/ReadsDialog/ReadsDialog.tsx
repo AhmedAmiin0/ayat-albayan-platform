@@ -1,6 +1,5 @@
-import { channelTimeText } from '@ab/client-core';
+import { channelTimeText, type ChannelRef } from '@ab/client-core';
 import type { ChannelMessageView } from '@ab/shared';
-import type { ChannelRef } from '@ab/web-kit/components/channel/api';
 import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';

@@ -14,6 +14,7 @@ import type { ChannelAttachmentInput } from '@ab/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit/lib/http/api';
 import { env } from '@ab/web-kit/lib/http/env';
+import type { ChannelRef } from '@ab/client-core';
 
 // The student channel (docs/31 §2). Lists and badges poll while the window has focus; the thread
 // has its socket (use-channel-live) and polls only as the fallback.
@@ -26,11 +27,6 @@ export const channelWrites = channelWritesByAudience(client);
 const teacherChannels = teacherChannelCalls(client);
 
 const poll = () => (document.hasFocus() ? env.inboxRefreshMs : false);
-
-export interface ChannelRef {
-  audience: ChannelAudience;
-  studentId: string;
-}
 
 /** `live`: the thread's socket is joined (use-channel-live), so the poll is only the fallback. */
 export const channelQuery = ({ audience, studentId }: ChannelRef, live = false) =>

@@ -1,8 +1,8 @@
-import { channelEditError, channelWriterOf, type ChannelEditError } from '@ab/client-core';
+import { channelEditError, channelWriterOf, type ChannelEditError, type ChannelRef } from '@ab/client-core';
 import { z } from 'zod';
 import { ApiError } from '@ab/web-kit/lib/http/api';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { channelCalls, channelWrites, type ChannelRef } from '@ab/web-kit/components/channel/api';
+import { channelCalls, channelWrites } from '@ab/web-kit/components/channel/api';
 
 // PATCH and DELETE of a channel message; the API checks every rule.
 

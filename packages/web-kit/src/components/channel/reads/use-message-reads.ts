@@ -1,6 +1,6 @@
-import { channelKey } from '@ab/client-core';
+import { channelKey, type ChannelRef } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { channelCalls, type ChannelRef } from '@ab/web-kit/components/channel/api';
+import { channelCalls } from '@ab/web-kit/components/channel/api';
 
 /** Read while its dialog is open. */
 export function useMessageReads(ref: ChannelRef, messageId: string) {

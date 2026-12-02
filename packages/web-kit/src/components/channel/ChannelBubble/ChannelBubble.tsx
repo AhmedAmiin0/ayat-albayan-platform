@@ -1,8 +1,7 @@
-import { channelTimeText } from '@ab/client-core';
+import { channelTimeText, type ChannelRef } from '@ab/client-core';
 import type { ChannelMessageView } from '@ab/shared';
 import { useClock } from '@ab/web-kit/lib/clock';
 import { cn } from '@ab/web-kit/lib/utils';
-import type { ChannelRef } from '@ab/web-kit/components/channel/api';
 import { BubbleCard } from '@ab/web-kit/components/channel/bubble/BubbleCard';
 import { rowAttrs } from '@ab/web-kit/components/channel/bubble/jump';
 import { ChannelBubbleMenu } from '@ab/web-kit/components/channel/edit/ChannelBubbleMenu';
