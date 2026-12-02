@@ -27,6 +27,15 @@ test('an edited map adds only its new renames; the older ones stay off', () => {
   assert.deepEqual([...identifierTable([mapEntry('M', 'apps/x.json')], reader({}, old))], []);
 });
 
+test('a base map that is not JSON or has no renames counts as empty', () => {
+  const head = JSON.stringify({ renames: { AQueries: 'ARepo' } });
+  for (const base of ['{', 'null', '7', '{}', '{"renames":null}']) {
+    const read = (side) => (side === 'base' ? base : head);
+    assert.deepEqual([...identifierTable([mapEntry('M')], read)], [['AQueries', 'ARepo']], base);
+  }
+  assert.deepEqual([...identifierTable([mapEntry('A')], () => '{')], []);
+});
+
 test('a rename must be fresh: new name nowhere in base, old one declared in a file of the diff', () => {
   const inDiff = (files) => files?.filter((f) => f === 'm/widget.queries.ts') ?? [];
   const grep = (re, files) => (re.includes('Repo') ? ['a.ts'] : inDiff(files));

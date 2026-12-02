@@ -4,14 +4,22 @@
 // be fresh: `<X>Queries` → `<X>Repo` (same X), the new name nowhere in the base tree, the old one
 // declared in a file of the diff.
 
+import { z } from 'zod';
+import { parseJson } from '../lint/json-file.mjs';
+
 const D2 = /^([A-Z][A-Za-z0-9]*)Queries$/;
 const SKIP = String.raw`'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\x60(?:\\.|[^\x60\\])*\x60|\/\/[^\n]*|\/\*[\s\S]*?\*\/`;
 const MAP = /^refactor\/moves\/[^/]+\.json$/;
 /** Where a name must be fresh: the code of the base tree, this checker's own fixtures left out. */
 export const CODE_SPECS = ['*.ts', '*.tsx', '*.js', '*.jsx', '*.mjs', '*.cjs', ':!tools/scripts/ci-checks/**'];
+const mapRenames = z
+  .looseObject({ renames: z.unknown().optional() })
+  .nullable()
+  .transform((map) => map?.renames ?? {});
+/** A map's renames; a map that is not JSON or not an object has none. */
 const parse = (text) => {
   try {
-    return JSON.parse(text)?.renames ?? {};
+    return parseJson(text, mapRenames);
   } catch {
     return {};
   }
