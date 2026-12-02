@@ -17,6 +17,10 @@ export type StaffRole = (typeof STAFF_ROLES)[number];
 export const routeOwnerSchema = z.enum(['admin', 'sales']);
 export type RouteOwner = z.infer<typeof routeOwnerSchema>;
 
+/** Which side a screen, a sign-in or a room serves: the family's or the staff's. */
+export const appSideSchema = z.enum(['family', 'staff']);
+export type AppSide = z.infer<typeof appSideSchema>;
+
 const grantable = z.enum(GRANTABLE_PERMISSIONS as [Permission, ...Permission[]]);
 const names = {
   name_ar: z.string().trim().min(1).max(60),
