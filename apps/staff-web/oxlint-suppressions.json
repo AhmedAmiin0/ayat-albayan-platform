@@ -369,11 +369,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/api.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/course-change/ChangeReview.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -437,11 +432,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/trial-date/dialog/draft.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/trial-date/history/TrialHistoryTable/tests/TrialHistoryTable.test.tsx": {
     "complexity": {
       "count": 1
@@ -472,22 +462,12 @@
       "count": 1
     }
   },
-  "src/features/teaching/feedback/api.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/feedback/public/FeedbackForm.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
       "count": 1
-    }
-  },
-  "src/features/teaching/feedback/public/FeedbackPublicPage.tsx": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/features/teaching/meetings/MeetingStudentPicker.tsx": {
@@ -504,11 +484,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/ScheduleNav.tsx": {
     "complexity": {
       "count": 1
     }
@@ -569,11 +544,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/teacher/lessons/MyWeek/MyWeek.tsx": {
     "complexity": {
       "count": 1
     }
