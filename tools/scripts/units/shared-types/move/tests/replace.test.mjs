@@ -72,3 +72,17 @@ test('reaches importers through a barrel above the declaring folder', () => {
     "import type { PluralForm } from '@ab/core';\n",
   );
 });
+
+test('leaves a sibling module that exports the same name alone', () => {
+  const files = new Map([
+    ...FILES,
+    [
+      'apps/staff-mobile/src/inbox/shared/PluralForm/index.ts',
+      "export { PluralForm } from './Pf';\n",
+    ],
+    ['apps/staff-mobile/src/inbox/shared/Pick.tsx', "import { PluralForm } from './PluralForm';\n"],
+  ]);
+  const changed = replaceDeclaration(files, spec);
+  assert.equal(changed.has('apps/staff-mobile/src/inbox/shared/PluralForm/index.ts'), false);
+  assert.equal(changed.has('apps/staff-mobile/src/inbox/shared/Pick.tsx'), false);
+});
