@@ -68,16 +68,15 @@ export function SegmentCard(p: SegmentCardProps) {
   const parts = segmentsOf(content, p.kind);
   const first = parts[0];
   const full = content.segments.length >= MAX_SEGMENTS;
+  const blank = full ? null : <Part {...p} segment={null} index={-1} later={false} />;
   const canAdd = parts.length > 0 && !full && !p.s.locked;
   return (
     <Card title={v2.segment[p.kind]} aside={first ? rangeMeta(first.segment, v2) : null}>
-      {first ? (
-        parts.map(({ segment, index }, i) => (
-          <Part key={index} {...p} segment={segment} index={index} later={i > 0} />
-        ))
-      ) : full ? null : (
-        <Part {...p} segment={null} index={-1} later={false} />
-      )}
+      {first
+        ? parts.map(({ segment, index }, i) => (
+            <Part key={index} {...p} segment={segment} index={index} later={i > 0} />
+          ))
+        : blank}
       <ReportTextField
         label={fillSlots(v2.trackNote, { track: v2.segment[p.kind] })}
         placeholder={v2.trackNotePlaceholder}

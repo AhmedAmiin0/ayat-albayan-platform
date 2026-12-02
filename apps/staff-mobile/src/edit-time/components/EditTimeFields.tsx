@@ -32,6 +32,19 @@ export function EditTimeFields({ lesson, mode, state, tz, now, onPick, onDuratio
   const { color } = useTheme();
   const note = { fontFamily: type.ui[500], fontSize: type.size.sm,
     lineHeight: type.lineHeight(type.size.sm), color: color.ink2 };
+  // An odd recorded length has no slot grid (API takes 30/45/60/90): pick a length first.
+  const picker = isBookable(state.durationMin) ? (
+    <LessonSlotPicker
+      lesson={lesson}
+      durationMin={state.durationMin}
+      tz={tz}
+      value={state.picked}
+      onPick={onPick}
+      edit={{ stepMin: 15, excludeLessonId: lesson.id }}
+    />
+  ) : (
+    <AppText style={note}>{t.editTime.pickLength}</AppText>
+  );
   return (
     <View style={{ gap: 16 }}>
       <View style={{ gap: 6 }}>
@@ -47,18 +60,8 @@ export function EditTimeFields({ lesson, mode, state, tz, now, onPick, onDuratio
       {mode === 'correct' ? (
         <CorrectTimes lesson={lesson} durationMin={state.durationMin} tz={tz} now={now}
           value={state.picked} onPick={onPick} />
-      ) : !isBookable(state.durationMin) ? (
-        // An odd recorded length has no slot grid (API takes 30/45/60/90): pick a length first.
-        <AppText style={note}>{t.editTime.pickLength}</AppText>
       ) : (
-        <LessonSlotPicker
-          lesson={lesson}
-          durationMin={state.durationMin}
-          tz={tz}
-          value={state.picked}
-          onPick={onPick}
-          edit={{ stepMin: 15, excludeLessonId: lesson.id }}
-        />
+        picker
       )}
       <Field
         label={t.editTime.reason}

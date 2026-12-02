@@ -61,22 +61,26 @@ export function TeacherEarningsScreen() {
       onFilter={setFilter}
     />
   );
+  const list =
+    tab === 'sessions' ? (
+      <SessionsList
+        scope={scope}
+        header={header}
+        filter={filter}
+        selected={selected}
+        onToggle={toggle}
+      />
+    ) : (
+      <PaymentsList scope={scope} header={header} />
+    );
   return (
     <Screen>
       <ScreenHeader title={title} leading={back} />
       {done ? <Note>{done}</Note> : null}
       {balance.isError && !balance.data ? (
         <ErrorState onRetry={() => void balance.refetch()} message={t.earnings.mobile.loadFailed} />
-      ) : tab === 'sessions' ? (
-        <SessionsList
-          scope={scope}
-          header={header}
-          filter={filter}
-          selected={selected}
-          onToggle={toggle}
-        />
       ) : (
-        <PaymentsList scope={scope} header={header} />
+        list
       )}
       <Button
         label={selected.size > 0 ? t.earnings.payChosen.replace('{count}', String(selected.size)) : t.earnings.pay}

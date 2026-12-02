@@ -54,19 +54,22 @@ export function SalesTeacherScreen() {
     />
   );
   if (!teacher) {
+    const pending = list.data ? (
+      <EmptyState title={t.common.notFound} />
+    ) : (
+      <ActivityIndicator
+        accessibilityLabel={t.common.loading}
+        color={color.lapis}
+        style={{ paddingVertical: 32 }}
+      />
+    );
     return (
       <Screen>
         <ScreenHeader title={t.sales.teachers.title} leading={back} />
         {list.isError ? (
           <ErrorState message={t.sales.loadFailed} onRetry={() => void list.refetch()} />
-        ) : list.data ? (
-          <EmptyState title={t.common.notFound} />
         ) : (
-          <ActivityIndicator
-            accessibilityLabel={t.common.loading}
-            color={color.lapis}
-            style={{ paddingVertical: 32 }}
-          />
+          pending
         )}
       </Screen>
     );

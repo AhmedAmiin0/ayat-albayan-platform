@@ -11,6 +11,7 @@ export function NextPlanCard({ s }: { s: V2EntryState }) {
   const v2 = t.reports.v2;
   const [editing, setEditing] = useState(false);
   const plan = effective(s.values, v2.suggest).nextPlan;
+  const reading = !editing && Boolean(plan);
   return (
     <Card title={v2.nextTitle} tone="wash">
       {editing ? (
@@ -20,7 +21,8 @@ export function NextPlanCard({ s }: { s: V2EntryState }) {
           onChange={(nextPlan) => s.update({ nextPlan })}
           disabled={s.locked}
         />
-      ) : plan ? (
+      ) : null}
+      {reading ? (
         <AppText
           style={{
             fontSize: type.size.sm,

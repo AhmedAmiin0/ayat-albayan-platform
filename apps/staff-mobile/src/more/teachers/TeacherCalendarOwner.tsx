@@ -25,6 +25,7 @@ export function TeacherCalendarOwner({ teacherId }: { teacherId: string }) {
   });
   if (!admin) return null;
   const view = query.data;
+  const failed = !view && query.isError;
   return (
     <Section title={T.title}>
       {view ? (
@@ -49,9 +50,8 @@ export function TeacherCalendarOwner({ teacherId }: { teacherId: string }) {
           {save.isSuccess ? <Note>{T.saved}</Note> : null}
           {save.isError ? <Note>{t.common.error}</Note> : null}
         </>
-      ) : query.isError ? (
-        <ErrorState message={T.loadError} onRetry={() => void query.refetch()} />
       ) : null}
+      {failed ? <ErrorState message={T.loadError} onRetry={() => void query.refetch()} /> : null}
     </Section>
   );
 }

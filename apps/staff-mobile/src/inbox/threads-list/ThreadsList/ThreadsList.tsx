@@ -40,6 +40,11 @@ export function ThreadsList({ switcher, leading }: ThreadsListProps) {
   const loaded = list.data !== undefined;
   const subtitle = staleLine(list.isError && loaded, clockAt(list.dataUpdatedAt, cycle, tz));
   const admin = mode.kind === 'admin';
+  const empty = loaded ? (
+    <EmptyState title={threadsEmptyTitle(choice, search)} />
+  ) : (
+    <ErrorState onRetry={list.refresh} />
+  );
   // One clock for the whole list (not a timer per row), new only at midnight.
   const renderItem = useThreadRow(mode, base, today);
   return (
@@ -64,13 +69,7 @@ export function ThreadsList({ switcher, leading }: ThreadsListProps) {
         endSpace={admin ? FAB + 16 : 0}
         ListHeaderComponent={hits.header}
         ListFooterComponent={hits.footer}
-        ListEmptyComponent={
-          quiet ? null : loaded ? (
-            <EmptyState title={threadsEmptyTitle(choice, search)} />
-          ) : (
-            <ErrorState onRetry={list.refresh} />
-          )
-        }
+        ListEmptyComponent={quiet ? null : empty}
       />
       {admin ? <NewChatSheet /> : null}
     </View>

@@ -35,19 +35,22 @@ function Row({ p, voice }: { p: OpenRowProps; voice: Voice }) {
   });
   const bar = ui !== null && state.kind !== 'idle' && state.kind !== 'arming';
   const empty = (p.text.trim() === '' || p.blocked === true) && !p.staged;
+  const send = bar ? (
+    <RoundAction
+      mode="send"
+      disabled={p.sending || state.kind === 'sending'}
+      onSend={() => void ui.finish()}
+    />
+  ) : (
+    <RoundAction mode="send" disabled={p.sending || empty} onSend={p.onSend} />
+  );
   const round =
     mode === 'mic' && ui ? (
       <MicHold voice={ui}>
         <RoundAction mode="mic" />
       </MicHold>
-    ) : bar ? (
-      <RoundAction
-        mode="send"
-        disabled={p.sending || state.kind === 'sending'}
-        onSend={() => void ui.finish()}
-      />
     ) : (
-      <RoundAction mode="send" disabled={p.sending || empty} onSend={p.onSend} />
+      send
     );
   return (
     <ComposerBar

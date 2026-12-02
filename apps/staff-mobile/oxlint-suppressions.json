@@ -1,9 +1,4 @@
 {
-  "src/account/screens/AccountScreen/AccountScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/account/sections/AvatarSection.tsx": {
     "complexity": {
       "count": 1
@@ -308,9 +303,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/edit-time/components/EditTimeConfirm.tsx": {
@@ -319,9 +311,6 @@
     }
   },
   "src/edit-time/components/EditTimeFields.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -797,9 +786,6 @@
   "src/inbox/threads-list/OpenRow.tsx": {
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/inbox/threads-list/ThreadRow.tsx": {
@@ -809,9 +795,6 @@
   },
   "src/inbox/threads-list/ThreadsList/ThreadsList.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -862,11 +845,6 @@
   "src/more/sections/TeacherStudentsSection/TeacherStudentsSection.tsx": {
     "ab/module-boundaries": {
       "count": 4
-    }
-  },
-  "src/more/teachers/TeacherCalendarOwner.tsx": {
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/more/teachers/TeacherCountLinks.tsx": {
@@ -1292,9 +1270,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -1446,17 +1421,9 @@
       "count": 1
     }
   },
-  "src/teacher/report/v2/sections/NextPlanCard.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/teacher/report/v2/sections/SegmentCard.tsx": {
     "complexity": {
       "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/teacher/report/v2/ui/Card.tsx": {

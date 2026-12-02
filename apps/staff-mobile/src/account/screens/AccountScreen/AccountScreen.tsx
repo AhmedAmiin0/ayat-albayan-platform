@@ -30,6 +30,8 @@ export function AccountScreen({ home }: AccountScreenProps) {
   const profile = useMyProfile();
   const back = () => backWithin(home);
   const data = profile.data;
+  const failed = !data && profile.isError;
+  const loading = !data && !profile.isError;
   return (
     <Screen>
       <ScreenHeader
@@ -52,9 +54,11 @@ export function AccountScreen({ home }: AccountScreenProps) {
           <PasswordSection key={`password-${data.id}`} />
           <BuildInfo />
         </KeyboardScroll>
-      ) : profile.isError ? (
+      ) : null}
+      {failed ? (
         <ErrorState message={t.account.loadError} onRetry={() => void profile.refetch()} />
-      ) : (
+      ) : null}
+      {loading ? (
         <AppText
           accessibilityLiveRegion="polite"
           style={{
@@ -66,7 +70,7 @@ export function AccountScreen({ home }: AccountScreenProps) {
         >
           {t.account.loading}
         </AppText>
-      )}
+      ) : null}
     </Screen>
   );
 }
