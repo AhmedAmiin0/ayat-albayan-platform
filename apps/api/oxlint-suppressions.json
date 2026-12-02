@@ -545,11 +545,6 @@
       "count": 1
     }
   },
-  "src/modules/platform/google-sync/map/google-map.service.ts": {
-    "complexity": {
-      "count": 4
-    }
-  },
   "src/modules/platform/google-sync/map/teacher-calendar.service.ts": {
     "complexity": {
       "count": 1
