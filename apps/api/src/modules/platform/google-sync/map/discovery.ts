@@ -1,6 +1,6 @@
 import type { GoogleDiscoveryView, GoogleFound } from '@ab/catalog';
 import { z } from 'zod';
-import type { GoogleClient } from '@/modules/platform/google-sync/google-client.port';
+import type { GoogleClient, Rows } from '@/modules/platform/google-sync/google-client.port';
 import { DRIVE, MIME } from '@/modules/platform/google-sync/google-format';
 import type { SummaryLink } from './suggest';
 import { summaryLinks } from '@/modules/platform/google-sync/writers/sheets/summary-row';
@@ -24,19 +24,40 @@ export function readDiscovery(raw: unknown): StoredDiscovery | null {
   return r.success ? r.data : null;
 }
 
+type Found = GoogleFound | null;
+
+/** Only a single match is trusted: two files with one name leave the admin to choose. */
+function onlyOne(files: readonly GoogleFound[]): Found {
+  const [first] = files;
+  return files.length === 1 && first ? { id: first.id, name: first.name } : null;
+}
+
+async function calendarsOf(google: GoogleClient): Promise<GoogleFound[]> {
+  const all = await google.listCalendars();
+  return all.filter((c) => c.id !== 'primary').map((c) => ({ id: c.id, name: c.summary }));
+}
+
+async function rootOf(google: GoogleClient): Promise<Found> {
+  return onlyOne(await google.findFiles({ name: DRIVE.rootFolder, mimeType: MIME.folder }));
+}
+
+async function sheetOf(google: GoogleClient, root: Found): Promise<Found> {
+  if (!root) return null;
+  const q = { name: DRIVE.summarySheet, parentId: root.id, mimeType: MIME.sheet };
+  return onlyOne(await google.findFiles(q));
+}
+
+async function rowsOf(google: GoogleClient, sheet: Found): Promise<Rows> {
+  if (!sheet) return [];
+  return google.readValues({ spreadsheetId: sheet.id, range: 'A2:H', render: 'FORMULA' });
+}
+
 /** docs/24 §3: read-only calls; nothing found is used until an admin confirms it. */
 export async function discover(google: GoogleClient, now = new Date()): Promise<StoredDiscovery> {
-  const calendars: GoogleFound[] = (await google.listCalendars()).filter((c) => c.id !== 'primary').map((c) => ({ id: c.id, name: c.summary }));
-  const roots = await google.findFiles({ name: DRIVE.rootFolder, mimeType: MIME.folder });
-  const root = roots.length === 1 && roots[0] ? { id: roots[0].id, name: roots[0].name } : null;
-  const sheets = root
-    ? await google.findFiles({ name: DRIVE.summarySheet, parentId: root.id, mimeType: MIME.sheet })
-    : [];
-  const sheet =
-    sheets.length === 1 && sheets[0] ? { id: sheets[0].id, name: sheets[0].name } : null;
-  const rows = sheet
-    ? await google.readValues({ spreadsheetId: sheet.id, range: 'A2:H', render: 'FORMULA' })
-    : [];
+  const calendars = await calendarsOf(google);
+  const root = await rootOf(google);
+  const sheet = await sheetOf(google, root);
+  const rows = await rowsOf(google, sheet);
   return {
     at: now.toISOString(),
     calendars,
