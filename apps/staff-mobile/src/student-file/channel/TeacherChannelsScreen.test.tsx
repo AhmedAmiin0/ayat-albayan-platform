@@ -54,3 +54,10 @@ test('no current student: the empty state', async () => {
   await renderWithQuery(<TeacherChannelsScreen />);
   expect(await screen.findByText(c.listEmpty)).toBeTruthy();
 });
+
+test('a tab root: no back arrow', async () => {
+  mockApi.onRead(() => []);
+  await renderWithQuery(<TeacherChannelsScreen />);
+  expect(await screen.findByText(c.listEmpty)).toBeTruthy();
+  expect(screen.queryByLabelText(t.common.back)).toBeNull();
+});
