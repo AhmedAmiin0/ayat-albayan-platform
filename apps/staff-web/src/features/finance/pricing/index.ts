@@ -1,3 +1,4 @@
+export { PricingPage } from './PricingPage';
 export { Money, type MoneyProps } from './Money';
 export {
   catalogQuery,

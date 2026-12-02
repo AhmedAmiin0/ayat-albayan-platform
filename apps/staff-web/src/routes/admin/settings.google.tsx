@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { GooglePage, parseOauthReturnSearch } from '@/features/platform/settings';
 import { googleTabSearch, googleTabSearchOf } from '@/features/platform/google-sync';
-import { GooglePage } from '@/features/platform/settings/pages/GooglePage';
-import { parseOauthReturnSearch } from '@/features/platform/settings/pages/page-search';
 
 /** docs/26b §3: shows the OAuth return note (`?google=`) once, then clears the query; `?tab=`. */
 export const Route = createFileRoute('/admin/settings/google')({

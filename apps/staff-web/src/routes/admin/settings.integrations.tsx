@@ -2,8 +2,8 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import {
   oauthReturnRedirect,
   parseOauthReturnSearch,
-} from '@/features/platform/settings/pages/page-search';
-import { IntegrationsGuardedPage } from '@/features/platform/settings/pages/IntegrationsGuardedPage';
+  IntegrationsGuardedPage,
+} from '@/features/platform/settings';
 import { integrationsTabSearch, integrationsTabSearchOf } from '@/features/platform/integrations';
 
 /** The OAuth return (`?google=`) belongs to the Google sync page: redirect with the query. */

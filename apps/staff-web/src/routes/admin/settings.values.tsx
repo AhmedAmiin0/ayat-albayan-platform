@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { parseValuesSearch } from '@/features/platform/settings/values/values-search';
-import { ValuesPage } from '@/features/platform/settings/values/ValuesPage';
+import { parseValuesSearch, ValuesPage } from '@/features/platform/settings';
 
 /** One group per view (`?group=`), docs/26b §2. */
 export const Route = createFileRoute('/admin/settings/values')({

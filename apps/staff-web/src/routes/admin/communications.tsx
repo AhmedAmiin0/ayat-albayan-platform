@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { communicationsAliasRedirect } from '@/features/platform/settings/pages/page-search';
+import { communicationsAliasRedirect } from '@/features/platform/settings';
 
 /** The address docs/23 §2d gives; redirects to /admin/settings/communications keeping the query. */
 export const Route = createFileRoute('/admin/communications')({

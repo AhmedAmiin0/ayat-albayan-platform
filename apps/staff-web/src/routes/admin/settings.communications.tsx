@@ -1,7 +1,12 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { CommunicationsPage } from '@/features/platform/settings/pages/CommunicationsPage';
-import { communicationsSearch, parseCommunicationsSearch, shownTab, timingRedirect } from '@/features/platform/settings/pages/page-search';
-import { LeaveGuard } from '@/features/platform/settings/values/sheet/LeaveGuard';
+import {
+  communicationsSearch,
+  parseCommunicationsSearch,
+  shownTab,
+  timingRedirect,
+  LeaveGuard,
+} from '@/features/platform/settings';
 
 /** docs/23 §2d, docs/26b §3: old ?tab=timing redirects; unsaved rows ask before leaving. */
 export const Route = createFileRoute('/admin/settings/communications')({
