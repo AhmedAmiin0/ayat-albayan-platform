@@ -10,6 +10,7 @@ import { threadReads } from '@/inbox/thread/hooks/thread-cache';
 import { waitingForReply } from '@/inbox/threads-list/chat-filter';
 import { useListCatchUp } from '@/inbox/threads-list/list-catch-up';
 import { withStoredList } from '@/inbox/threads-list/list-select';
+import { threadKeys } from '@/core/lib/keys';
 
 const PAGE_SIZE = 25;
 
@@ -44,7 +45,7 @@ export function useThreadList({
   const live = useInboxLive();
   useLiveWatch(liveTab ? 'list' : null, focused);
   const client = useQueryClient();
-  const queryKey = ['threads', 'list', { search, unread, list, status }];
+  const queryKey = threadKeys.list({ search, unread, list, status });
   const pageOf = (page: number, signal?: AbortSignal) =>
     threadReads.list(
       { search, unread: unread ? 'true' : undefined, list, status, page, pageSize: PAGE_SIZE },

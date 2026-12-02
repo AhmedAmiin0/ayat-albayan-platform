@@ -1,6 +1,7 @@
 import type { UserDetail } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { t, type, useTheme, AppText, ErrorLine, Section } from '@ab/mobile-kit';
+import { userKeys } from '@/core/lib/keys';
 import { deleteUser, disableUser, USERS_KEY } from '@/users/shared/api';
 import { historyReferences, userErrorText } from '@/users/shared/errors';
 import { HistoryReferences } from './HistoryReferences';
@@ -23,7 +24,7 @@ export function DeletePanel({ user, onBack, onDone }: DeletePanelProps) {
     // Leave first: refetching the open detail of a deleted user would 404.
     onSuccess: () => {
       backToUsers();
-      queryClient.removeQueries({ queryKey: [...USERS_KEY, 'detail', user.id] });
+      queryClient.removeQueries({ queryKey: userKeys.detail(user.id) });
       void queryClient.invalidateQueries({ queryKey: USERS_KEY });
     },
   });

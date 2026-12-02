@@ -7,21 +7,32 @@ import { CreateMeetingForm } from './CreateMeetingForm';
 import { createMeetingWith } from '@/meetings/invite/invite-api';
 import { inviteError } from '@/meetings/invite/invite-text';
 import { useViewerTz } from '@/core/lib/clock';
+import { meetingKeys } from '@/core/lib/keys';
 
 type Mode = 'instant' | 'scheduled' | null;
 
 /** Which start buttons show (default both; only the teacher's screen passes its switches). */
-export interface MeetingAllow { instant: boolean; scheduled: boolean }
+export interface MeetingAllow {
+  instant: boolean;
+  scheduled: boolean;
+}
 const ALL: MeetingAllow = { instant: true, scheduled: true };
 
-interface StartProps { allow: MeetingAllow; onPick: (mode: 'instant' | 'scheduled') => void }
+interface StartProps {
+  allow: MeetingAllow;
+  onPick: (mode: 'instant' | 'scheduled') => void;
+}
 
 function StartButtons({ allow, onPick }: StartProps) {
   return (
     <View style={{ gap: 8 }}>
       {allow.instant && <Button label={t.meetings.new} onPress={() => onPick('instant')} />}
       {allow.scheduled && (
-        <Button variant="secondary" label={t.meetingInvites.scheduledItem} onPress={() => onPick('scheduled')} />
+        <Button
+          variant="secondary"
+          label={t.meetingInvites.scheduledItem}
+          onPress={() => onPick('scheduled')}
+        />
       )}
     </View>
   );
@@ -33,7 +44,7 @@ export function CreateMeeting({ allow = ALL }: { allow?: MeetingAllow }) {
   const client = useQueryClient();
   const create = useMutation({
     mutationFn: createMeetingWith,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['meetings'] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: meetingKeys.all }),
   });
   const tz = useViewerTz();
   const can = usePermissions();
@@ -43,7 +54,8 @@ export function CreateMeeting({ allow = ALL }: { allow?: MeetingAllow }) {
     create.reset();
   };
   if (!mode) return <StartButtons allow={allow} onPick={setMode} />;
-  if (create.data) return <CreateMeetingDone made={create.data} instant={mode === 'instant'} onClose={close} />;
+  if (create.data)
+    return <CreateMeetingDone made={create.data} instant={mode === 'instant'} onClose={close} />;
   return (
     <CreateMeetingForm
       key={mode}

@@ -11,6 +11,7 @@ import {
 import type { MessageView, ThreadView } from '@ab/shared';
 import type { Page } from '@ab/core';
 import type { QueryClient } from '@tanstack/react-query';
+import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { threadReads } from './api';
 import { threadQuery } from './thread-query';
 
@@ -18,10 +19,9 @@ import { threadQuery } from './thread-query';
 // shows at once, the API's row takes its place (or a refusal takes it out), then ONE read of the
 // open chat's newest page (docs/43 AU4) and the lists; never a reload of every ['threads'] query.
 
-const listKey = ['threads', 'list'];
 /** The lists and the nav badge (a send no longer re-reads every ['threads'] query). */
 export const refreshSentLists = (client: QueryClient): void => {
-  for (const queryKey of [listKey, ['threads', 'nav-count']]) {
+  for (const queryKey of [threadKeys.lists, threadKeys.navCount]) {
     void client.invalidateQueries({ queryKey });
   }
 };
@@ -30,7 +30,7 @@ export const refreshSentLists = (client: QueryClient): void => {
 function touchLists(client: QueryClient, row: MessageView): void {
   const touch = (th: ThreadView) =>
     th.phone_e164 === row.phone_e164 ? touchedThread(th, row) : th;
-  client.setQueriesData<Page<ThreadView>>({ queryKey: listKey }, (old) =>
+  client.setQueriesData<Page<ThreadView>>({ queryKey: threadKeys.lists }, (old) =>
     old ? { ...old, items: old.items.map(touch) } : old,
   );
 }

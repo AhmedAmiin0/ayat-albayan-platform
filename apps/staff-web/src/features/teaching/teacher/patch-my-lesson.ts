@@ -1,10 +1,10 @@
 import type { LessonView } from '@ab/schedule';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import { LESSONS_KEY } from '@/features/teaching/schedule';
+import { lessonKeys } from '@/features/teaching/schedule';
 
 // docs/48: only the ['lessons','mine'] prefix is patched; other lesson keys are not her lists.
 
-const MY_LESSONS: QueryKey = [...LESSONS_KEY, 'mine'];
+const MY_LESSONS: QueryKey = lessonKeys.myLists;
 
 /** What a patch replaced, to put back when the server refuses. */
 export type LessonsSnapshot = readonly (readonly [QueryKey, LessonView[] | undefined])[];

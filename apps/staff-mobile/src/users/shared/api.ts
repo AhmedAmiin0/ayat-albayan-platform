@@ -2,10 +2,11 @@ import type { LinkKind, PasswordReset, UserCreate, UserUpdate } from '@ab/shared
 import { userCalls, type UsersView } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
+import { userKeys } from '@/core/lib/keys';
 
 // users.read lists and opens, users.write does the rest. Every key sits under ['users'], so one
 // invalidation reaches them all.
-export const USERS_KEY = ['users'] as const;
+export const USERS_KEY = userKeys.all;
 export const USERS_PAGE_SIZE = 20;
 
 export const FIRST_VIEW: UsersView = { q: '', role: '', status: '' };
@@ -13,7 +14,7 @@ export const FIRST_VIEW: UsersView = { q: '', role: '', status: '' };
 const users = userCalls(call);
 
 export const roleOptionsQuery = queryOptions({
-  queryKey: [...USERS_KEY, 'role-options'],
+  queryKey: userKeys.roleOptions,
   queryFn: users.roleOptions,
   staleTime: 60_000,
 });
@@ -21,12 +22,12 @@ export const roleOptionsQuery = queryOptions({
 /** Records of `kind` without a login, matching `q` (name or student code). */
 export const candidatesQuery = (kind: LinkKind, q: string) =>
   queryOptions({
-    queryKey: [...USERS_KEY, 'candidates', kind, q],
+    queryKey: userKeys.candidates(kind, q),
     queryFn: () => users.linkCandidates({ kind, q }),
   });
 
 export const userQuery = (id: string) =>
-  queryOptions({ queryKey: [...USERS_KEY, 'detail', id], queryFn: () => users.read(id) });
+  queryOptions({ queryKey: userKeys.detail(id), queryFn: () => users.read(id) });
 
 // The credential in these answers is shown once: the mutations that return one use gcTime 0 and
 // the screens copy it into their own state, never into the query cache.

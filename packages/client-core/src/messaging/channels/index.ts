@@ -11,6 +11,7 @@ export {
   portalUnreadPath,
   threadMessages,
 } from './channels';
+export { channelKeys } from './channel.keys';
 export type { ChannelRef } from './channels.types';
 export {
   CHANNEL_LIVE_FALLBACK_MS,

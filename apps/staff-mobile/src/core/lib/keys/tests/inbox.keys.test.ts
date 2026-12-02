@@ -6,6 +6,7 @@ const PHONE = '+201000000001';
 it('keeps the key shapes the inbox screens already cache under', () => {
   expect(threadKeys.all).toEqual(['threads']);
   expect(threadKeys.lists).toEqual(['threads', 'list']);
+  expect(threadKeys.list({ unread: true })).toEqual(['threads', 'list', { unread: true }]);
   expect(threadKeys.navCount).toEqual(['threads', 'nav-count']);
   expect(threadKeys.chat(PHONE)).toEqual(['threads', PHONE]);
   expect(threadKeys.pdfPage(PHONE, 'm1', 2)).toEqual(['thread-pdf', PHONE, 'm1', 2]);
