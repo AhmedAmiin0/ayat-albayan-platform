@@ -78,7 +78,7 @@ export const StudentHistoryRow = memo(function StudentHistoryRow({
       title={student.name}
       meta={student.code}
       subtitle={t.reports.history}
-      onPress={() => router.push(`/teacher/reports/student/${student.id}`)}
+      onPress={() => router.push(`/teacher/students/${student.id}`)}
     />
   );
 });

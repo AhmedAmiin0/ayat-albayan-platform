@@ -59,7 +59,7 @@ test('opens on «مشتركون»: only subscribed students; a row opens their r
   expect(screen.queryByText('بلال')).toBeNull();
   expect(screen.getByText(/AB-0183/)).toBeTruthy();
   await fireEvent.press(screen.getByText('سهيلة'));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/student/s1');
+  expect(mockPush).toHaveBeenCalledWith('/teacher/students/s1');
 });
 
 test('a package-ended student (pending_renewal, expired) stays in «مشتركون» with its chip; active rows carry none', async () => {

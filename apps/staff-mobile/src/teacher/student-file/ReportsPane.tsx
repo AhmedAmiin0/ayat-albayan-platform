@@ -66,7 +66,7 @@ export function ReportsPane({ id, who, tz: zone }: ReportsPaneProps) {
   const pdfFailed = () => setError(true);
   return (
     <>
-      {who.admin ? null : <RecordingsButton href={`/teacher/reports/student/recordings/${id}`} />}
+      {who.admin ? null : <RecordingsButton href={`/teacher/students/recordings/${id}`} />}
       {error ? <ErrorLine message={t.reports.error.pdf_not_ready} /> : null}
       <LazyList
         paged={list}

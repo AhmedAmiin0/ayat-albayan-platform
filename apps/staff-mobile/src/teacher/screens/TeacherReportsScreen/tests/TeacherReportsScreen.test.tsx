@@ -100,7 +100,7 @@ test('my students: each opens their «سجل التقارير»', async () => {
   await renderWithQuery(<TeacherReportsScreen />);
   await fireEvent.press(await screen.findByRole('tab', { name: t.teacherDash.myStudents }));
   await fireEvent.press(await screen.findByText(t.reports.history));
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/student/${YUSUF}`);
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/${YUSUF}`);
 });
 
 test('nothing pending and nothing sent yet: each list says so', async () => {

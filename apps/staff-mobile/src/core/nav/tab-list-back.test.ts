@@ -6,7 +6,7 @@ test('tabListOf: the path up to the tab folder, in every tree', () => {
   expect(tabListOf('/students/s1', 'students')).toBe('/students');
   expect(tabListOf('/sales/students/s1', 'students')).toBe('/sales/students');
   expect(tabListOf('/more/sales/students', 'more')).toBe('/more');
-  expect(tabListOf('/teacher/reports/student/s1', 'reports')).toBe('/teacher/reports');
+  expect(tabListOf('/teacher/students/s1', 'students')).toBe('/teacher/students');
   expect(tabListOf('/', 'students')).toBeNull();
 });
 

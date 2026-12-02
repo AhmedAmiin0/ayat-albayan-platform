@@ -13,6 +13,7 @@ import {
 } from '@ab/mobile-kit';
 import { useCallback, useState } from 'react';
 import { Note } from '@/core/ui/feedback/Note';
+import { ReportsEntry } from '@/teacher/components/ReportsEntry';
 import { StudentRow } from '@/teacher/components/StudentRow';
 import { useMyStudents } from '@/teacher/lib/students-queries';
 
@@ -57,6 +58,7 @@ export function TeacherStudentsScreen() {
   return (
     <Screen list>
       <ScreenHeader title={t.teacherStudents.title} size="h2" connecting count={shown?.length} />
+      <ReportsEntry />
       <FilterPills
         items={kinds()}
         value={kind}

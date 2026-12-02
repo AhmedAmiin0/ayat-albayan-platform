@@ -84,7 +84,7 @@ test('her own lesson’s report opens its form; another teacher’s stays a line
 test('the teacher gets the recordings way; it opens her recordings route', async () => {
   await renderWithQuery(<ReportsPane id="s1" who={mine} />);
   await fireEvent.press(await screen.findByText(t.mobileStudentFile.recordings.button));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/student/recordings/s1');
+  expect(mockPush).toHaveBeenCalledWith('/teacher/students/recordings/s1');
 });
 
 test('no report yet: the empty line', async () => {
