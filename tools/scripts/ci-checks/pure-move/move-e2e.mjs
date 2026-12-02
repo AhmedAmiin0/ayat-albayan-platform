@@ -10,6 +10,8 @@
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { z } from 'zod';
+import { parseJson } from '../lint/json-file.mjs';
 import { parseNameStatus } from './git.mjs';
 
 const MAP = /^refactor\/moves\/[^/]+\.json$/;
@@ -17,11 +19,20 @@ const STARTUP =
   /^(e2e\/|\.github\/)|(^|\/)([^/]+\.config\.[cm]?[jt]s|tsconfig[^/]*\.json|routeTree\.gen\.ts)$/;
 const ROUTES = /^apps\/staff-web\/src\/routes\//;
 
+const renameCount = z
+  .union([
+    z.record(z.string(), z.unknown()).transform((r) => Object.keys(r).length),
+    z.null().or(z.undefined()).transform(() => 0),
+  ])
+  .catch(1);
+const mapRenames = z
+  .looseObject({ renames: z.unknown().optional() })
+  .transform((map) => map.renames)
+  .catch(undefined)
+  .pipe(renameCount);
+
 /** Map text → number of identifier renames (a `renames` that is not an object counts as one). */
-const renamesIn = (text) => {
-  const r = JSON.parse(text)?.renames ?? {};
-  return r !== null && typeof r === 'object' && !Array.isArray(r) ? Object.keys(r).length : 1;
-};
+const renamesIn = (text) => parseJson(text, mapRenames);
 
 const isRename = (e) => e.status.startsWith('R');
 const ENTRY_CHECKS = [

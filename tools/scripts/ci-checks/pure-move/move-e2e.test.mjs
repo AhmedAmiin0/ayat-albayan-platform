@@ -40,12 +40,16 @@ test('ci: a chore/comments-* branch skips e2e before the move check (guard:comme
 test('plain folder moves with a map may skip e2e', () => {
   assert.deepEqual(verdict([MAP, FOLDER, IMPORTER]), { skip: true, reason: 'plain folder moves' });
   assert.equal(verdict([MAP, FOLDER], { renames: {} }).skip, true);
+  assert.equal(verdict([MAP, FOLDER], { renames: null }).skip, true);
+  assert.equal(moveVerdict([MAP, FOLDER], () => 'null').skip, true);
+  assert.equal(moveVerdict([MAP, FOLDER], () => '[1]').skip, true);
 });
 
 test('no map, identifier renames or a malformed renames keep e2e', () => {
   assert.equal(verdict([FOLDER]).skip, false);
   assert.match(verdict([MAP, FOLDER], { renames: { WidgetQueries: 'WidgetRepo' } }).reason, /1 identifier rename/);
   assert.equal(verdict([MAP, FOLDER], { renames: 'x' }).skip, false);
+  assert.match(verdict([MAP, FOLDER], { renames: ['a', 'b'] }).reason, /1 identifier rename/);
   assert.throws(() => moveVerdict([MAP], () => '{'));
 });
 
