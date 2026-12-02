@@ -34,48 +34,62 @@ exit 0
 export function run(script, { args = [], up = [], files = {}, fail = [], roles = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'roll-'));
   try {
-    for (const f of ['roll.sh', 'rollback.sh']) copyFileSync(root(`deploy/staging/${f}`), join(dir, f));
-    mkdirSync(join(dir, 'lb'));
-    writeFileSync(join(dir, 'lb/Caddyfile'), ':8080 {}\n');
-    if (roles) {
-      mkdirSync(join(dir, 'src/apps/api/src/config/role'), { recursive: true });
-      writeFileSync(join(dir, ROLE_FILE), '');
-    }
-    for (const [path, text] of Object.entries(files)) {
-      mkdirSync(join(dir, path, '..'), { recursive: true });
-      writeFileSync(join(dir, path), text);
-    }
-    const fake = join(dir, '.fake');
-    mkdirSync(join(fake, 'bin'), { recursive: true });
-    for (const s of up) writeFileSync(join(fake, `up-${s}`), '');
-    writeFileSync(join(fake, 'bin/docker'), DOCKER);
-    writeFileSync(join(fake, 'bin/curl'), '#!/bin/sh\necho "curl $*" >> "$FAKE/log"\n');
-    // healthy()'s 90 waits of 2 s, at once: a container that never gets healthy fails in a moment,
-    // not 3 minutes.
-    writeFileSync(join(fake, 'bin/sleep'), '#!/bin/sh\n');
-    for (const b of ['docker', 'curl', 'sleep']) chmodSync(join(fake, 'bin', b), 0o755);
+    stage(dir, { files, roles });
+    const fake = fakeBin(dir, up);
     const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
-    let out = '';
-    let code = 0;
-    try {
-      out = execFileSync('sh', [join(dir, script), ...args], { env, stdio: 'pipe' }).toString();
-    } catch (e) {
-      code = e.status;
-      out = `${e.stdout}${e.stderr}`;
-    }
+    const { code, out } = exec(join(dir, script), args, env);
     const log = existsSync(join(fake, 'log')) ? readFileSync(join(fake, 'log'), 'utf8').trim().split('\n') : [];
     // A snapshot: the folder is gone once this returns.
-    const after = new Map(
-      readdirSync(dir, { recursive: true, withFileTypes: true })
-        .filter((e) => !join(e.parentPath, e.name).startsWith(fake))
-        .map((e) => [relative(dir, join(e.parentPath, e.name)), e.isFile() ? readFileSync(join(e.parentPath, e.name), 'utf8') : '']),
-    );
+    const after = snapshot(dir, fake);
     const has = (p) => after.has(p);
     const text = (p) => after.get(p) ?? null;
     return { code, out, log, has, text };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+function stage(dir, { files, roles }) {
+  for (const f of ['roll.sh', 'rollback.sh']) copyFileSync(root(`deploy/staging/${f}`), join(dir, f));
+  mkdirSync(join(dir, 'lb'));
+  writeFileSync(join(dir, 'lb/Caddyfile'), ':8080 {}\n');
+  if (roles) {
+    mkdirSync(join(dir, 'src/apps/api/src/config/role'), { recursive: true });
+    writeFileSync(join(dir, ROLE_FILE), '');
+  }
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(join(dir, path, '..'), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  }
+}
+
+function fakeBin(dir, up) {
+  const fake = join(dir, '.fake');
+  mkdirSync(join(fake, 'bin'), { recursive: true });
+  for (const s of up) writeFileSync(join(fake, `up-${s}`), '');
+  writeFileSync(join(fake, 'bin/docker'), DOCKER);
+  writeFileSync(join(fake, 'bin/curl'), '#!/bin/sh\necho "curl $*" >> "$FAKE/log"\n');
+  // healthy()'s 90 waits of 2 s, at once: a container that never gets healthy fails in a moment,
+  // not 3 minutes.
+  writeFileSync(join(fake, 'bin/sleep'), '#!/bin/sh\n');
+  for (const b of ['docker', 'curl', 'sleep']) chmodSync(join(fake, 'bin', b), 0o755);
+  return fake;
+}
+
+function exec(file, args, env) {
+  try {
+    return { code: 0, out: execFileSync('sh', [file, ...args], { env, stdio: 'pipe' }).toString() };
+  } catch (e) {
+    return { code: e.status, out: `${e.stdout}${e.stderr}` };
+  }
+}
+
+function snapshot(dir, fake) {
+  return new Map(
+    readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((e) => !join(e.parentPath, e.name).startsWith(fake))
+      .map((e) => [relative(dir, join(e.parentPath, e.name)), e.isFile() ? readFileSync(join(e.parentPath, e.name), 'utf8') : '']),
+  );
 }
 
 /** Index of the first logged call containing `part` (-1 when none). */
