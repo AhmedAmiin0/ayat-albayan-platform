@@ -43,6 +43,7 @@
     "structure:move": "node tools/scripts/ci-checks/lint/structure/move.ts",
     "guard:move-only": "node tools/scripts/units/move-only/gate.mjs",
     "guard:components": "node tools/scripts/ci-checks/lint/components/gate.mjs",
+    "guard:shared-types": "node tools/scripts/units/shared-types/guard/run.mjs",
     "guard:mappers": "node tools/scripts/ci-checks/lint/mappers/gate.mjs",
     "units:fold": "node tools/scripts/units/fold.ts",
     "components": "node tools/scripts/units/components/components.ts",
