@@ -221,11 +221,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/payments/attachments/payment-files.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/finance/payments/payment-inputs.ts": {
     "ab/module-boundaries": {
       "count": 2
@@ -470,9 +465,6 @@
     }
   },
   "src/modules/people/students/students.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 2
     },
@@ -500,16 +492,6 @@
       "count": 1
     }
   },
-  "src/modules/people/users/auth/users.auth.supabase.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/people/users/lifecycle/users.create.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/people/users/store/users.store.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -525,11 +507,6 @@
       "count": 1
     }
   },
-  "src/modules/platform/google-sync/admin/google-admin.service.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/modules/platform/google-sync/admin/google-log.queries.ts": {
     "complexity": {
       "count": 1
@@ -540,15 +517,7 @@
       "count": 2
     }
   },
-  "src/modules/platform/google-sync/map/discovery.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/platform/google-sync/map/teacher-calendar.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 2
     }
