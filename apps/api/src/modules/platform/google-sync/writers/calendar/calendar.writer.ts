@@ -1,31 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { contentHash } from './content-hash';
-import { eventBody, eventWanted, isOurEvent, type EventCopy } from './event-format';
+import { eventBody, isOurEvent } from './event-format';
 import { scriptEventAt } from './script-guard';
+import { deleteOwn, isGoneError, isLive } from './own-event';
+import type { Inserting } from './calendar.types';
+import { CLEARED, copyOf, isImported, isWanted, keptEventId, notOurs } from './calendar-item';
 import { GoogleAlerts } from '@/modules/platform/google-sync/google-alerts';
-import { GoogleApiError, type EventRef, type GoogleClient, type GoogleEventBody } from '@/modules/platform/google-sync/google-client.port';
+import type { EventRef, GoogleClient, GoogleEventBody } from '@/modules/platform/google-sync/google-client.port';
 import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
 import { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.queries';
 import { GoogleSyncSource, type LessonSource } from '@/modules/platform/google-sync/sync/google-sync.source';
 import { planned, synced, type ItemWriter, type WriteCtx } from '@/modules/platform/google-sync/sync/write-context';
 
 const MAIN_CALENDAR = 'primary';
-
-/**
- * Deletes only an event that carries our tag for this lesson; `foreign` = not ours, left untouched.
- */
-async function deleteOwn(google: GoogleClient, input: { calendarId: string; eventId: string; lessonId: string }): Promise<'deleted' | 'gone' | 'foreign'> {
-  const ev = await google.getEvent({ calendarId: input.calendarId, eventId: input.eventId });
-  if (!ev || ev.status === 'cancelled') return 'gone';
-  if (!isOurEvent(ev, input.lessonId)) return 'foreign';
-  try {
-    await google.deleteEvent({ calendarId: input.calendarId, eventId: input.eventId });
-    return 'deleted';
-  } catch (e) {
-    if (e instanceof GoogleApiError && (e.status === 404 || e.status === 410)) return 'gone';
-    throw e;
-  }
-}
 
 /**
  * teacher_event / main_event (docs/24 §3): one single event per calendar-managed lesson
@@ -46,25 +33,42 @@ export class CalendarWriter implements ItemWriter {
 
   async write(item: SyncItem, ctx: WriteCtx): Promise<ItemResult> {
     const src = await this.source.lesson(item.subject_id);
-    const copy: EventCopy = item.kind === 'main_event' ? 'main' : 'teacher';
-    const wanted = !!src && src.managed && eventWanted(src.lesson.status);
-    if (!wanted) return this.remove(item, { ctx, imported: !!src && !src.managed });
-    const calendarId = copy === 'main' ? MAIN_CALENDAR : await this.map.teacherCalendar(src.teacherId);
-    if (!calendarId) {
-      await this.alerts.teacherUnmapped({ teacherId: src.teacherId, name: src.lesson.teacherName });
-      return { state: 'skipped', reason: 'teacher_unmapped' };
-    }
-    const event = eventBody(src.lesson, copy);
+    if (!isWanted(src)) return this.remove(item, { ctx, imported: isImported(src) });
+    const calendarId = await this.calendarFor(item, src);
+    if (!calendarId) return this.unmapped(src);
+    return this.place(item, { ctx, src, calendarId });
+  }
+
+  private calendarFor(item: SyncItem, src: LessonSource): Promise<string | null> | string {
+    return copyOf(item) === 'main' ? MAIN_CALENDAR : this.map.teacherCalendar(src.teacherId);
+  }
+
+  private async unmapped(src: LessonSource): Promise<ItemResult> {
+    await this.alerts.teacherUnmapped({ teacherId: src.teacherId, name: src.lesson.teacherName });
+    return { state: 'skipped', reason: 'teacher_unmapped' };
+  }
+
+  private async place(
+    item: SyncItem,
+    input: { ctx: WriteCtx; src: LessonSource; calendarId: string },
+  ): Promise<ItemResult> {
+    const { ctx, src, calendarId } = input;
+    const event = eventBody(src.lesson, copyOf(item));
     const hash = contentHash({ calendarId, event });
-    const moved = item.google_id !== null && item.google_parent_id !== calendarId;
-    if (item.google_id && !moved && hash === item.content_hash)
-      return synced({ googleId: item.google_id, parentId: calendarId, hash });
-    const method = !item.google_id || moved ? 'POST' : 'PUT';
+    const eventId = keptEventId(item, calendarId);
+    if (eventId && hash === item.content_hash)
+      return synced({ googleId: eventId, parentId: calendarId, hash });
+    const method = eventId ? 'PUT' : 'POST';
     if (!ctx.live) return planned({ method, target: `calendar:${calendarId}`, summary: event.summary });
     const { google } = ctx;
-    if (method === 'PUT' && item.google_id) return this.update({ google, calendarId, eventId: item.google_id, item, event, hash });
-    const held = await this.beforeInsert(item, { google, calendarId, src });
+    if (eventId) return this.update({ google, calendarId, eventId, item, event, hash });
+    return this.insert(item, { google, calendarId, src, event, hash });
+  }
+
+  private async insert(item: SyncItem, input: Inserting): Promise<ItemResult> {
+    const held = await this.beforeInsert(item, input);
     if (held) return held;
+    const { google, calendarId, event, hash } = input;
     const made = await google.insertEvent({ calendarId, event });
     return synced({ googleId: made.id, parentId: calendarId, hash });
   }
@@ -80,12 +84,12 @@ export class CalendarWriter implements ItemWriter {
   ): Promise<ItemResult> {
     const { google, calendarId, eventId, item, event, hash } = input;
     const ev = await google.getEvent({ calendarId, eventId });
-    if (!ev || ev.status === 'cancelled') return { state: 'gone', error: 'deleted_in_google' };
-    if (!isOurEvent(ev, item.subject_id)) return { state: 'failed', error: 'not_platform_event', attempts: item.attempts };
+    if (!isLive(ev)) return { state: 'gone', error: 'deleted_in_google' };
+    if (!isOurEvent(ev, item.subject_id)) return notOurs(item);
     try {
       await google.updateEvent({ calendarId, eventId, event });
     } catch (e) {
-      if (e instanceof GoogleApiError && (e.status === 404 || e.status === 410)) return { state: 'gone', error: 'deleted_in_google' };
+      if (isGoneError(e)) return { state: 'gone', error: 'deleted_in_google' };
       throw e;
     }
     return synced({ googleId: eventId, parentId: calendarId, hash });
@@ -107,8 +111,7 @@ export class CalendarWriter implements ItemWriter {
         eventId: item.google_id,
         lessonId: item.subject_id,
       });
-      if (old === 'foreign')
-        return { state: 'failed', error: 'not_platform_event', attempts: item.attempts };
+      if (old === 'foreign') return notOurs(item);
     }
     if (src.origin || !(await scriptEventAt(google, { calendarId, startsAt: src.lesson.startsAt })))
       return null;
@@ -129,21 +132,15 @@ export class CalendarWriter implements ItemWriter {
   ): Promise<ItemResult> {
     const { ctx } = input;
     if (!item.google_id || !item.google_parent_id) {
-      return input.imported ? { state: 'skipped', reason: 'not_platform_origin' } : synced({ googleId: null, parentId: null, hash: null });
+      return input.imported ? { state: 'skipped', reason: 'not_platform_origin' } : CLEARED;
     }
-    if (!ctx.live)
-      return planned({
-        method: 'DELETE',
-        target: `calendar:${item.google_parent_id}`,
-        summary: item.google_id,
-      });
+    const target = `calendar:${item.google_parent_id}`;
+    if (!ctx.live) return planned({ method: 'DELETE', target, summary: item.google_id });
     const out = await deleteOwn(ctx.google, {
       calendarId: item.google_parent_id,
       eventId: item.google_id,
       lessonId: item.subject_id,
     });
-    if (out === 'foreign')
-      return { state: 'failed', error: 'not_platform_event', attempts: item.attempts };
-    return synced({ googleId: null, parentId: null, hash: null });
+    return out === 'foreign' ? notOurs(item) : CLEARED;
   }
 }
