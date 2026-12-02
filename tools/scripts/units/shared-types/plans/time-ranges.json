@@ -1,0 +1,16 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/reporting/dashboard/finance/finance.types.ts",
+    "name": "Window",
+    "specifier": "@ab/time",
+    "exported": "UtcRange"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/teaching/booking/core/types/booking.repo.types.ts",
+    "name": "Range",
+    "specifier": "@ab/time",
+    "exported": "UtcRange"
+  }
+]

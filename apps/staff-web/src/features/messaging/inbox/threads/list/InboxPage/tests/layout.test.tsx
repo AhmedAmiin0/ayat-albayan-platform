@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { InboxPage } from '@/features/messaging/inbox/threads/list/InboxPage/InboxPage';
 import { thread } from '@/features/messaging/inbox/testing/inbox-fixture';
-import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
+import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 

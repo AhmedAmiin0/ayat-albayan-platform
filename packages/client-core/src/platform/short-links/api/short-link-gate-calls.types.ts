@@ -1,16 +1,14 @@
-import type { ShortLinkGateView, ShortLinkOpenResult } from '@ab/shared';
+import type {
+  ShortLinkGateView,
+  ShortLinkOpenResult,
+  ShortLinkPhone as GatePhoneCall,
+} from '@ab/shared';
 import type { ShortLinkQuery } from './short-links-api.types';
 
 /** The gate's view, or the one 404 an unknown, system or malformed code answers. */
 export type GateViewResult =
   | { kind: 'view'; view: ShortLinkGateView }
   | { kind: 'not_found' };
-
-export interface GatePhoneCall {
-  code: string;
-  /** E.164 (checkPhone's `e164`). */
-  phone: string;
-}
 
 export interface GateVerifyCall extends GatePhoneCall {
   /** The six digits from WhatsApp. */

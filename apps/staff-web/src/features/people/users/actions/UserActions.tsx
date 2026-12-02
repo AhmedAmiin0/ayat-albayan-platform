@@ -3,10 +3,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, FormAlert, t } from '@ab/web-kit';
 import { enableUser, signOutUser, USERS_KEY } from '@/features/people/users/api';
 import { userErrorText } from '@/features/people/users/errors';
+import type { ActionMode } from '@ab/client-core';
 
 const A = t.users.actions;
-
-export type ActionMode = 'disable' | 'reset' | 'delete';
 
 export interface UserActionsProps {
   user: UserDetail;

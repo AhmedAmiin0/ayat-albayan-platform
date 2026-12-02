@@ -1,6 +1,7 @@
 import type { ChannelMessageView, ChannelPage } from '@ab/shared';
 import type { MenuOffers } from '@ab/client-core';
-import type { ChannelRef, useChannel } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
+import type { useChannel } from '../../channel-api';
 
 /** Where the thread is mounted: a screen of its own, or a sheet over another one. */
 export type ThreadFrame = 'screen' | 'sheet';

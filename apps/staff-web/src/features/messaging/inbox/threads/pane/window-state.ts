@@ -1,6 +1,6 @@
 import { SESSION_WINDOW_MS } from '@ab/shared';
 import { t } from '@ab/web-kit';
-import type { InboxMode } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 
 // WhatsApp's 24 h customer-service window in words (docs/12 §3.5): open with the time left, or
 // closed — then only a template, or the lesson rating, can be sent (and a tap reopens it). The

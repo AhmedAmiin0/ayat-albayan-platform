@@ -1,4 +1,5 @@
-import type { RoomCredentials, RoomPlatform, RoomTarget } from '../../model/room-types';
+import type { RoomTarget } from '@ab/schedule';
+import type { RoomCredentials, RoomPlatform } from '../../model/room-types';
 import type { RoomScreenInput } from '../use-room-flow';
 
 export type { RoomChat } from '../use-room-flow';

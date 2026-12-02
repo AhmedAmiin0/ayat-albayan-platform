@@ -1,4 +1,5 @@
-import { extendOffered, type CardTree } from '@ab/client-core';
+import { extendOffered } from '@ab/client-core';
+import type { RouteOwner as CardTree } from '@ab/catalog';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { t } from '@ab/mobile-kit';

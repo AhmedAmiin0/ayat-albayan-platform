@@ -1,30 +1,10 @@
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RoomIcon } from '@ab/web-kit/classroom/room/components/room-icons';
-import type { ProbeState } from '@ab/web-kit/classroom/entry/media-probe';
-
-const C = t.roomFlow.check;
-
-/** The words on the dark box while there is no picture. */
-const NO_PICTURE: Readonly<Record<Exclude<ProbeState['status'], 'on'>, string>> = {
-  starting: C.starting,
-  off: t.mobileRoom.preview.camOff,
-  denied: C.camDenied,
-  missing: t.mobileRoom.preview.camOff,
-};
-
-/** The element still shows a stream of another track (or none), and the browser has MediaStream. */
-const needsTrack = (el: HTMLVideoElement, track: MediaStreamTrack): boolean =>
-  typeof MediaStream === 'function' &&
-  !(el.srcObject instanceof MediaStream && el.srcObject.getTracks().includes(track));
-
-/** Shows one live camera track in the <video> (a ref callback: no effect needed). */
-const showTrack = (track: MediaStreamTrack) => (el: HTMLVideoElement | null) => {
-  if (!el || !needsTrack(el, track)) return;
-  el.srcObject = new MediaStream([track]);
-};
+import type { CheckPreviewProps } from './CheckPreview.types';
+import { NO_PICTURE, showTrack } from './check-preview.helpers';
 
 /** Mirrored like the room's own tile, or a dark box with the reason there is no picture. */
-export function CheckPreview({ cam }: { cam: ProbeState }) {
+export function CheckPreview({ cam }: CheckPreviewProps) {
   return (
     <div className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-md bg-inverse text-on-inverse">
       {cam.status === 'on' ? (

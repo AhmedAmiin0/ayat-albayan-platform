@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import type { MetaLineEnv } from '@/config/env/env';
-import { STUB_ENV, type Recorded } from './whatsapp.fakes';
+import { STUB_ENV } from './whatsapp.fakes';
+import type { HttpAnswer as Recorded } from '@ab/core';
 
 // Test-only (excluded from the build). The chat line (docs/12 §13.16 item 6) and the diagnostics
 // Graph bodies, in the shapes tools/wa-stub and Meta answer (ids invented, no real people).

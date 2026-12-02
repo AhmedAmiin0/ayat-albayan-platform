@@ -1,11 +1,17 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import {
-  FAMILY_JOIN, fakeMedia, liveStream, openFamilyRoom, refused, saveEarlierChoice,
+  FAMILY_JOIN,
+  fakeMedia,
+  liveStream,
+  openFamilyRoom,
+  refused,
+  saveEarlierChoice,
 } from '@ab/web-kit/classroom/flow/family-room.testing';
 import { fakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
 import { MEDIA_CHOICE_KEY } from '@ab/web-kit/classroom/entry/saved-choice';
+import { DeviceCheck } from './DeviceCheck';
 
 const join = () => screen.getByRole('button', { name: t.mobileRoom.preview.join });
 
@@ -20,8 +26,15 @@ describe('«قبل الدخول» (the family room, board FamRoomWebCheck)', () 
     expect(c.connect).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole('button', { name: t.classroom.camOff }));
     fireEvent.click(join());
-    expect(c.connect).toHaveBeenCalledWith('wss://lk.test', 'tok', expect.objectContaining({ mic: true, cam: false }));
-    expect(JSON.parse(localStorage.getItem(MEDIA_CHOICE_KEY) ?? '{}')).toMatchObject({ mic: true, cam: false });
+    expect(c.connect).toHaveBeenCalledWith(
+      'wss://lk.test',
+      'tok',
+      expect.objectContaining({ mic: true, cam: false }),
+    );
+    expect(JSON.parse(localStorage.getItem(MEDIA_CHOICE_KEY) ?? '{}')).toMatchObject({
+      mic: true,
+      cam: false,
+    });
   });
 
   it('a refused camera says so with «حاول مرة أخرى», which asks the browser again', async () => {
@@ -40,7 +53,11 @@ describe('«قبل الدخول» (the family room, board FamRoomWebCheck)', () 
     openFamilyRoom(c);
     await screen.findByText(t.classroom.error.cam_denied);
     fireEvent.click(join());
-    expect(c.connect).toHaveBeenCalledWith('wss://lk.test', 'tok', expect.objectContaining({ mic: true, cam: false }));
+    expect(c.connect).toHaveBeenCalledWith(
+      'wss://lk.test',
+      'tok',
+      expect.objectContaining({ mic: true, cam: false }),
+    );
     // Never remembered as «off»: the check shows again next time, after allowing the camera.
     expect(localStorage.getItem(MEDIA_CHOICE_KEY)).toBeNull();
   });
@@ -74,7 +91,23 @@ describe('«قبل الدخول» (the family room, board FamRoomWebCheck)', () 
     saveEarlierChoice();
     const c = fakeClient();
     openFamilyRoom(c);
-    expect(c.connect).toHaveBeenCalledWith('wss://lk.test', 'tok', expect.objectContaining({ mic: true, cam: false }));
+    expect(c.connect).toHaveBeenCalledWith(
+      'wss://lk.test',
+      'tok',
+      expect.objectContaining({ mic: true, cam: false }),
+    );
     expect(screen.queryByRole('heading', { name: t.roomFlow.check.title })).toBeNull();
+  });
+});
+
+describe('DeviceCheck on its own', () => {
+  it('joins with both devices left on, and has no back button without onBack', async () => {
+    fakeMedia(() => Promise.resolve(liveStream()));
+    const onJoin = vi.fn();
+    render(<DeviceCheck join={FAMILY_JOIN} context={null} onJoin={onJoin} />);
+    await screen.findByRole('button', { name: t.classroom.camOff });
+    expect(screen.queryByRole('button', { name: t.mobileRoom.back })).toBeNull();
+    fireEvent.click(join());
+    expect(onJoin.mock.calls[0]?.[0]).toMatchObject({ media: { mic: true, cam: true } });
   });
 });

@@ -1,4 +1,5 @@
-import type { AtId, Keyset, KeysetSpec } from './page.types';
+import type { Keyset, KeysetSpec } from './page.types';
+import type { KeysetCursor as AtId } from '@ab/core';
 
 interface Direction {
   bound: 'gte' | 'lte';

@@ -1,4 +1,4 @@
-import type { ChannelRef } from '../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 import type { ChannelMediaPort } from '../media-port';
 import type { ThreadFrame } from './ThreadBody';
 

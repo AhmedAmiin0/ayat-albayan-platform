@@ -4,9 +4,7 @@ import type { CorrectTo } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
 import { correctLesson, LESSONS_KEY } from '@/features/teaching/schedule/api';
-
-/** Whose route: the admin's (lessons.write) or sales' (lessons.cancel). */
-export type CorrectArea = 'admin' | 'sales';
+import type { RouteOwner as CorrectArea } from '@ab/catalog';
 
 const salesLessons = salesLessonActionCalls(call);
 

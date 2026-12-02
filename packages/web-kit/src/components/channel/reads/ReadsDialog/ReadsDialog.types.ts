@@ -1,5 +1,5 @@
 import type { ChannelMessageView } from '@ab/shared';
-import type { ChannelRef } from '@ab/web-kit/components/channel/api';
+import type { ChannelRef } from '@ab/client-core';
 
 export interface Props {
   refs: ChannelRef;

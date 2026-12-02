@@ -8,7 +8,7 @@ const DESIGN_NAME = /(?:colou?rs?|tones?|sizes?|spacings?|radii|radius|shadows?|
 
 const decision = (why) => ({ decision: `needs a decision: ${why}` });
 
-const isProps = (row) => row.name.endsWith('Props');
+export const isProps = (row) => row.name.endsWith('Props');
 const isDesign = (row) =>
   row.kind === 'const-object' && (DESIGN_NAME.test(row.name) || row.path.includes('/theme/'));
 const isEnum = (row) => ENUM_KINDS.has(row.kind);

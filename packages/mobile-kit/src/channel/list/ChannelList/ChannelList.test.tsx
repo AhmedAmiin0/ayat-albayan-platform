@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { freshQueryClient, renderWithQuery } from '../../../testing/query';
-import { type ChannelRef, useChannel } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
+import { useChannel } from '../../channel-api';
 import { channelMessage, channelPage } from '../../testing/channel-fixtures';
 import { ChannelList } from './ChannelList';
 import { byPath, mockCall } from '@ab/testing/mock-call';

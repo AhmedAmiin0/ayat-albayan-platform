@@ -1,4 +1,4 @@
-import type { LessonView } from '@ab/schedule';
+import type { LessonView, RescheduleScope as Scope } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
@@ -6,7 +6,7 @@ import { t, type, useTheme, AppText, ErrorLine, whenText } from '@ab/mobile-kit'
 import { MoveFields } from './MoveFields';
 import { MoveReason } from '@ab/mobile-kit';
 import { useReschedule } from './queries';
-import { familyTz, lessonDuration, type Scope } from './reschedule-body';
+import { familyTz, lessonDuration } from './reschedule-body';
 import { RescheduleDone } from './RescheduleDone';
 
 const namesOf = (lesson: LessonView) =>

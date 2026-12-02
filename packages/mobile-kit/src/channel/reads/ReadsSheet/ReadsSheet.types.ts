@@ -1,5 +1,5 @@
 import type { ChannelSenderLabel } from '@ab/shared';
-import type { ChannelRef } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 
 export interface ReadsSheetProps {
   refs: ChannelRef;

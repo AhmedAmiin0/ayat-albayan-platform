@@ -5,15 +5,10 @@ import { t, Button, Sheet } from '@ab/mobile-kit';
 /** iOS presents one modal at a time, so what an item opens waits for this one to close. */
 const AFTER_MENU_MS = Platform.OS === 'ios' ? 350 : 0;
 
-export interface ThreadMenuItem {
-  label: string;
-  onPress: () => void;
-}
-
-interface ThreadMenuProps {
+export interface ThreadMenuProps {
   open: boolean;
   /** In order; each closes the menu, then runs. */
-  items: readonly ThreadMenuItem[];
+  items: readonly { label: string; onPress: () => void }[];
   label?: string;
   onClose: () => void;
 }
@@ -25,7 +20,7 @@ export function ThreadMenu({ open, items, label = t.inbox.chatMenu, onClose }: T
   useEffect(() => () => {
     if (pending.current) clearTimeout(pending.current);
   }, []);
-  const run = (item: ThreadMenuItem) => {
+  const run = (item: ThreadMenuProps['items'][number]) => {
     onClose();
     pending.current = setTimeout(item.onPress, AFTER_MENU_MS);
   };

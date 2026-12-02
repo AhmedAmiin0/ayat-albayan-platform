@@ -7,10 +7,9 @@ import type { Plan } from '@/modules/teaching/booking/plan/booking.plan';
 import { planSeries, type SeriesRule } from '@/modules/teaching/booking/plan/booking.series-plan';
 import { isSales } from '@/common/auth/roles';
 import { httpError } from '@/common/http/errors';
+import type { RouteOwner as ChangeRole } from '@ab/catalog';
 
 // Pure plan of a course's remaining lessons on new days.
-
-export type ChangeRole = 'sales' | 'admin';
 
 /** What the request is checked against: the course's facts, read by CourseChange. */
 export type ChangeFacts = {

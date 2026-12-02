@@ -6,8 +6,6 @@ import { z } from 'zod';
 
 // Admin and sales sections share these screens; filters live in the URL so back keeps the page.
 
-export type LinkSection = 'admin' | 'sales';
-
 export const LINK_ROUTES = {
   admin: { list: '/admin/short-links', detail: '/admin/short-links/$code' },
   sales: { list: '/sales/short-links', detail: '/sales/short-links/$code' },

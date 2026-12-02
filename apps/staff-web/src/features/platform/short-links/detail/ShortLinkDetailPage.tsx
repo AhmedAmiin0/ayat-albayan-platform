@@ -9,8 +9,8 @@ import { failureText, useLinkActions } from '@/features/platform/short-links/edi
 import {
   LINK_ROUTES,
   type LinkDetailTab,
-  type LinkSection,
 } from '@/features/platform/short-links/shared/link-routes';
+import type { RouteOwner as LinkSection } from '@ab/catalog';
 import { DetailHead } from './DetailHead';
 import { MetaLine } from './MetaLine';
 import { QrCard } from './QrCard';

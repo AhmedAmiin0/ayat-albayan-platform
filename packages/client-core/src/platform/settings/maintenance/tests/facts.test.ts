@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ProbeAnswer } from '../../../../core/http';
+import type { HttpAnswer as ProbeAnswer } from '@ab/core';
 import { maintenanceFacts } from '../maintenance';
 
 const ok = (body: unknown): ProbeAnswer => ({ status: 200, body });

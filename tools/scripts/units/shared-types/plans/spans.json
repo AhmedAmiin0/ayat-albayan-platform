@@ -1,0 +1,58 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/messaging/whatsapp/whatsapp.fakes.ts",
+    "name": "Recorded",
+    "specifier": "@ab/core",
+    "exported": "HttpAnswer"
+  },
+  {
+    "op": "replace",
+    "from": "packages/client-core/src/core/http/probe/probe.types.ts",
+    "name": "ProbeAnswer",
+    "specifier": "@ab/core",
+    "exported": "HttpAnswer"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/inbox/composer/ComposerInput.tsx",
+    "name": "Selection",
+    "specifier": "@ab/core",
+    "exported": "TextSpan"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/teaching/booking/steps/slots/lesson-rows/row-state.ts",
+    "name": "RowsAt",
+    "specifier": "@ab/time",
+    "exported": "ZonedClock"
+  },
+  {
+    "op": "replace",
+    "from": "packages/client-core/src/platform/short-links/link-form.ts",
+    "name": "LinkClock",
+    "specifier": "@ab/time",
+    "exported": "ZonedClock"
+  },
+  {
+    "op": "replace",
+    "from": "apps/family-mobile/src/ui/LoadState/LoadState.types.ts",
+    "name": "Read",
+    "specifier": "@ab/client-core",
+    "exported": "QueryRead"
+  },
+  {
+    "op": "replace",
+    "from": "packages/web-kit/src/components/ui/display/query-state/QueryState.types.ts",
+    "name": "QueryStateQuery",
+    "specifier": "@ab/client-core",
+    "exported": "QueryRead"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/inbox/messages/media/VideoTile.tsx",
+    "name": "VIDEO_TILE",
+    "specifier": "@ab/catalog",
+    "exported": "videoTile"
+  }
+]
