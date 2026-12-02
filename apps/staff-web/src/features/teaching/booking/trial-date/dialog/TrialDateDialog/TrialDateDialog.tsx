@@ -8,8 +8,15 @@ import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import type { BookHint } from '@/features/teaching/booking/hint';
 import { BookingModeContext, ChatReturnContext } from '@/features/teaching/booking/mode';
 import { trialHistoryQuery } from '@/features/teaching/booking/trial-date/api';
-import { trialDateDraft, trialHint, type TrialStudentFacts } from '@/features/teaching/booking/trial-date/dialog/draft';
-import { TrialHistoryBody, TrialHistoryTitle } from '@/features/teaching/booking/trial-date/history/TrialHistoryBody';
+import {
+  trialDateDraft,
+  trialHint,
+  type TrialStudentFacts,
+} from '@/features/teaching/booking/trial-date/dialog/draft';
+import {
+  TrialHistoryBody,
+  TrialHistoryTitle,
+} from '@/features/teaching/booking/trial-date/history/TrialHistoryBody';
 
 export interface TrialDateDialogProps {
   student: PickedStudent;

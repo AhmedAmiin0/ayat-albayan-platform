@@ -1,6 +1,12 @@
 import type { BookingRequest } from '@ab/shared';
 import { guardianCalls, salesCourseCalls } from '@ab/client-core';
-import { PACKAGE_SIZES, type Gender, type PackageSize, type Program, type RouteOwner as BookingMode } from '@ab/catalog';
+import {
+  PACKAGE_SIZES,
+  type Gender,
+  type PackageSize,
+  type Program,
+  type RouteOwner as BookingMode,
+} from '@ab/catalog';
 import type { BookingResult } from '@ab/schedule';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';

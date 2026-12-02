@@ -8,7 +8,9 @@ import type { RouteOwner as ChangeRole } from '@ab/catalog';
 import type { Loaded, Planned } from './course-change.planner';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
 import { CourseChangeDeps } from './course-change.writer';
-import { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
+import {
+  SalesBookingScope,
+} from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import { assertOwnStudents } from '@/modules/teaching/booking/sales/booking/sales-booking.scope';
 import { isSales } from '@/common/auth/roles';
 import { httpError } from '@/common/http/errors';

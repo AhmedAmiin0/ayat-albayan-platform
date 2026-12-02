@@ -15,7 +15,9 @@ import {
   routeChangeSend,
   swapSundayForMonday,
 } from '@/features/teaching/booking/course-change/change-fixture';
-import { CourseChangeForm } from '@/features/teaching/booking/course-change/CourseChangeForm/CourseChangeForm';
+import {
+  CourseChangeForm,
+} from '@/features/teaching/booking/course-change/CourseChangeForm/CourseChangeForm';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */

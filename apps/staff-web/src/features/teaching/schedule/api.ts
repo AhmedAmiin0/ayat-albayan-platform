@@ -1,4 +1,10 @@
-import { lessonActionCalls, lessonListCalls, lessonMoveCalls, proposalDecisionCalls, scheduleRuleCalls } from '@ab/client-core';
+import {
+  lessonActionCalls,
+  lessonListCalls,
+  lessonMoveCalls,
+  proposalDecisionCalls,
+  scheduleRuleCalls,
+} from '@ab/client-core';
 import type { RouteOwner as BookingMode } from '@ab/catalog';
 import type { CorrectTo, LessonTimeEdit } from '@ab/schedule';
 import type { CancelRequest, Conflict, RescheduleRequest, StatusRouteEvent } from '@ab/schedule';

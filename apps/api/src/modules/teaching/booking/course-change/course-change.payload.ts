@@ -1,6 +1,10 @@
 import type { Conflict, CourseChangeRequest } from '@ab/schedule';
 import { randomUUID } from 'node:crypto';
-import { confirmationMessages, forMessages, type Contact } from '@/modules/teaching/lessons/status/confirmation-messages';
+import {
+  confirmationMessages,
+  forMessages,
+  type Contact,
+} from '@/modules/teaching/lessons/status/confirmation-messages';
 import { planLessons } from '@/modules/teaching/lessons/reschedule/rule-plan';
 import type { NewLesson, NewRule } from '@/modules/teaching/scheduling/change-set';
 import { addDays } from '@ab/time';
