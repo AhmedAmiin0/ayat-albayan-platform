@@ -46,3 +46,18 @@ test('a tap opens its tab; a tap on the open tab stays there', async () => {
   expect(router.pathname()).toBe('/b');
   expect(screen.getByRole('button', { selected: true }).props.accessibilityLabel).toMatch(/^b/);
 });
+
+const UNDER: TabItem[] = [
+  { name: 'a', title: 'a', icon: 'today' },
+  { name: 'd', title: 'd', icon: 'more' },
+  { name: 'e', title: 'e', icon: 'inbox', under: 'd' },
+];
+const underApp = { _layout: () => <AppNativeTabs tabs={UNDER} />, a: Plain, d: Plain, e: Plain };
+
+test('a route kept «under» a tab is reachable, has no tab, and lights its owner', async () => {
+  const router = await open(underApp, '/e');
+  expect(names()).toEqual(['a', 'd']);
+  expect(screen.getByRole('button', { selected: true }).props.accessibilityLabel).toBe('d');
+  await fireEvent.press(screen.getByRole('button', { name: 'd' }));
+  expect(router.pathname()).toBe('/d');
+});
