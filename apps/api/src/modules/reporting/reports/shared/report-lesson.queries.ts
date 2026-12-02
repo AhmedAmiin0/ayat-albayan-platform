@@ -1,9 +1,38 @@
 import { memoryOf, type MemoryView } from '@ab/shared';
+import type { Tables } from '@ab/db';
 import type { BalanceView } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 import { storedContent } from '@/modules/reporting/reports/v2/report-v2.mapper';
+
+type BalanceRow = Pick<
+  Tables<'v_subscription_balance'>,
+  | 'subscription_id'
+  | 'student_id'
+  | 'lessons_total'
+  | 'lessons_used'
+  | 'remaining'
+  | 'ended_at'
+  | 'projected_end_at'
+>;
+
+/** A view row without its ids belongs to no student, so it is left out. */
+function balanceEntry(r: BalanceRow): [string, BalanceView] | null {
+  const { student_id: studentId, subscription_id: subscriptionId } = r;
+  if (!studentId || !subscriptionId) return null;
+  return [
+    studentId,
+    {
+      subscription_id: subscriptionId,
+      lessons_total: r.lessons_total ?? 0,
+      lessons_used: r.lessons_used ?? 0,
+      remaining: r.remaining ?? 0,
+      ended_at: r.ended_at,
+      projected_end_at: r.projected_end_at,
+    },
+  ];
+}
 
 /** Enough submitted v2 reports per student to find each track's last range. */
 const MEMORY_DEPTH = 30;
@@ -63,15 +92,8 @@ export class ReportLessonQueries {
       .eq('is_last', true);
     if (error) throw pgError(error);
     for (const r of data) {
-      if (!r.student_id || !r.subscription_id) continue;
-      out.set(r.student_id, {
-        subscription_id: r.subscription_id,
-        lessons_total: r.lessons_total ?? 0,
-        lessons_used: r.lessons_used ?? 0,
-        remaining: r.remaining ?? 0,
-        ended_at: r.ended_at,
-        projected_end_at: r.projected_end_at,
-      });
+      const entry = balanceEntry(r);
+      if (entry) out.set(...entry);
     }
     return out;
   }
