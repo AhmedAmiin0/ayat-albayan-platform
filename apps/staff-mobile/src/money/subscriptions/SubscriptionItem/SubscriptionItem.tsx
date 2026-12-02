@@ -9,8 +9,9 @@ import { useSubscriptionItem } from './use-subscription-item';
 /**
  * The status word; a status newer than this bundle (an old OTA) shows its code instead of nothing.
  */
+const statusLabels = new Map<string, string>(Object.entries(t.enums.subscriptionStatus));
 const statusLabel = (status: SubscriptionView['status']): string =>
-  t.enums.subscriptionStatus[status] ?? status;
+  statusLabels.get(status) ?? status;
 
 export function SubscriptionItem({ sub, threshold }: SubscriptionItemProps) {
   const { color } = useTheme();

@@ -4,19 +4,19 @@ import app from '../app.json';
 import eas from '../eas.json';
 import appConfig from '../app.config';
 
-// docs/30: EXPO_PUBLIC_FEATURE_STRIPE is inlined at bundle time, so a
-// profile that sets it ships the Stripe UI (still gated by GET /stripe/feature): the normal APK (`preview`) and
-// `stripe-test`. Only `stripe-test`'s APP_VARIANT makes a separate app (own package, own name) installable beside
+// docs/30: EXPO_PUBLIC_FEATURE_STRIPE is inlined at bundle time, so a profile that sets it ships
+// the Stripe UI (still gated by GET /stripe/feature): the normal APK (`preview`) and `stripe-test`.
+// Only `stripe-test`'s APP_VARIANT makes a separate app (own package, own name) installable beside
 // the normal one, on its own update channel.
 
-type Profile = {
+interface Profile {
   channel?: string;
   autoIncrement?: boolean;
   environment?: string;
   distribution?: string;
   env?: Record<string, string>;
   android?: { buildType?: string };
-};
+}
 const profiles: Record<string, Profile> = eas.build;
 
 const configFor = (variant: string | undefined): ExpoConfig => {
@@ -88,7 +88,7 @@ test('APP_VARIANT=stripetest: .stripetest ids, the test name, no share target; n
   expect(test.android?.package).toBe(`${app.expo.android.package}.stripetest`);
   expect(test.ios?.bundleIdentifier).toBe(`${app.expo.ios.bundleIdentifier}.stripetest`);
   expect(test.name).toBe('Ayat – Stripe test');
-  // The API's pay page names this package to bring the payer back into the test app (pay-return.ts).
+  // The API's pay page names this package to bring the payer back to the test app (pay-return.ts).
   expect(test.android?.package).toBe(STRIPE_TEST_APP_PACKAGE);
   // docs/38: expo-sharing is off in the test app (app-config.share.test.ts): one share target.
   const { name, android, ios, plugins } = normal;

@@ -83,7 +83,9 @@ export function SurahList({ query, selected, multi = false, onPick }: SurahListP
       <FlatList
         data={found}
         keyExtractor={(n) => String(n)}
-        renderItem={({ item }) => <SurahRow n={item} on={selected.includes(item)} multi={multi} onPick={onPick} />}
+        renderItem={({ item }) => (
+          <SurahRow n={item} on={selected.includes(item)} multi={multi} onPick={onPick} />
+        )}
         getItemLayout={(_d, index) => ({ length: ROW, offset: ROW * index, index })}
         initialScrollIndex={at > 0 ? at : undefined}
         keyboardShouldPersistTaps="handled"
