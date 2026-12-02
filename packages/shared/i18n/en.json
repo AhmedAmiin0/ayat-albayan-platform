@@ -203,8 +203,7 @@
       "report": {
         "title": "Lesson report",
         "pdf": "Download the PDF report",
-        "recording": "Watch the recording",
-        "blank": "Not written"
+        "recording": "Watch the recording"
       },
       "reports": {
         "title": "My reports",
@@ -2302,9 +2301,6 @@
       "pdf_not_failed": "The PDF hasn't failed, so there's no need to regenerate it",
       "missing_text": "Write the recitation, new memorization, revision, notes and homework before sending",
       "missing_program": "Pick the program before sending",
-      "missing_segments": "Add at least one recitation, new memorization or revision part",
-      "missing_topic": "Write the lesson topic before sending",
-      "missing_domain": "Pick the area before sending",
       "invalid_range": "Pick ayahs that exist in the surah, from the lower to the higher",
       "too_many_segments": "The report has the most parts it can hold; remove one before sending",
       "form_version_mismatch": "This report's form changed; refresh and try again"
@@ -2436,6 +2432,8 @@
       "editPlan": "Edit the plan",
       "note": "Note to the family",
       "notePlaceholder": "Write a short note to the family",
+      "trackNote": "{track} notes",
+      "trackNotePlaceholder": "e.g. From ayah ... to ...",
       "quick": {
         "keep_going": "Well done, keep going",
         "daily_revision": "Needs daily revision",
@@ -2460,7 +2458,9 @@
         "summary": "{ayahs} · page {page} · juz {juz}.",
         "afterLast": "Starts right after the last memorized ayah ({ayah}).",
         "done": "Done",
-        "noMatch": "No surah matches that name or number"
+        "noMatch": "No surah matches that name or number",
+        "multiHint": "You can pick several surahs at once; each becomes its own part",
+        "selectedCount": "Surahs selected: {n}"
       },
       "suggest": {
         "homeworkQuran": "Revise Surah {surah} from ayah {from} to {to} every day.",
@@ -2486,8 +2486,7 @@
         "absentLine": "The lesson did not take place: {attendance}."
       },
       "admin": {
-        "v2Badge": "New form",
-        "noContent": "No content for this lesson"
+        "v2Badge": "New form"
       }
     },
     "familySend": {
@@ -3068,7 +3067,7 @@
     },
     "home": {
       "today": "Today at a glance",
-      "lessonsToday": "Lessons today",
+      "remainingToday": "Remaining today",
       "openNow": "Open now",
       "live": "Live now",
       "todayList": "Today's lessons",

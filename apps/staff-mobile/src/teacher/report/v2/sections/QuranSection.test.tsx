@@ -1,4 +1,4 @@
-import { emptyContent } from '@ab/shared';
+import { emptyContent, MAX_SEGMENTS } from '@ab/shared';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
@@ -79,12 +79,12 @@ test('no history: the picker opens with nothing picked; «إلغاء» leaves th
   expect(pickButtons()).toHaveLength(3);
 });
 
-test('a full form (9 parts) offers no add on any track and says why', async () => {
-  const segments = Array.from({ length: 9 }, (_, i) => ({
+test('a full form (MAX_SEGMENTS parts) offers no add on any track and says why', async () => {
+  const segments = Array.from({ length: MAX_SEGMENTS }, (_, i) => ({
     kind: 'revision' as const,
-    surah: 78 + i,
+    surah: 70 + (i % 40),
     from: 1,
-    to: 5,
+    to: 1,
     grade: 'good' as const,
   }));
   const form = formResponseV2();
@@ -94,5 +94,47 @@ test('a full form (9 parts) offers no add on any track and says why', async () =
   await renderWithQuery(<ReportEntryCardV2 form={form} entry={full} tz="Africa/Cairo" />);
   expect(screen.queryByText(v2.pickRange)).toBeNull();
   expect(screen.queryByText(v2.addSegment)).toBeNull();
-  expect(screen.getAllByText('الحد الأقصى 9 مقاطع')).toHaveLength(3);
+  expect(screen.getAllByText(`الحد الأقصى ${MAX_SEGMENTS} مقاطع`)).toHaveLength(3);
+});
+
+/** The list is windowed: find a surah by its number first, then tap its row. */
+const tick = async (n: number) => {
+  await fireEvent.changeText(screen.getByLabelText(v2.picker.search), String(n));
+  await fireEvent.press(screen.getByLabelText(new RegExp(`^${n} · `)));
+};
+
+test('«+ أضف» on a track picks several surahs at once: one part per surah', async () => {
+  await open(null);
+  const [, newPart] = pickButtons();
+  if (!newPart) throw new Error('no new part');
+  await fireEvent.press(newPart);
+  await tick(112);
+  await tick(113);
+  await fireEvent.press(screen.getByRole('button', { name: v2.picker.done }));
+  expect(screen.getByText('سورة الإخلاص · الآيات 1–4')).toBeTruthy();
+  expect(screen.getByText('سورة الفلق · الآيات 1–5')).toBeTruthy();
+  expect(screen.getAllByText(v2.pickRange)).toHaveLength(2);
+});
+
+test('editing an existing part picks one surah (radio list, no multi-select)', async () => {
+  await open(null);
+  const [, newPart] = pickButtons();
+  if (!newPart) throw new Error('no new part');
+  await fireEvent.press(newPart);
+  await tick(112);
+  await fireEvent.press(screen.getByRole('button', { name: v2.picker.done }));
+  await fireEvent.press(screen.getByText('سورة الإخلاص · الآيات 1–4'));
+  expect(screen.getByLabelText(/^112 · /).props.accessibilityRole).toBe('button');
+  expect(screen.queryByText(v2.picker.multiHint)).toBeNull();
+});
+
+test('each track has its own optional note field, up to 1000 characters', async () => {
+  await open(null);
+  const field = (kind: 'recited' | 'new' | 'revision') =>
+    screen.getByLabelText(v2.trackNote.replace('{track}', v2.segment[kind]));
+  expect(field('new').props.maxLength).toBe(1000);
+  expect(field('new').props.placeholder).toBe(v2.trackNotePlaceholder);
+  await fireEvent.changeText(field('new'), 'من الآية ١٦ إلى ٢٢');
+  expect(field('new').props.value).toBe('من الآية ١٦ إلى ٢٢');
+  expect(field('recited').props.value).toBe('');
 });

@@ -3751,11 +3751,8 @@
     }
   },
   "src/modules/messaging/whatsapp/direct/code-send.ts": {
-    "complexity": {
-      "count": 2
-    },
     "stylistic/max-len": {
-      "count": 8
+      "count": 6
     }
   },
   "src/modules/messaging/whatsapp/drivers/crm/crm-body.ts": {

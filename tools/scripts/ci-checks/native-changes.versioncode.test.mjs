@@ -18,6 +18,12 @@ test('adding autoIncrement to a normal profile is not a native change', () => {
   );
 });
 
+test('editing the production profile (a Google Play bundle) is not native for the preview APK', () => {
+  const bundle = { channel: 'preview', android: { buildType: 'app-bundle' } };
+  const store = JSON.stringify({ build: { preview: PLAIN, production: bundle } });
+  assert.deepEqual(nativeChanges(snap(PLAIN), { ...snap(PLAIN), eas: store }, { files }), []);
+});
+
 test('removing autoIncrement is not a native change either', () => {
   assert.deepEqual(
     nativeChanges(snap({ ...PLAIN, autoIncrement: true }), snap(PLAIN), { files }),

@@ -3,9 +3,9 @@ import { createAuthExit, shouldRetry } from '@ab/client-core';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { focusManager, MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import type { PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
-import Constants from 'expo-constants';
 import { AppState } from 'react-native';
 import { setLoginNotice } from '../../auth/login-notice';
+import { mobileClientTag } from '../http/client-tag';
 import { measuredStorage } from '../log/boot';
 import { supabase } from '../http/supabase';
 
@@ -56,8 +56,9 @@ export const persister = createAsyncStoragePersister({
 export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   persister,
   maxAge: DAY,
-  // A new app version may change response shapes: its first launch starts from an empty cache.
-  buster: Constants.expoConfig?.version ?? 'dev',
+  // A new app version or over-the-air update may change response shapes: its first launch starts
+  // from an empty cache, or the new code reads data saved in the old shape.
+  buster: mobileClientTag(),
   // TanStack saves only `success` queries: the first failed refetch offline would drop the saved
   // list from disk. Keep every query that still holds data, so a restart offline shows it.
   // `meta.noPersist`: signed URLs (booking invoices) would be dead after a restart.

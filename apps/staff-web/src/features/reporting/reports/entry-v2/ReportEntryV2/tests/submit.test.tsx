@@ -37,12 +37,24 @@ describe('the new report form: send and autosave', () => {
     apiSend.mockReset();
   });
 
-  it('nothing picked: says a part is missing and sends nothing', async () => {
+  it('only the attendance is required: nothing else picked still sends', async () => {
+    apiSend.mockResolvedValue(v2Report({ status: 'submitted', version: 1, attendance: 'late' }));
     await openV2({ read: apiFetch });
+    fireEvent.click(screen.getByRole('button', { name: v2.send }));
+    expect(await screen.findByText(t.reports.error.missing_attendance)).toBeTruthy();
+    expect(apiSend).not.toHaveBeenCalledWith('POST', expect.anything(), expect.anything());
     pick(v2.attendanceTitle, v2.attendance.late);
     fireEvent.click(screen.getByRole('button', { name: v2.send }));
-    expect(await screen.findByText(t.reports.error.missing_segments)).toBeTruthy();
-    expect(apiSend).not.toHaveBeenCalledWith('POST', expect.anything(), expect.anything());
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith(
+        'POST',
+        '/reports/r-1/v2/submit',
+        expect.objectContaining({
+          attendance: 'late',
+          content: expect.objectContaining({ segments: [] }),
+        }),
+      ),
+    );
   });
 
   it('a new part opens after the last saved ayah', async () => {

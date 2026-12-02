@@ -1,5 +1,6 @@
 import { createParamDecorator, type ExecutionContext, type PipeTransform } from '@nestjs/common';
 import { z } from 'zod';
+import { sentOnly } from '@/common/http/http';
 import { ZodParamPipe, ZodPipe } from '@/common/http/zod-inputs';
 import { routeOf } from './route';
 import type { ParamError, RawRouteInput, RouteInputOptions } from './route.types';
@@ -46,6 +47,19 @@ const eachNamedParam = async ({ route, params }: RawRouteInput, named: readonly 
   await Promise.all(checks);
 };
 
+const bodyFields = z.record(z.string(), z.unknown());
+
+/** A partial route's body keeps only the keys the client sent, as @ZodBody's `sentOnly` did. */
+const SENT = {
+  whole: (value: unknown): unknown => value,
+  partial: (value: unknown, raw: unknown): unknown => sentOnly(bodyFields.parse(value), raw),
+};
+
+async function parsedBody({ route, body }: RawRouteInput): Promise<unknown> {
+  const sent = SENT[route.partial === true ? 'partial' : 'whole'];
+  return sent(await parsed(route.body && new ZodPipe(route.body), body), body);
+}
+
 const ORDER = { bodyFirst: () => Promise.resolve(), paramsFirst: eachParamFirst };
 
 /**
@@ -59,7 +73,7 @@ class RouteInputPipe implements PipeTransform<RawRouteInput, Promise<object>> {
     const { route } = raw;
     const { badParam, paramsFirst } = this.options;
     await ORDER[paramsFirst === true ? 'paramsFirst' : 'bodyFirst'](raw, this.options);
-    const body = await parsed(route.body && new ZodPipe(route.body), raw.body);
+    const body = await parsedBody(raw);
     const query = await parsed(route.query && new ZodPipe(route.query), raw.query);
     await eachNamedParam(raw, this.options.paramErrors ?? []);
     const paramPipe = route.params && new ZodParamPipe(route.params, badParam);
