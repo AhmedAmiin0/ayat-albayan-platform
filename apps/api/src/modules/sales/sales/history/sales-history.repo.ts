@@ -46,6 +46,9 @@ export interface HistoryBundle {
   audit: HistoryAuditRow[];
 }
 
+type Head = Pick<HistoryBundle, 'student' | 'subscriptions'>;
+type Trail = Pick<HistoryBundle, 'balances' | 'payments' | 'audit'>;
+
 /**
  * GET /sales/subscriptions/:id/history reads (service role; SalesAcademyService checks the
  * ownership first).
@@ -67,6 +70,14 @@ export class SalesHistoryRepo {
   }
 
   async history(studentId: string): Promise<HistoryBundle | null> {
+    const head = await this.head(studentId);
+    if (!head) return null;
+    const ids = head.subscriptions.map((s) => s.id);
+    if (ids.length === 0) return { ...head, balances: [], payments: [], audit: [] };
+    return { ...head, ...(await this.trail(ids)) };
+  }
+
+  private async head(studentId: string): Promise<Head | null> {
     const [student, subs] = await Promise.all([
       this.db.from('students').select('id, code, name').eq('id', studentId).maybeSingle(),
       this.db
@@ -80,10 +91,10 @@ export class SalesHistoryRepo {
     ]);
     if (student.error) throw pgError(student.error);
     if (subs.error) throw pgError(subs.error);
-    if (!student.data) return null;
-    const ids = subs.data.map((s) => s.id);
-    if (ids.length === 0)
-      return { student: student.data, subscriptions: [], balances: [], payments: [], audit: [] };
+    return student.data ? { student: student.data, subscriptions: subs.data } : null;
+  }
+
+  private async trail(ids: string[]): Promise<Trail> {
     const [balances, payments, audit] = await Promise.all([
       this.db
         .from('v_subscription_balance')
@@ -104,8 +115,6 @@ export class SalesHistoryRepo {
     ]);
     for (const r of [balances, payments, audit]) if (r.error) throw pgError(r.error);
     return {
-      student: student.data,
-      subscriptions: subs.data,
       balances: balances.data ?? [],
       payments: payments.data ?? [],
       audit: audit.data ?? [],
