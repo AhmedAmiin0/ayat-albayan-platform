@@ -9,7 +9,7 @@ import { raisedCard } from '../../../surface/surface';
 import type { CreateAudioSource } from '../audio-source';
 import { PlayerControls } from '../PlayerControls';
 import { ProgressBar } from '../ProgressBar';
-import { useAudioPlayer, type AudioPlayerControls } from '../use-audio-player';
+import { useRecordingPlayback, type AudioPlayerControls } from '../use-audio-player';
 import { useResumeMap } from '../use-resume';
 
 interface AudioPlayerProps {
@@ -46,7 +46,7 @@ function ResumeLine({ player, from }: { player: AudioPlayerControls; from: numbe
 export function AudioPlayer({ id, url, createSource }: AudioPlayerProps) {
   const { color } = useTheme();
   const from = resumeAt(useResumeMap(), id);
-  const player = useAudioPlayer({ id, url, startAt: from, createSource });
+  const player = useRecordingPlayback({ id, url, startAt: from, createSource });
   return (
     <View style={[raisedCard(color, 16), { padding: 16, gap: 14 }]}>
       <ResumeLine player={player} from={from} />
