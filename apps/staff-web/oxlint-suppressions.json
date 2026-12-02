@@ -489,7 +489,7 @@
   },
   "src/features/finance/payments/attachments/AttachmentItems.tsx": {
     "typescript/consistent-type-definitions": {
-      "count": 3
+      "count": 1
     }
   },
   "src/features/finance/payments/attachments/AttachmentPicker.tsx": {
