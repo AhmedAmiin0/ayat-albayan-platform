@@ -1,4 +1,4 @@
-import { NOTIFICATION_AUDIENCES, type NotificationAudience, type NotificationEntryView } from '@ab/shared';
+import { NOTIFICATION_AUDIENCES, type NotificationEntryView } from '@ab/shared';
 import { rowsOf } from '@/features/messaging/notification-catalogue/catalogue-tabs';
 import { t } from '@ab/web-kit';
 import type { AudienceCount } from '@ab/client-core';

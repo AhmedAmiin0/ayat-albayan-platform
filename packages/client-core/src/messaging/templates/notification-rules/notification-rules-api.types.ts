@@ -1,4 +1,9 @@
-import type { NotificationEntryView, NotificationsOverview, RulePatchInput } from '@ab/shared';
+import type {
+  NotificationAudience,
+  NotificationEntryView,
+  NotificationsOverview,
+  RulePatchInput,
+} from '@ab/shared';
 
 export interface NotificationRuleCalls {
   overview: () => Promise<NotificationsOverview>;

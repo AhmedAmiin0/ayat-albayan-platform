@@ -1,2 +1,2 @@
 export { notificationRuleCalls } from './notification-rules-api';
-export type { NotificationRuleCalls } from './notification-rules-api.types';
+export type { AudienceCount, NotificationRuleCalls } from './notification-rules-api.types';
