@@ -39,25 +39,35 @@ export class CommissionBell {
   // the hundreds of thousands.
   async notify(now = new Date()): Promise<void> {
     try {
-      const events = await this.db
-        .from('audit_log')
-        .select('id, entity_id')
-        .eq('entity', 'assistant_commissions')
-        .in('action', ['earn', 'reinstate'])
-        .gte('at', new Date(now.getTime() - FRESH_MS).toISOString());
-      if (events.error) throw new Error(events.error.message);
-      if (events.data.length === 0) return;
-      const rows = await this.db
-        .from('assistant_commissions')
-        .select('id, assistant_id, amount, currency, student:students(code, name)')
-        .in('id', [...new Set(events.data.map((e) => e.entity_id))])
-        .eq('status', 'earned')
-        .overrideTypes<Earned[], { merge: false }>();
-      if (rows.error) throw new Error(rows.error.message);
-      await this.ringEach(events.data, new Map(rows.data.map((r) => [r.id, r])));
+      const events = await this.freshEvents(now);
+      if (events.length === 0) return;
+      const rows = await this.earned([...new Set(events.map((e) => e.entity_id))]);
+      await this.ringEach(events, new Map(rows.map((r) => [r.id, r])));
     } catch (e) {
       this.log.warn(`commission bell failed: ${e instanceof Error ? e.message : String(e)}`);
     }
+  }
+
+  private async freshEvents(now: Date) {
+    const events = await this.db
+      .from('audit_log')
+      .select('id, entity_id')
+      .eq('entity', 'assistant_commissions')
+      .in('action', ['earn', 'reinstate'])
+      .gte('at', new Date(now.getTime() - FRESH_MS).toISOString());
+    if (events.error) throw new Error(events.error.message);
+    return events.data;
+  }
+
+  private async earned(ids: string[]): Promise<Earned[]> {
+    const rows = await this.db
+      .from('assistant_commissions')
+      .select('id, assistant_id, amount, currency, student:students(code, name)')
+      .in('id', ids)
+      .eq('status', 'earned')
+      .overrideTypes<Earned[], { merge: false }>();
+    if (rows.error) throw new Error(rows.error.message);
+    return rows.data;
   }
 
   private async ringEach(

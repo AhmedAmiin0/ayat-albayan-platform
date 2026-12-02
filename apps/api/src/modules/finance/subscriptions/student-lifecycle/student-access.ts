@@ -24,10 +24,14 @@ export class StudentAccess {
     );
     if (!student) throw notFound('student_not_found');
     if (isAdmin(user)) return;
-    const teacherId = user.role === 'teacher' ? await this.teachers.idByProfile(user.id) : null;
+    const teacherId = await this.teacherIdOf(user);
     if (teacherId === null) throw new ForbiddenException();
     if (student.teacher_id === teacherId || (await this.taughtBy(studentId, teacherId))) return;
     throw new ForbiddenException();
+  }
+
+  private async teacherIdOf(user: AuthUser): Promise<string | null> {
+    return user.role === 'teacher' ? this.teachers.idByProfile(user.id) : null;
   }
 
   /** teacher_has_student: assigned, or a lesson of theirs in the last 90 days (migration 165). */
