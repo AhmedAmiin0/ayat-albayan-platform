@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { readThemePref, setThemePref, type ThemePref } from '@ab/web-kit/lib/theme';
+import { readThemePref, setThemePref } from '@ab/web-kit/lib/theme';
+import type { ThemePref } from '@ab/catalog';
 import type { ThemeToggleState } from './ThemeToggle.types';
 
 export function useThemeToggle(): ThemeToggleState {

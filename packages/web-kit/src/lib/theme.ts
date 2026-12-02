@@ -1,8 +1,9 @@
+import type { ThemePref } from '@ab/catalog';
+import type { ThemeName as Theme } from '@ab/catalog';
+
 // Theme preference (docs/07 §3). The boot script in index.html applies it before first paint;
 // this module changes it at runtime. Keep THEME_KEY in sync with index.html.
 
-export type ThemePref = 'auto' | 'light' | 'dark';
-export type Theme = 'light' | 'dark';
 export const THEME_KEY = 'ayat-theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
