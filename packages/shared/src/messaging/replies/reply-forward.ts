@@ -1,6 +1,7 @@
-import { baseMime } from '../../schemas/chat-media';
+import { baseMime } from '../chat/chat-media';
 import { isPdfMime } from '../chat/chat-files';
 import type { MessageDirection } from '@ab/catalog';
+import { z } from 'zod';
 
 // Reply and forward in the inbox; pure, shared by the API, web and app.
 
@@ -31,7 +32,10 @@ export type ReplyQuote = MessageQuote | UnavailableQuote;
 
 export const UNAVAILABLE_QUOTE: UnavailableQuote = { unavailable: true };
 
-export const isUnavailableQuote = (q: ReplyQuote): q is UnavailableQuote => 'unavailable' in q;
+const unavailableQuoteSchema = z.object({ unavailable: z.literal(true) });
+
+export const isUnavailableQuote = (q: ReplyQuote): q is UnavailableQuote =>
+  unavailableQuoteSchema.safeParse(q).success;
 
 interface Quotable {
   replyable?: boolean;

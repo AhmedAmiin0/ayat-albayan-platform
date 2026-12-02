@@ -1,6 +1,6 @@
 import { counted, type PluralForm } from '@ab/core';
 import { z } from 'zod';
-import { baseMime } from '../../../schemas/chat-media';
+import { baseMime } from '../chat-media';
 
 // Files staff send from the chat: by link, inside the 24 h window.
 

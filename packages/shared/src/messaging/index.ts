@@ -16,6 +16,7 @@ export * from './replies/button-reply';
 export * from './reactions';
 export * from './templates/restricted-templates';
 export * from './schemas';
+export * from './chat/chat-media';
 export * from './chat/chat-files/chat-files';
 export * from './chat/chat-files/chat-files.routes';
 export * from './chat/chat-files/chat-files.schemas';

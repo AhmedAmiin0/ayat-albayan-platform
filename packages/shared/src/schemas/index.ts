@@ -4,7 +4,6 @@ export * from './feedback';
 export * from './feedback-views';
 export * from './feedback.routes';
 export * from './activity';
-export * from './chat-media';
 export * from './booking-request';
 export * from './short-links';
 export * from './short-link-views';
