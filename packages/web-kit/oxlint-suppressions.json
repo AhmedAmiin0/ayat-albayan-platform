@@ -175,23 +175,5 @@
     "ab/no-shape-checks": {
       "count": 2
     }
-  },
-  "src/push/web-push-session.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/push/web-push-support.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/push/web-push.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
   }
 }
