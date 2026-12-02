@@ -282,9 +282,6 @@
     }
   },
   "src/modules/finance/payouts/payouts.payment.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -317,16 +314,6 @@
   "src/modules/finance/receivables/receivables.service.ts": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/modules/finance/stripe/links/link-cancel.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/stripe/links/link-packages.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/finance/stripe/pay/pay-limit.ts": {

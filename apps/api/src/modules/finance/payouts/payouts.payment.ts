@@ -7,6 +7,16 @@ import { EarningsReceipts } from '@/modules/finance/teacher-earnings/earnings.re
 import { toPayoutView } from './payouts.mapper';
 import { PayoutsRepo, type PayoutRow } from './payouts.repo';
 
+/** The payout's settlement: paid now unless the body names when; absent details stay null. */
+const settlement = (payoutId: string, body: PayoutPay, actorId: string) => ({
+  payoutId,
+  actorId,
+  paidAt: body.paidAt ?? new Date().toISOString(),
+  method: body.method ?? null,
+  note: body.note ?? null,
+  receiptPath: body.receiptPath ?? null,
+});
+
 /** Y4: settlement and the move to paid in one transaction (migration 20261005000201). */
 @Injectable()
 export class PayoutsPayment {
@@ -20,14 +30,7 @@ export class PayoutsPayment {
     const row = await this.row(id);
     if (!canTransitionPayout(row.status, 'paid')) throw conflict('invalid_transition', { from: row.status });
     if (body.receiptPath) await this.receipts.check(row.teacher_id, body.receiptPath);
-    await this.corrections.payPayout({
-      payoutId: id,
-      actorId,
-      paidAt: body.paidAt ?? new Date().toISOString(),
-      method: body.method ?? null,
-      note: body.note ?? null,
-      receiptPath: body.receiptPath ?? null,
-    });
+    await this.corrections.payPayout(settlement(id, body, actorId));
     return toPayoutView(await this.row(id));
   }
 
