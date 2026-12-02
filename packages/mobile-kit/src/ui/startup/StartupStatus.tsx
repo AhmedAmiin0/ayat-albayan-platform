@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Animated, View } from 'react-native';
 import { t } from '../../lib/i18n/i18n';
 import { AppText } from '../primitives/AppText';
@@ -6,6 +6,7 @@ import { type, useTheme } from '../../theme';
 import { ConnectingDots } from '../connecting/ConnectingDots';
 import { RetryButton } from './RetryButton';
 import type { StartupStage } from './startup-mode';
+import { useFadeIn } from './use-fade-in';
 
 /** Always reserved under the status, so nothing moves when the hint and the retry come. */
 const RETRY_AREA = 112;
@@ -14,10 +15,7 @@ const HINT = type.size.sm;
 
 /** Words and the retry appear with a short opacity fade (also under Reduce Motion: no movement). */
 function FadeIn({ children, gap = 0 }: { children: ReactNode; gap?: number }) {
-  const [opacity] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    Animated.timing(opacity, { toValue: 1, duration: 200, useNativeDriver: true }).start();
-  }, [opacity]);
+  const opacity = useFadeIn();
   return <Animated.View style={{ opacity, alignItems: 'center', gap }}>{children}</Animated.View>;
 }
 

@@ -1,12 +1,9 @@
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { useA11yPref } from '../primitives/use-a11y-pref';
-import { motion } from '../../theme';
 import { hasSavedData, startupMode } from './startup-mode';
 import { StartupScreen } from './StartupScreen';
-
-const HAND_OFF_MS = 280;
+import { useHandOff } from './use-hand-off';
 
 interface StartupOverlayProps {
   /** Fonts, language and the session gate are settled: the real screen is mounted underneath. */
@@ -25,19 +22,7 @@ export function StartupOverlay({ ready, onRetry, fontsLoaded }: StartupOverlayPr
   const client = useQueryClient();
   const restoring = useIsRestoring();
   const still = useA11yPref('reduceMotion');
-  const [opacity] = useState(() => new Animated.Value(1));
-  const [gone, setGone] = useState(false);
-  useEffect(() => {
-    // Not ready again (an in-session sign-in still waiting on /auth/me): the cover comes back.
-    if (!ready) {
-      opacity.setValue(1);
-      return undefined;
-    }
-    const duration = still ? motion.fast : HAND_OFF_MS;
-    const run = Animated.timing(opacity, { toValue: 0, duration, useNativeDriver: true });
-    run.start(({ finished }) => (finished ? setGone(true) : undefined));
-    return () => run.stop();
-  }, [ready, still, opacity]);
+  const { opacity, gone } = useHandOff(ready, still);
   if (gone && ready) return null;
   const mode = startupMode({ restoring, hasSaved: !restoring && hasSavedData(client) });
   return (
