@@ -5,7 +5,10 @@ import { lineProvider, loadEnv } from '@/config/env/env';
 import { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
 import { routeOf } from '@/modules/messaging/whatsapp/numbers/number-route';
 import { NumberRoutes } from '@/modules/messaging/whatsapp/numbers/number-routes';
-import { MessageDispatch, type SendVia } from '@/modules/messaging/whatsapp/sender/message.dispatch';
+import {
+  MessageDispatch,
+  type SendVia,
+} from '@/modules/messaging/whatsapp/sender/message.dispatch';
 import type { DueMessage } from '@/modules/messaging/whatsapp/sender/sender.due';
 import { SenderRepo } from '@/modules/messaging/whatsapp/sender/sender.repo';
 import { errorCode } from '@/modules/messaging/whatsapp/sender/send-plan';
@@ -14,14 +17,27 @@ import { WaError, type TemplateRow } from '@/modules/messaging/whatsapp/whatsapp
 /** The line every sign-in / password code leaves from (docs/30 §4). */
 const CODE_LINE = 'notifications' as const;
 
-/** sent | unavailable (gate closed, template not approved, no line / number can send it) | failed (the provider refused). */
-type CodeSendResult = { status: 'sent' } | { status: 'unavailable' } | { status: 'failed'; error: string };
+interface CodeRowInput {
+  phone: string;
+  code: string;
+  template: Pick<TemplateRow, 'key'>;
+}
 
 /**
- * The sign-in / password code (docs/30 §4): ONE authentication-template send, now, through the same
- * MessageDispatch the outbox uses (driver per line; module mode routes it to a number). Never queued:
- * a `messages` row would keep the code in template_params, readable by staff in the chat. Respects the
- * send gate and WA_ALLOWED_RECIPIENTS (dispatch.ready). Never retried: the user asks again.
+ * unavailable: the gate is closed, the template is not approved or no line / number can send it.
+ * failed: the provider refused.
+ */
+type CodeSendResult =
+  | { status: 'sent' }
+  | { status: 'unavailable' }
+  | { status: 'failed'; error: string };
+
+/**
+ * The sign-in / password code (docs/30 §4): ONE authentication-template send, now, through the
+ * same MessageDispatch the outbox uses (driver per line; module mode routes it to a number).
+ * Never queued: a `messages` row would keep the code in template_params, readable by staff in
+ * the chat. Respects the send gate and WA_ALLOWED_RECIPIENTS (dispatch.ready). Never retried:
+ * the user asks again.
  */
 /**
  * An Evolution Baileys number is unofficial; a code must come from the academy's official number.
@@ -68,7 +84,8 @@ export class CodeSend {
   }
 
   private async template(): Promise<TemplateRow | null> {
-    return (await this.queries.approvedTemplates()).find((t) => t.key === ACCOUNT_CODE_TEMPLATE) ?? null;
+    const templates = await this.queries.approvedTemplates();
+    return templates.find((t) => t.key === ACCOUNT_CODE_TEMPLATE) ?? null;
   }
 
   /**
@@ -82,13 +99,14 @@ export class CodeSend {
     if (!this.routes) return null;
     const lines = numbers.filter((n) => n.purpose === CODE_LINE && !NO_CODES.has(n.env?.provider));
     const { pass } = await this.routes.pass(lines);
-    const route = routeOf(pass, { row, template: { ...template, line: CODE_LINE, number_id: null } });
+    const codeTemplate = { ...template, line: CODE_LINE, number_id: null };
+    const route = routeOf(pass, { row, template: codeTemplate });
     return route?.line === CODE_LINE ? route : null;
   }
 }
 
-/** An in-memory row for the dispatch: the code fills {{1}} and the copy-code button; nothing is stored. */
-export function codeRow(input: { phone: string; code: string; template: Pick<TemplateRow, 'key'> }): DueMessage {
+/** An in-memory row for the dispatch: the code fills {{1}} and the copy-code button. */
+export function codeRow(input: CodeRowInput): DueMessage {
   return {
     id: 'account-code',
     phone_e164: input.phone,

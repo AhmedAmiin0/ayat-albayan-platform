@@ -410,11 +410,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/whatsapp/direct/code-send.ts": {
-    "stylistic/max-len": {
-      "count": 6
-    }
-  },
   "src/modules/people/guardians/guardian-phones.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
