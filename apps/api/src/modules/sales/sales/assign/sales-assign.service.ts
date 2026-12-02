@@ -29,21 +29,19 @@ export class SalesAssignService {
   async autoAssign(lead: Tables<'leads'>): Promise<Tables<'leads'>> {
     try {
       if (lead.assigned_to || !(await this.settings.read()).sales_auto_assign) return lead;
-      const picked = pickSales((await this.people()).candidates);
-      if (!picked) return lead;
-      return (
-        (await this.queries.setAssignee({
-          leadId: lead.id,
-          profileId: picked,
-          onlyIfFree: true,
-        })) ?? lead
-      );
+      return (await this.assignLeastLoaded(lead.id)) ?? lead;
     } catch (e) {
       this.log.warn(
         `auto-assign of lead ${lead.id} failed: ${e instanceof Error ? e.message : String(e)}`,
       );
       return lead;
     }
+  }
+
+  private async assignLeastLoaded(leadId: string): Promise<Tables<'leads'> | null> {
+    const picked = pickSales((await this.people()).candidates);
+    if (!picked) return null;
+    return this.queries.setAssignee({ leadId, profileId: picked, onlyIfFree: true });
   }
 
   /** POST /leads/:id/assign: a salesperson, or null to unassign. */
