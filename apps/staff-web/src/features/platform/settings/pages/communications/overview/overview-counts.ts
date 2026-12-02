@@ -1,13 +1,7 @@
 import { NOTIFICATION_AUDIENCES, type NotificationAudience, type NotificationEntryView } from '@ab/shared';
 import { rowsOf } from '@/features/messaging/notification-catalogue/catalogue-tabs';
 import { t } from '@ab/web-kit';
-
-export interface AudienceCount {
-  audience: NotificationAudience;
-  label: string;
-  on: number;
-  off: number;
-}
+import type { AudienceCount } from '@ab/client-core';
 
 /** Manual rows are not counted; a row reaching two audiences counts under each. */
 export function audienceCounts(entries: readonly NotificationEntryView[]): AudienceCount[] {
