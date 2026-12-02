@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { env, intervalMs } from '@ab/web-kit/lib/http/env/env';
+import { env } from '@ab/web-kit/lib/http/env/env';
+import { intervalMs } from '@ab/web-kit/lib/http/env/env-values';
 
 describe('intervalMs: an optional poll interval from the build env', () => {
   it('unset, blank, not a whole number or under 500 ms → the fallback', () => {
-    for (const raw of [undefined, '', 'abc', '1.5', '100']) expect(intervalMs(raw, 10_000)).toBe(10_000);
+    for (const raw of [undefined, '', 'abc', '1.5', '100'])
+      expect(intervalMs(raw, 10_000)).toBe(10_000);
   });
 
   it('a whole number of at least 500 ms is used', () => {
