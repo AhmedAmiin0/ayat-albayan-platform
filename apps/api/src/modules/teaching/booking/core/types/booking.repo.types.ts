@@ -1,10 +1,5 @@
 import type { Gender, LessonStatus, PackageSize, Program } from '@ab/catalog';
 
-export interface Range {
-  from: Date;
-  to: Date;
-}
-
 export interface BookingStudent {
   id: string;
   name: string;
