@@ -4,10 +4,10 @@ import { t } from '../../../../../lib/i18n/i18n';
 import { type, useTheme } from '../../../../../theme';
 import { AppText } from '../../../../primitives/AppText';
 import { ltr } from '../../../../primitives/Ltr';
-import type { AudioPlayerControls } from '../../use-audio-player';
+import type { ResumeLineProps } from './ResumeLine.types';
 
 /** Shown while the saved stop is ahead of the start. */
-export function ResumeLine({ player, from }: { player: AudioPlayerControls; from: number }) {
+export function ResumeLine({ player, from }: ResumeLineProps) {
   const { color } = useTheme();
   if (from <= 0 || player.state.position <= 0) return null;
   return (
