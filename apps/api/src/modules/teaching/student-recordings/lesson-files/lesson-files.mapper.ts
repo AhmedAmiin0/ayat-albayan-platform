@@ -1,4 +1,12 @@
-import { lessonFileKindSchema, lessonFileMediaOf, portalLessonFileSchema, type LessonAssetRecording, type LessonFileView, type PortalLessonFile, type StudentLabel as AssetStudent } from '@ab/shared';
+import {
+  lessonFileKindSchema,
+  lessonFileMediaOf,
+  portalLessonFileSchema,
+  type LessonAssetRecording,
+  type LessonFileView,
+  type PortalLessonFile,
+  type StudentLabel as AssetStudent,
+} from '@ab/shared';
 import {
   durationSeconds,
   mediaOfPath,

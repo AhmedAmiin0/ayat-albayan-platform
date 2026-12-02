@@ -1,4 +1,9 @@
-import { canEditReport, editUntil, type TeacherReportView, type StudentLabel as ReportStudent } from '@ab/shared';
+import {
+  canEditReport,
+  editUntil,
+  type TeacherReportView,
+  type StudentLabel as ReportStudent,
+} from '@ab/shared';
 import { iso } from '@/modules/reporting/reports/submit/report-form.mapper';
 import type { TeacherReportRow } from './teacher-reports.queries';
 
