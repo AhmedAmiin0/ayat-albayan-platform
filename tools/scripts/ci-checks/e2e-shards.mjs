@@ -9,10 +9,18 @@
 //        prints a new e2e/shard-durations.json
 // The durations-*.json files come from e2e/support/durations-reporter.ts (CI artifacts
 // «e2e-durations-*»).
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+import { readJson } from './lint/json-file.mjs';
 
 const DURATIONS = fileURLToPath(new URL('../../../e2e/shard-durations.json', import.meta.url));
+
+/** { file: { project: ms } }: e2e/shard-durations.json and each shard's durations-*.json. */
+const Durations = z.record(z.string(), z.record(z.string(), z.number()));
+/** A groups file that is no list of groups reads as none, so checkGroups names the problem. */
+const Groups = z
+  .array(z.looseObject({ project: z.string(), file: z.string(), tests: z.number() }))
+  .catch([]);
 
 /** The groups e2e/support/durations-reporter.ts wrote with --list (E2E_GROUPS_FILE), checked. */
 export function checkGroups(groups) {
@@ -89,14 +97,14 @@ export function mergeDurations(parts) {
 
 function main() {
   const [mode, ...args] = process.argv.slice(2);
-  const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
+  const read = (f) => readJson(f, Durations);
   if (mode === 'merge') {
     process.stdout.write(`${JSON.stringify(mergeDurations(args.map(read)), null, 1)}\n`);
     return;
   }
   if (mode !== 'weights')
     throw new Error('usage: e2e-shards.mjs weights <total> <list.json> | merge <files…>');
-  const groups = checkGroups(read(args[1]));
+  const groups = checkGroups(readJson(args[1] ?? '', Groups));
   const ms = costs(groups, read(DURATIONS));
   const sizes = shardSizes(groups, ms, Number(args[0]));
   if (sizes.some((s) => s === 0)) throw new Error(`a shard would be empty: ${sizes.join(':')}`);
