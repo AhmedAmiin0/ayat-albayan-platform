@@ -8,7 +8,7 @@ import { useClockCycle, whenIn } from '@/core/lib/clock';
 
 // The API decides what may still change (can_edit).
 
-export const reportFormHref = (lessonId: string) => `/teacher/reports/${lessonId}`;
+const reportFormHref = (lessonId: string) => `/teacher/reports/${lessonId}`;
 
 /** The student file's copy of the form, in the students stack, so back returns to the file. */
 export const studentReportHref = (lessonId: string) => `/teacher/students/report/${lessonId}`;

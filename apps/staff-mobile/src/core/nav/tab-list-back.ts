@@ -2,7 +2,7 @@
  * Lists reachable from a row but not drawn as tabs (TabItem.under, TeacherTabs): back opens the
  * list they are opened from, not Today.
  */
-export const UNDER_TAB_OWNER = new Map<string, string>([
+const UNDER_TAB_OWNER = new Map<string, string>([
   ['/teacher/reports', '/teacher/students'],
   ['/teacher/chats', '/teacher/more'],
 ]);
