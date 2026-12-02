@@ -3,11 +3,8 @@ import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { detail, message, PHONE, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { threadTitle } from '@/features/messaging/inbox/format';
-import {
-  InboxModeContext,
-  inboxBase,
-  type InboxMode,
-} from '@/features/messaging/inbox/shared/mode';
+import { InboxModeContext, inboxBase } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
 import { ThreadRow } from '@/features/messaging/inbox/threads/list/ThreadRow';

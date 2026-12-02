@@ -1,4 +1,4 @@
-import { sendErrorReason } from '@ab/client-core';
+import { sendErrorReason, type StaffTree as InboxMode } from '@ab/client-core';
 import {
   previewNote,
   SESSION_WINDOW_MS,
@@ -11,7 +11,7 @@ import { counted, formatPhone } from '@ab/core';
 import { clockOf, dateText, localDateIn } from '@ab/time';
 import type { Clock } from '@ab/web-kit';
 import { dateAndClock, viewerZone, t, locale } from '@ab/web-kit';
-import { showsPhone, type InboxMode } from './shared/mode';
+import { showsPhone } from './shared/mode';
 
 // Display text for the inbox (docs/07 §9, docs/12 §8). DB instants are UTC; times render in the
 // viewer's zone, 12 or 24 h as the viewer chose (useClock), Western digits (`nu-latn`).

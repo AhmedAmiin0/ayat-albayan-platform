@@ -1,7 +1,7 @@
 import { chipIfSet } from '@/components/table-toolbar/fields';
 import type { FilterChip } from '@/components/table-toolbar/types';
 import { t } from '@ab/web-kit';
-import type { InboxMode } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
 
 export interface ThreadFilterOptions {

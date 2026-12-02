@@ -4,7 +4,8 @@ import { fakePricingApi } from '@/features/finance/pricing/fake-pricing-api';
 import { t } from '@ab/web-kit';
 import { ComposerPhone } from '@/features/messaging/inbox/composer/components/ComposerPhone';
 import { template, thread } from '@/features/messaging/inbox/testing/inbox-fixture';
-import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
+import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { mockCall } from '@ab/testing/mock-call';
 

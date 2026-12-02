@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { thread } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { useMaySend, useTriesAfterWindow } from './may-send';
-import { InboxModeContext, type InboxMode } from './mode';
+import { InboxModeContext } from './mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 
 // Do the same as the messages: a payment link, a reply, a quote, a file and a
 // forward follow the text rule; a chat older than 24 h on a Kapso chat line is still tried.
