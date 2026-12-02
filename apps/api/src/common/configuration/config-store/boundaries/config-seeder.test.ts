@@ -87,7 +87,8 @@ describe('ConfigSeeder (boot)', () => {
     const { db, rpc } = dbAnswering(new Error('db down'));
     const store = { invalidate: vi.fn() } as unknown as ConfigStore;
     const seeder = new ConfigSeeder(db, store);
-    expect(seeder.onApplicationBootstrap()).toBeUndefined();
+    seeder.onApplicationBootstrap();
+    expect(vi.getTimerCount()).toBe(1);
     expect(rpc).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(SEED_DELAY_MS);
     expect(rpc).toHaveBeenCalledTimes(1);
