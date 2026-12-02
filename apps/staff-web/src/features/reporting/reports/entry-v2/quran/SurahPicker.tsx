@@ -1,7 +1,8 @@
-import { fillSlots, rangeSummary } from '@ab/client-core';
-import { surahName, type SurahRange } from '@ab/shared';
-import { Button, SearchInput, Dialog, t, locale } from '@ab/web-kit';
-import { AyahStepper } from './AyahStepper';
+import { fillSlots } from '@ab/client-core';
+import type { SurahRange } from '@ab/shared';
+import { Button, SearchInput, Dialog, t } from '@ab/web-kit';
+import { PickedRange } from './PickedRange';
+import { RecentSurahs } from './RecentSurahs';
 import type { PickTarget } from './picker-state';
 import { SurahList } from './SurahList';
 import { useSurahPicker } from './use-surah-picker';
@@ -24,40 +25,34 @@ export function SurahPicker({ title, target, recent, multi, onDone, onClose }: S
     multi,
   });
   const several = picked.length > 1;
-  const summary = range ? rangeSummary(range, { ayahs: t.reports.v2.ayahs, summary: p.summary }) : null;
   const actions = (
     <>
-      <Button type="button" variant="ghost" onClick={onClose}>{p.cancel}</Button>
-      <Button type="button" disabled={picked.length === 0} onClick={() => onDone(ranges())}>{p.done}</Button>
+      <Button type="button" variant="ghost" onClick={onClose}>
+        {p.cancel}
+      </Button>
+      <Button type="button" disabled={picked.length === 0} onClick={() => onDone(ranges())}>
+        {p.done}
+      </Button>
     </>
   );
   return (
     <Dialog title={title} onClose={onClose} layout="center" actions={actions}>
       <div className="grid gap-3">
-        <SearchInput aria-label={p.search} placeholder={p.searchPlaceholder} value={query} onChange={(e) => setQuery(e.target.value)} />
-        {recent.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-ink-3">{p.recent}</span>
-            {recent.map((n) => (
-              <Button key={n} type="button" variant="secondary" size="sm" onClick={() => pick(n)} aria-pressed={picked.includes(n)}>{surahName(n, locale)}</Button>
-            ))}
-          </div>
-        )}
+        <SearchInput
+          aria-label={p.search}
+          placeholder={p.searchPlaceholder}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <RecentSurahs recent={recent} picked={picked} onPick={pick} />
         {multi && <p className="text-xs text-ink-2">{p.multiHint}</p>}
         <SurahList query={query} selected={picked} onPick={pick} />
-        {several && <p role="status" className="text-sm text-ink-2">{fillSlots(p.selectedCount, { n: picked.length })}</p>}
-        {range && !several && (
-          <div className="grid gap-2">
-            <div className="flex flex-wrap gap-4">
-              <AyahStepper label={p.from} value={range.from} onChange={(from) => narrow({ from })} />
-              <AyahStepper label={p.to} value={range.to} onChange={(to) => narrow({ to })} />
-            </div>
-            <p role="status" className="text-sm text-ink-2">
-              {summary}
-              {after !== null && ` ${fillSlots(p.afterLast, { ayah: after })}`}
-            </p>
-          </div>
+        {several && (
+          <p role="status" className="text-sm text-ink-2">
+            {fillSlots(p.selectedCount, { n: picked.length })}
+          </p>
         )}
+        {range && !several && <PickedRange range={range} after={after} onNarrow={narrow} />}
       </div>
     </Dialog>
   );
