@@ -60,11 +60,12 @@ describe('WebPushSender (R-NOT-02)', () => {
     const transport = vi.fn<WebPushTransport>(async () => ({ status: 201 }));
     expect(await new WebPushSender(db, transport, vapid).send('p1', PAYLOAD)).toBe(1);
     const req = transport.mock.calls[0]?.[0];
-    expect(req?.url).toBe(FCM);
-    expect(req?.headers).toMatchObject({ 'content-encoding': 'aes128gcm', ttl: '86400' });
-    expect(req?.headers.authorization).toMatch(/^vapid t=.+, k=.+$/);
+    if (!req) throw new Error('no push request');
+    expect(req.url).toBe(FCM);
+    expect(req.headers).toMatchObject({ 'content-encoding': 'aes128gcm', ttl: '86400' });
+    expect(req.headers.authorization).toMatch(/^vapid t=.+, k=.+$/);
     const shown = JSON.parse(
-      decryptPayload(req?.body ?? Buffer.alloc(0), {
+      decryptPayload(req.body, {
         privateKey: b.ua.getPrivateKey(),
         auth: b.auth,
       }).toString(),

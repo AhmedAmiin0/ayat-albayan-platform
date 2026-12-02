@@ -22,10 +22,14 @@ const body = async (req: IncomingMessage) => {
   return s;
 };
 
+const record = async (req: IncomingMessage): Promise<Seen> => ({ method: req.method ?? '', url: req.url ?? '', auth: req.headers.authorization ?? '', type: req.headers['content-type'] ?? '', body: await body(req) });
+const isLiveTokenCall = (r: Seen): boolean => r.url === '/token' && !r.body.includes('refresh_token=dead');
+const TOKEN = { access_token: 'fake-access', expires_in: 3600, token_type: 'Bearer' };
+
 const answer = async (req: IncomingMessage, res: ServerResponse) => {
-  const r = { method: req.method ?? '', url: req.url ?? '', auth: req.headers.authorization ?? '', type: req.headers['content-type'] ?? '', body: await body(req) };
+  const r = await record(req);
   seen.push(r);
-  const [status, json] = r.url === '/token' && !r.body.includes('refresh_token=dead') ? [200, { access_token: 'fake-access', expires_in: 3600, token_type: 'Bearer' }] : reply(r);
+  const [status, json] = isLiveTokenCall(r) ? [200, TOKEN] : reply(r);
   res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
 };
 
@@ -41,6 +45,11 @@ beforeEach(() => {
   reply = () => [200, {}];
 });
 const api = () => seen.filter((s) => s.url !== '/token');
+const apiCall = (i: number): Seen => {
+  const call = api()[i];
+  if (!call) throw new Error(`no api call ${i}`);
+  return call;
+};
 
 describe('GoogleHttpClient', () => {
   it('refreshes once, then calls Calendar with the bearer and never sends updates to guests', async () => {
@@ -82,14 +91,14 @@ describe('GoogleHttpClient', () => {
     reply = (r) => (r.url.startsWith('/drive') ? [200, { files: [] }] : [200, { id: 'f1' }]);
     const c = new GoogleHttpClient(env, 'fake-refresh');
     await c.findFiles({ name: "O'Neil", parentId: 'p1', mimeType: 'application/pdf' });
-    const q = new URL(`http://x${api()[0]?.url ?? ''}`).searchParams.get('q');
+    const q = new URL(`http://x${apiCall(0).url}`).searchParams.get('q');
     expect(q).toBe("name = 'O\\'Neil' and trashed = false and 'p1' in parents and mimeType = 'application/pdf'");
     await c.uploadPdf({ name: 'r.pdf', parentId: 'p1', bytes: new Uint8Array([37, 80, 68, 70]), appProperties: { ab_source: 'platform' } });
-    const up = api()[1];
-    expect(up?.url).toBe('/upload/drive/v3/files?uploadType=multipart&fields=id&supportsAllDrives=true');
-    expect(up?.type).toMatch(/^multipart\/related; boundary=/);
-    expect(up?.body).toContain('"appProperties":{"ab_source":"platform"}');
-    expect(up?.body).toContain('%PDF');
+    const up = apiCall(1);
+    expect(up.url).toBe('/upload/drive/v3/files?uploadType=multipart&fields=id&supportsAllDrives=true');
+    expect(up.type).toMatch(/^multipart\/related; boundary=/);
+    expect(up.body).toContain('"appProperties":{"ab_source":"platform"}');
+    expect(up.body).toContain('%PDF');
   });
 
   it('appends a row USER_ENTERED and reads values with serial dates', async () => {
