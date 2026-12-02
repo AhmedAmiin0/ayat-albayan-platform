@@ -1,0 +1,16 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/messaging/inbox/shared/mode.ts",
+    "name": "InboxMode",
+    "specifier": "@ab/client-core",
+    "exported": "StaffTree"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/calendar/details/details-text.ts",
+    "name": "DetailsRole",
+    "specifier": "@ab/client-core",
+    "exported": "StaffTree"
+  }
+]
