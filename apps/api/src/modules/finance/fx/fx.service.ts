@@ -1,3 +1,4 @@
+import { errorMessage } from '@ab/core';
 import { SAR_PER_USD_PEG, type FxRate } from '@ab/money';
 import { Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { FX_FETCHER, type FxFetcher, type FxSnapshot } from './fx.fetcher';
@@ -31,25 +32,12 @@ export class FxService {
   async rateSarTo(quote: string): Promise<FxRate> {
     const stored = await this.queries.newest(quote);
     const freshMs = (await this.settings.read()).fx_fresh_hours * HOUR_MS;
-    if (stored && Date.now() - Date.parse(stored.fetched_at) < freshMs)
-      return fromRow(stored, false);
+    if (stored && isFresh(stored, freshMs)) return fromRow(stored, false);
     try {
-      const snap = await this.refresh();
-      const rate = snap.rates[quote];
-      if (!rate || rate <= 0) throw new Error(`fx: provider has no SAR→${quote} rate`);
-      return {
-        quote,
-        rate,
-        date: snap.updatedAt,
-        provider: snap.provider,
-        fallback: false,
-        ageHours: null,
-      };
+      return liveRate(await this.refresh(), quote);
     } catch (err) {
-      this.log.warn(`fx refresh failed: ${err instanceof Error ? err.message : String(err)}`);
-      if (stored) return fromRow(stored, true);
-      if (quote === 'USD') return PEG;
-      throw new ServiceUnavailableException({ code: 'fx_unavailable', quote });
+      this.log.warn(`fx refresh failed: ${errorMessage(err)}`);
+      return fallbackRate(stored, quote);
     }
   }
 
@@ -111,6 +99,23 @@ const PEG: FxRate = {
   fallback: true,
   ageHours: null,
 };
+
+const isFresh = (row: FxRow, freshMs: number): boolean =>
+  Date.now() - Date.parse(row.fetched_at) < freshMs;
+
+function liveRate(snap: FxSnapshot, quote: string): FxRate {
+  const rate = snap.rates[quote];
+  if (!rate || rate <= 0) throw new Error(`fx: provider has no SAR→${quote} rate`);
+  const at = { date: snap.updatedAt, provider: snap.provider };
+  return { quote, rate, ...at, fallback: false, ageHours: null };
+}
+
+/** The newest stored rate however old, else the USD peg; any other quote has no rate. */
+function fallbackRate(stored: FxRow | null, quote: string): FxRate {
+  if (stored) return fromRow(stored, true);
+  if (quote === 'USD') return PEG;
+  throw new ServiceUnavailableException({ code: 'fx_unavailable', quote });
+}
 
 function fromRow(row: FxRow, stale: boolean): FxRate {
   const age = Math.floor((Date.now() - Date.parse(row.provider_updated_at)) / HOUR_MS);

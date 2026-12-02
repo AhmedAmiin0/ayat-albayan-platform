@@ -37,12 +37,13 @@ interface Filterable<Q> {
  * The list filters, shared by the page and its totals (embedded package for the student filter).
  */
 export function filtered<Q extends Filterable<Q>>(q: Q, f: PaymentFilter): Q {
-  let out = q;
-  if (f.subscriptionId) out = out.eq('subscription_id', f.subscriptionId);
-  if (f.studentId) out = out.eq('subscription.student_id', f.studentId);
-  if (f.from) out = out.gte('paid_at', f.from);
-  if (f.to) out = out.lt('paid_at', f.to);
-  if (f.method) out = out.eq('method', f.method);
-  if (f.kind) out = out.eq('kind', f.kind);
-  return out;
+  const steps: [string | undefined, (out: Q, value: string) => Q][] = [
+    [f.subscriptionId, (out, v) => out.eq('subscription_id', v)],
+    [f.studentId, (out, v) => out.eq('subscription.student_id', v)],
+    [f.from, (out, v) => out.gte('paid_at', v)],
+    [f.to, (out, v) => out.lt('paid_at', v)],
+    [f.method, (out, v) => out.eq('method', v)],
+    [f.kind, (out, v) => out.eq('kind', v)],
+  ];
+  return steps.reduce((out, [value, apply]) => (value ? apply(out, value) : out), q);
 }

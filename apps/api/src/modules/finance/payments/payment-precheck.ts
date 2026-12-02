@@ -16,6 +16,11 @@ export function notCancelled(row: PaymentRow): PaymentRow {
   return row;
 }
 
+interface PrecheckDeps {
+  payments: PaymentsRepo;
+  inputs: PaymentInputs;
+}
+
 export interface Prechecked {
   files: CheckedAttachment[];
   converted: Converted;
@@ -28,7 +33,7 @@ export interface Prechecked {
  * so it replays when that payment exists.
  */
 export async function precheckPayment(
-  deps: { payments: PaymentsRepo; inputs: PaymentInputs },
+  deps: PrecheckDeps,
   v: { input: PaymentWrite; sub: PaymentSubscription },
 ): Promise<Prechecked> {
   const { input, sub } = v;
@@ -36,11 +41,16 @@ export async function precheckPayment(
   // too. A stopped one still does: the family settles what it owes (migration 991).
   if (!countsForMoney(sub)) throw conflict('subscription_cancelled');
   const files = await deps.inputs.files.check(sub.id, input);
-  if (input.invoiceId) await deps.inputs.checkInvoice(input.invoiceId, sub.student_id);
-  if (input.invoiceId && (await deps.payments.byInvoice(input.invoiceId)))
-    throw conflict('invoice_used');
+  await checkInvoice(deps, input.invoiceId, sub.student_id);
   const converted = await deps.inputs.convert(input, sub);
   if (input.kind === 'refund' && converted.amount > (await deps.payments.netPaid(sub.id)))
     throw conflict('refund_exceeds_paid');
   return { files, converted };
+}
+
+/** The invoice must be the student's and not already paid by another payment. */
+async function checkInvoice(deps: PrecheckDeps, invoiceId: string | undefined, studentId: string) {
+  if (!invoiceId) return;
+  await deps.inputs.checkInvoice(invoiceId, studentId);
+  if (await deps.payments.byInvoice(invoiceId)) throw conflict('invoice_used');
 }
