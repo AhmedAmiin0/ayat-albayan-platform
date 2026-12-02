@@ -44,19 +44,35 @@ async function jobApplicantsWith(
   );
 }
 
+const newLeadsToday = async (page: Page): Promise<number> =>
+  (await summaryOf(page, { from: riyadhToday(), to: riyadhToday() })).funnel.new ?? 0;
+
+async function leadsTotal(): Promise<number> {
+  const [total] = await withSql((sql) => sql<{ n: number }[]>`select count(*)::int as n from public.leads`);
+  return total?.n ?? -1;
+}
+
+async function applicantsTotal(): Promise<number> {
+  const [total] = await withSql((sql) => sql<{ n: number }[]>`select count(*)::int as n from public.job_applicants`);
+  return total?.n ?? -1;
+}
+
+async function leadIdOf(phone: string): Promise<string> {
+  const [lead] = await withSql((sql) => sql<{ id: string }[]>`select id from public.leads where phone_e164 = ${phone}`);
+  return lead?.id ?? '';
+}
+
 test.describe('leads list and job applicants (R-LEAD-01/04)', () => {
   test('tabs, source filter and search narrow the list; the reclassified lead moves to job applicants', async ({ asRole }) => {
     const tag = uniqueName('عميل').replace(' ', '');
     const { phones, names } = await seedFour(tag);
     const [phone, name] = [phones[0] ?? '', names[0] ?? ''];
     const page = await asRole('admin');
-    const funnelBefore =
-      (await summaryOf(page, { from: riyadhToday(), to: riyadhToday() })).funnel.new ?? 0;
+    const funnelBefore = await newLeadsToday(page);
 
     // The unfiltered header is the SQL total.
     await page.goto('/admin/leads');
-    const [total] = await withSql((sql) => sql<{ n: number }[]>`select count(*)::int as n from public.leads`);
-    await expect(page.getByText(count(total?.n ?? -1), { exact: true })).toBeVisible();
+    await expect(page.getByText(count(await leadsTotal()), { exact: true })).toBeVisible();
 
     // One name token → our four; each status tab and the source filter narrow it.
     await search(page, tag);
@@ -92,7 +108,7 @@ test.describe('leads list and job applicants (R-LEAD-01/04)', () => {
     await confirm.getByRole('button', { name: ar.leads.keepHere }).click();
     await expect(confirm).toBeHidden();
     expect(await jobApplicantsWith(phone)).toEqual([]);
-    const leadId = await withSql((sql) => sql<{ id: string }[]>`select id from public.leads where phone_e164 = ${phone}`);
+    const leadId = await leadIdOf(phone);
     await row.getByRole('button', { name: ar.leads.reclassifyRow.replace('{name}', name) }).click();
     await confirm.getByRole('button', { name: ar.leads.reclassifyAsApplicant }).click();
     await expect(page.getByRole('status')).toHaveText(ar.leads.reclassified);
@@ -102,18 +118,17 @@ test.describe('leads list and job applicants (R-LEAD-01/04)', () => {
     // link.
     expect(await jobApplicantsWith(phone)).toEqual([{ from_lead_id: null, name }]);
     const moved = await withSql((sql) => sql`
-      select 1 from public.audit_log where entity_id = ${leadId[0]?.id ?? ''} and action = 'reclassify_to_job_applicant'`);
+      select 1 from public.audit_log where entity_id = ${leadId} and action = 'reclassify_to_job_applicant'`);
     expect(moved).toHaveLength(1);
     const left = await withSql((sql) => sql`select 1 from public.leads where phone_e164 = ${phone}`);
     expect(left).toHaveLength(0);
 
     // The applicants page lists it; the dashboard funnel no longer counts it.
     await page.goto('/admin/job-applicants');
-    const [applicants] = await withSql((sql) => sql<{ n: number }[]>`select count(*)::int as n from public.job_applicants`);
-    await expect(page.getByText(ar.jobApplicants.count.replace('{n}', String(applicants?.n ?? -1)), { exact: true })).toBeVisible();
+    const applicants = await applicantsTotal();
+    await expect(page.getByText(ar.jobApplicants.count.replace('{n}', String(applicants)), { exact: true })).toBeVisible();
     await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible();
-    const funnelAfter =
-      (await summaryOf(page, { from: riyadhToday(), to: riyadhToday() })).funnel.new ?? 0;
+    const funnelAfter = await newLeadsToday(page);
     expect(funnelAfter).toBe(funnelBefore - 1);
   });
 });
