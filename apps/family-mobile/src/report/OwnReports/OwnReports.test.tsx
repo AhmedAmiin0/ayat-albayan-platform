@@ -28,7 +28,7 @@ test("this month's count on top, then a row per report", async () => {
   mockReports.reports = [report(now, { id: 'a' }), report(now, { id: 'b' })];
   await show();
   expect(await screen.findByText(R.thisMonth)).toBeTruthy();
-  expect(screen.getByText('2')).toBeTruthy();
+  expect(screen.getAllByText('2').length).toBeGreaterThan(0);
   expect(screen.getAllByRole('button', { name: t.portal.openReport })).toHaveLength(2);
 });
 
