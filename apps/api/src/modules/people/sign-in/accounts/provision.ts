@@ -49,7 +49,6 @@ export class Provisioner {
     private readonly audit: AuditService,
   ) {}
 
-
   /**
    * The guardian's profile id (made now if missing). 409 phone_belongs_to_staff, 403
    * account_disabled.
@@ -73,7 +72,11 @@ export class Provisioner {
       record: { kind: 'guardian', id: g.id },
     });
     if (made) return made;
-    const again = await this.subjects.guardianByPhone(g.phone);
+    return this.relinked(g.phone);
+  }
+
+  private async relinked(phone: string): Promise<string> {
+    const again = await this.subjects.guardianByPhone(phone);
     if (!again?.profileId) throw new Error('guardian link lost');
     return this.usable(again.profileId);
   }
@@ -112,10 +115,7 @@ export class Provisioner {
     return made ?? refused();
   }
 
-  /**
-   * Never an admin / sales / family profile linked to a teacher row: a code opens teacher logins
-   * only.
-   */
+  /** A code opens teacher logins only, never an admin, sales or family profile of the row. */
   private async teacherLogin(profileId: string): Promise<string> {
     const login = await this.subjects.profileById(profileId);
     return usableAs(login, 'teacher') ? login.id : refused();
