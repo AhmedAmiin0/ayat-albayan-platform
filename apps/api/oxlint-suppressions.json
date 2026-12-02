@@ -6880,9 +6880,6 @@
   "src/modules/teaching/booking/plan/booking.series-plan.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/modules/teaching/booking/plan/conflict-context.ts": {
