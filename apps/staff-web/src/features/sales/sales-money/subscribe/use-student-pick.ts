@@ -1,7 +1,7 @@
 import type { SalesFamilyStudent } from '@ab/shared';
 import { useState } from 'react';
 import { INITIAL_PRICING, type PricingForm } from '@/features/finance/subscriptions';
-import type { StudentPickInput } from './SalesSubscribeStep.types';
+import type { StudentPickInput } from '@/features/sales/sales-money/subscribe/SalesSubscribeStep';
 
 const onlyId = (choices: readonly SalesFamilyStudent[]): string =>
   choices.length === 1 ? (choices[0]?.id ?? '') : '';
