@@ -1,12 +1,19 @@
 import { sendGateCalls } from '@ab/client-core';
 import { type AcademySettings, GATE_CONFIRM_TEXT, type GateSwitch } from '@ab/settings';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import { call } from '@ab/web-kit';
 import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
 import type { SettingSwitchOptions } from '@/lib/settings/use-setting-switch';
 
+const gateChange = z.union([
+  z.object({ sending: z.boolean() }).transform((c) => ({ sw: 'sending' as const, on: c.sending })),
+  z.object({ auto: z.boolean() }).transform((c) => ({ sw: 'auto' as const, on: c.auto })),
+  z.object({ cutover: z.boolean() }).transform((c) => ({ sw: 'cutover' as const, on: c.cutover })),
+]);
+
 /** One change to the messaging gate: sending, automatic messages, or the CRM cut-over tick. */
-export type GateChange = { sending: boolean } | { auto: boolean } | { cutover: boolean };
+export type GateChange = z.input<typeof gateChange>;
 
 const gate = sendGateCalls(call);
 
@@ -20,9 +27,8 @@ function putSwitch(sw: GateSwitch, on: boolean): Promise<AcademySettings> {
  * PATCH /settings does not write them. Each answers the full AcademySettings.
  */
 export function sendGateChange(change: GateChange): Promise<AcademySettings> {
-  if ('sending' in change) return putSwitch('sending', change.sending);
-  if ('auto' in change) return putSwitch('auto', change.auto);
-  return gate.cutover({ done: change.cutover });
+  const { sw, on } = gateChange.parse(change);
+  return sw === 'cutover' ? gate.cutover({ done: on }) : putSwitch(sw, on);
 }
 
 /** useSettingSwitch for the gate routes: the answer replaces ['settings'], then onSaved runs. */

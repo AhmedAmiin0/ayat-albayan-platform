@@ -1,0 +1,8 @@
+apps/staff-web/src/features/messaging/inbox/sales/SubscribePanel.tsx #1459
+apps/staff-web/src/features/teaching/booking/WizardBody.tsx #1459
+apps/staff-web/src/features/teaching/booking/steps/review/BookedPanel.tsx #1459
+apps/staff-web/src/features/teaching/booking/steps/who/StudentStep.tsx #1459
+apps/staff-web/src/features/teaching/booking/trial-date/dialog/TrialDateDialog/TrialDateDialog.tsx #1459
+apps/staff-web/src/features/teaching/schedule/api.ts #1459
+apps/staff-web/src/features/teaching/schedule/reschedule/CancelForm.tsx #1459
+apps/staff-web/src/features/teaching/schedule/reschedule/RescheduleForm.tsx #1459
