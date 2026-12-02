@@ -1,12 +1,12 @@
 import type { LineCheckView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import type { Tone } from '@ab/money';
-import { Ltr, NuqtaGlyph, StatusChip, toneClass, t, cn, useClock } from '@ab/web-kit';
-import { fullTime } from '@/features/messaging/inbox';
+import { Ltr, NuqtaGlyph, toneClass, t, cn } from '@ab/web-kit';
 import { LineDriver } from '@/features/messaging/messaging/lines/LineDriver';
 import { MetaReady } from '@/features/messaging/messaging/lines/MetaReady';
 import { LineFacts } from '@/features/messaging/messaging/lines/LineFacts';
 import { webhookState, type WebhookState } from '@/features/messaging/messaging/lines/line-status';
+import { LineStatus } from './LineStatus';
 
 type Shown = Exclude<WebhookState, 'unknown'>;
 type Label = keyof typeof t.templates.settings.lines;
@@ -89,30 +89,6 @@ function CallErrors({ errors }: { errors: LineCheckView['errors'] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/** An unconfigured notifications line is a problem; an unconfigured chat line is not. */
-function LineStatus({ line, view }: { line: WaLine; view: LineCheckView }) {
-  const s = t.templates.settings.lines;
-  const clock = useClock();
-  const required = line === 'notifications';
-  return (
-    <>
-      {view.configured ? (
-        <StatusChip size="sm" tone="ok" glyph="fill" label={s.configured} />
-      ) : (
-        <StatusChip
-          size="sm"
-          tone={required ? 'act' : 'neutral'}
-          glyph={required ? 'struck' : 'hollow'}
-          label={s.notConfigured}
-        />
-      )}
-      <span className="ms-auto text-2xs text-ink-3">
-        {s.checkedAt.replace('{time}', fullTime(view.checked_at, clock))}
-      </span>
-    </>
   );
 }
 

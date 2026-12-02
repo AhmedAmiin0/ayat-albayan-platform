@@ -1,63 +1,18 @@
 import type { AudienceTab, NotificationAudience } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button, NuqtaGlyph, Skeleton, usePermissions, t } from '@ab/web-kit';
+import { usePermissions, t } from '@ab/web-kit';
 import { settingsQuery } from '@/lib/settings/settings-api';
-import { NumbersLine, useCatalogue } from '@/features/messaging/notification-catalogue';
+import { useCatalogue } from '@/features/messaging/notification-catalogue';
 import { numbersQuery } from '@/features/messaging/numbers';
 import { useRuleDrafts, type RuleDrafts } from './rule-drafts';
 import { RulesContext } from './rules-context';
 import { canManageNotifications } from './rules-api';
 import { RulesHead } from './table/RulesHead';
 import { RulesStateStrip } from './RulesStateStrip';
-import { RulesTable } from './table/RulesTable';
+import { CatalogueBody } from './CatalogueBody';
 
 const r = t.notificationRules;
-const c = t.notificationCatalogue;
-
-/** Row-shaped bars and the words for screen readers; no role (the page owns role=status). */
-function Loading() {
-  return (
-    <div aria-busy="true" className="grid gap-3 py-3">
-      <span className="sr-only">{t.common.loading}</span>
-      {[0, 1, 2].map((i) => (
-        <Skeleton key={i} className={i % 2 ? 'w-2/3' : 'w-1/2'} />
-      ))}
-    </div>
-  );
-}
-
-interface BodyProps {
-  list: ReturnType<typeof useCatalogue>;
-  tab: AudienceTab;
-  onTab: (tab: AudienceTab) => void;
-}
-
-/** The catalogue's loading bars, its load error with a retry, or its numbers and rules. */
-function CatalogueBody({ list, tab, onTab }: BodyProps) {
-  return (
-    <>
-      {list.isPending && <Loading />}
-      {list.isError && (
-        <div className="grid justify-items-start gap-2">
-          <p role="alert" className="flex items-start gap-2 text-sm text-danger">
-            <NuqtaGlyph shape="struck" className="mt-1" />
-            <span>{c.loadError}</span>
-          </p>
-          <Button size="sm" variant="secondary" onClick={() => void list.refetch()}>
-            {c.retry}
-          </Button>
-        </div>
-      )}
-      {list.data && (
-        <>
-          <NumbersLine lines={list.data.lines} />
-          <RulesTable entries={list.data.entries} lines={list.data.lines} tab={tab} onTab={onTab} />
-        </>
-      )}
-    </>
-  );
-}
 
 interface RulesSectionProps {
   onSaved: (message: string) => void;

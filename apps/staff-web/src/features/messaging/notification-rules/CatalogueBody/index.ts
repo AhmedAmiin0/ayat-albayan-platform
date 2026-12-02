@@ -1,0 +1,1 @@
+export { CatalogueBody } from './CatalogueBody';

@@ -1,12 +1,13 @@
 import type { TemplateLineSync, TemplateLineView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
-import { Button, Ltr, useClock, t } from '@ab/web-kit';
+import { Ltr, useClock, t } from '@ab/web-kit';
 import { fullTime } from '@/features/messaging/inbox';
 import { optionText } from '@/features/platform/integrations';
 import { CrmTemplateCheck } from '@/features/messaging/templates/crm/CrmTemplateCheck';
 import { LineSyncResult } from '@/features/messaging/templates/lines/LineSyncResult';
 import { useLineSync } from '@/features/messaging/templates/lines/use-line-sync';
 import type { Notice } from '@/features/messaging/templates/use-template-actions';
+import { SyncButton } from './SyncButton';
 
 export interface TemplateLineBlockProps {
   line: WaLine;
@@ -86,28 +87,6 @@ export function newerSync(
 ): TemplateLineSync | null {
   if (!a || !b) return a ?? b;
   return Date.parse(a.checked_at) >= Date.parse(b.checked_at) ? a : b;
-}
-
-interface SyncButtonProps {
-  name: string;
-  syncing: boolean;
-  onSync: () => void;
-}
-
-function SyncButton({ name, syncing, onSync }: SyncButtonProps) {
-  const p = t.templates.perNumber;
-  return (
-    <Button
-      variant="secondary"
-      size="sm"
-      className="ms-auto"
-      aria-label={(syncing ? p.syncingFor : p.syncFor).replace('{line}', name)}
-      disabled={syncing}
-      onClick={onSync}
-    >
-      {syncing ? p.syncing : p.sync}
-    </Button>
-  );
 }
 
 /** A number without server credentials says so and offers no sync. */

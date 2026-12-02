@@ -12,6 +12,7 @@ import {
 import { inboxBase, showsPhone, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import { openChat, type InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { AvatarRing, ringWord } from './AvatarRing';
+import { RowTitle } from './RowTitle';
 
 export interface ThreadRowProps {
   thread: ThreadView;
@@ -51,29 +52,6 @@ function rowLabel(th: ThreadView, name: string, failed: boolean): string {
   return [t.inbox.openThread.replace('{name}', name), status, turn, ringWord(th.ring), line]
     .filter(Boolean)
     .join(' — ');
-}
-
-interface RowTitleProps {
-  name: string;
-  unread: boolean;
-  /** No name: the phone is the title, isolated left to right inside the Arabic row. */
-  phoneTitle: boolean;
-}
-
-function RowTitle({ name, unread, phoneTitle }: RowTitleProps) {
-  return (
-    <span className="flex min-w-0 items-baseline gap-2">
-      {unread && (
-        <i aria-hidden="true" className="size-[7px] shrink-0 self-center rounded-full bg-act" />
-      )}
-      <span
-        dir={phoneTitle ? 'ltr' : undefined}
-        className={cn('min-w-0 truncate tabular-nums', unread ? 'font-bold' : 'font-semibold')}
-      >
-        {name}
-      </span>
-    </span>
-  );
 }
 
 /** The family's state is the avatar ring; a named contact shows no phone (docs/07 §9). */
