@@ -4,6 +4,7 @@ export * from './enums';
 export * from './permissions/roles/roles';
 export * from './permissions';
 export * from './theme/theme';
+export * from './theme/theme.schemas';
 export * from './theme/avatar-tones';
 export * from './integrations';
 export * from './google';
