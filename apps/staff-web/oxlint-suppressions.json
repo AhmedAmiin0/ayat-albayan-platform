@@ -154,11 +154,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/notification-rules/rules-test-kit.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/features/messaging/notification-rules/table/use-rule-row.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -189,11 +184,6 @@
   },
   "src/features/messaging/numbers/form/NumberSecretRow.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/numbers/numbers-test-kit.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -275,16 +265,6 @@
   "src/features/reporting/reports/chart/GradeChart.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/reporting/reports/entry-v2/quran/SegmentCard.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/reporting/reports/entry-v2/quran/SurahPicker.tsx": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/features/reporting/reports/entry-v2/use-report-entry-v2.ts": {
