@@ -88,9 +88,30 @@ export function newerSync(
   return Date.parse(a.checked_at) >= Date.parse(b.checked_at) ? a : b;
 }
 
+interface SyncButtonProps {
+  name: string;
+  syncing: boolean;
+  onSync: () => void;
+}
+
+function SyncButton({ name, syncing, onSync }: SyncButtonProps) {
+  const p = t.templates.perNumber;
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      className="ms-auto"
+      aria-label={(syncing ? p.syncingFor : p.syncFor).replace('{line}', name)}
+      disabled={syncing}
+      onClick={onSync}
+    >
+      {syncing ? p.syncing : p.sync}
+    </Button>
+  );
+}
+
 /** A number without server credentials says so and offers no sync. */
 export function TemplateLineBlock({ line, facts, phone, onNotice }: TemplateLineBlockProps) {
-  const p = t.templates.perNumber;
   const { result, syncing, sync } = useLineSync({ line, onNotice });
   const shown = newerSync(result, facts?.last_sync ?? null);
   const name = t.enums.waLine[line];
@@ -106,21 +127,10 @@ export function TemplateLineBlock({ line, facts, phone, onNotice }: TemplateLine
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h4 className="text-sm font-bold">{name}</h4>
-        {!off && (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="ms-auto"
-            aria-label={(syncing ? p.syncingFor : p.syncFor).replace('{line}', name)}
-            disabled={syncing}
-            onClick={sync}
-          >
-            {syncing ? p.syncing : p.sync}
-          </Button>
-        )}
+        {!off && <SyncButton name={name} syncing={syncing} onSync={sync} />}
       </div>
       {off ? (
-        <p className="text-xs text-ink-3">{p.notConfigured}</p>
+        <p className="text-xs text-ink-3">{t.templates.perNumber.notConfigured}</p>
       ) : (
         <LineBody line={line} facts={facts} phone={phone} shown={shown} crm={crm} />
       )}
