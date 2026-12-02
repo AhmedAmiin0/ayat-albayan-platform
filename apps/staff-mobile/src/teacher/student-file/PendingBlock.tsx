@@ -1,7 +1,7 @@
 import { counted } from '@ab/core';
 import { View } from 'react-native';
 import { t, InsetGroup } from '@ab/mobile-kit';
-import { PendingReportRow } from '@/core/ui/lists/ReportRows';
+import { PendingReportRow, studentReportHref } from '@/core/ui/lists/ReportRows';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import { usePendingReports } from '@/teacher/lib/queries';
 
@@ -24,7 +24,7 @@ export function PendingBlock({ studentId, tz }: PendingBlockProps) {
       <SectionLabel>{counted(t.reports.pendingCount, rows.length)}</SectionLabel>
       <InsetGroup>
         {rows.slice(0, SHOWN).map((r) => (
-          <PendingReportRow key={r.lesson_id} row={r} tz={tz} />
+          <PendingReportRow key={r.lesson_id} row={r} tz={tz} formHref={studentReportHref} />
         ))}
       </InsetGroup>
     </View>

@@ -23,7 +23,7 @@ jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({
 }));
 
 const GATED = [
-  t.teacherNav.messages,
+  t.nav.conversations,
   t.teacherNav.payouts,
   t.teacherNav.statements,
   t.mobile.feedback.title,
@@ -40,16 +40,13 @@ test('«مستحقاتي» opens the per-lesson earnings (the monthly statements
 test('«المواعيد المتاحة» is the first row (owner 2026-11-14) and opens her availability', async () => {
   await renderWithQuery(<TeacherMoreScreen />, teacherPagesClient());
   const row = await screen.findByText(t.availability.title);
-  const tree = JSON.stringify(screen.toJSON());
-  expect(tree.indexOf(t.availability.title)).toBeLessThan(tree.indexOf(t.teacherNav.students));
   await fireEvent.press(row);
   expect(router.push).toHaveBeenCalledWith('/teacher/more/availability');
 });
 
-test('every switch off (the default): only students and availability stay', async () => {
+test('every switch off (the default): only availability stays', async () => {
   await renderWithQuery(<TeacherMoreScreen />, teacherPagesClient(false));
-  expect(await screen.findByText(t.teacherNav.students)).toBeTruthy();
-  expect(screen.getByText(t.availability.title)).toBeTruthy();
+  expect(await screen.findByText(t.availability.title)).toBeTruthy();
   for (const title of GATED) expect(screen.queryByText(title)).toBeNull();
 });
 
@@ -65,4 +62,23 @@ test('one meetings switch is enough for the meetings row', async () => {
   const client = teacherPagesClient(false, { teacher_scheduled_meetings_enabled: true });
   await renderWithQuery(<TeacherMoreScreen />, client);
   expect(await screen.findByText(t.mobileClassroom.meetingsRow)).toBeTruthy();
+});
+
+test('students and the student chat have tabs, so More holds neither row', async () => {
+  await renderWithQuery(<TeacherMoreScreen />, teacherPagesClient(true));
+  await screen.findByText(t.availability.title);
+  expect(screen.queryByText(t.teacherNav.students)).toBeNull();
+  expect(screen.queryByText(t.teacherNav.messages)).toBeNull();
+});
+
+test('the WhatsApp inbox is a row with inbox.read and its switch on, and opens the same screen', async () => {
+  await renderWithQuery(<TeacherMoreScreen />, teacherPagesClient(true));
+  await fireEvent.press(await screen.findByText(t.nav.conversations));
+  expect(router.push).toHaveBeenCalledWith('/teacher/chats');
+});
+
+test('the inbox row stays away with the switch off', async () => {
+  await renderWithQuery(<TeacherMoreScreen />, teacherPagesClient(false));
+  await screen.findByText(t.availability.title);
+  expect(screen.queryByText(t.nav.conversations)).toBeNull();
 });

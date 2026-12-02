@@ -3,6 +3,7 @@ import { useViewerTz } from '@/core/lib/clock';
 import { useState, type ReactElement } from 'react';
 
 import {
+  BackButton,
   EmptyState,
   ErrorState,
   type FilterPill,
@@ -12,10 +13,14 @@ import {
   ScreenHeader,
   t,
 } from '@ab/mobile-kit';
+import { backWithin } from '@/core/nav/back-within';
 import { Note } from '@/core/ui/feedback/Note';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
 import { usePendingReports, useTeacherMe } from '@/teacher/lib/queries';
 import { PendingReportRow, StudentHistoryRow, SubmittedReportRow } from '@/core/ui/lists/ReportRows';
+
+/** Opened from the students tab (TabItem.under): back returns there, as Android's (tabListBack). */
+const back = () => backWithin('/teacher/students');
 
 type View = 'pending' | 'submitted' | 'students';
 
@@ -82,7 +87,12 @@ export function TeacherReportsScreen() {
   const shown = rows[view];
   return (
     <Screen list>
-      <ScreenHeader title={t.teacherNav.reports} size="h2" connecting />
+      <ScreenHeader
+        title={t.teacherNav.reports}
+        size="h2"
+        connecting
+        leading={<BackButton onPress={back} />}
+      />
       <FilterPills
         items={views()}
         value={view}
