@@ -1,5 +1,5 @@
 import type { StudentRecordingView } from '@ab/schedule';
-import type { TeacherChoice } from '@/student-file/recordings/RecordingFiltersBar';
+import type { TeacherChoice } from '@ab/client-core';
 import { recording } from '@/student-file/testing/fixtures';
 import { renderHook } from '@testing-library/react-native';
 

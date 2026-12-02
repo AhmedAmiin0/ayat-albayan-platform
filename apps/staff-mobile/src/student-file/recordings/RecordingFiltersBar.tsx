@@ -3,6 +3,7 @@ import { t, FilterPills } from '@ab/mobile-kit';
 import {
   DATE_PRESETS, type DatePreset, type RecordingFilters, type StatusFilter,
 } from './recording-filters';
+import type { TeacherChoice } from '@ab/client-core';
 
 const F = t.mobileStudentFile.recordings.filters;
 const PRESET_LABEL: Record<DatePreset, string> = {
@@ -16,11 +17,6 @@ const STATUSES: { value: StatusFilter; label: string }[] = [
   { value: '', label: S.filters.statusAll },
   ...STUDENT_RECORDING_STATUSES.map((s) => ({ value: s, label: S.status[s] })),
 ];
-
-export interface TeacherChoice {
-  id: string;
-  name: string;
-}
 
 export interface RecordingFiltersBarProps {
   value: RecordingFilters;
