@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyContent, MAX_SEGMENTS, reportContentSchema } from './content';
+import { emptyContent, MAX_SEGMENTS, MAX_SEGMENTS_READ, reportContentSchema } from './content';
 import { reportV2DraftSchema, reportV2SubmitSchema } from './schema';
 
 const seg = (
@@ -7,6 +7,7 @@ const seg = (
   [surah, from, to]: [number, number, number],
   grade: string | null = 'excellent',
 ) => ({ kind, surah, from, to, grade });
+const parts = (n: number) => ({ segments: Array(n).fill(seg('new', [1, 1, 7])) });
 const quran = { segments: [seg('recited', [67, 1, 15]), seg('new', [67, 16, 22], 'very_good')] };
 const base = {
   expectedVersion: 0,
@@ -45,10 +46,9 @@ describe('reportContentSchema', () => {
     expect(bad(seg('new', [114, 1, 6]))).toBeUndefined();
   });
 
-  it('caps the parts and refuses unknown tracks and chips', () => {
-    expect(
-      reportContentSchema.safeParse({ segments: Array(MAX_SEGMENTS + 1).fill(seg('new', [1, 1, 7])) }).success,
-    ).toBe(false);
+  it('reads up to MAX_SEGMENTS_READ parts and refuses unknown tracks and chips', () => {
+    expect(reportContentSchema.safeParse(parts(MAX_SEGMENTS + 1)).success).toBe(true);
+    expect(reportContentSchema.safeParse(parts(MAX_SEGMENTS_READ + 1)).success).toBe(false);
     expect(reportContentSchema.safeParse({ segments: [seg('tafsir', [1, 1, 7])] }).success).toBe(
       false,
     );
@@ -119,5 +119,13 @@ describe('reportV2SubmitSchema', () => {
     expect(
       reportV2SubmitSchema.safeParse({ ...base, program: undefined, content: quran }).success,
     ).toBe(false);
+  });
+});
+
+describe('the send cap', () => {
+  it('a send or an autosave holds at most MAX_SEGMENTS parts, the most older apps read', () => {
+    expect(problem({ ...base, content: parts(MAX_SEGMENTS + 1) })).toBe('too_many_segments');
+    expect(problem({ ...base, content: parts(MAX_SEGMENTS) })).toBeNull();
+    expect(reportV2DraftSchema.safeParse({ content: parts(MAX_SEGMENTS + 1) }).success).toBe(false);
   });
 });
