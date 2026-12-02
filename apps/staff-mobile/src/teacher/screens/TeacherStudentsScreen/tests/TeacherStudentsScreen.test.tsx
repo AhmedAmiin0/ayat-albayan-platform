@@ -2,7 +2,7 @@ import type { TeacherStudentView } from '@ab/shared';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { TeacherStudentsScreen } from './TeacherStudentsScreen';
+import { TeacherStudentsScreen } from '@/teacher/screens/TeacherStudentsScreen/TeacherStudentsScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -59,7 +59,7 @@ test('opens on «مشتركون»: only subscribed students; a row opens their r
   expect(screen.queryByText('بلال')).toBeNull();
   expect(screen.getByText(/AB-0183/)).toBeTruthy();
   await fireEvent.press(screen.getByText('سهيلة'));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/student/s1');
+  expect(mockPush).toHaveBeenCalledWith('/teacher/students/s1');
 });
 
 test('a package-ended student (pending_renewal, expired) stays in «مشتركون» with its chip; active rows carry none', async () => {

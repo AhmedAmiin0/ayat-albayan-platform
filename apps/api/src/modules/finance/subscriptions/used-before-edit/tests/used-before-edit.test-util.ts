@@ -35,7 +35,7 @@ const withEditTerms: PermissionResolver = async (user) => [
 ];
 
 export async function editApp(resolver: PermissionResolver = withEditTerms) {
-  const edits = { courseBooked: vi.fn(), setUsedBefore: vi.fn() };
+  const edits = { setUsedBefore: vi.fn() };
   const withEdits = (b: TestingModuleBuilder) =>
     b.overrideProvider(UsedBeforeEditRepo).useValue(edits);
   const app = await moneyApp(resolver, withEdits);

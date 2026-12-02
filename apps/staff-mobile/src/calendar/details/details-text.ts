@@ -125,7 +125,7 @@ export function reportState(
 
 /** Sales opens any student's details; in the admin tree (base '') the admin's quick view. */
 export function studentHref(role: DetailsRole, student: Pick<DetailsStudent, 'id'>, base: TreeBase = '/sales'): string {
-  if (role === 'teacher') return `/teacher/reports/student/${student.id}`;
+  if (role === 'teacher') return `/teacher/students/${student.id}`;
   if (role === 'sales' && base === '/sales') return `/sales/students/${student.id}`;
   return `/students/${student.id}`;
 }

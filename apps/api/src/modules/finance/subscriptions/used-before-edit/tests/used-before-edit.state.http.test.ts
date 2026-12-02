@@ -14,11 +14,10 @@ const normalSales = systemResolver;
 describe('GET /subscriptions/:id/lessons-used-before', () => {
   let app: NestFastifyApplication;
   let m: Mocks;
-  let edits: Awaited<ReturnType<typeof editApp>>['edits'];
   let call: Awaited<ReturnType<typeof editApp>>['call'];
 
   beforeAll(async () => {
-    ({ app, m, call, edits } = await editApp());
+    ({ app, m, call } = await editApp());
   });
   afterAll(async () => {
     await app.close();
@@ -26,7 +25,6 @@ describe('GET /subscriptions/:id/lessons-used-before', () => {
   beforeEach(() => {
     resetMocks(m);
     salesDefaults(m);
-    edits.courseBooked.mockReset().mockResolvedValue(false);
     m.subs.get.mockResolvedValue(subRow({ lessons_used_before: 1 }));
     m.balances.forSubscriptions.mockResolvedValue(balanceOf(2));
   });
@@ -38,11 +36,6 @@ describe('GET /subscriptions/:id/lessons-used-before', () => {
     expect(res.statusCode).toBe(200);
     const state = { subscription_id: SUB_ID, lessons_used_before: 1, max: 3, blocked: null };
     expect(res.json()).toEqual(state);
-  });
-
-  it('a booked course: blocked before anything is typed', async () => {
-    edits.courseBooked.mockResolvedValue(true);
-    expect((await read()).json().blocked).toBe('used_before_course_booked');
   });
 
   it('a teacher → 403', async () => {

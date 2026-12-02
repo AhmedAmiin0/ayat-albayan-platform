@@ -17,22 +17,24 @@ import {
 } from '@ab/mobile-kit';
 import { ClockFormatPicker } from '@/more';
 import { useTeacherMe } from '@/teacher/lib/queries';
+import { useChatsOn } from '@/teacher/lib/use-chats-on';
 import { useTeacherGateOpen } from '@/teacher/lib/teacher-pages';
 
 type GateOpen = (gate: TeacherGate) => boolean;
-interface MoreRow { title: string; href: Href; visible: (open: GateOpen) => boolean }
+interface Gates { open: GateOpen; chatsOn: boolean }
+interface MoreRow { title: string; href: Href; visible: (gates: Gates) => boolean }
 
 const always = (): boolean => true;
-const gated = (gate: TeacherGate) => (open: GateOpen): boolean => open(gate);
+const gated = (gate: TeacherGate) => ({ open }: Gates): boolean => open(gate);
+const chatsAllowed = ({ chatsOn }: Gates): boolean => chatsOn;
 /** Statements live inside earnings; with earnings off they get their own row. */
-const statementsAlone = (open: GateOpen): boolean => !open('earnings') && open('statements');
+const statementsAlone = ({ open }: Gates): boolean => !open('earnings') && open('statements');
 
 /** Gated rows follow the academy's teacher page switches. */
 const ROWS: readonly MoreRow[] = [
-  // The native tab bar holds five, so availability leads the more screen.
+  // The bar holds five and students and the student chat have tabs: the WhatsApp inbox lives here.
   { title: t.availability.title, href: '/teacher/more/availability', visible: always },
-  { title: t.teacherNav.students, href: '/teacher/more/students', visible: always },
-  { title: t.teacherNav.messages, href: '/teacher/more/messages', visible: gated('messages') },
+  { title: t.nav.conversations, href: '/teacher/chats', visible: chatsAllowed },
   { title: t.teacherNav.payouts, href: '/teacher/more/earnings', visible: gated('earnings') },
   { title: t.teacherNav.statements, href: '/teacher/more/payouts', visible: statementsAlone },
   { title: t.mobile.feedback.title, href: '/teacher/more/feedback', visible: gated('feedback') },
@@ -43,6 +45,7 @@ const ROWS: readonly MoreRow[] = [
 export function TeacherMoreScreen() {
   const me = useTeacherMe();
   const open = useTeacherGateOpen();
+  const chatsOn = useChatsOn();
   return (
     <Screen scroll>
       <ScreenHeader
@@ -52,7 +55,7 @@ export function TeacherMoreScreen() {
       />
       <InsetGroup>
         <AccountRow href="/teacher/more/account" />
-        {ROWS.filter((row) => row.visible(open)).map((row) => (
+        {ROWS.filter((row) => row.visible({ open, chatsOn })).map((row) => (
           <ListRow key={row.title} title={row.title} onPress={() => router.push(row.href)} />
         ))}
       </InsetGroup>

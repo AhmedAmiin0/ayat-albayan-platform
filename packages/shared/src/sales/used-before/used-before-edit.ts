@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { LESSONS_USED_BEFORE_MAX } from '@ab/money';
 import { usedBeforeMax } from '../start-date';
 
-// Bound as on create, never above lessons left free, and only while no course is booked; pure.
+// Bound as on create and never above lessons left free. A booked course keeps its lessons: the edit
+// changes the count only (the balance may then show booked lessons past it). Pure.
 
 /** PATCH /subscriptions/:id/lessons-used-before. */
 export const usedBeforeEditSchema = z.strictObject({
@@ -12,7 +13,6 @@ export type UsedBeforeEdit = z.output<typeof usedBeforeEditSchema>;
 
 export type UsedBeforeEditProblem =
   | 'already_cancelled'
-  | 'used_before_course_booked'
   | 'used_before_needs_past_start'
   | 'used_before_too_many';
 
@@ -23,8 +23,6 @@ export interface UsedBeforeEditInput {
   /** Lessons the platform counted on it (balance lessons_used − lessons_used_before). */
   platformUsed: number;
   cancelled: boolean;
-  /** An assistant course rule tied to the package (schedule_rules.subscription_id), any status. */
-  courseBooked: boolean;
   /**
    * starts_on before the academy's today: the create's rule (usedBeforeProblem). A count > 0 makes
    * a package «already started» (no commission, migration 942); with a past start it already is,
@@ -55,12 +53,11 @@ export function usedBeforeEditOffered(pkg: OfferInput): boolean {
 
 const CHECKS: readonly [UsedBeforeEditProblem, (i: UsedBeforeEditInput) => boolean][] = [
   ['already_cancelled', (i) => i.cancelled],
-  ['used_before_course_booked', (i) => i.courseBooked],
   ['used_before_needs_past_start', (i) => i.next > 0 && !i.pastStart],
   ['used_before_too_many', (i) => i.next > usedBeforeEditMax(i)],
 ];
 
-/** Why the edit is refused (409 for the first two, else 400); null = accepted. */
+/** Why the edit is refused (409 when cancelled, else 400); null = accepted. */
 export function usedBeforeEditProblem(input: UsedBeforeEditInput): UsedBeforeEditProblem | null {
   return CHECKS.find(([, refused]) => refused(input))?.[0] ?? null;
 }

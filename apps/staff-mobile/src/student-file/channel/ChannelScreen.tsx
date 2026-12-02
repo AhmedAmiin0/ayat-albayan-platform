@@ -13,7 +13,7 @@ const TITLE: Readonly<Record<StaffAudience, 'monitorTitle' | null>> = {
 
 /**
  * A student channel screen (the shared kit's): the teacher's thread
- * (/teacher/more/messages/:studentId) and the admin's read-only view (/students/channel/:id). The
+ * (/teacher/messages/:studentId) and the admin's read-only view (/students/channel/:id). The
  * assistant's (/sales/students/channel/:id) reads her seat first: SalesChannelScreen. The staff
  * phone gives the chat its pickers, microphone and player.
  */

@@ -17,7 +17,7 @@ export function LessonFilesScreen({ admin = true }: { admin?: boolean }) {
   const query = useLessonAssets(id);
   const clock = { ...useViewerClock(), locale };
   const headline = query.data && lessonHeadline(query.data, clock);
-  const back = () => backWithin(admin ? '/students' : '/teacher/reports');
+  const back = () => backWithin(admin ? '/students' : '/teacher/students');
   return (
     <Screen scroll>
       <ScreenHeader

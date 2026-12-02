@@ -1,4 +1,6 @@
-import { TeacherChannelsScreen } from '@/student-file';
-import { guardedTeacherRoute } from '@/teacher';
+import { ParamRedirect } from '@/core/nav/ParamRedirect';
 
-export default guardedTeacherRoute('messages', TeacherChannelsScreen);
+/** The old path: kept so a push or a link in the wild still opens. */
+export default function OldMessagesRedirect() {
+  return <ParamRedirect base="/teacher/messages" />;
+}

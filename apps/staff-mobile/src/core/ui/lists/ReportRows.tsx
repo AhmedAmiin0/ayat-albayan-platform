@@ -8,14 +8,20 @@ import { gradeOrAttendance } from './report-grade';
 
 // The API decides what may still change (can_edit).
 
-export const reportFormHref = (lessonId: string) => `/teacher/reports/${lessonId}`;
+const reportFormHref = (lessonId: string) => `/teacher/reports/${lessonId}`;
+
+/** The student file's copy of the form, in the students stack, so back returns to the file. */
+export const studentReportHref = (lessonId: string) => `/teacher/students/report/${lessonId}`;
 
 export function PendingReportRow({
   row,
   tz,
+  formHref = reportFormHref,
 }: {
   row: PendingReportView;
   tz: string;
+  /** The form's route in the stack the row sits in. */
+  formHref?: (lessonId: string) => string;
 }) {
   const cycle = useClockCycle();
   return (
@@ -24,7 +30,7 @@ export function PendingReportRow({
       meta={row.student.code}
       subtitle={whenIn(new Date(row.starts_at), tz, cycle)}
       trailing={<StatusChip tone="act" glyph="hollow" label={row.report_id ? t.reports.resume : t.reports.open} size="sm" />}
-      onPress={() => router.push(reportFormHref(row.lesson_id))}
+      onPress={() => router.push(formHref(row.lesson_id))}
     />
   );
 }
@@ -74,7 +80,7 @@ export function StudentHistoryRow({
       title={student.name}
       meta={student.code}
       subtitle={t.reports.history}
-      onPress={() => router.push(`/teacher/reports/student/${student.id}`)}
+      onPress={() => router.push(`/teacher/students/${student.id}`)}
     />
   );
 }

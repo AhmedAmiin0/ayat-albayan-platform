@@ -1,5 +1,5 @@
 import type { ThreadView } from '@ab/shared';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { EmptyState, ErrorState, LazyList, ScreenHeader, t } from '@ab/mobile-kit';
 import { useTreeBase } from '@/core/nav/tree-base';
@@ -16,11 +16,16 @@ import { useSearchSections } from '@/inbox/threads-list/message-hits';
 import { useChoiceRows, useThreadList } from '@/inbox/threads-list/use-thread-list';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { useToday } from '@/core/lib/time/use-today';
+import type { ThreadsListProps } from './ThreadsList.types';
 
 /** R-MOB-02, R-TCH-03: a teacher gets only her own threads and no filters; docs/22, docs/37. */
 const keyOf = (th: ThreadView) => th.phone_e164;
 
-export function ThreadsList({ switcher }: { switcher?: ReactNode }) {
+/** «Last updated» once a refresh failed over a list already shown. */
+const staleLine = (stale: boolean, at: string): string | undefined =>
+  stale ? t.mobile.lastUpdated.replace('{time}', at) : undefined;
+
+export function ThreadsList({ switcher, leading }: ThreadsListProps) {
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const mode = useThreadMode();
@@ -33,12 +38,10 @@ export function ThreadsList({ switcher }: { switcher?: ReactNode }) {
   const hits = useSearchSections({ q: search, mode, base, now: today, chats: rows.items.length });
   const quiet = list.isPending || seeking || hits.found;
   const loaded = list.data !== undefined;
-  const stale = list.isError && loaded;
-  const subtitle = stale ? t.mobile.lastUpdated.replace('{time}', clockAt(list.dataUpdatedAt, cycle, tz)) : undefined;
+  const subtitle = staleLine(list.isError && loaded, clockAt(list.dataUpdatedAt, cycle, tz));
   const admin = mode.kind === 'admin';
   // One clock for the whole list (not a timer per row), new only at midnight.
   const renderItem = useThreadRow(mode, base, today);
-
   return (
     <View testID="chats-list" style={{ flex: 1, gap: 8 }}>
       <ScreenHeader
@@ -46,6 +49,7 @@ export function ThreadsList({ switcher }: { switcher?: ReactNode }) {
         size="h2"
         connecting
         subtitle={subtitle}
+        leading={leading}
         trailing={admin ? <InboxHeaderActions base={base} /> : undefined}
       />
       {switcher}

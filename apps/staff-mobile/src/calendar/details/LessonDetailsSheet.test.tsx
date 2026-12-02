@@ -102,7 +102,7 @@ test('teacher: her students’ reports page and one report button; no package re
   await fireEvent.press(
     screen.getByRole('button', { name: t.lessons.sheet.openStudent.replace('{name}', 'جنى وليد') }),
   );
-  expect(router.push).toHaveBeenCalledWith('/teacher/reports/student/s2', { withAnchor: true });
+  expect(router.push).toHaveBeenCalledWith('/teacher/students/s2', { withAnchor: true });
   expect(mockApi.reads()).not.toContainEqual(aRead('/students/s2/balance'));
   // Admin-only today: the unpaid flag, the override reason and the generated clashes.
   for (const word of [

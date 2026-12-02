@@ -1,4 +1,5 @@
 import {
+  BackButton,
   EmptyState,
   ErrorState,
   type FilterPill,
@@ -8,9 +9,13 @@ import {
   ScreenHeader,
   t,
 } from '@ab/mobile-kit';
+import { backWithin } from '@/core/nav/back-within';
 import { Note } from '@/core/ui/feedback/Note';
 import type { ReportListRow, ReportsView } from './TeacherReportsScreen.types';
 import { useTeacherReportsScreen } from './use-teacher-reports-screen';
+
+/** Opened from the students tab (TabItem.under): back returns there, as Android's (tabListBack). */
+const back = () => backWithin('/teacher/students');
 
 const views = (): FilterPill<ReportsView>[] => [
   { value: 'pending', label: t.reports.pending },
@@ -31,7 +36,12 @@ export function TeacherReportsScreen() {
   );
   return (
     <Screen list>
-      <ScreenHeader title={t.teacherNav.reports} size="h2" connecting />
+      <ScreenHeader
+        title={t.teacherNav.reports}
+        size="h2"
+        connecting
+        leading={<BackButton onPress={back} />}
+      />
       <FilterPills
         items={views()}
         value={view}

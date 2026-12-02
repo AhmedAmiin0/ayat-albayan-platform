@@ -55,7 +55,7 @@ function FileHeader({ head }: { head: TeacherStudentHead | undefined }) {
       size="h2"
       connecting
       subtitle={head ? subtitleOf(head) : undefined}
-      leading={<BackButton onPress={() => backWithin('/teacher/reports')} />}
+      leading={<BackButton onPress={() => backWithin('/teacher/students')} />}
     />
   );
 }

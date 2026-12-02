@@ -39,7 +39,7 @@ export function overRoom(root: NavState | undefined): boolean {
 const THREAD = /^\/(sales\/)?inbox\/thread\/|^\/teacher\/chats\/[^/?]+/;
 
 /** A student's teacher–family chat (admin, owning assistant, teacher): in a chat group too. */
-const STUDENT_CHAT = /^\/(sales\/)?students\/channel\/[^/?]+|^\/teacher\/more\/messages\/[^/?]+/;
+const STUDENT_CHAT = /^\/(sales\/)?students\/channel\/[^/?]+|^\/teacher\/messages\/[^/?]+/;
 
 /** A link to a chat itself (a WhatsApp thread or a student chat): it opens in its chat group. */
 export function isThreadHref(href: string): boolean {

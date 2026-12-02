@@ -3,9 +3,9 @@ import { usedBeforeEditMax, type UsedBeforeEditInput } from './used-before-edit'
 
 // GET /subscriptions/:id/lessons-used-before (review 2026-11-02): what the editor may offer before
 // anything is typed: the stored number, the stepper's last value, and why it is refused outright
-// (a cancelled package, a booked course), so web and mobile never offer a save the API refuses.
+// (a cancelled package), so web and mobile never offer a save the API refuses.
 
-export const USED_BEFORE_BLOCKS = ['already_cancelled', 'used_before_course_booked'] as const;
+export const USED_BEFORE_BLOCKS = ['already_cancelled'] as const;
 
 export const usedBeforeStateSchema = z.object({
   subscription_id: z.string(),
@@ -19,7 +19,6 @@ type StateInput = Omit<UsedBeforeEditInput, 'next'> & { id: string; current: num
 
 const BLOCKS: readonly [(typeof USED_BEFORE_BLOCKS)[number], (i: StateInput) => boolean][] = [
   ['already_cancelled', (i) => i.cancelled],
-  ['used_before_course_booked', (i) => i.courseBooked],
 ];
 
 /** The editor's state of one package. Pure. */

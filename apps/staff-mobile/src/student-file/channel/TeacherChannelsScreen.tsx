@@ -1,8 +1,6 @@
 import type { TeacherChannelRow } from '@ab/shared';
 import type { ReactElement } from 'react';
-import { router } from 'expo-router';
 import {
-  BackButton,
   EmptyState,
   Screen,
   ScreenHeader,
@@ -29,7 +27,6 @@ export function TeacherChannelsScreen() {
         size="h2"
         connecting
         count={list.data?.length}
-        leading={<BackButton onPress={() => router.back()} />}
       />
       <LazyList
         data={list.data ?? []}

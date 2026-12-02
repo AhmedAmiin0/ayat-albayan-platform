@@ -19,7 +19,6 @@ describe('/subscriptions/:id/lessons-used-before while the ownership rule is off
     resetMocks(m);
     salesDefaults(m);
     m.settings.all.mockResolvedValue(SETTING_DEFAULTS);
-    edits.courseBooked.mockReset().mockResolvedValue(false);
     edits.setUsedBefore.mockReset().mockResolvedValue(subRow({ lessons_used_before: 1 }));
   });
 

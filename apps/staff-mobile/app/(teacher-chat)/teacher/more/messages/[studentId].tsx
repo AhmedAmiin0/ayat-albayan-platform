@@ -1,5 +1,6 @@
-import { TeacherChannelScreen } from '@/student-file';
-import { guardedTeacherRoute } from '@/teacher';
+import { ParamRedirect } from '@/core/nav/ParamRedirect';
 
-/** A full screen above the tabs so no bar covers the send button. */
-export default guardedTeacherRoute('messages', TeacherChannelScreen);
+/** The old path: kept so a push or a link in the wild still opens. */
+export default function OldChatRedirect() {
+  return <ParamRedirect base="/teacher/messages" param="studentId" />;
+}
