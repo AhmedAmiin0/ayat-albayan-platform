@@ -3,12 +3,20 @@ import { effectiveLinkStatus } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { SubscriptionCancel } from '@/modules/finance/subscriptions';
 import { statusOf } from './payment-links.mapper';
-import { PaymentLinksRepo } from './payment-links.repo';
+import { PaymentLinksRepo, type LinkRow } from './payment-links.repo';
 
 /** The link's package and the form id the link was made with. */
 interface Released {
   subscriptionId: string;
   requestId: string;
+}
+
+const CLOSED: ReadonlySet<string> = new Set(['expired', 'cancelled']);
+
+/** Expired or cancelled, never paid, and no payment under way. */
+function isUnpayable(link: LinkRow, now: Date): boolean {
+  const status = effectiveLinkStatus({ status: statusOf(link), expires_at: link.expires_at }, now);
+  return CLOSED.has(status) && !link.paid_payment_id && !link.processing;
 }
 
 /**
@@ -57,16 +65,7 @@ export class LinkPackages {
   /** Before a new link: the packages of the student's earlier links that can no longer be paid. */
   async releaseStale(studentId: string, actorId: string, now = new Date()): Promise<void> {
     for (const link of await this.links.forStudent(studentId)) {
-      const status = effectiveLinkStatus(
-        { status: statusOf(link), expires_at: link.expires_at },
-        now,
-      );
-      if (
-        (status === 'expired' || status === 'cancelled') &&
-        link.subscription_id &&
-        !link.paid_payment_id &&
-        !link.processing
-      )
+      if (link.subscription_id && isUnpayable(link, now))
         await this.release(
           { subscriptionId: link.subscription_id, requestId: link.client_request_id },
           actorId,
