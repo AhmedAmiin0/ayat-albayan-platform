@@ -1,6 +1,7 @@
 import { lessonRoomSends, roomModerationApi } from '@ab/client-core';
 import { call } from '@ab/web-kit/lib/http/api';
-import { recordingSourceOf, type RecordingSource } from '@ab/web-kit/classroom/api/moderation-api';
+import { recordingSourceOf } from '@ab/web-kit/classroom/api/moderation-api';
+import type { RoomTarget as RecordingSource } from '@ab/schedule';
 
 /** Allow or stop one guest's screen share: 204, or an ApiError. */
 export type GrantShare = (input: { identity: string; allow: boolean }) => Promise<void>;

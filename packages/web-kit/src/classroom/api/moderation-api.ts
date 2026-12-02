@@ -7,6 +7,7 @@ import {
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit/lib/http/api';
 import { CLASSROOM_KEY } from './api';
+import type { RoomTarget as RecordingSource } from '@ab/schedule';
 
 const room = lessonRoomSends(call);
 const moderation = roomModerationApi(call);
@@ -48,11 +49,6 @@ export function kickScope(room: string): {
     lessonId: meetingId,
     remove: ({ identity }) => removeMeetingParticipant({ meetingId, identity }),
   };
-}
-
-export interface RecordingSource {
-  kind: 'lesson' | 'meeting';
-  id: string;
 }
 
 const RECORDINGS: Record<RecordingSource['kind'], RoomModerationApi['lessonRecordings']> = {

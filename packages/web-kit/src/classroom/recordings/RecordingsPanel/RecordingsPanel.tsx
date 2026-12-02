@@ -1,4 +1,4 @@
-import type { LessonRecordingView } from '@ab/schedule';
+import type { LessonRecordingView, RoomTarget as RecordingSource } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
@@ -6,7 +6,7 @@ import { StatusChip } from '@ab/web-kit/components/ui/display/status-chip';
 import { buttonVariants } from '@ab/web-kit/components/ui/form/Button';
 import { Drawer } from '@ab/web-kit/components/ui/overlay/Drawer';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { recordingsQuery, recordingStatusQuery, type RecordingSource } from '@ab/web-kit/classroom/api/moderation-api';
+import { recordingsQuery, recordingStatusQuery } from '@ab/web-kit/classroom/api/moderation-api';
 import { RECORDING_TONE, recordingTime } from '@ab/web-kit/classroom/recordings/recording-format';
 import { useClock } from '@ab/web-kit/lib/clock';
 
