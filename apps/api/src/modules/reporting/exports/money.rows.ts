@@ -6,6 +6,7 @@ import {
   type PayoutStatus,
 } from '@ab/catalog';
 import type { Json } from '@ab/db';
+import { z } from 'zod';
 import { ar } from '@/common/infra/i18n/server-text';
 import { riyadhStamp, safeText, type Cell } from './csv';
 
@@ -34,27 +35,35 @@ const paymentHeader = (): Cell[] => [
   P.amount, P.currency, P.method, ar.finance.originalAmount, P.note,
 ];
 
+const packageCell = (pkg: PackageSize | null): Cell => (pkg ? ar.enums.packageSize[pkg] : '');
+const originalCell = (p: PaymentIn): Cell =>
+  p.original_amount === null ? '' : `${p.original_amount} ${p.original_currency ?? ''}`;
+/** A refund is money back: negative in the file, so a column sum is the net. */
+const signedAmount = (p: PaymentIn): number => (p.kind === 'refund' ? -p.amount : p.amount);
+
+type Subscription = NonNullable<PaymentIn['subscription']>;
+
+const studentCells = (st: Subscription['student']): Cell[] =>
+  st ? [st.code ?? '', safeText(st.name)] : ['', ''];
+
+const subscriptionCells = (sub: PaymentIn['subscription']): Cell[] =>
+  sub
+    ? [...studentCells(sub.student), packageCell(sub.package), sub.lessons_total]
+    : ['', '', '', ''];
+
+const paymentRow = (p: PaymentIn): Cell[] => [
+  riyadhStamp(p.paid_at),
+  ...subscriptionCells(p.subscription),
+  ar.enums.paymentKind[p.kind],
+  signedAmount(p),
+  p.currency,
+  ar.enums.paymentMethod[p.method],
+  originalCell(p),
+  safeText(p.note),
+];
+
 export function paymentRows(rows: readonly PaymentIn[]): Cell[][] {
-  return [
-    paymentHeader(),
-    ...rows.map((p) => {
-      const sub = p.subscription;
-      return [
-        riyadhStamp(p.paid_at),
-        sub?.student?.code ?? '',
-        safeText(sub?.student?.name),
-        sub?.package ? ar.enums.packageSize[sub.package] : '',
-        sub?.lessons_total ?? '',
-        ar.enums.paymentKind[p.kind],
-        // A refund is money back: negative in the file, so a column sum is the net.
-        p.kind === 'refund' ? -p.amount : p.amount,
-        p.currency,
-        ar.enums.paymentMethod[p.method],
-        p.original_amount === null ? '' : `${p.original_amount} ${p.original_currency ?? ''}`,
-        safeText(p.note),
-      ];
-    }),
-  ];
+  return [paymentHeader(), ...rows.map(paymentRow)];
 }
 
 export interface PayoutIn {
@@ -76,19 +85,23 @@ interface Line {
   amount: number;
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const BREAKDOWN = z.object({ lines: z.array(z.unknown()) });
+const LINE = z.object({
+  duration: z.number().positive(),
+  lessons: z.number(),
+  rate: z.number().nullable().catch(null),
+  amount: z.number(),
+});
 
 /**
  * breakdown.lines as B3 writes them (PayoutLine[]); anything malformed is skipped, never guessed.
  */
 export function payoutLines(breakdown: Json): Line[] {
-  const lines = isRecord(breakdown) ? breakdown.lines : null;
-  if (!Array.isArray(lines)) return [];
-  return lines.flatMap((l) => {
-    if (!isRecord(l)) return [];
-    const { duration, lessons, rate, amount } = l;
-    if (typeof duration !== 'number' || duration <= 0 || typeof lessons !== 'number' || typeof amount !== 'number') return [];
-    return [{ duration, lessons, rate: typeof rate === 'number' ? rate : null, amount }];
+  const parsed = BREAKDOWN.safeParse(breakdown);
+  if (!parsed.success) return [];
+  return parsed.data.lines.flatMap((l) => {
+    const line = LINE.safeParse(l);
+    return line.success ? [line.data] : [];
   });
 }
 
