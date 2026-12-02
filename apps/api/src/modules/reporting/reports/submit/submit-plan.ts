@@ -58,6 +58,25 @@ export function submitPayload(input: SubmitPlanInput): SubmitPayload {
   };
 }
 
+function openLessonOutcome(
+  input: SubmitPlanInput,
+  event: (typeof ATTENDANCE_EVENT)[Attendance],
+): Pick<SubmitPayload, 'lesson_change'> {
+  const { lesson, now, lateCancelHours } = input;
+  const to = applyLessonEvent(lesson.status, event);
+  if (!to) return {};
+  const students = [{ studentId: input.report.student_id, event }];
+  const change = outcomeChange({ lesson, to, event, students, now, lateCancelHours });
+  const audit = {
+    entity: 'lessons',
+    entity_id: lesson.id,
+    action: 'status_change',
+    before: { status: lesson.status },
+    after: { status: to, chargeable: change.chargeable ?? null, via: 'report' },
+  };
+  return { lesson_change: { actor: input.actor, changes: [change], audit } };
+}
+
 /**
  * The lesson side of a submit (R-REP-03 «mark lesson completed», event = ATTENDANCE_EVENT):
  * - an open lesson (scheduled | confirmed) moves to the event's status; the other students of a
@@ -73,20 +92,7 @@ export function lessonOutcome(
 ): Pick<SubmitPayload, 'lesson_change' | 'student'> {
   const { lesson, now, lateCancelHours } = input;
   const event = ATTENDANCE_EVENT[input.attendance];
-  if (isOpenLesson(lesson.status)) {
-    const to = applyLessonEvent(lesson.status, event);
-    if (!to) return {};
-    const students = [{ studentId: input.report.student_id, event }];
-    const change = outcomeChange({ lesson, to, event, students, now, lateCancelHours });
-    const audit = {
-      entity: 'lessons',
-      entity_id: lesson.id,
-      action: 'status_change',
-      before: { status: lesson.status },
-      after: { status: to, chargeable: change.chargeable ?? null, via: 'report' },
-    };
-    return { lesson_change: { actor: input.actor, changes: [change], audit } };
-  }
+  if (isOpenLesson(lesson.status)) return openLessonOutcome(input, event);
   const startsAt = new Date(lesson.starts_at);
   const chargeable = isChargeable({
     status: LESSON_EVENT_TARGET[event],

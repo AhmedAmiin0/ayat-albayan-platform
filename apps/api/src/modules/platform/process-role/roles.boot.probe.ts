@@ -32,7 +32,11 @@ function caller(stack: string | undefined): string | null {
       (l) =>
         !/roles\.boot|tinyspy|@vitest|[/\\]vitest[/\\]dist|common[/\\]jobs[/\\]ticker\.ts/.test(l),
     );
-  const file = frames[0]?.match(APP)?.[1]?.replaceAll('\\', '/');
+  return appFile(frames[0]);
+}
+
+function appFile(frame: string | undefined): string | null {
+  const file = frame?.match(APP)?.[1]?.replaceAll('\\', '/');
   return file && !file.endsWith('.test.ts') ? file : null;
 }
 
