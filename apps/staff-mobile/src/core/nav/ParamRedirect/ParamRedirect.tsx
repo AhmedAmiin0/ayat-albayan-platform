@@ -1,9 +1,9 @@
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Redirect } from 'expo-router';
 import type { ParamRedirectProps } from './ParamRedirect.types';
+import { useParamRedirect } from './use-param-redirect';
 
 /** An old path (a push or a link in the wild) forwarded to its new home, keeping its id. */
-export function ParamRedirect({ base, param }: ParamRedirectProps) {
-  const params = useLocalSearchParams<Record<string, string>>();
-  const value = param ? params[param] : undefined;
-  return <Redirect href={value ? `${base}/${encodeURIComponent(value)}` : base} />;
+export function ParamRedirect(props: ParamRedirectProps) {
+  const href = useParamRedirect(props);
+  return <Redirect href={href} />;
 }
