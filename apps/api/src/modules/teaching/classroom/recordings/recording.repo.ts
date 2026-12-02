@@ -2,7 +2,8 @@ import type { Tables } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
-import { ownerColumns, type RoomTarget } from './recording-target';
+import { ownerColumns } from './recording-target';
+import type { RoomTarget } from '@ab/schedule';
 
 export type RecordingRow = Tables<'lesson_recordings'>;
 /** The columns a room's recording list reads. */

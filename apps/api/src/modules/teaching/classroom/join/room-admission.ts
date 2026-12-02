@@ -1,4 +1,4 @@
-import { lessonRoomName, type JoinRole, type RoomJoinResult } from '@ab/schedule';
+import { lessonRoomName, type JoinRole, type RoomJoinResult, type RoomTarget } from '@ab/schedule';
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { CLASSROOM_CONFIG, classroomConfigOf, type ClassroomConfigSource } from '@/modules/teaching/classroom/classroom.config';
@@ -6,7 +6,7 @@ import { notConfigured } from './join-gate';
 import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { ModerationRepo, principalColumns, type Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
-import { lessonTarget, type RoomTarget } from '@/modules/teaching/classroom/recordings/recording-target';
+import { lessonTarget } from '@/modules/teaching/classroom/recordings/recording-target';
 
 interface Admission {
   lessonId: string;
