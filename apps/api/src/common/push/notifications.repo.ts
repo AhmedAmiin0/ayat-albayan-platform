@@ -85,12 +85,10 @@ export class NotificationsRepo {
       auth: sub.keys.auth,
       created_at: new Date().toISOString(),
     };
-    const { error } = await this.db
-      .from('web_push_subscriptions')
-      .upsert(row, { onConflict: 'endpoint' });
     // foreign_key_violation: the session just ended. 401 like PUT /me/push-tokens, nothing bound.
-    if (error?.code === '23503') throw new UnauthorizedException('no_session');
-    if (error) throw pgError(error);
+    done(await this.db.from('web_push_subscriptions').upsert(row, { onConflict: 'endpoint' }), {
+      codes: { '23503': () => new UnauthorizedException('no_session') },
+    });
     const extra = await this.db
       .from('web_push_subscriptions')
       .select('id')

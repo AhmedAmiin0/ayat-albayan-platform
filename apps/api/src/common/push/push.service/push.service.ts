@@ -38,6 +38,12 @@ interface Delivery {
   data: Record<string, string>;
 }
 
+/** The kind's text, with the event's own title when it has one. */
+const titledText = (target: PushTarget): PushText => ({
+  ...pushText(target.kind, target.vars),
+  ...(target.title ? { title: target.title } : {}),
+});
+
 /**
  * The bell and its pushes (R-MOB-01, R-NOT-01, R-NOT-02; docs/12 §6). One push_notifications row
  * per event per profile, keyed `{kind}:{subject}:{profile_id}` (written even with no device: the
@@ -90,10 +96,7 @@ export class PushService {
       if (!route.bell) return;
       const target = route.push ? event : { ...event, bellOnly: true };
       const profiles = await this.audience.recipients(target.kind, ids);
-      const text = {
-        ...pushText(target.kind, target.vars),
-        ...(target.title ? { title: target.title } : {}),
-      };
+      const text = titledText(target);
       const device = lockScreenText(target);
       const data = { kind: target.kind, ...target.data };
       for (const profile of profiles) await this.deliver({ profile, target, text, device, data });
