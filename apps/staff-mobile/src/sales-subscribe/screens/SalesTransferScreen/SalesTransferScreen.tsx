@@ -1,26 +1,18 @@
 import { chatBinding, type SalesPaymentView } from '@ab/shared';
-import { cancelOffered } from '@ab/money';
 import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
 import {
   t,
   BackButton,
-  EmptyState,
-  ErrorState,
   ltr,
   Screen,
   ScreenHeader,
   KeyboardScroll,
 } from '@ab/mobile-kit';
-import { CancelPackage } from '@/payments';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { chosenOpen, openPackages, useSalesFamily } from '@/sales-subscribe/lib/family';
-import { salesKeys } from '@/core/lib/keys';
-import { cancelSalesPackage } from '@/sales-subscribe/hooks/use-sales-subscribe';
-import { OpenPackagePicker } from '@/sales-subscribe/components/OpenPackagePicker';
-import { TransferDone } from '@/sales-subscribe/components/TransferDone';
-import { TransferForm } from '@/sales-subscribe/components/TransferForm';
+import { TransferBody } from './TransferBody';
 
 type Params = Partial<Record<'phone' | 'subscriptionId', string>>;
 
@@ -33,8 +25,8 @@ export function SalesTransferScreen() {
   const [picked, setPicked] = useState(params.subscriptionId);
   const [done, setDone] = useState<SalesPaymentView | null>(null);
   const sub = chosenOpen(open, picked);
-  // A child not hers (sales.renew_any, docs/16 row 38) gets the transfer only, never cancel.
-  const bind = sub ? chatBinding(family.data?.students ?? [], { studentId: sub.student.id, phone }) : {};
+  const students = family.data?.students ?? [];
+  const bind = sub ? chatBinding(students, { studentId: sub.student.id, phone }) : {};
   const base = useTreeBase();
   const back = () => backWithin(inTree(base, '/inbox'));
   return (
@@ -49,26 +41,14 @@ export function SalesTransferScreen() {
           {...(sub ? { subtitle: `${sub.student.name} · ${ltr(sub.student.code)}` } : {})}
           leading={<BackButton onPress={back} />}
         />
-        {done ? (
-          <TransferDone payment={done} onDone={back} />
-        ) : family.isError ? (
-          <ErrorState onRetry={() => void family.refetch()} />
-        ) : !family.data ? null : open.length === 0 ? (
-          <EmptyState title={family.data.students.length ? t.salesMoney.nothingDue : t.salesMoney.noOwnStudents} />
-        ) : (
-          <>
-            <OpenPackagePicker packages={open} value={sub} onChange={setPicked} />
-            {sub && cancelOffered(sub) && !bind.phone ? (
-              <CancelPackage
-                subscriptionId={sub.id}
-                key={`cancel-${sub.id}`}
-                cancel={cancelSalesPackage(sub.id)}
-                stale={[salesKeys.family(phone)]}
-              />
-            ) : null}
-            {sub ? <TransferForm key={sub.id} sub={sub} phone={phone} bind={bind} onDone={setDone} /> : null}
-          </>
-        )}
+        <TransferBody
+          done={done}
+          failed={family.isError}
+          family={family.data}
+          onRetry={() => void family.refetch()}
+          onBack={back}
+          packages={{ open, sub, phone, bind, onPick: setPicked, onDone: setDone }}
+        />
       </KeyboardScroll>
     </Screen>
   );

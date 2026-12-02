@@ -2,18 +2,19 @@ import { chatBinding, type SalesFamilyStudent } from '@ab/shared';
 import { RIYADH_TZ } from '@ab/time';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { useHolds, t, Button } from '@ab/mobile-kit';
+import { useHolds, Button } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { CustomAmountPill } from '@/payments';
 import { CustomPriceField, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
-import { PricingInputs } from '@/subscribe/PricingInputs';
-import { INITIAL_FORM, pricingOf, startDays } from '@/subscribe/subscribe-form';
+import { PricingInputs } from '@/subscribe';
+import { INITIAL_FORM, pricingOf, startDays } from '@/subscribe';
 import { localDate } from '@/core/lib/time/local-date';
 import { ChildPills } from './ChildPills';
 import { PayMethodPills, type PayMethod } from './PayMethodPills';
 import { SalesPriceSection } from './SalesPriceSection';
 import { openTransferOf, salesCancelUnpaid, startFrom } from '@/sales-subscribe/lib/open-package-actions';
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
+import { submitLabel } from '@/sales-subscribe/lib/submit-label';
 import { checkStart, type StartDraft } from '@/sales-subscribe/lib/start-date';
 import { StartDateField } from './StartDateField';
 import { SalesTeacherPills, useTeacherPick } from './SalesTeacherPills';
@@ -36,8 +37,6 @@ interface SalesSubscribeFormProps {
   /** Back to the chat once a payment link's text is in its box. */
   onDone: () => void;
 }
-
-const pl = t.paymentLinks;
 
 /** The start date needs subscriptions.set_start_date; online payment is a Stripe build only. */
 export function SalesSubscribeForm({ phone, students, studentId, onPick, renew = false,
@@ -138,7 +137,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         />
       ) : null}
       <Button
-        label={online ? (busy ? pl.creating : pl.create) : busy ? t.salesMoney.saving : t.salesMoney.saveSubscription}
+        label={submitLabel(online, busy)}
         busy={busy || (!online && save.isSuccess)}
         disabled={online ? !pay.priced : !priced || !custom.ok}
         onPress={submit}
