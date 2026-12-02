@@ -1,31 +1,12 @@
 import { guestJoinSchema, type RoomJoinResult } from '@ab/schedule';
-import type { ClockCycle } from '@ab/time';
 import { useMutation } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
-import {
-  LanguageSwitch,
-  Button,
-  Cartouche,
-  Field,
-  FormAlert,
-  Input,
-  Logo,
-  useClock,
-  t,
-  joinAsGuest,
-  classroomErrorText,
-  opensAtOf,
-  RecordedNotice,
-  opensAtText,
-} from '@ab/web-kit';
+import { LanguageSwitch, Cartouche, Logo, t, joinAsGuest, RecordedNotice } from '@ab/web-kit';
 import { ClassroomRoom } from '@ab/web-kit/room';
+import { JoinProblem } from './JoinProblem';
 import type { RoomClient } from '@ab/web-kit';
-
-/** A 403 with opens_at says when it opens; every other code has its own line. */
-function problemText(error: unknown, cycle: ClockCycle): string {
-  const opens = opensAtOf(error);
-  return opens ? opensAtText(opens, cycle) : classroomErrorText(error);
-}
+import { JoinSubmit } from './JoinSubmit';
+import { NameField } from './NameField';
 
 interface Props {
   linkToken: string;
@@ -57,45 +38,6 @@ function sendFor({ known, linkToken, name, joinWith }: SendInput): Send | null {
   if (known) return () => joinAsGuest({ linkToken });
   const parsed = guestJoinSchema.safeParse({ name });
   return parsed.success ? () => joinWith({ linkToken, name: parsed.data.name }) : null;
-}
-
-interface NameFieldProps {
-  known: boolean;
-  name: string;
-  missing: boolean;
-  onName: (name: string) => void;
-}
-
-/** Asked only when the link does not name its student. */
-function NameField({ known, name, missing, onName }: NameFieldProps) {
-  if (known) return null;
-  return (
-    <Field label={t.classroom.guest.name} required {...(missing && { error: t.common.required })}>
-      {(p) => (
-        <Input
-          {...p}
-          value={name}
-          maxLength={30}
-          autoComplete="off"
-          placeholder={t.classroom.guest.namePlaceholder}
-          onChange={(e) => onName(e.target.value)}
-        />
-      )}
-    </Field>
-  );
-}
-
-function JoinProblem({ error, problem }: { error: unknown; problem: Props['problem'] }) {
-  const { cycle } = useClock();
-  return <FormAlert>{problem ? problem(error) : problemText(error, cycle)}</FormAlert>;
-}
-
-function JoinSubmit({ pending }: { pending: boolean }) {
-  return (
-    <Button type="submit" size="lg" disabled={pending}>
-      {pending ? t.classroom.joining : t.classroom.guest.join}
-    </Button>
-  );
 }
 
 /** No login or app shell; the family app's link already names the student. */

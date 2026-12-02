@@ -1,7 +1,7 @@
 import type { BookedCourse, CourseChangeCheck } from '@ab/shared';
 import { counted } from '@ab/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, FormAlert, t, useClock, useViewerTz } from '@ab/web-kit';
+import { FormAlert, t, useClock, useViewerTz } from '@ab/web-kit';
 import { conflictsOf, lessonErrorText, ConflictNotice } from '@/features/teaching/schedule';
 import { dateLabel } from '@/features/teaching/schedule';
 import { useBookingMode } from '@/features/teaching/booking/mode';
@@ -14,6 +14,8 @@ import {
 } from './api';
 import { currentDaysText, newDaysText } from './change-text';
 import { refreshAfterCourseChange } from './refresh';
+import { CheckRefusal } from './CheckRefusal';
+import { ReviewFooter } from './ReviewFooter';
 
 export interface ChangeReviewProps {
   body: CourseChangeBody;
@@ -59,42 +61,6 @@ function useChangeErrorText(): (error: unknown) => string {
   return (error) => target?.errorText?.(error) ?? lessonErrorText(error);
 }
 
-/** The check's refusal, with the way back to the slot picker. */
-function CheckRefusal({ error, onChangeSlot }: { error: Error; onChangeSlot: () => void }) {
-  const errorText = useChangeErrorText();
-  return (
-    <FormAlert>
-      {errorText(error)}
-      <Button type="button" variant="secondary" size="sm" className="ms-3" onClick={onChangeSlot}>
-        {t.booking.changeSlot}
-      </Button>
-    </FormAlert>
-  );
-}
-
-interface FooterProps {
-  canSave: boolean;
-  busy: boolean;
-  onBack: () => void;
-  onSave: () => void;
-}
-
-/** Back always; save only while no clash is shown. */
-function ReviewFooter({ canSave, busy, onBack, onSave }: FooterProps) {
-  return (
-    <div className="flex flex-wrap justify-end gap-2.5 border-t border-rule pt-4">
-      <Button type="button" variant="ghost" onClick={onBack}>
-        {t.booking.back}
-      </Button>
-      {canSave && (
-        <Button type="button" disabled={busy} onClick={onSave}>
-          {busy ? t.booking.courseChange.submitting : t.booking.courseChange.submit}
-        </Button>
-      )}
-    </div>
-  );
-}
-
 const OVERRIDE = {
   override: t.booking.courseChange.overrideSave,
   reason: t.booking.courseChange.overrideReason,
@@ -114,7 +80,10 @@ export function ChangeReview({ body, course, onChangeSlot, onDone }: ChangeRevie
       onDone(t.booking.courseChange.done);
     },
   });
-  if (check.isError) return <CheckRefusal error={check.error} onChangeSlot={onChangeSlot} />;
+  const errorText = useChangeErrorText();
+  if (check.isError) {
+    return <CheckRefusal message={errorText(check.error)} onChangeSlot={onChangeSlot} />;
+  }
   if (!check.data) return <p className="text-sm text-ink-3">{t.booking.courseChange.checking}</p>;
   const clashes = check.data.conflicts.length > 0 ? check.data.conflicts : null;
   const conflicts = conflictsOf(save.error) ?? clashes;

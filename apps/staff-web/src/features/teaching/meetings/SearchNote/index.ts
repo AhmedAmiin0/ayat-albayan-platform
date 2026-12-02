@@ -1,0 +1,1 @@
+export { SearchNote } from './SearchNote';

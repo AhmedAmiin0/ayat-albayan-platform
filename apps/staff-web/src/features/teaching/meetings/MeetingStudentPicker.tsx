@@ -1,45 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { IconButton, Icon, Ltr, t } from '@ab/web-kit';
+import { Ltr, t } from '@ab/web-kit';
 import { studentListQuery, StudentSearch } from '@/features/people/students';
 import { toggleStudent, type MeetingStudent } from './instant/instant-form';
+import { SearchNote } from './SearchNote';
+import { PickedChips } from './PickedChips';
 
 interface Props {
   picked: readonly MeetingStudent[];
   onPicked: (students: MeetingStudent[]) => void;
-}
-
-/** The picked students as chips, each with its own remove button. */
-function PickedChips({ picked, onPicked }: Props) {
-  if (picked.length === 0) return null;
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {picked.map((s) => (
-        <li
-          key={s.id}
-          className="flex items-center gap-1 rounded-full border border-rule bg-sunk ps-3 text-sm"
-        >
-          <span>{s.name}</span>
-          <IconButton
-            label={t.meetings.remove.replace('{name}', s.name)}
-            onClick={() => onPicked(toggleStudent(picked, s))}
-          >
-            <Icon name="x" />
-          </IconButton>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Loading while a search runs, and the empty line when it found no one. */
-function SearchNote({ searching, empty }: { searching: boolean; empty: boolean }) {
-  return (
-    <>
-      {searching && <p className="text-xs text-ink-3">{t.common.loading}</p>}
-      {empty && <p className="text-sm text-ink-2">{t.students.empty}</p>}
-    </>
-  );
 }
 
 /** The instant lesson's students: the usual search, each hit a toggle, picks as removable chips. */

@@ -1,20 +1,11 @@
-import { subscriptionStatusStyle, type Tone } from '@ab/money';
+import { subscriptionStatusStyle } from '@ab/money';
 import { NuqtaGlyph, t, cn } from '@ab/web-kit';
-import type { ChipLesson } from './LessonChip';
-
-export const INK: Record<Tone, string> = {
-  ok: 'text-ok',
-  act: 'text-act',
-  bad: 'text-danger',
-  neutral: 'text-ink-3',
-};
-const unpaid = subscriptionStatusStyle.unpaid;
-
-const hasClash = (lesson: ChipLesson): boolean => (lesson.conflicts?.length ?? 0) > 0;
-const hasUnpaid = (lesson: ChipLesson): boolean => lesson.students.some((s) => s.unpaid);
+import type { ChipLesson } from '@/features/teaching/schedule/lesson/LessonChip';
+import { hasClash, hasUnpaid, INK } from '@/features/teaching/schedule/lesson/chip-flags';
 
 /** The chip's flags: a clash (R-SCH-04), an unpaid student (R-SUB-02), a pending proposal. */
 export function ChipFlags({ lesson }: { lesson: ChipLesson }) {
+  const unpaid = subscriptionStatusStyle.unpaid;
   return (
     <>
       {hasClash(lesson) && (

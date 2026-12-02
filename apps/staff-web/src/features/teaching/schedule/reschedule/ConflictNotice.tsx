@@ -1,61 +1,10 @@
 import type { Conflict } from '@ab/schedule';
 import { useId, useState } from 'react';
-import {
-  Button,
-  Field,
-  Input,
-  ButtonRow,
-  NuqtaGlyph,
-  tzCity,
-  t,
-  useClock,
-  useViewerTz,
-} from '@ab/web-kit';
+import { Button, ButtonRow, t, useClock, useViewerTz } from '@ab/web-kit';
 import { revealOnMount } from '@/lib/dom/mount-refs';
 import { ConflictLines } from './ConflictLines';
-
-/** The alert's title, then which zone the clash times are in. */
-function ConflictHead({ titleId, tz }: { titleId: string; tz: string }) {
-  return (
-    <>
-      <div role="alert">
-        <h3 id={titleId} className="flex items-center gap-2 font-semibold">
-          <NuqtaGlyph shape="struck" className="text-danger" />
-          <span>{t.booking.conflictTitle}</span>
-        </h3>
-      </div>
-      <p className="text-xs text-ink-2">
-        {t.schedule.zoneNote.replace('{city}', tzCity(tz) ?? tz)}
-      </p>
-    </>
-  );
-}
-
-interface ReasonFieldProps {
-  label: string;
-  reason: string;
-  missing: boolean;
-  onChange: (reason: string) => void;
-}
-
-function ReasonField({ label, reason, missing, onChange }: ReasonFieldProps) {
-  return (
-    <Field
-      label={label}
-      hint={t.booking.overrideHint}
-      error={missing ? t.common.required : undefined}
-    >
-      {(f) => (
-        <Input
-          {...f}
-          value={reason}
-          placeholder={t.booking.overridePlaceholder}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-    </Field>
-  );
-}
+import { ConflictHead } from './ConflictHead';
+import { ReasonField } from './ReasonField';
 
 export interface ConflictNoticeProps {
   conflicts: readonly Conflict[];

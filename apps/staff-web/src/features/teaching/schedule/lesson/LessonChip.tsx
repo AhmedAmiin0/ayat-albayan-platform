@@ -3,8 +3,6 @@ import type { LessonView } from '@ab/schedule';
 import { clockOf } from '@ab/time';
 import {
   NuqtaGlyph,
-  tzCity,
-  t,
   teacherLabel,
   cn,
   zoneLabel,
@@ -15,7 +13,9 @@ import {
 } from '@ab/web-kit';
 import { studentNames } from './lessons';
 import { LessonTags } from './LessonTags';
-import { ChipFlags, INK } from './ChipFlags';
+import { ChipFlags } from './ChipFlags';
+import { INK } from './chip-flags';
+import { StudentClock } from './StudentClock';
 
 // Literal class strings so Tailwind's scanner sees them (docs/07 §6 status chip tones).
 const EDGE: Record<Tone, string> = {
@@ -29,7 +29,10 @@ const EDGE: Record<Tone, string> = {
  * What a chip reads: the admin's LessonView, or a narrower read-only lesson (sales' schedule, which
  * never carries flags, proposals or the student's zone).
  */
-export type ChipLesson = Pick<LessonView, 'id' | 'starts_at' | 'status' | 'trial' | 'makeup' | 'time_edit'> & {
+export type ChipLesson = Pick<
+  LessonView,
+  'id' | 'starts_at' | 'status' | 'trial' | 'makeup' | 'time_edit'
+> & {
   teacher: { display_name_ar: string; display_name_en?: string | null };
   students: readonly { name: string; tz?: string; unpaid?: boolean }[];
   conflicts?: readonly unknown[];
@@ -63,13 +66,6 @@ export function LessonChipList({
   );
 }
 
-/** The student's own clock and city, when it differs from the viewer's. */
-function StudentClock({ local, tz }: { local: string | null; tz: string }) {
-  if (!local) return null;
-  const at = t.schedule.inCity.replace('{time}', local).replace('{city}', tzCity(tz) ?? tz);
-  return <span className="text-2xs text-ink-3">{t.schedule.studentTime.replace('{time}', at)}</span>;
-}
-
 /** Shape carries state, colour only confirms; flags clashes (R-SCH-04) and unpaid (R-SUB-02). */
 export function LessonChip<L extends ChipLesson>({
   lesson,
@@ -97,8 +93,12 @@ export function LessonChip<L extends ChipLesson>({
         </span>
         <span className="min-w-0 font-medium wrap-anywhere">{studentNames(lesson)}</span>
       </span>
-      {!hideTeacher && <span className="text-ink-3 wrap-anywhere">{teacherLabel(lesson.teacher)}</span>}
-      <span className={cn('flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5', INK[style.tone])}>
+      {!hideTeacher && (
+        <span className="text-ink-3 wrap-anywhere">{teacherLabel(lesson.teacher)}</span>
+      )}
+      <span
+        className={cn('flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5', INK[style.tone])}
+      >
         <span className="flex min-w-0 items-center gap-1">
           <NuqtaGlyph shape={style.glyph} />
           <span className="min-w-0">{style.label}</span>

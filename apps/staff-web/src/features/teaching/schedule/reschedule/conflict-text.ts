@@ -21,3 +21,14 @@ export function conflictText(
   }
   return t.booking.conflict[c.kind].replace('{when}', when);
 }
+
+export const SHOWN_CONFLICTS = 5;
+
+/** «Name: » before a student's clash, when the caller knows the student's name. */
+export const namePrefix = (
+  names: Readonly<Record<string, string>>,
+  id: string | undefined,
+): string => {
+  const name = id === undefined ? undefined : names[id];
+  return name ? `${name}: ` : '';
+};

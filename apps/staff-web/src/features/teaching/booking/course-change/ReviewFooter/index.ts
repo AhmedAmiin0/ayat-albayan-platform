@@ -1,0 +1,1 @@
+export { ReviewFooter } from './ReviewFooter';

@@ -1,12 +1,6 @@
 import type { TrialDateResult } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, Field, FormAlert, Input, t } from '@ab/web-kit';
-import {
-  conflictsOf,
-  errorCode,
-  lessonErrorText,
-  ConflictNotice,
-} from '@/features/teaching/schedule';
+import { conflictsOf, ConflictNotice } from '@/features/teaching/schedule';
 import { toBookingRequest, type BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { useBookingMode } from '@/features/teaching/booking/mode';
 import { ReviewSummary } from '@/features/teaching/booking/steps/review/ReviewSummary';
@@ -16,6 +10,9 @@ import {
   TRIAL_DATES_KEY,
 } from '@/features/teaching/booking/trial-date/api';
 import { TrialDateNotes } from './TrialDateNotes';
+import { MeetingLinkField } from './MeetingLinkField';
+import { SendRefusal } from './SendRefusal';
+import { SubmitRow } from './SubmitRow';
 
 export interface TrialReviewStepProps {
   draft: BookingDraft;
@@ -42,52 +39,6 @@ function useTrialSend(draft: BookingDraft, onDone: TrialReviewStepProps['onDone'
     onError: () => queryClient.invalidateQueries({ queryKey: TRIAL_DATES_KEY }),
   });
   return { send, admin: mode === 'admin' };
-}
-
-function MeetingLinkField({
-  value,
-  onPatch,
-}: Pick<TrialReviewStepProps, 'onPatch'> & { value: string }) {
-  return (
-    <div className="sm:max-w-[460px]">
-      <Field label={t.booking.meetingLink} hint={t.trialDate.meetingLinkHint}>
-        {(p) => (
-          <Input
-            {...p}
-            type="url"
-            dir="ltr"
-            value={value}
-            onChange={(e) => onPatch({ meetingLink: e.target.value })}
-          />
-        )}
-      </Field>
-    </div>
-  );
-}
-
-/** A start already past sends back to the slot step; any other refusal is named. */
-function SendRefusal({ error, onPickAgain }: { error: Error; onPickAgain: () => void }) {
-  const past = errorCode(error) === 'date_in_past';
-  return (
-    <FormAlert>
-      {past ? t.booking.firstLessonPast : lessonErrorText(error)}
-      {past && (
-        <Button type="button" variant="secondary" size="sm" className="ms-3" onClick={onPickAgain}>
-          {t.booking.changeSlot}
-        </Button>
-      )}
-    </FormAlert>
-  );
-}
-
-function SubmitRow({ pending, onSubmit }: { pending: boolean; onSubmit: () => void }) {
-  return (
-    <div className="flex justify-end">
-      <Button type="button" size="lg" disabled={pending} onClick={onSubmit}>
-        {pending ? t.trialDate.submitting : t.trialDate.submit}
-      </Button>
-    </div>
-  );
 }
 
 /** Link optional (empty uses the teacher's, hers https); only the admin may override a 409. */

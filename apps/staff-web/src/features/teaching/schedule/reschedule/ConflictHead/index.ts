@@ -1,0 +1,1 @@
+export { ConflictHead } from './ConflictHead';
