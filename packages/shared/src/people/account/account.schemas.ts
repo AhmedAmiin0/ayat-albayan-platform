@@ -4,6 +4,20 @@ import { isFamilyEmail, PASSWORD_MAX } from '../users';
 
 // R-ACC-01..05: own-login fields only; role, role_id and disabled_* are never in a body (rule 9).
 
+/** Where a form shows a message of /me: under one input, or under the section's button («form»). */
+export const ACCOUNT_FIELDS = [
+  'full_name',
+  'phone_e164',
+  'email',
+  'current_password',
+  'new_password',
+  'confirm',
+  'avatar',
+  'form',
+] as const;
+export const accountFieldSchema = z.enum(ACCOUNT_FIELDS);
+export type AccountField = z.infer<typeof accountFieldSchema>;
+
 export const ACCOUNT_NAME_MIN = 2;
 export const ACCOUNT_NAME_MAX = 80;
 /** Same as the `avatars` bucket (migration 20261012000370). */
