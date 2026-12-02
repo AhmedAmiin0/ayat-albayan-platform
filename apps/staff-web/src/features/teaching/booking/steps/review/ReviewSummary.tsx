@@ -1,7 +1,7 @@
 import { joinNames } from '@ab/shared';
 import { counted } from '@ab/core';
 import type { ReactNode } from 'react';
-import { t, locale, teacherLabel, useClock, useViewerTz } from '@ab/web-kit';
+import { type Clock, t, locale, teacherLabel, useClock, useViewerTz } from '@ab/web-kit';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { InvoiceThumb } from '@/features/teaching/booking/invoice/InvoiceThumb';
 import { PackagePrice } from '@/features/teaching/booking/steps/package/PackageStep';
@@ -52,11 +52,28 @@ function PackageValue({ draft, students }: { draft: BookingDraft; students: numb
   );
 }
 
+type ViewerClock = Clock & { tz: string };
+
+const reviewNames = (draft: BookingDraft): string[] =>
+  draft.students.length > 0 ? draft.students.map((s) => s.name) : [draft.newStudent?.name ?? ''];
+
+/** A makeup shows its one time; a course shows its first lesson. */
+function startsText(draft: BookingDraft, clock: ViewerClock): string | null {
+  if (!draft.startsAt) return null;
+  const when = pickedText(draft.startsAt, draft.tz, clock);
+  return draft.kind === 'makeup' ? when : t.booking.firstLesson.replace('{when}', when);
+}
+
+const startsLabel = (draft: BookingDraft) =>
+  draft.kind === 'makeup' ? t.booking.makeup.timeLabel : t.booking.startsOn;
+
+/** No invoice for a trial or for the assistant's course. */
+const asksInvoice = (draft: BookingDraft) => draft.kind !== 'trial' && !draft.course;
+
 /** The assistant's course shows its lesson count and end, no price or invoice (R-SCH-06). */
 export function ReviewSummary({ draft }: { draft: BookingDraft }) {
   const clock = { ...useClock(), tz: useViewerTz() };
-  const names =
-    draft.students.length > 0 ? draft.students.map((s) => s.name) : [draft.newStudent?.name ?? ''];
+  const names = reviewNames(draft);
   const students = Math.max(1, draft.students.length);
   const { kind, missed, invoice } = draft;
   return (
@@ -69,12 +86,7 @@ export function ReviewSummary({ draft }: { draft: BookingDraft }) {
         </Row>
       )}
       <Row label={t.students.teacher}>{draft.teacher && teacherLabel(draft.teacher)}</Row>
-      <Row label={kind === 'makeup' ? t.booking.makeup.timeLabel : t.booking.startsOn}>
-        {draft.startsAt &&
-          (kind === 'makeup'
-            ? pickedText(draft.startsAt, draft.tz, clock)
-            : t.booking.firstLesson.replace('{when}', pickedText(draft.startsAt, draft.tz, clock)))}
-      </Row>
+      <Row label={startsLabel(draft)}>{startsText(draft, clock)}</Row>
       {kind !== 'makeup' && (
         <Row label={t.booking.pickDays}>
           <ReviewDays draft={draft} />
@@ -86,7 +98,7 @@ export function ReviewSummary({ draft }: { draft: BookingDraft }) {
           <PackageValue draft={draft} students={students} />
         </Row>
       )}
-      {kind !== 'trial' && !draft.course && (
+      {asksInvoice(draft) && (
         <Row label={t.booking.invoice.label}>
           {invoice ? <InvoiceRow invoice={invoice} /> : '—'}
         </Row>
