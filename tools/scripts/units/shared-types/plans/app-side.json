@@ -1,0 +1,30 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/family-web/src/features/shell/guard.ts",
+    "name": "Visitor",
+    "specifier": "@ab/catalog",
+    "exported": "AppSide"
+  },
+  {
+    "op": "replace",
+    "from": "packages/client-core/src/people/family-auth/codes-open.ts",
+    "name": "CodesSide",
+    "specifier": "@ab/catalog",
+    "exported": "AppSide"
+  },
+  {
+    "op": "replace",
+    "from": "packages/mobile-kit/src/auth/audience.ts",
+    "name": "Audience",
+    "specifier": "@ab/catalog",
+    "exported": "AppSide"
+  },
+  {
+    "op": "replace",
+    "from": "packages/web-kit/src/classroom/flow/room-variant.ts",
+    "name": "RoomVariant",
+    "specifier": "@ab/catalog",
+    "exported": "AppSide"
+  }
+]
