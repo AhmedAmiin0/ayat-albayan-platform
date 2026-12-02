@@ -3,8 +3,7 @@ import { Animated } from 'react-native';
 import { motion as timing } from '../../theme';
 import { criticalSpring, STEP_RESPONSE_MS } from './spring';
 import { useStageHeight } from './use-stage-height';
-
-export type StepDirection = 'forward' | 'back';
+import type { StepDirection } from '@ab/client-core';
 
 interface StepState<K extends string> {
   current: K;
