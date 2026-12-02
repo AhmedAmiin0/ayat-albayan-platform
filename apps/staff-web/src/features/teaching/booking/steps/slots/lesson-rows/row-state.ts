@@ -12,14 +12,9 @@ import {
 import type { SlotsResponse } from '@ab/schedule';
 import { t } from '@ab/web-kit';
 import { farRows } from './row-window';
+import type { ZonedClock as RowsAt } from '@ab/time';
 
 // Each row's date error and what the slot data says of its time. Pure.
-
-/** Where the rows are read: the family's zone and the wizard's «now». */
-export interface RowsAt {
-  tz: string;
-  now: Date;
-}
 
 /** Each row's error: a time already past, a weekday an earlier row has, or past one week. */
 export function rowErrors(rows: readonly LessonRow[], at: RowsAt): Map<number, string> {
