@@ -4526,11 +4526,6 @@
       "count": 2
     }
   },
-  "src/modules/messaging/whatsapp/whatsapp.fakes.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/whatsapp/whatsapp.module.ts": {
     "stylistic/max-len": {
       "count": 1
