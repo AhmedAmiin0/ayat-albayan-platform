@@ -87,11 +87,11 @@ describe('EditUsedBeforeAction', () => {
     expect(await screen.findByText(e.saved)).toBeTruthy();
   });
 
-  it('a booked course: said at once, no stepper, no «حفظ»', async () => {
-    renderAction({}, { blocked: 'used_before_course_booked' });
+  it('a cancelled package: said at once, no stepper, no «حفظ»', async () => {
+    renderAction({}, { blocked: 'already_cancelled' });
     fireEvent.click(screen.getByRole('button', { name: e.action }));
     const dialog = within(screen.getByRole('dialog'));
-    expect(await dialog.findByText(e.errors.used_before_course_booked)).toBeTruthy();
+    expect(await dialog.findByText(e.errors.already_cancelled)).toBeTruthy();
     expect(dialog.queryByRole('button', { name: e.save })).toBeNull();
   });
 

@@ -20,7 +20,6 @@ describe('PATCH /subscriptions/:id/lessons-used-before', () => {
   });
   beforeEach(() => {
     resetMocks(m);
-    edits.courseBooked.mockReset().mockResolvedValue(false);
     edits.setUsedBefore.mockReset().mockResolvedValue(subRow({ lessons_used_before: 2 }));
     salesDefaults(m);
     m.subs.get
@@ -78,14 +77,6 @@ describe('PATCH /subscriptions/:id/lessons-used-before', () => {
     const res = await edit({ lessonsUsedBefore: 1 });
     expect([res.statusCode, res.json().code]).toEqual([400, 'used_before_needs_past_start']);
     expect(edits.setUsedBefore).not.toHaveBeenCalled();
-  });
-
-  it('a booked course → 409 used_before_course_booked (the course keeps its lessons)', async () => {
-    edits.courseBooked.mockResolvedValue(true);
-    const res = await edit({ lessonsUsedBefore: 1 });
-    expect([res.statusCode, res.json().code]).toEqual([409, 'used_before_course_booked']);
-    expect(edits.setUsedBefore).not.toHaveBeenCalled();
-    expect(m.audit.record).not.toHaveBeenCalled();
   });
 
   it('a cancelled package → 409 already_cancelled', async () => {

@@ -22,7 +22,6 @@ describe('/subscriptions/:id/lessons-used-before served from its route objects',
   beforeEach(() => {
     resetMocks(m);
     salesDefaults(m);
-    edits.courseBooked.mockReset().mockResolvedValue(false);
     m.subs.get.mockResolvedValue(subRow({ lessons_used_before: 1 }));
     m.balances.forSubscriptions.mockResolvedValue(balanceOf(2));
   });

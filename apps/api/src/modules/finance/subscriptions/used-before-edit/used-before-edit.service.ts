@@ -19,7 +19,6 @@ type HttpError = (code: string) => Error;
 
 const ERRORS: Record<UsedBeforeEditProblem, HttpError> = {
   already_cancelled: conflict,
-  used_before_course_booked: conflict,
   used_before_needs_past_start: badRequest,
   used_before_too_many: badRequest,
 };
@@ -39,7 +38,6 @@ const resultOf = (view: SubscriptionView): UsedBeforeEditResult => ({
   remaining: view.balance.remaining,
 });
 
-/** The course check and the write are two statements: an accepted narrow race. */
 @Injectable()
 export class UsedBeforeEdit {
   constructor(
@@ -84,7 +82,6 @@ export class UsedBeforeEdit {
       lessonsTotal: view.lessons_total,
       platformUsed: view.balance.lessons_used - (view.lessons_used_before ?? 0),
       cancelled: view.status === 'cancelled',
-      courseBooked: await this.repo.courseBooked(view.id),
       pastStart: view.starts_on < riyadhToday(now),
     };
   }
