@@ -13,6 +13,10 @@ import {
 export const STAFF_ROLES = ['admin', 'teacher', 'assistant', 'sales'] as const satisfies readonly UserRole[];
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
+/** Whose routes a screen or rule both trees share calls: the admin's or sales'. */
+export const routeOwnerSchema = z.enum(['admin', 'sales']);
+export type RouteOwner = z.infer<typeof routeOwnerSchema>;
+
 const grantable = z.enum(GRANTABLE_PERMISSIONS as [Permission, ...Permission[]]);
 const names = {
   name_ar: z.string().trim().min(1).max(60),
