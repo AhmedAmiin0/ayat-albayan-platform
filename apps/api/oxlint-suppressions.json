@@ -1360,9 +1360,6 @@
     "stylistic/max-len": {
       "count": 4
     },
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "typescript/no-unnecessary-type-conversion": {
       "count": 2
     }
@@ -1760,9 +1757,6 @@
     }
   },
   "src/modules/finance/subscriptions/shared/subscriptions.repo.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 1
     }
