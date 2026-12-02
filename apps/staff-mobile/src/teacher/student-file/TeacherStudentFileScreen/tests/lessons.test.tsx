@@ -73,9 +73,9 @@ test('an unwritten reportable row opens its form; a cancelled one opens nothing'
   );
   expect(mockPush).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByText(t.teacherBoard.writeReport));
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/${LESSON.write}`);
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/report/${LESSON.write}`);
   await fireEvent.press(screen.getByText(t.reports.edit));
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/${LESSON.edit}`);
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/report/${LESSON.edit}`);
 });
 
 test('a month pill reads that month in her zone', async () => {

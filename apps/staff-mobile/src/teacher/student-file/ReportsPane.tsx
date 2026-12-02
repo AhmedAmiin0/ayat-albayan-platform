@@ -6,7 +6,7 @@ import { openSigned } from '@/core/lib/http/open-signed';
 import { EmptyState, ErrorLine, ErrorState, LazyList, t } from '@ab/mobile-kit';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
 import { useStudentHref } from '@/core/nav/tree-base';
-import { ReportHistoryRow, reportFormHref } from '@/core/ui/lists/ReportRows';
+import { ReportHistoryRow, studentReportHref } from '@/core/ui/lists/ReportRows';
 import { RecordingsButton } from '@/student-file';
 
 /** Who reads: the admin (any report, read-only) or the teacher (her own lessons' forms). */
@@ -19,7 +19,7 @@ type Who = { admin: true } | { admin: false; teacherId: string | undefined };
 function rowPress(r: ReportSummaryView, who: Who, to: (href: Href) => Href) {
   if (who.admin) return () => router.push(to(`/students/reports/view/${r.id}`));
   const mine = r.teacher.id === who.teacherId;
-  return mine ? () => router.push(reportFormHref(r.lesson_id)) : undefined;
+  return mine ? () => router.push(studentReportHref(r.lesson_id)) : undefined;
 }
 
 const keyOf = (r: ReportSummaryView) => r.id;

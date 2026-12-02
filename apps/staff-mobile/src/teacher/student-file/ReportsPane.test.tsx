@@ -78,7 +78,7 @@ test('her own lesson’s report opens its form; another teacher’s stays a line
   await fireEvent.press(await screen.findByText(new RegExp(t.enums.attendance.absent)));
   expect(mockPush).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByText(new RegExp(t.enums.grade.excellent)));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/l-1');
+  expect(mockPush).toHaveBeenCalledWith('/teacher/students/report/l-1');
 });
 
 test('the teacher gets the recordings way; it opens her recordings route', async () => {

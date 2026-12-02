@@ -10,12 +10,18 @@ import { useClockCycle, whenIn } from '@/core/lib/clock';
 
 export const reportFormHref = (lessonId: string) => `/teacher/reports/${lessonId}`;
 
+/** The student file's copy of the form, in the students stack, so back returns to the file. */
+export const studentReportHref = (lessonId: string) => `/teacher/students/report/${lessonId}`;
+
 export const PendingReportRow = memo(function PendingReportRow({
   row,
   tz,
+  formHref = reportFormHref,
 }: {
   row: PendingReportView;
   tz: string;
+  /** The form's route in the stack the row sits in. */
+  formHref?: (lessonId: string) => string;
 }) {
   const cycle = useClockCycle();
   return (
@@ -24,7 +30,7 @@ export const PendingReportRow = memo(function PendingReportRow({
       meta={row.student.code}
       subtitle={whenIn(new Date(row.starts_at), tz, cycle)}
       trailing={<StatusChip tone="act" glyph="hollow" label={row.report_id ? t.reports.resume : t.reports.open} size="sm" />}
-      onPress={() => router.push(reportFormHref(row.lesson_id))}
+      onPress={() => router.push(formHref(row.lesson_id))}
     />
   );
 });
