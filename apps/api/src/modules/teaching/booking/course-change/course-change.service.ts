@@ -4,7 +4,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { addedLessons, type CourseTold } from './notices/course-change.notice-plan';
 import { changePayload } from './course-change.payload';
-import type { ChangeRole } from './course-change.plan';
+import type { RouteOwner as ChangeRole } from '@ab/catalog';
 import type { Loaded, Planned } from './course-change.planner';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
 import { CourseChangeDeps } from './course-change.writer';

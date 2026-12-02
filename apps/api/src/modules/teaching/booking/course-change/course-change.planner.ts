@@ -1,10 +1,10 @@
 import { courseDaysPerWeek, courseLessonCount, type CourseLessonFact } from '@ab/shared';
-import { DURATIONS } from '@ab/catalog';
+import { DURATIONS, type RouteOwner as ChangeRole } from '@ab/catalog';
 import { wallParts, type CourseChangeRequest, startOfLocalDay } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { CourseLessonRepo, type MovedLesson } from './course-change.lessons';
-import { assertChange, assertStart, planChange, type ChangePlan, type ChangeRole } from './course-change.plan';
+import { assertChange, assertStart, planChange, type ChangePlan } from './course-change.plan';
 import { unmaterialised } from './course-change.projection';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
 import { courseOverlaps } from '@/modules/teaching/booking/sales/course/sales-course.rules';

@@ -5,7 +5,8 @@ import { planLessons } from '@/modules/teaching/lessons/reschedule/rule-plan';
 import type { NewLesson, NewRule } from '@/modules/teaching/scheduling/change-set';
 import { addDays } from '@ab/time';
 import type { Plan } from '@/modules/teaching/booking/plan/booking.plan';
-import type { ChangePlan, ChangeRole } from './course-change.plan';
+import type { ChangePlan } from './course-change.plan';
+import type { RouteOwner as ChangeRole } from '@ab/catalog';
 import type { ChangeRule, OpenCourseLesson } from './course-change.repo';
 
 // change_course's payload (migration 480): pure, so the whole write is unit-tested.
