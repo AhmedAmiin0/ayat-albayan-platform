@@ -14,6 +14,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
   useLocalSearchParams: () => ({ lessonId: 'l-1' }),
+  usePathname: () => '/teacher/reports/l-1',
 }));
 
 const me = { id: 't-abrar', display_name_ar: 'أبرار', tz: 'Africa/Cairo', students: [] };

@@ -113,31 +113,20 @@ test('the system admin (every permission) sees all five', async () => {
   );
 });
 
-test('a teacher without inbox.read loses «المحادثات»; with it she keeps all five', async () => {
-  (globalThis as { gate?: string }).gate = 'teacher';
-  mockMe.answer = { role: 'teacher', permissions: ['reports.read'] };
-  await renderRouter(permissionsApp, { initialUrl: '/teacher' });
-  await waitFor(() =>
-    expect(labels()).toEqual([
-      t.teacherNav.today,
-      t.teacherNav.calendar,
-      t.teacherNav.reports,
-      t.mobile.more,
-    ]),
-  );
-});
-
-test('a teacher holding inbox.read keeps «المحادثات»', async () => {
-  (globalThis as { gate?: string }).gate = 'teacher';
-  mockMe.answer = { role: 'teacher', permissions: ['inbox.read'] };
-  await renderRouter(permissionsApp, { initialUrl: '/teacher' });
-  await waitFor(() =>
-    expect(labels()).toEqual([
-      t.teacherNav.today,
-      t.teacherNav.calendar,
-      t.nav.conversations,
-      t.teacherNav.reports,
-      t.mobile.more,
-    ]),
-  );
-});
+test.each([[['reports.read']], [['inbox.read']]])(
+  'a teacher with %s has the same five tabs: the WhatsApp inbox is never one',
+  async (permissions) => {
+    (globalThis as { gate?: string }).gate = 'teacher';
+    mockMe.answer = { role: 'teacher', permissions };
+    await renderRouter(permissionsApp, { initialUrl: '/teacher' });
+    await waitFor(() =>
+      expect(labels()).toEqual([
+        t.teacherNav.today,
+        t.teacherNav.calendar,
+        t.teacherNav.messages,
+        t.teacherNav.students,
+        t.mobile.more,
+      ]),
+    );
+  },
+);

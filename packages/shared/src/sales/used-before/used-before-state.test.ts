@@ -3,7 +3,7 @@ import { usedBeforeState, usedBeforeStateSchema } from './used-before-state';
 
 const base = {
   id: 'sub-1', current: 2, lessonsTotal: 8, platformUsed: 1,
-  cancelled: false, courseBooked: false, pastStart: true,
+  cancelled: false, pastStart: true,
 };
 
 describe('usedBeforeState', () => {
@@ -15,9 +15,8 @@ describe('usedBeforeState', () => {
     expect(usedBeforeState({ ...base, pastStart: false }).max).toBe(0);
   });
 
-  it('a cancelled package wins over a booked course', () => {
-    expect(usedBeforeState({ ...base, courseBooked: true }).blocked).toBe('used_before_course_booked');
-    expect(usedBeforeState({ ...base, cancelled: true, courseBooked: true }).blocked).toBe('already_cancelled');
+  it('only a cancelled package is blocked outright', () => {
+    expect(usedBeforeState({ ...base, cancelled: true }).blocked).toBe('already_cancelled');
   });
 
   it('parses its own output', () => {

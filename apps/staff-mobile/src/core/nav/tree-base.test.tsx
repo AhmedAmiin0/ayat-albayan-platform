@@ -28,7 +28,7 @@ test('a tab’s student route moves to the chat group’s copy; nothing else mov
   expect(chatStudentHref('/sales/students/s1')).toBe('/sales/inbox/student/s1');
   const renew = { pathname: '/students/subscribe', params: { studentId: 's1', renew: '1' } } as const;
   expect(chatStudentHref(renew)).toEqual({ pathname: '/inbox/student/subscribe', params: { studentId: 's1', renew: '1' } });
-  for (const other of ['/students', '/inbox/thread/%2B1', '/teacher/reports/student/s1', '/more/students/x']) expect(chatStudentHref(other)).toBe(other);
+  for (const other of ['/students', '/inbox/thread/%2B1', '/teacher/students/s1', '/more/students/x']) expect(chatStudentHref(other)).toBe(other);
 });
 
 test('student links stay the tab’s routes outside a chat group and become its copies inside one', async () => {

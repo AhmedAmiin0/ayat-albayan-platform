@@ -24,7 +24,7 @@ export function StudentRow({ student: s, tz }: { student: TeacherStudentView; tz
       title={s.name}
       meta={s.code}
       subtitle={`${facts.join(' · ')}\n${nextLessonLine(s.next_lesson_at, tz, cycle)}`}
-      onPress={() => router.push(`/teacher/reports/student/${s.id}`)}
+      onPress={() => router.push(`/teacher/students/${s.id}`)}
       trailing={
         isPackageEnded(s.status) ? (
           <StatusChip {...studentStatusStyle[s.status]} label={t.enums.studentStatus[s.status]} size="sm" />

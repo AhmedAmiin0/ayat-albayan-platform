@@ -4778,11 +4778,6 @@
       "count": 1
     }
   },
-  "src/teacher/screens/TeacherStudentsScreen.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/teaching/reschedule/MoveFields.tsx": {
     "ab/module-boundaries": {
       "count": 1
