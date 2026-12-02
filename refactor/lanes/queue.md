@@ -373,7 +373,7 @@ Req: R-PAY-01, R-NFR-06.
 
 ## L35: Query-key lint, every literal fixed first
 
-- Branches, in order: `ci/query-key-lint-1` … `ci/query-key-lint-9` (the fixes), then `ci/query-key-lint` (the rule)
+- Branches, in order: `ci/query-key-lint-1` … `ci/query-key-lint-9` (the fixes, merged), then `ci/query-key-lint` (what is left, and the rule)
 - Needs: nothing (each numbered PR needs the one before it merged)
 - Audit items: WEB-3+SPT-08
 
@@ -384,9 +384,12 @@ Goal (audits WEB-3 and SPT-08; docs/57 G3):
 Work:
 - PR 1 (`ci/query-key-lint-1`): check whether any write should refresh the non-path roots and move those to path keys; add one queryOptions in client-core for /auth/me, which 3 or more staff-mobile files fetch.
 - PRs 2–9: replace the inline literals with per-domain factories (`x.keys.ts`) or pathKey/listKey, one domain at a time, at most 20 files per PR, until `git grep "queryKey: \["` finds none outside `*.keys.ts`.
-- Last PR (`ci/query-key-lint`): add the lint rule ab/query-key-factory (a queryKey must come from pathKey, listKey or a *.keys.ts) at zero violations: no suppression, no baseline.
+- Last PR (`ci/query-key-lint`), one PR: fix what PRs 1–9 left, then add the lint rule ab/query-key-factory at zero violations: no suppression, no baseline.
+  - Left on 2026-12-02 outside `*.keys.ts`: staff-mobile 45 (26 query definitions, most spreading `pathKey()` or a `*_KEY`; 19 invalidations of bare roots such as `['lessons']`, `['threads']`, `['meetings']`, `['payments']`, `['leads']`), web-kit 13, client-core 6, mobile-kit 1 (`channel/reads/use-message-reads.ts`), family-mobile 1 (`['push','family-registration']`). Test files add 35 (staff-mobile 24, mobile-kit 5, family-web 3, staff-web 2, web-kit 1). staff-web, family-web and the api have none.
+  - The rule accepts a key from pathKey, listKey or a `*.keys.ts` factory, and a route's own key (docs/62): `route.key.of(…)`, `route.key.all` (defineRoute, packages/core/src/routes/define-route.ts), spreads of those, and the `queryKey` that `routeQuery()` returns (packages/client-core/src/core/query/route-query).
+  - A bare root that invalidates a domain becomes its factory's or its route's `all`, reaching exactly the queries it reaches today.
 
-Tests first: each fix PR keeps the invalidation tests of the queries it touches green (adds one when missing); the last PR has rule tests with valid and invalid cases.
+Tests first: each fix PR keeps the invalidation tests of the queries it touches green (adds one when missing); in the last PR, each changed invalidation has a test that the same queries refresh, and the rule has tests with valid cases (each accepted form above) and invalid ones.
 
 Req: R-NFR-05.
 
@@ -572,3 +575,76 @@ The other money views and the docs/52 §4 bodies follow, at most 20 files per PR
 
 Req: R-PAY-01, R-PAY-02.
 
+## L44: The last api query classes become repos, then the gate closes
+
+- Branches, in order: `fix/api-reporting-repos`, then `ci/queries-gate-api`
+- Needs: nothing (the second needs the first merged)
+- Audit items: docs/32 r15+r16
+
+Goal (docs/32 r15, r16; CLAUDE.md rule 1: `XRepo` is the only place that injects `DB`):
+- 15 api files keep the old `*.queries.ts` / `class XQueries` names: platform/google-sync (admin/google-log, map/google-map, oauth/google-account, sync/google-items), platform/translations, reporting/dashboard (dashboard, work/work), reporting/exports (exports, finance-exports), reporting/report-pdf, reporting/reports (files/report-attachments, history/report-history, shared/report-lesson, shared/reports, teacher/teacher-reports).
+- refactor/guards/queries.json lists them beside 21 staff-mobile files, and apps/api/lint.blocks.mjs `DB_CLIENT` still allows `**/*.queries.ts`.
+
+Work:
+- PR 1 (`fix/api-reporting-repos`): rename each file to `x.repo.ts` and its class to `XRepo` (providers, injections and imports follow), and take the 15 api entries off refactor/guards/queries.json. guard:lint reads a renamed path as a new file, so the files' suppression entries (30 in 14 files) are fixed in this PR, not carried; where lane/lint-zero already fixed a file, take its version.
+- PR 2 (`ci/queries-gate-api`): drop `**/*.queries.ts` from the api's `DB_CLIENT` allow list at zero violations. The staff-mobile entries stay until those screens use client-core queryOptions (docs/62 G, docs/68).
+
+Tests first: the repos keep their tests, renamed with them; PR 2 shows a `*.queries.ts` that imports the DB client failing lint.
+
+Req: R-NFR-05.
+
+## L45: One overlap check for lesson times
+
+- Branch: `fix/one-overlap`
+- Needs: nothing
+- Audit items: docs/32 k5c
+
+Goal (docs/32 k5c; #606 closed unmerged): apps/api/src/modules/teaching/booking/plan/booking.series-plan.ts:45 keeps its own `overlaps` beside packages/schedule/src/engine/conflicts/conflicts.ts:23, so two copies of the booking conflict rule can drift apart.
+
+Work: the series plan uses the schedule package's function and its copy is deleted. If the two answer any input differently (touching ends, nested, equal, zero length), stop: open the PR as a draft with a comment that starts with «Owner question», naming the input and both answers.
+
+Tests first: a table test runs both functions on those inputs before the copy goes; the series-plan tests stay green.
+
+Req: R-SCH-04.
+
+## L46: One reader for API error codes
+
+- Branch: `fix/one-error-code`
+- Needs: nothing
+- Audit items: docs/32 cl1+z10
+
+Goal (docs/32 cl1, z10): 14 client files carry their own `codeOf` (staff-mobile 9, staff-web 2, client-core 2, web-kit 1), beside three shared readers: client-core `apiErrorCode` (core/http/api-error-code.ts), @ab/core `errorCode` (async/errors.ts) and a web-kit copy (lib/http/error-code.ts).
+
+Work: one PR. One client reader stays, client-core's `apiErrorCode`, reading the code through a zod schema of the API error body (null when there is none); the `codeOf` copies and the web-kit copy are deleted and their callers import it. @ab/core's `errorCode` stays only if a non-client caller needs it. The other files that read `ApiError.body` for issues or fields stay as they are: the API contracts lane owns them.
+
+Tests first: the reader returns the code of an API error, and null for a network error, a non-API error and a body that fails the schema; each caller's error tests stay green.
+
+Req: R-NFR-05.
+
+## L47: One signed upload
+
+- Branch: `fix/one-signed-upload`
+- Needs: nothing
+- Audit items: docs/32 cl2
+
+Goal (docs/32 cl2): the PUT step is shared (client-core `core/http/signed-upload.ts`), but 21 files still wrap `uploadSigned` themselves (staff-web 11, staff-mobile 10), and 4 one-off error classes (avatar, invoice, receipt, chat) do the same job.
+
+Work: one PR. One client-core function, as docs/32 cl2 describes it, asks the API for the signed URL, uploads the file, returns the stored path and throws one upload error with a code; the 21 wrappers call it and the 4 classes go. Nothing the user sees changes: the same text for each failure.
+
+Tests first: a refused sign request, a failed upload and a success, each with its code; each caller's upload tests stay green.
+
+Req: R-NFR-05.
+
+## L48: Client env through zod
+
+- Branch: `fix/client-env-schemas`
+- Needs: nothing
+- Audit items: docs/32 z13
+
+Goal (docs/32 z13; CLAUDE.md rule 12): packages/mobile-kit/src/lib/http/env.ts reads the public env with no schema, and the web-kit env is only partly zod.
+
+Work: one zod schema per kit for the public env it reads, parsed once. Every value that is optional or has a fallback today keeps it, so no running app or update stops on a value it lacks; a malformed value fails with the variable's name. No new variable, no value change.
+
+Tests first: today's env parses; a malformed API URL fails with its name; a missing optional value takes today's fallback.
+
+Req: R-NFR-02.
