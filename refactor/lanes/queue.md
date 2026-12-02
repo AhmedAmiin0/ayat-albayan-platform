@@ -374,7 +374,7 @@ Req: R-PAY-01, R-NFR-06.
 ## L35: Query-key lint, every literal fixed first
 
 - Branches, in order: `ci/query-key-lint-1` … `ci/query-key-lint-9` (the fixes, merged), then `ci/query-key-lint` (what is left, and the rule)
-- Needs: nothing (each numbered PR needs the one before it merged)
+- Needs: `lane/shared-types` (docs/62 G edits 6 of the files with a key left), and each numbered PR the one before it merged
 - Audit items: WEB-3+SPT-08
 
 Goal (audits WEB-3 and SPT-08; docs/57 G3):
@@ -578,7 +578,7 @@ Req: R-PAY-01, R-PAY-02.
 ## L44: The last api query classes become repos, then the gate closes
 
 - Branches, in order: `fix/api-reporting-repos`, then `ci/queries-gate-api`
-- Needs: nothing (the second needs the first merged)
+- Needs: `lane/shared-types` (docs/62 G edits 5 of the 15 files); the second needs the first merged
 - Audit items: docs/32 r15+r16
 
 Goal (docs/32 r15, r16; CLAUDE.md rule 1: `XRepo` is the only place that injects `DB`):
@@ -610,7 +610,7 @@ Req: R-SCH-04.
 ## L46: One reader for API error codes
 
 - Branch: `fix/one-error-code`
-- Needs: nothing
+- Needs: `lane/shared-types` (docs/62 G edits 3 of its files)
 - Audit items: docs/32 cl1+z10
 
 Goal (docs/32 cl1, z10): 14 client files carry their own `codeOf` (staff-mobile 9, staff-web 2, client-core 2, web-kit 1), beside three shared readers: client-core `apiErrorCode` (core/http/api-error-code.ts), @ab/core `errorCode` (async/errors.ts) and a web-kit copy (lib/http/error-code.ts).
@@ -624,7 +624,7 @@ Req: R-NFR-05.
 ## L47: One signed upload
 
 - Branch: `fix/one-signed-upload`
-- Needs: nothing
+- Needs: `lane/shared-types` (docs/62 G edits 2 of its files)
 - Audit items: docs/32 cl2
 
 Goal (docs/32 cl2): the PUT step is shared (client-core `core/http/signed-upload.ts`), but 21 files still wrap `uploadSigned` themselves (staff-web 11, staff-mobile 10), and 4 one-off error classes (avatar, invoice, receipt, chat) do the same job.
