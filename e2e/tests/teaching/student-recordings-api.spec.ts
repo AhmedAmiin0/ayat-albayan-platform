@@ -41,18 +41,21 @@ async function seedWorld(): Promise<World> {
   const plain = await seedUser({ email: `as3-${TAG}@e2e.local`, password: pw, role: 'assistant', fullName: 'مساعدة بلا دور' });
   const lessons = await withSql(async (sql) => {
     const [t] = await sql<{ id: string }[]>`select t.id from public.teachers t join auth.users u on u.id = t.profile_id where u.email = ${USERS.teacher.email}`;
+    const teacherId = t?.id ?? '';
     const [role] = await sql<{ id: string }[]>`insert into public.roles (key, name_ar, base_role) values (${`rec-asst-${TAG}`}, 'مساعد التسجيلات', 'assistant') returning id`;
-    await sql`insert into public.role_permissions (role_id, permission) values (${role?.id ?? ''}, 'recordings.read')`;
-    await sql`update public.profiles set role_id = ${role?.id ?? ''} where id in (${assistant}, ${stranger})`;
-    await sql`update public.students set teacher_id = ${t?.id ?? ''} where id = ${a}`;
+    const roleId = role?.id ?? '';
+    await sql`insert into public.role_permissions (role_id, permission) values (${roleId}, 'recordings.read')`;
+    await sql`update public.profiles set role_id = ${roleId} where id in (${assistant}, ${stranger})`;
+    await sql`update public.students set teacher_id = ${teacherId} where id = ${a}`;
     await sql`insert into public.student_assistants (student_id, profile_id) values (${a}, ${assistant}), (${a}, ${plain})`;
     const make = async (students: string[], daysAgo: number): Promise<string> => {
       const [l] = await sql<{ id: string }[]>`insert into public.lessons (teacher_id, starts_at, ends_at)
-        values (${t?.id ?? ''}, now() - make_interval(days => ${daysAgo}), now() - make_interval(days => ${daysAgo}) + interval '30 minutes') returning id`;
-      for (const s of students) await sql`insert into public.lesson_students (lesson_id, student_id) values (${l?.id ?? ''}, ${s})`;
+        values (${teacherId}, now() - make_interval(days => ${daysAgo}), now() - make_interval(days => ${daysAgo}) + interval '30 minutes') returning id`;
+      const id = l?.id ?? '';
+      for (const s of students) await sql`insert into public.lesson_students (lesson_id, student_id) values (${id}, ${s})`;
       await sql`insert into public.lesson_recordings (lesson_id, status, file_path, started_at, ended_at)
-        values (${l?.id ?? ''}, 'failed', ${`lessons/${l?.id ?? ''}/rec.mp4`}, now() - make_interval(days => ${daysAgo}), now() - make_interval(days => ${daysAgo}) + interval '20 minutes')`;
-      return l?.id ?? '';
+        values (${id}, 'failed', ${`lessons/${id}/rec.mp4`}, now() - make_interval(days => ${daysAgo}), now() - make_interval(days => ${daysAgo}) + interval '20 minutes')`;
+      return id;
     };
     return { both: await make([a, b], 3), onlyA: await make([a], 2), onlyB: await make([b], 1) };
   });

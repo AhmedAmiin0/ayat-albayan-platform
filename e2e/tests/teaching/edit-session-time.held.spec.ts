@@ -31,6 +31,11 @@ async function seedHeld() {
   return { teacherId, lessonId, month, date: `${month}-10` };
 }
 
+type LessonRow = Awaited<ReturnType<typeof lessonRows>>[number];
+
+const lengthOf = (l: LessonRow | undefined) =>
+  (l?.ends_at.getTime() ?? 0) - (l?.starts_at.getTime() ?? 0);
+
 test.describe('«عدّل الوقت» — held lessons (R-SCH-11)', () => {
   test('45 → 60 keeps the status, audits the reason, refreshes the PDF and moves the payout line', async ({ asRole }) => {
     const s = await seedHeld();
@@ -55,7 +60,7 @@ test.describe('«عدّل الوقت» — held lessons (R-SCH-11)', () => {
 
     const [lesson] = await lessonRows(s.teacherId);
     expect(lesson).toMatchObject({ id: s.lessonId, status: 'completed' });
-    expect((lesson?.ends_at.getTime() ?? 0) - (lesson?.starts_at.getTime() ?? 0)).toBe(60 * 60_000);
+    expect(lengthOf(lesson)).toBe(60 * 60_000);
     expect((await auditOf(s.lessonId))[0]?.after).toMatchObject({ mode: 'correct', reason: 'الحلقة خدت ساعة بدل 45 دقيقة' });
     const [report] = await withSql((sql) => sql<{ pdf_status: string }[]>`select pdf_status from public.lesson_reports where lesson_id = ${s.lessonId}`);
     expect(report?.pdf_status).toBe('pending');

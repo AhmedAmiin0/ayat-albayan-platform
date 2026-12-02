@@ -25,7 +25,7 @@ async function seed(): Promise<Seed> {
   await setAvailability(abrarId, [[0, '16:00', '20:00']]);
   const family = await seedFamily('أم تجربة', [STUDENT]);
   const studentId = family.studentIds[0] ?? '';
-  const otherId = await withSql(async (sql) => {
+  await withSql(async (sql) => {
     await sql`update public.teachers set max_students = 10 where id = ${abrarId}`;
     await sql`update public.students set teacher_id = ${abrarId}, status = 'trial' where id = ${studentId}`;
     await sql`insert into public.teacher_time_off (teacher_id, starts_at, ends_at, reason)
@@ -39,12 +39,15 @@ async function seed(): Promise<Seed> {
       values (${abrarId}, ${rule?.id ?? null}, ${startsAt}, ${new Date(startsAt.getTime() + 45 * 60_000)},
         'https://meet.jit.si/ayat-e2e-abrar') returning id`;
     await sql`insert into public.lesson_students (lesson_id, student_id) values (${lesson?.id ?? ''}, ${studentId})`;
-    const [other] = await sql<{ id: string }[]>`
-      insert into public.teachers (display_name_ar, gender, programs, tz)
-      values (${OTHER}, 'male', '{arabic}', 'Asia/Riyadh') returning id`;
-    return other?.id ?? '';
   });
-  return { abrarId, otherId, studentId, sunday };
+  return { abrarId, otherId: await insertOther(), studentId, sunday };
+}
+
+async function insertOther(): Promise<string> {
+  const [other] = await withSql((sql) => sql<{ id: string }[]>`
+    insert into public.teachers (display_name_ar, gender, programs, tz)
+    values (${OTHER}, 'male', '{arabic}', 'Asia/Riyadh') returning id`);
+  return other?.id ?? '';
 }
 
 async function cleanUp(s: Seed): Promise<void> {
