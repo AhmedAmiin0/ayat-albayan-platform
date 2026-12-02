@@ -1,1 +1,1 @@
-export { bookingBaseSchema, bydaySchema, lessonDuration, overrideSchema } from './scheduling';
+export { bookingBaseSchema, bydaySchema, overrideSchema } from './scheduling';
