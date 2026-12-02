@@ -1,3 +1,4 @@
+import { errorMessage } from '@ab/core';
 import { clipText, pushEndpointAllowed } from '@ab/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
@@ -57,6 +58,7 @@ export const fetchTransport: WebPushTransport = async ({ url, headers, body }) =
  * key does not match the one it was made with, 413 too large. 401 (our JWT) and 429/5xx are kept.
  */
 const GONE: ReadonlySet<number> = new Set([400, 403, 404, 410, 413]);
+const isSuccess = (status: number): boolean => status >= 200 && status < 300;
 
 const clip = (text: string) => clipText(text, WEB_PUSH_BODY_MAX);
 
@@ -122,12 +124,10 @@ export class WebPushSender {
         body: encryptPayload(input.body, { p256dh: sub.p256dh, auth: sub.auth }),
       });
       if (GONE.has(res.status)) return await this.drop(sub.id, false);
-      if (res.status >= 200 && res.status < 300) return true;
+      if (isSuccess(res.status)) return true;
       this.log.warn(`web push HTTP ${res.status} (subscription ${sub.id} kept)`);
     } catch (e) {
-      this.log.warn(
-        `web push to subscription ${sub.id} failed: ${e instanceof Error ? e.message : String(e)}`,
-      );
+      this.log.warn(`web push to subscription ${sub.id} failed: ${errorMessage(e)}`);
     }
     return false;
   }

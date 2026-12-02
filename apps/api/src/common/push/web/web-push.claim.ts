@@ -5,6 +5,10 @@ import type { Db } from '@/common/db/db.module';
 import { DEVICE_IN_USE, mayClaimDevice } from '@/common/push/expo/push-claim';
 import { liveSessions } from '@/common/push/dispatch/push.sessions';
 
+async function isLiveSession(db: Db, sessionId: string | null): Promise<boolean> {
+  return sessionId !== null && (await liveSessions(db, [sessionId])).has(sessionId);
+}
+
 /**
  * PUT /me/web-push: 409 when the endpoint is a browser bound to ANOTHER profile's live session and
  * the request does not carry that subscription's own keys (mayClaimDevice). The same browser signed
@@ -25,10 +29,7 @@ export async function assertBrowserClaim(
   );
   if (!data || data.profile_id === input.profileId) return;
   const proven = data.p256dh === input.sub.keys.p256dh && data.auth === input.sub.keys.auth;
-  const live =
-    !proven &&
-    data.session_id !== null &&
-    (await liveSessions(db, [data.session_id])).has(data.session_id);
+  const live = !proven && (await isLiveSession(db, data.session_id));
   if (!mayClaimDevice(input.profileId, { profileId: data.profile_id, live, proven })) {
     throw new ConflictException(DEVICE_IN_USE);
   }
