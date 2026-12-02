@@ -1,4 +1,4 @@
-import { fromStripeAmount } from '@ab/shared';
+import { errorMessage } from '@ab/core';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import type Stripe from 'stripe';
 import { conflict, errorCode } from '@/common/http/errors';
@@ -7,12 +7,16 @@ import { PaymentsRepo } from '@/modules/finance/payments';
 import { uuidFor } from '@/modules/finance/stripe/links/link-ids';
 import { LinkPackages } from '@/modules/finance/stripe/links/link-packages';
 import type { LinkRow } from '@/modules/finance/stripe/links/payment-links.repo';
+import {
+  cardPayment,
+  idOf,
+  isOurSession,
+  isUnbrought,
+  orphanText,
+  sessionMoney,
+} from './paid-session';
+import type { Refused } from './paid-session.types';
 import { WebhookDeps } from './webhook-deps';
-
-export const idOf = (v: string | { id: string } | null): string | null => (typeof v === 'string' ? v : (v?.id ?? null));
-/** paid_at: when Stripe says it happened, never in the future. */
-export const pastIso = (unixSeconds: number, now = new Date()): string =>
-  new Date(Math.min(unixSeconds * 1000, now.getTime())).toISOString();
 
 /**
  * A paid Checkout Session → ONE payment on the link's package through the normal PaymentsService
@@ -35,29 +39,26 @@ export class LinkFulfilment {
     private readonly recorded: PaymentsRepo,
   ) {}
 
-  linkOf(session: Pick<Stripe.Checkout.Session, 'client_reference_id' | 'metadata'>): Promise<LinkRow | null> {
+  linkOf(
+    session: Pick<Stripe.Checkout.Session, 'client_reference_id' | 'metadata'>,
+  ): Promise<LinkRow | null> {
     const id = session.client_reference_id ?? session.metadata?.payment_link_id ?? null;
     return id && /^[0-9a-f-]{36}$/.test(id) ? this.deps.links.get(id) : Promise.resolve(null);
   }
 
   async paid(session: Stripe.Checkout.Session, eventAt: number): Promise<string> {
     const link = await this.linkOf(session);
-    if (!link?.subscription_id) return this.orphan(session, link);
-    const currency = (session.currency ?? link.currency).toUpperCase();
-    const amount = fromStripeAmount(session.amount_total ?? 0, currency);
+    const subscriptionId = link?.subscription_id;
+    if (!link || !subscriptionId) return this.orphan(session, link);
+    const money = sessionMoney(session, link.currency);
     let payment;
     try {
-      await this.stillPayable(link.subscription_id, session.id);
+      await this.stillPayable(subscriptionId, session.id);
       await this.attribute(link);
-      payment = await this.deps.payments.create(
-        { subscriptionId: link.subscription_id, amount, currency, kind: 'payment', method: 'card', paidAt: pastIso(eventAt), note: `Stripe ${session.id}`, clientRequestId: uuidFor(session.id) },
-        link.created_by,
-      );
+      const input = cardPayment({ subscriptionId, sessionId: session.id, money, eventAt });
+      payment = await this.deps.payments.create(input, link.created_by);
     } catch (e) {
-      if (!(e instanceof HttpException) || e.getStatus() >= 500) throw e;
-      const title = ar.paymentLinks.bell.refusedTitle;
-      await this.deps.alerts.admins({ subject: `payment_link_refused:${session.id}`, title, text: `${amount} ${currency} (${errorCode(e) ?? 'refused'})`, link });
-      return `refused:${errorCode(e) ?? e.getStatus()}`;
+      return this.refused(e, { session, link, money });
     }
     await this.deps.links.markPaid(link.id, {
       paymentId: payment.id,
@@ -66,8 +67,8 @@ export class LinkFulfilment {
     });
     // The weekly days picked before the payment: re-read and booked now, after
     // markPaid (a draft saved meanwhile books at once). A retry replays the same booking.
-    await this.deps.packages.paid(link.subscription_id);
-    this.deps.alerts.paid(link, { id: payment.id, amount, currency });
+    await this.deps.packages.paid(subscriptionId);
+    this.deps.alerts.paid(link, { id: payment.id, ...money });
     return 'paid';
   }
 
@@ -97,14 +98,34 @@ export class LinkFulfilment {
     if (blocked && !(await this.recorded.byRequest(uuidFor(sessionId)))) throw conflict(blocked);
   }
 
+  /** A 4xx from the platform is not retried: the admins settle it by hand. */
+  private async refused(e: unknown, at: Refused): Promise<string> {
+    if (!(e instanceof HttpException) || e.getStatus() >= 500) throw e;
+    const { session, link, money } = at;
+    const title = ar.paymentLinks.bell.refusedTitle;
+    const text = `${money.amount} ${money.currency} (${errorCode(e) ?? 'refused'})`;
+    await this.deps.alerts.admins({
+      subject: `payment_link_refused:${session.id}`,
+      title,
+      text,
+      link,
+    });
+    return `refused:${errorCode(e) ?? e.getStatus()}`;
+  }
+
   /**
    * Our session (client_reference_id) but no link or no package any more: Stripe has the money, so
    * the admins are told.
    */
   private async orphan(session: Stripe.Checkout.Session, link: LinkRow | null): Promise<string> {
-    if (!link && !session.client_reference_id && !session.metadata?.payment_link_id) return 'not_ours';
-    const text = `${fromStripeAmount(session.amount_total ?? 0, session.currency ?? '')} ${(session.currency ?? '').toUpperCase()} (${session.id})`;
-    await this.deps.alerts.admins({ subject: `payment_link_orphan:${session.id}`, title: ar.paymentLinks.bell.refusedTitle, text, link });
+    if (!isOurSession(session, link)) return 'not_ours';
+    const text = orphanText(session);
+    await this.deps.alerts.admins({
+      subject: `payment_link_orphan:${session.id}`,
+      title: ar.paymentLinks.bell.refusedTitle,
+      text,
+      link,
+    });
     return 'orphan_alerted';
   }
 
@@ -116,18 +137,14 @@ export class LinkFulfilment {
     if (link.kind !== 'new') return;
     try {
       const student = await this.deps.links.student(link.student_id);
-      if (
-        student?.broughtBy === null &&
-        student.priced.every((id) => id === link.subscription_id)
-      ) {
-        await this.deps.links.attribute({
-          studentId: link.student_id,
-          assistantId: link.created_by,
-          broughtAt: link.created_at,
-        });
-      }
+      if (!isUnbrought(student, link.subscription_id)) return;
+      await this.deps.links.attribute({
+        studentId: link.student_id,
+        assistantId: link.created_by,
+        broughtAt: link.created_at,
+      });
     } catch (e) {
-      this.log.warn(`payment link attribution skipped: ${e instanceof Error ? e.message : String(e)}`);
+      this.log.warn(`payment link attribution skipped: ${errorMessage(e)}`);
     }
   }
 }

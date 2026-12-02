@@ -6,7 +6,7 @@ import { ar } from '@/common/infra/i18n/server-text';
 import { StripeClients, type StripeApi } from '@/modules/finance/stripe/gate/stripe-clients';
 import { uuidFor } from '@/modules/finance/stripe/links/link-ids';
 import type { LinkRow } from '@/modules/finance/stripe/links/payment-links.repo';
-import { idOf, pastIso } from './link-fulfilment';
+import { idOf, pastIso } from './paid-session';
 import { WebhookDeps } from './webhook-deps';
 
 /** How long a refund waits (Stripe retries) for the payment it reverses to be recorded. */
