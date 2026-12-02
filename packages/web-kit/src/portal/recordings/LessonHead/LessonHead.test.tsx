@@ -6,7 +6,8 @@ import { renderPortal } from '@ab/web-kit/portal/portal.render';
 import { lessonPage, recording } from '@ab/web-kit/portal/recordings/recordings.fixtures';
 import { pageView } from '@ab/web-kit/report/page.fixture';
 import { mockCall } from '@ab/testing/mock-call';
-import { LessonHead, ReportBlock } from './LessonHead';
+import { LessonHead } from './LessonHead';
+import { ReportBlock } from './ReportBlock';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
