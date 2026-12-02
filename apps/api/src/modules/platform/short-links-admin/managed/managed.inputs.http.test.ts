@@ -5,15 +5,24 @@ type App = Awaited<ReturnType<typeof linksApp>>;
 type Request = Omit<Parameters<App['call']>[0], 'token'>;
 const BAD_CODE = 'no';
 const NOT_FOUND = [404, { code: 'short_link_not_found', message: 'short_link_not_found' }];
-const invalid = (...issues: [path: string, message: string][]) => [
+const invalid = (...issues: object[]) => [
   400,
-  {
-    code: 'validation_failed',
-    message: 'validation_failed',
-    issues: issues.map(([path, message]) => ({ path, message })),
-  },
+  { code: 'validation_failed', message: 'validation_failed', issues },
 ];
-const missing = 'Invalid input: expected string, received undefined';
+const missing = (path: string) => ({
+  path,
+  message: 'Invalid input: expected string, received undefined',
+  code: 'invalid_type',
+  expected: 'string',
+});
+const tooBig = (path: string, maximum: number) => ({
+  path,
+  message: `Too big: expected number to be <=${maximum}`,
+  code: 'too_big',
+  origin: 'number',
+  maximum,
+  inclusive: true,
+});
 
 // Pins each managed route's answer to a bad input, so moving the routes onto route objects keeps
 // the same status, the same body and the same winner when two inputs are bad.
@@ -33,22 +42,29 @@ describe('the managed short-link routes refuse bad input as before (docs/19)', (
     [
       'a page size above 100',
       { method: 'GET', url: '/short-links?pageSize=101' },
-      invalid(['pageSize', 'Too big: expected number to be <=100']),
+      invalid(tooBig('pageSize', 100)),
     ],
     [
       'a page past 10000',
       { method: 'GET', url: '/short-links?page=10001' },
-      invalid(['page', 'Too big: expected number to be <=10000']),
+      invalid(tooBig('page', 10000)),
     ],
     [
       'a one-letter people search',
       { method: 'GET', url: '/short-links/people?search=a' },
-      invalid(['search', 'Too small: expected string to have >=2 characters']),
+      invalid({
+        path: 'search',
+        message: 'Too small: expected string to have >=2 characters',
+        code: 'too_small',
+        origin: 'string',
+        minimum: 2,
+        inclusive: true,
+      }),
     ],
     [
       'an empty create body',
       { method: 'POST', url: '/short-links', payload: {} },
-      invalid(['title', missing], ['targetUrl', missing]),
+      invalid(missing('title'), missing('targetUrl')),
     ],
     ['a malformed code', { method: 'GET', url: `/short-links/${BAD_CODE}` }, NOT_FOUND],
     [
@@ -69,7 +85,7 @@ describe('the managed short-link routes refuse bad input as before (docs/19)', (
     [
       'a malformed code with an empty patch: the body wins',
       { method: 'PATCH', url: `/short-links/${BAD_CODE}`, payload: {} },
-      invalid(['', 'empty_update']),
+      invalid({ path: '', message: 'empty_update', code: 'custom' }),
     ],
   ])('%s', async (_name, req, expected) => {
     expect(await answer(req)).toEqual(expected);
