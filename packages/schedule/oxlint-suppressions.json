@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/classroom/moderation/moderation.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/schemas/lesson-time.ts": {
     "ab/module-boundaries": {
       "count": 1

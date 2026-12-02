@@ -4,25 +4,10 @@
       "count": 1
     }
   },
-  "src/messaging/numbers/schemas.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/messaging/replies/reply-forward.ts": {
     "ab/module-boundaries": {
       "count": 1
     },
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/notifications/catalogue/catalogue-state/catalogue-state.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/reports/v2/suggest.ts": {
     "ab/no-shape-checks": {
       "count": 1
     }

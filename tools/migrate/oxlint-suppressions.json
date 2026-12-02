@@ -29,11 +29,6 @@
       "count": 1
     }
   },
-  "src/map/templates/buttons.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/time.ts": {
     "no-restricted-properties": {
       "count": 1
