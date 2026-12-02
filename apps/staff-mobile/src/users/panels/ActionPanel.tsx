@@ -2,7 +2,7 @@ import type { UserDetail } from '@ab/shared';
 import { DeletePanel } from './DeletePanel';
 import { DisablePanel } from './DisablePanel';
 import { ResetPasswordPanel } from './ResetPasswordPanel';
-import type { ActionMode } from './UserActions';
+import type { ActionMode } from '@ab/client-core';
 
 interface ActionPanelProps {
   mode: ActionMode;

@@ -1,9 +1,5 @@
-import {
-  CODE_STATUS_KEY,
-  CODE_STATUS_STALE_MS,
-  codesOpen,
-  type CodesSide,
-} from '@ab/client-core';
+import { CODE_STATUS_KEY, CODE_STATUS_STALE_MS, codesOpen } from '@ab/client-core';
+import type { AppSide as CodesSide } from '@ab/catalog';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';

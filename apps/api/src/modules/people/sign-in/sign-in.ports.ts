@@ -1,4 +1,4 @@
-import type { PasswordSession, CodeSession } from '@ab/shared';
+import type { PasswordSession, CodeSession, LinkKind } from '@ab/shared';
 import type { UserRole } from '@ab/catalog';
 
 // Family accounts (docs/30): what the sign-in flows read and write, as ports so the flows are
@@ -91,9 +91,6 @@ export interface TeacherRec {
   profileId: string | null;
   login: ProfileRec | null;
 }
-
-/** The records a lazy login links to (one table each). */
-export type LinkKind = 'guardian' | 'student' | 'teacher';
 
 export interface NewProfile {
   id: string;

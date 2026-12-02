@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one, pgError } from '@/common/db/errors';
-import type { ReportAttachmentRow } from '@/modules/reporting/reports/report-row';
+import type { ReportAttachmentView as ReportAttachmentRow } from '@ab/shared';
 
 const COLUMNS = 'id, storage_path, mime, size, created_at' as const;
 

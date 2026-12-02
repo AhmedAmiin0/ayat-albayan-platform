@@ -1,10 +1,8 @@
 import type { CodeStatus } from '@ab/shared';
+import type { AppSide as CodesSide } from '@ab/catalog';
 
 // Which WhatsApp codes can go out now (GET /auth/code/status, docs/30 §4, docs/46 A1), read the
 // same way by the web sign-in tabs and both mobile apps (docs/50 §6).
-
-/** family = `available` (the family flag too); staff = `staff` (teacher codes, staff reset). */
-export type CodesSide = 'family' | 'staff';
 
 const OPEN: Record<CodesSide, (status: CodeStatus) => boolean> = {
   family: (status) => status.available,

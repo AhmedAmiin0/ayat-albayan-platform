@@ -1,4 +1,5 @@
-import { type Audience, audience } from './audience';
+import { audience } from './audience';
+import type { AppSide as Audience } from '@ab/catalog';
 
 /** Each staff role gets its own tree (R-AUTH-01, docs/16 Mobile). */
 const STAFF_ROLES = ['admin', 'teacher', 'sales', 'assistant'] as const;

@@ -1,7 +1,7 @@
 export {
   GATE_NOT_FOUND, PEOPLE_SEARCH_MIN, SHORT_LINK_GATE_KEY, SHORT_LINKS_KEY, shortLinkGateCalls,
   shortLinkQueries, shortLinkSends,
-  type GatePhoneCall, type GateVerifyCall, type GateViewResult, type PeopleQuery,
+  type GateVerifyCall, type GateViewResult, type PeopleQuery,
   type ShortLinkGateCalls, type ShortLinkListFilter, type ShortLinkQueries, type ShortLinkQuery,
   type ShortLinkSends, type ShortLinkUpdateCall,
 } from './api';
@@ -16,7 +16,7 @@ export {
 export {
   emptyLinkForm, EXPIRY_DAY_CHOICES, expiresAtOf, listedCount, maxUsersOf,
   SHORT_LINK_DEFAULT_DAYS, toCreateBody, withoutPerson, withoutPhone, withPerson, withPhone,
-  type LinkClock, type LinkExpiry, type LinkForm, type LinkFormCheck, type LinkPick,
+  type LinkExpiry, type LinkForm, type LinkFormCheck, type LinkPick,
 } from './link-form';
 export {
   LINK_ERRORS, LINK_FIELDS, linkServerErrors,

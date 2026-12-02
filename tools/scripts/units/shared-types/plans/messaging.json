@@ -1,0 +1,9 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/messaging/templates/edit/edit-api.ts",
+    "name": "EditMode",
+    "specifier": "@ab/client-core",
+    "exported": "TemplateListMode"
+  }
+]

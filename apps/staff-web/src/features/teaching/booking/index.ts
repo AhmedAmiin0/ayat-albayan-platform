@@ -40,7 +40,6 @@ export {
   type InvoiceDraft,
   type MissedPick,
   type NewStudentDraft,
-  type PickedStudent,
   type pickPatch,
   ruleFromSlot,
   type StepKey,

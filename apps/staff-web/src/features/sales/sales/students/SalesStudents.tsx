@@ -4,8 +4,7 @@ import { AllStudents } from './AllStudents';
 import { MyStudents } from './MyStudents';
 import { RegistrationCheckButton } from '@/features/sales/sales/registration/RegistrationCheckButton';
 import { ViewHead } from '@/features/sales/sales/ViewHead';
-
-export type StudentsView = 'all' | 'mine';
+import type { StudentsView } from '@ab/shared';
 
 interface SalesStudentsProps {
   view: StudentsView;

@@ -17,3 +17,9 @@ export type ShareGrant = z.output<typeof shareGrantSchema>;
 export const muteSchema = z.object({ source: z.enum(['microphone', 'camera']) });
 export type MuteRequest = z.output<typeof muteSchema>;
 export type MuteSource = MuteRequest['source'];
+
+/** The two rooms a recording or a join belongs to: a lesson's or an internal meeting's. */
+export const roomKindSchema = z.enum(['lesson', 'meeting']);
+export const roomTargetSchema = z.object({ kind: roomKindSchema, id: z.string() });
+export type RoomKind = z.infer<typeof roomKindSchema>;
+export type RoomTarget = z.infer<typeof roomTargetSchema>;

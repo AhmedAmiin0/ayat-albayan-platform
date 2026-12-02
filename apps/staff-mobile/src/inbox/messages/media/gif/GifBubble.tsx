@@ -4,7 +4,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { Pressable, StyleSheet } from 'react-native';
 import { palette, shape, useA11yPref, Spinner } from '@ab/mobile-kit';
 import { threadFileQuery } from '@/inbox/messages/hooks/thread-file';
-import { VIDEO_TILE } from '@/inbox/messages/media/VideoTile';
+import { videoTile as VIDEO_TILE } from '@ab/catalog';
 import { MediaNote, problemText, RetryLine } from '@/inbox/messages/photo/MediaNote';
 import { mediaProblem } from '@/inbox/messages/photo/media-problem';
 

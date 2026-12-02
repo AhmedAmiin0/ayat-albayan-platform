@@ -4,8 +4,6 @@ import type {
   SalesMoneySubscriptionView,
 } from '@ab/shared';
 
-export type PayMethod = 'bank' | 'online';
-
 export interface SalesSubscribeStepProps {
   students: SalesFamilyStudent[];
   /**

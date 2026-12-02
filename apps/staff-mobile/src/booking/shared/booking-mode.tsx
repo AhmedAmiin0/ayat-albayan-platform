@@ -1,4 +1,4 @@
-import type { BookingMode } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { createContext, type ReactNode, useContext } from 'react';
 
 /** docs/16: sales mirror is her own leads only: trial, no price or invoice, credited to her. */

@@ -1,4 +1,5 @@
-import { compareCursors, rewindSyncCursor, syncCursorSchema, type SyncCursor } from '@ab/shared';
+import { compareCursors, rewindSyncCursor, syncCursorSchema } from '@ab/shared';
+import type { KeysetCursor as SyncCursor } from '@ab/core';
 
 /** What the phone keeps between syncs (its sync_state row). */
 export interface SyncState {

@@ -1,8 +1,9 @@
-import type { ProbeAnswer } from '@ab/client-core';
+import type { HttpAnswer as ProbeAnswer } from '@ab/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { setAudience, type Audience } from '../auth/audience';
+import { setAudience } from '../auth/audience';
+import type { AppSide as Audience } from '@ab/catalog';
 import { RootGateProvider } from '../auth/root-gate';
 import type { GateStatus } from '../auth/use-auth-gate';
 import type * as Hook from './use-maintenance';

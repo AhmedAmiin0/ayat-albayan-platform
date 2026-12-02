@@ -1,11 +1,6 @@
 import { shortLinkUpdateSchema, type ShortLinkDetail, type ShortLinkUpdate } from '@ab/shared';
-import {
-  expiresAtOf,
-  maxUsersOf,
-  type LinkClock,
-  type LinkExpiry,
-  type LinkPick,
-} from '../link-form';
+import { expiresAtOf, maxUsersOf, type LinkExpiry, type LinkPick } from '../link-form';
+import type { ZonedClock as LinkClock } from '@ab/time';
 import { issueErrors, type LinkFieldErrors } from '../link-form-errors';
 
 // A field left out stays as is on the server; a given user list replaces the old one.
