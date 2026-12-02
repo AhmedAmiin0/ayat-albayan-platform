@@ -1,0 +1,51 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/api/src/common/db/page/page.types.ts",
+    "name": "AtId",
+    "specifier": "@ab/core",
+    "exported": "KeysetCursor"
+  },
+  {
+    "op": "replace",
+    "from": "packages/shared/src/messaging/sync-cursor.ts",
+    "name": "SyncCursor",
+    "specifier": "@ab/core",
+    "exported": "KeysetCursor"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/finance/subscriptions/shared/subscriptions.repo.ts",
+    "name": "StudentRef",
+    "specifier": "@ab/shared",
+    "exported": "StudentLabel"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/finance/stripe/links/create/link-row.types.ts",
+    "name": "LinkPrice",
+    "specifier": "@ab/money",
+    "exported": "ReferencePrice"
+  },
+  {
+    "op": "replace",
+    "from": "packages/client-core/src/finance/payments/link-target/link-target.types.ts",
+    "name": "LinkPrice",
+    "specifier": "@ab/money",
+    "exported": "ReferencePrice"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/common/http/short-link-codes.ts",
+    "name": "LinkVisitor",
+    "specifier": "@ab/shared",
+    "exported": "ShortLinkPhone"
+  },
+  {
+    "op": "replace",
+    "from": "packages/client-core/src/platform/short-links/api/short-link-gate-calls.types.ts",
+    "name": "GatePhoneCall",
+    "specifier": "@ab/shared",
+    "exported": "ShortLinkPhone"
+  }
+]
