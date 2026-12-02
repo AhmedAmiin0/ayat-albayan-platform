@@ -7,6 +7,13 @@ import type { familyPhoneSchema } from '../guardians';
 /** One number of a family: GET /guardians/:id `phones`, the student profile's `guardian.phones`. */
 export type FamilyPhone = z.infer<typeof familyPhoneSchema>;
 
+/** How a list or a picker names a student: never a phone, a note or a link. */
+export interface StudentLabel {
+  id: string;
+  code: string | null;
+  name: string;
+}
+
 export interface StudentRef {
   id: string;
   code: string | null;
