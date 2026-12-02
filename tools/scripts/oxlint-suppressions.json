@@ -34,41 +34,6 @@
       "count": 1
     }
   },
-  "ci-checks/folder-cap.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "ci-checks/jscpd-gate.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "ci-checks/knip-gate.mjs": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "ci-checks/lint/json-file.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "ci-checks/lint/queries-gate.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "ci-checks/move-module/map.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "ci-checks/move-module/renames.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "ci-checks/native-changes.mjs": {
     "ab/no-shape-checks": {
       "count": 8
@@ -112,16 +77,6 @@
       "count": 1
     },
     "no-restricted-globals": {
-      "count": 1
-    }
-  },
-  "env/write-local-env.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "seed/seed-test-account.plan.mjs": {
-    "ab/no-shape-checks": {
       "count": 1
     }
   }
