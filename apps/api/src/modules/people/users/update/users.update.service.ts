@@ -38,6 +38,9 @@ interface RecordAsk {
 const keepsRole = (input: UserUpdate): boolean => input.role_id === null && !input.role;
 const namesRecord = (input: UserUpdate): boolean =>
   input.linked_id !== undefined || input.new_teacher !== undefined;
+type RoleRef = RoleChange['target'];
+const isSameRole = (a: RoleRef, b: RoleRef): boolean =>
+  a.role === b.role && a.role_id === b.role_id;
 const DEFAULT_TZ = 'Asia/Riyadh';
 
 /** The record a request names, linked with the profile's phone and zone after the patch. */
@@ -110,7 +113,7 @@ export class UsersUpdateService {
     if (typeof chosen === 'string') throw badRequest(chosen);
     if (!chosen) return null;
     const { choice, record } = chosen;
-    if (choice.role === target.role && choice.role_id === target.role_id) return null;
+    if (isSameRole(choice, target)) return null;
     const naming = namesRecord(input);
     const move = { from: target.role, to: choice.role, linked: ctx.linked, named: naming };
     const blocked = roleChangeBlocked(move);
