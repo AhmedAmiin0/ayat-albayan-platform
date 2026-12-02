@@ -3,6 +3,9 @@ import type { ProbeAnswer } from '../../../core/http';
 /** What the four apps show: the app, the planned screen or the outage one. */
 export type MaintenanceView = 'open' | 'maintenance' | 'down';
 
+/** The two covers: the admin's switch, or an API that stopped answering. */
+export type MaintenanceCover = Exclude<MaintenanceView, 'open'>;
+
 /** The last verdict: the admin switch is on, and/or the API stopped answering. */
 export interface MaintenanceFacts {
   flag: boolean;

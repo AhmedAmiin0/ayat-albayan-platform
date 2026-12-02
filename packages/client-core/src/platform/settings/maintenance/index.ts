@@ -6,6 +6,7 @@ export {
   maintenanceView,
 } from './maintenance';
 export {
+  type MaintenanceCover,
   type MaintenanceFacts,
   type MaintenanceProbes,
   type MaintenanceState,
