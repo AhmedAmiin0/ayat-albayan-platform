@@ -25,8 +25,7 @@ export interface TrialReviewStepProps {
   onDone: (result: TrialDateResult) => void;
 }
 
-/** Link optional (empty uses the teacher's, hers https); only the admin may override a 409. */
-export function TrialReviewStep({ draft, onChangeSlot, onPatch, onDone }: TrialReviewStepProps) {
+function useTrialSend(draft: BookingDraft, onDone: TrialReviewStepProps['onDone']) {
   const queryClient = useQueryClient();
   const mode = useBookingMode();
   const send = useMutation({
@@ -42,67 +41,79 @@ export function TrialReviewStep({ draft, onChangeSlot, onPatch, onDone }: TrialR
     // trial_changed and the like: the next open builds its draft from a fresh history.
     onError: () => queryClient.invalidateQueries({ queryKey: TRIAL_DATES_KEY }),
   });
+  return { send, admin: mode === 'admin' };
+}
+
+function MeetingLinkField({
+  value,
+  onPatch,
+}: Pick<TrialReviewStepProps, 'onPatch'> & { value: string }) {
+  return (
+    <div className="sm:max-w-[460px]">
+      <Field label={t.booking.meetingLink} hint={t.trialDate.meetingLinkHint}>
+        {(p) => (
+          <Input
+            {...p}
+            type="url"
+            dir="ltr"
+            value={value}
+            onChange={(e) => onPatch({ meetingLink: e.target.value })}
+          />
+        )}
+      </Field>
+    </div>
+  );
+}
+
+/** A start already past sends back to the slot step; any other refusal is named. */
+function SendRefusal({ error, onPickAgain }: { error: Error; onPickAgain: () => void }) {
+  const past = errorCode(error) === 'date_in_past';
+  return (
+    <FormAlert>
+      {past ? t.booking.firstLessonPast : lessonErrorText(error)}
+      {past && (
+        <Button type="button" variant="secondary" size="sm" className="ms-3" onClick={onPickAgain}>
+          {t.booking.changeSlot}
+        </Button>
+      )}
+    </FormAlert>
+  );
+}
+
+function SubmitRow({ pending, onSubmit }: { pending: boolean; onSubmit: () => void }) {
+  return (
+    <div className="flex justify-end">
+      <Button type="button" size="lg" disabled={pending} onClick={onSubmit}>
+        {pending ? t.trialDate.submitting : t.trialDate.submit}
+      </Button>
+    </div>
+  );
+}
+
+/** Link optional (empty uses the teacher's, hers https); only the admin may override a 409. */
+export function TrialReviewStep({ draft, onChangeSlot, onPatch, onDone }: TrialReviewStepProps) {
+  const { send, admin } = useTrialSend(draft, onDone);
   const conflicts = conflictsOf(send.error);
-  const past = errorCode(send.error) === 'date_in_past';
-  const trial = draft.trialDate;
+  const pickAgain = () => {
+    onPatch({ startsAt: null, extra: [] });
+    onChangeSlot();
+  };
   return (
     <div className="grid gap-5">
       <ReviewSummary draft={draft} />
-      {trial && <TrialDateNotes trial={trial} tz={draft.tz} />}
-      <div className="sm:max-w-[460px]">
-        <Field label={t.booking.meetingLink} hint={t.trialDate.meetingLinkHint}>
-          {(p) => (
-            <Input
-              {...p}
-              type="url"
-              dir="ltr"
-              value={draft.meetingLink}
-              onChange={(e) => onPatch({ meetingLink: e.target.value })}
-            />
-          )}
-        </Field>
-      </div>
-      {conflicts ? (
+      {draft.trialDate && <TrialDateNotes trial={draft.trialDate} tz={draft.tz} />}
+      <MeetingLinkField value={draft.meetingLink} onPatch={onPatch} />
+      {conflicts && (
         <ConflictNotice
           conflicts={conflicts}
           teacherTz={draft.teacher?.tz}
           busy={send.isPending}
           onChangeSlot={onChangeSlot}
-          onOverride={mode === 'admin' ? (reason) => send.mutate(reason) : undefined}
+          onOverride={admin ? (reason) => send.mutate(reason) : undefined}
         />
-      ) : (
-        send.isError && (
-          <FormAlert>
-            {past ? t.booking.firstLessonPast : lessonErrorText(send.error)}
-            {past && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="ms-3"
-                onClick={() => {
-                  onPatch({ startsAt: null, extra: [] });
-                  onChangeSlot();
-                }}
-              >
-                {t.booking.changeSlot}
-              </Button>
-            )}
-          </FormAlert>
-        )
       )}
-      {!conflicts && (
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            size="lg"
-            disabled={send.isPending}
-            onClick={() => send.mutate(undefined)}
-          >
-            {send.isPending ? t.trialDate.submitting : t.trialDate.submit}
-          </Button>
-        </div>
-      )}
+      {!conflicts && send.error && <SendRefusal error={send.error} onPickAgain={pickAgain} />}
+      {!conflicts && <SubmitRow pending={send.isPending} onSubmit={() => send.mutate(undefined)} />}
     </div>
   );
 }
