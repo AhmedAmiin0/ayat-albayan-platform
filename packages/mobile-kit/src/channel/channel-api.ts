@@ -5,7 +5,6 @@ import {
   channelWritesByAudience,
   olderCursor,
 } from '@ab/client-core';
-import type { ChannelAudience } from '@ab/client-core';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../lib/http/api';
 import { useScreenFocused } from '../ui/connecting/use-screen-focus';

@@ -1,7 +1,6 @@
-import { channelPresenceKey, type ChannelAudience } from '@ab/client-core';
+import { channelPresenceKey, type ChannelRef as PresenceChat } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { channelCalls } from '@ab/web-kit/components/channel/api';
-import type { ChannelRef as PresenceChat } from '@ab/client-core';
 
 // The chat header's presence (docs/33): last seen from the API, online now from the socket
 // (use-presence-watch).
