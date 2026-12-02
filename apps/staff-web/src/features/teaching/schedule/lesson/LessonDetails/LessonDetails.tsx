@@ -13,7 +13,7 @@ import {
   useViewerTz,
   useLessonStatusText,
 } from '@ab/web-kit';
-import { conflictText } from '@/features/teaching/schedule/reschedule/ConflictNotice';
+import { conflictText } from '@/features/teaching/schedule/reschedule/conflict-text';
 import { lengthText } from '@/features/teaching/schedule/edit-time/edit-time-text';
 import { EditTimeLink } from '@/features/teaching/schedule/edit-time/EditTimeLink';
 import { durationMin, studentTimes, timeInCity } from '@/features/teaching/schedule/lesson/lessons';

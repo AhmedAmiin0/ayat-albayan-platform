@@ -1,4 +1,4 @@
-import { subscriptionStatusStyle, type Tone } from '@ab/money';
+import type { Tone } from '@ab/money';
 import type { LessonView } from '@ab/schedule';
 import { clockOf } from '@ab/time';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@ab/web-kit';
 import { studentNames } from './lessons';
 import { LessonTags } from './LessonTags';
+import { ChipFlags, INK } from './ChipFlags';
 
 // Literal class strings so Tailwind's scanner sees them (docs/07 §6 status chip tones).
 const EDGE: Record<Tone, string> = {
@@ -23,8 +24,6 @@ const EDGE: Record<Tone, string> = {
   bad: 'border-s-danger',
   neutral: 'border-s-rule-strong',
 };
-const INK: Record<Tone, string> = { ok: 'text-ok', act: 'text-act', bad: 'text-danger', neutral: 'text-ink-3' };
-const unpaid = subscriptionStatusStyle.unpaid;
 
 /**
  * What a chip reads: the admin's LessonView, or a narrower read-only lesson (sales' schedule, which
@@ -64,6 +63,13 @@ export function LessonChipList({
   );
 }
 
+/** The student's own clock and city, when it differs from the viewer's. */
+function StudentClock({ local, tz }: { local: string | null; tz: string }) {
+  if (!local) return null;
+  const at = t.schedule.inCity.replace('{time}', local).replace('{city}', tzCity(tz) ?? tz);
+  return <span className="text-2xs text-ink-3">{t.schedule.studentTime.replace('{time}', at)}</span>;
+}
+
 /** Shape carries state, colour only confirms; flags clashes (R-SCH-04) and unpaid (R-SUB-02). */
 export function LessonChip<L extends ChipLesson>({
   lesson,
@@ -99,29 +105,8 @@ export function LessonChip<L extends ChipLesson>({
         </span>
         <LessonTags lesson={lesson} />
       </span>
-      {local && (
-        <span className="text-2xs text-ink-3">
-          {t.schedule.studentTime.replace('{time}', t.schedule.inCity.replace('{time}', local).replace('{city}', tzCity(tz) ?? tz))}
-        </span>
-      )}
-      {(lesson.conflicts?.length ?? 0) > 0 && (
-        <span className="flex items-center gap-1 text-danger">
-          <NuqtaGlyph shape="struck" />
-          <span>{t.schedule.needsReview}</span>
-        </span>
-      )}
-      {lesson.students.some((s) => s.unpaid) && (
-        <span className={cn('flex items-center gap-1', INK[unpaid.tone])}>
-          <NuqtaGlyph shape={unpaid.glyph} />
-          <span>{t.subscriptions.unpaidFlag}</span>
-        </span>
-      )}
-      {Boolean(lesson.pending_proposal) && (
-        <span className="flex items-center gap-1 text-act">
-          <NuqtaGlyph shape="half" />
-          <span>{t.schedule.hasProposal}</span>
-        </span>
-      )}
+      <StudentClock local={local} tz={tz} />
+      <ChipFlags lesson={lesson} />
     </Tag>
   );
 }

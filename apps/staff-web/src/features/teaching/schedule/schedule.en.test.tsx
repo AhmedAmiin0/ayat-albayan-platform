@@ -2,7 +2,7 @@ import en from '@ab/shared/i18n/en.json';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { conflictText } from './reschedule/ConflictNotice';
+import { conflictText } from './reschedule/conflict-text';
 import { answered, JOUD, lesson, SUHAILA } from './lesson/lesson-fixture';
 import { LessonDetails } from './lesson/LessonDetails';
 import { studentNames } from './lesson/lessons';

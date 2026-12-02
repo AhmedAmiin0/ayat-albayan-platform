@@ -51,11 +51,8 @@ export {
   teacherRows,
   timeInCity,
 } from './lesson/lessons';
-export {
-  ConflictNotice,
-  type ConflictNoticeProps,
-  conflictText,
-} from './reschedule/ConflictNotice';
+export { ConflictNotice, type ConflictNoticeProps } from './reschedule/ConflictNotice';
+export { conflictText } from './reschedule/conflict-text';
 export { reasonPart } from './reschedule/reschedule';
 export { SlotPicker, type SlotPickerProps } from './reschedule/SlotPicker';
 export { RescheduleForm, type RescheduleFormProps } from './reschedule/RescheduleForm';

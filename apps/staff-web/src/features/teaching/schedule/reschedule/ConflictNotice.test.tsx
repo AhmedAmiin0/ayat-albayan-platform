@@ -2,7 +2,8 @@ import type { Conflict } from '@ab/schedule';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t, locale } from '@ab/web-kit';
-import { ConflictNotice, conflictText } from './ConflictNotice';
+import { ConflictNotice } from './ConflictNotice';
+import { conflictText } from './conflict-text';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
 const C24 = { cycle: '24', locale, tz: 'Asia/Riyadh' } as const;

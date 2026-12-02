@@ -1,6 +1,4 @@
-import { lessonWhenAt } from '@ab/shared';
 import type { Conflict } from '@ab/schedule';
-import { clockOf, sameClockAt } from '@ab/time';
 import { useId, useState } from 'react';
 import {
   Button,
@@ -10,37 +8,53 @@ import {
   NuqtaGlyph,
   tzCity,
   t,
-  type Clock,
   useClock,
   useViewerTz,
 } from '@ab/web-kit';
 import { revealOnMount } from '@/lib/dom/mount-refs';
+import { ConflictLines } from './ConflictLines';
 
-const SHOWN = 5;
+/** The alert's title, then which zone the clash times are in. */
+function ConflictHead({ titleId, tz }: { titleId: string; tz: string }) {
+  return (
+    <>
+      <div role="alert">
+        <h3 id={titleId} className="flex items-center gap-2 font-semibold">
+          <NuqtaGlyph shape="struck" className="text-danger" />
+          <span>{t.booking.conflictTitle}</span>
+        </h3>
+      </div>
+      <p className="text-xs text-ink-2">
+        {t.schedule.zoneNote.replace('{city}', tzCity(tz) ?? tz)}
+      </p>
+    </>
+  );
+}
 
-/** Clashes with the teacher's own week, read better on the teacher's clock (a DST shift shows). */
-const TEACHER_SIDE = new Set<Conflict['kind']>(['outside_availability', 'time_off']);
+interface ReasonFieldProps {
+  label: string;
+  reason: string;
+  missing: boolean;
+  onChange: (reason: string) => void;
+}
 
-/** «Name: » before a student's clash, when the caller knows the student's name. */
-const namePrefix = (names: Readonly<Record<string, string>>, id: string | undefined): string => {
-  const name = id === undefined ? undefined : names[id];
-  return name ? `${name}: ` : '';
-};
-
-/** The viewer's wall clock, plus the teacher's own when it differs; `clock.tz` is the viewer's. */
-export function conflictText(
-  c: Conflict,
-  clock: Clock & { tz: string },
-  teacherTz?: string,
-): string {
-  const at = new Date(c.startsAt);
-  const tz = clock.tz;
-  let when = lessonWhenAt(at, clock);
-  if (teacherTz && !sameClockAt(at, { a: teacherTz, b: tz }) && TEACHER_SIDE.has(c.kind)) {
-    const city = tzCity(teacherTz) ?? teacherTz;
-    when += `${t.common.listSeparator}${t.booking.teacherClock.replace('{time}', clockOf(at, { ...clock, tz: teacherTz })).replace('{city}', city)}`;
-  }
-  return t.booking.conflict[c.kind].replace('{when}', when);
+function ReasonField({ label, reason, missing, onChange }: ReasonFieldProps) {
+  return (
+    <Field
+      label={label}
+      hint={t.booking.overrideHint}
+      error={missing ? t.common.required : undefined}
+    >
+      {(f) => (
+        <Input
+          {...f}
+          value={reason}
+          placeholder={t.booking.overridePlaceholder}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </Field>
+  );
 }
 
 export interface ConflictNoticeProps {
@@ -59,6 +73,24 @@ export interface ConflictNoticeProps {
   studentNames?: Readonly<Record<string, string>>;
 }
 
+/** A blank reason is refused here: the API rejects one too. */
+function useOverrideReason(
+  initial: string | undefined,
+  onOverride: ConflictNoticeProps['onOverride'],
+) {
+  const [reason, setReason] = useState(initial ?? '');
+  const [missing, setMissing] = useState(false);
+  const change = (next: string) => {
+    setReason(next);
+    setMissing(false);
+  };
+  const submit = () => {
+    if (reason.trim()) onOverride?.(reason.trim());
+    else setMissing(true);
+  };
+  return { reason, missing, change, submit };
+}
+
 /**
  * 409 `conflict` (R-SCH-04, issue B3): every clash in Arabic, then the two ways out: pick another
  * slot (the strong button), or go ahead anyway with a reason (quiet). The reason is required (the
@@ -67,16 +99,10 @@ export interface ConflictNoticeProps {
 export function ConflictNotice(p: ConflictNoticeProps) {
   const tz = useViewerTz();
   const clock = { ...useClock(), tz };
-  const { conflicts, teacherTz, onChangeSlot, onOverride, busy = false, studentNames = {} } = p;
+  const { conflicts, teacherTz, onChangeSlot, onOverride, busy = false } = p;
   const labels = p.labels ?? { override: t.booking.override, reason: t.booking.overrideReason };
   const titleId = useId();
-  const [reason, setReason] = useState(p.initialReason ?? '');
-  const [missing, setMissing] = useState(false);
-  const more = conflicts.length - SHOWN;
-  const submit = () => {
-    if (reason.trim()) onOverride?.(reason.trim());
-    else setMissing(true);
-  };
+  const { reason, missing, change, submit } = useOverrideReason(p.initialReason, onOverride);
 
   return (
     <section
@@ -84,41 +110,16 @@ export function ConflictNotice(p: ConflictNoticeProps) {
       aria-labelledby={titleId}
       className="grid gap-3 rounded-md bg-danger-soft px-4 py-3.5 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--cinnabar)_35%,transparent)]"
     >
-      <div role="alert">
-        <h3 id={titleId} className="flex items-center gap-2 font-semibold">
-          <NuqtaGlyph shape="struck" className="text-danger" />
-          <span>{t.booking.conflictTitle}</span>
-        </h3>
-      </div>
-      <p className="text-xs text-ink-2">{t.schedule.zoneNote.replace('{city}', tzCity(tz) ?? tz)}</p>
-      <ul className="grid gap-1.5 text-sm">
-        {conflicts.slice(0, SHOWN).map((c, i) => (
-          <li key={`${c.kind}-${c.startsAt}-${i}`} className="flex items-start gap-2">
-            <NuqtaGlyph shape="hollow" className="mt-1.5 text-danger" />
-            <span>{namePrefix(studentNames, c.studentId) + conflictText(c, clock, teacherTz)}</span>
-          </li>
-        ))}
-      </ul>
-      {more > 0 && <p className="text-xs text-ink-2">{t.booking.conflictMore.replace('{n}', String(more))}</p>}
+      <ConflictHead titleId={titleId} tz={tz} />
+      <ConflictLines
+        conflicts={conflicts}
+        studentNames={p.studentNames}
+        clock={clock}
+        teacherTz={teacherTz}
+      />
       <div className="grid gap-3 border-t border-rule pt-3">
         {onOverride && (
-          <Field
-            label={labels.reason}
-            hint={t.booking.overrideHint}
-            error={missing ? t.common.required : undefined}
-          >
-            {(f) => (
-              <Input
-                {...f}
-                value={reason}
-                placeholder={t.booking.overridePlaceholder}
-                onChange={(e) => {
-                  setReason(e.target.value);
-                  setMissing(false);
-                }}
-              />
-            )}
-          </Field>
+          <ReasonField label={labels.reason} reason={reason} missing={missing} onChange={change} />
         )}
         <ButtonRow>
           <Button type="button" onClick={onChangeSlot}>
