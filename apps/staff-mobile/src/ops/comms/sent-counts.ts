@@ -1,15 +1,9 @@
 import type { AudienceTab, NotificationAudience, NotificationEntryView } from '@ab/shared';
 import { audienceTabs, rowsOf } from '@/ops/notif-rules/lib/audience-tabs';
 import { nameOf } from '@/ops/notif-rules/lib/rule-words';
+import type { AudienceCount as SentRow } from '@ab/client-core';
 
 // State is the API's per-row `state`; manual rows are sent by a person, so they are left out.
-
-export interface SentRow {
-  audience: NotificationAudience;
-  label: string;
-  on: number;
-  off: number;
-}
 
 const isAudience = (value: AudienceTab): value is NotificationAudience => value !== 'manual';
 

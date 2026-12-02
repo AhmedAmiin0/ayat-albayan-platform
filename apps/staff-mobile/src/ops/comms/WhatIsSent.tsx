@@ -14,7 +14,8 @@ import {
 import { Note } from '@/core/ui/feedback/Note';
 import { useCatalogue } from '@/ops/notif-rules/hooks/use-catalogue';
 import { useSettings } from '@/ops/settings/use-settings';
-import { sentCounts, type SentRow } from './sent-counts';
+import { sentCounts } from './sent-counts';
+import type { AudienceCount as SentRow } from '@ab/client-core';
 
 const h = () => t.communicationsHub;
 
