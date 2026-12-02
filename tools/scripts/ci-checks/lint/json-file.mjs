@@ -10,3 +10,17 @@ export const parseJson = (text, schema) => jsonText.pipe(schema).parse(text);
 
 /** The JSON file at `path`, through `schema`. */
 export const readJson = (path, schema) => parseJson(readFileSync(path, 'utf8'), schema);
+
+/** `text` through `schema`, or `fallback` when it is not JSON or the schema rejects it. */
+export const parseJsonOr = (text, schema, fallback) => {
+  try {
+    return parseJson(text, schema);
+  } catch {
+    return fallback;
+  }
+};
+
+const plainRecord = z.record(z.string(), z.unknown());
+
+/** Whether a parsed JSON value is an object (not null, not an array). */
+export const isRecord = (value) => plainRecord.safeParse(value).success;

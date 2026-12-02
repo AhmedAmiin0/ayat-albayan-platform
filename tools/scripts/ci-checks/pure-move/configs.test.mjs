@@ -51,3 +51,14 @@ test('the e2e spec lists name moves inside their folder by relative path, other 
   assert.deepEqual(textPairs('e2e/shard-durations.json', moves), [...moves, ...durations]);
   assert.deepEqual(textPairs('docs/areas.json', moves), moves);
 });
+
+test('a knip config or count baseline that is not a JSON object never passes', () => {
+  for (const text of ['not json', '[]', 'null', '3']) {
+    assert.equal(knipConfigMoved({ base: text, head: '{}' }, []), false, text);
+    assert.equal(knipConfigMoved({ base: '{}', head: text }, []), false, text);
+  }
+  assert.equal(knipConfigMoved({ base: '{"workspaces":[]}', head: '{"workspaces":{}}' }, []), true);
+  assert.equal(countsNotRaised([1], [1]), false);
+  assert.equal(countsNotRaised(null, {}), false);
+  assert.equal(countsNotRaised({ a: { b: 2 } }, { a: { b: 1 } }), true);
+});

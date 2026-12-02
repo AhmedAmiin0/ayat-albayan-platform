@@ -5,6 +5,8 @@
 // or below base. Anything else fails.
 import { posix } from 'node:path';
 import { relativePairs } from './baselines.mjs';
+import { z } from 'zod';
+import { isRecord, parseJsonOr } from '../lint/json-file.mjs';
 export { followDomains } from './domains.mjs';
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -26,14 +28,7 @@ export function textPairs(file, renames) {
   return dir === undefined ? renames : [...renames, ...relativePairs(dir, renames)];
 }
 
-const parse = (text) => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-};
-const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const parse = (text) => parseJsonOr(text, z.unknown(), undefined);
 
 const STRING_MAPPERS = [
   [(v) => typeof v === 'string', (v, fn) => fn(v)],

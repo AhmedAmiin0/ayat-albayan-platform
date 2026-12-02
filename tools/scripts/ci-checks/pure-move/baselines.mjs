@@ -7,6 +7,8 @@
 import { posix } from 'node:path';
 import { folderRenames } from '../pure-move-tokens.mjs';
 import { renameGuardLine } from './identifiers.mjs';
+import { z } from 'zod';
+import { isRecord, parseJsonOr } from '../lint/json-file.mjs';
 
 const SUPPRESSIONS = /(^|\/)oxlint-suppressions\.json$/;
 // The queries list (lint/queries-gate.mjs): knip-shaped lines that are bare paths.
@@ -26,18 +28,11 @@ export function relativePairs(dir, renames) {
 }
 
 const sortKeys = (_k, v) =>
-  v && typeof v === 'object' && !Array.isArray(v)
+  isRecord(v)
     ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => Number(a > b) - Number(a < b)))
     : v;
 const canon = (v) => JSON.stringify(v, sortKeys);
-const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const parse = (text) => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-};
+const parse = (text) => parseJsonOr(text, z.unknown(), undefined);
 
 /** `base` with every key renamed by `table` (null when two entries would land on one key). */
 function rekey(base, table) {
