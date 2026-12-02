@@ -1,4 +1,4 @@
-import type { CardTree } from '../course-card';
+import type { RouteOwner as CardTree } from '@ab/catalog';
 import type { CourseMoveKind } from '../course-actions';
 
 export type CourseKey = readonly unknown[];

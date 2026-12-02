@@ -1,9 +1,4 @@
-export {
-  type CardTree,
-  courseCardCalls,
-  type CourseCardCalls,
-  type StudentPackage,
-} from './course-card-api';
+export { courseCardCalls, type CourseCardCalls, type StudentPackage } from './course-card-api';
 export {
   courseCardKey,
   type CourseExtendErrorCode,
