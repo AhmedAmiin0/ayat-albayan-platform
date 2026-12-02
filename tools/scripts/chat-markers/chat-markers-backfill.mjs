@@ -11,8 +11,26 @@
 //      Re-runnable: a row already fixed no longer matches.
 // markers.json holds phone numbers and message text: keep it out of git and delete it when done.
 import { readFileSync } from 'node:fs';
+import { z } from 'zod';
+import { parseJson } from '../ci-checks/lint/json-file.mjs';
 import { planAll } from './markers-plan.mjs';
 import { buildSql, EXPORT_SQL } from './markers-sql.mjs';
+
+const text = z.string().nullish();
+/** The export's rows (EXPORT_SQL): the columns the plan reads. */
+const MarkerRows = z.array(
+  z.looseObject({
+    id: z.string(),
+    direction: z.string(),
+    created_by: text,
+    phone_e164: text,
+    body: text,
+    reply_to_wa_id: text,
+    media_id: text,
+    media_mime: text,
+    interactive_payload: z.unknown().optional(),
+  }),
+);
 
 export function parseArgs(argv) {
   const flags = new Set(argv.filter((a) => a.startsWith('--')));
@@ -34,7 +52,7 @@ export function report({ counts, updates }) {
 export function run(args, read) {
   if (args.export) return `${EXPORT_SQL};\n`;
   if (!args.file) throw new Error('usage: chat-markers-backfill.mjs --export | <markers.json> [--dry-run]');
-  const plan = planAll(JSON.parse(read(args.file)));
+  const plan = planAll(parseJson(read(args.file), MarkerRows));
   return args.dryRun ? report(plan) : buildSql(plan.updates, { commit: true });
 }
 
