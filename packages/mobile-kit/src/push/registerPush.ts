@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { z } from 'zod';
 import { ApiError } from '../lib/http/api';
 import { t } from '../lib/i18n/i18n';
 import { logWarning } from '../lib/log/log';
@@ -19,18 +20,49 @@ export { DEVICE_KEY, TOKEN_KEY } from './device-key';
 /** Matches the expo-notifications config plugin's defaultChannel in app.json. */
 export const ANDROID_CHANNEL = 'default';
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+const easExtra = z.object({ eas: z.object({ projectId: z.string().min(1) }) });
 
 /** app.json `extra.eas.projectId` (EAS project @holdmycup/ayat-albayan-admin); null if unlinked. */
 export function easProjectId(extra: unknown): string | null {
-  const eas = isRecord(extra) ? extra.eas : undefined;
-  const id = isRecord(eas) ? eas.projectId : undefined;
-  return typeof id === 'string' && id ? id : null;
+  const parsed = easExtra.safeParse(extra);
+  return parsed.success ? parsed.data.eas.projectId : null;
 }
 
 /** Signed in with a live token, and pushes not switched off on this device (device-key). */
 const mayRegister = async (): Promise<boolean> =>
   (await hasLiveSession()) && !(await pushOptedOut());
+
+/** The EAS project to register under: a real device, a linked project and a pushable session. */
+async function registrableProject(): Promise<string | null> {
+  const projectId = Device.isDevice ? easProjectId(Constants.expoConfig?.extra) : null;
+  if (!projectId) return null;
+  // Never before authentication, nor while the device opt-out is on (docs/50 §6).
+  return (await mayRegister()) ? projectId : null;
+}
+
+/** Android 13+ shows the permission prompt only once a channel exists. */
+async function ensureAndroidChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL, {
+    name: t.mobile.pushChannel,
+    importance: Notifications.AndroidImportance.HIGH,
+  });
+}
+
+/**
+ * A 403 is a role without notifications.push (sales, a classroom assistant): expected, so not
+ * even a warning.
+ */
+const isForbidden = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
+
+/**
+ * Push is a convenience: no error UI, and the next start registers again. A dev build says why
+ * (an Android build without android.googleServicesFile never gets a token).
+ */
+function reportFailure(error: unknown): void {
+  if (isForbidden(error) || !__DEV__) return;
+  logWarning('registerPush', error);
+}
 
 /**
  * On every admin start: real device + EAS project + permission (re-asked weekly) → Expo push token
@@ -38,30 +70,17 @@ const mayRegister = async (): Promise<boolean> =>
  * silently and the next start tries again. Never throws.
  */
 export async function registerPush(): Promise<void> {
-  if (!Device.isDevice) return;
-  const projectId = easProjectId(Constants.expoConfig?.extra);
+  const projectId = await registrableProject();
   if (!projectId) return;
-  // Never before authentication, nor while the device opt-out is on (docs/50 §6).
-  if (!(await mayRegister())) return;
   try {
-    if (Platform.OS === 'android') {
-      // Android 13+ shows the permission prompt only once a channel exists.
-      await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL, {
-        name: t.mobile.pushChannel,
-        importance: Notifications.AndroidImportance.HIGH,
-      });
-    }
+    await ensureAndroidChannel();
     if (!(await ensurePushPermission())) return;
     // A sign-out's OS unregister still running (slow network) would kill the token fetched next.
     await silenceSettled();
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
     await putPushToken(token);
   } catch (error) {
-    // Push is a convenience: no error UI. The next start registers again. A dev build says why
-    // (an Android build without android.googleServicesFile never gets a token). A 403 is a role
-    // without notifications.push (sales, a classroom assistant): expected, so not even a warning.
-    if (error instanceof ApiError && error.status === 403) return;
-    if (__DEV__) logWarning('registerPush', error);
+    reportFailure(error);
   }
 }
 
