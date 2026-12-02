@@ -1,6 +1,5 @@
 import { t, FilterPills, Section } from '@ab/mobile-kit';
-
-export type PayMethod = 'bank' | 'online';
+import type { SalesPayMethod as PayMethod } from '@ab/shared';
 
 interface PayMethodPillsProps {
   value: PayMethod;
