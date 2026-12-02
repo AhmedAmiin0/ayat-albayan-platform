@@ -39,3 +39,9 @@ export interface PageWindow {
   from: number;
   to: number;
 }
+
+/** A keyset position: the last row's timestamp and the id that breaks ties at that instant. */
+export interface KeysetCursor {
+  at: string;
+  id: string;
+}
