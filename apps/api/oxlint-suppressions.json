@@ -5800,7 +5800,7 @@
   },
   "src/modules/reporting/reports/report-row.ts": {
     "typescript/consistent-type-definitions": {
-      "count": 4
+      "count": 3
     },
     "stylistic/max-len": {
       "count": 1
