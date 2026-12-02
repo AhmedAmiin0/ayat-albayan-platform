@@ -3,18 +3,40 @@
 // Usage: node tools/scripts/ci-checks/native-changes.mjs <lastBuildCommit> [easProfile]; exit 1 =
 // native change. easProfile (default preview) is the build the OTA targets: a side profile
 // (stripe-test) compares ITS app. APP_DIR is the Expo app (default staff-mobile, or family-mobile).
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { changedFiles, readAt } from './native/renames.mjs';
+import { fileURLToPath } from 'node:url';
+import { configOut } from './native/config-out.mjs';
+import { easCore, variantOf } from './native/eas-core.mjs';
+import { jsOnly } from './native/js-only.mjs';
+import { expoOf, packageOf } from './native/native-text.mjs';
 import { removedDependencies, removedInfo } from './native/removed.mjs';
+import { changedFiles, readAt } from './native/renames.mjs';
+
+export { configOut } from './native/config-out.mjs';
+export { SIDE_PROFILES, variantOf } from './native/eas-core.mjs';
 
 const MOBILE = /^apps\/[a-z][a-z-]*$/.exec(process.env.APP_DIR ?? '')?.[0] ?? 'apps/staff-mobile';
 // runtimeVersion.policy is appVersion, so `version` decides which builds an update reaches.
-const NATIVE_KEYS = ['version', 'sdkVersion', 'plugins', 'android', 'ios', 'scheme', 'newArchEnabled',
-  'jsEngine', 'runtimeVersion', 'owner', 'slug', 'name', 'icon', 'splash', 'orientation', 'userInterfaceStyle',
-  'notification', 'androidStatusBar', 'updates'];
+const NATIVE_KEYS = [
+  'version',
+  'sdkVersion',
+  'plugins',
+  'android',
+  'ios',
+  'scheme',
+  'newArchEnabled',
+  'jsEngine',
+  'runtimeVersion',
+  'owner',
+  'slug',
+  'name',
+  'icon',
+  'splash',
+  'orientation',
+  'userInterfaceStyle',
+  'notification',
+  'androidStatusBar',
+  'updates',
+];
 // Top-level assets (app.json icon, adaptive icon, splash) are bundled into the binary. Images in
 // assets/<folder>/ are imported from JS and ship in the OTA bundle; family-mobile uses staff's.
 const ASSETS = [...new Set([`${MOBILE}/assets`, 'apps/staff-mobile/assets'])];
@@ -23,123 +45,89 @@ const isNativeAsset = (f) => new RegExp(`^(${MOBILE}|apps/staff-mobile)/assets/[
 // docs/38: config plugins write native code at prebuild, pnpm patches native sources (not tests).
 const isNativeSource = (f) =>
   new RegExp(`^(${MOBILE}/plugins|patches)/`).test(f) && !/(\.test\.|__snapshots__)/.test(f);
-// eas.json profiles that never build the normal app (docs/30 Stripe test app, docs/50 family-*):
-// editing one needs no new preview / production APK. A side profile's own OTA is the reverse:
-// only that profile and the non-build parts of eas.json decide.
-export const SIDE_PROFILES = ['stripe-test', 'family-preview', 'family-production'];
-// A profile's EXPO_PUBLIC_* env is inlined into the JS bundle, never the binary: an OTA brings
-// its own value (mobile.yml's EAS update step), so changing one needs no APK (docs/30).
-const nativeEnv = (env) => Object.fromEntries(Object.entries(env ?? {}).filter(([k]) => !k.startsWith('EXPO_PUBLIC_')));
-const nativeBuild = (build, profile) => {
-  const side = SIDE_PROFILES.includes(profile);
-  const counts = (p) => (side ? p === profile : !SIDE_PROFILES.includes(p));
-  const kept = Object.entries(build).filter(([p]) => counts(p));
-  // autoIncrement only bumps the store versionCode; the runtime version is the app version.
-  const core = (v) => ({ ...v, env: nativeEnv(v.env), autoIncrement: undefined });
-  return Object.fromEntries(kept.map(([p, v]) => [p, core(v)]));
-};
-const easCore = (text, profile) => {
-  try {
-    const eas = JSON.parse(text);
-    return JSON.stringify(eas.build ? { ...eas, build: nativeBuild(eas.build, profile) } : eas);
-  } catch {
-    return `unparsed:${text}`;
-  }
-};
-// Pure-JS packages (no native code, no config plugin): a version change ships by OTA. Google fonts
-// are .ttf files loaded at runtime by expo-font's useFonts, not embedded by its plugin.
-// @shopify/flash-list v2 is a JS-only recycler on the New Architecture: its package ships dist/*.js
-// and src/*.ts, no android/, ios/, podspec or config plugin (checked on 2.0.2, the SDK 57 version).
-// Only major 2 counts: 1.x shipped a native AutoLayoutView, and a later major may add native code
-// again. zod (docs/36 g5): plain JS, no android/, ios/ or config plugin (checked on 4.6.5).
-const JS_ONLY_DEPS = [/^@expo-google-fonts\//, /^@tanstack\//, /^@supabase\/supabase-js$/, /^zod$/];
-const JS_ONLY_AT = { '@shopify/flash-list': /^\D*2\./ };
-const jsOnly = (name, version) =>
-  String(version).startsWith('workspace:') ||
-  (name in JS_ONLY_AT
-    ? JS_ONLY_AT[name].test(String(version)) : JS_ONLY_DEPS.some((r) => r.test(name)));
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const isText = (v) => typeof v === 'string';
 
-/** files: changed since the build; profile: the eas.json profile the OTA targets. */
-export function nativeChanges(before, after, { files: changedFiles = [], profile = 'preview' } = {}) {
-  const found = [];
-  const a = JSON.parse(before.appJson || '{}').expo ?? {};
-  const b = JSON.parse(after.appJson || '{}').expo ?? {};
-  for (const k of NATIVE_KEYS) if (!same(a[k], b[k])) found.push(`app.json: expo.${k}`);
-  // configOut: the target app's evaluated config (configOut below); unknown on either side → the
-  // text decides.
-  const evaluated = typeof before.configOut === 'string' && typeof after.configOut === 'string';
-  const configSame =
-    before.appConfig === after.appConfig || (evaluated && before.configOut === after.configOut);
-  if (!configSame) found.push('app.config.ts changed (dynamic config)');
-  const [pa, pb] = [JSON.parse(before.pkg || '{}'), JSON.parse(after.pkg || '{}')];
-  const da = pa.dependencies ?? {};
-  const db = pb.dependencies ?? {};
-  const gone = new Set(removedDependencies(before, after));
-  for (const name of new Set([...Object.keys(da), ...Object.keys(db)])) {
-    const unchanged = da[name] === db[name] || gone.has(name);
-    if (unchanged || jsOnly(name, db[name] ?? da[name])) continue;
-    found.push(`dependency ${name}: ${da[name] ?? '(none)'} -> ${db[name] ?? '(removed)'}`);
-  }
-  // package.json "expo": autolinking (buildFromSource: a module compiled from its patched source).
-  if (!same(pa.expo, pb.expo)) found.push('package.json: expo (autolinking)');
-  for (const f of changedFiles) if (isNativeAsset(f) || isNativeSource(f)) found.push(`${f} changed`);
-  const easKnown = typeof before.eas === 'string' && typeof after.eas === 'string';
-  const easChanged = easKnown ? easCore(before.eas, profile) !== easCore(after.eas, profile) : changedFiles.includes(`${MOBILE}/eas.json`);
-  if (easChanged) found.push(`${MOBILE}/eas.json changed`);
-  return found;
+function appChanges(before, after) {
+  const [a, b] = [expoOf(before.appJson), expoOf(after.appJson)];
+  return NATIVE_KEYS.filter((k) => !same(a[k], b[k])).map((k) => `app.json: expo.${k}`);
 }
 
-/**
- * app.config.ts evaluated as EAS evaluates it for one app (variant = its APP_VARIANT; undefined =
- * the normal app), from the same app.json on both sides, so only its own logic is compared: a
- * change that only touches a side variant (docs/30) leaves the normal app's equal. null when it
- * cannot be evaluated (the text decides then).
- */
-export async function configOut(source, appJson, variant) {
-  if (!source) return null;
-  const dir = mkdtempSync(join(tmpdir(), 'app-config-'));
-  const prior = process.env.APP_VARIANT;
-  try {
-    const file = join(dir, 'app.config.mts');
-    writeFileSync(file, source);
-    if (variant === undefined) delete process.env.APP_VARIANT;
-    else process.env.APP_VARIANT = variant;
-    const mod = await import(pathToFileURL(file).href);
-    return JSON.stringify(mod.default({ config: JSON.parse(appJson || '{}').expo ?? {} }));
-  } catch {
-    return null;
-  } finally {
-    if (prior === undefined) delete process.env.APP_VARIANT;
-    else process.env.APP_VARIANT = prior;
-    rmSync(dir, { recursive: true, force: true });
-  }
+// configOut: the target app's evaluated config (configOut below); unknown on either side → the
+// text decides.
+function configChanges(before, after) {
+  const evaluated = isText(before.configOut) && isText(after.configOut);
+  const configSame =
+    before.appConfig === after.appConfig || (evaluated && before.configOut === after.configOut);
+  return configSame ? [] : ['app.config.ts changed (dynamic config)'];
+}
+
+function dependencyChanges(before, after) {
+  const [pa, pb] = [packageOf(before.pkg), packageOf(after.pkg)];
+  const [da, db] = [pa.dependencies, pb.dependencies];
+  const gone = new Set(removedDependencies(before, after));
+  const changed = (name) =>
+    da[name] !== db[name] && !gone.has(name) && !jsOnly(name, db[name] ?? da[name]);
+  const names = [...new Set([...Object.keys(da), ...Object.keys(db)])].filter(changed);
+  const lines = names.map(
+    (n) => `dependency ${n}: ${da[n] ?? '(none)'} -> ${db[n] ?? '(removed)'}`,
+  );
+  // package.json "expo": autolinking (buildFromSource: a module compiled from its patched source).
+  return same(pa.expo, pb.expo) ? lines : [...lines, 'package.json: expo (autolinking)'];
+}
+
+function easChanged(before, after, { files, profile }) {
+  const known = isText(before.eas) && isText(after.eas);
+  if (!known) return files.includes(`${MOBILE}/eas.json`);
+  return easCore(before.eas, profile) !== easCore(after.eas, profile);
+}
+
+/** files: changed since the build; profile: the eas.json profile the OTA targets. */
+export function nativeChanges(before, after, { files = [], profile = 'preview' } = {}) {
+  const sources = files.filter((f) => isNativeAsset(f) || isNativeSource(f));
+  const eas = easChanged(before, after, { files, profile }) ? [`${MOBILE}/eas.json changed`] : [];
+  return [
+    ...appChanges(before, after),
+    ...configChanges(before, after),
+    ...dependencyChanges(before, after),
+    ...sources.map((f) => `${f} changed`),
+    ...eas,
+  ];
 }
 
 // A build from before the folder move is read at its old paths, by content (native/renames.mjs).
 const show = (ref, file) => readAt(ref, MOBILE, file);
 const changedSince = (ref) => changedFiles(ref, NATIVE_PATHS);
-/** The APP_VARIANT an eas.json profile builds with (undefined = the normal app). */
-export function variantOf(easText, profile) {
-  try {
-    const v = JSON.parse(easText).build?.[profile]?.env?.APP_VARIANT;
-    return typeof v === 'string' ? v : undefined;
-  } catch {
-    return undefined;
-  }
+const snapshot = (ref) => ({
+  appJson: show(ref, 'app.json'),
+  appConfig: show(ref, 'app.config.ts'),
+  pkg: show(ref, 'package.json'),
+  eas: show(ref, 'eas.json'),
+});
+
+/** The CLI arguments, or the error that stops the run (exit 2). */
+function argsOf([last = '', profile = 'preview']) {
+  if (!/^[0-9a-f]{7,40}$/.test(last)) return { error: 'need the last build commit' };
+  if (!/^[a-z][a-z-]*$/.test(profile)) return { error: `bad eas profile ${profile}` };
+  return { last, profile };
 }
-const snapshot = (ref) => ({ appJson: show(ref, 'app.json'), appConfig: show(ref, 'app.config.ts'), pkg: show(ref, 'package.json'), eas: show(ref, 'eas.json') });
+
+/** Both sides' evaluated app.config.ts, when its text changed. */
+async function evaluateConfigs(before, after, profile) {
+  if (before.appConfig === after.appConfig) return;
+  const variant = variantOf(after.eas, profile);
+  before.configOut = await configOut(before.appConfig, after.appJson, variant);
+  after.configOut = await configOut(after.appConfig, after.appJson, variant);
+}
 
 async function main() {
-  const [last, profile = 'preview'] = process.argv.slice(2);
-  if (!last || !/^[0-9a-f]{7,40}$/.test(last)) { console.error('::error::need the last build commit'); process.exit(2); }
-  if (!/^[a-z][a-z-]*$/.test(profile)) { console.error(`::error::bad eas profile ${profile}`); process.exit(2); }
-  const [before, after] = [snapshot(last), snapshot('HEAD')];
-  const variant = variantOf(after.eas, profile);
-  if (before.appConfig !== after.appConfig) {
-    before.configOut = await configOut(before.appConfig, after.appJson, variant);
-    after.configOut = await configOut(after.appConfig, after.appJson, variant);
+  const { last, profile, error } = argsOf(process.argv.slice(2));
+  if (error) {
+    console.error(`::error::${error}`);
+    process.exit(2);
   }
+  const [before, after] = [snapshot(last), snapshot('HEAD')];
+  await evaluateConfigs(before, after, profile);
   const found = nativeChanges(before, after, { files: changedSince(last), profile });
   removedInfo(before, after).forEach((line) => console.log(line));
   for (const f of found) console.log(`native change since ${last.slice(0, 7)}: ${f}`);
