@@ -1,72 +1,42 @@
-import { courseStopErrorCode, stopFormCheck, type StopDone } from '@ab/client-core';
-import { useQuery } from '@tanstack/react-query';
-import { useId, useState, type SubmitEvent } from 'react';
 import { Button, FormAlert, Dialog, t } from '@ab/web-kit';
-import { courseStopPreviewQuery, useStopCourse } from '@/features/teaching/course-actions/api';
-import { useStopMoney } from '@/features/teaching/course-actions/refund/use-stop-money';
 import { StopBody } from '@/features/teaching/course-actions/StopSummary';
-import { StopDoneDialog, type StopChat } from '@/features/teaching/course-actions/StopDoneDialog';
+import { StopDoneDialog } from '@/features/teaching/course-actions/StopDoneDialog';
+import type { StopCourseDialogProps } from './StopCourseDialog.types';
+import { useStopCourseDialog } from './use-stop-course-dialog';
 
-export interface CourseActionDialogProps {
-  studentId: string;
-  subscriptionId: string;
-  onClose: () => void;
-  /** After the write and the re-read: the caller's toast. */
-  onDone: (message: string) => void;
-}
-
-interface StopCourseDialogProps extends CourseActionDialogProps {
-  /** Absent means no open-chat button. */
-  chat?: StopChat | undefined;
-}
-
-/** Stops the course, keeps the money unless refunded; one idempotency key per opening. */
+/** Stops the course, keeps the money unless refunded. */
 export function StopCourseDialog(props: StopCourseDialogProps) {
-  const { studentId, subscriptionId, onClose } = props;
-  const formId = useId();
-  const [reason, setReason] = useState('');
-  const [tried, setTried] = useState(false);
-  const preview = useQuery(courseStopPreviewQuery({ studentId, subscriptionId }));
-  const currency = preview.data?.currency ?? '';
-  const money = useStopMoney(preview.data);
-  const check = stopFormCheck({ money: money.money, text: money.state.text, reason, tried });
-  const ask = money.money?.ask ?? {};
-  const [finished, setFinished] = useState<StopDone | null>(null);
-  const stop = useStopCourse({ ...props, reason, ask, currency, onDone: setFinished });
-  const live = preview.data?.stopped === null;
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    setTried(true);
-    if (live && !check.blocked && !stop.isPending) stop.mutate();
-  };
-  if (finished) {
-    const close = () => props.onDone(finished.head);
-    return <StopDoneDialog done={finished} chat={props.chat} onClose={close} />;
+  const s = useStopCourseDialog(props);
+  if (s.finished) {
+    const head = s.finished.head;
+    return (
+      <StopDoneDialog done={s.finished} chat={props.chat} onClose={() => props.onDone(head)} />
+    );
   }
-  const error = preview.error ?? stop.error;
   const actions = (
     <>
-      <Button type="button" variant="ghost" onClick={onClose}>
+      <Button type="button" variant="ghost" onClick={props.onClose}>
         {t.common.back}
       </Button>
-      <Button type="submit" form={formId} variant="danger" disabled={!live || stop.isPending}>
-        {stop.isPending ? t.common.saving : t.courseActions.stop.confirm}
+      <Button type="submit" form={s.formId} variant="danger" disabled={!s.canStop}>
+        {s.pending ? t.common.saving : t.courseActions.stop.confirm}
       </Button>
     </>
   );
   return (
-    <Dialog layout="sheet" title={t.courseActions.stop.title} onClose={onClose} actions={actions}>
-      <form id={formId} className="grid gap-4" onSubmit={submit} noValidate>
-        {preview.isPending && <p className="text-sm text-ink-3">{t.common.loading}</p>}
-        {preview.data && (
-          <StopBody
-            preview={preview.data}
-            reason={{ value: reason, onChange: setReason, missing: check.reason }}
-            money={money}
-          />
+    <Dialog
+      layout="sheet"
+      title={t.courseActions.stop.title}
+      onClose={props.onClose}
+      actions={actions}
+    >
+      <form id={s.formId} className="grid gap-4" onSubmit={s.submit} noValidate>
+        {s.preview.isPending && <p className="text-sm text-ink-3">{t.common.loading}</p>}
+        {s.preview.data && (
+          <StopBody preview={s.preview.data} reason={s.reasonField} money={s.money} />
         )}
-        {check.money && <FormAlert>{t.courseActions.errors[check.money]}</FormAlert>}
-        {error && <FormAlert>{t.courseActions.errors[courseStopErrorCode(error)]}</FormAlert>}
+        {s.check.money && <FormAlert>{t.courseActions.errors[s.check.money]}</FormAlert>}
+        {s.errorCode && <FormAlert>{t.courseActions.errors[s.errorCode]}</FormAlert>}
       </form>
     </Dialog>
   );
