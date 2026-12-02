@@ -26,6 +26,12 @@ const createdMeetingSchema = idRow.extend({
 
 const stamp = Date.now();
 
+async function guardianPhone(guardianId: string): Promise<string> {
+  const [row] = await withSql((sql) => sql<{ phone_e164: string }[]>`select phone_e164 from public.guardians where id = ${guardianId}`);
+  if (!row) throw new Error(`no guardian ${guardianId}`);
+  return row.phone_e164;
+}
+
 async function profileOf(email: string): Promise<string> {
   const [row] = await withSql((sql) => sql<{ id: string }[]>`select id from auth.users where email = ${email}`);
   if (!row) throw new Error(`no user ${email}`);
@@ -46,8 +52,8 @@ test.describe('sales meetings', () => {
     const teacherId = await profileOf(USERS.teacher.email);
     const open = await seedFamily('أم سهيلة', ['سهيلة']);
     const closed = await seedFamily('أم مريم', ['مريم']);
-    const [openPhone] = await withSql((sql) => sql<{ phone_e164: string }[]>`select phone_e164 from public.guardians where id = ${open.guardianId}`);
-    await stubInbound({ from: (openPhone?.phone_e164 ?? '').slice(1), text: 'السلام عليكم' });
+    const openPhone = await guardianPhone(open.guardianId);
+    await stubInbound({ from: openPhone.slice(1), text: 'السلام عليكم' });
 
     const title = `لقاء ${String(stamp).slice(-5)}`;
     const startsAt = new Date(Date.now() + 2 * 86_400_000).toISOString();
@@ -69,10 +75,10 @@ test.describe('sales meetings', () => {
     ]);
     const closedLink = created.invitees[2]?.link ?? '';
     expect(created.invitees[2]?.invitation_text).toContain(closedLink);
-    expect(JSON.stringify(created)).not.toContain(openPhone?.phone_e164 ?? 'never');
+    expect(JSON.stringify(created)).not.toContain(openPhone);
 
     // The open window: one chat text (not a template) reaches the stub.
-    await expect.poll(async () => (await stubSent()).filter((m) => `+${m.to}` === openPhone?.phone_e164).map((m) => m.type)).toEqual(['text']);
+    await expect.poll(async () => (await stubSent()).filter((m) => `+${m.to}` === openPhone).map((m) => m.type)).toEqual(['text']);
 
     // The teacher: a meeting_invite bell row and the meeting in GET /meetings.
     const bell = await withSql((sql) => sql<{ n: number }[]>`select count(*)::int as n from public.push_notifications
