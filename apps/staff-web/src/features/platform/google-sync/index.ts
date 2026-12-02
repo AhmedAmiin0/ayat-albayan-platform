@@ -19,7 +19,6 @@ export {
 } from './google-api';
 export {
   accountStyle,
-  type ChipStyle,
   errorText,
   fill,
   formatAt,

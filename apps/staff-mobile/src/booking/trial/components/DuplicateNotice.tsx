@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { t, AppText, Button, Ltr, shape, type, useTheme } from '@ab/mobile-kit';
-import type { Candidate } from '@/booking/shared/booking-errors';
+import type { StudentLabel as Candidate } from '@ab/shared';
 
 export interface DuplicateNoticeProps {
   candidates: readonly Candidate[];

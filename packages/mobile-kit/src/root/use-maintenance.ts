@@ -7,7 +7,8 @@ import {
 } from '@ab/client-core';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { usePathname } from 'expo-router';
-import { audience, type Audience } from '../auth/audience';
+import { audience } from '../auth/audience';
+import type { AppSide as Audience } from '@ab/catalog';
 import { useRootGate } from '../auth/root-gate';
 import type { GateStatus } from '../auth/use-auth-gate';
 import { phoneProbes } from './phone-probes';

@@ -1,4 +1,5 @@
-import { bookingCalls, salesBookingCalls, type BookingMode } from '@ab/client-core';
+import { bookingCalls, salesBookingCalls } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { call } from '@ab/web-kit';
 import { createContext, useContext } from 'react';
 

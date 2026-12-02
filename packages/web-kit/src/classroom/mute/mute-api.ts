@@ -1,7 +1,7 @@
 import { lessonRoomSends, roomModerationApi } from '@ab/client-core';
-import type { MuteSource } from '@ab/schedule';
+import type { MuteSource, RoomTarget as RecordingSource } from '@ab/schedule';
 import { call } from '@ab/web-kit/lib/http/api';
-import { recordingSourceOf, type RecordingSource } from '@ab/web-kit/classroom/api/moderation-api';
+import { recordingSourceOf } from '@ab/web-kit/classroom/api/moderation-api';
 
 /** Mute one participant's mic or camera: 204, or an ApiError. */
 export type MuteCall = (input: { identity: string; source: MuteSource }) => Promise<void>;

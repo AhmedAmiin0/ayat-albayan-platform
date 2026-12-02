@@ -2,10 +2,9 @@ import type { ThreadView } from '@ab/shared';
 import type { ClockCycle } from '@ab/time';
 import { clockIn } from '@/core/lib/clock';
 import { t } from '@ab/mobile-kit';
+import type { PluralForm } from '@ab/core';
 
 // Hermes lacks Intl.RelativeTimeFormat and PluralRules, so ages use ar.json forms (docs/07 §2).
-
-export type PluralForm = 'one' | 'two' | 'few' | 'other';
 
 /** Arabic count form: 1, 2, 3–10 (by the last two digits), everything else. */
 export function pluralForm(n: number): PluralForm {

@@ -1,10 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import {
-  channelCountKeys,
-  markChannelRead,
-  type ChannelRef,
-} from '@ab/web-kit/components/channel/api';
+import { channelCountKeys, markChannelRead } from '@ab/web-kit/components/channel/api';
+import type { ChannelRef } from '@ab/client-core';
 import { usePageVisible } from './use-page-visible';
 
 interface Mark {

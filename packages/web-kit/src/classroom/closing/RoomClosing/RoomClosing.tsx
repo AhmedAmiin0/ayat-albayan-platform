@@ -4,7 +4,7 @@ import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ContextHeader } from '@ab/web-kit/classroom/flow/ContextHeader';
 import type { RoomContext } from '@ab/web-kit/classroom/flow/room-kit';
-import type { RoomVariant } from '@ab/web-kit/classroom/flow/room-variant';
+import type { AppSide as RoomVariant } from '@ab/catalog';
 import { RoomIcon } from '@ab/web-kit/classroom/room/components/room-icons';
 import { closingSpec, type ClosingKind } from '@ab/web-kit/classroom/closing/closing-kinds';
 

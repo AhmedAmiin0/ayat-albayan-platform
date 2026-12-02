@@ -2,9 +2,8 @@ import type { ChannelMessageView } from '@ab/shared';
 import { View } from 'react-native';
 import { t } from '../../lib/i18n/i18n';
 import { MenuSheet } from '../../ui/feedback/MenuSheet';
-import type { ChannelRef } from '../channel-api';
 import { ChannelMenuSteps, type MenuExits } from './ChannelMenuSteps';
-import type { MenuOffers } from '@ab/client-core';
+import type { MenuOffers, ChannelRef } from '@ab/client-core';
 
 interface ChannelMessageMenuProps extends MenuExits {
   refs: ChannelRef;

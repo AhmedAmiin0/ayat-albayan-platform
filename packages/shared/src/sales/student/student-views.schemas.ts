@@ -3,6 +3,11 @@ import { z } from 'zod';
 
 // What a salesperson sees of any student's package and week: never a price, payment or link.
 
+/** A salesperson's student list: every student, or only the ones they look after. */
+export const STUDENTS_VIEWS = ['all', 'mine'] as const;
+export const studentsViewSchema = z.enum(STUDENTS_VIEWS);
+export type StudentsView = z.infer<typeof studentsViewSchema>;
+
 /** Size, status, dates and lessons used / left (v_subscription_balance, lessons_used_before in). */
 export const salesPackageSummarySchema = z.object({
   id: z.string(),

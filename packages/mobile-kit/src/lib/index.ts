@@ -1,7 +1,6 @@
 export {
   APPEARANCE_KEY,
   APPEARANCE_PREFS,
-  type AppearancePref,
   loadAppearance,
   restoreAppearance,
   saveAppearance,

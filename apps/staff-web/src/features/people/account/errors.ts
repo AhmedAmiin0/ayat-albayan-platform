@@ -1,7 +1,6 @@
 import { ApiError, t } from '@ab/web-kit';
+import type { AccountField } from '@ab/shared';
 
-/** `form` is the form-level alert. */
-export type AccountField = 'full_name' | 'phone_e164' | 'email' | 'current_password' | 'new_password' | 'confirm' | 'avatar' | 'form';
 export type AccountErrors = Partial<Record<AccountField, string>>;
 
 const MESSAGES: Record<string, string | undefined> = t.account.errors;

@@ -9,7 +9,8 @@ import {
 } from '@/features/teaching/booking/wizard-fixture';
 import { ApiError, t } from '@ab/web-kit';
 import { detail, PHONE, THREAD_LEAD_ID } from '@/features/messaging/inbox/testing/inbox-fixture';
-import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
+import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane/ThreadPane';
 import { mockCall } from '@ab/testing/mock-call';

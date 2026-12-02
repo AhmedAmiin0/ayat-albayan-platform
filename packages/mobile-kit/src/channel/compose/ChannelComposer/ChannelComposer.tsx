@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ComposerBar } from '../../../chat-ui/composer/ComposerBar';
 import { EmojiGrid } from '../../../chat-ui/emoji/EmojiGrid';
 import { shape } from '../../../theme';
-import type { ChannelRef } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 import { AttachSheet } from '../AttachSheet';
 import { ComposerAbove } from '../ComposerAbove';
 import { ComposerAction } from '../ComposerAction';

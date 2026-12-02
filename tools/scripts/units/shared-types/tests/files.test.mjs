@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { domainOf, isScanned, targetOf, workspaceOf } from '../files.mjs';
+import { domainOf, isMoveSource, isScanned, targetOf, workspaceOf } from '../files.mjs';
 
 test('scans app and package sources only', () => {
   for (const path of [
@@ -26,6 +26,25 @@ test('skips tests, testing helpers, declarations, generated files and other root
     'apps/api/src/x.spec.tsx',
   ]) {
     assert.equal(isScanned(path), false, path);
+  }
+});
+
+test('a move also rewrites tests and testing helpers, never declarations or other roots', () => {
+  for (const path of [
+    'apps/staff-mobile/src/inbox/calls/CallProvider.cancel.test.tsx',
+    'apps/staff-web/src/features/people/tests/a.ts',
+    'packages/shared/src/testing/lesson.builder.ts',
+    'apps/api/src/modules/sales/lead.types.ts',
+  ]) {
+    assert.equal(isMoveSource(path), true, path);
+  }
+  for (const path of [
+    'apps/staff-web/src/routeTree.gen.ts',
+    'packages/core/src/env.d.ts',
+    'apps/staff-web/e2e/journey.spec.ts',
+    'tools/scripts/units/fold.ts',
+  ]) {
+    assert.equal(isMoveSource(path), false, path);
   }
 });
 

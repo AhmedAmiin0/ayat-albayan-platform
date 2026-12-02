@@ -353,6 +353,9 @@ importers:
 
   apps/family-web:
     dependencies:
+      '@ab/catalog':
+        specifier: workspace:*
+        version: link:../../packages/catalog
       '@ab/client-core':
         specifier: workspace:*
         version: link:../../packages/client-core

@@ -1,6 +1,6 @@
-import { routePath } from '@ab/core';
+import { routePath, type HttpAnswer as ProbeAnswer } from '@ab/core';
 import { translationRoutes } from '@ab/i18n';
-import { probe, type ProbeAnswer, type ProbeOptions } from '../../core/http';
+import { probe, type ProbeOptions } from '../../core/http';
 import { type Overrides, overridesSchema } from './overrides.schemas';
 import type { OverridesOptions, OverridesRequest } from './read-overrides.types';
 

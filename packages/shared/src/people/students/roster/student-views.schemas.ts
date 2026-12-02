@@ -10,6 +10,8 @@ export const studentRefSchema = z.object({
 });
 export type StudentRefView = z.infer<typeof studentRefSchema>;
 
+export const studentLabelSchema = studentRefSchema.omit({ status: true });
+
 /** One row of GET /students (v_student_list). */
 export const studentListItemSchema = studentRefSchema.extend({
   program: z.enum(PROGRAMS),

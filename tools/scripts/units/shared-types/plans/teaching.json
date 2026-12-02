@@ -1,0 +1,9 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/family-mobile/src/room/room-way.ts",
+    "name": "JoinWay",
+    "specifier": "@ab/client-core",
+    "exported": "WayIn"
+  }
+]

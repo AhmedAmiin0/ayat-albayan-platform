@@ -2,7 +2,7 @@ import type { ChannelPage } from '@ab/shared';
 import { act, screen, waitFor } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { freshQueryClient, renderWithQuery } from '../../../testing/query';
-import type { ChannelRef } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 import { ChannelThread } from '../ChannelThread';
 import { channelMessage, channelPage } from '../../testing/channel-fixtures';
 import { mockCall } from '@ab/testing/mock-call';

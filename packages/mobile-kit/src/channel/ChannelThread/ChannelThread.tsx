@@ -3,7 +3,7 @@ import { t } from '../../lib/i18n/i18n';
 import { useTheme } from '../../theme';
 import { ErrorState } from '../../ui/feedback/ErrorState';
 import { ChannelClosed } from '../closed/ChannelClosed';
-import type { ChannelRef } from '../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 import { ChannelMediaContext, NO_MEDIA, type ChannelMediaPort } from '../media-port';
 import { ThreadBody, type ThreadFrame } from '../ThreadBody';
 import { useChannelThread } from '../use-channel-thread';
