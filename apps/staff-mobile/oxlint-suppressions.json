@@ -219,9 +219,6 @@
     }
   },
   "src/classroom/links/SendLinkAction/SendLinkAction.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     }
@@ -554,9 +551,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
     }
@@ -651,9 +645,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/inbox/messages/photo/PhotoPreview.tsx": {
@@ -665,9 +656,6 @@
     }
   },
   "src/inbox/messages/reply-actions/ReplyActionsProvider.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 2
     }
@@ -711,9 +699,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/inbox/saved-replies/lib/reply-error.ts": {
@@ -1419,14 +1404,6 @@
       "count": 1
     }
   },
-  "src/students/list/StudentFilterBar.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/students/list/student-filters.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -1476,34 +1453,18 @@
       "count": 2
     }
   },
-  "src/teacher/report/components/AttachmentsField.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/teacher/report/components/ChoiceChips.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
   "src/teacher/report/components/ReportEntryCard.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/teacher/report/components/ReportFooter.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/teacher/report/components/ReportTextField/ReportTextField.tsx": {
-    "no-nested-ternary": {
       "count": 1
     }
   },

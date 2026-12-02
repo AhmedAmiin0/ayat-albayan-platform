@@ -1,5 +1,6 @@
 import { STUDENT_FILTER_KEYS, type StudentSortKey } from '@ab/shared';
 import { STUDENT_STATUSES, type StudentStatus } from '@ab/catalog';
+import { t } from '@ab/mobile-kit';
 
 /** The server's default (newest) or one column ascending (GET /students ?sort=&dir=). */
 export const SORT_CHOICES = ['newest', 'name', 'code', 'remaining'] as const;
@@ -41,4 +42,11 @@ export function totalOf(counts: unknown): number | undefined {
   return all.every((n): n is number => n !== undefined)
     ? all.reduce((a, b) => a + b, 0)
     : undefined;
+}
+
+/** The filters button: hide while open, else how many filters are on, else show. */
+export function filtersButtonLabel(open: boolean, active: number): string {
+  const L = t.mobileStudentFile.list;
+  if (open) return L.filtersHide;
+  return active > 0 ? L.active.replace('{n}', String(active)) : L.filtersShow;
 }
