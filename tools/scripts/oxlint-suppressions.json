@@ -1,14 +1,4 @@
 {
-  "calendar/calendar-slots.mjs": {
-    "no-restricted-properties": {
-      "count": 1
-    }
-  },
-  "chat-markers/chat-markers-backfill.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "ci-checks/e2e-areas/areas.mjs": {
     "ab/no-shape-checks": {
       "count": 1
@@ -29,24 +19,6 @@
       "count": 2
     }
   },
-  "ci-checks/e2e-shards.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "ci-checks/native-changes.mjs": {
-    "ab/no-shape-checks": {
-      "count": 8
-    },
-    "complexity": {
-      "count": 2
-    }
-  },
-  "ci-checks/pure-move-check.mjs": {
-    "complexity": {
-      "count": 3
-    }
-  },
   "ci-checks/pure-move/baselines.mjs": {
     "ab/no-shape-checks": {
       "count": 3
@@ -65,14 +37,6 @@
   "ci-checks/pure-move/move-e2e.mjs": {
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "env/deploy-baseline.mjs": {
-    "complexity": {
-      "count": 1
-    },
-    "no-restricted-globals": {
-      "count": 1
     }
   }
 }

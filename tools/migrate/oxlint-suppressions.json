@@ -3,35 +3,5 @@
     "ab/no-shape-checks": {
       "count": 1
     }
-  },
-  "src/hash.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/map/messages/messages.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/map/reports/parse.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/map/schedule/bookings/bookings.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/map/schedule/one-offs.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/time.ts": {
-    "no-restricted-properties": {
-      "count": 1
-    }
   }
 }
