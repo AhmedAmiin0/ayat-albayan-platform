@@ -65,10 +65,12 @@ test.describe('viewport-high admin frame', () => {
     const box = admin.locator('[data-table-box]').first();
     await expect(box).toBeVisible();
     const rect = await box.boundingBox();
-    expect(rect?.height ?? 0).toBeGreaterThanOrEqual(320);
+    const height = rect?.height ?? 0;
+    const bottom = (rect?.y ?? 0) + height;
+    expect(height).toBeGreaterThanOrEqual(320);
     // It reaches down the frame (not just the height of its rows) and stays on screen.
-    expect((rect?.y ?? 0) + (rect?.height ?? 0)).toBeGreaterThan(560);
-    expect((rect?.y ?? 0) + (rect?.height ?? 0)).toBeLessThanOrEqual(800);
+    expect(bottom).toBeGreaterThan(560);
+    expect(bottom).toBeLessThanOrEqual(800);
     expect(await pageOverflow(admin)).toBeLessThanOrEqual(0);
   });
 });

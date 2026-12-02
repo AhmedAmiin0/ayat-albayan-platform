@@ -19,6 +19,23 @@ async function guardianOf(guardianId: string): Promise<{ digits: string; tz: str
   return { digits: (g?.phone ?? '').replace(/\D/g, ''), tz: g?.tz ?? 'Asia/Riyadh' };
 }
 
+type Seed = Awaited<ReturnType<typeof seedPackageStudent>>;
+
+/** The report PDF's name: the student code and the lesson day in the guardian's zone. */
+async function reportFileName(seed: Seed, tz: string): Promise<string> {
+  const [info] = await withSql((sql) => sql<{ code: string; starts_at: Date }[]>`
+    select s.code, l.starts_at from public.students s, public.lessons l where s.id = ${seed.studentId} and l.id = ${seed.todayLessonId}`);
+  const date = (info?.starts_at ?? new Date()).toLocaleDateString('en-CA', { timeZone: tz });
+  return `${info?.code ?? ''}_${date}_${ar.reports.pdfFileSuffix}.pdf`;
+}
+
+async function expectServesPdf(doc: ReturnType<typeof documentOf>): Promise<void> {
+  const file = await fetch(doc?.link ?? '');
+  expect(file.status).toBe(200);
+  expect(file.headers.get('content-type')).toContain('application/pdf');
+  expect(Buffer.from(await file.arrayBuffer()).subarray(0, 4).toString()).toBe('%PDF');
+}
+
 test.describe('guardian deliveries over WhatsApp (R-REP-03, R-SUB-02)', () => {
   test.skip(({ isMobile }) => isMobile, 'delivery is server-side with no layout: the desktop run covers it');
   let restore: (() => Promise<void>) | null = null;
@@ -47,20 +64,14 @@ test.describe('guardian deliveries over WhatsApp (R-REP-03, R-SUB-02)', () => {
     await expect.poll(async () => (await sentToDigits(digits)).filter((m) => m.template === 'report_ready').length, WAIT).toBe(1);
     const [sent] = (await sentToDigits(digits)).filter((m) => m.template === 'report_ready');
     expect(JSON.stringify(sent?.body)).toContain('ملك');
-    const [info] = await withSql((sql) => sql<{ code: string; starts_at: Date }[]>`
-      select s.code, l.starts_at from public.students s, public.lessons l where s.id = ${seed.studentId} and l.id = ${seed.todayLessonId}`);
-    const date = (info?.starts_at ?? new Date()).toLocaleDateString('en-CA', { timeZone: tz });
     const doc = documentOf(sent);
-    expect(doc?.filename).toBe(`${info?.code ?? ''}_${date}_${ar.reports.pdfFileSuffix}.pdf`);
+    expect(doc?.filename).toBe(await reportFileName(seed, tz));
     await expect
       .poll(async () => (await reportRow(seed.todayLessonId)).sent_at, WAIT)
       .not.toBeNull();
 
     // The link in the message is a signed URL that serves the PDF.
-    const file = await fetch(doc?.link ?? '');
-    expect(file.status).toBe(200);
-    expect(file.headers.get('content-type')).toContain('application/pdf');
-    expect(Buffer.from(await file.arrayBuffer()).subarray(0, 4).toString()).toBe('%PDF');
+    await expectServesPdf(doc);
     const rows = await withSql((sql) => sql<{ status: string; wa: string | null }[]>`
       select status, wa_message_id as wa from public.messages where guardian_id = ${seed.guardianId} and template_key = 'report_ready'`);
     expect(rows).toEqual([{ status: 'sent', wa: sent?.id ?? null }]);
