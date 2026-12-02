@@ -1,0 +1,1 @@
+export { VideoRecording } from './VideoRecording';
