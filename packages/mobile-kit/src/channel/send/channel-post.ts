@@ -1,7 +1,7 @@
-import { apiErrorCode, channelWriterOf, type ChannelPostAsk } from '@ab/client-core';
+import { apiErrorCode, channelWriterOf, type ChannelPostAsk, type ChannelRef } from '@ab/client-core';
 import type { ChannelAttachmentInput, ChannelMessageView } from '@ab/shared';
 import { t } from '../../lib/i18n/i18n';
-import { channelWrites, type ChannelRef } from '../channel-api';
+import { channelWrites } from '../channel-api';
 
 export interface ChannelSendInput {
   /** Trimmed; '' for a file without a caption. */

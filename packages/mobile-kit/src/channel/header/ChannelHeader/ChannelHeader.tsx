@@ -5,7 +5,7 @@ import { type, useTheme } from '../../../theme';
 import { BackButton } from '../../../ui/navigation/BackButton';
 import { AppText } from '../../../ui/primitives/AppText';
 import { Avatar } from '../../../ui/primitives/Avatar';
-import type { ChannelRef } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 import { ChannelPresenceLine } from '../../ChannelPresenceLine';
 
 interface ChannelHeaderProps {

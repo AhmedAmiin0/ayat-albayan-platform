@@ -1,8 +1,7 @@
-import { insertAt, remainingDraft, sendIdFor, type SendAttempt } from '@ab/client-core';
+import { insertAt, remainingDraft, sendIdFor, type SendAttempt, type ChannelRef } from '@ab/client-core';
 import { CHANNEL_BODY_MAX } from '@ab/shared';
 import { useState } from 'react';
 import { t } from '../../lib/i18n/i18n';
-import type { ChannelRef } from '../channel-api';
 import { sendErrorText } from '../send/channel-post';
 import { useSendText } from '../send/use-channel-send';
 

@@ -1,6 +1,6 @@
-import { channelKey } from '@ab/client-core';
+import { channelKey, type ChannelRef } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { channelCalls, type ChannelRef } from '../channel-api';
+import { channelCalls } from '../channel-api';
 
 /** Read only while its sheet is open; a null `messageId` reads nothing. */
 export function useMessageReads(ref: ChannelRef, messageId: string | null) {

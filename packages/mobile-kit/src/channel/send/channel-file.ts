@@ -1,13 +1,7 @@
-import {
-  ChannelFileError,
-  channelFileCapMb,
-  channelWriterOf,
-  uploadChannelFile as uploadWith,
-  type ChannelSlotAsk,
-} from '@ab/client-core';
+import { ChannelFileError, channelFileCapMb, channelWriterOf, uploadChannelFile as uploadWith, type ChannelSlotAsk, type ChannelRef } from '@ab/client-core';
 import type { ChannelAttachmentInput } from '@ab/shared';
 import { t } from '../../lib/i18n/i18n';
-import { channelWrites, type ChannelRef } from '../channel-api';
+import { channelWrites } from '../channel-api';
 import type { ChannelPickedFile } from '../media-port';
 import { uploadSigned } from './upload-slot';
 

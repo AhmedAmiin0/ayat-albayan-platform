@@ -1,10 +1,9 @@
-import { channelKey, subscribeChannelMessages } from '@ab/client-core';
+import { channelKey, subscribeChannelMessages, type ChannelRef } from '@ab/client-core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { supabase } from '../lib/http/supabase';
 import { useAppActive } from '../lib/presence/use-app-active';
 import { useScreenFocused } from '../ui/connecting/use-screen-focus';
-import type { ChannelRef } from './channel-api';
 
 interface Live {
   /** The page's channel_id; '' (closed, still loading) joins nothing. */

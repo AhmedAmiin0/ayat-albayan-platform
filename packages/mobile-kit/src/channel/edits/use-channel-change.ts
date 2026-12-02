@@ -1,7 +1,7 @@
-import { apiErrorCode, channelEditError, channelWriterOf } from '@ab/client-core';
+import { apiErrorCode, channelEditError, channelWriterOf, type ChannelRef } from '@ab/client-core';
 import { useMutation } from '@tanstack/react-query';
 import { t } from '../../lib/i18n/i18n';
-import { channelCalls, channelWrites, useChannelSettle, type ChannelRef } from '../channel-api';
+import { channelCalls, channelWrites, useChannelSettle } from '../channel-api';
 
 /**
  * The API's refusal in words: a window passed, not yours, already deleted, a read-only view, a

@@ -9,6 +9,7 @@ import type { ChannelAudience } from '@ab/client-core';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '../lib/http/api';
 import { useScreenFocused } from '../ui/connecting/use-screen-focus';
+import type { ChannelRef } from '@ab/client-core';
 
 // The student channel on the phone (docs/31 §2), the same for the teacher, the family and the
 // monitors: the thread has its socket (use-channel-live) and polls only as the fallback
@@ -19,11 +20,6 @@ export const channelCalls = channelCallsByAudience(call);
 
 /** Each writer's send, read mark, file slot and edit (the monitor has none). */
 export const channelWrites = channelWritesByAudience(call);
-
-export interface ChannelRef {
-  audience: ChannelAudience;
-  studentId: string;
-}
 
 /** A change in a thread re-reads the teacher's list. */
 export const TEACHER_CHANNELS_KEY = ['channel', 'teacher', 'list'] as const;

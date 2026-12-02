@@ -1,7 +1,7 @@
-import { channelKey, pendingMessage, withPending } from '@ab/client-core';
+import { channelKey, pendingMessage, withPending, type ChannelRef } from '@ab/client-core';
 import type { ChannelPage } from '@ab/shared';
 import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useChannelSettle, type ChannelRef } from '../channel-api';
+import { useChannelSettle } from '../channel-api';
 import type { ChannelPickedFile } from '../media-port';
 import { uploadChannelFile } from './channel-file';
 import { postChannelMessage, type ChannelSendInput } from './channel-post';

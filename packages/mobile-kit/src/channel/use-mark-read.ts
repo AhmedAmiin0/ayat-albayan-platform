@@ -1,9 +1,9 @@
-import { channelWriterOf } from '@ab/client-core';
+import { channelWriterOf, type ChannelRef } from '@ab/client-core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useAppActive } from '../lib/presence/use-app-active';
 import { useScreenFocused } from '../ui/connecting/use-screen-focus';
-import { channelWrites, TEACHER_CHANNELS_KEY, type ChannelRef } from './channel-api';
+import { channelWrites, TEACHER_CHANNELS_KEY } from './channel-api';
 
 interface Mark {
   /** The thread's mode is 'write' (channelMode): a monitor or a closed chat never marks. */

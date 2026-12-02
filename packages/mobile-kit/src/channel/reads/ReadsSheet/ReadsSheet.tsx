@@ -1,4 +1,4 @@
-import { channelTimeText } from '@ab/client-core';
+import { channelTimeText, type ChannelRef } from '@ab/client-core';
 import type { ChannelReads, ChannelSenderLabel } from '@ab/shared';
 import { ActivityIndicator, View } from 'react-native';
 import { useClockCycle } from '../../../lib/clock/clock-store';
@@ -10,7 +10,6 @@ import { useTheme } from '../../../theme';
 import { Sheet } from '../../../ui/feedback/Sheet';
 import { AppText } from '../../../ui/primitives/AppText';
 import { Button } from '../../../ui/primitives/Button';
-import type { ChannelRef } from '../../channel-api';
 import { ReadsList } from '../ReadsList';
 import { useMessageReads } from '../use-message-reads';
 
