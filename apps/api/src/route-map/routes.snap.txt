@@ -188,7 +188,7 @@ GET /sales/meetings access=self.sales guards=- code=- SalesController.meetings
 GET /sales/money/chat-receipts access=self.sales_money guards=- code=- SalesMoneyReadsController.chatReceipts
 GET /sales/money/chat-receipts/:messageId access=self.sales_money guards=- code=- SalesMoneyReadsController.chatReceipt
 GET /sales/money/family access=self.sales_money guards=- code=- SalesMoneyReadsController.family
-GET /sales/packages/:id/cancel access=subscriptions.stop guards=- code=- AnyPackageCancelController.check
+GET /sales/packages/:id/cancel access=subscriptions.stop|subscriptions.write|self.sales_money guards=- code=- AnyPackageCancelController.check
 GET /sales/people access=leads.assign guards=- code=- SalesAdminController.people
 GET /sales/registration-check access=students.check_registration guards=- code=- SalesRegistrationController.check
 GET /sales/schedule access=self.sales_academy guards=- code=- SalesAcademyController.day

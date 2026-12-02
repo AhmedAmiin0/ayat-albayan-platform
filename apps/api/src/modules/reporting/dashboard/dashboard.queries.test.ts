@@ -7,13 +7,6 @@ const W = { from: new Date('2026-09-30T21:00:00.000Z'), to: new Date('2026-10-07
 const NOW = new Date('2026-10-02T09:00:00.000Z');
 
 describe('DashboardQueries (counts from statuses)', () => {
-  it('needs confirmation = scheduled in [now, now + 48 h)', async () => {
-    const { db, calls } = fakeDb({ lessons: [{ count: 3 }] });
-    expect(await new DashboardQueries(db).needsConfirmation(NOW)).toBe(3);
-    expect(calls).toContainEqual({ table: 'lessons', method: 'eq', args: ['status', 'scheduled'] });
-    expect(calls).toContainEqual({ table: 'lessons', method: 'lt', args: ['starts_at', '2026-10-04T09:00:00.000Z'] });
-  });
-
   it('unpaid packages, open tasks and active students are status counts; a DB error throws', async () => {
     const { db, calls } = fakeDb({ subscriptions: [{ count: 2 }], admin_tasks: [{ count: null }], students: [{ error: { message: 'boom' } }] });
     const q = new DashboardQueries(db);

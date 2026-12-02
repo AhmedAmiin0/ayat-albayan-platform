@@ -9,8 +9,10 @@ import type { NumberRoutes } from '@/modules/messaging/whatsapp/numbers/number-r
 import { templateRow } from '@/modules/messaging/whatsapp/whatsapp.fakes';
 import { CodeSend } from '@/modules/messaging/whatsapp/direct/code-send';
 
-// Codes leave from the CHAT line only. A crm chat line stays refused (its inbox would show the
-// code); no chat line = unavailable, never notifications.
+// Codes leave from the NOTIFICATIONS line, on any driver but Evolution (an unofficial number).
+// The chat line is never a fallback: its Kapso account can run out of credit (HTTP 402).
+
+type Provider = 'meta' | 'kapso' | 'crm' | 'evolution';
 
 const ACCOUNT_CODE = templateRow({ key: 'account_code', category: 'authentication', status: 'approved', line: 'chat' });
 const gate = { open: vi.fn() };
@@ -37,7 +39,13 @@ const make = () =>
 const send = () => make().send({ phone: '+966500000001', code: '123456' });
 const via = () => dispatch.send.mock.calls[0]?.[2];
 
-function number(id: string, over: { purpose: 'chat' | 'notifications'; provider?: 'meta' | 'kapso' | 'crm'; enabled?: boolean }): OverlayNumber {
+interface NumberOver {
+  purpose: 'chat' | 'notifications';
+  provider?: Provider;
+  enabled?: boolean;
+}
+
+function number(id: string, over: NumberOver): OverlayNumber {
   const env = over.provider && over.provider !== 'meta' ? ({ provider: over.provider } as unknown as WhatsappEnv) : ({} as WhatsappEnv);
   const enabled = over.enabled ?? true;
   return { id, label: id, purpose: over.purpose, phone_number_id: id, waba_id: null, enabled, is_default: true, fallback_rank: 0, created_at: '2026-10-01', env, appSecret: null };
@@ -57,62 +65,66 @@ afterEach(() => {
   setNumbersOverlay(null);
 });
 
-describe('CodeSend — legacy lines: the chat line only', () => {
-  it.each(['meta', 'kapso', ''])('chat line on %s (notifications on crm): sent from chat', async (provider) => {
-    vi.stubEnv('WA_PROVIDER', 'crm');
-    vi.stubEnv('WA_CHAT_PROVIDER', provider);
+describe('CodeSend — legacy lines: the notifications line only', () => {
+  it.each(['crm', 'meta', 'kapso', ''])('notifications on %s: sent from there', async (p) => {
+    vi.stubEnv('WA_PROVIDER', p);
+    vi.stubEnv('WA_CHAT_PROVIDER', 'kapso');
     await expect(send()).resolves.toEqual({ status: 'sent' });
-    expect(via()).toBe('chat');
-    expect(dispatch.ready).toHaveBeenCalledWith(expect.objectContaining({ template_key: 'account_code' }), 'chat');
+    expect(via()).toBe('notifications');
+    expect(dispatch.ready).toHaveBeenCalledWith(
+      expect.objectContaining({ template_key: 'account_code' }),
+      'notifications',
+    );
   });
 
-  it('a template row still on notifications is sent from chat all the same', async () => {
-    queries.approvedTemplates.mockResolvedValueOnce([{ ...ACCOUNT_CODE, line: 'notifications' }]);
+  it('the catalog row on the chat line is sent from notifications all the same', async () => {
     await expect(send()).resolves.toEqual({ status: 'sent' });
-    expect(via()).toBe('chat');
+    expect(via()).toBe('notifications');
   });
 
-  it('a crm chat line is refused', async () => {
-    vi.stubEnv('WA_CHAT_PROVIDER', 'crm');
-    await expect(make().available()).resolves.toBe(false);
-    await expect(send()).resolves.toEqual({ status: 'unavailable' });
-    expect(dispatch.send).not.toHaveBeenCalled();
-  });
-
-  it('no chat line: unavailable (and /auth/code/status says so), never the notifications line', async () => {
+  it('no chat line does not matter', async () => {
     queries.chatConfigured = false;
+    await expect(make().available()).resolves.toBe(true);
+    await expect(send()).resolves.toEqual({ status: 'sent' });
+  });
+
+  it('an evolution notifications line is refused, never the chat line', async () => {
+    vi.stubEnv('WA_PROVIDER', 'evolution');
+    vi.stubEnv('WA_CHAT_PROVIDER', 'meta');
     await expect(make().available()).resolves.toBe(false);
     await expect(send()).resolves.toEqual({ status: 'unavailable' });
-    expect(dispatch.ready).not.toHaveBeenCalled();
     expect(dispatch.send).not.toHaveBeenCalled();
   });
 
-  it('the allow-list / chat client refusal (dispatch.ready) keeps it unsent', async () => {
+  it('the allow-list / client refusal (dispatch.ready) keeps it unsent', async () => {
     dispatch.ready.mockReturnValueOnce(false);
     await expect(send()).resolves.toEqual({ status: 'unavailable' });
     expect(dispatch.send).not.toHaveBeenCalled();
   });
 });
 
-describe('CodeSend — module mode: chat numbers only', () => {
+describe('CodeSend — module mode: notifications numbers only', () => {
   const overlay = (numbers: OverlayNumber[]) =>
     setNumbersOverlay({ values: {}, numberIds: {}, numbers });
 
-  it.each(['meta', 'kapso'] as const)('an enabled %s chat number sends it', async (provider) => {
-    overlay([number('n1', { purpose: 'notifications' }), number('c1', { purpose: 'chat', provider })]);
+  it.each(['meta', 'kapso', 'crm'] as const)('an enabled %s number sends it', async (provider) => {
+    const n1 = number('n1', { purpose: 'notifications', provider });
+    overlay([number('c1', { purpose: 'chat' }), n1]);
     await expect(make().available()).resolves.toBe(true);
     await expect(send()).resolves.toEqual({ status: 'sent' });
-    expect(via()).toEqual({ numberId: 'c1', line: 'chat' });
+    expect(via()).toEqual({ numberId: 'n1', line: 'notifications' });
   });
 
-  it('a crm chat number is refused, even with an enabled notifications number', async () => {
-    overlay([number('n1', { purpose: 'notifications' }), number('c1', { purpose: 'chat', provider: 'crm' })]);
+  it('an evolution notifications number is refused, even with an enabled chat number', async () => {
+    const n1 = number('n1', { purpose: 'notifications', provider: 'evolution' });
+    overlay([number('c1', { purpose: 'chat' }), n1]);
     await expect(send()).resolves.toEqual({ status: 'unavailable' });
     expect(dispatch.send).not.toHaveBeenCalled();
   });
 
-  it('a disabled chat number: unavailable', async () => {
-    overlay([number('n1', { purpose: 'notifications' }), number('c1', { purpose: 'chat', enabled: false })]);
+  it('a disabled notifications number: unavailable', async () => {
+    const n1 = number('n1', { purpose: 'notifications', enabled: false });
+    overlay([number('c1', { purpose: 'chat' }), n1]);
     await expect(make().available()).resolves.toBe(false);
     await expect(send()).resolves.toEqual({ status: 'unavailable' });
     expect(dispatch.send).not.toHaveBeenCalled();

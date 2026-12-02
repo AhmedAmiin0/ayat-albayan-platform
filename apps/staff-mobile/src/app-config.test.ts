@@ -29,10 +29,13 @@ test('the calls and the room: webrtc with the MSA rationales; RECORD_AUDIO is no
     { microphonePermission: t.mobileRoom.native.mic, cameraPermission: t.mobileRoom.native.camera },
   ]);
   expect(app.expo.android.blockedPermissions).not.toContain('android.permission.RECORD_AUDIO');
-  // No «draw over other apps»; no foreground service (LiveKit's is for screen share, off: docs/35).
+  // No «draw over other apps»; no foreground service (LiveKit's is for screen share, off: docs/35);
+  // no broad photo access: the system photo picker needs none, and Google Play refuses the app
+  // without a photo-permission declaration while it is requested.
   expect(app.expo.android.blockedPermissions).toEqual([
     'android.permission.SYSTEM_ALERT_WINDOW',
     'android.permission.FOREGROUND_SERVICE',
+    'android.permission.READ_MEDIA_IMAGES',
   ]);
 });
 

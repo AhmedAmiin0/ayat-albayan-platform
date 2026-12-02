@@ -4,6 +4,7 @@ import {
   booked,
   cancelUnused,
   moved,
+  pauseTook,
   refusal,
   startedPause,
   stateOf,
@@ -11,8 +12,8 @@ import {
 import { code, pay } from '../../support/sales/assistant';
 import { lesson } from '../../support/teaching/course-stop';
 
-// cancel_unused_package (20261129000100): the package, its rule and its booked lessons go in
-// one transaction; a refusal leaves all three untouched.
+// cancel_unused_package (20261129000100, 20261130000100): the package, its rule and its booked
+// lessons go in one transaction; a refusal leaves all three untouched.
 
 const WEEK = [5, 9, 12, 16, 19, 23, 26, 30] as const;
 
@@ -96,6 +97,26 @@ test.describe('cancel_unused_package (20261129000100)', () => {
       expect(await stateOf(tx, b)).toMatchObject({ sub: 'cancelled', rule: 'ended', cancelled: 1 });
       const [row] = await tx`select status::text from public.lessons where id = ${tombstone}`;
       expect(row).toEqual({ status: 'rescheduled' });
+    });
+  });
+
+  test('a paused rule with no open pause is ended with the package', async () => {
+    await rolledBack(async (tx) => {
+      const b = await booked(tx, { phone: '+966500001107', days: WEEK });
+      await tx`update public.schedule_rules set status = 'paused' where id = ${b.rule}`;
+      const r = await cancelUnused(tx, b);
+      expect(r.ended_rules).toEqual([b.rule]);
+      expect(await stateOf(tx, b)).toMatchObject({ sub: 'cancelled', rule: 'ended', cancelled: 8 });
+    });
+  });
+
+  test('a lesson an open pause took stays cancelled when that pause is resumed', async () => {
+    await rolledBack(async (tx) => {
+      const b = await booked(tx, { phone: '+966500001108', days: WEEK });
+      const pause = await pauseTook(tx, b);
+      await cancelUnused(tx, b);
+      await tx`select public.course_pause_restore(${pause}, now())`;
+      expect(await stateOf(tx, b)).toMatchObject({ open: 0, cancelled: 8 });
     });
   });
 });
