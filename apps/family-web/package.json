@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ab/catalog": "workspace:*",
     "@ab/client-core": "workspace:*",
     "@ab/core": "workspace:*",
     "@ab/i18n": "workspace:*",
