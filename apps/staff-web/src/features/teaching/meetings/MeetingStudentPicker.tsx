@@ -9,6 +9,39 @@ interface Props {
   onPicked: (students: MeetingStudent[]) => void;
 }
 
+/** The picked students as chips, each with its own remove button. */
+function PickedChips({ picked, onPicked }: Props) {
+  if (picked.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {picked.map((s) => (
+        <li
+          key={s.id}
+          className="flex items-center gap-1 rounded-full border border-rule bg-sunk ps-3 text-sm"
+        >
+          <span>{s.name}</span>
+          <IconButton
+            label={t.meetings.remove.replace('{name}', s.name)}
+            onClick={() => onPicked(toggleStudent(picked, s))}
+          >
+            <Icon name="x" />
+          </IconButton>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Loading while a search runs, and the empty line when it found no one. */
+function SearchNote({ searching, empty }: { searching: boolean; empty: boolean }) {
+  return (
+    <>
+      {searching && <p className="text-xs text-ink-3">{t.common.loading}</p>}
+      {empty && <p className="text-sm text-ink-2">{t.students.empty}</p>}
+    </>
+  );
+}
+
 /** The instant lesson's students: the usual search, each hit a toggle, picks as removable chips. */
 export function MeetingStudentPicker({ picked, onPicked }: Props) {
   const [term, setTerm] = useState('');
@@ -18,21 +51,12 @@ export function MeetingStudentPicker({ picked, onPicked }: Props) {
   return (
     <section className="grid gap-2.5" aria-label={t.meetings.students}>
       <h3 className="text-sm font-semibold">{t.meetings.students}</h3>
-      {picked.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
-          {picked.map((s) => (
-            <li key={s.id} className="flex items-center gap-1 rounded-full border border-rule bg-sunk ps-3 text-sm">
-              <span>{s.name}</span>
-              <IconButton label={t.meetings.remove.replace('{name}', s.name)} onClick={() => onPicked(toggleStudent(picked, s))}>
-                <Icon name="x" />
-              </IconButton>
-            </li>
-          ))}
-        </ul>
-      )}
+      <PickedChips picked={picked} onPicked={onPicked} />
       <StudentSearch initial="" onSearch={setTerm} live />
-      {term && query.isFetching && <p className="text-xs text-ink-3">{t.common.loading}</p>}
-      {term && query.data && items.length === 0 && <p className="text-sm text-ink-2">{t.students.empty}</p>}
+      <SearchNote
+        searching={term !== '' && query.isFetching}
+        empty={term !== '' && Boolean(query.data) && items.length === 0}
+      />
       {items.length > 0 && (
         <ul className="grid max-h-56 gap-1 overflow-y-auto">
           {items.map((s) => (
