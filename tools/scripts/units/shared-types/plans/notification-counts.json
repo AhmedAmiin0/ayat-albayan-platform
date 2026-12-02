@@ -1,0 +1,16 @@
+[
+  {
+    "op": "move",
+    "from": "apps/staff-web/src/features/platform/settings/pages/communications/overview/overview-counts.ts",
+    "name": "AudienceCount",
+    "to": "packages/client-core/src/messaging/templates/notification-rules/notification-rules-api.types.ts",
+    "specifier": "@ab/client-core"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/ops/comms/sent-counts.ts",
+    "name": "SentRow",
+    "specifier": "@ab/client-core",
+    "exported": "AudienceCount"
+  }
+]
