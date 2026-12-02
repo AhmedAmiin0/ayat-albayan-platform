@@ -1,4 +1,4 @@
-import type { ProbeAnswer } from '../../../core/http';
+import type { HttpAnswer as ProbeAnswer } from '@ab/core';
 
 /** What the four apps show: the app, the planned screen or the outage one. */
 export type MaintenanceView = 'open' | 'maintenance' | 'down';
