@@ -27,6 +27,22 @@ function authError(error: AuthFailure): Error {
   return new Error(`auth admin: ${error.code ?? 'unknown'}`);
 }
 
+/** A new email is confirmed at once: the API never sends a confirmation mail. */
+const emailOf = (patch: AuthPatch) => ({
+  ...((patch.email || patch.confirmEmail) && { email_confirm: true }),
+  ...(patch.email && { email: patch.email }),
+});
+
+const profileOf = (patch: AuthPatch) => ({
+  ...(patch.fullName && { user_metadata: { full_name: patch.fullName } }),
+  ...(patch.password && { password: patch.password }),
+});
+
+function banOf(banned: boolean | undefined) {
+  if (banned === undefined) return {};
+  return { ban_duration: banned ? BAN_FOREVER : 'none' };
+}
+
 /**
  * AuthAdmin on the service-role client: GoTrue's admin endpoints, no SMTP involved. Never logs a
  * secret.
@@ -50,11 +66,9 @@ export class SupabaseAuthAdmin implements AuthAdmin {
 
   async update(id: string, patch: AuthPatch): Promise<void> {
     const { error } = await this.db.auth.admin.updateUserById(id, {
-      ...((patch.email || patch.confirmEmail) && { email_confirm: true }),
-      ...(patch.email && { email: patch.email }),
-      ...(patch.fullName && { user_metadata: { full_name: patch.fullName } }),
-      ...(patch.password && { password: patch.password }),
-      ...(patch.banned !== undefined && { ban_duration: patch.banned ? BAN_FOREVER : 'none' }),
+      ...emailOf(patch),
+      ...profileOf(patch),
+      ...banOf(patch.banned),
     });
     if (error) throw authError(error);
   }
