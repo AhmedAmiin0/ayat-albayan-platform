@@ -144,11 +144,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/messaging/gate-api.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/features/messaging/notification-rules/cells/NumberPart.tsx": {
     "complexity": {
       "count": 1
@@ -161,11 +156,6 @@
   },
   "src/features/messaging/notification-rules/timing/FollowUpEditor.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/notification-rules/timing/TimingPart.tsx": {
-    "complexity": {
       "count": 1
     }
   },
@@ -277,11 +267,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/BookingPage.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/WizardBody.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -314,11 +299,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/steps/review/ReviewSummary.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/steps/who/MissedLessonStep.tsx": {
     "complexity": {
       "count": 1
@@ -338,16 +318,6 @@
     }
   },
   "src/features/teaching/booking/trial-date/history/TrialHistoryTable/tests/TrialHistoryTable.test.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/classroom/sessions/AssistantsManager.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/course-actions/StopCourseDialog/StopCourseDialog.tsx": {
     "complexity": {
       "count": 1
     }
