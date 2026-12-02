@@ -1,17 +1,10 @@
 import type { Tables } from '@ab/db';
+import type { ReportAttachmentView as PageFileRow } from '@ab/shared';
 
 /** How a page is asked for: the link's public id, or a signed-in app's report uuid. */
 export interface PageKey {
   by: 'public' | 'id';
   value: string;
-}
-
-export interface PageFileRow {
-  id: string;
-  storage_path: string;
-  mime: string;
-  size: number;
-  created_at: string;
 }
 
 /** The lesson_reports columns the page reads (report-page.repo's select). */

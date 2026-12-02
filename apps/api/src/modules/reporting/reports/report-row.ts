@@ -7,6 +7,7 @@ import type {
   Program,
   ReportStatus,
 } from '@ab/catalog';
+import type { ReportAttachmentView as ReportAttachmentRow } from '@ab/shared';
 
 // Selects + structural row types for the reports module (service role; callers guard).
 
@@ -16,14 +17,6 @@ const REPORT_COLUMNS =
 /** One report with its attachments (ReportView). */
 export const REPORT_SELECT =
   `${REPORT_COLUMNS}, attachments:report_attachments(id, storage_path, mime, size, created_at)` as const;
-
-export type ReportAttachmentRow = {
-  id: string;
-  storage_path: string;
-  mime: string;
-  size: number;
-  created_at: string;
-};
 
 export type ReportRow = {
   id: string;
