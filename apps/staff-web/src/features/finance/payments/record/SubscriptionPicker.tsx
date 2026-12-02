@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { Field, Select, t } from '@ab/web-kit';
 import { studentSubscriptionsQuery, type SubscriptionView } from '@/features/finance/subscriptions/api';
 import { moneyText, packageName } from '@/features/finance/subscriptions';
-import { StudentPicker, type PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
+import { StudentPicker } from '@/features/finance/subscriptions/create/StudentPicker';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 type Props = {
   student: PickedStudent | null;

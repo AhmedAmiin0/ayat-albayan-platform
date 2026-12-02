@@ -9,7 +9,7 @@ import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPa
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog';
 import { invoicesQuery } from '@/features/teaching/booking/invoice/api.invoice';
 import type { BookingKind } from '@/features/teaching/booking/draft/contract';
-import type { PickedStudent } from '@/features/teaching/booking/draft/draft';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 import { InvoiceButton } from '@/features/teaching/booking/invoice/InvoiceDialog';
 import { useBookingMode, useChatReturn } from '@/features/teaching/booking/mode';
 import { pickedText } from '@/features/teaching/booking/steps/slots/SlotStep';

@@ -13,10 +13,8 @@ import {
 } from '@/features/finance/subscriptions/create/pricing-form';
 import { PricingFields } from '@/features/finance/subscriptions/create/PricingFields';
 import { QuotePreview } from '@/features/finance/subscriptions/create/QuotePreview';
-import {
-  StudentPicker,
-  type PickedStudent,
-} from '@/features/finance/subscriptions/create/StudentPicker';
+import { StudentPicker } from '@/features/finance/subscriptions/create/StudentPicker';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 import { UsedBeforeField } from '@/features/finance/subscriptions/create/UsedBeforeField';
 import { useFormRequestId } from '@/features/finance/subscriptions/create/use-form-request-id';
 import { useStartDay } from '@/features/finance/subscriptions/create/use-start-day';

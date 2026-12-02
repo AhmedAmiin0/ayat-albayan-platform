@@ -4,7 +4,7 @@ import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, Field, FormAlert, Select, t, useUploadMaxBytes } from '@ab/web-kit';
 import type { SubscriptionView } from '@/features/finance/subscriptions/api';
 import { apiErrorText, currencySymbol, moneyText, packageName, studentLabel } from '@/features/finance/subscriptions';
-import type { PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 import { AttachmentsField } from '@/features/finance/payments/attachments/AttachmentsField';
 import { paidAtDay } from './pay-day';
 import { PaymentFields, type PaymentForm } from './PaymentFields';

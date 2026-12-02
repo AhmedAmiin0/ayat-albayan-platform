@@ -1,11 +1,11 @@
-import type { StudentRef, TrialDateResult } from '@ab/shared';
+import type { StudentRef, TrialDateResult, StudentLabel as PickedStudent } from '@ab/shared';
 import type { BookingResult } from '@ab/schedule';
 import { useEffect, useRef, useState } from 'react';
 import { Button, useFocusOnChange, t } from '@ab/web-kit';
 import { chatPhone, subscribeTarget } from '@/features/teaching/booking/steps/review/booked';
 import { BookedPanel } from '@/features/teaching/booking/steps/review/BookedPanel';
 import { GapChip } from '@/features/teaching/booking/steps/slots/GapChip';
-import { stepReady, stepsOf, type BookingDraft, type PickedStudent, type StepKey } from '@/features/teaching/booking/draft/draft';
+import { stepReady, stepsOf, type BookingDraft, type StepKey } from '@/features/teaching/booking/draft/draft';
 import type { BookHint } from '@/features/teaching/booking/hint';
 import { isNewStudent } from '@/features/teaching/booking/steps/who/new-student';
 import { useCourseClean } from '@/features/teaching/booking/steps/review/SeriesCheck';

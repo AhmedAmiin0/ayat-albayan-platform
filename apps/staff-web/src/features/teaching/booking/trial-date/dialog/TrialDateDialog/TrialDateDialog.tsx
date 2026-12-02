@@ -1,10 +1,10 @@
 import type { BookingMode } from '@ab/client-core';
-import type { TrialHistory } from '@ab/shared';
+import type { TrialHistory, StudentLabel as PickedStudent } from '@ab/shared';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import { BookingWizard } from '@/features/teaching/booking/BookingWizard';
-import type { BookingDraft, PickedStudent } from '@/features/teaching/booking/draft/draft';
+import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import type { BookHint } from '@/features/teaching/booking/hint';
 import { BookingModeContext, ChatReturnContext } from '@/features/teaching/booking/mode';
 import { trialHistoryQuery } from '@/features/teaching/booking/trial-date/api';

@@ -31,7 +31,7 @@ export {
   RenewSubscriptionButton,
   type RenewSubscriptionButtonProps,
 } from './create/RenewSubscriptionButton';
-export { type PickedStudent, StudentPicker } from './create/StudentPicker';
+export { StudentPicker } from './create/StudentPicker';
 export { UsedBeforeField } from './create/UsedBeforeField';
 export { EditUsedBeforeAction } from './used-before/EditUsedBeforeAction';
 export { EditStartDateAction } from './start-date/EditStartDateAction';

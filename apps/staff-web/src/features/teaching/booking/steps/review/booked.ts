@@ -1,6 +1,7 @@
 import { normalizePhone } from '@ab/core';
 import type { BookingResult } from '@ab/schedule';
-import type { BookingDraft, PickedStudent } from '@/features/teaching/booking/draft/draft';
+import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 // What the booked panel offers next (R-SUB-01): the subscription for a regular package, and the way
 // back to the chat the lead came from.

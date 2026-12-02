@@ -8,6 +8,7 @@ import { invoiceInput, type InvoiceDraft, type MissedPick } from './draft.invoic
 import { pickedRule } from './draft.days';
 import type { CourseDraft, TrialDateDraft } from './draft.flows';
 import { leadParts, type NewStudentDraft } from '@/features/teaching/booking/steps/who/new-student';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 export type { NewStudentDraft } from '@/features/teaching/booking/steps/who/new-student';
 export type { InvoiceDraft, MissedPick } from './draft.invoice';
@@ -20,8 +21,6 @@ export type StepKey = 'students' | 'missed' | 'teacher' | 'package' | 'slot' | '
 
 export { stepReady, stepsFor, stepsOf } from './draft.steps';
 export { days, draftPicks, pickPatch, withPicks } from './draft.days';
-
-export type PickedStudent = { id: string; name: string; code: string | null };
 
 export interface BookingDraft {
   /** Trial, package or makeup (R-SCH-10). */
