@@ -12,6 +12,18 @@ export interface InboundContact {
   at?: Date;
 }
 
+/** An inbound contact once read: a trimmed name or none, and the message time. */
+export interface Contact {
+  name: string | null;
+  at: Date;
+}
+
+export interface NewLead {
+  phone: string;
+  source: InboundContact['source'];
+  contact: Contact;
+}
+
 export interface LeadAction {
   id: string;
   actorId: string | null;

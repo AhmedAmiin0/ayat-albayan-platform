@@ -1,23 +1,16 @@
 import { canTransitionLead } from '@ab/catalog';
-import { normalizePhone } from '@ab/core';
 import type { LeadStatus } from '@ab/catalog';
 import type { Page } from '@ab/core';
-import {
-  BadRequestException,
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException,
-  Optional,
-} from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { SalesAssignService } from '@/modules/sales/sales/assign/sales-assign.service';
 import {
   JobApplicantsRepo,
   type JobApplicantRow,
 } from '@/modules/sales/job-applicants/job-applicants.repo';
+import { contactOf, e164Of } from './http';
 import { LeadsRepo, type LeadListFilter, type LeadRow } from './leads.repo';
-import type { InboundContact, LeadAction, LeadListRow } from './leads.types';
+import type { Contact, InboundContact, LeadAction, LeadListRow, NewLead } from './leads.types';
 
 export const invalidTransition = (from: string, to: string) =>
   new ConflictException({ code: 'invalid_transition', from, to });
@@ -40,24 +33,28 @@ export class LeadsService {
    * TODO(R-LEAD-01): should an inbound message reopen a `lost` / `no_reply` lead? Not done.
    */
   async upsertByPhone(c: InboundContact): Promise<LeadRow | null> {
-    const phone = normalizePhone(c.phone);
-    if (!phone.ok) throw new BadRequestException({ code: 'invalid_phone', reason: phone.reason });
-    if (await this.applicants.findByPhone(phone.e164)) return null;
-    const contact = { name: c.name?.trim() || null, at: c.at ?? new Date() };
-    const existing = await this.leads.findByPhone(phone.e164);
+    const phone = e164Of(c.phone);
+    if (await this.applicants.findByPhone(phone)) return null;
+    const contact = contactOf(c);
+    const existing = await this.leads.findByPhone(phone);
     if (existing) return this.touch(existing, contact);
+    return this.create({ phone, source: c.source, contact });
+  }
+
+  private async create(lead: NewLead): Promise<LeadRow> {
+    const { phone, contact } = lead;
     try {
       const created = await this.leads.insert({
-        phone_e164: phone.e164,
+        phone_e164: phone,
         name: contact.name,
-        source: c.source,
+        source: lead.source,
         last_inbound_at: contact.at.toISOString(),
       });
       // Only a lead created right here goes to a salesperson; an existing one never does.
       return await this.assigned(created);
     } catch (e) {
       // Two first messages from one phone at once: the other insert won, so update it instead.
-      const winner = e instanceof ConflictException && (await this.leads.findByPhone(phone.e164));
+      const winner = e instanceof ConflictException && (await this.leads.findByPhone(phone));
       if (!winner) throw e;
       return this.touch(winner, contact);
     }
@@ -68,7 +65,7 @@ export class LeadsService {
     return this.sales ? this.sales.autoAssign(lead) : Promise.resolve(lead);
   }
 
-  private touch(lead: LeadRow, c: { name: string | null; at: Date }): Promise<LeadRow> {
+  private touch(lead: LeadRow, c: Contact): Promise<LeadRow> {
     // Webhooks can arrive out of order: last_inbound_at only moves forward.
     const prev = lead.last_inbound_at ? Date.parse(lead.last_inbound_at) : 0;
     return this.leads.update(lead.id, {
