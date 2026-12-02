@@ -14,6 +14,12 @@ import { payPageRoutes as routes } from './pay.routes';
 import { appCookie, appPlatform, appReturnUrl, fromApp } from './pay-return';
 import { html, isLinkToken, wantsJson, type HtmlReply, type PayRequest } from './pay-reply';
 
+/** Opened from the app: Stripe's way back to /done or /cancelled carries this mark. */
+function markAppReturn(req: PayRequest, res: HtmlReply, token: string): void {
+  const os = appPlatform(req.query?.from);
+  if (os) res.header('Set-Cookie', appCookie(token, os));
+}
+
 /** Public pages (docs/30): no personal data beyond the first name; rate-limited; 404 when off. */
 @UseGuards(StripeEnabledGuard)
 @Controller()
@@ -32,19 +38,20 @@ export class PayController {
   ): Promise<PublicPaymentLink | string> {
     const token = req.params.token ?? '';
     await this.limit.check(req.ip, token);
-    const row = isLinkToken(token) ? await this.links.byToken(token) : null;
-    const view = row ? toPublicLink(row, new Date()) : null;
+    const view = await this.publicView(token);
     res.header('Vary', 'Accept');
     if (wantsJson(req)) {
       if (!view) throw notFound('link_not_found');
       return view;
     }
     if (!view) return html(res, { status: 404, body: notFoundPageHtml() });
-    // Opened from the app: Stripe's way back to /done or /cancelled carries this mark
-    // (pay-return.ts).
-    const os = appPlatform(req.query?.from);
-    if (os) res.header('Set-Cookie', appCookie(token, os));
+    markAppReturn(req, res, token);
     return html(res, { status: 200, body: payPageHtml(view, token) });
+  }
+
+  private async publicView(token: string): Promise<PublicPaymentLink | null> {
+    const row = isLinkToken(token) ? await this.links.byToken(token) : null;
+    return row ? toPublicLink(row, new Date()) : null;
   }
 
   @Route(routes.checkout)
