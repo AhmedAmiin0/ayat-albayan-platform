@@ -61,17 +61,15 @@ export function useHolds(permission: Permission): boolean {
  * only).
  */
 export function useIsAdmin(): boolean {
-  const me = useQuery(meQuery());
-  return (
-    typeof me.data === 'object' && me.data !== null && Reflect.get(me.data, 'role') === 'admin'
-  );
+  return roleOf(useQuery(meQuery()).data) === 'admin';
 }
+
+const meRole = z.object({ role: z.string() });
 
 /** /auth/me's base role, null until it answers. */
 function roleOf(data: unknown): string | null {
-  const role: unknown =
-    typeof data === 'object' && data !== null ? Reflect.get(data, 'role') : null;
-  return typeof role === 'string' ? role : null;
+  const parsed = meRole.safeParse(data);
+  return parsed.success ? parsed.data.role : null;
 }
 
 /**
