@@ -29,10 +29,9 @@ export const upcomingRow = (history: TrialHistory) =>
     ? (history.items.find((r) => r.lesson_id === history.upcoming_id) ?? null)
     : null;
 
-/** The caller's facts first, then the trial history's prefill. */
+/** The caller's program and gender preference first, then the trial history's. */
 function prefill(facts: TrialStudentFacts, history: TrialHistory) {
   return {
-    tz: facts.tz ?? history.student_tz ?? history.family_tz,
     program: facts.program ?? history.program ?? 'quran',
     genderPref: facts.genderPref ?? history.teacher_gender_pref ?? null,
   };
@@ -43,6 +42,7 @@ export function trialDateDraft({ student, history, facts = {} }: TrialDraftInput
   return {
     ...emptyDraft({ kind: 'trial' }),
     students: [student],
+    tz: facts.tz ?? history.student_tz ?? history.family_tz,
     ...prefill(facts, history),
     durationMin: trialLength(history), // the last trial's length (shared with mobile), changeable
     trialDate: {
