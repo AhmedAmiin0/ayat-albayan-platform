@@ -5,7 +5,7 @@ import { balanceOf, subscription } from '@/payments/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { jana, lesson } from '@/today/testing/fixtures';
 import { LessonDetailsSheet } from './LessonDetailsSheet';
-import type { DetailsRole } from './details-text';
+import type { StaffTree as DetailsRole } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 
 const aRead = (path: string) => expect.objectContaining({ method: 'GET', path });

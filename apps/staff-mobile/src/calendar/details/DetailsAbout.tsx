@@ -3,7 +3,8 @@ import { t } from '@ab/mobile-kit';
 import { usePlatformClassroom } from '@/core/lib/query/public-config';
 import { DetailsFact, DetailsGroup, DetailsLine } from './DetailsGroup';
 import { DetailsLink } from './DetailsLink';
-import type { DetailsLesson, DetailsRole } from './details-text';
+import type { DetailsLesson } from './details-text';
+import type { StaffTree as DetailsRole } from '@ab/client-core';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { DetailsTeacher } from './DetailsTeacher';
 
