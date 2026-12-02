@@ -2,7 +2,8 @@ import { roomModerationApi, type RoomModerationApi } from '@ab/client-core';
 import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query';
 import { Linking } from 'react-native';
 import { pathKey, call } from '@ab/mobile-kit';
-import { recordingsPath, type RecordingSource } from './recording-format';
+import { recordingsPath } from './recording-format';
+import type { RoomTarget as RecordingSource } from '@ab/schedule';
 
 const api = roomModerationApi(call);
 

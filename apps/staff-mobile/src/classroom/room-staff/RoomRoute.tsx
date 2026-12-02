@@ -1,13 +1,8 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { Linking } from 'react-native';
 import { parseTarget, roomWebUrl } from './join-target';
-import {
-  type BackSource,
-  RoomNotice,
-  RoomScreen,
-  type RoomTarget,
-  useNativeRoom,
-} from '@ab/mobile-kit/room';
+import { type BackSource, RoomNotice, RoomScreen, useNativeRoom } from '@ab/mobile-kit/room';
+import type { RoomTarget } from '@ab/schedule';
 import { t } from '@ab/mobile-kit';
 import { fetchJoin } from './fetch-join';
 import { staffHost } from './staff-host';

@@ -1,5 +1,6 @@
 import { lessonRoomSends } from '@ab/client-core';
-import type { RoomKind, RoomTarget, RoomHost } from '@ab/mobile-kit/room';
+import type { RoomHost } from '@ab/mobile-kit/room';
+import type { RoomKind, RoomTarget } from '@ab/schedule';
 import { call } from '@ab/mobile-kit';
 
 function lessonHost(lessonId: string): RoomHost {

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { t, AppText, EmptyState, ErrorState, InsetGroup } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import type { RecordingSource } from './recording-format';
+import type { RoomTarget as RecordingSource } from '@ab/schedule';
 import { RecordingRow } from './RecordingRow';
 import { useRecordings, useRecordingStatus } from './recordings-api';
 

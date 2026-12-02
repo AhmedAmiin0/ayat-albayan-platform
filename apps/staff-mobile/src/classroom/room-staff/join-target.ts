@@ -1,5 +1,5 @@
 import { classroomUrl, meetingUrl } from '@/classroom/links/web-origin';
-import type { RoomKind, RoomTarget } from '@ab/mobile-kit/room';
+import type { RoomKind, RoomTarget } from '@ab/schedule';
 
 const KINDS: readonly RoomKind[] = ['lesson', 'meeting'];
 

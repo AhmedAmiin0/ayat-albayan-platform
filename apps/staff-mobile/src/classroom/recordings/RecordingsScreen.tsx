@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ScrollView } from 'react-native';
 import { t, BackButton, Screen, ScreenHeader } from '@ab/mobile-kit';
-import type { RecordingSource } from './recording-format';
+import type { RoomTarget as RecordingSource } from '@ab/schedule';
 import { RecordingsList } from './RecordingsList';
 
 export function RecordingsScreen({ source }: { source: RecordingSource }) {
