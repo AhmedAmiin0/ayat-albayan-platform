@@ -23,7 +23,13 @@ export type ConnEvent =
   | { type: 'background'; at: number }
   | { type: 'foreground' };
 
-export const initialConnState: ConnState = { status: 'online', since: null, attempt: 0, active: true, hiddenAt: null };
+export const initialConnState: ConnState = {
+  status: 'online',
+  since: null,
+  attempt: 0,
+  active: true,
+  hiddenAt: null,
+};
 
 /** Back in the foreground after longer than this, the app checks its connection once. */
 export const AWAY_CHECK_MS = 30_000;
@@ -67,4 +73,20 @@ export function probeOnForeground(before: ConnState, now: number): boolean {
   if (before.active) return false;
   if (before.status === 'connecting') return true;
   return before.hiddenAt !== null && now - before.hiddenAt > AWAY_CHECK_MS;
+}
+
+type ProbeOutcome = 'stale' | 'done' | 'reached' | 'failOnline' | 'retry';
+
+/** Overtaken while in flight (a request answered, or a new failure started its own loop). */
+const isStale = (asked: ConnState, now: ConnState): boolean =>
+  now.status !== asked.status || now.since !== asked.since;
+
+/**
+ * What a finished probe means. Online, the probe was the foreground check: its failure is the one
+ * that starts `connecting`.
+ */
+export function probeOutcome(asked: ConnState, now: ConnState, ok: boolean): ProbeOutcome {
+  if (isStale(asked, now)) return 'stale';
+  if (ok) return now.status === 'connecting' ? 'reached' : 'done';
+  return now.status === 'online' ? 'failOnline' : 'retry';
 }

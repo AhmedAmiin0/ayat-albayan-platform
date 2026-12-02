@@ -4,6 +4,7 @@ import {
   type ConnState,
   initialConnState,
   probeOnForeground,
+  probeOutcome,
   reduceConn,
 } from './connectivity-machine';
 
@@ -29,14 +30,11 @@ export interface ConnectivityStore {
   probeNow: () => void;
 }
 
-/** The connection state machine with its effects: the probe loop, onlineManager, listeners. */
-export function createConnectivity(deps: ConnectivityDeps): ConnectivityStore {
-  const now = deps.now ?? Date.now;
+/** The state, its listeners and the backoff timer; `setOnline` follows every status change. */
+function createMachine(setOnline: ConnectivityDeps['setOnline']) {
   const listeners = new Set<() => void>();
   let state = initialConnState;
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let probing = false;
-
   const stopTimer = () => {
     if (timer !== null) clearTimeout(timer);
     timer = null;
@@ -44,61 +42,79 @@ export function createConnectivity(deps: ConnectivityDeps): ConnectivityStore {
   const dispatch = (event: ConnEvent) => {
     const before = state;
     state = reduceConn(state, event);
-    if (before.status !== state.status) deps.setOnline(state.status === 'online');
+    if (before.status !== state.status) setOnline(state.status === 'online');
     if (before !== state) listeners.forEach((listener) => listener());
   };
-  const schedule = () => {
+  const schedule = (run: () => void) => {
     stopTimer();
     if (state.status === 'connecting' && state.active)
-      timer = setTimeout(() => void probe(), backoffMs(state.attempt));
+      timer = setTimeout(run, backoffMs(state.attempt));
+  };
+  return { state: () => state, listeners, stopTimer, dispatch, schedule };
+}
+
+/** The connection state machine with its effects: the probe loop, onlineManager, listeners. */
+export function createConnectivity(deps: ConnectivityDeps): ConnectivityStore {
+  const now = deps.now ?? Date.now;
+  const m = createMachine(deps.setOnline);
+  let probing = false;
+  const probeNow = () => void probe();
+  const after: Record<ReturnType<typeof probeOutcome>, () => void> = {
+    stale: () => undefined,
+    done: () => undefined,
+    reached: () => store.reportReached(),
+    failOnline: () => store.reportFailure(),
+    retry: () => {
+      m.dispatch({ type: 'probeFailed' });
+      m.schedule(probeNow);
+    },
   };
   async function probe(): Promise<void> {
-    stopTimer();
-    if (probing || !state.active) return;
+    m.stopTimer();
+    if (probing || !m.state().active) return;
     probing = true;
-    const asked = state;
+    const asked = m.state();
     const ok = await deps.probe().catch(() => false);
     probing = false;
-    // Overtaken while in flight (a request answered, or a new failure started its own loop): stale.
-    if (state.status !== asked.status || state.since !== asked.since) return;
-    if (ok && state.status === 'connecting') store.reportReached();
-    if (ok) return;
-    // Online, this was the foreground check: its failure is the one that starts `connecting`.
-    if (state.status === 'online') {
-      store.reportFailure();
-      return;
-    }
-    dispatch({ type: 'probeFailed' });
-    schedule();
+    after[probeOutcome(asked, m.state(), ok)]();
   }
-
   const store: ConnectivityStore = {
-    getState: () => state,
+    getState: m.state,
     subscribe: (listener) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
+      m.listeners.add(listener);
+      return () => void m.listeners.delete(listener);
     },
     reportFailure: () => {
-      if (state.status === 'connecting') return;
-      dispatch({ type: 'networkFailure', at: now() });
-      schedule();
+      if (m.state().status === 'connecting') return;
+      m.dispatch({ type: 'networkFailure', at: now() });
+      m.schedule(probeNow);
     },
     reportReached: () => {
-      stopTimer();
-      dispatch({ type: 'reached' });
+      m.stopTimer();
+      m.dispatch({ type: 'reached' });
     },
-    setActive: (active) => {
-      if (active === state.active) return;
-      if (!active) {
-        stopTimer();
-        dispatch({ type: 'background', at: now() });
-        return;
-      }
-      const check = probeOnForeground(state, now());
-      dispatch({ type: 'foreground' });
-      if (check) void probe();
-    },
-    probeNow: () => void probe(),
+    setActive: (active) => switchActive({ m, active, now: now(), probe: probeNow }),
+    probeNow,
   };
   return store;
+}
+
+interface Switch {
+  m: ReturnType<typeof createMachine>;
+  active: boolean;
+  now: number;
+  probe: () => void;
+}
+
+/** AppState changed: background stops the loop; foreground probes when it was away long enough. */
+function switchActive({ m, active, now, probe }: Switch): void {
+  if (active === m.state().active) return;
+  if (!active) {
+    m.stopTimer();
+    m.dispatch({ type: 'background', at: now });
+    return;
+  }
+  const check = probeOnForeground(m.state(), now);
+  m.dispatch({ type: 'foreground' });
+  if (check) probe();
 }
