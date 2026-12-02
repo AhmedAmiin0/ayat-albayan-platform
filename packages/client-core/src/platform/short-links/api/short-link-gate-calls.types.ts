@@ -1,6 +1,9 @@
-import type { ShortLinkGateView, ShortLinkOpenResult } from '@ab/shared';
+import type {
+  ShortLinkGateView,
+  ShortLinkOpenResult,
+  ShortLinkPhone as GatePhoneCall,
+} from '@ab/shared';
 import type { ShortLinkQuery } from './short-links-api.types';
-import type { ShortLinkPhone as GatePhoneCall } from '@ab/shared';
 
 /** The gate's view, or the one 404 an unknown, system or malformed code answers. */
 export type GateViewResult =
