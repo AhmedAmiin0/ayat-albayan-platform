@@ -1,5 +1,4 @@
-import { boardStudents, type TeacherStudentKind, type TeacherStudentView } from '@ab/shared';
-import { useViewerTz } from '@/core/lib/clock';
+import type { TeacherStudentKind, TeacherStudentView } from '@ab/shared';
 import {
   EmptyState,
   ErrorState,
@@ -8,13 +7,12 @@ import {
   Screen,
   ScreenHeader,
   t,
-  usePullRefresh,
   LazyList,
 } from '@ab/mobile-kit';
-import { useCallback, useState } from 'react';
 import { Note } from '@/core/ui/feedback/Note';
+import { ReportsEntry } from '@/teacher/components/ReportsEntry';
 import { StudentRow } from '@/teacher/components/StudentRow';
-import { useMyStudents } from '@/teacher/lib/students-queries';
+import { useTeacherStudentsScreen } from './use-teacher-students-screen';
 
 const kinds = (): FilterPill<TeacherStudentKind>[] => [
   { value: 'subscribed', label: t.teacherStudents.subscribed },
@@ -42,35 +40,25 @@ function StudentsEmpty({ kind, loaded, failed, retry }: StudentsEmptyProps) {
 
 /** Subscribed and trial never mixed (R-TCH-03); no phone, guardian or money. */
 export function TeacherStudentsScreen() {
-  const [kind, setKind] = useState<TeacherStudentKind>('subscribed');
-  const list = useMyStudents(kind);
-  // The API splits by kind; only current students show (docs/46 D4: never paused or churned).
-  const shown = list.data ? boardStudents(list.data, 'all') : undefined;
-  const retry = () => void list.refetch();
-  // docs/48: the spinner only for her own pull, never a push refetch (no students poll).
-  const pull = usePullRefresh(list.refetch);
-  const tz = useViewerTz();
-  const renderRow = useCallback(
-    ({ item }: { item: TeacherStudentView }) => <StudentRow student={item} tz={tz} />,
-    [tz],
-  );
+  const s = useTeacherStudentsScreen();
   return (
     <Screen list>
-      <ScreenHeader title={t.teacherStudents.title} size="h2" connecting count={shown?.length} />
+      <ScreenHeader title={t.teacherStudents.title} size="h2" connecting count={s.shown?.length} />
+      <ReportsEntry />
       <FilterPills
         items={kinds()}
-        value={kind}
-        onChange={setKind}
+        value={s.kind}
+        onChange={s.setKind}
         accessibilityLabel={t.teacherStudents.kinds}
       />
       <LazyList
-        data={shown ?? []}
+        data={s.shown ?? []}
         keyExtractor={keyOf}
-        renderItem={renderRow}
-        refreshing={pull.refreshing}
-        onRefresh={pull.onRefresh}
+        renderItem={({ item }) => <StudentRow student={item} tz={s.tz} />}
+        refreshing={s.refreshing}
+        onRefresh={s.onRefresh}
         ListEmptyComponent={
-          <StudentsEmpty kind={kind} loaded={!!list.data} failed={list.isError} retry={retry} />
+          <StudentsEmpty kind={s.kind} loaded={s.loaded} failed={s.failed} retry={s.retry} />
         }
       />
     </Screen>

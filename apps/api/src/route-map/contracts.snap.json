@@ -12120,7 +12120,7 @@
             "properties": {
              "segments": {
               "default": [],
-              "maxItems": 9,
+              "maxItems": 40,
               "type": "array",
               "items": {
                "type": "object",
@@ -12399,6 +12399,45 @@
                 "daily_revision",
                 "tajweed_focus"
                ]
+              }
+             },
+             "notes": {
+              "default": {},
+              "type": "object",
+              "properties": {
+               "recited": {
+                "anyOf": [
+                 {
+                  "type": "string",
+                  "maxLength": 1000
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               "new": {
+                "anyOf": [
+                 {
+                  "type": "string",
+                  "maxLength": 1000
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               "revision": {
+                "anyOf": [
+                 {
+                  "type": "string",
+                  "maxLength": 1000
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               }
               }
              }
             }
@@ -19572,7 +19611,7 @@
          "properties": {
           "segments": {
            "default": [],
-           "maxItems": 9,
+           "maxItems": 40,
            "type": "array",
            "items": {
             "type": "object",
@@ -19851,6 +19890,45 @@
              "daily_revision",
              "tajweed_focus"
             ]
+           }
+          },
+          "notes": {
+           "default": {},
+           "type": "object",
+           "properties": {
+            "recited": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "new": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "revision": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
            }
           }
          }
@@ -20555,7 +20633,7 @@
             "properties": {
              "segments": {
               "default": [],
-              "maxItems": 9,
+              "maxItems": 40,
               "type": "array",
               "items": {
                "type": "object",
@@ -20834,6 +20912,45 @@
                 "daily_revision",
                 "tajweed_focus"
                ]
+              }
+             },
+             "notes": {
+              "default": {},
+              "type": "object",
+              "properties": {
+               "recited": {
+                "anyOf": [
+                 {
+                  "type": "string",
+                  "maxLength": 1000
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               "new": {
+                "anyOf": [
+                 {
+                  "type": "string",
+                  "maxLength": 1000
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               },
+               "revision": {
+                "anyOf": [
+                 {
+                  "type": "string",
+                  "maxLength": 1000
+                 },
+                 {
+                  "type": "null"
+                 }
+                ]
+               }
               }
              }
             }
@@ -21717,7 +21834,7 @@
          "properties": {
           "segments": {
            "default": [],
-           "maxItems": 9,
+           "maxItems": 40,
            "type": "array",
            "items": {
             "type": "object",
@@ -21996,6 +22113,45 @@
              "daily_revision",
              "tajweed_focus"
             ]
+           }
+          },
+          "notes": {
+           "default": {},
+           "type": "object",
+           "properties": {
+            "recited": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "new": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "revision": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
            }
           }
          }
@@ -22395,7 +22551,7 @@
          "properties": {
           "segments": {
            "default": [],
-           "maxItems": 9,
+           "maxItems": 40,
            "type": "array",
            "items": {
             "type": "object",
@@ -22674,6 +22830,45 @@
              "daily_revision",
              "tajweed_focus"
             ]
+           }
+          },
+          "notes": {
+           "default": {},
+           "type": "object",
+           "properties": {
+            "recited": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "new": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "revision": {
+             "anyOf": [
+              {
+               "type": "string",
+               "maxLength": 1000
+              },
+              {
+               "type": "null"
+              }
+             ]
+            }
            }
           }
          }
@@ -23026,7 +23221,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -23305,6 +23500,45 @@
            "daily_revision",
            "tajweed_focus"
           ]
+         }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
          }
         }
        }
@@ -35034,8 +35268,7 @@
       {
        "type": "string",
        "enum": [
-        "already_cancelled",
-        "used_before_course_booked"
+        "already_cancelled"
        ]
       },
       {
@@ -78087,7 +78320,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -78367,6 +78600,45 @@
            "tajweed_focus"
           ]
          }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         }
         }
        }
       },
@@ -78565,7 +78837,7 @@
      "properties": {
       "segments": {
        "default": [],
-       "maxItems": 9,
+       "maxItems": 40,
        "type": "array",
        "items": {
         "type": "object",
@@ -78844,6 +79116,45 @@
          "daily_revision",
          "tajweed_focus"
         ]
+       }
+      },
+      "notes": {
+       "default": {},
+       "type": "object",
+       "properties": {
+        "recited": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "new": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "revision": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
        }
       }
      }
@@ -79137,7 +79448,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -79416,6 +79727,45 @@
            "daily_revision",
            "tajweed_focus"
           ]
+         }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
          }
         }
        }
@@ -79954,7 +80304,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -80233,6 +80583,45 @@
            "daily_revision",
            "tajweed_focus"
           ]
+         }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
          }
         }
        }
@@ -80859,7 +81248,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -81139,6 +81528,45 @@
            "tajweed_focus"
           ]
          }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         }
         }
        }
       },
@@ -81331,7 +81759,7 @@
      "properties": {
       "segments": {
        "default": [],
-       "maxItems": 9,
+       "maxItems": 40,
        "type": "array",
        "items": {
         "type": "object",
@@ -81610,6 +82038,45 @@
          "daily_revision",
          "tajweed_focus"
         ]
+       }
+      },
+      "notes": {
+       "default": {},
+       "type": "object",
+       "properties": {
+        "recited": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "new": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "revision": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
        }
       }
      }
@@ -81903,7 +82370,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -82182,6 +82649,45 @@
            "daily_revision",
            "tajweed_focus"
           ]
+         }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
          }
         }
        }
@@ -105270,7 +105776,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -105550,6 +106056,45 @@
            "tajweed_focus"
           ]
          }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         }
         }
        }
       },
@@ -105747,7 +106292,7 @@
      "properties": {
       "segments": {
        "default": [],
-       "maxItems": 9,
+       "maxItems": 40,
        "type": "array",
        "items": {
         "type": "object",
@@ -106026,6 +106571,45 @@
          "daily_revision",
          "tajweed_focus"
         ]
+       }
+      },
+      "notes": {
+       "default": {},
+       "type": "object",
+       "properties": {
+        "recited": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "new": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "revision": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
        }
       }
      }
@@ -106310,7 +106894,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -106589,6 +107173,45 @@
            "daily_revision",
            "tajweed_focus"
           ]
+         }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
          }
         }
        }
@@ -107207,7 +107830,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -107487,6 +108110,45 @@
            "tajweed_focus"
           ]
          }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
+         }
         }
        }
       },
@@ -107678,7 +108340,7 @@
      "properties": {
       "segments": {
        "default": [],
-       "maxItems": 9,
+       "maxItems": 40,
        "type": "array",
        "items": {
         "type": "object",
@@ -107957,6 +108619,45 @@
          "daily_revision",
          "tajweed_focus"
         ]
+       }
+      },
+      "notes": {
+       "default": {},
+       "type": "object",
+       "properties": {
+        "recited": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "new": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "revision": {
+         "anyOf": [
+          {
+           "type": "string",
+           "maxLength": 1000
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
        }
       }
      }
@@ -108241,7 +108942,7 @@
        "properties": {
         "segments": {
          "default": [],
-         "maxItems": 9,
+         "maxItems": 40,
          "type": "array",
          "items": {
           "type": "object",
@@ -108520,6 +109221,45 @@
            "daily_revision",
            "tajweed_focus"
           ]
+         }
+        },
+        "notes": {
+         "default": {},
+         "type": "object",
+         "properties": {
+          "recited": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "new": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          },
+          "revision": {
+           "anyOf": [
+            {
+             "type": "string",
+             "maxLength": 1000
+            },
+            {
+             "type": "null"
+            }
+           ]
+          }
          }
         }
        }

@@ -1,15 +1,26 @@
-import { canOpen } from '@/core/auth/route-permissions';
-import { type Can, usePermissions, t, AppNativeTabs, type TabItem } from '@ab/mobile-kit';
+import { t, AppNativeTabs, type TabItem } from '@ab/mobile-kit';
 import { useTeacherPageOn } from '@/teacher/lib/teacher-pages';
+import { useChatsOn } from '@/teacher/lib/use-chats-on';
 import { TeacherScope } from '@/teacher/components/TeacherScope';
 
-// Five tabs, Android's native bar limit; chats hide without inbox.read or with the switch off.
-const tabItems = (can: Can, chatsOn: boolean): TabItem[] => [
+interface TabGates {
+  messagesOn: boolean;
+  chatsOn: boolean;
+}
+
+/**
+ * Five tabs, Android's bar limit. Reports and the WhatsApp chats stay routes of the navigator
+ * (`under`): reports from the students tab, chats from a row in More. A closed gate is a
+ * protected route, not a tab with a dead area (the bar is our own JS bar, see AppNativeTabs).
+ */
+const tabItems = ({ messagesOn, chatsOn }: TabGates): TabItem[] => [
   { name: 'today', title: t.teacherNav.today, icon: 'today' },
   { name: 'schedule', title: t.teacherNav.calendar, icon: 'teacherSchedule' },
-  { name: 'chats', title: t.nav.conversations, icon: 'inbox', hidden: !(canOpen(can, 'chats') && chatsOn) },
-  { name: 'reports', title: t.teacherNav.reports, icon: 'reports' },
+  { name: 'messages', title: t.teacherNav.messages, icon: 'inbox', hidden: !messagesOn },
+  { name: 'students', title: t.teacherNav.students, icon: 'students' },
   { name: 'more', title: t.mobile.more, icon: 'more' },
+  { name: 'reports', title: t.teacherNav.reports, icon: 'reports', under: 'students' },
+  { name: 'chats', title: t.nav.conversations, icon: 'inbox', under: 'more', hidden: !chatsOn },
 ];
 
 /**
@@ -18,11 +29,11 @@ const tabItems = (can: Can, chatsOn: boolean): TabItem[] => [
  * (teachers hold notifications.push).
  */
 export function TeacherTabs() {
-  const can = usePermissions();
   const pageOn = useTeacherPageOn();
+  const chatsOn = useChatsOn();
   return (
     <TeacherScope>
-      <AppNativeTabs tabs={tabItems(can, pageOn('chats'))} />
+      <AppNativeTabs tabs={tabItems({ messagesOn: pageOn('messages'), chatsOn })} />
     </TeacherScope>
   );
 }

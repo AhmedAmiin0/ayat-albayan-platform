@@ -46,11 +46,18 @@ test('«رسائل الطلاب»: my current students with the last message and
   expect(screen.getByText(c.noMessageYet)).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/teachers/me/channels' });
   fireEvent.press(screen.getByText('سلمى'));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/more/messages/s1');
+  expect(mockPush).toHaveBeenCalledWith('/teacher/messages/s1');
 });
 
 test('no current student: the empty state', async () => {
   mockApi.onRead(() => []);
   await renderWithQuery(<TeacherChannelsScreen />);
   expect(await screen.findByText(c.listEmpty)).toBeTruthy();
+});
+
+test('a tab root: no back arrow', async () => {
+  mockApi.onRead(() => []);
+  await renderWithQuery(<TeacherChannelsScreen />);
+  expect(await screen.findByText(c.listEmpty)).toBeTruthy();
+  expect(screen.queryByLabelText(t.common.back)).toBeNull();
 });

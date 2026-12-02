@@ -7,7 +7,7 @@ import {
 } from './used-before-edit';
 
 const base = {
-  next: 3, lessonsTotal: 8, platformUsed: 0, cancelled: false, courseBooked: false, pastStart: true,
+  next: 3, lessonsTotal: 8, platformUsed: 0, cancelled: false, pastStart: true,
 };
 
 describe('usedBeforeEditMax', () => {
@@ -38,9 +38,9 @@ describe('usedBeforeEditProblem', () => {
     expect(usedBeforeEditProblem({ ...base, next: 4, platformUsed: 5, pastStart: true })).toBe('used_before_too_many');
   });
 
-  it('refuses a cancelled package first, then a booked course', () => {
-    expect(usedBeforeEditProblem({ ...base, cancelled: true, courseBooked: true })).toBe('already_cancelled');
-    expect(usedBeforeEditProblem({ ...base, next: 0, courseBooked: true })).toBe('used_before_course_booked');
+  it('refuses a cancelled package, whatever the number', () => {
+    expect(usedBeforeEditProblem({ ...base, cancelled: true })).toBe('already_cancelled');
+    expect(usedBeforeEditProblem({ ...base, next: 0, cancelled: true })).toBe('already_cancelled');
   });
 });
 

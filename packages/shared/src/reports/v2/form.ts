@@ -109,11 +109,8 @@ export function v2Problem(
   const r = reportV2SubmitSchema.safeParse(v2SubmitBody(v, opts));
   return r.success
     ? null
-    : ((r.error.issues[0]?.message as
-        | V2Problem
-        | 'invalid_range'
-        | 'too_many_segments'
-        | undefined) ?? 'missing_grades');
+    : ((r.error.issues[0]?.message as V2Problem | 'invalid_range' | 'too_many_segments' | undefined) ??
+        'missing_attendance');
 }
 
 /** The segments of one track, with their index in content.segments (for updates). */
