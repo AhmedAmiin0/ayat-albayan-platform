@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { weekDates, weekdayOf } from '@ab/time';
 import type { LessonView, OverviewTeacher } from '@ab/schedule';
 import { useNarrow, t, teacherLabel, cn, dayMonthLabel, useViewerTz } from '@ab/web-kit';
@@ -44,7 +45,9 @@ function rowsOf(lessons: readonly LessonView[], teachers: readonly OverviewTeach
  * 7 Riyadh days across, one row per teacher (R-SCH-01): a real table, the double gold rule on
  * top (docs/07 §5), today tinted. It scrolls sideways inside the page under ~900px.
  */
-export function WeekGrid({ week, today, lessons, onOpen, teachers, now = new Date() }: WeekGridProps) {
+export function WeekGrid({ week, today, lessons, onOpen, teachers, now: pinned }: WeekGridProps) {
+  const serverNow = useServerNow();
+  const now = pinned ?? serverNow;
   const days = weekDates(week);
   const rows = rowsOf(lessons, teachers, useViewerTz());
   if (useNarrow()) return <WeekAgenda days={days} today={today} rows={rows} onOpen={onOpen} />;

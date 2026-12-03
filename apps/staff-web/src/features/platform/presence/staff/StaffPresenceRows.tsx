@@ -11,7 +11,7 @@ interface Props {
 export function StaffPresenceRows({ rows, clock }: Props) {
   const at = { ...clock, tz: viewerZone(), words: t.presence };
   return (
-    <ul className="grid max-h-64 gap-1 overflow-y-auto">
+    <ul className="grid gap-1">
       {rows.map((row) => (
         <li key={row.profile_id} className="flex min-w-0 items-center gap-2 py-1 text-sm">
           <span className="min-w-0 truncate font-semibold">{row.name}</span>

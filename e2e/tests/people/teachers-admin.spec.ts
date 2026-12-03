@@ -53,6 +53,7 @@ test.describe('teachers admin (R-TCH-01/02)', () => {
 
       await page.getByRole('button', { name: NAME, exact: true }).click();
       await expect(page.getByRole('heading', { level: 1, name: NAME })).toBeVisible();
+      await page.getByRole('tab', { name: ar.teachers.tabData }).click();
       const rates = page.locator('section').filter({ has: page.getByRole('heading', { name: ar.teachers.rates }) });
       await expect(rates.getByRole('row', { name: new RegExp(`${ar.teachers.rate45}.*55`) })).toBeVisible();
       await expect(rates.getByRole('row')).toHaveCount(4);
@@ -83,6 +84,7 @@ test.describe('teachers admin (R-TCH-01/02)', () => {
         select weekday, start_time::text, end_time::text, tz from public.teacher_availability where teacher_id = ${teacherId}`);
       expect(slots).toEqual([{ weekday: 0, start_time: '16:00:00', end_time: '18:00:00', tz: 'Asia/Riyadh' }]);
 
+      await page.getByRole('tab', { name: ar.availability.timeOff }).click();
       await page.getByRole('button', { name: ar.availability.timeOffAdd }).click();
       const dialog = page.getByRole('dialog', { name: ar.availability.timeOffAdd });
       await dialog.getByLabel(ar.availability.startsAt, { exact: true }).fill(sunday);

@@ -62,24 +62,45 @@ export function toProfileValues(p: StudentProfile): ProfileValues {
 export type PatchResult = { ok: true; patch: StudentUpdate } | { ok: false; error: string };
 
 /**
- * Values → PATCH body, validated with the shared schema the API uses. `status` goes out only when the
- * admin changed it from `loaded` (the status the form loaded), together with `expected_status: loaded`:
- * a stale form must never undo an automatic move (payment, expiry, attendance) (R-STU-05).
+ * Values → PATCH body, validated with the shared schema the API uses. Only the fields that
+ * differ from `base` (the values the form loaded) go out, so a stale form never writes old
+ * values over an edit made in the edit dialog. A changed `status` goes out with
+ * `expected_status: base.status`: a stale form must never undo an automatic move
+ * (payment, expiry, attendance) (R-STU-05).
  */
-export function toStudentPatch(values: ProfileValues, loaded: StudentStatus): PatchResult {
+export function toStudentPatch(values: ProfileValues, base: ProfileValues): PatchResult {
   const age = parseAge(values.age);
   if (age === undefined) return { ok: false, error: t.students.ageInvalid };
-  const { contact_is_self: contactIsSelf, ...text } = values;
-  const raw: Record<string, unknown> = Object.fromEntries(
-    Object.entries({ ...text, age: '' }).map(([k, v]) => [k, v.trim() === '' ? null : v.trim()]),
-  );
-  raw['age'] = age;
-  raw['contact_is_self'] = contactIsSelf;
-  const r = studentUpdateSchema.safeParse(raw);
-  if (r.success) return { ok: true, patch: withStatus(r.data, { status: values.status, loaded }) };
+  const changed = changedKeys(values, base);
+  const typed = Object.entries(typedValues(values, age)).filter(([k]) => changed.has(k));
+  const r = studentUpdateSchema.safeParse(Object.fromEntries(typed));
+  const moved = { status: values.status, loaded: base.status };
+  if (r.success) return { ok: true, patch: withStatus(only(r.data, changed), moved) };
   const key = String(r.error.issues[0]?.path[0] ?? '') as keyof ProfileValues;
   const field = PROFILE_LABELS[key] ?? key;
   return { ok: false, error: t.students.invalidField.replace('{field}', field) };
+}
+
+const blankToNull = (v: string) => (v.trim() === '' ? null : v.trim());
+
+function typedValues(values: ProfileValues, age: number | null): Record<string, unknown> {
+  const { contact_is_self: contactIsSelf, ...text } = values;
+  type Entry = [string, string | null];
+  const trimmed = Object.entries(text).map(([k, v]): Entry => [k, blankToNull(v)]);
+  return { ...Object.fromEntries(trimmed), age, contact_is_self: contactIsSelf };
+}
+
+/** Drops what the schema filled in by default (e.g. `program`) for a field the admin left alone. */
+function only(parsed: StudentUpdate, changed: Set<string>): StudentUpdate {
+  const patch: StudentUpdate = { ...parsed };
+  const unchanged = Object.keys(patch).filter((k) => !changed.has(k));
+  unchanged.forEach((k) => Reflect.deleteProperty(patch, k));
+  return patch;
+}
+
+function changedKeys(values: ProfileValues, base: ProfileValues): Set<string> {
+  const before = new Map<string, unknown>(Object.entries(base));
+  return new Set(Object.entries(values).filter(([k, v]) => v !== before.get(k)).map(([k]) => k));
 }
 
 function withStatus(

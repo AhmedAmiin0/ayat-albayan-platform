@@ -6,7 +6,7 @@ import type { DataTableFeatures } from '@/components/data-table/DataTable';
 import { Link } from '@tanstack/react-router';
 import { memo } from 'react';
 import { Avatar, Button, buttonVariants, Ltr, StatusChip, t, teacherLabel } from '@ab/web-kit';
-import { StudentCountLink } from './detail/StudentCountLink';
+import { TeacherLoad } from './TeacherLoad';
 import type { Teacher, TeacherListRow } from '@ab/shared';
 
 const col = createColumnHelper<DataTableFeatures, TeacherListRow>();
@@ -65,19 +65,9 @@ export function teacherColumns({ onEdit, onOpen }: Handlers) {
       meta: { className: 'max-sm:order-4 max-sm:text-xs', sortKey: 'phone', filter: text, filterKey: 'phone' },
     }),
     col.accessor('max_students', {
-      header: () => t.teachers.maxStudents,
-      cell: (c) => <span className="tabular-nums">{c.getValue()}</span>,
-      meta: { className: 'max-sm:hidden', sortKey: 'max_students' },
-    }),
-    col.accessor('active_count', {
-      header: () => t.studentLists.active,
-      cell: (c) => <StudentCountLink teacher={c.row.original} kind="active" />,
-      meta: { className: 'max-sm:order-4 max-sm:text-xs' },
-    }),
-    col.accessor('trial_count', {
-      header: () => t.studentLists.trial,
-      cell: (c) => <StudentCountLink teacher={c.row.original} kind="trial" />,
-      meta: { className: 'max-sm:order-4 max-sm:text-xs' },
+      header: () => t.teachers.load,
+      cell: (c) => <TeacherLoad teacher={c.row.original} />,
+      meta: { className: 'max-sm:order-4 max-sm:basis-full', sortKey: 'max_students' },
     }),
     col.accessor('status', {
       header: () => t.teachers.status,

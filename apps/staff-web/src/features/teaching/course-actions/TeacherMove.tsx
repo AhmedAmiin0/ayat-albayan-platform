@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { ProfileCourseView } from '@ab/shared';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { useState } from 'react';
@@ -35,6 +36,7 @@ export function TeacherMove(props: TeacherMoveProps) {
 /** The days picker (new days) or straight to the review (the same days). */
 function TeacherMoveStep({ view, teacher, draft, onBack, onDone }: TeacherMoveProps) {
   const [requestId] = useState(() => crypto.randomUUID());
+  const now = useServerNow();
   const moved = fromNextLesson(view, draft.from);
   const course = { ...moved.course, teacherId: teacher.id, teacherTz: teacher.tz };
   if (!draft.keep) {
@@ -47,7 +49,7 @@ function TeacherMoveStep({ view, teacher, draft, onBack, onDone }: TeacherMovePr
       />
     );
   }
-  const prefilled = currentPicks(course, new Date());
+  const prefilled = currentPicks(course, now);
   const picks = prefilled.map((p) => p.at);
   const body = changeBody({ course, picks, prefilled, requestId });
   if (!body) return <FormAlert>{t.courseActions.errors.no_occurrences}</FormAlert>;

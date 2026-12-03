@@ -19,14 +19,14 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 describe('AccountPage, English (R-ACC-01)', () => {
   it('title, role (English name), sections, fields and buttons read in English', async () => {
     mockApi.onRead(() => PROFILE);
-    renderWithClient(<AccountPage />);
+    renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
     expect(screen.getByRole('heading', { level: 1, name: 'My account' })).toBeTruthy();
     expect(await screen.findByText('Role: Quran teacher')).toBeTruthy();
-    for (const name of ['Profile photo', 'Name', 'Phone number', 'Email', 'Password'])
+    for (const name of ['Profile photo', 'Name', 'Phone number', 'Email'])
       expect(screen.getByRole('region', { name })).toBeTruthy();
     expect(screen.getByLabelText('Full name')).toBeTruthy();
-    expect(screen.getByLabelText('New password')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(4);
+    expect(screen.getByRole('tab', { name: 'Security' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(3);
     expect(screen.getByLabelText('Choose a photo')).toBeTruthy();
   });
 });

@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { CourseChangeView } from '@ab/shared';
 import { useRef, useState } from 'react';
 import { useFocusOnChange, t } from '@ab/web-kit';
@@ -17,7 +18,8 @@ type Stage = 'pick' | 'review';
 
 /** Future lessons only; one idempotency key per form (rule 8); the admin may override clashes. */
 export function CourseChangeForm({ view, onDone, onBack }: CourseChangeFormProps) {
-  const [prefilled] = useState(() => currentPicks(view.course, new Date()));
+  const now = useServerNow();
+  const [prefilled] = useState(() => currentPicks(view.course, now));
   const [picks, setPicks] = useState(() => prefilled.map((p) => p.at));
   const [requestId] = useState(() => crypto.randomUUID());
   const [stage, setStage] = useState<Stage>('pick');

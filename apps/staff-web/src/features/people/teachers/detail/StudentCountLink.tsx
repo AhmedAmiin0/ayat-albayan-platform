@@ -16,7 +16,6 @@ export function StudentCountLink({ teacher, kind }: StudentCountLinkProps) {
   const n = kind === 'active' ? teacher.active_count : teacher.trial_count;
   return (
     <span className="inline-flex items-center gap-1">
-      <span aria-hidden="true" className="text-ink-3 sm:hidden">{LABEL[kind]}</span>
       <Link
         to="/admin/students"
         search={{ teacher: teacher.id, status: statusParamOfKind(kind) }}
@@ -26,6 +25,7 @@ export function StudentCountLink({ teacher, kind }: StudentCountLinkProps) {
       >
         {n}
       </Link>
+      <span aria-hidden="true" className="text-ink-3">{LABEL[kind]}</span>
     </span>
   );
 }

@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { zonedPartsIn } from '@ab/time';
 import { Field, Input, Select, tzCity, t, ClockOptions, clockDir, useClock } from '@ab/web-kit';
 import { dateLabel } from '@/features/teaching/schedule';
@@ -15,7 +16,7 @@ interface Props {
 /** Date, a 15-minute time select (never free text, rule 6) and the duration (15–240 min). */
 export function ScheduleFields({ value, onChange, tz }: Props) {
   const clock = useClock();
-  const today = zonedPartsIn(new Date(), tz).date;
+  const today = zonedPartsIn(useServerNow(), tz).date;
   const set = (patch: Partial<ScheduleValue>) => onChange({ ...value, ...patch });
   return (
     <div className="grid gap-3">
