@@ -1,0 +1,1 @@
+export { TeacherNameLink } from './TeacherNameLink';
