@@ -2,7 +2,7 @@ import type { SalesQuoteView } from '@ab/shared';
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, ltr, money } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { planText } from '@/subscribe/QuotePreview';
+import { planText } from '@/subscribe';
 
 /**
  * The amount the family transfers (POST /sales/subscriptions/quote), the admin's preview without
@@ -36,7 +36,9 @@ export function SalesQuotePreview({ quote: q, stale }: { quote: SalesQuoteView; 
         {money(q.afterDiscount, q.currency)}
       </AppText>
       <AppText style={small}>{planText(q)}</AppText>
-      {q.discount > 0 ? <AppText style={small}>{`${t.pricing.discountLabel} ${ltr(`${q.discount}%`)}`}</AppText> : null}
+      {q.discount > 0 ? (
+        <AppText style={small}>{`${t.pricing.discountLabel} ${ltr(`${q.discount}%`)}`}</AppText>
+      ) : null}
       <Note>{t.salesMoney.priceHint}</Note>
     </View>
   );

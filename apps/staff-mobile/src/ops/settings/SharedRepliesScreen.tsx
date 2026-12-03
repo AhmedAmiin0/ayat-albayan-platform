@@ -12,12 +12,17 @@ import {
   LazyList,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { DownIcon, TrashIcon, UpIcon } from '@/inbox/shared/chat-icons';
-import { useMoveReply, useSavedReplies } from '@/inbox/saved-replies/hooks/api';
-import { DeleteConfirm } from '@/inbox/saved-replies/components/DeleteConfirm';
-import { ReplyEditor } from '@/inbox/saved-replies/editor/ReplyEditor';
-import { replyError } from '@/inbox/saved-replies/lib/reply-error';
-import { ReplyRow } from '@/inbox/saved-replies/components/ReplyRow';
+import {
+  DeleteConfirm,
+  DownIcon,
+  ReplyEditor,
+  replyError,
+  ReplyRow,
+  TrashIcon,
+  UpIcon,
+  useMoveReply,
+  useSavedReplies,
+} from '@/inbox';
 import { SubScreenHeader } from '@/ops/shared/SubScreenHeader';
 
 /** No move at the ends or while a move is saving; 44pt targets. */

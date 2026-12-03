@@ -1,4 +1,4 @@
-import { StudentReportsScreen } from '@/teacher/screens/StudentReportsScreen';
+import { StudentReportsScreen } from '@/teacher';
 
 /** Admin mode of the teacher's screen: any report, read-only. */
 export function AdminStudentReportsScreen() {

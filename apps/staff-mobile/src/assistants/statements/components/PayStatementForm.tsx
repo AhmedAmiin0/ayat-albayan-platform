@@ -2,7 +2,7 @@ import { PAYMENT_METHODS, type PaymentMethod } from '@ab/catalog';
 import type { AssistantStatementView } from '@ab/money';
 import { useState } from 'react';
 import { View } from 'react-native';
-import type { PayDraft } from '@/finance/payouts/payout-actions';
+import type { PayDraft } from '@/finance';
 import {
   t,
   Button,
@@ -35,7 +35,12 @@ interface PayStatementFormProps {
 export function PayStatementForm({ statement, onDone, onCancel }: PayStatementFormProps) {
   const now = useNow();
   const pay = usePayStatement(statement);
-  const [draft, setDraft] = useState<PayDraft>({ method: 'bank', daysAgo: 0, note: '', receipt: null });
+  const [draft, setDraft] = useState<PayDraft>({
+    method: 'bank',
+    daysAgo: 0,
+    note: '',
+    receipt: null,
+  });
   const set = (patch: Partial<PayDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const S = t.assistants.statements;
   const amounts = Object.entries(statement.totals)
@@ -44,10 +49,19 @@ export function PayStatementForm({ statement, onDone, onCancel }: PayStatementFo
   return (
     <View style={{ gap: 20 }}>
       <FormLabel>{S.payTitle.replace('{assistant}', statement.assistant.name)}</FormLabel>
-      <Note>{S.payDue.replace('{month}', statementMonth(statement)).replace('{amounts}', amounts)}</Note>
+      <Note>
+        {S.payDue.replace('{month}', statementMonth(statement)).replace('{amounts}', amounts)}
+      </Note>
       <View style={{ gap: 6 }}>
         <FormLabel>{t.payments.method}</FormLabel>
-        <FilterPills role="radiogroup" accessibilityLabel={t.payments.method} items={methodPills()} value={draft.method} onChange={(method) => set({ method })} wrap />
+        <FilterPills
+          role="radiogroup"
+          accessibilityLabel={t.payments.method}
+          items={methodPills()}
+          value={draft.method}
+          onChange={(method) => set({ method })}
+          wrap
+        />
       </View>
       <PaidDayPicker daysAgo={draft.daysAgo} onChange={(daysAgo) => set({ daysAgo })} now={now} />
       <Field

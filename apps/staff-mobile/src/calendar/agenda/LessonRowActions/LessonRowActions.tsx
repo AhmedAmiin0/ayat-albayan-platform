@@ -11,7 +11,7 @@ import { MakeupAction } from '@/booking/makeup/MakeupAction';
 import { useJoinOpen } from '@/classroom';
 import { CorrectOutcome } from '@/teaching';
 import { usePermissions, t, Button, type ButtonVariant, useNow, ErrorLine } from '@ab/mobile-kit';
-import { FeedbackRequestButton } from '@/feedback/FeedbackRequestButton';
+import { FeedbackRequestButton } from '@/feedback';
 import { CancelLesson } from '@/today/components/CancelLesson';
 import { studentNames } from '@/today';
 import type { useLessonAction } from '@/today';
@@ -47,8 +47,13 @@ interface LessonRowActionsProps {
 }
 
 /** docs/07 §6: each action shows only when the API offered it and the state machine allows it. */
-export function LessonRowActions({ lesson, action, onReschedule, onEditTime,
-  onLeave }: LessonRowActionsProps) {
+export function LessonRowActions({
+  lesson,
+  action,
+  onReschedule,
+  onEditTime,
+  onLeave,
+}: LessonRowActionsProps) {
   const [cancelling, setCancelling] = useState(false);
   const can = (e: LessonEvent) =>
     lesson.allowed_events.includes(e) && applyLessonEvent(lesson.status, e) !== null;
@@ -84,8 +89,12 @@ export function LessonRowActions({ lesson, action, onReschedule, onEditTime,
     <View style={{ gap: 8 }}>
       {confirmable ? act(t.today.confirm, lead ? 'primary' : 'secondary', confirm) : null}
       <ButtonRow>
-        {onEditTime && lesson.time_edit_mode ? act(t.editTime.action, 'secondary', () => onEditTime(lesson)) : null}
-        {can('reschedule') ? act(t.lessons.rescheduleSubmit, 'secondary', () => onReschedule(lesson)) : null}
+        {onEditTime && lesson.time_edit_mode
+          ? act(t.editTime.action, 'secondary', () => onEditTime(lesson))
+          : null}
+        {can('reschedule')
+          ? act(t.lessons.rescheduleSubmit, 'secondary', () => onReschedule(lesson))
+          : null}
         {can('cancel_by_admin') ? act(t.today.cancel, 'danger', () => setCancelling(true)) : null}
       </ButtonRow>
       <RowCorrection lesson={lesson} action={action} busy={busy} />
