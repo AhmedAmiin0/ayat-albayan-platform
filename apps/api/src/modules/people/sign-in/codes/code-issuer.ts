@@ -80,13 +80,7 @@ export class CodeIssuer {
 
   private async issueNow(target: CodeTarget, now: Date): Promise<boolean> {
     const pepper = this.settings.config.pepper;
-    if (
-      !pepper ||
-      !(await this.calm(now)) ||
-      !phoneMaySend(await this.store.phoneStats(target.phone, now))
-    )
-      return false;
-    if (!(await this.limits.maySend(target.phone, now.getTime()))) return false;
+    if (!pepper || !(await this.maySend(target.phone, now))) return false;
     const values = await this.settings.read();
     const code = newCode();
     const id = await this.store.insert({
@@ -110,24 +104,30 @@ export class CodeIssuer {
    */
   async check(input: CodeCheck, now = new Date()): Promise<boolean> {
     const pepper = this.settings.config.pepper;
-    const row = pepper ? await this.latest(input) : null;
-    if (
-      !pepper ||
-      !row ||
-      !(await this.calm(now)) ||
-      !phoneMayCheck(await this.store.phoneStats(row.phone, now))
-    )
-      return false;
-    const stored = await this.store.take(row.id);
-    if (
-      !stored ||
-      !sameHash(
-        stored,
-        hashCode(pepper, { purpose: row.purpose, subject: input.subject, code: input.code }),
-      )
-    )
-      return false;
-    return this.store.spend(row.id);
+    if (!pepper) return false;
+    const row = await this.latest(input);
+    if (!row || !(await this.mayCheck(row.phone, now))) return false;
+    const hash = hashCode(pepper, {
+      purpose: row.purpose,
+      subject: input.subject,
+      code: input.code,
+    });
+    return (await this.takeMatching(row.id, hash)) && this.store.spend(row.id);
+  }
+
+  private async takeMatching(id: string, hash: string): Promise<boolean> {
+    const stored = await this.store.take(id);
+    return stored !== null && sameHash(stored, hash);
+  }
+
+  private async maySend(phone: string, now: Date): Promise<boolean> {
+    if (!(await this.calm(now))) return false;
+    if (!phoneMaySend(await this.store.phoneStats(phone, now))) return false;
+    return this.limits.maySend(phone, now.getTime());
+  }
+
+  private async mayCheck(phone: string, now: Date): Promise<boolean> {
+    return (await this.calm(now)) && phoneMayCheck(await this.store.phoneStats(phone, now));
   }
 
   /** The subject's newest code, while it went to the number checked (when one is given). */
