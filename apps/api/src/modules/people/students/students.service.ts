@@ -12,7 +12,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { GuardiansService, peopleErrors } from '@/modules/people/guardians';
 import { maybe, one, rows } from '@/common/db/errors';
 import { detectDuplicates } from './duplicate-detector';
-import { LeadLink } from './lead-link';
+import { LeadLink } from './lead-link.repo';
 import type { StudentCreateRequest } from '@ab/shared';
 import { toStudentInsert, toStudentPatch } from './students.mapper';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CommissionBell } from '@/modules/finance/subscriptions/money/commission-bell';
-import type { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion';
+import type { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion.repo';
 import { MoneyFollowUps } from '@/modules/finance/subscriptions/money/money-follow-ups';
 import { FollowUpEnv } from '@/modules/finance/subscriptions/money/follow-up.env';
 import type { StudentActivation } from '@/modules/finance/subscriptions/student-lifecycle/student-activation';

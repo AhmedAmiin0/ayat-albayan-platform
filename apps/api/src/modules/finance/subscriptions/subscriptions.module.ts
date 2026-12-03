@@ -3,7 +3,7 @@ import { TeachersModule } from '@/modules/people/teachers';
 import { SubscriptionAlertsModule } from '@/modules/finance/subscriptions/alerts';
 import { SubscriptionsSharedModule } from '@/modules/finance/subscriptions/shared';
 import { StartDateEditModule } from '@/modules/finance/subscriptions/start-date-edit';
-import { StudentAccess } from './student-lifecycle/student-access';
+import { StudentAccess } from './student-lifecycle/student-access.repo';
 import { SubscriptionsController } from './subscriptions.controller';
 import { StudentBalanceController } from './student-balance.controller';
 

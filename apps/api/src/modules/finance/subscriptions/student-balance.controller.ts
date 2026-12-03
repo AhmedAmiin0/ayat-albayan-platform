@@ -8,7 +8,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { toTeacherBalance } from './money/balance.teacher';
 import { PackagesService } from './money/packages.service';
-import { StudentAccess } from './student-lifecycle/student-access';
+import { StudentAccess } from './student-lifecycle/student-access.repo';
 
 /** GET /students/:id/balance (S6, R-SUB-01/03): admin, or the student's teacher. */
 @ApiBearerAuth()

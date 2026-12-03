@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
-import { LeadLink, type LinkedLead } from './lead-link';
+import { LeadLink, type LinkedLead } from './lead-link.repo';
 
 function setup(leads: FakeResult[]) {
   const t = fakeDb({ leads });

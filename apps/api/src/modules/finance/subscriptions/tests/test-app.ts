@@ -32,8 +32,8 @@ import { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo'
 import { CommissionBell } from '@/modules/finance/subscriptions/money/commission-bell';
 import { CourseDueRepo } from '@/modules/finance/subscriptions/course-due/course-due.repo';
 import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
-import { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion';
-import { StudentAccess } from '@/modules/finance/subscriptions/student-lifecycle/student-access';
+import { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion.repo';
+import { StudentAccess } from '@/modules/finance/subscriptions/student-lifecycle/student-access.repo';
 import { StudentActivation } from '@/modules/finance/subscriptions/student-lifecycle/student-activation';
 import { StudentStatusRepo } from '@/modules/finance/subscriptions/student-lifecycle/student-status.repo';
 import { StudentTrialRepo } from '@/modules/finance/subscriptions/trial/student-trial.repo';

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
-import { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion';
+import { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion.repo';
 
 const GUARDIAN = { id: 'g1', phone_e164: '+966501234567' };
 

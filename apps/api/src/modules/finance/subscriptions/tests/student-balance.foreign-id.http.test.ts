@@ -5,7 +5,7 @@ import { systemResolver } from '@/common/auth/auth.guard';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { STUDENT_ID, subRow } from '@/modules/finance/subscriptions/money/tests/money.fakes';
-import { StudentAccess } from '@/modules/finance/subscriptions/student-lifecycle/student-access';
+import { StudentAccess } from '@/modules/finance/subscriptions/student-lifecycle/student-access.repo';
 import { moneyApp, resetMocks, TEACHER, type Mocks } from './test-app';
 
 const MY_TEACHER_ID = 't-mine';

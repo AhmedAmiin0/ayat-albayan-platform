@@ -16,7 +16,7 @@ import { MoneyFollowUps } from '@/modules/finance/subscriptions/money/money-foll
 import { FollowUpEnv } from '@/modules/finance/subscriptions/money/follow-up.env';
 import { MoneyWrites } from '@/modules/finance/subscriptions/money/money-writes';
 import { PackagesService } from '@/modules/finance/subscriptions/money/packages.service';
-import { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion';
+import { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion.repo';
 import { StudentActivation } from '@/modules/finance/subscriptions/student-lifecycle/student-activation';
 import { StudentDeactivation } from '@/modules/finance/subscriptions/student-lifecycle/student-deactivation';
 import { StudentExpiryJob } from '@/modules/finance/subscriptions/student-lifecycle/student-expiry.job';

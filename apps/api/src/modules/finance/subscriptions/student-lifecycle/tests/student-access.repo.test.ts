@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
-import { StudentAccess } from '@/modules/finance/subscriptions/student-lifecycle/student-access';
+import { StudentAccess } from '@/modules/finance/subscriptions/student-lifecycle/student-access.repo';
 
 const ADMIN: AuthUser = { id: 'a1', email: null, role: 'admin' };
 const TEACHER: AuthUser = { id: 'p1', email: null, role: 'teacher' };

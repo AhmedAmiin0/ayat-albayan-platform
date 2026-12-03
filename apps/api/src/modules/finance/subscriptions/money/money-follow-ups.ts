@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion';
+import { LeadConversion } from '@/modules/finance/subscriptions/student-lifecycle/lead-conversion.repo';
 import {
   activatesStudent,
   StudentActivation,
