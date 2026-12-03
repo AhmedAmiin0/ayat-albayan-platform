@@ -14,7 +14,7 @@ import type { UserRole } from '@ab/catalog';
 import { pageWindow } from '@ab/core';
 import { toPage } from '@/common/db/page';
 import type { PageQuery } from '@/common/http/http';
-import type { HistoryLesson, HistoryRow, PendingRow } from './report-history.queries';
+import type { HistoryLesson, HistoryRow, PendingRow } from './report-history.repo';
 import { iso } from '@/modules/reporting/reports/submit/report-form.mapper';
 import { isAdmin } from '@/common/auth/roles';
 

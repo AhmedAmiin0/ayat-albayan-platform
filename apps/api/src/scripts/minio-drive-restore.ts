@@ -5,7 +5,7 @@ import { setIntegrationOverlay } from '@/common/configuration/integrations/integ
 import { googleEnv, loadEnv, validOverlay } from '@/config/env/env';
 import { storageEnv } from '@/config/env/env.storage';
 import { BackupStateRepo, httpBackupFactory, restore } from '@/modules/platform/drive-backup';
-import { GoogleAccountQueries } from '@/modules/platform/google-sync';
+import { GoogleAccountRepo } from '@/modules/platform/google-sync';
 import { parseRestoreArgs, type RestoreArgs } from './drive-restore/args';
 
 // Inside the worker container (docs/45 §5):
@@ -27,7 +27,7 @@ async function run(args: RestoreArgs) {
   setIntegrationOverlay(overlay);
   const minio = need(storageEnv(loadEnv()).minio, 'MinIO is not configured in «التكاملات»');
   need(googleEnv(loadEnv()), 'the Google OAuth client is not configured');
-  const token = need(await new GoogleAccountQueries(db).token(), 'Google is not connected');
+  const token = need(await new GoogleAccountRepo(db).token(), 'Google is not connected');
   const api = need(httpBackupFactory.drive(token), 'the Google OAuth client is not configured');
   const folderId = need((await new BackupStateRepo(db).read()).folder_id, 'no backup folder yet');
   const source = httpBackupFactory.source(minio);

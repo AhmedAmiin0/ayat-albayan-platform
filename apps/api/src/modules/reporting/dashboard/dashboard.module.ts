@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { FxModule } from '@/modules/finance/fx/fx.module';
 import { DashboardController } from './dashboard.controller';
-import { DashboardQueries } from './dashboard.queries';
+import { DashboardRepo } from './dashboard.repo';
 import { DashboardService } from './dashboard.service';
 import { DashboardSettings } from './dashboard.settings';
 import { FinanceRepo } from './finance/finance.repo';
 import { FinanceService } from './finance/finance.service';
 import { FxConverter } from './finance/fx-converter';
-import { WorkQueries } from './work/work.queries';
+import { WorkRepo } from './work/work.repo';
 
 /**
  * Dashboard summary: funnel, lessons, pending reports, unpaid, teacher load, finance by month and
@@ -18,11 +18,11 @@ import { WorkQueries } from './work/work.queries';
   controllers: [DashboardController],
   providers: [
     DashboardService,
-    DashboardQueries,
+    DashboardRepo,
     DashboardSettings,
     FinanceService,
     FinanceRepo,
-    WorkQueries,
+    WorkRepo,
     FxConverter,
   ],
   exports: [FxConverter],

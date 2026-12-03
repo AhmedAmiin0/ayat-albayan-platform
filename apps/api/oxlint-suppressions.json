@@ -5120,20 +5120,6 @@
       "count": 3
     }
   },
-  "src/modules/platform/google-sync/admin/google-log.queries.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
   "src/modules/platform/google-sync/admin/google-status.service.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -5193,14 +5179,6 @@
       "count": 1
     }
   },
-  "src/modules/platform/google-sync/map/google-map.queries.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/modules/platform/google-sync/map/google-map.service.ts": {
     "complexity": {
       "count": 4
@@ -5219,14 +5197,6 @@
       "count": 1
     },
     "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/platform/google-sync/oauth/google-account.queries.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 2
     }
   },
@@ -5261,17 +5231,6 @@
       "count": 1
     }
   },
-  "src/modules/platform/google-sync/sync/google-items.queries.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 8
-    }
-  },
   "src/modules/platform/google-sync/sync/google-sync.processor.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -5304,11 +5263,6 @@
     },
     "typescript/no-unnecessary-condition": {
       "count": 9
-    }
-  },
-  "src/modules/platform/google-sync/sync/tests/google-items.queries.test.ts": {
-    "typescript/dot-notation": {
-      "count": 4
     }
   },
   "src/modules/platform/google-sync/sync/tests/google-sync.processor.trips.test.ts": {
@@ -5512,11 +5466,6 @@
       "count": 2
     }
   },
-  "src/modules/platform/translations/translations.queries.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/platform/translations/translations.service.ts": {
     "stylistic/max-len": {
       "count": 3
@@ -5537,11 +5486,6 @@
   },
   "src/modules/reporting/dashboard/dashboard.module.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/dashboard/dashboard.queries.ts": {
-    "typescript/consistent-type-definitions": {
       "count": 1
     }
   },
@@ -5592,11 +5536,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/dashboard/work/work.queries.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/modules/reporting/exports/csv.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -5612,14 +5551,6 @@
   },
   "src/modules/reporting/exports/exports.module.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/exports/exports.queries.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -5642,14 +5573,6 @@
   "src/modules/reporting/exports/finance-exports.controller.ts": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/modules/reporting/exports/finance-exports.queries.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-deprecated": {
-      "count": 1
     }
   },
   "src/modules/reporting/exports/finance.rows.ts": {
@@ -5712,14 +5635,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/report-pdf/report-pdf.queries.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/report-pdf/report-pdf.settings.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -5752,17 +5667,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/reports/files/report-attachments.queries.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/reports/files/report-files.service.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -5773,17 +5677,6 @@
   },
   "src/modules/reporting/reports/history/report-history.mapper.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/history/report-history.queries.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "typescript/no-unnecessary-boolean-literal-compare": {
       "count": 1
     }
   },
@@ -5811,14 +5704,6 @@
   },
   "src/modules/reporting/reports/shared/report-access.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/shared/report-lesson.queries.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -5894,14 +5779,6 @@
   "src/modules/reporting/reports/teacher/teacher-reports.mapper.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
-    }
-  },
-  "src/modules/reporting/reports/teacher/teacher-reports.queries.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/modules/reporting/reports/teacher/tests/queries.test.ts": {
