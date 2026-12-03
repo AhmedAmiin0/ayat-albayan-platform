@@ -49,7 +49,7 @@ export function TeacherMessagesPage({ studentId, onPick }: Props) {
                 <ChannelThread key={picked} refs={{ audience: 'teacher', studentId: picked }} tz={tz} named />
               </div>
             ) : (
-              <p className="text-sm text-ink-3">{t.studentChannel.pick}</p>
+              <EmptyState title={t.studentChannel.pick} />
             )}
           </div>
         </div>

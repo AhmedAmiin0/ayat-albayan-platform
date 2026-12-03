@@ -44,7 +44,11 @@ test.describe('internal meeting', () => {
 
     await admin.keyboard.press('Escape');
     const item = admin.getByRole('listitem').filter({ hasText: title });
-    await item.getByRole('button', { name: L.end }).click();
+    await item.getByRole('button', { name: ar.common.rowActions.replace('{name}', title) }).click();
+    await admin.getByRole('menuitem', { name: L.end }).click();
+    const confirm = admin.getByRole('dialog');
+    await expect(confirm.getByText(L.endConfirm)).toBeVisible();
+    await confirm.getByRole('button', { name: L.endYes }).click();
     await expect(item.getByText(L.ended)).toBeVisible();
 
     await guest.reload();
