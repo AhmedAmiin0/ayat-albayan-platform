@@ -9,7 +9,7 @@ export default mergeConfig(testConfig(), {
   // `@/x` → src/x, as the root tsconfig.base.json `paths`.
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
-    include: ['bundle/**/*.test.mjs'],
+    include: ['bundle/**/*.test.mjs', 'lint.blocks.test.mjs'],
     // Dummy values so AppModule boots in tests; createClient makes no network call on construction.
     env: {
       SUPABASE_URL: 'http://127.0.0.1:54321',

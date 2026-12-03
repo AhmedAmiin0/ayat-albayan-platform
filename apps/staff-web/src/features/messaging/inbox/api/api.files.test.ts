@@ -1,10 +1,10 @@
 import { aMessageView } from '@ab/shared/testing';
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { UploadError } from '@ab/client-core';
 import { ApiError } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import {
-  ChatUploadError,
   chatSendMime,
   sendFile,
   threadPdfPageQuery,
@@ -67,22 +67,22 @@ describe('uploadChatFile', () => {
     });
   });
 
-  it('a storage failure is a ChatUploadError (file_upload)', async () => {
+  it('a storage failure is an UploadError (file_upload)', async () => {
     mockApi.onWrite(() => SIGNED);
     from.mockReturnValue({ uploadToSignedUrl });
     uploadToSignedUrl.mockResolvedValue({ error: new Error('quota') });
     const err = await uploadChatFile({ phone: PHONE, requestId: 'req-1', file: png() }).catch(
       (e: unknown) => e,
     );
-    expect(err).toBeInstanceOf(ChatUploadError);
-    expect((err as ChatUploadError).code).toBe('file_upload');
+    expect(err).toBeInstanceOf(UploadError);
+    expect(err instanceof UploadError && err.code).toBe('file_upload');
   });
 
   it('an unsupported type never asks for a URL', async () => {
     const webp = new File(['x'], 'a.webp', { type: 'image/webp' });
     await expect(
       uploadChatFile({ phone: PHONE, requestId: 'r', file: webp }),
-    ).rejects.toBeInstanceOf(ChatUploadError);
+    ).rejects.toBeInstanceOf(UploadError);
     expect(mockApi.requests()).toEqual([]);
   });
 });

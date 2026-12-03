@@ -10,7 +10,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { moneyKeys } from '@/features/finance/keys';
 import { call } from '@ab/web-kit';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { signedUpload } from '@/lib/storage/upload-slot';
 
 // apps/api/src/modules/teacher-earnings (docs/11 §10). Teacher money is EGP.
 export type { TeacherEarningsBalanceView, TeacherEarningView, TeacherPaymentView } from '@ab/money';
@@ -86,8 +86,6 @@ export async function uploadTeacherReceipt(input: {
 }): Promise<string> {
   const { file } = input;
   const slot = teacherReceiptUploadSchema.parse({ mime: file.type, size: file.size });
-  const signed = await calls.receiptUploadUrl(input.teacherId, slot);
-  const { error } = await uploadSigned(signed, { body: file, contentType: file.type });
-  if (error) throw error;
-  return signed.path;
+  const sign = () => calls.receiptUploadUrl(input.teacherId, slot);
+  return signedUpload({ sign, file: { body: file, contentType: file.type } });
 }

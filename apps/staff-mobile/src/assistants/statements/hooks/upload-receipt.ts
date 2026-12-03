@@ -1,9 +1,8 @@
 import { routePath } from '@ab/core';
 import { assistantStatementRoutes, type SignedUpload } from '@ab/shared';
 import { call } from '@ab/mobile-kit';
-import { uploadSigned } from '@/core/lib/http/upload-slot';
+import { signedUpload } from '@/core/lib/http/upload-slot';
 import type { Receipt } from '@/core/lib/receipts/receipt';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
 /**
  * POST /assistant-pay/receipt-upload-url ({assistantId, mime, size}, as the web), then the signed
@@ -13,16 +12,11 @@ export async function uploadStatementReceipt(
   assistantId: string,
   receipt: Receipt,
 ): Promise<string> {
-  const signed = await call<SignedUpload>({
-    method: 'POST',
-    path: routePath(assistantStatementRoutes.receiptUploadUrl),
-    body: {
-      assistantId,
-      mime: receipt.mime,
-      size: receipt.size,
-    },
-  });
-  const { error } = await uploadSigned(signed, { body: receipt.bytes, contentType: receipt.mime });
-  if (error) throw new ReceiptUploadError(error.message);
-  return signed.path;
+  const sign = () =>
+    call<SignedUpload>({
+      method: 'POST',
+      path: routePath(assistantStatementRoutes.receiptUploadUrl),
+      body: { assistantId, mime: receipt.mime, size: receipt.size },
+    });
+  return signedUpload({ sign, file: { body: receipt.bytes, contentType: receipt.mime } });
 }

@@ -14,8 +14,8 @@ import {
   TEACHER_REFRESH_MS,
 } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
-import { ApiError, t, call } from '@ab/web-kit';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { t, call } from '@ab/web-kit';
+import { signedUpload } from '@/lib/storage/upload-slot';
 import { reportKeys } from '@/features/reporting/keys';
 
 // Report routes (docs/11 §4 R1–R12). Commands camelCase, responses snake_case.
@@ -83,10 +83,9 @@ export async function uploadAttachment({
   file: File;
 }): Promise<ReportAttachmentView> {
   const meta = attachmentUploadSchema.parse({ mime: file.type, size: file.size });
-  const slot = await attachments.uploadUrl({ id }, meta);
-  const { error } = await uploadSigned(slot, { body: file, contentType: file.type });
-  if (error) throw new ApiError(400, { code: 'attachment_path' });
-  return attachments.register({ id }, { ...meta, path: slot.path });
+  const sign = () => attachments.uploadUrl({ id }, meta);
+  const path = await signedUpload({ sign, file: { body: file, contentType: file.type } });
+  return attachments.register({ id }, { ...meta, path });
 }
 
 /**

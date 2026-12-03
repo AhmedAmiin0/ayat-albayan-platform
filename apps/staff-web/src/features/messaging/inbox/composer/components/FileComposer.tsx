@@ -2,9 +2,9 @@ import { WA_CAPTION_MAX } from '@ab/shared';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { Icon, IconButton, controlClass, t, cn } from '@ab/web-kit';
-import { apiErrorCode } from '@ab/client-core';
+import { apiErrorCode, UploadError } from '@ab/client-core';
 import { sizeText } from '@/features/people/students';
-import { ChatUploadError, sendFile, uploadChatFile } from '@/features/messaging/inbox/api/api.files';
+import { sendFile, uploadChatFile } from '@/features/messaging/inbox/api/api.files';
 import { ComposerError } from './ComposerError';
 import { ReplyStrip } from './ReplyStrip';
 import { sendErrorCode, sendErrorCodeText } from '@/features/messaging/inbox/composer/lib/send-error';
@@ -32,7 +32,7 @@ export interface FileComposerProps {
 const sentName = (file: File): string => file.name.trim().slice(-200) || file.type;
 
 const fileErrorText = (e: unknown): string =>
-  sendErrorCodeText(e instanceof ChatUploadError ? e.code : sendErrorCode(e));
+  sendErrorCodeText(e instanceof UploadError ? e.code : sendErrorCode(e));
 
 /** An image's thumbnail (an object URL, revoked on unmount) or the PDF's name and size. */
 function Chip({ file }: { file: File }) {

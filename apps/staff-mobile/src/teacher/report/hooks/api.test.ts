@@ -2,7 +2,7 @@ import { Linking } from 'react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { openAttachment, reportErrorText, withReport } from './api';
 import { formResponse, reportView } from '@/teacher/report/testing/fixtures';
-import { parseResponse } from '@ab/client-core';
+import { parseResponse, UploadError } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall({ parse: parseResponse });
@@ -31,6 +31,13 @@ test('an unknown code is the common error; no connection says the report was not
   expect(reportErrorText(new ApiError(500, { code: 'boom' }))).toBe(t.common.error);
   expect(reportErrorText(new ApiError(502))).toBe(t.common.error);
   expect(reportErrorText(new TypeError('Network request failed'))).toBe(t.reports.offlineNotSent);
+});
+
+test('a file the storage refused says what the API says for an unknown path', () => {
+  expect(reportErrorText(new UploadError('denied'))).toBe(
+    reportErrorText(new ApiError(400, { code: 'attachment_path' })),
+  );
+  expect(reportErrorText(new UploadError('denied'))).not.toBe(t.reports.offlineNotSent);
 });
 
 test('withReport puts an autosaved draft into the saved form, leaving the other students alone', () => {

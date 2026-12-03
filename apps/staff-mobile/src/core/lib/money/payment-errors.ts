@@ -1,7 +1,6 @@
-import { knownApiCode } from '@ab/client-core';
+import { knownApiCode, UploadError } from '@ab/client-core';
 import { ApiError, t } from '@ab/mobile-kit';
 import { z } from 'zod';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
 const messages: Record<string, string | undefined> = t.payments.error;
 const currencyBody = z.object({ currency: z.string() });
@@ -16,7 +15,7 @@ export function isOffline(error: unknown): boolean {
 
 /** What the payment form says when recording failed. The list behind it has already rolled back. */
 export function paymentErrorText(error: unknown): string {
-  if (error instanceof ReceiptUploadError) return t.payments.mobile.uploadFailed;
+  if (error instanceof UploadError) return t.payments.mobile.uploadFailed;
   if (isOffline(error)) return t.payments.mobile.offline;
   if (!(error instanceof ApiError)) return t.common.error;
   const text = messages[knownApiCode(error, messages) ?? ''];

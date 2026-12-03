@@ -2,7 +2,7 @@ import { salesPaymentRoutes } from '@ab/shared';
 import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { signedUpload } from '@/lib/storage/upload-slot';
 import {
   pathKey,
   salesChatReceiptCalls,
@@ -110,10 +110,8 @@ export async function uploadSalesReceipt(input: {
     size: file.size,
     ...input.bind,
   });
-  const signed = await payments.receiptUploadUrl(slot);
-  const { error } = await uploadSigned(signed, { body: file, contentType: file.type });
-  if (error) throw error;
-  return signed.path;
+  const sign = () => payments.receiptUploadUrl(slot);
+  return signedUpload({ sign, file: { body: file, contentType: file.type } });
 }
 
 /** Refreshes the chat list (subscribed badge), her money reads and her payments and students. */
