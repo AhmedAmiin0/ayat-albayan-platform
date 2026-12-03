@@ -3,10 +3,12 @@ import { countsLine, KIND_EMPTY, kindCounts, kindPills, presetKind } from './stu
 
 const L = t.studentLists;
 
-test('the pills: «مشترك · تجريبي · الكل» in that order, a count only when known', () => {
-  expect(kindPills({ active: 3, all: 5 })).toEqual([
+test('the pills: every kind in order, all last, a count only when known', () => {
+  expect(kindPills({ active: 3, renewal: 2, all: 5 })).toEqual([
     { value: 'active', label: L.active, count: 3 },
     { value: 'trial', label: L.trial },
+    { value: 'renewal', label: L.renewal, count: 2 },
+    { value: 'stopped', label: L.stopped },
     { value: 'all', label: L.all, count: 5 },
   ]);
 });
@@ -20,14 +22,16 @@ test('the preset kind: the status param when the switch has it, else «مشتر�
   expect(presetKind('')).toBe('active');
   expect(presetKind('trial')).toBe('trial');
   expect(presetKind('active')).toBe('active');
-  expect(presetKind('paused,churned')).toBe('active');
+  expect(presetKind('paused,churned')).toBe('stopped');
+  expect(presetKind('paused')).toBe('active');
   expect(presetKind('all')).toBe('all');
   expect(presetKind('nonsense')).toBe('active');
   expect(presetKind('new,trial,pending_subscription')).toBe('trial');
-  expect(presetKind('pending_renewal,expired')).toBe('active');
+  expect(presetKind('pending_renewal,expired')).toBe('renewal');
+  expect(presetKind('renewal')).toBe('renewal');
 });
 
-test('the switch counts: «تجريبي» = new + trial + pending_subscription, «الكل» every status', () => {
+test('the switch counts: each kind sums its statuses and the kinds add up to «الكل»', () => {
   const counts = {
     new: 1,
     trial: 2,
@@ -38,15 +42,29 @@ test('the switch counts: «تجريبي» = new + trial + pending_subscription, 
     paused: 7,
     churned: 8,
   };
-  expect(kindCounts(counts)).toEqual({ active: 4, trial: 6, all: 36 });
+  expect(kindCounts(counts)).toEqual({ active: 4, trial: 6, renewal: 11, stopped: 15, all: 36 });
   expect(kindCounts({ ...counts, new: undefined })).toEqual({
     active: 4,
     trial: undefined,
+    renewal: 11,
+    stopped: 15,
     all: undefined,
   });
-  expect(kindCounts(undefined)).toEqual({ active: undefined, trial: undefined, all: undefined });
+  expect(kindCounts(undefined)).toEqual({
+    active: undefined,
+    trial: undefined,
+    renewal: undefined,
+    stopped: undefined,
+    all: undefined,
+  });
 });
 
 test('each kind has its own empty line', () => {
-  expect(KIND_EMPTY).toEqual({ active: L.emptyActive, trial: L.emptyTrial, all: L.emptyAll });
+  expect(KIND_EMPTY).toEqual({
+    active: L.emptyActive,
+    trial: L.emptyTrial,
+    renewal: L.emptyRenewal,
+    stopped: L.emptyStopped,
+    all: L.emptyAll,
+  });
 });

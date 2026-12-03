@@ -30,10 +30,20 @@ const pressed = (group: HTMLElement) =>
     .filter((b) => b.getAttribute('aria-pressed') === 'true')
     .map((b) => b.textContent);
 
-describe('StudentKindSwitch «الكل · مشترك · تجريبي» (owner 2026-10-12)', () => {
-  it('no status param: «الكل» pressed; segments in order all, active, trial («تجريبي» = new + trial + pending_subscription)', () => {
+const RENEWAL_KIND = 'pending_renewal,expired';
+const STOPPED_KIND = 'paused,churned';
+const labels = (group: HTMLElement) =>
+  within(group)
+    .getAllByRole('button')
+    .map((b) => b.textContent);
+const ORDER = [L.all, L.active, L.trial, L.renewal, L.stopped];
+/** The segment texts for counts in the order all, active, trial, renewal, stopped. */
+const segs = (counts: readonly number[]) => ORDER.map((label, i) => `${label}${counts[i] ?? ''}`);
+
+describe('StudentKindSwitch: every status in one segment, so the segments add up to «الكل»', () => {
+  it('no status param: «الكل» pressed; segments all, active, trial, renewal, stopped', () => {
     const { group } = show(undefined, COUNTS);
-    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual([`${L.all}48`, `${L.active}30`, `${L.trial}7`]);
+    expect(labels(group)).toEqual(segs([48, 30, 7, 4, 7]));
     expect(pressed(group)).toEqual([`${L.all}48`]);
   });
 
@@ -51,10 +61,23 @@ describe('StudentKindSwitch «الكل · مشترك · تجريبي» (owner 20
     expect(pressed(show('trial,active').group)).toEqual([]);
   });
 
-  it('a package-ended status is never «مشترك» nor «تجريبي»: counted under «الكل» only, presses none', () => {
-    const { group } = show('pending_renewal,expired', { ...COUNTS, new: 0, trial: 0, pending_subscription: 0, active: 0 });
-    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual([`${L.all}11`, `${L.active}0`, `${L.trial}0`]);
-    expect(pressed(group)).toEqual([]);
+  it('package ended (pending_renewal, expired) is its own segment, pressed in any order', () => {
+    const none = { new: 0, trial: 0, pending_subscription: 0, active: 0 };
+    const { group } = show('expired,pending_renewal', { ...COUNTS, ...none });
+    expect(labels(group)).toEqual(segs([11, 0, 0, 4, 7]));
+    expect(pressed(group)).toEqual([`${L.renewal}4`]);
+  });
+
+  it('?status=paused,churned presses «stopped»; paused alone presses none', () => {
+    expect(pressed(show(STOPPED_KIND).group)).toEqual([L.stopped]);
+    cleanup();
+    expect(pressed(show('paused').group)).toEqual([]);
+  });
+
+  it('only expired students outside active and trial: the segments still add up to «الكل»', () => {
+    const only = { ...COUNTS, new: 0, trial: 1, pending_subscription: 0, active: 2 };
+    const expiredOnly = { ...only, pending_renewal: 0, expired: 3, paused: 0, churned: 0 };
+    expect(labels(show(undefined, expiredOnly).group)).toEqual(segs([6, 2, 1, 3, 0]));
   });
 
   it('a click writes the status filter: the kind, or blank for «الكل»', () => {
@@ -63,6 +86,10 @@ describe('StudentKindSwitch «الكل · مشترك · تجريبي» (owner 20
     expect(onChange).toHaveBeenLastCalledWith(TRIAL_KIND);
     fireEvent.click(seg(L.active));
     expect(onChange).toHaveBeenLastCalledWith('active');
+    fireEvent.click(seg(L.renewal));
+    expect(onChange).toHaveBeenLastCalledWith(RENEWAL_KIND);
+    fireEvent.click(seg(L.stopped));
+    expect(onChange).toHaveBeenLastCalledWith(STOPPED_KIND);
     fireEvent.click(seg(L.all));
     expect(onChange).toHaveBeenLastCalledWith('');
   });
@@ -70,6 +97,6 @@ describe('StudentKindSwitch «الكل · مشترك · تجريبي» (owner 20
   it('no counts while loading or when an answer is not counts', () => {
     const { group } = show('paused', { trial: 1, active: 2 } as unknown as typeof COUNTS);
     expect(pressed(group)).toEqual([]);
-    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual([L.all, `${L.active}2`, L.trial]);
+    expect(labels(group)).toEqual([L.all, `${L.active}2`, L.trial, L.renewal, L.stopped]);
   });
 });

@@ -1,6 +1,6 @@
 import {
   kindOfStatusParam,
-  NOT_SUBSCRIBED_STATUSES,
+  statusesOfKind,
   statusParamOfKind,
   type StudentListKind,
 } from '@ab/shared';
@@ -33,19 +33,19 @@ function sumOf(
     : undefined;
 }
 
-/** Trial means not subscribed yet: new, trial and pending_subscription. */
-function kindCounts(counts: StatusCounts | undefined): Record<StudentListKind, number | undefined> {
-  return {
-    all: sumOf(counts, STUDENT_STATUSES),
-    active: num(counts?.active),
-    trial: sumOf(counts, NOT_SUBSCRIBED_STATUSES),
-  };
-}
+/** Every status sits in one segment, so the segments add up to «all» (docs/65 DATA-7). */
+const SEGMENTS = ['all', 'active', 'trial', 'renewal', 'stopped'] as const;
+
+const kindCount = (counts: StatusCounts | undefined, kind: StudentListKind) =>
+  sumOf(counts, kind === 'all' ? STUDENT_STATUSES : statusesOfKind(kind));
 
 /** Uses the same `status` filter as the chips; other status combinations press no segment. */
 export function StudentKindSwitch({ status, counts, onChange }: StudentKindSwitchProps) {
-  const n = kindCounts(counts);
-  const options = (['all', 'active', 'trial'] as const).map((kind) => ({ value: kind, label: L[kind], count: n[kind] }));
+  const options = SEGMENTS.map((kind) => ({
+    value: kind,
+    label: L[kind],
+    count: kindCount(counts, kind),
+  }));
   return (
     <SegmentedControl
       label={L.kinds}

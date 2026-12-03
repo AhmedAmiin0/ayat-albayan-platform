@@ -1,7 +1,7 @@
 import {
   kindOfStatusParam,
-  NOT_SUBSCRIBED_STATUSES,
   STUDENT_LIST_KINDS,
+  statusesOfKind,
   type StudentListKind,
   type TeacherStudentCounts,
 } from '@ab/shared';
@@ -16,12 +16,16 @@ const L = t.studentLists;
 export const KIND_LABEL: Record<StudentListKind, string> = {
   active: L.active,
   trial: L.trial,
+  renewal: L.renewal,
+  stopped: L.stopped,
   all: L.all,
 };
 
 export const KIND_EMPTY: Record<StudentListKind, string> = {
   active: L.emptyActive,
   trial: L.emptyTrial,
+  renewal: L.emptyRenewal,
+  stopped: L.emptyStopped,
   all: L.emptyAll,
 };
 
@@ -39,13 +43,23 @@ export function countsLine(c: TeacherStudentCounts): string {
   return L.counts.replace('{active}', String(c.active_count)).replace('{trial}', String(c.trial_count));
 }
 
-/** Trial sums new, trial and pending_subscription; undefined until each is known. */
-export function kindCounts(counts: unknown): Partial<Record<StudentListKind, number>> {
-  const parts = NOT_SUBSCRIBED_STATUSES.map((s) => countOf(counts, s));
-  const trial = parts.every((n): n is number => n !== undefined)
+/** One kind's statuses summed; undefined until each is known. */
+function kindCount(counts: unknown, kind: Exclude<StudentListKind, 'all'>): number | undefined {
+  const parts = statusesOfKind(kind).map((s) => countOf(counts, s));
+  return parts.every((n): n is number => n !== undefined)
     ? parts.reduce((a, b) => a + b, 0)
     : undefined;
-  return { active: countOf(counts, 'active'), trial, all: totalOf(counts) };
+}
+
+/** Every status sits in one kind, so the kinds add up to «all» (docs/65 DATA-7). */
+export function kindCounts(counts: unknown): Partial<Record<StudentListKind, number>> {
+  return {
+    active: kindCount(counts, 'active'),
+    trial: kindCount(counts, 'trial'),
+    renewal: kindCount(counts, 'renewal'),
+    stopped: kindCount(counts, 'stopped'),
+    all: totalOf(counts),
+  };
 }
 
 /** Opens on the `status` param (a kind or a status list), else subscribed. */

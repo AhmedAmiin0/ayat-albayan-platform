@@ -1,4 +1,10 @@
-import { countByKind, splitByStatus, type SalesTeacherView, type StudentListKind } from '@ab/shared';
+import {
+  countByKind,
+  splitByStatus,
+  STUDENT_LIST_KINDS,
+  type SalesTeacherView,
+  type StudentListKind,
+} from '@ab/shared';
 import { useState } from 'react';
 import { SegmentedControl, t } from '@ab/web-kit';
 import { TeacherStudentItem } from './TeacherStudentItem';
@@ -7,19 +13,22 @@ const L = t.studentLists;
 const EMPTY: Record<StudentListKind, string> = {
   active: L.emptyActive,
   trial: L.emptyTrial,
+  renewal: L.emptyRenewal,
+  stopped: L.emptyStopped,
   all: L.emptyAll,
 };
 
-/** Active and trial counts are the API's; the all count is the list's (paused included). */
+/** Every status in one segment, so they add up to «all» (paused included; docs/65 DATA-7). */
 export function TeacherStudentsByKind({ teacher }: { teacher: SalesTeacherView }) {
   const [kind, setKind] = useState<StudentListKind>('active');
   const { students } = teacher;
   const shown = splitByStatus(students, kind);
-  const options = [
-    { value: 'active' as const, label: L.active, count: teacher.active_count },
-    { value: 'trial' as const, label: L.trial, count: teacher.trial_count },
-    { value: 'all' as const, label: L.all, count: countByKind(students).all },
-  ];
+  const counts = countByKind(students);
+  const options = STUDENT_LIST_KINDS.map((value) => ({
+    value,
+    label: L[value],
+    count: counts[value],
+  }));
   return (
     <section aria-label={t.sales.teachers.students} className="grid gap-2">
       <h3 className="flex items-baseline justify-between gap-2 font-semibold">
