@@ -1,4 +1,4 @@
-import { useOptionalRouter } from '@/features/platform/router';
+import { useOptionalRouter } from '@/lib/router';
 import type { MouseEvent, ReactNode } from 'react';
 import { isPlainClick } from '@/features/reporting/reports';
 

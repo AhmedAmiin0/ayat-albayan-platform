@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { buttonVariants, cn } from '@ab/web-kit';
-import { useOptionalRouter } from '@/features/platform/router';
+import { useOptionalRouter } from '@/lib/router';
 
 export interface ReportLinkProps {
   href: string;

@@ -1,4 +1,4 @@
-import { useOptionalRouter } from '@/features/platform/router';
+import { useOptionalRouter } from '@/lib/router';
 import { useEffect, useState } from 'react';
 import { legacySettingsTarget } from './legacy-target';
 
