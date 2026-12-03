@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { LazyList, t } from '@ab/mobile-kit';
 import { LoadState } from '@/sales-money/components/LoadState';
+import { currentMonth, MonthFilter } from '@/finance';
 import { useCommissions } from '@/assistants/api/api';
 import { AssistantPills } from '@/assistants/list/AssistantPills';
 import { commissionStatusStyle } from './commission-style';
 import { CommissionItem } from './CommissionItem';
 import { CurrencyTotalsLine } from './CurrencyTotalsLine';
-import { MonthFilter } from './MonthFilter';
 import { StatusPills } from '@/assistants/list/StatusPills';
 import type { AssistantRow, LedgerFilter } from '@ab/client-core';
 
@@ -41,7 +41,11 @@ export function CommissionLedger({ assistants, assistantId = '', canWrite, onNot
       ListHeaderComponent={
         <View accessibilityLabel={L.filters} style={{ gap: 8, paddingBottom: 12 }}>
           {assistants && !assistantId ? <AssistantPills assistants={assistants} value={filter.assistantId} onChange={(id) => set({ assistantId: id })} /> : null}
-          <MonthFilter month={filter.month} onChange={(month) => set({ month })} />
+          <MonthFilter
+            month={filter.month}
+            latest={currentMonth()}
+            onChange={(month) => set({ month })}
+          />
           <StatusPills
             statuses={ASSISTANT_COMMISSION_STATUSES}
             labels={L.status}

@@ -3,6 +3,7 @@ import {
   myCommissionRowSchema,
   myEarningsSchema,
   myPaymentRowSchema,
+  monthParam,
   myStudentRowSchema,
   paymentAttachmentListSchema,
 } from '@ab/money';
@@ -32,7 +33,8 @@ export const mySalesRoutes = {
   commissions: defineRoute({
     method: 'GET',
     path: '/sales/me/commissions',
-    query: z.object(pageQuery({ size: 25 })),
+    // A month is cut in the assistant's own tz, as their statements are (migration 273).
+    query: z.object({ ...pageQuery({ size: 25 }), month: monthParam.optional() }),
     response: pageOf(myCommissionRowSchema),
     ...ownEarnings,
   }),

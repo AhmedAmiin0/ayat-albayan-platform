@@ -14,8 +14,13 @@ test('shiftMonth crosses year edges', () => {
 });
 
 test('the picker cannot go past the current month', () => {
-  expect(canGoNext('2026-09', NOW)).toBe(true);
-  expect(canGoNext('2026-10', NOW)).toBe(false);
+  expect(canGoNext('2026-09', currentMonth(NOW))).toBe(true);
+  expect(canGoNext('2026-10', currentMonth(NOW))).toBe(false);
+});
+
+test('a given newest month caps the picker, before or after the device month', () => {
+  expect(canGoNext('2026-07', '2026-07')).toBe(false);
+  expect(canGoNext('2099-01', '2099-02')).toBe(true);
 });
 
 test('the summary offers four years and ends this year today', () => {

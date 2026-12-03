@@ -1,3 +1,4 @@
+import type { MyCommissionRow } from '@ab/money';
 import type { NotificationItem } from '@ab/shared';
 import { mockCall } from '@ab/testing/mock-call';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
@@ -5,7 +6,7 @@ import { pathKey, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { commissionDay, commissionLine } from '@/sales-money/lib/money-text';
 import { commissionPage, earnings, myCommission } from '@/sales-money/testing/fixtures';
-import { MyWalletView } from './MyWalletView';
+import { MyWalletView } from '@/sales-money/wallet/MyWalletView';
 
 const mockApiFetch = jest.fn();
 const mockApi = mockCall();
@@ -20,17 +21,18 @@ const bellRow = (id: string): NotificationItem =>
   ({ id, kind: 'commission_earned', title: '', body: '', data: {}, created_at: '2026-10-29T16:42:15Z', read_at: null });
 let bell: NotificationItem[] = [];
 
+const pageOf = (path: string) => Number(/page=(\d+)/.exec(path)?.[1] ?? 1);
+// Each page answers as itself, so the list knows when it has them all.
+const pageFor = (path: string, rows: MyCommissionRow[], total: number) =>
+  commissionPage(pageOf(path) === 1 ? rows : [], total, pageOf(path));
+
 function serve(
   rows = [myCommission()],
   over: { wallet?: object; total?: number; earningsDown?: boolean } = {},
 ) {
   mockApiFetch.mockImplementation((path: string) => {
     if (path.startsWith('/sales/me/commissions')) {
-      // Each page answers as itself, so the list knows when it has them all.
-      const page = Number(/page=(\d+)/.exec(path)?.[1] ?? 1);
-      return Promise.resolve(
-        commissionPage(page === 1 ? rows : [], over.total ?? rows.length, page),
-      );
+      return Promise.resolve(pageFor(path, rows, over.total ?? rows.length));
     }
     if (path.startsWith('/me/notifications')) return Promise.resolve({ items: bell, total: bell.length, page: 1, pageSize: 20, unread: 0 });
     if (over.earningsDown) return Promise.reject(new Error('down'));
