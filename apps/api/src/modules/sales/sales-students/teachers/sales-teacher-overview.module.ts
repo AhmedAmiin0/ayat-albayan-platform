@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
-import {
-  SalesTeacherOverviewController,
-  SalesTeacherOverviewService,
-} from './sales-teacher-overview.controller';
+import { SalesTeacherOverviewController } from './sales-teacher-overview.controller';
+import { SalesTeacherOverviewService } from './sales-teacher-overview.service';
 import { SalesTeacherOverviewRepo } from './sales-teacher-overview.repo';
 
 @Module({
