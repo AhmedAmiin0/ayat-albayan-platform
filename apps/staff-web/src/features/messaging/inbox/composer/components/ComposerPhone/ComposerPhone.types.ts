@@ -1,5 +1,5 @@
 import type { ChatFileProblem, ThreadView } from '@ab/shared';
-import type { NoneReason } from '@/features/messaging/inbox/composer/lib/allowed-templates';
+import type { ReopenBarProps } from '@/features/messaging/inbox/composer/reopen';
 import type { PrefillContext } from '@/features/messaging/inbox/composer/lib/template-params';
 
 export type ComposerMode = 'text' | 'template';
@@ -32,14 +32,35 @@ export interface PickedFile {
   clearFile: () => void;
 }
 
-export interface ComposerPhoneState extends PickedFile {
+export interface ComposerToolsInput {
+  thread: ThreadView;
+  mode: ComposerMode;
+  onMode: (mode: ComposerMode) => void;
+  tools: ComposerToolFlags;
+  onPick: (file: File) => void;
+  onProblem: (problem: ChatFileProblem) => void;
+}
+
+export interface ComposerBodyInput {
+  shown: ComposerShown;
+  thread: ThreadView;
+  context: PrefillContext;
+  teacher: boolean;
+  file: File | null;
+}
+
+export interface ComposerPhoneState {
   notes: string[];
   closed: boolean;
-  noneAllowed: NoneReason | null;
-  trying: boolean;
-  template: boolean;
+  reopen: ReopenBarProps;
   /** The tool row above a template: only when it has a tool to show. */
   toolRow: boolean;
-  tools: ComposerToolFlags;
-  shown: ComposerShown;
+  /** Above a template: no paperclip. */
+  rowTools: ComposerToolsInput;
+  /** Before the message box: no locked saved replies. */
+  leadTools: ComposerToolsInput;
+  body: ComposerBodyInput;
+  clearFile: () => void;
+  /** A picked file's problem; a template box hides it. */
+  problem: ChatFileProblem | null;
 }

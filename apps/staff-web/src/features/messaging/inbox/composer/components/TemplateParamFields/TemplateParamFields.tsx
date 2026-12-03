@@ -1,5 +1,4 @@
 import { Field, Input } from '@ab/web-kit';
-import { paramFields } from '@/features/messaging/inbox/composer/lib/template-params';
 import { ButtonField } from './ButtonField';
 import { FreeText } from './FreeText';
 import { flagged, paramView, slotError } from './param-fields';
@@ -12,8 +11,7 @@ import type { TemplateParamFieldsProps } from './TemplateParamFields.types';
  */
 export function TemplateParamFields(props: TemplateParamFieldsProps) {
   const { template: tpl, values, missing, onChange } = props;
-  const { url, free, preview, block } = paramView(tpl, values);
-  const fields = paramFields(tpl).filter(({ slot }) => slot !== free);
+  const { url, free, fields, preview, block } = paramView(tpl, values);
   const edits = { values, missing, onChange };
   return (
     <>

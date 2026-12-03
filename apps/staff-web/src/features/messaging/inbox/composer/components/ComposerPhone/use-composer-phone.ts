@@ -9,7 +9,7 @@ import type { ComposerPhoneProps, ComposerPhoneState } from './ComposerPhone.typ
 import { usePickedFile } from './use-picked-file';
 
 export function useComposerPhone(props: ComposerPhoneProps): ComposerPhoneState {
-  const { thread, gateNote, mode, teacher } = props;
+  const { thread, context, gateNote, mode, onMode, teacher } = props;
   const access = useChatAccess(useInboxMode());
   // On a Kapso chat line staff try every send after the window.
   const trying = useTriesAfterWindow(thread);
@@ -25,16 +25,16 @@ export function useComposerPhone(props: ComposerPhoneProps): ComposerPhoneState 
   };
   const template = showsTemplate(view);
   const tools = toolFlags(view);
+  const toolsInput = { thread, mode, onMode, onPick: picked.pick, onProblem: picked.setProblem };
   return {
-    ...picked,
     notes,
     closed: !thread.session_open,
-    noneAllowed,
-    trying,
-    template,
+    reopen: { thread, context, noneAllowed, trying, teacher },
     toolRow: hasToolRow(template, tools),
-    tools,
-    shown: shownBox(view),
+    rowTools: { ...toolsInput, tools: { ...tools, attach: false } },
+    leadTools: { ...toolsInput, tools: { ...tools, locked: false } },
+    body: { shown: shownBox(view), thread, context, teacher, file: picked.file },
+    clearFile: picked.clearFile,
     problem: template ? null : picked.problem,
   };
 }

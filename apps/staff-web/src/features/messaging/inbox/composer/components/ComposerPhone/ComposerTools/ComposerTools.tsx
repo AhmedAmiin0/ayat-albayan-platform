@@ -8,6 +8,7 @@ import type { ComposerToolsProps } from './ComposerTools.types';
 export function ComposerTools(props: ComposerToolsProps) {
   const { thread, mode, onMode, tools, onPick, onProblem } = props;
   const templating = mode === 'template';
+  const next = templating ? 'text' : 'template';
   return (
     <>
       {tools.toggle && (
@@ -15,7 +16,7 @@ export function ComposerTools(props: ComposerToolsProps) {
           label={t.inbox.composer.modeTemplate}
           aria-pressed={templating}
           className={cn('rounded-full', templating && 'bg-lapis-wash text-lapis')}
-          onClick={() => onMode(templating ? 'text' : 'template')}
+          onClick={() => onMode(next)}
         >
           <Icon name="template" className="size-5" />
         </IconButton>

@@ -7,27 +7,26 @@ import { useTemplateComposer } from './use-template-composer';
 
 export function TemplateComposer(props: TemplateComposerProps) {
   const s = useTemplateComposer(props);
-  const { pick } = s;
   if (s.noneText) return <p className="text-xs text-ink-2">{s.noneText}</p>;
   return (
     <form className="grid gap-3" onSubmit={s.onSubmit}>
-      <TemplatePick value={pick.key} approved={s.approved} onPick={pick.pick} />
+      <TemplatePick value={s.pick.key} approved={s.approved} onPick={s.pick.pick} />
       {s.emptyNote && <p className="text-xs text-ink-3">{s.emptyNote}</p>}
       {s.loadFailed && <FormAlert>{t.common.error}</FormAlert>}
       {s.withLesson && (
         <LessonPicker
           lessons={s.lessons}
-          value={pick.lessonId}
-          onChange={pick.pickLesson}
+          value={s.pick.lessonId}
+          onChange={s.pick.pickLesson}
           error={s.lessonError}
         />
       )}
-      {pick.tpl && (
+      {s.pick.tpl && (
         <TemplateParamFields
-          template={pick.tpl}
-          values={pick.values}
+          template={s.pick.tpl}
+          values={s.pick.values}
           missing={s.missing}
-          onChange={pick.setValues}
+          onChange={s.pick.setValues}
         />
       )}
       {s.sendError && <FormAlert>{s.sendError}</FormAlert>}

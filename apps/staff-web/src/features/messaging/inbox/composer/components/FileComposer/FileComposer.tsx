@@ -7,18 +7,17 @@ import type { FileComposerProps } from './FileComposer.types';
 import { useFileComposer } from './use-file-composer';
 
 export function FileComposer(props: FileComposerProps) {
-  const { file, onDone } = props;
   const s = useFileComposer(props);
   return (
     <form className="grid gap-1.5" onSubmit={s.onSubmit}>
       <ReplyStrip returnFocus={s.captionBox} />
       <div className="flex items-center gap-1.5">
-        <FileChip file={file} />
+        <FileChip file={props.file} />
         <IconButton
           label={t.inbox.composer.removeFile}
           disabled={s.pending}
           className="rounded-full"
-          onClick={onDone}
+          onClick={props.onDone}
         >
           <Icon name="x" className="size-5" />
         </IconButton>

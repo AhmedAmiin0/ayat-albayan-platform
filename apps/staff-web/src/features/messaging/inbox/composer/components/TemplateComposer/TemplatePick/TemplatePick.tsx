@@ -1,7 +1,6 @@
 import { Field, Select, t } from '@ab/web-kit';
+import { templateName } from './template-name';
 import type { TemplatePickProps } from './TemplatePick.types';
-
-const NAMES: Record<string, string | undefined> = t.templates.names;
 
 export function TemplatePick({ value, approved, onPick }: TemplatePickProps) {
   return (
@@ -16,7 +15,7 @@ export function TemplatePick({ value, approved, onPick }: TemplatePickProps) {
           <option value="">—</option>
           {approved.map((x) => (
             <option key={x.key} value={x.key}>
-              {NAMES[x.key] ?? x.key}
+              {templateName(x.key)}
             </option>
           ))}
         </Select>

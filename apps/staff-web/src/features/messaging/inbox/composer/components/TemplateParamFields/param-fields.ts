@@ -2,6 +2,7 @@ import { renderTemplateBody, templateBlock, type TemplateView } from '@ab/shared
 import { t } from '@ab/web-kit';
 import {
   freeTextField,
+  paramFields,
   toParamsInput,
   urlButton,
   type ParamValues,
@@ -35,9 +36,11 @@ export function buttonLink(url: string, suffix: string | undefined): string {
  */
 export function paramView(tpl: TemplateView, values: ParamValues) {
   const params = toParamsInput(tpl, values);
+  const free = freeTextField(tpl);
   return {
     url: urlButton(tpl),
-    free: freeTextField(tpl),
+    free,
+    fields: paramFields(tpl).filter(({ slot }) => slot !== free),
     preview: renderTemplateBody(tpl.body_ar, params),
     block: templateBlock(tpl, params),
   };

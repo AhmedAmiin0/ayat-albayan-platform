@@ -1,14 +1,7 @@
-import type { ThreadView } from '@ab/shared';
 import type { ReactNode } from 'react';
-import type { ComposerShown } from '@/features/messaging/inbox/composer/components/ComposerPhone/ComposerPhone.types';
-import type { PrefillContext } from '@/features/messaging/inbox/composer/lib/template-params';
+import type { ComposerBodyInput } from '@/features/messaging/inbox/composer/components/ComposerPhone/ComposerPhone.types';
 
-export interface ComposerBodyProps {
-  shown: ComposerShown;
-  thread: ThreadView;
-  context: PrefillContext;
-  teacher: boolean;
-  file: File | null;
+export interface ComposerBodyProps extends ComposerBodyInput {
   /** The tools before the message box. */
   leading: ReactNode;
   onFileDone: () => void;

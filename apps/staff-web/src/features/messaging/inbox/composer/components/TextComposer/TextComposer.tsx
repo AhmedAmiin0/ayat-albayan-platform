@@ -6,15 +6,14 @@ import type { TextComposerProps } from './TextComposer.types';
 import { useTextComposer } from './use-text-composer';
 
 export function TextComposer(props: TextComposerProps) {
-  const { leading, extras } = props;
   const s = useTextComposer(props);
   return (
     <form className="grid gap-1.5" onSubmit={s.onSubmit}>
       <ReplyStrip returnFocus={s.area} />
       <EditStrip returnFocus={s.area} />
-      {extras?.above}
+      {props.extras?.above}
       <div className="flex items-end gap-1.5">
-        {leading}
+        {props.leading}
         <textarea
           ref={s.area}
           aria-label={t.inbox.composer.messageLabel}
@@ -22,7 +21,7 @@ export function TextComposer(props: TextComposerProps) {
           rows={1}
           value={s.text}
           onChange={(e) => s.write(e.target.value)}
-          {...extras?.boxProps}
+          {...props.extras?.boxProps}
           onKeyDown={s.onKeyDown}
           className={cn(
             controlClass,
