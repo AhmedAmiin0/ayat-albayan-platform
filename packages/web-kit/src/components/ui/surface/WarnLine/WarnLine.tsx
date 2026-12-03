@@ -1,4 +1,4 @@
-import type { WarnLineProps } from './warn-line.types';
+import type { WarnLineProps } from './WarnLine.types';
 
 /** A caution under a choice (a hamish line: gold-soft rule, act ink): not an error. */
 export function WarnLine({ message }: WarnLineProps) {

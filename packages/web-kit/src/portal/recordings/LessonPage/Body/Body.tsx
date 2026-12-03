@@ -1,4 +1,4 @@
-import { Card } from '@ab/web-kit/components/ui/surface/card';
+import { Card } from '@ab/web-kit/components/ui/surface/Card';
 import { LessonHead, ReportBlock } from '@ab/web-kit/portal/recordings/LessonHead';
 import { PortalFileList } from '@ab/web-kit/portal/recordings/PortalFileList';
 import { LessonParts } from '@ab/web-kit/portal/recordings/LessonParts';

@@ -1,5 +1,5 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { Card } from '@ab/web-kit/components/ui/surface/card';
+import { Card } from '@ab/web-kit/components/ui/surface/Card';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ContextHeader } from '@ab/web-kit/classroom/flow/ContextHeader';
 import { RecordedNotice } from '@ab/web-kit/classroom/recordings/RecordedNotice';

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { StatusMark } from './status-mark';
+import { StatusMark } from './StatusMark';
 
 describe('StatusMark', () => {
   it.each([

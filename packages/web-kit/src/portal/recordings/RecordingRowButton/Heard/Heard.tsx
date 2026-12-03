@@ -1,5 +1,5 @@
 import { listenText } from '@ab/client-core';
-import { Pill } from '@ab/web-kit/components/ui/surface/pill';
+import { Pill } from '@ab/web-kit/components/ui/surface/Pill';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { Props } from './Heard.types';
 

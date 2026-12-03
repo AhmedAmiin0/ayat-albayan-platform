@@ -1,6 +1,6 @@
 import { liveRoomText, type CardRoom, type LiveRoom } from '@ab/client-core';
 import { clockOf } from '@ab/time';
-import { StatusMark } from '@ab/web-kit/components/ui/surface/status-mark';
+import { StatusMark } from '@ab/web-kit/components/ui/surface/StatusMark';
 import { useClock } from '@ab/web-kit/lib/clock';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { LivePresence } from '@ab/web-kit/portal/lessons/room/LivePresence';

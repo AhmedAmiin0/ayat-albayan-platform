@@ -1,4 +1,4 @@
-import { cardClass } from '@ab/web-kit/components/ui/surface/card';
+import { cardClass } from '@ab/web-kit/components/ui/surface/Card';
 import { prepareCard } from '@ab/client-core';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { PrepareCardProps } from './PrepareCard.types';

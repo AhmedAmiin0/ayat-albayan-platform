@@ -2,7 +2,7 @@ import { nextLesson, PORTAL_REFRESH_MS } from '@ab/client-core';
 import type { PortalLesson, PortalLessons, PortalStudent } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
-import { Card } from '@ab/web-kit/components/ui/surface/card';
+import { Card } from '@ab/web-kit/components/ui/surface/Card';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { useNow } from '@ab/web-kit/lib/time/use-now';
 import { portalLessonsQuery } from '@ab/web-kit/portal/api';
