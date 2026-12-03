@@ -1,5 +1,6 @@
 import { trialMove, type TrialFacts } from '@ab/shared';
 import { STUDENT_STATUSES, type StudentStatus, type SubscriptionStatus } from '@ab/catalog';
+import { z } from 'zod';
 
 // Pure rules of the pending-renewal student status (docs/11 §7, R-STU-05).
 
@@ -27,7 +28,8 @@ export function packageEnded(p: EndPackage, today: string): boolean {
  */
 export function subscriptionEnded(subs: readonly EndPackage[], today: string): boolean {
   const paidSubs = subs.filter((s) => s.status !== 'trial');
-  const live = (s: EndPackage) => !packageEnded(s, today) && (s.status === 'paused' || s.paid >= s.price);
+  const live = (s: EndPackage) =>
+    !packageEnded(s, today) && (s.status === 'paused' || s.paid >= s.price);
   return paidSubs.some((s) => packageEnded(s, today)) && !paidSubs.some(live);
 }
 
@@ -66,8 +68,12 @@ export interface StatusChangeRow {
   at: string;
 }
 
-const field = (row: unknown, key: string): unknown =>
-  typeof row === 'object' && row !== null && key in row ? (row as Record<string, unknown>)[key] : undefined;
+const auditAfter = z.record(z.string(), z.unknown());
+
+function field(row: unknown, key: string): unknown {
+  const after = auditAfter.safeParse(row);
+  return after.success ? after.data[key] : undefined;
+}
 
 /** The automatic flip (trial → active or pending_renewal → active) recorded for this payment. */
 export function isFlipBy(last: StatusChangeRow | null, paymentId: string): boolean {

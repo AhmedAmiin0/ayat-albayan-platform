@@ -1,5 +1,11 @@
 import type { Json, TablesInsert } from '@ab/db';
-import { TIER_PACKAGE_SIZE, type QuoteResponse, type SubscriptionCreate } from '@ab/money';
+import {
+  TIER_PACKAGE_SIZE,
+  type PackageId,
+  type QuoteResponse,
+  type SubscriptionCreate,
+} from '@ab/money';
+import { pricingTier } from '@/modules/finance/subscriptions/pricing-part';
 
 /** A custom price keeps the quote in price_source; commission runs on `price`. */
 function priced(quote: QuoteResponse, customPrice: number | undefined) {
@@ -19,6 +25,11 @@ const optionalsOf = (input: SubscriptionCreate) => ({
   notes: input.notes ?? null,
 });
 
+function packageSize(input: SubscriptionCreate): (typeof TIER_PACKAGE_SIZE)[PackageId] | null {
+  const tier = pricingTier(input.pricing);
+  return tier === null ? null : TIER_PACKAGE_SIZE[tier];
+}
+
 /** S2 step 3 (R-SUB-01, docs/08 §4): a new package starts unpaid; recompute sets status. */
 export function subscriptionRow(
   input: SubscriptionCreate,
@@ -27,7 +38,7 @@ export function subscriptionRow(
 ): TablesInsert<'subscriptions'> {
   return {
     student_id: input.studentId,
-    package: 'tier' in input.pricing ? TIER_PACKAGE_SIZE[input.pricing.tier] : null,
+    package: packageSize(input),
     duration: quote.duration,
     lessons_total: quote.lessons,
     lessons_used_before: input.lessonsUsedBefore ?? 0,
