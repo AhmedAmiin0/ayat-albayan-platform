@@ -42,7 +42,7 @@ export const myMoneyKeys: MyMoneyKeys = {
   all: me,
   students: () => [...me, 'students'],
   earnings: () => [...me, 'earnings'],
-  commissions: (page) => [...me, 'commissions', page],
+  commissions: ({ page, month }) => [...me, 'commissions', page, month],
   payments: () => [...me, 'payments'],
 };
 
