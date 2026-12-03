@@ -1,5 +1,5 @@
 import { NO_REPLY_RIGHTS, type ReplyLesson, type ReplyRights, type ThreadLesson } from '@ab/shared';
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 import type { RouteOwner as ReplyFlow } from '@ab/catalog';
 
 export interface ReplyMove {
@@ -26,7 +26,7 @@ export const ReplyActionsContext = createContext<ReplyActionsValue>({
   openMove: () => undefined,
 });
 
-export const useReplyActions = (): ReplyActionsValue => useContext(ReplyActionsContext);
+export const useReplyActions = (): ReplyActionsValue => use(ReplyActionsContext);
 
 /** Outside the thread's key: its refetches and the poll must not drop what was moved here. */
 export const replyMovedKey = (phone: string) => ['reply-moved', phone] as const;

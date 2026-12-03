@@ -1,1 +1,7 @@
-export { correctionPrefixes, settleTextSend, textSentOf, useTextSend } from './use-text-send';
+export {
+  correctionPrefixes,
+  type Sent,
+  settleTextSend,
+  textSentOf,
+  useTextSend,
+} from './use-text-send';

@@ -37,10 +37,15 @@ export function clockAt(epochMs: number, cycle: ClockCycle, tz: string): string 
   return clockIn(new Date(epochMs), tz, cycle);
 }
 
-/** Never shows the number itself. */
+const KIND_IDS = ['guardian_id', 'teacher_id', 'lead_id'] as const;
+const KIND_WORD = {
+  guardian_id: t.inbox.kind.guardian,
+  teacher_id: t.inbox.kind.teacher,
+  lead_id: t.inbox.kind.lead,
+} as const satisfies Record<(typeof KIND_IDS)[number], string>;
+
+/** Never shows the number itself; the first linked id in KIND_IDS order names the chat. */
 export function kindLabel(thread: ThreadView | null | undefined): string {
-  if (thread?.guardian_id) return t.inbox.kind.guardian;
-  if (thread?.teacher_id) return t.inbox.kind.teacher;
-  if (thread?.lead_id) return t.inbox.kind.lead;
-  return t.inbox.unknownNumber;
+  const kind = KIND_IDS.find((id) => thread?.[id]);
+  return kind ? KIND_WORD[kind] : t.inbox.unknownNumber;
 }

@@ -3,6 +3,7 @@ import { teacherName, type LessonView } from '@ab/schedule';
 import type { InvoiceDraft } from '@/booking/shared/contract';
 import { DEFAULT_MINUTES } from '@/booking/trial/lib/package-choice';
 import { locale } from '@ab/mobile-kit';
+import { z } from 'zod';
 
 /** The missed lesson a makeup is for, as the schedule row hands it over (route params). */
 export interface MakeupSource {
@@ -55,26 +56,21 @@ export function makeupParams(
 
 type Params = Partial<Record<keyof MakeupSource, string | string[]>>;
 
+const param = z.string().min(1);
+const sourceParams = z.object({
+  lessonId: param,
+  studentId: param,
+  studentName: param,
+  tz: param,
+  missedAt: param,
+  durationMin: param.transform(Number).pipe(z.literal(DURATIONS)),
+  teacherId: param,
+  teacherName: param,
+});
+
 /** null when a param is missing, so a bad link shows not-found. */
-export function sourceFromParams(p: Params): MakeupSource | null {
-  const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? v : null);
-  const minutes = Number(one(p.durationMin));
-  const durationMin = DURATIONS.find((d) => d === minutes);
-  const [lessonId, studentId, studentName, tz, missedAt, teacherId, teacherName] = [
-    p.lessonId,
-    p.studentId,
-    p.studentName,
-    p.tz,
-    p.missedAt,
-    p.teacherId,
-    p.teacherName,
-  ].map(one);
-  if (!lessonId || !studentId || !studentName || !tz || !missedAt || !teacherId || !teacherName) {
-    return null;
-  }
-  if (!durationMin) return null;
-  return { lessonId, studentId, studentName, tz, missedAt, durationMin, teacherId, teacherName };
-}
+export const sourceFromParams = (p: Params): MakeupSource | null =>
+  sourceParams.safeParse(p).data ?? null;
 
 /** The original's length when it is one the slots API offers (30/45/60/90); else the form's 45. */
 export function lengthOf(lesson: LessonView): Duration {

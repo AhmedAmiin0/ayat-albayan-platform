@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { isChatViewMime, type MessageView, pdfCaptionIsName } from '@ab/shared';
 import { type GestureResponderEvent, Linking, Pressable, type ViewStyle } from 'react-native';
 import {
@@ -59,7 +58,7 @@ export interface MessageBubbleProps {
 }
 
 /** R-MSG-05: why a send failed is for everyone; retry and manual send stay the admin's. */
-export const MessageBubble = memo(function MessageBubble({
+export function MessageBubble({
   message: m,
   phone,
   onJump,
@@ -143,4 +142,4 @@ export const MessageBubble = memo(function MessageBubble({
       {pill}
     </SwipeReply>
   );
-});
+}

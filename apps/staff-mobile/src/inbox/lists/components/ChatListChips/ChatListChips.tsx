@@ -1,46 +1,13 @@
 import type { ChatList } from '@ab/shared';
-import type { LeadStatus } from '@ab/catalog';
-import { type ReactNode, useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
-import { useHolds, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { AutoListNote } from '@/inbox/lists/components/AutoListNote';
 import { CreateListSheet } from '@/inbox/lists/components/CreateListSheet';
 import { EditListSheet } from '@/inbox/lists/components/EditListSheet';
 import { ListChip } from '@/inbox/lists/components/ListChip';
-import { listsOf, useChatLists } from '@/inbox/lists/lib/use-chat-lists';
-
-/**
- * The row's one choice (single, as WhatsApp): every chat, the unread ones, those waiting for her
- * reply, one lead stage, or one list by id.
- */
-export type ChatChoice = 'all' | 'unread' | 'waiting' | { stage: LeadStatus } | { list: string };
-
-/** The active list's id, or null for every other choice. */
-const listOf = (choice: ChatChoice): string | null =>
-  typeof choice === 'object' && 'list' in choice ? choice.list : null;
-
-export interface ChatListChipsProps {
-  value: ChatChoice;
-  onChange: (choice: ChatChoice) => void;
-  /** A teacher's row has no lists. */
-  lists?: boolean;
-  children?: ReactNode;
-}
-
-/** Only for inbox.lists holders; a vanished active list falls back to all chats. */
-function useRowLists({ wanted, value, onChange }: Omit<ChatListChipsProps, 'lists' | 'children'> & { wanted: boolean }) {
-  const allowed = useHolds('inbox.lists') && wanted;
-  const query = useChatLists(allowed);
-  const lists = allowed ? listsOf(query.data) : [];
-  const listId = listOf(value);
-  const gone =
-    listId !== null && (!allowed || (query.isSuccess && !lists.some((l) => l.id === listId)));
-  useEffect(() => {
-    if (gone) onChange('all');
-  }, [gone, onChange]);
-  return { allowed, query, lists, listId, gone };
-}
+import type { ChatListChipsProps } from './ChatListChips.types';
+import { useRowLists } from './use-row-lists';
 
 interface ListExtrasProps {
   active: ChatList | undefined;
@@ -64,19 +31,10 @@ function ListExtras({ active, loadError, creating, editing, onCreated, onClose }
 }
 
 /** docs/22 §5: lists need inbox.lists outside teacher mode; loading never blocks the chats. */
-export function ChatListChips({
-  value,
-  onChange,
-  lists: wanted = false,
-  children,
-}: ChatListChipsProps) {
-  const { allowed, query, lists, listId, gone } = useRowLists({ wanted, value, onChange });
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<ChatList | null>(null);
-  const close = () => {
-    setCreating(false);
-    setEditing(null);
-  };
+export function ChatListChips(props: ChatListChipsProps) {
+  const { value, onChange, children } = props;
+  const { allowed, query, lists, listId, gone, ...sheets } = useRowLists(props);
+  const { creating, setCreating, editing, setEditing, close } = sheets;
   return (
     <>
       <ScrollView

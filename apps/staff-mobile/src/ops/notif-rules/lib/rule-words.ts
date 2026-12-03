@@ -5,6 +5,7 @@ import type {
 } from '@ab/shared';
 import { counted } from '@ab/core';
 import { ApiError, t } from '@ab/mobile-kit';
+import { z } from 'zod';
 
 // The catalogue's switches on the phone (docs/23b §4, docs/26b §6b m7), in words. Every v2 field is
 // guarded: an APK on an older API (v1, no `rule`) or newer API (unknown blocker) never crashes.
@@ -67,15 +68,20 @@ export function nameOf(key: string): string | null {
   return Object.hasOwn(entries, key) ? (entries[key]?.name ?? null) : null;
 }
 
+const STATUS_ERROR: Partial<Record<number, 'forbidden' | 'confirmation_required'>> = {
+  403: 'forbidden',
+  428: 'confirmation_required',
+};
+const unprocessable = z.object({ message: z.enum(['locked', 'not_editable', 'invalid']) });
+
+const errorKey = (error: ApiError) =>
+  STATUS_ERROR[error.status] ??
+  (error.status === 422 ? unprocessable.safeParse(error.body).data?.message : undefined);
+
 /** PATCH /admin/notifications/:key errors in words (403, 428, 422 locked/not_editable/invalid). */
 export function ruleErrorText(error: unknown): string {
   const e = r().errors;
-  if (!(error instanceof ApiError)) return e.failed;
-  if (error.status === 403) return e.forbidden;
-  if (error.status === 428) return e.confirmation_required;
-  const message: unknown = isObject(error.body) ? Reflect.get(error.body, 'message') : undefined;
-  if (error.status === 422 && (message === 'locked' || message === 'not_editable' || message === 'invalid')) return e[message];
-  return e.failed;
+  return e[(error instanceof ApiError ? errorKey(error) : undefined) ?? 'failed'];
 }
 
 /** True when the API asked for the typed word (428 confirmation_required). */

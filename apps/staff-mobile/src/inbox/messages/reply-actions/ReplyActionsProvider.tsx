@@ -1,11 +1,16 @@
 import { replyRights, type ReplyLesson, type ThreadLesson } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useHolds, usePermissions } from '@ab/mobile-kit';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
 import { refreshChat } from '@/inbox/thread/hooks/inbox-sync';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
-import { ReplyActionsContext, replyMovedKey, type ReplyActionsValue, type ReplyMove } from './reply-actions-context';
+import {
+  ReplyActionsContext,
+  replyMovedKey,
+  type ReplyActionsValue,
+  type ReplyMove,
+} from './reply-actions-context';
 import { ReplyRescheduleSheet } from './ReplyRescheduleSheet';
 import { replyFlow } from './reply-flow';
 
@@ -34,18 +39,15 @@ export function ReplyActionsProvider({ phone, lessons, children }: ReplyActionsP
   const { reschedule } = rights;
   // Confirm is offered only while the academy requires confirmation.
   const confirm = useLessonStatusText().required ? rights.confirm : null;
-  const value = useMemo<ReplyActionsValue>(
-    () => ({
-      phone,
-      lessons,
-      rights: { reschedule, confirm },
-      moved: moved.data,
-      openMove: (messageId: string, lesson: ReplyLesson) => {
-        if (flow) setMove({ messageId, lesson, flow });
-      },
-    }),
-    [phone, lessons, reschedule, confirm, moved.data, flow],
-  );
+  const value: ReplyActionsValue = {
+    phone,
+    lessons,
+    rights: { reschedule, confirm },
+    moved: moved.data,
+    openMove: (messageId: string, lesson: ReplyLesson) => {
+      if (flow) setMove({ messageId, lesson, flow });
+    },
+  };
   // Closed by a swipe too (even after a move): the chat re-reads, so a moved lesson's button goes.
   const close = () => {
     setMove(null);
@@ -57,9 +59,9 @@ export function ReplyActionsProvider({ phone, lessons, children }: ReplyActionsP
     close();
   };
   return (
-    <ReplyActionsContext.Provider value={value}>
+    <ReplyActionsContext value={value}>
       {children}
       {move ? <ReplyRescheduleSheet move={move} onClose={close} onDone={done} /> : null}
-    </ReplyActionsContext.Provider>
+    </ReplyActionsContext>
   );
 }

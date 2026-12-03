@@ -1,11 +1,6 @@
-import { createContext, useContext, useEffect } from 'react';
-import { type CellRendererProps, type LayoutRectangle, View } from 'react-native';
+import { type CellRendererProps, View } from 'react-native';
 import type { DayRow } from './day-separators';
-
-/** Where a cell reports its frame (useDayBand's `frame`); the list provides it. */
-export const CellFrames = createContext<(key: string, frame: LayoutRectangle | null) => void>(
-  () => undefined,
-);
+import { useCellFrame } from './use-cell-frame';
 
 /**
  * The thread's CellRendererComponent: VirtualizedList's own cell wrapper (its style and onLayout
@@ -19,9 +14,7 @@ export function DayCell({
   onFocusCapture,
   children,
 }: CellRendererProps<DayRow>) {
-  const report = useContext(CellFrames);
-  // Unmounted by windowing: its frame is stale once newer rows shift the content.
-  useEffect(() => () => report(item.id, null), [report, item.id]);
+  const report = useCellFrame(item.id);
   // The list's own cell passes onFocusCapture to its View too; ViewProps does not type it.
   const focus = { onFocusCapture };
   return (

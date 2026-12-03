@@ -1,6 +1,5 @@
 import type { ThreadFile } from '@ab/shared';
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
-import { useCallback } from 'react';
 import { chatFileCalls, offPathKeys, pdfPageRetryable } from '@ab/client-core';
 import { ApiError, call } from '@ab/mobile-kit';
 import { threadKeys } from '@/core/lib/keys';
@@ -58,10 +57,7 @@ export const threadFileQuery = (phone: string, messageId: string) =>
 /** Fetches a bubble's file only when asked (a tap): rendering the thread never signs a URL. */
 export function useThreadFile(phone: string, messageId: string): () => Promise<ThreadFile> {
   const client = useQueryClient();
-  return useCallback(
-    () => client.query(threadFileQuery(phone, messageId)),
-    [client, phone, messageId],
-  );
+  return () => client.query(threadFileQuery(phone, messageId));
 }
 
 /** Never cached: a fresh signed URL each tap, saved under the file's name. */

@@ -1,6 +1,9 @@
 import type { MessageView } from '@ab/shared';
-import { useCallback } from 'react';
-import type { AccessibilityActionEvent, AccessibilityActionInfo, GestureResponderEvent } from 'react-native';
+import type {
+  AccessibilityActionEvent,
+  AccessibilityActionInfo,
+  GestureResponderEvent,
+} from 'react-native';
 import { t, useHideRights } from '@ab/mobile-kit';
 import { useBubbleChatActions } from '@/inbox/thread/hooks/chat-actions';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
@@ -30,16 +33,23 @@ export interface BubbleActions {
  */
 export function holdTop(e?: GestureResponderEvent): number | undefined {
   const n = e?.nativeEvent;
-  return typeof n?.pageY === 'number' && typeof n.locationY === 'number' ? n.pageY - n.locationY : undefined;
+  return typeof n?.pageY === 'number' && typeof n.locationY === 'number'
+    ? n.pageY - n.locationY
+    : undefined;
 }
 
 /** What one bubble offers. Off outside a chat screen (no ChatActionsProvider). */
 export function useBubbleActions(m: MessageView): BubbleActions {
   const { enabled, canSend, setReply, openMenu, openForward, reactable } = useBubbleChatActions();
   const rights = useHideRights();
-  const offers = bubbleOffers(m, { enabled, teacher: useThreadMode().kind === 'teacher', react: reactable(m), ...rights });
+  const offers = bubbleOffers(m, {
+    enabled,
+    teacher: useThreadMode().kind === 'teacher',
+    react: reactable(m),
+    ...rights,
+  });
   const { reply, forward } = offers;
-  const answer = useCallback(() => setReply(m), [setReply, m]);
+  const answer = () => setReply(m);
   const actions: AccessibilityActionInfo[] = [
     ...(reply && canSend ? [{ name: 'reply', label: t.inbox.reply.action }] : []),
     ...(forward ? [{ name: 'forward', label: t.inbox.forward.action }] : []),

@@ -1,6 +1,6 @@
 // Tests only: which side quoted text takes (textAlign) in the quote block and the reply strip.
 import { screen } from '@testing-library/react-native';
-import { useContext } from 'react';
+import { use } from 'react';
 import { renderWithQuery } from '@/test/query';
 import { styleProp } from '@/test/style';
 import { ChatActionsContext } from '@/inbox/thread/hooks/chat-actions';
@@ -17,11 +17,11 @@ export async function quoteSides(body: string): Promise<{ block: unknown; strip:
   await renderWithQuery(<QuoteBlock quote={quoteOf(m)} />);
   const block = alignOf(body);
   function Strip() {
-    const actions = useContext(ChatActionsContext);
+    const actions = use(ChatActionsContext);
     return (
-      <ChatActionsContext.Provider value={{ ...actions, reply: m, threadName: 'Huda' }}>
+      <ChatActionsContext value={{ ...actions, reply: m, threadName: 'Huda' }}>
         <QuoteStrip />
-      </ChatActionsContext.Provider>
+      </ChatActionsContext>
     );
   }
   await renderWithQuery(<Strip />);

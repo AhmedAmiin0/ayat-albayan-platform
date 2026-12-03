@@ -1,6 +1,4 @@
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { claimPlayback, releasePlayback } from '@/core/lib/audio';
+import { useState } from 'react';
 import {
   mediaProgress,
   mediaTime,
@@ -11,6 +9,7 @@ import {
   voiceClock,
   VoiceRow,
 } from '@ab/mobile-kit';
+import { useVoicePlayback } from './use-voice-playback';
 
 interface VoicePlaybackProps {
   id: string;
@@ -21,32 +20,11 @@ interface VoicePlaybackProps {
   onLongPress?: () => void;
 }
 
-/** How long a fetched note may take to load before the bubble says it failed. */
-export const LOAD_MS = 15_000;
+export { LOAD_MS } from './use-voice-playback';
 
-/** The URL is pinned on mount so a refetched signed URL never restarts playback. */
 export function VoicePlayback({ id, url, kind, onFail, onLongPress }: VoicePlaybackProps) {
-  const [source] = useState(url);
-  const player = useAudioPlayer(source);
-  const status = useAudioPlayerStatus(player);
+  const { player, status, start } = useVoicePlayback(id, url, onFail);
   const [rate, setRate] = useState<Rate>(1);
-  const autoplayed = useRef(false);
-
-  const start = useCallback(() => {
-    claimPlayback(id, () => player.pause());
-    player.play();
-  }, [id, player]);
-  useEffect(() => {
-    if (!status.isLoaded || autoplayed.current) return;
-    autoplayed.current = true;
-    start();
-  }, [status.isLoaded, start]);
-  useEffect(() => {
-    if (status.isLoaded) return;
-    const timer = setTimeout(onFail, LOAD_MS);
-    return () => clearTimeout(timer);
-  }, [status.isLoaded, onFail]);
-  useEffect(() => () => releasePlayback(id), [id]);
 
   const loaded = status.isLoaded && status.duration > 0;
   const seekTo = (seconds: number) => {

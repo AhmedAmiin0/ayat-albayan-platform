@@ -1,13 +1,12 @@
 import { formatPhone } from '@ab/core';
 import { router } from 'expo-router';
-import { memo } from 'react';
 import { Avatar, ListRow, ltr, StatusChip } from '@ab/mobile-kit';
 import { leadStatusChip } from '@/inbox/leads/detail/lead-words';
 import { leadRowSubtitle } from './lead-row';
 import type { LeadView } from '@ab/shared';
 
 /** One lead: initial, name (or LTR phone), source line with its age at `now`, status chip. */
-export const LeadRow = memo(function LeadRow({ lead, now }: { lead: LeadView; now: number }) {
+export function LeadRow({ lead, now }: { lead: LeadView; now: number }) {
   const phone = formatPhone(lead.phone_e164);
   return (
     <ListRow
@@ -19,4 +18,4 @@ export const LeadRow = memo(function LeadRow({ lead, now }: { lead: LeadView; no
       onPress={() => router.push(`/inbox/${lead.id}`)}
     />
   );
-});
+}

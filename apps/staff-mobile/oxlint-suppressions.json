@@ -59,11 +59,6 @@
       "count": 1
     }
   },
-  "src/booking/makeup/makeup-draft.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/booking/screens/BookTrialScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -206,11 +201,6 @@
       "count": 1
     }
   },
-  "src/core/lib/money/payment-errors.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/core/lib/query/paging.ts": {
     "complexity": {
       "count": 1
@@ -229,11 +219,6 @@
   "src/core/push/push-data.ts": {
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/core/ui/form/SearchField.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/earnings/screens/TeacherEarningsScreen.tsx": {
@@ -339,11 +324,6 @@
       "count": 2
     }
   },
-  "src/inbox/composer/draft-store.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/emoji/GifTab.tsx": {
     "complexity": {
       "count": 1
@@ -351,16 +331,6 @@
   },
   "src/inbox/composer/quote/QuoteSheet/tests/actions.test.tsx": {
     "typescript/no-deprecated": {
-      "count": 1
-    }
-  },
-  "src/inbox/composer/send-file.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
-  "src/inbox/composer/voice/MicHold/MicHold.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -392,27 +362,9 @@
       "count": 1
     }
   },
-  "src/inbox/leads/list/LeadRow.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/inbox/leads/list/LeadsList/LeadsList.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/inbox/leads/sales/SalesChatActions.tsx": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/inbox/lists/components/ChatListChips/ChatListChips.tsx": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/inbox/lists/components/ListCheckRow.tsx": {
@@ -430,35 +382,17 @@
       "count": 1
     }
   },
-  "src/inbox/lists/lib/use-list-membership.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/messages/components/MessageBubble/MessageBubble.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/inbox/messages/components/MessageFile/MessageFile.tsx": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/inbox/messages/components/content-side.helpers.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/inbox/messages/days/DayCell.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/inbox/messages/days/use-day-band.ts": {
@@ -468,9 +402,6 @@
   },
   "src/inbox/messages/hooks/bubble-actions.ts": {
     "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -492,36 +423,13 @@
       "count": 1
     }
   },
-  "src/inbox/messages/hooks/thread-file.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/inbox/messages/list/MessageRow.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/inbox/messages/media/VideoModal.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/inbox/messages/media/VideoTile.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/messages/media/VoicePlayback.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 4
-    }
-  },
-  "src/inbox/messages/media/use-file-on-tap.ts": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -538,16 +446,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/messages/reply-actions/ReplyActionsProvider.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/inbox/messages/reply-actions/reply-actions-context.ts": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -603,22 +501,12 @@
       "count": 2
     }
   },
-  "src/inbox/shared/format.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/subscription/SubscriptionPanel/SubscriptionPanel.tsx": {
     "complexity": {
       "count": 1
     },
     "ab/no-shape-checks": {
       "count": 3
-    }
-  },
-  "src/inbox/thread/calls/screen/CallNotice.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/inbox/thread/calls/screen/CallOverlay.tsx": {
@@ -633,11 +521,6 @@
   },
   "src/inbox/thread/calls/screen/IncomingCall.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/thread/calls/state/StaffCalls.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -694,9 +577,6 @@
   "src/inbox/threads-list/use-thread-list/use-thread-list.ts": {
     "complexity": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/meetings/invite/use-may-invite-phones.ts": {
@@ -738,9 +618,6 @@
     }
   },
   "src/ops/activity/activity-format/activity-format.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -756,9 +633,6 @@
     }
   },
   "src/ops/notif-rules/lib/rule-words.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
     }
@@ -809,9 +683,6 @@
   },
   "src/ops/values/sheet/ValueSheet.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },

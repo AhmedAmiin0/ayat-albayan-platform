@@ -1,6 +1,6 @@
 apps/staff-mobile/src/booking/makeup/MakeupAction/MakeupAction.tsx #1465
-apps/staff-mobile/src/teacher/report/v2/ReportEntryCardV2/ReportEntryCardV2.tsx #1464
-apps/staff-mobile/src/teacher/report/v2/ReportEntryCardV2/tests/zone.test.tsx #1464
-apps/staff-mobile/src/teacher/report/v2/V2Header.tsx #1464
+apps/staff-mobile/src/account/sections/NameSection.tsx #1471
+apps/staff-mobile/src/account/screens/AccountScreen/tests/AccountScreen.test.tsx #1471
+apps/staff-mobile/src/account/screens/AccountScreen/tests/name.test.tsx #1471
 apps/staff-mobile/src/assistants/list/AssistantTabBody.tsx #1418
 apps/staff-mobile/src/assistants/screens/AssistantDetailScreen.tsx #1418
