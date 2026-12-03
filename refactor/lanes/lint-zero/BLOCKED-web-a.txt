@@ -1,0 +1,3 @@
+# Entries no part session can fix under the lane rules; each waits for an owner decision.
+apps/staff-web/src/routes/admin/settings.communications.tsx ab/module-boundaries: importing CommunicationsPage through the settings index breaks the pinned import in features/platform/settings/boundaries.test.ts (web-b area), and the lane never edits an assertion to fit
+apps/staff-web/src/features/reporting/reports/chart/ChartPoints.tsx jsx-a11y/no-noninteractive-tabindex: each graded dot is a focusable role="img" hover target; making it a button or dropping the tab stop changes keyboard access and needs a design decision
