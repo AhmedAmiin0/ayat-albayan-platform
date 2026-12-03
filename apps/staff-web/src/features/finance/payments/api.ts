@@ -11,7 +11,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
 import { z } from 'zod';
 import type { SortSearch } from '@/lib/list/list-search';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { signedUpload } from '@/lib/storage/upload-slot';
 import { PAGE_SIZE } from '@/features/finance/subscriptions/api';
 import { financeFileKeys, moneyKeys } from '@/features/finance/keys';
 
@@ -86,14 +86,9 @@ export async function uploadReceipt(input: {
 }): Promise<string> {
   const { file } = input;
   const mime = receiptUploadSchema.shape.mime.parse(file.type);
-  const signed = await calls.receiptUploadUrl({
-    subscriptionId: input.subscriptionId,
-    mime,
-    size: file.size,
-  });
-  const { error } = await uploadSigned(signed, { body: file, contentType: file.type });
-  if (error) throw error;
-  return signed.path;
+  const slot = { subscriptionId: input.subscriptionId, mime, size: file.size };
+  const sign = () => calls.receiptUploadUrl(slot);
+  return signedUpload({ sign, file: { body: file, contentType: file.type } });
 }
 
 /** Today → now; an earlier day → noon Riyadh on that day (never in the future: paid_at_future). */

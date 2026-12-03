@@ -10,6 +10,7 @@ const finance: DashboardResponse['finance'] = {
   currency: 'SAR',
   revenue: 0,
   teacher_cost: 0,
+  teacher_paid: 0,
   expenses: 0,
   gross_margin: 0,
   by_source: [],

@@ -1,5 +1,5 @@
 import { ApiError, t } from '@ab/mobile-kit';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
+import { UploadError } from '@ab/client-core';
 import { commissionsPath, statementsPath } from './api/api';
 import { assistantsErrorText, fieldError } from './api/errors';
 import { statement } from './api/fixtures';
@@ -26,7 +26,7 @@ test('API error codes and schema messages read the web’s Arabic; anything else
     t.assistants.error.reason_required,
   );
   expect(assistantsErrorText(new ApiError(400, { code: 'nope' }))).toBe(t.common.error);
-  expect(assistantsErrorText(new ReceiptUploadError('x'))).toBe(t.payments.mobile.uploadFailed);
+  expect(assistantsErrorText(new UploadError('x'))).toBe(t.payments.mobile.uploadFailed);
   expect(assistantsErrorText(new TypeError('Network request failed'))).toBe(t.mobileFinance.offline);
   expect(fieldError('percent_max_100')).toBe(t.assistants.error.percent_max_100);
   expect(fieldError('whatever')).toBe(t.assistants.error.invalid);

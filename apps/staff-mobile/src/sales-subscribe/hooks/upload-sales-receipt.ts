@@ -1,8 +1,7 @@
 import { salesPaymentCalls } from '@ab/client-core';
 import { call } from '@ab/mobile-kit';
-import { uploadSigned } from '@/core/lib/http/upload-slot';
+import { signedUpload } from '@/core/lib/http/upload-slot';
 import type { Receipt } from '@/core/lib/receipts/receipt';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
 const payments = salesPaymentCalls(call);
 
@@ -16,13 +15,7 @@ export async function uploadSalesReceipt(
   receipt: Receipt,
   bind: { phone?: string } = {},
 ): Promise<string> {
-  const signed = await payments.receiptUploadUrl({
-    subscriptionId,
-    mime: receipt.mime,
-    size: receipt.size,
-    ...bind,
-  });
-  const { error } = await uploadSigned(signed, { body: receipt.bytes, contentType: receipt.mime });
-  if (error) throw new ReceiptUploadError(error.message);
-  return signed.path;
+  const slot = { subscriptionId, mime: receipt.mime, size: receipt.size, ...bind };
+  const sign = () => payments.receiptUploadUrl(slot);
+  return signedUpload({ sign, file: { body: receipt.bytes, contentType: receipt.mime } });
 }

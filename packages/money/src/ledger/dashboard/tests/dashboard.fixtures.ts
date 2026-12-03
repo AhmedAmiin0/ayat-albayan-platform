@@ -49,6 +49,7 @@ export const SUMMARY = {
     currency: 'SAR',
     revenue: 300,
     teacher_cost: 120,
+    teacher_paid: 60,
     expenses: 20,
     gross_margin: 160,
     by_source: [SOURCE, { ...SOURCE, source: 'unknown' }],

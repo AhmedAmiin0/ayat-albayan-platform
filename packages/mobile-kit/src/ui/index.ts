@@ -21,6 +21,7 @@ export { FormLabel } from './form/FormLabel';
 export { type FilterPill, FilterPills } from './form/FilterPills';
 export { LanguageRow } from './form/LanguageRow';
 export { SwitchRow } from './form/SwitchRow';
+export { useAppForm } from './form/route';
 export { ButtonRow } from './layout/ButtonRow';
 export { KeyboardFrame } from './layout/KeyboardFrame';
 export { KeyboardScroll } from './layout/KeyboardScroll';

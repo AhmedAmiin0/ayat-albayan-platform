@@ -46,11 +46,6 @@
       "count": 1
     }
   },
-  "src/account/sections/NameSection.tsx": {
-    "typescript/no-confusing-void-expression": {
-      "count": 2
-    }
-  },
   "src/account/sections/PhoneSection.tsx": {
     "typescript/no-confusing-void-expression": {
       "count": 1

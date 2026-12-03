@@ -9,6 +9,7 @@ const facts = (over: Partial<FinanceFacts> = {}): FinanceFacts => ({
   months: ['2026-09', '2026-10'],
   payments: [],
   costs: [],
+  paid: [],
   expenses: [],
   ...over,
 });

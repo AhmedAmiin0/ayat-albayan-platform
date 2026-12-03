@@ -27,7 +27,10 @@ const summaryFinanceSchema = z.object({
   /** settings.reporting_currency. */
   currency: z.string(),
   revenue: z.number(),
+  /** What teachers earned for the range's payable lessons (accrual; the margin uses it). */
   teacher_cost: z.number(),
+  /** What was paid of that earned cost (docs/65 DATA-1). */
+  teacher_paid: z.number(),
   expenses: z.number(),
   gross_margin: z.number(),
   by_source: sourceRowSchema.array(),
