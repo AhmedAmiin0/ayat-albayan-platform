@@ -45,13 +45,13 @@ describe('typeInto', () => {
 
 describe('keyStep', () => {
   it('arrows, Home and End move within the boxes', () => {
-    const b = boxes('123___');
-    expect(keyStep('ArrowLeft', 2, b)?.focus).toBe(1);
-    expect(keyStep('ArrowRight', 2, b)?.focus).toBe(3);
-    expect(keyStep('ArrowLeft', 0, b)?.focus).toBe(0);
-    expect(keyStep('ArrowRight', 5, b)?.focus).toBe(5);
-    expect(keyStep('Home', 4, b)?.focus).toBe(0);
-    expect(keyStep('End', 1, b)?.focus).toBe(5);
+    const focusOf = (key: string, at: number) => keyStep(key, at, boxes('123___'))?.focus;
+    expect(focusOf('ArrowLeft', 2)).toBe(1);
+    expect(focusOf('ArrowRight', 2)).toBe(3);
+    expect(focusOf('ArrowLeft', 0)).toBe(0);
+    expect(focusOf('ArrowRight', 5)).toBe(5);
+    expect(focusOf('Home', 4)).toBe(0);
+    expect(focusOf('End', 1)).toBe(5);
   });
 
   it('Backspace on an empty box clears the one before and moves there', () => {
