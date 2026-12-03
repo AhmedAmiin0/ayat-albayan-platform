@@ -1,7 +1,7 @@
 import { Body, Param, Query, type PipeTransform } from '@nestjs/common';
 import { z } from 'zod';
 import { parseOrThrow, sentOnly } from '@/common/http/http';
-import type { ParamFailure } from './zod-inputs.types';
+import type { ParamFailure, QueryParse } from './zod-inputs.types';
 
 // docs/36 Z-1: a Nest input is parsed by its zod schema before the handler runs (400 = the one
 // `validation_failed` envelope). Built on @Body/@Query/@Param + a pipe, so Swagger and pipe order
@@ -17,13 +17,16 @@ const SCHEMAS = new WeakMap<object, z.ZodType>();
 const afterOtherParams = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 
 export class ZodPipe<S extends z.ZodType> implements PipeTransform<unknown, Promise<z.output<S>>> {
-  constructor(private readonly schema: S) {
+  private readonly parse: QueryParse<z.output<S>>;
+
+  constructor(schema: S, parse?: QueryParse<z.output<S>>) {
     SCHEMAS.set(this, schema);
+    this.parse = parse ?? ((value) => parseOrThrow(schema, value));
   }
 
   async transform(value: unknown): Promise<z.output<S>> {
     await afterOtherParams();
-    return parseOrThrow(this.schema, value);
+    return this.parse(value);
   }
 }
 
@@ -60,9 +63,12 @@ export function ZodBody(
   return Body(options.sentOnly === true ? new SentOnlyPipe(parsed) : new ZodPipe(parsed));
 }
 
-/** `@ZodQuery(schema) query: z.output<typeof schema>` replaces `@Query()` + parse. */
-export function ZodQuery(schema: z.ZodType): ParameterDecorator {
-  return Query(new ZodPipe(schema));
+/**
+ * `@ZodQuery(schema) query: z.output<typeof schema>` replaces `@Query()` + parse. A route with its
+ * own 400 codes passes its `parse`; the schema still declares the query for the contract map.
+ */
+export function ZodQuery(schema: z.ZodType, parse?: QueryParse): ParameterDecorator {
+  return Query(new ZodPipe(schema, parse));
 }
 
 const failingWith =
