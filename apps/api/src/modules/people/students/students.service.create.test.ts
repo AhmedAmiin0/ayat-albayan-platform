@@ -5,11 +5,18 @@ import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians/guardians.repo';
 import type { StudentCreateRequest } from '@ab/shared';
 import { StudentsService } from './students.service';
+import { StudentsWriteRepo } from '@/modules/people/students/write/students-write.repo';
 
 const G = { id: 'g1', name: 'ام جود', phone_e164: '+966501234567' };
 const SUHAILA = { id: 's1', code: 'AB-0183', name: 'سهيلة', status: 'trial' };
 const NEW = { id: 's2', code: 'AB-0184', name: 'سهيله' };
-const BASE = { name: 'سهيله', tz: 'Asia/Riyadh', program: 'quran', status: 'trial', force: false } as const;
+const BASE = {
+  name: 'سهيله',
+  tz: 'Asia/Riyadh',
+  program: 'quran',
+  status: 'trial',
+  force: false,
+} as const;
 const WITH_PHONE: StudentCreateRequest = {
   ...BASE,
   guardian: { name: 'ام جود', phone_e164: '+966501234567', tz: 'Asia/Riyadh' },
@@ -18,10 +25,17 @@ const WITH_PHONE: StudentCreateRequest = {
 function setup(results: Record<string, FakeResult[]>) {
   const fake = fakeDb(results);
   const audit = { record: vi.fn() } as unknown as AuditService;
-  return { ...fake, svc: new StudentsService(fake.db, new GuardiansService(fake.db), audit) };
+  return {
+    ...fake,
+    svc: new StudentsService(new StudentsWriteRepo(fake.db), new GuardiansService(fake.db), audit),
+  };
 }
 
-const err = async (p: Promise<unknown>) => p.then(() => expect.unreachable(), (e: unknown) => e);
+const err = async (p: Promise<unknown>) =>
+  p.then(
+    () => expect.unreachable(),
+    (e: unknown) => e,
+  );
 
 describe('StudentsService.create (R-STU-02, R-STU-03, R-STU-04)', () => {
   it('new phone: creates the guardian, then the student under it', async () => {
@@ -30,7 +44,9 @@ describe('StudentsService.create (R-STU-02, R-STU-03, R-STU-04)', () => {
       students: [{ data: NEW }],
     });
     await expect(svc.create(WITH_PHONE, 'u1')).resolves.toEqual(NEW);
-    expect(argsOf('guardians', 'insert')).toEqual([{ ...WITH_PHONE.guardian, country: 'SA', created_by: 'u1' }]);
+    expect(argsOf('guardians', 'insert')).toEqual([
+      { ...WITH_PHONE.guardian, country: 'SA', created_by: 'u1' },
+    ]);
     expect(argsOf('students', 'insert')).toEqual([
       expect.objectContaining({ guardian_id: 'g1', name_normalized: 'سهيله', created_by: 'u1' }),
     ]);
@@ -57,7 +73,9 @@ describe('StudentsService.create (R-STU-02, R-STU-03, R-STU-04)', () => {
     });
     await svc.create({ ...WITH_PHONE, name: 'جودي' }, 'u1');
     expect(argsOf('guardians', 'insert')).toBeUndefined();
-    expect(argsOf('students', 'insert')).toEqual([expect.objectContaining({ guardian_id: 'g1', name: 'جودي' })]);
+    expect(argsOf('students', 'insert')).toEqual([
+      expect.objectContaining({ guardian_id: 'g1', name: 'جودي' }),
+    ]);
   });
 
   it('force: true skips the duplicate check', async () => {

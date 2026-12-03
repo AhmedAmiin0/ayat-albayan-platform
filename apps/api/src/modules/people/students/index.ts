@@ -11,3 +11,4 @@ export {
 } from './students.mapper';
 export { StudentsModule } from './students.module';
 export { StudentsService } from './students.service';
+export { StudentsWriteRepo } from './write/students-write.repo';

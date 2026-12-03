@@ -6,7 +6,7 @@ import { AuditService } from '@/common/audit/audit.service';
 import { errorCode } from '@/common/http/errors';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians';
-import { StudentsService } from '@/modules/people/students';
+import { StudentsService, StudentsWriteRepo } from '@/modules/people/students';
 import { PeopleEditRepo } from './people-edit.repo';
 import { PeopleEditService } from './people-edit.service';
 
@@ -20,7 +20,7 @@ function setup(results: Record<string, FakeResult[]>) {
   const fake = fakeDb(results);
   const audit = new AuditService(new AuditRepo(fake.db));
   const guardians = new GuardiansService(fake.db);
-  const students = new StudentsService(fake.db, guardians, audit);
+  const students = new StudentsService(new StudentsWriteRepo(fake.db), guardians, audit);
   const service = new PeopleEditService(new PeopleEditRepo(fake.db), students, guardians, audit);
   const edit = (patch: PeopleStudentPatch, admin = false) =>
     service.editStudent({ id: 's1', patch, actorId: 'u1', admin });
@@ -80,7 +80,10 @@ describe("PeopleEditService: the student's own number", () => {
       [RPC]: [{ error }],
       audit_log: [{}],
     });
-    expect(await refusal(t.edit({ name: 'سهيلة أحمد', phone_e164: OWN }))).toEqual([409, 'phone_taken']);
+    expect(await refusal(t.edit({ name: 'سهيلة أحمد', phone_e164: OWN }))).toEqual([
+      409,
+      'phone_taken',
+    ]);
     const writes = t.calls.filter((c) => c.method === 'update' || c.method === 'rpc');
     expect(writes.map((c) => c.method)).toEqual(['update', 'rpc']);
   });

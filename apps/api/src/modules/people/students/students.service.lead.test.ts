@@ -5,6 +5,7 @@ import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians/guardians.repo';
 import type { StudentCreateRequest } from '@ab/shared';
 import { StudentsService } from './students.service';
+import { StudentsWriteRepo } from '@/modules/people/students/write/students-write.repo';
 
 const G = { id: 'g1', name: 'ام جود', phone_e164: '+966501234567' };
 const NEW = { id: 's2', code: 'AB-0184', name: 'جود' };
@@ -23,7 +24,7 @@ function setup(results: Record<string, FakeResult[]>) {
   const fake = fakeDb(results);
   const audit = { record: vi.fn() };
   const svc = new StudentsService(
-    fake.db,
+    new StudentsWriteRepo(fake.db),
     new GuardiansService(fake.db),
     audit as unknown as AuditService,
   );
@@ -33,14 +34,23 @@ function setup(results: Record<string, FakeResult[]>) {
 describe('StudentsService.create with lead_id (R-LEAD-06)', () => {
   it('creates the student, then converts the lead and links it to the guardian', async () => {
     const t = setup({
-      leads: [{ data: { id: LEAD, status: 'new', converted_guardian_id: null } }, { data: { id: LEAD } }],
+      leads: [
+        { data: { id: LEAD, status: 'new', converted_guardian_id: null } },
+        { data: { id: LEAD } },
+      ],
       guardians: [{ data: G }],
       students: [{ data: NEW }],
     });
     await expect(t.svc.create(BODY, 'u1')).resolves.toEqual(NEW);
-    expect(t.argsOf('students', 'insert')).toEqual([expect.not.objectContaining({ lead_id: LEAD })]);
-    expect(t.argsOf('leads', 'update')).toEqual([{ status: 'converted', converted_guardian_id: 'g1' }]);
-    expect(t.audit.record).toHaveBeenCalledWith(expect.objectContaining({ entity: 'leads', entityId: LEAD }));
+    expect(t.argsOf('students', 'insert')).toEqual([
+      expect.not.objectContaining({ lead_id: LEAD }),
+    ]);
+    expect(t.argsOf('leads', 'update')).toEqual([
+      { status: 'converted', converted_guardian_id: 'g1' },
+    ]);
+    expect(t.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ entity: 'leads', entityId: LEAD }),
+    );
   });
 
   it('an unknown lead is refused before anything is written', async () => {
