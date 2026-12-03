@@ -32,18 +32,19 @@ export class FinanceService {
       months[0] ?? range.from.slice(0, 7),
       months.at(-1) ?? range.to.slice(0, 7),
     ];
-    const { payments, costs, expenses, unrated } = cardFacts(
+    const { payments, costs, paid, expenses, unrated } = cardFacts(
       await this.money.totals({ window: rangeWindow(range), first, last }),
     );
     const conversion = await this.fx.conversion(
       settings.reporting_currency,
-      currenciesOf(payments, costs, expenses),
+      currenciesOf(payments, costs, paid, expenses),
     );
     const { by_source, ...totals } = financeTotals({
       conversion,
       months,
       payments,
       costs,
+      paid,
       expenses,
     });
     return {

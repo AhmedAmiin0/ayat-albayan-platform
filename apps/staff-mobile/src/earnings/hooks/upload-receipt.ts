@@ -2,8 +2,7 @@ import { teacherEarningCalls } from '@ab/client-core';
 import { teacherReceiptUploadSchema } from '@ab/money';
 import { call } from '@ab/mobile-kit';
 import type { Receipt } from '@/core/lib/receipts/receipt';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
-import { uploadSigned } from '@/core/lib/http/upload-slot';
+import { signedUpload } from '@/core/lib/http/upload-slot';
 
 const calls = teacherEarningCalls(call);
 
@@ -13,8 +12,6 @@ const calls = teacherEarningCalls(call);
  */
 export async function uploadTeacherReceipt(teacherId: string, receipt: Receipt): Promise<string> {
   const slot = teacherReceiptUploadSchema.parse({ mime: receipt.mime, size: receipt.size });
-  const signed = await calls.receiptUploadUrl(teacherId, slot);
-  const { error } = await uploadSigned(signed, { body: receipt.bytes, contentType: receipt.mime });
-  if (error) throw new ReceiptUploadError(error.message);
-  return signed.path;
+  const sign = () => calls.receiptUploadUrl(teacherId, slot);
+  return signedUpload({ sign, file: { body: receipt.bytes, contentType: receipt.mime } });
 }

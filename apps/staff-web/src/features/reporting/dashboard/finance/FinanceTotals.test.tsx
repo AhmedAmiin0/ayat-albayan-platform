@@ -29,6 +29,22 @@ describe('finance figures add up as shown', () => {
     expect(value(t.dashboard.grossMargin)).toContain('13');
   });
 
+  it('names the cost as earned and shows what was paid of it beside it (docs/65 DATA-1)', () => {
+    const finance = { ...SUMMARY.finance, by_month: MONTHS, teacher_paid: 0.4 };
+    render(<FinanceTotals finance={finance} />);
+    const cost = screen.getByText(t.dashboard.teacherCost).parentElement;
+    const paid = t.dashboard.teacherPaid.split('{amount}')[0] ?? '';
+    expect(cost?.textContent).toContain(paid);
+    expect(screen.getByText(new RegExp(paid)).textContent).toContain('0');
+  });
+
+  it('nothing paid yet: the paid line says 0, it is never hidden', () => {
+    const finance = { ...SUMMARY.finance, by_month: MONTHS, teacher_paid: 0 };
+    render(<FinanceTotals finance={finance} />);
+    const paid = t.dashboard.teacherPaid.split('{amount}')[0] ?? '';
+    expect(screen.getByText(new RegExp(paid)).textContent).toMatch(/0/);
+  });
+
   it('a month margin is its shown revenue minus its shown costs', () => {
     render(<FinanceByMonth months={MONTHS} currency="SAR" />);
     const table = screen.getByRole('table', { name: `${t.dashboard.byMonth} (SAR)` });

@@ -7575,6 +7575,9 @@
       "teacher_cost": {
        "type": "number"
       },
+      "teacher_paid": {
+       "type": "number"
+      },
       "expenses": {
        "type": "number"
       },
@@ -7691,6 +7694,7 @@
       "currency",
       "revenue",
       "teacher_cost",
+      "teacher_paid",
       "expenses",
       "gross_margin",
       "by_source",

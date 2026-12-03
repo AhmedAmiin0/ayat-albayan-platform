@@ -1,8 +1,8 @@
 import { CHAT_FILE_MIMES, chatFileProblem, type MessageView } from '@ab/shared';
-import { chatFileCalls } from '@ab/client-core';
+import { chatFileCalls, UploadError } from '@ab/client-core';
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import { t, call } from '@ab/mobile-kit';
-import { uploadSigned } from '@/core/lib/http/upload-slot';
+import { signedUpload } from '@/core/lib/http/upload-slot';
 import { markOwnSend } from '@/inbox/thread/anchor/own-send';
 import { sendError } from '@/inbox/messages/hooks/message-text';
 import { touchInbox } from '@/inbox/thread/hooks/inbox-sync';
@@ -45,11 +45,10 @@ export async function sendChatFile({
   if (problem || !mime) throw new ChatFileError(problem ?? 'file_type');
   const params = { phone };
   const upload = { clientRequestId: id, mime, size: file.size };
-  const signed = await chatFiles.uploadUrl({ params, body: upload });
-  const { error } = await uploadSigned(signed, { body: file.bytes, contentType: file.mime });
-  if (error) throw new ChatFileError('file_upload');
+  const sign = () => chatFiles.uploadUrl({ params, body: upload });
+  const path = await signedUpload({ sign, file: { body: file.bytes, contentType: file.mime } });
   const reply = replyToMessageId ? { replyToMessageId } : {};
-  const body = { clientRequestId: id, path: signed.path, filename: file.filename, ...reply };
+  const body = { clientRequestId: id, path, filename: file.filename, ...reply };
   return chatFiles.send({ params, body });
 }
 
@@ -79,7 +78,13 @@ export function fileSendSteps(client: QueryClient, phone: string) {
   };
 }
 
+/** A refused file's own code (inbox.error.<code>); null for anything else. */
+export const fileRefusalCode = (error: unknown): ChatFileErrorCode | null =>
+  error instanceof ChatFileError || error instanceof UploadError ? error.code : null;
+
 /** inbox.error.<code> for a refused file, as sendError does for the API's codes. */
 export function fileError(error: unknown): string {
-  return error instanceof ChatFileError ? t.inbox.error[error.code] : sendError(error);
+  const code = fileRefusalCode(error);
+  return code ? t.inbox.error[code] : sendError(error);
 }
+

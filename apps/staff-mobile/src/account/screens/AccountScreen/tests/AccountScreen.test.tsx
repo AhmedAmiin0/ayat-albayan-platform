@@ -1,5 +1,5 @@
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { t } from '@ab/mobile-kit';
 import { profileFixture, savedProfile } from '@/test/account';
@@ -23,6 +23,12 @@ const fetchMock = mockApiFetch;
 const send = mockApiSend;
 const saveIn = (title: string) =>
   screen.getByRole('button', { name: `${t.account.save} — ${title}` });
+
+// The name form checks its value on submit asynchronously; one macrotask lets that check settle.
+const pressSave = async (title: string) => {
+  await fireEvent.press(saveIn(title));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+};
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -74,7 +80,7 @@ test('R-ACC-02 name: off while unchanged, PATCH the trimmed name, success note, 
   const input = await screen.findByLabelText(t.account.name.label);
   expect(saveIn(t.account.name.title)).toBeDisabled();
   await fireEvent.changeText(input, '  Huda S.  ');
-  await fireEvent.press(saveIn(t.account.name.title));
+  await pressSave(t.account.name.title);
   expect(send).toHaveBeenCalledWith('PATCH', '/me/profile', { full_name: 'Huda S.' });
   expect(saveIn(t.account.name.title)).toBeDisabled();
   land(savedProfile({ full_name: 'Huda S.' }));
@@ -85,7 +91,7 @@ test('a one-letter name is refused here, nothing sent', async () => {
   fetchMock.mockResolvedValue(profileFixture);
   await renderWithQuery(<AccountScreen home="/more" />);
   await fireEvent.changeText(await screen.findByLabelText(t.account.name.label), 'H');
-  await fireEvent.press(saveIn(t.account.name.title));
+  await pressSave(t.account.name.title);
   expect(screen.getByText(t.account.errors.name_too_short)).toBeTruthy();
   expect(send).not.toHaveBeenCalled();
 });
