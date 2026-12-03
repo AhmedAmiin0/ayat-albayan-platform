@@ -1,6 +1,3 @@
-apps/staff-mobile/src/core/push/notification-route/notification-route.ts #1443
-apps/staff-mobile/src/student-file/screens/StudentRecordingsScreen/StudentRecordingsScreen.tsx #1443
-apps/staff-mobile/src/teacher/screens/TeacherMoreScreen/TeacherMoreScreen.tsx #1443
 apps/staff-mobile/src/booking/shared/booking-errors.ts #1459
 apps/staff-mobile/src/calendar/details/DetailsAbout.tsx #1459
 apps/staff-mobile/src/calendar/details/DetailsStudentRow.tsx #1459
