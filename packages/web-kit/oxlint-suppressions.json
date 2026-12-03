@@ -19,29 +19,11 @@
       "count": 1
     }
   },
-  "src/classroom/board/use-board-sync.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/classroom/board/use-board.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/classroom/room/livekit/livekit-room/livekit-room.ts": {
     "max-lines-per-function": {
       "count": 1
     },
     "typescript/no-unsafe-enum-comparison": {
-      "count": 1
-    }
-  },
-  "src/classroom/room/livekit/use-room.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -77,11 +59,6 @@
   "src/components/ui/layout/tabs/tabs.tsx": {
     "jsx-a11y/interactive-supports-focus": {
       "count": 1
-    }
-  },
-  "src/lib/i18n/locale-strings.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
     }
   }
 }
