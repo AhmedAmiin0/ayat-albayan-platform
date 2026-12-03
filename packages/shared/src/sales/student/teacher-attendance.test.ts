@@ -20,6 +20,12 @@ describe('teacherAttendanceKind', () => {
     expect(teacherAttendanceKind('scheduled', null)).toBe('unmarked');
     expect(teacherAttendanceKind('rescheduled', null)).toBeNull();
   });
+
+  it('a cancelled lesson is never an absence, whatever its attendance says', () => {
+    expect(teacherAttendanceKind('cancelled_by_teacher', 'absent')).toBe('cancelled');
+    expect(teacherAttendanceKind('cancelled_by_admin', 'absent')).toBe('cancelled');
+    expect(teacherAttendanceKind('cancelled_by_admin', 'excused')).toBe('cancelled');
+  });
 });
 
 describe('countKinds', () => {
