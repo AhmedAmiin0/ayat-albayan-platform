@@ -1,38 +1,4 @@
 {
-  "src/features/messaging/inbox/composer/components/ComposerPhone.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/composer/components/FileComposer.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/composer/components/TemplateComposer.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/composer/components/TemplateParamFields.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/composer/components/TextComposer.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/lead/LinkFamilyDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
