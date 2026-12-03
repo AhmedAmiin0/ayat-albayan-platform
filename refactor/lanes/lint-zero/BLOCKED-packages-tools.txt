@@ -1,0 +1,9 @@
+# Entries no part session can fix under the lane rules; each waits for an owner decision.
+packages/core/src/schemas/common.ts no-restricted-properties: isTimeZone needs Intl.DateTimeFormat; @ab/time sits above core, so only moving timeZone to @ab/time or a facade exemption clears it
+packages/mobile-kit/src/lib/log/log.ts no-console: the app's one console line by design; only an exemption scope (a loosening) clears it
+tools/scripts/ci-checks/e2e-areas/areas.mjs ab/no-shape-checks: JSON.parse in ci «changes», which runs before any install, so zod is not there (no-install.test.mjs); needs a ci.yml install step or an exemption
+tools/scripts/ci-checks/e2e-areas/i18n.mjs ab/no-shape-checks: same as areas.mjs (walks the bundle tree)
+tools/scripts/ci-checks/e2e-areas/plan.mjs ab/no-shape-checks: same as areas.mjs
+tools/scripts/ci-checks/e2e-areas/select-bundle.mjs ab/no-shape-checks: same as areas.mjs (2 entries)
+packages/web-kit/src/components/ui/layout/scroll-x.tsx jsx-a11y/no-noninteractive-tabindex: tabIndex=0 on the scroll region is what WCAG 2.1.1 asks for; dropping it breaks keyboard scroll in Safari
+packages/web-kit/src/components/ui/layout/tabs/tabs.tsx jsx-a11y/interactive-supports-focus: arrow keys are handled on the tablist and its tests fire keydown there; moving the handler edits those tests
