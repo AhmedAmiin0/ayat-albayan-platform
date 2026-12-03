@@ -22,39 +22,11 @@
   "src/common/configuration/config-store/boundaries/config-seeder.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/common/configuration/config-store/store/config-defs.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/common/configuration/custom-config/custom-config.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/common/http/errors.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/common/http/http.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/common/infra/cache/cache-store.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/common/infra/http/http.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/common/push/dispatch/push.audience/push.audience.ts": {
@@ -74,11 +46,6 @@
   },
   "src/common/push/push.service/push.service.ts": {
     "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/common/rules/confirmations.ts": {
-    "ab/no-shape-checks": {
       "count": 2
     }
   },
@@ -107,29 +74,14 @@
       "count": 2
     }
   },
-  "src/common/telemetry/activity/activity.route.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/common/telemetry/activity/activity.writer.ts": {
     "ab/forbidden-imports": {
       "count": 2
     }
   },
-  "src/modules/finance/expenses/expenses.controller.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
     "typescript/no-unnecessary-condition": {
       "count": 2
-    }
-  },
-  "src/modules/finance/subscriptions/list/subscription-row.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/modules/finance/subscriptions/money/commission-bell.ts": {
@@ -145,21 +97,6 @@
   "src/modules/finance/subscriptions/student-lifecycle/student-access.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/modules/finance/subscriptions/student-lifecycle/student-renewal.plan.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/modules/finance/subscriptions/subscriptions.dto.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/teacher-earnings/earnings.mapper.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/modules/finance/teacher-earnings/summary/earnings.lists.ts": {
@@ -203,11 +140,6 @@
       "count": 2
     }
   },
-  "src/modules/people/users/audit/users.redact.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/platform/google-sync/google-settings.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -218,22 +150,7 @@
       "count": 2
     }
   },
-  "src/modules/platform/google-sync/oauth/oauth-state.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/platform/google-sync/writers/calendar/content-hash.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/dashboard/dashboard.mapper.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/report-pdf/render/pdf-text.ts": {
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -260,11 +177,6 @@
   },
   "src/modules/sales/leads/lead-family.service.ts": {
     "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/sales/leads/lead-profile.service.ts": {
-    "ab/no-shape-checks": {
       "count": 2
     }
   },
