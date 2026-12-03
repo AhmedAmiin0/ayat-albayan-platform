@@ -1,4 +1,5 @@
 import type { Locale } from '@ab/core';
+import { z } from 'zod';
 
 // The English copy (en.json, ≈ 265 KB) is NOT in the main bundle: Arabic is the default, so the
 // English texts are their own chunk, fetched only when the chosen language is English
@@ -9,6 +10,9 @@ import type { Locale } from '@ab/core';
 type LoadBundle = () => Promise<object>;
 
 const importEnglish: LoadBundle = async () => (await import('@ab/shared/i18n/en.json')).default;
+
+/** A branch of a bundle tree, kept by reference so it is written in place. */
+const branch = z.custom<object>((value) => value instanceof Object);
 
 const childOf = (node: object, key: string): unknown =>
   Object.hasOwn(node, key) ? Reflect.get(node, key) : undefined;
@@ -32,10 +36,10 @@ function writeText(target: object, key: string, value: string): number {
 /** One key of `source`: a text over a text, or a branch walked into a branch. */
 function writeEntry(target: object, key: string, value: unknown): number {
   if (typeof value === 'string') return writeText(target, key, value);
-  const current = childOf(target, key);
-  if (value === null || typeof value !== 'object') return 0;
-  if (current === null || typeof current !== 'object') return 0;
-  return writeTree(current, value);
+  const current = branch.safeParse(childOf(target, key));
+  const next = branch.safeParse(value);
+  if (!current.success || !next.success) return 0;
+  return writeTree(current.data, next.data);
 }
 
 /**

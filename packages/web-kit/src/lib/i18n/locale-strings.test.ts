@@ -44,4 +44,15 @@ describe('loadLocaleStrings', () => {
     expect(await loadLocaleStrings(target, 'en', load)).toBe('ar');
     expect(target).toEqual(ar);
   });
+
+  it('skips a branch over a text, a text over a branch and a null', async () => {
+    const target = cloneBundle(ar);
+    const load = vi.fn(async () => ({
+      nav: { inbox: { x: 'y' } },
+      permissions: 'flat',
+      common: null,
+    }));
+    expect(await loadLocaleStrings(target, 'en', load)).toBe('en');
+    expect(target).toEqual(ar);
+  });
 });
