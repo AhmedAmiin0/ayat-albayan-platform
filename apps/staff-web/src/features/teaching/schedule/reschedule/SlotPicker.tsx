@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { SlotView } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -48,7 +49,7 @@ export function SlotPicker(props: SlotPickerProps) {
     excludeLessonId,
     lessonId,
   } = props;
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const tz = useViewerTz();
   const first = currentWeekStart(now, tz);
   const [week, setWeek] = useState(() => openingWeek(value ?? near, { first, tz }));
