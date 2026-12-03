@@ -32,11 +32,6 @@
       "count": 1
     }
   },
-  "src/common/configuration/config-store/io/config-entries.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/common/configuration/config-store/store/config-defs.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -299,9 +294,6 @@
   "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
     "ab/module-boundaries": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 2
     }
   },
   "src/modules/finance/subscriptions/list/subscription-row.ts": {
@@ -398,9 +390,6 @@
   "src/modules/people/me/me.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
     }
   },
   "src/modules/people/me/push/push-device.claim.ts": {
@@ -410,11 +399,6 @@
   },
   "src/modules/people/portal/home/chat-number.ts": {
     "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/people/sign-in/codes/code-issuer.ts": {
-    "complexity": {
       "count": 2
     }
   },
@@ -523,9 +507,6 @@
     }
   },
   "src/modules/platform/google-sync/sync/google-sync.source.ts": {
-    "complexity": {
-      "count": 2
-    },
     "ab/forbidden-imports": {
       "count": 2
     },
@@ -617,9 +598,6 @@
     }
   },
   "src/modules/reporting/report-pdf/report-pdf.source.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 2
     }
