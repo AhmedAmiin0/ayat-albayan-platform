@@ -1,9 +1,10 @@
 import type { SavedReply } from '@ab/shared';
 import { useRef } from 'react';
-import { Button, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { MineActions } from './MineActions';
 import { PanelHead } from '@/features/messaging/inbox/saved-replies/panel/PanelHead';
 import { ReplyOptions } from './ReplyOptions';
+import { RepliesEmpty } from './RepliesEmpty';
 import { useOutsideClose } from '@/features/messaging/inbox/saved-replies/panel/use-outside-close';
 import type { RepliesPicker } from '@/features/messaging/inbox/saved-replies/hooks/use-replies-picker';
 
@@ -18,19 +19,16 @@ export interface RepliesPanelProps {
   onDelete: (reply: SavedReply) => void;
 }
 
-function emptyText(picker: RepliesPicker): string {
-  if (picker.failed) return S.loadError;
-  if (picker.loading) return t.common.loading;
-  if (picker.query) return S.noMatch;
-  return picker.tab === 'shared' || picker.bySlash ? S.emptyShared : S.emptyMine;
-}
+/** Managing applies to her own replies, opened by the button. */
+const isManaging = (picker: RepliesPicker): boolean =>
+  !picker.bySlash && picker.manage && picker.tab === 'mine';
 
 /** A press outside the composer closes it; picking only fills the box. */
 export function RepliesPanel({ picker, listId, onAdd, onEdit, onDelete }: RepliesPanelProps) {
   const { list, keys } = picker;
   const ref = useRef<HTMLElement>(null);
   useOutsideClose(ref, picker.dismiss);
-  const managing = !picker.bySlash && picker.manage && picker.tab === 'mine';
+  const managing = isManaging(picker);
   return (
     <section
       ref={ref}
@@ -53,21 +51,13 @@ export function RepliesPanel({ picker, listId, onAdd, onEdit, onDelete }: Replie
           manage={managing ? { onEdit, onDelete } : undefined}
         />
       ) : (
-        <div className="grid gap-1 px-3 py-2">
-          <p role="status" className="text-sm text-ink-2">
-            {emptyText(picker)}
-          </p>
-          {!picker.failed && !picker.loading && !picker.bySlash && <p className="text-xs text-ink-3">{S.slashHint}</p>}
-          {picker.failed && (
-            <Button type="button" size="sm" variant="secondary" className="justify-self-start" onClick={picker.retry}>
-              {S.retry}
-            </Button>
-          )}
-        </div>
+        <RepliesEmpty picker={picker} />
       )}
       <div className="flex flex-wrap items-center gap-2 px-2 empty:hidden">
         {managing && <MineActions onAdd={onAdd} />}
-        <span className="ms-auto hidden text-2xs text-ink-3 pointer-fine:inline">{S.keyboardHint}</span>
+        <span className="ms-auto hidden text-2xs text-ink-3 pointer-fine:inline">
+          {S.keyboardHint}
+        </span>
       </div>
     </section>
   );
