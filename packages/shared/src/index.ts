@@ -32,6 +32,7 @@ export * from './sales/used-before/used-before-state';
 export * from './sales/used-before/used-before.routes';
 export * from './sales/start-date-edit';
 export * from './sales/renewal-due';
+export * from './sales/renewal-from';
 export * from './sales/qualification-form';
 export * from './sales/student/student-attendance';
 export * from './sales/student/teacher-attendance';

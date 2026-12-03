@@ -17,6 +17,8 @@ interface StartDateFieldProps {
   error: string | undefined;
   /** Used lessons stop at usedBeforeMax, every lesson but one. */
   lessonsTotal: number;
+  /** The child has a current package (isRenewalChild): no used lessons, a note instead. */
+  renewal: boolean;
 }
 
 /** Turning it off resets used lessons to 0. */
@@ -39,7 +41,7 @@ function StartedSwitch({ on, onChange }: { on: boolean; onChange: StartDateField
 }
 
 /** docs/16 row 24: rule 6, never typed; a past start goes back at most a year. */
-export function StartDateField({ canSet, days, academyToday, draft, onChange, error, lessonsTotal }: StartDateFieldProps) {
+export function StartDateField({ canSet, days, academyToday, draft, onChange, error, lessonsTotal, renewal }: StartDateFieldProps) {
   const m = t.salesMoney;
   if (!canSet) {
     return (
@@ -70,11 +72,15 @@ export function StartDateField({ canSet, days, academyToday, draft, onChange, er
             onChange={(past) => onChange({ past })}
           />
           <NoCommissionNote startsOn={draft.past} usedBefore={usedBeforeOf(draft, lessonsTotal)} now={new Date()} />
-          <UsedBeforeField
-            value={usedBeforeOf(draft, lessonsTotal)}
-            lessonsTotal={lessonsTotal}
-            onChange={(usedBefore) => onChange({ usedBefore })}
-          />
+          {renewal ? (
+            <Note>{m.usedBeforeRenewal}</Note>
+          ) : (
+            <UsedBeforeField
+              value={usedBeforeOf(draft, lessonsTotal)}
+              lessonsTotal={lessonsTotal}
+              onChange={(usedBefore) => onChange({ usedBefore })}
+            />
+          )}
         </>
       ) : null}
       {error ? <ErrorLine message={error} /> : null}

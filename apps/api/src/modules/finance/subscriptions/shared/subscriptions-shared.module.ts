@@ -77,6 +77,7 @@ import { SubscriptionsSettings } from './subscriptions.settings';
     CourseDue,
     MoneyWrites,
     PackagesService,
+    RenewalStart,
     StudentTrialStatus,
     SubscriptionAlertsService,
     SubscriptionCancel,

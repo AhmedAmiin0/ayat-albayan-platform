@@ -34,7 +34,7 @@ const creates = () =>
     .map((c) => c[2] as Record<string, unknown>);
 const past = daysBefore(todayIn('Asia/Riyadh', new Date()), 30);
 
-function open() {
+function open(kid = student()) {
   routeFetch(apiFetch, [
     ['/settings', {}],
     ['/sales/money/chat-receipts', []],
@@ -42,7 +42,7 @@ function open() {
   apiSend.mockImplementation(async (_m: string, path: string) =>
     path === '/sales/subscriptions/quote' ? SALES_QUOTE : OPEN_SUB,
   );
-  renderWithClient(<SalesMoneyFlow start="subscribe" students={[student()]} onClose={vi.fn()} />);
+  renderWithClient(<SalesMoneyFlow start="subscribe" students={[kid]} onClose={vi.fn()} />);
   const dialog = within(screen.getByRole('dialog', { name: t.salesMoney.newSubscription }));
   const box = () =>
     fireEvent.click(
@@ -98,6 +98,17 @@ describe('lessons used before the platform, in «اشتراك جديد»', () =>
     expect(stepper()).toBeNull();
     box();
     expect(stepper()?.textContent).toContain('0');
+    fireEvent.change(dialog.getByLabelText(t.salesMoney.startsOn), { target: { value: past } });
+    save();
+    await vi.waitFor(() => expect(creates()).toHaveLength(1));
+    expect(creates()[0]).not.toHaveProperty('lessonsUsedBefore');
+  });
+
+  it('a child with a current package: no stepper, the renewal note, none sent', async () => {
+    const { dialog, box, stepper, save } = open(student({ status: 'active', renewal_from: past }));
+    box();
+    expect(stepper()).toBeNull();
+    expect(dialog.getByText(t.salesMoney.usedBeforeRenewal)).toBeTruthy();
     fireEvent.change(dialog.getByLabelText(t.salesMoney.startsOn), { target: { value: past } });
     save();
     await vi.waitFor(() => expect(creates()).toHaveLength(1));

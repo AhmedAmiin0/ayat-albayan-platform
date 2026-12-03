@@ -1,4 +1,4 @@
-import { chatBinding, type PaymentLinkView, type SalesPayMethod as PayMethod } from '@ab/shared';
+import { chatBinding, isRenewalChild, type PaymentLinkView, type SalesPayMethod as PayMethod } from '@ab/shared';
 import { DISCOUNTS } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
@@ -57,11 +57,11 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
     canSet,
     today,
     shown: startShown,
-    usedMax,
+    used,
     patch,
     error,
     setError,
-  } = useSubscribeStart(lessonsTotal);
+  } = useSubscribeStart(lessonsTotal, isRenewalChild(child));
   const clientRequestId = useFormRequestId();
   const startFrom = (from: string) => patch({ startsOn: from, alreadyStarted: from < today });
   const save = useSalesSave(onSaved);
@@ -131,7 +131,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
             canSet={canSet}
             today={today}
             value={startShown}
-            usedMax={usedMax}
+            used={used}
             onChange={patch}
             error={error}
           />

@@ -101,3 +101,19 @@ test('stops at every lesson but one (+ disabled), and a smaller package clamps i
   expect(shown(3)).toBeTruthy();
   expect(more().props.accessibilityState).toMatchObject({ disabled: true });
 });
+
+const renewing = () =>
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path === '/auth/me'
+      ? { role: 'sales', permissions: ['self.sales_money', 'subscriptions.set_start_date'] }
+      : familyOf(kid({ status: 'active', renewal_from: '2026-10-05' })),
+  );
+
+test('a child with a current package: no stepper, the renewal note says why', async () => {
+  renewing();
+  await open();
+  await switchTo(true);
+  expect(screen.queryByText(m.usedBeforeHint)).toBeNull();
+  expect(screen.queryByRole('button', { name: m.usedBeforeMore })).toBeNull();
+  expect(screen.getByText(m.usedBeforeRenewal)).toBeTruthy();
+});

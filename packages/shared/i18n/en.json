@@ -5864,6 +5864,7 @@
     },
     "usedBefore": "Lessons already used from the package",
     "usedBeforeHint": "Counted from the package; only the rest is booked",
+    "usedBeforeRenewal": "The student has a current package, so this one is a renewal: it starts in full and records no lessons used before.",
     "usedBeforeLess": "One lesson fewer",
     "usedBeforeMore": "One lesson more",
     "usedBeforeEdit": {

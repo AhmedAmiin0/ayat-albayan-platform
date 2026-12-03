@@ -46,8 +46,17 @@ describe('useSubscribeStart', () => {
     });
     expect(result.current.shown).toMatchObject({ alreadyStarted: true, usedBefore: 6 });
     rerender({ n: 4 });
-    expect(result.current.usedMax).toBe(usedBeforeMax(4));
+    expect(result.current.used.max).toBe(usedBeforeMax(4));
     expect(result.current.shown.usedBefore).toBe(usedBeforeMax(4));
+  });
+
+  it('a renewal allows no lessons used before, whatever was picked', () => {
+    const { result } = renderHook(() => useSubscribeStart(8, true));
+    act(() => {
+      result.current.patch({ alreadyStarted: true, usedBefore: 3 });
+    });
+    expect(result.current.used).toEqual({ max: 0, renewal: true });
+    expect(result.current.shown.usedBefore).toBe(0);
   });
 
   it('keeps the error the submit sets', () => {

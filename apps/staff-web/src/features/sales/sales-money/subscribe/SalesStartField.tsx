@@ -12,8 +12,8 @@ type Props = {
   /** Today in Riyadh (YYYY-MM-DD): the default day. */
   today: string;
   value: StartValue;
-  /** usedBeforeMax(lessons of the chosen package). */
-  usedMax: number;
+  /** usedBeforeMax(lessons of the chosen package); a renewal shows a note instead (max 0). */
+  used: { max: number; renewal: boolean };
   onChange: (patch: Partial<StartValue>) => void;
   error?: string | null;
 };
@@ -22,7 +22,7 @@ const startHint = (day: string, min: string): string =>
   `${dateLabel(day)} · ${t.datePicker.earliest.replace('{date}', dateLabel(min))}`;
 
 /** Without subscriptions.set_start_date only today (docs/16 row 24); back-dating up to a year. */
-export function SalesStartField({ canSet, today, value, usedMax, onChange, error }: Props) {
+export function SalesStartField({ canSet, today, value, used, onChange, error }: Props) {
   if (!canSet) return <p className="text-sm text-ink-2">{t.salesMoney.startsOnDefault.replace('{date}', dateLabel(today))}</p>;
   const min = value.alreadyStarted ? daysBefore(today, SALES_START_BACK_DAYS) : today;
   return (
@@ -58,7 +58,12 @@ export function SalesStartField({ canSet, today, value, usedMax, onChange, error
           <span className="text-xs text-ink-3">{t.salesMoney.alreadyStartedHint}</span>
         </span>
       </label>
-      {value.alreadyStarted && <UsedBeforeField value={value.usedBefore} max={usedMax} onChange={(usedBefore) => onChange({ usedBefore })} />}
+      {value.alreadyStarted &&
+        (used.renewal ? (
+          <p className="text-xs text-ink-3">{t.salesMoney.usedBeforeRenewal}</p>
+        ) : (
+          <UsedBeforeField value={value.usedBefore} max={used.max} onChange={(usedBefore) => onChange({ usedBefore })} />
+        ))}
     </div>
   );
 }

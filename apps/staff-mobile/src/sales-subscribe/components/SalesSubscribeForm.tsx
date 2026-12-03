@@ -1,4 +1,4 @@
-import { chatBinding, type SalesFamilyStudent, type SalesPayMethod as PayMethod } from '@ab/shared';
+import { chatBinding, isRenewalChild, type SalesFamilyStudent, type SalesPayMethod as PayMethod } from '@ab/shared';
 import { RIYADH_TZ } from '@ab/time';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -14,7 +14,7 @@ import { PayMethodPills } from './PayMethodPills';
 import { SalesPriceSection } from './SalesPriceSection';
 import { openTransferOf, salesCancelUnpaid, startFrom } from '@/sales-subscribe/lib/open-package-actions';
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
-import { checkStart, type StartDraft } from '@/sales-subscribe/lib/start-date';
+import { checkStart, renewalDraft, type StartDraft } from '@/sales-subscribe/lib/start-date';
 import { StartDateField } from './StartDateField';
 import { SalesTeacherPills, useTeacherPick } from './SalesTeacherPills';
 import { useSalesCreateSubscription, useSalesQuote } from '@/sales-subscribe/hooks/use-sales-subscribe';
@@ -66,7 +66,9 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
   const bind = chatBinding(students, { studentId, phone });
   const quote = useSalesQuote(studentId, pricing, bind);
   const lessonsTotal = quoteLessons(quote.data);
-  const starts = checkStart(start, { canSet, today: academyToday, lessonsTotal });
+  const renewal = isRenewalChild(child);
+  const draft = renewalDraft(start, renewal);
+  const starts = checkStart(draft, { canSet, today: academyToday, lessonsTotal });
   const save = useSalesCreateSubscription(phone);
   const priced = studentId !== '' && quote.isSuccess && !quote.isPlaceholderData;
   const stripe = useStripeOn();
@@ -121,7 +123,8 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         canSet={canSet}
         days={[...startDays(now, RIYADH_TZ), start.day].sort()}
         academyToday={academyToday}
-        draft={start}
+        draft={draft}
+        renewal={renewal}
         onChange={(patch) => setStart((d) => ({ ...d, ...patch }))}
         error={tried && !starts.ok ? starts.error : undefined}
         lessonsTotal={lessonsTotal}

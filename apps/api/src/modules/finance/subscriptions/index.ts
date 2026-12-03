@@ -12,6 +12,7 @@ export { SubscriptionCancelRepo } from './cancel/subscription-cancel.repo';
 export { SubscriptionCancel } from './cancel/subscription-cancel.service';
 export { SubscriptionCreator } from './shared/subscription-creator';
 export { assertUsedBefore } from './used-before';
+export { RenewalStart } from './renewal-start';
 export { UsedBeforeEdit } from './used-before-edit/used-before-edit.service';
 export {
   studentRef,

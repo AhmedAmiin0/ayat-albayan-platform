@@ -5864,6 +5864,7 @@
     },
     "usedBefore": "حلقات مستخدمة من الباقة",
     "usedBeforeHint": "تُحسب من الباقة ويُحجز الباقي فقط",
+    "usedBeforeRenewal": "للطالب باقة حالية، فهذه الباقة تجديد تبدأ كاملة ولا تُسجَّل فيها حلقات مستخدمة.",
     "usedBeforeLess": "أنقص حلقة",
     "usedBeforeMore": "زد حلقة",
     "usedBeforeEdit": {

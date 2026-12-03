@@ -18,6 +18,10 @@ export interface StartDraft {
 export const usedBeforeOf = (draft: StartDraft, lessonsTotal: number): number =>
   draft.alreadyStarted ? usedBefore(draft.usedBefore, lessonsTotal) : 0;
 
+/** A renewal starts in full: the API refuses lessons used before on it (used_before_on_renewal). */
+export const renewalDraft = (draft: StartDraft, renewal: boolean): StartDraft =>
+  renewal ? { ...draft, usedBefore: 0 } : draft;
+
 /** What POST /sales/subscriptions gets: nothing, a day, or a past day with alreadyStarted (and the used lessons). */
 type StartBody = { startsOn?: string; alreadyStarted?: true; lessonsUsedBefore?: number };
 type StartCheck = { ok: true; body: StartBody } | { ok: false; error: string };

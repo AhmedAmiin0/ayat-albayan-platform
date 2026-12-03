@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { checkStart, type StartDraft, usedBeforeOf } from './start-date';
+import { checkStart, renewalDraft, type StartDraft, usedBeforeOf } from './start-date';
 
 const today = '2026-10-12';
 const draft: StartDraft = { day: today, alreadyStarted: false, past: today, usedBefore: 0 };
@@ -64,5 +64,14 @@ describe('«حلقات مستخدمة من الباقة» (owner 2026-10-28)', (
       ok: false,
       error: t.salesMoney.error.used_before_needs_past_start,
     });
+  });
+});
+
+test('a renewal sends no lessons used before, whatever was picked', () => {
+  const on = { ...draft, alreadyStarted: true, past: '2026-10-05', usedBefore: 3 };
+  expect(renewalDraft(on, false)).toBe(on);
+  expect(checkStart(renewalDraft(on, true), { canSet: true, today, lessonsTotal: 8 })).toEqual({
+    ok: true,
+    body: { startsOn: '2026-10-05', alreadyStarted: true },
   });
 });

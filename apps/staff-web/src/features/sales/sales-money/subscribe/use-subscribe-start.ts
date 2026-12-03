@@ -5,8 +5,11 @@ import { usePermissions } from '@ab/web-kit';
 import { todayIn } from '@/features/finance/subscriptions';
 import type { StartValue } from './SalesStartField';
 
-/** The package's first day and the lessons already used, for a package of `lessonsTotal`. */
-export function useSubscribeStart(lessonsTotal: number) {
+/**
+ * The package's first day and the lessons already used, for a package of `lessonsTotal`; a
+ * renewal (isRenewalChild) starts in full, so it allows none.
+ */
+export function useSubscribeStart(lessonsTotal: number, renewal = false) {
   const canSet = usePermissions().can('subscriptions.set_start_date');
   // The API checks starts_on and used-before against the academy's day (docs/34 b).
   const today = todayIn('Asia/Riyadh', useServerNow());
@@ -17,10 +20,10 @@ export function useSubscribeStart(lessonsTotal: number) {
   });
   const [error, setError] = useState<string | null>(null);
   // A smaller package clamps the lessons used before to every lesson but one.
-  const usedMax = usedBeforeMax(lessonsTotal);
-  const shown = { ...start, usedBefore: Math.min(start.usedBefore, usedMax) };
+  const used = { max: renewal ? 0 : usedBeforeMax(lessonsTotal), renewal };
+  const shown = { ...start, usedBefore: Math.min(start.usedBefore, used.max) };
   const patch = (p: Partial<StartValue>) => {
     setStart((v) => ({ ...v, ...p }));
   };
-  return { canSet, today, shown, usedMax, patch, error, setError };
+  return { canSet, today, shown, used, patch, error, setError };
 }

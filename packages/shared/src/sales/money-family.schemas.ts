@@ -23,6 +23,12 @@ export const salesFamilyStudentSchema = salesStudentRefSchema.extend({
   renewal: renewalPricingSchema,
   /** students.teacher_id (the trial's teacher until she picks another), the picker's default. */
   teacher_id: z.string().nullable(),
+  /**
+   * The first day a new package may start on, the day after the current package. Not null: a new
+   * package is a renewal and carries no lessons used before (400 used_before_on_renewal). Absent
+   * from older APIs.
+   */
+  renewal_from: z.string().nullable().optional(),
 });
 export type SalesFamilyStudent = z.infer<typeof salesFamilyStudentSchema>;
 

@@ -3,6 +3,7 @@ import type { StudentStatus } from '@ab/catalog';
 import { DEFAULT_RENEWAL_PRICING, type SubscriptionView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership';
+import { RenewalStart } from '@/modules/finance/subscriptions';
 import { SubscriptionsService } from '@/modules/finance/subscriptions/shared/subscriptions.service';
 import { SalesFamilyRepo, toSalesSubscription } from '@/modules/sales/sales-money/shared';
 import { SalesRenewals } from './sales-renewals';
@@ -21,6 +22,7 @@ export class SalesMoneyReads {
     private readonly family: SalesFamilyRepo,
     private readonly subs: SubscriptionsService,
     private readonly renewals: SalesRenewals,
+    private readonly starts: RenewalStart,
   ) {}
 
   studentStatus(studentId: string): Promise<StudentStatus> {
@@ -37,11 +39,16 @@ export class SalesMoneyReads {
     const rows = await this.family.studentsOfPhone(phone);
     const isMine = (id: string) => !scope.own || scope.own.studentIds.includes(id);
     const listed = scope.all ? rows : rows.filter((s) => isMine(s.id));
-    const [renewals, open] = await Promise.all([this.renewals.of(listed), this.open(listed)]);
+    const [renewals, open, floors] = await Promise.all([
+      this.renewals.of(listed),
+      this.open(listed),
+      this.starts.floorsOf(listed.map((s) => s.id)),
+    ]);
     const students = listed.map((s) => {
       const due = renewals.get(s.id) ?? NOT_DUE;
       const owed = open.filter((o) => o.student.id === s.id);
-      return { id: s.id, code: s.code ?? '', name: s.name, status: s.status, teacher_id: s.teacher_id, mine: isMine(s.id), open: owed, ...due };
+      const renewal_from = floors.get(s.id) ?? null;
+      return { id: s.id, code: s.code ?? '', name: s.name, status: s.status, teacher_id: s.teacher_id, mine: isMine(s.id), open: owed, ...due, renewal_from };
     });
     return { students };
   }
