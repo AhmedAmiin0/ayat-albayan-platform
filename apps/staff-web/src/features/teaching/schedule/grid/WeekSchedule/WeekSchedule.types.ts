@@ -22,6 +22,7 @@ export interface WeekScheduleState {
   all: ScheduleOverview['teachers'];
   shown: LessonView[];
   rows: BoardRow[];
+  rowLessons: LessonView[];
   open: LessonView | undefined;
   notice: string | null;
   setNotice: (notice: string | null) => void;

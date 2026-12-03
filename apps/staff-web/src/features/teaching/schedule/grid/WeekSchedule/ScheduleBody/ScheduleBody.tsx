@@ -3,7 +3,7 @@ import { DayBoard } from '@/features/teaching/schedule/grid/DayBoard';
 import { WeekGrid } from '@/features/teaching/schedule/grid/WeekGrid';
 import type { ScheduleBodyProps } from './ScheduleBody.types';
 
-export function ScheduleBody({ query, rows, view, onOpen }: ScheduleBodyProps) {
+export function ScheduleBody({ query, rows, lessons, view, onOpen }: ScheduleBodyProps) {
   if (query.isError) return <FormAlert>{t.schedule.loadError}</FormAlert>;
   if (!query.data) return <ListSkeleton />;
   if (rows.length === 0) {
@@ -24,7 +24,7 @@ export function ScheduleBody({ query, rows, view, onOpen }: ScheduleBodyProps) {
         <WeekGrid
           week={view.week}
           today={view.today}
-          lessons={rows.flatMap((r) => [...r.days.values()].flat())}
+          lessons={lessons}
           teachers={rows.map((r) => r.teacher)}
           now={view.now}
           onOpen={onOpen}

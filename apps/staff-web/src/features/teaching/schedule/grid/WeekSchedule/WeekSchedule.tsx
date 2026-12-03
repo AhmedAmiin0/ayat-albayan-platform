@@ -30,7 +30,13 @@ export function WeekSchedule(props: WeekScheduleProps) {
         onSearch={s.patch}
         resultCount={loaded ? s.shown.length : undefined}
       />
-      <ScheduleBody query={s.overview} rows={s.rows} view={s.view} onOpen={s.onOpen} />
+      <ScheduleBody
+        query={s.overview}
+        rows={s.rows}
+        lessons={s.rowLessons}
+        view={s.view}
+        onOpen={s.onOpen}
+      />
       {s.open && <LessonDrawer lesson={s.open} onClose={s.onClose} onDone={s.setNotice} />}
       {s.notice && <Toast message={s.notice} onDismiss={() => s.setNotice(null)} />}
     </>

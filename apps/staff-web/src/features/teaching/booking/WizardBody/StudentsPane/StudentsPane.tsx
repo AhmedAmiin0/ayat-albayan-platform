@@ -6,26 +6,27 @@ import type { WizardBodyProps } from '@/features/teaching/booking/WizardBody/Wiz
 import { useStudentsPane } from './use-students-pane';
 
 export function StudentsPane(props: WizardBodyProps) {
-  const { draft, patch } = props;
   const s = useStudentsPane(props);
   return (
     <div className="grid gap-6">
-      {s.mode === 'admin' && <KindStep draft={draft} leadPath={s.leadPath} onChange={patch} />}
+      {s.mode === 'admin' && (
+        <KindStep draft={props.draft} leadPath={s.leadPath} onChange={props.patch} />
+      )}
       {s.leadPath ? (
         <LeadStudentStep
           value={s.lead}
-          tz={draft.tz}
-          title={draft.leadId ? undefined : t.assistantPortal.register.newStudent}
+          tz={props.draft.tz}
+          title={props.draft.leadId ? undefined : t.assistantPortal.register.newStudent}
           onChange={s.onLead}
         />
       ) : (
         <StudentStep
           primary={props.primary}
           siblings={props.siblings}
-          picked={draft.students}
-          onPicked={(students) => patch({ students })}
+          picked={props.draft.students}
+          onPicked={(students) => props.patch({ students })}
           onOpenStudent={props.onOpenStudent}
-          single={draft.kind === 'makeup'}
+          single={props.draft.kind === 'makeup'}
         />
       )}
     </div>

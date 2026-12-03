@@ -7,6 +7,8 @@ export interface ScheduleBodyProps {
   query: UseQueryResult<ScheduleOverview>;
   /** Filtered teachers with their shown lessons. */
   rows: BoardRow[];
+  /** Every shown lesson of those rows, for the week grid. */
+  lessons: LessonView[];
   view: ScheduleView;
   onOpen: (lesson: LessonView) => void;
 }

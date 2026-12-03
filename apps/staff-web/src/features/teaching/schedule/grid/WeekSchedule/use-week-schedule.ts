@@ -38,12 +38,14 @@ export function useWeekSchedule({ search, onSearch }: WeekScheduleProps): WeekSc
   const teacherIds = new Set(teachers.map((x) => x.id));
   const lessons = overview.data?.lessons ?? [];
   const shown = filterLessons(lessons, { status, showClosed: closed, teacherIds });
+  const rows = boardRows(teachers, shown, tz);
   return {
     view,
     overview,
     all,
     shown,
-    rows: boardRows(teachers, shown, tz),
+    rows,
+    rowLessons: rows.flatMap((r) => [...r.days.values()].flat()),
     ...useOpenLesson(lessons),
     notice,
     setNotice,
