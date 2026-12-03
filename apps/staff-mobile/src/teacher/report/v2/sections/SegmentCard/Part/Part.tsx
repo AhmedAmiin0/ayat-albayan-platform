@@ -4,10 +4,10 @@ import { Note } from '@/more';
 import { GradePills } from '@/teacher/report/v2/ui/GradePills';
 import { RangeButton } from '@/teacher/report/v2/ui/RangeButton';
 import type { PartProps } from './Part.types';
-import { usePart } from './use-part';
+import { partView } from './part.helpers';
 
 export function Part(props: PartProps) {
-  const p = usePart(props);
+  const p = partView(props);
   return (
     <View style={{ gap: 8 }}>
       {p.meta ? <Note>{p.meta}</Note> : null}

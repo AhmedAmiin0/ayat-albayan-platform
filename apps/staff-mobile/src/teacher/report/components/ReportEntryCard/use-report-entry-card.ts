@@ -1,3 +1,4 @@
+import { ATTENDANCES, PROGRAMS } from '@ab/catalog';
 import { textRequired, type TextKey } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import { useReportEntry } from '@/teacher/report/hooks/use-report-entry';
@@ -16,8 +17,10 @@ export function useReportEntryCard({ entry, scroll }: ReportEntryCardProps) {
     s,
     locked,
     register,
+    attendances: ATTENDANCES.map((a) => ({ value: a, label: t.enums.attendance[a] })),
+    programs: PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] })),
     label: t.reports.entryFor.replace('{name}', entry.student.name),
-    textProps: (k: TextKey) => ({
+    text: (k: TextKey) => ({
       label: t.reports[k],
       value: values[k],
       onChange: (v: string) => s.set(k, v),

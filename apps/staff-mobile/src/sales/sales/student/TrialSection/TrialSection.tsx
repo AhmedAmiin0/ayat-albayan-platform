@@ -2,31 +2,26 @@ import { View } from 'react-native';
 import { t, Button, AppText, StatusChip } from '@ab/mobile-kit';
 import { Note } from '@/more';
 import { trialOutcomeStyle } from '@/trial-date';
-import { SmallHeading } from '@/sales/sales/components/SmallHeading';
 import { fill } from '@/sales/sales/lib/sales-text';
+import { SmallHeading } from '@/sales/sales/components/SmallHeading';
 import type { TrialSectionProps } from './TrialSection.types';
 import { useTrialSection } from './use-trial-section';
 
 /** Trial edit only for her student without a running subscription; null means no action. */
 export function TrialSection(props: TrialSectionProps) {
   const s = useTrialSection(props);
-  const { trial } = props;
-  if (!trial) return null;
-  const may = s.may;
-  const words = t.sales.student.trial;
-  const row = { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 } as const;
+  if (!props.trial) return null;
   return (
     <View style={{ gap: 8 }}>
-      <SmallHeading header>{words.title}</SmallHeading>
-      {trial.length === 0 ? <Note>{words.none}</Note> : null}
-      {trial.map((l) => (
-        <View
-          key={l.lesson_id}
-          style={{ ...row, borderBottomWidth: 1, borderBottomColor: s.color.rule }}
-        >
+      <SmallHeading header>{t.sales.student.trial.title}</SmallHeading>
+      {props.trial.length === 0 ? <Note>{t.sales.student.trial.none}</Note> : null}
+      {props.trial.map((l) => (
+        <View key={l.lesson_id} style={s.rowStyle}>
           <View style={{ flex: 1 }}>
             <AppText style={s.text}>{s.when(l)}</AppText>
-            {l.teacher_name ? <Note>{fill(words.teacher, { name: l.teacher_name })}</Note> : null}
+            {l.teacher_name ? (
+              <Note>{fill(t.sales.student.trial.teacher, { name: l.teacher_name })}</Note>
+            ) : null}
           </View>
           <StatusChip
             {...trialOutcomeStyle[l.outcome]}
@@ -35,12 +30,12 @@ export function TrialSection(props: TrialSectionProps) {
           />
         </View>
       ))}
-      {may ? (
+      {s.book ? (
         <Button
           variant="secondary"
-          label={s.words.label}
-          accessibilityLabel={s.a11y(may.name)}
-          onPress={() => s.book(may)}
+          label={s.book.label}
+          accessibilityLabel={s.book.a11y}
+          onPress={s.book.onPress}
         />
       ) : null}
     </View>

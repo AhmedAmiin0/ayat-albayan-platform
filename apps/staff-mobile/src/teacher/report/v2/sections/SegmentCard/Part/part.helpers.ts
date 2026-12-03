@@ -9,7 +9,7 @@ const metaOf = ({ later, segment }: PartProps) =>
 const labelOf = ({ segment }: PartProps) =>
   segment ? rangeLabel(segment, { words: t.reports.v2, lang: locale }) : t.reports.v2.pickRange;
 
-export function usePart(props: PartProps) {
+export function partView(props: PartProps) {
   const { s, kind, onOpen, segment, index } = props;
   const v2 = t.reports.v2;
   const title = v2.segment[kind];

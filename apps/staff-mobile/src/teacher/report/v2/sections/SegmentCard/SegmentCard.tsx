@@ -5,10 +5,10 @@ import { Card } from '@/teacher/report/v2/ui/Card';
 import { ReportTextField } from '@/teacher/report/components/ReportTextField';
 import { Part } from './Part';
 import type { SegmentCardProps } from './SegmentCard.types';
-import { useSegmentCard } from './use-segment-card';
+import { segmentCardView } from './segment-card.helpers';
 
 export function SegmentCard(p: SegmentCardProps) {
-  const c = useSegmentCard(p);
+  const c = segmentCardView(p);
   return (
     <Card title={c.title} aside={c.aside}>
       {c.parts.map(({ segment, index }, i) => (

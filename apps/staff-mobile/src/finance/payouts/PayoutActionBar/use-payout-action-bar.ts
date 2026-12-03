@@ -12,7 +12,17 @@ import type { Move, PayoutActionBarProps } from './PayoutActionBar.types';
 /** docs/07 §6: the primary action sits alone; the rest share one ButtonRow. */
 const isPrimary = (a: string) => a === 'approve' || a === 'pay';
 
-export function usePayoutActionBar({ payout, onDone }: PayoutActionBarProps) {
+/** Each action's button; the bar picks them by payoutActions. */
+const payoutButtons = (on: { ask: (m: Move) => void; pay: () => void; receipt: () => void }) =>
+  ({
+    approve: { label: t.payouts.approve, onPress: () => on.ask('approve') },
+    pay: { label: t.finance.confirmPaid, onPress: on.pay },
+    reopen: { variant: 'secondary', label: t.finance.reopen, onPress: () => on.ask('reopen') },
+    unpay: { variant: 'danger', label: t.finance.unpay, onPress: () => on.ask('unpay') },
+    receipt: { variant: 'secondary', label: t.earnings.viewReceipt, onPress: on.receipt },
+  }) as const;
+
+export function usePayoutActionBar({ payout, onPay, onDone }: PayoutActionBarProps) {
   const [asking, setAsking] = useState<Move | null>(null);
   const [receiptError, setReceiptError] = useState(false);
   const move = usePayoutMove();
@@ -33,6 +43,11 @@ export function usePayoutActionBar({ payout, onDone }: PayoutActionBarProps) {
     unpay: t.finance.unpayBody.replace('{amount}', amount),
   };
   const actions = payoutActions(payout);
+  const openReceipt = () => {
+    setReceiptError(false);
+    openPayoutReceipt(payout.id).catch(() => setReceiptError(true));
+  };
+  const buttons = payoutButtons({ ask: setAsking, pay: onPay, receipt: openReceipt });
   const cancel = () => {
     move.reset();
     setAsking(null);
@@ -50,12 +65,8 @@ export function usePayoutActionBar({ payout, onDone }: PayoutActionBarProps) {
     : null;
   return {
     askProps,
-    setAsking,
+    buttons,
     receiptError,
-    openReceipt: () => {
-      setReceiptError(false);
-      openPayoutReceipt(payout.id).catch(() => setReceiptError(true));
-    },
     primary: actions.filter(isPrimary),
     rest: actions.filter((a) => !isPrimary(a)),
   };

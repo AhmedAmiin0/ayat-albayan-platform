@@ -9,40 +9,16 @@ import { usePayoutActionBar } from './use-payout-action-bar';
 export function PayoutActionBar(props: PayoutActionBarProps) {
   const s = usePayoutActionBar(props);
   if (s.askProps) return <PayoutAsk {...s.askProps} />;
-  const button = {
-    approve: (
-      <Button key="approve" label={t.payouts.approve} onPress={() => s.setAsking('approve')} />
-    ),
-    pay: <Button key="pay" label={t.finance.confirmPaid} onPress={props.onPay} />,
-    reopen: (
-      <Button
-        key="reopen"
-        variant="secondary"
-        label={t.finance.reopen}
-        onPress={() => s.setAsking('reopen')}
-      />
-    ),
-    unpay: (
-      <Button
-        key="unpay"
-        variant="danger"
-        label={t.finance.unpay}
-        onPress={() => s.setAsking('unpay')}
-      />
-    ),
-    receipt: (
-      <Button
-        key="receipt"
-        variant="secondary"
-        label={t.earnings.viewReceipt}
-        onPress={s.openReceipt}
-      />
-    ),
-  };
   return (
     <View style={{ gap: 8 }}>
-      {s.primary.map((a) => button[a])}
-      <ButtonRow>{s.rest.map((a) => button[a])}</ButtonRow>
+      {s.primary.map((a) => (
+        <Button key={a} {...s.buttons[a]} />
+      ))}
+      <ButtonRow>
+        {s.rest.map((a) => (
+          <Button key={a} {...s.buttons[a]} />
+        ))}
+      </ButtonRow>
       {s.receiptError ? <ErrorLine message={t.mobileFinance.payouts.receiptFailed} /> : null}
     </View>
   );

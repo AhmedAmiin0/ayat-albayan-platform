@@ -8,46 +8,43 @@ import { usePreferenceFields } from './use-preference-fields';
 
 /** R-LEAD-03: start-time range from 30-minute choices, never typed (rule 6). */
 export function PreferenceFields(props: QualFieldsProps) {
-  const { form, errors, onChange } = props;
   const p = usePreferenceFields(props);
-  const time = (key: 'preferred_from' | 'preferred_to', label: string) => (
-    <PrefGroup label={p.timeLabel(key, label)} error={errors[key]}>
-      <FilterPills
-        role="radiogroup"
-        accessibilityLabel={label}
-        items={p.timeItems(key)}
-        value={form[key]}
-        onChange={(v) => onChange({ [key]: v })}
-      />
-    </PrefGroup>
-  );
   return (
     <View style={{ gap: 14 }}>
-      <PrefGroup label={t.leads.availableDays} error={errors.available_days}>
+      <PrefGroup label={t.leads.availableDays} error={props.errors.available_days}>
         <DayChips
-          value={form.available_days}
-          onChange={(available_days) => onChange({ available_days })}
+          value={props.form.available_days}
+          onChange={(available_days) => props.onChange({ available_days })}
         />
       </PrefGroup>
       <FormLabel>{t.leads.preferredTime}</FormLabel>
-      {time('preferred_from', t.availability.from)}
-      {time('preferred_to', t.availability.to)}
-      <PrefGroup label={p.tzLabel} error={errors.tz}>
+      {p.times.map((time) => (
+        <PrefGroup key={time.key} label={time.title} error={props.errors[time.key]}>
+          <FilterPills
+            role="radiogroup"
+            accessibilityLabel={time.label}
+            items={time.items}
+            value={props.form[time.key]}
+            onChange={(v) => props.onChange({ [time.key]: v })}
+          />
+        </PrefGroup>
+      ))}
+      <PrefGroup label={p.tzLabel} error={props.errors.tz}>
         <FilterPills
           role="radiogroup"
           accessibilityLabel={t.leads.tz}
           items={p.tzItems}
-          value={form.tz}
-          onChange={(tz) => onChange({ tz })}
+          value={props.form.tz}
+          onChange={(tz) => props.onChange({ tz })}
         />
       </PrefGroup>
-      <PrefGroup label={t.leads.groupKind} error={errors.group_kind}>
+      <PrefGroup label={t.leads.groupKind} error={props.errors.group_kind}>
         <FilterPills
           role="radiogroup"
           accessibilityLabel={t.leads.groupKind}
           items={p.groupItems}
-          value={form.group_kind}
-          onChange={(group_kind) => onChange({ group_kind })}
+          value={props.form.group_kind}
+          onChange={(group_kind) => props.onChange({ group_kind })}
         />
       </PrefGroup>
       <QualText {...props} field="notes" label={t.leads.notes} multiline />

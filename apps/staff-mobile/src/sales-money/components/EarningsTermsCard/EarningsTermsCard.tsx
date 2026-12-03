@@ -5,8 +5,6 @@ import { CardTitle } from '@/sales-money/components/CardTitle';
 import { MoneyCard } from '@/sales-money/components/MoneyCard';
 import { termsLines } from './terms-lines';
 
-const p = t.assistantPortal.earnings;
-
 /** Read-only. */
 export function EarningsTermsCard({ terms }: { terms: AssistantTermsView | null }) {
   const { color } = useTheme();
@@ -19,12 +17,12 @@ export function EarningsTermsCard({ terms }: { terms: AssistantTermsView | null 
   };
   return (
     <MoneyCard>
-      <CardTitle>{p.terms}</CardTitle>
-      {lines.none ? <Note>{p.noTerms}</Note> : null}
+      <CardTitle>{t.assistantPortal.earnings.terms}</CardTitle>
+      {lines.none ? <Note>{t.assistantPortal.earnings.noTerms}</Note> : null}
       {lines.salary ? <AppText style={body}>{lines.salary}</AppText> : null}
       {lines.commission ? <AppText style={body}>{lines.commission}</AppText> : null}
       {lines.commissionNote ? <Note>{lines.commissionNote}</Note> : null}
-      {lines.noCommission ? <Note>{p.noCommission}</Note> : null}
+      {lines.noCommission ? <Note>{t.assistantPortal.earnings.noCommission}</Note> : null}
     </MoneyCard>
   );
 }

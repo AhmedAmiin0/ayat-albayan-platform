@@ -11,6 +11,7 @@ export function useChoiceChips<V extends string>(p: ChoiceChipsProps<V>) {
       lineHeight: type.lineHeight(type.size.sm, true),
       color: p.invalid ? color.bad : color.ink,
     },
+    chips: p.items.map((item) => ({ ...item, on: item.value === p.value })),
     chipStyle: (on: boolean) => ({
       minHeight: shape.control.touch,
       justifyContent: 'center' as const,

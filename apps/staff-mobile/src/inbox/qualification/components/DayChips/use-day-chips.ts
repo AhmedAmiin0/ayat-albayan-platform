@@ -1,12 +1,20 @@
-import { shape, type, useTheme } from '@ab/mobile-kit';
+import { t, shape, type, useTheme } from '@ab/mobile-kit';
+import { WEEK_ORDER } from '@/inbox/qualification/lib/qualification-form';
 import type { DayChipsProps } from './DayChips.types';
 import { toggleDay } from './toggle-day';
+
+const weekday: Record<string, string> = t.enums.weekday;
 
 export function useDayChips({ value, onChange, locked }: DayChipsProps) {
   const { color } = useTheme();
   return {
+    days: WEEK_ORDER.map((day) => ({
+      day,
+      label: weekday[String(day)],
+      fixed: day === locked,
+      on: day === locked || value.includes(day),
+    })),
     toggle: (day: number) => onChange(toggleDay(value, day)),
-    isOn: (day: number) => day === locked || value.includes(day),
     chipStyle: (on: boolean) => ({
       minHeight: 36,
       justifyContent: 'center' as const,

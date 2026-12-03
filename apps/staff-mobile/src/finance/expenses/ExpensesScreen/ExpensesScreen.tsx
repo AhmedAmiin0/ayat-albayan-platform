@@ -11,11 +11,13 @@ import { useExpensesScreen } from './use-expenses-screen';
 
 export function ExpensesScreen() {
   const s = useExpensesScreen();
-  const back = <BackButton onPress={s.goBack} />;
   if (s.adding) {
     return (
       <Screen>
-        <ScreenHeader title={t.mobileFinance.expenses.addTitle} leading={back} />
+        <ScreenHeader
+          title={t.mobileFinance.expenses.addTitle}
+          leading={<BackButton onPress={s.goBack} />}
+        />
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingBottom: 32 }}
@@ -28,7 +30,10 @@ export function ExpensesScreen() {
   }
   return (
     <Screen>
-      <ScreenHeader title={t.mobileFinance.rows.expenses} leading={back} />
+      <ScreenHeader
+        title={t.mobileFinance.rows.expenses}
+        leading={<BackButton onPress={s.goBack} />}
+      />
       {s.saved ? <Note>{t.expenses.saved}</Note> : null}
       <MonthPicker month={s.month} onChange={s.setMonth} />
       <StaleNote isError={s.expenses.isError} hasData={!!s.expenses.data} />

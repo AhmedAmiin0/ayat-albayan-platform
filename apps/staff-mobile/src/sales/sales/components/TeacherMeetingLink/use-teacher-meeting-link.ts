@@ -24,9 +24,9 @@ export function useTeacherMeetingLink(link: string | null) {
     url,
     failed,
     copied,
-    copy: (text: string) => void copy(text),
-    share,
-    open: (text: string) => void Linking.openURL(text).catch(() => setFailed(true)),
+    copy: () => void copy(url ?? ''),
+    share: () => share(url ?? ''),
+    open: () => void Linking.openURL(url ?? '').catch(() => setFailed(true)),
     urlStyle: {
       writingDirection: 'ltr' as const,
       textAlign: 'left' as const,

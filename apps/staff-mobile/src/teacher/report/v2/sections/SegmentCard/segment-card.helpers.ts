@@ -6,7 +6,7 @@ import type { SegmentCardProps } from './SegmentCard.types';
 const fullNoteOf = (full: boolean, locked: boolean) =>
   full && !locked ? fillSlots(t.reports.v2.segmentsFull, { max: MAX_SEGMENTS }) : null;
 
-export function useSegmentCard({ s, kind }: SegmentCardProps) {
+export function segmentCardView({ s, kind }: SegmentCardProps) {
   const v2 = t.reports.v2;
   const { content } = s.values;
   const parts = segmentsOf(content, kind);

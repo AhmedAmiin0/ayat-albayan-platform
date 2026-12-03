@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { palette, shape, type, useTheme, pressScale } from '@ab/mobile-kit';
+import { t, palette, shape, type, useTheme, pressScale } from '@ab/mobile-kit';
 import { problemText } from '@/inbox/messages/photo/MediaNote';
 import { useFileOnTap } from '@/inbox/messages/media/use-file-on-tap';
 import { videoTile as VIDEO_TILE } from '@ab/catalog';
@@ -14,6 +14,7 @@ export function useVideoTile({ message: m, phone, kind }: VideoTileProps) {
   return {
     color,
     state,
+    playLabel: t.inbox.playMedia.replace('{kind}', kind),
     ended: state.step === 'problem' ? problemText(state.problem, kind) : null,
     play: () => {
       setShown(true);

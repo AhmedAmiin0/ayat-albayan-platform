@@ -8,6 +8,11 @@ import { CLEAR } from './clear';
 
 type TimeKey = 'preferred_from' | 'preferred_to';
 
+const TIMES = (): readonly { key: TimeKey; label: string }[] => [
+  { key: 'preferred_from', label: t.availability.from },
+  { key: 'preferred_to', label: t.availability.to },
+];
+
 const GROUP_PILLS = (): FilterPill<GroupKind | ''>[] => [
   CLEAR,
   ...GROUP_KINDS.map((v) => ({ value: v, label: t.leads.groupKindOption[v] })),
@@ -17,12 +22,12 @@ export function usePreferenceFields({ form }: QualFieldsProps) {
   const cycle = useClockCycle();
   return {
     // A long row scrolls: the label carries the pick, so it shows even when its pill is off screen.
-    timeLabel: (key: TimeKey, label: string) =>
-      form[key] ? `${label} ${hhmm(form[key], cycle)}` : label,
-    timeItems: (key: TimeKey) => [
-      CLEAR,
-      ...timeOptions(form[key]).map((v) => ({ value: v, label: hhmm(v, cycle) })),
-    ],
+    times: TIMES().map(({ key, label }) => ({
+      key,
+      label,
+      title: form[key] ? `${label} ${hhmm(form[key], cycle)}` : label,
+      items: [CLEAR, ...timeOptions(form[key]).map((v) => ({ value: v, label: hhmm(v, cycle) }))],
+    })),
     tzLabel: form.tz ? `${t.leads.tz} · ${cityOf(form.tz)}` : t.leads.tz,
     tzItems: [CLEAR, ...tzChoices(form.tz).map((id) => ({ value: id, label: cityOf(id) }))],
     groupItems: GROUP_PILLS(),
