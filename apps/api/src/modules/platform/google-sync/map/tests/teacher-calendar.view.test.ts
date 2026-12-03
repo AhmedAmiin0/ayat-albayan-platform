@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Db } from '@/common/db/db.module';
 import type { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
 import { TEACHER_ID } from '@/modules/platform/google-sync/google-sync.fakes';
+import { TeacherCalendarRepo } from '@/modules/platform/google-sync/map/teacher-calendar.repo';
 import { TeacherCalendarService } from '@/modules/platform/google-sync/map/teacher-calendar.service';
 
 interface Result {
@@ -17,7 +18,8 @@ function service(read: Result, counts: Result): TeacherCalendarService {
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => read }) }) }),
     rpc: async () => counts,
   };
-  return new TeacherCalendarService(db as unknown as Db, {} as GoogleRuntime);
+  const repo = new TeacherCalendarRepo(db as unknown as Db);
+  return new TeacherCalendarService(repo, {} as GoogleRuntime);
 }
 
 describe('TeacherCalendarService.view edges', () => {

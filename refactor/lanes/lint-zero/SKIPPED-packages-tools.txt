@@ -1,1 +1,1 @@
-e2e/tests/people/assistants-admin.spec.ts #1418
+e2e/tests/people/assistants-admin.spec.ts #1418 (merged into develop; waits for the integrator to merge develop into the lane)

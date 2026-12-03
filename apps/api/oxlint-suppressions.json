@@ -57,11 +57,6 @@
       "count": 2
     }
   },
-  "src/modules/platform/google-sync/map/teacher-calendar.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/reporting/report-pdf/report-pdf.source.ts": {
     "ab/forbidden-imports": {
       "count": 2
