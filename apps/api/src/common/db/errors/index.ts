@@ -1,3 +1,4 @@
+export { throwIfDbError } from './duplicate-phone';
 export {
   isUniqueViolation,
   pgError,

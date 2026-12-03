@@ -1,7 +1,4 @@
-export {
-  type PageQuery,
-  throwIfDbError,
-} from './http';
+export type { PageQuery } from './http';
 export { LeadsModule } from './leads.module';
 export { invalidTransition, LeadsService } from './leads.service';
 export type { InboundContact, LeadAction } from './leads.types';

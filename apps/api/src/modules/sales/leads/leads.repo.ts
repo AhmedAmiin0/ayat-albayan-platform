@@ -8,7 +8,8 @@ import type { SortSpec } from '@/common/db/list-sort';
 import { readPage } from '@/common/db/page';
 import { guardianSearchFilter } from '@/modules/people/guardians';
 import { OwnNumbers } from '@/modules/messaging/numbers';
-import { throwIfDbError, type PageQuery } from './http';
+import { throwIfDbError } from '@/common/db/errors';
+import type { PageQuery } from './http';
 
 export type LeadRow = Tables<'leads'>;
 
