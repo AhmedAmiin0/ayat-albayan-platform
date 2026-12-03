@@ -9,6 +9,12 @@ export interface ScheduleDayKey {
   teacherId?: string | undefined;
 }
 
+/** One page of my commissions; `month` is `YYYY-MM`, or `''` for every month. */
+export interface MyCommissionsKey {
+  page: number;
+  month: string;
+}
+
 export interface SalesKeys {
   all: readonly ['sales'];
   schedule: readonly ['sales', 'schedule'];
@@ -31,7 +37,7 @@ export interface MyMoneyKeys {
   all: readonly ['sales', 'me'];
   students: None;
   earnings: None;
-  commissions: One<number>;
+  commissions: One<MyCommissionsKey>;
   payments: None;
 }
 

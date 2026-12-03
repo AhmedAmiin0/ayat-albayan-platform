@@ -55,7 +55,14 @@ describe('MyEarnings «الكشوف» of «محفظتي»', () => {
   });
 
   it('empty states: no terms yet, no statements yet', async () => {
-    open({ terms: null, this_month: {}, commissions_total: {}, wallet: {}, statements: [] });
+    open({
+      ...EARNINGS,
+      terms: null,
+      this_month: {},
+      commissions_total: {},
+      wallet: {},
+      statements: [],
+    });
     expect(await screen.findByText(t.assistantPortal.earnings.noTerms)).toBeTruthy();
     expect(screen.getByText(t.assistantPortal.earnings.statementsEmpty)).toBeTruthy();
     expect(screen.getByText(t.assistantPortal.earnings.statementsEmptyHint)).toBeTruthy();

@@ -34,6 +34,7 @@ export const earnings = (over: Partial<MyEarnings> = {}): MyEarnings => ({
       has_receipt: false,
     },
   ],
+  current_month: '2026-10',
   ...over,
 });
 
