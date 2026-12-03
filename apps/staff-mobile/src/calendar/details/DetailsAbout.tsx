@@ -12,14 +12,22 @@ import { DetailsTeacher } from './DetailsTeacher';
 const linkKnown = (l: DetailsLesson): boolean =>
   l.meeting_link !== undefined || l.platform_classroom !== undefined;
 
+/** The override reason and the generated clashes are the admin's (no teacher screen shows them). */
+function adminFacts(lesson: DetailsLesson, role: DetailsRole) {
+  const admin = role === 'admin';
+  return {
+    admin,
+    conflicts: admin ? (lesson.conflicts ?? []) : [],
+    overrideReason: admin ? lesson.override_reason : null,
+  };
+}
+
 /** Clashes found by the daily job (R-SCH-04) show in the bad tone; link omitted when unknown. */
 export function DetailsAbout({ lesson, role }: { lesson: DetailsLesson; role: DetailsRole }) {
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const platform = usePlatformClassroom(lesson.platform_classroom);
-  // The override reason and the generated clashes are the admin's (no teacher screen shows them).
-  const admin = role === 'admin';
-  const conflicts = admin ? (lesson.conflicts ?? []) : [];
+  const { admin, conflicts, overrideReason } = adminFacts(lesson, role);
   return (
     <DetailsGroup label={t.lessons.sheet.about}>
       <DetailsFact label={t.schedule.teacher}>
@@ -28,8 +36,8 @@ export function DetailsAbout({ lesson, role }: { lesson: DetailsLesson; role: De
       {linkKnown(lesson) ? (
         <DetailsLink link={lesson.meeting_link ?? null} platform={platform} />
       ) : null}
-      {admin && lesson.override_reason ? (
-        <DetailsFact label={t.booking.overrideReason}>{lesson.override_reason}</DetailsFact>
+      {overrideReason ? (
+        <DetailsFact label={t.booking.overrideReason}>{overrideReason}</DetailsFact>
       ) : null}
       {lesson.cancel_reason ? (
         <DetailsFact label={t.lessons.reason}>{lesson.cancel_reason}</DetailsFact>
