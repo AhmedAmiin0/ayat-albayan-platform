@@ -17,11 +17,13 @@ function safeUrl(url) {
   }
 }
 
-/** The payload as an object; a bad or missing one shows a bare notification. */
+/**
+ * The payload, or {} when it is bad or missing. Each field is checked where it is read, and a
+ * non-object payload has none of them, so it shows a bare notification.
+ */
 function readPayload(event) {
   try {
-    const data = event.data ? event.data.json() : null;
-    return data && typeof data === 'object' ? data : {};
+    return (event.data ? event.data.json() : null) ?? {};
   } catch {
     return {};
   }

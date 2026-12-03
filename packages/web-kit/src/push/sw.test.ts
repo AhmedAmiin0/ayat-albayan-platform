@@ -76,11 +76,29 @@ describe('sw.js push', () => {
   });
 });
 
+describe('sw.js push payload that is not an object', () => {
+  it('shows a bare notification for null, a string, a number or a list', async () => {
+    for (const payload of [null, 'title', 7, ['T']]) await fire('push', pushOf(payload));
+    const calls = worker.registration.showNotification.mock.calls as unknown as [
+      string,
+      Record<string, unknown>,
+    ][];
+    const bare = { body: '', data: { url: `${ORIGIN}/` } };
+    expect(calls.map(([title]) => title)).toEqual(Array(4).fill('app.test'));
+    for (const [, options] of calls) expect(options).toMatchObject(bare);
+    expect(calls.some(([, options]) => 'tag' in options)).toBe(false);
+  });
+});
+
 describe('sw.js notificationclick', () => {
   const click = (url: unknown) => ({ notification: { close: vi.fn(), data: { url } } });
 
   it('focuses an open tab of the app and navigates it', async () => {
-    const tab = { url: `${ORIGIN}/admin`, focus: vi.fn(() => Promise.resolve()), navigate: vi.fn(() => Promise.resolve()) };
+    const tab = {
+      url: `${ORIGIN}/admin`,
+      focus: vi.fn(() => Promise.resolve()),
+      navigate: vi.fn(() => Promise.resolve()),
+    };
     worker.clients.matchAll.mockResolvedValue([{ url: 'https://other.test/' }, tab]);
     const event = click(`${ORIGIN}/admin/students`);
     await fire('notificationclick', event);
@@ -94,7 +112,11 @@ describe('sw.js notificationclick', () => {
     worker.clients.matchAll.mockResolvedValue([]);
     await fire('notificationclick', click('https://evil.example/'));
     expect(worker.clients.openWindow).toHaveBeenCalledWith(`${ORIGIN}/`);
-    const stale = { url: `${ORIGIN}/`, focus: vi.fn(() => Promise.resolve()), navigate: vi.fn(() => Promise.reject(new TypeError('uncontrolled'))) };
+    const stale = {
+      url: `${ORIGIN}/`,
+      focus: vi.fn(() => Promise.resolve()),
+      navigate: vi.fn(() => Promise.reject(new TypeError('uncontrolled'))),
+    };
     worker.clients.matchAll.mockResolvedValue([stale]);
     await fire('notificationclick', click('/teacher'));
     expect(worker.clients.openWindow).toHaveBeenLastCalledWith(`${ORIGIN}/teacher`);
