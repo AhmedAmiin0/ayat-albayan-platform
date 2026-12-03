@@ -11,10 +11,9 @@ import {
 const root = import.meta.dirname;
 
 // Data access: the database client (DB, Db) only in repositories (*.repo.ts), common/db and the
-// adapters; *.queries.ts until r16 renames them (docs/32 R8, D2).
+// adapters (docs/32 R8, D2).
 const DB_CLIENT = [
   '**/*.repo.ts',
-  '**/*.queries.ts',
   'src/common/db/**',
   '**/*.supabase.ts',
   '**/account.auth.ts',
