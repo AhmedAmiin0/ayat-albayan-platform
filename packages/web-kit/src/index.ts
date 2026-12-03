@@ -74,6 +74,7 @@ export * from './components/ui/layout/page';
 export * from './components/ui/layout/pager';
 export * from './components/ui/layout/rail';
 export * from './components/ui/layout/running-head';
+export * from './components/ui/layout/use-minute-clock';
 export * from './components/ui/layout/scroll-x';
 export * from './components/ui/layout/tabs';
 export * from './components/ui/layout/tab-panel/TabPanel';

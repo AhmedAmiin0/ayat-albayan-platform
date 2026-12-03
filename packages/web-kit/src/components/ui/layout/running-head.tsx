@@ -1,26 +1,10 @@
 import { formatRunningHead } from '@ab/time';
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
 import { cn } from '@ab/web-kit/lib/utils';
 import { useClock } from '@ab/web-kit/lib/clock';
-
-/** Current time, re-rendered on every minute boundary. */
-export function useMinuteClock(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    let id: ReturnType<typeof setTimeout>;
-    const schedule = () => {
-      id = setTimeout(() => {
-        setNow(new Date());
-        schedule();
-      }, 60_000 - (Date.now() % 60_000));
-    };
-    schedule();
-    return () => clearTimeout(id);
-  }, []);
-  return now;
-}
+import { useMinuteClock } from '@ab/web-kit/components/ui/layout/use-minute-clock';
 
 type Layout = 'wrap' | 'fit' | 'inline';
 
