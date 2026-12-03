@@ -1,4 +1,5 @@
 import {
+  namesOnePackage,
   packageChip,
   subscribeKind,
   subscriptionBadge,
@@ -32,12 +33,16 @@ export function childChip(sub: ThreadSubscriptionView | null): Chip | null {
   return { ...subscriptionStatusStyle[status], label: t.enums.subscriptionStatus[status] };
 }
 
-/** An expired package shows only its name. */
+const sizeName = (sub: ThreadSubscriptionView): string =>
+  sub.package_size ? t.enums.packageSize[sub.package_size] : t.pricing.packages.custom.name;
+
+const openPackages = (sub: ThreadSubscriptionView): string =>
+  s().openPackages.replace('{n}', String(sub.open_packages));
+
+/** An expired package shows only its name; several open packages show their count (DATA-2). */
 export function packageText(sub: ThreadSubscriptionView | null): string {
   if (!sub) return t.subscriptions.empty;
-  const name = sub.package_size
-    ? t.enums.packageSize[sub.package_size]
-    : t.pricing.packages.custom.name;
+  const name = namesOnePackage(sub) ? sizeName(sub) : openPackages(sub);
   if (sub.status === 'expired') return name;
   const { remainingLabel } = packageProgress(sub.lessons_used, sub.lessons_total, {
     forms: t.subscriptions.progress,
@@ -45,13 +50,24 @@ export function packageText(sub: ThreadSubscriptionView | null): string {
   return [name, remainingLabel].filter(Boolean).join(' · ');
 }
 
-/** Null unless the newest package owes money; a partial payment says how much came. */
-export function dueLine(sub: ThreadSubscriptionView | null): string | null {
-  const part = sub
-    ? partPaidLine({ paid: sub.paid_amount, price: sub.price, currency: sub.currency })
-    : null;
+function owedLine(sub: ThreadSubscriptionView): string | null {
+  const part = partPaidLine({ paid: sub.paid_amount, price: sub.price, currency: sub.currency });
   if (part) return part;
-  return sub && sub.due_amount > 0 ? s().due.replace('{amount}', money(sub.due_amount, sub.currency)) : null;
+  return sub.due_amount > 0 ? s().due.replace('{amount}', money(sub.due_amount, sub.currency)) : null;
+}
+
+const refundLine = (sub: ThreadSubscriptionView): string | null =>
+  sub.refunded_amount > 0
+    ? s().refunded.replace('{amount}', money(sub.refunded_amount, sub.currency))
+    : null;
+
+/**
+ * Null unless the newest package owes money or had a refund; a partial payment says how much
+ * came; a refund is named beside it and never changes the status (DATA-2).
+ */
+export function dueLine(sub: ThreadSubscriptionView | null): string | null {
+  if (!sub) return null;
+  return [owedLine(sub), refundLine(sub)].filter(Boolean).join(' · ') || null;
 }
 
 export const running = (student: ThreadStudentView) => subscriptionBadge([student]) === 'subscribed';

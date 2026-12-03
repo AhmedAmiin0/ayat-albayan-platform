@@ -1,6 +1,7 @@
 import { threadBadge } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
+import { progressOf } from '@/features/finance/subscriptions';
 import { pupil } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { badgeStyle, dueText, leadChip, packageChipProps, packageLine, subscribeLabel } from './subscription';
 
@@ -48,6 +49,14 @@ describe('the package line', () => {
     );
   });
 
+  it('lessons left from two open packages: the count of packages, never one package name (DATA-2)', () => {
+    const two = { open_packages: 2, lessons_total: 16, lessons_remaining: 11 };
+    const sub = pupil({}, two).subscription;
+    if (!sub) throw new Error('fixture');
+    const count = t.inbox.subscription.openPackages.replace('{n}', '2');
+    expect(packageLine(sub)).toBe(`${count} — ${progressOf(sub).remainingLabel}`);
+  });
+
   it('an expired package shows its name only: no «بقيت 4 حلقات» under «انتهت الباقة»', () => {
     const sub = pupil({}, { status: 'expired', lessons_used: 4, lessons_remaining: 4 }).subscription;
     if (!sub) throw new Error('fixture');
@@ -63,12 +72,20 @@ describe('the package line', () => {
   });
 
   it('the money still owed on the newest package, nothing once paid', () => {
-    expect(dueText({ due_amount: 290, paid_amount: 0, price: 290, currency: 'SAR' })).toBe(t.inbox.subscription.due.replace('{amount}', '290 ر.س'));
-    expect(dueText({ due_amount: 0, paid_amount: 290, price: 290, currency: 'SAR' })).toBeNull();
+    expect(dueText({ due_amount: 290, paid_amount: 0, price: 290, currency: 'SAR', refunded_amount: 0 })).toBe(t.inbox.subscription.due.replace('{amount}', '290 ر.س'));
+    expect(dueText({ due_amount: 0, paid_amount: 290, price: 290, currency: 'SAR', refunded_amount: 0 })).toBeNull();
   });
 
   it('part of it paid: «مدفوعة جزئيًا» with what is left (owner 2026-10-28)', () => {
-    expect(dueText({ due_amount: 1, paid_amount: 80, price: 81, currency: 'SAR' })).toBe('مدفوعة جزئيًا: 80 من 81 ر.س · الباقي 1');
+    expect(dueText({ due_amount: 1, paid_amount: 80, price: 81, currency: 'SAR', refunded_amount: 0 })).toBe('مدفوعة جزئيًا: 80 من 81 ر.س · الباقي 1');
+  });
+
+  it('a refund is named beside the paid state, the status untouched (DATA-2)', () => {
+    const refunded = t.inbox.subscription.refunded.replace('{amount}', '290 ر.س');
+    const due = t.inbox.subscription.due.replace('{amount}', '290 ر.س');
+    expect(dueText({ due_amount: 290, paid_amount: 0, price: 290, currency: 'SAR', refunded_amount: 290 })).toBe(`${due} · ${refunded}`);
+    const back = t.inbox.subscription.refunded.replace('{amount}', '50 ر.س');
+    expect(dueText({ due_amount: 0, paid_amount: 290, price: 290, currency: 'SAR', refunded_amount: 50 })).toBe(back);
   });
 });
 
