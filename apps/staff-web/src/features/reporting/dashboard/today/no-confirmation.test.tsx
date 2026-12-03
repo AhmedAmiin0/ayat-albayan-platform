@@ -65,7 +65,8 @@ describe('dashboard without a lesson confirmation (owner 2026-11-02, the default
 
   it('today’s lessons: a scheduled lesson is «مجدولة», never «يحتاج تأكيد»', () => {
     const lesson = lessonAt({ id: 'a', startsAt: '2099-10-05T15:00:00.000Z', status: 'scheduled' });
-    render(<TodayLessons lessons={[lesson]} />, { wrapper: configWrapper() });
+    const query = { data: [lesson], isError: false, refetch: vi.fn() };
+    render(<TodayLessons query={query} />, { wrapper: configWrapper() });
     expect(screen.getByText(UPCOMING)).toBeTruthy();
     expect(screen.queryByText(NEEDS)).toBeNull();
   });

@@ -1,3 +1,4 @@
+import type { QueryRead } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import type { DashboardResponse, DashboardWork, WorkTab } from '@ab/money';
 import type { DayRange } from '@/features/reporting/dashboard/search';
@@ -6,13 +7,13 @@ import type { todayCounts } from '@/features/reporting/dashboard/today/today';
 
 export interface DashboardPanelView {
   today: ReturnType<typeof todayCounts>;
-  lessons: LessonView[] | undefined;
+  lessons: QueryRead<LessonView[]>;
   week: DayRange;
-  weekData: DashboardResponse | undefined;
+  weekQ: QueryRead<DashboardResponse>;
   work: WorkTab;
-  workData: DashboardWork | undefined;
+  workQ: QueryRead<DashboardWork>;
   period: DayRange;
-  periodData: DashboardResponse | undefined;
+  periodQ: QueryRead<DashboardResponse>;
   stale: boolean;
   onPeriod: (next: DayRange) => void;
 }

@@ -16,7 +16,7 @@ const period = (v: DashboardPanelView, body: typeof MoneyPeriod) => (
   <PeriodSection
     period={v.period}
     onPeriod={v.onPeriod}
-    data={v.periodData}
+    query={v.periodQ}
     stale={v.stale}
     body={(data) => body({ data })}
   />
@@ -27,20 +27,20 @@ const PANELS: Record<DashboardTab, (v: DashboardPanelView) => ReactNode> = {
     <>
       <TodayKpis
         today={v.today}
-        needsConfirmation={v.weekData?.needs_confirmation}
-        unpaid={v.weekData?.unpaid_subscriptions}
+        needsConfirmation={v.weekQ.data?.needs_confirmation}
+        unpaid={v.weekQ.data?.unpaid_subscriptions}
         week={v.week.from}
       />
-      <TodayLessons lessons={v.lessons} />
+      <TodayLessons query={v.lessons} />
     </>
   ),
   work: (v) => (
     <section aria-label={t.dashboard.home.work} className="grid grid-cols-1 content-start gap-4">
-      <KpiStrip summary={v.weekData} work={v.work} />
-      <WorkPanel tab={v.work} work={v.workData} />
+      <KpiStrip summary={v.weekQ.data} work={v.work} />
+      <WorkPanel tab={v.work} query={v.workQ} />
     </section>
   ),
-  week: (v) => <WeekSection week={v.week} data={v.weekData} />,
+  week: (v) => <WeekSection week={v.week} query={v.weekQ} />,
   money: (v) => (
     <>
       <MoneyKpis />
