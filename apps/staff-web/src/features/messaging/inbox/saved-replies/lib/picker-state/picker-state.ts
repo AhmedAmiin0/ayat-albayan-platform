@@ -1,5 +1,5 @@
 import type { SavedReply } from '@ab/shared';
-import { filterReplies, matchReplies, slashQuery, slashStart } from './filter';
+import { filterReplies, matchReplies, slashQuery, slashStart } from '@/features/messaging/inbox/saved-replies/lib/filter';
 import type { ListView, OpenInput } from './picker-state.types';
 
 export const slashOf = (text: string, enabled: boolean): string | null =>
