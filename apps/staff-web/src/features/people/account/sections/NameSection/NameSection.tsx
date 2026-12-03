@@ -1,19 +1,14 @@
-import { ACCOUNT_NAME_MAX, ACCOUNT_NAME_MIN } from '@ab/shared';
+import { ACCOUNT_NAME_MAX } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { AccountSection } from '@/features/people/account/sections/AccountSection';
 import type { SectionProps } from '@/features/people/account/sections/section-props';
 import { useNameSection } from './use-name-section';
 
-const N = t.account.name;
-const HINT = N.hint
-  .replace('{min}', String(ACCOUNT_NAME_MIN))
-  .replace('{max}', String(ACCOUNT_NAME_MAX));
-
 /** R-ACC-02: the user's own full name (no password needed). */
 export function NameSection(props: SectionProps) {
-  const form = useNameSection(props);
+  const { form, hint } = useNameSection(props);
   return (
-    <AccountSection title={N.title}>
+    <AccountSection title={t.account.name.title}>
       <form.AppForm>
         <form.FormFrame
           submitLabel={t.account.save}
@@ -25,8 +20,8 @@ export function NameSection(props: SectionProps) {
           <form.AppField name="full_name">
             {(f) => (
               <f.TextField
-                label={N.label}
-                hint={HINT}
+                label={t.account.name.label}
+                hint={hint}
                 required
                 messages={t.account.errors}
                 autoComplete="name"

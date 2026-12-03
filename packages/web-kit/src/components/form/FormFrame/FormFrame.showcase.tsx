@@ -3,24 +3,26 @@ import { accountRoutes } from '@ab/shared';
 import { SHOWCASE_FRAMES } from '@ab/web-kit/components/ui/showcase-frames';
 import { useAppForm } from '@ab/web-kit/lib/form/app-form';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import type { FrameCase } from './FormFrame.types';
 
 const A = t.account;
-const never = () => new Promise<never>(() => undefined);
-const refused = () => Promise.reject(new TypeError('offline'));
+const CASES: FrameCase[] = [
+  { key: 'unchanged', changesOnly: true, send: () => new Promise<never>(() => undefined) },
+  { key: 'refused', changesOnly: false, send: () => Promise.reject(new TypeError('offline')) },
+];
 
-/** One frame: off until an edit then busy forever, or refused with no answer. */
-function Frame({ send, changesOnly }: { send: () => Promise<unknown>; changesOnly: boolean }) {
-  const form = useAppForm(
-    routeForm({ route: accountRoutes.updateProfile, defaultValues: { full_name: 'Huda' }, send }),
-  );
+/** One frame of a case: off until an edit then busy forever, or refused with no answer. */
+function Frame({ send, changesOnly }: FrameCase) {
+  const route = accountRoutes.updateProfile;
+  const form = useAppForm(routeForm({ route, send, defaultValues: { full_name: 'Huda' } }));
   return (
     <form.AppForm>
       <form.FormFrame
+        variant="secondary"
+        changesOnly={changesOnly}
+        messages={A.errors}
         submitLabel={A.save}
         busyLabel={A.saving}
-        variant="secondary"
-        messages={A.errors}
-        changesOnly={changesOnly}
       >
         <form.AppField name="full_name">
           {(f) => <f.TextField label={A.name.label} />}
@@ -45,8 +47,9 @@ export function FormFrameShowcase() {
           data-theme={f.theme}
           className="grid max-w-90 gap-6 bg-card p-3"
         >
-          <Frame send={never} changesOnly />
-          <Frame send={refused} changesOnly={false} />
+          {CASES.map((c) => (
+            <Frame key={c.key} {...c} />
+          ))}
         </section>
       ))}
     </div>

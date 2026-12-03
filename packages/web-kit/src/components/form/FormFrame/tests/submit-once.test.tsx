@@ -7,7 +7,7 @@ type Send = (body: { full_name?: string }) => Promise<unknown>;
 
 it('sends nothing on a second submit while the first is pending', async () => {
   const send = vi.fn<Send>(() => new Promise(() => undefined));
-  const { result } = renderHook(() => useFormFrame({ changesOnly: false, messages: undefined }), {
+  const { result } = renderHook(() => useFormFrame({ submitLabel: 'save' }), {
     wrapper: profileWrapper(send),
   });
   const event = { preventDefault: vi.fn() };

@@ -1,6 +1,6 @@
 import type { DeepKeys } from '@tanstack/react-form';
 import type { RouteBody } from '@ab/core';
-import { accountRoutes } from '@ab/shared';
+import type { accountRoutes } from '@ab/shared';
 import { expectTypeOf, it } from 'vitest';
 
 type ProfileKeys = DeepKeys<RouteBody<typeof accountRoutes.updateProfile>>;

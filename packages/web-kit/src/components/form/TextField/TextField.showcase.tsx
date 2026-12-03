@@ -5,29 +5,27 @@ import { useAppForm } from '@ab/web-kit/lib/form/app-form';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 
 const A = t.account;
+const EMPTY = { phone_e164: '+20', current_password: '', full_name: '' };
+const saved = () => Promise.resolve();
 
-/** Empty and required, hinted, an LTR number and a secret one; save shows each issue. */
+/** An LTR number, a secret one, then an empty required name with a hint; save shows each issue. */
 function Fields() {
   const form = useAppForm(
-    routeForm({
-      route: accountRoutes.updateProfile,
-      defaultValues: { full_name: '', phone_e164: '+20', current_password: '' },
-      send: () => Promise.resolve(),
-    }),
+    routeForm({ route: accountRoutes.updateProfile, send: saved, defaultValues: EMPTY }),
   );
   return (
     <form.AppForm>
-      <form.FormFrame submitLabel={A.save} busyLabel={A.saving} messages={A.errors}>
-        <form.AppField name="full_name">
-          {(f) => (
-            <f.TextField label={A.name.label} hint={A.name.title} messages={A.errors} required />
-          )}
-        </form.AppField>
+      <form.FormFrame messages={A.errors} submitLabel={A.save} busyLabel={A.saving}>
         <form.AppField name="phone_e164">
-          {(f) => <f.TextField label={A.phone.label} inputMode="tel" dir="ltr" />}
+          {(f) => <f.TextField dir="ltr" inputMode="tel" label={A.phone.label} />}
         </form.AppField>
         <form.AppField name="current_password">
-          {(f) => <f.TextField label={A.currentPassword} type="password" dir="ltr" />}
+          {(f) => <f.TextField dir="ltr" type="password" label={A.currentPassword} />}
+        </form.AppField>
+        <form.AppField name="full_name">
+          {(f) => (
+            <f.TextField required label={A.name.label} hint={A.name.title} messages={A.errors} />
+          )}
         </form.AppField>
       </form.FormFrame>
     </form.AppForm>

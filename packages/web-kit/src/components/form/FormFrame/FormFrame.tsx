@@ -3,9 +3,9 @@ import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import type { FormFrameProps } from './FormFrame.types';
 import { useFormFrame } from './use-form-frame';
 
-/** The fields, every issue no field shows, then the one submit button of the form. */
-export function FormFrame({ submitLabel, busyLabel, children, ...p }: FormFrameProps) {
-  const frame = useFormFrame({ changesOnly: p.changesOnly, messages: p.messages });
+/** A web form of the kit: its fields, each issue no field shows, then its one submit button. */
+export function FormFrame({ variant, children, ...state }: FormFrameProps) {
+  const frame = useFormFrame(state);
   return (
     <form noValidate className="grid gap-4" onSubmit={frame.submit}>
       {children}
@@ -14,12 +14,12 @@ export function FormFrame({ submitLabel, busyLabel, children, ...p }: FormFrameP
       ))}
       <Button
         type="submit"
-        variant={p.variant}
+        variant={variant}
         disabled={frame.off}
         aria-busy={frame.busy || undefined}
         className="justify-self-start"
       >
-        {frame.busy ? (busyLabel ?? submitLabel) : submitLabel}
+        {frame.label}
       </Button>
     </form>
   );

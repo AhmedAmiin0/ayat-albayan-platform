@@ -1,7 +1,4 @@
-import {
-  DEFAULT_PASSWORD_MIN,
-  passwordProblem,
-} from '@ab/shared';
+import { DEFAULT_PASSWORD_MIN, passwordProblem } from '@ab/shared';
 import { normalizePhone } from '@ab/core';
 import { t } from '@ab/web-kit';
 import type { AccountErrors } from './errors';

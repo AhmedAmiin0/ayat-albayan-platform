@@ -1,7 +1,7 @@
 import type { ChangeEvent } from 'react';
 import { formErrorText } from '@ab/web-kit/lib/form/error-text';
 import { useFieldContext } from '@ab/web-kit/lib/form/form-context';
-import type { FormMessages } from '@ab/web-kit/lib/form/route-form.types';
+import type { FormMessages } from '@ab/client-core';
 
 /** The bound field of the surrounding AppField: its value, its handlers and its text error. */
 export function useTextField(messages: FormMessages | undefined) {

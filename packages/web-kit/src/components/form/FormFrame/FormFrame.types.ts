@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ButtonProps } from '@ab/web-kit/components/ui/form/Button';
-import type { FormMessages } from '@ab/web-kit/lib/form/route-form.types';
+import type { FormMessages } from '@ab/client-core';
 
 export interface FormFrameProps {
   submitLabel: string;
@@ -13,12 +13,16 @@ export interface FormFrameProps {
   children: ReactNode;
 }
 
-export interface FormFrameState {
-  changesOnly: boolean | undefined;
-  messages: FormMessages | undefined;
-}
+export type FormFrameState = Omit<FormFrameProps, 'variant' | 'children'>;
 
 /** The part of a submit event the frame uses. */
 export interface SubmitLike {
   preventDefault: () => void;
+}
+
+/** One frame the showcase draws. */
+export interface FrameCase {
+  key: string;
+  changesOnly: boolean;
+  send: () => Promise<unknown>;
 }
