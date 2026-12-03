@@ -1,7 +1,13 @@
-import { dashboardRoutes as routes, type DashboardResponse, type DashboardWork } from '@ab/money';
-import { Controller, Query } from '@nestjs/common';
+import {
+  dashboardRoutes as routes,
+  type DashboardResponse,
+  type DashboardWork,
+  type DateRangeQuery,
+} from '@ab/money';
+import { Controller } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Route } from '@/common/http/route';
+import { ZodQuery } from '@/common/http/zod-inputs';
 import { DashboardService } from './dashboard.service';
 import { parseRange } from './range';
 
@@ -14,8 +20,10 @@ export class DashboardController {
   // parseRange keeps the range's own 400 codes (invalid_range, range_too_large), which
   // @RouteInput() would answer as validation_failed.
   @Route(routes.summary)
-  summary(@Query() query: unknown): Promise<DashboardResponse> {
-    return this.dashboard.summary(parseRange(query));
+  summary(
+    @ZodQuery(routes.summary.query, parseRange) range: DateRangeQuery,
+  ): Promise<DashboardResponse> {
+    return this.dashboard.summary(range);
   }
 
   /** The admin's queue behind the KPI strip: pending reports, unpaid packages, open tasks. */
