@@ -1,7 +1,8 @@
 import type { NumberView } from '@ab/shared';
 import { useState } from 'react';
-import { Button, Field, FormAlert, Input, t } from '@ab/web-kit';
-import { parseRank, RANK_MAX, RANK_MIN } from './fallback-rank';
+import { Button, FormAlert, t } from '@ab/web-kit';
+import { parseRank } from './fallback-rank';
+import { RankInput } from './RankInput';
 import { numberErrorText } from './number-errors';
 import { updateNumber } from '@/features/messaging/numbers/numbers-api';
 import { useNumbersMutation } from '@/features/messaging/numbers/use-numbers-mutation';
@@ -37,23 +38,12 @@ export function FallbackRankField({ view, manage }: { view: NumberView; manage: 
         save();
       }}
     >
-      <Field label={r.label} hint={r.hint} error={touched && rank === null ? r.invalid : undefined}>
-        {(p) => (
-          <Input
-            {...p}
-            type="number"
-            inputMode="numeric"
-            min={RANK_MIN}
-            max={RANK_MAX}
-            step={1}
-            dir="ltr"
-            className="max-w-36"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onBlur={() => setTouched(true)}
-          />
-        )}
-      </Field>
+      <RankInput
+        text={text}
+        invalid={touched && rank === null}
+        onText={setText}
+        onTouch={() => setTouched(true)}
+      />
       {dirty && (
         <Button
           type="submit"
