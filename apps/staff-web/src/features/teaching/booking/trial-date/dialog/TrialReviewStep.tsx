@@ -1,5 +1,6 @@
 import type { TrialDateResult } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { t } from '@ab/web-kit';
 import { conflictsOf, ConflictNotice } from '@/features/teaching/schedule';
 import { toBookingRequest, type BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { useBookingMode } from '@/features/teaching/booking/mode';
@@ -10,7 +11,7 @@ import {
   TRIAL_DATES_KEY,
 } from '@/features/teaching/booking/trial-date/api';
 import { TrialDateNotes } from './TrialDateNotes';
-import { MeetingLinkField } from './MeetingLinkField';
+import { MeetingLinkField } from '@/features/teaching/booking/steps/review/MeetingLinkField';
 import { SendRefusal } from './SendRefusal';
 import { SubmitRow } from './SubmitRow';
 
@@ -53,7 +54,11 @@ export function TrialReviewStep({ draft, onChangeSlot, onPatch, onDone }: TrialR
     <div className="grid gap-5">
       <ReviewSummary draft={draft} />
       {draft.trialDate && <TrialDateNotes trial={draft.trialDate} tz={draft.tz} />}
-      <MeetingLinkField value={draft.meetingLink} onPatch={onPatch} />
+      <MeetingLinkField
+        value={draft.meetingLink}
+        hint={t.trialDate.meetingLinkHint}
+        onChange={(meetingLink) => onPatch({ meetingLink })}
+      />
       {conflicts && (
         <ConflictNotice
           conflicts={conflicts}

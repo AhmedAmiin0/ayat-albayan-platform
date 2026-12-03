@@ -2,10 +2,10 @@ import { Button, t } from '@ab/web-kit';
 import { ConflictNotice } from '@/features/teaching/schedule';
 import { CourseCheckNotice } from '@/features/teaching/booking/steps/review/CourseCheckNotice';
 import { DuplicateNotice } from '@/features/teaching/booking/steps/review/DuplicateNotice';
+import { MeetingLinkField } from '@/features/teaching/booking/steps/review/MeetingLinkField';
 import { ReviewSummary } from '@/features/teaching/booking/steps/review/ReviewSummary';
 import { OutsideNote } from '@/features/teaching/booking/steps/slots/other-time';
 import { BookingErrorAlert } from './BookingErrorAlert';
-import { MeetingLinkField } from './MeetingLinkField';
 import type { ReviewStepProps } from './ReviewStep.types';
 import { useReviewStep } from './use-review-step';
 
@@ -18,7 +18,11 @@ export function ReviewStep(props: ReviewStepProps) {
       <ReviewSummary draft={draft} />
       <OutsideNote draft={draft} />
       {s.mode === 'admin' && (
-        <MeetingLinkField value={draft.meetingLink} onChange={props.onMeetingLink} />
+        <MeetingLinkField
+          value={draft.meetingLink}
+          hint={t.booking.meetingLinkHint}
+          onChange={props.onMeetingLink}
+        />
       )}
       <p className="text-xs text-ink-3">{t.booking.confirmationNote}</p>
       {s.duplicates && (

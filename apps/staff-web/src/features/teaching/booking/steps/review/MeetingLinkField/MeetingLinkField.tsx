@@ -1,17 +1,17 @@
 import { Field, Input, t } from '@ab/web-kit';
 import type { MeetingLinkFieldProps } from './MeetingLinkField.types';
 
-export function MeetingLinkField({ value, onPatch }: MeetingLinkFieldProps) {
+export function MeetingLinkField({ value, hint, onChange }: MeetingLinkFieldProps) {
   return (
     <div className="sm:max-w-[460px]">
-      <Field label={t.booking.meetingLink} hint={t.trialDate.meetingLinkHint}>
+      <Field label={t.booking.meetingLink} hint={hint}>
         {(p) => (
           <Input
             {...p}
             type="url"
             dir="ltr"
             value={value}
-            onChange={(e) => onPatch({ meetingLink: e.target.value })}
+            onChange={(e) => onChange(e.target.value)}
           />
         )}
       </Field>
