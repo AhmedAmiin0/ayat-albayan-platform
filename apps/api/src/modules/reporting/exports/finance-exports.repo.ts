@@ -8,9 +8,11 @@ const EXPENSE = 'month, paid_on, category, amount, currency, vendor, method, not
 const SESSION = 'lesson_id, teacher_id, starts_at, minutes, rate, amount, paid_amount, status, teacher:teachers(display_name_ar)';
 const TPAY = 'paid_at, amount, method, note, payout_id, voided_at, void_reason, teacher_id, teacher:teachers(display_name_ar)';
 
-/** Reads for the finance CSVs (expenses, teacher ledger). Service role; admin-only routes. Paged. */
+/**
+ * Reads for the finance CSVs (expenses, teacher ledger). Service role; admin-only routes. Paged.
+ */
 @Injectable()
-export class FinanceExportsQueries {
+export class FinanceExportsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /** Expenses of months `first`…`last` (YYYY-MM-01), drafts included (flagged in the file). */
@@ -31,7 +33,7 @@ export class FinanceExportsQueries {
         .order('starts_at')
         .order('lesson_id')
         .range(from, to)
-        .returns<SessionIn[]>();
+        .overrideTypes<SessionIn[], { merge: false }>();
     });
   }
 
@@ -44,7 +46,3 @@ export class FinanceExportsQueries {
     });
   }
 }
-
-export type ExpenseCsvRow = Awaited<ReturnType<FinanceExportsQueries['expenses']>>[number];
-export type SessionCsvRow = Awaited<ReturnType<FinanceExportsQueries['sessions']>>[number];
-export type TeacherPaymentCsvRow = Awaited<ReturnType<FinanceExportsQueries['teacherPayments']>>[number];

@@ -20,7 +20,7 @@ const UNTOUCHED = [
 
 /** lesson_reports reads and writes (service role — the services guard every call). R-REP-01..04. */
 @Injectable()
-export class ReportsQueries {
+export class ReportsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async get(id: string): Promise<ReportRow | null> {

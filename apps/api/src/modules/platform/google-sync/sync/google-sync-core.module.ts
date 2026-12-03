@@ -6,14 +6,14 @@ import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
 import { GoogleSettings } from '@/modules/platform/google-sync/google-settings';
 import { httpFactory } from '@/modules/platform/google-sync/http/google-http.client';
-import { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.queries';
-import { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
+import { GoogleMapRepo } from '@/modules/platform/google-sync/map/google-map.repo';
+import { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
 import { GoogleConnection } from '@/modules/platform/google-sync/oauth/google-connection';
 import { CalendarWriter } from '@/modules/platform/google-sync/writers/calendar/calendar.writer';
 import { DriveFiles } from '@/modules/platform/google-sync/writers/drive/drive-files';
 import { ReportPdfWriter } from '@/modules/platform/google-sync/writers/drive/report-pdf.writer';
 import { SheetRowsWriter } from '@/modules/platform/google-sync/writers/sheets/sheet-rows.writer';
-import { GoogleItemsQueries } from './google-items.queries';
+import { GoogleItemsRepo } from './google-items.repo';
 import { GoogleSyncJob } from './google-sync.job';
 import { GoogleSyncProcessor } from './google-sync.processor';
 import { GoogleSyncAcademySettings } from './google-sync.settings';
@@ -29,14 +29,14 @@ const clientFactory = {
 @Module({
   providers: [
     clientFactory,
-    ...[GoogleAccountQueries, GoogleItemsQueries, GoogleMapQueries, GoogleSettings],
+    ...[GoogleAccountRepo, GoogleItemsRepo, GoogleMapRepo, GoogleSettings],
     ...[GoogleSyncAcademySettings, GoogleSyncSource, GoogleData, GoogleRuntime, GoogleAlerts],
     ...[GoogleConnection, DriveFiles, CalendarWriter, ReportPdfWriter, SheetRowsWriter],
     ...[GoogleWriters, GoogleSyncProcessor, GoogleSyncJob],
   ],
   exports: [
-    ...[GOOGLE_CLIENT_FACTORY, GoogleData, GoogleRuntime, GoogleMapQueries],
-    ...[GoogleItemsQueries, GoogleSyncJob, GoogleConnection],
+    ...[GOOGLE_CLIENT_FACTORY, GoogleData, GoogleRuntime, GoogleMapRepo],
+    ...[GoogleItemsRepo, GoogleSyncJob, GoogleConnection],
   ],
 })
 export class GoogleSyncCoreModule {}
