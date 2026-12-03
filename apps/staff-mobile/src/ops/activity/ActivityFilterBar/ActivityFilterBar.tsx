@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { t, Button, Field, FilterPills, Section, ErrorLine } from '@ab/mobile-kit';
+import { t, Button, FilterPills, Section, ErrorLine } from '@ab/mobile-kit';
 import {
   ALL,
   ENTITIES,
@@ -8,13 +8,10 @@ import {
   ROLES,
   dateError,
   type ActivityFilters,
-} from './activity-filters';
-import { entityLabel, roleLabel } from './activity-format';
-
-interface ActivityFilterBarProps {
-  value: ActivityFilters;
-  onChange: (next: ActivityFilters) => void;
-}
+} from '@/ops/activity/activity-filters';
+import { entityLabel, roleLabel } from '@/ops/activity/activity-format';
+import type { ActivityFilterBarProps } from './ActivityFilterBar.types';
+import { DateRange } from './DateRange';
 
 const pills = (values: readonly string[], label: (v: string) => string) => [
   { value: ALL, label: t.mobileAdmin.activity.all },
@@ -44,28 +41,7 @@ export function ActivityFilterBar({ value, onChange }: ActivityFilterBarProps) {
           accessibilityLabel={a.entity}
         />
       </Section>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Field
-            label={a.from}
-            value={value.from}
-            placeholder={a.datePlaceholder}
-            onChangeText={(from) => set({ from })}
-            keyboardType="numbers-and-punctuation"
-            ltr
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Field
-            label={a.to}
-            value={value.to}
-            placeholder={a.datePlaceholder}
-            onChangeText={(to) => set({ to })}
-            keyboardType="numbers-and-punctuation"
-            ltr
-          />
-        </View>
-      </View>
+      <DateRange from={value.from} to={value.to} onChange={set} />
       {err ? <ErrorLine message={a[err]} /> : null}
       {isFiltered(value) || value.from || value.to ? (
         <Button variant="secondary" label={a.clear} onPress={() => onChange(NO_FILTERS)} />
