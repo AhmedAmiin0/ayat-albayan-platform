@@ -133,11 +133,6 @@
       "count": 2
     }
   },
-  "src/common/student-ids.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
   "src/common/telemetry/activity/activity.controller.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -170,14 +165,6 @@
   },
   "src/modules/finance/assistant-pay/my/my.controller.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/assistant-pay/shared/assistant-pay.rpc.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -623,14 +610,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/reports/submit/report-rpc.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/reports/submit/report-submit.service.ts": {
     "complexity": {
       "count": 1
@@ -706,11 +685,6 @@
   },
   "src/modules/sales/sales/academy/sales-academy.repo.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales/sales-ownership.ts": {
-    "ab/forbidden-imports": {
       "count": 1
     }
   },
