@@ -8,7 +8,6 @@ import type { RescheduleFormProps } from './RescheduleForm.types';
 import { useRescheduleForm } from './use-reschedule-form';
 
 export function RescheduleForm(props: RescheduleFormProps) {
-  const { lesson, onBack } = props;
   const s = useRescheduleForm(props);
 
   return (
@@ -30,7 +29,7 @@ export function RescheduleForm(props: RescheduleFormProps) {
       {s.conflicts ? (
         <ConflictNotice
           conflicts={s.conflicts}
-          teacherTz={lesson.teacher.tz}
+          teacherTz={s.teacherTz}
           busy={s.busy}
           onChangeSlot={s.onChangeSlot}
           onOverride={s.onOverride}
@@ -44,7 +43,7 @@ export function RescheduleForm(props: RescheduleFormProps) {
             {t.lessons.rescheduleSubmit}
           </Button>
         )}
-        <Button type="button" variant="secondary" onClick={onBack}>
+        <Button type="button" variant="secondary" onClick={s.onBack}>
           {t.lessons.back}
         </Button>
       </ButtonRow>

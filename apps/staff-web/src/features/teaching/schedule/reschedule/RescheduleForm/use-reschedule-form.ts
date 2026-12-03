@@ -10,7 +10,7 @@ import type { RescheduleFormProps } from './RescheduleForm.types';
 import { useRescheduleMove } from './use-reschedule-move';
 
 /** Picks a start on the teacher's slot grid (R-SCH-07, journey 4); a 409 clash allows override. */
-export function useRescheduleForm({ lesson, onDone, near }: RescheduleFormProps) {
+export function useRescheduleForm({ lesson, onDone, onBack, near }: RescheduleFormProps) {
   const clock = { ...useClock(), tz: useViewerTz() };
   const [scope, setScope] = useState<RescheduleScope>('one');
   const [startsAt, setStartsAt] = useState<string | null>(null);
@@ -25,6 +25,8 @@ export function useRescheduleForm({ lesson, onDone, near }: RescheduleFormProps)
     setByday(null);
   };
   return {
+    teacherTz: lesson.teacher.tz,
+    onBack,
     slot: {
       teacherId: lesson.teacher.id,
       durationMin: durationMin(lesson),

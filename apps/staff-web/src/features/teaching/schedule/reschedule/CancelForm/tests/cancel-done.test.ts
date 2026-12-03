@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
-import { cancelDone, cancelTitle } from '@/features/teaching/schedule/reschedule/CancelForm/cancel-done';
+import {
+  cancelDone,
+  cancelTitle,
+} from '@/features/teaching/schedule/reschedule/CancelForm/cancel-done';
 
 describe('cancelDone', () => {
   it('names the one lesson or the whole series', () => {

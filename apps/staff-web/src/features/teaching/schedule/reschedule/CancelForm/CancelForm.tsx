@@ -1,31 +1,24 @@
-import { CANCEL_BY } from '@ab/schedule';
 import { Button, Field, FormAlert, Input, ButtonRow, t } from '@ab/web-kit';
-import { CORRECT_BY } from '@/features/teaching/schedule/correct/correct-by';
 import { CancelByRadios } from '@/features/teaching/schedule/reschedule/CancelByRadios';
 import { ScopeRadios } from '@/features/teaching/schedule/reschedule/ScopeRadios';
 import type { CancelFormProps } from './CancelForm.types';
 import { useCancelForm } from './use-cancel-form';
 
 export function CancelForm(props: CancelFormProps) {
-  const { lesson, onBack, correction } = props;
   const s = useCancelForm(props);
 
   return (
     <form noValidate aria-label={s.title} className="grid gap-4" onSubmit={s.onSubmit}>
       <h3 className="font-display text-h4 font-bold">{s.title}</h3>
-      {!correction && (
+      {s.showScope && (
         <ScopeRadios
           value={s.scope}
           onChange={s.setScope}
-          ruleAllowed={lesson.rule_id !== null}
+          ruleAllowed={s.ruleAllowed}
           label={t.lessons.scopeLabelCancel}
         />
       )}
-      <CancelByRadios
-        options={correction ? CORRECT_BY : CANCEL_BY}
-        value={s.by}
-        onChange={s.setBy}
-      />
+      <CancelByRadios options={s.byOptions} value={s.by} onChange={s.setBy} />
       <Field label={t.lessons.reason} error={s.missing ? t.common.required : undefined}>
         {(p) => (
           <Input
@@ -42,7 +35,7 @@ export function CancelForm(props: CancelFormProps) {
         <Button type="submit" variant="danger" disabled={s.pending}>
           {t.lessons.cancelSubmit}
         </Button>
-        <Button type="button" variant="secondary" onClick={onBack}>
+        <Button type="button" variant="secondary" onClick={s.onBack}>
           {t.lessons.back}
         </Button>
       </ButtonRow>

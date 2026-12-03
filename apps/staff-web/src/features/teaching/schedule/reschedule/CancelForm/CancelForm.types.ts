@@ -12,6 +12,10 @@ export interface CancelFormProps {
 
 export interface CancelFormState {
   title: string;
+  showScope: boolean;
+  ruleAllowed: boolean;
+  byOptions: readonly CancelBy[];
+  onBack: () => void;
   scope: RescheduleScope;
   setScope: (scope: RescheduleScope) => void;
   by: CancelBy;
