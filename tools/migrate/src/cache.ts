@@ -1,7 +1,9 @@
 // Git-ignored working dirs (personal data): cache/ = extracted sources, out/ = plans and reports.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { jsonText } from '@ab/core';
+import type { z } from 'zod';
 
 export const PKG_DIR = fileURLToPath(new URL('..', import.meta.url));
 const CACHE_DIR = fileURLToPath(new URL('../cache/', import.meta.url));
@@ -12,14 +14,10 @@ export function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, null, 1)}\n`);
 }
 
-/** Parsed JSON, or `fallback` when the file does not exist yet. */
-export function readJson<T>(path: string, fallback: T): T {
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')) as T;
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return fallback;
-    throw err;
-  }
+/** The file at `path` parsed by `schema`, or `fallback` when it does not exist yet. */
+export function readJson<T, F>(path: string, fallback: F, schema: z.ZodType<T>): T | F {
+  if (!existsSync(path)) return fallback;
+  return jsonText(schema).parse(readFileSync(path, 'utf8'));
 }
 
 export function writeText(path: string, text: string): void {

@@ -6,6 +6,7 @@
 //     "aliases": { "<Arabic spelling>": "<slug>", … } }          // matched after normalizeArabic
 import { normalizeArabic } from '@ab/core';
 import { cachePath, readJson } from '../cache.ts';
+import { cacheSchemas } from '../cache-schemas/cache.schemas.ts';
 
 interface TeacherDirectory {
   names: Readonly<Record<string, string>>;
@@ -28,7 +29,7 @@ export function teacherDirectory(): TeacherDirectory {
 
 /** Reads cache/teachers.json; a plan without it would reject every teacher, so it must exist. */
 export function loadTeacherDirectory(path = cachePath.teachers()): void {
-  const d = readJson<Partial<TeacherDirectory> | undefined>(path, undefined);
+  const d = readJson(path, undefined, cacheSchemas.teacherDirectory);
   if (!d?.names || !d.aliases) {
     throw new Error(`${path} is missing or malformed: see tools/migrate/RUNBOOK.md (step 1)`);
   }

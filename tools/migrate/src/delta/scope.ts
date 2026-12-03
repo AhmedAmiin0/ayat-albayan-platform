@@ -1,11 +1,12 @@
 // --from / --only / --creates-only → what buildPlan and onlyEntities get, and the counts printed
 // after planning: records recreated from orphaned import items, booking rows left out and why.
 import { cachePath, readJson } from '../cache.ts';
+import { cacheSchemas } from '../cache-schemas/cache.schemas.ts';
 import type { CliArgs } from '../cli.args.ts';
 import { keyId } from '../keys.ts';
 import { bookingSkips } from '../map/schedule/booking-slot.ts';
 import { zonedToUtc } from '../time.ts';
-import type { EntityName, Plan, SourceRow } from '../types.ts';
+import type { EntityName, Plan } from '../types.ts';
 import { type OnlyScope, parseOnly } from './only.ts';
 import type { RecreateScope } from './orphans.ts';
 
@@ -70,8 +71,8 @@ export function logScope(o: {
   from: string;
 }) {
   const sheets = {
-    hub_bookings: readJson<SourceRow[]>(cachePath.sheet('hub_bookings'), []),
-    book_bookings: readJson<SourceRow[]>(cachePath.sheet('book_bookings'), []),
+    hub_bookings: readJson(cachePath.sheet('hub_bookings'), [], cacheSchemas.sourceRows),
+    book_bookings: readJson(cachePath.sheet('book_bookings'), [], cacheSchemas.sourceRows),
   };
   console.log(`from ${o.from}: recreated ${JSON.stringify(recreatedCounts(o.plan, o.recreated))}`);
   console.log(`bookings left out: ${JSON.stringify(bookingSkips({ sheets, from: o.from }))}`);

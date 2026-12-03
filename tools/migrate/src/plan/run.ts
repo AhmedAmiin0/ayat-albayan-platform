@@ -1,23 +1,15 @@
 // map → resolve → plan over the extracted cache. Shared by dry-run and apply.
 import { cachePath, readJson } from '../cache.ts';
+import { cacheSchemas } from '../cache-schemas/cache.schemas.ts';
 import type { EntityModule, SourceBundle } from '../entities/contract.ts';
 import type { TargetDb } from '../db/target.ts';
 import { keyId } from '../keys.ts';
 import { CRM_TABLES } from '../sources/crm.schema.ts';
 import { SHEETS } from '../sources/headers/headers.ts';
 import { loadTeacherDirectory } from '../sources/teachers.dir.ts';
-import type { ZipEntryInfo } from '../sources/zip.ts';
 import { ZIP_FILES, zipFileRows } from '../pdf-import/files.ts';
 import { APPLY_ORDER } from '../types.ts';
-import type {
-  CrmRow,
-  EntityName,
-  Existing,
-  Plan,
-  RowIssue,
-  SourceRow,
-  TargetName,
-} from '../types.ts';
+import type { EntityName, Existing, Plan, RowIssue, TargetName } from '../types.ts';
 import { type PlanWithChanges, loadChanges } from './changes.ts';
 import { checkCodes } from './codes.ts';
 import { matchTemplates } from './match/templates.target.ts';
@@ -37,13 +29,13 @@ export function loadBundle(
 ): SourceBundle {
   loadTeacherDirectory();
   const sheets = Object.fromEntries(
-    SHEETS.map((s) => [s.id, readJson<SourceRow[]>(cachePath.sheet(s.id), [])]),
+    SHEETS.map((s) => [s.id, readJson(cachePath.sheet(s.id), [], cacheSchemas.sourceRows)]),
   );
-  sheets[ZIP_FILES] = zipFileRows(readJson<ZipEntryInfo[]>(cachePath.files(), []));
+  sheets[ZIP_FILES] = zipFileRows(readJson(cachePath.files(), [], cacheSchemas.zipEntries));
   const crm = Object.fromEntries(
-    CRM_TABLES.map((t) => [t.table, readJson<CrmRow[]>(cachePath.crm(t.table), [])]),
+    CRM_TABLES.map((t) => [t.table, readJson(cachePath.crm(t.table), [], cacheSchemas.crmRows)]),
   );
-  const approvedPdfs = new Set(readJson<string[]>(cachePath.pdfApproved(), []));
+  const approvedPdfs = new Set(readJson(cachePath.pdfApproved(), [], cacheSchemas.approvedPdfs));
   return { sheets, crm, earlier: new Map(), today, ...opts, approvedPdfs };
 }
 
