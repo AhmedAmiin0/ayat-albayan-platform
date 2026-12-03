@@ -444,11 +444,6 @@
       "count": 1
     }
   },
-  "src/modules/people/teachers/teacher-username.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/people/users/audit/users.redact.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -666,11 +661,6 @@
   "src/modules/sales/sales-money/shared/sales-money.services.ts": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/modules/sales/sales-money/teacher/sales-teacher-assign.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
     }
   },
   "src/modules/sales/sales-registration/sales-registration.repo.ts": {
