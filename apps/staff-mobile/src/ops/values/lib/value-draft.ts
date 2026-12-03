@@ -9,6 +9,7 @@ import {
   type SettingTypeTable,
 } from '@ab/settings';
 import { tzChoices } from '@ab/time';
+import { z } from 'zod';
 import { t } from '@ab/mobile-kit';
 import { ascii } from '@/ops/shared/ascii-digits';
 
@@ -63,7 +64,14 @@ export function draftOf(key: SettingKey, value: unknown): Draft {
     const n = typeof value === 'number' ? value : (def.onValue ?? def.min);
     return { on: value !== null, text: String(n) };
   }
-  return { on: true, text: value === null || value === undefined ? '' : String(value) };
+  return { on: true, text: scalarText(value) };
+}
+
+const scalar = z.union([z.string(), z.number(), z.boolean()]);
+
+/** A scalar as typed text; lists and shapes are read-only here, so they start blank. */
+function scalarText(value: unknown): string {
+  return scalar.safeParse(value).data?.toString() ?? '';
 }
 
 /** A blank box is not 0: it fails the schema. Arabic-Indic digits are read as Western ones. */

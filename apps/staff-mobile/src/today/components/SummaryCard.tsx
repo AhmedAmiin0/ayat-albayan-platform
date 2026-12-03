@@ -66,16 +66,19 @@ export function SummaryCard({ counts, filter, onFilter }: SummaryCardProps) {
                 .replace('{n}', String(counts[value]))
                 .replace('{label}', label)}
               onPress={() => onFilter(active ? 'all' : value)}
-              style={({ pressed }) => ({
-                flex: 1,
-                minHeight: 56,
-                marginHorizontal: 4,
-                paddingHorizontal: 4,
-                borderRadius: 14,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: active ? color.lapisWash : pressed ? color.sunk : 'transparent',
-              })}
+              style={({ pressed }) => {
+                const idle = pressed ? color.sunk : 'transparent';
+                return {
+                  flex: 1,
+                  minHeight: 56,
+                  marginHorizontal: 4,
+                  paddingHorizontal: 4,
+                  borderRadius: 14,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: active ? color.lapisWash : idle,
+                };
+              }}
             >
               {/* The dot hangs before the number, so each number stays centred like its label. */}
               <View>

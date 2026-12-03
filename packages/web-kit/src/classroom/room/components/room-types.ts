@@ -120,3 +120,6 @@ export const EMPTY_SNAPSHOT: RoomSnapshot = {
   isRecording: false,
   shareAllowed: false,
 };
+
+/** Attaches a tile's track to a <video>; the result detaches it. */
+export type AttachVideo = (tileKey: string, el: HTMLVideoElement) => () => void;

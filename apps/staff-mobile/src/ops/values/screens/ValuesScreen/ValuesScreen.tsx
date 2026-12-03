@@ -63,6 +63,24 @@ export function ValuesScreen() {
   const [open, setOpen] = useState<SettingKey | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const settings = query.data;
+  const fallback = query.isError ? (
+    <ErrorState onRetry={() => void query.refetch()} />
+  ) : (
+    <Loading />
+  );
+  const tableOf = (id: GroupId) =>
+    settings ? (
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
+        <ValuesTable
+          keys={groupKeys(id)}
+          settings={settings}
+          canWrite={canWrite}
+          onOpen={setOpen}
+        />
+      </ScrollView>
+    ) : (
+      fallback
+    );
   return (
     <Screen>
       <SubScreenHeader title={t.mobileValues.title} />
@@ -82,22 +100,7 @@ export function ValuesScreen() {
           <Note>{notice}</Note>
         </View>
       ) : null}
-      {group === GOOGLE_GROUP ? (
-        <GoogleValuesTable />
-      ) : settings ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }}>
-          <ValuesTable
-            keys={groupKeys(group)}
-            settings={settings}
-            canWrite={canWrite}
-            onOpen={setOpen}
-          />
-        </ScrollView>
-      ) : query.isError ? (
-        <ErrorState onRetry={() => void query.refetch()} />
-      ) : (
-        <Loading />
-      )}
+      {group === GOOGLE_GROUP ? <GoogleValuesTable /> : tableOf(group)}
       {settings && open ? (
         <ValueSheet
           valueKey={open}

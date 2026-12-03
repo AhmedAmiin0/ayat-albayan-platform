@@ -4,50 +4,14 @@
       "count": 1
     }
   },
-  "src/auth/code/code-boxes.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/auth/code/code-boxes.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/auth/login/PasswordForm/PasswordForm.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/auth/me/me.ts": {
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
   "src/auth/reset/ResetFlow/ResetFlow.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/classroom/board/Whiteboard/Whiteboard.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/classroom/board/model/draw.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/classroom/board/model/messages.ts": {
-    "complexity": {
-      "count": 3
-    },
-    "ab/no-shape-checks": {
-      "count": 3
     }
   },
   "src/classroom/board/model/reducer/reducer.ts": {
@@ -65,29 +29,6 @@
       "count": 2
     }
   },
-  "src/classroom/board/use-pen.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/classroom/room/components/VideoTile/VideoTile.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/classroom/room/livekit/connect-failure.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/classroom/room/livekit/errors.ts": {
-    "ab/no-shape-checks": {
-      "count": 3
-    }
-  },
   "src/classroom/room/livekit/livekit-room/livekit-room.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -96,57 +37,34 @@
       "count": 1
     }
   },
-  "src/classroom/room/livekit/snapshot/snapshot.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/classroom/room/livekit/use-room.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/classroom/share/share-messages.ts": {
-    "complexity": {
-      "count": 1
     },
-    "ab/no-shape-checks": {
+    "max-lines-per-function": {
       "count": 1
     }
   },
   "src/classroom/share/use-share-requests.ts": {
-    "max-lines-per-function": {
+    "ab/no-restricted-syntax": {
       "count": 1
     },
     "complexity": {
       "count": 1
     },
-    "ab/no-restricted-syntax": {
+    "max-lines-per-function": {
       "count": 1
     }
   },
   "src/classroom/stage/StageScreen/StageScreen.tsx": {
-    "max-lines-per-function": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "max-lines-per-function": {
       "count": 1
     }
   },
   "src/components/ui/display/avatar.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/components/ui/form/Field/Field.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/ui/layout/running-head.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
     }
@@ -158,16 +76,6 @@
   },
   "src/components/ui/layout/tabs/tabs.tsx": {
     "jsx-a11y/interactive-supports-focus": {
-      "count": 1
-    }
-  },
-  "src/components/ui/overlay/toast.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/components/ui/overlay/use-focus-trap.ts": {
-    "complexity": {
       "count": 1
     }
   },

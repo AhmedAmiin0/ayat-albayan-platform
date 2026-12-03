@@ -46,20 +46,26 @@ export function typeInto(boxes: readonly string[], at: number, raw: string): Box
   return { boxes: next, focus: Math.min(at + digits.length, last) };
 }
 
+/** The box each moving key lands on, before clamping to the row. */
+const MOVES = new Map<string, (at: number) => number>([
+  ['ArrowLeft', (at) => at - 1],
+  ['ArrowRight', (at) => at + 1],
+  ['Home', () => 0],
+  ['End', () => last],
+]);
+
+/** Backspace on an empty box past the first clears the box before it. */
+const clearsBack = (key: string, at: number, boxes: readonly string[]): boolean =>
+  key === 'Backspace' && boxes[at] === '' && at !== 0;
+
 /**
  * A key on box `at` (the boxes are always laid out left to right): arrows, Home and End move;
  * Backspace on an empty box clears the one before and moves there. null = the browser's default.
  */
 export function keyStep(key: string, at: number, boxes: readonly string[]): BoxesState | null {
-  const move = (focus: number): BoxesState => ({
-    boxes: [...boxes],
-    focus: Math.max(0, Math.min(focus, last)),
-  });
-  if (key === 'ArrowLeft') return move(at - 1);
-  if (key === 'ArrowRight') return move(at + 1);
-  if (key === 'Home') return move(0);
-  if (key === 'End') return move(last);
-  if (key !== 'Backspace' || boxes[at] !== '' || at === 0) return null;
+  const to = MOVES.get(key);
+  if (to) return { boxes: [...boxes], focus: Math.max(0, Math.min(to(at), last)) };
+  if (!clearsBack(key, at, boxes)) return null;
   const next = [...boxes];
   next[at - 1] = '';
   return { boxes: next, focus: at - 1 };

@@ -61,32 +61,36 @@ export function mayShareScreen(p: Pick<ParticipantLike, 'permissions' | 'metadat
 const isBoardPub = (pub: PublicationLike | undefined): boolean =>
   pub?.trackName === BOARD_TRACK_NAME;
 
-/** The camera tile (always) and, while someone shares, a screen tile for them. */
-export function tilesOf(p: ParticipantLike, speakingIds: ReadonlySet<string>): TileView[] {
+type TileBase = Pick<TileView, 'identity' | 'name' | 'isLocal' | 'role' | 'shareAllowed'>;
+
+const baseOf = (p: ParticipantLike): TileBase => ({
+  identity: p.identity,
+  name: p.name || p.identity,
+  isLocal: p.isLocal,
+  role: roleOfMeta(p.metadata),
+  shareAllowed: mayShareScreen(p),
+});
+
+function cameraTile(p: ParticipantLike, speakingIds: ReadonlySet<string>): TileView {
   const cam = pubOf(p, 'camera');
-  const screen = pubOf(p, 'screen_share');
-  const base = {
-    identity: p.identity,
-    name: p.name || p.identity,
-    isLocal: p.isLocal,
-    role: roleOfMeta(p.metadata),
-    shareAllowed: mayShareScreen(p),
+  return {
+    ...baseOf(p),
+    key: p.identity,
+    kind: 'camera',
+    speaking: p.isSpeaking || speakingIds.has(p.identity),
+    micOn: p.isMicrophoneEnabled,
+    hasVideo: Boolean(cam?.track) && !cam?.isMuted,
+    videoRev: revOf(cam),
+    isBoard: false,
   };
-  const tiles: TileView[] = [
+}
+
+function screenTiles(p: ParticipantLike): TileView[] {
+  const screen = pubOf(p, 'screen_share');
+  if (!screen?.track) return [];
+  return [
     {
-      ...base,
-      key: p.identity,
-      kind: 'camera',
-      speaking: p.isSpeaking || speakingIds.has(p.identity),
-      micOn: p.isMicrophoneEnabled,
-      hasVideo: Boolean(cam?.track) && !cam?.isMuted,
-      videoRev: revOf(cam),
-      isBoard: false,
-    },
-  ];
-  if (screen?.track) {
-    tiles.push({
-      ...base,
+      ...baseOf(p),
       key: `${p.identity}:screen`,
       kind: 'screen',
       speaking: false,
@@ -94,9 +98,13 @@ export function tilesOf(p: ParticipantLike, speakingIds: ReadonlySet<string>): T
       hasVideo: true,
       videoRev: revOf(screen),
       isBoard: isBoardPub(screen),
-    });
-  }
-  return tiles;
+    },
+  ];
+}
+
+/** The camera tile (always) and, while someone shares, a screen tile for them. */
+export function tilesOf(p: ParticipantLike, speakingIds: ReadonlySet<string>): TileView[] {
+  return [cameraTile(p, speakingIds), ...screenTiles(p)];
 }
 
 /** Everything the UI draws, read off the room in one pass. */

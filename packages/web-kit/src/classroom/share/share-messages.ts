@@ -1,4 +1,6 @@
+import { jsonText } from '@ab/core';
 import { canGrantShare, type JoinRole } from '@ab/schedule';
+import { z } from 'zod';
 
 /** Share, draw and open-board requests go on the reliable data channel. */
 export const SHARE_TOPIC = 'share-request';
@@ -8,27 +10,27 @@ export const REQUEST_KINDS = ['screen', 'draw', 'open'] as const;
 export type RequestKind = (typeof REQUEST_KINDS)[number];
 
 /** A staff deny names the guest so every staff member clears it. */
-export type ShareMessage = { t: 'request'; what: RequestKind } | { t: 'deny'; who: string; what: RequestKind };
+export type ShareMessage =
+  | { t: 'request'; what: RequestKind }
+  | { t: 'deny'; who: string; what: RequestKind };
 
 export function encodeShare(msg: ShareMessage): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(msg));
 }
 
 /** Absent (an older client, screen requests only) reads as 'screen'; anything unknown is junk. */
-const kindOf = (v: unknown): RequestKind | null => (v === undefined ? 'screen' : (REQUEST_KINDS.find((k) => k === v) ?? null));
+const kindSchema = z.enum(REQUEST_KINDS).default('screen');
+
+const shareSchema = jsonText(
+  z.discriminatedUnion('t', [
+    z.object({ t: z.literal('request'), what: kindSchema }),
+    z.object({ t: z.literal('deny'), who: z.string(), what: kindSchema }),
+  ]),
+);
 
 export function decodeShare(bytes: Uint8Array): ShareMessage | null {
   try {
-    const v = JSON.parse(new TextDecoder().decode(bytes)) as Partial<{
-      t: unknown;
-      who: unknown;
-      what: unknown;
-    }>;
-    const what = kindOf(v.what);
-    if (what === null) return null;
-    if (v.t === 'request') return { t: 'request', what };
-    if (v.t === 'deny' && typeof v.who === 'string') return { t: 'deny', who: v.who, what };
-    return null;
+    return shareSchema.safeParse(new TextDecoder().decode(bytes)).data ?? null;
   } catch {
     return null;
   }
@@ -48,10 +50,18 @@ export interface ShareState {
   mine: Record<RequestKind, MineState>;
 }
 
-export const EMPTY_SHARE: ShareState = { pending: [], mine: { screen: 'idle', draw: 'idle', open: 'idle' } };
+export const EMPTY_SHARE: ShareState = {
+  pending: [],
+  mine: { screen: 'idle', draw: 'idle', open: 'idle' },
+};
 
 export type ShareInput =
-  | { kind: 'message'; msg: ShareMessage; from: { identity: string; role: JoinRole | null }; me: string }
+  | {
+      kind: 'message';
+      msg: ShareMessage;
+      from: { identity: string; role: JoinRole | null };
+      me: string;
+    }
   | { kind: 'asked'; what: RequestKind }
   | { kind: 'granted'; what: RequestKind }
   | { kind: 'dismissed' }
@@ -70,21 +80,36 @@ function dismissed(state: ShareState): ShareState {
 
 /** Per session, nothing stored; only guest requests and staff denies (token metadata) count. */
 export function shareReducer(state: ShareState, input: ShareInput): ShareState {
-  if (input.kind === 'asked') return state.mine[input.what] === 'pending' ? state : setMine(state, input.what, 'pending');
+  if (input.kind === 'asked')
+    return state.mine[input.what] === 'pending' ? state : setMine(state, input.what, 'pending');
   if (input.kind === 'granted') return setMine(state, input.what, 'idle');
   if (input.kind === 'dismissed') return dismissed(state);
-  if (input.kind === 'settled') return { ...state, pending: state.pending.filter((p) => !same(p, input)) };
+  if (input.kind === 'settled')
+    return { ...state, pending: state.pending.filter((p) => !same(p, input)) };
   return onMessage(state, input);
 }
 
-function onMessage(state: ShareState, { msg, from, me }: Extract<ShareInput, { kind: 'message' }>): ShareState {
-  if (msg.t === 'request') {
-    const req = { identity: from.identity, what: msg.what };
-    if (from.role !== 'guest' || state.pending.some((p) => same(p, req))) return state;
-    return { ...state, pending: [...state.pending, req] };
-  }
-  if (!canGrantShare(from.role, 'guest')) return state;
+type MessageInput = Extract<ShareInput, { kind: 'message' }>;
+
+function onRequest(state: ShareState, req: PendingRequest, role: JoinRole | null): ShareState {
+  if (role !== 'guest' || state.pending.some((p) => same(p, req))) return state;
+  return { ...state, pending: [...state.pending, req] };
+}
+
+function onDeny(
+  state: ShareState,
+  input: MessageInput,
+  msg: Extract<ShareMessage, { t: 'deny' }>,
+): ShareState {
+  if (!canGrantShare(input.from.role, 'guest')) return state;
   const pending = state.pending.filter((p) => !same(p, { identity: msg.who, what: msg.what }));
-  const denied = msg.who === me && state.mine[msg.what] === 'pending';
+  const denied = msg.who === input.me && state.mine[msg.what] === 'pending';
   return { ...(denied ? setMine(state, msg.what, 'denied') : state), pending };
+}
+
+function onMessage(state: ShareState, input: MessageInput): ShareState {
+  const { msg, from } = input;
+  if (msg.t === 'request')
+    return onRequest(state, { identity: from.identity, what: msg.what }, from.role);
+  return onDeny(state, input, msg);
 }

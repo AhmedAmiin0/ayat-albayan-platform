@@ -7,19 +7,22 @@ import { history, row } from '@/features/teaching/booking/trial-date/trial-fixtu
 const OUTCOMES = ['upcoming', 'moved', 'absent', 'attended', 'cancelled', 'awaiting'] as const;
 const six = OUTCOMES.map((outcome, i) => row({ lesson_id: `l${i}`, outcome }));
 const table = () => screen.getByTestId('trial-date-history');
+const textOf = (el: HTMLElement | undefined) => el?.textContent;
+const toneOf = (el: HTMLElement | undefined) =>
+  el?.querySelector('[data-tone]')?.getAttribute('data-tone');
 
 describe('TrialHistoryTable (R-STU-05, R-SCH-07)', () => {
   it('lists each date with its teacher, outcome chip and who picked it', () => {
     render(<TrialHistoryTable history={history({ items: six.slice(0, 3) })} />);
     const rows = within(table()).getAllByRole('row').slice(1);
     expect(rows).toHaveLength(3);
-    expect(rows[0]?.textContent).toContain('5:00 م');
-    expect(rows[0]?.textContent).toContain('أبرار');
-    expect(rows[0]?.textContent).toContain(t.trialDate.outcome.upcoming);
-    expect(rows[1]?.textContent).toContain(t.trialDate.outcome.moved);
-    expect(rows[2]?.textContent).toContain(t.trialDate.outcome.absent);
-    expect(rows[0]?.textContent).toContain('سارة');
-    expect(rows[2]?.querySelector('[data-tone]')?.getAttribute('data-tone')).toBe('bad');
+    expect(textOf(rows[0])).toContain('5:00 م');
+    expect(textOf(rows[0])).toContain('أبرار');
+    expect(textOf(rows[0])).toContain(t.trialDate.outcome.upcoming);
+    expect(textOf(rows[1])).toContain(t.trialDate.outcome.moved);
+    expect(textOf(rows[2])).toContain(t.trialDate.outcome.absent);
+    expect(textOf(rows[0])).toContain('سارة');
+    expect(toneOf(rows[2])).toBe('bad');
   });
 
   it('adds the family’s time under each date when their zone differs', () => {

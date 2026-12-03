@@ -62,9 +62,6 @@
   "src/booking/makeup/MakeupWizard.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
     }
   },
   "src/booking/makeup/makeup-draft.ts": {
@@ -317,9 +314,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     },
     "ab/module-boundaries": {
@@ -677,20 +671,6 @@
       "count": 1
     }
   },
-  "src/inbox/screens/ThreadScreen/ThreadScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
   "src/inbox/screens/privacy.helpers.ts": {
     "complexity": {
       "count": 1
@@ -921,14 +901,6 @@
       "count": 1
     }
   },
-  "src/ops/values/lib/value-draft.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "typescript/no-base-to-string": {
-      "count": 1
-    }
-  },
   "src/ops/values/lib/value-text.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -940,9 +912,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/ops/values/sheet/SheetNotes.tsx": {
@@ -983,11 +952,6 @@
       "count": 1
     }
   },
-  "src/payments/screens/PaymentScreen/tests/submit.test.tsx": {
-    "typescript/no-unsafe-enum-assignment": {
-      "count": 1
-    }
-  },
   "src/registration-check/components/CheckRegistrationButton.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -1005,9 +969,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 3
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -1015,12 +976,6 @@
   "src/registration-check/screens/RegistrationCheckScreen/RegistrationCheckScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     },
     "ab/no-shape-checks": {
       "count": 2
@@ -1185,9 +1140,6 @@
   "src/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen.tsx": {
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/sales/sales/attendance/AttendanceLogScreen/AttendanceLogScreen.tsx": {
@@ -1389,19 +1341,10 @@
   "src/teacher/report/hooks/use-scroll-to-invalid.ts": {
     "complexity": {
       "count": 1
-    },
-    "typescript/no-unsafe-assignment": {
-      "count": 1
-    },
-    "typescript/no-unsafe-argument": {
-      "count": 1
     }
   },
   "src/teacher/report/screens/ReportFormScreen/ReportFormScreen.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -1471,9 +1414,6 @@
   "src/today/components/SummaryCard.tsx": {
     "max-lines-per-function": {
       "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/today/hero/HeroActions.tsx": {
@@ -1532,9 +1472,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/users/create/LinkPicker.tsx": {

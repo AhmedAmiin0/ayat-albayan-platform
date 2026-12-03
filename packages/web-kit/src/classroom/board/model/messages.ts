@@ -1,4 +1,6 @@
-import { PEN_COLORS, type BoardState, type PenColor, type Stroke } from './model';
+import { jsonText } from '@ab/core';
+import { z } from 'zod';
+import { PEN_COLORS, type BoardState, type Stroke } from './model';
 
 /** The LiveKit data topic of the whiteboard (reliable). */
 export const BOARD_TOPIC = 'board';
@@ -23,67 +25,42 @@ const decoder = new TextDecoder();
 
 export const encodeMessage = (msg: BoardMessage): Uint8Array => encoder.encode(JSON.stringify(msg));
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const COLORS: ReadonlySet<string> = new Set<string>(PEN_COLORS);
-const isUnit = (n: unknown): boolean => typeof n === 'number' && n >= 0 && n <= 1;
+/** A point coordinate or a pen width, as a share of the board. */
+const unit = z.number().min(0).max(1);
 
-function asStroke(v: unknown): Stroke | null {
-  if (!isObj(v)) return null;
-  const { id, by, color, width, erase, pts } = v;
-  if (typeof id !== 'string' || typeof by !== 'string' || typeof color !== 'string' || !COLORS.has(color)) return null;
-  if (!isUnit(width) || typeof erase !== 'boolean' || !Array.isArray(pts) || pts.length % 2 !== 0) return null;
-  if (!pts.every(isUnit)) return null;
-  return { id, by, color: color as PenColor, width: width as number, erase, pts: pts as number[] };
-}
+const strokeSchema = z.object({
+  id: z.string(),
+  by: z.string(),
+  color: z.enum(PEN_COLORS),
+  width: unit,
+  erase: z.boolean(),
+  pts: z.array(unit).refine((pts) => pts.length % 2 === 0),
+});
 
-/** A list of identities; absent (an older client) reads as none. */
-function asIdentities(v: unknown): string[] | null {
-  if (v === undefined) return [];
-  return Array.isArray(v) && v.every((x) => typeof x === 'string') ? v : null;
-}
-
-function asSync(v: Obj): BoardMessage | null {
-  if (!Array.isArray(v.strokes) || typeof v.studentsCanDraw !== 'boolean' || typeof v.open !== 'boolean') return null;
-  const strokes = v.strokes.map(asStroke);
-  const allowed = asIdentities(v.allowed);
-  if (strokes.some((s) => s === null) || allowed === null) return null;
-  return { t: 'sync', strokes: strokes as Stroke[], studentsCanDraw: v.studentsCanDraw, open: v.open, allowed };
-}
-
-const asAllow = (v: Obj): BoardMessage | null =>
-  typeof v.who === 'string' && typeof v.allow === 'boolean' ? { t: 'allow', who: v.who, allow: v.allow } : null;
-
-function asMessage(v: unknown): BoardMessage | null {
-  if (!isObj(v)) return null;
-  switch (v.t) {
-    case 'draw': {
-      const stroke = asStroke(v.stroke);
-      return stroke && { t: 'draw', stroke };
-    }
-    case 'undo':
-      return typeof v.id === 'string' ? { t: 'undo', id: v.id } : null;
-    case 'clear':
-      return { t: 'clear' };
-    case 'sync-request':
-      return { t: 'sync-request' };
-    case 'perm':
-      return typeof v.studentsCanDraw === 'boolean' ? { t: 'perm', studentsCanDraw: v.studentsCanDraw } : null;
-    case 'open':
-      return typeof v.open === 'boolean' ? { t: 'open', open: v.open } : null;
-    case 'allow':
-      return asAllow(v);
-    case 'sync':
-      return asSync(v);
-    default:
-      return null;
-  }
-}
+const messageSchema = jsonText(
+  z.discriminatedUnion('t', [
+    z.object({ t: z.literal('draw'), stroke: strokeSchema }),
+    z.object({ t: z.literal('undo'), id: z.string() }),
+    z.object({ t: z.literal('clear') }),
+    z.object({ t: z.literal('perm'), studentsCanDraw: z.boolean() }),
+    z.object({ t: z.literal('open'), open: z.boolean() }),
+    z.object({ t: z.literal('allow'), who: z.string(), allow: z.boolean() }),
+    z.object({ t: z.literal('sync-request') }),
+    z.object({
+      t: z.literal('sync'),
+      strokes: z.array(strokeSchema),
+      studentsCanDraw: z.boolean(),
+      open: z.boolean(),
+      // Absent (an older client) reads as nobody allowed by name.
+      allowed: z.array(z.string()).default([]),
+    }),
+  ]),
+);
 
 /** Bytes from the data channel → a message, or null for anything malformed (never throws). */
 export function decodeMessage(bytes: Uint8Array): BoardMessage | null {
   try {
-    return asMessage(JSON.parse(decoder.decode(bytes)));
+    return messageSchema.safeParse(decoder.decode(bytes)).data ?? null;
   } catch {
     return null;
   }
@@ -92,26 +69,35 @@ export function decodeMessage(bytes: Uint8Array): BoardMessage | null {
 /** Keeps every packet well under LiveKit's reliable-message limit. */
 export const MAX_SYNC_BYTES = 12_000;
 
-/** The whole board as `sync` messages of at most ~maxBytes each (a lone huge stroke goes alone). */
-export function syncMessages(state: BoardState, maxBytes = MAX_SYNC_BYTES): BoardMessage[] {
-  const flags = {
-    studentsCanDraw: state.studentsCanDraw,
-    open: state.open,
-    allowed: state.allowed,
-  };
-  const out: BoardMessage[] = [];
+/** The strokes in batches of at most ~maxBytes each (a lone huge stroke goes alone). */
+function chunkStrokes(strokes: readonly Stroke[], maxBytes: number): Stroke[][] {
+  const chunks: Stroke[][] = [];
   let batch: Stroke[] = [];
   let size = 0;
-  for (const stroke of state.strokes) {
+  for (const stroke of strokes) {
     const bytes = JSON.stringify(stroke).length;
     if (batch.length > 0 && size + bytes > maxBytes) {
-      out.push({ t: 'sync', strokes: batch, ...flags });
+      chunks.push(batch);
       batch = [];
       size = 0;
     }
     batch.push(stroke);
     size += bytes;
   }
-  if (batch.length > 0 || out.length === 0) out.push({ t: 'sync', strokes: batch, ...flags });
-  return out;
+  if (batch.length > 0 || chunks.length === 0) chunks.push(batch);
+  return chunks;
+}
+
+/** The whole board as `sync` messages of at most ~maxBytes each (an empty board still syncs). */
+export function syncMessages(state: BoardState, maxBytes = MAX_SYNC_BYTES): BoardMessage[] {
+  const flags = {
+    studentsCanDraw: state.studentsCanDraw,
+    open: state.open,
+    allowed: state.allowed,
+  };
+  return chunkStrokes(state.strokes, maxBytes).map((strokes): BoardMessage => ({
+    t: 'sync',
+    strokes,
+    ...flags,
+  }));
 }

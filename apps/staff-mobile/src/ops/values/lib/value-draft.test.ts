@@ -27,6 +27,14 @@ test('draftOf: a number that is off starts from its «on» value', () => {
   expect(draftOf('reporting_currency', 'SAR')).toEqual({ on: true, text: 'SAR' });
 });
 
+test('draftOf: scalars start as text; blanks, lists and shapes as an empty box', () => {
+  expect(draftOf('booking_horizon_weeks', 6).text).toBe('6');
+  expect(draftOf('default_meeting_title', null).text).toBe('');
+  expect(draftOf('default_meeting_title', undefined).text).toBe('');
+  expect(draftOf('academy_contact', { phone: 'x' }).text).toBe('');
+  expect(draftOf('academy_contact', [1, 2]).text).toBe('');
+});
+
 test('parseDraft checks with the API schema; Arabic-Indic digits are read', () => {
   expect(parseDraft('booking_horizon_weeks', { on: true, text: '٨' })).toEqual({ ok: true, value: 8 });
   expect(parseDraft('booking_horizon_weeks', { on: true, text: '' })).toEqual({ ok: false, error: t.settings.invalid });

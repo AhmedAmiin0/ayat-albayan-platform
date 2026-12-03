@@ -1,6 +1,14 @@
 import type { GradePoint } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { CHART_MAX_POINTS, chartPoints, gradeOfScore, segments, tooltipAnchor, yOf } from './chart';
+import {
+  CHART_MAX_POINTS,
+  chartPoints,
+  gradeOfScore,
+  polylinePoints,
+  segments,
+  tooltipAnchor,
+  yOf,
+} from './chart';
 import { gradeWord, seriesLabel } from './chart-labels';
 
 const point = (i: number, overall: number | null, tajweed: number | null = 3): GradePoint => ({
@@ -46,5 +54,11 @@ describe('grade chart geometry (R-REP-05)', () => {
 
   it('tooltips hang inward near the edges', () => {
     expect([0, 50, 100].map(tooltipAnchor)).toEqual(['start', 'center', 'end']);
+  });
+
+  it('writes a run as polyline points, x by position and y by grade', () => {
+    const run = chartPoints([point(0, 5), point(1, 3), point(2, null)], 'overall');
+    expect(polylinePoints(run)).toBe('0,0 50,50 100,0');
+    expect(polylinePoints([])).toBe('');
   });
 });

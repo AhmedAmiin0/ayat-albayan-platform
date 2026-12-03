@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { cn } from '@ab/web-kit/lib/utils';
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
+import { useAutoDismiss } from '@ab/web-kit/components/ui/overlay/use-auto-dismiss';
 
 export interface ToastProps {
   /** Same verb as the action. */
@@ -21,11 +22,7 @@ export interface ToastProps {
  */
 export function Toast({ message, onDismiss, action, tone = 'info', duration = 5000, className }: ToastProps) {
   const [hovered, setHovered] = useState(false);
-  useEffect(() => {
-    if (!onDismiss || hovered) return;
-    const id = setTimeout(onDismiss, duration);
-    return () => clearTimeout(id);
-  }, [onDismiss, hovered, duration]);
+  useAutoDismiss(onDismiss, hovered, duration);
 
   const error = tone === 'error';
   return (

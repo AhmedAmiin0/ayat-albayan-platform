@@ -1,10 +1,11 @@
 import type { NumberSecretName, NumberView } from '@ab/shared';
 import { useState } from 'react';
-import { ConfirmSwitchDialog, Button, FormAlert, Input, t } from '@ab/web-kit';
+import { Button, FormAlert, Input, t } from '@ab/web-kit';
 import { SettingRow } from '@/components/settings/fields/SettingRow';
 import { numberErrorText } from './number-errors';
-import { clearNumberSecret, putNumberSecret } from '@/features/messaging/numbers/numbers-api';
+import { putNumberSecret } from '@/features/messaging/numbers/numbers-api';
 import { SecretChip } from './SecretChip';
+import { ClearSecret } from './ClearSecret';
 import { useNumbersMutation } from '@/features/messaging/numbers/use-numbers-mutation';
 
 const s = t.numbers.secret;
@@ -31,15 +32,10 @@ export interface NumberSecretRowProps {
   manage: boolean;
 }
 
-/** The secret field is never prefilled; deleting asks first. */
+/** The secret field is never prefilled. */
 export function NumberSecretRow({ view, name, manage }: NumberSecretRowProps) {
   const [value, setValue] = useState('');
-  const [confirming, setConfirming] = useState(false);
   const save = useNumbersMutation(putNumberSecret, { onDone: () => setValue(''), note: s.saved });
-  const clear = useNumbersMutation(clearNumberSecret, {
-    onDone: () => setConfirming(false),
-    note: s.cleared,
-  });
   const label = t.numbers.fields[name];
   const state = view.secrets[name];
   const hint = warningOf(view, name);
@@ -74,23 +70,8 @@ export function NumberSecretRow({ view, name, manage }: NumberSecretRowProps) {
           >
             {state.set ? s.replace : s.save}
           </Button>
-          {state.set && (
-            <Button type="button" size="sm" variant="danger-quiet" onClick={() => setConfirming(true)}>
-              {s.clear}
-            </Button>
-          )}
+          <ClearSecret id={view.id} name={name} label={label} set={state.set} />
           {save.isError && <FormAlert>{numberErrorText(save.error)}</FormAlert>}
-          {confirming && (
-            <ConfirmSwitchDialog
-              title={`${s.clear}: ${label}`}
-              description={s.clearConfirm.replace('{{name}}', label)}
-              yes={s.clear}
-              onYes={() => clear.mutate({ id: view.id, name })}
-              onClose={() => setConfirming(false)}
-              pending={clear.isPending}
-              failed={clear.isError}
-            />
-          )}
         </div>
       )}
     </SettingRow>

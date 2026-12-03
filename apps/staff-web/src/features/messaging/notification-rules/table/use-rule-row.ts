@@ -1,14 +1,5 @@
-import type {
-  NotificationEntryView,
-  NotificationRuleView,
-  NotificationsOverview,
-  RulePatchInput,
-} from '@ab/shared';
-import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useClock, t } from '@ab/web-kit';
-import { CONFIG_QUERY_KEYS } from '@/lib/settings/query-keys';
-import { catalogueKeys } from '@/features/messaging/keys';
+import type { NotificationRuleView } from '@ab/shared';
+import { useClock } from '@ab/web-kit';
 import {
   draftOf,
   draftResult,
@@ -17,12 +8,8 @@ import {
   type RuleDraft,
 } from '@/features/messaging/notification-rules/rule-draft';
 import { numberName, useRules } from '@/features/messaging/notification-rules/rules-context';
-import { failureText } from '@/features/messaging/notification-rules/rule-text';
-import {
-  patchRule,
-  ruleFailure,
-  type RuleFailure,
-} from '@/features/messaging/notification-rules/rules-api';
+import type { RuleFailure } from '@/features/messaging/notification-rules/rules-api';
+import { useRuleSend } from './use-rule-send';
 
 export interface SwitchInput {
   on: boolean;
@@ -47,49 +34,16 @@ export interface RuleRowState {
   failure: RuleFailure | null;
 }
 
-/** The answer replaces the row in every cached catalogue, then catalogue and settings refetch. */
-function afterSave(client: QueryClient, updated: NotificationEntryView) {
-  client.setQueriesData<NotificationsOverview>({ queryKey: catalogueKeys.all }, (old) =>
-    old ? { ...old, entries: old.entries.map((e) => (e.key === updated.key ? updated : e)) } : old,
-  );
-  void client.invalidateQueries({ queryKey: catalogueKeys.all });
-  void client.invalidateQueries({ queryKey: CONFIG_QUERY_KEYS.settings });
-}
-
 /** Drafts live in the shared RuleDrafts so a tab switch keeps them (docs/26b §3). */
 export function useRuleRow(rule: NotificationRuleView): RuleRowState {
   const api = useRules();
-  const client = useQueryClient();
   const edits = api.drafts.get(rule.key);
   const setEdits = (next: RuleDraft | null) => api.drafts.put(rule.key, next);
-  const [failure, setFailure] = useState<RuleFailure | null>(null);
-  const mutation = useMutation({ mutationFn: patchRule });
+  const { send, failure, setFailure, saving } = useRuleSend(rule, () => setEdits(null));
   const draft = edits ?? draftOf(rule);
   const clock = useClock();
   const words = { rule, numberName: (id: string | null) => numberName(api.numbers, id), clock };
   const result = draftResult({ ...words, draft });
-  const fail = (error: unknown) => {
-    const why = ruleFailure(error);
-    setFailure(why);
-    if (why !== 'confirmation_required')
-      api.announce(`${t.notificationCatalogue.entries[rule.key].name}: ${failureText(why)}`);
-  };
-  const send = (body: RulePatchInput, onDone?: () => void) => {
-    setFailure(null);
-    api.announce('');
-    mutation.mutate(
-      { key: rule.key, body },
-      {
-        onSuccess: (updated) => {
-          afterSave(client, updated);
-          if (body.enabled === undefined) setEdits(null);
-          api.onSaved(t.notificationRules.saved);
-          onDone?.();
-        },
-        onError: fail,
-      },
-    );
-  };
   return {
     rule,
     draft,
@@ -109,7 +63,7 @@ export function useRuleRow(rule: NotificationRuleView): RuleRowState {
     },
     setEnabled: ({ on, confirmText, onDone }) =>
       send(confirmText === undefined ? { enabled: on } : { enabled: on, confirmText }, onDone),
-    saving: mutation.isPending,
+    saving,
     failure,
   };
 }

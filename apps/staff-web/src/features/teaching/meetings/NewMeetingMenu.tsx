@@ -4,7 +4,11 @@ import { InstantLessonDialog } from './instant/InstantLessonDialog';
 import { InternalMeetingDialog } from './internal/InternalMeetingDialog';
 import { ScheduledMeetingDialog } from './scheduled/ScheduledMeetingDialog';
 
-const item = 'flex min-h-11 w-full items-center rounded-sm px-3 text-start text-sm hover:bg-sunk sm:min-h-9';
+const item =
+  'flex min-h-11 w-full items-center rounded-sm px-3 text-start text-sm hover:bg-sunk sm:min-h-9';
+
+const trigger = (variant: 'primary' | 'secondary') =>
+  cn(buttonVariants({ variant }), 'cursor-pointer list-none [&::-webkit-details-marker]:hidden');
 
 /** One filled primary per screen (docs/07 §6); plain links, so no router needed. */
 export function NewMeetingMenu({ variant = 'primary' }: { variant?: 'primary' | 'secondary' }) {
@@ -13,42 +17,29 @@ export function NewMeetingMenu({ variant = 'primary' }: { variant?: 'primary' | 
   const [scheduled, setScheduled] = useState(false);
   const menu = useRef<HTMLDetailsElement>(null);
   const close = () => menu.current?.removeAttribute('open');
+  const openWith = (open: (on: boolean) => void) => () => {
+    close();
+    open(true);
+  };
   return (
     <>
       <details ref={menu} className="relative">
-        <summary className={cn(buttonVariants({ variant }), 'cursor-pointer list-none [&::-webkit-details-marker]:hidden')}>
+        <summary className={trigger(variant)}>
           <Icon name="plus" />
           {t.meetings.new}
         </summary>
-        <div role="group" aria-label={t.meetings.new} className="absolute end-0 z-20 mt-1 grid w-max min-w-full gap-0.5 rounded-md border border-rule bg-raised p-1.5 shadow-md">
-          <button
-            type="button"
-            className={item}
-            onClick={() => {
-              close();
-              setInternal(true);
-            }}
-          >
+        <div
+          role="group"
+          aria-label={t.meetings.new}
+          className="absolute end-0 z-20 mt-1 grid w-max min-w-full gap-0.5 rounded-md border border-rule bg-raised p-1.5 shadow-md"
+        >
+          <button type="button" className={item} onClick={openWith(setInternal)}>
             {t.meetings.internal.item}
           </button>
-          <button
-            type="button"
-            className={item}
-            onClick={() => {
-              close();
-              setScheduled(true);
-            }}
-          >
+          <button type="button" className={item} onClick={openWith(setScheduled)}>
             {t.meetingInvites.scheduledItem}
           </button>
-          <button
-            type="button"
-            className={item}
-            onClick={() => {
-              close();
-              setInstant(true);
-            }}
-          >
+          <button type="button" className={item} onClick={openWith(setInstant)}>
             {t.meetings.startNow}
           </button>
           <a href="/admin/book" className={item}>

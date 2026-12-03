@@ -1,5 +1,9 @@
 import { useEffect, useState, type RefObject } from 'react';
 import type { ScrollView, View } from 'react-native';
+import { z } from 'zod';
+
+/** React Native types the inner view's handle as any; on device it is a native tag. */
+const innerNode = z.number();
 
 /**
  * After a failed send (`problem` set): scrolls the form's ScrollView to the first invalid question
@@ -19,8 +23,8 @@ export function useScrollToInvalid(
   useEffect(() => {
     const view = scroll?.current;
     const field = firstInvalid ? fields.get(firstInvalid) : null;
-    const inner = view?.getInnerViewNode();
-    if (!problem || !view || !field || inner == null) return;
+    const inner = innerNode.safeParse(view?.getInnerViewNode()).data;
+    if (!problem || !view || !field || inner === undefined) return;
     field.measureLayout(
       inner,
       (_x, y) => view.scrollTo({ y: Math.max(0, y - 16), animated: true }),
