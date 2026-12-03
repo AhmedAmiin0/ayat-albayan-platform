@@ -7,22 +7,12 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/sales/SubscribePanel.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/saved-replies/components/RepliesPanel.tsx": {
     "jsx-a11y/no-noninteractive-element-interactions": {
       "count": 1
     }
   },
   "src/features/messaging/inbox/saved-replies/components/ReplyComposer/ReplyComposer.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/saved-replies/components/ReplyEditorDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
@@ -40,11 +30,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/notification-rules/timing/FollowUpEditor.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -189,16 +174,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/lesson/LessonDetails/LessonDetails.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/teacher/proposals/ProposeForm.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
