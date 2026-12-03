@@ -1,4 +1,5 @@
 import { CLASSROOM_ERRORS } from '@ab/schedule';
+import { z } from 'zod';
 import { errorCode } from '@ab/web-kit/lib/http/error-code';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { MediaDevice } from '@ab/web-kit/classroom/room/components/room-types';
@@ -8,7 +9,7 @@ const TEXT: Readonly<Record<string, string>> = t.classroom.error;
 
 /** `classroom.error.<code>` for an API error code, else `unknown`. */
 export function classroomErrorKey(code: string | null): string {
-  return code !== null && KNOWN.has(code) && code in TEXT ? code : 'unknown';
+  return code !== null && KNOWN.has(code) && Object.hasOwn(TEXT, code) ? code : 'unknown';
 }
 
 /** The words for a failed join / send-link call. */
@@ -16,8 +17,10 @@ export function classroomErrorText(error: unknown): string {
   return TEXT[classroomErrorKey(errorCode(error))] ?? t.classroom.error.unknown;
 }
 
-const nameOf = (e: unknown): string =>
-  typeof e === 'object' && e !== null && 'name' in e ? String(e.name) : '';
+/** A browser media error: a DOMException whose `name` says what failed. */
+const namedError = z.object({ name: z.string() });
+
+const nameOf = (e: unknown): string => namedError.safeParse(e).data?.name ?? '';
 
 const MISSING_DEVICE = new Set(['NotFoundError', 'OverconstrainedError', 'DevicesetNotFoundError']);
 const DENIED = new Set(['NotAllowedError', 'SecurityError', 'PermissionDeniedError']);

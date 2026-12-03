@@ -45,6 +45,13 @@ describe('classroom error mapping', () => {
     expect(mediaErrorText('share', 'weird')).toBe(t.classroom.error.share_failed);
   });
 
+  it('reads the name a browser DOMException carries on its prototype', () => {
+    const denied = new DOMException('x', 'NotAllowedError');
+    expect(mediaErrorText('mic', denied)).toBe(t.classroom.error.mic_denied);
+    expect(mediaErrorText('cam', { name: 7 })).toBe(t.classroom.error.device_missing);
+    expect(mediaErrorText('cam', null)).toBe(t.classroom.error.device_missing);
+  });
+
   it('reads opens_at off a 403 body', () => {
     expect(
       opensAtOf(
