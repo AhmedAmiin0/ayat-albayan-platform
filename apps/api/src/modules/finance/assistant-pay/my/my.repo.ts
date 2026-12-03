@@ -108,16 +108,18 @@ export class MyRepo {
     return data;
   }
 
-  /** One page of my commissions, newest first. */
+  /** One page of my commissions, newest first; with a window, only those earned in [from, to). */
   async commissionPage(
     assistantId: string,
-    q: PageQuery,
+    q: PageQuery & { window?: { from: string; to: string } },
   ): Promise<{ rows: MyCommissionSource[]; total: number }> {
-    const read = () =>
-      this.db
+    const read = () => {
+      const mine = this.db
         .from('assistant_commissions')
         .select(MY_COMMISSION_SELECT, { count: 'exact' })
         .eq('assistant_id', assistantId);
+      return q.window ? mine.gte('earned_at', q.window.from).lt('earned_at', q.window.to) : mine;
+    };
     return readPage(read, q, COMMISSION_ORDER);
   }
 

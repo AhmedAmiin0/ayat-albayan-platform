@@ -46,4 +46,5 @@ export const EARNINGS: Earnings = {
   commissions_total: { SAR: 420, USD: 50 },
   wallet: { SAR: { due: 420, paid: 0, this_month: 120 } },
   statements: [statement({})],
+  current_month: '2026-12',
 };
