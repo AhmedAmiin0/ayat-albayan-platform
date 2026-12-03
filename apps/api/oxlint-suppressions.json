@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  "src/common/auth/auth.module.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/common/auth/db-permission.resolver.ts": {
     "ab/forbidden-imports": {
       "count": 1
@@ -126,11 +121,6 @@
     }
   },
   "src/modules/people/students/merge.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/people/students/students.controller.ts": {
     "ab/forbidden-imports": {
       "count": 2
     }
