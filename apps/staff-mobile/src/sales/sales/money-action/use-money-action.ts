@@ -26,6 +26,16 @@ interface MoneyActionOptions {
   subscriptionId?: string;
 }
 
+type SalesStudent = ReturnType<typeof useSalesStudent>['data'];
+
+const guardianPhoneOf = (data: SalesStudent): string => data?.student.guardian_phone ?? '';
+
+/** The phone given, else the guardian's from the student details (read only when needed). */
+function useGuardianPhone(studentId: string, phone: string | null | undefined, allowed: boolean) {
+  const details = useSalesStudent(allowed && phone === undefined ? studentId : '');
+  return phone ?? guardianPhoneOf(details.data);
+}
+
 /**
  * The student's money action in the page's tree, or null. Same gate as the chat's money pills
  * (self.sales_money) and the same family query, so the opened screen is already loaded.
@@ -37,8 +47,7 @@ export function useMoneyAction({
 }: MoneyActionOptions): MoneyAction | null {
   const allowed = useHolds('self.sales_money');
   const base = useTreeBase();
-  const details = useSalesStudent(allowed && phone === undefined ? studentId : '');
-  const guardian = phone ?? details.data?.student.guardian_phone ?? '';
+  const guardian = useGuardianPhone(studentId, phone, allowed);
   const family = useFamily(guardian, allowed);
   const action = allowed
     ? pickMoneyAction(family.data, {
