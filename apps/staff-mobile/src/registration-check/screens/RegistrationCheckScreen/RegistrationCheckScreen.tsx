@@ -1,22 +1,8 @@
-import { formatPhone } from '@ab/core';
-import { useLocalSearchParams } from 'expo-router';
-import { backWithin } from '@/core/nav/back-within';
-import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { usePermissions, t, BackButton, Screen, ScreenHeader } from '@ab/mobile-kit';
-import { inTree, useTreeBase } from '@/core/nav/tree-base';
-import type { RegistrationCheckBy, RegistrationCheckQuery } from '@ab/shared';
-import {
-  searchOf,
-  useRegistrationCheck,
-} from '@/registration-check/lib/registration-check';
+import { t, BackButton, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { RegistrationForm } from '@/registration-check/components/RegistrationForm';
 import { CheckOutcome } from '@/registration-check/components/CheckOutcome';
-
-/** The chat's number (from the thread header), checked at once. */
-type ParamKey = 'phone';
-
-type Params = Partial<Record<ParamKey, string>>;
+import { useRegistrationCheckScreen } from './use-registration-check-screen';
 
 /**
  * /…/registration-check[?phone=…] (docs/16 row 23), from the sales chat header
@@ -24,37 +10,7 @@ type Params = Partial<Record<ParamKey, string>>;
  * already registered? Name, code, status and teacher only. Needs students.check_registration.
  */
 export function RegistrationCheckScreen() {
-  const params = useLocalSearchParams<Params>();
-  const first = searchOf('phone', params.phone ?? '');
-  const can = usePermissions();
-  const base = useTreeBase();
-  const [by, setBy] = useState<RegistrationCheckBy>(params.phone ? 'phone' : 'name');
-  const [text, setText] = useState({
-    phone: params.phone ? formatPhone(params.phone) : '',
-    name: '',
-  });
-  const [search, setSearch] = useState<RegistrationCheckQuery | null>(first.search ?? null);
-  const [invalid, setInvalid] = useState<string>();
-  const check = useRegistrationCheck(search);
-  const back = () => backWithin(inTree(base, '/inbox'));
-
-  const submit = () => {
-    const next = searchOf(by, text[by]);
-    if (next.error) {
-      setInvalid(t.registrationCheck.error[next.error]);
-      setSearch(null);
-      return;
-    }
-    setInvalid(undefined);
-    if (JSON.stringify(next.search) === JSON.stringify(search)) void check.refetch();
-    else setSearch(next.search);
-  };
-  const pick = (mode: RegistrationCheckBy) => {
-    setBy(mode);
-    setInvalid(undefined);
-    setSearch(null);
-  };
-
+  const s = useRegistrationCheckScreen();
   return (
     <Screen>
       <ScrollView
@@ -62,21 +18,19 @@ export function RegistrationCheckScreen() {
         contentContainerStyle={{ gap: 20, paddingHorizontal: 16, paddingBottom: 32 }}
         keyboardShouldPersistTaps="handled"
       >
-        <ScreenHeader title={t.registrationCheck.title} leading={<BackButton onPress={back} />} />
-        {can('students.check_registration') ? (
+        <ScreenHeader title={t.registrationCheck.title} leading={<BackButton onPress={s.back} />} />
+        {s.allowed ? (
           <>
             <RegistrationForm
-              by={by}
-              onBy={pick}
-              text={text[by]}
-              onText={(value) => setText((s) => ({ ...s, [by]: value }))}
-              onSubmit={submit}
-              busy={check.isFetching}
-              error={invalid}
+              by={s.by}
+              onBy={s.pick}
+              text={s.text}
+              onText={s.onText}
+              onSubmit={s.submit}
+              busy={s.check.isFetching}
+              error={s.invalid}
             />
-            {!search || invalid ? null : (
-              <CheckOutcome check={check} by={search.by} pending={null} />
-            )}
+            {s.shown ? <CheckOutcome check={s.check} by={s.shown.by} pending={null} /> : null}
           </>
         ) : null}
       </ScrollView>
