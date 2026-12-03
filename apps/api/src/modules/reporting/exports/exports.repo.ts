@@ -12,13 +12,15 @@ const PAYMENT =
   'id, paid_at, amount, currency, method, note, kind, original_amount, original_currency, subscription:subscriptions!inner(student_id, package, lessons_total, student:students(code, name))';
 
 /** payments.csv filters besides the range (the payments page's own filters). */
-export type PaymentCsvFilter = { studentId?: string; method?: PaymentMethod; kind?: PaymentKind };
+export interface PaymentCsvFilter { studentId?: string; method?: PaymentMethod; kind?: PaymentKind }
 const PAYOUT =
   'id, month, lessons_count, amount, currency, status, paid_at, breakdown, teacher:teachers(display_name_ar)';
 
-/** Reads for the CSV exports (service role; admin-only routes). Paged so nothing is cut (R-NFR-08). */
+/**
+ * Reads for the CSV exports (service role; admin-only routes). Paged so nothing is cut (R-NFR-08).
+ */
 @Injectable()
-export class ExportsQueries {
+export class ExportsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /** Every student, by code. */
@@ -61,8 +63,3 @@ export class ExportsQueries {
     );
   }
 }
-
-export type StudentExportRow = Awaited<ReturnType<ExportsQueries['students']>>[number];
-export type LessonExportRow = Awaited<ReturnType<ExportsQueries['lessons']>>[number];
-export type PaymentExportRow = Awaited<ReturnType<ExportsQueries['payments']>>[number];
-export type PayoutExportRow = Awaited<ReturnType<ExportsQueries['payouts']>>[number];

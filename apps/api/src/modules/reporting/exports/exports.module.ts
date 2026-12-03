@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ReceivablesModule } from '@/modules/finance/receivables/receivables.module';
 import { ExportsController } from './exports.controller';
-import { ExportsQueries } from './exports.queries';
+import { ExportsRepo } from './exports.repo';
 import { ExportsService } from './exports.service';
 import { FinanceExportsController } from './finance-exports.controller';
-import { FinanceExportsQueries } from './finance-exports.queries';
+import { FinanceExportsRepo } from './finance-exports.repo';
 
 /**
  * CSV exports: students, lessons, payments, payouts (R-RPT-03, R-TCH-04), and the finance files
@@ -14,6 +14,6 @@ import { FinanceExportsQueries } from './finance-exports.queries';
 @Module({
   imports: [ReceivablesModule],
   controllers: [ExportsController, FinanceExportsController],
-  providers: [ExportsService, ExportsQueries, FinanceExportsQueries],
+  providers: [ExportsService, ExportsRepo, FinanceExportsRepo],
 })
 export class ExportsModule {}

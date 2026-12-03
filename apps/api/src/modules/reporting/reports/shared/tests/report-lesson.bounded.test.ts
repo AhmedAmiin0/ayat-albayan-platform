@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import type { Db } from '@/common/db/db.module';
-import { ReportLessonQueries } from '@/modules/reporting/reports/shared/report-lesson.queries';
+import { ReportLessonRepo } from '@/modules/reporting/reports/shared/report-lesson.repo';
 import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number';
 
-const lessonQueries = (db: Db) => new ReportLessonQueries(db, new ReportNumberRepo(db));
+const lessonQueries = (db: Db) => new ReportLessonRepo(db, new ReportNumberRepo(db));
 const content = (to: number) => ({
   segments: [{ kind: 'new', surah: 67, from: 1, to, grade: 'good' }],
 });
@@ -15,7 +15,7 @@ const report = (id: string, studentId: string, to: number) => ({
   content: content(to),
 });
 
-describe('ReportLessonQueries.memory reads a bounded history per student', () => {
+describe('ReportLessonRepo.memory reads a bounded history per student', () => {
   it('limits each student to thirty reports plus the excluded ones', async () => {
     const { db, calls } = fakeDb({
       lesson_reports: [{ data: [report('a1', 's1', 30), report('a2', 's1', 20)] }, { data: [] }],

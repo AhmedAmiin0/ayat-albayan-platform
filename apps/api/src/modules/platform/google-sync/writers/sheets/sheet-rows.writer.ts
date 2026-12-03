@@ -6,7 +6,7 @@ import { contentHash } from '@/modules/platform/google-sync/writers/calendar/con
 import { DriveFiles } from '@/modules/platform/google-sync/writers/drive/drive-files';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { TZ } from '@/modules/platform/google-sync/google-format';
-import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/google-items.queries';
+import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
 import { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source';
 import { localDate } from './sheet-dates';
 import { findSummaryRow, newSummaryRow, summaryUpdates } from './summary-row';

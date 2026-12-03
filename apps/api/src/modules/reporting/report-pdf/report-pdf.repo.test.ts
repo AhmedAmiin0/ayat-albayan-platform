@@ -15,7 +15,7 @@ function eqs(calls: { table: string; method: string; args: unknown[] }[], table 
   return calls.filter((c) => c.table === table && c.method === 'eq').map((c) => c.args);
 }
 
-describe('ReportPdfQueries — the pdf_status queue, compare-and-set (docs/11 §5)', () => {
+describe('ReportPdfRepo — the pdf_status queue, compare-and-set (docs/11 §5)', () => {
   it('recoverStale: rendering rows older than the cut-off go back to pending', async () => {
     const { db, calls, argsOf } = fakeDb({ [T]: [{ data: [{ id: 'a' }, { id: 'b' }] }] });
     await expect(pdfQueries(db).recoverStale(new Date('2026-10-02T07:50:00Z'))).resolves.toBe(2);

@@ -10,7 +10,7 @@ const kick = vi.fn(async () => undefined);
 const flush = () => new Promise<void>((r) => setTimeout(r, 0));
 const message = { dedup_key: 'report_ready:r1', template_params: { '1': 'x' } } as ReportReadyMessage;
 
-describe('ReportPdfQueries.queueMessage wakes the sender', () => {
+describe('ReportPdfRepo.queueMessage wakes the sender', () => {
   beforeEach(() => onSenderWake(kick));
   afterEach(() => {
     resetSenderWake();

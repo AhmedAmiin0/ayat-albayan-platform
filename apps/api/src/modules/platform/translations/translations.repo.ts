@@ -16,9 +16,11 @@ export interface OverrideWrite {
   actorId: string;
 }
 
-/** All supabase access for `translation_overrides` (service role; writes behind the admin guard). */
+/**
+ * All supabase access for `translation_overrides` (service role; writes behind the admin guard).
+ */
 @Injectable()
-export class TranslationsQueries {
+export class TranslationsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async all(): Promise<OverrideRow[]> {
