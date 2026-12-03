@@ -10,11 +10,11 @@ import { readPage, toPage } from '@/common/db/page';
 import { maybe, one, rows } from '@/common/db/errors';
 import type { Page } from '@ab/core';
 
-export type Guardian = Tables<'guardians'>;
+type Guardian = Tables<'guardians'>;
 type Sibling = Pick<Tables<'students'>, 'id' | 'code' | 'name' | 'status'>;
 type FamilyNumber = Pick<Tables<'guardian_phones'>, 'phone_e164' | 'is_primary' | 'created_at'>;
 /** phones: every family number, the main one (is_primary) and a second one (guardian_phones). */
-export type GuardianWithStudents = Guardian & { students: Sibling[]; phones: FamilyNumber[] };
+type GuardianWithStudents = Guardian & { students: Sibling[]; phones: FamilyNumber[] };
 
 const GUARDIAN_ORDER: SortSpec<never> = {
   columns: {},
