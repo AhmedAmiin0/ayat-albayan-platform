@@ -41,13 +41,17 @@ export const sinceText = (day: string | undefined): string | null => (day ? t.as
 export const commissionNote = (startsOn: string, renewalShare: number | undefined): string =>
   (renewalShare ? p.commissionNote : p.commissionNoteRenewalOff).replace('{n}', String(renewalShare ?? '')).replace('{date}', localDay(startsOn));
 
+function statementCommission(l: AssistantStatementLineView): string {
+  const text = l.commission_kind === 'renewal' ? p.line.commissionRenewal : p.line.commission;
+  return text.replace('{student}', l.student?.name ?? '');
+}
+
+const adjustmentLine = (l: AssistantStatementLineView): string =>
+  p.line.adjustment.replace('{reason}', l.reason ? isolate(l.reason) : '');
+
 export function lineText(l: AssistantStatementLineView): string {
   if (l.kind === 'salary') return p.line.salary;
-  if (l.kind === 'commission') {
-    const text = l.commission_kind === 'renewal' ? p.line.commissionRenewal : p.line.commission;
-    return text.replace('{student}', l.student?.name ?? '');
-  }
-  return p.line.adjustment.replace('{reason}', l.reason ? isolate(l.reason) : '');
+  return l.kind === 'commission' ? statementCommission(l) : adjustmentLine(l);
 }
 
 /** Null for a draft. */

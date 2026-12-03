@@ -4,7 +4,8 @@ import {
   type PaymentLinkStatus,
   type PaymentLinkView,
 } from '@ab/shared';
-import { equivalentSlots, linkMessageTemplate } from '@ab/client-core';
+import { z } from 'zod';
+import { apiErrorCode, equivalentSlots, linkMessageTemplate } from '@ab/client-core';
 import { formatAmount, parseAmount, type StatusStyle } from '@ab/money';
 import { ApiError, t, ltr, currencyName } from '@ab/mobile-kit';
 import { fill } from '@/sales/sales';
@@ -94,15 +95,18 @@ export function linkMessage(link: PaymentLinkView): string {
 // salesMoney.error; a link's own codes win.
 const errors: Record<string, string | undefined> = { ...t.salesMoney.error, ...pl.error };
 
+const currencyBody = z.object({ currency: z.string() });
+
+function withCurrency(text: string, error: unknown): string {
+  const parsed = error instanceof ApiError ? currencyBody.safeParse(error.body) : null;
+  return parsed?.success ? text.replace('{currency}', parsed.data.currency) : text;
+}
+
 /** The API's `{ code }` in her words (currency_mismatch names the package's), else `fallback`. */
 export function linkErrorText(error: unknown, fallback: string = pl.error.generic): string {
-  const body: unknown = error instanceof ApiError ? error.body : null;
-  if (typeof body !== 'object' || body === null) return fallback;
-  const code: unknown = Reflect.get(body, 'code');
-  const text = typeof code === 'string' ? errors[code] : undefined;
-  if (text === undefined) return fallback;
-  const currency: unknown = Reflect.get(body, 'currency');
-  return typeof currency === 'string' ? text.replace('{currency}', currency) : text;
+  const code = apiErrorCode(error);
+  const text = code === null ? undefined : errors[code];
+  return text === undefined ? fallback : withCurrency(text, error);
 }
 
 /** docs/07 §6: paid is settled; open waits on the family; expired / cancelled stopped. */
