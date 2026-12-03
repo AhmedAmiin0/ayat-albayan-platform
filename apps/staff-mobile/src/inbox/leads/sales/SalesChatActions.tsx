@@ -3,7 +3,7 @@ import { ScrollView } from 'react-native';
 import { useHolds } from '@ab/mobile-kit';
 import { useSalesFamily } from '@/sales-subscribe/lib/family';
 import { SalesChatMoney } from '@/sales-subscribe/receipts/SalesChatMoney';
-import { SalesTrialPills } from '@/trial-date/components/SalesTrialPills';
+import { SalesTrialPills } from '@/trial-date';
 
 /** Each pill keeps its own gate; the strip shows only once a pill will, so it never jumps. */
 export function SalesChatActions({ thread }: { thread: ThreadView | null }) {

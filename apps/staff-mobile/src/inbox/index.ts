@@ -28,3 +28,8 @@ export { DeleteConfirm } from './saved-replies/components/DeleteConfirm';
 export { ReplyEditor } from './saved-replies/editor/ReplyEditor';
 export { replyError } from './saved-replies/lib/reply-error';
 export { ReplyRow } from './saved-replies/components/ReplyRow';
+export { CheckPersonIcon } from './shared/chat-icons';
+export { qualForm } from './qualification/lib/qualification-form';
+export { useCachedLead } from './leads/detail/use-cached-lead';
+export { threadPath } from './thread/hooks/thread-cache';
+export { useApprovedTemplates } from './composer/TemplatePicker';

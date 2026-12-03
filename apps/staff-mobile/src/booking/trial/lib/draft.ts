@@ -2,7 +2,7 @@ import type { Duration, Gender, LeadSource, PackageSize, Program } from '@ab/cat
 import { normalizePhone, type PhoneCountry } from '@ab/core';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { RIYADH_TZ, TZ_OPTIONS } from '@ab/time';
-import { qualForm } from '@/inbox/qualification/lib/qualification-form';
+import { qualForm } from '@/inbox';
 import type { BookingKind, InvoiceDraft } from '@/booking/shared/contract';
 import { DEFAULT_MINUTES } from './package-choice';
 import type { LeadView } from '@ab/shared';

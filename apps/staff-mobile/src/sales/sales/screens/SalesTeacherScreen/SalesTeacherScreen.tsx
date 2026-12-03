@@ -18,7 +18,7 @@ import {
   LazyList,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { KIND_EMPTY } from '@/students/list/student-kinds';
+import { KIND_EMPTY } from '@/students';
 import { useSalesTeachers } from '@/sales/sales/lib/sales-api';
 import { SalesTeacherHeader } from '@/sales/sales/components/SalesTeacherHeader';
 import { nextLessonLine, teacherLabel, teacherSubtitle } from '@/sales/sales/lib/sales-text';
@@ -50,7 +50,13 @@ export function SalesTeacherScreen() {
       meta={item.code}
       subtitle={t.enums.program[item.program]}
       tags={<Note>{nextLessonLine(item, cycle, tz)}</Note>}
-      trailing={<StatusChip {...studentStatusStyle[item.status]} size="sm" label={t.enums.studentStatus[item.status]} />}
+      trailing={
+        <StatusChip
+          {...studentStatusStyle[item.status]}
+          size="sm"
+          label={t.enums.studentStatus[item.status]}
+        />
+      }
     />
   );
   if (!teacher) {
@@ -77,7 +83,11 @@ export function SalesTeacherScreen() {
   const name = teacherLabel(teacher);
   return (
     <Screen>
-      <ScreenHeader title={t.sales.teachers.detailTitle.replace('{name}', name)} subtitle={teacherSubtitle(teacher)} leading={back} />
+      <ScreenHeader
+        title={t.sales.teachers.detailTitle.replace('{name}', name)}
+        subtitle={teacherSubtitle(teacher)}
+        leading={back}
+      />
       <FilterPills
         items={TABS.map((value) => ({ value, label: t.sales.teachers.tabs[value] }))}
         value={tab}
