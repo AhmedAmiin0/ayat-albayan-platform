@@ -1,9 +1,9 @@
 // Entry point: node --env-file-if-exists=.env src/cli.ts <command> (see cli.args.ts USAGE).
 // Prints counts and file paths only — never row contents.
 import { outPath, readJson } from './cache.ts';
+import { cacheSchemas } from './cache-schemas/cache.schemas.ts';
 import { type CliArgs, type Command, parseCli } from './cli.args.ts';
 import { planOrApply, validate } from './cli.commands.ts';
-import type { ReviewPlan } from './report/review.ts';
 import { writeReview } from './report/review.ts';
 import { crmReaderFromEnv } from './sources/crm.ts';
 import { extractCrm } from './sources/extract-crm.ts';
@@ -25,7 +25,7 @@ async function extractCrmRun(args: CliArgs): Promise<void> {
 }
 
 async function reviewRun(): Promise<void> {
-  const plan = readJson<ReviewPlan | undefined>(outPath.plan(), undefined);
+  const plan = readJson(outPath.plan(), undefined, cacheSchemas.plan);
   if (!plan) throw new Error('No out/plan.json: run dry-run first');
   await writeReview(plan, outPath.review());
   console.log(`review → ${outPath.review()}`);

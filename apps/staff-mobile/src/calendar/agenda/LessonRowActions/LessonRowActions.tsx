@@ -11,7 +11,7 @@ import { MakeupAction } from '@/booking/makeup/MakeupAction';
 import { useJoinOpen } from '@/classroom';
 import { CorrectOutcome } from '@/teaching';
 import { usePermissions, t, Button, type ButtonVariant, useNow, ErrorLine } from '@ab/mobile-kit';
-import { FeedbackRequestButton } from '@/feedback/FeedbackRequestButton';
+import { FeedbackRequestButton } from '@/feedback';
 import { CancelLesson } from '@/today/components/CancelLesson';
 import { studentNames } from '@/today';
 import type { useLessonAction } from '@/today';

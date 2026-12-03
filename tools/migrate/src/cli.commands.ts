@@ -1,6 +1,7 @@
 // dry-run / apply / validate against a target. Prints counts and file paths only, never rows.
 import { execSync } from 'node:child_process';
 import { cachePath, outPath, readJson, writeJson, writeText } from './cache.ts';
+import { cacheSchemas } from './cache-schemas/cache.schemas.ts';
 import type { CliArgs } from './cli.args.ts';
 import { type TargetConfig, resolveTarget } from './config.ts';
 import { createTargetStorage } from './db/storage.ts';
@@ -17,7 +18,6 @@ import { clampRuleStarts, logScope, runScope } from './delta/scope.ts';
 import { onlyEntities } from './delta/only.ts';
 import { downgradeCounts, reportMarkdown } from './report/report.ts';
 import { writeReview } from './report/review.ts';
-import type { SheetManifest } from './sources/extract-sheets.ts';
 import { openZip, resolveZipPath } from './sources/zip.ts';
 import { localToday } from './time.ts';
 import { checksMarkdown, checksTable, runChecks } from './validate.ts';
@@ -49,7 +49,7 @@ async function withTarget(args: CliArgs, fn: (c: TargetConfig, db: TargetDb) => 
 
 async function writeOutputs(plan: PlanWithChanges): Promise<void> {
   writeJson(outPath.plan(), plan);
-  const manifest = readJson<SheetManifest | undefined>(cachePath.sheetManifest(), undefined);
+  const manifest = readJson(cachePath.sheetManifest(), undefined, cacheSchemas.sheetManifest);
   writeText(outPath.report(), reportMarkdown({ plan, manifest }));
   await writeReview(plan, outPath.review());
   const by = (a: string) => plan.items.filter((i) => i.action === a).length;
@@ -72,7 +72,7 @@ interface ApplyInput {
 
 /** Writes the printed plan, then seeds settings and drops google sync rows of imported lessons. */
 async function applyWritten(o: ApplyInput): Promise<void> {
-  const manifest = readJson<SheetManifest | undefined>(cachePath.sheetManifest(), undefined);
+  const manifest = readJson(cachePath.sheetManifest(), undefined, cacheSchemas.sheetManifest);
   const zip = o.plan.items.some((i) => i.key.entity === 'report_pdfs' && i.action !== 'skip')
     ? openZip(resolveZipPath(o.args.zip))
     : undefined;
@@ -84,7 +84,7 @@ async function applyWritten(o: ApplyInput): Promise<void> {
     sources: {
       zip: manifest?.zip,
       zip_sha256: manifest?.sha256,
-      crm_cursor: readJson(cachePath.crmCursor(), {}),
+      crm_cursor: readJson(cachePath.crmCursor(), {}, cacheSchemas.crmCursor),
     },
     gitSha: gitSha(),
     storage: o.config.storage ? createTargetStorage(o.config.storage) : undefined,

@@ -2,7 +2,7 @@ import { uploadOnce } from '@ab/client-core';
 import type { AssistantStatementView } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { payBody, type PayDraft } from '@/finance/payouts/payout-actions';
+import { payBody, type PayDraft } from '@/finance';
 import { call } from '@ab/mobile-kit';
 import { routePath } from '@ab/core';
 import { assistantStatementRoutes } from '@ab/shared';

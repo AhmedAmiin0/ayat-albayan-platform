@@ -1,6 +1,5 @@
 import { View } from 'react-native';
-import { currentMonth } from '@/finance/shared/month';
-import { MonthPicker } from '@/finance/shared/MonthPicker';
+import { currentMonth, MonthPicker } from '@/finance';
 import { t, FilterPills } from '@ab/mobile-kit';
 
 type Span = 'all' | 'one';
