@@ -1,22 +1,16 @@
 import {
   AFTER_FIELDS,
-  attended,
   DONE_FIELDS,
-  REPORT_RUBRICS,
-  textRequired,
   type ReportFormEntry,
   type ReportFormResponse,
-  type TextKey,
 } from '@ab/shared';
 import { useRef } from 'react';
-import { RequiredLegend, RequiredMark, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { AttachmentsField } from './AttachmentsField';
-import { AttendanceField } from './AttendanceField';
-import { GradePicker } from './GradePicker';
-import { IdentityBlock, MeetingLinkRow } from './IdentityBlock';
-import { ProgramField } from './ProgramField';
+import { GradesSection } from './GradesSection';
+import { IdentitySection } from './IdentitySection';
 import { ReportEntryFooter } from './ReportEntryFooter';
-import { ReportTextField } from './ReportTextField';
+import { ReportTextRow } from './ReportTextRow';
 import { useReportApi } from '@/features/reporting/reports/report-api';
 import { useFocusInvalid } from './use-focus-invalid';
 import { useReportEntry } from './use-report-entry';
@@ -36,86 +30,37 @@ const H3 = 'font-display text-h3 font-bold';
 export function ReportEntry({ form, entry, titled, tz }: ReportEntryProps) {
   const s = useReportEntry(entry.report, entry.student.program);
   const { attachments } = useReportApi();
-  const { report, values } = s;
+  const { report } = s;
   const { locked } = s.mode;
   const title = t.reports.entryFor.replace('{name}', entry.student.name);
   const article = useRef<HTMLElement>(null);
   useFocusInvalid(article, s.problem);
-  // The grades are required once the student attended (or while attendance is still open).
-  const gradesRequired = values.attendance === null || attended(values.attendance);
-  const gradeMissing = (g: unknown) => gradesRequired && s.problem === 'missing_grades' && !g;
-  const text = (k: TextKey) => {
-    const required = textRequired(k, values.attendance, report.version);
-    const missing = required && s.problem === 'missing_text' && !values[k].trim();
-    return (
-      <ReportTextField
-        key={k}
-        label={t.reports[k]}
-        value={values[k]}
-        onChange={(v) => s.set(k, v)}
-        disabled={locked}
-        required={required}
-        error={missing ? t.common.required : undefined}
-      />
-    );
-  };
 
   return (
     <article ref={article} aria-label={title} className="grid gap-5">
       {titled && <h2 className="font-display text-h3 font-bold">{title}</h2>}
-      <section aria-label={t.reports.identity} className="grid gap-4">
-        <h3 className={H3}>{t.reports.identity}</h3>
-        <IdentityBlock lesson={form.lesson} entry={entry} />
-        {!locked && <RequiredLegend />}
-        <ProgramField name={`${report.id}-program`} value={values.program} onChange={(p) => s.set('program', p)} disabled={locked} />
-        <AttendanceField
-          name={`${report.id}-attendance`}
-          value={values.attendance}
-          onChange={(a) => s.set('attendance', a)}
-          disabled={locked}
-          invalid={s.problem === 'missing_attendance'}
-        />
-        <MeetingLinkRow lesson={form.lesson} />
-      </section>
+      <IdentitySection lesson={form.lesson} entry={entry} s={s} />
       <section aria-label={t.reports.done} className="grid gap-3">
         <h3 className={H3}>{t.reports.done}</h3>
-        <div className="grid gap-3 sm:grid-cols-2">{DONE_FIELDS.map(text)}</div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {DONE_FIELDS.map((k) => (
+            <ReportTextRow key={k} field={k} s={s} />
+          ))}
+        </div>
       </section>
-      <section aria-label={t.reports.detailTitle} className="grid">
-        <h3 className={H3}>{t.reports.detailTitle}</h3>
-        <p className="mb-1 mt-3 text-sm font-semibold">
-          {t.reports.rubricTitle}
-          {gradesRequired && <RequiredMark />}
-        </p>
-        {REPORT_RUBRICS.map((r) => (
-          <GradePicker
-            key={r}
-            name={`${report.id}-${r}`}
-            label={t.reports.rubric[r]}
-            value={values.grades[r]}
-            onChange={(g) => s.setGrade(r, g)}
-            disabled={locked}
-            required={gradesRequired}
-            invalid={gradeMissing(values.grades[r])}
-          />
-        ))}
-        <GradePicker
-          emphasis
-          name={`${report.id}-overall`}
-          label={t.reports.overall}
-          value={values.overall}
-          onChange={(g) => s.set('overall', g)}
-          disabled={locked}
-          required={gradesRequired}
-          invalid={gradeMissing(values.overall)}
-        />
-      </section>
+      <GradesSection s={s} />
       <section aria-label={t.reports.notesTitle} className="grid gap-3">
         <h3 className={H3}>{t.reports.notesTitle}</h3>
-        {AFTER_FIELDS.map(text)}
+        {AFTER_FIELDS.map((k) => (
+          <ReportTextRow key={k} field={k} s={s} />
+        ))}
         {attachments && (
-          <AttachmentsField reportId={report.id} files={report.attachments}
-            onChange={s.setAttachments} editable={!locked} />
+          <AttachmentsField
+            reportId={report.id}
+            files={report.attachments}
+            onChange={s.setAttachments}
+            editable={!locked}
+          />
         )}
       </section>
       <ReportEntryFooter s={s} block={form.submit_block} tz={tz} />
