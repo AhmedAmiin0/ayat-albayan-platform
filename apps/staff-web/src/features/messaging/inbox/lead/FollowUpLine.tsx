@@ -1,11 +1,12 @@
 import { FOLLOW_UP_STATUSES } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button, Dialog, t, useClock, type Clock } from '@ab/web-kit';
+import { Button, t, useClock, type Clock } from '@ab/web-kit';
 import { settingsQuery } from '@/lib/settings/settings-api';
 import { setFollowUpPaused, type InboxLead } from '@/features/messaging/inbox/api/api';
 import { fullTime } from '@/features/messaging/inbox/format';
 import { leadKeys } from '@/features/sales/keys';
+import { ResumeLeadDialog } from './ResumeLeadDialog';
 
 export interface FollowUpLineProps {
   lead: InboxLead;
@@ -44,7 +45,6 @@ export function followUpText(lead: InboxLead, total: number | undefined, clock: 
   return lines;
 }
 
-/** A lead who opted out of marketing by message must be confirmed before resuming. */
 export function FollowUpLine({ lead, onDone }: FollowUpLineProps) {
   const queryClient = useQueryClient();
   const settings = useQuery(settingsQuery);
@@ -83,24 +83,11 @@ export function FollowUpLine({ lead, onDone }: FollowUpLineProps) {
         {lead.follow_up_paused ? f.resume : f.pause}
       </Button>
       {confirming && (
-        <Dialog
-          title={f.resumeLeadTitle}
-          glyph={{ tone: 'act', shape: 'hollow' }}
-          onClose={() => setConfirming(false)}
-          compact
-          actions={
-            <>
-              <Button variant="secondary" onClick={() => setConfirming(false)}>
-                {t.common.cancel}
-              </Button>
-              <Button variant="danger-quiet" disabled={pause.isPending} onClick={resume}>
-                {f.resumeLeadYes}
-              </Button>
-            </>
-          }
-        >
-          <p className="text-sm text-ink-2">{f.resumeLeadConfirm}</p>
-        </Dialog>
+        <ResumeLeadDialog
+          busy={pause.isPending}
+          onCancel={() => setConfirming(false)}
+          onConfirm={resume}
+        />
       )}
     </div>
   );
