@@ -1,20 +1,13 @@
 import { useId } from 'react';
-import type { FieldControlProps, FieldProps } from './Field.types';
+import type { UseFieldOptions } from './Field.types';
+import { controlOf, describedByOf } from './field.helpers';
 
-export function useField({
-  id,
-  hint,
-  error,
-  required,
-}: Pick<FieldProps, 'id' | 'hint' | 'error' | 'required'>) {
+export function useField({ id, hint, error, required }: UseFieldOptions) {
   const auto = useId();
   const controlId = id ?? auto;
   const hintId = `${controlId}-hint`;
   const errorId = `${controlId}-error`;
-  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ');
-  const control: FieldControlProps = { id: controlId };
-  if (describedBy) control['aria-describedby'] = describedBy;
-  if (error) control['aria-invalid'] = true;
-  if (required) control['aria-required'] = true;
+  const describedBy = describedByOf([hint && hintId, error && errorId]);
+  const control = controlOf({ id: controlId, describedBy, error, required });
   return { controlId, hintId, errorId, control };
 }

@@ -12,10 +12,22 @@ export interface FieldProps {
   /** Control id; generated when omitted. */
   id?: string;
   hint?: string;
-  /** Adds the « *» mark (aria-hidden, beside the label) and aria-required; pair the form with a RequiredLegend. */
+  /**
+   * Adds the « *» mark (aria-hidden, beside the label) and aria-required; pair the form with a
+   * RequiredLegend.
+   */
   required?: boolean;
   /** Shown under the field (13px cinnabar + struck glyph) and marks the control aria-invalid. */
   error?: string;
   /** Render the control with the wiring: `{(p) => <Input {...p} value=… />}`. */
   children: (control: FieldControlProps) => ReactNode;
+}
+
+export type UseFieldOptions = Pick<FieldProps, 'id' | 'hint' | 'error' | 'required'>;
+
+export interface ControlState {
+  id: string;
+  describedBy: string;
+  error?: string | undefined;
+  required?: boolean | undefined;
 }
