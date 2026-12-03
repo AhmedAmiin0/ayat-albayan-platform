@@ -1,12 +1,4 @@
 {
-  "src/features/messaging/inbox/lead/LinkFamilyDialog.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/saved-replies/components/RepliesPanel.tsx": {
     "jsx-a11y/no-noninteractive-element-interactions": {
       "count": 1
@@ -18,22 +10,6 @@
     }
   },
   "src/features/messaging/inbox/threads/list/InboxPage/InboxPage.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/messaging/MessagingSwitch.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/numbers/card/NumberActions.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
