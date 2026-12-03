@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/common/db/db.module';
 import type { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
 import { TEACHER_ID } from '@/modules/platform/google-sync/google-sync.fakes';
+import { TeacherCalendarRepo } from '@/modules/platform/google-sync/map/teacher-calendar.repo';
 import { TeacherCalendarService } from '@/modules/platform/google-sync/map/teacher-calendar.service';
 
 const ACTOR = 'a0000000-0000-4000-8000-000000000001';
@@ -39,7 +40,8 @@ const runtime = () => ({ job: { kick: vi.fn().mockResolvedValue(undefined) } });
 describe('TeacherCalendarService', () => {
   it('the view: owner and this teacher\'s managed / script_event_present counts', async () => {
     const f = fakeDb({ owner: 'platform', changed: 0 });
-    const view = await new TeacherCalendarService(f.db, runtime() as unknown as GoogleRuntime).view(
+    const repo = new TeacherCalendarRepo(f.db);
+    const view = await new TeacherCalendarService(repo, runtime() as unknown as GoogleRuntime).view(
       TEACHER_ID,
     );
     expect(view).toEqual({
@@ -57,7 +59,7 @@ describe('TeacherCalendarService', () => {
   it('a switch writes the owner with the admin as actor (the DB trigger queues the lessons) and kicks the worker', async () => {
     const f = fakeDb({ owner: 'platform', changed: 1 });
     const run = runtime();
-    await new TeacherCalendarService(f.db, run as unknown as GoogleRuntime).setOwner({ teacherId: TEACHER_ID, owner: 'platform', actorId: ACTOR });
+    await new TeacherCalendarService(new TeacherCalendarRepo(f.db), run as unknown as GoogleRuntime).setOwner({ teacherId: TEACHER_ID, owner: 'platform', actorId: ACTOR });
     expect(f.updates).toEqual([{ calendar_owner: 'platform', calendar_owner_changed_by: ACTOR }]);
     expect(run.job.kick).toHaveBeenCalledOnce();
   });
@@ -65,7 +67,7 @@ describe('TeacherCalendarService', () => {
   it('the same owner again changes nothing: no kick', async () => {
     const f = fakeDb({ owner: 'script', changed: 0 });
     const run = runtime();
-    const view = await new TeacherCalendarService(f.db, run as unknown as GoogleRuntime).setOwner({ teacherId: TEACHER_ID, owner: 'script', actorId: ACTOR });
+    const view = await new TeacherCalendarService(new TeacherCalendarRepo(f.db), run as unknown as GoogleRuntime).setOwner({ teacherId: TEACHER_ID, owner: 'script', actorId: ACTOR });
     expect(view.owner).toBe('script');
     expect(run.job.kick).not.toHaveBeenCalled();
   });
