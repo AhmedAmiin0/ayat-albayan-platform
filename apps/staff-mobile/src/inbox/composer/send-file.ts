@@ -27,6 +27,16 @@ export function pdfName(name: string | undefined): string {
   return clean || 'file.pdf';
 }
 
+type PdfAsset = Pick<DocumentPicker.DocumentPickerAsset, 'size' | 'mimeType'>;
+
+const PDF = 'application/pdf';
+
+/** Refused before the read: a 100 MB scan would otherwise sit in memory only to be refused. */
+const earlyProblem = (asset: PdfAsset, maxBytes: number) =>
+  asset.size === undefined
+    ? null
+    : chatFileProblem({ mime: asset.mimeType ?? PDF, size: asset.size, maxBytes });
+
 async function pickPdf(maxBytes: number): Promise<ChatFilePick | null> {
   const result = await DocumentPicker.getDocumentAsync({
     type: 'application/pdf',
@@ -34,16 +44,12 @@ async function pickPdf(maxBytes: number): Promise<ChatFilePick | null> {
   });
   const asset = result.canceled ? undefined : result.assets[0];
   if (!asset) return null;
-  // Refused before the read: a 100 MB scan would otherwise sit in memory only to be refused.
-  const early =
-    asset.size === undefined
-      ? null
-      : chatFileProblem({ mime: asset.mimeType ?? 'application/pdf', size: asset.size, maxBytes });
+  const early = earlyProblem(asset, maxBytes);
   if (early) throw new ChatFileError(early);
   // The cached copy (copyToCacheDirectory) read through fetch: no file-system module in the APK.
   const bytes = await (await fetch(asset.uri)).arrayBuffer();
   return {
-    mime: asset.mimeType ?? 'application/pdf',
+    mime: asset.mimeType ?? PDF,
     bytes,
     size: bytes.byteLength,
     filename: pdfName(asset.name),
@@ -60,11 +66,21 @@ export async function pickChatFile(
   maxBytes: number,
 ): Promise<ChatFilePick | null> {
   if (source === 'pdf') return pickPdf(maxBytes);
-  // The chat's own reason first (not the receipt's); pickReceipt then finds the camera allowed.
-  const copy = { rationale: t.inbox.composer.cameraRationale, confirm: t.inbox.composer.takePhoto };
-  if (source === 'camera' && !(await ensureCameraPermission(copy))) return null;
+  if (await cameraRefused(source)) return null;
   const photo = await pickReceipt(source === 'camera' ? 'camera' : 'library');
-  if (!photo) return null;
+  return photo ? photoPick(photo) : null;
+}
+
+/** The chat's own reason first (not the receipt's); pickReceipt then finds the camera allowed. */
+async function cameraRefused(source: ChatFileSource): Promise<boolean> {
+  if (source !== 'camera') return false;
+  const copy = { rationale: t.inbox.composer.cameraRationale, confirm: t.inbox.composer.takePhoto };
+  return !(await ensureCameraPermission(copy));
+}
+
+type Photo = NonNullable<Awaited<ReturnType<typeof pickReceipt>>>;
+
+const photoPick = (photo: Photo): ChatFilePick => {
   const ext = photo.mime === 'image/png' ? 'png' : 'jpg';
   return { mime: photo.mime, bytes: photo.bytes, size: photo.size, filename: `photo.${ext}` };
-}
+};

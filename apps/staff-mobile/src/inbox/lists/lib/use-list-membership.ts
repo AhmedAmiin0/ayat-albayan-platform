@@ -9,6 +9,11 @@ interface MemberChange {
   member: boolean;
 }
 
+function listsAfter(lists: readonly ChatListRef[], change: MemberChange): ChatListRef[] {
+  const others = lists.filter((l) => l.id !== change.list.id);
+  return change.member ? [...others, change.list] : others;
+}
+
 /** The thread detail with the chat's `lists` (on the newest page) changed as the toggle asks. */
 export function withMembership(
   data: ThreadCache | undefined,
@@ -16,8 +21,7 @@ export function withMembership(
 ): ThreadCache | undefined {
   const [first, ...rest] = data?.pages ?? [];
   if (!data || !first) return data;
-  const others = (first.lists ?? []).filter((l) => l.id !== change.list.id);
-  const lists = change.member ? [...others, change.list] : others;
+  const lists = listsAfter(first.lists ?? [], change);
   return { ...data, pages: [{ ...first, lists }, ...rest] };
 }
 
