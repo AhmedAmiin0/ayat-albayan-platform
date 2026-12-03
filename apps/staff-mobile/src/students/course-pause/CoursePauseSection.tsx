@@ -8,6 +8,14 @@ import { CoursePauseBanner } from './CoursePauseBanner';
 import { CoursePauseForm } from './CoursePauseForm';
 import { PauseSheetFrame } from './PauseSheetFrame';
 
+type OpenPause = NonNullable<ReturnType<typeof useCoursePause>['data']>['open'];
+
+/** Nothing to show: no running pause, no right to start one and no notice to read. */
+const hasNothing = (open: OpenPause, holds: boolean, notice: string | null) =>
+  !open && !holds && notice === null;
+
+const canStart = (open: OpenPause, holds: boolean) => !open && holds;
+
 /** Any student; nothing until the pause state answers or when it fails; no family message. */
 export function CoursePauseSection({ studentId }: { studentId: string }) {
   const state = useCoursePause(studentId);
@@ -17,7 +25,7 @@ export function CoursePauseSection({ studentId }: { studentId: string }) {
   const c = t.coursePause;
   if (!state.data) return null;
   const open = state.data.open;
-  if (!open && !holds && notice === null) return null;
+  if (hasNothing(open, holds, notice)) return null;
   return (
     <View style={{ gap: 8 }}>
       {notice ? <Note>{notice}</Note> : null}
@@ -29,7 +37,7 @@ export function CoursePauseSection({ studentId }: { studentId: string }) {
           onNotice={setNotice}
         />
       ) : null}
-      {!open && holds ? (
+      {canStart(open, holds) ? (
         <ActionRow
           title={c.action}
           hint={t.courseCard.hints.pause}

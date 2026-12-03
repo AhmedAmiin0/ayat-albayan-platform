@@ -29,7 +29,9 @@ interface SheetNotesProps {
 function changedLine(meta: SettingMeta, cycle: ClockCycle, tz: string): string {
   const at = formatAt(meta.updatedAt, cycle, tz);
   const c = t.config;
-  return meta.updatedByName ? c.changedBy.replace('{at}', at).replace('{name}', meta.updatedByName) : c.changed.replace('{at}', at);
+  return meta.updatedByName
+    ? c.changedBy.replace('{at}', at).replace('{name}', meta.updatedByName)
+    : c.changed.replace('{at}', at);
 }
 
 /** Why a value has no editor: owned by a module page, or a multi-field value (both on the web). */
@@ -44,27 +46,30 @@ function tagOf(key: SettingKey): string | undefined {
   return kind === 'typed' ? t.settingsValues.tags.deletes : t.settingsValues.tags.confirm;
 }
 
+/** What the editor's state decides: why read-only, bounds, the default and whether reset shows. */
+function editorNotes({ valueKey, saved, editable, canWrite }: SheetNotesProps) {
+  const fallback = SETTING_DEFAULTS[valueKey];
+  return {
+    why: editable ? undefined : readOnlyWhy(valueKey, canWrite),
+    bounds: editable ? boundsOf(valueKey) : undefined,
+    fallback,
+    canReset: editable && !sameValue(saved, fallback),
+  };
+}
+
 /** Lines under the editor: why read-only, bounds, default (+ reset), last change, tag, key. */
-export function SheetNotes({
-  valueKey,
-  saved,
-  editable,
-  canWrite,
-  meta,
-  onReset,
-}: SheetNotesProps) {
+export function SheetNotes(props: SheetNotesProps) {
+  const { valueKey, meta, onReset } = props;
   const cycle = useClockCycle();
   const tz = useViewerTz();
-  const why = editable ? undefined : readOnlyWhy(valueKey, canWrite);
-  const bounds = editable ? boundsOf(valueKey) : undefined;
-  const fallback = SETTING_DEFAULTS[valueKey];
+  const { why, bounds, fallback, canReset } = editorNotes(props);
   const tag = tagOf(valueKey);
   return (
     <>
       {why ? <Note>{why}</Note> : null}
       {bounds ? <Note>{bounds}</Note> : null}
       <Note>{t.mobileValues.defaultValue.replace('{value}', valueText(valueKey, fallback))}</Note>
-      {editable && !sameValue(saved, fallback) ? (
+      {canReset ? (
         <Button variant="secondary" label={t.settingsValues.resetDefault} onPress={onReset} />
       ) : null}
       {meta ? <Note>{changedLine(meta, cycle, tz)}</Note> : null}
