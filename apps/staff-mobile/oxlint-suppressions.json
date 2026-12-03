@@ -1,9 +1,4 @@
 {
-  "src/assistants/terms/TermsEditor.tsx": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/booking/invoice/invoice-queries.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -242,14 +237,6 @@
       "count": 1
     }
   },
-  "src/inbox/subscription/SubscriptionPanel/SubscriptionPanel.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 3
-    }
-  },
   "src/inbox/thread/calls/screen/CallOverlay.tsx": {
     "complexity": {
       "count": 1
@@ -273,11 +260,6 @@
   "src/inbox/thread/hooks/use-jump.ts": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/inbox/threads-list/LeadChips.tsx": {
-    "ab/no-shape-checks": {
-      "count": 2
     }
   },
   "src/inbox/threads-list/OpenRow.tsx": {
@@ -359,25 +341,6 @@
   "src/registration-check/components/CheckRegistrationButton.tsx": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/registration-check/screens/LinkFamilyScreen/LinkFamilyScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/registration-check/screens/RegistrationCheckScreen/RegistrationCheckScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
     }
   },
   "src/sales-course/change/CourseChangeFlow.tsx": {
@@ -601,23 +564,8 @@
       "count": 1
     }
   },
-  "src/today/components/LessonRow.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/today/components/SummaryCard.tsx": {
-    "max-lines-per-function": {
-      "count": 2
-    }
-  },
   "src/trial-date/components/PickedLines.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/trial-date/components/ReviewNotices.tsx": {
-    "ab/no-shape-checks": {
       "count": 1
     }
   },

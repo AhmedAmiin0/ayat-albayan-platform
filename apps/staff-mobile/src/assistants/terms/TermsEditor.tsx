@@ -6,7 +6,7 @@ import { CommissionFields } from '@/assistants/commission/CommissionFields';
 import { assistantsErrorText } from '@/assistants/api/errors';
 import { useSaveTerms } from '@/assistants/api/mutations';
 import { SalaryFields } from './SalaryFields';
-import { formOf, startMins, todayDay, toInput, type TermsErrors, type TermsForm } from './terms-form';
+import { formOf, startMins, termsOutcome, todayDay, type TermsErrors, type TermsForm } from './terms-form';
 import type { AssistantRow } from '@ab/client-core';
 
 /**
@@ -28,9 +28,14 @@ export function TermsEditor({
   const T = t.assistants.terms;
   const set = (patch: Partial<TermsForm>) => setForm((f) => ({ ...f, ...patch }));
   const submit = () => {
-    const result = toInput(form, rules);
-    setErrors('errors' in result ? result.errors : {});
-    if ('value' in result) save.mutate({ assistantId: assistant.id, body: result.value }, { onSuccess: () => onNotice(t.mobileSalesMoney.done.terms) });
+    const { value, errors: found } = termsOutcome(form, rules);
+    setErrors(found);
+    if (value) {
+      save.mutate(
+        { assistantId: assistant.id, body: value },
+        { onSuccess: () => onNotice(t.mobileSalesMoney.done.terms) },
+      );
+    }
   };
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 20, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
