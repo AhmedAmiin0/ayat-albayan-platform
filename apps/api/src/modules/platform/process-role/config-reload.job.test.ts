@@ -139,8 +139,8 @@ describe('an admin save on an API copy kicks the worker (kickConfigReload)', () 
     vi.stubEnv('APP_ROLE', 'api');
     vi.stubEnv('WORKER_URL', 'http://ayat-worker:3000');
     const urls = stubFetch();
-    const db = { from: () => ({ upsert: async () => ({ error: null }) }) };
-    await new GoogleSettings(db as never, 30_000).write({ values: { enabled: false }, actorId: 'admin-1' });
+    const repo = { upsert: async () => ({ error: null }) };
+    await new GoogleSettings(repo as never, 30_000).write({ values: { enabled: false }, actorId: 'admin-1' });
     expect(urls).toEqual(['http://ayat-worker:3000/internal/jobs/config-reload/kick?wait=0']);
   });
 });

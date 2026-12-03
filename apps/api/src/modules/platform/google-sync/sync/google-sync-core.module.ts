@@ -5,6 +5,7 @@ import { GOOGLE_CLIENT_FACTORY } from '@/modules/platform/google-sync/google-cli
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
 import { GoogleSettings } from '@/modules/platform/google-sync/google-settings';
+import { GoogleSettingsRepo } from '@/modules/platform/google-sync/google-settings.repo';
 import { httpFactory } from '@/modules/platform/google-sync/http/google-http.client';
 import { GoogleMapRepo } from '@/modules/platform/google-sync/map/google-map.repo';
 import { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
@@ -30,6 +31,7 @@ const clientFactory = {
   providers: [
     clientFactory,
     ...[GoogleAccountRepo, GoogleItemsRepo, GoogleMapRepo, GoogleSettings],
+    GoogleSettingsRepo,
     ...[GoogleSyncAcademySettings, GoogleSyncSource, GoogleData, GoogleRuntime, GoogleAlerts],
     ...[GoogleConnection, DriveFiles, CalendarWriter, ReportPdfWriter, SheetRowsWriter],
     ...[GoogleWriters, GoogleSyncProcessor, GoogleSyncJob],

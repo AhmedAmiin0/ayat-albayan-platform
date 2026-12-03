@@ -4,6 +4,7 @@ import type { GoogleAlerts } from '@/modules/platform/google-sync/google-alerts'
 import type { GoogleClientFactory } from '@/modules/platform/google-sync/google-client.port';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleSettings } from '@/modules/platform/google-sync/google-settings';
+import { GoogleSettingsRepo } from '@/modules/platform/google-sync/google-settings.repo';
 import { FakeGoogle } from '@/modules/platform/google-sync/http/google-client.fake';
 import { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
 import { GoogleConnection } from '@/modules/platform/google-sync/oauth/google-connection';
@@ -27,7 +28,7 @@ const factory: GoogleClientFactory = { client: () => new FakeGoogle(), oauth: ()
 function setup(results: Parameters<typeof fakeDb>[0]) {
   const fake = fakeDb(results);
   const account = new GoogleAccountRepo(fake.db);
-  const settings = new GoogleSettings(fake.db, 30_000);
+  const settings = new GoogleSettings(new GoogleSettingsRepo(fake.db), 30_000);
   const connection = new GoogleConnection(account, factory, {
     disconnected: vi.fn(),
   } as unknown as GoogleAlerts);
