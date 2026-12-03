@@ -3,8 +3,10 @@ import type { SourceKey } from '@/modules/reporting/dashboard/dashboard.types';
 import { CENTS, footMonths, type MonthFinance } from '@ab/money';
 
 // Range finance in the reporting currency (R-RPT-02, docs/11 D1): revenue = payments by paid_at,
-// teacher cost = paid lessons × rate (EGP), expenses by their month. Amounts in a currency with
-// no rate are left out (Conversion.missing). Months are Riyadh months.
+// teacher cost = what teachers earned for payable lessons (accrual, in the margin), teacher paid =
+// what was paid of it (cash, shown beside it, docs/65 DATA-1), expenses by their month. Amounts in
+// a currency with no rate are left out (Conversion.missing). Months are Riyadh months, a lesson's
+// is its teacher's month, as on the payouts page.
 
 interface Money {
   amount: number;
@@ -15,6 +17,7 @@ interface Money {
 export type PaymentFact = Money & { source: SourceKey };
 /** One lesson's cost, split equally between its students' sources (none → unknown). */
 export type CostFact = Money & { sources: SourceKey[] };
+export type PaidFact = Money;
 export type ExpenseFact = Money & { category: string };
 
 export interface FinanceFacts {
@@ -22,6 +25,7 @@ export interface FinanceFacts {
   months: string[];
   payments: PaymentFact[];
   costs: CostFact[];
+  paid: PaidFact[];
   expenses: ExpenseFact[];
 }
 
@@ -30,6 +34,7 @@ export type SourceMoney = Map<SourceKey, { revenue: number; teacher_cost: number
 export interface FinanceTotals {
   revenue: number;
   teacher_cost: number;
+  teacher_paid: number;
   expenses: number;
   gross_margin: number;
   by_month: MonthFinance[];
@@ -73,8 +78,18 @@ export function financeTotals(f: FinanceFacts): FinanceTotals {
   const { by_month, ...totals } = footMonths([...months.values()], CENTS);
   return {
     ...totals,
+    teacher_paid: paidTotal(f),
     by_month,
     expenses_by_category: Object.fromEntries(Object.entries(categories).map(([c, v]) => [c, round2(v)])),
     by_source: bySource,
   };
+}
+
+/** What was paid of the range's earned cost, in the reporting currency; other months left out. */
+function paidTotal(f: FinanceFacts): number {
+  const inRange = new Set(f.months);
+  const shown = f.paid
+    .filter((p) => inRange.has(p.month))
+    .map((p) => convert(f.conversion, p.amount, p.currency) ?? 0);
+  return round2(shown.reduce((sum, v) => sum + v, 0));
 }
