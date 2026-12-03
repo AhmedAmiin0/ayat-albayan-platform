@@ -19,19 +19,6 @@
       "count": 2
     }
   },
-  "src/modules/finance/teacher-earnings/summary/earnings.lists.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    },
-    "typescript/no-deprecated": {
-      "count": 1
-    }
-  },
-  "src/modules/people/guardians/guardians.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/people/me/me.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -40,11 +27,6 @@
   "src/modules/people/students/lead-link.ts": {
     "ab/forbidden-imports": {
       "count": 1
-    }
-  },
-  "src/modules/people/students/merge.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
     }
   },
   "src/modules/people/students/students.service.ts": {
@@ -68,11 +50,6 @@
     }
   },
   "src/modules/reporting/reports/submit/submit-plan.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/job-applicants/job-applicants.repo.ts": {
     "ab/module-boundaries": {
       "count": 1
     }
