@@ -17,6 +17,13 @@ const STUDENT = {
   meeting_link_override: null, notes: null,
 } as StudentProfile;
 
+// The save's refetch has no API here: cancel it so the save ends (its message shows) inside the
+// test, not after the DOM is torn down.
+async function settled(client: QueryClient): Promise<void> {
+  await client.cancelQueries();
+  expect(await screen.findByText(t.students.updated)).toBeTruthy();
+}
+
 describe('StudentProfileForm: one source of truth with the edit dialog (UX-R2-3)', () => {
   beforeEach(() => api.updateStudent.mockReset());
 
@@ -32,16 +39,19 @@ describe('StudentProfileForm: one source of truth with the edit dialog (UX-R2-3)
     fireEvent.click(screen.getByRole('button', { name: t.common.save }));
     await waitFor(() => expect(api.updateStudent).toHaveBeenCalledTimes(1));
     expect(api.updateStudent).toHaveBeenCalledWith('s1', { notes: 'ملاحظة' });
+    await settled(client);
   });
 
   it('a save with nothing changed sends an empty patch, never the loaded values', async () => {
     api.updateStudent.mockResolvedValue(STUDENT);
+    const client = new QueryClient();
     render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <StudentProfileForm student={STUDENT} />
       </QueryClientProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: t.common.save }));
     await waitFor(() => expect(api.updateStudent).toHaveBeenCalledWith('s1', {}));
+    await settled(client);
   });
 });

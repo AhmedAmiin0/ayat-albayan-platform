@@ -101,6 +101,7 @@ export * from './lesson-files/file-words';
 export * from './lib/clock';
 export * from './lib/ClockOptions/ClockOptions';
 export * from './lib/clock-text';
+export * from './lib/form';
 export * from './lib/http/api';
 export * from './lib/http/api/api';
 export * from './lib/http/client-tag';

@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { MeetingView } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -19,6 +20,7 @@ interface Props {
 export function RescheduleDialog({ meeting, tz, onClose }: Props) {
   const [value, setValue] = useState<ScheduleValue>(() => scheduleOf(meeting, tz));
   const [issue, setIssue] = useState<string | null>(null);
+  const now = useServerNow();
   const queryClient = useQueryClient();
   const save = useMutation({
     mutationFn: updateMeeting,
@@ -28,7 +30,7 @@ export function RescheduleDialog({ meeting, tz, onClose }: Props) {
     },
   });
   const submit = () => {
-    const problem = scheduleIssue(value, { now: new Date(), tz });
+    const problem = scheduleIssue(value, { now, tz });
     setIssue(problem && L.errors[problem]);
     if (!problem)
       save.mutate({

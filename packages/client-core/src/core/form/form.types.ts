@@ -39,3 +39,9 @@ export interface RouteFormConfig<R extends BodyRoute> {
     onSubmitAsync: (args: SubmitArgs<RouteBody<R>>) => Promise<RouteFormErrors | undefined>;
   };
 }
+
+/** A form's own texts by issue message (domain codes, `account.errors.*`); a miss reads common. */
+export type FormMessages = Readonly<Partial<Record<string, string>>>;
+
+/** The text of a list of issues, or none. */
+export type IssuesText = (issues: readonly unknown[]) => string | undefined;
