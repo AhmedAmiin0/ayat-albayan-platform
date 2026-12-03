@@ -26,6 +26,7 @@ test.describe('finance card totals in one read (20261125000100)', () => {
   test('groups payments, lesson cost shares, expenses and unrated lessons', async () => {
     await rolledBack(async (tx) => {
       const t = await teacherWithRates(tx);
+      await tx`update public.teachers set tz = 'Asia/Riyadh' where id = ${t.id}`;
       const costed = await pastLesson(tx, {
         teacher: t.id,
         minutes: 30,
