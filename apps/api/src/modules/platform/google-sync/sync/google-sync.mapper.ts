@@ -35,7 +35,7 @@ interface Read {
   error: { message: string } | null;
 }
 
-export const readFailed = (what: string, error: { message: string }) =>
+const readFailed = (what: string, error: { message: string }) =>
   new Error(`google ${what} read failed: ${error.message}`);
 
 /** A trial rule wins over a makeup; any other lesson is a package lesson. */
