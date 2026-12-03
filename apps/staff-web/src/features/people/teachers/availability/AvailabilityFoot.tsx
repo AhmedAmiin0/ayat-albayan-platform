@@ -12,7 +12,7 @@ interface Props {
 /** Save stays enabled with errors: it is refused and focus goes to the first (docs/07 §8). */
 export function AvailabilityFoot({ hours, pending, failed, onCancel, onSave }: Props) {
   return (
-    <div className="mt-[18px] flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
+    <div className="sticky bottom-0 z-10 mt-[18px] flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-page py-4">
       <p className="text-xs text-ink-2 tabular-nums">{weeklyHoursLabel(hours)}</p>
       {failed && (
         <p role="alert" className="flex items-center gap-1.5 text-xs text-danger">

@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -28,7 +29,7 @@ export function EditTimeForm({ lesson, onClose }: EditTimeFormProps) {
   const tz = familyTz(lesson);
   const mode = editMode(lesson);
   const edit = useEditTime(lesson.id);
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const [state, setState] = useState<EditState>({ picked: null, durationMin: lengthOf(lesson), reason: '', notify: true });
   // payout_locked outlives edit.reset(): it holds the length back whatever the form does next.
   const [lock, setLock] = useState<PayoutLock | null>(null);

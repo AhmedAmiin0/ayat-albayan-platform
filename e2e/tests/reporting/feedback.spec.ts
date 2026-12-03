@@ -68,13 +68,14 @@ test.describe('رأيك يهمّنا (feedback)', () => {
     await expect(guardian.getByText(ar.feedback.alreadySent)).toBeVisible();
     await expect(guardian.getByRole('button', { name: ar.feedback.submit })).toHaveCount(0);
 
-    // Admin: the row with the teacher's average above it.
+    // Admin: the row on the responses tab, the teacher's average on the by-teacher tab.
     await admin.goto('/admin/feedback');
     const row = admin.getByRole('row').filter({ hasText: student });
     await expect(row).toContainText(ar.feedback.outOf.replace('{n}', '5'));
     await expect(row).toContainText(ar.enums.feedbackRecommend.yes);
     await expect(row).toContainText(NOTE);
-    await expect(admin.getByRole('region', { name: ar.feedback.averages })).toContainText('5.0');
+    await admin.getByRole('tab', { name: new RegExp(ar.feedback.tabs.teachers) }).click();
+    await expect(admin.getByRole('list', { name: ar.feedback.averages })).toContainText('5.0');
 
     // Teacher: only her rows (no phone), and her average.
     const teacher = await asRole('teacher');

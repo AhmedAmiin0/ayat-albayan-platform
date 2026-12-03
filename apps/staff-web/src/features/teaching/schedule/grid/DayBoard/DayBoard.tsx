@@ -1,4 +1,5 @@
 import type { LessonView, Span } from '@ab/schedule';
+import { hourLabel } from '@ab/time';
 import { Link } from '@tanstack/react-router';
 import { buttonVariants, t, teacherLabel, cn, useClock, useViewerTz } from '@ab/web-kit';
 import { AXIS_HOURS } from '@/features/people/teachers';
@@ -25,6 +26,7 @@ const rowGrid = 'grid gap-x-4 gap-y-2 md:grid-cols-[184px_minmax(0,1fr)]';
  * gaps as outline links to the booking wizard with that teacher and start (R-SCH-06).
  */
 export function DayBoard({ day, rows, now, onOpen }: DayBoardProps) {
+  const clock = useClock();
   return (
     <section aria-label={t.schedule.dayBoard} className="border-t border-rule">
       <div
@@ -34,7 +36,9 @@ export function DayBoard({ day, rows, now, onOpen }: DayBoardProps) {
         <span className="max-md:hidden" />
         <span className="flex justify-between text-2xs text-ink-3 tabular-nums">
           {AXIS_HOURS.map((h) => (
-            <span key={h}>{String(h).padStart(2, '0')}</span>
+            <span key={h} data-axis-hour={h}>
+              {hourLabel(h, clock.cycle, clock.locale)}
+            </span>
           ))}
         </span>
       </div>

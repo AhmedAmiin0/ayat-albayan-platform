@@ -1,7 +1,8 @@
+import { useServerNow } from '@ab/client-core';
 import { zonedPartsIn } from '@ab/time';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { clockDir, t, useClock, useNow } from '@ab/web-kit';
+import { clockDir, t, useClock } from '@ab/web-kit';
 import { timeOptions } from '@/features/people/teachers';
 import { lessonErrorText, LESSONS_KEY } from '@/features/teaching/schedule';
 import { proposeLesson } from '@/features/teaching/teacher/api';
@@ -11,7 +12,7 @@ import type { ProposeFormProps } from './ProposeForm.types';
 /** Date and time in the teacher's zone, never free text (rule 6); the admin checks conflicts. */
 export function useProposeForm({ lesson, tz, onBack, onDone, bare }: ProposeFormProps) {
   const queryClient = useQueryClient();
-  const now = useNow();
+  const now = useServerNow();
   const clock = useClock();
   const start = zonedPartsIn(new Date(lesson.starts_at), tz);
   const [date, setDate] = useState(start.date);

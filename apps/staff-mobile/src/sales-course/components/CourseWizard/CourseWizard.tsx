@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import {
   continueFits,
   courseOpensOn,
@@ -42,7 +43,7 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const previous = view.previous ?? null;
-  const [now] = useState(() => new Date().toISOString());
+  const now = useServerNow().toISOString();
   const [step, setStep] = useState<CourseStep>(firstStep(previous !== null));
   const [same, setSame] = useState(false);
   const [teacher, setTeacher] = useState<Teacher>({ id: '', name: '' });

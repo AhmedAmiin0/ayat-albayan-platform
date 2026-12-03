@@ -1,5 +1,6 @@
+import { useServerNow } from '@ab/client-core';
 import type { ReactNode } from 'react';
-import { t, ErrorState, InsetGroup, Section, useNow } from '@ab/mobile-kit';
+import { t, ErrorState, InsetGroup, Section } from '@ab/mobile-kit';
 import { queryPhase, type QueryPhase } from '@/core/lib/query-phase';
 import { Note } from '@/core/ui/feedback/Note';
 import { upcomingTimeOff } from '@/more/schedule';
@@ -8,7 +9,7 @@ import { useTimeOff } from './use-teacher-availability';
 
 /** R-TCH-02: read-only, only time off that has not ended, soonest first. */
 export function UpcomingTimeOff({ teacherId }: { teacherId: string }) {
-  const now = useNow();
+  const now = useServerNow();
   const query = useTimeOff(teacherId);
   const upcoming = query.data ? upcomingTimeOff(query.data, now) : undefined;
   const phase = queryPhase({

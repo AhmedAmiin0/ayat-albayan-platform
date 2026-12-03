@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import {
   LanguageSwitch,
@@ -7,7 +8,6 @@ import {
   ApiError,
   t,
   useClock,
-  useNow,
   useViewerTz,
 } from '@ab/web-kit';
 import { GuestJoinPage } from '@/features/teaching/classroom';
@@ -46,7 +46,7 @@ function Notice({ text, alert }: { text: string; alert?: boolean }) {
 export function MeetingGuestPage({ token, make }: { token: string; make?: () => RoomClient }) {
   const clock = useClock();
   const tz = useViewerTz();
-  const now = useNow();
+  const now = useServerNow();
   const view = useQuery(publicMeetingQuery(token));
   // A failed poll keeps the last answer (react-query keeps data): someone in the room stays in it.
   if (!view.data) {

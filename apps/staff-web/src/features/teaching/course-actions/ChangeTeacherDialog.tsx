@@ -1,9 +1,9 @@
-import { courseMoveErrorCode } from '@ab/client-core';
+import { courseMoveErrorCode, useServerNow } from '@ab/client-core';
 import type { ProfileCourseView } from '@ab/shared';
 import { wallParts, type BookingTeacherOption } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { FormAlert, Dialog, t, useNow } from '@ab/web-kit';
+import { FormAlert, Dialog, t } from '@ab/web-kit';
 import { courseTeachersQuery, profileCourseQuery, useInvalidateCourseActions } from './api';
 import type { MoveDialogProps } from './ChangeTimesDialog';
 import { MoveFrame } from './MoveFrame';
@@ -17,7 +17,7 @@ type StepsProps = Omit<MoveDialogProps, 'onClose' | 'subscriptionId'> & {
 };
 
 function TeacherSteps({ studentId, mode, view, teachers, onDone }: StepsProps) {
-  const today = wallParts(useNow().toISOString(), view.course.tz).date;
+  const today = wallParts(useServerNow().toISOString(), view.course.tz).date;
   const [draft, setDraft] = useState<TeacherDraft>({
     teacherId: '',
     keep: true,

@@ -1,12 +1,11 @@
-import { counted } from '@ab/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { openFilters } from '@/test/open-filters';
 import type { ServerListSearch } from '@/lib/list/server-list-search';
-import { ROW_DONE, ROW_PENDING, SUMMARY } from './feedback-fixture';
-import { FeedbackPage } from './FeedbackPage';
+import { ROW_DONE, ROW_PENDING } from '@/features/teaching/feedback/feedback-fixture';
+import { FeedbackPage } from '@/features/teaching/feedback/FeedbackPage';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -16,7 +15,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 
 function routes(path: string): unknown {
-  if (path.startsWith('/feedback/summary')) return SUMMARY;
+  if (path.startsWith('/feedback/summary')) return [];
   if (path.startsWith('/feedback?'))
     return { items: [ROW_DONE, ROW_PENDING], total: 2, page: 1, pageSize: 20 };
   if (path === '/students/teacher-options')
@@ -29,7 +28,7 @@ function open(search: ServerListSearch = {}) {
   const onSearch = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <FeedbackPage search={search} onSearch={onSearch} />
+      <FeedbackPage search={search} onSearch={onSearch} tab="responses" onTab={vi.fn()} />
     </QueryClientProvider>,
   );
   return onSearch;
@@ -39,14 +38,6 @@ const filterBy = (col: string) => t.table.filterBy.replace('{col}', col);
 
 describe('FeedbackPage (admin)', () => {
   afterEach(() => mockApi.reset('read'));
-
-  it('shows each teacher’s average, the count and «نسبة الترشيح» above the answers', async () => {
-    open();
-    const averages = await screen.findByRole('region', { name: t.feedback.averages });
-    expect(within(averages).getByText('4.5')).toBeTruthy();
-    expect(within(averages).getByText(new RegExp(counted(t.feedback.total, 2)))).toBeTruthy();
-    expect(within(averages).getByText(/50%/)).toBeTruthy();
-  });
 
   it('lists the answers with kind, rating and recommendation; a pending request says it has not answered', async () => {
     open();
@@ -131,7 +122,12 @@ describe('FeedbackPage (admin)', () => {
     );
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <FeedbackPage search={{ f_kind: 'trial' }} onSearch={vi.fn()} />
+        <FeedbackPage
+          search={{ f_kind: 'trial' }}
+          onSearch={vi.fn()}
+          tab="responses"
+          onTab={vi.fn()}
+        />
       </QueryClientProvider>,
     );
     expect(await screen.findByText(t.feedback.empty)).toBeTruthy();

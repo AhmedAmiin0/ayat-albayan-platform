@@ -1,5 +1,5 @@
+import { useServerNow } from '@ab/client-core';
 import { togglePick } from '@ab/schedule';
-import { useState } from 'react';
 import { freeSlotDays, type, useTheme } from '@ab/mobile-kit';
 import { useViewerClock } from '@/core/lib/clock';
 import { useSlots } from '@/booking/shared/queries';
@@ -11,7 +11,7 @@ export function useSlotStep(props: SlotStepProps): SlotStepView {
   const { teacherId, tz, durationMin, onPick, multi, from, exclude, excludeLessonId } = props;
   const { color } = useTheme();
   const viewer = useViewerClock();
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const slots = useSlots({
     teacherId,
     ...slotWindow(windowStart(now, from)),

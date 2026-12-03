@@ -1,6 +1,7 @@
 import type { Weekday } from '@ab/catalog';
+import { hourLabel } from '@ab/time';
 import { forwardRef } from 'react';
-import { useMinuteClock, t, cn } from '@ab/web-kit';
+import { useClock, useMinuteClock, t, cn } from '@ab/web-kit';
 import { AvailabilityDay, cellClass, trackCellClass, weekRowClass } from './AvailabilityDay';
 import { hatchStyle } from './DayTrack';
 import { WEEK_ORDER, type Grid, type Range } from './grid';
@@ -14,9 +15,10 @@ interface Props {
 
 const headClass = 'py-2 text-2xs font-semibold text-ink-3';
 
-/** 08 … 24 above the track; the first and last labels sit inside its ends; the rest centre on
+/** 8 AM … 12 AM above the track; the first and last labels sit inside its ends; the rest centre on
  * their hour, shifting toward the inline-start edge (right in RTL, left in LTR). */
 function Axis() {
+  const clock = useClock();
   return (
     <div className="relative h-[18px] w-full text-2xs text-ink-3 tabular-nums">
       {AXIS_HOURS.map((h, i) => (
@@ -32,7 +34,7 @@ function Axis() {
             i === AXIS_HOURS.length - 1 ? undefined : { insetInlineStart: `${trackPct(h * 60)}%` }
           }
         >
-          {String(h).padStart(2, '0')}
+          {hourLabel(h, clock.cycle, clock.locale)}
         </span>
       ))}
     </div>

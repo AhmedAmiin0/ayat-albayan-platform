@@ -14,3 +14,7 @@ export { TeacherAvailabilityPage } from './proposals/TeacherAvailabilityPage';
 export { TEACHER_NAV_ITEMS, TeacherNav } from './TeacherNav';
 export { MyFeedback } from './reports/MyFeedback';
 export { MyPayouts } from './MyPayouts';
+export {
+  availabilityTabSearchOf,
+  teacherAvailabilitySearch,
+} from './proposals/TeacherAvailability';

@@ -1,4 +1,4 @@
-import { apiErrorCode } from '@ab/client-core';
+import { apiErrorCode, useServerNow } from '@ab/client-core';
 import { useState } from 'react';
 import { conflictsOf } from '@/features/teaching/schedule/api';
 import { changeOf } from '@/features/teaching/schedule/edit-time/edit-time';
@@ -20,7 +20,7 @@ export function useEditTimeForm({ lesson, onDone }: EditTimeFormProps) {
   const mode = timeEditMode(lesson) ?? 'move';
   const tz = lesson.teacher.tz;
   const was = storedTime(lesson);
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const [value, setValue] = useState<FieldState>(() => initialFields(lesson));
   const [notify, setNotify] = useState(true);
   const [missing, setMissing] = useState(false);

@@ -1,7 +1,8 @@
+import { useServerNow } from '@ab/client-core';
 import type { ProfileCourseView } from '@ab/shared';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { useState } from 'react';
-import { FormAlert, t, useNow } from '@ab/web-kit';
+import { FormAlert, t } from '@ab/web-kit';
 import {
   ChangeReview,
   changeBody,
@@ -35,7 +36,7 @@ export function TeacherMove(props: TeacherMoveProps) {
 /** The days picker (new days) or straight to the review (the same days). */
 function TeacherMoveStep({ view, teacher, draft, onBack, onDone }: TeacherMoveProps) {
   const [requestId] = useState(() => crypto.randomUUID());
-  const now = useNow();
+  const now = useServerNow();
   const moved = fromNextLesson(view, draft.from);
   const course = { ...moved.course, teacherId: teacher.id, teacherTz: teacher.tz };
   if (!draft.keep) {

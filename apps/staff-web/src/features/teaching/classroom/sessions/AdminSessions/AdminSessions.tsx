@@ -1,6 +1,6 @@
 import type { LessonView } from '@ab/schedule';
 import { dateText } from '@ab/time';
-import { SESSION_GROUPS, type SessionGroup } from '@ab/client-core';
+import { SESSION_GROUPS, type SessionGroup, useServerNow } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { TableBox } from '@/components/data-table/TableBox';
@@ -100,7 +100,7 @@ export function AdminSessions({ actions }: { actions?: ReactNode }) {
   const [offset, setOffset] = useState(0);
   const now = useNow();
   const win = useJoinWindow();
-  const day = dayAround(now, offset);
+  const day = dayAround(useServerNow(), offset);
   const lessons = useQuery(adminDayQuery(day));
   const groups = groupSessions(lessons.data ?? [], now, win);
   const none = SESSION_GROUPS.every((g) => groups[g].length === 0);

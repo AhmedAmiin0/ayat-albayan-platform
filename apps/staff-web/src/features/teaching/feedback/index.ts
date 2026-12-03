@@ -28,4 +28,4 @@ export {
   type TeacherFeedbackView,
 } from './types';
 export { FeedbackPublicPage } from './public/FeedbackPublicPage';
-export { FeedbackPage } from './FeedbackPage';
+export { FeedbackPage, feedbackTabSearch, feedbackTabSearchOf } from './FeedbackPage';

@@ -75,7 +75,7 @@ export function TeacherMessagesPage({ studentId, onPick }: Props) {
                 />
               </div>
             ) : (
-              <p className="text-sm text-ink-3">{t.studentChannel.pick}</p>
+              <EmptyState title={t.studentChannel.pick} />
             )}
           </div>
         </div>

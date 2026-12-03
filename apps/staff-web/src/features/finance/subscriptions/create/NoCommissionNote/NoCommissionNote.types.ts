@@ -3,6 +3,6 @@ export interface NoCommissionNoteProps {
   startsOn: string;
   /** Zero when not asked. */
   usedBefore: number;
-  /** Stands in for the package's created_at; default the time the note mounted. */
+  /** Stands in for the package's created_at; the server's «now» by default. */
   now?: Date;
 }
