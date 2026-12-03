@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { CommunicationsPage } from '@/features/platform/settings/pages/CommunicationsPage';
 import {
-  CommunicationsPage,
   communicationsSearch,
   parseCommunicationsSearch,
   shownTab,

@@ -1,6 +1,5 @@
 export { SettingsHub } from './hub/SettingsHub';
 export { AppearancePage } from './pages/AppearancePage';
-export { CommunicationsPage } from './pages/CommunicationsPage';
 export { GooglePage } from './pages/GooglePage';
 export { IntegrationsGuardedPage } from './pages/IntegrationsGuardedPage';
 export {

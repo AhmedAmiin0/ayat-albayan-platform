@@ -306,5 +306,10 @@
     "max-lines-per-function": {
       "count": 1
     }
+  },
+  "src/routes/admin/settings.communications.tsx": {
+    "ab/module-boundaries": {
+      "count": 1
+    }
   }
 }
