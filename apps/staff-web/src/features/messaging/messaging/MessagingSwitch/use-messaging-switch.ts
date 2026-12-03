@@ -3,12 +3,12 @@ import { useState } from 'react';
 import { sendGateQuery } from '@/features/messaging/messaging/api';
 import { useGateSwitch } from '@/features/messaging/messaging/gate-api';
 import { sendingChip } from '@/features/messaging/messaging/sending-chip';
-import type { GateAsk, MessagingSwitchProps } from './MessagingSwitch.types';
+import type { MessagingSwitchProps } from './MessagingSwitch.types';
 
 export function useMessagingSwitch({ settings }: MessagingSwitchProps) {
   const queryClient = useQueryClient();
   const gate = useQuery(sendGateQuery);
-  const [confirming, setConfirming] = useState<GateAsk | null>(null);
+  const [confirming, setConfirming] = useState<'on' | 'off' | null>(null);
   const save = useGateSwitch({
     onSaved: async () => {
       setConfirming(null);
@@ -23,7 +23,7 @@ export function useMessagingSwitch({ settings }: MessagingSwitchProps) {
     saving: save.isPending,
     failed: save.isError,
     showError: save.isError && !confirming,
-    ask: (next: GateAsk) => {
+    ask: (next: NonNullable<typeof confirming>) => {
       save.reset();
       setConfirming(next);
     },
