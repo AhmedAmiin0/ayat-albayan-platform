@@ -2,7 +2,7 @@ import type { UserDetail } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, Field, FormAlert, Input, t } from '@ab/web-kit';
-import { disableUser, USERS_KEY } from '@/features/people/users/api';
+import { USERS_KEY, usersApi } from '@/features/people/users/api';
 import { userErrorText } from '@/features/people/users/errors';
 
 const D = t.users.disable;
@@ -19,7 +19,7 @@ export function DisableDialog({ user, onBack, onDone }: DisableDialogProps) {
   const formId = useId();
   const [reason, setReason] = useState('');
   const disable = useMutation({
-    mutationFn: disableUser,
+    mutationFn: usersApi.disableUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
       onDone(t.users.toast.disabled);

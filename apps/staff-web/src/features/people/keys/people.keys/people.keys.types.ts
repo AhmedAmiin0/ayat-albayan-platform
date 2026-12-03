@@ -2,7 +2,6 @@ export type QueryKeyParts = readonly unknown[];
 
 type None = () => QueryKeyParts;
 type One<A> = (a: A) => QueryKeyParts;
-type Two<A, B> = (a: A, b: B) => QueryKeyParts;
 
 export interface StudentKeys {
   all: readonly ['students'];
@@ -33,14 +32,6 @@ export interface TeacherKeys {
   timeOff: One<string>;
   me: None;
   myStudents: One<string>;
-}
-
-export interface UserKeys {
-  all: readonly ['users'];
-  list: One<unknown>;
-  roleOptions: None;
-  candidates: Two<string, string>;
-  detail: One<string>;
 }
 
 export interface GuardianKeys {

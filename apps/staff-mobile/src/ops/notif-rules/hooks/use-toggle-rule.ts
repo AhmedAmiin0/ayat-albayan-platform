@@ -2,11 +2,9 @@ import type { NotificationEntryView } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { meQueryOptions, notificationRuleCalls } from '@ab/client-core';
 import { call } from '@ab/mobile-kit';
+import { notifRuleKeys } from '@/core/lib/keys';
 
 const rules = notificationRuleCalls(call);
-
-/** The catalogue's query key prefix (NotificationCatalogue adds the settings' fetch time). */
-export const CATALOGUE_KEY = ['admin', 'notifications'] as const;
 
 /** PATCH /admin/notifications/:key body: the new state and, for an essential OFF, the typed word. */
 interface RuleToggle {
@@ -24,7 +22,7 @@ export function useToggleRule() {
         key,
         body: confirmText === undefined ? { enabled } : { enabled, confirmText },
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: CATALOGUE_KEY }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: notifRuleKeys.all }),
   });
 }
 

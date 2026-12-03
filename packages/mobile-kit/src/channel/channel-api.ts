@@ -1,6 +1,7 @@
 import {
   channelCallsByAudience,
   channelKey,
+  channelKeys,
   channelPollMs,
   channelWritesByAudience,
   olderCursor,
@@ -21,7 +22,7 @@ export const channelCalls = channelCallsByAudience(call);
 export const channelWrites = channelWritesByAudience(call);
 
 /** A change in a thread re-reads the teacher's list. */
-export const TEACHER_CHANNELS_KEY = ['channel', 'teacher', 'list'] as const;
+export const TEACHER_CHANNELS_KEY = channelKeys.teacherList;
 
 /** `live`: the thread's socket is joined, so the poll is only the fallback. */
 export function useChannel({ audience, studentId }: ChannelRef, live = false) {

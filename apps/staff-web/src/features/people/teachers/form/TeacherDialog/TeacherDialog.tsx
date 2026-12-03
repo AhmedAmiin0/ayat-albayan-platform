@@ -3,7 +3,8 @@ import type { TeacherCreate, Teacher } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, t, FormAlert } from '@ab/web-kit';
-import { teacherKeys, userKeys } from '@/features/people/keys';
+import { userKeys } from '@ab/client-core';
+import { teacherKeys } from '@/features/people/keys';
 import { saveTeacher } from '@/features/people/teachers/api';
 import {
   apiErrorMessage,

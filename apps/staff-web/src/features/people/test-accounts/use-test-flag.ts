@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { studentKeys, userKeys } from '@/features/people/keys';
+import { userKeys } from '@ab/client-core';
+import { studentKeys } from '@/features/people/keys';
 import type { TestFlagTarget } from '@ab/client-core';
 import { testFlags } from './test-flag.api';
 

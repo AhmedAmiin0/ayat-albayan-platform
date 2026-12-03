@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, ErrorLine, Section } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { disableUser, USERS_KEY } from '@/users/shared/api';
+import { USERS_KEY, usersApi } from '@/users/shared/api';
 import { userErrorText } from '@/users/shared/errors';
 import { PanelButtons } from './PanelButtons';
 import { TextField } from '@/users/shared/TextField';
@@ -20,7 +20,7 @@ export function DisablePanel({ user, onBack, onDone }: DisablePanelProps) {
   const queryClient = useQueryClient();
   const [reason, setReason] = useState('');
   const disable = useMutation({
-    mutationFn: disableUser,
+    mutationFn: usersApi.disableUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
       onDone(t.users.toast.disabled);

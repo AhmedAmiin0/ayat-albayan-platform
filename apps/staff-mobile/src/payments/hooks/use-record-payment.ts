@@ -14,13 +14,14 @@ import {
 } from '@/payments/lib/optimistic';
 import { balanceKey } from './queries';
 import { uploadReceipt } from '@/core/lib/receipts/upload-receipt';
+import { paymentKeys, studentKeys } from '@/core/lib/keys';
 
 const payments = paymentCalls(call);
 
 /** Cached GET /payments lists of this student (their params carry its studentId). */
 function studentLists(studentId: string) {
   return {
-    queryKey: ['payments', 'list'],
+    queryKey: paymentKeys.lists,
     predicate: (q: Query) => {
       const params = q.queryKey[2];
       return typeof params === 'object' && params !== null && 'studentId' in params
@@ -92,8 +93,8 @@ export function useRecordPayment(studentId: string) {
     },
     // Not awaited: the form closes as soon as the API answers; the pending row stands until then.
     onSettled: () => {
-      void client.invalidateQueries({ queryKey: ['payments'] });
-      void client.invalidateQueries({ queryKey: ['students', studentId] });
+      void client.invalidateQueries({ queryKey: paymentKeys.all });
+      void client.invalidateQueries({ queryKey: studentKeys.one(studentId) });
     },
   });
 }
