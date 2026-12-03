@@ -83,6 +83,17 @@ describe('TodayLessons', () => {
     expect(item.querySelector('[data-join]')?.className).toContain('col-start-2');
   });
 
+  it('the list flows in the page: no scroll box of its own inside the tab (docs/66 §1)', () => {
+    wrap(
+      <TodayLessons
+        lessons={[lessonAt({ id: 'a', startsAt: '2026-10-05T09:50:00.000Z', student: 'سارة' })]}
+      />,
+    );
+    const list = screen.getByRole('list');
+    expect(list.className).not.toMatch(/overflow-(y-)?(auto|scroll)/);
+    expect(list.className).not.toContain('max-h-');
+  });
+
   it('says there is nothing today, and shows bars while loading', () => {
     const { rerender, container } = wrap(<TodayLessons lessons={undefined} />);
     expect(container.querySelector('[aria-busy=true]')).toBeTruthy();

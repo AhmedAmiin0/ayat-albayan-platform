@@ -81,7 +81,7 @@ export function TodayLessons({
         </div>
       )}
       {list && list.length > 0 && (
-        <ul className="max-h-[520px] overflow-y-auto overscroll-contain pe-1">
+        <ul>
           {list.map((l) => (
             <LessonItem key={l.id} lesson={l} live={isLiveNow(l, now, win)} />
           ))}
