@@ -231,11 +231,6 @@
       "count": 2
     }
   },
-  "src/core/ui/form/SearchField.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/earnings/screens/TeacherEarningsScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -339,11 +334,6 @@
       "count": 2
     }
   },
-  "src/inbox/composer/draft-store.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/emoji/GifTab.tsx": {
     "complexity": {
       "count": 1
@@ -357,11 +347,6 @@
   "src/inbox/composer/send-file.ts": {
     "complexity": {
       "count": 2
-    }
-  },
-  "src/inbox/composer/voice/MicHold/MicHold.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/inbox/composer/voice/use-voice.ts": {
@@ -392,27 +377,9 @@
       "count": 1
     }
   },
-  "src/inbox/leads/list/LeadRow.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/inbox/leads/list/LeadsList/LeadsList.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/inbox/leads/sales/SalesChatActions.tsx": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/inbox/lists/components/ChatListChips/ChatListChips.tsx": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/inbox/lists/components/ListCheckRow.tsx": {
@@ -441,24 +408,11 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/inbox/messages/components/MessageFile/MessageFile.tsx": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/inbox/messages/components/content-side.helpers.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/inbox/messages/days/DayCell.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/inbox/messages/days/use-day-band.ts": {
@@ -468,9 +422,6 @@
   },
   "src/inbox/messages/hooks/bubble-actions.ts": {
     "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -492,36 +443,13 @@
       "count": 1
     }
   },
-  "src/inbox/messages/hooks/thread-file.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/inbox/messages/list/MessageRow.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/inbox/messages/media/VideoModal.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/inbox/messages/media/VideoTile.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/messages/media/VoicePlayback.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 4
-    }
-  },
-  "src/inbox/messages/media/use-file-on-tap.ts": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -538,16 +466,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/messages/reply-actions/ReplyActionsProvider.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/inbox/messages/reply-actions/reply-actions-context.ts": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -616,11 +534,6 @@
       "count": 3
     }
   },
-  "src/inbox/thread/calls/screen/CallNotice.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/inbox/thread/calls/screen/CallOverlay.tsx": {
     "complexity": {
       "count": 1
@@ -633,11 +546,6 @@
   },
   "src/inbox/thread/calls/screen/IncomingCall.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/thread/calls/state/StaffCalls.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -693,9 +601,6 @@
   },
   "src/inbox/threads-list/use-thread-list/use-thread-list.ts": {
     "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -809,9 +714,6 @@
   },
   "src/ops/values/sheet/ValueSheet.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
