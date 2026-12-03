@@ -7,6 +7,7 @@ import { toBookingRequest } from './booking-body';
 import { useBookingMode } from '@/booking/shared/booking-mode';
 import type { StudentChoice, TrialDraft } from './draft';
 import { allowedNextStatuses } from '@ab/catalog';
+import { leadKeys, lessonKeys, threadKeys } from '@/core/lib/keys';
 
 interface BookTrialInput {
   draft: TrialDraft;
@@ -31,13 +32,15 @@ export function useBookTrial(requestId: string) {
       const status = input.draft.pkg === 'trial' ? 'trial_booked' : 'converted';
       if (lead && allowedNextStatuses(lead.status).includes(status)) {
         const patch = { id, status };
-        client.setQueriesData({ queryKey: ['leads'] }, (old: unknown) => patchCached(old, patch));
+        client.setQueriesData({ queryKey: leadKeys.all }, (old: unknown) =>
+          patchCached(old, patch),
+        );
       }
-      void client.invalidateQueries({ queryKey: ['lessons'] });
-      void client.invalidateQueries({ queryKey: ['threads'] });
-      void client.invalidateQueries({ queryKey: ['leads', 'list'] }).then(() =>
+      void client.invalidateQueries({ queryKey: lessonKeys.all });
+      void client.invalidateQueries({ queryKey: threadKeys.all });
+      void client.invalidateQueries({ queryKey: leadKeys.lists }).then(() =>
         client.invalidateQueries({
-          queryKey: ['leads'],
+          queryKey: leadKeys.all,
           predicate: (q) => q.queryKey[1] !== 'list',
         }),
       );

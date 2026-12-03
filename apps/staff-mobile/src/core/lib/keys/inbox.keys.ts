@@ -9,6 +9,7 @@ const leads = pathKey('/leads');
 export const threadKeys: ThreadKeys = {
   all: threads,
   lists: [...threads, 'list'],
+  list: (filters) => [...threads, 'list', filters],
   navCount: [...threads, 'nav-count'],
   chat: (phone) => [...threads, phone],
   pdfPage: (phone, messageId, page) => ['thread-pdf', phone, messageId, page],

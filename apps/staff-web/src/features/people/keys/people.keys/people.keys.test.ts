@@ -8,8 +8,8 @@ import {
   roleKeys,
   studentKeys,
   teacherKeys,
-  userKeys,
 } from '@/features/people/keys';
+import { userKeys } from '@ab/client-core';
 
 const staleAfter = async (keys: readonly (readonly unknown[])[], root: readonly unknown[]) => {
   const client = new QueryClient();

@@ -1,6 +1,7 @@
 import {
   channelCallsByAudience,
   channelKey,
+  channelKeys,
   channelPollMs,
   channelWriterOf,
   channelWritesByAudience,
@@ -64,12 +65,12 @@ export const markChannelRead = ({ audience, studentId, at }: ChannelRef & { at: 
 
 /** A read or send changes the list and badge keys, never the open thread itself. */
 export const channelCountKeys = (studentId: string): readonly (readonly string[])[] => [
-  ['channel', 'teacher', 'list'],
+  channelKeys.teacherList,
   pathKey(portalUnreadPath(studentId)),
 ];
 
 export const teacherChannelsQuery = queryOptions({
-  queryKey: ['channel', 'teacher', 'list'],
+  queryKey: channelKeys.teacherList,
   queryFn: teacherChannels.list,
   refetchInterval: poll,
 });

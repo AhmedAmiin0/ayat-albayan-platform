@@ -1,7 +1,7 @@
 import type { UserDetail } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, FormAlert, t } from '@ab/web-kit';
-import { enableUser, signOutUser, USERS_KEY } from '@/features/people/users/api';
+import { USERS_KEY, usersApi } from '@/features/people/users/api';
 import { userErrorText } from '@/features/people/users/errors';
 import type { ActionMode } from '@ab/client-core';
 
@@ -17,13 +17,13 @@ export interface UserActionsProps {
 export function UserActions({ user, onMode, onDone }: UserActionsProps) {
   const queryClient = useQueryClient();
   const enable = useMutation({
-    mutationFn: enableUser,
+    mutationFn: usersApi.enableUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
       onDone(t.users.toast.enabled);
     },
   });
-  const signOut = useMutation({ mutationFn: signOutUser, onSuccess: () => onDone(t.users.toast.signedOut) });
+  const signOut = useMutation({ mutationFn: usersApi.signOutUser, onSuccess: () => onDone(t.users.toast.signedOut) });
   const failed = enable.error ?? signOut.error;
   return (
     <section className="grid gap-3 border-t border-rule pt-4">
