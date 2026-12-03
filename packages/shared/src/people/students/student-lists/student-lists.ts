@@ -1,6 +1,6 @@
 import { STUDENT_STATUSES, type StudentStatus } from '@ab/catalog';
 import { z } from 'zod';
-import { parseStatusList } from '../../schemas/student-filters';
+import { parseStatusList } from '../../schemas';
 import { NOT_SUBSCRIBED_STATUSES, PACKAGE_ENDED_STATUSES } from '../status-flow';
 
 // A student list split by status with one rule for web, mobile and the API mappers. Every status
@@ -91,13 +91,13 @@ export const statusParamOfKind = (kind: StudentListKind): string | undefined =>
 
 const HTTP_URL = /^https?:\/\/[^\s/?#]+[^\s]*$/i;
 
-/** An http(s) URL as it is, anything else (javascript:, a bare word, blank) null: safe to render as a link. */
+/** An http(s) URL as it is; anything else (javascript:, a bare word, blank) is null. */
 export function safeHttpUrl(value: string | null | undefined): string | null {
   const text = value?.trim();
   return text && HTTP_URL.test(text) ? text : null;
 }
 
-/** GET /teachers and GET /sales/teachers: each teacher's current students by kind (server-side counts). */
+/** GET /teachers and GET /sales/teachers: each teacher's current students per kind. */
 export interface TeacherStudentCounts {
   active_count: number;
   trial_count: number;

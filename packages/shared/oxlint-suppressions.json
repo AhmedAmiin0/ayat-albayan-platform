@@ -323,14 +323,6 @@
       "count": 1
     }
   },
-  "src/people/students/student-lists/student-lists.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/people/students/trial-dates.ts": {
     "complexity": {
       "count": 1
