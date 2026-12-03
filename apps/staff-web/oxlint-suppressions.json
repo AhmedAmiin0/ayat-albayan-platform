@@ -2646,11 +2646,6 @@
       "count": 1
     }
   },
-  "src/features/people/staff-photo/photo-error.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/features/people/staff-photo/use-staff-photo.ts": {
     "no-nested-ternary": {
       "count": 1
@@ -3709,7 +3704,7 @@
       "count": 1
     },
     "ab/no-shape-checks": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/platform/settings/values/hooks/save-result.ts": {

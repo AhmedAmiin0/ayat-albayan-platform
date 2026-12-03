@@ -2,7 +2,7 @@ import type { UserDetail, UserRoleOption } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Dialog, FormAlert, t } from '@ab/web-kit';
-import { updateUser, USERS_KEY } from '@/features/people/users/api';
+import { USERS_KEY, usersApi } from '@/features/people/users/api';
 import { DeleteUserDialog } from '@/features/people/users/actions/DeleteUserDialog';
 import { DisableDialog } from '@/features/people/users/actions/DisableDialog';
 import { editBody, editErrors, initialEditForm, recordMissing, roleLocked, type EditForm } from './edit-form';
@@ -33,7 +33,7 @@ export function UserEditor({ user, options, canWrite, onClose, onDone }: UserEdi
   const [errors, setErrors] = useState<FormErrors>({});
   const [mode, setMode] = useState<ActionMode | null>(null);
   const save = useMutation({
-    mutationFn: updateUser,
+    mutationFn: usersApi.updateUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
       onDone(t.users.toast.saved);

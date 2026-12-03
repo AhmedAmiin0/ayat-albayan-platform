@@ -5,16 +5,13 @@ import { useState } from 'react';
 import { uploadTeacherReceipt } from '@/earnings/hooks/upload-receipt';
 import { call } from '@ab/mobile-kit';
 import { payBody, type PayDraft } from './payout-actions';
+import { moneyKeys } from '@/core/lib/keys';
 
 const payouts = payoutCalls(call);
 
 /** Money moved: the month list, the teacher's ledger, the summaries and the money lists (payments, receivables) all re-read. */
 export const refreshMoney = (client: QueryClient) =>
-  Promise.all(
-    ['payouts', 'teacher-earnings', 'dashboard', 'payments', 'receivables'].map((key) =>
-      client.invalidateQueries({ queryKey: [key] }),
-    ),
-  );
+  Promise.all(moneyKeys.moved.map((queryKey) => client.invalidateQueries({ queryKey })));
 
 type PayoutMove =
   | { id: string; move: 'approve' | 'reopen' }

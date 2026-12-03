@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, usePermissions, t } from '@ab/web-kit';
-import { candidatesQuery } from '@/features/people/users/api';
+import { usersApi } from '@/features/people/users/api';
 import { CreateUserDialog } from './CreateUserDialog';
 
 export interface CreateAccountButtonProps {
@@ -13,7 +13,7 @@ export function CreateAccountButton({ student }: CreateAccountButtonProps) {
   const { can } = usePermissions();
   const [open, setOpen] = useState(false);
   const allowed = can('users.write');
-  const free = useQuery({ ...candidatesQuery('student', student.code ?? student.name), enabled: allowed });
+  const free = useQuery({ ...usersApi.candidatesQuery('student', student.code ?? student.name), enabled: allowed });
   if (!allowed || !free.data?.some((c) => c.id === student.id)) return null;
   return (
     <>

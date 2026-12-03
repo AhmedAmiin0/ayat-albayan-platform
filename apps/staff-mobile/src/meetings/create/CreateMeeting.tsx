@@ -7,6 +7,7 @@ import { CreateMeetingForm } from './CreateMeetingForm';
 import { createMeetingWith } from '@/meetings/invite/invite-api';
 import { inviteError } from '@/meetings/invite/invite-text';
 import { useViewerTz } from '@/core/lib/clock';
+import { meetingKeys } from '@/core/lib/keys';
 
 type Mode = 'instant' | 'scheduled' | null;
 
@@ -33,7 +34,7 @@ export function CreateMeeting({ allow = ALL }: { allow?: MeetingAllow }) {
   const client = useQueryClient();
   const create = useMutation({
     mutationFn: createMeetingWith,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['meetings'] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: meetingKeys.all }),
   });
   const tz = useViewerTz();
   const can = usePermissions();

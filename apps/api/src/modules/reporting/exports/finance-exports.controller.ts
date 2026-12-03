@@ -7,7 +7,7 @@ import { rangeWindow, riyadhDate } from '@/modules/reporting/dashboard/range';
 import { ReceivablesService } from '@/modules/finance/receivables/receivables.service';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { attachment, toCsv } from './csv';
-import { FinanceExportsQueries } from './finance-exports.queries';
+import { FinanceExportsRepo } from './finance-exports.repo';
 import { expenseCsv, ledgerCsv, receivablesCsv } from './finance.rows';
 
 type Input<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
@@ -45,7 +45,7 @@ function monthWindow(month: string) {
 @Controller()
 export class FinanceExportsController {
   constructor(
-    private readonly queries: FinanceExportsQueries,
+    private readonly queries: FinanceExportsRepo,
     private readonly receivables: ReceivablesService,
   ) {}
 

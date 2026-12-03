@@ -17,7 +17,7 @@ export interface ReportEntryV2Props {
   entry: ReportFormEntry;
   /** Heading per student when the lesson has more than one. */
   titled: boolean;
-  /** The viewer's zone for the autosave line and the edit window. */
+  /** The viewer's zone for the header, the autosave line and the edit window. */
   tz: string;
   /** Opens a sent report straight in an edit, from the admin's view. */
   opened?: boolean;
@@ -37,7 +37,7 @@ export function ReportEntryV2({ form, entry, titled, tz, opened }: ReportEntryV2
   return (
     <article ref={article} aria-label={title} className="grid max-w-3xl gap-4">
       {titled && <h2 className="font-display text-h3 font-bold">{title}</h2>}
-      <V2Header lesson={form.lesson} entry={entry} />
+      <V2Header lesson={form.lesson} entry={entry} tz={tz} />
       <fieldset disabled={s.mode.locked} className="grid min-w-0 gap-4">
         <RadioChips name={`${report.id}-attendance`} legend={v2.attendanceTitle} options={attendance} value={values.attendance}
           onChange={(a) => s.set('attendance', a)} invalid={s.problem === 'missing_attendance'} required />

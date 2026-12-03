@@ -105,17 +105,6 @@
       "count": 2
     }
   },
-  "src/assistants/api/errors.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "typescript/dot-notation": {
-      "count": 6
-    }
-  },
   "src/assistants/api/fixtures.ts": {
     "stylistic/max-len": {
       "count": 2
@@ -813,12 +802,6 @@
   "src/core/lib/money/payment-errors.ts": {
     "complexity": {
       "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "typescript/dot-notation": {
-      "count": 6
     }
   },
   "src/core/lib/query/paged-result.ts": {
@@ -1303,14 +1286,6 @@
   "src/finance/shared/StateNote.tsx": {
     "stylistic/max-len": {
       "count": 2
-    }
-  },
-  "src/finance/shared/errors.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "typescript/dot-notation": {
-      "count": 5
     }
   },
   "src/finance/shared/format.ts": {
@@ -2159,11 +2134,6 @@
   "src/inbox/saved-replies/hooks/use-saved-reply/use-saved-reply.ts": {
     "stylistic/max-len": {
       "count": 3
-    }
-  },
-  "src/inbox/saved-replies/lib/reply-error.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/inbox/saved-replies/quick-list/FillPreview.tsx": {
@@ -3792,12 +3762,6 @@
   "src/sales-subscribe/lib/sales-errors.ts": {
     "stylistic/max-len": {
       "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
-    },
-    "typescript/no-unsafe-return": {
-      "count": 1
     }
   },
   "src/sales-subscribe/lib/start-date.ts": {
@@ -4301,9 +4265,6 @@
   "src/student-file/recordings/recording-actions.ts": {
     "stylistic/max-len": {
       "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/student-file/recordings/recording-filters.ts": {
@@ -4565,9 +4526,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    },
-    "ab/no-shape-checks": {
-      "count": 2
     }
   },
   "src/subscribe/use-subscribe.test.tsx": {
@@ -4808,9 +4766,6 @@
   },
   "src/teaching/reschedule/reschedule-errors.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },

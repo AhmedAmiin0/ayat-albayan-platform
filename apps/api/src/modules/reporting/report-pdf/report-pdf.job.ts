@@ -3,7 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { sleep } from '@/common/infra/cache/sleep';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
 import { ReportPdfPublisher } from './report-pdf.publisher';
-import { ReportPdfQueries } from './report-pdf.queries';
+import { ReportPdfRepo } from './report-pdf.repo';
 import { BackgroundJob } from '@/config/role/background-job';
 import { Ticker, TickerJob } from '@/common/jobs';
 
@@ -50,7 +50,7 @@ export class ReportPdfJob extends TickerJob {
   wait: (ms: number) => Promise<void> = sleep;
 
   constructor(
-    private readonly queries: ReportPdfQueries,
+    private readonly queries: ReportPdfRepo,
     private readonly publisher: ReportPdfPublisher,
     private readonly policy: NotificationPolicy,
   ) {

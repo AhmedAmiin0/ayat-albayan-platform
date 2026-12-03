@@ -1,10 +1,11 @@
 import { Button, FormAlert, t } from '@ab/web-kit';
-import { errorCode, lessonErrorText } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
+import { lessonErrorText } from '@/features/teaching/schedule';
 import { useSalesConfirmLesson } from './sales-confirm-api';
 
 /** The confirm's own wording for lesson_ended and invalid_transition; the lessons wording otherwise. */
 export function confirmErrorText(error: unknown): string {
-  const code = errorCode(error);
+  const code = apiErrorCode(error);
   if (code === 'lesson_ended') return t.sales.lessonActions.confirmEnded;
   if (code === 'invalid_transition') return t.sales.lessonActions.confirmInvalid;
   return lessonErrorText(error);

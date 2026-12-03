@@ -3,8 +3,9 @@ import { loadEnv } from '@/config/env/env';
 import { TeachersModule } from '@/modules/people/teachers';
 import { ReportAccess } from './report-access';
 import { ReportGate } from './report-gate';
-import { ReportLessonQueries } from './report-lesson.queries';
-import { ReportsQueries } from './reports.queries';
+import { ReportLessonRepo } from './report-lesson.repo';
+import { ReportNumberRepo } from './report-number';
+import { ReportsRepo } from './reports.repo';
 import { ReportsService } from './reports.service';
 import { ReportsSettings } from './reports.settings';
 import { TEACHER_LINK_CONFIG, type TeacherLinkConfig } from './teacher-link.config';
@@ -19,8 +20,8 @@ const linkConfig = (): TeacherLinkConfig => ({ secret: loadEnv().FEEDBACK_TOKEN_
  * secret and issuer that lesson-links reads too.
  */
 const SHARED = [
-  ...[ReportAccess, ReportGate, ReportLessonQueries, ReportsQueries, ReportsService],
-  ...[ReportsSettings, TeacherReportLinks],
+  ...[ReportAccess, ReportGate, ReportLessonRepo, ReportNumberRepo, ReportsRepo],
+  ...[ReportsService, ReportsSettings, TeacherReportLinks],
 ];
 
 @Module({
