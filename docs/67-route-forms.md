@@ -293,3 +293,285 @@ PR 2 and PR 3 run in parallel after PR 1. One pilot per platform only; the other
 2. Wording of the 3 new keys in ar and en.
 3. Should changesOnly (unchanged = save off) stay as the pilots do today?
 4. Sending the parsed output instead of the raw input. The default keeps today's trimmed payloads and tests; the other option sends raw input and changes the pilot assertions.
+
+## Area conversions
+
+Every form below still keeps the values the user types or picks in `useState`, `useReducer` or a hand-made store, and sends them to an API route. Each area becomes one PR, in this order: branch `feat/route-form-<area>`, title `refactor(<scope>): hold the <area> forms in tanstack form`. The rules for an area PR are in the driver brief (PR 4's «what changes» rule; every existing assertion stays). Daily staff forms come first: lesson times, money, packages and sales, then the inbox, people and settings.
+
+- **Kind.** `plain`: `routeForm` fits as is. `pre-check: <name>`: the form also runs a client check that the route's body schema does not hold, like PR 4's password check. Keep that check, move it into a pure function with its own test, and run it before the schema parse.
+- **Field kinds.** Many rows use a select, a date, a phone, a switch or a file. A field kind the kits do not have yet is added test-first in the first area that needs it, or that form moves to «Later» in the same PR.
+- **Paths.** staff-web rows are under `apps/staff-web/src/features/`, staff-mobile rows under `apps/staff-mobile/src/`. A `+` names the hook or child that holds part of the values.
+- **Open PRs.** When another open PR changes a file of an area, that area waits and the next area goes first; the PR body says so.
+
+### 1. schedule (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `teaching/schedule/edit-time/EditTimeForm.tsx` | PATCH /lessons/:id/time | pre-check: reason required when correcting |
+| `teaching/schedule/reschedule/CancelForm.tsx` | POST /lessons/:id/cancel | plain |
+| `teaching/schedule/reschedule/RescheduleForm.tsx` | POST /lessons/:id/reschedule | plain |
+| `teaching/schedule/reschedule/proposals/ProposalBox.tsx` | POST /lesson-proposals/:id/reject | plain |
+| `teaching/teacher/lessons/TeacherCancelDialog.tsx` | POST /teachers/me/lessons/:id/cancel | plain |
+| `teaching/teacher/proposals/ProposeForm.tsx` | POST /lessons/:id/propose | plain |
+| `teaching/course-pause/CoursePauseSheet.tsx` | POST /students/:id/course-pause | pre-check: from not in the past, until on or after from |
+| `teaching/course-pause/ChangeUntilDialog.tsx` | PATCH /students/:id/course-pause/until | pre-check: until on or after from |
+
+### 2. finance (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `finance/payments/record/RecordPaymentDialog.tsx` (+ `use-record-payment.ts`) | POST /payments | pre-check: amount parses, receipt size and type |
+| `finance/payments/record/EditPaymentDialog.tsx` | PATCH /payments/:id | plain |
+| `finance/payments/record/ConfirmDialog.tsx` | the caller's void or unpay route (reason) | plain |
+| `finance/payouts/pay/PayPayoutDialog.tsx` (+ `use-pay-payout.ts`) | POST /payouts/:id/pay | pre-check: receipt size and type |
+| `finance/teacher-earnings/payments/PayDialog.tsx` (+ `use-pay-teacher.ts`) | POST /teacher-earnings/:teacherId/payments | pre-check: amount within the ticked sessions, receipt |
+| `finance/expenses/ExpenseDialog.tsx` (+ `expense-form.ts`) | POST /expenses, PATCH /expenses/:id | pre-check: amount above 0, receipt size and type |
+| `finance/expenses/AddCategory.tsx` | POST /expense-categories | plain |
+
+### 3. subscriptions (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog.tsx` | POST /subscriptions | pre-check: custom price parses |
+| `finance/subscriptions/cancel/CancelPackageDialog/use-cancel-package-dialog.ts` | POST /subscriptions/:id/cancel or the sales cancel route | plain |
+| `finance/subscriptions/start-date/EditStartDateDialog.tsx` | PATCH /subscriptions/:id/start-date | plain |
+| `finance/subscriptions/used-before/EditUsedBeforeDialog.tsx` | PATCH /subscriptions/:id/lessons-used-before | pre-check: at most the server's max |
+| `teaching/course-actions/StopCourseDialog/StopCourseDialog.tsx` | POST /students/:id/course-stop | pre-check: refund or owed amount within the offer |
+
+### 4. sales (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `sales/sales-money/subscribe/SalesSubscribeStep.tsx` | POST /sales/subscriptions or POST /sales/payment-links | pre-check: start date and lessons used before, custom price |
+| `sales/sales-money/transfer/SalesTransferStep/SalesTransferStep.tsx` | POST /sales/payments | pre-check: amount above 0 |
+| `sales/sales/schedule/move/SalesRescheduleForm.tsx` | POST /sales/lessons/:id/reschedule | plain |
+
+### 5. mobile-schedule (staff-mobile)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `edit-time/components/EditTimeForm.tsx` | PATCH /lessons/:id/time | pre-check: changed, a move starts in the future, a correction has a reason |
+| `today/components/CancelLesson.tsx` | POST /lessons/:id/cancel | plain |
+| `teaching/reschedule/RescheduleForm.tsx` | POST /lessons/:id/reschedule | plain |
+| `today/requests/RequestAnswer.tsx` | POST /family-requests/:id/approve or /reject | plain |
+| `teacher/lesson-actions/TeacherCancelForm.tsx` | POST /teachers/me/lessons/:id/cancel | plain |
+| `sales/sales/lesson-actions/SalesCancelLesson.tsx` | POST /sales/lessons/:id/cancel | plain |
+| `sales/sales/lesson-actions/SalesRescheduleForm.tsx` | POST /sales/lessons/:id/reschedule | plain |
+| `students/course-pause/CoursePauseForm.tsx` | POST /students/:id/course-pause | plain |
+| `students/course-pause/ChangeUntilForm.tsx` | PATCH /students/:id/course-pause/until | plain |
+
+### 6. mobile-finance (staff-mobile)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `payments/components/PaymentForm.tsx` | POST /payments | plain |
+| `payments/amount-edit/AmountEditSheet.tsx` | PATCH /payments/:id or PATCH /sales/payments/:id/amount | pre-check: the new amount differs |
+| `payments/components/CancelPackage/use-cancel-package.ts` | POST /subscriptions/:id/cancel or the sales cancel route | plain |
+| `earnings/components/PayForm.tsx` | POST /teacher-earnings/:teacherId/payments | pre-check: amount within the ticked sessions |
+| `finance/expenses/ExpenseForm.tsx` | POST /expenses | plain |
+| `finance/payouts/PayoutPayForm.tsx` | POST /payouts/:id/pay | plain |
+| `finance/payouts/UnpayConfirm.tsx` | POST /payouts/:id/unpay | plain |
+| `assistants/statements/components/PayStatementForm.tsx` | POST /assistant-pay/statements/:id/pay | plain |
+| `assistants/statements/components/ReasonConfirm.tsx` | POST /assistant-pay/statements/:id/unpay, POST /assistant-pay/commissions/:id/void | plain |
+| `assistants/terms/TermsEditor.tsx` | PUT /assistant-pay/terms/:assistantId | pre-check: start days not backdated |
+
+### 7. mobile-subscribe (staff-mobile)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `subscribe/SubscribeScreen/SubscribeScreen.tsx` | POST /subscriptions | pre-check: priced, custom price |
+| `subscribe/start-date-edit/StartDateEditor.tsx` | PATCH /subscriptions/:id/start-date | pre-check: date within the server's range |
+| `subscribe/used-before-edit/UsedBeforeEditor.tsx` | PATCH /subscriptions/:id/lessons-used-before | pre-check: at most the server's max |
+| `sales-subscribe/components/SalesSubscribeForm.tsx` | POST /sales/subscriptions or POST /sales/payment-links | pre-check: start date and lessons used before, custom price, link discount |
+| `sales-subscribe/components/TransferForm.tsx` | POST /sales/payments | plain |
+| `students/course-actions/CourseStopForm.tsx` | POST /students/:id/course-stop | pre-check: reason length, money choice |
+
+### 8. inbox (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `messaging/inbox/lead/qualification/QualificationForm.tsx` | PATCH /leads/:id/qualification | pre-check: preferred end after start, changed fields only |
+| `messaging/inbox/lead/LeadStatusChange.tsx` | PATCH /leads/:id/status | plain |
+| `messaging/inbox/messages/forward/ForwardDialog.tsx` | POST /threads/forward | pre-check: 1 to the most targets |
+| `messaging/inbox/lists/components/ListNameForm.tsx` | POST /chat-lists, PATCH /chat-lists/:id | plain |
+| `messaging/inbox/saved-replies/components/ReplyEditorDialog.tsx` | POST /saved-replies, PATCH /saved-replies/:id | plain |
+| `messaging/inbox/composer/quote/use-quote-offer.ts` | POST /threads/:phone/text | pre-check: the offer text is current |
+
+### 9. mobile-inbox (staff-mobile)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `inbox/qualification/components/QualificationForm.tsx` | PATCH /leads/:id/qualification | pre-check: changed fields only |
+| `inbox/composer/TemplateForm.tsx` | POST /threads/:phone/template | pre-check: a lesson when the template needs one |
+| `inbox/composer/quote/use-quote-sheet.ts` | POST /threads/:phone/text | pre-check: custom price |
+| `inbox/composer/templates/TemplateCreateScreen.tsx` | POST /messaging/templates/authored | plain |
+| `inbox/composer/templates/TemplateEditScreen.tsx` | PATCH /messaging/templates/:key/content or /authored/:key | pre-check: same variable count |
+| `inbox/saved-replies/editor/ReplyEditor.tsx` | POST /saved-replies, PATCH /saved-replies/:id | pre-check: no upload still running |
+| `inbox/lists/components/ListNameForm.tsx` | POST /chat-lists, PATCH /chat-lists/:id | plain |
+| `inbox/thread/components/ForwardPicker.tsx` | POST /threads/forward | plain |
+
+### 10. students (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `people/guardians/GuardianEditForm.tsx` | PATCH /guardians/:id | plain |
+| `people/students/people-edit/edit/EditDataDialog.tsx` | PATCH /people/students/:id, PATCH /people/guardians/:id | pre-check: changed fields only |
+| `people/students/people-edit/attach/use-attach.ts` | POST /people/students/:id/guardian | pre-check: a new family's phone lookup |
+| `teaching/classroom/sessions/AssistantsManager.tsx` | POST /students/:id/assistants | plain |
+
+### 11. people (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `people/account/sections/EmailSection.tsx` | PUT /me/email | plain |
+| `people/account/sections/PhoneSection.tsx` | PATCH /me/profile | plain |
+| `people/auth/setup/use-account-setup.ts` | PUT /me/setup | pre-check: confirm equals the password (as PR 4) |
+| `people/users/create/CreateUserDialog.tsx` | POST /users | pre-check: a linked record for linked roles |
+| `people/users/edit/UserEditor.tsx` | PATCH /users/:id | pre-check: changed fields only |
+| `people/users/actions/DisableDialog.tsx` | POST /users/:id/disable | plain |
+| `people/users/actions/ResetPasswordDialog.tsx` | POST /users/:id/reset-password | pre-check: password rule when setting one |
+| `people/roles/RoleDialog.tsx` | POST /roles, PATCH /roles/:id | plain |
+
+### 12. mobile-people (staff-mobile)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `account/sections/EmailSection.tsx` | PUT /me/email | plain |
+| `account/sections/PhoneSection.tsx` | PATCH /me/profile | plain |
+| `core/auth/setup/SetupFields.tsx` (+ `use-account-setup.ts`) | PUT /me/setup | pre-check: confirm equals the password (as PR 4) |
+| `users/create/CreateUserForm.tsx` | POST /users | pre-check: a linked record or new teacher name by role |
+| `users/edit/UserEditor.tsx` | PATCH /users/:id | pre-check: changed fields only |
+| `users/panels/DisablePanel.tsx` | POST /users/:id/disable | plain |
+| `users/panels/ResetPasswordPanel.tsx` | POST /users/:id/reset-password | plain |
+| `more/teachers/TeacherUsername.tsx` | PATCH /teachers/:id | pre-check: changed only |
+| `students/people-edit/EditDataSheet.tsx` | PATCH /people/students/:id, PATCH /people/guardians/:id | pre-check: changed fields only |
+| `students/people-edit/attach/use-attach.ts` | POST /people/students/:id/guardian | pre-check: the new family's fields |
+
+### 13. staff (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `people/teachers/form/TeacherDialog/TeacherDialog.tsx` | POST /teachers, PATCH /teachers/:id | pre-check: username change |
+| `people/teachers/time-off/TimeOffDialog.tsx` | POST /teachers/:id/time-off | plain |
+| `people/teachers/availability/AvailabilityGrid/AvailabilityGrid.tsx` | PUT /teachers/:id/availability | pre-check: end after start, no overlap per day |
+| `people/assistants/statements/PayStatementDialog.tsx` | POST /assistant-pay/statements/:id/pay | pre-check: receipt size and type |
+| `people/assistants/students/BroughtByField.tsx` | POST /assistant-pay/brought-by | plain |
+| `people/assistants/students/BulkAssign/BulkDialog/use-bulk-dialog.ts` | POST /assistant-pay/brought-by | plain (keeps its confirm before a remove) |
+| `people/assistants/terms/TermsEditor.tsx` | PUT /assistant-pay/terms/:assistantId | pre-check: start dates not backdated |
+
+### 14. meetings (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `teaching/meetings/instant/InstantLessonDialog.tsx` | POST /lessons/instant | pre-check: a reason after a clash |
+| `teaching/meetings/internal/InternalMeetingDialog.tsx` | POST /meetings | plain |
+| `teaching/meetings/scheduled/ScheduledMeetingDialog.tsx` | POST /meetings | pre-check: start in the window the server allows |
+| `teaching/meetings/scheduled/RescheduleDialog.tsx` | PATCH /meetings/:id | pre-check: as above |
+| `teaching/classroom/join/GuestJoinPage.tsx` | POST /public/join/:linkToken | plain |
+| `teaching/classroom/student-link/StudentLessonPanel.tsx` | POST /public/student/:token/join | plain |
+| `teaching/feedback/public/FeedbackForm.tsx` | POST /public/feedback/:token | plain |
+
+### 15. messaging (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `messaging/templates/create/CreateTemplateDialog.tsx` | POST /messaging/templates | plain |
+| `messaging/templates/author/NewAuthorTemplateDialog.tsx` | POST /messaging/templates/authored | plain |
+| `messaging/templates/edit/TemplateEditForm.tsx` | PATCH /messaging/templates/:key/content or /authored/:key | pre-check: same variable count |
+| `messaging/templates/crm/CrmNameDialog.tsx` | PUT /messaging/templates/:key/crm-name | plain |
+| `messaging/templates/numbers/use-template-number.ts` | PUT /messaging/templates/:key/number | plain |
+| `messaging/notification-rules/switch/EssentialOffDialog.tsx` | PATCH /admin/notifications/:key | pre-check: the typed word |
+| `messaging/numbers/form/NumberFormDialog.tsx` | POST /admin/numbers, PATCH /admin/numbers/:id | pre-check: Meta ids, provider rules |
+| `messaging/numbers/form/NumberSecretRow.tsx` | PUT /admin/numbers/:id/secrets/:name | plain |
+| `messaging/numbers/form/FallbackRankField.tsx` | PATCH /admin/numbers/:id | pre-check: changed only |
+| `messaging/numbers/evolution/config/use-config-form.ts` | PUT /admin/numbers/:id/evolution/config | pre-check: ids required in cloud mode |
+
+### 16. mobile-ops (staff-mobile)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `ops/values/hooks/use-value-sheet.ts` | PATCH /settings | pre-check: the typed confirmation |
+| `ops/values/hooks/use-description-editor.ts` | PUT /config/entries/:key/description | plain |
+| `ops/comms/LineDriverRow.tsx` | PUT /settings/integrations | plain |
+| `ops/notif-rules/components/EssentialOffSheet.tsx` | PATCH /admin/notifications/:key | pre-check: the typed word |
+| `short-links/create/use-link-form.ts` | POST /short-links | pre-check: expiry in the future |
+| `short-links/detail/EditSheet.tsx` | PATCH /short-links/:code | pre-check: expiry in the future |
+| `meetings/create/CreateMeetingForm.tsx` | POST /meetings | plain |
+| `meetings/create/RescheduleMeeting.tsx` | PATCH /meetings/:id | plain |
+| `teaching/lesson-files/UploadBox.tsx` | POST /lessons/:id/files | pre-check: file type and size |
+
+### 17. platform (staff-web)
+
+| File | Route | Kind |
+| --- | --- | --- |
+| `platform/custom-config/CustomEntryForm.tsx` | PUT /config/custom/:key | pre-check: key and value draft |
+| `platform/settings/values/description/DescriptionEditor.tsx` | PUT /config/entries/:key/description | plain |
+| `platform/settings/values/sheet/ConfirmValueDialog.tsx` | PATCH /config/entries/:key | pre-check: the typed day count |
+| `platform/settings/registry-form/use-settings-form.ts` | PATCH /settings | pre-check: changed keys only |
+| `platform/integrations/rows/SecretIntegrationRow.tsx` | PUT /settings/integrations/secrets/:key | pre-check: the secret's format |
+| `platform/google-sync/mapping/StudentManualLink.tsx` | PUT /admin/google/students/:id | pre-check: Drive links |
+| `platform/google-sync/mapping/TeacherRow.tsx` | PUT /admin/google/teachers/:id | plain |
+| `platform/google-sync/WindowDaysField.tsx` | PUT /admin/google/settings | pre-check: changed only |
+| `platform/translations/TranslationEditor.tsx` | PUT /i18n/:locale/:key | pre-check: changed locales only |
+| `platform/short-links/create/use-link-form.ts` | POST /short-links | pre-check: expiry in the future |
+| `platform/short-links/edit/EditLinkDialog.tsx` | PATCH /short-links/:code | plain |
+| `platform/short-links/edit/ExtendDialog.tsx` | PATCH /short-links/:code | plain |
+
+### 18. family (repo: family apps and kits)
+
+| App | File | Route | Kind |
+| --- | --- | --- | --- |
+| family-mobile | `apps/family-mobile/src/lessons/options/AskTimeSheet/AskTimeBody/use-ask-time-body.ts` | POST /portal/students/:id/lessons/:lessonId/request | plain |
+| family-mobile | `apps/family-mobile/src/lessons/options/DeclineForm/use-decline-form.ts` | POST /portal/students/:id/lessons/:lessonId/cancel | plain |
+| web-kit | `packages/web-kit/src/portal/lessons/options/AskTimeDrawer/AskTimeDrawer.tsx` | POST /portal/students/:id/lessons/:lessonId/request | plain |
+| web-kit | `packages/web-kit/src/portal/lessons/options/DeclinePanel/DeclinePanel.tsx` | POST /portal/students/:id/lessons/:lessonId/cancel | plain |
+| web-kit | `packages/web-kit/src/report/CodeEntry/CodeEntry.tsx` | POST /public/report-pages/:publicId/verify | plain |
+| family-web | `apps/family-web/src/features/sign-in/StudentPasswordForm/use-student-password-form.ts` | POST /auth/login | pre-check: student code format |
+| mobile-kit | `packages/mobile-kit/src/auth/kit/PasswordSignIn/PasswordSignIn.tsx` | POST /auth/login | pre-check: the optional identifier check |
+| mobile-kit | `packages/mobile-kit/src/channel/edits/ChannelEditForm.tsx` | PATCH the channel message route | pre-check: differs from the original |
+| web-kit | `packages/web-kit/src/components/channel/edit/ChannelEditForm/ChannelEditForm.tsx` | PATCH the channel message route | pre-check: differs from the original |
+
+### Later, needs its own plan
+
+These are in no area. Each spans several steps or screens, keeps drafts, is a lesson report or a message composer, edits a table of row drafts, or reads a route with no body.
+
+| App | File | Why |
+| --- | --- | --- |
+| staff-web | `reporting/reports/entry/use-report-entry.ts` | lesson report, autosaved draft |
+| staff-web | `reporting/reports/entry-v2/use-report-entry-v2.ts` | lesson report, autosaved draft |
+| staff-mobile | `teacher/report/hooks/use-report-entry/use-report-entry.ts` | lesson report, autosaved draft |
+| staff-mobile | `teacher/report/v2/hooks/use-v2-entry.ts` | lesson report, autosaved draft |
+| staff-web | `teaching/booking/BookingWizard/BookingWizard.tsx` | several steps, draft in session storage |
+| staff-web | `teaching/booking/course-change/CourseChangeForm/CourseChangeForm.tsx` | pick, then review |
+| staff-web | `teaching/course-actions/ChangeTeacherDialog.tsx` | check, then change |
+| staff-web | `finance/payments/amount/AmountForm.tsx` | form, then a confirm step |
+| staff-web | `sales/sales/schedule/correct/SalesCorrectConfirm.tsx` | choice, then a confirm step |
+| staff-web | `messaging/inbox/lead/LinkFamilyDialog.tsx` | search, then link |
+| staff-web | `platform/short-links-gate/use-gate-phone.ts` | phone, then a code |
+| staff-web | `messaging/inbox/composer/components/TextComposer.tsx` | message composer, shared draft store |
+| staff-web | `messaging/inbox/composer/components/FileComposer.tsx` | message composer, file send |
+| staff-web | `messaging/inbox/composer/components/TemplateComposer.tsx` | message composer |
+| staff-web | `messaging/inbox/saved-replies/components/ReplyComposer/ReplyComposer.tsx` | message composer, staged store |
+| staff-web | `messaging/notification-rules/table/use-rule-row.ts` | table of row drafts |
+| staff-web | `platform/settings/values/hooks/use-values-controller.ts` | table of row drafts |
+| staff-web | `platform/integrations/IntegrationsForm/use-integrations-form.ts` | table of row drafts |
+| staff-web | `sales/sales/registration/RegistrationCheckDialog.tsx` | a GET lookup, no body |
+| staff-mobile | `booking/makeup/MakeupWizard.tsx` | several steps |
+| staff-mobile | `booking/trial/components/TrialWizard.tsx` | several steps |
+| staff-mobile | `trial-date/screens/TrialDateWizard.tsx` | several steps |
+| staff-mobile | `sales-course/components/CourseWizard/CourseWizard.tsx` | several steps, held draft |
+| staff-mobile | `sales-course/change/CourseChangeFlow.tsx` | several steps |
+| staff-mobile | `inbox/threads-list/new-chat/NewChatSteps/NewChatSteps.tsx` | lookup, then a template |
+| staff-mobile | `inbox/composer/Composer.tsx` | message composer, draft store |
+| staff-mobile | `registration-check/screens/RegistrationCheckScreen/RegistrationCheckScreen.tsx` | a GET lookup, no body |
+| staff-mobile | `registration-check/screens/LinkFamilyScreen/LinkFamilyScreen.tsx` | search, then link |
+| family-mobile | `apps/family-mobile/src/sign-in/whatsapp/WhatsAppSignIn/use-whatsapp-sign-in.ts` | phone, then a code |
+| family-web | `apps/family-web/src/features/sign-in/WhatsAppSignIn/use-whatsapp-sign-in.ts` | phone, then a code |
+| mobile-kit | `packages/mobile-kit/src/auth/code/use-code-sign-in.ts` | phone, then a code |
+| mobile-kit | `packages/mobile-kit/src/auth/forgot/use-forgot.ts` | identifier, code, then a password |
+| mobile-kit | `packages/mobile-kit/src/channel/compose/use-composer.ts` | message composer |
+| web-kit | `packages/web-kit/src/auth/login/PhoneSignIn/PhoneSignIn.tsx` | phone, then a code |
+| web-kit | `packages/web-kit/src/auth/reset/ResetFlow/ResetFlow.tsx` | identifier, code, then a password |
+| web-kit | `packages/web-kit/src/components/channel/composer/use-composer.ts` | message composer, draft in session storage |
+
+`people/users/actions/SetPasswordPage.tsx` (staff-web) has a password and confirm form but calls the auth provider, not an API route, so it is in no list.
