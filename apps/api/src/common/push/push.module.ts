@@ -4,11 +4,18 @@ import { expoTransport } from './expo/expo-transport';
 import { NotificationsController } from './notifications.controller';
 import { WebPushController } from './web-push.controller';
 import { NotificationsRepo } from './notifications.repo';
-import { PushAudience } from './dispatch/push.audience';
+import { PushAudience, PushAudienceRepo } from './dispatch/push.audience';
+import { PushSessionsRepo } from './dispatch/push-sessions.repo';
 import { ExpoDeliveryRepo } from './dispatch/expo-delivery.repo';
 import { PushChannels } from './dispatch/push.channels';
 import { PUSH_TRANSPORT, PushService, type PushTransport } from './push.service';
-import { fetchTransport, WEB_PUSH_KEYS, WEB_PUSH_TRANSPORT, WebPushSender, type WebPushKeysSource } from './web/web-push.sender';
+import {
+  fetchTransport,
+  WEB_PUSH_KEYS,
+  WEB_PUSH_TRANSPORT,
+  WebPushSender,
+  type WebPushKeysSource,
+} from './web/web-push.sender';
 
 /**
  * Global: the webhook, the sender, the booking and the jobs all inject PushService (docs/12 §6).
@@ -20,6 +27,8 @@ import { fetchTransport, WEB_PUSH_KEYS, WEB_PUSH_TRANSPORT, WebPushSender, type 
   providers: [
     PushService,
     PushAudience,
+    PushAudienceRepo,
+    PushSessionsRepo,
     PushChannels,
     ExpoDeliveryRepo,
     NotificationsRepo,

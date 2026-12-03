@@ -1,11 +1,11 @@
 import { webNotificationPath } from '@ab/shared';
 import type { AnyPushKind } from '@ab/catalog';
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { DB, type Db } from '@/common/db/db.module';
+import { Injectable, Logger } from '@nestjs/common';
 import { pushText, type PushText } from '@/common/push/expo/expo-push';
 import { PushAudience, type Recipient } from '@/common/push/dispatch/push.audience';
 import { PushChannels } from '@/common/push/dispatch/push.channels';
 import { lockScreenText } from '@/common/push/dispatch/push.lock-screen';
+import { NotificationsRepo } from '@/common/push/notifications.repo';
 
 export type { PushTransport } from '@/common/push/expo/expo-deliver';
 export { PUSH_TRANSPORT } from '@/common/push/dispatch/push.channels';
@@ -57,7 +57,7 @@ export class PushService {
   private readonly log = new Logger(PushService.name);
 
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly bell: NotificationsRepo,
     private readonly audience: PushAudience,
     private readonly channels: PushChannels,
   ) {}
@@ -108,19 +108,13 @@ export class PushService {
   /** One profile: the row (awaited), then (new rows only) the browsers and the app, not awaited. */
   private async deliver({ profile, target, text, device, data }: Delivery): Promise<void> {
     try {
-      const { data: inserted, error } = await this.db
-        .from('push_notifications')
-        .upsert(
-          {
-            profile_id: profile.id,
-            kind: target.kind,
-            ...text,
-            data,
-            dedup_key: `${target.kind}:${target.subject}:${profile.id}`,
-          },
-          { onConflict: 'dedup_key', ignoreDuplicates: true },
-        )
-        .select('id');
+      const { data: inserted, error } = await this.bell.upsertBell({
+        profile_id: profile.id,
+        kind: target.kind,
+        ...text,
+        data,
+        dedup_key: `${target.kind}:${target.subject}:${profile.id}`,
+      });
       if (error) throw new Error(error.message);
       const row = inserted[0];
       if (!row) return; // already notified

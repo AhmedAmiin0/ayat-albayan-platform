@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fakePushDb, fakeWeb, flushPushes, okTickets, pushService } from '@/common/push/push.fakes';
 import type { PushTransport } from '@/common/push/push.service';
+import { PushSessionsRepo } from './push-sessions.repo';
 import { liveSessions } from './push.sessions';
 
 const T = 'ExponentPushToken[t]';
@@ -42,7 +43,9 @@ describe('device pushes only to a live session of the recipient (migration 700)'
   });
 
   it('a contested binding (asked for without its device key, migration 720) is not pushed', async () => {
-    const bindings = [{ token: T, profile_id: 't1', session_id: 'live', contested_at: '2026-10-25T00:00:00Z' }];
+    const bindings = [
+      { token: T, profile_id: 't1', session_id: 'live', contested_at: '2026-10-25T00:00:00Z' },
+    ];
     expect((await sentTokens({ bindings })).tokens).toEqual([]);
   });
 });
@@ -62,10 +65,12 @@ describe('a failed session lookup (migration not applied yet, RPC timeout)', () 
 describe('liveSessions', () => {
   it('asks push_live_sessions once for the distinct non-null ids; none asks nothing', async () => {
     const { db, rpc } = fakePushDb([], { live: ['a'] });
-    expect([...(await liveSessions(db, ['a', 'a', null, 'b']))]).toEqual(['a']);
+    expect([...(await liveSessions(new PushSessionsRepo(db), ['a', 'a', null, 'b']))]).toEqual([
+      'a',
+    ]);
     expect(rpc).toHaveBeenCalledWith('push_live_sessions', { p_ids: ['a', 'b'] });
     rpc.mockClear();
-    expect((await liveSessions(db, [null])).size).toBe(0);
+    expect((await liveSessions(new PushSessionsRepo(db), [null])).size).toBe(0);
     expect(rpc).not.toHaveBeenCalled();
   });
 });

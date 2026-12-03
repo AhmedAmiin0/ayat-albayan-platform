@@ -7,10 +7,11 @@ import {
   type PermissionResolver,
 } from '@/common/auth/permissions';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules';
-import { DB, type Db } from '@/common/db/db.module';
 import { pushRoute, type PushRoute } from '@/common/push/dispatch/push.rules';
 import { readersOf, studentLogins } from '@/common/push/dispatch/push.readers';
 import { liveTokens } from '@/common/push/dispatch/push.sessions';
+import { PushSessionsRepo } from '@/common/push/dispatch/push-sessions.repo';
+import { PushAudienceRepo } from './push-audience.repo';
 
 /**
  * A profile a notification may go to (enabled, permitted for its kind); push_tokens: live ones
@@ -34,7 +35,8 @@ export class PushAudience {
   private readonly log = new Logger(PushAudience.name);
 
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly repo: PushAudienceRepo,
+    private readonly sessions: PushSessionsRepo,
     @Inject(PERMISSION_RESOLVER) private readonly resolve: PermissionResolver,
     private readonly policy: NotificationPolicy,
   ) {}
@@ -59,18 +61,14 @@ export class PushAudience {
   }
 
   async recipients(kind: AnyPushKind, ids: readonly string[]): Promise<Recipient[]> {
-    const { data, error } = await this.db
-      .from('profiles')
-      .select('id, role, push_tokens')
-      .in('id', [...ids])
-      .is('disabled_at', null);
+    const { data, error } = await this.repo.enabledProfiles(ids);
     if (error) throw new Error(error.message);
     const allowed = await Promise.all(data.map((p) => this.permitted(kind, p)));
     const permitted = data.filter((_, i) => allowed[i]);
     // A child student: lesson and report kinds only, never money (docs/50 §4).
     const readers = readersOf(kind, permitted, await this.adults(studentLogins(permitted)));
     // Their devices: only tokens bound to a live session of theirs (signed out / revoked = none).
-    return liveTokens(this.db, readers);
+    return liveTokens(this.sessions, readers);
   }
 
   /**
@@ -79,20 +77,12 @@ export class PushAudience {
    */
   private async adults(ids: readonly string[]): Promise<ReadonlySet<string>> {
     if (ids.length === 0) return new Set();
-    const { data, error } = await this.db
-      .from('students')
-      .select('profile_id')
-      .in('profile_id', [...ids])
-      .eq('contact_is_self', true);
+    const { data, error } = await this.repo.selfContactLogins(ids);
     return new Set(error ? [] : data.flatMap((s) => (s.profile_id ? [s.profile_id] : [])));
   }
 
   private async roleIds(role: 'admin' | 'sales'): Promise<string[]> {
-    const { data, error } = await this.db
-      .from('profiles')
-      .select('id')
-      .eq('role', role)
-      .is('disabled_at', null);
+    const { data, error } = await this.repo.enabledOfRole(role);
     if (error) throw new Error(error.message);
     return data.map((p) => p.id);
   }

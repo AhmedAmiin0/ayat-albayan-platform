@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { systemResolver } from '@/common/auth/permissions';
-import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
-import { PushAudience } from '@/common/push/dispatch/push.audience/push.audience';
 import { fakePushDb } from '@/common/push/push.fakes';
+import { pushAudience as audience } from '@/common/push/dispatch/push.audience/push-audience.fakes';
 
 const profiles = [
   { id: 's1', role: 'sales', push_tokens: [] },
@@ -15,11 +13,11 @@ const profiles = [
 describe('PushAudience.salesIds / adminIds (docs/21 §6)', () => {
   it('salesIds: every enabled salesperson, no disabled one, no admin or teacher', async () => {
     const { db } = fakePushDb(profiles);
-    expect(await new PushAudience(db, systemResolver, fakePolicy()).salesIds()).toEqual(['s1', 's3']);
+    expect(await audience(db).salesIds()).toEqual(['s1', 's3']);
   });
 
   it('adminIds is unchanged: enabled admins only', async () => {
     const { db } = fakePushDb(profiles);
-    expect(await new PushAudience(db, systemResolver, fakePolicy()).adminIds()).toEqual(['a1']);
+    expect(await audience(db).adminIds()).toEqual(['a1']);
   });
 });

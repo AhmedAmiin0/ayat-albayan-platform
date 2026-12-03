@@ -1,15 +1,18 @@
-import type { Db } from '@/common/db/db.module';
 import { orFallback } from '@/common/infra/errors';
+import type { PushSessionsRepo } from './push-sessions.repo';
 
 /**
  * The given auth sessions that are still live (migration 700's push_live_sessions: not ended, not
  * past not_after, the user neither banned nor deleted). A device push goes only to a token or a
  * browser bound to one of them: a session that ended without a sign-out reaching us hears nothing.
  */
-export async function liveSessions(db: Db, ids: readonly (string | null)[]): Promise<Set<string>> {
+export async function liveSessions(
+  repo: PushSessionsRepo,
+  ids: readonly (string | null)[],
+): Promise<Set<string>> {
   const wanted = [...new Set(ids.filter((id): id is string => id !== null))];
   if (wanted.length === 0) return new Set();
-  const { data, error } = await db.rpc('push_live_sessions', { p_ids: wanted });
+  const { data, error } = await repo.liveSessionIds(wanted);
   if (error) throw new Error(error.message);
   return new Set(data);
 }
@@ -23,19 +26,16 @@ export async function liveSessions(db: Db, ids: readonly (string | null)[]): Pro
  * caller still writes those.
  */
 export async function liveTokens<P extends { id: string; push_tokens: string[] }>(
-  db: Db,
+  repo: PushSessionsRepo,
   profiles: readonly P[],
 ): Promise<P[]> {
   const all = profiles.flatMap((p) => p.push_tokens);
   if (all.length === 0) return [...profiles];
-  const { data, error } = await db
-    .from('push_device_sessions')
-    .select('token, profile_id, session_id, contested_at')
-    .in('token', all);
+  const { data, error } = await repo.deviceBindings(all);
   const none = () => profiles.map((p) => ({ ...p, push_tokens: [] }));
   if (error) return none();
   const ids = data.map((b) => b.session_id);
-  const live = await orFallback(liveSessions(db, ids), null, 'push live sessions read');
+  const live = await orFallback(liveSessions(repo, ids), null, 'push live sessions read');
   if (!live) return none();
   const ok = new Set(
     data

@@ -1,3 +1,4 @@
+import type { TablesInsert } from '@ab/db';
 import type {
   NotificationItem,
   NotificationsPage,
@@ -118,5 +119,13 @@ export class NotificationsRepo {
         .eq('profile_id', profileId)
         .eq('endpoint', endpoint),
     );
+  }
+
+  /** One recipient's bell row; a repeated dedup key inserts nothing and returns no row. */
+  upsertBell(row: TablesInsert<'push_notifications'>) {
+    return this.db
+      .from('push_notifications')
+      .upsert(row, { onConflict: 'dedup_key', ignoreDuplicates: true })
+      .select('id');
   }
 }

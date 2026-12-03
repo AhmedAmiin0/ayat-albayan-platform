@@ -7,6 +7,7 @@ import type { HttpFailure } from '@/common/infra/http/failure';
 import { createHttp } from '@/common/infra/http/http';
 import { encryptPayload } from './web-push.crypto';
 import { liveSessions } from '@/common/push/dispatch/push.sessions';
+import { PushSessionsRepo } from '@/common/push/dispatch/push-sessions.repo';
 import { vapidAuthorization, type VapidKeys } from './web-push.vapid';
 
 /** One POST to a push service; only the status is read. Injectable: tests stay off the network. */
@@ -89,7 +90,7 @@ export class WebPushSender {
       if (error) throw pgError(error);
       // Only browsers bound to a live session of this profile (migration 700; null = not re-bound).
       const live = await liveSessions(
-        this.db,
+        new PushSessionsRepo(this.db),
         data.map((s) => s.session_id),
       );
       const subs = data.filter((s) => s.session_id !== null && live.has(s.session_id));

@@ -1,10 +1,10 @@
 import { vi } from 'vitest';
-import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import type { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
-import { systemResolver, type PermissionResolver } from '@/common/auth/permissions';
+import type { PermissionResolver } from '@/common/auth/permissions';
 import type { Db } from '@/common/db/db.module';
 import type { ExpoTicket } from './expo/expo-push';
-import { PushAudience } from './dispatch/push.audience';
+import { pushAudience } from './dispatch/push.audience/push-audience.fakes';
+import { NotificationsRepo } from './notifications.repo';
 import { ExpoDeliveryRepo } from './dispatch/expo-delivery.repo';
 import { PushChannels } from './dispatch/push.channels';
 import { PushService, type PushTransport } from './push.service';
@@ -139,11 +139,7 @@ export function pushService(
     opts.transport ?? vi.fn<PushTransport>(),
     opts.web ?? fakeWeb().web,
   );
-  return new PushService(
-    db,
-    new PushAudience(db, opts.resolve ?? systemResolver, opts.policy ?? fakePolicy()),
-    channels,
-  );
+  return new PushService(new NotificationsRepo(db), pushAudience(db, opts), channels);
 }
 
 /** Browser and app pushes run after notify*() returns, off the request path: let them finish. */
