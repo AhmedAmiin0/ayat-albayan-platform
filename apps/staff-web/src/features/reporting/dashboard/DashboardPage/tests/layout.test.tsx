@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { SUMMARY, WORK } from '@/features/reporting/dashboard/dashboard-fixture';
@@ -65,6 +65,12 @@ async function renderPage(tab: DashboardTab, ready: string): Promise<HTMLElement
   return container;
 }
 
+/** Money and leads draw charts first (UX-R2-6); their table view is the visible wide table. */
+const showTables = () =>
+  screen
+    .queryAllByRole('button', { name: t.dashboard.chartView.table })
+    .forEach((b) => fireEvent.click(b));
+
 describe('dashboard layout never grows past the page', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -92,6 +98,7 @@ describe('dashboard layout never grows past the page', () => {
   it('the wide tables (by month, by source, teacher load) scroll inside their own box', async () => {
     for (const [tab, name] of TABS) {
       await renderPage(tab, name);
+      showTables();
       const box = screen.getByRole('table', { name }).closest('.ab-scroll-x');
       expect(box, name).not.toBeNull();
       // Reachable by keyboard and named (axe scrollable-region-focusable): Tab lands on it, arrows scroll it.
@@ -119,9 +126,9 @@ describe('dashboard layout never grows past the page', () => {
   });
 
   it('the last column head stays flush: its sort button does not stick out of the scroll box', async () => {
-    await renderPage('leads', t.dashboard.bySource);
+    await renderPage('week', t.dashboard.teacherLoad);
     const last = screen
-      .getByRole('table', { name: t.dashboard.bySource })
+      .getByRole('table', { name: t.dashboard.teacherLoad })
       .querySelector('thead th:last-child button');
     expect(last?.className).toContain('[th:last-child>&]:pe-0');
     expect(last?.className).toContain('[th:last-child>&]:me-0');

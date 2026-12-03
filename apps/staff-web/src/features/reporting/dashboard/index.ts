@@ -1,6 +1,7 @@
 export { DASHBOARD_KEY, markTaskDone, summaryQuery, workQuery } from './api';
 export { FinanceByMonth } from './finance/FinanceByMonth';
 export { FinanceTotals } from './finance/FinanceTotals';
+export { MonthChart } from './finance/MonthChart';
 export {
   type DashboardSearch,
   defaultPeriod,

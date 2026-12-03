@@ -19,6 +19,19 @@ const frameOverflow = (page: Page) =>
   );
 const documentOverflow = (page: Page) => page.evaluate<number>('document.scrollingElement.scrollWidth - window.innerWidth');
 
+async function expectNoSideways(page: Page, at: string) {
+  expect.soft(await frameOverflow(page), `${at}: the page frame`).toBeLessThanOrEqual(0);
+  expect.soft(await documentOverflow(page), `${at}: the document`).toBeLessThanOrEqual(0);
+}
+
+/** Money and leads draw a chart first (docs/66 UX-R2-6): measure it, then the wide table view. */
+async function measureViews(page: Page, at: string, tableWord: string) {
+  await expectNoSideways(page, `${at} chart`);
+  const toTable = page.getByRole('button', { name: tableWord, exact: true });
+  for (const button of await toTable.all()) await button.click();
+  await expectNoSideways(page, `${at} table`);
+}
+
 test.describe('the dashboard never scrolls sideways', () => {
   test.afterEach(removeDashboardExpense);
 
@@ -41,11 +54,9 @@ test.describe('the dashboard never scrolls sideways', () => {
           ['week', dict.dashboard.teacherLoad],
         ] as const) {
           await page.goto(`/admin?tab=${tab}`);
-          await expect(page.getByRole('table', { name: table })).toBeVisible();
           await page.waitForLoadState('networkidle');
-          const at = `/admin?tab=${tab} ${lang} @${width}px`;
-          expect.soft(await frameOverflow(page), `${at}: the page frame`).toBeLessThanOrEqual(0);
-          expect.soft(await documentOverflow(page), `${at}: the document`).toBeLessThanOrEqual(0);
+          await expect(page.getByRole('table', { name: table })).toBeAttached();
+          await measureViews(page, `/admin?tab=${tab} ${lang} @${width}px`, dict.dashboard.chartView.table);
         }
       }
     });

@@ -34,6 +34,7 @@ test.describe('admin shell: keyboard focus', () => {
       const page = await asRole('admin');
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('/admin?tab=money');
+      await page.getByRole('button', { name: ar.dashboard.chartView.table, exact: true }).click();
       const region = page.getByRole('region', { name: new RegExp(ar.dashboard.byMonth) });
       await expect(region).toBeVisible();
       await region.focus();
