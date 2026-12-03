@@ -5324,7 +5324,12 @@
       "good": "جيدة",
       "needs_work": "تحتاج تحسينًا"
     },
-    "quickRatingCol": "تقييم واتساب"
+    "quickRatingCol": "تقييم واتساب",
+    "tabs": {
+      "label": "أقسام آراء الأسر",
+      "responses": "الإجابات",
+      "teachers": "حسب المعلم/ة"
+    }
   },
   "teacherToday": {
     "awaiting": "بانتظار تأكيدك",

@@ -5324,7 +5324,12 @@
       "good": "Good",
       "needs_work": "Needs improvement"
     },
-    "quickRatingCol": "WhatsApp rating"
+    "quickRatingCol": "WhatsApp rating",
+    "tabs": {
+      "label": "Feedback sections",
+      "responses": "Responses",
+      "teachers": "By teacher"
+    }
   },
   "teacherToday": {
     "awaiting": "Awaiting your confirmation",
