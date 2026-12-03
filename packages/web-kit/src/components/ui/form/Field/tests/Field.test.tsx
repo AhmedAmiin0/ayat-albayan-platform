@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { Field } from './Field';
+import { Field } from '@ab/web-kit/components/ui/form/Field';
 import { Input } from '@ab/web-kit/components/ui/form/Input';
 import { Select } from '@ab/web-kit/components/ui/form/Select';
 
