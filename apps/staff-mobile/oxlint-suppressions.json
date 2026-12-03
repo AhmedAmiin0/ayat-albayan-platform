@@ -59,11 +59,6 @@
       "count": 1
     }
   },
-  "src/booking/makeup/makeup-draft.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/booking/screens/BookTrialScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -203,11 +198,6 @@
   },
   "src/core/lib/clipboard.ts": {
     "typescript/no-deprecated": {
-      "count": 1
-    }
-  },
-  "src/core/lib/money/payment-errors.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -521,11 +511,6 @@
       "count": 2
     }
   },
-  "src/inbox/shared/format.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/subscription/SubscriptionPanel/SubscriptionPanel.tsx": {
     "complexity": {
       "count": 1
@@ -643,9 +628,6 @@
     }
   },
   "src/ops/activity/activity-format/activity-format.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -661,9 +643,6 @@
     }
   },
   "src/ops/notif-rules/lib/rule-words.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
     }
