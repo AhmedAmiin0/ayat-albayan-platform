@@ -1,29 +1,15 @@
-import { routePath } from '@ab/core';
-import { cancelOffered, subscriptionStatusStyle } from '@ab/money';
-import { subscriptionRoutes } from '@ab/shared';
+import { subscriptionStatusStyle } from '@ab/money';
 import { View } from 'react-native';
-import { pathKey, t, shape, type, useTheme, AppText, StatusChip, call } from '@ab/mobile-kit';
-import { CancelPackage } from '@/payments';
-import { StartDateEdit, UsedBeforeEdit } from '@/subscribe';
-import { packageName, paidLine, usedOf } from '@/core/lib/money/format';
-import { packageLine } from '@/payments';
-import { useRenewalThreshold, useStudentBalance } from '@/payments';
+import { t, shape, useTheme, AppText, StatusChip } from '@ab/mobile-kit';
 import { RecentPayments } from '@/payments';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
+import { BalanceDetails } from './BalanceDetails';
+import { useBalanceCard } from './use-balance-card';
 
 /** Balance (R-SUB-01/03, R-MOB-02): saffron only when renewal is due; nothing while unknown. */
 export function BalanceCard({ studentId }: { studentId: string }) {
   const { color } = useTheme();
-  const balance = useStudentBalance(studentId).data;
-  const line = packageLine(balance, useRenewalThreshold());
-  const current = balance?.current;
-  const small = {
-    fontFamily: type.ui[500],
-    fontSize: type.size.xs,
-    lineHeight: type.lineHeight(type.size.xs),
-    color: color.ink2,
-    fontVariant: ['tabular-nums' as const],
-  };
+  const { balance, line, current, small } = useBalanceCard(studentId);
   if (!balance) return null;
   return (
     <View style={{ gap: 20 }}>
@@ -48,41 +34,7 @@ export function BalanceCard({ studentId }: { studentId: string }) {
           ) : null}
         </View>
         {line && current ? (
-          <>
-            <AppText
-              style={{
-                fontFamily: type.ui[700],
-                fontSize: type.size.lg,
-                lineHeight: type.lineHeight(type.size.lg),
-                color: line.alert ? color.act : color.ink,
-              }}
-            >
-              {line.label}
-            </AppText>
-            <AppText style={small}>{`${packageName(current)} · ${usedOf(current)}`}</AppText>
-            <AppText style={small}>{paidLine(current)}</AppText>
-            {cancelOffered(current) ? (
-              <CancelPackage
-                subscriptionId={current.id}
-                cancel={(body) =>
-                  call({
-                    method: 'POST',
-                    path: routePath(subscriptionRoutes.cancel, { id: current.id }),
-                    body,
-                  })
-                }
-                stale={[['students', studentId], pathKey('/subscriptions')]}
-              />
-            ) : null}
-            <UsedBeforeEdit
-              sub={current}
-              stale={[['students', studentId], pathKey('/subscriptions')]}
-            />
-            <StartDateEdit
-              sub={current}
-              stale={[['students', studentId], pathKey('/subscriptions')]}
-            />
-          </>
+          <BalanceDetails studentId={studentId} current={current} line={line} small={small} />
         ) : (
           <AppText style={small}>{t.subscriptions.empty}</AppText>
         )}
