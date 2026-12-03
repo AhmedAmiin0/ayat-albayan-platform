@@ -14,3 +14,7 @@ test('a bare 403 reads «غير مسموح», anything else the generic line', (
   expect(linkError(new ApiError(500, null))).toBe(E.unknown);
   expect(linkError(new TypeError('Network request failed'))).toBe(E.unknown);
 });
+
+test('a 403 that carries a code reads as that code, not the bare «غير مسموح»', () => {
+  expect(linkError(new ApiError(403, { code: 'forbidden' }))).toBe(E.forbidden);
+});

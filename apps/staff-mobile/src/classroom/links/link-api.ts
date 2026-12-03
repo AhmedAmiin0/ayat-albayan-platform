@@ -1,4 +1,4 @@
-import { lessonJoinCalls, type JoinLinkSend } from '@ab/client-core';
+import { apiErrorCode, lessonJoinCalls, type JoinLinkSend } from '@ab/client-core';
 import { ApiError, t, call } from '@ab/mobile-kit';
 import { joinError } from './join-text';
 
@@ -10,11 +10,10 @@ export const sendJoinLink = (send: JoinLinkSend) => joins.sendLink(send);
 /** Admin or the lesson's teacher: a fresh guest URL, nothing is sent. */
 export const joinLinkUrl = (lessonId: string) => joins.linkUrl(lessonId);
 
+const isBareForbidden = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 403 && apiErrorCode(error) === null;
+
 /** The words for a refused send or copy: 409 template gate, 403, 404 and 503 by their `code`. */
 export function linkError(error: unknown): string {
-  const body = error instanceof ApiError ? error.body : null;
-  const coded = typeof body === 'object' && body !== null && 'code' in body;
-  if (error instanceof ApiError && error.status === 403 && !coded)
-    return t.mobileClassroom.linkForbidden;
-  return joinError(error);
+  return isBareForbidden(error) ? t.mobileClassroom.linkForbidden : joinError(error);
 }
