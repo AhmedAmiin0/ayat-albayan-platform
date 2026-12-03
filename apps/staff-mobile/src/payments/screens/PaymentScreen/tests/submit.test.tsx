@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { PermissionStatus } from 'expo';
 import * as ImagePicker from 'expo-image-picker';
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -46,9 +47,9 @@ beforeEach(() => {
   jest.mocked(ImagePicker.getCameraPermissionsAsync).mockResolvedValue({
     granted: true,
     canAskAgain: true,
-    status: 'granted',
+    status: PermissionStatus.GRANTED,
     expires: 'never',
-  } as Awaited<ReturnType<typeof ImagePicker.getCameraPermissionsAsync>>);
+  });
   // "hello": 5 bytes of compressed JPEG, as the picker hands it over.
   jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValue({
     canceled: false,
