@@ -1,15 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiErrorCode } from '@ab/client-core';
 import { ApiError, t } from '@ab/mobile-kit';
 import { recordingsApi, recordingsKey } from './recordings-queries';
 
 const R = t.mobileStudentFile.recordings;
 
-const codeOf = (e: unknown): string | undefined =>
-  e instanceof ApiError && typeof e.body === 'object' && e.body !== null ? String(Reflect.get(e.body, 'code') ?? '') : undefined;
-
 /** The line under the toggle: a group lesson's file cannot be shown to one student (409), else a generic failure. */
 export const visibilityError = (e: unknown): string =>
-  e instanceof ApiError && e.status === 409 && codeOf(e) === 'recording_group_lesson' ? R.visible.groupLesson : R.visible.failed;
+  e instanceof ApiError && e.status === 409 && apiErrorCode(e) === 'recording_group_lesson' ? R.visible.groupLesson : R.visible.failed;
 
 /** 409 while the recording is still running; anything else is a plain failure. */
 export const deleteError = (e: unknown): string =>

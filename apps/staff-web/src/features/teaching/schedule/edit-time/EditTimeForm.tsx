@@ -3,7 +3,8 @@ import type { LessonView, TimeEditResult } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, FormAlert, ButtonRow, t } from '@ab/web-kit';
-import { conflictsOf, editLessonTime, errorCode, lessonErrorText, LESSONS_KEY } from '@/features/teaching/schedule/api';
+import { apiErrorCode } from '@ab/client-core';
+import { conflictsOf, editLessonTime, lessonErrorText, LESSONS_KEY } from '@/features/teaching/schedule/api';
 import { ConflictNotice } from '@/features/teaching/schedule/reschedule/ConflictNotice';
 import { changeOf, editBody, moveDays, startsAtOf, timesFor, validLength, willNotify } from './edit-time';
 import { lengthText, lockedText, payoutLock } from './edit-time-text';
@@ -55,11 +56,11 @@ export function EditTimeForm({ lesson, onBack, onDone }: EditTimeFormProps) {
     // Someone else moved it: refresh what the drawer shows, but don't let this form overwrite them.
     onError: (error) => {
       setLock(payoutLock(error) ?? lock);
-      if (errorCode(error) === 'stale_time') void queryClient.invalidateQueries({ queryKey: LESSONS_KEY });
+      if (apiErrorCode(error) === 'stale_time') void queryClient.invalidateQueries({ queryKey: LESSONS_KEY });
     },
   });
   const conflicts = conflictsOf(save.error);
-  const stale = errorCode(save.error) === 'stale_time';
+  const stale = apiErrorCode(save.error) === 'stale_time';
   const locked = lock !== null && change.duration;
   const patch = (p: Partial<FieldState>) => {
     if (!stale) save.reset();
