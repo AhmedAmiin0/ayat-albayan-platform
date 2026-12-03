@@ -1,7 +1,8 @@
 import type { TrialDateResult } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Field, FormAlert, Input, t } from '@ab/web-kit';
-import { conflictsOf, errorCode, lessonErrorText } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
+import { conflictsOf, lessonErrorText } from '@/features/teaching/schedule';
 import { ConflictNotice } from '@/features/teaching/schedule/reschedule/ConflictNotice';
 import { toBookingRequest, type BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { useBookingMode } from '@/features/teaching/booking/mode';
@@ -35,7 +36,7 @@ export function TrialReviewStep({ draft, onChangeSlot, onPatch, onDone }: TrialR
     onError: () => queryClient.invalidateQueries({ queryKey: TRIAL_DATES_KEY }),
   });
   const conflicts = conflictsOf(send.error);
-  const past = errorCode(send.error) === 'date_in_past';
+  const past = apiErrorCode(send.error) === 'date_in_past';
   const trial = draft.trialDate;
   return (
     <div className="grid gap-5">

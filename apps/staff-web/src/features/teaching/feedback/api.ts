@@ -1,6 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { errorCode } from '@/features/teaching/schedule';
-import { feedbackCalls, publicFeedbackCalls } from '@ab/client-core';
+import { apiErrorCode, feedbackCalls, publicFeedbackCalls } from '@ab/client-core';
 import { ApiError, publicCall, t, call } from '@ab/web-kit';
 import { sortFilterParams } from '@/lib/list/list-search';
 import type { ServerListState } from '@/lib/list/server-list-search';
@@ -34,7 +33,7 @@ export type PublicProblem = 'expired' | 'invalid' | 'already' | 'too_many' | 'fa
 export function publicProblem(error: unknown): PublicProblem {
   if (!(error instanceof ApiError)) return 'failed';
   if (error.status === 429) return 'too_many';
-  if (error.status === 409 || errorCode(error) === 'already_submitted') return 'already';
+  if (error.status === 409 || apiErrorCode(error) === 'already_submitted') return 'already';
   if (error.status === 410) return 'expired';
   return error.status >= 400 && error.status < 500 ? 'invalid' : 'failed';
 }
@@ -74,7 +73,7 @@ export const myFeedbackQuery = (s: ServerListState) =>
 export const requestFeedback = feedback.request;
 
 export function requestErrorText(error: unknown): string {
-  return errorCode(error) === 'template_not_approved'
+  return apiErrorCode(error) === 'template_not_approved'
     ? t.feedback.templateNotApproved
     : t.feedback.requestFailed;
 }

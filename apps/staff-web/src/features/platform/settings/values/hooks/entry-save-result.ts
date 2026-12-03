@@ -1,5 +1,7 @@
 import type { ConfigEntryConflict } from '@ab/settings';
+import { apiErrorCode } from '@ab/client-core';
 import { ApiError } from '@ab/web-kit';
+import { z } from 'zod';
 import { serverMessage } from './save-result';
 
 // How a refused PATCH reads (docs/26 §2f): 409 conflict or owned_by_module, 428, else failed save.
@@ -16,14 +18,12 @@ export type SaveEnd = 'saved' | 'moved' | 'failed' | 'conflict' | 'confirm';
 
 export const IDLE: RowStatus = { state: 'idle' };
 
-const codeOf = (body: unknown): unknown =>
-  body !== null && typeof body === 'object' ? (body as Record<string, unknown>).code : undefined;
+const conflictBody = z.looseObject({ code: z.literal('conflict'), version: z.number() });
 
 /** Is this a 409 `conflict` body with the newer facts? */
 export function isConflict(body: unknown): body is ConfigEntryConflict {
-  if (codeOf(body) !== 'conflict') return false;
-  const b = body as Record<string, unknown>;
-  return typeof b.version === 'number' && 'current' in b;
+  const parsed = conflictBody.safeParse(body);
+  return parsed.success && 'current' in parsed.data;
 }
 
 export interface FailureInput {
@@ -43,7 +43,7 @@ export function saveFailure(
     end: 'failed' as const,
   };
   if (!(error instanceof ApiError)) return failed;
-  const code = codeOf(error.body);
+  const code = apiErrorCode(error);
   if (error.status === 409 && isConflict(error.body)) {
     return { status: { state: 'conflict', conflict: error.body, mine: input.mine }, end: 'conflict' };
   }

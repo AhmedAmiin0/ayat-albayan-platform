@@ -1,4 +1,4 @@
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { ApiError, t } from '@ab/web-kit';
 
 const ERRORS: Record<string, string | undefined> = t.inbox.error;
@@ -8,7 +8,7 @@ const ERRORS: Record<string, string | undefined> = t.inbox.error;
  * is about reading the chat (not sending), else the generic error.
  */
 export function readErrorText(error: unknown): string {
-  const coded = ERRORS[errorCode(error) ?? ''];
+  const coded = ERRORS[apiErrorCode(error) ?? ''];
   if (coded) return coded;
   return error instanceof ApiError && error.status === 403 ? t.inbox.readForbidden : t.common.error;
 }

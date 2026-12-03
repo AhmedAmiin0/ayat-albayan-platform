@@ -1,5 +1,4 @@
-import { isNoAnswer, SEND_REPLAYED, SEND_UNCONFIRMED } from '@ab/client-core';
-import { errorCode } from '@/features/teaching/schedule';
+import { isNoAnswer, SEND_REPLAYED, SEND_UNCONFIRMED, apiErrorCode } from '@ab/client-core';
 import { ApiError, t } from '@ab/web-kit';
 
 /** Includes the edit refusals (400 not_correctable, 403 not_your_message). */
@@ -22,7 +21,7 @@ const CLIENT_CODES: readonly [(error: unknown) => boolean, string][] = [
 
 /** The API's reason as an inbox.error key (409 session_closed, 400 invalid_phone…; a bare 403 'forbidden'). */
 function apiCode(error: unknown): string {
-  const code = errorCode(error);
+  const code = apiErrorCode(error);
   if (!code && error instanceof ApiError && error.status === 403) return 'forbidden';
   return code ?? 'send_failed';
 }
