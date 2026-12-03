@@ -8,7 +8,7 @@ import {
 } from '@ab/catalog';
 import { clockTime, RIYADH_TZ } from '@ab/time';
 import { ar } from '@/common/infra/i18n/server-text';
-import { riyadhDate } from '@/modules/reporting/dashboard/range';
+import { riyadhDate } from '@/modules/reporting/dashboard';
 import { riyadhStamp, safeText, type Cell } from './csv';
 
 // Students and lessons CSV rows (R-RPT-03). Headers and enum words come from ar.json; instants are

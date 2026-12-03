@@ -4,7 +4,7 @@ import { pageWindow, searchDigits } from '@ab/core';
 import type { TeacherOption } from '@ab/shared';
 import { NotFoundException } from '@nestjs/common';
 import type { Db } from '@/common/db/db.module';
-import { peopleErrors } from '@/modules/people/guardians/http';
+import { peopleErrors } from '@/modules/people/guardians';
 import { maybe, pgError, rows } from '@/common/db/errors';
 import { applySort } from '@/common/db/list-sort';
 import { applyStudentFilters } from './students.filters';

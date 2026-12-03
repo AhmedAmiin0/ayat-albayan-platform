@@ -2,7 +2,7 @@ import { REGISTRATION_CHECK_MAX, type RegistrationMatch } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { familyOfPhone } from '@/common/db/family-of-phone';
-import { studentNameOrCodeFilter } from '@/modules/people/students/students.mapper';
+import { studentNameOrCodeFilter } from '@/modules/people/students';
 import { rows } from '@/common/db/errors';
 
 /** One more row than the answer lists, so `more` can be told without a count. */

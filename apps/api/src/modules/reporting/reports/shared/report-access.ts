@@ -2,7 +2,7 @@ import type { UserRole as Role } from '@ab/catalog';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import { isAdmin } from '@/common/auth/roles';
 import { LinkCaller } from './link-caller';
 

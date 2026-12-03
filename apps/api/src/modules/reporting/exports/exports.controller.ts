@@ -3,7 +3,7 @@ import { parseOrThrow } from '@/common/http/http';
 import { Controller, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Route } from '@/common/http/route';
-import { parseRange } from '@/modules/reporting/dashboard/range';
+import { parseRange } from '@/modules/reporting/dashboard';
 import { badRequest } from '@/common/http/errors';
 import { attachment } from './csv';
 import { ExportsService, type CsvFile } from './exports.service';

@@ -3,7 +3,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { DB, type Db } from '@/common/db/db.module';
 import { notFound } from '@/common/http/errors';
 import { maybe, pgError } from '@/common/db/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import { isAdmin } from '@/common/auth/roles';
 
 /**

@@ -3,9 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { can } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { forbidden } from '@/common/http/errors';
-import { SalesOwnershipRule } from '@/modules/sales/sales';
+import { SalesOwnershipRule, type SalesOwnership } from '@/modules/sales/sales';
 import { SalesFamilyRepo } from './sales-family.repo';
-import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership.repo';
 
 /** 403 not_your_student unless the student is one of hers. */
 export function assertOwnStudent(own: Pick<SalesOwnership, 'studentIds'>, studentId: string): void {

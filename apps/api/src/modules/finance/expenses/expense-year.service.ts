@@ -1,7 +1,6 @@
 import type { ExpenseYearView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import { currenciesOf } from '@/modules/reporting/dashboard/finance/finance.mapper';
-import { FxConverter } from '@/modules/reporting/dashboard/finance/fx-converter';
+import { currenciesOf, FxConverter } from '@/modules/reporting/dashboard';
 import { expenseYear } from './expense-year';
 import { ExpensesRepo } from './expenses.repo';
 import { ExpensesSettings } from './expenses.settings';

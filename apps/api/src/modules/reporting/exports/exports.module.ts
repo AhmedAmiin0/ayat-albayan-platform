@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ReceivablesModule } from '@/modules/finance/receivables/receivables.module';
+import { ReceivablesModule } from '@/modules/finance/receivables';
 import { ExportsController } from './exports.controller';
 import { ExportsRepo } from './exports.repo';
 import { ExportsService } from './exports.service';

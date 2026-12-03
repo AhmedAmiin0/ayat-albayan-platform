@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DashboardModule } from '@/modules/reporting/dashboard/dashboard.module';
+import { DashboardModule } from '@/modules/reporting/dashboard';
 import { ReceivablesController } from './receivables.controller';
 import { ReceivablesRepo } from './receivables.repo';
 import { ReceivablesService } from './receivables.service';

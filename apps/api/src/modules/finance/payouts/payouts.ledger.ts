@@ -2,8 +2,7 @@ import { fromCents } from '@ab/core';
 import { PAYOUT_CORRECTIONS, type PayoutView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { conflict, notFound } from '@/common/http/errors';
-import { CorrectionsRepo } from '@/modules/finance/teacher-earnings/summary/corrections.repo';
-import { EarningsRepo } from '@/modules/finance/teacher-earnings/earnings.repo';
+import { CorrectionsRepo, EarningsRepo } from '@/modules/finance/teacher-earnings';
 import { toPayoutView } from './payouts.mapper';
 import { PayoutsRepo, type PayoutRow } from './payouts.repo';
 

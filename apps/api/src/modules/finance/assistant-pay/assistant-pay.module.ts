@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { PaymentsModule } from '@/modules/finance/payments/payments.module';
+import { PaymentsModule } from '@/modules/finance/payments';
 import { SubscriptionsModule } from '@/modules/finance/subscriptions';
-import { TeacherEarningsModule } from '@/modules/finance/teacher-earnings/earnings.module';
+import { TeacherEarningsModule } from '@/modules/finance/teacher-earnings';
 import { AssistantPayController } from './admin/assistant-pay.controller';
 import { AssistantRpc } from './shared/assistant-pay-rpc.repo';
 import { AssistantPaySettings } from './shared/assistant-pay.settings';

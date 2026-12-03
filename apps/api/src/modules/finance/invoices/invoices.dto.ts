@@ -2,7 +2,7 @@ import type { ListSort } from '@ab/core';
 import type { INVOICE_SORT_KEYS } from '@ab/money';
 import type { InvoiceRecentQuery } from '@ab/shared';
 import { SETTING_DEFAULTS } from '@ab/settings';
-import { utcWindow } from '@/modules/finance/payments/payments.dto';
+import { utcWindow } from '@/modules/finance/payments';
 import type { PageQuery } from '@/common/http/http';
 
 export type InvoiceSortKey = (typeof INVOICE_SORT_KEYS)[number];

@@ -9,7 +9,7 @@ import { toPublicLink } from '@/modules/finance/stripe/links/payment-links.mappe
 import { PaymentLinksRepo } from '@/modules/finance/stripe/links/payment-links.repo';
 import { CheckoutService } from './checkout.service';
 import { notFoundPageHtml, payPageHtml, resultPageHtml } from './pay-html';
-import { PayLimit } from './pay-limit';
+import { PayLimit } from './pay-limit.repo';
 import { payPageRoutes as routes } from './pay.routes';
 import { appCookie, appPlatform, appReturnUrl, fromApp } from './pay-return';
 import { html, isLinkToken, wantsJson, type HtmlReply, type PayRequest } from './pay-reply';

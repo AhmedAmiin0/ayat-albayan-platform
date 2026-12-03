@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { FxModule } from '@/modules/finance/fx/fx.module';
-import { InvoicesModule } from '@/modules/finance/invoices/invoices.module';
-import { SubscriptionsModule } from '@/modules/finance/subscriptions/subscriptions.module';
+import { FxModule } from '@/modules/finance/fx';
+import { InvoicesModule } from '@/modules/finance/invoices';
+import { SubscriptionsModule } from '@/modules/finance/subscriptions';
 import { PaymentAttachmentsRepo } from './attachments/payment-attachments.repo';
 import { PaymentAttachments } from './attachments/payment-attachments.service';
 import { PaymentFiles } from './attachments/payment-files';

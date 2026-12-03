@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { JobApplicantsModule } from '@/modules/sales/job-applicants/job-applicants.module';
-import { SalesModule } from '@/modules/sales/sales/sales.module';
+import { JobApplicantsModule } from '@/modules/sales/job-applicants';
+import { SalesModule } from '@/modules/sales/sales';
 import { LeadFamilyController } from './lead-family.controller';
 import { LeadFamilyService } from './lead-family.service';
 import { LeadProfileService } from './lead-profile.service';

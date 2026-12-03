@@ -15,7 +15,7 @@ import {
 import { loadEnv } from './config/env/env';
 import { appRole, servesPublicHttp, trustProxyHops } from './config/role/app-role';
 import { registerRoleHttp } from './modules/platform/process-role';
-import { registerLivekitWebhookParser } from './modules/teaching/classroom/livekit/livekit-webhook.controller';
+import { registerLivekitWebhookParser } from '@/modules/teaching/classroom';
 import { setupOpenApi } from './openapi';
 
 async function bootstrap(): Promise<void> {

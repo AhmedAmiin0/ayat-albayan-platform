@@ -1,9 +1,4 @@
 {
-  "src/app.module.ts": {
-    "ab/module-boundaries": {
-      "count": 40
-    }
-  },
   "src/common/audit/audit.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -63,9 +58,6 @@
     }
   },
   "src/common/push/dispatch/push.audience/push.audience.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 2
     }
@@ -75,18 +67,8 @@
       "count": 2
     }
   },
-  "src/common/push/dispatch/push.rules.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/common/push/dispatch/push.sessions.ts": {
     "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
-  "src/common/push/expo/expo-push.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -101,26 +83,13 @@
     }
   },
   "src/common/rules/confirmations.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/common/rules/rule-of.ts": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/common/settings/settings.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/common/storage/avatars/photo-slots.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
     }
   },
   "src/common/storage/avatars/staff-photo-admin.ts": {
@@ -153,119 +122,9 @@
       "count": 2
     }
   },
-  "src/main.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/assistant-pay/assistant-pay.module.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/finance/assistant-pay/my/my.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/assistant-pay/statements/statements.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/expenses/expense-year.service.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/finance/expenses/expense-year.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/finance/expenses/expenses.controller.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    }
-  },
-  "src/modules/finance/expenses/expenses.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/invoices/invoices.dto.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/payments/attachments/payment-attachments.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/payments/payment-inputs.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/finance/payments/payments.module.ts": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/modules/finance/payments/payments.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/payouts/payouts.ledger.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/finance/payouts/payouts.module.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/finance/payouts/payouts.payment.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/finance/payouts/payouts.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/payouts/payouts.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/pricing/pricing.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/pricing/pricing.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/receivables/receivables.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/receivables/receivables.service.ts": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/modules/finance/stripe/pay/pay-limit.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
     }
   },
   "src/modules/finance/stripe/pay/pay.controller.ts": {
@@ -279,9 +138,6 @@
     }
   },
   "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 2
     }
@@ -296,11 +152,6 @@
       "count": 2
     }
   },
-  "src/modules/finance/subscriptions/shared/subscription-creator.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/finance/subscriptions/student-lifecycle/lead-conversion.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -309,9 +160,6 @@
   "src/modules/finance/subscriptions/student-lifecycle/student-access.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/modules/finance/subscriptions/student-lifecycle/student-renewal.plan.ts": {
@@ -329,16 +177,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/teacher-earnings/earnings.mine.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/teacher-earnings/earnings.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/finance/teacher-earnings/summary/earnings.lists.ts": {
     "ab/forbidden-imports": {
       "count": 1
@@ -347,23 +185,8 @@
       "count": 1
     }
   },
-  "src/modules/finance/teacher-earnings/summary/earnings.names.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
-  "src/modules/people/guardians/guardian-phones.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/people/guardians/guardians.service.ts": {
     "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/people/me/account/account.repo.ts": {
-    "ab/module-boundaries": {
       "count": 2
     }
   },
@@ -388,17 +211,11 @@
   "src/modules/people/students/lead-link.ts": {
     "ab/forbidden-imports": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/modules/people/students/merge.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/modules/people/students/students.controller.ts": {
@@ -406,51 +223,13 @@
       "count": 2
     }
   },
-  "src/modules/people/students/students.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/people/students/students.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/people/students/students.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    },
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/people/teacher-students/teacher-students.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/people/teacher-students/teacher-students.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/modules/people/users/audit/users.redact.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/people/users/store/users.store.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/people/users/users.access.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/people/users/users.module.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -464,11 +243,6 @@
       "count": 2
     }
   },
-  "src/modules/platform/google-sync/oauth/google-callback.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/platform/google-sync/oauth/oauth-state.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -476,9 +250,6 @@
   },
   "src/modules/platform/google-sync/sync/google-sync.source.ts": {
     "ab/forbidden-imports": {
-      "count": 2
-    },
-    "ab/module-boundaries": {
       "count": 2
     }
   },
@@ -507,47 +278,9 @@
       "count": 1
     }
   },
-  "src/modules/reporting/dashboard/dashboard.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/dashboard/finance/fx-converter.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/exports/csv.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/exports/exports.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "ab/zod-inputs": {
       "count": 3
-    }
-  },
-  "src/modules/reporting/exports/exports.module.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/exports/exports.rows.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/exports/exports.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/exports/finance-exports.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/modules/reporting/report-pdf/render/pdf-text.ts": {
@@ -562,16 +295,6 @@
   },
   "src/modules/reporting/report-pdf/v2/family-source.ts": {
     "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/files/report-files.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/reports/shared/report-access.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -591,56 +314,8 @@
     }
   },
   "src/modules/sales/leads/lead-profile.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/modules/sales/leads/leads.module.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/sales/leads/leads.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/leads/leads.service.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/sales/sales-money/reads/sales-money.reads.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/modules/sales/sales-money/shared/sales-money.scope.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales-money/shared/sales-money.services.ts": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/modules/sales/sales-registration/sales-registration.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales-registration/sales-registration.service.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/modules/sales/sales/academy/sales-academy.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/modules/sales/sales/schedule/sales-lessons.ts": {

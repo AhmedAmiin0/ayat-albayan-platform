@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import type { FakeResult } from '@/common/db/testing/fake-db';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { GuardianPhonesService } from './guardian-phones.service';
+import { GuardianPhonesService } from './guardian-phones.repo';
 
 const removeWith = (error: FakeResult['error']) => {
   const { db } = fakeDb({ 'rpc:remove_family_phone': [{ error }] });

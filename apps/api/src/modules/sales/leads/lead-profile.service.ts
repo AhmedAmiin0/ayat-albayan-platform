@@ -8,7 +8,7 @@ import {
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
+import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { LeadsRepo, type LeadRow } from './leads.repo';
 
 interface LeadPatch<T> {

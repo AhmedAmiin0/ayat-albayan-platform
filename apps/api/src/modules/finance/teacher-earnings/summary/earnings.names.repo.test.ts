@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { lessonNames } from './earnings.names';
+import { lessonNames } from './earnings.names.repo';
 
 describe('lessonNames error paths: the answer a failed query gives today', () => {
   it('a unique violation is 409 duplicate', async () => {

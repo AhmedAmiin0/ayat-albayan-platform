@@ -9,7 +9,7 @@ import type { Db } from '@/common/db/db.module';
 import { ilikeContains } from '@/common/db/or-filter';
 import type { SortSpec } from '@/common/db/list-sort';
 import { readPage, toPage } from '@/common/db/page';
-import { lessonNames } from './earnings.names';
+import { lessonNames } from './earnings.names.repo';
 import type {
   EarningRow,
   PaymentRow,

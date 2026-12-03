@@ -2,8 +2,8 @@ import { meetingModeOf, usesPlatform, type Attendance, type Grade, type Program 
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { loadEnv } from '@/config/env/env';
-import { firstWebOrigin } from '@/modules/teaching/classroom/classroom.config';
-import { classroomUrl } from '@/modules/messaging/reminders/plan/reminders.links';
+import { firstWebOrigin } from '@/modules/teaching/classroom';
+import { classroomUrl } from '@/modules/messaging/reminders';
 import type { EventLesson } from '@/modules/platform/google-sync/writers/calendar/event-format';
 import { assertReads, lessonKind, managedFlags, toReportSource } from './google-sync.mapper';
 import { GoogleSyncAcademySettings } from './google-sync.settings';

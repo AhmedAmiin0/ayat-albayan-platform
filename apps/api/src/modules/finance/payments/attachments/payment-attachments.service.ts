@@ -4,7 +4,7 @@ import { BUCKETS, isPathOf } from '@/common/storage/storage.paths';
 import { StorageService } from '@/common/storage/storage.service';
 import { baseMime } from '@/common/storage/store/bucket-rules';
 import type { ObjectInfo } from '@/common/storage/store/object-store';
-import { SNIFF_BYTES, sniffMime } from '@/modules/teaching/booking/invoice/invoice-sniff';
+import { SNIFF_BYTES, sniffMime } from '@/modules/teaching/booking';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { PaymentAttachmentsRepo } from './payment-attachments.repo';
 import { PaymentsRepo } from '@/modules/finance/payments/payments.repo';

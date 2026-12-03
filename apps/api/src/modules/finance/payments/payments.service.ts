@@ -3,7 +3,7 @@ import type { PaymentWrite } from '@ab/shared';
 import type { PaymentAttachmentView, PaymentsPage, PaymentUpdate, PaymentView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
-import { MoneyWrites } from '@/modules/finance/subscriptions/money/money-writes';
+import { MoneyWrites } from '@/modules/finance/subscriptions';
 import { toPaymentInsert, toPaymentView } from './payments.mapper';
 import { PaymentsRepo, type PaymentFilter, type PaymentRow } from './payments.repo';
 import { PaymentInputs } from './payment-inputs';
