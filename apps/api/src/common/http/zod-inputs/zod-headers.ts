@@ -17,3 +17,15 @@ const rawHeaders = createParamDecorator(readHeaders);
 export function ZodHeaders(schema: z.ZodType<object>): ParameterDecorator {
   return rawHeaders(undefined, new ZodPipe(schema));
 }
+
+const requestHeaderMap = z.object({ headers: z.record(z.string(), z.unknown()) });
+
+const readHeader = (name: string, ctx: ExecutionContext): unknown =>
+  requestHeaderMap.parse(ctx.switchToHttp().getRequest()).headers[name.toLowerCase()];
+
+const oneHeader = createParamDecorator(readHeader);
+
+/** `@ZodHeader(name, schema) value` replaces `@Headers(name)` where a handler reads one header. */
+export function ZodHeader(name: string, schema: z.ZodType): ParameterDecorator {
+  return oneHeader(name, new ZodPipe(schema));
+}
