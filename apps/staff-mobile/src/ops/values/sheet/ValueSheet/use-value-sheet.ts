@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useSheetDescription } from '@/ops/values/hooks/use-description-editor';
-import { useValueSheet } from '@/ops/values/hooks/use-value-sheet';
+import { useValueSheet as useValueDraft } from '@/ops/values/hooks/use-value-sheet';
 import type { ValueSheetProps } from './ValueSheet.types';
 
 /** The value sheet's draft, its description and whether the description editor is open. */
-export function useValueSheetModal(props: ValueSheetProps) {
+export function useValueSheet(props: ValueSheetProps) {
   const { valueKey, saved, onSaved, onClose } = props;
-  const sheet = useValueSheet({ valueKey, saved, onSaved, onClose });
+  const sheet = useValueDraft({ valueKey, saved, onSaved, onClose });
   const description = useSheetDescription(valueKey);
   const [describing, setDescribing] = useState(false);
   // While the description editor is open, the back gesture and the scrim return to the value.

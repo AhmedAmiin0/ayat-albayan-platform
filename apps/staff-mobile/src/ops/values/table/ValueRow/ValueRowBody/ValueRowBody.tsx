@@ -2,11 +2,10 @@ import { View } from 'react-native';
 import { t, type, useTheme, AppText, Chevron } from '@ab/mobile-kit';
 import type { ValueRowBodyProps } from './ValueRowBody.types';
 
-const text = { fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm) };
-
 /** The label (with «saving» under it) and the value, with a chevron when the row opens a sheet. */
 export function ValueRowBody({ label, value, saving, opens }: ValueRowBodyProps) {
   const { color } = useTheme();
+  const text = { fontSize: type.size.sm, lineHeight: type.lineHeight(type.size.sm) };
   return (
     <>
       <View style={{ flex: 1, gap: 2 }}>

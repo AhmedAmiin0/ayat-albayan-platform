@@ -1,7 +1,5 @@
-import { formatPhone } from '@ab/core';
-import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
-import { t, BackButton, ErrorState, ltr, Screen, ScreenHeader } from '@ab/mobile-kit';
+import { t, BackButton, ErrorState, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { LeadFacts } from '@/inbox/leads/detail/LeadFacts';
 import { LeadReclassify } from '@/inbox/leads/detail/LeadReclassify';
 import { LeadAssign } from '@/inbox/leads/detail/LeadAssign';
@@ -12,21 +10,18 @@ import { useLeadDetailScreen } from './use-lead-detail-screen';
 
 /** R-MOB-02, R-LEAD-03/05. */
 export function LeadDetailScreen() {
-  const lead = useLeadDetailScreen();
-  const backIcon = <BackButton onPress={() => router.back()} />;
-  // No header while it loads: the icon alone, its 44pt box at the screen's start edge.
-  const back = <View style={{ alignSelf: 'flex-start', marginStart: -10 }}>{backIcon}</View>;
-  if (!lead.data) {
+  const s = useLeadDetailScreen();
+  if (!s.lead) {
+    // No header while it loads: the icon alone, its 44pt box at the screen's start edge.
     return (
       <Screen>
-        {back}
-        {lead.isError ? (
-          <ErrorState message={t.common.notFound} onRetry={() => void lead.refetch()} />
-        ) : null}
+        <View style={{ alignSelf: 'flex-start', marginStart: -10 }}>
+          <BackButton onPress={s.goBack} />
+        </View>
+        {s.isError ? <ErrorState message={t.common.notFound} onRetry={s.retry} /> : null}
       </Screen>
     );
   }
-  const title = lead.data.name ?? ltr(formatPhone(lead.data.phone_e164));
   return (
     <Screen>
       <ScrollView
@@ -34,13 +29,13 @@ export function LeadDetailScreen() {
         contentContainerStyle={{ gap: 16, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
       >
-        <ScreenHeader title={title} leading={backIcon} />
-        <LeadFacts lead={lead.data} />
-        <LeadStatusChanger lead={lead.data} />
-        <LeadAssign lead={lead.data} />
-        <LeadActions lead={lead.data} title={title} />
-        <LeadProfileSection lead={lead.data} />
-        <LeadReclassify id={lead.data.id} />
+        <ScreenHeader title={s.title} leading={<BackButton onPress={s.goBack} />} />
+        <LeadFacts lead={s.lead} />
+        <LeadStatusChanger lead={s.lead} />
+        <LeadAssign lead={s.lead} />
+        <LeadActions lead={s.lead} title={s.title} />
+        <LeadProfileSection lead={s.lead} />
+        <LeadReclassify id={s.lead.id} />
       </ScrollView>
     </Screen>
   );

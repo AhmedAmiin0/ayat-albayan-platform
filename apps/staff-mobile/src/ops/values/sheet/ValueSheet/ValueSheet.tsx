@@ -3,14 +3,12 @@ import { shape, useTheme, KeyboardScroll } from '@ab/mobile-kit';
 import { ValueSheetBody } from '@/ops/values/sheet/ValueSheetBody';
 import { Describing } from './Describing';
 import type { ValueSheetProps } from './ValueSheet.types';
-import { useValueSheetModal } from './use-value-sheet-modal';
+import { useValueSheet } from './use-value-sheet';
 
 /** Unsaved edits always ask first; the scrim is hidden from readers so controls stay separate. */
 export function ValueSheet(props: ValueSheetProps) {
-  const { valueKey, saved, canWrite, meta } = props;
   const { color } = useTheme();
-  const { sheet, description, describing, setDescribing, back, described } =
-    useValueSheetModal(props);
+  const { sheet, description, describing, setDescribing, back, described } = useValueSheet(props);
   return (
     <Modal visible transparent animationType="slide" onRequestClose={back}>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
@@ -34,14 +32,19 @@ export function ValueSheet(props: ValueSheetProps) {
           <KeyboardScroll contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
             {describing ? (
               <Describing
-                valueKey={valueKey}
+                valueKey={props.valueKey}
                 description={description}
                 onDone={described}
                 onCancel={() => setDescribing(false)}
               />
             ) : (
               <ValueSheetBody
-                {...{ valueKey, saved, canWrite, meta, sheet, description }}
+                sheet={sheet}
+                description={description}
+                valueKey={props.valueKey}
+                saved={props.saved}
+                canWrite={props.canWrite}
+                meta={props.meta}
                 onDescribe={() => setDescribing(true)}
               />
             )}

@@ -1,38 +1,26 @@
-import { Pressable, View, type ViewStyle } from 'react-native';
-import { useTheme } from '@ab/mobile-kit';
-import { rowName } from './value-row.helpers';
+import { Pressable, View } from 'react-native';
 import type { ValueRowProps } from './ValueRow.types';
 import { ValueRowBody } from './ValueRowBody';
+import { useValueRow } from './use-value-row';
 
 /** The whole row is the 44pt button. */
 export function ValueRow(props: ValueRowProps) {
-  const { label, value, saving, onPress } = props;
-  const { color } = useTheme();
-  const row = (pressed: boolean): ViewStyle => ({
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: pressed ? color.sunk : undefined,
-  });
-  const body = <ValueRowBody label={label} value={value} saving={saving} opens={!!onPress} />;
-  if (!onPress) {
+  const { row, name, body } = useValueRow(props);
+  if (!props.onPress) {
     return (
-      <View accessible accessibilityLabel={rowName(props)} style={row(false)}>
-        {body}
+      <View accessible accessibilityLabel={name} style={row(false)}>
+        <ValueRowBody {...body} />
       </View>
     );
   }
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={rowName(props)}
-      onPress={onPress}
+      accessibilityLabel={name}
+      onPress={props.onPress}
       style={({ pressed }) => row(pressed)}
     >
-      {body}
+      <ValueRowBody {...body} />
     </Pressable>
   );
 }
