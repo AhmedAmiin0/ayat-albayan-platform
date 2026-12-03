@@ -36,4 +36,8 @@ export {
   toTimeOffBody,
 } from './time-off/time-off';
 export { TeachersPage } from './TeachersPage';
-export { TeacherDetailPage } from './detail/TeacherDetailPage';
+export {
+  TeacherDetailPage,
+  teacherTabSearch,
+  teacherTabSearchOf,
+} from './detail/TeacherDetailPage';

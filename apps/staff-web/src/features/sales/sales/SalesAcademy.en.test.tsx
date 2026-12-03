@@ -60,7 +60,7 @@ describe('the sales assistant side, English', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Subscribed 1 · Trial 0/ }));
     const drawer = screen.getByRole('dialog');
     expect(within(drawer).getByRole('group', { name: 'Student type' }).textContent).toBe(
-      'Subscribed1Trial0All1',
+      'Subscribed1Trial0Pending renewal0Stopped0All1',
     );
     expect(within(drawer).getByText('Suhaila')).toBeTruthy();
     expect(within(drawer).getByText('Fixed lesson link')).toBeTruthy();

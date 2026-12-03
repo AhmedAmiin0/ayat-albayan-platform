@@ -13,8 +13,8 @@ import { toProfileValues, toStudentPatch, type ProfileValues } from './profile-f
 export interface SaveProfileOptions {
   student: StudentProfile;
   values: ProfileValues;
-  /** The status the form loaded: sent as `expected_status` with a changed status. */
-  loaded: StudentStatus;
+  /** The values the form loaded: only fields that differ go out (UX-R2-3). */
+  base: ProfileValues;
   queryClient: QueryClient;
 }
 
@@ -28,7 +28,7 @@ export interface SaveProfileResult {
 
 /** One profile save (R-STU-05): PATCH, then the form reloads from the answer or the student. */
 export async function saveProfile(o: SaveProfileOptions): Promise<SaveProfileResult> {
-  const r = toStudentPatch(o.values, o.loaded);
+  const r = toStudentPatch(o.values, o.base);
   if (!r.ok) return { message: { ok: false, text: r.error } };
   try {
     const row = await updateStudent(o.student.id, r.patch);

@@ -7,3 +7,8 @@ export {
   type StatementCan,
 } from './statement-actions';
 export type * from './assistant-list';
+export {
+  ASSISTANT_DETAIL_TABS,
+  assistantDetailTabSchema,
+  type AssistantDetailTab,
+} from './detail-tab.schemas';

@@ -76,12 +76,14 @@ test.describe('assistants — terms → commission → monthly statement (R-ASST
     // currency.
     await seedPaidStudent(assistantId);
     await admin.reload();
+    await admin.getByRole('tab', { name: ar.assistants.tabs.commissions }).click();
     const ledger = admin.getByRole('table').first();
     await expect(ledger).toContainText('سهيلة الاختبار');
     await expect(ledger).toContainText(ar.assistants.ledger.status.earned);
     await expect(admin.getByText(ar.assistants.ledger.total).locator('..')).toContainText(/50\s*ر\.س/);
 
     // The month's statement: salary in EGP, commission in SAR, side by side, never added together.
+    await admin.getByRole('tab', { name: ar.assistants.tabs.statements }).click();
     await admin.getByRole('button', { name: ar.assistants.statements.generate }).click();
     // Only the statements table has a details button, so this stays the same row across statuses.
     const statement = admin.getByRole('row').filter({ has: admin.getByRole('button', { name: ar.assistants.statements.details }) });
@@ -107,7 +109,7 @@ test.describe('assistants — terms → commission → monthly statement (R-ASST
       return s?.id ?? '';
     });
     const admin = await asRole('admin');
-    await admin.goto(`/admin/students/${studentId}`);
+    await admin.goto(`/admin/students/${studentId}?tab=data`);
     const section = admin.getByRole('region', { name: ar.assistants.brought.title });
     await expect(section).toContainText(ar.assistants.brought.none);
     await section.getByLabel(ar.assistants.brought.select).selectOption(assistantId);

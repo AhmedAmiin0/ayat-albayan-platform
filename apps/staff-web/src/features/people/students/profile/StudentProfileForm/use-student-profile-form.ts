@@ -21,29 +21,24 @@ export function useStudentProfileForm({ student }: StudentProfileFormProps) {
   const [message, setMessage] = useState<ProfileMessage | null>(null);
   // Pause and stop statuses lead to their dialogs; other statuses are set at once.
   const status = useStatusPick(student.id);
-  // The status the form loaded (not picked by the admin): sent as expected_status.
-  const loadedRef = useRef(student.status);
+  // Only fields changed from the loaded values are sent; a changed status adds expected_status.
+  const baseRef = useRef(toProfileValues(student));
   const form = useForm({
     defaultValues: toProfileValues(student),
     onSubmit: async ({ value }) => {
-      const r = await saveProfile({
-        student,
-        values: value,
-        loaded: loadedRef.current,
-        queryClient,
-      });
+      const r = await saveProfile({ student, values: value, base: baseRef.current, queryClient });
       setMessage(r.message);
       if (r.saved) {
-        loadedRef.current = r.saved.status;
+        baseRef.current = r.saved;
         form.reset(r.saved, { keepDefaultValues: true });
       }
       if (r.current) {
-        loadedRef.current = r.current;
+        baseRef.current = { ...baseRef.current, status: r.current };
         form.setFieldValue('status', r.current);
       }
     },
   });
-  useFollowLoaded(student, form, loadedRef);
+  useFollowLoaded(student, form, baseRef);
   const pick = (name: SelectName, value: string, set: (v: string) => void) => {
     const picked = statusOf(name, value);
     const put = () => set(value);

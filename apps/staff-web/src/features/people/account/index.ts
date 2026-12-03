@@ -11,4 +11,4 @@ export {
 export { avatarFileProblem, avatarSeed } from './avatar-file';
 export { accountMessage } from './errors';
 export { PhotoPick } from './sections/PhotoPick';
-export { AccountPage } from './AccountPage';
+export { AccountPage, accountTabSearch, accountTabSearchOf } from './AccountPage';

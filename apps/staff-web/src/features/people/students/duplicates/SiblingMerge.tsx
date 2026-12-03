@@ -1,9 +1,9 @@
-import { studentStatusStyle } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button, Ltr, StatusChip, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { mergeStudents, STUDENTS_KEY } from '@/features/people/students/api';
 import { MergeDialog } from './MergeDialog';
+import { SiblingRow } from './SiblingRow';
 import { SavedNote } from '@/features/people/students/profile/SavedNote';
 import type { StudentRef } from '@ab/shared';
 
@@ -35,21 +35,7 @@ export function SiblingMerge({ student, siblings }: SiblingMergeProps) {
       {done && <SavedNote>{t.students.mergeDone}</SavedNote>}
       <ul>
         {siblings.map((s) => (
-          <li
-            key={s.id}
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule py-2.5"
-          >
-            <span className="font-semibold">{s.name}</span>
-            <Ltr className="text-xs text-ink-2">{s.code}</Ltr>
-            <StatusChip
-              {...studentStatusStyle[s.status]}
-              label={t.enums.studentStatus[s.status]}
-              size="sm"
-            />
-            <Button size="sm" variant="secondary" className="ms-auto" onClick={() => setMerging(s)}>
-              {t.students.mergeIntoThis}
-            </Button>
-          </li>
+          <SiblingRow key={s.id} sibling={s} onMerge={setMerging} />
         ))}
       </ul>
       {merging && (

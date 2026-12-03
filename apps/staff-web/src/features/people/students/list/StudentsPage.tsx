@@ -2,19 +2,27 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
-import { Button, Cartouche, EmptyState, Icon, PageHead, Pager, Toast, t } from '@ab/web-kit';
+import {
+  Button,
+  Cartouche,
+  EmptyState,
+  FormAlert,
+  Icon,
+  PageHead,
+  Pager,
+  Toast,
+  t,
+} from '@ab/web-kit';
 import { studentListQuery, studentStatusCountsQuery } from '@/features/people/students/api';
-import { BulkAssign } from '@/features/people/assistants';
-import { useStudentPick } from '@/features/people/assistants';
+import { BulkAssign, useStudentPick } from '@/features/people/assistants';
 import { CreateStudentDialog } from '@/features/people/students/create/CreateStudentDialog';
 import { setFilter } from './filters';
+import { studentListState } from './list-state';
 import { isUnfiltered, studentTableControls, type StudentsSearch } from './search';
 import { studentColumns } from './studentColumns';
 import { StudentKindSwitch } from './StudentKindSwitch';
 import { StudentSearch } from './StudentSearch';
 import { useStudentFilters } from './use-student-filters';
-
-export type { StudentsSearch } from './search';
 
 const withoutKeys = (columns: Record<string, string> = {}, keys: string[]) =>
   Object.fromEntries(Object.entries(columns).filter(([k]) => !keys.includes(k)));
@@ -35,9 +43,9 @@ export function StudentsPage({
   onChange,
   onOpen,
 }: StudentsPageProps) {
-  const { data, isError } = useQuery(
-    studentListQuery(search, page, { filters, sort, columns: colFilters }),
-  );
+  const list = useQuery(studentListQuery(search, page, { filters, sort, columns: colFilters }));
+  const { data } = list;
+  const state = studentListState(list);
   const counts = useQuery(studentStatusCountsQuery({ ...filters, status: undefined }));
   // The counts know only the R-STU-01 filters: under a search or column filter they mismatch.
   const narrowed = Boolean(search) || Object.values(colFilters ?? {}).some(Boolean);
@@ -81,10 +89,13 @@ export function StudentsPage({
           </Button>
         </div>
       </PageHead>
-      {isError && (
-        <p role="alert" className="mb-3 text-sm text-danger">
-          {t.common.error}
-        </p>
+      {state.failed && (
+        <FormAlert className="mb-3">
+          {t.common.loadFailed}{' '}
+          <Button type="button" variant="secondary" size="sm" onClick={() => void list.refetch()}>
+            {t.common.retry}
+          </Button>
+        </FormAlert>
       )}
       {none ? (
         // One primary action per screen, and the head already holds it.
@@ -99,7 +110,7 @@ export function StudentsPage({
           data={data?.items ?? []}
           getRowId={(r) => r.id}
           onRowClick={(r) => onOpen(r.id)}
-          emptyText={data ? t.common.notFound : t.common.loading}
+          emptyText={state.emptyText}
           sort={controls.sort}
           filters={controls.filters}
           toolbar={{

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { AssistantDetailPage } from './AssistantDetailPage';
+import { AssistantDetailPage } from '@/features/people/assistants/AssistantDetailPage';
 import { AssistantsPage } from './AssistantsPage';
 import { ASSISTANT, COMMISSION, STATEMENT, termsRowOf } from './fixtures';
 import { mockCall } from '@ab/testing/mock-call';
@@ -32,6 +32,7 @@ const NEW = {
 };
 
 const STATEMENTS_OF_A1 = '/assistant-pay/statements?assistantId=a1&month=';
+const COMMISSIONS_OF_A1 = { method: 'GET', path: '/assistant-pay/commissions?assistantId=a1' };
 
 function wrap(ui: React.ReactNode) {
   mockApi.onRead(async ({ path }) => {
@@ -76,28 +77,41 @@ describe('AssistantDetailPage', () => {
     held.list = ['assistantpay.read', 'assistantpay.write'];
   });
 
-  it('shows the terms editor with the ledger and statements of this assistant only', async () => {
-    wrap(<AssistantDetailPage assistantId="a1" />);
+  it('opens on the terms tab: the terms form only, no ledger read (UX-R2-18)', async () => {
+    wrap(<AssistantDetailPage assistantId="a1" tab="terms" onTab={vi.fn()} />);
     expect(await screen.findByRole('form', { name: t.assistants.terms.title })).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: t.assistants.tabs.terms }).getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(mockApi.reads()).not.toContainEqual(COMMISSIONS_OF_A1);
+  });
+
+  it("the commissions tab shows this assistant's ledger only", async () => {
+    wrap(<AssistantDetailPage assistantId="a1" tab="commissions" onTab={vi.fn()} />);
     await screen.findByText('سهيلة');
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: '/assistant-pay/commissions?assistantId=a1',
-    });
+    expect(mockApi.reads()).toContainEqual(COMMISSIONS_OF_A1);
+    expect(screen.queryByRole('form', { name: t.assistants.terms.title })).toBeNull();
+  });
+
+  it("the statements tab reads this assistant's statements; a tab click asks the route", async () => {
+    const onTab = vi.fn();
+    wrap(<AssistantDetailPage assistantId="a1" tab="statements" onTab={onTab} />);
     await vi.waitFor(() =>
       expect(mockApi.reads().some(({ path }) => path.startsWith(STATEMENTS_OF_A1))).toBe(true),
     );
+    fireEvent.click(await screen.findByRole('tab', { name: t.assistants.tabs.commissions }));
+    expect(onTab).toHaveBeenCalledWith('commissions');
   });
 
   it('read-only admins see the terms as text, not a form', async () => {
     held.list = ['assistantpay.read'];
-    wrap(<AssistantDetailPage assistantId="a1" />);
+    wrap(<AssistantDetailPage assistantId="a1" tab="terms" onTab={vi.fn()} />);
     expect(await screen.findByText('10% من سعر الاشتراك')).toBeTruthy();
     expect(screen.queryByRole('form', { name: t.assistants.terms.title })).toBeNull();
   });
 
   it('an unknown assistant is not found', async () => {
-    wrap(<AssistantDetailPage assistantId="nope" />);
+    wrap(<AssistantDetailPage assistantId="nope" tab="terms" onTab={vi.fn()} />);
     expect(await screen.findByText(t.assistants.notFound)).toBeTruthy();
   });
 });
