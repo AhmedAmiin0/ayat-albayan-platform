@@ -1,1 +1,2 @@
-export { TrialDateDialog, type TrialDateDialogProps } from './TrialDateDialog';
+export { TrialDateDialog } from './TrialDateDialog';
+export type { TrialDateDialogProps } from './TrialDateDialog.types';
