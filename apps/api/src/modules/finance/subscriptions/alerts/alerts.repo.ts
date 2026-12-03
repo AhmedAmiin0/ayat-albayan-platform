@@ -50,7 +50,7 @@ export class AlertsRepo {
       },
       { onConflict: 'dedup_key', ignoreDuplicates: true },
     ).select('id'));
-    return (data?.length ?? 0) > 0;
+    return data.length > 0;
   }
 
   /**

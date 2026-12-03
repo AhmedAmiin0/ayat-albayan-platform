@@ -69,7 +69,7 @@ export class MeService {
         .contains('push_tokens', [token])
         .neq('id', userId),
     );
-    for (const p of data ?? [])
+    for (const p of data)
       await this.savePushTokens(p.id, withoutPushToken(p.push_tokens, token));
   }
 
