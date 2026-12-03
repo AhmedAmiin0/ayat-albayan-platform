@@ -5,6 +5,7 @@ import { createHttp } from '@/common/infra/http/http';
 import type { GoogleEnv } from '@/config/env/env';
 import type { GoogleOAuth } from '@/modules/platform/google-sync/google-client.port';
 import { toGoogleError } from './google-error';
+import { NoEmail } from './no-email.error';
 
 export function oauthClient(env: GoogleEnv): OAuth2Client {
   return new OAuth2Client({
@@ -22,8 +23,6 @@ export function oauthClient(env: GoogleEnv): OAuth2Client {
 /** Any string, as before (`z.email()` would turn odd strings into null). */
 const userinfoSchema = z.looseObject({ email: z.string() });
 
-/** A non-2xx or another shape: no email (null, as before); a network error or timeout throws. */
-class NoEmail extends Error {}
 const USERINFO_TIMEOUT_MS = 15_000;
 const answered = (f: HttpFailure): boolean => f.kind === 'status' || f.kind === 'shape';
 const noEmailOr = (f: HttpFailure): Error =>
