@@ -15,10 +15,8 @@ import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { LessonCancelService, RescheduleOneService } from '@/modules/teaching/lessons';
 import type { SalesStudentRepo } from '@/modules/sales/sales-students/shared/sales-student.repo';
 import type { SalesStudentScope } from '@/modules/sales/sales-students/shared/sales-student-scope';
-import {
-  type LessonServices,
-  SalesLessonActions,
-} from '@/modules/sales/sales-students/lessons/sales-lesson-actions.service';
+import type { LessonServices } from '@/modules/sales/sales-students/lessons/lesson-services';
+import { SalesLessonActions } from '@/modules/sales/sales-students/lessons/sales-lesson-actions.service';
 import { fakeCorrection } from '@/modules/teaching/lessons/auto-held/auto-held.fakes';
 
 // The owner's rule (docs/16 row 37): a salesperson's move / cancel has the admin's side effects

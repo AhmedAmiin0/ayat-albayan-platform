@@ -17,7 +17,7 @@ import { type AttendanceRow, type LessonFacts, SalesStudentRepo } from './shared
 import { ruleRow, upcomingRow } from './sales-students.schedule.fakes';
 import { resetAttendance } from './attendance/student-attendance.fakes';
 import { StudentAttendanceRepo } from './attendance/student-attendance.repo';
-import { LessonServices } from './lessons/sales-lesson-actions.service';
+import { LessonServices } from './lessons/lesson-services';
 import { resetOverview } from './teachers/sales-teacher-overview.fakes';
 import { SalesTeacherOverviewRepo } from './teachers/sales-teacher-overview.repo';
 

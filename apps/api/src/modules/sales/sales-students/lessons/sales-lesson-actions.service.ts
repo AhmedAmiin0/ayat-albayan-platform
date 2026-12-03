@@ -4,14 +4,9 @@ import { z } from 'zod';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
-import {
-  LessonCancelService,
-  LessonStatusService,
-  OutcomeCorrection,
-  RescheduleOneService,
-} from '@/modules/teaching/lessons';
 import { SalesStudentRepo } from '@/modules/sales/sales-students/shared/sales-student.repo';
 import { SalesStudentScope } from '@/modules/sales/sales-students/shared/sales-student-scope';
+import { LessonServices } from './lesson-services';
 
 /** Who may be recorded once the lesson is over: what happened, never the academy's own cancel. */
 const AFTER_END = z.record(cancelBySchema, z.boolean()).readonly().decode({
@@ -34,17 +29,6 @@ interface Correct {
   lessonId: string;
   body: LessonCorrect;
   actor: AuthUser;
-}
-
-/** The admin's lesson services, held together (max-params: three constructor dependencies). */
-@Injectable()
-export class LessonServices {
-  constructor(
-    readonly one: RescheduleOneService,
-    readonly cancels: LessonCancelService,
-    readonly status: LessonStatusService,
-    readonly corrections: OutcomeCorrection,
-  ) {}
 }
 
 /** docs/16 row 37: through the admin's services with her as actor; scope one, no clash override. */
