@@ -1,5 +1,5 @@
 import { routeForm } from '@ab/client-core';
-import { accountRoutes } from '@ab/shared';
+import { ACCOUNT_NAME_MAX, ACCOUNT_NAME_MIN, accountRoutes } from '@ab/shared';
 import { t, useAccountAction, useAppForm } from '@ab/mobile-kit';
 import { patchProfile } from '@/account/hooks/account-api';
 import type { NameSectionProps } from './NameSection.types';
@@ -14,5 +14,8 @@ export function useNameSection({ profile }: NameSectionProps) {
       send: action.send,
     }),
   );
-  return { form, notice: action.notice };
+  const hint = t.account.name.hint
+    .replace('{min}', String(ACCOUNT_NAME_MIN))
+    .replace('{max}', String(ACCOUNT_NAME_MAX));
+  return { form, notice: action.notice, hint };
 }

@@ -1,15 +1,11 @@
-import { ACCOUNT_NAME_MAX, ACCOUNT_NAME_MIN } from '@ab/shared';
+import { ACCOUNT_NAME_MAX } from '@ab/shared';
 import { t, AccountCard } from '@ab/mobile-kit';
 import type { NameSectionProps } from './NameSection.types';
 import { useNameSection } from './use-name-section';
 
-const hint = t.account.name.hint
-  .replace('{min}', String(ACCOUNT_NAME_MIN))
-  .replace('{max}', String(ACCOUNT_NAME_MAX));
-
 /** R-ACC-02: the login's own name; no password needed. */
 export function NameSection(props: NameSectionProps) {
-  const { form, notice } = useNameSection(props);
+  const { form, notice, hint } = useNameSection(props);
   return (
     <AccountCard title={t.account.name.title} notice={notice}>
       <form.AppForm>
