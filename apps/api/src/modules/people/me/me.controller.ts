@@ -4,7 +4,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { MeService } from './me.service';
+import { MeService } from './me.repo';
 
 /** The admin app's device registration (R-MOB-01). Always the caller's own profile, never an id. */
 @ApiBearerAuth()

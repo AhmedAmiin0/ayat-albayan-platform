@@ -1,7 +1,7 @@
 import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { MeService } from './me.service';
+import { MeService } from './me.repo';
 
 const A = 'ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]';
 const B = 'ExponentPushToken[bbbbbbbbbbbbbbbbbbbbbb]';

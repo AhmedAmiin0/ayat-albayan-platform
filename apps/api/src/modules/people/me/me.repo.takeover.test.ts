@@ -2,7 +2,7 @@ import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { deviceKeyHash, mintDeviceKey } from '@/common/push/expo/push-claim';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
-import { MeService } from './me.service';
+import { MeService } from './me.repo';
 
 // Review of #172 (PR #175) and #177: an admin who knows a teacher's token must not pull the
 // teacher's phone onto the admin's alerts. The rule itself runs in claim_push_device (migration

@@ -13,7 +13,7 @@ import { AccountRepo } from './account/account.repo';
 import { AccountService } from './account/account.service';
 import { AccountSetupService } from './account/account.setup.service';
 import { MeController } from './me.controller';
-import { MeService } from './me.service';
+import { MeService } from './me.repo';
 
 /** Push tokens (R-MOB-01) and the account page (R-ACC-01..05). */
 @Module({
