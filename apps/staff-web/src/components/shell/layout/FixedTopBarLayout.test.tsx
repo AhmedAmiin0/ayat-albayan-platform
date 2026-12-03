@@ -43,6 +43,11 @@ function renderAt(pathname: string, wide = false) {
 
 const root = (container: HTMLElement) => container.firstElementChild?.className.split(' ') ?? [];
 const header = () => screen.getByRole('banner');
+const classes = (el: Element | null | undefined) => el?.className.split(' ');
+const follows = (el: Element | undefined, other: Element) =>
+  (el?.compareDocumentPosition(other) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING;
+const runningRow = (els: HTMLElement[]) =>
+  els.find((el) => !header().contains(el))?.closest('.min-h-\\[54px\\]')?.parentElement;
 
 beforeEach(() => {
   path.current = '/sales/inbox';
@@ -59,7 +64,7 @@ describe('FixedTopBarLayout', () => {
     // Below 1340px the inline clocks (ar ~1190px, en ~1324px, real fonts) would paint under the
     // bell: hidden there, the separate row shows until 1340px; the inline box clips as a guard.
     const inline = riyadh[0]?.closest('.min-h-0');
-    const box = inline?.parentElement?.className.split(' ');
+    const box = classes(inline?.parentElement);
     expect(box).toEqual(
       expect.arrayContaining([
         'hidden',
@@ -69,16 +74,12 @@ describe('FixedTopBarLayout', () => {
       ]),
     );
     expect(box).not.toContain('min-[1100px]:block');
-    expect(inline?.className.split(' ')).toContain('whitespace-nowrap');
-    const row = all
-      .find((el) => !header().contains(el))
-      ?.closest('.min-h-\\[54px\\]')?.parentElement;
-    expect(row?.className.split(' ')).toContain('min-[1340px]:hidden');
-    expect(row?.className.split(' ')).not.toContain('shell:hidden');
+    expect(classes(inline)).toContain('whitespace-nowrap');
+    const row = runningRow(all);
+    expect(classes(row)).toContain('min-[1340px]:hidden');
+    expect(classes(row)).not.toContain('shell:hidden');
     const bell = screen.getByRole('button', { name: t.bell.open });
-    expect(
-      (riyadh[0]?.compareDocumentPosition(bell) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(follows(riyadh[0], bell)).toBeTruthy();
     // The inline copy drops the running head's 54px row height.
     expect(header().querySelector('.min-h-\\[54px\\]')).toBeNull();
   });
