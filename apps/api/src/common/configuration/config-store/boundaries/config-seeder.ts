@@ -2,15 +2,14 @@ import type { Json } from '@ab/db';
 import { bundleText, REGISTRY_VERSION, seedPayload } from '@ab/settings';
 import arBundle from '@ab/shared/i18n/ar.json';
 import {
-  Inject,
   Injectable,
   Logger,
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { DB, type Db } from '@/common/db/db.module';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
+import { ConfigStoreRepo } from '@/common/configuration/config-store/store/config-store.repo';
 import { BackgroundJob } from '@/config/role/background-job';
 
 /** Just after boot, not during it: booting touches no network (jobs.wiring test). */
@@ -56,15 +55,12 @@ function reportApplied(out: SeedOutcome, log: SeedLog): void {
  * block boot.
  */
 export async function runConfigSeed(
-  db: Db,
+  repo: Pick<ConfigStoreRepo, 'seed'>,
   log: SeedLog = new Logger('ConfigSeeder'),
 ): Promise<SeedOutcome | null> {
   try {
     const entries = seedPayload(bundleText(arBundle)) as unknown as Json;
-    const { data, error } = await db.rpc('config_seed', {
-      entries,
-      registry_version: REGISTRY_VERSION,
-    });
+    const { data, error } = await repo.seed(entries, REGISTRY_VERSION);
     if (error) throw new Error(error.message);
     const out = asOutcome(data);
     report(out, log);
@@ -83,7 +79,7 @@ export class ConfigSeeder implements OnApplicationBootstrap, OnModuleDestroy {
   private timer: NodeJS.Timeout | null = null;
 
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly repo: ConfigStoreRepo,
     private readonly store: ConfigStore,
   ) {}
 
@@ -96,7 +92,7 @@ export class ConfigSeeder implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   async run(): Promise<SeedOutcome | null> {
-    const out = await runConfigSeed(this.db, this.log);
+    const out = await runConfigSeed(this.repo, this.log);
     if (out?.applied) this.store.invalidate();
     return out;
   }

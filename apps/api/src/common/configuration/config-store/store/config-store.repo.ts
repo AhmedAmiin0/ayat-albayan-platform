@@ -117,6 +117,11 @@ export class ConfigStoreRepo {
     if (error) throw rpcError('config_describe', error);
   }
 
+  /** The registry's metadata, no values (docs/26 §2b); the seeder answers the error. */
+  seed(entries: Json, registryVersion: number) {
+    return this.db.rpc('config_seed', { entries, registry_version: registryVersion });
+  }
+
   /** profiles.full_name of each writer id. */
   async names(ids: readonly string[]): Promise<Map<string, string>> {
     const out = new Map<string, string>();

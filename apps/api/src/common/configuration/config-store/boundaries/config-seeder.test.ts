@@ -3,6 +3,7 @@ import arBundle from '@ab/shared/i18n/ar.json';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/common/db/db.module';
 import { ConfigSeeder, runConfigSeed, SEED_DELAY_MS } from './config-seeder';
+import { ConfigStoreRepo } from '@/common/configuration/config-store/store/config-store.repo';
 import type { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 
 const log = () => ({ log: vi.fn(), warn: vi.fn(), error: vi.fn() });
@@ -12,7 +13,8 @@ function dbAnswering(answer: { data?: unknown; error?: { message: string } | nul
     if (answer instanceof Error) throw answer;
     return { data: answer.data ?? null, error: answer.error ?? null };
   });
-  return { db: { rpc } as unknown as Db, rpc };
+  const db = { rpc } as unknown as Db;
+  return { db, rpc, repo: new ConfigStoreRepo(db) };
 }
 
 type Entry = Record<string, unknown>;
@@ -24,7 +26,7 @@ const sentEntries = (rpc: ReturnType<typeof vi.fn>): Entry[] => {
 describe('runConfigSeed', () => {
   it('sends every SEED_ENTRIES key with REGISTRY_VERSION and NO value field', async () => {
     const { db, rpc } = dbAnswering({ data: { applied: 3, failed: [] } });
-    await runConfigSeed(db, log());
+    await runConfigSeed(new ConfigStoreRepo(db), log());
     expect(rpc).toHaveBeenCalledWith(
       'config_seed',
       expect.objectContaining({ registry_version: REGISTRY_VERSION }),
@@ -48,7 +50,7 @@ describe('runConfigSeed', () => {
 
   it('description_seed is the BUNDLED Arabic hint (not an override)', async () => {
     const { db, rpc } = dbAnswering({ data: { applied: 0, failed: [] } });
-    await runConfigSeed(db, log());
+    await runConfigSeed(new ConfigStoreRepo(db), log());
     const upload = sentEntries(rpc).find((e) => e.key === 'upload_max_mb');
     expect(upload?.description_seed).toBe(arBundle.settings.hints.uploadMaxMb.trim());
   });
@@ -56,25 +58,25 @@ describe('runConfigSeed', () => {
   it('logs applied / failed, and an older-build or locked skip', async () => {
     const l1 = log();
     expect(
-      await runConfigSeed(dbAnswering({ data: { applied: 2, failed: ['bad'] } }).db, l1),
+      await runConfigSeed(dbAnswering({ data: { applied: 2, failed: ['bad'] } }).repo, l1),
     ).toEqual({ applied: 2, failed: ['bad'] });
     expect(l1.warn).toHaveBeenCalledWith(expect.stringContaining('failed: bad'));
     const l2 = log();
-    await runConfigSeed(dbAnswering({ data: { skipped: 'older_build', stored: 7 } }).db, l2);
+    await runConfigSeed(dbAnswering({ data: { skipped: 'older_build', stored: 7 } }).repo, l2);
     expect(l2.log).toHaveBeenCalledWith('config seed skipped: older_build (stored registry 7)');
     const l3 = log();
-    await runConfigSeed(dbAnswering({ data: { skipped: 'locked' } }).db, l3);
+    await runConfigSeed(dbAnswering({ data: { skipped: 'locked' } }).repo, l3);
     expect(l3.log).toHaveBeenCalledWith('config seed skipped: locked');
   });
 
   it('never throws: an RPC error or a thrown call is logged and answered null', async () => {
     const l1 = log();
     expect(
-      await runConfigSeed(dbAnswering({ error: { message: 'permission denied' } }).db, l1),
+      await runConfigSeed(dbAnswering({ error: { message: 'permission denied' } }).repo, l1),
     ).toBeNull();
     expect(l1.error).toHaveBeenCalledWith('config seed failed: permission denied');
     const l2 = log();
-    expect(await runConfigSeed(dbAnswering(new Error('fetch failed')).db, l2)).toBeNull();
+    expect(await runConfigSeed(dbAnswering(new Error('fetch failed')).repo, l2)).toBeNull();
     expect(l2.error).toHaveBeenCalledWith('config seed failed: fetch failed');
   });
 });
@@ -86,7 +88,7 @@ describe('ConfigSeeder (boot)', () => {
     vi.useFakeTimers();
     const { db, rpc } = dbAnswering(new Error('db down'));
     const store = { invalidate: vi.fn() } as unknown as ConfigStore;
-    const seeder = new ConfigSeeder(db, store);
+    const seeder = new ConfigSeeder(new ConfigStoreRepo(db), store);
     seeder.onApplicationBootstrap();
     expect(vi.getTimerCount()).toBe(1);
     expect(rpc).not.toHaveBeenCalled();
@@ -98,13 +100,13 @@ describe('ConfigSeeder (boot)', () => {
   it('a close before the delay cancels the run; applied rows drop the store cache', async () => {
     vi.useFakeTimers();
     const a = dbAnswering({ data: { applied: 1, failed: [] } });
-    const seeder = new ConfigSeeder(a.db, { invalidate: vi.fn() } as unknown as ConfigStore);
+    const seeder = new ConfigSeeder(a.repo, { invalidate: vi.fn() } as unknown as ConfigStore);
     seeder.onApplicationBootstrap();
     seeder.onModuleDestroy();
     await vi.advanceTimersByTimeAsync(SEED_DELAY_MS * 2);
     expect(a.rpc).not.toHaveBeenCalled();
     const store = { invalidate: vi.fn() } as unknown as ConfigStore;
-    await new ConfigSeeder(a.db, store).run();
+    await new ConfigSeeder(a.repo, store).run();
     expect(store.invalidate).toHaveBeenCalledTimes(1);
   });
 });
