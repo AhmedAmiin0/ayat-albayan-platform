@@ -5644,11 +5644,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/schedule/reschedule/MakeupAction.tsx": {
-    "react/purity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/reschedule/RescheduleForm.tsx": {
     "max-lines-per-function": {
       "count": 1

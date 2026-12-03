@@ -312,11 +312,6 @@
       "count": 1
     }
   },
-  "src/booking/makeup/MakeupAction/MakeupAction.tsx": {
-    "react/purity": {
-      "count": 1
-    }
-  },
   "src/booking/makeup/MakeupWizard.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
