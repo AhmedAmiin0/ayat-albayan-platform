@@ -5,6 +5,7 @@ import { RequestMethod } from '@nestjs/common';
 import { DiscoveryModule, DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
 import { DECORATORS } from '@nestjs/swagger/dist/constants';
 import { Test } from '@nestjs/testing';
+import { jsonText } from '@ab/core';
 import { z } from 'zod';
 import { AppModule } from '@/app.module';
 import { PERMISSION_RESOLVER, systemResolver } from '@/common/auth/auth.guard';
@@ -38,14 +39,15 @@ export interface RouteAccess {
  */
 export type BeforeAccess = 'public' | 'signed-in' | string[];
 
-const beforeTable = z.record(
-  z.string(),
-  z.union([z.literal('public'), z.literal('signed-in'), z.array(z.string())]),
+const beforeTable = jsonText(
+  z.record(
+    z.string(),
+    z.union([z.literal('public'), z.literal('signed-in'), z.array(z.string())]),
+  ),
 );
 
 export function accessBefore(): Record<string, BeforeAccess> {
-  const raw: unknown = JSON.parse(readFileSync(join(__dirname, 'access-before.json'), 'utf8'));
-  return beforeTable.parse(raw);
+  return beforeTable.parse(readFileSync(join(__dirname, 'access-before.json'), 'utf8'));
 }
 
 function pathOf(target: object): string {
@@ -110,9 +112,9 @@ function accessOf(reflector: Reflector, { cls, name, handler }: Walked): RouteAc
   };
 }
 
-function isHandler(value: unknown): value is (...args: unknown[]) => unknown {
-  return typeof value === 'function' && Reflect.getMetadata(METHOD_METADATA, value) !== undefined;
-}
+const routedHandler = z
+  .instanceof(Function)
+  .refine((fn) => Reflect.getMetadata(METHOD_METADATA, fn) !== undefined);
 
 function controllerRoutes(
   tools: { reflector: Reflector; scanner: MetadataScanner },
@@ -121,8 +123,9 @@ function controllerRoutes(
   const proto: unknown = typeof metatype === 'function' ? Reflect.get(metatype, 'prototype') : null;
   if (typeof metatype !== 'function' || !(proto instanceof Object)) return [];
   return tools.scanner.getAllMethodNames(proto).flatMap((name) => {
-    const handler: unknown = Reflect.get(proto, name);
-    return isHandler(handler) ? [accessOf(tools.reflector, { cls: metatype, name, handler })] : [];
+    const handler = routedHandler.safeParse(Reflect.get(proto, name));
+    if (!handler.success) return [];
+    return [accessOf(tools.reflector, { cls: metatype, name, handler: handler.data })];
   });
 }
 
