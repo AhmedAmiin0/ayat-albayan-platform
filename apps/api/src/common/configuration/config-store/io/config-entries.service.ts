@@ -1,20 +1,18 @@
-import {
-  needsTypedConfirm,
-  settingZod,
-  typedConfirmMatches,
-  type ConfigDescriptionInput,
-  type ConfigEntry,
-  type ConfigEntryPatchInput,
-  type ConfigEntryResult,
-  type SeedEntry,
-  type SettingDef,
+import type {
+  ConfigDescriptionInput,
+  ConfigEntry,
+  ConfigEntryPatchInput,
+  ConfigEntryResult,
+  SeedEntry,
+  SettingDef,
 } from '@ab/settings';
 import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { CONFIG_KEYS, configDef, seedEntryOf } from '@/common/configuration/config-store/store/config-defs';
 import { decodeValue } from '@/common/configuration/config-store/store/config-decode';
 import { ConfigEntriesAudit } from './config-entries.audit';
-import { confirmationRequired, invalidValue, ownedByModule, ownerPermission, unknownKey } from './config-entries.errors';
+import { assertConfirmed, parsedValue } from './config-entries.checks';
+import { ownedByModule, ownerPermission, unknownKey } from './config-entries.errors';
 import { toConfigEntry, toConflict } from './config-entries.mapper';
 import { isModuleOwned, mayDescribe, mayView, ownerOf } from '@/common/configuration/config-store/boundaries/config-ownership';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
@@ -59,30 +57,14 @@ export class ConfigEntriesService {
   async patch(call: EntryCall<ConfigEntryPatchInput>): Promise<ConfigEntryResult> {
     const { seed, def } = known(call.key);
     if (isModuleOwned(call.key)) throw ownedByModule(ownerOf(call.key));
-    const parsed = settingZod(def).safeParse(call.body.value);
-    if (!parsed.success) throw invalidValue(parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })));
-    const value: unknown = parsed.data;
+    const value = parsedValue(def, call.body.value);
     const snap = await this.store.fresh();
     const row = snap.rows.find((r) => r.key === call.key);
     const prev = decodeValue(call.key, def, row).value;
-    if (
-      needsTypedConfirm(seed.confirm, value, prev) &&
-      !typedConfirmMatches(value, call.body.confirmText)
-    ) {
-      throw confirmationRequired();
-    }
+    assertConfirmed({ seed, value, prev, confirmText: call.body.confirmText });
     if ((row?.version ?? 0) !== call.body.expectedVersion)
       throw await this.conflict(call.key, snap);
-    try {
-      await this.store.set(
-        [{ key: call.key, value, expectedVersion: call.body.expectedVersion }],
-        call.user.id,
-      );
-    } catch (e) {
-      if (e instanceof ConfigConflictError)
-        throw await this.conflict(call.key, await this.store.fresh());
-      throw e;
-    }
+    await this.write(call, value);
     await this.audited(() =>
       this.audit.value({ actorId: call.user.id, key: call.key, before: prev, after: value }),
     );
@@ -101,6 +83,17 @@ export class ConfigEntriesService {
       this.audit.description({ actorId: call.user.id, key: call.key, before, after }),
     );
     return { entry: await this.entry(call.key) };
+  }
+
+  private async write(call: EntryCall<ConfigEntryPatchInput>, value: unknown): Promise<void> {
+    try {
+      const expectedVersion = call.body.expectedVersion;
+      await this.store.set([{ key: call.key, value, expectedVersion }], call.user.id);
+    } catch (e) {
+      if (e instanceof ConfigConflictError)
+        throw await this.conflict(call.key, await this.store.fresh());
+      throw e;
+    }
   }
 
   private async entry(key: string): Promise<ConfigEntry> {
