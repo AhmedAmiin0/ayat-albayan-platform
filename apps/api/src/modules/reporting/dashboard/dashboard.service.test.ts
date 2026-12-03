@@ -29,6 +29,17 @@ const FINANCE = {
   unrated_lessons: 0,
 };
 
+const renewal = (id: string, created_at: string) => ({
+  id,
+  kind: 'renewal_due',
+  subject_type: 'subscription',
+  subject_id: 'sub1',
+  title: null,
+  due_at: null,
+  done_at: null,
+  created_at,
+});
+
 function service(required = true) {
   const counts = {
     leads: vi.fn().mockResolvedValue(LEADS),
@@ -53,28 +64,7 @@ function service(required = true) {
   const work = {
     pendingReports: vi.fn().mockResolvedValue(pending),
     unpaid: vi.fn().mockResolvedValue([]),
-    openTasks: vi.fn().mockResolvedValue([
-      {
-        id: 'k',
-        kind: 'renewal_due',
-        subject_type: 'subscription',
-        subject_id: 'sub1',
-        title: null,
-        due_at: null,
-        done_at: null,
-        created_at: 'x',
-      },
-      {
-        id: 'k2',
-        kind: 'renewal_due',
-        subject_type: 'subscription',
-        subject_id: 'sub1',
-        title: null,
-        due_at: null,
-        done_at: null,
-        created_at: 'y',
-      },
-    ]),
+    openTasks: vi.fn().mockResolvedValue([renewal('k', 'x'), renewal('k2', 'y')]),
     taskSubjects: vi
       .fn()
       .mockResolvedValue([
@@ -134,10 +124,15 @@ describe('DashboardService.queue', () => {
     expect(q.unpaid).toEqual({ total: 0, items: [] });
   });
 
-  it('«يحتاج تأكيد» counts the window\'s scheduled lessons, the set the schedule link opens', async () => {
+  it("«يحتاج تأكيد» counts the window's scheduled lessons, the set the schedule link opens", async () => {
     const { svc, counts } = service();
     const of = (id: string, status: string) => ({ id, status, teacher_id: 't1' });
-    counts.lessons.mockResolvedValue([of('a', 'scheduled'), of('b', 'scheduled'), of('c', 'confirmed'), of('d', 'rescheduled')]);
+    counts.lessons.mockResolvedValue([
+      of('a', 'scheduled'),
+      of('b', 'scheduled'),
+      of('c', 'confirmed'),
+      of('d', 'rescheduled'),
+    ]);
     const s = await svc.summary({ from: '2026-10-03', to: '2026-10-09' }, NOW);
     expect([s.needs_confirmation, s.lessons_by_status.scheduled]).toEqual([2, 2]);
   });
