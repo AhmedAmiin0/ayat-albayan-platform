@@ -7,7 +7,10 @@ import { SheetLeave } from './sheet-leave';
 import { useNow } from '@ab/mobile-kit';
 
 /** What joining needs of a lesson (an assistant's session has no more than this). */
-export type JoinableLesson = Pick<LessonView, 'id' | 'status' | 'starts_at' | 'ends_at' | 'room_opened_at'> & {
+export type JoinableLesson = Pick<
+  LessonView,
+  'id' | 'status' | 'starts_at' | 'ends_at' | 'room_opened_at'
+> & {
   /** The first student's channel is the in-room chat. */
   students?: readonly { id: string }[];
 };

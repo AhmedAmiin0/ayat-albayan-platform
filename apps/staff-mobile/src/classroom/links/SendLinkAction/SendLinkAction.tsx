@@ -1,50 +1,29 @@
-import type { LessonView } from '@ab/schedule';
-import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
-import { linkError, sendJoinLink } from '@/classroom/links/link-api';
-import { sentNote } from '@/classroom/links/join-text';
-
-type Student = LessonView['students'][number];
+import type { SendLinkActionProps } from './SendLinkAction.types';
+import { useSendLinkAction } from './use-send-link-action';
 
 /** It messages the guardian, so a press asks first; a double tap must not reach a family twice. */
-export function SendLinkAction({
-  lessonId,
-  student,
-  named,
-}: {
-  lessonId: string;
-  student: Student;
-  named: boolean;
-}) {
-  const [asking, setAsking] = useState(false);
-  const send = useMutation({ mutationFn: sendJoinLink, onSettled: () => setAsking(false) });
-  const label = named
-    ? `${t.classroom.sendLink} ${t.classroom.sendLinkTo.replace('{name}', student.name)}`
-    : t.classroom.sendLink;
-  const failed = send.data?.message_status === 'failed';
-  const done = send.data && !failed ? sentNote(send.data) : null;
+export function SendLinkAction(props: SendLinkActionProps) {
+  const s = useSendLinkAction(props);
   return (
     <View style={{ gap: 6 }}>
-      {asking ? (
+      {s.asking ? (
         <InlineConfirm
-          message={t.mobileClassroom.sendConfirm.replace('{name}', student.name)}
-          confirmLabel={
-            send.isPending ? t.classroom.sendingLink : t.mobileClassroom.sendConfirmAction
-          }
-          busy={send.isPending}
-          onConfirm={() => send.mutate({ lessonId, studentId: student.id })}
-          onCancel={() => !send.isPending && setAsking(false)}
+          message={s.confirmMessage}
+          confirmLabel={s.pending ? t.classroom.sendingLink : t.mobileClassroom.sendConfirmAction}
+          busy={s.pending}
+          onConfirm={s.confirm}
+          onCancel={s.cancel}
         />
       ) : (
-        <Button variant="secondary" label={label} disabled={send.isSuccess && !failed} onPress={() => setAsking(true)} />
+        <Button variant="secondary" label={s.label} disabled={s.sentOnce} onPress={s.ask} />
       )}
-      {done ? <Note>{done}</Note> : null}
-      {failed ? <ErrorLine message={t.mobileClassroom.sendFailed} /> : null}
-      {send.isError ? <ErrorLine message={linkError(send.error)} /> : null}
+      {s.done ? <Note>{s.done}</Note> : null}
+      {s.failed ? <ErrorLine message={t.mobileClassroom.sendFailed} /> : null}
+      {s.error ? <ErrorLine message={s.error} /> : null}
     </View>
   );
 }
