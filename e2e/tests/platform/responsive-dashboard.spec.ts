@@ -34,14 +34,19 @@ test.describe('the dashboard never scrolls sideways', () => {
 
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto('/admin');
-        // The widest tables arrive last: wait for the period block before measuring.
-        await expect(page.getByRole('table', { name: dict.dashboard.funnel })).toBeVisible();
-        await expect(page.getByRole('table', { name: dict.dashboard.byMonth })).toBeVisible();
-        await expect(page.getByRole('table', { name: dict.dashboard.bySource })).toBeVisible();
-        await page.waitForLoadState('networkidle');
-        expect.soft(await frameOverflow(page), `/admin ${lang} @${width}px: the page frame`).toBeLessThanOrEqual(0);
-        expect.soft(await documentOverflow(page), `/admin ${lang} @${width}px: the document`).toBeLessThanOrEqual(0);
+        // One section per tab (docs/66 UX-R2-5): each tab with a wide table is measured.
+        for (const [tab, table] of [
+          ['leads', dict.dashboard.bySource],
+          ['money', dict.dashboard.byMonth],
+          ['week', dict.dashboard.teacherLoad],
+        ] as const) {
+          await page.goto(`/admin?tab=${tab}`);
+          await expect(page.getByRole('table', { name: table })).toBeVisible();
+          await page.waitForLoadState('networkidle');
+          const at = `/admin?tab=${tab} ${lang} @${width}px`;
+          expect.soft(await frameOverflow(page), `${at}: the page frame`).toBeLessThanOrEqual(0);
+          expect.soft(await documentOverflow(page), `${at}: the document`).toBeLessThanOrEqual(0);
+        }
       }
     });
   }

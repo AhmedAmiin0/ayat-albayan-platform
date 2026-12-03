@@ -33,7 +33,7 @@ test.describe('admin shell: keyboard focus', () => {
     try {
       const page = await asRole('admin');
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto('/admin');
+      await page.goto('/admin?tab=money');
       const region = page.getByRole('region', { name: new RegExp(ar.dashboard.byMonth) });
       await expect(region).toBeVisible();
       await region.focus();
