@@ -2,7 +2,7 @@ import { callClock, callPhaseText, callStatusText, type CallPhase, type CallSess
 import type { ActiveCallView } from '@ab/shared';
 import { useId, useRef, useSyncExternalStore } from 'react';
 import { Avatar, Icon, useFocusTrap, t } from '@ab/web-kit';
-import { RoundButton } from './RoundButton';
+import { CallControls } from './CallControls';
 
 export interface CallScreenProps {
   session: CallSession;
@@ -52,16 +52,11 @@ export function CallScreen({ session, row, phase, actions }: CallScreenProps) {
         </p>
       </div>
       {phase !== 'ended' && (
-        <div className="mt-auto flex items-start justify-center gap-10">
-          <RoundButton
-            label={session.muted ? t.calls.controls.unmute : t.calls.controls.mute}
-            icon={session.muted ? 'mic-off' : 'mic'}
-            tone="plain"
-            pressed={session.muted}
-            onClick={actions.toggleMute}
-          />
-          <RoundButton label={t.calls.controls.end} icon="call" tone="end" onClick={actions.hangup} />
-        </div>
+        <CallControls
+          session={session}
+          onToggleMute={actions.toggleMute}
+          onHangup={actions.hangup}
+        />
       )}
     </div>
   );
