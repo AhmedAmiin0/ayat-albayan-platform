@@ -17,6 +17,7 @@ const FINANCE = {
   currency: 'SAR',
   revenue: 145,
   teacher_cost: 0,
+  teacher_paid: 0,
   expenses: 0,
   gross_margin: 145,
   by_source: [],
