@@ -7,7 +7,6 @@ import { ScrollView, View } from 'react-native';
 import {
   usePermissions,
   t,
-  ErrorState,
   Screen,
   ScreenHeader,
   AppText,
@@ -22,11 +21,10 @@ import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 import { SearchField } from '@/core/ui/form/SearchField';
 import { Note } from '@/more';
-import { RegistrationResults } from '@/registration-check/components/RegistrationResults';
+import { CheckOutcome } from '@/registration-check/components/CheckOutcome';
 import { linkFamilyErrorText, useLinkFamily } from '@/registration-check/lib/link-family';
 import type { RegistrationCheckQuery } from '@ab/shared';
 import {
-  checkErrorText,
   searchOf,
   useRegistrationCheck,
 } from '@/registration-check/lib/registration-check';
@@ -89,9 +87,7 @@ export function LinkFamilyScreen() {
   // A name typed but not searched: for a name search only «too short» stops it (searchOf).
   const short = query.trim() !== '' && !search;
 
-  const body = link.data ? (
-    <LinkDone linked={link.data.linked} onBack={back} />
-  ) : picked ? (
+  const choice = picked ? (
     <View style={{ gap: 8 }}>
       <InlineConfirm
         message={confirmText(picked)}
@@ -107,15 +103,17 @@ export function LinkFamilyScreen() {
       <Note>{t.inbox.linkFamily.hint}</Note>
       <SearchField label={t.registrationCheck.query} initial={query} onSearch={find} compact />
       {short ? <Note>{t.registrationCheck.error.query_too_short}</Note> : null}
-      {!search ? null : check.isError ? (
-        <ErrorState message={checkErrorText(check.error)} onRetry={() => void check.refetch()} />
-      ) : check.data ? (
-        <RegistrationResults view={check.data} by="name" onPick={pick} />
-      ) : (
-        <Note>{t.registrationCheck.checking}</Note>
-      )}
+      {search ? (
+        <CheckOutcome
+          check={check}
+          by="name"
+          onPick={pick}
+          pending={<Note>{t.registrationCheck.checking}</Note>}
+        />
+      ) : null}
     </>
   );
+  const body = link.data ? <LinkDone linked={link.data.linked} onBack={back} /> : choice;
 
   return (
     <Screen>

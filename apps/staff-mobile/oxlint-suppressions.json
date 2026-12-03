@@ -972,9 +972,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 3
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -982,12 +979,6 @@
   "src/registration-check/screens/RegistrationCheckScreen/RegistrationCheckScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     },
     "ab/no-shape-checks": {
       "count": 2

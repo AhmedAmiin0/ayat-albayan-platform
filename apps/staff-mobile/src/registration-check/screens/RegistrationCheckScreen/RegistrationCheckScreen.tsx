@@ -3,16 +3,15 @@ import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { usePermissions, t, BackButton, ErrorState, Screen, ScreenHeader } from '@ab/mobile-kit';
+import { usePermissions, t, BackButton, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import type { RegistrationCheckBy, RegistrationCheckQuery } from '@ab/shared';
 import {
-  checkErrorText,
   searchOf,
   useRegistrationCheck,
 } from '@/registration-check/lib/registration-check';
 import { RegistrationForm } from '@/registration-check/components/RegistrationForm';
-import { RegistrationResults } from '@/registration-check/components/RegistrationResults';
+import { CheckOutcome } from '@/registration-check/components/CheckOutcome';
 
 /** The chat's number (from the thread header), checked at once. */
 type ParamKey = 'phone';
@@ -77,14 +76,9 @@ export function RegistrationCheckScreen() {
               busy={check.isFetching}
               error={invalid}
             />
-            {!search || invalid ? null : check.isError ? (
-              <ErrorState
-                message={checkErrorText(check.error)}
-                onRetry={() => void check.refetch()}
-              />
-            ) : check.data ? (
-              <RegistrationResults view={check.data} by={search.by} />
-            ) : null}
+            {!search || invalid ? null : (
+              <CheckOutcome check={check} by={search.by} pending={null} />
+            )}
           </>
         ) : null}
       </ScrollView>
