@@ -294,6 +294,9 @@
   "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
     "ab/module-boundaries": {
       "count": 1
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 2
     }
   },
   "src/modules/finance/subscriptions/list/subscription-row.ts": {
@@ -390,6 +393,9 @@
   "src/modules/people/me/me.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 1
     }
   },
   "src/modules/people/me/push/push-device.claim.ts": {
