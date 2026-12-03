@@ -1,6 +1,7 @@
 import type { SavedReplyScope } from '@ab/shared';
 import { Button, Icon, IconButton, SearchInput, Tabs, t } from '@ab/web-kit';
 import { optionId } from '@/features/messaging/inbox/saved-replies/components/ReplyOptions';
+import { focusOnMount } from '@/lib/dom/mount-refs';
 import type { RepliesPicker } from '@/features/messaging/inbox/saved-replies/hooks/use-replies-picker';
 
 const S = t.savedReplies;
@@ -24,7 +25,7 @@ export function PanelHead({ picker, listId }: { picker: RepliesPicker; listId: s
         </IconButton>
       </div>
       <SearchInput
-        autoFocus
+        ref={focusOnMount}
         role="combobox"
         aria-expanded
         aria-controls={listId}

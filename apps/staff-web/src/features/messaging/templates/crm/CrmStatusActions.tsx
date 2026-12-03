@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { Button, t } from '@ab/web-kit';
 import type { CrmTemplateStatus } from '@/features/messaging/templates/api';
 import { templateName } from '@/features/messaging/templates/template-cells';
+import { focusOnMount } from '@/lib/dom/mount-refs';
 
 export interface CrmStatusActionsProps {
   tpl: TemplateView;
@@ -28,7 +29,7 @@ export function CrmStatusActions({ tpl, busy, onSet }: CrmStatusActionsProps) {
         <Button size="sm" aria-label={s.confirmFor.replace('{name}', name)} aria-describedby={hint} disabled={busy} onClick={approve}>
           {s.confirm}
         </Button>
-        <Button size="sm" variant="ghost" autoFocus disabled={busy} onClick={() => setConfirming(false)}>
+        <Button size="sm" variant="ghost" ref={focusOnMount} disabled={busy} onClick={() => setConfirming(false)}>
           {t.common.cancel}
         </Button>
         <span id={hint} className="self-center text-2xs text-ink-3">

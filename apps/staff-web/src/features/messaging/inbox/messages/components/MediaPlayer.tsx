@@ -32,8 +32,22 @@ export function MediaPlayer({ file, kind }: MediaPlayerProps) {
         aria-label={kind}
         onError={onError}
         className="max-h-72 max-w-full rounded-md"
-      />
+      >
+        <track kind="captions" />
+      </video>
     );
   }
-  return <audio src={src} controls autoPlay preload="metadata" aria-label={kind} onError={onError} className="w-64 max-w-full" />;
+  return (
+    <audio
+      src={src}
+      controls
+      autoPlay
+      preload="metadata"
+      aria-label={kind}
+      onError={onError}
+      className="w-64 max-w-full"
+    >
+      <track kind="captions" />
+    </audio>
+  );
 }
