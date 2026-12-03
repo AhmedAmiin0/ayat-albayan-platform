@@ -3,8 +3,9 @@ import { formatAmount, withSign } from '@ab/money';
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, ltr } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { FxNote } from './FxNote';
-import type { QuoteResponse } from './use-quote';
+import { FxNote } from '@/finance/pricing/FxNote';
+import type { QuoteResponse } from '@/finance/pricing/use-quote';
+import { PriceBlock } from './PriceBlock';
 
 const p = t.pricing;
 const DURATIONS: Readonly<Record<string, string>> = p.durations;
@@ -62,28 +63,7 @@ export function QuoteCard({ quote: q }: { quote: QuoteResponse }) {
           {plan.detail}
         </AppText>
       </View>
-      <View>
-        <AppText style={{ fontFamily: type.ui[500], fontSize: type.size.xs, color: color.ink2 }}>
-          {q.students > 1 ? `${p.packagePrice} ${p.perStudent}` : p.packagePrice}
-        </AppText>
-        {/* Android reads the new price out when it changes (docs/07 a11y). */}
-        <AppText
-          accessibilityLiveRegion="polite"
-          style={{
-            fontFamily: type.display,
-            fontSize: type.size.h1,
-            lineHeight: type.lineHeight(type.size.h1, true),
-            color: color.ink,
-          }}
-        >
-          {money(q.price)}
-        </AppText>
-        {q.savingsPct !== null && q.insteadOf !== null ? (
-          <AppText style={{ fontFamily: type.ui[600], fontSize: type.size.sm, color: color.ok }}>
-            {`${p.saveLabel} ${ltr(`${q.savingsPct}%`)} · ${p.insteadOf} ${money(q.insteadOf)}`}
-          </AppText>
-        ) : null}
-      </View>
+      <PriceBlock quote={q} money={money} />
       <FactRow label={p.perCircleLabel} value={money(q.perLesson)} />
       <FactRow label={p.total} value={money(q.total)} />
       {q.discount > 0 ? (
