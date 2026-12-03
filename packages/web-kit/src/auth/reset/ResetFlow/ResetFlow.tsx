@@ -1,46 +1,21 @@
-import { useId, useState } from 'react';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { Field } from '@ab/web-kit/components/ui/form/Field';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { PasswordInput } from '@ab/web-kit/auth/PasswordInput';
-import { codeOf } from '@ab/web-kit/auth/code/code-boxes';
 import { CodeStep } from '@ab/web-kit/auth/code/CodeStep';
 import { RequestStep } from '@ab/web-kit/auth/code/RequestStep';
-import { useCodeFlow } from '@ab/web-kit/auth/code/use-code-flow';
-import { authApi } from '@ab/web-kit/auth/login/auth-api';
-import { newPasswordProblem } from '@ab/web-kit/auth/reset/reset-checks';
+import type { ResetFlowProps } from './ResetFlow.types';
+import { useResetFlow } from './use-reset-flow';
 
 const F = t.familyAuth;
-
-interface Props {
-  /** forgot takes any identifier; firstTime takes a child's student code. */
-  mode: 'forgot' | 'firstTime';
-  /** `saved`: the password was saved (the caller says so and shows the sign-in form). */
-  onDone: (saved: boolean) => void;
-}
 
 /**
  * One flow for both (docs/30 §6): identifier → code on the registered WhatsApp → new password
  * twice.
  */
-export function ResetFlow({ mode, onDone }: Props) {
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const flow = useCodeFlow((value) => authApi.forgot({ identifier: value }));
+export function ResetFlow({ mode, onDone }: ResetFlowProps) {
+  const { fields, flow, titleId, request, save } = useResetFlow({ mode, onDone });
   const forgot = mode === 'forgot';
-  const titleId = useId();
-
-  const save = () =>
-    flow.guard(async () => {
-      const code = codeOf(flow.digits);
-      if (code === null || flow.target === null) return F.errors.code_incomplete;
-      const problem = newPasswordProblem(password, confirm);
-      if (problem) return problem;
-      await authApi.reset({ identifier: flow.target, code, password });
-      onDone(true);
-      return undefined;
-    });
 
   return (
     <section aria-labelledby={titleId} className="grid gap-[22px]">
@@ -54,9 +29,9 @@ export function ResetFlow({ mode, onDone }: Props) {
             label={forgot ? F.identifier : F.username}
             hint={forgot ? undefined : F.studentUsernameHint}
             kind="username"
-            value={identifier}
-            onValue={setIdentifier}
-            onSubmit={() => void flow.request(identifier.trim())}
+            value={fields.identifier}
+            onValue={fields.setIdentifier}
+            onSubmit={request}
             busy={flow.busy}
             error={flow.error}
           >
@@ -70,14 +45,14 @@ export function ResetFlow({ mode, onDone }: Props) {
           flow={flow}
           submitLabel={F.savePassword}
           busyLabel={F.saving}
-          onSubmit={() => void save()}
+          onSubmit={save}
           backLabel={F.back}
         >
           <Field label={F.newPassword} required>
-            {(p) => <PasswordInput {...p} autoComplete="new-password" value={password} onValue={setPassword} />}
+            {(p) => <PasswordInput {...p} autoComplete="new-password" value={fields.password} onValue={fields.setPassword} />}
           </Field>
           <Field label={F.confirmPassword} required>
-            {(p) => <PasswordInput {...p} autoComplete="new-password" value={confirm} onValue={setConfirm} />}
+            {(p) => <PasswordInput {...p} autoComplete="new-password" value={fields.confirm} onValue={fields.setConfirm} />}
           </Field>
         </CodeStep>
       )}
