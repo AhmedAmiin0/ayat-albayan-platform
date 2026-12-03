@@ -4,16 +4,6 @@
       "count": 1
     }
   },
-  "src/auth/login/PasswordForm/PasswordForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/auth/reset/ResetFlow/ResetFlow.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/classroom/board/model/reducer/reducer.ts": {
     "complexity": {
       "count": 1
