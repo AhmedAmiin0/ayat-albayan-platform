@@ -24,7 +24,7 @@ export function pickedText(startsAt: string, tz: string, clock: Clock & { tz: st
 }
 
 /** A course's grid opens near its subscription's start: max(now, starts_on) (the picker never opens before this week). */
-export function courseNear(startsOn: string, now: Date = new Date()): string {
+export function courseNear(startsOn: string, now: Date): string {
   const start = new Date(`${startsOn}T12:00:00.000Z`); // midday UTC: the same date in every zone we serve
   return (start > now ? start : now).toISOString();
 }

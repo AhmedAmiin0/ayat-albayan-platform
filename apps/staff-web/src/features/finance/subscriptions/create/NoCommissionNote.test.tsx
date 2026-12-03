@@ -1,5 +1,6 @@
+import { learnServerTime } from '@ab/client-core';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { NoCommissionNote } from './NoCommissionNote';
 
@@ -24,5 +25,22 @@ describe('NoCommissionNote (owner 2026-10-28)', () => {
     expect(note()).toBeNull();
     rerender(<NoCommissionNote startsOn="" usedBefore={0} now={NOW} />);
     expect(note()).toBeNull();
+  });
+});
+
+describe('NoCommissionNote without a pinned «now» (docs/57 R16)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => {
+    learnServerTime(NOW.toUTCString(), Date.now());
+    vi.useRealTimers();
+  });
+
+  it('reads today by the server clock, not the device one', () => {
+    learnServerTime('Mon, 02 Nov 2026 09:00:00 GMT', Date.now());
+    render(<NoCommissionNote startsOn="2026-11-01" usedBefore={0} />);
+    expect(note()).not.toBeNull();
   });
 });

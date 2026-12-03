@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useViewerTz, Button, Dialog, Field, FormAlert, Input, t } from '@ab/web-kit';
@@ -21,8 +22,9 @@ interface Props {
 export function ScheduledMeetingDialog({ onClose, tz: pinned }: Props) {
   const viewer = useViewerTz();
   const tz = pinned ?? viewer;
+  const now = useServerNow();
   const [title, setTitle] = useState('');
-  const [schedule, setSchedule] = useState<ScheduleValue>(() => defaultSchedule(new Date(), tz));
+  const [schedule, setSchedule] = useState<ScheduleValue>(() => defaultSchedule(now, tz));
   const [invitees, setInvitees] = useState<PickedInvitee[]>([]);
   const [requestId] = useState(() => crypto.randomUUID());
   const [issue, setIssue] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function ScheduledMeetingDialog({ onClose, tz: pinned }: Props) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: MEETINGS_KEY }),
   });
   const submit = () => {
-    const problem = scheduleIssue(schedule, { now: new Date(), tz });
+    const problem = scheduleIssue(schedule, { now, tz });
     setIssue(problem && L.errors[problem]);
     if (!problem) create.mutate(createBody({ title, invitees, clientRequestId: requestId, schedule: { value: schedule, tz } }));
   };
