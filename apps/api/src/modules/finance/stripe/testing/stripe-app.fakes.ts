@@ -6,7 +6,7 @@ import { SalesTeacherAssign } from '@/modules/sales/sales-money';
 import { moneyApp } from '@/modules/finance/subscriptions/tests/test-app';
 import { STRIPE_FACTORY } from '@/modules/finance/stripe/gate/stripe-clients';
 import { PaymentLinksRepo } from '@/modules/finance/stripe/links/payment-links.repo';
-import { PayLimit } from '@/modules/finance/stripe/pay/pay-limit';
+import { PayLimit } from '@/modules/finance/stripe/pay/pay-limit.repo';
 import { StripeEventsRepo } from '@/modules/finance/stripe/webhook/stripe-events.repo';
 import { stripeMocks } from './stripe-mocks.fakes';
 

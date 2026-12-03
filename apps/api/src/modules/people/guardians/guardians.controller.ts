@@ -4,7 +4,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { GuardianPhonesService } from './guardian-phones.service';
+import { GuardianPhonesService } from './guardian-phones.repo';
 import { GuardiansService } from './guardians.service';
 
 /** Admin-only guardians CRUD (R-STU-02, R-STU-04). */
