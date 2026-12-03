@@ -46,9 +46,8 @@ describe('a link converted to SAR keeps what the family was quoted', () => {
 
   let day = 0;
   const newDay = (spec = US) => {
-    const realNow = Date.now();
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(realNow + ++day * 2 * 86_400_000);
+    vi.setSystemTime(Date.parse('2026-11-29T14:14:00Z') + ++day * 2 * 86_400_000);
     s.stripe.accounts.retrieveCurrent.mockResolvedValue({ id: 'acct_1', country: 'US' });
     s.stripe.countrySpecs.retrieve.mockResolvedValue(spec);
   };

@@ -63,11 +63,10 @@ describe('«تعويضية» tag (R-SCH-10)', () => {
 });
 
 describe('LessonDrawer «حجز تعويضي» (R-SCH-10)', () => {
-  // The offer closes after the makeup window, so the clock sits the day after the fixture lesson.
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-05T12:00:00.000Z'));
-  });
+  // The fixture lesson is on 2026-10-04; the offer closes after makeup_window_days.
+  beforeEach(() =>
+    vi.useFakeTimers({ now: new Date('2026-10-05T10:00:00.000Z'), toFake: ['Date'] }),
+  );
   afterEach(() => vi.useRealTimers());
 
   it('a no-show opens the wizard for that student with the lesson preselected', () => {

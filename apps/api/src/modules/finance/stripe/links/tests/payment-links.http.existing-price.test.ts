@@ -73,10 +73,8 @@ describe('POST /sales/payment-links with subscriptionId: priced from the package
   });
 
   let day = 0;
-  /**
-   * The account's currencies are cached for a day: each case reads them anew. The days count from
-   * the real clock, which stamped the cache in the first case; a fixed date falls behind it.
-   */
+  /** The account's currencies are cached for a day: each case reads them anew. */
+  // Steps past the day-long currency cache the earlier tests filled at the real time.
   const newDay = () => {
     const realNow = Date.now();
     vi.useFakeTimers({ toFake: ['Date'] });
