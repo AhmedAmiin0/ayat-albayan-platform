@@ -82,7 +82,8 @@ export async function reportsApp() {
   const mod = await Test.createTestingModule({
     imports: [messagingRoot(ReportsModule, SignInModule, FeedbackLinksModule)],
   })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verify)
     .overrideProvider(ReportsRepo).useValue(m.reports)
     .overrideProvider(ReportLessonRepo).useValue(m.lessons)
     .overrideProvider(ReportHistoryRepo).useValue(m.history)

@@ -29,7 +29,8 @@ function setup(files: StudentFiles | null) {
     recordSheet: vi.fn(async (o: { sheetId: string }) => merge({ attendance_sheet_id: o.sheetId })),
   };
   const data = fakeData();
-  const drive = new DriveFiles(map as unknown as GoogleMapRepo, data.account as unknown as GoogleAccountRepo);
+  const account = data.account as unknown as GoogleAccountRepo;
+  const drive = new DriveFiles(map as unknown as GoogleMapRepo, account);
   const source = { report: vi.fn().mockResolvedValue(reportSource()) };
   const storage = { download: vi.fn().mockResolvedValue(new Uint8Array([37, 80, 68, 70])) };
   const src = source as unknown as GoogleSyncSource;
