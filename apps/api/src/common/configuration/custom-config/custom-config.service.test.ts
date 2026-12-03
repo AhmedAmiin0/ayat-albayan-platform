@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/common/db/db.module';
+import { CustomConfigRepo } from './custom-config.repo';
 import { CustomConfigService } from './custom-config.service';
 
 interface Result {
@@ -20,7 +21,11 @@ function service(result: Result) {
     });
   }
   const from = vi.fn(() => chain);
-  return { svc: new CustomConfigService({ from } as unknown as Db), from, calls };
+  return {
+    svc: new CustomConfigService(new CustomConfigRepo({ from } as unknown as Db)),
+    from,
+    calls,
+  };
 }
 
 const ROW = {

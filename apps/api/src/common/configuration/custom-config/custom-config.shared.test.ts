@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fakeRedis, settle } from '@/common/infra/cache/cache.fakes';
 import type { Db } from '@/common/db/db.module';
+import { CustomConfigRepo } from './custom-config.repo';
 import { CustomConfigService } from './custom-config.service';
 
 const PUBLIC = [{ key: 'promo', value: { text: 'hi' }, is_public: true }];
@@ -20,8 +21,8 @@ describe('CustomConfigService public rows with Redis', () => {
     const redis = fakeRedis();
     const one = db(() => PUBLIC);
     const other = db(() => PUBLIC);
-    const a = new CustomConfigService(one.db, redis.copy().cache);
-    const b = new CustomConfigService(other.db, redis.copy().cache);
+    const a = new CustomConfigService(new CustomConfigRepo(one.db), redis.copy().cache);
+    const b = new CustomConfigService(new CustomConfigRepo(other.db), redis.copy().cache);
     await a.publicRows();
     await settle();
     await expect(b.publicRows()).resolves.toEqual(PUBLIC);
@@ -33,7 +34,7 @@ describe('CustomConfigService public rows with Redis', () => {
 
   it('without Redis every call reads the database, as before', async () => {
     const one = db(() => PUBLIC);
-    const s = new CustomConfigService(one.db);
+    const s = new CustomConfigService(new CustomConfigRepo(one.db));
     await s.publicRows();
     await s.publicRows();
     expect(one.from).toHaveBeenCalledTimes(2);

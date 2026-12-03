@@ -1,10 +1,10 @@
 import type { Json } from '@ab/db';
 import type { CustomConfigUpsert, CustomConfigView } from '@ab/settings';
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { CACHE_KEYS } from '@/common/infra/cache/cache-keys';
 import { SharedCache } from '@/common/infra/cache/shared-cache';
-import { DB, type Db } from '@/common/db/db.module';
-import { CUSTOM_COLUMNS, toCustomView } from './custom-config.mapper';
+import { toCustomView } from './custom-config.mapper';
+import { CustomConfigRepo } from './custom-config.repo';
 
 /** The public rows' shared copy (Redis only): GET /settings/public is read by every page load. */
 const PUBLIC_ROWS_TTL_MS = 60_000;
@@ -21,22 +21,18 @@ interface PublicRow {
 @Injectable()
 export class CustomConfigService {
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly repo: CustomConfigRepo,
     @Optional() private readonly shared?: SharedCache,
   ) {}
 
   async list(): Promise<CustomConfigView[]> {
-    const { data, error } = await this.db.from('custom_config').select(CUSTOM_COLUMNS).order('key');
+    const { data, error } = await this.repo.list();
     if (error) throw new Error(`custom_config read failed: ${error.message}`);
     return data.map(toCustomView);
   }
 
   async find(key: string): Promise<CustomConfigView | null> {
-    const { data, error } = await this.db
-      .from('custom_config')
-      .select(CUSTOM_COLUMNS)
-      .eq('key', key)
-      .maybeSingle();
+    const { data, error } = await this.repo.find(key);
     if (error) throw new Error(`custom_config read failed: ${error.message}`);
     return data ? toCustomView(data) : null;
   }
@@ -53,10 +49,7 @@ export class CustomConfigService {
   }
 
   private async readPublic(): Promise<PublicRow[]> {
-    const { data, error } = await this.db
-      .from('custom_config')
-      .select('key, value, is_public')
-      .eq('is_public', true);
+    const { data, error } = await this.repo.publicRows();
     if (error) throw new Error(`custom_config read failed: ${error.message}`);
     return data;
   }
@@ -69,11 +62,7 @@ export class CustomConfigService {
       is_public: input.isPublic,
       updated_by: actorId,
     };
-    const { data, error } = await this.db
-      .from('custom_config')
-      .upsert(row)
-      .select(CUSTOM_COLUMNS)
-      .single();
+    const { data, error } = await this.repo.upsert(row);
     await this.forgetPublic();
     if (error) throw new Error(`custom_config write failed: ${error.message}`);
     return toCustomView(data);
@@ -81,11 +70,7 @@ export class CustomConfigService {
 
   /** false when there was no such entry. */
   async remove(key: string): Promise<boolean> {
-    const { data, error } = await this.db
-      .from('custom_config')
-      .delete()
-      .eq('key', key)
-      .select('key');
+    const { data, error } = await this.repo.remove(key);
     await this.forgetPublic();
     if (error) throw new Error(`custom_config delete failed: ${error.message}`);
     return data.length > 0;
