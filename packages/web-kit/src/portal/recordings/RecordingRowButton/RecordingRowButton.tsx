@@ -1,4 +1,4 @@
-import { Pill } from '@ab/web-kit/components/ui/surface/pill';
+import { Pill } from '@ab/web-kit/components/ui/surface/Pill';
 import { Heard } from './Heard';
 import { PlayingMark } from './PlayingMark';
 import type { Props } from './RecordingRowButton.types';

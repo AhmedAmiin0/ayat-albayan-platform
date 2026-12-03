@@ -1,4 +1,4 @@
-import { SectionHeader } from '@ab/web-kit/components/ui/surface/section-header';
+import { SectionHeader } from '@ab/web-kit/components/ui/surface/SectionHeader';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { Props } from './ReportSummary.types';
 import { useReportSummary } from './use-report-summary';

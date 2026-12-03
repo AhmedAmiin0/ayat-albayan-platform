@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { WarnLine } from './warn-line';
+import { WarnLine } from './WarnLine';
 
 describe('WarnLine', () => {
   it('a caution beside a choice: its text in a polite status, on the gold-soft rule', () => {

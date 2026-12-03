@@ -1,4 +1,4 @@
-import { Pill } from '@ab/web-kit/components/ui/surface/pill';
+import { Pill } from '@ab/web-kit/components/ui/surface/Pill';
 import type { Props } from './VideoChip.types';
 import { videoChipText } from './video-chip.helpers';
 

@@ -1,4 +1,4 @@
-import { StatusMark } from '@ab/web-kit/components/ui/surface/status-mark';
+import { StatusMark } from '@ab/web-kit/components/ui/surface/StatusMark';
 import type { FamilyChipProps } from './FamilyChip.types';
 import { useFamilyChip } from './use-family-chip';
 

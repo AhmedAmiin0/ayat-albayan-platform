@@ -1,5 +1,5 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { Card } from '@ab/web-kit/components/ui/surface/card';
+import { Card } from '@ab/web-kit/components/ui/surface/Card';
 import type { RouteErrorProps } from './RouteError.types';
 import { useRouteError } from './use-route-error';
 

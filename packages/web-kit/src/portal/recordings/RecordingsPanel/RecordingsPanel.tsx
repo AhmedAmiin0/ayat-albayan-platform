@@ -3,7 +3,7 @@ import type { PortalRecording, PortalRecordings, PortalStudent } from '@ab/share
 import { dateText } from '@ab/time';
 import { useRef, useState } from 'react';
 import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
-import { SectionHeader } from '@ab/web-kit/components/ui/surface/section-header';
+import { SectionHeader } from '@ab/web-kit/components/ui/surface/SectionHeader';
 import { useNowPlaying } from '@ab/web-kit/lesson-files/use-now-playing';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';

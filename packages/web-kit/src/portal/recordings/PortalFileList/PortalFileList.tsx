@@ -1,4 +1,4 @@
-import { SectionHeader } from '@ab/web-kit/components/ui/surface/section-header';
+import { SectionHeader } from '@ab/web-kit/components/ui/surface/SectionHeader';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { fileLine, fileTitle } from '@ab/web-kit/lesson-files/file-words';
 import { FileButtons } from '@ab/web-kit/portal/report/FileButtons';
