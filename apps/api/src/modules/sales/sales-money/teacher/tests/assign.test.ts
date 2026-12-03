@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import type { Db } from '@/common/db/db.module';
-import { SalesTeacherAssign } from '@/modules/sales/sales-money/teacher/sales-teacher-assign';
+import { SalesTeacherAssign } from '@/modules/sales/sales-money/teacher/sales-teacher-assign.repo';
 
 const dbWith = (result: { data: unknown; error: { message: string; code: string } | null }) => {
   const rpc = vi.fn(async () => result);

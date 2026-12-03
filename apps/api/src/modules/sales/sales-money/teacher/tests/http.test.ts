@@ -15,7 +15,7 @@ import { salesMoneyApp } from '@/modules/sales/sales-money/tests/sales-money.tes
 import { badRequest } from '@/common/http/errors';
 import { CREATE, salesDefaults } from '@/modules/sales/sales-money/tests/sales-money.fakes';
 import { SalesMoney } from '@/modules/sales/sales-money/sales-money.service';
-import { SalesTeacherAssign } from '@/modules/sales/sales-money/teacher/sales-teacher-assign';
+import { SalesTeacherAssign } from '@/modules/sales/sales-money/teacher/sales-teacher-assign.repo';
 
 const TEACHER = '7a000000-0000-4000-8000-000000000001';
 
