@@ -4,6 +4,7 @@ import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { readAll, readChunked } from '@/common/db/read-all';
 import { wakeOn } from '@/common/jobs';
 import { maybe, pgError, rows } from '@/common/db/errors';
+import { raisedRows } from './alerts.schemas';
 import type { ClosedTasks, OpenTask, RaisedTask, Recipient, RenewalMessage } from './alerts.types';
 
 /** Reads and idempotent writes for the R-SUB-02 alerts (dedup keys, rule 8). */
@@ -40,7 +41,7 @@ export class AlertsRepo {
    * balance line when it was raised: the UI fills {left} of dashboard.task.renewal_due with it.
    */
   async raiseTask(task: RaisedTask): Promise<boolean> {
-    const data = rows(await this.db.from('admin_tasks').upsert(
+    const res = await this.db.from('admin_tasks').upsert(
       {
         kind: task.kind,
         subject_type: 'subscription',
@@ -49,8 +50,8 @@ export class AlertsRepo {
         title: task.title,
       },
       { onConflict: 'dedup_key', ignoreDuplicates: true },
-    ).select('id'));
-    return data.length > 0;
+    ).select('id');
+    return raisedRows.parse(rows(res));
   }
 
   /**

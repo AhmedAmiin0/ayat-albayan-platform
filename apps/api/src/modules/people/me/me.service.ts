@@ -2,6 +2,7 @@ import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@n
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, rows } from '@/common/db/errors';
 import { claimDevice, type DeviceClaim } from './push/push-device.claim.repo';
+import { pushHolders } from './push/push-holders.schemas';
 import { withoutPushToken, withPushToken } from './push/push-tokens';
 
 /**
@@ -62,14 +63,12 @@ export class MeService {
    * previous admin's pushes.
    */
   private async releaseFromOthers(userId: string, token: string): Promise<void> {
-    const data = rows(
-      await this.db
-        .from('profiles')
-        .select('id, push_tokens')
-        .contains('push_tokens', [token])
-        .neq('id', userId),
-    );
-    for (const p of data)
+    const res = await this.db
+      .from('profiles')
+      .select('id, push_tokens')
+      .contains('push_tokens', [token])
+      .neq('id', userId);
+    for (const p of pushHolders.parse(rows(res)))
       await this.savePushTokens(p.id, withoutPushToken(p.push_tokens, token));
   }
 
