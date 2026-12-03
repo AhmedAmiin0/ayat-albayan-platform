@@ -1,4 +1,4 @@
-import { Toast } from '@ab/web-kit/components/ui/overlay/toast';
+import { Toast } from '@ab/web-kit/components/ui/overlay/Toast';
 import type { MuteToastsProps } from './MuteToasts.types';
 import { useMuteToasts } from './use-mute-toasts';
 

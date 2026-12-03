@@ -2,7 +2,7 @@ import { ReadsList } from '@ab/web-kit/components/channel/reads/ReadsList';
 import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
-import { Dialog } from '@ab/web-kit/components/ui/overlay/dialog';
+import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { Props } from './ReadsDialog.types';
 import { r } from './reads-dialog.helpers';

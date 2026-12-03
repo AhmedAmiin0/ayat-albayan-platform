@@ -285,14 +285,6 @@
       "count": 1
     }
   },
-  "src/ui/primitives/Avatar.tsx": {
-    "stylistic/max-len": {
-      "count": 7
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/ui/startup/StartupEmblem/StartupEmblem.test.tsx": {
     "stylistic/max-len": {
       "count": 1
