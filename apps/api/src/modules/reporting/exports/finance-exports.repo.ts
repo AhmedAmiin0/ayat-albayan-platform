@@ -46,7 +46,3 @@ export class FinanceExportsRepo {
     });
   }
 }
-
-export type ExpenseCsvRow = Awaited<ReturnType<FinanceExportsRepo['expenses']>>[number];
-export type SessionCsvRow = Awaited<ReturnType<FinanceExportsRepo['sessions']>>[number];
-export type TeacherPaymentCsvRow = Awaited<ReturnType<FinanceExportsRepo['teacherPayments']>>[number];

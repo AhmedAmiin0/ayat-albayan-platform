@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 
-export interface AccountRow {
+interface AccountRow {
   status: 'disconnected' | 'connected' | 'error';
   email: string | null;
   scopes: string[];

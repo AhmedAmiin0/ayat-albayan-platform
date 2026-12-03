@@ -63,8 +63,3 @@ export class ExportsRepo {
     );
   }
 }
-
-export type StudentExportRow = Awaited<ReturnType<ExportsRepo['students']>>[number];
-export type LessonExportRow = Awaited<ReturnType<ExportsRepo['lessons']>>[number];
-export type PaymentExportRow = Awaited<ReturnType<ExportsRepo['payments']>>[number];
-export type PayoutExportRow = Awaited<ReturnType<ExportsRepo['payouts']>>[number];

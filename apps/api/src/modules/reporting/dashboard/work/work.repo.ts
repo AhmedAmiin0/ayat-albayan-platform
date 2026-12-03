@@ -83,5 +83,3 @@ export class WorkRepo {
     return subs.map((s) => ({ id: s.id, student: s.student, balance: used.get(s.id) ?? null }));
   }
 }
-
-export type PendingRow = Awaited<ReturnType<WorkRepo['pendingReports']>>[number];

@@ -4,7 +4,7 @@ import type { TeacherNames } from './suggest';
 import { pgError } from '@/common/db/errors';
 import { orFilterTerm } from '@/common/db/or-filter';
 
-export type TeacherRow = TeacherNames & {
+type TeacherRow = TeacherNames & {
   id: string;
   calendar: { calendar_id: string; calendar_name: string | null; confirmed_at: string } | null;
 };
