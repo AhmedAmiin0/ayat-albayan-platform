@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useRef } from 'react';
 import { ERASER_WIDTH, PEN_WIDTH, strokeId, type PenColor, type Stroke } from './model/model';
 import type { BoardInput } from './model/reducer';
 import type { BoardSend } from './use-board-sync';
@@ -28,47 +28,41 @@ export function usePen({ me, send, dispatch, tool, color }: PenOptions): Pen {
   const current = useRef<Stroke | null>(null);
   const pending = useRef<number[]>([]);
 
-  const flush = useCallback(() => {
+  const flush = () => {
     const s = current.current;
     if (!s || pending.current.length === 0) return;
     send({ t: 'draw', stroke: { ...s, pts: pending.current } });
     pending.current = [];
-  }, [send]);
+  };
 
-  const begin = useCallback(
-    (x: number, y: number) => {
-      seq.current += 1;
-      const erase = tool === 'eraser';
-      const stroke: Stroke = {
-        id: strokeId(me.identity, seq.current),
-        by: me.identity,
-        color,
-        width: erase ? ERASER_WIDTH : PEN_WIDTH,
-        erase,
-        pts: [x, y],
-      };
-      current.current = { ...stroke, pts: [] };
-      pending.current = [x, y];
-      dispatch({ msg: { t: 'draw', stroke }, from: me });
-    },
-    [me, tool, color, dispatch],
-  );
+  const begin = (x: number, y: number) => {
+    seq.current += 1;
+    const erase = tool === 'eraser';
+    const stroke: Stroke = {
+      id: strokeId(me.identity, seq.current),
+      by: me.identity,
+      color,
+      width: erase ? ERASER_WIDTH : PEN_WIDTH,
+      erase,
+      pts: [x, y],
+    };
+    current.current = { ...stroke, pts: [] };
+    pending.current = [x, y];
+    dispatch({ msg: { t: 'draw', stroke }, from: me });
+  };
 
-  const extend = useCallback(
-    (x: number, y: number) => {
-      const s = current.current;
-      if (!s) return;
-      pending.current.push(x, y);
-      dispatch({ msg: { t: 'draw', stroke: { ...s, pts: [x, y] } }, from: me });
-      if (pending.current.length >= BATCH * 2) flush();
-    },
-    [me, dispatch, flush],
-  );
+  const extend = (x: number, y: number) => {
+    const s = current.current;
+    if (!s) return;
+    pending.current.push(x, y);
+    dispatch({ msg: { t: 'draw', stroke: { ...s, pts: [x, y] } }, from: me });
+    if (pending.current.length >= BATCH * 2) flush();
+  };
 
-  const end = useCallback(() => {
+  const end = () => {
     flush();
     current.current = null;
-  }, [flush]);
+  };
 
   return { begin, extend, end };
 }

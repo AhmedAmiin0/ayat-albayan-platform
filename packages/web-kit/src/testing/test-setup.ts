@@ -23,3 +23,11 @@ if (typeof navigator !== 'undefined') {
     value: { getDisplayMedia: () => Promise.reject(new Error('jsdom')) },
   });
 }
+
+// jsdom has no pointer capture; every browser the apps support does.
+if (typeof Element !== 'undefined') {
+  Object.defineProperty(Element.prototype, 'setPointerCapture', {
+    configurable: true,
+    value: () => undefined,
+  });
+}
