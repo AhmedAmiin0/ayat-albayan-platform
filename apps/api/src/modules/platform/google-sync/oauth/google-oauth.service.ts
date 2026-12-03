@@ -2,7 +2,7 @@ import { GOOGLE_SCOPES } from '@ab/shared';
 import { ConflictException, Inject, Injectable, Logger } from '@nestjs/common';
 import { loadEnv } from '@/config/env/env';
 import { kickConfigReload } from '@/config/role/worker-kick';
-import type { GoogleAccountQueries } from './google-account.queries';
+import type { GoogleAccountRepo } from './google-account.repo';
 import { GOOGLE_CLIENT_FACTORY, type GoogleClientFactory } from '@/modules/platform/google-sync/google-client.port';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
@@ -31,7 +31,7 @@ export class GoogleOAuthService {
     private readonly run: GoogleRuntime,
   ) {}
 
-  private get account(): GoogleAccountQueries {
+  private get account(): GoogleAccountRepo {
     return this.data.account;
   }
 

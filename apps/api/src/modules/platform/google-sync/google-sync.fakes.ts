@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import type { EventLesson } from './writers/calendar/event-format';
-import type { SyncItem } from './sync/google-items.queries';
+import type { SyncItem } from './sync/google-items.types';
 import type { ReportSource } from './sync/google-sync.source';
 
 // Test-only builders for the writers' inputs. Obviously fake ids and names, never real data.

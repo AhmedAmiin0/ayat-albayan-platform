@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StorageService } from '@/common/storage/storage.service';
 import { DriveFiles } from '@/modules/platform/google-sync/writers/drive/drive-files';
-import type { ItemResult } from '@/modules/platform/google-sync/sync/google-items.queries';
+import type { ItemResult } from '@/modules/platform/google-sync/sync/google-items.types';
 import { SUMMARY_HEADER } from '@/modules/platform/google-sync/google-format';
-import type { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
+import type { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
 import { FakeGoogle } from '@/modules/platform/google-sync/http/google-client.fake';
 import type { GoogleData } from '@/modules/platform/google-sync/google-data';
-import type { GoogleMapQueries, StudentFiles } from '@/modules/platform/google-sync/map/google-map.queries';
+import type { GoogleMapRepo, StudentFiles } from '@/modules/platform/google-sync/map/google-map.repo';
 import type { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source';
 import { fakeData, item, REPORT_ID, reportSource, STUDENT_ID } from '@/modules/platform/google-sync/google-sync.fakes';
 import { ReportPdfWriter } from '@/modules/platform/google-sync/writers/drive/report-pdf.writer';
@@ -25,7 +25,7 @@ function setup(files: StudentFiles | null) {
     recordSheet: vi.fn(async ({ sheetId }: { sheetId: string }) => void (mapped = { ...(mapped as StudentFiles), attendance_sheet_id: sheetId })),
   };
   const data = fakeData();
-  const drive = new DriveFiles(map as unknown as GoogleMapQueries, data.account as unknown as GoogleAccountQueries);
+  const drive = new DriveFiles(map as unknown as GoogleMapRepo, data.account as unknown as GoogleAccountRepo);
   const source = { report: vi.fn().mockResolvedValue(reportSource()) };
   const storage = { download: vi.fn().mockResolvedValue(new Uint8Array([37, 80, 68, 70])) };
   const pdf = new ReportPdfWriter(source as unknown as GoogleSyncSource, drive, storage as unknown as StorageService);
