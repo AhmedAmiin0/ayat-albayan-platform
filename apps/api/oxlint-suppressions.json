@@ -1,35 +1,5 @@
 {
-  "src/common/configuration/config-store/boundaries/config-seeder.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/common/push/dispatch/push.audience/push.audience.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/common/push/dispatch/push.sessions.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
-  "src/common/push/push.service/push.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/common/settings/settings.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/common/storage/avatars/staff-photo-admin.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/common/storage/avatars/staff-photos.ts": {
     "ab/forbidden-imports": {
       "count": 2
     }
