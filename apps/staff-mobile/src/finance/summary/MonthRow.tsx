@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { t, type, useTheme, AppText } from '@ab/mobile-kit';
-import { monthLabel } from '@/teacher/lib/payout-text';
+import { monthLabel } from '@/core/lib/money/payout-text';
 import { wholeText } from '@/finance/shared/format';
 import type { MonthFinance } from '@ab/money';
 

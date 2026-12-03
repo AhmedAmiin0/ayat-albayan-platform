@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { MyPayoutsScreen } from './MyPayoutsScreen';
-import { breakdownLines, monthLabel, payoutSummary, payoutWhen } from '@/teacher/lib/payout-text';
+import { breakdownLines, monthLabel, payoutSummary, payoutWhen } from '@/core/lib/money/payout-text';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

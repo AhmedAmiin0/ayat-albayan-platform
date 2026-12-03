@@ -8,7 +8,7 @@ import {
 } from '@ab/money';
 import { t, isolate, ltr, currencyName, money } from '@ab/mobile-kit';
 import { localDay, instantDay } from '@/core/lib/money/format';
-import { monthLabel } from '@/teacher/lib/payout-text';
+import { monthLabel } from '@/core/lib/money/payout-text';
 
 // The words of the salesperson's money (web EarningsTerms, StatementCard, terms-summary). Pure.
 

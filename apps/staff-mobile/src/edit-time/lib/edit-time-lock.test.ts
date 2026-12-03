@@ -1,5 +1,5 @@
 import { ApiError, t } from '@ab/mobile-kit';
-import { monthLabel } from '@/teacher/lib/payout-text';
+import { monthLabel } from '@/core/lib/money/payout-text';
 import { lengthLocked, lockedText, payoutLockOf } from './edit-time-lock';
 import { lengthText } from './edit-time-text';
 import { held, upcoming } from '@/edit-time/testing/fixtures';

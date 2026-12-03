@@ -17,7 +17,7 @@ import {
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { egp } from '@/earnings';
-import { breakdownLines, monthLabel, payoutSummary, payoutWhen } from '@/teacher/lib/payout-text';
+import { breakdownLines, monthLabel, payoutSummary, payoutWhen } from '@/core/lib/money/payout-text';
 import { useMyPayouts } from '@/teacher/lib/queries';
 
 function PayoutCard({ payout }: { payout: PayoutView }) {

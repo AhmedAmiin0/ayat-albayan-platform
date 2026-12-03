@@ -2,7 +2,7 @@ import { payoutStatusStyle, type PayoutView } from '@ab/money';
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, StatusChip, isolate } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { breakdownLines, monthLabel, payoutWhen } from '@/teacher/lib/payout-text';
+import { breakdownLines, monthLabel, payoutWhen } from '@/core/lib/money/payout-text';
 import { amountText } from '@/finance/shared/format';
 import { dueOf } from './payout-actions';
 

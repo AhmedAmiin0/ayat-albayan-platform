@@ -1,6 +1,6 @@
 import type { LessonView } from '@ab/schedule';
 import { ApiError, t } from '@ab/mobile-kit';
-import { monthLabel } from '@/teacher/lib/payout-text';
+import { monthLabel } from '@/core/lib/money/payout-text';
 import { lengthOf, type EditState } from './edit-time-body';
 import { failureCode } from './edit-time-errors';
 

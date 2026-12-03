@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t, locale } from '@ab/mobile-kit';
 import { FinanceSection } from '@/more/sections/FinanceSection';
 import { renderWithQuery } from '@/test/query';
-import { monthLabel } from '@/teacher/lib/payout-text';
+import { monthLabel } from '@/core/lib/money/payout-text';
 import { amountText } from './shared/format';
 import { APPROVED } from './shared/fixtures';
 import { PayoutsScreen } from './payouts/PayoutsScreen';

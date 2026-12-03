@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
-import { monthLabel } from '@/teacher/lib/payout-text';
+import { monthLabel } from '@/core/lib/money/payout-text';
 import { renderWithQuery } from '@/test/query';
 import { EditTimeSheet } from './components/EditTimeSheet';
 import { held, NOW, result } from './testing/fixtures';
