@@ -10,11 +10,19 @@ import { SegmentedControl, t } from '@ab/web-kit';
 import { TeacherStudentItem } from './TeacherStudentItem';
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
+const LABEL: Record<StudentListKind, string> = {
+  active: L.active,
+  trial: L.trial,
+  renewal: S.pending_renewal,
+  stopped: S.churned,
+  all: L.all,
+};
 const EMPTY: Record<StudentListKind, string> = {
   active: L.emptyActive,
   trial: L.emptyTrial,
-  renewal: L.emptyRenewal,
-  stopped: L.emptyStopped,
+  renewal: L.emptyAll,
+  stopped: L.emptyAll,
   all: L.emptyAll,
 };
 
@@ -26,7 +34,7 @@ export function TeacherStudentsByKind({ teacher }: { teacher: SalesTeacherView }
   const counts = countByKind(students);
   const options = STUDENT_LIST_KINDS.map((value) => ({
     value,
-    label: L[value],
+    label: LABEL[value],
     count: counts[value],
   }));
   return (

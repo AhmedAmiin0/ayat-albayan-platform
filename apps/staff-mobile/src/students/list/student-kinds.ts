@@ -12,20 +12,21 @@ import { countOf, totalOf } from './student-filters';
 // The same student-kind words on the sales teacher detail and the admin teacher file.
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
 
 export const KIND_LABEL: Record<StudentListKind, string> = {
   active: L.active,
   trial: L.trial,
-  renewal: L.renewal,
-  stopped: L.stopped,
+  renewal: S.pending_renewal,
+  stopped: S.churned,
   all: L.all,
 };
 
 export const KIND_EMPTY: Record<StudentListKind, string> = {
   active: L.emptyActive,
   trial: L.emptyTrial,
-  renewal: L.emptyRenewal,
-  stopped: L.emptyStopped,
+  renewal: L.emptyAll,
+  stopped: L.emptyAll,
   all: L.emptyAll,
 };
 

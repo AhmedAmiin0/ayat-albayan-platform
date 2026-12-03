@@ -4,6 +4,7 @@ import { t } from '@ab/web-kit';
 import { StudentKindSwitch } from './StudentKindSwitch';
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
 const COUNTS = {
   new: 1,
   trial: 4,
@@ -36,7 +37,7 @@ const labels = (group: HTMLElement) =>
   within(group)
     .getAllByRole('button')
     .map((b) => b.textContent);
-const ORDER = [L.all, L.active, L.trial, L.renewal, L.stopped];
+const ORDER = [L.all, L.active, L.trial, S.pending_renewal, S.churned];
 /** The segment texts for counts in the order all, active, trial, renewal, stopped. */
 const segs = (counts: readonly number[]) => ORDER.map((label, i) => `${label}${counts[i] ?? ''}`);
 
@@ -65,11 +66,11 @@ describe('StudentKindSwitch: every status in one segment, so the segments add up
     const none = { new: 0, trial: 0, pending_subscription: 0, active: 0 };
     const { group } = show('expired,pending_renewal', { ...COUNTS, ...none });
     expect(labels(group)).toEqual(segs([11, 0, 0, 4, 7]));
-    expect(pressed(group)).toEqual([`${L.renewal}4`]);
+    expect(pressed(group)).toEqual([`${S.pending_renewal}4`]);
   });
 
   it('?status=paused,churned presses «stopped»; paused alone presses none', () => {
-    expect(pressed(show(STOPPED_KIND).group)).toEqual([L.stopped]);
+    expect(pressed(show(STOPPED_KIND).group)).toEqual([S.churned]);
     cleanup();
     expect(pressed(show('paused').group)).toEqual([]);
   });
@@ -86,9 +87,9 @@ describe('StudentKindSwitch: every status in one segment, so the segments add up
     expect(onChange).toHaveBeenLastCalledWith(TRIAL_KIND);
     fireEvent.click(seg(L.active));
     expect(onChange).toHaveBeenLastCalledWith('active');
-    fireEvent.click(seg(L.renewal));
+    fireEvent.click(seg(S.pending_renewal));
     expect(onChange).toHaveBeenLastCalledWith(RENEWAL_KIND);
-    fireEvent.click(seg(L.stopped));
+    fireEvent.click(seg(S.churned));
     expect(onChange).toHaveBeenLastCalledWith(STOPPED_KIND);
     fireEvent.click(seg(L.all));
     expect(onChange).toHaveBeenLastCalledWith('');
@@ -97,6 +98,6 @@ describe('StudentKindSwitch: every status in one segment, so the segments add up
   it('no counts while loading or when an answer is not counts', () => {
     const { group } = show('paused', { trial: 1, active: 2 } as unknown as typeof COUNTS);
     expect(pressed(group)).toEqual([]);
-    expect(labels(group)).toEqual([L.all, `${L.active}2`, L.trial, L.renewal, L.stopped]);
+    expect(labels(group)).toEqual([L.all, `${L.active}2`, L.trial, S.pending_renewal, S.churned]);
   });
 });

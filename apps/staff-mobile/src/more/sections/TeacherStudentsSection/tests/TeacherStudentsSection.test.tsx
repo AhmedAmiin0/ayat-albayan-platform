@@ -14,6 +14,7 @@ const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (mockHref: string) => mockPush(mockHref) } }));
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
 const COUNTS = {
   new: 1,
   trial: 1,
@@ -69,8 +70,8 @@ test('opens on «مشترك» with the API counts; «الكل» is every status'
   await waitFor(() => expect(tab(L.all, 7)).toBeTruthy());
   expect(tab(L.active, 2).props.accessibilityState).toMatchObject({ selected: true });
   expect(tab(L.trial, 2)).toBeTruthy(); // new + trial + pending_subscription
-  expect(tab(L.renewal, 2)).toBeTruthy();
-  expect(tab(L.stopped, 1)).toBeTruthy();
+  expect(tab(S.pending_renewal, 2)).toBeTruthy();
+  expect(tab(S.churned, 1)).toBeTruthy();
   expect(screen.queryByText('مريم')).toBeNull();
   await fireEvent.press(tab(L.all, 7));
   expect(await screen.findByText('سلمى')).toBeTruthy();
@@ -105,7 +106,7 @@ test('a kind with nobody says so; an unknown status param falls back to «مشت
 test('?status=paused,churned opens «stopped» and asks for those statuses', async () => {
   serve({ ...ROWS, all: [] });
   await renderWithQuery(<TeacherStudentsSection teacherId="t1" status="paused,churned" />);
-  expect(await screen.findByText(L.emptyStopped)).toBeTruthy();
+  expect(await screen.findByText(L.emptyAll)).toBeTruthy();
   expect(mockApi.reads()).toContainEqual(
     expect.objectContaining({
       path: '/students?teacher=t1&status=paused%2Cchurned&page=1&pageSize=50',

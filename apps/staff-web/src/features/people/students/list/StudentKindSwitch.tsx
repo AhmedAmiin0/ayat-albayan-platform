@@ -9,6 +9,15 @@ import { SegmentedControl, t } from '@ab/web-kit';
 import type { StatusCounts } from '@/features/people/students/api';
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
+
+const KIND_LABEL: Record<StudentListKind, string> = {
+  all: L.all,
+  active: L.active,
+  trial: L.trial,
+  renewal: S.pending_renewal,
+  stopped: S.churned,
+};
 
 export interface StudentKindSwitchProps {
   /** The list's `status` URL filter as it is («active», «new,trial,pending_subscription» …). */
@@ -43,7 +52,7 @@ const kindCount = (counts: StatusCounts | undefined, kind: StudentListKind) =>
 export function StudentKindSwitch({ status, counts, onChange }: StudentKindSwitchProps) {
   const options = SEGMENTS.map((kind) => ({
     value: kind,
-    label: L[kind],
+    label: KIND_LABEL[kind],
     count: kindCount(counts, kind),
   }));
   return (

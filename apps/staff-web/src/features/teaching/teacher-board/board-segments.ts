@@ -1,7 +1,7 @@
 import { CURRENT_LIST_KINDS } from '@ab/shared';
 import { t } from '@ab/web-kit';
 
-// Board segments (docs/46 D4, docs/48): her current students only, so no «stopped» segment.
+// Board segments (docs/46 D4, docs/48): current students only, so no «stopped» segment.
 
 export type BoardSegment = (typeof CURRENT_LIST_KINDS)[number];
 
@@ -10,11 +10,12 @@ export const BOARD_SEGMENTS: readonly BoardSegment[] = CURRENT_LIST_KINDS;
 export const DEFAULT_SEGMENT: BoardSegment = 'all';
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
 
 export const SEGMENT_LABEL: Record<BoardSegment, string> = {
   active: L.active,
   trial: L.trial,
-  renewal: L.renewal,
+  renewal: S.pending_renewal,
   all: L.all,
 };
 
@@ -22,6 +23,6 @@ export const SEGMENT_LABEL: Record<BoardSegment, string> = {
 export const EMPTY_TITLE: Record<BoardSegment, string> = {
   active: L.emptyActive,
   trial: L.emptyTrial,
-  renewal: L.emptyRenewal,
+  renewal: L.emptyAll,
   all: t.teacherBoard.noStudents,
 };

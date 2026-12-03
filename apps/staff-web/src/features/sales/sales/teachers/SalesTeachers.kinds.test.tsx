@@ -18,6 +18,7 @@ vi.mock('@tanstack/react-router', async () => ({
 }));
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
 const TEACHER = teacher({
   active_count: 1,
   trial_count: 0,
@@ -43,8 +44,8 @@ describe('SalesTeachers drawer: the kinds add up to «الكل» (docs/65 DATA-7
     expect(labels).toEqual([
       `${L.active}1`,
       `${L.trial}0`,
-      `${L.renewal}1`,
-      `${L.stopped}1`,
+      `${S.pending_renewal}1`,
+      `${S.churned}1`,
       `${L.all}3`,
     ]);
   });
@@ -52,10 +53,10 @@ describe('SalesTeachers drawer: the kinds add up to «الكل» (docs/65 DATA-7
   it('each segment lists only its students, and an empty one says so', async () => {
     const { drawer, kinds } = await openKinds();
     const seg = (label: string) => within(kinds).getByRole('button', { name: new RegExp(label) });
-    fireEvent.click(seg(L.renewal));
+    fireEvent.click(seg(S.pending_renewal));
     expect(within(drawer).getByText('جود')).toBeTruthy();
     expect(within(drawer).queryByText('ريم')).toBeNull();
-    fireEvent.click(seg(L.stopped));
+    fireEvent.click(seg(S.churned));
     expect(within(drawer).getByText('ريم')).toBeTruthy();
     expect(within(drawer).queryByText('جود')).toBeNull();
     fireEvent.click(seg(L.trial));

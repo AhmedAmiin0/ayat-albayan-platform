@@ -2,13 +2,14 @@ import { t } from '@ab/mobile-kit';
 import { countsLine, KIND_EMPTY, kindCounts, kindPills, presetKind } from './student-kinds';
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
 
 test('the pills: every kind in order, all last, a count only when known', () => {
   expect(kindPills({ active: 3, renewal: 2, all: 5 })).toEqual([
     { value: 'active', label: L.active, count: 3 },
     { value: 'trial', label: L.trial },
-    { value: 'renewal', label: L.renewal, count: 2 },
-    { value: 'stopped', label: L.stopped },
+    { value: 'renewal', label: S.pending_renewal, count: 2 },
+    { value: 'stopped', label: S.churned },
     { value: 'all', label: L.all, count: 5 },
   ]);
 });
@@ -63,8 +64,8 @@ test('each kind has its own empty line', () => {
   expect(KIND_EMPTY).toEqual({
     active: L.emptyActive,
     trial: L.emptyTrial,
-    renewal: L.emptyRenewal,
-    stopped: L.emptyStopped,
+    renewal: L.emptyAll,
+    stopped: L.emptyAll,
     all: L.emptyAll,
   });
 });
