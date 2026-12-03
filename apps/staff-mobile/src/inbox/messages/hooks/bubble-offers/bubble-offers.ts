@@ -41,18 +41,24 @@ const NONE: BubbleOffers = {
 };
 
 /** Download only for a file this viewer may open: never a teacher, whom the API answers 403. */
-export function bubbleOffers(m: MessageView, opts: OfferOptions): BubbleOffers {
-  const on = opts.enabled;
-  // A hidden message is only its placeholder: the admin may show it again, nothing else.
-  if (m.hidden) return hiddenOffers(opts);
+const canDownload = (m: MessageView, opts: OfferOptions): boolean =>
+  !opts.teacher && m.media_url === null && isChatViewMime(m.media_mime);
+
+function shownOffers(m: MessageView, opts: OfferOptions): BubbleOffers {
   return {
-    reply: on && canReply(m),
-    copy: on && Boolean(m.body?.trim()),
-    forward: on && canForward(m),
-    download: on && !opts.teacher && m.media_url === null && isChatViewMime(m.media_mime),
-    react: on && opts.react === true,
+    reply: canReply(m),
+    copy: Boolean(m.body?.trim()),
+    forward: canForward(m),
+    download: canDownload(m, opts),
+    react: opts.react === true,
     ...hideOffers(m, opts),
   };
+}
+
+export function bubbleOffers(m: MessageView, opts: OfferOptions): BubbleOffers {
+  if (!opts.enabled) return NONE;
+  // A hidden message is only its placeholder: the admin may show it again, nothing else.
+  return m.hidden ? hiddenOffers(opts) : shownOffers(m, opts);
 }
 
 const hiddenOffers = (opts: OfferOptions): BubbleOffers => ({
@@ -78,8 +84,18 @@ function editOffers(
   return { correct, noEdit: live && ours && !correct };
 }
 
-export const offersAny = (o: BubbleOffers): boolean =>
-  o.reply || o.copy || o.forward || o.download || o.react || o.hide || o.unhide || o.correct;
+const ANY_OFFERS: readonly (keyof BubbleOffers)[] = [
+  'reply',
+  'copy',
+  'forward',
+  'download',
+  'react',
+  'hide',
+  'unhide',
+  'correct',
+];
+
+export const offersAny = (o: BubbleOffers): boolean => ANY_OFFERS.some((key) => o[key]);
 
 /** Falls back to the file's kind when it has no name. */
 export const downloadLabel = (m: Pick<MessageView, 'media_name' | 'media_mime'>): string =>
