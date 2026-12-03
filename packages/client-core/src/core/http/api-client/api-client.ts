@@ -1,5 +1,6 @@
 import { UPLOAD_CAPABILITY_HEADER, UPLOAD_SLOT_V2 } from '@ab/shared';
 import type { z } from 'zod';
+import { learnServerTime } from '../../clock';
 import { ApiError, readJson } from '../api-error';
 import { CLIENT_HEADER } from '../client-header';
 import { withDeadline } from '../deadline';
@@ -29,6 +30,7 @@ async function respond(opts: ApiClientOptions, path: string, init: RequestInit):
   const send = opts.fetch ?? fetch;
   const credentials = opts.credentials ? { credentials: opts.credentials } : {};
   const res = await send(`${opts.baseUrl()}${path}`, { ...init, headers, ...credentials });
+  learnServerTime(res.headers.get('Date'), Date.now());
   if (!res.ok) throw new ApiError(res.status, (await readJson(res)) ?? null);
   return res;
 }

@@ -1,3 +1,4 @@
+import { UploadError } from '@ab/client-core';
 import { ApiError, t } from '@ab/mobile-kit';
 import { ChatFileError, fileError, sendChatFile, type ChatFilePick } from './send-file';
 import { message, PHONE } from '@/inbox/shared/thread-fixtures';
@@ -93,12 +94,13 @@ test('Storage refusing the bytes is file_upload, and the file is never sent', as
   mockApiSend.mockResolvedValueOnce(signed);
   mockUpload.mockResolvedValue({ data: null, error: new Error('denied') });
   const sent = sendChatFile({ phone: PHONE, file: pdf, id: ID, maxBytes: 10 * MB });
-  await expect(sent).rejects.toEqual(new ChatFileError('file_upload'));
+  await expect(sent).rejects.toEqual(new UploadError('denied'));
   expect(mockApiSend).toHaveBeenCalledTimes(1);
 });
 
 test('fileError: inbox.error.<code> for ours and for the API’s', () => {
   expect(fileError(new ChatFileError('file_upload'))).toBe(t.inbox.error.file_upload);
+  expect(fileError(new UploadError('denied'))).toBe(t.inbox.error.file_upload);
   expect(fileError(new ApiError(403, { code: 'files_forbidden' }))).toBe(
     t.inbox.error.files_forbidden,
   );

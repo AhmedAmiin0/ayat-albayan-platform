@@ -38,5 +38,12 @@ export function useAccountAction<V>({ run, success, fallback, onDone }: AccountA
     setNotice(undefined);
     setErrors(found);
   };
-  return { submit: mutation.mutate, pending: mutation.isPending, errors, notice, reject };
+  return {
+    submit: mutation.mutate,
+    send: mutation.mutateAsync,
+    pending: mutation.isPending,
+    errors,
+    notice,
+    reject,
+  };
 }

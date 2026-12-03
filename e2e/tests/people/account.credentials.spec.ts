@@ -22,6 +22,8 @@ test.describe('account: email and password', () => {
   });
 
   test('R-ACC-03/04: new email, new password, then sign in with both', async ({ browser }) => {
+    // Four sign-ins, each loading the app cold in a fresh context: about 29 s of the default 30 s.
+    test.setTimeout(60_000);
     const page = await signInAs(browser, USER);
     await expectSignedIn(page);
     await openAccount(page);
