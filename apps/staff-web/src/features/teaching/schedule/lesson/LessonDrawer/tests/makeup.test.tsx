@@ -2,7 +2,7 @@ import type { LessonView } from '@ab/schedule';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InvoiceView } from '@/features/teaching/booking/draft/contract';
 import { t } from '@ab/web-kit';
 import { JOUD, lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixture';
@@ -63,6 +63,13 @@ describe('«تعويضية» tag (R-SCH-10)', () => {
 });
 
 describe('LessonDrawer «حجز تعويضي» (R-SCH-10)', () => {
+  // The offer closes after the makeup window, so the clock sits the day after the fixture lesson.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-05T12:00:00.000Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
   it('a no-show opens the wizard for that student with the lesson preselected', () => {
     renderDrawer(lesson({ id: 'l-9', status: 'no_show' }));
     const link = screen.getByRole('link', { name: t.booking.makeup.action });
