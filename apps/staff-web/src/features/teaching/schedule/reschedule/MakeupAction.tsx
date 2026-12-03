@@ -16,8 +16,7 @@ export function MakeupAction({ lesson }: { lesson: LessonView }) {
   const clock = useClock();
   const tz = useViewerTz();
   const { makeup_window_days: days } = usePublicConfig();
-  const now = useServerNow();
-  const { open, booked } = makeupOffer(lesson, now, days);
+  const { open, booked } = makeupOffer(lesson, useServerNow(), days);
   if (open.length + booked.length === 0) return null;
   const group = lesson.students.length > 1;
   return (

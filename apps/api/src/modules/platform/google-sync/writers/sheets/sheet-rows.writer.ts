@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DriveFiles } from '@/modules/platform/google-sync/writers/drive/drive-files';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
-import { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source';
+import { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source.repo';
 import type { ItemWriter, WriteCtx } from '@/modules/platform/google-sync/sync/write-context';
 import { writeAttendance } from './attendance-row.writer';
 import { writeSummary } from './summary-row.writer';

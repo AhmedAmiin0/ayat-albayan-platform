@@ -3,7 +3,7 @@ import type { StorageService } from '@/common/storage/storage.service';
 import type { DriveFiles } from '@/modules/platform/google-sync/writers/drive/drive-files';
 import { FakeGoogle } from '@/modules/platform/google-sync/http/google-client.fake';
 import type { GoogleData } from '@/modules/platform/google-sync/google-data';
-import type { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source';
+import type { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source.repo';
 import { fakeData, item, REPORT_ID, reportSource, STUDENT_ID } from '@/modules/platform/google-sync/google-sync.fakes';
 import { ReportPdfWriter } from '@/modules/platform/google-sync/writers/drive/report-pdf.writer';
 import { SheetRowsWriter } from '@/modules/platform/google-sync/writers/sheets/sheet-rows.writer';

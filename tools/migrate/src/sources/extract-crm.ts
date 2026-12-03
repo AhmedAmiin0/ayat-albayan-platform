@@ -2,7 +2,7 @@
 // Without --since it re-reads everything; with it, rows changed since then merge into the cache by
 // id.
 import { cachePath, readJson, writeJson } from '../cache.ts';
-import type { CrmRow } from '../types.ts';
+import { cacheSchemas } from '../cache-schemas/cache.schemas.ts';
 import { type CrmReader, maxCursor, mergeById, selectAll } from './crm.ts';
 import { CRM_TABLES, type CrmTableSpec } from './crm.schema.ts';
 
@@ -36,7 +36,7 @@ async function extractTable(
 ): Promise<number> {
   const since = opts.since === 'last' ? cursor[spec.table] : opts.since;
   const fresh = await selectAll(opts.reader, { spec, accountId: opts.accountId, since });
-  const cached = since ? readJson<CrmRow[]>(cachePath.crm(spec.table), []) : [];
+  const cached = since ? readJson(cachePath.crm(spec.table), [], cacheSchemas.crmRows) : [];
   const rows = mergeById(cached, fresh);
   writeJson(cachePath.crm(spec.table), rows);
   const top = maxCursor(rows, spec.cursor);
@@ -46,7 +46,7 @@ async function extractTable(
 
 export async function extractCrm(opts: ExtractCrmOptions): Promise<Record<string, number>> {
   const accountId = accountIdOf(opts);
-  const cursor = readJson<CrmCursor>(cachePath.crmCursor(), {});
+  const cursor = readJson(cachePath.crmCursor(), {}, cacheSchemas.crmCursor);
   const counts: Record<string, number> = {};
   for (const spec of CRM_TABLES) {
     counts[spec.table] = await extractTable({ ...opts, accountId }, spec, cursor);

@@ -77,11 +77,6 @@
       "count": 2
     }
   },
-  "src/common/push/web/web-push.claim.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
   "src/common/rules/confirmations.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -124,16 +119,6 @@
   },
   "src/modules/finance/expenses/expenses.controller.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/stripe/pay/pay.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 1
-    }
-  },
-  "src/modules/finance/stripe/webhook/stripe-webhook.controller.ts": {
-    "ab/zod-inputs": {
       "count": 1
     }
   },
@@ -198,16 +183,6 @@
       "count": 1
     }
   },
-  "src/modules/people/me/push/push-device.claim.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
-  "src/modules/people/portal/home/chat-number.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/people/students/lead-link.ts": {
     "ab/forbidden-imports": {
       "count": 1
@@ -248,39 +223,14 @@
       "count": 1
     }
   },
-  "src/modules/platform/google-sync/sync/google-sync.source.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/platform/google-sync/writers/calendar/content-hash.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/platform/process-role/jobs.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 2
-    }
-  },
-  "src/modules/platform/translations/translations.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 1
-    }
-  },
-  "src/modules/reporting/dashboard/dashboard.controller.ts": {
-    "ab/zod-inputs": {
       "count": 1
     }
   },
   "src/modules/reporting/dashboard/dashboard.mapper.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    }
-  },
-  "src/modules/reporting/exports/exports.controller.ts": {
-    "ab/zod-inputs": {
-      "count": 3
     }
   },
   "src/modules/reporting/report-pdf/render/pdf-text.ts": {
@@ -316,11 +266,6 @@
   "src/modules/sales/leads/lead-profile.service.ts": {
     "ab/no-shape-checks": {
       "count": 2
-    }
-  },
-  "src/modules/sales/sales/schedule/sales-lessons.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
     }
   },
   "src/modules/teaching/classroom/classroom.public.controller.ts": {

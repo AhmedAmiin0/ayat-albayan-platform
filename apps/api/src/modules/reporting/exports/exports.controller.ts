@@ -1,11 +1,12 @@
-import { exportRoutes as routes, paymentExportFilterSchema } from '@ab/shared';
-import { parseOrThrow } from '@/common/http/http';
-import { Controller, Query, Res } from '@nestjs/common';
+import type { DateRangeQuery } from '@ab/money';
+import { exportRoutes as routes } from '@ab/shared';
+import { Controller, Res } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Route } from '@/common/http/route';
+import { ZodQuery } from '@/common/http/zod-inputs';
 import { parseRange } from '@/modules/reporting/dashboard';
-import { badRequest } from '@/common/http/errors';
 import { attachment } from './csv';
+import { paymentsQuery, payoutMonth } from './export-query';
 import { ExportsService, type CsvFile } from './exports.service';
 
 /** The bit of the Fastify reply used here (no direct `fastify` dependency). */
@@ -36,20 +37,26 @@ export class ExportsController {
   }
 
   @Route(routes.lessons)
-  async lessons(@Query() query: unknown, @Res({ passthrough: true }) reply: HeaderReply) {
-    return send(reply, await this.exports.lessons(parseRange(query)));
+  async lessons(
+    @ZodQuery(routes.lessons.query, parseRange) range: DateRangeQuery,
+    @Res({ passthrough: true }) reply: HeaderReply,
+  ) {
+    return send(reply, await this.exports.lessons(range));
   }
 
   @Route(routes.payments)
-  async payments(@Query() query: unknown, @Res({ passthrough: true }) reply: HeaderReply) {
-    const filter = parseOrThrow(paymentExportFilterSchema, query);
-    return send(reply, await this.exports.payments(parseRange(query), filter));
+  async payments(
+    @ZodQuery(routes.payments.query, paymentsQuery) query: ReturnType<typeof paymentsQuery>,
+    @Res({ passthrough: true }) reply: HeaderReply,
+  ) {
+    return send(reply, await this.exports.payments(query.range, query.filter));
   }
 
   @Route(routes.payouts)
-  async payouts(@Query() query: unknown, @Res({ passthrough: true }) reply: HeaderReply) {
-    const parsed = routes.payouts.query.safeParse(query);
-    if (!parsed.success) throw badRequest('invalid_month');
-    return send(reply, await this.exports.payouts(parsed.data.month));
+  async payouts(
+    @ZodQuery(routes.payouts.query, payoutMonth) month: string,
+    @Res({ passthrough: true }) reply: HeaderReply,
+  ) {
+    return send(reply, await this.exports.payouts(month));
   }
 }

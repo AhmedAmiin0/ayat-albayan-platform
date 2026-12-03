@@ -1,5 +1,4 @@
-import { currentMonth } from '@/finance/shared/month';
-import { MonthPicker } from '@/finance/shared/MonthPicker';
+import { currentMonth, MonthPicker } from '@/finance';
 import { LazyList, t } from '@ab/mobile-kit';
 import { LoadState } from '@/sales-money';
 import type { StatementCan } from '@/assistants/statements/hooks/statement-can';

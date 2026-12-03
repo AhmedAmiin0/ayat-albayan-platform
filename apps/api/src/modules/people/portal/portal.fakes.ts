@@ -18,7 +18,7 @@ import { FAMILY_SECRET } from '@/modules/teaching/classroom/family-link/family-l
 import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
 import { StudentLinkRepo } from '@/modules/teaching/classroom/student-link/student-link.repo';
 import { PortalHistoryRepo } from './history/portal-history.repo';
-import { ChatNumber } from './home/chat-number';
+import { ChatNumber } from './home/chat-number.repo';
 import { PortalGuardianRepo } from './home/portal-guardian.repo';
 import type { PortalLessonRow, PortalRequestRow } from './lessons/portal-lessons.repo';
 import { PortalLessonsRepo } from './lessons/portal-lessons.repo';

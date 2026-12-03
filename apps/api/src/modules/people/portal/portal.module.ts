@@ -7,7 +7,7 @@ import { PortalLessonActions } from './actions/portal-actions.service';
 import { PortalActionDeps } from './actions/portal-action.deps';
 import { PortalLessonActionsController } from './actions/portal-actions.controller';
 import { PortalSlotsService } from './actions/portal-slots.service';
-import { ChatNumber } from './home/chat-number';
+import { ChatNumber } from './home/chat-number.repo';
 import { PortalHistoryRepo } from './history/portal-history.repo';
 import { PortalHistoryService } from './history/portal-history.service';
 import { PortalGuardianRepo } from './home/portal-guardian.repo';

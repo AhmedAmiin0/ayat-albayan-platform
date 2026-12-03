@@ -2,7 +2,7 @@ import { PAYMENT_METHODS, type PaymentMethod } from '@ab/catalog';
 import type { AssistantStatementView } from '@ab/money';
 import { useState } from 'react';
 import { View } from 'react-native';
-import type { PayDraft } from '@/finance/payouts/payout-actions';
+import type { PayDraft } from '@/finance';
 import {
   t,
   Button,

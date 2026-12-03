@@ -1,6 +1,8 @@
 import type { PublicPaymentLink } from '@ab/shared';
-import { Controller, Header, Ip, Param, Redirect, Req, Res, UseGuards } from '@nestjs/common';
+import { Controller, Header, Ip, Redirect, Req, Res, UseGuards } from '@nestjs/common';
+import { z } from 'zod';
 import { Route } from '@/common/http/route';
+import { ZodParam } from '@/common/http/zod-inputs';
 import { notFound } from '@/common/http/errors';
 import { stripeLiveAllowed } from '@/config/env/env.stripe';
 import { StripeEnabledGuard } from '@/modules/finance/stripe/gate/stripe-gate';
@@ -58,7 +60,7 @@ export class PayController {
   @Redirect()
   @Header('Cache-Control', 'no-store')
   async go(
-    @Param('token') token: string,
+    @ZodParam('token', z.string()) token: string,
     @Ip() ip: string,
   ): Promise<{ url: string; statusCode: number }> {
     await this.limit.check(ip, token);

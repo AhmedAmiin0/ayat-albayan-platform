@@ -16,6 +16,21 @@ function patchItems(page: unknown, patch: Patch): unknown {
   return { ...page, items: page.items.map((i: unknown) => patchOne(i, patch)) };
 }
 
+/** The lists a cached object can hold; the first one present is patched. */
+const NESTED: readonly (readonly [string, (item: unknown, patch: Patch) => unknown])[] = [
+  ['pages', patchItems],
+  ['items', patchOne],
+  ['lessons', patchOne],
+];
+
+function patchNested(data: Record<string, unknown>, patch: Patch): unknown {
+  for (const [key, each] of NESTED) {
+    const list = data[key];
+    if (Array.isArray(list)) return { ...data, [key]: list.map((i: unknown) => each(i, patch)) };
+  }
+  return patchOne(data, patch);
+}
+
 /**
  * Applies `patch` to the row with the same id in any cached shape: an infinite list
  * ({ pages: Page[] }), one Page ({ items }), a plain array (GET /lessons/day), the schedule
@@ -24,12 +39,5 @@ function patchItems(page: unknown, patch: Patch): unknown {
  */
 export function patchCached(data: unknown, patch: Patch): unknown {
   if (Array.isArray(data)) return data.map((i: unknown) => patchOne(i, patch));
-  if (isObject(data) && Array.isArray(data.pages)) {
-    return { ...data, pages: data.pages.map((p: unknown) => patchItems(p, patch)) };
-  }
-  if (isObject(data) && Array.isArray(data.items)) return patchItems(data, patch);
-  if (isObject(data) && Array.isArray(data.lessons)) {
-    return { ...data, lessons: data.lessons.map((l: unknown) => patchOne(l, patch)) };
-  }
-  return patchOne(data, patch);
+  return isObject(data) ? patchNested(data, patch) : data;
 }

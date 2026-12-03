@@ -66,3 +66,16 @@ test('keys are the path segments, lists add their params', () => {
   expect(listKey('/leads', { status: 'new' })).toEqual(['leads', 'list', { status: 'new' }]);
   expect(listKey('/teachers/1/time-off')).toEqual(['teachers', '1', 'time-off', 'list', {}]);
 });
+
+test('patchCached patches a single detail object and returns anything else as is', () => {
+  expect(patchCached({ id: 'a', status: 'new' }, { id: 'a', status: 'lost' })).toEqual({
+    id: 'a',
+    status: 'lost',
+  });
+  expect(patchCached({ id: 'b', status: 'new' }, { id: 'a', status: 'lost' })).toEqual({
+    id: 'b',
+    status: 'new',
+  });
+  expect(patchCached(undefined, { id: 'a' })).toBeUndefined();
+  expect(patchCached('text', { id: 'a' })).toBe('text');
+});

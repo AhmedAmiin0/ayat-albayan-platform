@@ -2,7 +2,7 @@ import type { OverviewTeacher, OverviewTimeOff, Span } from '@ab/schedule';
 import { RIYADH_TZ, type ClockCycle } from '@ab/time';
 import { teacherLoad } from '@/booking/trial/components/TeacherStep';
 import { t, cityOf } from '@ab/mobile-kit';
-import { formatTimeOff } from '@/more/schedule';
+import { formatTimeOff } from '@/more';
 import { clockIn, isolated, rangeOf } from '@/core/lib/clock';
 
 // R-SCH-01: teacher section wording on the viewer's clock; pure, tested in Arabic and English.
@@ -53,7 +53,9 @@ export function freeLabel(span: Span, cycle: ClockCycle, tz: string): string {
   if (t.schedule.free.includes(RANGE))
     return t.schedule.free.replace(RANGE, rangeOf(from, to, cycle));
   // A translation override that splits the range: each time its own island.
-  return t.schedule.free.replace('{from}', isolated(from, cycle)).replace('{to}', isolated(to, cycle));
+  return t.schedule.free
+    .replace('{from}', isolated(from, cycle))
+    .replace('{to}', isolated(to, cycle));
 }
 
 export function timeOffLine(off: OverviewTimeOff, cycle: ClockCycle): string {

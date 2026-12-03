@@ -1,5 +1,5 @@
 import type { SavedReply } from '@ab/shared';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import {
   Button,
@@ -12,24 +12,44 @@ import {
   LazyList,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { DownIcon, TrashIcon, UpIcon } from '@/inbox/shared/chat-icons';
-import { useMoveReply, useSavedReplies } from '@/inbox/saved-replies/hooks/api';
-import { DeleteConfirm } from '@/inbox/saved-replies/components/DeleteConfirm';
-import { ReplyEditor } from '@/inbox/saved-replies/editor/ReplyEditor';
-import { replyError } from '@/inbox/saved-replies/lib/reply-error';
-import { ReplyRow } from '@/inbox/saved-replies/components/ReplyRow';
+import {
+  DeleteConfirm,
+  DownIcon,
+  ReplyEditor,
+  replyError,
+  ReplyRow,
+  TrashIcon,
+  UpIcon,
+  useMoveReply,
+  useSavedReplies,
+} from '@/inbox';
 import { SubScreenHeader } from '@/ops/shared/SubScreenHeader';
 
 /** No move at the ends or while a move is saving; 44pt targets. */
-function RowActions(p: { reply: SavedReply; first: boolean; last: boolean; busy: boolean; onMove: (d: 'up' | 'down') => void; onDelete: () => void }) {
+function RowActions(p: {
+  reply: SavedReply;
+  first: boolean;
+  last: boolean;
+  busy: boolean;
+  onMove: (d: 'up' | 'down') => void;
+  onDelete: () => void;
+}) {
   const { color } = useTheme();
   const name = (s: string) => s.replace('{title}', p.reply.title);
   return (
     <>
-      <IconButton label={name(t.savedReplies.moveUp)} disabled={p.first || p.busy} onPress={() => p.onMove('up')}>
+      <IconButton
+        label={name(t.savedReplies.moveUp)}
+        disabled={p.first || p.busy}
+        onPress={() => p.onMove('up')}
+      >
         <UpIcon color={color.lapis} size={20} />
       </IconButton>
-      <IconButton label={name(t.savedReplies.moveDown)} disabled={p.last || p.busy} onPress={() => p.onMove('down')}>
+      <IconButton
+        label={name(t.savedReplies.moveDown)}
+        disabled={p.last || p.busy}
+        onPress={() => p.onMove('down')}
+      >
         <DownIcon color={color.lapis} size={20} />
       </IconButton>
       <IconButton label={name(t.savedReplies.deleteReply)} onPress={p.onDelete}>
@@ -48,29 +68,26 @@ export function SharedRepliesScreen() {
   const shared = (replies.data ?? []).filter((r) => r.scope === 'shared');
   const { mutate, isPending } = move;
   const count = shared.length;
-  const renderRow = useCallback(
-    ({ item, index }: { item: SavedReply; index: number }) => (
-      <View>
-        <ReplyRow
-          reply={item}
-          onPress={() => setEditing({ reply: item })}
-          trailing={
-            <RowActions
-              reply={item}
-              first={index === 0}
-              last={index === count - 1}
-              busy={isPending}
-              onMove={(direction) => mutate({ id: item.id, direction })}
-              onDelete={() => setDeleting(item.id)}
-            />
-          }
-        />
-        {deleting === item.id ? (
-          <DeleteConfirm reply={item} onDone={() => setDeleting(null)} />
-        ) : null}
-      </View>
-    ),
-    [count, isPending, mutate, deleting],
+  const renderRow = ({ item, index }: { item: SavedReply; index: number }) => (
+    <View>
+      <ReplyRow
+        reply={item}
+        onPress={() => setEditing({ reply: item })}
+        trailing={
+          <RowActions
+            reply={item}
+            first={index === 0}
+            last={index === count - 1}
+            busy={isPending}
+            onMove={(direction) => mutate({ id: item.id, direction })}
+            onDelete={() => setDeleting(item.id)}
+          />
+        }
+      />
+      {deleting === item.id ? (
+        <DeleteConfirm reply={item} onDone={() => setDeleting(null)} />
+      ) : null}
+    </View>
   );
   if (editing) {
     return (
@@ -87,7 +104,11 @@ export function SharedRepliesScreen() {
       <SubScreenHeader title={t.savedReplies.title} />
       <View style={{ gap: 8, paddingBottom: 8 }}>
         <Note>{t.savedReplies.manageIntro}</Note>
-        <Button variant="secondary" label={t.savedReplies.add} onPress={() => setEditing({ reply: null })} />
+        <Button
+          variant="secondary"
+          label={t.savedReplies.add}
+          onPress={() => setEditing({ reply: null })}
+        />
         {move.isError ? <ErrorLine message={replyError(move.error)} /> : null}
       </View>
       <LazyList

@@ -15,3 +15,4 @@ export { TeacherStudentFileScreen } from './student-file';
 export { TeacherStudentsScreen } from './screens/TeacherStudentsScreen';
 export { TeacherTodayScreen } from './screens/TeacherTodayScreen';
 export { HomeCustomizeScreen } from './alerts';
+export { StudentReportsScreen } from './screens/StudentReportsScreen';

@@ -59,8 +59,7 @@ describe('LessonChip in the viewer zone', () => {
   const chip = (startsAt: string) =>
     render(<LessonChip lesson={lesson({ starts_at: startsAt, students: [JOUD] })} />, {
       wrapper: configWrapper(),
-    }).container
-      .textContent;
+    }).container.textContent;
 
   it('Cairo viewer in winter: 5:00 م with the family 6:00 م', () => {
     setViewerPersonTz('Africa/Cairo');

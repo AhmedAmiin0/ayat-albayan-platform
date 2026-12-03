@@ -1,6 +1,7 @@
-import { stripeRoutes as routes, type StripeWebhookAnswer } from '@ab/shared';
-import { Controller, Headers, HttpCode, Req } from '@nestjs/common';
+import { lenientString, stripeRoutes as routes, type StripeWebhookAnswer } from '@ab/shared';
+import { Controller, HttpCode, Req } from '@nestjs/common';
 import { Route } from '@/common/http/route';
+import { ZodHeader } from '@/common/http/zod-inputs';
 import { StripeWebhookService } from './stripe-webhook.service';
 
 /**
@@ -24,7 +25,7 @@ export class StripeWebhookController {
   @HttpCode(200)
   receive(
     @Req() req: RawRequest,
-    @Headers('stripe-signature') signature?: string,
+    @ZodHeader('stripe-signature', lenientString) signature?: string,
   ): Promise<StripeWebhookAnswer> {
     return this.webhook.handle({ rawBody: req.rawBody, signature });
   }

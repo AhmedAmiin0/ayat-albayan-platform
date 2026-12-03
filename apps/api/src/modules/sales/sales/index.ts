@@ -17,10 +17,9 @@ export { SalesRepo, type SalesSubscriptionRow } from './shared';
 export {
   inSalesScope,
   isSalesLesson,
-  MEETING_STATUSES,
   type SalesLessonRow,
   salesLessonsBetween,
-} from './schedule/sales-lessons';
+} from './schedule/sales-lessons.repo';
 export {
   nextLessons,
   riyadhDayRange,

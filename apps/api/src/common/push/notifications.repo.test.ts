@@ -3,7 +3,7 @@ import type { Db } from '@/common/db/db.module';
 import { NotificationsRepo, WEB_PUSH_MAX_PER_PROFILE } from './notifications.repo';
 
 // The takeover check has its own tests (web-push.claim.test.ts); here every browser is free.
-vi.mock('./web/web-push.claim', () => ({ assertBrowserClaim: vi.fn(async () => undefined) }));
+vi.mock('./web/web-push.claim.repo', () => ({ assertBrowserClaim: vi.fn(async () => undefined) }));
 
 type Call = [string, ...unknown[]];
 

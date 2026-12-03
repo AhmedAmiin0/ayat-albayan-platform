@@ -1,3 +1,4 @@
+import { lenientString } from '@ab/shared';
 import {
   translationKeysPageSchema,
   translationOverridesSchema,
@@ -5,12 +6,13 @@ import {
   type TranslationKeysPage,
   type TranslationOverrides,
 } from '@ab/i18n';
-import { Controller, Headers, HttpCode, Res } from '@nestjs/common';
+import { Controller, HttpCode, Res } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { ZodHeader } from '@/common/http/zod-inputs';
 import { TranslationsService } from './translations.service';
 
 /** The bit of the Fastify reply used here (no direct `fastify` dependency). */
@@ -31,7 +33,7 @@ export class TranslationsController {
   @Route(routes.overrides)
   overrides(
     @RouteInput() { params }: RouteInputOf<typeof routes.overrides>,
-    @Headers('if-none-match') ifNoneMatch: string | undefined,
+    @ZodHeader('if-none-match', lenientString) ifNoneMatch: string | undefined,
     @Res({ passthrough: true }) reply: CacheReply,
   ): TranslationOverrides | undefined {
     const snap = this.translations.overrides(params.locale);

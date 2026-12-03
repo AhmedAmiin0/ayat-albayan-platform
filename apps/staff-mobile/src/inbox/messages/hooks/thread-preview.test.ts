@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { threadPreview } from './message-text';
+import { templateLine, threadPreview } from './message-text';
 import { thread } from '@/inbox/shared/thread-fixtures';
 
 // A chats list row's last line (R-MOB-02); Meta's `unsupported` has its own words.
@@ -27,4 +27,11 @@ test('a deleted last message, the ad’s welcome and an unsupported echo read as
 
 test('an edit marker never becomes the preview: «[edit]» is gone from the list', () => {
   expect(threadPreview({ ...empty, last_body: 'الحلقة الساعة 6' })).not.toContain('[');
+});
+
+test('a template with no body reads as its name; one without a file keeps the plain line', () => {
+  const sent = { ...empty, last_template_key: 'booking_confirmation' };
+  expect(threadPreview(sent)).toBe(templateLine('booking_confirmation'));
+  expect(threadPreview({ ...sent, last_template_key: '' })).toBe(t.inbox.media.other);
+  expect(threadPreview({ ...empty, last_media_mime: 'audio/ogg' })).toBe(t.inbox.media.audio);
 });

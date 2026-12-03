@@ -14,27 +14,7 @@
       "count": 1
     }
   },
-  "src/assistants/commission/MonthFilter.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/assistants/statements/components/GenerateBar.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/assistants/statements/components/PayStatementForm.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/assistants/statements/components/StatementsPanel.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/assistants/statements/hooks/use-pay-statement.ts": {
     "ab/module-boundaries": {
       "count": 1
     }
@@ -114,15 +94,10 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     }
   },
   "src/calendar/agenda/RowDefaultActions.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/calendar/agenda/agenda.ts": {
     "ab/module-boundaries": {
       "count": 1
     }
@@ -152,7 +127,7 @@
   },
   "src/calendar/overview/overview-text.ts": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/calendar/overview/tests/overview.test.ts": {
@@ -198,11 +173,6 @@
   },
   "src/core/lib/clipboard.ts": {
     "typescript/no-deprecated": {
-      "count": 1
-    }
-  },
-  "src/core/lib/query/paging.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -411,9 +381,6 @@
     }
   },
   "src/inbox/messages/hooks/message-text/message-text.ts": {
-    "complexity": {
-      "count": 3
-    },
     "ab/no-shape-checks": {
       "count": 2
     }
@@ -637,20 +604,9 @@
       "count": 2
     }
   },
-  "src/ops/reports/AdminStudentReportsScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/ops/settings/SharedRepliesScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 6
     }
   },
   "src/ops/values/hooks/use-save-value.ts": {
@@ -839,11 +795,6 @@
       "count": 1
     }
   },
-  "src/sales-subscribe/components/SalesQuotePreview.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-subscribe/components/SalesReceiptField.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -967,11 +918,6 @@
   },
   "src/sales/sales/student/TrialSection.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/student-file/components/StudentFileSections.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
