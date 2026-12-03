@@ -1,2 +1,5 @@
 apps/staff-mobile/src/assistants/list/AssistantTabBody.tsx #1418
 apps/staff-mobile/src/assistants/screens/AssistantDetailScreen.tsx #1418
+apps/staff-mobile/src/sales-money/wallet/MyWalletView.test.tsx #1475
+apps/staff-mobile/src/more/sections/TeacherStudentsSection/TeacherStudentsSection.tsx #1476
+apps/staff-mobile/src/students/list/student-kinds.ts #1476
