@@ -1,88 +1,40 @@
-import type { MessageView } from '@ab/shared';
-import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import {
-  t,
-  palette,
-  shape,
-  type,
-  useTheme,
-  AppText,
-  pressScale,
-  PlayIcon,
-  Spinner,
-} from '@ab/mobile-kit';
+import { t, AppText, PlayIcon, Spinner } from '@ab/mobile-kit';
 import { DownloadLink } from '@/inbox/messages/copy-download/DownloadLink';
-import { MediaNote, problemText, RetryLine } from '@/inbox/messages/photo/MediaNote';
-import { useFileOnTap } from './use-file-on-tap';
-import { VideoModal } from './VideoModal';
-import { videoTile as VIDEO_TILE } from '@ab/catalog';
+import { MediaNote, RetryLine } from '@/inbox/messages/photo/MediaNote';
+import { VideoModal } from '@/inbox/messages/media/VideoModal';
+import type { VideoTileProps } from './VideoTile.types';
+import { useVideoTile } from './use-video-tile';
 
-const PLAY = 56;
-
-/** Fetched only on tap (W6); a failure stays in the bubble with a retry. */
-interface VideoTileProps {
-  message: MessageView;
-  phone: string;
-  kind: string;
-  /** The bubble's menu (reply, forward), as a long press on the tile. */
-  onLongPress?: () => void;
-}
-
-export function VideoTile({ message: m, phone, kind, onLongPress }: VideoTileProps) {
-  const { color, name } = useTheme();
-  const { state, open, fail } = useFileOnTap(phone, m.id);
-  const [shown, setShown] = useState(false);
-  const ended = state.step === 'problem' ? problemText(state.problem, kind) : null;
-  if (ended) return <MediaNote text={ended} />;
-  const play = () => {
-    setShown(true);
-    open();
-  };
-  const failed = () => {
-    setShown(false);
-    fail();
-  };
+export function VideoTile(props: VideoTileProps) {
+  const { message: m, phone, kind } = props;
+  const v = useVideoTile(props);
+  if (v.ended) return <MediaNote text={v.ended} />;
   return (
     <View style={{ gap: 2 }}>
       <Pressable
         testID="video-tile"
         accessibilityRole="button"
         accessibilityLabel={t.inbox.playMedia.replace('{kind}', kind)}
-        accessibilityState={{ busy: state.step === 'fetching' }}
-        onPress={play}
-        onLongPress={onLongPress}
+        accessibilityState={{ busy: v.state.step === 'fetching' }}
+        onPress={v.play}
+        onLongPress={props.onLongPress}
         delayLongPress={350}
-        style={({ pressed }) => ({
-          ...VIDEO_TILE,
-          maxWidth: '100%',
-          borderRadius: shape.radius.md,
-          // Black as the viewer; in the dark scheme an edge, or it melts into the bubble.
-          backgroundColor: 'black',
-          borderWidth: name === 'dark' ? 1 : 0,
-          borderColor: color.ruleStrong,
-          alignItems: 'center',
-          justifyContent: 'center',
-          transform: [{ scale: pressScale(pressed, false) }],
-        })}
+        style={v.tileStyle}
       >
-        <View style={{ width: PLAY, height: PLAY, borderRadius: PLAY / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: color.lapisFill }}>
-          {state.step === 'fetching' ? <Spinner color={color.onLapis} /> : <PlayIcon color={color.onLapis} size={28} />}
+        <View style={v.playStyle}>
+          {v.state.step === 'fetching' ? (
+            <Spinner color={v.color.onLapis} />
+          ) : (
+            <PlayIcon color={v.color.onLapis} size={28} />
+          )}
         </View>
-        <AppText style={{ position: 'absolute', bottom: 8, start: 10, fontFamily: type.ui[600], fontSize: type.size.xs, color: palette.dark.ink }}>
-          {kind}
-        </AppText>
+        <AppText style={v.kindStyle}>{kind}</AppText>
       </Pressable>
-      {state.step === 'problem' ? <RetryLine onPress={play} /> : null}
+      {v.state.step === 'problem' ? <RetryLine onPress={v.play} /> : null}
       <DownloadLink message={m} phone={phone} />
-      {shown && state.step === 'ready' ? (
-        <VideoModal
-          id={m.id}
-          url={state.file.url}
-          kind={kind}
-          onClose={() => setShown(false)}
-          onFail={failed}
-        />
+      {v.file ? (
+        <VideoModal id={m.id} url={v.file.url} kind={kind} onClose={v.close} onFail={v.failed} />
       ) : null}
     </View>
   );
