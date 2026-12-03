@@ -1,5 +1,5 @@
 import { liveRoomText, type LiveRoom } from '@ab/client-core';
-import { Avatar } from '@ab/web-kit/components/ui/display/avatar';
+import { Avatar } from '@ab/web-kit/components/ui/display/Avatar';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 
 /** Up to three overlapping faces, as on the app's live card. */

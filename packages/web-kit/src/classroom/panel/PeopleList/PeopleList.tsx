@@ -1,4 +1,4 @@
-import { Avatar } from '@ab/web-kit/components/ui/display/avatar';
+import { Avatar } from '@ab/web-kit/components/ui/display/Avatar';
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { roleWord } from '@ab/web-kit/classroom/flow/room-variant';

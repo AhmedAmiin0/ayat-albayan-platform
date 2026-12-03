@@ -1,7 +1,7 @@
 import type { ChannelSenderLabel } from '@ab/shared';
 import type { ReactNode } from 'react';
 import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
-import { Avatar } from '@ab/web-kit/components/ui/display/avatar';
+import { Avatar } from '@ab/web-kit/components/ui/display/Avatar';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 
