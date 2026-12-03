@@ -30,8 +30,9 @@ describe('POST /sales/payment-links: a currency the account cannot charge is cha
   beforeAll(async () => ({ app, m, s, call } = await stripeApp()));
   afterAll(() => app.close());
   beforeEach(() => {
+    const realNow = Date.now();
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Date.parse('2026-11-29T14:14:00Z') + ++day * 2 * 86_400_000); // past the day cache
+    vi.setSystemTime(realNow + ++day * 2 * 86_400_000); // past the day cache
     resetMocks(m);
     stripeDefaults(s);
     s.stripe.accounts.retrieveCurrent.mockResolvedValue({ id: 'acct_1', country: 'US' });
