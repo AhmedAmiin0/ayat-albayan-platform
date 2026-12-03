@@ -29,6 +29,6 @@ describe('DayBoard hour axis (UX-R2-72)', () => {
       wrapper: configWrapper(),
     });
     expect(axisText()).toHaveLength(5);
-    expect(axisText().some((tick) => tick?.startsWith('0'))).toBe(false);
+    expect(axisText().some((tick) => tick.startsWith('0'))).toBe(false);
   });
 });
