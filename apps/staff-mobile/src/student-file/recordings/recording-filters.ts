@@ -1,6 +1,6 @@
 import type { StudentRecordingFilters, StudentRecordingStatus } from '@ab/schedule';
 import { addDays } from '@/calendar';
-import { monthRange } from '@/money/shared/months';
+import { monthRange } from '@/money';
 
 export const DATE_PRESETS = ['all', 'last7', 'last30', 'month'] as const;
 export type DatePreset = (typeof DATE_PRESETS)[number];

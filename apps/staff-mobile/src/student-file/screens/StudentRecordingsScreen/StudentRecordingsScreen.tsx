@@ -13,7 +13,7 @@ import {
   usePermissions,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { useStudentName } from '@/ops/reports/use-student-name';
+import { useStudentName } from '@/ops';
 import { useTeacherMe } from '@/teacher/lib/queries';
 import { isFiltered, NO_FILTERS, recordingParams, utcToday, type RecordingFilters } from '@/student-file/recordings/recording-filters';
 import { RecordingFiltersBar } from '@/student-file/recordings/RecordingFiltersBar';
