@@ -3123,6 +3123,14 @@
       "addStudent": "Add student",
       "book": "Book a lesson",
       "teacher": "Teacher: {name}"
+    },
+    "pageTabs": {
+      "label": "Dashboard sections",
+      "today": "Today",
+      "work": "Work",
+      "week": "This week",
+      "money": "Money",
+      "leads": "Leads"
     }
   },
   "config": {

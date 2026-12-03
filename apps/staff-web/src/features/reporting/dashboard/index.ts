@@ -6,6 +6,7 @@ export {
   defaultPeriod,
   parseDashboardSearch,
   periodOf,
+  previousMonth,
   rangeError,
   riyadhToday,
   thisWeek,
