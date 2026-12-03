@@ -27,6 +27,7 @@ async function zoneLesson(tx: Tx) {
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
+const NONE_UNRATED = { kind: 'unrated', month: '', currency: '', key: '', amount: 0, n: 0 };
 const teacherMonth = (ms: number) => iso(ms + 2 * HOUR).slice(0, 7);
 
 test.describe('finance card on the teacher month (20261203000100)', () => {
@@ -50,8 +51,9 @@ test.describe('finance card on the teacher month (20261203000100)', () => {
       const month = teacherMonth(start);
       expect(inside).toEqual([
         { kind: 'cost', month, currency: 'EGP', key: 'unknown', amount: 50, n: 1 },
+        NONE_UNRATED,
       ]);
-      expect(outside).toEqual([]);
+      expect(outside).toEqual([NONE_UNRATED]);
     });
   });
 
@@ -69,6 +71,7 @@ test.describe('finance card on the teacher month (20261203000100)', () => {
       expect(rows).toEqual([
         { kind: 'cost', month, currency: 'EGP', key: 'unknown', amount: 50, n: 1 },
         { kind: 'paid', month, currency: 'EGP', key: '', amount: 20, n: 1 },
+        NONE_UNRATED,
       ]);
     });
   });
