@@ -11,7 +11,7 @@ import {
   ScreenHeader,
 } from '@ab/mobile-kit';
 import type { Can } from '@ab/mobile-kit';
-import { roleOptionsQuery, userQuery } from '@/users/shared/api';
+import { usersApi } from '@/users/shared/api';
 import { backToUsers } from '@/users/shared/nav';
 import { UserEditor } from '@/users/edit/UserEditor';
 
@@ -19,8 +19,8 @@ import { UserEditor } from '@/users/edit/UserEditor';
 export function UserDetailScreen({ can }: { can: Can }) {
   const { color } = useTheme();
   const { id = '' } = useLocalSearchParams<{ id: string }>();
-  const user = useQuery(userQuery(id));
-  const options = useQuery(roleOptionsQuery);
+  const user = useQuery(usersApi.userQuery(id));
+  const options = useQuery(usersApi.roleOptionsQuery);
   if (user.data && !options.isPending) {
     return <UserEditor key={user.data.id} user={user.data} options={options.data ?? []} canWrite={can('users.write')} />;
   }

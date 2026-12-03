@@ -1,12 +1,9 @@
 import { lessonFilesRoutes } from '@ab/shared';
 import type { Call } from '../../../core/http';
 import type { LessonFilesApi } from './lesson-files-api.types';
+import { lessonFileKeys } from './lesson-files.keys';
 
-/**
- * The key every lesson-files read sits under (one invalidation after a write). Not under
- * ['lessons']: a lesson write's refresh of the schedule must not wait for these reads.
- */
-export const LESSON_FILES_KEY = ['lesson-files'];
+export const LESSON_FILES_KEY = lessonFileKeys.all;
 
 /** The recordings' signed links last an hour: read again well before. */
 const ASSETS_STALE_MS = 30 * 60_000;
@@ -14,7 +11,7 @@ const ASSETS_STALE_MS = 30 * 60_000;
 export function lessonFilesApi(call: Call): LessonFilesApi {
   return {
     lessonAssetsQuery: (lessonId) => ({
-      queryKey: [...LESSON_FILES_KEY, lessonId],
+      queryKey: lessonFileKeys.ofLesson(lessonId),
       queryFn: () => call({ route: lessonFilesRoutes.list, params: { id: lessonId } }),
       staleTime: ASSETS_STALE_MS,
     }),

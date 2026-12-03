@@ -6,6 +6,7 @@ import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import type { PayInput } from '@/earnings/lib/pay-draft';
 import { uploadTeacherReceipt } from './upload-receipt';
+import { earningsKeys } from '@/core/lib/keys';
 
 const calls = teacherEarningCalls(call);
 /** The form lists the manual methods only; the platform's card is never a teacher payment. */
@@ -42,6 +43,6 @@ export function usePayTeacher(teacherId: string) {
       });
     },
     onSuccess: () => request.settle(),
-    onSettled: () => void client.invalidateQueries({ queryKey: ['teacher-earnings', teacherId] }),
+    onSettled: () => void client.invalidateQueries({ queryKey: earningsKeys.ofTeacher(teacherId) }),
   });
 }

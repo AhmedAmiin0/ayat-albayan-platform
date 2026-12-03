@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, ErrorLine, Section } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { resetPassword } from '@/users/shared/api';
+import { usersApi } from '@/users/shared/api';
 import { CredentialPicker } from '@/users/create/CredentialPicker';
 import { CredentialResult } from '@/users/create/CredentialResult';
 import { userErrorText } from '@/users/shared/errors';
@@ -24,7 +24,7 @@ export function ResetPasswordPanel({ user, onBack }: ResetPasswordPanelProps) {
   // Only here: no query or storage ever holds the credential.
   const [issued, setIssued] = useState<{ credential: IssuedCredential | null } | null>(null);
   const reset = useMutation({
-    mutationFn: resetPassword,
+    mutationFn: usersApi.resetPassword,
     gcTime: 0,
     onSuccess: (r) => setIssued({ credential: r.credential }),
   });

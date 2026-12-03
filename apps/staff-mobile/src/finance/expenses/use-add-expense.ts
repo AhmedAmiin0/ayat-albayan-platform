@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
 import { expenseBody, type ExpenseDraft } from './expense-draft';
 import { uploadExpenseReceipt } from './upload-expense-receipt';
+import { expenseKeys } from '@/core/lib/keys';
 
 const calls = expenseCalls(call);
 
@@ -20,8 +21,6 @@ export function useAddExpense() {
       return calls.create(expenseBody(draft, path, new Date()));
     },
     onSuccess: () =>
-      Promise.all(
-        ['expenses', 'dashboard'].map((key) => client.invalidateQueries({ queryKey: [key] })),
-      ),
+      Promise.all(expenseKeys.added.map((queryKey) => client.invalidateQueries({ queryKey }))),
   });
 }
