@@ -296,11 +296,6 @@
       "count": 2
     }
   },
-  "src/modules/finance/subscriptions/money/money-follow-ups.ts": {
-    "ab/no-shape-checks": {
-      "count": 3
-    }
-  },
   "src/modules/finance/subscriptions/shared/subscription-creator.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -317,11 +312,6 @@
     },
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/modules/finance/subscriptions/student-lifecycle/student-activation.ts": {
-    "ab/no-shape-checks": {
-      "count": 3
     }
   },
   "src/modules/finance/subscriptions/student-lifecycle/student-renewal.plan.ts": {
