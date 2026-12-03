@@ -1,17 +1,11 @@
 import { studentRoutes as routes } from '@ab/shared';
-import { Controller, HttpCode, Inject } from '@nestjs/common';
+import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { DB, type Db } from '@/common/db/db.module';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { MergeService } from './merge.service';
-import {
-  countStudentsByStatus,
-  getStudentProfile,
-  listStudents,
-  listTeacherOptions,
-} from './students.repo';
+import { StudentsReadRepo } from './students.read.repo';
 import { StudentsService } from './students.service';
 
 /** Admin-only students CRUD + merge (R-STU-01..05). */
@@ -19,29 +13,29 @@ import { StudentsService } from './students.service';
 @Controller()
 export class StudentsController {
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly reads: StudentsReadRepo,
     private readonly students: StudentsService,
     private readonly merges: MergeService,
   ) {}
 
   @Route(routes.list)
   list(@RouteInput() { query }: RouteInputOf<typeof routes.list>) {
-    return listStudents(this.db, query);
+    return this.reads.list(query);
   }
 
   @Route(routes.statusCounts)
   statusCounts(@RouteInput() { query }: RouteInputOf<typeof routes.statusCounts>) {
-    return countStudentsByStatus(this.db, query);
+    return this.reads.statusCounts(query);
   }
 
   @Route(routes.teacherOptions)
   teacherOptions() {
-    return listTeacherOptions(this.db);
+    return this.reads.teacherOptions();
   }
 
   @Route(routes.get)
   get(@RouteInput() { params }: RouteInputOf<typeof routes.get>) {
-    return getStudentProfile(this.db, params.id);
+    return this.reads.profile(params.id);
   }
 
   @Route(routes.create)
