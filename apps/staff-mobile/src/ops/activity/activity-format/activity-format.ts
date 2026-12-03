@@ -15,16 +15,21 @@ export function formatAt(iso: string, cycle: ClockCycle, tz: string): string {
 const lookup = (dict: object, key: string): string | undefined =>
   (dict as Record<string, string | undefined>)[key];
 
+function exactLabel(group: string, verb: string): string | undefined {
+  const groupLabels: unknown = Reflect.get(t.activity.actions, group);
+  return groupLabels && typeof groupLabels === 'object' ? lookup(groupLabels, verb) : undefined;
+}
+
+function pairLabel(verb: string, entity: string | null): string | undefined {
+  const verbLabel = lookup(t.activity.verbs, verb);
+  const entityLabel = entity ? lookup(t.activity.entities, entity) : undefined;
+  return verbLabel && entityLabel ? `${verbLabel} ${entityLabel}` : undefined;
+}
+
 /** An action key ('expenses.create') → its label; else «verb + entity»; else the raw key. */
 export function actionLabel(action: string, entity: string | null): string {
   const [group = '', verb = ''] = action.split('.');
-  const groupLabels: unknown = Reflect.get(t.activity.actions, group);
-  const exact =
-    groupLabels && typeof groupLabels === 'object' ? lookup(groupLabels, verb) : undefined;
-  if (exact) return exact;
-  const verbLabel = lookup(t.activity.verbs, verb);
-  const entityLabel = entity ? lookup(t.activity.entities, entity) : undefined;
-  return verbLabel && entityLabel ? `${verbLabel} ${entityLabel}` : action;
+  return exactLabel(group, verb) || pairLabel(verb, entity) || action;
 }
 
 export const roleLabel = (role: string): string => lookup(t.activity.roles, role) ?? role;

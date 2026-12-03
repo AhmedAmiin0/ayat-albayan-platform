@@ -18,7 +18,10 @@ export function isOffline(error: unknown): boolean {
 export function paymentErrorText(error: unknown): string {
   if (error instanceof ReceiptUploadError) return t.payments.mobile.uploadFailed;
   if (isOffline(error)) return t.payments.mobile.offline;
-  if (!(error instanceof ApiError)) return t.common.error;
+  return error instanceof ApiError ? apiErrorText(error) : t.common.error;
+}
+
+function apiErrorText(error: ApiError): string {
   const text = messages[knownApiCode(error, messages) ?? ''];
   if (text === undefined) return t.common.error;
   return text.replace('{currency}', currencyBody.safeParse(error.body).data?.currency ?? '');
