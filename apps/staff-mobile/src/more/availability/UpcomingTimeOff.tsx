@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useServerNow } from '@ab/client-core';
 import { t, ErrorState, InsetGroup, Section } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { upcomingTimeOff } from '@/more/schedule';
@@ -8,10 +8,8 @@ import { useTimeOff } from './use-teacher-availability';
 /** R-TCH-02: read-only, only time off that has not ended, soonest first. */
 export function UpcomingTimeOff({ teacherId }: { teacherId: string }) {
   const query = useTimeOff(teacherId);
-  const upcoming = useMemo(
-    () => (query.data ? upcomingTimeOff(query.data, new Date()) : undefined),
-    [query.data],
-  );
+  const now = useServerNow();
+  const upcoming = query.data ? upcomingTimeOff(query.data, now) : undefined;
   return (
     <Section title={t.availability.timeOff}>
       {upcoming ? (

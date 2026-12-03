@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { daysBefore, SALES_START_BACK_DAYS } from '@ab/shared';
 import { Switch, View } from 'react-native';
 import { t, type, useTheme, AppText, ErrorLine, Section, slotDayLabel } from '@ab/mobile-kit';
@@ -41,6 +42,7 @@ function StartedSwitch({ on, onChange }: { on: boolean; onChange: StartDateField
 /** docs/16 row 24: rule 6, never typed; a past start goes back at most a year. */
 export function StartDateField({ canSet, days, academyToday, draft, onChange, error, lessonsTotal }: StartDateFieldProps) {
   const m = t.salesMoney;
+  const now = useServerNow();
   if (!canSet) {
     return (
       <Section title={m.startsOn}>
@@ -69,7 +71,11 @@ export function StartDateField({ canSet, days, academyToday, draft, onChange, er
             range={{ min: daysBefore(academyToday, SALES_START_BACK_DAYS), max: academyToday }}
             onChange={(past) => onChange({ past })}
           />
-          <NoCommissionNote startsOn={draft.past} usedBefore={usedBeforeOf(draft, lessonsTotal)} now={new Date()} />
+          <NoCommissionNote
+            startsOn={draft.past}
+            usedBefore={usedBeforeOf(draft, lessonsTotal)}
+            now={now}
+          />
           <UsedBeforeField
             value={usedBeforeOf(draft, lessonsTotal)}
             lessonsTotal={lessonsTotal}

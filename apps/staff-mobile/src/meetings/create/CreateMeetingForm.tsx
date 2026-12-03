@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { CreateMeeting } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -34,7 +35,8 @@ export function CreateMeetingForm({
   onCancel,
 }: CreateMeetingFormProps) {
   const [title, setTitle] = useState('');
-  const [slot, setSlot] = useState<Slot>(() => defaultSlot(new Date(), tz));
+  const now = useServerNow();
+  const [slot, setSlot] = useState<Slot>(() => defaultSlot(now, tz));
   const [invitees, setInvitees] = useState<DraftInvitee[]>([]);
   const [picking, setPicking] = useState(scheduled);
   const [key] = useState(requestId);

@@ -1,6 +1,6 @@
+import { useServerNow } from '@ab/client-core';
 import { counted } from '@ab/core';
 import { togglePick } from '@ab/schedule';
-import { useState } from 'react';
 import { View } from 'react-native';
 import { useViewerClock, zoneNote } from '@/core/lib/clock';
 import {
@@ -61,7 +61,7 @@ export function SlotStep(props: SlotStepProps) {
   const { color } = useTheme();
   const viewer = useViewerClock();
   const viewerZone = viewer.tz;
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const slots = useSlots({ teacherId, ...slotWindow(windowStart(now, from)), durationMin, ...excludeParams(exclude, excludeLessonId) });
   const days = slots.data ? freeSlotDays(slots.data.slots, viewerZone) : [];
   const note = { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 };
