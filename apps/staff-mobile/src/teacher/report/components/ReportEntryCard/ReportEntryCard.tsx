@@ -1,60 +1,27 @@
-import {
-  AFTER_FIELDS,
-  DONE_FIELDS,
-  textRequired,
-  type ReportFormEntry,
-  type ReportFormResponse,
-  type TextKey,
-} from '@ab/shared';
+import { AFTER_FIELDS, DONE_FIELDS, type TextKey } from '@ab/shared';
 import { ATTENDANCES, PROGRAMS } from '@ab/catalog';
-import type { RefObject } from 'react';
-import type { ScrollView } from 'react-native';
 import { View } from 'react-native';
 import { t, Section } from '@ab/mobile-kit';
-import { AttachmentsField } from './AttachmentsField';
-import { ChoiceChips } from './ChoiceChips';
-import { IdentityBlock, MeetingLink } from './IdentityBlock';
-import { ReportFooter } from './ReportFooter';
-import { ReportTextField } from './ReportTextField';
-import { RubricSection } from './RubricSection';
+import { AttachmentsField } from '@/teacher/report/components/AttachmentsField';
+import { ChoiceChips } from '@/teacher/report/components/ChoiceChips';
+import { IdentityBlock, MeetingLink } from '@/teacher/report/components/IdentityBlock';
+import { ReportFooter } from '@/teacher/report/components/ReportFooter';
+import { ReportTextField } from '@/teacher/report/components/ReportTextField';
+import { RubricSection } from '@/teacher/report/components/RubricSection';
 import { LessonFilesLink } from '@/core/nav/LessonFilesLink';
-import { useReportEntry } from '@/teacher/report/hooks/use-report-entry';
-import { useScrollToInvalid } from '@/teacher/report/hooks/use-scroll-to-invalid';
-import { firstInvalidQuestion } from '@/teacher/report/hooks/first-invalid';
+import type { ReportEntryCardProps } from './ReportEntryCard.types';
+import { useReportEntryCard } from './use-report-entry-card';
 
 const attendances = ATTENDANCES.map((a) => ({ value: a, label: t.enums.attendance[a] }));
 const programs = PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] }));
 
-interface ReportEntryCardProps {
-  form: ReportFormResponse;
-  entry: ReportFormEntry;
-  tz: string;
-  /** The form's ScrollView: a failed send scrolls to the first invalid question. */
-  scroll?: RefObject<ScrollView | null>;
-}
-
 /** The Google Form's sections in order (R-REP-01/02); labels verbatim; autosaved while a draft. */
-export function ReportEntryCard({ form, entry, tz, scroll }: ReportEntryCardProps) {
-  const s = useReportEntry(entry.report, entry.student.program);
-  const { report, values } = s;
-  const { locked } = s.mode;
-  const needsText = (k: TextKey) => textRequired(k, values.attendance, report.version);
-  const firstInvalid = firstInvalidQuestion(s.problem, values, needsText);
-  const register = useScrollToInvalid(scroll, { problem: s.problem, firstInvalid });
-  const text = (k: TextKey) => (
-    <ReportTextField
-      key={k}
-      label={t.reports[k]}
-      value={values[k]}
-      onChange={(v) => s.set(k, v)}
-      disabled={locked}
-      required={needsText(k)}
-      invalid={s.problem === 'missing_text' && needsText(k) && !values[k].trim()}
-      register={register(k)}
-    />
-  );
+export function ReportEntryCard(props: ReportEntryCardProps) {
+  const { s, locked, register, label, textProps } = useReportEntryCard(props);
+  const { form, entry, tz } = props;
+  const text = (k: TextKey) => <ReportTextField key={k} {...textProps(k)} />;
   return (
-    <View accessibilityLabel={t.reports.entryFor.replace('{name}', entry.student.name)} style={{ gap: 24 }}>
+    <View accessibilityLabel={label} style={{ gap: 24 }}>
       <IdentityBlock lesson={form.lesson} entry={entry} />
       <ChoiceChips
         label={t.reports.program}
@@ -67,7 +34,7 @@ export function ReportEntryCard({ form, entry, tz, scroll }: ReportEntryCardProp
       <ChoiceChips
         label={t.reports.attendance}
         items={attendances}
-        value={values.attendance}
+        value={s.values.attendance}
         onChange={(a) => s.set('attendance', a)}
         disabled={locked}
         invalid={s.problem === 'missing_attendance'}
@@ -79,8 +46,8 @@ export function ReportEntryCard({ form, entry, tz, scroll }: ReportEntryCardProp
       <RubricSection s={s} locked={locked} register={register} />
       <Section title={t.reports.notesTitle}>{AFTER_FIELDS.map(text)}</Section>
       <AttachmentsField
-        reportId={report.id}
-        files={report.attachments}
+        reportId={s.report.id}
+        files={s.report.attachments}
         onChange={s.setAttachments}
         editable={!locked}
       />

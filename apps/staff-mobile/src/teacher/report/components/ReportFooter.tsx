@@ -6,14 +6,12 @@ import { clockIn, useClockCycle, whenIn } from '@/core/lib/clock';
 import { View } from 'react-native';
 import { t, StatusChip, ErrorLine, useNow } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { reportErrorText } from '@/teacher/report/hooks/api';
 import type { SaveState } from '@ab/client-core';
 import type { ReportEntryState } from '@/teacher/report/hooks/use-report-entry';
 import { useWindowClose } from '@/teacher/report/hooks/use-window-close';
+import { footerErrors } from './footer-errors';
 import { SendButton } from './SendButton';
 import { SentPanel } from './SentPanel';
-
-const ERRORS: Record<string, string> = t.reports.error;
 
 export function saveLine(state: SaveState, tz: string, cycle: ClockCycle): string | null {
   if (state.kind === 'saving') return t.reports.autosaving;
@@ -73,9 +71,9 @@ export function ReportFooter({
   const label = sent ? t.reports.resubmit : t.reports.submit;
   return (
     <View style={{ gap: 8 }}>
-      {s.problem ? <ErrorLine message={ERRORS[s.problem] ?? t.common.error} /> : null}
-      {s.submit.error ? <ErrorLine message={reportErrorText(s.submit.error)} /> : null}
-      {block ? <ErrorLine message={ERRORS[block] ?? t.common.error} /> : null}
+      {footerErrors(s.problem, s.submit.error, block).map((message, i) => (
+        <ErrorLine key={i} message={message} />
+      ))}
       {sent ? <SentNote report={report} tz={tz} /> : null}
       <SentPanel
         report={report}
