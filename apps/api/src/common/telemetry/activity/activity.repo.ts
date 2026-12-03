@@ -1,4 +1,4 @@
-import type { Tables } from '@ab/db';
+import type { Tables, TablesInsert } from '@ab/db';
 import { addCalendarDays } from '@ab/time';
 import type {
   ActivityListQuery,
@@ -115,7 +115,7 @@ const FILTERS: readonly Filter[] = [
   ),
 ];
 
-/** GET /activity: one page of v_activity_log (service role; the controller is admin only). */
+/** GET /activity pages (admin only), the writer's inserts and the retention prune. */
 @Injectable()
 export class ActivityRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -123,6 +123,14 @@ export class ActivityRepo {
   async list(f: ActivityListQuery): Promise<ActivityPage> {
     const { rows, total } = await readPage(() => this.filtered(f), f, SORT);
     return { items: rows.map(toView), total, page: f.page, pageSize: f.pageSize };
+  }
+
+  insert(batch: TablesInsert<'activity_log'>[]) {
+    return this.db.from('activity_log').insert(batch);
+  }
+
+  prune() {
+    return this.db.rpc('prune_activity_log');
   }
 
   private filtered(f: ActivityListQuery) {

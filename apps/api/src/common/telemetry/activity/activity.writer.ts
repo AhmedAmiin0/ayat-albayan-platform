@@ -1,6 +1,6 @@
 import type { TablesInsert } from '@ab/db';
-import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import { DB, type Db } from '@/common/db/db.module';
+import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
+import { ActivityRepo } from './activity.repo';
 
 export type ActivityInsert = TablesInsert<'activity_log'>;
 
@@ -25,7 +25,7 @@ export class ActivityWriter implements OnModuleDestroy {
   private timer: NodeJS.Timeout | null = null;
   private dropped = 0;
 
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(private readonly repo: ActivityRepo) {}
 
   push(row: ActivityInsert): void {
     if (this.queue.length >= MAX_QUEUE) {
@@ -66,7 +66,7 @@ export class ActivityWriter implements OnModuleDestroy {
 
   private async write(batch: ActivityInsert[]): Promise<void> {
     try {
-      const { error } = await this.db.from('activity_log').insert(batch);
+      const { error } = await this.repo.insert(batch);
       if (!error) return;
       if (error.code === FK_VIOLATION && batch.length > 1) {
         await this.writeEach(batch);

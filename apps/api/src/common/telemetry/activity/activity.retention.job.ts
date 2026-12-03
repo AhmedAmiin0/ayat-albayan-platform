@@ -1,7 +1,7 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { DB, type Db } from '@/common/db/db.module';
+import { Injectable, Logger } from '@nestjs/common';
 import { Ticker, TickerJob } from '@/common/jobs';
 import { BackgroundJob } from '@/config/role/background-job';
+import { ActivityRepo } from './activity.repo';
 
 const EVERY_MS = 24 * 3_600_000;
 /** Not on boot: every API test boots AppModule (the AlertsJob rule). */
@@ -23,14 +23,14 @@ export class ActivityRetentionJob extends TickerJob {
     run: () => this.runOnce(),
   });
 
-  constructor(@Inject(DB) private readonly db: Db) {
+  constructor(private readonly repo: ActivityRepo) {
     super();
   }
 
   /** Never throws; the number of rows deleted. */
   async runOnce(): Promise<number> {
     try {
-      const { data, error } = await this.db.rpc('prune_activity_log');
+      const { data, error } = await this.repo.prune();
       if (error) throw new Error(error.message);
       return data;
     } catch (e) {

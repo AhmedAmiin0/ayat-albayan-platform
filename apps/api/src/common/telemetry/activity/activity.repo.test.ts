@@ -1,6 +1,7 @@
 import { activityListQuery } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/common/db/db.module';
+import { fakeDb as chainDb } from '@/common/db/testing/fake-db';
 import { ActivityRepo, likePrefix, nextDayStart } from './activity.repo';
 
 type Call = [string, ...unknown[]];
@@ -107,5 +108,22 @@ describe('helpers', () => {
   it('escapes like wildcards and rolls a day over month ends', () => {
     expect(likePrefix('a%b_c\\')).toBe('a\\%b\\_c\\\\%');
     expect(nextDayStart('2026-12-31')).toBe('2027-01-01T00:00:00+03:00');
+  });
+});
+
+describe('ActivityRepo writes', () => {
+  it('inserts one batch into activity_log', async () => {
+    const { db, argsOf } = chainDb({ activity_log: [{ error: { message: 'down' } }] });
+    const row = { action: 'expenses.create', method: 'POST', route: '/expenses', status: 201 };
+    const res = await new ActivityRepo(db).insert([row]);
+    expect(argsOf('activity_log', 'insert')).toEqual([[row]]);
+    expect(res.error).toEqual({ message: 'down' });
+  });
+
+  it('prunes through prune_activity_log and returns the rows deleted', async () => {
+    const { db, calls } = chainDb({ 'rpc:prune_activity_log': [{ data: 3 }] });
+    const res = await new ActivityRepo(db).prune();
+    expect(calls.map((c) => c.table)).toEqual(['rpc:prune_activity_log']);
+    expect(res.data).toBe(3);
   });
 });
