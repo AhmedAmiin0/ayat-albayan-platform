@@ -1,7 +1,7 @@
+import { useServerNow } from '@ab/client-core';
 import { normalizePhone } from '@ab/core';
 import { packagePerWeek } from '@ab/money';
 import { wallParts } from '@ab/schedule';
-import { useState } from 'react';
 import { View } from 'react-native';
 import type { BookFailure } from '@/booking/shared/booking-errors';
 import { useBookingMode } from '@/booking/shared/booking-mode';
@@ -128,7 +128,7 @@ interface PackageTimesProps {
 
 /** A package: a date and a time per day, from today in the family's zone. */
 function PackageTimes({ slot, draft, patch, onNext }: PackageTimesProps) {
-  const [now] = useState(() => new Date().toISOString());
+  const now = useServerNow().toISOString();
   const onChange = (picks: string[]) => patch(fromPicks(picks));
   const multi = { picks: picksOf(draft), onChange, onNext };
   const opens = wallParts(now, draft.tz).date;

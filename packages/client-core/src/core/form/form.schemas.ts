@@ -25,3 +25,21 @@ export const formIssueSchema = z.looseObject({
   minimum: z.unknown().optional(),
 });
 export type FormIssue = z.infer<typeof formIssueSchema>;
+
+/** The shared texts a form issue reads (`t.common`), handed in by each kit when it shows one. */
+export const commonFormTextsSchema = z.object({
+  required: z.string(),
+  invalidValue: z.string(),
+  invalidTime: z.string(),
+  invalidTimeZone: z.string(),
+  endBeforeStart: z.string(),
+  noAnswer: z.string(),
+  savedUnread: z.string(),
+  error: z.string(),
+  phoneErrors: z.object({
+    not_a_number: z.string(),
+    invalid_length: z.string(),
+    missing_country_code: z.string(),
+  }),
+});
+export type CommonFormTexts = z.infer<typeof commonFormTextsSchema>;

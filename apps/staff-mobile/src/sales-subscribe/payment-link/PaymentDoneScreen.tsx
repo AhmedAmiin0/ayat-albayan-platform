@@ -1,6 +1,6 @@
+import { useServerNow } from '@ab/client-core';
 import { type Href, Redirect, router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
-import { useState } from 'react';
 import { View } from 'react-native';
 import {
   useIsAdmin,
@@ -31,7 +31,7 @@ interface LinkOutcomeProps {
 /** The webhook may arrive after Stripe's redirect, so a payment can still be confirming. */
 function LinkOutcome({ token, r, base }: LinkOutcomeProps) {
   const result = useLinkByToken(token, r === 'done');
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   if (result.isError) return <ErrorState onRetry={() => void result.refetch()} />;
   if (result.data === undefined) return <Note>{t.common.loading}</Note>;
   const link = result.link;

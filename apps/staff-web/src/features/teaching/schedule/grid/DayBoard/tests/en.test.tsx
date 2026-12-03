@@ -27,6 +27,8 @@ describe('all-teachers calendar in English', () => {
     expect(within(abrar).getByText('4 of 10')).toBeTruthy();
     expect(within(abrar).getByText('Free 4:00 PM – 5:00 PM')).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'نور' })).getByText(en.schedule.noWindows)).toBeTruthy();
+    const ticks = [...document.querySelectorAll('[data-axis-hour]')].map((tick) => tick.textContent);
+    expect(ticks).toEqual(['8 AM', '12 PM', '4 PM', '8 PM', '12 AM']);
   });
 
   it('a day off and the nav controls', () => {

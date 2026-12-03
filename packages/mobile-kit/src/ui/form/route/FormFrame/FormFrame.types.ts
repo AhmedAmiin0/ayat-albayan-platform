@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ButtonVariant } from '../../../primitives/Button';
-import type { FormMessages } from '../route-form.types';
+import type { FormMessages } from '@ab/client-core';
 
 export interface FormFrameProps {
   submitLabel: string;

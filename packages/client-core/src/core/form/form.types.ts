@@ -32,10 +32,33 @@ export interface SubmitArgs<V> {
 
 export type FormIssueWithPath = ApiIssue;
 
-/** The options routeForm hands useAppForm: one submit check, no per-change one. */
-export interface RouteFormConfig<R extends BodyRoute> {
-  defaultValues: RouteBody<R>;
+/** The options a route form hands useAppForm: one submit check, no per-change one. */
+export interface FormConfig<V> {
+  defaultValues: V;
   validators: {
-    onSubmitAsync: (args: SubmitArgs<RouteBody<R>>) => Promise<RouteFormErrors | undefined>;
+    onSubmitAsync: (args: SubmitArgs<V>) => Promise<RouteFormErrors | undefined>;
   };
 }
+
+export type RouteFormConfig<R extends BodyRoute> = FormConfig<RouteBody<R>>;
+
+/** The field each domain code shows under; a code with none shows on the form line. */
+export type CodeFields = Readonly<Partial<Record<string, string>>>;
+
+/**
+ * A route form whose values hold more than the body (a confirmation) or whose rules the body
+ * schema cannot state: `check` runs first, then the body schema, then the send.
+ */
+export interface CheckedFormOptions<R extends BodyRoute, V extends RouteBody<R>> {
+  route: R;
+  defaultValues: V;
+  send: (body: z.output<R['body']>) => Promise<unknown>;
+  check: (value: V) => readonly FormIssueWithPath[];
+  codeFields?: CodeFields;
+}
+
+/** A form's own texts by issue message (domain codes, `account.errors.*`); a miss reads common. */
+export type FormMessages = Readonly<Partial<Record<string, string>>>;
+
+/** The text of a list of issues, or none. */
+export type IssuesText = (issues: readonly unknown[]) => string | undefined;

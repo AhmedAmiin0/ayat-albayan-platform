@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { chatBinding, type SalesFamilyStudent, type SalesPayMethod as PayMethod } from '@ab/shared';
 import { RIYADH_TZ } from '@ab/time';
 import { router } from 'expo-router';
@@ -53,7 +54,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
     onPick(id);
     if (renew) setForm(seedOf(id));
   };
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   // The academy's (Riyadh) day everywhere: the API checks the start against it, whatever the family's zone.
   // academy day (docs/34 b): a subscription starts on an academy day.
   const academyToday = localDate(now, RIYADH_TZ);

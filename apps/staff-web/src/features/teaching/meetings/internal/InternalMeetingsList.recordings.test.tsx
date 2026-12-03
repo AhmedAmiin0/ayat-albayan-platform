@@ -41,12 +41,16 @@ function open(status: { configured: boolean }) {
   );
 }
 
+function openRecordings() {
+  fireEvent.click(screen.getByRole('button', { name: /اجتماع الإدارة/ }));
+  fireEvent.click(screen.getByRole('menuitem', { name: R.title }));
+}
+
 describe('InternalMeetingsList «التسجيلات»', () => {
   it('the creator / admin opens a meeting’s recordings, even after it ended, and downloads them', async () => {
     open({ configured: true });
-    const buttons = await screen.findAllByRole('button', { name: R.title });
-    expect(buttons).toHaveLength(1);
-    fireEvent.click(buttons[0] as HTMLElement);
+    expect(await screen.findAllByRole('button', { name: /^إجراءات/ })).toHaveLength(1);
+    openRecordings();
     const panel = screen.getByRole('dialog', { name: R.title });
     expect((await within(panel).findByRole('link')).getAttribute('href')).toBe(
       'https://files.test/r1.mp4',
@@ -57,7 +61,8 @@ describe('InternalMeetingsList «التسجيلات»', () => {
 
   it('warns «التسجيل غير مفعّل على الخادم» when the server cannot record', async () => {
     open({ configured: false });
-    fireEvent.click((await screen.findAllByRole('button', { name: R.title }))[0] as HTMLElement);
+    await screen.findByText('اجتماع الإدارة');
+    openRecordings();
     expect(await screen.findByText(R.notConfigured)).toBeTruthy();
   });
 });

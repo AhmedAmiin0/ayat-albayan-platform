@@ -793,7 +793,10 @@
     },
     "timeOffDeleteTitle": "Delete the time off {span}?",
     "timeOffDeleteBody": "This time becomes open for booking lessons again.",
-    "timeOffDeleteYes": "Delete time off"
+    "timeOffDeleteYes": "Delete time off",
+    "weeklyTab": "Weekly times",
+    "tabsLabel": "Availability sections",
+    "mineTitle": "My availability"
   },
   "leads": {
     "sortBy": "Sort",
@@ -5130,10 +5133,10 @@
     "reports": "Reports",
     "payouts": "My earnings",
     "feedback": "Feedback",
-    "chats": "Chats",
+    "chats": "WhatsApp chats",
     "students": "Students",
     "statements": "Monthly statements",
-    "messages": "Student messages"
+    "messages": "Family messages"
   },
   "teacherBoard": {
     "tab": "My students",
@@ -5327,7 +5330,12 @@
       "good": "Good",
       "needs_work": "Needs improvement"
     },
-    "quickRatingCol": "WhatsApp rating"
+    "quickRatingCol": "WhatsApp rating",
+    "tabs": {
+      "label": "Feedback sections",
+      "responses": "Responses",
+      "teachers": "By teacher"
+    }
   },
   "teacherToday": {
     "awaiting": "Awaiting your confirmation",
@@ -6030,7 +6038,12 @@
         "notOpenAt": "This meeting is not open yet. It opens {when}.",
         "closed": "This meeting's time is over; it can no longer be joined.",
         "forbidden": "You are not allowed to join this meeting."
-      }
+      },
+      "endConfirm": "End the meeting for everyone?",
+      "endHint": "Everyone leaves and the meeting closes. This cannot be undone.",
+      "endYes": "End meeting",
+      "newLinkConfirm": "Create a new link? The current link will stop working",
+      "newLinkYes": "Create new link"
     }
   },
   "meetingInvites": {
@@ -8906,7 +8919,7 @@
     }
   },
   "studentChannel": {
-    "title": "Student messages",
+    "title": "Family messages",
     "portalTab": "Chat with the teacher",
     "monitorTitle": "Teacher–family chat",
     "readOnly": "Read only: you cannot write in this chat.",
@@ -8931,7 +8944,7 @@
     },
     "listEmpty": "No current students yet",
     "listEmptyHint": "The chat of every student you teach now appears here.",
-    "pick": "Choose a student to see the chat.",
+    "pick": "Choose a student to see the messages",
     "unread": "{n} unread",
     "open": "Chat",
     "back": "All students",

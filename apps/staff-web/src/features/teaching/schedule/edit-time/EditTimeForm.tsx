@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { zonedPartsIn } from '@ab/time';
 import type { LessonView, TimeEditResult } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -29,7 +30,7 @@ export function EditTimeForm({ lesson, onBack, onDone }: EditTimeFormProps) {
   const tz = lesson.teacher.tz;
   const was = { startsAt: lesson.starts_at, durationMin: durationMin(lesson) };
   const start = zonedPartsIn(new Date(lesson.starts_at), tz);
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const [value, setValue] = useState<FieldState>({ date: start.date, time: start.time, durationMin: was.durationMin, reason: '' });
   const [notify, setNotify] = useState(true);
   const [missing, setMissing] = useState(false);
