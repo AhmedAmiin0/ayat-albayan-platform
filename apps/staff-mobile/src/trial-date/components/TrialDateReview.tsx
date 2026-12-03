@@ -22,6 +22,13 @@ interface TrialDateReviewProps {
   onChangeSlot: () => void;
 }
 
+type Check = ReturnType<typeof useTrialDateCheck>;
+
+const isBlocked = (clashes: readonly string[], failure: BookFailure | null) =>
+  clashes.length > 0 || failure?.kind === 'conflict';
+
+const conflictsOf = (check: Check) => check.data?.conflicts ?? [];
+
 /** Mobile has no override; the way out of a clash is another slot. */
 export function TrialDateReview(props: TrialDateReviewProps) {
   const { draft, history, body, onLink, submit, onChangeSlot } = props;
@@ -29,8 +36,8 @@ export function TrialDateReview(props: TrialDateReviewProps) {
   const tz = useViewerTz();
   const { color } = useTheme();
   const check = useTrialDateCheck(body);
-  const clashes = (check.data?.conflicts ?? []).map((c) => conflictLine(c, cycle, tz));
-  const blocked = clashes.length > 0 || submit.failure?.kind === 'conflict';
+  const clashes = conflictsOf(check).map((c) => conflictLine(c, cycle, tz));
+  const blocked = isBlocked(clashes, submit.failure);
   const note = {
     fontFamily: type.ui[500],
     fontSize: type.size.sm,
