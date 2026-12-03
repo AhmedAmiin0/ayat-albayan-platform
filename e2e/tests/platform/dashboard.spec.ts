@@ -86,7 +86,7 @@ test.describe('dashboard numbers (R-RPT-01/02)', () => {
     const form = page.getByRole('form', { name: ar.dashboard.range });
     await form.getByLabel(ar.dashboard.from, { exact: true }).fill(today);
     await form.getByLabel(ar.dashboard.to, { exact: true }).fill(today);
-    await form.getByRole('button', { name: ar.common.search }).click();
+    await form.getByRole('button', { name: ar.dashboard.showPeriod }).click();
     await expect(page).toHaveURL(new RegExp(`from=${today}&to=${today}|to=${today}&from=${today}`));
     await expect(figure(page, ar.dashboard.revenue)).toContainText(`${money(narrow.finance.revenue)} ${SAR}`);
     await expect(figure(page, ar.dashboard.expenses)).toContainText(`${money(narrow.finance.expenses)} ${SAR}`);
