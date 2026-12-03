@@ -58,9 +58,9 @@ describe('dashboard without a lesson confirmation (owner 2026-11-02, the default
 
   it('lessons by status: the scheduled row reads «مجدولة»', () => {
     render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, { wrapper: configWrapper() });
-    const table = screen.getByRole('table', { name: t.dashboard.lessonsByStatus });
-    expect(within(table).getAllByRole('rowheader')[0]?.textContent).toBe(UPCOMING);
-    expect(table.textContent).not.toContain(NEEDS);
+    const bar = screen.getByRole('group', { name: t.dashboard.lessonsByStatus });
+    expect(within(bar).getAllByRole('listitem')[0]?.textContent).toContain(UPCOMING);
+    expect(bar.textContent).not.toContain(NEEDS);
   });
 
   it('today’s lessons: a scheduled lesson is «مجدولة», never «يحتاج تأكيد»', () => {

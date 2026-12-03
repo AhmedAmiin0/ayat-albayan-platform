@@ -29,16 +29,36 @@ describe('dashboard charts (one bar system, each a labelled table)', () => {
     expect(shares(table)[0]).toBe('1.000');
   });
 
-  it('lessons by status: only statuses with lessons, each with its chip word', () => {
+  it('lessons by status: one share bar, only statuses with lessons, each with its word', () => {
     const wrapper = configWrapper(true);
-    render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, { wrapper });
-    const table = screen.getByRole('table', { name: t.dashboard.lessonsByStatus });
-    expect(within(table).getAllByRole('rowheader').map((h) => h.textContent)).toEqual([
-      t.enums.lessonStatus.scheduled,
-      t.enums.lessonStatus.completed,
-      t.enums.lessonStatus.no_show,
+    const { container } = render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, {
+      wrapper,
+    });
+    const bar = screen.getByRole('group', { name: t.dashboard.lessonsByStatus });
+    const items = within(bar).getAllByRole('listitem');
+    expect(items.map((i) => i.getAttribute('data-segment'))).toEqual([
+      'scheduled',
+      'completed',
+      'no_show',
     ]);
-    expect(shares(table)).toEqual(['0.500', '1.000', '0.500']);
+    expect(items[0]?.textContent).toContain(t.enums.lessonStatus.scheduled);
+    expect(items[1]?.textContent).toContain('2');
+    expect(items[1]?.textContent).toContain('50%');
+    expect(container.querySelector('table')).toBeNull();
+  });
+
+  it('lessons by status: only a status that needs someone leaves the neutral inks', () => {
+    const flagged = () =>
+      [...document.querySelectorAll('[data-fill]')]
+        .filter((f) => /bg-(act|danger)/.test(f.className))
+        .map((f) => f.getAttribute('data-fill'));
+    const { unmount } = render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, {
+      wrapper: configWrapper(),
+    });
+    expect(flagged()).toEqual(['no_show']);
+    unmount();
+    render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, { wrapper: configWrapper(true) });
+    expect(flagged()).toEqual(['scheduled', 'no_show']);
   });
 
   it('no lessons: one plain line', () => {
