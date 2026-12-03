@@ -80,18 +80,23 @@ export class FakeBackend {
     return this.calls.filter((c) => c.method === method && match(pattern, c.path) !== null);
   }
 
-  async handle(method: string, url: string, body?: unknown): Promise<unknown> {
-    const { path, query } = split(url);
-    this.calls.push({ method, path, query, body });
+  private route(method: string, path: string) {
     for (const [route, handler] of this.handlers) {
       const [m = '', pattern = ''] = route.split(' ');
       const params = m === method ? match(pattern, path) : null;
-      if (!params) continue;
-      const failure = this.failures.get(route)?.shift();
-      if (failure) return Promise.reject(failure);
-      return handler({ method, path, params, query, body });
+      if (params) return { route, handler, params };
     }
-    throw new Error(`fake backend: unexpected ${method} ${url}`);
+    return undefined;
+  }
+
+  async handle(method: string, url: string, body?: unknown): Promise<unknown> {
+    const { path, query } = split(url);
+    this.calls.push({ method, path, query, body });
+    const found = this.route(method, path);
+    if (!found) throw new Error(`fake backend: unexpected ${method} ${url}`);
+    const failure = this.failures.get(found.route)?.shift();
+    if (failure) return Promise.reject(failure);
+    return found.handler({ method, path, params: found.params, query, body });
   }
 
   /** Like the real client: a `schema` parses the answer, so fixtures must keep the contract. */
