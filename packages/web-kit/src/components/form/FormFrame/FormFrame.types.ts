@@ -22,7 +22,7 @@ export interface SubmitLike {
 
 /** One frame the showcase draws. */
 export interface FrameCase {
-  key: string;
+  name: string;
   changesOnly: boolean;
   send: () => Promise<unknown>;
 }

@@ -1,7 +1,6 @@
 import { routeForm } from '@ab/client-core';
 import { ACCOUNT_NAME_MAX, ACCOUNT_NAME_MIN, accountRoutes } from '@ab/shared';
-import { t } from '@ab/web-kit';
-import { useAppForm } from '@ab/web-kit/lib/form';
+import { t, useAppForm } from '@ab/web-kit';
 import { updateProfile } from '@/features/people/account/api';
 import { useAccountSave } from '@/features/people/account/use-account-save';
 import type { SectionProps } from '@/features/people/account/sections/section-props';

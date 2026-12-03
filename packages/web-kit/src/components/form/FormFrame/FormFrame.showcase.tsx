@@ -7,8 +7,8 @@ import type { FrameCase } from './FormFrame.types';
 
 const A = t.account;
 const CASES: FrameCase[] = [
-  { key: 'unchanged', changesOnly: true, send: () => new Promise<never>(() => undefined) },
-  { key: 'refused', changesOnly: false, send: () => Promise.reject(new TypeError('offline')) },
+  { name: 'unchanged', changesOnly: true, send: () => new Promise<never>(() => undefined) },
+  { name: 'refused', changesOnly: false, send: () => Promise.reject(new TypeError('offline')) },
 ];
 
 /** One frame of a case: off until an edit then busy forever, or refused with no answer. */
@@ -48,7 +48,7 @@ export function FormFrameShowcase() {
           className="grid max-w-90 gap-6 bg-card p-3"
         >
           {CASES.map((c) => (
-            <Frame key={c.key} {...c} />
+            <Frame key={c.name} {...c} />
           ))}
         </section>
       ))}
