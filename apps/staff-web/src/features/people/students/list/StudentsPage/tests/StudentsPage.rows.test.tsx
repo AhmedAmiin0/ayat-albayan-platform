@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { studentListItemFixture } from '@ab/shared/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { StudentsPage } from './StudentsPage';
+import { StudentsPage } from '@/features/people/students/list/StudentsPage';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

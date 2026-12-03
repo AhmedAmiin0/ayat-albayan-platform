@@ -3,8 +3,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { openFilters } from '@/test/open-filters';
-import type { StudentsFilters } from './filters';
-import { StudentsPage } from './StudentsPage';
+import type { StudentsFilters } from '@/features/people/students/list/filters';
+import { StudentsPage } from '@/features/people/students/list/StudentsPage';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

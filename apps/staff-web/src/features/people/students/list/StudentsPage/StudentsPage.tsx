@@ -1,150 +1,42 @@
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { DataTable } from '@/components/data-table/DataTable';
-import { TableBox } from '@/components/data-table/TableBox';
-import {
-  Button,
-  Cartouche,
-  EmptyState,
-  FormAlert,
-  Icon,
-  PageHead,
-  Pager,
-  Toast,
-  t,
-} from '@ab/web-kit';
-import { studentListQuery, studentStatusCountsQuery } from '@/features/people/students/api';
-import { BulkAssign, useStudentPick } from '@/features/people/assistants';
+import { Button, Cartouche, FormAlert, Icon, PageHead, Pager, Toast, t } from '@ab/web-kit';
+import { BulkAssign } from '@/features/people/assistants';
 import { CreateStudentDialog } from '@/features/people/students/create/CreateStudentDialog';
-import { setFilter } from './filters';
-import { studentListState } from './list-state';
-import { isUnfiltered, studentTableControls, type StudentsSearch } from './search';
-import { studentColumns } from './studentColumns';
-import { StudentKindSwitch } from './StudentKindSwitch';
-import { StudentSearch } from './StudentSearch';
-import { useStudentFilters } from './use-student-filters';
+import { StudentsTable } from './StudentsTable';
+import type { StudentsPageProps } from './StudentsPage.types';
+import { useStudentsPage } from './use-students-page';
 
-const withoutKeys = (columns: Record<string, string> = {}, keys: string[]) =>
-  Object.fromEntries(Object.entries(columns).filter(([k]) => !keys.includes(k)));
-
-type StudentsPageProps = StudentsSearch & {
-  /** Writes search/page/filters to the URL (server-side paging, R-NFR-08). */
-  onChange: (next: StudentsSearch) => void;
-  onOpen: (studentId: string) => void;
-};
-
-/** Any search, filter or sort change goes back to page 1 (R-STU-01..03, R-NFR-08). */
-export function StudentsPage({
-  search,
-  page,
-  filters = {},
-  sort,
-  columns: colFilters,
-  onChange,
-  onOpen,
-}: StudentsPageProps) {
-  const list = useQuery(studentListQuery(search, page, { filters, sort, columns: colFilters }));
-  const { data } = list;
-  const state = studentListState(list);
-  const counts = useQuery(studentStatusCountsQuery({ ...filters, status: undefined }));
-  // The counts know only the R-STU-01 filters: under a search or column filter they mismatch.
-  const narrowed = Boolean(search) || Object.values(colFilters ?? {}).some(Boolean);
-  const [adding, setAdding] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const dismiss = () => setNotice(null);
-  const pick = useStudentPick();
-  const columns = studentColumns(onOpen, pick.column);
-  const view = { search, page: 1, filters, sort, columns: colFilters };
-  const none = data?.total === 0 && isUnfiltered(view);
-  const controls = studentTableControls(view, onChange);
-  const kinds = (
-    <StudentKindSwitch
-      status={filters.status}
-      counts={narrowed ? undefined : counts.data}
-      onChange={(st) => onChange({ ...view, filters: setFilter(filters, 'status', st) })}
-    />
-  );
-  const extra = useStudentFilters({
-    value: filters,
-    onChange: (next) => onChange({ ...view, filters: next }),
-    onClearAll: (keys) =>
-      onChange({ ...view, filters: {}, columns: withoutKeys(colFilters, keys) }),
-  });
-
+export function StudentsPage(props: StudentsPageProps) {
+  const v = useStudentsPage(props);
   return (
     <>
       <PageHead>
         <Cartouche>{t.students.title}</Cartouche>
-        {data && (
-          // One count form for every n; Arabic plural forms come when copy needs them.
-          <span className="text-sm text-ink-3 tabular-nums">
-            {t.students.count.replace('{n}', String(data.total))}
-          </span>
-        )}
+        {v.countText && <span className="text-sm text-ink-3 tabular-nums">{v.countText}</span>}
         <div className="ms-auto flex gap-2.5 max-sm:w-full max-sm:[&>*]:flex-1">
-          <BulkAssign pick={pick} onDone={setNotice} />
-          <Button onClick={() => setAdding(true)}>
+          <BulkAssign pick={v.pick} onDone={v.setNotice} />
+          <Button onClick={v.startAdd}>
             <Icon name="plus" />
             {t.students.add}
           </Button>
         </div>
       </PageHead>
-      {state.failed && (
+      {v.state.failed && (
         <FormAlert className="mb-3">
           {t.common.loadFailed}{' '}
-          <Button type="button" variant="secondary" size="sm" onClick={() => void list.refetch()}>
+          <Button type="button" variant="secondary" size="sm" onClick={v.retry}>
             {t.common.retry}
           </Button>
         </FormAlert>
       )}
-      {none ? (
-        // One primary action per screen, and the head already holds it.
-        <TableBox center>
-          <EmptyState title={t.students.empty}>{t.students.emptyHint}</EmptyState>
-        </TableBox>
-      ) : (
-        <DataTable
-          fill
-          stacked
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(r) => r.id}
-          onRowClick={(r) => onOpen(r.id)}
-          emptyText={state.emptyText}
-          sort={controls.sort}
-          filters={controls.filters}
-          toolbar={{
-            search: (
-              <StudentSearch
-                initial={search}
-                onSearch={(term) => onChange({ ...view, search: term })}
-              />
-            ),
-            extra,
-            total: data?.total,
-            end: kinds,
-          }}
-        />
+      <StudentsTable v={v} onOpen={props.onOpen} />
+      {v.data && (
+        <Pager page={v.page} total={v.data.total} pageSize={v.data.pageSize} onPage={v.onPage} />
       )}
-      {data && (
-        <Pager
-          page={page}
-          total={data.total}
-          pageSize={data.pageSize}
-          onPage={(p) => onChange({ ...view, page: p })}
-        />
-      )}
-      {adding && (
-        <CreateStudentDialog
-          onClose={() => setAdding(false)}
-          onDone={(message) => {
-            setAdding(false);
-            setNotice(message);
-          }}
-        />
-      )}
+      {v.adding && <CreateStudentDialog onClose={v.stopAdd} onDone={v.added} />}
       {/* Keyed so the merge toast gets its own full 10 s after the register one (journey 6). */}
-      {notice && <Toast key={notice} message={notice} duration={10_000} onDismiss={dismiss} />}
+      {v.notice && (
+        <Toast key={v.notice} message={v.notice} duration={10_000} onDismiss={v.dismiss} />
+      )}
     </>
   );
 }
