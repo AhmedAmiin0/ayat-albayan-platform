@@ -32,7 +32,7 @@ const creates = () =>
   apiSend.mock.calls
     .filter(([, path]) => path === '/sales/subscriptions')
     .map((c) => c[2] as Record<string, unknown>);
-const past = daysBefore(todayIn('Asia/Riyadh'), 30);
+const past = daysBefore(todayIn('Asia/Riyadh', new Date()), 30);
 
 function open() {
   routeFetch(apiFetch, [

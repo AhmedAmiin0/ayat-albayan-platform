@@ -3,7 +3,7 @@ import { CalendarWriter } from '@/modules/platform/google-sync/writers/calendar/
 import type { EventLesson } from '@/modules/platform/google-sync/writers/calendar/event-format';
 import type { GoogleAlerts } from '@/modules/platform/google-sync/google-alerts';
 import { FakeGoogle } from '@/modules/platform/google-sync/http/google-client.fake';
-import type { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.queries';
+import type { GoogleMapRepo } from '@/modules/platform/google-sync/map/google-map.repo';
 import type { GoogleSyncSource, LessonSource } from '@/modules/platform/google-sync/sync/google-sync.source';
 import { eventLesson, TEACHER_ID } from '@/modules/platform/google-sync/google-sync.fakes';
 
@@ -19,7 +19,7 @@ export function setup(src: LessonSource | null) {
   const alerts = { teacherUnmapped: vi.fn(), scriptStillRunning: vi.fn() };
   const writer = new CalendarWriter(
     source as unknown as GoogleSyncSource,
-    map as unknown as GoogleMapQueries,
+    map as unknown as GoogleMapRepo,
     alerts as unknown as GoogleAlerts,
   );
   return { google, writer, map, alerts, source, live: { live: true as const, google } };
