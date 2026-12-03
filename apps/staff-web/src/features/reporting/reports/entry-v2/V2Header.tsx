@@ -5,6 +5,8 @@ import { Ltr, useClock, t, teacherLabel } from '@ab/web-kit';
 export interface V2HeaderProps {
   lesson: ReportFormLesson;
   entry: ReportFormEntry;
+  /** The viewer's zone, as the rest of the page shows times. */
+  tz: string;
 }
 
 function lessonChip(entry: ReportFormEntry): string {
@@ -17,10 +19,10 @@ function lessonChip(entry: ReportFormEntry): string {
 
 const CHIP = 'rounded-full bg-sunk px-2.5 py-1 text-xs text-ink-2';
 
-export function V2Header({ lesson, entry }: V2HeaderProps) {
+export function V2Header({ lesson, entry, tz }: V2HeaderProps) {
   const clock = useClock();
   const { student } = entry;
-  const when = lessonWhenAt(new Date(lesson.starts_at), { tz: student.tz, ...clock });
+  const when = lessonWhenAt(new Date(lesson.starts_at), { tz, ...clock });
   return (
     <header className="grid gap-2 border-b border-rule pb-3">
       <p className="text-body text-ink-2">
