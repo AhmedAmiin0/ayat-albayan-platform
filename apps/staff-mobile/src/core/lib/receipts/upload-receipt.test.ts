@@ -1,7 +1,8 @@
 import { bySend, mockCall } from '@ab/testing/mock-call';
 import { SUB_ID } from '@/payments/fixtures';
 import type { Receipt } from './receipt';
-import { ReceiptUploadError, uploadReceipt } from './upload-receipt';
+import { UploadError } from '@ab/client-core';
+import { uploadReceipt } from './upload-receipt';
 
 const mockApiSend = jest.fn();
 const mockApi = mockCall();
@@ -47,10 +48,10 @@ test('asks the API for a signed path, uploads the bytes there, returns the path'
   });
 });
 
-test('Storage refuses the file: ReceiptUploadError', async () => {
+test('Storage refuses the file: UploadError', async () => {
   send.mockResolvedValue(signed);
   mockUpload.mockResolvedValue({ data: null, error: new Error('mime type not supported') });
-  await expect(uploadReceipt(SUB_ID, receipt)).rejects.toBeInstanceOf(ReceiptUploadError);
+  await expect(uploadReceipt(SUB_ID, receipt)).rejects.toBeInstanceOf(UploadError);
 });
 
 test('the API refuses to sign: its error, nothing uploaded', async () => {

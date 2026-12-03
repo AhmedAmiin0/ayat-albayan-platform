@@ -1,6 +1,6 @@
 import { declineLine } from '@ab/client-core';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { ButtonRow } from '@ab/web-kit/components/ui/layout/button-row';
+import { ButtonRow } from '@ab/web-kit/components/ui/layout/ButtonRow';
 import { MoveReason } from '@ab/web-kit/schedule/MoveReason';
 import type { DeclinePanelProps } from './DeclinePanel.types';
 import { A } from './decline-panel.helpers';

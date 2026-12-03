@@ -1,4 +1,4 @@
-import { Card } from '@ab/web-kit/components/ui/surface/card';
+import { Card } from '@ab/web-kit/components/ui/surface/Card';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { QueryState } from '@ab/web-kit/components/ui/display/query-state';
 import { Body } from './Body';

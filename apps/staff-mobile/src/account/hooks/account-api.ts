@@ -1,7 +1,7 @@
 import { accountCalls, type PhotoSteps } from '@ab/client-core';
 import type { AccountProfile } from '@ab/shared';
 import { call } from '@ab/mobile-kit';
-import { uploadSigned } from '@/core/lib/http/upload-slot';
+import { signedUpload } from '@/core/lib/http/upload-slot';
 import type { PickedAvatar } from '@/account/lib/avatar';
 
 // The /me writes (R-ACC-02..05). Each answers the fresh profile
@@ -15,15 +15,11 @@ export const changeEmail = account.changeEmail;
 
 export const removeAvatar = account.removeAvatar;
 
-/** The API signed the upload but Storage did not take the file. */
-export class AvatarUploadError extends Error {}
-
 /** R-ACC-05: the API picks the private path; the last step re-checks the bytes. */
 export async function uploadPhoto<T>(steps: PhotoSteps<T>, avatar: PickedAvatar): Promise<T> {
-  const signed = await steps.uploadUrl({ mime: avatar.mime, size: avatar.size });
-  const { error } = await uploadSigned(signed, { body: avatar.bytes, contentType: avatar.mime });
-  if (error) throw new AvatarUploadError(error.message);
-  return steps.set({ path: signed.path });
+  const sign = () => steps.uploadUrl({ mime: avatar.mime, size: avatar.size });
+  const path = await signedUpload({ sign, file: { body: avatar.bytes, contentType: avatar.mime } });
+  return steps.set({ path });
 }
 
 export const uploadAvatar = (avatar: PickedAvatar): Promise<AccountProfile> =>

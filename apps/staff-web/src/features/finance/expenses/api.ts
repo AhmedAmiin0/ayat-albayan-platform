@@ -8,7 +8,7 @@ import {
 } from '@ab/money';
 import { queryOptions } from '@tanstack/react-query';
 import { t, locale, call } from '@ab/web-kit';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { signedUpload } from '@/lib/storage/upload-slot';
 import { moneyKeys } from '@/features/finance/keys';
 
 // apps/api/src/modules/expenses (docs/11 §9 + §13, R-RPT-02, issue E4).
@@ -66,10 +66,8 @@ export const expenseReceiptUrl = calls.receipt;
 /** Straight to receipts/expenses/… through a one-off signed URL; the path is then saved with the expense. */
 export async function uploadExpenseReceipt(file: File): Promise<string> {
   const slot = expenseReceiptUploadSchema.parse({ mime: file.type, size: file.size });
-  const signed = await calls.receiptUploadUrl(slot);
-  const { error } = await uploadSigned(signed, { body: file, contentType: file.type });
-  if (error) throw error;
-  return signed.path;
+  const sign = () => calls.receiptUploadUrl(slot);
+  return signedUpload({ sign, file: { body: file, contentType: file.type } });
 }
 
 /** One total per currency (amounts are never mixed or converted here); drafts are not counted. */

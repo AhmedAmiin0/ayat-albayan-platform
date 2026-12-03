@@ -1,8 +1,7 @@
 import { expenseCalls } from '@ab/client-core';
 import { call } from '@ab/mobile-kit';
-import { uploadSigned } from '@/core/lib/http/upload-slot';
+import { signedUpload } from '@/core/lib/http/upload-slot';
 import type { Receipt } from '@/core/lib/receipts/receipt';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
 const calls = expenseCalls(call);
 
@@ -11,8 +10,6 @@ const calls = expenseCalls(call);
  * (receipts/expenses/…, like the web). Resolves the path to send with the expense.
  */
 export async function uploadExpenseReceipt(receipt: Receipt): Promise<string> {
-  const signed = await calls.receiptUploadUrl({ mime: receipt.mime, size: receipt.size });
-  const { error } = await uploadSigned(signed, { body: receipt.bytes, contentType: receipt.mime });
-  if (error) throw new ReceiptUploadError(error.message);
-  return signed.path;
+  const sign = () => calls.receiptUploadUrl({ mime: receipt.mime, size: receipt.size });
+  return signedUpload({ sign, file: { body: receipt.bytes, contentType: receipt.mime } });
 }
