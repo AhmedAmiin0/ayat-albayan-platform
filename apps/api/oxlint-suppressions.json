@@ -1,22 +1,7 @@
 {
-  "src/common/settings/settings.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/common/telemetry/activity/activity.controller.ts": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/modules/people/students/students.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/platform/google-sync/google-settings.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
     }
   },
   "src/modules/reporting/reports/submit/submit-plan.ts": {
