@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { SegmentedControl, t } from '@ab/web-kit';
 import { chartPoints, segments, SERIES_KEYS, yOf, type SeriesKey } from './chart';
 import { gradeWord, seriesLabel, shortDate } from './chart-labels';
+import { ChartLines } from './ChartLines';
 import { ChartPoints } from './ChartPoints';
+import { ChartTable } from './ChartTable';
 
 /** One grade series at a time (R-REP-05); every value is also in the hidden table and list. */
 export function GradeChart({ series, tz }: { series: readonly GradePoint[]; tz: string }) {
@@ -41,20 +43,7 @@ export function GradeChart({ series, tz }: { series: readonly GradePoint[]; tz: 
             {GRADES.map((g, i) => (
               <div key={g} aria-hidden="true" className="absolute inset-x-0 h-px bg-rule" style={{ top: `${yOf(5 - i)}%` }} />
             ))}
-            <svg aria-hidden="true" className="absolute inset-0 size-full overflow-visible rtl:-scale-x-100" viewBox="0 0 100 100" preserveAspectRatio="none">
-              {runs.map((run) => (
-                <polyline
-                  key={run[0]?.id}
-                  points={run.map((p) => `${p.pos},${p.y ?? 0}`).join(' ')}
-                  fill="none"
-                  stroke="var(--lapis)"
-                  strokeWidth={2}
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-            </svg>
+            <ChartLines runs={runs} />
             <ChartPoints points={points} tz={tz} />
           </div>
         </div>
@@ -65,17 +54,7 @@ export function GradeChart({ series, tz }: { series: readonly GradePoint[]; tz: 
           {last !== first && <span>{shortDate(last.at, tz)}</span>}
         </div>
       )}
-      <table className="sr-only">
-        <caption>{`${t.reports.chart.table}: ${seriesLabel(key)}`}</caption>
-        <tbody>
-          {points.map((p) => (
-            <tr key={p.id}>
-              <th scope="row">{shortDate(p.at, tz)}</th>
-              <td>{gradeWord(p.score)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ChartTable points={points} seriesKey={key} tz={tz} />
     </figure>
   );
 }
