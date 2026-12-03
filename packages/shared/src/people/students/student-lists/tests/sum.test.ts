@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STUDENT_STATUSES } from '@ab/catalog';
-import { boardStudents } from './board-students';
+import { boardStudents } from '../../board-students';
 import {
   countByKind,
   CURRENT_LIST_KINDS,
@@ -8,7 +8,7 @@ import {
   STUDENT_LIST_KINDS,
   type StudentKindCounts,
   type StudentListKind,
-} from './student-lists';
+} from '../student-lists';
 
 const everyStatus = STUDENT_STATUSES.map((status) => ({ status }));
 const sumOfKinds = (counts: StudentKindCounts, kinds: readonly StudentListKind[]) =>

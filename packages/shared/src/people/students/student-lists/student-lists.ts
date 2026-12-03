@@ -1,7 +1,7 @@
 import { STUDENT_STATUSES, type StudentStatus } from '@ab/catalog';
 import { z } from 'zod';
-import { parseStatusList } from '../schemas/student-filters';
-import { NOT_SUBSCRIBED_STATUSES, PACKAGE_ENDED_STATUSES } from './status-flow';
+import { parseStatusList } from '../../schemas/student-filters';
+import { NOT_SUBSCRIBED_STATUSES, PACKAGE_ENDED_STATUSES } from '../status-flow';
 
 // A student list split by status with one rule for web, mobile and the API mappers. Every status
 // sits in exactly one kind, so the kinds add up to «all» (docs/65 DATA-7).
