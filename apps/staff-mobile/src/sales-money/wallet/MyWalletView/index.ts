@@ -1,0 +1,1 @@
+export { MyWalletView } from './MyWalletView';
