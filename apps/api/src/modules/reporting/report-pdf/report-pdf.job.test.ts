@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import { ReportPdfJob } from './report-pdf.job';
 import type { ReportPdfPublisher } from './report-pdf.publisher';
-import type { ReportPdfQueries } from './report-pdf.queries';
+import type { ReportPdfRepo } from './report-pdf.repo';
 
 const queries = {
   hasWork: vi.fn(),
@@ -18,7 +18,7 @@ const message = { dedup_key: 'report_ready:r1' };
 
 function job(policy = fakePolicy()) {
   const j = new ReportPdfJob(
-    queries as unknown as ReportPdfQueries,
+    queries as unknown as ReportPdfRepo,
     publisher as unknown as ReportPdfPublisher,
     policy,
   );

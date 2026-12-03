@@ -7,7 +7,7 @@ import { readAll } from '@/common/db/read-all';
 import { pgError, rows } from '@/common/db/errors';
 import type { UtcRange as Window } from '@ab/time';
 
-type CountResult = { count: number | null; error: PostgrestError | null };
+interface CountResult { count: number | null; error: PostgrestError | null }
 
 async function counted(q: PromiseLike<CountResult>): Promise<number> {
   const { count, error } = await q;
@@ -17,7 +17,7 @@ async function counted(q: PromiseLike<CountResult>): Promise<number> {
 
 /** Status counts behind the dashboard (R-RPT-01, issue F3): every number is a status, read here. */
 @Injectable()
-export class DashboardQueries {
+export class DashboardRepo {
   constructor(
     @Inject(DB) private readonly db: Db,
     /** The academy's own numbers: their lead is never counted. */

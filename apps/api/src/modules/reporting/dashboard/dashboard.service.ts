@@ -9,19 +9,19 @@ import {
 import { Injectable } from '@nestjs/common';
 import { asResponse } from '@/common/http/returns';
 import { countBy, teacherLoad } from './dashboard.mapper';
-import { DashboardQueries } from './dashboard.queries';
+import { DashboardRepo } from './dashboard.repo';
 import { DashboardSettings } from './dashboard.settings';
 import { FinanceService } from './finance/finance.service';
 import { rangeWindow } from './range';
 import { pendingList, taskList, unpaidList } from './work/work.mapper';
-import { WorkQueries } from './work/work.queries';
+import { WorkRepo } from './work/work.repo';
 
 /** GET /dashboard/summary and /dashboard/work (R-RPT-01, R-RPT-02). */
 @Injectable()
 export class DashboardService {
   constructor(
-    private readonly counts: DashboardQueries,
-    private readonly work: WorkQueries,
+    private readonly counts: DashboardRepo,
+    private readonly work: WorkRepo,
     private readonly money: FinanceService,
     private readonly settings: DashboardSettings,
   ) {}

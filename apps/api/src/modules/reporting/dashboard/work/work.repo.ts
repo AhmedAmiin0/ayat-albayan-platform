@@ -15,7 +15,7 @@ const TASK = 'id, kind, subject_type, subject_id, title, due_at, done_at, create
 
 /** The admin's queue (GET /dashboard/work). Service role; the controller is admin-only. */
 @Injectable()
-export class WorkQueries {
+export class WorkRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /**
@@ -38,7 +38,9 @@ export class WorkQueries {
     );
   }
 
-  /** Packages with status unpaid, oldest first. ponytail: read whole; the list is the admin's queue. */
+  /**
+   * Packages with status unpaid, oldest first. ponytail: read whole; the list is the admin's queue.
+   */
   unpaid() {
     return readAll((from, to) =>
       this.db
@@ -65,7 +67,10 @@ export class WorkQueries {
     );
   }
 
-  /** Student and lesson use of the packages the tasks are about (v_subscription_balance, service role only). */
+  /**
+   * Student and lesson use of the packages the tasks are about (v_subscription_balance, service
+   * role only).
+   */
   async taskSubjects(subscriptionIds: readonly string[]) {
     const ids = [...new Set(subscriptionIds)];
     const [subs, balances] = await Promise.all([
@@ -79,4 +84,4 @@ export class WorkQueries {
   }
 }
 
-export type PendingRow = Awaited<ReturnType<WorkQueries['pendingReports']>>[number];
+export type PendingRow = Awaited<ReturnType<WorkRepo['pendingReports']>>[number];
