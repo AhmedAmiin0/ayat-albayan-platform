@@ -1,5 +1,6 @@
 import type { ChildTab } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
+import { counted } from '@ab/core';
 import { Tabs, type TabOption, portalUnreadQuery, t } from '@ab/web-kit';
 
 export const CHILD_TABS_PREFIX = 'portal';
@@ -20,11 +21,21 @@ interface Props {
   onChange: (tab: ChildTab) => void;
 }
 
+const hasUnread = (tab: ChildTab, unread: number) => tab === 'chat' && unread > 0;
+
+/** The unread count is a badge with a spoken name, never digits in brackets after the word. */
+const optionOf = (tab: ChildTab, unread: number): TabOption<ChildTab> =>
+  hasUnread(tab, unread)
+    ? {
+        value: tab,
+        label: LABEL[tab](),
+        badge: unread,
+        ariaLabel: counted(t.studentChannel.portalTabUnread, unread),
+      }
+    : { value: tab, label: LABEL[tab]() };
+
 const options = (tabs: ChildTab[], unread: number): TabOption<ChildTab>[] =>
-  tabs.map((tab) => ({
-    value: tab,
-    label: tab === 'chat' && unread > 0 ? `${LABEL.chat()} (${String(unread)})` : LABEL[tab](),
-  }));
+  tabs.map((tab) => optionOf(tab, unread));
 
 function Strip({ tabs, value, onChange, unread }: Omit<Props, 'studentId'> & { unread: number }) {
   return (

@@ -1,0 +1,1 @@
+export { RequiredLegend } from './RequiredLegend';

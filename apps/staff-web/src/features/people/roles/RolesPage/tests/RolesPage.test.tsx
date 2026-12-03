@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { RolesPage } from '@/features/people/roles/RolesPage/RolesPage';
+import { RolesPage, type RolesTab } from '@/features/people/roles/RolesPage';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -44,13 +44,13 @@ const USERS: StaffUserView[] = [
   { id: 'u2', full_name: 'سارة', role: 'teacher', role_id: 'sys-teacher' },
 ];
 
-function renderPage() {
+function renderPage(tab: RolesTab = 'roles') {
   mockApi.onRead(async ({ path }) =>
     path === '/roles/staff-users' ? USERS : [ADMIN, TEACHER, GUARDIAN],
   );
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RolesPage />
+      <RolesPage tab={tab} onTab={vi.fn()} />
     </QueryClientProvider>,
   );
 }
@@ -61,10 +61,14 @@ describe('RolesPage «الأدوار والصلاحيات»', () => {
     mockApi.reset('write');
   });
 
-  it('lists roles (system ones marked) and staff users with a role selector', async () => {
+  it('lists roles with the system ones marked', async () => {
     renderPage();
     expect((await screen.findAllByText('مدير النظام')).length).toBeGreaterThan(0);
     expect(screen.getAllByText(P.system).length).toBeGreaterThan(0);
+  });
+
+  it('the users tab gives each staff user a role selector', async () => {
+    renderPage('users');
     const select = await screen.findByRole('combobox', { name: `${P.role}: سارة` });
     expect(within(select).queryByText('ولي الأمر')).toBeNull();
     mockApi.onWrite(() => USERS[0]);

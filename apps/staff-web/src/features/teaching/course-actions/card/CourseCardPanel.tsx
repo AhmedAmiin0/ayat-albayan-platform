@@ -3,10 +3,11 @@ import type { RouteOwner as CardTree } from '@ab/catalog';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { CoursePauseAction, CoursePausePanel } from '@/features/teaching/course-pause';
-import { t } from '@ab/web-kit';
+import { queryStateOf, t } from '@ab/web-kit';
 import { CourseActions } from '@/features/teaching/course-actions/CourseActions';
 import { courseCardQuery } from './api';
 import { CardBody } from './CardBody';
+import { CardLoadState } from './CardLoadState';
 
 interface CourseCardPanelProps {
   studentId: string;
@@ -21,13 +22,15 @@ const HEAD = 'text-xs font-semibold text-ink-3';
 
 /** Each action behind its key; moves need a booked course (no dead end on course_not_found). */
 export function CourseCardPanel({ studentId, tree = 'admin', chatPhone }: CourseCardPanelProps) {
-  const card = useQuery(courseCardQuery({ studentId, tree })).data;
+  const read = useQuery(courseCardQuery({ studentId, tree }));
+  const card = read.data;
   const [notice, setNotice] = useState<string | null>(null);
   const subscriptionId = card?.subscriptionId ?? null;
   const shared = { studentId, mode: 'admin', onDone: setNotice, chatPhone } as const;
   return (
     <section aria-labelledby="course-card" className="mb-6 grid gap-3 rounded-lg border border-rule p-4">
       <CardBody card={card} onDone={setNotice} />
+      <CardLoadState state={queryStateOf(read)} onRetry={() => void read.refetch()} />
       {notice && (
         <p role="status" className="rounded-md bg-sunk px-3.5 py-2.5 text-sm">
           {notice}

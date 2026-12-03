@@ -32,7 +32,7 @@ describe('UsersPage «المستخدمون»', () => {
   });
 
   it('lists users with role, linked record and status, asking for page 1', async () => {
-    renderWithClient(<UsersPage />);
+    renderWithClient(<UsersPage tab="accounts" onTab={() => undefined} />);
     expect(await screen.findByRole('button', { name: 'سارة أحمد' })).toBeTruthy();
     expect(screen.getByText('sara@ab.co')).toBeTruthy();
     expect(screen.getAllByText('AB-0007').length).toBeGreaterThan(0);
@@ -43,7 +43,7 @@ describe('UsersPage «المستخدمون»', () => {
   });
 
   it('role and status filters go to the API and show as chips', async () => {
-    renderWithClient(<UsersPage />);
+    renderWithClient(<UsersPage tab="accounts" onTab={() => undefined} />);
     await screen.findByRole('button', { name: 'سارة أحمد' });
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t.table.filter) }));
     const panel = await screen.findByRole('dialog');
@@ -59,7 +59,7 @@ describe('UsersPage «المستخدمون»', () => {
   });
 
   it('searches by text after a short pause', async () => {
-    renderWithClient(<UsersPage />);
+    renderWithClient(<UsersPage tab="accounts" onTab={() => undefined} />);
     await screen.findByRole('button', { name: 'سارة أحمد' });
     fireEvent.change(screen.getByRole('textbox', { name: t.common.search }), {
       target: { value: 'sara' },
@@ -68,14 +68,14 @@ describe('UsersPage «المستخدمون»', () => {
   });
 
   it('opens «مستخدم جديد» for users.write', async () => {
-    renderWithClient(<UsersPage />);
+    renderWithClient(<UsersPage tab="accounts" onTab={() => undefined} />);
     fireEvent.click(await screen.findByRole('button', { name: t.users.new }));
     expect(screen.getByRole('dialog', { name: t.users.create.title })).toBeTruthy();
   });
 
   it('hides «مستخدم جديد» without users.write', async () => {
     granted.delete('users.write');
-    renderWithClient(<UsersPage />);
+    renderWithClient(<UsersPage tab="accounts" onTab={() => undefined} />);
     await screen.findByRole('button', { name: 'سارة أحمد' });
     expect(screen.queryByRole('button', { name: t.users.new })).toBeNull();
   });
