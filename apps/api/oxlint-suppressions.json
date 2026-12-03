@@ -1,9 +1,4 @@
 {
-  "src/common/auth/db-permission.resolver.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
-    }
-  },
   "src/common/configuration/config-store/boundaries/config-seeder.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -42,16 +37,6 @@
   "src/common/telemetry/activity/activity.controller.ts": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/common/telemetry/activity/activity.retention.job.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/common/telemetry/activity/activity.writer.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
     }
   },
   "src/modules/finance/subscriptions/student-lifecycle/lead-conversion.ts": {
