@@ -2,12 +2,11 @@ import { Global, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { loadEnv } from '@/config/env/env';
 import { SharedCache } from '@/common/infra/cache/shared-cache';
-import { DB, type Db } from '@/common/db/db.module';
 import { AuthController } from './auth.controller';
 import { AuthGuard, TOKEN_VERIFIER } from './auth.guard';
-import { dbPermissionResolver } from './db-permission.resolver';
 import { MeZoneRepo } from './me-zone.repo';
 import { PermissionCache } from './permission.cache';
+import { PermissionResolverRepo } from './permission-resolver.repo';
 import { PERMISSION_RESOLVER } from './permissions';
 import { TestFlagRepo, TestFlagReader } from './test-flag';
 import { createTokenVerifier } from './verify-token';
@@ -35,10 +34,11 @@ import { createTokenVerifier } from './verify-token';
     },
     {
       provide: PERMISSION_RESOLVER,
-      inject: [DB, PermissionCache, TestFlagReader],
-      useFactory: (db: Db, cache: PermissionCache, flags: TestFlagReader) =>
-        dbPermissionResolver({ db, cache, flags }),
+      inject: [PermissionResolverRepo, PermissionCache, TestFlagReader],
+      useFactory: (repo: PermissionResolverRepo, cache: PermissionCache, flags: TestFlagReader) =>
+        repo.resolver(cache, flags),
     },
+    PermissionResolverRepo,
     TestFlagRepo,
     {
       provide: TestFlagReader,
