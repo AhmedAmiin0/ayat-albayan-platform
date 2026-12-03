@@ -1,6 +1,7 @@
+import { apiErrorCode } from '@ab/client-core';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
-import { downloadCsv, exportErrorCode, type ExportKind, type ExportRequest } from './api';
+import { downloadCsv, type ExportKind, type ExportRequest } from './api';
 
 const errors: Readonly<Record<string, string>> = t.exports.error;
 
@@ -14,7 +15,7 @@ export function useExportRun() {
     try {
       await downloadCsv(req);
     } catch (e) {
-      setError(errors[exportErrorCode(e) ?? ''] ?? t.exports.failed);
+      setError(errors[apiErrorCode(e) ?? ''] ?? t.exports.failed);
     } finally {
       setBusy(null);
     }

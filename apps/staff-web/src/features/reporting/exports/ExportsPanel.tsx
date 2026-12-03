@@ -1,4 +1,3 @@
-import { apiErrorCode } from '@ab/client-core';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
 import { currentMonth, MonthSelect } from '@/features/finance/payouts';

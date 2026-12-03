@@ -13,8 +13,7 @@ const ERRORS: Record<string, string | undefined> = {
 
 /** Maps the refusal code as the web button does, else a generic failure. */
 export function ratingError(error: unknown): string {
-  const code = apiErrorCode(error);
-  return (code === undefined ? undefined : ERRORS[code]) ?? r.failed;
+  return ERRORS[apiErrorCode(error) ?? ''] ?? r.failed;
 }
 
 /** What the 201 row says: failed (Meta refused it) is an error; queued waits for the send gate. */
