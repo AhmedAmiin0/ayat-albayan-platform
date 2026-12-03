@@ -4,16 +4,6 @@
       "count": 1
     }
   },
-  "src/auth/code/code-boxes.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/auth/code/code-boxes.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/auth/login/PasswordForm/PasswordForm.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -21,11 +11,6 @@
   },
   "src/auth/reset/ResetFlow/ResetFlow.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/classroom/board/model/draw.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -70,11 +55,6 @@
       "count": 1
     }
   },
-  "src/classroom/room/livekit/snapshot/snapshot.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/classroom/room/livekit/use-room.ts": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -112,11 +92,6 @@
   },
   "src/components/ui/display/avatar.tsx": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/components/ui/form/Field/Field.tsx": {
-    "complexity": {
       "count": 1
     }
   },
