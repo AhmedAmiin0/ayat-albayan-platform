@@ -1,6 +1,6 @@
-import { ApiError } from '../lib/http/api';
-import { t } from '../lib/i18n/i18n';
-import { accountErrors, accountMessage } from './account-errors';
+import { ApiError } from '../../../lib/http/api';
+import { t } from '../../../lib/i18n/i18n';
+import { accountErrors, accountMessage } from '../account-errors';
 
 const e = t.account.errors;
 

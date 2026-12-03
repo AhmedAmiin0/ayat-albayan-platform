@@ -1,7 +1,7 @@
 import { accountErrorSchema, accountFieldSchema, type AccountError } from '@ab/shared';
 import { z } from 'zod';
-import { ApiError } from '../lib/http/api';
-import { t } from '../lib/i18n/i18n';
+import { ApiError } from '../../lib/http/api';
+import { t } from '../../lib/i18n/i18n';
 import type { AccountField } from '@ab/shared';
 
 export type AccountFieldErrors = Partial<Record<AccountField, string>>;
