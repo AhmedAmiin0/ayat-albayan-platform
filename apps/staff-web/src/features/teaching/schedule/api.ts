@@ -1,8 +1,10 @@
 import {
+  bookingCalls,
   lessonActionCalls,
   lessonListCalls,
   lessonMoveCalls,
   proposalDecisionCalls,
+  salesBookingCalls,
   scheduleRuleCalls,
 } from '@ab/client-core';
 import type { RouteOwner as BookingMode } from '@ab/catalog';
@@ -10,7 +12,6 @@ import type { CorrectTo, LessonTimeEdit } from '@ab/schedule';
 import type { CancelRequest, Conflict, RescheduleRequest, StatusRouteEvent } from '@ab/schedule';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { ApiError, errorCode, t, call } from '@ab/web-kit';
-import { bookingCallsOf } from '@/features/teaching/booking/mode';
 import type { Window } from '@ab/web-kit';
 import { lessonKeys } from './lesson.keys';
 
@@ -18,6 +19,8 @@ import { lessonKeys } from './lesson.keys';
 
 /** Invalidate after any lesson write: the week grid, the teacher dashboard and slot pickers. */
 export const LESSONS_KEY = lessonKeys.all;
+
+const slotCallsOf = { admin: bookingCalls(call), sales: salesBookingCalls(call) };
 
 const lists = lessonListCalls(call);
 
@@ -62,7 +65,7 @@ export const slotsQuery = (p: SlotsParams, mode: BookingMode = 'admin') => {
   };
   return queryOptions({
     queryKey: lessonKeys.slots(mode, JSON.stringify(query)),
-    queryFn: () => bookingCallsOf[mode].slots(query),
+    queryFn: () => slotCallsOf[mode].slots(query),
     placeholderData: keepPreviousData,
   });
 };
