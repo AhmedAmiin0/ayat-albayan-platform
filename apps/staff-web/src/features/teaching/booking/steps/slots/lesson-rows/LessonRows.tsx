@@ -1,4 +1,4 @@
-import { patchRow, rowsFromPicks, type LessonRow } from '@ab/client-core';
+import { patchRow, rowsFromPicks, useServerNow, type LessonRow } from '@ab/client-core';
 import type { SlotsResponse } from '@ab/schedule';
 import { useState } from 'react';
 import { Button, FormAlert, tzCity, t } from '@ab/web-kit';
@@ -30,8 +30,10 @@ interface At {
 }
 
 /** The teacher's zone: the slot data's, else the picked teacher's. */
-const teacherZone = (data: SlotsResponse | undefined, teacher: BookingDraft['teacher']): string | null =>
-  data?.teacher_tz ?? teacher?.tz ?? null;
+const teacherZone = (
+  data: SlotsResponse | undefined,
+  teacher: BookingDraft['teacher'],
+): string | null => data?.teacher_tz ?? teacher?.tz ?? null;
 
 /** The rows' slot data (the teacher's grid over their week) and what every row shares. */
 function useRowsCtx(draft: BookingDraft, at: At) {
@@ -64,7 +66,7 @@ function useRowsCtx(draft: BookingDraft, at: At) {
  * past) with the nearest free times to take; the series check below decides (SeriesCheck).
  */
 export function LessonRows({ draft, onChange }: LessonRowsProps) {
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const { tz, course } = draft;
   const [rows, setRows] = useState(() => firstRows(draft));
   const opens = rowsOpen(course?.startsOn ?? null, tz, now);
@@ -77,7 +79,9 @@ export function LessonRows({ draft, onChange }: LessonRowsProps) {
   const errors = rowErrors(rows, { tz, now });
   return (
     <div className="grid gap-3">
-      <p className="text-xs text-ink-2">{t.lessonTimes.intro.replace('{city}', tzCity(tz) ?? tz)}</p>
+      <p className="text-xs text-ink-2">
+        {t.lessonTimes.intro.replace('{city}', tzCity(tz) ?? tz)}
+      </p>
       {failed && <FormAlert>{t.booking.slotsError}</FormAlert>}
       {rows.map((row, i) => (
         <RowView

@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { parseAmount } from '@ab/money';
 import { useId, useState, type SubmitEvent } from 'react';
@@ -57,7 +58,7 @@ export function SalesTransferStep({
   const sub = fixed ?? packages.find((p) => p.id === pickedId);
   // Riyadh's day when the dialog opened, held (as SalesSubscribeStep): the default day and the
   // date field's max. A dialog left open past midnight keeps it until it is opened again.
-  const [today] = useState(() => todayIn('Asia/Riyadh'));
+  const today = todayIn('Asia/Riyadh', useServerNow());
   const [form, setForm] = useState<TransferForm>(() => formFor(sub, today));
   const [chosen, setChosen] = useState<ReceiptChoice[]>([]);
   const [amountError, setAmountError] = useState<string | null>(null);
