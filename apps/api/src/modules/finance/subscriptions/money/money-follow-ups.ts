@@ -4,7 +4,7 @@ import {
   activatesStudent,
   StudentActivation,
 } from '@/modules/finance/subscriptions/student-lifecycle/student-activation';
-import type { DeletedPayment } from '@/modules/finance/subscriptions/student-lifecycle/student-deactivation';
+import { deletedPaymentOf } from '@/modules/finance/subscriptions/student-lifecycle/deleted-payment';
 import { FollowUpEnv } from './follow-up.env';
 
 interface Write {
@@ -20,13 +20,6 @@ interface Ids {
   actorId: string;
 }
 
-const isDeletedPayment = (row: unknown): row is DeletedPayment =>
-  typeof row === 'object' &&
-  row !== null &&
-  'id' in row &&
-  typeof row.id === 'string' &&
-  activatesStudent(row);
-
 /** New package converts the lead (R-LEAD-01), ends a churn; a payment activates; idempotent. */
 @Injectable()
 export class MoneyFollowUps {
@@ -37,8 +30,9 @@ export class MoneyFollowUps {
   ) {}
 
   async after(write: Write, ids: { studentId: string; actorId: string }): Promise<void> {
-    if (write.entity === 'payments' && write.action === 'delete' && isDeletedPayment(write.before))
-      await this.env.revert.afterDelete(write.before, ids);
+    const deleted = deletedPaymentOf(write.before);
+    if (write.entity === 'payments' && write.action === 'delete' && deleted)
+      await this.env.revert.afterDelete(deleted, ids);
     if (write.action === 'create') await this.created(write, ids);
     // A payment created, edited or deleted, a price changed (admin, sales or Stripe): the triggers
     // may have earned one.

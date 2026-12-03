@@ -2,17 +2,13 @@ import { isNotSubscribed, revertMove, type TrialFacts } from '@ab/shared';
 import type { StudentStatus } from '@ab/catalog';
 import { Injectable } from '@nestjs/common';
 import { activatesStudent } from './student-activation';
+import type { DeletedPayment } from './deleted-payment.schemas';
 import { isFlipBy, recordedFrom, revertTarget } from './student-renewal.plan';
 import { StudentRenewal } from './student-renewal';
 import { StudentStatusRepo } from './student-status.repo';
 import { NO_TRIAL, trialFactsOf } from '@/modules/finance/subscriptions/trial/student-trial.plan';
 import { StudentTrialRepo } from '@/modules/finance/subscriptions/trial/student-trial.repo';
 
-export interface DeletedPayment {
-  id: string;
-  kind: string;
-  amount: number | string;
-}
 interface Ctx {
   payment: DeletedPayment;
   ids: { studentId: string; actorId: string };

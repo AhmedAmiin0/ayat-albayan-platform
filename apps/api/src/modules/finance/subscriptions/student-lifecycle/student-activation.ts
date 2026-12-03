@@ -1,13 +1,14 @@
 import { packageMove, paymentMove } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
+import { z } from 'zod';
 import { StudentStatusRepo } from './student-status.repo';
+
+const paymentRow = z.object({ kind: z.literal('payment'), amount: z.unknown() });
 
 /** A positive recorded payment (not a refund) is what turns a trial student into subscribed. */
 export function activatesStudent(row: unknown): boolean {
-  if (typeof row !== 'object' || row === null) return false;
-  const kind = 'kind' in row ? row.kind : undefined;
-  const amount = 'amount' in row ? Number(row.amount) : 0;
-  return kind === 'payment' && amount > 0;
+  const parsed = paymentRow.safeParse(row);
+  return parsed.success && Number(parsed.data.amount) > 0;
 }
 
 /** Positive payment activates via compare-and-set (docs/11 §7); paused or churned untouched. */
@@ -29,7 +30,12 @@ export class StudentActivation {
     const student = await this.statuses.student(studentId);
     const plan = student ? packageMove(student.status) : null;
     if (!plan) return false;
-    const after = { via: 'package', subscription_id: subscriptionId, from: plan.from, reason: plan.reason };
+    const after = {
+      via: 'package',
+      subscription_id: subscriptionId,
+      from: plan.from,
+      reason: plan.reason,
+    };
     return this.statuses.move({ studentId, from: plan.from, to: plan.to }, { actorId, after });
   }
 }
