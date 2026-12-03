@@ -12,8 +12,8 @@ import {
   DEFAULT_TTL_MS,
   SETTINGS_CACHE_MS,
 } from '@/common/configuration/config-store/config-store.types';
-import { DB, type Db } from '@/common/db/db.module';
 import { writeLatest } from './settings-write';
+import { SettingsRepo } from './settings.repo';
 
 /**
  * Injection token of the cache TTL in ms (env SETTINGS_CACHE_MS), provided by ConfigStoreModule.
@@ -40,7 +40,7 @@ export class SettingsService {
   @Optional() @Inject(SharedCache) private readonly shared?: SharedCache;
 
   constructor(
-    @Inject(DB) private readonly db: Db,
+    @Inject(SettingsRepo) private readonly repo: SettingsRepo,
     @Inject(SETTINGS_CACHE_MS) private readonly ttlMs: number = DEFAULT_TTL_MS,
     @Inject(ConfigStore) private readonly store: Pick<
       ConfigStore,
@@ -103,7 +103,7 @@ export class SettingsService {
    */
   async writeSwitch(key: string, value: boolean | string, actorId: string | null): Promise<void> {
     try {
-      const { error } = await this.db.from('settings').upsert({ key, value, updated_by: actorId });
+      const { error } = await this.repo.upsert({ key, value, actorId });
       if (error) throw new Error(`settings write failed: ${error.message}`);
     } finally {
       this.store.invalidate();
@@ -115,7 +115,7 @@ export class SettingsService {
     const fresh = this.fresh;
     this.fresh = false;
     const load = async (): Promise<{ key: string; value: unknown }[]> => {
-      const { data, error } = await this.db.from('settings').select('key, value');
+      const { data, error } = await this.repo.rows();
       if (error) throw new Error(`settings read failed: ${error.message}`);
       return data;
     };

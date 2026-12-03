@@ -4,6 +4,7 @@ import { PERMISSION_TTL_MS, PermissionCache } from '@/common/auth/permission.cac
 import type { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import type { Db } from '@/common/db/db.module';
 import { SettingsService } from '@/common/settings/settings.service';
+import { SettingsRepo } from '@/common/settings/settings.repo';
 import { CacheGuard } from './cache-guard';
 import { cacheStoreFromEnv } from './cache.module';
 import { SharedCache } from './shared-cache';
@@ -11,7 +12,12 @@ import { SharedCache } from './shared-cache';
 /** REDIS_URL unset (every environment until the owner sets it): the cache as the boot builds it. */
 function inert() {
   const store = cacheStoreFromEnv(new CacheGuard(), {});
-  const spies = [vi.spyOn(store, 'get'), vi.spyOn(store, 'set'), vi.spyOn(store, 'publish'), vi.spyOn(store, 'delByPrefix')];
+  const spies = [
+    vi.spyOn(store, 'get'),
+    vi.spyOn(store, 'set'),
+    vi.spyOn(store, 'publish'),
+    vi.spyOn(store, 'delByPrefix'),
+  ];
   return { cache: new SharedCache(store), store, spies };
 }
 
@@ -20,7 +26,10 @@ describe('REDIS_URL unset: caching, TTLs and invalidation are exactly as before'
     const { cache, store, spies } = inert();
     expect(store.mode).toBe('memory');
     const load = vi.fn(async () => 1);
-    await expect(cache.readEntry({ key: 'k', ttlMs: 30_000, load })).resolves.toEqual({ value: 1, age: 0 });
+    await expect(cache.readEntry({ key: 'k', ttlMs: 30_000, load })).resolves.toEqual({
+      value: 1,
+      age: 0,
+    });
     await cache.invalidate({ topic: 'permissions', prefix: 'perm:' });
     await cache.read({ key: 'k', ttlMs: 30_000, load });
     expect(load).toHaveBeenCalledTimes(2);
@@ -43,10 +52,13 @@ describe('REDIS_URL unset: caching, TTLs and invalidation are exactly as before'
   });
 
   it('settings rows live SETTINGS_CACHE_MS in this process', async () => {
-    const select = vi.fn(async () => ({ data: [{ key: 'late_cancel_hours', value: 12 }], error: null }));
+    const select = vi.fn(async () => ({
+      data: [{ key: 'late_cancel_hours', value: 12 }],
+      error: null,
+    }));
     const db = { from: vi.fn(() => ({ select })) } as unknown as Db;
     const store = { onChange: vi.fn() } as unknown as ConfigStore;
-    const svc = new SettingsService(db, 30_000, store);
+    const svc = new SettingsService(new SettingsRepo(db), 30_000, store);
     (svc as unknown as { shared: SharedCache }).shared = inert().cache;
     await svc.all(0);
     await svc.all(29_999);

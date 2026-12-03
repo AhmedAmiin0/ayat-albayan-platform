@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { configRow, fakeConfigStore } from '@/common/configuration/config-store/config-store.fakes';
 import type { Db } from '@/common/db/db.module';
 import { SettingsService } from './settings.service';
+import { SettingsRepo } from './settings.repo';
 
 type Rows = { key: string; value: unknown }[];
 
@@ -14,13 +15,27 @@ function service(rows: Rows | { error: string }, ttlMs = 30_000) {
   const select = vi.fn().mockResolvedValue(result);
   const from = vi.fn().mockReturnValue({ select });
   const store = fakeConfigStore([configRow('booking_horizon_weeks', 5, { version: 7 })]);
-  return { svc: new SettingsService({ from } as unknown as Db, ttlMs, store), select, store, from };
+  return {
+    svc: new SettingsService(new SettingsRepo({ from } as unknown as Db), ttlMs, store),
+    select,
+    store,
+    from,
+  };
 }
 
 describe('SettingsService.all (R-SCH-07, R-SCH-02)', () => {
   it('is storage only: no per-key getter (modules read through their typed readers)', () => {
-    const methods = Object.getOwnPropertyNames(SettingsService.prototype).filter((m) => m !== 'constructor');
-    expect(methods.sort()).toEqual(['all', 'invalidate', 'load', 'publicView', 'write', 'writeSwitch']);
+    const methods = Object.getOwnPropertyNames(SettingsService.prototype).filter(
+      (m) => m !== 'constructor',
+    );
+    expect(methods.sort()).toEqual([
+      'all',
+      'invalidate',
+      'load',
+      'publicView',
+      'write',
+      'writeSwitch',
+    ]);
   });
 
   it('reads the stored values', async () => {
@@ -84,8 +99,13 @@ describe('SettingsService cache', () => {
   });
 
   it('publicView returns only the public keys', async () => {
-    const view = await service([{ key: 'academy_whatsapp_e164', value: '+201001234567' }]).svc.publicView();
-    expect(view).toMatchObject({ academy_whatsapp_e164: '+201001234567', join_opens_before_min: 15 });
+    const view = await service([
+      { key: 'academy_whatsapp_e164', value: '+201001234567' },
+    ]).svc.publicView();
+    expect(view).toMatchObject({
+      academy_whatsapp_e164: '+201001234567',
+      join_opens_before_min: 15,
+    });
     expect(view).not.toHaveProperty('messaging_enabled');
   });
 });
