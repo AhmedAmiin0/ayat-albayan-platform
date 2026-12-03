@@ -35,10 +35,12 @@ export function useDashboardPage({ search, onSearch }: DashboardPageProps) {
       weekQ,
       work: search.work ?? 'reports',
       workQ,
-      period,
-      periodQ,
-      stale: periodQ.isPlaceholderData,
-      onPeriod: (p: DayRange) => onSearch({ ...search, from: p.from, to: p.to }),
+      period: {
+        period,
+        query: periodQ,
+        stale: periodQ.isPlaceholderData,
+        onPeriod: (p: DayRange) => onSearch({ ...search, from: p.from, to: p.to }),
+      },
     },
   };
 }

@@ -1,0 +1,5 @@
+import type { DashboardResponse } from '@ab/money';
+
+export interface MoneyPeriodProps {
+  data: DashboardResponse;
+}
