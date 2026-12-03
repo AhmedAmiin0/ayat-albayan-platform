@@ -63,14 +63,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/WizardBody.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/invoice/InvoiceField/InvoiceField.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -95,14 +87,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/steps/who/StudentStep.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/trial-date/dialog/TrialDateDialog/TrialDateDialog.tsx": {
     "complexity": {
       "count": 1
@@ -117,22 +101,6 @@
     }
   },
   "src/features/teaching/meetings/instant/InstantLessonDialog.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/grid/WeekSchedule/WeekSchedule.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/lesson/LessonActions/LessonActions.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
