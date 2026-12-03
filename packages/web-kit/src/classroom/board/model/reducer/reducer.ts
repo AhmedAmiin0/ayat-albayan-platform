@@ -41,14 +41,22 @@ function undo(state: BoardState, own: { id: string; by: string }): BoardState {
   return strokes.length === state.strokes.length ? state : { ...state, strokes };
 }
 
+type Kind = BoardMessage['t'];
+type MessageOf = { [K in Kind]: Extract<BoardMessage, { t: K }> };
+interface InputOf<K extends Kind> {
+  msg: MessageOf[K];
+  from: BoardInput['from'];
+}
+type Handlers = { [K in Kind]: (state: BoardState, input: InputOf<K>) => BoardState };
+
 /**
  * Strokes only from someone who may draw (the staff, an allowed guest), as a 'draw' is: a guest
  * without the grant could otherwise paint the board through a sync answer. A guest relays only
  * its own strokes (none signed with another's identity); the staff relay the whole board. Flags
  * only from the staff.
  */
-function sync(state: BoardState, { msg, from }: BoardInput): BoardState {
-  if (msg.t !== 'sync' || !canDraw(from, state)) return state;
+function sync(state: BoardState, { msg, from }: InputOf<'sync'>): BoardState {
+  if (!canDraw(from, state)) return state;
   const staff = canManageBoard(from.role);
   const strokes = staff ? msg.strokes : msg.strokes.filter((s) => s.by === from.identity);
   const merged = merge(state, strokes);
@@ -62,30 +70,29 @@ function allowOne(state: BoardState, { who, allow }: { who: string; allow: boole
   return { ...state, allowed: allow ? [...others, who] : others };
 }
 
+const ownStroke = (state: BoardState, { msg, from }: InputOf<'draw'>) =>
+  msg.stroke.by === from.identity && canDraw(from, state);
+
 /** Permissions are checked on receive too, not only when sending. */
-export function boardReducer(state: BoardState, { msg, from }: BoardInput): BoardState {
-  switch (msg.t) {
-    case 'draw':
-      return msg.stroke.by === from.identity && canDraw(from, state)
-        ? draw(state, msg.stroke)
-        : state;
-    case 'undo':
-      return undo(state, { id: msg.id, by: from.identity });
-    case 'clear':
-      return canManageBoard(from.role) ? { ...state, strokes: [] } : state;
-    case 'perm':
-      return canAllowStudents(from.role)
-        ? { ...state, studentsCanDraw: msg.studentsCanDraw }
-        : state;
-    case 'open':
-      return canManageBoard(from.role) ? { ...state, open: msg.open } : state;
-    case 'allow':
-      return canManageBoard(from.role) ? allowOne(state, msg) : state;
-    case 'sync':
-      return sync(state, { msg, from });
-    case 'sync-request':
-      return state;
-  }
+const HANDLERS: Handlers = {
+  draw: (state, input) => (ownStroke(state, input) ? draw(state, input.msg.stroke) : state),
+  undo: (state, { msg, from }) => undo(state, { id: msg.id, by: from.identity }),
+  clear: (state, { from }) => (canManageBoard(from.role) ? { ...state, strokes: [] } : state),
+  perm: (state, { msg, from }) =>
+    canAllowStudents(from.role) ? { ...state, studentsCanDraw: msg.studentsCanDraw } : state,
+  open: (state, { msg, from }) =>
+    canManageBoard(from.role) ? { ...state, open: msg.open } : state,
+  allow: (state, { msg, from }) => (canManageBoard(from.role) ? allowOne(state, msg) : state),
+  sync,
+  'sync-request': (state) => state,
+};
+
+function handle<K extends Kind>(state: BoardState, kind: K, input: InputOf<K>): BoardState {
+  return HANDLERS[kind](state, input);
+}
+
+export function boardReducer(state: BoardState, input: BoardInput): BoardState {
+  return handle(state, input.msg.t, input);
 }
 
 /**
