@@ -1,16 +1,26 @@
+import type { UserRole } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { dbPermissionResolver } from './db-permission.resolver';
-import type { PermissionCache } from './permission.cache';
-import type { PermissionResolver } from './permissions';
-import type { TestFlagReader } from './test-flag';
 
-/** Holds the database client the permission resolver reads profiles and roles through. */
+const ROLE_COLUMNS = 'id, key, is_system, role_permissions(permission)';
+
+/** The profile and role reads of the permission resolver; the resolver answers their errors. */
 @Injectable()
 export class PermissionResolverRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  resolver(cache: PermissionCache, flags: TestFlagReader): PermissionResolver {
-    return dbPermissionResolver({ db: this.db, cache, flags });
+  profile(userId: string) {
+    return this.db
+      .from('profiles')
+      .select('role, role_id, disabled_at')
+      .eq('id', userId)
+      .maybeSingle();
+  }
+
+  /** The profile's custom role, else the system role of its base role. */
+  heldRole(profile: { role: UserRole; role_id: string | null }) {
+    const query = this.db.from('roles').select(ROLE_COLUMNS);
+    if (profile.role_id) return query.eq('id', profile.role_id).maybeSingle();
+    return query.eq('is_system', true).eq('base_role', profile.role).maybeSingle();
   }
 }

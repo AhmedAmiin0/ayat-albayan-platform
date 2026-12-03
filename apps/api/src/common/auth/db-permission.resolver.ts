@@ -1,23 +1,14 @@
-import { effectivePermissions, type Permission, type UserRole } from '@ab/catalog';
-import type { Db } from '@/common/db/db.module';
+import { effectivePermissions, type Permission } from '@ab/catalog';
 import type { PermissionCache } from './permission.cache';
+import type { PermissionResolverRepo } from './permission-resolver.repo';
 import type { TestFlagReader } from './test-flag/test-flag.reader';
 import { AccountDisabledError, type PermissionResolver } from './permissions';
 import type { AuthUser } from './verify-token';
-
-const ROLE_COLUMNS = 'id, key, is_system, role_permissions(permission)';
 
 interface RoleRow {
   key: string;
   is_system: boolean;
   role_permissions: { permission: string }[];
-}
-
-/** The profile's custom role, else the system role of its base role. */
-function heldRole(db: Db, profile: { role: UserRole; role_id: string | null }) {
-  const query = db.from('roles').select(ROLE_COLUMNS);
-  if (profile.role_id) return query.eq('id', profile.role_id);
-  return query.eq('is_system', true).eq('base_role', profile.role);
 }
 
 const isSystemAdmin = (row: RoleRow): boolean => row.is_system && row.key === 'admin';
@@ -31,14 +22,14 @@ const isSystemAdmin = (row: RoleRow): boolean => row.is_system && row.key === 'a
  * `isTest`: profiles.is_test through TestFlagReader (its own short cache, false on any doubt).
  */
 export function dbPermissionResolver(input: ResolverDeps): PermissionResolver {
-  const { db, cache, flags } = input;
+  const { rows, cache, flags } = input;
   const load = async (userId: string): Promise<readonly Permission[]> => {
-    const profile = await db.from('profiles').select('role, role_id, disabled_at').eq('id', userId).maybeSingle();
+    const profile = await rows.profile(userId);
     if (profile.error) throw new Error(`permissions: ${profile.error.message}`);
     if (!profile.data) return [];
     if (profile.data.disabled_at) throw new AccountDisabledError();
     const { role } = profile.data;
-    const held = await heldRole(db, profile.data).maybeSingle();
+    const held = await rows.heldRole(profile.data);
     if (held.error) throw new Error(`permissions: ${held.error.message}`);
     const row: RoleRow | null = held.data;
     if (!row) return [];
@@ -54,7 +45,7 @@ export function dbPermissionResolver(input: ResolverDeps): PermissionResolver {
 }
 
 interface ResolverDeps {
-  db: Db;
+  rows: Pick<PermissionResolverRepo, 'profile' | 'heldRole'>;
   cache: PermissionCache;
   flags: TestFlagReader;
 }

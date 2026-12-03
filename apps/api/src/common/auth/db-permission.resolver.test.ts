@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { dbPermissionResolver } from './db-permission.resolver';
 import { PermissionCache } from './permission.cache';
+import { PermissionResolverRepo } from './permission-resolver.repo';
 import { TestFlagReader } from './test-flag/test-flag.reader';
 import type { TestFlagRepo } from './test-flag/test-flag.repo';
 import { AccountDisabledError, can } from './permissions';
@@ -16,7 +17,8 @@ const roleRow = (key: string, isSystem: boolean, perms: string[]) => ({
 function setup(tables: Record<string, FakeResult[]>) {
   const fake = fakeDb(tables);
   const flags = new TestFlagReader({ ofProfile: async (id: string) => id === 'tester' } as TestFlagRepo);
-  const resolve = dbPermissionResolver({ db: fake.db, cache: new PermissionCache(), flags });
+  const rows = new PermissionResolverRepo(fake.db);
+  const resolve = dbPermissionResolver({ rows, cache: new PermissionCache(), flags });
   return { ...fake, resolve };
 }
 
