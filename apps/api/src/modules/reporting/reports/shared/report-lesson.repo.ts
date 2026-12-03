@@ -4,6 +4,7 @@ import type { BalanceView } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
+import { type NumberedLesson, ReportNumberRepo } from './report-number';
 import { storedContent } from '@/modules/reporting/reports/v2/report-v2.mapper';
 
 const BALANCE_COLUMNS =
@@ -36,35 +37,14 @@ const MEMORY_DEPTH = 30;
  */
 @Injectable()
 export class ReportLessonRepo {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly numbers: ReportNumberRepo,
+  ) {}
 
-  /** Issue A5: v_lesson_sequence.seq once completed, else completed lessons before plus one. */
-  async lessonNumbers(
-    lesson: { id: string; starts_at: string },
-    studentIds: readonly string[],
-  ): Promise<Map<string, number>> {
-    const { data, error } = await this.db
-      .from('v_lesson_sequence')
-      .select('student_id, seq')
-      .eq('lesson_id', lesson.id);
-    if (error) throw pgError(error);
-    const out = new Map<string, number>();
-    for (const r of data) if (r.student_id && r.seq !== null) out.set(r.student_id, r.seq);
-    const missing = studentIds.filter((s) => !out.has(s));
-    const counts = await Promise.all(missing.map((id) => this.earlierCount(id, lesson.starts_at)));
-    missing.forEach((id, i) => out.set(id, (counts[i] ?? 0) + 1));
-    return out;
-  }
-
-  /** Completed lessons of one student before `startsAt`, as a head count (no rows read). */
-  private async earlierCount(studentId: string, startsAt: string): Promise<number> {
-    const { count, error } = await this.db
-      .from('v_lesson_sequence')
-      .select('lesson_id', { count: 'exact', head: true })
-      .eq('student_id', studentId)
-      .lt('starts_at', startsAt);
-    if (error) throw pgError(error);
-    return count ?? 0;
+  /** The number beside the package size on the form (ReportNumberRepo). */
+  lessonNumbers(lesson: NumberedLesson, studentIds: readonly string[]) {
+    return this.numbers.lessonNumbers(lesson, studentIds);
   }
 
   /** Each student's newest package (v_subscription_balance, is_last); absent without one. */
