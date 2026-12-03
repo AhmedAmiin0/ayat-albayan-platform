@@ -1,5 +1,4 @@
 import { useTable, type RowData } from '@tanstack/react-table';
-import { t, cn } from '@ab/web-kit';
 import {
   collatorSortFn,
   dataTableFeatures,
@@ -14,7 +13,8 @@ import { DataTableHead } from './DataTableHead';
 import { filterControls } from './filter-controls';
 import { DataTableToolbar } from '@/components/table-toolbar/DataTableToolbar';
 import type { TableToolbarOptions } from '@/components/table-toolbar/types';
-import { tableBoxClass } from './TableBox';
+import { boxClass, tableClass } from './data-table-classes';
+import { DataTableBody } from './DataTableBody';
 
 export * from './data-table-features';
 
@@ -26,20 +26,6 @@ export const hamishMeta: DataTableColumnMeta = {
   className: hamishClass,
   headClassName: hamishHeadClass,
 };
-
-/**
- * Under 640px rows stack (docs/07 §6 Data table): CSS only, td's become flex items; order them with
- * per-column `max-sm:order-n` meta classes. The head stays sr-only, so column names reach screen
- * readers (journey 6 counts its row on Pixel 7).
- */
-const stackedClass = [
-  'max-sm:[&_table]:block max-sm:[&_tbody]:block max-sm:[&_thead]:sr-only',
-  'max-sm:[&_tbody_tr]:flex max-sm:[&_tbody_tr]:flex-wrap max-sm:[&_tbody_tr]:items-center',
-  'max-sm:[&_tbody_tr]:gap-x-2.5 max-sm:[&_tbody_tr]:gap-y-0.5 max-sm:[&_tbody_tr]:border-b max-sm:[&_tbody_tr]:border-rule max-sm:[&_tbody_tr]:px-1 max-sm:[&_tbody_tr]:py-3',
-  // Cells may wrap here, so Arabic gets its 1.5 line-height back (docs/07 §14.7); column widths
-  // (w-px, w-[1%]) are for the table layout and would crush a flex item.
-  'max-sm:[&_td]:w-auto max-sm:[&_td]:border-0 max-sm:[&_td]:p-0 max-sm:[&_td]:whitespace-normal max-sm:[&_td]:leading-normal',
-].join(' ');
 
 export interface DataTableProps<T extends RowData> {
   /** Build with `col.columns([col.accessor(...), ...])` so mixed value types type-check. */
@@ -109,40 +95,16 @@ export function DataTable<T extends RowData>({
           resultCount={clientFilter && !filters ? rows.length : undefined}
         />
       )}
-      {/* `relative` keeps absolute sr-only text inside the scroll clip (phone width). */}
-      <div data-table-box={fill ? true : undefined} className={cn('relative overflow-x-auto', fill && tableBoxClass, stacked && stackedClass)}>
-        {/* An empty fixed-height box: the one «nothing here» row fills it, its text centred. */}
-        <table aria-label={label} className={cn('w-full border-collapse text-sm', fill && rows.length === 0 && 'h-full')}>
+      <div data-table-box={fill ? true : undefined} className={boxClass(fill, stacked)}>
+        <table aria-label={label} className={tableClass(fill, rows.length === 0)}>
           <DataTableHead table={table} sort={sort} />
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="px-2 py-6 text-center text-ink-3">
-                  {emptyText ?? t.common.empty}
-                </td>
-              </tr>
-            ) : (
-              rows.map((row) => (
-                <tr
-                  key={row.id}
-                  onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                  className={cn('transition-colors duration-[120ms] hover:bg-sunk/75', onRowClick && 'cursor-pointer')}
-                >
-                  {row.getAllCells().map((cell) => (
-                    <td
-                      key={cell.id}
-                      className={cn(
-                        'border-b border-rule px-2 py-2.5 align-middle leading-[1.4] whitespace-nowrap',
-                        cell.column.columnDef.meta?.className,
-                      )}
-                    >
-                      <table.FlexRender cell={cell} />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
-          </tbody>
+          <DataTableBody
+            table={table}
+            rows={rows}
+            colSpan={columns.length}
+            emptyText={emptyText}
+            onRowClick={onRowClick}
+          />
         </table>
       </div>
     </>
