@@ -1,14 +1,4 @@
 {
-  "src/app-config.stripe.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/assistants/statements/components/GenerateBar.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/assistants/terms/TermsEditor.tsx": {
     "ab/no-shape-checks": {
       "count": 2
@@ -85,11 +75,6 @@
   },
   "src/calendar/overview/overview-text.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/calendar/overview/tests/overview.test.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -178,11 +163,6 @@
       "count": 1
     }
   },
-  "src/edit-time/lib/edit-time-lock.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/feedback/FeedbackRequestButton.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -206,23 +186,10 @@
   "src/finance/payouts/PayoutActionBar.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/finance/payouts/PayoutFacts.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/finance/pricing/QuoteCard.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/finance/summary/MonthRow.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -291,11 +258,6 @@
     }
   },
   "src/inbox/lists/components/ThreadListsSheet.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/lists/lib/use-list-membership.test.ts": {
     "complexity": {
       "count": 1
     }
@@ -409,11 +371,6 @@
     }
   },
   "src/inbox/thread/components/ThreadHeaderActions/ThreadHeaderActions.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/thread/hooks/thread-cache/tests/merge.test.ts": {
     "complexity": {
       "count": 1
     }
@@ -654,11 +611,6 @@
       "count": 2
     }
   },
-  "src/sales-money/lib/money-text/money-text.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-money/wallet/MyWalletView.test.tsx": {
     "complexity": {
       "count": 1
@@ -673,11 +625,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/lib/family.test.ts": {
     "complexity": {
       "count": 1
     }
