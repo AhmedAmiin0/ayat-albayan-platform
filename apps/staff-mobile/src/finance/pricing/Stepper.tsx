@@ -43,18 +43,34 @@ function StepButton({ glyph, name, hint, disabled, onPress }: StepButtonProps) {
   );
 }
 
-/** 44pt targets (docs/07 §4); clamps to [min, max] or wraps. Western digits, LTR island. */
-export function Stepper({ label, value, min, max, onChange, ...o }: StepperProps) {
-  const { color } = useTheme();
+const namesOf = (names: StepperProps['names']) => ({
+  less: names?.less ?? t.pricing.decrease,
+  more: names?.more ?? t.pricing.increase,
+});
+
+function stepperView({ value, min, max, ...o }: StepperProps) {
   const range = { min, max, step: o.step ?? 1, wrap: o.wrap === true };
-  const shown = o.format ? o.format(value) : String(value);
+  return {
+    range,
+    shown: o.format ? o.format(value) : String(value),
+    names: namesOf(o.names),
+    atMin: !range.wrap && value <= min,
+    atMax: !range.wrap && value >= max,
+  };
+}
+
+/** 44pt targets (docs/07 §4); clamps to [min, max] or wraps. Western digits, LTR island. */
+export function Stepper(props: StepperProps) {
+  const { color } = useTheme();
+  const { label, value, onChange } = props;
+  const { range, shown, names, atMin, atMax } = stepperView(props);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <StepButton
         glyph="−"
-        name={o.names?.less ?? t.pricing.decrease}
+        name={names.less}
         hint={label}
-        disabled={!range.wrap && value <= min}
+        disabled={atMin}
         onPress={() => onChange(stepValue(value, -1, range))}
       />
       <Ltr
@@ -72,9 +88,9 @@ export function Stepper({ label, value, min, max, onChange, ...o }: StepperProps
       </Ltr>
       <StepButton
         glyph="+"
-        name={o.names?.more ?? t.pricing.increase}
+        name={names.more}
         hint={label}
-        disabled={!range.wrap && value >= max}
+        disabled={atMax}
         onPress={() => onChange(stepValue(value, 1, range))}
       />
     </View>
