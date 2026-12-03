@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { kid, lesson } from '@ab/web-kit/portal/portal.fixtures';
 import { renderPortal } from '@ab/web-kit/portal/portal.render';
-import { type RoomLesson, useRoomContext } from '@ab/web-kit/portal/lessons/room/RoomContext';
+import type { RoomLesson } from '@ab/web-kit/portal/lessons/room/room-context.types';
+import { useRoomContext } from '@ab/web-kit/portal/lessons/room/use-room-context';
 
 // lesson(): 16:00Z on 27 Oct, its join window 15:50–16:45.
 const NOW = new Date('2026-10-27T16:04:00.000Z');
