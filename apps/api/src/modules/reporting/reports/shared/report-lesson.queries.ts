@@ -3,8 +3,7 @@ import type { BalanceView } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
-import { ReportNumberRepo } from './report-number.repo';
-import type { NumberedLesson } from './report-number.types';
+import { type NumberedLesson, ReportNumberRepo } from './report-number';
 import { storedContent } from '@/modules/reporting/reports/v2/report-v2.mapper';
 
 /** Enough submitted v2 reports per student to find each track's last range. */

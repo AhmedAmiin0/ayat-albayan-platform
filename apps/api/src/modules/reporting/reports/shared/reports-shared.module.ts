@@ -4,7 +4,7 @@ import { TeachersModule } from '@/modules/people/teachers';
 import { ReportAccess } from './report-access';
 import { ReportGate } from './report-gate';
 import { ReportLessonQueries } from './report-lesson.queries';
-import { ReportNumberRepo } from './report-number.repo';
+import { ReportNumberRepo } from './report-number';
 import { ReportsQueries } from './reports.queries';
 import { ReportsService } from './reports.service';
 import { ReportsSettings } from './reports.settings';

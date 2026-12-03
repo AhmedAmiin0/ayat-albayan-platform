@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { ReportLessonQueries } from '@/modules/reporting/reports/shared/report-lesson.queries';
-import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number.repo';
+import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number';
 
 describe('ReportLessonQueries error paths: the answer a failed query gives today', () => {
   it('a unique violation is 409 duplicate', async () => {

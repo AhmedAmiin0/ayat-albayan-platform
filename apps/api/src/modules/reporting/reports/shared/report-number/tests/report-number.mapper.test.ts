@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lessonNumbersOf } from '@/modules/reporting/reports/shared/report-number.mapper';
+import { lessonNumbersOf } from '@/modules/reporting/reports/shared/report-number/report-number.mapper';
 
 const pkg = (id: string, startsOn: string, over: { lessonsUsedBefore?: number } = {}) => ({
   id,

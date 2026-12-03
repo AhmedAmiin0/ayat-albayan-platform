@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number.repo';
+import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number';
 
 const LESSON = { id: 'l1', starts_at: '2026-11-25T10:00:00Z' };
 const HEAD_COUNT = ['lesson_id', { count: 'exact', head: true }];

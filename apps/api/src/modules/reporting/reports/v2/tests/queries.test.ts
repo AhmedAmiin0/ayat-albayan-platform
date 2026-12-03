@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { ReportLessonQueries } from '@/modules/reporting/reports/shared/report-lesson.queries';
-import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number.repo';
+import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number';
 import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
 import { lessonRow, LESSON_ID, STUDENT_ID } from '@/modules/reporting/reports/tests/reports.fakes';
 import { callSubmitReport } from '@/modules/reporting/reports/submit/report-rpc';

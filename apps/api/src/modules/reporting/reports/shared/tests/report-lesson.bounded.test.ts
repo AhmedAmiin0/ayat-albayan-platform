@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import type { Db } from '@/common/db/db.module';
 import { ReportLessonQueries } from '@/modules/reporting/reports/shared/report-lesson.queries';
-import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number.repo';
+import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number';
 
 const lessonQueries = (db: Db) => new ReportLessonQueries(db, new ReportNumberRepo(db));
 const content = (to: number) => ({
