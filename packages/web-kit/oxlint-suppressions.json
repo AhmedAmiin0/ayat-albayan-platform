@@ -14,14 +14,6 @@
       "count": 1
     }
   },
-  "src/classroom/board/model/messages.ts": {
-    "ab/no-shape-checks": {
-      "count": 3
-    },
-    "complexity": {
-      "count": 3
-    }
-  },
   "src/classroom/board/model/reducer/reducer.ts": {
     "complexity": {
       "count": 1
@@ -37,16 +29,6 @@
       "count": 2
     }
   },
-  "src/classroom/room/livekit/connect-failure.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
-  "src/classroom/room/livekit/errors.ts": {
-    "ab/no-shape-checks": {
-      "count": 3
-    }
-  },
   "src/classroom/room/livekit/livekit-room/livekit-room.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -60,14 +42,6 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/classroom/share/share-messages.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
