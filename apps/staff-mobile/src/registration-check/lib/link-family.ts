@@ -1,6 +1,6 @@
-import { leadFamilyCalls } from '@ab/client-core';
+import { apiErrorCode, leadFamilyCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApiError, t, pathKey, call } from '@ab/mobile-kit';
+import { t, pathKey, call } from '@ab/mobile-kit';
 import { salesKeys } from '@/core/lib/keys';
 
 // Linking to an existing student: the lead chat's number becomes the second number of an existing
@@ -8,17 +8,11 @@ import { salesKeys } from '@/core/lib/keys';
 
 const leadFamily = leadFamilyCalls(call);
 
-type LinkErrorCode = keyof typeof t.inbox.linkFamily.errors;
-
-const isLinkError = (code: unknown): code is LinkErrorCode =>
-  typeof code === 'string' && Object.prototype.hasOwnProperty.call(t.inbox.linkFamily.errors, code);
+const LINK_ERRORS = new Map<string, string>(Object.entries(t.inbox.linkFamily.errors));
 
 /** A 404 / 409 `{ code }` in her words; a 400, a 403 or anything else is the generic line. */
 export function linkFamilyErrorText(error: unknown): string {
-  const body: unknown = error instanceof ApiError ? error.body : null;
-  const code: unknown =
-    typeof body === 'object' && body !== null ? Reflect.get(body, 'code') : undefined;
-  return isLinkError(code) ? t.inbox.linkFamily.errors[code] : t.common.error;
+  return LINK_ERRORS.get(apiErrorCode(error) ?? '') ?? t.common.error;
 }
 
 /**

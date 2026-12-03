@@ -3,6 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { meQueryOptions, notificationRuleCalls } from '@ab/client-core';
 import { call } from '@ab/mobile-kit';
 import { notifRuleKeys } from '@/core/lib/keys';
+import { z } from 'zod';
+
+const permissionsSchema = z.object({ permissions: z.array(z.unknown()) });
 
 const rules = notificationRuleCalls(call);
 
@@ -28,9 +31,7 @@ export function useToggleRule() {
 
 /** Raw strings: the key may be newer than this build's Permission list. */
 export function holdsIn(me: unknown, permission: string): boolean {
-  if (typeof me !== 'object' || me === null) return false;
-  const list: unknown = Reflect.get(me, 'permissions');
-  return Array.isArray(list) && list.includes(permission);
+  return permissionsSchema.safeParse(me).data?.permissions.includes(permission) ?? false;
 }
 
 /** Strict: false until /auth/me answers, so nothing switches by mistake. */

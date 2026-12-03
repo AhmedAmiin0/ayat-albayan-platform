@@ -4,6 +4,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians/guardians.repo';
 import { StudentsService } from './students.service';
+import { StudentsWriteRepo } from '@/modules/people/students/write/students-write.repo';
 
 const S = { id: 's1', name: 'سهيلة', status: 'trial' };
 
@@ -14,20 +15,24 @@ function setup(results: Record<string, FakeResult[]>) {
   return {
     ...fake,
     record,
-    svc: new StudentsService(fake.db, new GuardiansService(fake.db), audit),
+    svc: new StudentsService(new StudentsWriteRepo(fake.db), new GuardiansService(fake.db), audit),
   };
 }
 
 describe('StudentsService.update (R-STU-05, R-NFR-03)', () => {
   it('saves profile fields; no audit when status is unchanged', async () => {
-    const { svc, argsOf, record } = setup({ students: [{ data: S }, { data: { ...S, level: 'جزء عم' } }] });
+    const { svc, argsOf, record } = setup({
+      students: [{ data: S }, { data: { ...S, level: 'جزء عم' } }],
+    });
     await svc.update('s1', { level: 'جزء عم', status: 'trial' }, 'u1');
     expect(argsOf('students', 'update')).toEqual([{ level: 'جزء عم', status: 'trial' }]);
     expect(record).not.toHaveBeenCalled();
   });
 
   it('a status change writes an audit row with before/after', async () => {
-    const { svc, record } = setup({ students: [{ data: S }, { data: { ...S, status: 'active' } }] });
+    const { svc, record } = setup({
+      students: [{ data: S }, { data: { ...S, status: 'active' } }],
+    });
     await svc.update('s1', { status: 'active' }, 'u1');
     expect(record).toHaveBeenCalledWith({
       actorId: 'u1',
@@ -47,7 +52,9 @@ describe('StudentsService.update (R-STU-05, R-NFR-03)', () => {
 
   it('404 for an unknown student', async () => {
     const { svc } = setup({ students: [{ data: null }] });
-    await expect(svc.update('nope', { level: 'x' }, 'u1')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(svc.update('nope', { level: 'x' }, 'u1')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });
 
@@ -59,7 +66,9 @@ describe('StudentsService.remove', () => {
   });
 
   it('409 student_in_use when referenced, 404 when missing', async () => {
-    const { svc } = setup({ students: [{ error: { code: '23503', message: 'fk' } }, { data: [] }] });
+    const { svc } = setup({
+      students: [{ error: { code: '23503', message: 'fk' } }, { data: [] }],
+    });
     await expect(svc.remove('s1', 'u1')).rejects.toThrow(new ConflictException('student_in_use'));
     await expect(svc.remove('s1', 'u1')).rejects.toBeInstanceOf(NotFoundException);
   });

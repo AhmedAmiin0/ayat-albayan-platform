@@ -1,0 +1,1 @@
+export { CoursePauseBanner } from './CoursePauseBanner';

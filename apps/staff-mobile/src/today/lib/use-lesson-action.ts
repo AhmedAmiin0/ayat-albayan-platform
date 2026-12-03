@@ -1,7 +1,8 @@
 import type { LessonStatus } from '@ab/catalog';
+import { apiErrorCode } from '@ab/client-core';
 import { CANCEL_STATUS, type CancelRequest, type CorrectTo } from '@ab/schedule';
 import { useEffect } from 'react';
-import { ApiError, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import {
   type StatusChange,
   type StatusRequest,
@@ -44,10 +45,7 @@ const noticeKind = (last: LessonChange | undefined): NoticeKind =>
   last?.correct ? 'correct' : (last?.cancel?.scope ?? 'confirm');
 
 function errorText(error: unknown): string {
-  const code = error instanceof ApiError && typeof error.body === 'object' && error.body !== null
-    ? (error.body as { code?: unknown }).code
-    : undefined;
-  return (typeof code === 'string' && ERROR_TEXT[code]) || t.common.error;
+  return ERROR_TEXT[apiErrorCode(error) ?? ''] || t.common.error;
 }
 
 /** Optimistic with rollback (R-MOB-02, R-MOB-03); one mutation keeps a returning card's error. */

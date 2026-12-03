@@ -8,13 +8,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
-import { DB, type Db } from '@/common/db/db.module';
 import { GuardiansService, peopleErrors } from '@/modules/people/guardians';
 import { maybe, one, rows } from '@/common/db/errors';
 import { detectDuplicates } from './duplicate-detector';
-import { LeadLink } from './lead-link.repo';
+import type { LeadLink } from './lead-link.repo';
 import type { StudentCreateRequest } from '@ab/shared';
 import { toStudentInsert, toStudentPatch } from './students.mapper';
+import { StudentsWriteRepo } from './write/students-write.repo';
 
 type Student = Tables<'students'>;
 type Status = Student['status'];
@@ -32,11 +32,11 @@ export class StudentsService {
   private readonly leadLink: LeadLink;
 
   constructor(
-    @Inject(DB) private readonly db: Db,
+    @Inject(StudentsWriteRepo) private readonly repo: StudentsWriteRepo,
     private readonly guardians: GuardiansService,
     private readonly audit: AuditService,
   ) {
-    this.leadLink = new LeadLink(db, audit);
+    this.leadLink = repo.leadLink(audit);
   }
 
   /**
@@ -58,11 +58,7 @@ export class StudentsService {
       }
     }
     const data = one(
-      await this.db
-        .from('students')
-        .insert(toStudentInsert({ dto, guardianId, actorId }))
-        .select()
-        .single(),
+      await this.repo.insert(toStudentInsert({ dto, guardianId, actorId })),
       peopleErrors('guardian_not_found'),
     );
     if (lead) await this.leadLink.convert({ lead, guardianId, actorId });
@@ -92,9 +88,7 @@ export class StudentsService {
   }
 
   private async write(input: { id: string; patch: Patch; expected?: Status }): Promise<Student> {
-    const base = this.db.from('students').update(input.patch).eq('id', input.id);
-    const query = input.expected ? base.eq('status', input.expected) : base;
-    const data = maybe(await query.select().maybeSingle(), peopleErrors());
+    const data = maybe(await this.repo.update(input), peopleErrors());
     if (data) return data;
     throw input.expected
       ? new ConflictException({ code: 'status_changed', message: 'status_changed' })
@@ -116,10 +110,7 @@ export class StudentsService {
    * Hard delete (e.g. a typo row). 409 once anything references the student; keeps an audit copy.
    */
   async remove(id: string, actorId: string): Promise<void> {
-    const data = rows(
-      await this.db.from('students').delete().eq('id', id).select(),
-      peopleErrors('student_in_use'),
-    );
+    const data = rows(await this.repo.remove(id), peopleErrors('student_in_use'));
     const [row] = data;
     if (!row) throw new NotFoundException();
     await this.audit.record({
@@ -132,10 +123,7 @@ export class StudentsService {
   }
 
   private async getRow(id: string): Promise<Student> {
-    const data = maybe(
-      await this.db.from('students').select('*').eq('id', id).maybeSingle(),
-      peopleErrors(),
-    );
+    const data = maybe(await this.repo.row(id), peopleErrors());
     if (!data) throw new NotFoundException();
     return data;
   }

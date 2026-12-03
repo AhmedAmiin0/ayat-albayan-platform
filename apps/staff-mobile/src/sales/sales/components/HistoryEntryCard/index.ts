@@ -1,0 +1,1 @@
+export { HistoryEntryCard } from './HistoryEntryCard';

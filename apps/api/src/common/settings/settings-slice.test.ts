@@ -5,6 +5,7 @@ import type { Db } from '@/common/db/db.module';
 import { fakeSettings, readerOf } from './settings.fakes';
 import { readSlice, type SettingsSlice } from './settings-slice';
 import { SettingsService } from './settings.service';
+import { SettingsRepo } from './settings.repo';
 
 const KEYS = ['late_cancel_hours', 'upload_max_mb'] as const satisfies readonly SettingKey[];
 type ProbeValues = SettingsSlice<(typeof KEYS)[number]>;
@@ -26,7 +27,7 @@ function storeOver(rows: { key: string; value: unknown }[] | Error) {
   const select = vi.fn().mockResolvedValue(result);
   return {
     store: new SettingsService(
-      { from: () => ({ select }) } as unknown as Db,
+      new SettingsRepo({ from: () => ({ select }) } as unknown as Db),
       30_000,
       fakeConfigStore(),
     ),

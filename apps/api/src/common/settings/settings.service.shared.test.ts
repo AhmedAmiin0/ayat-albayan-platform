@@ -6,6 +6,7 @@ import type { ConfigStoreRepo } from '@/common/configuration/config-store/store/
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import type { Db } from '@/common/db/db.module';
 import { SettingsService } from './settings.service';
+import { SettingsRepo } from './settings.repo';
 
 type Rows = { key: string; value: unknown }[];
 
@@ -23,7 +24,7 @@ function copy(redis: ReturnType<typeof fakeRedis>, rows: () => Rows) {
   const store = new ConfigStore(q as unknown as ConfigStoreRepo, 30_000);
   const { cache } = redis.copy();
   new ConfigCacheBridge(store, cache);
-  const svc = new SettingsService(db, 30_000, store);
+  const svc = new SettingsService(new SettingsRepo(db), 30_000, store);
   (svc as unknown as { shared: SharedCache }).shared = cache;
   return { svc, store, select, cache };
 }

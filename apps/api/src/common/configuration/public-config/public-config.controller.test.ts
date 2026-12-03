@@ -9,6 +9,7 @@ import { CustomConfigService } from '@/common/configuration/custom-config/custom
 import { fakeConfigStore } from '@/common/configuration/config-store/config-store.fakes';
 import type { Db } from '@/common/db/db.module';
 import { SettingsService } from '@/common/settings/settings.service';
+import { SettingsRepo } from '@/common/settings/settings.repo';
 import { IS_PUBLIC, OWN_PUBLIC } from '@/common/auth/decorators';
 import { PublicConfigController } from './public-config.controller';
 
@@ -18,7 +19,11 @@ const custom = { publicRows: vi.fn() };
 /** A real SettingsService over `rows` (no cache), for the public subset it computes. */
 function realSettings(rows: { key: string; value: unknown }[]): SettingsService {
   const select = vi.fn().mockResolvedValue({ data: rows, error: null });
-  return new SettingsService({ from: () => ({ select }) } as unknown as Db, 0, fakeConfigStore());
+  return new SettingsService(
+    new SettingsRepo({ from: () => ({ select }) } as unknown as Db),
+    0,
+    fakeConfigStore(),
+  );
 }
 
 describe('GET /settings/public (no login)', () => {
@@ -27,9 +32,12 @@ describe('GET /settings/public (no login)', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [featureRoot(PublicConfigModule)] })
-      .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
-      .overrideProvider(SettingsService).useValue(settings)
-      .overrideProvider(CustomConfigService).useValue(custom)
+      .overrideProvider(PERMISSION_RESOLVER)
+      .useValue(systemResolver)
+      .overrideProvider(SettingsService)
+      .useValue(settings)
+      .overrideProvider(CustomConfigService)
+      .useValue(custom)
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     await app.init();
@@ -55,11 +63,17 @@ describe('GET /settings/public (no login)', () => {
       { key: 'internal.note', value: 'x', is_public: false },
       { key: 'messaging_enabled', value: 'shadow', is_public: true },
     ]);
-    expect((await get()).json()).toEqual({ join_opens_before_min: 10, custom: { promo: { text: 'hi' } } });
+    expect((await get()).json()).toEqual({
+      join_opens_before_min: 10,
+      custom: { promo: { text: 'hi' } },
+    });
   });
 
   it('serves the registry public subset, defaults filled, and no private setting', async () => {
-    const real = realSettings([{ key: 'upload_max_mb', value: 4 }, { key: 'messaging_enabled', value: true }]);
+    const real = realSettings([
+      { key: 'upload_max_mb', value: 4 },
+      { key: 'messaging_enabled', value: true },
+    ]);
     settings.publicView.mockImplementation(() => real.publicView());
     const body = (await get()).json();
     expect(body).toEqual({ ...PUBLIC_SETTING_DEFAULTS, upload_max_mb: 4, custom: {} });
@@ -68,7 +82,11 @@ describe('GET /settings/public (no login)', () => {
 
   it('a bearer token changes nothing: the route stays public', async () => {
     settings.publicView.mockResolvedValue({ join_opens_before_min: 10 });
-    const res = await app.inject({ method: 'GET', url: '/settings/public', headers: { authorization: 'Bearer junk' } });
+    const res = await app.inject({
+      method: 'GET',
+      url: '/settings/public',
+      headers: { authorization: 'Bearer junk' },
+    });
     expect(res.statusCode).toBe(200);
   });
 });

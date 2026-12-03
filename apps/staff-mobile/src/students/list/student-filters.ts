@@ -1,6 +1,7 @@
 import { STUDENT_FILTER_KEYS, type StudentSortKey } from '@ab/shared';
 import { STUDENT_STATUSES, type StudentStatus } from '@ab/catalog';
 import { t } from '@ab/mobile-kit';
+import { z } from 'zod';
 
 /** The server's default (newest) or one column ascending (GET /students ?sort=&dir=). */
 export const SORT_CHOICES = ['newest', 'name', 'code', 'remaining'] as const;
@@ -32,8 +33,7 @@ export const activeCount = (f: StudentFilters): number => STUDENT_FILTER_KEYS.fi
 
 /** The API's count for a status; undefined unless it is a number (never shown as «NaN»). */
 export function countOf(counts: unknown, status: StudentStatus): number | undefined {
-  const n: unknown = typeof counts === 'object' && counts !== null ? Reflect.get(counts, status) : undefined;
-  return typeof n === 'number' ? n : undefined;
+  return z.object({ [status]: z.number() }).safeParse(counts).data?.[status];
 }
 
 /** Undefined until every per-status count is known. */

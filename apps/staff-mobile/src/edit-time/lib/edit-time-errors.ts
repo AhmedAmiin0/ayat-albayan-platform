@@ -1,6 +1,7 @@
+import { apiErrorCode } from '@ab/client-core';
 import type { ClockCycle } from '@ab/time';
 import { bookFailure, type BookFailure } from '@/booking';
-import { ApiError, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
 
 // What a failed PATCH /lessons/:id/time means (docs/10 §3: clients switch on `code`).
@@ -12,9 +13,7 @@ const shared: Record<string, string | undefined> = t.lessons.error;
 
 /** The API's `code`, when the body has one. */
 export function failureCode(error: unknown): string | undefined {
-  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null) return undefined;
-  const code = (error.body as { code?: unknown }).code;
-  return typeof code === 'string' ? code : undefined;
+  return apiErrorCode(error) ?? undefined;
 }
 
 /** The lesson is not what the sheet was opened on: the lists must refetch before another try. */

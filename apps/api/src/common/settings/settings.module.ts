@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { SettingsMetaController } from './settings-meta.controller';
 import { SettingsMetaRepo } from './settings-meta.repo';
 import { SettingsController } from './settings.controller';
+import { SettingsRepo } from './settings.repo';
 import { SettingsService } from './settings.service';
 
 /**
@@ -14,7 +15,7 @@ import { SettingsService } from './settings.service';
 @Global()
 @Module({
   controllers: [SettingsController, SettingsMetaController],
-  providers: [SettingsService, SettingsMetaRepo],
+  providers: [SettingsService, SettingsRepo, SettingsMetaRepo],
   exports: [SettingsService],
 })
 export class SettingsModule {}

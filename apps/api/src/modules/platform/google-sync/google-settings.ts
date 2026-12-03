@@ -13,8 +13,8 @@ import {
   DEFAULT_TTL_MS,
   SETTINGS_CACHE_MS,
 } from '@/common/configuration/config-store/config-store.types';
-import { DB, type Db } from '@/common/db/db.module';
 import { kickConfigReload } from '@/config/role/worker-kick';
+import { GoogleSettingsRepo } from './google-settings.repo';
 
 export const GOOGLE_DEFAULTS: GoogleSyncSettings = {
   enabled: false,
@@ -50,7 +50,7 @@ export class GoogleSettings {
   private readonly cache: TtlCache<GoogleSyncSettings>;
 
   constructor(
-    @Inject(DB) private readonly db: Db,
+    @Inject(GoogleSettingsRepo) private readonly repo: GoogleSettingsRepo,
     @Optional() @Inject(SETTINGS_CACHE_MS) ttlMs: number = DEFAULT_TTL_MS,
     @Optional() private readonly shared?: SharedCache,
   ) {
@@ -87,8 +87,8 @@ export class GoogleSettings {
     actorId: string;
   }): Promise<void> {
     if (row.value === undefined) return;
-    const { key, value, actorId } = row;
-    const { error } = await this.db.from('settings').upsert({ key, value, updated_by: actorId });
+    const { key, actorId } = row;
+    const { error } = await this.repo.upsert({ key, value: row.value, actorId });
     if (error) throw new Error(`google settings write failed: ${error.message}`);
   }
 
@@ -98,10 +98,7 @@ export class GoogleSettings {
   }
 
   private async load(): Promise<GoogleSyncSettings> {
-    const { data, error } = await this.db
-      .from('settings')
-      .select('key, value')
-      .in('key', Object.values(GOOGLE_SETTING_KEYS));
+    const { data, error } = await this.repo.read(Object.values(GOOGLE_SETTING_KEYS));
     if (error) throw new Error(`google settings read failed: ${error.message}`);
     return readGoogleSettings(data);
   }

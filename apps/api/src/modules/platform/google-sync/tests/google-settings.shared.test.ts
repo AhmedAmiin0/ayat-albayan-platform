@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fakeRedis, settle } from '@/common/infra/cache/cache.fakes';
 import type { Db } from '@/common/db/db.module';
 import { GoogleSettings } from '@/modules/platform/google-sync/google-settings';
+import { GoogleSettingsRepo } from '@/modules/platform/google-sync/google-settings.repo';
 
 /** settings rows: select('key, value').in(...) answers `rows()`; upsert succeeds. */
 function db(rows: () => { key: string; value: unknown }[]) {
@@ -11,13 +12,17 @@ function db(rows: () => { key: string; value: unknown }[]) {
 }
 
 describe('GoogleSettings with Redis (an API copy and the worker)', () => {
-  it('turning the sync OFF on an API copy reaches the worker\'s cached read at once', async () => {
+  it("turning the sync OFF on an API copy reaches the worker's cached read at once", async () => {
     const redis = fakeRedis();
     let enabled = true;
     const rows = () => [{ key: 'google_sync_enabled', value: enabled }];
-    const api = new GoogleSettings(db(rows).db, 30_000, redis.copy().cache);
+    const api = new GoogleSettings(new GoogleSettingsRepo(db(rows).db), 30_000, redis.copy().cache);
     const worker = db(rows);
-    const onWorker = new GoogleSettings(worker.db, 30_000, redis.copy().cache);
+    const onWorker = new GoogleSettings(
+      new GoogleSettingsRepo(worker.db),
+      30_000,
+      redis.copy().cache,
+    );
     expect((await onWorker.read()).enabled).toBe(true);
     enabled = false;
     await api.write({ values: { enabled: false }, actorId: 'admin-1' });

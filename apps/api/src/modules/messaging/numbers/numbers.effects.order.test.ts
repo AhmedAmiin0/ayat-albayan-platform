@@ -8,6 +8,7 @@ import type { ConfigStoreRepo } from '@/common/configuration/config-store/store/
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import type { Db } from '@/common/db/db.module';
 import { SettingsService } from '@/common/settings/settings.service';
+import { SettingsRepo } from '@/common/settings/settings.repo';
 import { NumbersConfig } from './config/numbers.config';
 import type { NumbersSecrets } from './config/numbers.secrets';
 import { NumbersEffects } from './numbers.effects';
@@ -19,12 +20,15 @@ import type { OwnNumbers } from './own/own-numbers';
  * One API copy wired as Nest does it: every constructor first, then NumbersEffects.onModuleInit.
  */
 function copy(redis: ReturnType<typeof fakeRedis>, source: () => string) {
-  const select = vi.fn(async () => ({ data: [{ key: 'comms_source', value: source() }], error: null }));
+  const select = vi.fn(async () => ({
+    data: [{ key: 'comms_source', value: source() }],
+    error: null,
+  }));
   const db = { from: vi.fn(() => ({ select })) } as unknown as Db;
   const q = { snapshot: vi.fn(async () => ({ rev: 1, rows: [] })), revision: vi.fn(async () => 1) };
   const store = new ConfigStore(q as unknown as ConfigStoreRepo, 30_000);
   const { cache } = redis.copy();
-  const svc = new SettingsService(db, 30_000, store);
+  const svc = new SettingsService(new SettingsRepo(db), 30_000, store);
   (svc as unknown as { shared: SharedCache }).shared = cache;
   const bridge = new ConfigCacheBridge(store, cache);
   const config = new NumbersConfig(
@@ -33,7 +37,9 @@ function copy(redis: ReturnType<typeof fakeRedis>, source: () => string) {
     {} as NumbersSecrets,
   );
   const seen: string[] = [];
-  vi.spyOn(config, 'reload').mockImplementation(async () => (seen.push(await config.source()), true));
+  vi.spyOn(config, 'reload').mockImplementation(
+    async () => (seen.push(await config.source()), true),
+  );
   const audit = {} as AuditService;
   const fx = new NumbersEffects(audit, config, { forget: vi.fn() } as unknown as OwnNumbers);
   (fx as unknown as { shared: SharedCache }).shared = cache;
