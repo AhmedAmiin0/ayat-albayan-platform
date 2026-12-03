@@ -30,6 +30,13 @@ const ME: TeacherMe = {
 };
 // Sunday 4 Oct, 5:00 PM Riyadh.
 const SUNDAY = answered(lesson({ id: 'a', starts_at: '2026-10-04T14:00:00.000Z' }));
+const MOVED = lesson({ id: 'b', status: 'rescheduled', starts_at: '2026-10-05T15:00:00.000Z' });
+const CANCELLED = lesson({
+  id: 'c',
+  status: 'cancelled_by_admin',
+  starts_at: '2026-10-06T15:00:00.000Z',
+});
+const WEEK = [SUNDAY, MOVED, CANCELLED];
 const lessonCalls = () =>
   mockApi
     .reads()
@@ -44,7 +51,7 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
     mockApi.onRead(({ path }) => {
       if (path === '/teachers/me') return Promise.resolve(ME);
       if (path.startsWith('/teachers/me/lessons'))
-        return Promise.resolve(path.includes('2026-10-02T21') ? [SUNDAY] : []);
+        return Promise.resolve(path.includes('2026-10-02T21') ? WEEK : []);
       return Promise.resolve([]);
     });
   });
@@ -78,5 +85,12 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
     expect(lessonCalls().at(-1)).toContain('from=2026-10-09T21');
     fireEvent.click(screen.getByRole('button', { name: t.schedule.thisWeek }));
     await waitFor(() => expect(screen.getByRole('table', { name: t.schedule.grid })).toBeTruthy());
+  });
+
+  it('counts only the live lessons, as the admin schedule does (T-DATA-8)', async () => {
+    renderWithClient(<MyWeek />);
+    await screen.findByRole('table', { name: t.schedule.grid });
+    expect(screen.getByText(t.schedule.liveLessonCount.one)).toBeTruthy();
+    expect(screen.queryByText(t.schedule.lessonCount.few.replace('{n}', '3'))).toBeNull();
   });
 });
