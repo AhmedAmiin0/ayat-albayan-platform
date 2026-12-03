@@ -25,8 +25,8 @@ const list = [
 
 describe('student lists: «مشترك / تجريبي / الكل»', () => {
   it('counts each kind; «الكل» is every student given (paused included)', () => {
-    expect(countByKind(list)).toEqual({ active: 2, trial: 3, all: 8 });
-    expect(countByKind([])).toEqual({ active: 0, trial: 0, all: 0 });
+    expect(countByKind(list)).toEqual({ active: 2, trial: 3, renewal: 2, stopped: 1, all: 8 });
+    expect(countByKind([])).toEqual({ active: 0, trial: 0, renewal: 0, stopped: 0, all: 0 });
   });
 
   it('splits by kind and keeps the order', () => {
@@ -45,14 +45,14 @@ describe('student lists: «مشترك / تجريبي / الكل»', () => {
     expect(splitByStatus(list, 'all')).not.toBe(list);
   });
 
-  it('pending_renewal / expired are not «مشترك» nor «تجريبي»: only under «الكل»', () => {
+  it('pending_renewal / expired are their own «renewal» kind, never «مشترك» nor «تجريبي»', () => {
     const ended = (s: { status: StudentStatus }) =>
       s.status === 'pending_renewal' || s.status === 'expired';
     expect(splitByStatus(list, 'active').some(ended)).toBe(false);
     expect(splitByStatus(list, 'trial').some(ended)).toBe(false);
-    expect(splitByStatus(list, 'all').map((s) => s.id)).toEqual(expect.arrayContaining(['e', 'h']));
+    expect(splitByStatus(list, 'renewal').map((s) => s.id)).toEqual(['e', 'h']);
     expect(kindOfStatusParam('pending_renewal')).toBeNull();
-    expect(kindOfStatusParam('expired')).toBeNull();
+    expect(kindOfStatusParam('expired,pending_renewal')).toBe('renewal');
   });
 
   it('current students: not subscribed, active and package ended; never paused / churned', () => {
@@ -114,12 +114,16 @@ describe('student lists: «مشترك / تجريبي / الكل»', () => {
   it('statusesOfKind: the API filter of a segment', () => {
     expect(statusesOfKind('trial')).toEqual(['new', 'trial', 'pending_subscription']);
     expect(statusesOfKind('active')).toEqual(['active']);
+    expect(statusesOfKind('renewal')).toEqual(['pending_renewal', 'expired']);
+    expect(statusesOfKind('stopped')).toEqual(['paused', 'churned']);
   });
 
   it('writes the status URL param back, round trip for every kind', () => {
     expect(STUDENT_LIST_KINDS.map(statusParamOfKind)).toEqual([
       'active',
       'new,trial,pending_subscription',
+      'pending_renewal,expired',
+      'paused,churned',
       undefined,
     ]);
     for (const kind of STUDENT_LIST_KINDS)
