@@ -21,7 +21,7 @@ import {
 } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { signedUpload } from '@/lib/storage/upload-slot';
 import { assistantPayKeys } from '@/features/people/keys';
 
 // Reads need assistantpay.read, writes .write, approval .approve; amounts are per currency.
@@ -117,14 +117,13 @@ export const statementReceiptUrl = (id: string) =>
 
 /** To the private bucket through a one-off signed URL; the path is then sent with the pay. */
 export async function uploadStatementReceipt(file: File, assistantId: string): Promise<string> {
-  const signed = await call<SignedUpload>({
-    method: 'POST',
-    path: routePath(statementRoutes.receiptUploadUrl),
-    body: { assistantId, mime: file.type, size: file.size },
-  });
-  const { error } = await uploadSigned(signed, { body: file, contentType: file.type });
-  if (error) throw error;
-  return signed.path;
+  const sign = () =>
+    call<SignedUpload>({
+      method: 'POST',
+      path: routePath(statementRoutes.receiptUploadUrl),
+      body: { assistantId, mime: file.type, size: file.size },
+    });
+  return signedUpload({ sign, file: { body: file, contentType: file.type } });
 }
 
 export type BroughtBy = BroughtByView;

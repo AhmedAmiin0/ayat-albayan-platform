@@ -1,4 +1,4 @@
-import { ChatUploadError } from '@/features/messaging/inbox/api/api.files';
+import { UploadError } from '@ab/client-core';
 import {
   sendErrorCode,
   sendErrorCodeText,
@@ -9,7 +9,7 @@ import type { CaptionBox, FileSend } from './FileComposer.types';
 export const sentName = (file: File): string => file.name.trim().slice(-200) || file.type;
 
 export const fileErrorText = (e: unknown): string =>
-  sendErrorCodeText(e instanceof ChatUploadError ? e.code : sendErrorCode(e));
+  sendErrorCodeText(e instanceof UploadError ? e.code : sendErrorCode(e));
 
 /** The send body for an uploaded file: the reply link and the caption only when set. */
 export function fileBody(s: FileSend, path: string) {

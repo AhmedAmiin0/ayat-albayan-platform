@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
+import { corsOptions } from './common/http/cors';
 import { ResponseCheckInterceptor } from './common/http/returns';
 import { registerClientUsage } from './common/telemetry/client-usage/client-usage.hook';
 import { ClientUsageService } from './common/telemetry/client-usage/client-usage.service';
@@ -44,8 +45,7 @@ async function bootstrap(): Promise<void> {
   // X-AB-Client hits per route × build (docs/26 §2f). No allowedHeaders below: @fastify/cors
   // reflects the request's headers.
   registerClientUsage(app, app.get(ClientUsageService));
-  // credentials: the report page's HttpOnly cookie (same-site web app, its listed origins only).
-  app.enableCors({ origin: env.WEB_ORIGIN.split(',').map((o) => o.trim()), credentials: true });
+  app.enableCors(corsOptions(env.WEB_ORIGIN));
   if (servesPublicHttp(role)) setupOpenApi(app);
   // SIGTERM (a rolling deploy): stop taking connections, finish the requests in flight, stop the
   // jobs' timers.

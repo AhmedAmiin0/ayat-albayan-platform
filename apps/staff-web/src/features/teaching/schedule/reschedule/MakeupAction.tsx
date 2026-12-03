@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { lessonWhenAt } from '@ab/shared';
 import { type LessonView, makeupOffer } from '@ab/schedule';
 import { Link } from '@tanstack/react-router';
@@ -8,7 +9,6 @@ import {
   useViewerTz,
   usePublicConfig,
   useClock,
-  useNow,
 } from '@ab/web-kit';
 
 /** Admin only (R-SCH-10); eligibility via makeupOffer, shared with mobile. */
@@ -16,7 +16,7 @@ export function MakeupAction({ lesson }: { lesson: LessonView }) {
   const clock = useClock();
   const tz = useViewerTz();
   const { makeup_window_days: days } = usePublicConfig();
-  const { open, booked } = makeupOffer(lesson, useNow(), days);
+  const { open, booked } = makeupOffer(lesson, useServerNow(), days);
   if (open.length + booked.length === 0) return null;
   const group = lesson.students.length > 1;
   return (

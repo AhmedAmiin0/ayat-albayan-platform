@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ApiError, apiErrorCode } from '../../core/http';
+import { ApiError, UploadError, apiErrorCode } from '../../core/http';
 
 // The words for a failed report call (docs/11 §3), shared by both apps (docs/27 E5). Each app
 // injects its `t`; what a call that never reached the API says (no ApiError) stays the app's
@@ -12,6 +12,14 @@ const issueBody = z.object({ issues: z.tuple([z.object({ message: z.string() })]
  * `attachment_type`, …).
  */
 export function reportErrorCode(error: unknown): string | null {
+  return storageRefusal(error) ?? apiCode(error);
+}
+
+/** The API refuses a path whose file never arrived with this code, so both say the same words. */
+const storageRefusal = (error: unknown): string | null =>
+  error instanceof UploadError ? 'attachment_path' : null;
+
+function apiCode(error: unknown): string | null {
   const body = error instanceof ApiError ? error.body : null;
   return apiErrorCode(error) ?? issueBody.safeParse(body).data?.issues[0].message ?? null;
 }

@@ -1,6 +1,6 @@
 import { ApiError, t } from '@ab/mobile-kit';
 import { isOffline, paymentErrorText, paymentFailure } from './payment-errors';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
+import { UploadError } from '@ab/client-core';
 
 const e = t.payments.error;
 
@@ -11,7 +11,7 @@ test('no answer from the network is «offline»; an HTTP error is not', () => {
 });
 
 test('a refused receipt upload says so', () => {
-  expect(paymentErrorText(new ReceiptUploadError('x'))).toBe(t.payments.mobile.uploadFailed);
+  expect(paymentErrorText(new UploadError('x'))).toBe(t.payments.mobile.uploadFailed);
 });
 
 test('API codes map to payments.error, the currency filled in', () => {

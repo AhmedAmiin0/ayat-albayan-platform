@@ -4,12 +4,12 @@ import {
   type SavedReplyStageInput,
   type SavedReplyStep,
   apiErrorCode,
+  UploadError,
 } from '@ab/client-core';
 import { savedReplyErrorSchema, type ChatSendMime, type SavedReplyCreate } from '@ab/shared';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { t, call } from '@ab/web-kit';
-import { uploadSigned } from '@/lib/storage/upload-slot';
-import { ChatUploadError } from '@/features/messaging/inbox/api/api.files';
+import { signedUpload } from '@/lib/storage/upload-slot';
 
 // Nothing here sends a message; stage() only copies the attachment for the chat's file send.
 
@@ -38,10 +38,8 @@ export const stageReply = (input: SavedReplyStageInput) => replies.stage(input);
 
 /** Uploads a picked image or PDF under the uploader's folder; resolves to its storage path. */
 export async function uploadReplyFile(input: { file: File; mime: ChatSendMime }): Promise<string> {
-  const signed = await replies.uploadUrl({ mime: input.mime, size: input.file.size });
-  const { error } = await uploadSigned(signed, { body: input.file, contentType: input.mime });
-  if (error) throw new ChatUploadError(error.message);
-  return signed.path;
+  const sign = () => replies.uploadUrl({ mime: input.mime, size: input.file.size });
+  return signedUpload({ sign, file: { body: input.file, contentType: input.mime } });
 }
 
 export const refreshReplies = (queryClient: QueryClient) =>
@@ -50,7 +48,7 @@ export const refreshReplies = (queryClient: QueryClient) =>
 const FILE_ERRORS: Record<string, string | undefined> = t.inbox.error;
 
 export function replyErrorText(error: unknown): string {
-  if (error instanceof ChatUploadError) return t.inbox.error.file_upload;
+  if (error instanceof UploadError) return t.inbox.error.file_upload;
   const code = apiErrorCode(error);
   if (code === 'saved_reply_not_found' || code === 'saved_replies_forbidden')
     return t.savedReplies.errors[code];

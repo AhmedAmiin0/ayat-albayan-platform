@@ -1,11 +1,10 @@
-import { apiErrorCode } from '@ab/client-core';
+import { apiErrorCode, UploadError } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
 const messages: Record<string, string | undefined> = t.earnings.error;
 
 function localFailure(error: unknown): string | undefined {
-  if (error instanceof ReceiptUploadError) return t.payments.mobile.uploadFailed;
+  if (error instanceof UploadError) return t.payments.mobile.uploadFailed;
   return error instanceof TypeError ? t.payments.mobile.offline : undefined;
 }
 

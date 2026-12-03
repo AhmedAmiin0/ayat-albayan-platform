@@ -2,7 +2,7 @@ import { bookingExtraCalls, chatFileCalls, invoiceCalls } from '@ab/client-core'
 import { invoiceUploadSchema, type InvoiceUpload } from '@ab/schedule';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { signedUpload } from '@/lib/storage/upload-slot';
 import { invoiceMime } from './invoice-file';
 import {
   bookingKeys,
@@ -24,14 +24,9 @@ export const invoiceUploadUrl = (body: InvoiceUpload) => extras.invoiceUploadUrl
 export async function uploadInvoiceFile(input: { requestId: string; file: File }): Promise<string> {
   const { file } = input;
   const mime = invoiceUploadSchema.shape.mime.parse(invoiceMime(file));
-  const signed = await invoiceUploadUrl({
-    clientRequestId: input.requestId,
-    mime,
-    size: file.size,
-  });
-  const { error } = await uploadSigned(signed, { body: file, contentType: mime });
-  if (error) throw error;
-  return signed.path;
+  const slot = { clientRequestId: input.requestId, mime, size: file.size };
+  const sign = () => invoiceUploadUrl(slot);
+  return signedUpload({ sign, file: { body: file, contentType: mime } });
 }
 
 const chatFiles = chatFileCalls(call);

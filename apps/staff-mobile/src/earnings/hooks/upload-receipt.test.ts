@@ -1,6 +1,6 @@
 import { bySend, mockCall } from '@ab/testing/mock-call';
 import type { Receipt } from '@/core/lib/receipts/receipt';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
+import { UploadError } from '@ab/client-core';
 import { uploadTeacherReceipt } from './upload-receipt';
 
 const mockApiSend = jest.fn();
@@ -38,8 +38,8 @@ test('signs under the teacher’s folder, uploads the bytes, returns the path', 
   });
 });
 
-test('Storage refuses the file: ReceiptUploadError', async () => {
+test('Storage refuses the file: UploadError', async () => {
   mockApiSend.mockResolvedValue(signed);
   mockUpload.mockResolvedValue({ error: new Error('mime') });
-  await expect(uploadTeacherReceipt('t1', receipt)).rejects.toBeInstanceOf(ReceiptUploadError);
+  await expect(uploadTeacherReceipt('t1', receipt)).rejects.toBeInstanceOf(UploadError);
 });
