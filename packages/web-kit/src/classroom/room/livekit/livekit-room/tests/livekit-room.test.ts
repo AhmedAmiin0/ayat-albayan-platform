@@ -33,7 +33,17 @@ vi.mock('livekit-client', () => {
     }
   }
   const RoomEvent = new Proxy({}, { get: (_t, k) => String(k) });
-  return { Room, RoomEvent, DisconnectReason: { DUPLICATE_IDENTITY: 'dup', CLIENT_INITIATED: 'client', ROOM_DELETED: 'deleted', ROOM_CLOSED: 'closed' }, Track: { Source: {} } };
+  return {
+    Room,
+    RoomEvent,
+    DisconnectReason: {
+      DUPLICATE_IDENTITY: 'dup',
+      CLIENT_INITIATED: 'client',
+      ROOM_DELETED: 'deleted',
+      ROOM_CLOSED: 'closed',
+    },
+    Track: { Source: {} },
+  };
 });
 
 describe('createLivekitRoom', () => {

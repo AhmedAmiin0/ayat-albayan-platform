@@ -13,9 +13,16 @@ const fake = vi.hoisted(() => ({
 vi.mock('livekit-client', () => {
   class Room {
     localParticipant = {
-      identity: 'me', isLocal: true, isSpeaking: false, isMicrophoneEnabled: false, isCameraEnabled: false,
-      isScreenShareEnabled: false, trackPublications: new Map(), setScreenShareEnabled: fake.share,
-      publishTrack: fake.publish, unpublishTrack: fake.unpublish,
+      identity: 'me',
+      isLocal: true,
+      isSpeaking: false,
+      isMicrophoneEnabled: false,
+      isCameraEnabled: false,
+      isScreenShareEnabled: false,
+      trackPublications: new Map(),
+      setScreenShareEnabled: fake.share,
+      publishTrack: fake.publish,
+      unpublishTrack: fake.unpublish,
     };
     remoteParticipants = new Map();
     canPlaybackAudio = true;
@@ -28,7 +35,12 @@ vi.mock('livekit-client', () => {
     }
   }
   const RoomEvent = new Proxy({}, { get: (_t, k) => String(k) });
-  return { Room, RoomEvent, DisconnectReason: { PARTICIPANT_REMOVED: 'removed', DUPLICATE_IDENTITY: 'dup' }, Track: { Source: { ScreenShare: 'screen_share' } } };
+  return {
+    Room,
+    RoomEvent,
+    DisconnectReason: { PARTICIPANT_REMOVED: 'removed', DUPLICATE_IDENTITY: 'dup' },
+    Track: { Source: { ScreenShare: 'screen_share' } },
+  };
 });
 
 describe('createLivekitRoom: moderation and board', () => {
