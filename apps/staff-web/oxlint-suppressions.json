@@ -5153,19 +5153,6 @@
       "count": 2
     }
   },
-  "src/features/teaching/feedback/FeedbackPage.test.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 4
-    }
-  },
-  "src/features/teaching/feedback/FeedbackPage.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/feedback/FeedbackRequestButton.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -5314,11 +5301,6 @@
   },
   "src/features/teaching/meetings/invitees/meeting-invites-api.ts": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/meetings/rows/MeetingRow.tsx": {
-    "complexity": {
       "count": 1
     }
   },
@@ -5662,11 +5644,6 @@
     },
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/features/teaching/teacher/proposals/TeacherAvailability.tsx": {
-    "ab/module-boundaries": {
-      "count": 4
     }
   },
   "src/features/teaching/teacher/reports/MyFeedback.tsx": {
