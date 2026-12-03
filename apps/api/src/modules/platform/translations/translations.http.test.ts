@@ -7,7 +7,7 @@ import { TranslationsModule } from './translations.module';
 import { ActivityWriter } from '@/common/telemetry/activity/activity.writer';
 import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { TranslationsQueries } from './translations.queries';
+import { TranslationsRepo } from './translations.repo';
 
 const USERS: Record<string, AuthUser> = {
   admin: { id: 'a0000000-0000-4000-8000-000000000001', email: null, role: 'admin' },
@@ -46,7 +46,7 @@ describe('/i18n — dynamic translations', () => {
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
-      .overrideProvider(TranslationsQueries)
+      .overrideProvider(TranslationsRepo)
       .useValue(queries)
       .overrideProvider(ActivityWriter)
       .useValue(activity)

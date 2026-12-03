@@ -5,9 +5,9 @@ import type { GoogleClientFactory } from '@/modules/platform/google-sync/google-
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleSettings } from '@/modules/platform/google-sync/google-settings';
 import { FakeGoogle } from '@/modules/platform/google-sync/http/google-client.fake';
-import { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
+import { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
 import { GoogleConnection } from '@/modules/platform/google-sync/oauth/google-connection';
-import { GoogleItemsQueries } from '@/modules/platform/google-sync/sync/google-items.queries';
+import { GoogleItemsRepo } from '@/modules/platform/google-sync/sync/google-items.repo';
 import { GoogleSyncProcessor } from '@/modules/platform/google-sync/sync/google-sync.processor';
 import type { GoogleWriters } from '@/modules/platform/google-sync/sync/google-writers';
 
@@ -26,12 +26,12 @@ const factory: GoogleClientFactory = { client: () => new FakeGoogle(), oauth: ()
  */
 function setup(results: Parameters<typeof fakeDb>[0]) {
   const fake = fakeDb(results);
-  const account = new GoogleAccountQueries(fake.db);
+  const account = new GoogleAccountRepo(fake.db);
   const settings = new GoogleSettings(fake.db, 30_000);
   const connection = new GoogleConnection(account, factory, {
     disconnected: vi.fn(),
   } as unknown as GoogleAlerts);
-  const data = new GoogleData(account, settings, new GoogleItemsQueries(fake.db));
+  const data = new GoogleData(account, settings, new GoogleItemsRepo(fake.db));
   const writers = { of: () => ({ write: vi.fn() }) } as unknown as GoogleWriters;
   return { ...fake, settings, connection, p: new GoogleSyncProcessor(data, connection, writers) };
 }

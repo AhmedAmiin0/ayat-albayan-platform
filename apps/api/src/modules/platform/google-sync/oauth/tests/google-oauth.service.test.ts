@@ -7,7 +7,7 @@ import { GoogleOAuthService, REQUIRED_SCOPES } from '@/modules/platform/google-s
 import type { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
 import { fakeData } from '@/modules/platform/google-sync/google-sync.fakes';
 import { nonceHash } from '@/modules/platform/google-sync/oauth/oauth-state';
-import type { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
+import type { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
 import type { GoogleAlerts } from '@/modules/platform/google-sync/google-alerts';
 
 function setup(exchange = vi.fn().mockResolvedValue({ refreshToken: 'fake-refresh', scopes: [...REQUIRED_SCOPES, 'openid'], accessToken: 'fake-access' })) {
@@ -24,7 +24,7 @@ function setup(exchange = vi.fn().mockResolvedValue({ refreshToken: 'fake-refres
   const oauth: GoogleOAuth = { authUrl: vi.fn(({ state }) => `https://stub.test/auth?state=${encodeURIComponent(state)}`), exchange, email: vi.fn().mockResolvedValue('academy@example.test'), revoke: vi.fn() };
   const factory: GoogleClientFactory = fakeFactory(undefined, oauth);
   const connection = new GoogleConnection(
-    data.account as unknown as GoogleAccountQueries,
+    data.account as unknown as GoogleAccountRepo,
     factory,
     { disconnected: vi.fn() } as unknown as GoogleAlerts,
   );

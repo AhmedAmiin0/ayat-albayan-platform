@@ -1,14 +1,11 @@
 import type { TeacherCancelRequest } from '@ab/schedule';
-import { teacherLessonCalls } from '@ab/client-core';
+import { apiErrorCode, teacherLessonCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import { z } from 'zod';
-import { isNetworkError, ApiError, t, pathKey, call } from '@ab/mobile-kit';
+import { isNetworkError, t, pathKey, call } from '@ab/mobile-kit';
 import { patchCached, type Patch } from '@/core/lib/query/paging';
 
 // docs/46 C3/C4: the teacher's own lesson routes (self.teacher), never the admin's /lessons/:id/*.
-
-const errorBody = z.object({ code: z.string() });
 
 /** A refused action in words: 409 lesson_started, no answer at all, else the general line. */
 const ERROR_TEXT: Record<string, string | undefined> = {
@@ -16,16 +13,11 @@ const ERROR_TEXT: Record<string, string | undefined> = {
   network: t.teacherBoard.offline,
 };
 
-const apiCode = (error: unknown): string | undefined => {
-  const body = error instanceof ApiError ? errorBody.safeParse(error.body) : null;
-  return body?.success ? body.data.code : undefined;
-};
-
 /** docs/48: no answer at all (offline) has its own line. */
-const codeOf = (error: unknown) => (isNetworkError(error) ? 'network' : apiCode(error));
+const failureKey = (error: unknown) => (isNetworkError(error) ? 'network' : apiErrorCode(error));
 
 export function teacherActionError(error: unknown): string {
-  return ERROR_TEXT[codeOf(error) ?? ''] ?? t.teacherBoard.actionFailed;
+  return ERROR_TEXT[failureKey(error) ?? ''] ?? t.teacherBoard.actionFailed;
 }
 
 const lessons = teacherLessonCalls(call);

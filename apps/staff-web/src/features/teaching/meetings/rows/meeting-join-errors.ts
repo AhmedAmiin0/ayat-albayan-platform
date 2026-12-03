@@ -1,5 +1,5 @@
 import { classroomErrorText, opensAtOf, ApiError, t } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { whenText } from '@/features/teaching/meetings/scheduled/meeting-when';
 import type { Clock } from '@ab/web-kit';
 
@@ -12,7 +12,7 @@ interface Refusal {
 }
 
 const isBare403 = (error: unknown) => error instanceof ApiError && error.status === 403;
-const joinCode = (error: unknown) => errorCode(error) ?? (isBare403(error) ? 'forbidden' : null);
+const joinCode = (error: unknown) => apiErrorCode(error) ?? (isBare403(error) ? 'forbidden' : null);
 
 function notOpenText({ error, clock, tz }: Refusal): string {
   const opens = opensAtOf(error);

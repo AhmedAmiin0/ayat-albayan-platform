@@ -7,8 +7,8 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/au
 import { fakeSettings } from '@/common/settings/settings.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
 import { StorageService } from '@/common/storage/storage.service';
-import { ReportAttachmentsQueries } from '@/modules/reporting/reports/files/report-attachments.queries';
-import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
+import { ReportAttachmentsRepo } from '@/modules/reporting/reports/files/report-attachments.repo';
+import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
 import {
   REPORT_ID,
   SIBLING_ID,
@@ -27,8 +27,8 @@ async function pdfApp() {
   const mod = await Test.createTestingModule({ imports: [featureRoot(SalesStudentModule)] })
     .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
     .overrideProvider(TOKEN_VERIFIER).useValue(verify)
-    .overrideProvider(ReportsQueries).useValue(reports)
-    .overrideProvider(ReportAttachmentsQueries).useValue(files)
+    .overrideProvider(ReportsRepo).useValue(reports)
+    .overrideProvider(ReportAttachmentsRepo).useValue(files)
     .overrideProvider(StorageService).useValue(storage)
     .overrideProvider(SettingsService).useValue(fakeSettings({ sales_require_assignee: true }))
     .compile();

@@ -1,9 +1,4 @@
-import type {
-  GooglePlannedRequest,
-  GoogleSkipReason,
-  GoogleSyncKind,
-  GoogleSyncState,
-} from '@ab/catalog';
+import type { GooglePlannedRequest, GoogleSkipReason, GoogleSyncKind, GoogleSyncState } from '@ab/catalog';
 
 /** A claimed outbox row (google_sync_items). */
 export interface SyncItem {
@@ -36,6 +31,13 @@ export type ItemResult =
   | SkippedResult
   | { state: 'failed'; error: string; attempts: number }
   | { state: 'retry'; error: string; attempts: number; at: Date };
+
+export interface ClaimPatch {
+  claimed_at: string | null;
+  claim_token?: null;
+}
+
+export type ItemClaim = Pick<SyncItem, 'id' | 'claim_token'>;
 
 export type SiblingItem = Pick<SyncItem, 'state' | 'google_id' | 'google_parent_id'> & {
   skip_reason: string | null;

@@ -17,7 +17,6 @@ export {
   confirmLesson,
   conflictsOf,
   editLessonTime,
-  errorCode,
   lessonErrorText,
   LESSONS_KEY,
   overviewQuery,

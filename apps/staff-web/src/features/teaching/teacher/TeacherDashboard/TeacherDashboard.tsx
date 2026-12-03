@@ -11,7 +11,7 @@ import {
   useNow,
   usePlatformClassroom,
 } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { InternalMeetingButton, InternalMeetingsList } from '@/features/teaching/meetings';
 import { useTeacherPageOn } from '@/lib/settings/teacher-pages';
 import { myLessonsQuery, teacherMeQuery } from '@/features/teaching/teacher/api';
@@ -53,7 +53,7 @@ export function TeacherDashboard() {
 
 function MeFallback({ me }: { me: UseQueryResult<TeacherMe> }) {
   if (!me.isError) return <ListSkeleton />;
-  const failed = ME_ERRORS[errorCode(me.error) ?? ''] ?? ME_ERROR_FALLBACK;
+  const failed = ME_ERRORS[apiErrorCode(me.error) ?? ''] ?? ME_ERROR_FALLBACK;
   return <LoadRetry text={failed.text} onRetry={failed.retry ? me.refetch : undefined} />;
 }
 

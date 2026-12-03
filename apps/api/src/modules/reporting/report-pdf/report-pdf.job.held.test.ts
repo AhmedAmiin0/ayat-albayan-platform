@@ -6,7 +6,7 @@ import {
 } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import { ReportPdfJob } from './report-pdf.job';
 import type { ReportPdfPublisher } from './report-pdf.publisher';
-import type { Finish, ReportPdfQueries } from './report-pdf.queries';
+import type { Finish, ReportPdfRepo } from './report-pdf.repo';
 
 const NOW = new Date('2026-10-02T08:00:00Z');
 interface Row {
@@ -49,7 +49,7 @@ function world() {
   };
   const rules: FakePolicyInput = { fail: true };
   const job = new ReportPdfJob(
-    queries as unknown as ReportPdfQueries,
+    queries as unknown as ReportPdfRepo,
     publisher as unknown as ReportPdfPublisher,
     new NotificationPolicy(fakeRulesReader(rules)),
   );

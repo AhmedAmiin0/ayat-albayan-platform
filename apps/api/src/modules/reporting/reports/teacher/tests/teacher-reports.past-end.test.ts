@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { pastEnd, rangesOn } from '@/common/db/testing/past-end';
-import { TeacherReportsQueries } from '@/modules/reporting/reports/teacher/teacher-reports.queries';
+import { TeacherReportsRepo } from '@/modules/reporting/reports/teacher/teacher-reports.repo';
 
 const T = 'lesson_reports';
 
-describe('TeacherReportsQueries.page past the last page', () => {
+describe('TeacherReportsRepo.page past the last page', () => {
   it('answers no rows with the real total, scoped to the teacher on both reads', async () => {
     const fake = fakeDb({ [T]: pastEnd(3) });
-    const page = await new TeacherReportsQueries(fake.db).page({
+    const page = await new TeacherReportsRepo(fake.db).page({
       teacherId: 't1',
       page: { page: 2, pageSize: 20 },
     });

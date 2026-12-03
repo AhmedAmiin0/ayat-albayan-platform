@@ -7,7 +7,7 @@ import { SalesStudentsModule } from './sales-students.module';
 import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
 import { fakeSettings } from '@/common/settings/settings.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
-import { ReportFilesService, ReportHistoryQueries } from '@/modules/reporting/reports';
+import { ReportFilesService, ReportHistoryRepo } from '@/modules/reporting/reports';
 import { SalesHistoryRepo, SalesRepo, SalesRosterRepo } from '@/modules/sales/sales';
 import { A, NONE, OWN_A } from '@/modules/sales/sales/sales.fakes';
 import { bundle, verify } from '@/modules/sales/sales/academy/sales-academy.fakes';
@@ -105,7 +105,7 @@ export async function studentsApp(settings: Partial<AcademySettings> = {}) {
     .overrideProvider(SalesRepo).useValue(sales)
     .overrideProvider(SalesStudentRepo).useValue(queries)
     .overrideProvider(SalesHistoryRepo).useValue(history)
-    .overrideProvider(ReportHistoryQueries).useValue(reports)
+    .overrideProvider(ReportHistoryRepo).useValue(reports)
     .overrideProvider(ReportFilesService).useValue(files)
     .overrideProvider(LessonServices).useValue(lessons)
     .overrideProvider(SalesTeacherOverviewRepo).useValue(overview)

@@ -14,8 +14,6 @@ export const messageBodySchema = z.object({
   message: z.union([z.string().refine((m) => m.trim() !== ''), strings.nonempty()]),
 });
 
-export const errorCodeSchema = z.object({ code: z.unknown() });
-
 /** A 409 `conflict` body with the newer facts; `current` must be sent, even as null. */
 export const conflictSchema = z.object({
   code: z.literal('conflict'),

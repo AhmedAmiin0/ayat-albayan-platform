@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { TtlCache } from '@/common/infra/cache/ttl-cache';
 import { SETTINGS_CACHE_MS } from '@/common/configuration/config-store/config-store.types';
-import { GoogleAccountQueries } from './google-account.queries';
+import { GoogleAccountRepo } from './google-account.repo';
 import { GoogleAlerts } from '@/modules/platform/google-sync/google-alerts';
 import {
   GOOGLE_CLIENT_FACTORY,
@@ -33,7 +33,7 @@ export class GoogleConnection {
   );
 
   constructor(
-    private readonly account: GoogleAccountQueries,
+    private readonly account: GoogleAccountRepo,
     @Inject(GOOGLE_CLIENT_FACTORY) private readonly factory: GoogleClientFactory,
     private readonly alerts: GoogleAlerts,
   ) {}

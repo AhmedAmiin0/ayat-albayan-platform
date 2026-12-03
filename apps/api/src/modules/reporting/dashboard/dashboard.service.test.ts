@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
-import type { DashboardQueries } from './dashboard.queries';
+import type { DashboardRepo } from './dashboard.repo';
 import { DashboardService } from './dashboard.service';
 import { DashboardSettings } from './dashboard.settings';
 import type { FinanceService } from './finance/finance.service';
-import type { WorkQueries } from './work/work.queries';
+import type { WorkRepo } from './work/work.repo';
 
 const NOW = new Date('2026-10-02T09:00:00.000Z');
 const SUHAILA = { id: 's1', code: 'AB-0183', name: 'سهيلة' };
@@ -82,8 +82,8 @@ function service(required = true) {
   };
   const money = { finance: vi.fn().mockResolvedValue(FINANCE) };
   const svc = new DashboardService(
-    counts as unknown as DashboardQueries,
-    work as unknown as WorkQueries,
+    counts as unknown as DashboardRepo,
+    work as unknown as WorkRepo,
     money as unknown as FinanceService,
     readerOf(DashboardSettings, {
       reporting_currency: 'SAR',

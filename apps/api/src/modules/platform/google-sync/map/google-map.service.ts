@@ -3,14 +3,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { readDiscovery } from './discovery';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
-import { GoogleMapQueries } from './google-map.queries';
+import { GoogleMapRepo } from './google-map.repo';
 import { studentView, teacherView } from './google-map.mapper';
 
 /** Teacher ↔ calendar and student ↔ folder mappings: discovery suggests, confirmed ones apply. */
 @Injectable()
 export class GoogleMapService {
   constructor(
-    private readonly map: GoogleMapQueries,
+    private readonly map: GoogleMapRepo,
     private readonly data: GoogleData,
     private readonly run: GoogleRuntime,
   ) {}

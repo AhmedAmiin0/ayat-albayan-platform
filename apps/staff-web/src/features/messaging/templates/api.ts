@@ -1,9 +1,8 @@
-import { adminTemplateCalls } from '@ab/client-core';
+import { adminTemplateCalls, apiErrorCode } from '@ab/client-core';
 import type { CRM_TEMPLATE_STATUSES, TemplateLineSync, TemplateView } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
-import { errorCode } from '@/features/teaching/schedule';
 import { templateKeys } from '@/features/messaging/keys';
 import { ApiError, t, call } from '@ab/web-kit';
 
@@ -102,7 +101,7 @@ function codeText({ code, detail, line }: CodeInput): string {
 export function templateErrorText(error: unknown): string {
   const body = errorBody(error);
   return codeText({
-    code: errorCode(error) ?? undefined,
+    code: apiErrorCode(error) ?? undefined,
     detail: detailOf(body),
     line: body?.line,
   });

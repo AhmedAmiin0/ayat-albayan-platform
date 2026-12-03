@@ -12,7 +12,7 @@ import {
   type FormColumns,
 } from '@/modules/reporting/reports/report.mapper';
 import type { ReportRow } from '@/modules/reporting/reports/report-row';
-import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
+import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
 import { submitPayload } from './submit-plan';
 
 interface SubmitInput {
@@ -42,7 +42,7 @@ interface SubmitWrite {
 export class ReportSubmitService {
   constructor(
     private readonly gate: ReportGate,
-    private readonly queries: ReportsQueries,
+    private readonly queries: ReportsRepo,
     private readonly followUp: ReportFollowUp,
   ) {}
 

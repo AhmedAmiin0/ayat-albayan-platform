@@ -37,8 +37,15 @@ function Chip({ children }: { children: string }) {
   );
 }
 
+interface V2HeaderProps {
+  lesson: ReportFormLesson;
+  entry: ReportFormEntry;
+  /** The viewer's zone, as the rest of the screen shows times. */
+  tz: string;
+}
+
 /** The v2 form's head (R-REP-01): student · code, lesson number, time and teacher, never typed. */
-export function V2Header({ lesson, entry }: { lesson: ReportFormLesson; entry: ReportFormEntry }) {
+export function V2Header({ lesson, entry, tz }: V2HeaderProps) {
   const { color } = useTheme();
   const cycle = useClockCycle();
   const { student } = entry;
@@ -56,7 +63,7 @@ export function V2Header({ lesson, entry }: { lesson: ReportFormLesson; entry: R
       </AppText>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         <Chip>{lessonChip(entry)}</Chip>
-        <Chip>{whenIn(new Date(lesson.starts_at), student.tz, cycle)}</Chip>
+        <Chip>{whenIn(new Date(lesson.starts_at), tz, cycle)}</Chip>
         <Chip>
           {fillSlots(t.reports.v2.teacherChip, { name: teacherName(lesson.teacher, locale) })}
         </Chip>

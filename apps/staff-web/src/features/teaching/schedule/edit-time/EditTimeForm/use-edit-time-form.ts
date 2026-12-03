@@ -1,5 +1,6 @@
+import { apiErrorCode } from '@ab/client-core';
 import { useState } from 'react';
-import { conflictsOf, errorCode } from '@/features/teaching/schedule/api';
+import { conflictsOf } from '@/features/teaching/schedule/api';
 import { changeOf } from '@/features/teaching/schedule/edit-time/edit-time';
 import { timeEditMode } from '@/features/teaching/schedule/edit-time/edit-time.contract';
 import type { FieldState } from '@/features/teaching/schedule/edit-time/EditTimeFields';
@@ -26,7 +27,7 @@ export function useEditTimeForm({ lesson, onDone }: EditTimeFormProps) {
   const choice = { ...value, tz };
   const change = changeOf(was, choice);
   const { save, done, lock } = useEditTimeSave({ lesson, mode, choice, notify, onDone });
-  const stale = errorCode(save.error) === 'stale_time';
+  const stale = apiErrorCode(save.error) === 'stale_time';
   const lockText = lockNotice(lock, change);
   const changed = hasChange(change);
   const patch = (p: Partial<FieldState>) => {

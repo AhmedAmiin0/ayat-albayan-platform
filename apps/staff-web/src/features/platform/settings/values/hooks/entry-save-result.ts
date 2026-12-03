@@ -1,7 +1,8 @@
 import type { ConfigEntryConflict } from '@ab/settings';
+import { apiErrorCode } from '@ab/client-core';
 import { ApiError } from '@ab/web-kit';
 import { serverMessage } from './save-result';
-import { conflictSchema, errorCodeSchema } from './save-answer.schemas';
+import { conflictSchema } from './save-answer.schemas';
 
 // How a refused PATCH reads (docs/26 §2f): 409 conflict or owned_by_module, 428, else failed save.
 
@@ -16,8 +17,6 @@ export type RowStatus =
 export type SaveEnd = 'saved' | 'moved' | 'failed' | 'conflict' | 'confirm';
 
 export const IDLE: RowStatus = { state: 'idle' };
-
-const codeOf = (body: unknown): unknown => errorCodeSchema.safeParse(body).data?.code;
 
 /** Is this a 409 `conflict` body with the newer facts? */
 export const isConflict = (body: unknown): boolean => conflictSchema.safeParse(body).success;
@@ -43,7 +42,7 @@ const conflictRefusal: Refusal = (error, input) => {
 };
 
 const ownedRefusal: Refusal = (error) =>
-  error.status === 409 && codeOf(error.body) === 'owned_by_module'
+  error.status === 409 && apiErrorCode(error) === 'owned_by_module'
     ? { status: { state: 'moved' }, end: 'moved' }
     : undefined;
 

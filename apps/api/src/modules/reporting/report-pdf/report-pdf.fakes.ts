@@ -3,7 +3,7 @@ import type { Db } from '@/common/db/db.module';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { PdfAssets } from './pdf-assets';
 import type { ReportPdfModel } from './render/pdf-model';
-import { ReportPdfQueries } from './report-pdf.queries';
+import { ReportPdfRepo } from './report-pdf.repo';
 import { ReportPdfSettings } from './report-pdf.settings';
 import type { ReportSource } from './report-pdf.source';
 
@@ -113,5 +113,5 @@ export function sampleSource(over: Partial<ReportSource> = {}): ReportSource {
 }
 
 /** The real queries on a fake db, the settings at their defaults unless overridden. */
-export const pdfQueries = (db: Db, over: Partial<AcademySettings> = {}): ReportPdfQueries =>
-  new ReportPdfQueries(db, readerOf(ReportPdfSettings, over));
+export const pdfQueries = (db: Db, over: Partial<AcademySettings> = {}): ReportPdfRepo =>
+  new ReportPdfRepo(db, readerOf(ReportPdfSettings, over));

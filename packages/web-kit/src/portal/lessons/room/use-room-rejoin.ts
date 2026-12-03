@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { RejoinState } from '@ab/web-kit/classroom/closing/RoomClosing';
 import { classroomErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
-import { errorCode } from '@ab/web-kit/lib/http/error-code';
+import { apiErrorCode } from '@ab/client-core';
 import { portalApi } from '@ab/web-kit/portal/api';
 
 export interface RejoinInput {
@@ -20,7 +20,7 @@ export interface RoomRejoin {
 }
 
 /** 410 lesson_ended: the teacher ended it for everyone, no way back in (the app's RoomXEnded). */
-const endedForAll = (error: unknown): boolean => errorCode(error) === 'lesson_ended';
+const endedForAll = (error: unknown): boolean => apiErrorCode(error) === 'lesson_ended';
 
 /** A fresh admission since the old token may be spent; 410 lesson_ended makes the end final. */
 export function useRoomRejoin({ first, ids }: RejoinInput): RoomRejoin {

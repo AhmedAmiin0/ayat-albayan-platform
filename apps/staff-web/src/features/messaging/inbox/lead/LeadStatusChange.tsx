@@ -2,7 +2,7 @@ import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { Button, Select, t } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { changeLeadStatus, type InboxLead } from '@/features/messaging/inbox/api/api';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { leadKeys } from '@/features/sales/keys';
@@ -27,7 +27,7 @@ export function LeadStatusChange({ lead, onDone }: LeadStatusChangeProps) {
     },
     onError: (e) =>
       onDone(
-        errorCode(e) === 'invalid_transition' ? t.leads.invalidTransition : t.common.error,
+        apiErrorCode(e) === 'invalid_transition' ? t.leads.invalidTransition : t.common.error,
         'error',
       ),
   });

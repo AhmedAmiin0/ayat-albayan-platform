@@ -1,7 +1,7 @@
+import { apiErrorCode } from '@ab/client-core';
 import type { MessageView } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { MouseEvent } from 'react';
-import { errorCode } from '@/features/teaching/schedule';
 import { handOffMessage, markSentManually, retryMessage } from '@/features/messaging/inbox/api/api';
 import { refreshAnchored } from '@/features/messaging/inbox/api/anchored';
 import { rereadSentChat, showAnswer } from '@/features/messaging/inbox/api/send-cache';
@@ -52,6 +52,6 @@ export function useMessageActions(m: MessageView) {
     sendByHand,
     busy: retry.isPending || manual.isPending,
     failed: retry.isError || manual.isError || handOff.isError,
-    sending: errorCode(handOff.error) === 'not_manual',
+    sending: apiErrorCode(handOff.error) === 'not_manual',
   };
 }

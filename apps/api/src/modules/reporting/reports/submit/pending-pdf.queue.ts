@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { ReportPdfJob } from '@/modules/reporting/report-pdf';
-import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
+import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
 import { ReportPdfQueue } from './report-pdf.queue';
 
 /** Makes sure a submitted report without a PDF state is `pending`, then kicks ReportPdfJob. */
 @Injectable()
 export class PendingPdfQueue extends ReportPdfQueue {
   constructor(
-    private readonly queries: ReportsQueries,
+    private readonly queries: ReportsRepo,
     private readonly job: ReportPdfJob,
   ) {
     super();

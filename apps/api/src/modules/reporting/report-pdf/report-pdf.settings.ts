@@ -14,10 +14,7 @@ const KEYS = [
 ] as const satisfies readonly SettingKey[];
 export type ReportPdfSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
-/**
- * The report PDF's academy settings (docs/25 §4), read by ReportPdfPublisher and ReportPdfQueries.
- * One cached store.all(), only these keys.
- */
+/** The report PDF's academy settings (docs/25 §4), read by ReportPdfPublisher and ReportPdfRepo. One cached store.all(), only these keys. */
 @Injectable()
 export class ReportPdfSettings {
   constructor(private readonly store: SettingsService) {}

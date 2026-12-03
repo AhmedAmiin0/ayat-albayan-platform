@@ -3,7 +3,7 @@ import type { ThreadFile } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, ApiError, t } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { threadFileQuery } from '@/features/messaging/inbox/api/api';
 import { mediaKind } from '@/features/messaging/inbox/format';
 import { DownloadButton } from '@/features/messaging/inbox/messages/components/DownloadButton';
@@ -108,7 +108,7 @@ const isForbidden = (error: unknown): boolean => error instanceof ApiError && er
  * files (docs/19).
  */
 function fileErrorText(error: unknown): string {
-  if (errorCode(error) === 'crm_no_media') return t.inbox.mediaInCrm;
+  if (apiErrorCode(error) === 'crm_no_media') return t.inbox.mediaInCrm;
   return error instanceof ApiError && error.status === 410 ? t.inbox.mediaExpired : t.common.error;
 }
 

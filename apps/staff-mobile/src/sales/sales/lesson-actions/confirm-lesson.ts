@@ -1,6 +1,6 @@
+import { apiErrorCode } from '@ab/client-core';
 import type { ClockCycle } from '@ab/time';
 import { t } from '@ab/mobile-kit';
-import { errorCode } from '@/core/lib/http/error-code';
 import { rescheduleFailure } from '@/teaching';
 
 const ownText = () =>
@@ -11,7 +11,7 @@ const ownText = () =>
 
 /** Own wording for lesson_ended and invalid_transition; the lessons wording for anything else. */
 export function confirmFailureText(error: unknown, cycle: ClockCycle, tz: string): string {
-  const own = ownText().get(errorCode(error) ?? '');
+  const own = ownText().get(apiErrorCode(error) ?? '');
   if (own !== undefined) return own;
   const failure = rescheduleFailure(error, cycle, tz);
   return failure.kind === 'error' ? failure.text : t.common.error;

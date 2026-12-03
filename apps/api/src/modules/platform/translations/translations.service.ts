@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { ar } from '@/common/infra/i18n/server-text';
 import { kickConfigReload } from '@/config/role/worker-kick';
 import { DEFAULTS, listKeys, overrideProblem, type OverrideMaps } from './translations.catalog';
-import { TranslationsQueries, type OverrideRow, type OverrideWrite } from './translations.queries';
+import { TranslationsRepo, type OverrideRow, type OverrideWrite } from './translations.repo';
 import { assertNotValuesOwned } from './values-owned';
 
 /**
@@ -60,7 +60,7 @@ export class TranslationsService implements OnApplicationBootstrap, OnModuleDest
   private maps: OverrideMaps = { ar: {}, en: {} };
   private etags: Record<Locale, string> = { ar: etagOf({}), en: etagOf({}) };
 
-  constructor(private readonly queries: TranslationsQueries) {}
+  constructor(private readonly queries: TranslationsRepo) {}
 
   onApplicationBootstrap(): void {
     const tick = () => void this.refresh();

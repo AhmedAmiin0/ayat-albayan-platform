@@ -8,7 +8,7 @@ import { CLEARED, copyOf, isImported, isWanted, keptEventId, notOurs } from './c
 import { GoogleAlerts } from '@/modules/platform/google-sync/google-alerts';
 import type { EventRef, GoogleClient, GoogleEventBody } from '@/modules/platform/google-sync/google-client.port';
 import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
-import { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.queries';
+import { GoogleMapRepo } from '@/modules/platform/google-sync/map/google-map.repo';
 import { GoogleSyncSource, type LessonSource } from '@/modules/platform/google-sync/sync/google-sync.source';
 import { planned, synced, type ItemWriter, type WriteCtx } from '@/modules/platform/google-sync/sync/write-context';
 
@@ -27,7 +27,7 @@ const MAIN_CALENDAR = 'primary';
 export class CalendarWriter implements ItemWriter {
   constructor(
     private readonly source: GoogleSyncSource,
-    private readonly map: GoogleMapQueries,
+    private readonly map: GoogleMapRepo,
     private readonly alerts: GoogleAlerts,
   ) {}
 

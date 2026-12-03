@@ -1,10 +1,6 @@
 import type { ReportSummaryView } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
-import {
-  historyResponse,
-  ReportFilesService,
-  ReportHistoryQueries,
-} from '@/modules/reporting/reports';
+import { historyResponse, ReportFilesService, ReportHistoryRepo } from '@/modules/reporting/reports';
 import { SalesHistoryRepo } from '@/modules/sales/sales';
 
 /** Teachers page history by 10; a salesperson reads the recent ones. */
@@ -15,7 +11,7 @@ const REPORTS_LIMIT = 50;
 export class SalesStudentReads {
   constructor(
     readonly histories: SalesHistoryRepo,
-    private readonly reports: ReportHistoryQueries,
+    private readonly reports: ReportHistoryRepo,
     readonly files: ReportFilesService,
   ) {}
 

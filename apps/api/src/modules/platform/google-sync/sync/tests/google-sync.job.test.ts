@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GoogleSyncJob } from '@/modules/platform/google-sync/sync/google-sync.job';
-import type { GoogleItemsQueries } from '@/modules/platform/google-sync/sync/google-items.queries';
+import type { GoogleItemsRepo } from '@/modules/platform/google-sync/sync/google-items.repo';
 import type { GoogleSyncProcessor } from '@/modules/platform/google-sync/sync/google-sync.processor';
 
 const PASS = { claimed: 0, synced: 0, skipped: 0, gone: 0, failed: 0, retried: 0, stopped: false };
@@ -11,7 +11,7 @@ function world() {
   const items = { reconcile: vi.fn(async () => 3) };
   const job = new GoogleSyncJob(
     processor as unknown as GoogleSyncProcessor,
-    items as unknown as GoogleItemsQueries,
+    items as unknown as GoogleItemsRepo,
   );
   return { job, processor, items };
 }

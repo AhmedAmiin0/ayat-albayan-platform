@@ -1,5 +1,5 @@
 import type { GoogleFound, GoogleStudentMapRow, GoogleTeacherMapRow } from '@ab/catalog';
-import type { StudentRow, TeacherRow } from './google-map.queries';
+import type { StudentRow, TeacherRow } from './google-map.repo';
 import { suggestCalendar, suggestFolder, type SummaryLink } from './suggest';
 
 type StudentFilesView = Pick<

@@ -5,7 +5,7 @@ import {
   type StudentLabel as ReportStudent,
 } from '@ab/shared';
 import { iso } from '@/modules/reporting/reports/submit/report-form.mapper';
-import type { TeacherReportRow } from './teacher-reports.queries';
+import type { TeacherReportRow } from './teacher-reports.repo';
 
 export interface TeacherReportParts {
   /** lesson id → starts_at. */

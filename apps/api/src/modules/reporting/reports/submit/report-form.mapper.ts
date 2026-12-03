@@ -28,7 +28,7 @@ interface FormParts {
   reports: readonly ReportRow[];
   numbers: ReadonlyMap<string, number>;
   packages: ReadonlyMap<string, BalanceView>;
-  /** v2 entries only (ReportLessonQueries.memory). */
+  /** v2 entries only (ReportLessonRepo.memory). */
   memory: ReadonlyMap<string, MemoryView>;
   ctx: ViewContext;
   block: ReportFormResponse['submit_block'];

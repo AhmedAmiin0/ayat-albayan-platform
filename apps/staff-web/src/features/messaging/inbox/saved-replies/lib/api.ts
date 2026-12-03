@@ -3,10 +3,10 @@ import {
   type SavedReplyEdit,
   type SavedReplyStageInput,
   type SavedReplyStep,
+  apiErrorCode,
 } from '@ab/client-core';
 import { savedReplyErrorSchema, type ChatSendMime, type SavedReplyCreate } from '@ab/shared';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
-import { errorCode } from '@/features/teaching/schedule';
 import { t, call } from '@ab/web-kit';
 import { uploadSigned } from '@/lib/storage/upload-slot';
 import { ChatUploadError } from '@/features/messaging/inbox/api/api.files';
@@ -51,7 +51,7 @@ const FILE_ERRORS: Record<string, string | undefined> = t.inbox.error;
 
 export function replyErrorText(error: unknown): string {
   if (error instanceof ChatUploadError) return t.inbox.error.file_upload;
-  const code = errorCode(error);
+  const code = apiErrorCode(error);
   if (code === 'saved_reply_not_found' || code === 'saved_replies_forbidden')
     return t.savedReplies.errors[code];
   const known = savedReplyErrorSchema.safeParse(code);

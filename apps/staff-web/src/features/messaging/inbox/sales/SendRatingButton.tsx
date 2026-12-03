@@ -2,7 +2,7 @@ import { RATING_TEMPLATE, type MessageView, type TemplateView, type ThreadView }
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { Button, FormAlert, t } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { templatesQuery } from '@/features/messaging/templates';
 import { sendRating } from '@/features/messaging/inbox/api/api';
 import { useInboxMode } from '@/features/messaging/inbox/shared/mode';
@@ -16,7 +16,7 @@ const ERRORS: Record<string, string | undefined> = {
   not_a_guardian: r.noLesson,
 };
 
-const errorText = (error: unknown): string => ERRORS[errorCode(error) ?? ''] ?? r.failed;
+const errorText = (error: unknown): string => ERRORS[apiErrorCode(error) ?? ''] ?? r.failed;
 /** queued = the send gate is closed: it waits; anything else went to WhatsApp. */
 const sentText = (sent: MessageView): string => (sent.status === 'queued' ? r.queued : r.sent);
 const doneText = (sent: MessageView | undefined): string | null => (sent ? sentText(sent) : null);

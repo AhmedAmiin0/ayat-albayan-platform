@@ -3,11 +3,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { googleRedirectUri, loadEnv } from '@/config/env/env';
 import { readDiscovery } from '@/modules/platform/google-sync/map/discovery';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
-import {
-  GOOGLE_CLIENT_FACTORY,
-  type GoogleClientFactory,
-} from '@/modules/platform/google-sync/google-client.port';
-import { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.queries';
+import { GOOGLE_CLIENT_FACTORY, type GoogleClientFactory } from '@/modules/platform/google-sync/google-client.port';
+import { GoogleMapRepo } from '@/modules/platform/google-sync/map/google-map.repo';
 
 /**
  * GET /admin/google/status: the connection (never a token), settings, Drive root, counts, warnings.
@@ -16,7 +13,7 @@ import { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.
 export class GoogleStatusService {
   constructor(
     private readonly data: GoogleData,
-    private readonly map: GoogleMapQueries,
+    private readonly map: GoogleMapRepo,
     @Inject(GOOGLE_CLIENT_FACTORY) private readonly factory: GoogleClientFactory,
   ) {}
 

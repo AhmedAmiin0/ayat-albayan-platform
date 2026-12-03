@@ -1,7 +1,7 @@
+import { apiErrorCode } from '@ab/client-core';
 import { RATING_TEMPLATE, type MessageView, type TemplateView } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import { z } from 'zod';
-import { errorCode } from '@/core/lib/http/error-code';
 
 const r = t.inbox.rating;
 const templateList = z.array(z.object({ key: z.string(), status: z.string() }));
@@ -13,7 +13,7 @@ const ERRORS: Record<string, string | undefined> = {
 
 /** Maps the refusal code as the web button does, else a generic failure. */
 export function ratingError(error: unknown): string {
-  const code = errorCode(error);
+  const code = apiErrorCode(error);
   return (code === undefined ? undefined : ERRORS[code]) ?? r.failed;
 }
 

@@ -1,9 +1,10 @@
+import { apiErrorCode } from '@ab/client-core';
 import { Button, FormAlert, t } from '@ab/web-kit';
-import { errorCode, lessonErrorText } from '@/features/teaching/schedule';
+import { lessonErrorText } from '@/features/teaching/schedule';
 
 /** A start already past sends back to the slot step; any other refusal is named. */
 export function SendRefusal({ error, onPickAgain }: { error: Error; onPickAgain: () => void }) {
-  const past = errorCode(error) === 'date_in_past';
+  const past = apiErrorCode(error) === 'date_in_past';
   return (
     <FormAlert>
       {past ? t.booking.firstLessonPast : lessonErrorText(error)}

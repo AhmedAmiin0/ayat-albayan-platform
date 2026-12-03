@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { studentView, teacherView } from '@/modules/platform/google-sync/map/google-map.mapper';
-import type { StudentRow, TeacherRow } from '@/modules/platform/google-sync/map/google-map.queries';
+import type { StudentRow, TeacherRow } from '@/modules/platform/google-sync/map/google-map.repo';
 
 const student = (files: StudentRow['files']): StudentRow => ({
   id: 's1',

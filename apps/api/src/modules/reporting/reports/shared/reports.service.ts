@@ -13,9 +13,9 @@ import { formResponse } from '@/modules/reporting/reports/submit/report-form.map
 import { ReportGate } from './report-gate';
 import { assertForm } from '@/modules/reporting/reports/submit/report-submit.service';
 import { callerActor, type ReportCaller } from './report-access';
-import { ReportLessonQueries } from './report-lesson.queries';
+import { ReportLessonRepo } from './report-lesson.repo';
 import { formColumns, reportView } from '@/modules/reporting/reports/report.mapper';
-import { ReportsQueries } from './reports.queries';
+import { ReportsRepo } from './reports.repo';
 
 interface DraftInput { id: string; form: Partial<ReportDraft>; user: ReportCaller }
 
@@ -24,8 +24,8 @@ interface DraftInput { id: string; form: Partial<ReportDraft>; user: ReportCalle
 export class ReportsService {
   constructor(
     private readonly gate: ReportGate,
-    private readonly queries: ReportsQueries,
-    private readonly lessons: ReportLessonQueries,
+    private readonly queries: ReportsRepo,
+    private readonly lessons: ReportLessonRepo,
   ) {}
 
   /**

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
+import { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
 import type { GoogleClient } from '@/modules/platform/google-sync/google-client.port';
 import { ATTENDANCE_HEADER, MIME } from '@/modules/platform/google-sync/google-format';
-import { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.queries';
+import { GoogleMapRepo } from '@/modules/platform/google-sync/map/google-map.repo';
 import { attendanceSheetName, studentFolderName } from './pdf-name';
 import { brandStyle } from '@/modules/platform/google-sync/writers/sheets/sheet-style';
 import { mappedNeed } from './drive-need';
@@ -19,8 +19,8 @@ type Placed = EnsureInput & { folderId: string };
 @Injectable()
 export class DriveFiles {
   constructor(
-    private readonly map: GoogleMapQueries,
-    private readonly account: GoogleAccountQueries,
+    private readonly map: GoogleMapRepo,
+    private readonly account: GoogleAccountRepo,
   ) {}
 
   async need(studentId: string): Promise<DriveNeed> {

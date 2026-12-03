@@ -1,7 +1,8 @@
+import { apiErrorCode } from '@ab/client-core';
 import type { TimeEditResult } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { editLessonTime, errorCode, LESSONS_KEY } from '@/features/teaching/schedule/api';
+import { editLessonTime, LESSONS_KEY } from '@/features/teaching/schedule/api';
 import { editBody } from '@/features/teaching/schedule/edit-time/edit-time';
 import { payoutLock } from '@/features/teaching/schedule/edit-time/edit-time-text';
 import { needsFollowUp, savedMessage } from '@/features/teaching/schedule/edit-time/EditTimeDone';
@@ -38,7 +39,7 @@ export function useEditTimeSave(o: EditTimeSaveOptions) {
     // Someone else moved it: refresh what the drawer shows, but don't let this form overwrite them.
     onError: (error) => {
       setLock(payoutLock(error) ?? lock);
-      if (errorCode(error) === 'stale_time') void refresh();
+      if (apiErrorCode(error) === 'stale_time') void refresh();
     },
   });
   return { save, done, lock };

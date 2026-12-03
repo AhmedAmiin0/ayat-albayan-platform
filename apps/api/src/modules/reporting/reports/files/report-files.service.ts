@@ -11,7 +11,7 @@ import { StorageService } from '@/common/storage/storage.service';
 import { SNIFF_BYTES, sniffMime } from '@/common/storage/file-sniff';
 import { reportFileName } from '@/modules/reporting/report-pdf/report-ready';
 import { badRequest, conflict } from '@/common/http/errors';
-import { ReportAttachmentsQueries } from './report-attachments.queries';
+import { ReportAttachmentsRepo } from './report-attachments.repo';
 import type { ReportRow } from '@/modules/reporting/reports/report-row';
 import { ReportGate } from '@/modules/reporting/reports/shared/report-gate';
 import { callerActor, type ReportCaller } from '@/modules/reporting/reports/shared/report-access';
@@ -28,7 +28,7 @@ type AttachmentRef = FileRef & { attachmentId: string };
 export class ReportFilesService {
   constructor(
     private readonly gate: ReportGate,
-    private readonly files: ReportAttachmentsQueries,
+    private readonly files: ReportAttachmentsRepo,
     private readonly storage: StorageService,
   ) {}
 
