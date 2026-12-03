@@ -1,0 +1,5 @@
+# Entries no part session can fix under the lane rules; each waits for an owner decision.
+apps/staff-mobile/src/core/lib/clipboard.ts typescript/no-deprecated: RN Clipboard; expo-clipboard is a native module, and an OTA swap to it on an APK without it would fall back to the share sheet (a behaviour change)
+apps/staff-mobile/src/inbox/composer/quote/QuoteSheet/tests/actions.test.tsx typescript/no-deprecated: spies on RN Clipboard; clears with clipboard.ts
+apps/staff-mobile/src/inbox/threads-list/ThreadRow.tsx ab/no-restricted-syntax: without memo a poll redraws every row and ThreadsList/tests/renders.test.tsx fails; the compiler does not skip a list row's redraw
+apps/staff-mobile/src/inbox/messages/list/MessageRow.tsx ab/no-restricted-syntax: same as ThreadRow; MessageList/tests/render-count.test.tsx also reads MessageRow.type (the memo wrapper)
