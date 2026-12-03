@@ -89,9 +89,9 @@ export function resetVoice() {
   perms.now = { granted: true, canAskAgain: true };
   perms.asked = { granted: true, canAskAgain: true };
   jest.spyOn(Date, 'now').mockImplementation(() => clock);
-  globalThis.fetch = jest.fn(() =>
-    Promise.resolve({ arrayBuffer: () => Promise.resolve(new ArrayBuffer(10)) }),
-  ) as unknown as typeof fetch;
+  jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(() => Promise.resolve(new Response(new ArrayBuffer(10))));
 }
 
 const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
