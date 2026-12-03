@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passwordChangeIssues } from '../..';
+import { passwordChangeIssues } from '../../..';
 
 const draft = (current_password: string, new_password: string, confirm = new_password) => ({
   current_password,
@@ -59,5 +59,12 @@ describe('passwordChangeIssues (R-ACC-04)', () => {
       at('new_password', 'password_too_short'),
       at('confirm', 'mismatch'),
     ]);
+  });
+
+  it('the cases the web checked: short, mismatch, sendable', () => {
+    expect(passwordChangeIssues(draft('old', 'short'))).toEqual([
+      at('new_password', 'password_too_short'),
+    ]);
+    expect(passwordChangeIssues(draft('old', 'new-pass-1'))).toEqual([]);
   });
 });
