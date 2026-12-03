@@ -96,4 +96,12 @@ describe('mySalesRoutes', () => {
     expect(mySalesRoutes.commissions.query.safeParse({ pageSize: '101' }).success).toBe(false);
     expect(mySalesRoutes.paymentAttachments.params.safeParse({ id: 'p1' }).success).toBe(false);
   });
+
+  it('narrows the commissions to one YYYY-MM month, or every month without one', () => {
+    const q = mySalesRoutes.commissions.query;
+    expect(q.parse({ month: '2026-11' })).toEqual({ page: 1, pageSize: 25, month: '2026-11' });
+    expect(q.parse({})).not.toHaveProperty('month');
+    for (const month of ['2026-13', '2026-1', '2026-11-01', 'nov'])
+      expect(q.safeParse({ month }).success).toBe(false);
+  });
 });
