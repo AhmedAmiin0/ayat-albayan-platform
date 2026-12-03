@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { GuardianPhonesService } from './guardian-phones.repo';
 import { GuardiansController } from './guardians.controller';
-import { GuardiansService } from './guardians.service';
+import { GuardiansService } from './guardians.repo';
 
 @Module({
   controllers: [GuardiansController],

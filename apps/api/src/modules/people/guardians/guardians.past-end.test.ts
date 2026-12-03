@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { pastEnd, rangesOn } from '@/common/db/testing/past-end';
-import { GuardiansService } from './guardians.service';
+import { GuardiansService } from './guardians.repo';
 
 describe('GuardiansService.list past the last page', () => {
   it('answers an empty page with the real total, newest first then id', async () => {

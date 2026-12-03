@@ -5,7 +5,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { GuardianPhonesService } from './guardian-phones.repo';
-import { GuardiansService } from './guardians.service';
+import { GuardiansService } from './guardians.repo';
 
 /** Admin-only guardians CRUD (R-STU-02, R-STU-04). */
 @ApiBearerAuth()

@@ -2,7 +2,7 @@ import { ConflictException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
-import { GuardiansService } from '@/modules/people/guardians/guardians.service';
+import { GuardiansService } from '@/modules/people/guardians/guardians.repo';
 import type { StudentCreateRequest } from '@ab/shared';
 import { StudentsService } from './students.service';
 
