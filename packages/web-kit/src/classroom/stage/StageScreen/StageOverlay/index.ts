@@ -1,0 +1,1 @@
+export { StageOverlay } from './StageOverlay';
