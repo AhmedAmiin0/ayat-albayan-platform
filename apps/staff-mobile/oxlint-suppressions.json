@@ -176,11 +176,6 @@
       "count": 1
     }
   },
-  "src/core/lib/query/paging.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/core/push/flow-backend.ts": {
     "ab/module-boundaries": {
       "count": 2
@@ -386,9 +381,6 @@
     }
   },
   "src/inbox/messages/hooks/message-text/message-text.ts": {
-    "complexity": {
-      "count": 3
-    },
     "ab/no-shape-checks": {
       "count": 2
     }
