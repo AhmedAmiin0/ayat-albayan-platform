@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/classroom/board/model/reducer/reducer.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/classroom/room/livekit/livekit-room/livekit-room.ts": {
     "max-lines-per-function": {
       "count": 1
