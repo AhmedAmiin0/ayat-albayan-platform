@@ -19,20 +19,18 @@ function owns(node: HTMLElement): boolean {
   return open.at(-1) === node;
 }
 
+/** Focus fell out of the trap's controls: nowhere, on <body> or on the trap itself. */
+const isLost = (active: Element | null, node: HTMLElement): boolean =>
+  !active || active === document.body || active === node;
+
 /** Tab past the last control → the first; Shift+Tab past the first → the last; lost → in. */
 function cycle(node: HTMLElement, e: KeyboardEvent): void {
   const items = focusables(node);
-  if (items.length === 0) {
-    e.preventDefault();
-    return;
-  }
-  const active = document.activeElement;
-  const lost = !active || active === document.body || active === node;
   const [edge, wrapTo] = e.shiftKey ? [items[0], items.at(-1)] : [items.at(-1), items[0]];
-  if (lost || active === edge) {
-    e.preventDefault();
-    wrapTo?.focus();
-  }
+  const active = document.activeElement;
+  if (items.length > 0 && !isLost(active, node) && active !== edge) return;
+  e.preventDefault();
+  wrapTo?.focus();
 }
 
 /**
