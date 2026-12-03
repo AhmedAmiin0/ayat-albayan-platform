@@ -1,4 +1,4 @@
-export { routeForm } from './route-form';
+export { checkedRouteForm, routeForm } from './route-form';
 export { issueKey } from './issue-key';
 export { issueText } from './issue-text';
 export { formLines } from './form-lines';
@@ -11,6 +11,9 @@ export {
 } from './form.schemas';
 export type {
   BodyRoute,
+  CheckedFormOptions,
+  CodeFields,
+  FormConfig,
   FormApiLike,
   FormMessages,
   IssuesText,
