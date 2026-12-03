@@ -2,18 +2,16 @@ import { shapeParts, valueTextBy, type ValueTextTable } from '@ab/client-core';
 import { settingDef, type SettingKey } from '@ab/settings';
 import { tzOptionLabel } from '@ab/time';
 import { t } from '@ab/mobile-kit';
+import { z } from 'zod';
+
+const nodeSchema = z.record(z.string(), z.unknown());
 
 // Reads the registry's dotted i18n paths so the phone uses the web's strings.
 
 /** A dotted ar.json / en.json path ('settings.hints.uploadMaxMb') → its string, or undefined. */
 export function textAt(path: string): string | undefined {
-  const v = path
-    .split('.')
-    .reduce<unknown>(
-      (node, k) => (node && typeof node === 'object' ? Reflect.get(node, k) : undefined),
-      t,
-    );
-  return typeof v === 'string' ? v : undefined;
+  const v = path.split('.').reduce<unknown>((node, k) => nodeSchema.safeParse(node).data?.[k], t);
+  return z.string().safeParse(v).data;
 }
 
 /** The row's name. */

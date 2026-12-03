@@ -2,6 +2,7 @@ import { settingsCalls, settingsMetaCalls } from '@ab/client-core';
 import { SETTING_FIELD_OF, type SettingKey } from '@ab/settings';
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pathKey, call } from '@ab/mobile-kit';
+import { z } from 'zod';
 
 const SETTINGS = '/settings';
 const META = '/config/meta';
@@ -15,21 +16,19 @@ interface ValueSave {
   value: unknown;
 }
 
-const isObject = (v: unknown): v is object => typeof v === 'object' && v !== null;
+const listSchema = z.array(z.unknown()).catch([]);
+const answerListsSchema = z.object({ moved: listSchema, invalid: listSchema });
+const answerSchema = z.record(z.string(), z.unknown());
 
 /**
  * PATCH /settings answers with the settings, or with `{ saved, moved }` when the server moved a key
  * to its module page: a key listed in `moved` (or found invalid, `invalid`) was not written here.
  */
 export function outcomeOf(key: SettingKey, answer: unknown): SaveOutcome {
-  const lists = (name: string): unknown[] => {
-    const list: unknown = isObject(answer) ? Reflect.get(answer, name) : undefined;
-    return Array.isArray(list) ? list : [];
-  };
-  const names = (name: string) =>
-    lists(name).includes(key) || lists(name).includes(SETTING_FIELD_OF[key]);
-  if (names('moved')) return 'moved';
-  return names('invalid') ? 'invalid' : 'saved';
+  const lists = answerListsSchema.safeParse(answer).data ?? { moved: [], invalid: [] };
+  const names = (list: unknown[]) => list.includes(key) || list.includes(SETTING_FIELD_OF[key]);
+  if (names(lists.moved)) return 'moved';
+  return names(lists.invalid) ? 'invalid' : 'saved';
 }
 
 const SAVE_KEY = ['settings', 'value-save'] as const;
@@ -52,7 +51,8 @@ export function useSaveValue() {
     },
     onSuccess: ({ answer }, { key }) => {
       // The settings object replaces the cached copy; any other answer refetches it.
-      if (isObject(answer) && Object.hasOwn(answer, key)) {
+      const settings = answerSchema.safeParse(answer).data;
+      if (settings && Object.hasOwn(settings, key)) {
         qc.setQueryData(pathKey(SETTINGS), answer);
       } else void qc.invalidateQueries({ queryKey: pathKey(SETTINGS) });
       void qc.invalidateQueries({ queryKey: pathKey(META) });

@@ -12,15 +12,12 @@ import { z } from 'zod';
 
 const r = () => t.mobileNotificationRules;
 
-const isObject = (v: unknown): v is object => typeof v === 'object' && v !== null;
+const usableRuleSchema = z.looseObject({ enabled: z.boolean(), editable: z.boolean() });
 
 /** The row's rule when the answer carries a usable one (v2); null = read-only. */
 export function ruleOf(entry: Pick<NotificationEntryView, 'rule'>): NotificationRuleView | null {
-  const rule: unknown = entry.rule;
-  if (!isObject(rule)) return null;
-  const enabled: unknown = Reflect.get(rule, 'enabled');
-  const editable: unknown = Reflect.get(rule, 'editable');
-  return typeof enabled === 'boolean' && typeof editable === 'boolean' ? (rule as NotificationRuleView) : null;
+  const usable = usableRuleSchema.safeParse(entry.rule).success;
+  return usable ? (entry.rule ?? null) : null;
 }
 
 /** none means nothing to switch: read-only, manual or a v1 API. */
@@ -45,8 +42,8 @@ export function askOf(entry: Pick<NotificationEntryView, 'audience' | 'essential
 /** Uses the Arabic plural forms for N, as the web's familyOn; a missing count reads generally. */
 export function reachLine(audience: NotificationEntryView['audience'], reach: NotificationsOverview['reach']): string {
   if (audience !== 'guardian' && audience !== 'lead') return '';
-  const n: unknown = isObject(reach) ? Reflect.get(reach, audience) : undefined;
-  if (typeof n !== 'number') return r().reach.unknown;
+  const n = z.object({ [audience]: z.number() }).safeParse(reach).data?.[audience];
+  if (n === undefined) return r().reach.unknown;
   return n === 0 ? r().reach.nobody : counted(r().reach[audience], n);
 }
 

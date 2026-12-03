@@ -4,16 +4,14 @@ import { z } from 'zod';
 // A push's `data` is PushService's { kind, ...event.data } (docs/12 §6): untrusted JSON, so every
 // field is checked before it reaches a route.
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+const pushKindSchema = z.object({ kind: z.enum(PUSH_KINDS) });
 
 export function pushKind(data: unknown): PushKind | null {
-  const kind = isRecord(data) ? data.kind : undefined;
-  return PUSH_KINDS.find((k) => k === kind) ?? null;
+  return pushKindSchema.safeParse(data).data?.kind ?? null;
 }
 
 export function pushField(data: unknown, key: string): string | null {
-  const value = isRecord(data) ? data[key] : undefined;
-  return typeof value === 'string' && value ? value : null;
+  return z.object({ [key]: z.string().min(1) }).safeParse(data).data?.[key] ?? null;
 }
 
 /** The phone a message push is about, if it carries a usable one. */

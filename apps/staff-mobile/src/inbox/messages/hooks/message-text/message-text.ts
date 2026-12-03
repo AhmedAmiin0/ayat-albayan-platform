@@ -1,4 +1,4 @@
-import { sendErrorReason } from '@ab/client-core';
+import { apiErrorCode, sendErrorReason } from '@ab/client-core';
 import {
   isUnavailableMessage,
   isUnsupportedMessage,
@@ -9,7 +9,7 @@ import {
 } from '@ab/shared';
 import { type ClockCycle, dayParts } from '@ab/time';
 import { clockIn, phoneTz } from '@/core/lib/clock';
-import { ApiError, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { heldLine } from '@/inbox/messages/hooks/held-line';
 
 // The words a thread shows (R-MOB-02): media labels, template names, times, send errors.
@@ -126,10 +126,10 @@ export function errorLine(m: Pick<MessageView, 'error_code'>): string {
   return t.messages.errorLine.replace('{reason}', sendErrorReason(m.error_code, t.messages.errors));
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
-
 export function sendError(error: unknown): string {
-  const code = error instanceof ApiError && isRecord(error.body) ? error.body.code : undefined;
-  const errors: Record<string, string> = { ...t.inbox.correction.errors, ...t.inbox.error };
-  return (typeof code === 'string' ? errors[code] : undefined) ?? t.inbox.error.send_failed;
+  const errors: Record<string, string | undefined> = {
+    ...t.inbox.correction.errors,
+    ...t.inbox.error,
+  };
+  return errors[apiErrorCode(error) ?? ''] ?? t.inbox.error.send_failed;
 }

@@ -4,6 +4,9 @@ import type { StatusStyle } from '@ab/money';
 import type { ClockCycle } from '@ab/time';
 import { clockIn, dateWithClock } from '@/core/lib/clock';
 import { t, locale, isolate } from '@ab/mobile-kit';
+import { z } from 'zod';
+
+const labelsSchema = z.record(z.string(), z.unknown());
 
 // The log's times read in the viewer's zone (docs/34), 12 or 24 h as they chose, Western digits.
 
@@ -16,8 +19,8 @@ const lookup = (dict: object, key: string): string | undefined =>
   (dict as Record<string, string | undefined>)[key];
 
 function exactLabel(group: string, verb: string): string | undefined {
-  const groupLabels: unknown = Reflect.get(t.activity.actions, group);
-  return groupLabels && typeof groupLabels === 'object' ? lookup(groupLabels, verb) : undefined;
+  const labels = labelsSchema.safeParse(Reflect.get(t.activity.actions, group)).data;
+  return z.string().safeParse(labels?.[verb]).data;
 }
 
 function pairLabel(verb: string, entity: string | null): string | undefined {

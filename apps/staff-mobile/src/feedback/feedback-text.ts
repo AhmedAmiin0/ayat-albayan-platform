@@ -1,6 +1,7 @@
+import { apiErrorCode } from '@ab/client-core';
 import { feedbackEligible } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
-import { ApiError, t } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import type { FeedbackListRow } from '@ab/shared';
 import type { FeedbackAverage } from './types';
 
@@ -28,10 +29,7 @@ export function answerLine(row: FeedbackListRow): string | null {
 
 /** A failed feedback request's line: the API's domain `code` in words, else the generic error. */
 export function requestError(error: unknown): string {
-  const body = error instanceof ApiError ? error.body : null;
-  const code =
-    typeof body === 'object' && body !== null ? (body as { code?: unknown }).code : undefined;
-  return (typeof code === 'string' ? errors[code] : undefined) ?? t.common.error;
+  return errors[apiErrorCode(error) ?? ''] ?? t.common.error;
 }
 
 /**

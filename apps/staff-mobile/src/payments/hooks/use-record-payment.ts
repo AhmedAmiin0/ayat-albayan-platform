@@ -3,6 +3,7 @@ import type { Page } from '@ab/core';
 import { paymentCreateSchema, type PaymentView, type StudentBalanceView } from '@ab/money';
 import { useMutation, useQueryClient, type Query } from '@tanstack/react-query';
 import { useState } from 'react';
+import { z } from 'zod';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { useAttachmentPaths } from '@/payments/receipts/attachments';
@@ -17,16 +18,14 @@ import { uploadReceipt } from '@/core/lib/receipts/upload-receipt';
 import { paymentKeys, studentKeys } from '@/core/lib/keys';
 
 const payments = paymentCalls(call);
+const studentParamsSchema = z.object({ studentId: z.string() });
 
 /** Cached GET /payments lists of this student (their params carry its studentId). */
 function studentLists(studentId: string) {
   return {
     queryKey: paymentKeys.lists,
     predicate: (q: Query) => {
-      const params = q.queryKey[2];
-      return typeof params === 'object' && params !== null && 'studentId' in params
-        ? params.studentId === studentId
-        : false;
+      return studentParamsSchema.safeParse(q.queryKey[2]).data?.studentId === studentId;
     },
   };
 }
