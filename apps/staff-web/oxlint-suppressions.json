@@ -1,12 +1,4 @@
 {
-  "src/components/data-table/DataTable.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/composer/components/ComposerPhone.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -55,9 +47,6 @@
     }
   },
   "src/features/messaging/inbox/saved-replies/components/RepliesPanel.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "jsx-a11y/no-noninteractive-element-interactions": {
       "count": 1
     }
