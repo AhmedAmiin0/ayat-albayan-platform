@@ -16,7 +16,7 @@ function patchItems(page: unknown, patch: Patch): unknown {
   return { ...page, items: page.items.map((i: unknown) => patchOne(i, patch)) };
 }
 
-/** The lists a cached object can hold, first match wins; each entry is patched with its function. */
+/** The lists a cached object can hold; the first one present is patched. */
 const NESTED: readonly (readonly [string, (item: unknown, patch: Patch) => unknown])[] = [
   ['pages', patchItems],
   ['items', patchOne],
