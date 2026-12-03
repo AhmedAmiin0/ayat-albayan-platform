@@ -5,7 +5,7 @@ import { featureRoot } from '@/common/infra/test-root';
 import { ExportsModule } from './exports.module';
 import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { ExportsQueries } from './exports.queries';
+import { ExportsRepo } from './exports.repo';
 
 const USERS: Record<string, AuthUser> = {
   admin: { id: 'a0000000-0000-4000-8000-000000000001', email: null, role: 'admin' },
@@ -28,7 +28,7 @@ describe('GET /exports/*.csv (R-RPT-03)', () => {
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
-      .overrideProvider(ExportsQueries)
+      .overrideProvider(ExportsRepo)
       .useValue(queries)
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());

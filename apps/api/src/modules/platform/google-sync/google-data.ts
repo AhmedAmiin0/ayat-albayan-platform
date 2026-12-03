@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { GoogleAccountQueries } from './oauth/google-account.queries';
-import { GoogleItemsQueries } from './sync/google-items.queries';
+import { GoogleAccountRepo } from './oauth/google-account.repo';
+import { GoogleItemsRepo } from './sync/google-items.repo';
 import { GoogleSettings } from './google-settings';
 
 /** The sync's own tables: the account row, its settings and the outbox (max 3 constructor params, rule 2). */
 @Injectable()
 export class GoogleData {
   constructor(
-    readonly account: GoogleAccountQueries,
+    readonly account: GoogleAccountRepo,
     readonly settings: GoogleSettings,
-    readonly items: GoogleItemsQueries,
+    readonly items: GoogleItemsRepo,
   ) {}
 }

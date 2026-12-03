@@ -2,7 +2,7 @@ import { isOwnedSettingKey, SEED_ENTRIES } from '@ab/settings';
 import { ConflictException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { listKeys } from './translations.catalog';
-import type { TranslationsQueries } from './translations.queries';
+import type { TranslationsRepo } from './translations.repo';
 import { TranslationsService } from './translations.service';
 import { assertNotValuesOwned, VALUES_HINT_KEYS } from './values-owned';
 
@@ -14,7 +14,7 @@ function service() {
     upsert: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
   };
-  return { q, s: new TranslationsService(q as unknown as TranslationsQueries) };
+  return { q, s: new TranslationsService(q as unknown as TranslationsRepo) };
 }
 
 async function conflictBody(run: () => Promise<void>): Promise<unknown> {

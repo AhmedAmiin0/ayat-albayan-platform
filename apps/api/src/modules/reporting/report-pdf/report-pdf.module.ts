@@ -4,7 +4,7 @@ import { ReportFeedbackLink } from './report-feedback-link';
 import { PdfRenderer } from './render/pdf-renderer';
 import { ReportPdfJob } from './report-pdf.job';
 import { ReportPdfPublisher } from './report-pdf.publisher';
-import { ReportPdfQueries } from './report-pdf.queries';
+import { ReportPdfRepo } from './report-pdf.repo';
 import { ReportPdfSettings } from './report-pdf.settings';
 import { ReportPdfSource } from './report-pdf.source';
 import { ReportReadyRepo } from './ready/report-ready.repo';
@@ -17,7 +17,7 @@ import { ReportReadyRepo } from './ready/report-ready.repo';
 @Module({
   imports: [ShortLinksModule],
   providers: [
-    ReportPdfQueries,
+    ReportPdfRepo,
     ReportPdfSettings,
     ReportPdfSource,
     PdfRenderer,

@@ -7,12 +7,12 @@ import { AuditService } from '@/common/audit/audit.service';
 import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard';
 import type { PermissionResolver } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { GoogleAccountQueries } from '@/modules/platform/google-sync/oauth/google-account.queries';
+import { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
 import { fakeFactory } from '@/modules/platform/google-sync/http/google-client.fake';
 import { GOOGLE_CLIENT_FACTORY } from '@/modules/platform/google-sync/google-client.port';
-import { GoogleItemsQueries } from '@/modules/platform/google-sync/sync/google-items.queries';
-import { GoogleLogQueries } from '@/modules/platform/google-sync/admin/google-log.queries';
-import { GoogleMapQueries } from '@/modules/platform/google-sync/map/google-map.queries';
+import { GoogleItemsRepo } from '@/modules/platform/google-sync/sync/google-items.repo';
+import { GoogleLogRepo } from '@/modules/platform/google-sync/admin/google-log.repo';
+import { GoogleMapRepo } from '@/modules/platform/google-sync/map/google-map.repo';
 import { GoogleSettings } from '@/modules/platform/google-sync/google-settings';
 import { fakeData, TEACHER_ID } from '@/modules/platform/google-sync/google-sync.fakes';
 
@@ -56,15 +56,15 @@ describe('/admin/google (docs/24): admins only', () => {
       .useValue(resolver)
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
-      .overrideProvider(GoogleAccountQueries)
+      .overrideProvider(GoogleAccountRepo)
       .useValue(data.account)
-      .overrideProvider(GoogleItemsQueries)
+      .overrideProvider(GoogleItemsRepo)
       .useValue(data.items)
       .overrideProvider(GoogleSettings)
       .useValue(data.settings)
-      .overrideProvider(GoogleMapQueries)
+      .overrideProvider(GoogleMapRepo)
       .useValue(map)
-      .overrideProvider(GoogleLogQueries)
+      .overrideProvider(GoogleLogRepo)
       .useValue(log)
       .overrideProvider(AuditService)
       .useValue({ record: vi.fn() })

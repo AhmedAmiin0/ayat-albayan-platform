@@ -3,7 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { readDiscovery } from './discovery';
 import { GoogleData } from '@/modules/platform/google-sync/google-data';
 import { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
-import { GoogleMapQueries, type StudentRow } from './google-map.queries';
+import { GoogleMapRepo, type StudentRow } from './google-map.repo';
 import { suggestCalendar, suggestFolder, type SummaryLink } from './suggest';
 
 function studentView(r: StudentRow, links: readonly SummaryLink[]): GoogleStudentMapRow {
@@ -24,7 +24,7 @@ function studentView(r: StudentRow, links: readonly SummaryLink[]): GoogleStuden
 @Injectable()
 export class GoogleMapService {
   constructor(
-    private readonly map: GoogleMapQueries,
+    private readonly map: GoogleMapRepo,
     private readonly data: GoogleData,
     private readonly run: GoogleRuntime,
   ) {}

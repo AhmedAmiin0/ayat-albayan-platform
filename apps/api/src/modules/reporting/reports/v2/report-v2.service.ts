@@ -5,7 +5,7 @@ import { conflict } from '@/common/http/errors';
 import { ReportGate } from '@/modules/reporting/reports/shared/report-gate';
 import { assertForm, ReportSubmitService } from '@/modules/reporting/reports/submit/report-submit.service';
 import { reportView } from '@/modules/reporting/reports/report.mapper';
-import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
+import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
 import { contentJson, v2DraftColumns, v2SubmitColumns } from './report-v2.mapper';
 
 type DraftInput = { id: string; form: Partial<ReportV2Draft>; user: ReportCaller };
@@ -21,7 +21,7 @@ type SubmitInput = { id: string; form: ReportV2Submit; user: ReportCaller };
 export class ReportV2Service {
   constructor(
     private readonly gate: ReportGate,
-    private readonly queries: ReportsQueries,
+    private readonly queries: ReportsRepo,
     private readonly submits: ReportSubmitService,
   ) {}
 

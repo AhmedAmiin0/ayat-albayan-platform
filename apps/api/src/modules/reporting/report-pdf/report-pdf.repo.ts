@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import type { TablesInsert } from '@ab/db';
+import type { TablesInsert, TablesUpdate } from '@ab/db';
 import { wakeOn } from '@/common/jobs';
 import type { ReadyMessage } from './ready/report-ready-choice';
 import { renderCutoff } from './ready/render-cutoff';
@@ -12,6 +12,18 @@ export type Finish =
   | { id: string; version: number; status: 'failed'; error: string }
   /** Held (the rules were unreadable): back in the queue for the next run, never `failed`. */
   | { id: string; version: number; status: 'pending' };
+type FinishOf = { [S in Finish['status']]: Extract<Finish, { status: S }> };
+type FinishValues = { [S in Finish['status']]: (f: FinishOf[S]) => TablesUpdate<'lesson_reports'> };
+
+const FINISH_VALUES: FinishValues = {
+  ready: (f) => ({ pdf_status: f.status, pdf_path: f.path, pdf_error: null }),
+  failed: (f) => ({ pdf_status: f.status, pdf_error: f.error }),
+  pending: (f) => ({ pdf_status: f.status }),
+};
+
+function finishValues<S extends Finish['status']>(status: S, f: FinishOf[S]) {
+  return FINISH_VALUES[status](f);
+}
 
 /**
  * The PDF queue is lesson_reports.pdf_status itself (docs/11 §5): B1's submit and the admin retry
@@ -19,7 +31,7 @@ export type Finish =
  * updates, so two API instances never render the same version twice.
  */
 @Injectable()
-export class ReportPdfQueries {
+export class ReportPdfRepo {
   constructor(
     @Inject(DB) private readonly db: Db,
     @Inject(ReportPdfSettings) private readonly settings: ReportPdfSettings,
@@ -83,16 +95,12 @@ export class ReportPdfQueries {
   }
 
   /**
-   * rendering → ready | failed | pending (held), only for the version this worker claimed: a resubmit during the
-   * render has set the row back to pending with a new version, and that one renders next tick.
+   * rendering → ready | failed | pending (held), only for the version this worker claimed: a
+   * resubmit during the render has set the row back to pending with a new version, and that one
+   * renders next tick.
    */
   async finish(input: Finish): Promise<boolean> {
-    const values =
-      input.status === 'ready'
-        ? { pdf_status: input.status, pdf_path: input.path, pdf_error: null }
-        : input.status === 'failed'
-          ? { pdf_status: input.status, pdf_error: input.error }
-          : { pdf_status: input.status };
+    const values = finishValues(input.status, input);
     const { data, error } = await this.db
       .from('lesson_reports')
       .update(values)

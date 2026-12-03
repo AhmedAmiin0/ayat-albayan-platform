@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toTeacherReportView, type TeacherReportParts } from '@/modules/reporting/reports/teacher/teacher-reports.mapper';
-import type { TeacherReportRow } from '@/modules/reporting/reports/teacher/teacher-reports.queries';
+import type { TeacherReportRow } from '@/modules/reporting/reports/teacher/teacher-reports.repo';
 
 const NOW = new Date('2026-10-05T12:00:00Z');
 const row = (submitted_at: string | null): TeacherReportRow => ({

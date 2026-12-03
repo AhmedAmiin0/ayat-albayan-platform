@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { historyResponse, pendingViews } from '@/modules/reporting/reports/history/report-history.mapper';
-import type { HistoryRow, PendingRow } from '@/modules/reporting/reports/history/report-history.queries';
+import type { HistoryRow, PendingRow } from '@/modules/reporting/reports/history/report-history.repo';
 import { TEACHER_ID } from '@/modules/reporting/reports/tests/reports.fakes';
 
 function row(id: string, over: Partial<HistoryRow> = {}): HistoryRow {

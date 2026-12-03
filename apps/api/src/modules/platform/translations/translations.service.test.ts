@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ar, BUNDLES } from '@/common/infra/i18n/server-text';
 import { BOOT_LOAD_MS, REFRESH_MS, TranslationsService } from './translations.service';
-import type { OverrideRow, TranslationsQueries } from './translations.queries';
+import type { OverrideRow, TranslationsRepo } from './translations.repo';
 
 function fakeQueries(rows: OverrideRow[] = []) {
   const q = {
@@ -9,7 +9,7 @@ function fakeQueries(rows: OverrideRow[] = []) {
     upsert: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
   };
-  return { q, service: new TranslationsService(q as unknown as TranslationsQueries) };
+  return { q, service: new TranslationsService(q as unknown as TranslationsRepo) };
 }
 
 describe('TranslationsService', () => {

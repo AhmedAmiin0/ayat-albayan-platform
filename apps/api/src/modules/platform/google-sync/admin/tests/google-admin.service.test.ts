@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { GoogleData } from '@/modules/platform/google-sync/google-data';
 import type { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
-import { GoogleAdminService } from './google-admin.service';
+import { GoogleAdminService } from '@/modules/platform/google-sync/admin/google-admin.service';
 
 describe('GoogleAdminService.discover', () => {
   it('re-reads the connection uncached first (a disconnect on the other API copy counts at once)', async () => {
