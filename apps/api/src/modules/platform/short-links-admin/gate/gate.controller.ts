@@ -1,18 +1,11 @@
 import { shortLinkGateRoutes as routes } from '@ab/shared';
 import { Controller, Header, HttpCode, Inject, Ip, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
-import type { RouteResult } from '@ab/core';
-import { CurrentUser, SignedIn } from '@/common/auth/decorators';
-import type { AuthUser } from '@/common/auth/verify-token';
-import { notFound } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
-import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { Route } from '@/common/http/route';
+import { gateInput } from './gate.input';
 import { GateLimit } from './gate.limit';
 import { GateService } from './gate.service';
-
-const input = () => RouteInput({ badParam: () => notFound('short_link_not_found') });
-type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
-type Out<K extends keyof typeof routes> = Promise<RouteResult<(typeof routes)[K]>>;
+import type { In, Out } from './gate.types';
 
 /**
  * The web gate /l/<code> of a managed link (docs/19 «Gate»): the link's title and state (never the
@@ -26,36 +19,20 @@ export class GatePublicController {
 
   @Route(routes.view)
   @Header('Cache-Control', 'no-store')
-  async view(@input() { params }: In<'view'>): Out<'view'> {
+  async view(@gateInput() { params }: In<'view'>): Out<'view'> {
     return asResponse(routes.view.response, await this.gate.view(params.code));
   }
 
   @Route(routes.start)
   @HttpCode(202)
-  async start(@input() { params, body }: In<'start'>, @Ip() ip: string): Promise<void> {
+  async start(@gateInput() { params, body }: In<'start'>, @Ip() ip: string): Promise<void> {
     await this.gate.start({ code: params.code, phone: body.phone, ip });
   }
 
   @Route(routes.verify)
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  verify(@input() { params, body }: In<'verify'>, @Ip() ip: string): Out<'verify'> {
+  verify(@gateInput() { params, body }: In<'verify'>, @Ip() ip: string): Out<'verify'> {
     return this.gate.verify({ code: params.code, phone: body.phone, otp: body.code, ip });
-  }
-}
-
-/** POST /public/short-links/:code/open with the caller's JWT: the visit by profile. */
-@ApiBearerAuth()
-@SignedIn()
-@UseGuards(GateLimit)
-@Controller()
-export class GateSignedInController {
-  constructor(@Inject(GateService) private readonly gate: GateService) {}
-
-  @Route(routes.open)
-  @HttpCode(200)
-  @Header('Cache-Control', 'no-store')
-  open(@input() { params }: In<'open'>, @CurrentUser() user: AuthUser): Out<'open'> {
-    return this.gate.openAs(params.code, user.id);
   }
 }
