@@ -1,6 +1,4 @@
 import {
-  ACCOUNT_NAME_MAX,
-  ACCOUNT_NAME_MIN,
   DEFAULT_PASSWORD_MIN,
   passwordProblem,
 } from '@ab/shared';
@@ -14,13 +12,6 @@ const E = t.account.errors;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const required = (password: string): AccountErrors => (password === '' ? { current_password: E.password_required } : {});
-
-/** R-ACC-02: the full name, 2 to 80 characters once trimmed. */
-export function nameErrors(name: string): AccountErrors {
-  const n = name.trim().length;
-  if (n < ACCOUNT_NAME_MIN) return { full_name: E.name_too_short };
-  return n > ACCOUNT_NAME_MAX ? { full_name: E.name_too_long } : {};
-}
 
 /** The number to send: E.164, null when blank (removes it), undefined when it does not parse. */
 export function phoneValue(phone: string): string | null | undefined {
