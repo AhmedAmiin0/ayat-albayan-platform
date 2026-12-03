@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PushService } from '@/common/push/push.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { CommissionBell } from '@/modules/finance/subscriptions/money/commission-bell';
+import { CommissionBellRepo } from '@/modules/finance/subscriptions/money/commission-bell.repo';
 
 const NOW = new Date('2026-10-29T16:42:20Z');
 const ROW = {
@@ -21,7 +22,7 @@ function setup(audit: FakeResult[], commissions: FakeResult[] = []) {
   const subjects = () =>
     push.notifyProfiles.mock.calls.map((c) => (c[0] as { subject: string }).subject);
   return {
-    bell: new CommissionBell(db, push as unknown as PushService),
+    bell: new CommissionBell(new CommissionBellRepo(db), push as unknown as PushService),
     push,
     calls,
     trips,

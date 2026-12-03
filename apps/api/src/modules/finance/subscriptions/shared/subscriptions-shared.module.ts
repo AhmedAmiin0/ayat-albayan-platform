@@ -11,6 +11,7 @@ import { CourseDue } from '@/modules/finance/subscriptions/course-due/course-due
 import { CourseDueRepo } from '@/modules/finance/subscriptions/course-due/course-due.repo';
 import { BalanceRepo } from '@/modules/finance/subscriptions/money/balance.repo';
 import { CommissionBell } from '@/modules/finance/subscriptions/money/commission-bell';
+import { CommissionBellRepo } from '@/modules/finance/subscriptions/money/commission-bell.repo';
 import { MoneyFollowUps } from '@/modules/finance/subscriptions/money/money-follow-ups';
 import { FollowUpEnv } from '@/modules/finance/subscriptions/money/follow-up.env';
 import { MoneyWrites } from '@/modules/finance/subscriptions/money/money-writes';
@@ -42,6 +43,7 @@ import { SubscriptionsSettings } from './subscriptions.settings';
     AlertsRepo,
     BalanceRepo,
     CommissionBell,
+    CommissionBellRepo,
     CourseDue,
     CourseDueRepo,
     FollowUpEnv,
