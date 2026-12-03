@@ -469,11 +469,6 @@
       "count": 1
     }
   },
-  "src/modules/platform/google-sync/oauth/google-oauth.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/platform/google-sync/oauth/oauth-state.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -490,21 +485,6 @@
   "src/modules/platform/google-sync/writers/calendar/content-hash.ts": {
     "ab/no-shape-checks": {
       "count": 1
-    }
-  },
-  "src/modules/platform/google-sync/writers/drive/report-pdf.writer.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/modules/platform/google-sync/writers/drive/tests/drive.writers.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/platform/google-sync/writers/sheets/sheet-rows.writer.ts": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/modules/platform/process-role/jobs.controller.ts": {
@@ -575,11 +555,6 @@
       "count": 1
     }
   },
-  "src/modules/reporting/report-pdf/report-pdf.settings.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/report-pdf/report-pdf.source.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -600,19 +575,9 @@
       "count": 1
     }
   },
-  "src/modules/reporting/reports/submit/report-submit.service.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/reports/submit/submit-plan.ts": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/modules/reporting/reports/tests/test-app.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/sales/job-applicants/job-applicants.repo.ts": {
