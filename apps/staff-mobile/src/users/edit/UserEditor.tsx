@@ -12,7 +12,7 @@ import {
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { ActionPanel } from '@/users/panels/ActionPanel';
-import { updateUser, USERS_KEY } from '@/users/shared/api';
+import { USERS_KEY, usersApi } from '@/users/shared/api';
 import { editBody, editErrors, initialEditForm, recordMissing, roleLocked, type EditForm } from './edit-form';
 import { userErrorText } from '@/users/shared/errors';
 import { backToUsers } from '@/users/shared/nav';
@@ -41,7 +41,7 @@ export function UserEditor({ user, options, canWrite }: UserEditorProps) {
     setNotice(message);
   };
   const save = useMutation({
-    mutationFn: updateUser,
+    mutationFn: usersApi.updateUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
       done(t.users.toast.saved);

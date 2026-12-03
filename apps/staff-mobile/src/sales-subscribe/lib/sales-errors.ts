@@ -1,4 +1,6 @@
+import { knownApiCode } from '@ab/client-core';
 import { ApiError, t } from '@ab/mobile-kit';
+import { z } from 'zod';
 import { isOffline } from '@/core/lib/money/payment-errors';
 import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
@@ -8,20 +10,10 @@ const messages: Record<string, string | undefined> = {
   discount_too_large: t.paymentLinks.error.discount_too_large,
 };
 
-function bodyOf(error: unknown): { code?: unknown; currency?: unknown; issues?: unknown } {
-  if (!(error instanceof ApiError)) return {};
-  const body = error.body;
-  return typeof body === 'object' && body !== null ? body : {};
-}
+const currencyBody = z.object({ currency: z.string() });
 
-/** `{ code }`, else the first known zod issue of `validation_failed` (too_many_attachments…). */
-function codeOf(body: { code?: unknown; issues?: unknown }): string | undefined {
-  if (typeof body.code === 'string') return body.code;
-  const issues: unknown[] = Array.isArray(body.issues) ? body.issues : [];
-  return issues
-    .map((i) => (typeof i === 'object' && i !== null ? Reflect.get(i, 'message') : undefined))
-    .find((m): m is string => typeof m === 'string' && messages[m] !== undefined);
-}
+const currencyOf = (error: unknown): string | undefined =>
+  error instanceof ApiError ? currencyBody.safeParse(error.body).data?.currency : undefined;
 
 /**
  * What the sales money screens say when a call failed: the API's code in her words
@@ -30,10 +22,8 @@ function codeOf(body: { code?: unknown; issues?: unknown }): string | undefined 
 export function salesErrorText(error: unknown): string {
   if (error instanceof ReceiptUploadError) return t.payments.mobile.uploadFailed;
   if (isOffline(error)) return t.payments.mobile.offline;
-  const body = bodyOf(error);
-  const { currency } = body;
-  const code = codeOf(body);
-  const text = code === undefined ? undefined : messages[code];
+  const text = messages[knownApiCode(error, messages) ?? ''];
   if (text === undefined) return t.salesMoney.error.generic;
-  return typeof currency === 'string' ? text.replace('{currency}', currency) : text;
+  const currency = currencyOf(error);
+  return currency === undefined ? text : text.replace('{currency}', currency);
 }

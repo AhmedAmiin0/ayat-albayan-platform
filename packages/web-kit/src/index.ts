@@ -105,7 +105,6 @@ export * from './lib/http/api/api';
 export * from './lib/http/client-tag';
 export * from './lib/http/env';
 export * from './lib/http/env/env';
-export * from './lib/http/error-code';
 export * from './lib/http/supabase';
 export * from './lib/i18n/i18n';
 export * from './lib/i18n/locale';

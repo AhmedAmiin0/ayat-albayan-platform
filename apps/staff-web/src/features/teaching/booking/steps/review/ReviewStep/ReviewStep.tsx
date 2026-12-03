@@ -2,7 +2,8 @@ import type { BookingResult } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { refreshBooked } from '@/features/teaching/booking/steps/review/refresh-booked';
 import { Button, Field, FormAlert, Input, t } from '@ab/web-kit';
-import { conflictsOf, errorCode, lessonErrorText } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
+import { conflictsOf, lessonErrorText } from '@/features/teaching/schedule';
 import { ConflictNotice } from '@/features/teaching/schedule/reschedule/ConflictNotice';
 import { duplicateCandidates } from '@/features/people/students/api';
 import { createBooking } from '@/features/teaching/booking/api';
@@ -59,9 +60,9 @@ export function ReviewStep({
   const conflicts = conflictsOf(book.error);
   const duplicates = duplicateCandidates(book.error);
   // A missing, wrong or expired invoice is fixed on the invoice step, not here.
-  const backToInvoice = INVOICE_ERRORS.has(errorCode(book.error) ?? '');
+  const backToInvoice = INVOICE_ERRORS.has(apiErrorCode(book.error) ?? '');
   // The first lesson passed while the review was open (or in a resumed draft): back to the slot step.
-  const past = errorCode(book.error) === 'date_in_past';
+  const past = apiErrorCode(book.error) === 'date_in_past';
 
   return (
     <div className="grid gap-5">

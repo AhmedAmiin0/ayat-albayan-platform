@@ -1,6 +1,6 @@
 import type { TeacherMe } from '@ab/schedule';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { t } from '@ab/web-kit';
 import { LoadRetry } from '@/features/teaching/teacher';
 
@@ -17,6 +17,6 @@ const FALLBACK: ErrorText = { text: t.teacherDash.loadError, retry: true };
 
 /** GET /teachers/me failed with nothing cached: the error from the lookup, retry when it helps. */
 export function MeError({ me }: { me: UseQueryResult<TeacherMe> }) {
-  const e = ERRORS[errorCode(me.error) ?? ''] ?? FALLBACK;
+  const e = ERRORS[apiErrorCode(me.error) ?? ''] ?? FALLBACK;
   return <LoadRetry text={e.text} onRetry={e.retry ? me.refetch : undefined} />;
 }

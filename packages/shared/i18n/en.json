@@ -3568,6 +3568,8 @@
       },
       "subscribedOf": "Subscribed: {n} of {total}",
       "noPackage": "No package: {names}",
+      "refunded": "Refunded: {amount}",
+      "openPackages": "Open packages: {n}",
       "showStudents": "Show students",
       "hideStudents": "Hide students",
       "pickStudent": "Which student?"

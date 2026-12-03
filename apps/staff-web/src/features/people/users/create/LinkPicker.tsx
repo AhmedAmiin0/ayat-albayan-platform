@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, Field, Input, Ltr, t } from '@ab/web-kit';
 import { useDebounced } from '@/features/finance/pricing/use-debounced';
-import { candidatesQuery } from '@/features/people/users/api';
+import { usersApi } from '@/features/people/users/api';
 
 const L = t.users.link;
 /** Like StudentPicker: a short list that fits the dialog body without its own scroll. */
@@ -33,7 +33,7 @@ const label = (c: LinkCandidate) => (
 export function LinkPicker({ kind, value, onChange, error, locked }: LinkPickerProps) {
   const [term, setTerm] = useState('');
   const q = useDebounced(term.trim(), 250);
-  const found = useQuery({ ...candidatesQuery(kind, q), enabled: !value });
+  const found = useQuery({ ...usersApi.candidatesQuery(kind, q), enabled: !value });
   if (value) {
     return (
       <div className="grid gap-1.5">

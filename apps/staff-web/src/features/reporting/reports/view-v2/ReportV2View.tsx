@@ -24,7 +24,7 @@ export function ReportV2View({ lesson, entry, tz }: ReportV2ViewProps) {
   });
   return (
     <article aria-label={t.reports.entryFor.replace('{name}', entry.student.name)} className="grid max-w-3xl gap-4">
-      <V2Header lesson={lesson} entry={entry} />
+      <V2Header lesson={lesson} entry={entry} tz={tz} />
       <StatusChip tone="neutral" glyph="hollow" label={t.reports.v2.admin.v2Badge} className="justify-self-start" />
       <dl className="grid gap-3">
         {lines.map((l) => (

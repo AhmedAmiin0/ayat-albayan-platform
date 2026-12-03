@@ -41207,6 +41207,11 @@
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
                },
+               "open_packages": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+               },
                "price": {
                 "type": "number"
                },
@@ -41217,6 +41222,9 @@
                 "type": "number"
                },
                "due_amount": {
+                "type": "number"
+               },
+               "refunded_amount": {
                 "type": "number"
                },
                "renews_on": {
@@ -41244,10 +41252,12 @@
                "lessons_total",
                "lessons_used",
                "lessons_remaining",
+               "open_packages",
                "price",
                "currency",
                "paid_amount",
                "due_amount",
+               "refunded_amount",
                "renews_on",
                "starts_on"
               ]

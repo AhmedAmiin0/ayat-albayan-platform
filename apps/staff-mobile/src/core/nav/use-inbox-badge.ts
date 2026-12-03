@@ -23,7 +23,7 @@ export function useInboxBadge(can: Can): string | undefined {
   const live = useInboxLive();
   const unread = useQuery({
     enabled: canOpen(can, 'inbox'),
-    queryKey: [...UNREAD_COUNT_KEY],
+    queryKey: UNREAD_COUNT_KEY,
     queryFn: async ({ signal }) => (await threadReads.unread(signal)).total,
     staleTime: 60_000,
     refetchInterval: badgePollMs(live),
