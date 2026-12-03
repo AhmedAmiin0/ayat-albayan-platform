@@ -14,7 +14,13 @@ jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
 test('the invoice step reads in English: required, hint, the buttons and the missing-invoice error', async () => {
   const onNext = jest.fn();
   await renderWithQuery(
-    <InvoiceStep requestId="r" chatPhone="+966552147730" value={null} onChange={jest.fn()} onNext={onNext} />,
+    <InvoiceStep
+      requestId="r"
+      chatPhone="+966552147730"
+      value={null}
+      onChange={jest.fn()}
+      onNext={onNext}
+    />,
   );
   expect(screen.getByText('Invoice *')).toBeTruthy();
   expect(screen.getByText('A photo or PDF proving payment. Required before booking')).toBeTruthy();
@@ -22,6 +28,8 @@ test('the invoice step reads in English: required, hint, the buttons and the mis
     expect(screen.getByRole('button', { name })).toBeTruthy();
   }
   await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
-  expect(await screen.findByText('Upload the invoice or pick it from the chat before booking')).toBeTruthy();
+  expect(
+    await screen.findByText('Upload the invoice or pick it from the chat before booking'),
+  ).toBeTruthy();
   expect(onNext).not.toHaveBeenCalled();
 });
