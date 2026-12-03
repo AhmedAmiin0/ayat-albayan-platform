@@ -38,5 +38,12 @@ export {
   type SupabaseSlotUpload,
   type UploadFile,
 } from './signed-upload';
+export {
+  signedUploader,
+  UploadError,
+  type SignedUploadFn,
+  type SignedUploadSpec,
+  type SlotUpload,
+} from './signed-uploader';
 export { installErrorReporting, type UncaughtSource } from './error-report';
 export { probe, PROBE_TIMEOUT_MS, type ProbeOptions } from './probe';

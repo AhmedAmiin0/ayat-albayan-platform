@@ -1,7 +1,8 @@
 import { parseResponse } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 import { profileFixture } from '@/test/account';
-import { AvatarUploadError, patchProfile, uploadAvatar } from './account-api';
+import { UploadError } from '@ab/client-core';
+import { patchProfile, uploadAvatar } from './account-api';
 import type { PickedAvatar } from '@/account/lib/avatar';
 
 const mockApi = mockCall({ parse: parseResponse });
@@ -58,7 +59,7 @@ test('R-ACC-05: upload-url, the signed upload, then PUT /me/avatar with the path
 test('Storage refusing the file stops before PUT /me/avatar', async () => {
   mockApi.answer('POST', '/me/avatar/upload-url', signed);
   mockUpload.mockResolvedValue({ data: null, error: { message: 'too big' } });
-  await expect(uploadAvatar(avatar)).rejects.toBeInstanceOf(AvatarUploadError);
+  await expect(uploadAvatar(avatar)).rejects.toBeInstanceOf(UploadError);
   expect(mockApi.writes()).toHaveLength(1);
 });
 

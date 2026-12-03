@@ -5,10 +5,10 @@ import {
   type ThreadFileSendInput,
   type ThreadFileUpload,
 } from '@ab/shared';
-import { chatFileCalls, pdfPageRetryable } from '@ab/client-core';
+import { chatFileCalls, pdfPageRetryable, UploadError } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { signedUpload } from '@/lib/storage/upload-slot';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 
 // D2: staff send an image or PDF inside the 24 h window. The file goes to
@@ -19,11 +19,6 @@ const chatFiles = chatFileCalls(call);
 /** The file's type as the API takes it; null for anything else (WebP, HEIC, …). */
 export const chatSendMime = (file: Pick<File, 'type'>): ChatSendMime | null =>
   CHAT_SEND_MIMES.find((m) => m === baseMime(file.type)) ?? null;
-
-/** A failed storage PUT (network, quota); deliberately not an ApiError. */
-export class ChatUploadError extends Error {
-  readonly code = 'file_upload';
-}
 
 export const fileUploadUrl = ({ phone, ...body }: ThreadFileUpload & { phone: string }) =>
   chatFiles.uploadUrl({ params: { phone }, body });
@@ -36,16 +31,9 @@ export async function uploadChatFile(input: {
 }): Promise<string> {
   const { file } = input;
   const mime = chatSendMime(file);
-  if (!mime) throw new ChatUploadError('file_type');
-  const signed = await fileUploadUrl({
-    phone: input.phone,
-    clientRequestId: input.requestId,
-    mime,
-    size: file.size,
-  });
-  const { error } = await uploadSigned(signed, { body: file, contentType: mime });
-  if (error) throw new ChatUploadError(error.message);
-  return signed.path;
+  if (!mime) throw new UploadError('file_type');
+  const slot = { phone: input.phone, clientRequestId: input.requestId, mime, size: file.size };
+  return signedUpload({ sign: () => fileUploadUrl(slot), file: { body: file, contentType: mime } });
 }
 
 export const sendFile = ({ phone, ...body }: ThreadFileSendInput & { phone: string }) =>

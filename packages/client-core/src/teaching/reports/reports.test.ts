@@ -1,6 +1,12 @@
 import type { ReportView } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { ApiError, reportEntryValues, reportErrorCode, reportErrorWords } from '../..';
+import {
+  ApiError,
+  reportEntryValues,
+  reportErrorCode,
+  reportErrorWords,
+  UploadError,
+} from '../..';
 
 const TEXT = { errors: { version_conflict: 'conflict', missing_grades: 'grades' }, invalidTransition: 'transition', generic: 'error' };
 const words = reportErrorWords(() => TEXT);
@@ -12,6 +18,10 @@ describe('report error words (docs/11 §3)', () => {
     expect(reportErrorCode(new ApiError(400, { code: 7, issues: [{ message: 'x' }] }))).toBe('x');
     expect(reportErrorCode(new ApiError(502))).toBeNull();
     expect(reportErrorCode(new TypeError('offline'))).toBeNull();
+  });
+
+  it('a file the storage refused is the API refusal of its path (attachment_path)', () => {
+    expect(reportErrorCode(new UploadError('upload failed: 403'))).toBe('attachment_path');
   });
 
   it('says a code in the injected words; unknown codes and non-API errors are the generic error', () => {
