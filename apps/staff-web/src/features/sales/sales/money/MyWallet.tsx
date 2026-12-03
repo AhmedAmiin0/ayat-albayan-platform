@@ -2,8 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, EmptyState, FormAlert, ListSkeleton, Pager, t } from '@ab/web-kit';
 import { useBellSignal } from '@/features/messaging/notifications';
-import { MY_COMMISSIONS_PAGE_SIZE, MY_MONEY_KEY, myCommissionsQuery, myEarningsQuery } from '@/features/sales/sales/api';
+import {
+  MY_COMMISSIONS_PAGE_SIZE,
+  MY_MONEY_KEY,
+  myCommissionsQuery,
+  myEarningsQuery,
+} from '@/features/sales/sales/api';
 import { CommissionEntry } from './CommissionEntry';
+import { CommissionMonth } from './CommissionMonth';
 import { WalletCard } from './WalletCard';
 
 const W = t.assistantPortal.wallet;
@@ -22,9 +28,9 @@ function Failed({ retry }: { retry: () => unknown }) {
 
 /** Balance per currency; a new-commission bell signal refreshes both without extra requests. */
 export function MyWallet() {
-  const [page, setPage] = useState(1);
+  const [shown, setShown] = useState({ page: 1, month: '' });
   const earnings = useQuery(myEarningsQuery);
-  const list = useQuery(myCommissionsQuery(page));
+  const list = useQuery(myCommissionsQuery(shown));
   useBellSignal('commission_earned', MY_MONEY_KEY);
   const rows = list.data?.items ?? [];
   return (
@@ -40,6 +46,11 @@ export function MyWallet() {
         <h2 id="wallet-list-title" className="font-display text-h3 font-bold">
           {W.list}
         </h2>
+        <CommissionMonth
+          value={shown.month}
+          latest={earnings.data?.current_month}
+          onChange={(month) => setShown({ page: 1, month })}
+        />
         {rows.length > 0 ? (
           <ul aria-labelledby="wallet-list-title">
             {rows.map((c) => (
@@ -54,10 +65,10 @@ export function MyWallet() {
           <ListSkeleton />
         )}
         <Pager
-          page={page}
+          page={shown.page}
           total={list.data?.total ?? 0}
           pageSize={MY_COMMISSIONS_PAGE_SIZE}
-          onPage={setPage}
+          onPage={(page) => setShown({ ...shown, page })}
         />
       </section>
     </div>

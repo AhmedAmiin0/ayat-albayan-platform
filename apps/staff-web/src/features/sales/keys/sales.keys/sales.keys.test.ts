@@ -36,14 +36,31 @@ describe('sales keys', () => {
       '2026-11-25',
       '',
     ]);
-    expect(salesKeys.registrationCheck({ q: 'x' })).toEqual(['sales', 'registration-check', { q: 'x' }]);
+    expect(salesKeys.registrationCheck({ q: 'x' })).toEqual([
+      'sales',
+      'registration-check',
+      { q: 'x' },
+    ]);
     expect(salesSubscriptionKeys.history('p1')).toEqual([
       'sales',
       'subscriptions',
       'history',
       'p1',
     ]);
-    expect(myMoneyKeys.commissions(3)).toEqual(['sales', 'me', 'commissions', 3]);
+    expect(myMoneyKeys.commissions({ page: 3, month: '' })).toEqual([
+      'sales',
+      'me',
+      'commissions',
+      3,
+      '',
+    ]);
+    expect(myMoneyKeys.commissions({ page: 1, month: '2026-09' })).toEqual([
+      'sales',
+      'me',
+      'commissions',
+      1,
+      '2026-09',
+    ]);
     expect(salesMoneyKeys.chatReceipt('s1', 'm1')).toEqual([
       'sales',
       'money',
@@ -83,7 +100,12 @@ describe('sales keys', () => {
   });
 
   it('refreshes the wallet, the chat money and the subscriptions apart', async () => {
-    const wallet = [myMoneyKeys.students(), myMoneyKeys.commissions(1), myMoneyKeys.payments()];
+    const wallet = [
+      myMoneyKeys.students(),
+      myMoneyKeys.commissions({ page: 1, month: '' }),
+      myMoneyKeys.commissions({ page: 2, month: '2026-09' }),
+      myMoneyKeys.payments(),
+    ];
     const money = [salesMoneyKeys.quote('s1', PRICING), salesMoneyKeys.course('s1')];
     const subs = [salesSubscriptionKeys.teachers(), salesSubscriptionKeys.history('p1')];
     const all = [...wallet, ...money, ...subs];
