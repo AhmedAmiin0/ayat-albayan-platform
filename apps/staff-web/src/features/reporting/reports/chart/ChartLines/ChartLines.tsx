@@ -1,3 +1,4 @@
+import { polylinePoints } from '@/features/reporting/reports/chart/chart';
 import type { ChartLinesProps } from './ChartLines.types';
 
 export function ChartLines({ runs }: ChartLinesProps) {
@@ -11,7 +12,7 @@ export function ChartLines({ runs }: ChartLinesProps) {
       {runs.map((run) => (
         <polyline
           key={run[0]?.id}
-          points={run.map((p) => `${p.pos},${p.y ?? 0}`).join(' ')}
+          points={polylinePoints(run)}
           fill="none"
           stroke="var(--lapis)"
           strokeWidth={2}

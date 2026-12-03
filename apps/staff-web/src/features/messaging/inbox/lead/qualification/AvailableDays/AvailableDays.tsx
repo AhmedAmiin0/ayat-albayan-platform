@@ -2,8 +2,6 @@ import { t } from '@ab/web-kit';
 import { WEEK_ORDER } from '@ab/shared';
 import type { AvailableDaysProps } from './AvailableDays.types';
 
-const weekday: Record<string, string> = t.enums.weekday;
-
 export function AvailableDays({ days, onToggle }: AvailableDaysProps) {
   return (
     <fieldset>
@@ -17,7 +15,7 @@ export function AvailableDays({ days, onToggle }: AvailableDaysProps) {
               onChange={() => onToggle(day)}
               className="size-4 accent-[var(--lapis)]"
             />
-            <span>{weekday[String(day)]}</span>
+            <span>{t.enums.weekday[day]}</span>
           </label>
         ))}
       </div>

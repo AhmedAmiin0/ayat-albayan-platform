@@ -58,6 +58,10 @@ export function segments(points: readonly ChartPoint[]): ChartPoint[][] {
   return out;
 }
 
+/** An SVG polyline's points attribute for one run (x by position, y by grade). */
+export const polylinePoints = (run: readonly ChartPoint[]): string =>
+  run.map((p) => `${p.pos},${p.y ?? 0}`).join(' ');
+
 /** Where a tooltip hangs off its point so it stays inside the plot near the edges. */
 export function tooltipAnchor(pos: number): 'start' | 'center' | 'end' {
   if (pos < 15) return 'start';
