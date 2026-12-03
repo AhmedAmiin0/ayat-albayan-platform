@@ -1,7 +1,7 @@
 import { INBOX_LIST_REFRESH_MS, liveInterval, nextPageParam } from '@ab/client-core';
 import type { LeadStatus } from '@ab/catalog';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { useScreenFocused } from '@ab/mobile-kit';
 import { usePagedActions, withTracked } from '@/core/lib/query/paged-result';
 import { readListHead, useInboxLive, useLiveWatch } from '@/inbox/thread/live';
@@ -67,19 +67,17 @@ export function useThreadList({
     select: withStoredList(client, queryKey, { threads, chat: storeReader.chat }),
   });
   const pages = query.data?.pages;
-  const items = useMemo(() => {
-    const seen = new Set<string>();
-    return (pages ?? [])
-      .flatMap((p) => p.items)
-      .filter((th) => !seen.has(th.phone_e164) && seen.add(th.phone_e164));
-  }, [pages]);
+  const seen = new Set<string>();
+  const items = (pages ?? [])
+    .flatMap((p) => p.items)
+    .filter((th) => !seen.has(th.phone_e164) && seen.add(th.phone_e164));
   const { loadMore, refresh, pulling } = usePagedActions(query);
   return withTracked(query, { items, total: pages?.[0]?.total ?? 0, loadMore, refresh, pulling });
 }
 
 /** While none are waiting and more pages exist it pages on by itself and holds the empty title. */
 export function useChoiceRows(list: ReturnType<typeof useThreadList>, waiting: boolean) {
-  const items = useMemo(() => (waiting ? waitingForReply(list.items) : []), [waiting, list.items]);
+  const items = waiting ? waitingForReply(list.items) : [];
   const seeking = waiting && items.length === 0 && list.hasNextPage;
   const { loadMore } = list;
   useEffect(() => {

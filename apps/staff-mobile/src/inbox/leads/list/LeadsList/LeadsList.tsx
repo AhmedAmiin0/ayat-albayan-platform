@@ -1,6 +1,6 @@
 import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { leadStatusStyle } from '@ab/money';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import type { LeadView } from '@ab/shared';
 
@@ -53,8 +53,7 @@ export function LeadsList({ switcher }: { switcher: ReactNode }) {
   // The row clock moves on every fetch but never before the list opened; read once to stay pure.
   const [opened] = useState(() => Date.now());
   const now = Math.max(opened, list.dataUpdatedAt);
-  const renderRow = useCallback(({ item }: { item: LeadView }) => <LeadRow lead={item} now={now} />,
-    [now]);
+  const renderRow = ({ item }: { item: LeadView }) => <LeadRow lead={item} now={now} />;
   const filtersOn = q !== '' || status !== 'all' || activeFilterCount(filters) > 0;
   const loaded = list.data !== undefined;
   const slots = emptySlots({ filtersOn, retry: list.refresh });

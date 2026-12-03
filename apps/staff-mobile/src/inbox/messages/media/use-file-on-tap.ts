@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ThreadFile } from '@ab/shared';
 import { signedStaleTime, useThreadFile } from '@/inbox/messages/hooks/thread-file';
 import { mediaProblem, type MediaProblem } from '@/inbox/messages/photo/media-problem';
@@ -24,16 +24,17 @@ export function useFileOnTap(phone: string, messageId: string) {
     },
     [],
   );
-  const busy = state.step === 'fetching' || (state.step === 'ready' && signedStaleTime(state.file) > 0);
+  const busy =
+    state.step === 'fetching' || (state.step === 'ready' && signedStaleTime(state.file) > 0);
 
-  const open = useCallback(() => {
+  const open = () => {
     if (busy) return;
     setState({ step: 'fetching' });
     fetchFile().then(
       (file) => live.current && setState({ step: 'ready', file }),
       (e: unknown) => live.current && setState({ step: 'problem', problem: mediaProblem(e) }),
     );
-  }, [busy, fetchFile]);
-  const fail = useCallback(() => setState({ step: 'problem', problem: 'failed' }), []);
+  };
+  const fail = () => setState({ step: 'problem', problem: 'failed' });
   return { state, open, fail };
 }

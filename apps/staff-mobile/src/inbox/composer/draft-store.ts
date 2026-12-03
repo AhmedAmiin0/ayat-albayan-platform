@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 // Unsent text per chat, kept on leaving the chat and cleared on sign-out; memory only.
 
@@ -43,10 +43,8 @@ type Next = string | ((now: string) => string);
 /** The chat's box text and its setter (as useState's); kept until sent or signed out. */
 export function useComposerText(phone: string): [string, (next: Next) => void] {
   const text = useComposerDraft(phone);
-  const set = useCallback(
-    (next: Next) => setComposerText(phone, typeof next === 'function' ? next(getComposerText(phone)) : next),
-    [phone],
-  );
+  const set = (next: Next) =>
+    setComposerText(phone, typeof next === 'function' ? next(getComposerText(phone)) : next);
   return [text, set];
 }
 
