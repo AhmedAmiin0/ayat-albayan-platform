@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { apiErrorCode } from '@ab/client-core';
 import { ApiError } from '@ab/web-kit';
-import { downloadCsv, exportErrorCode, exportPath, filenameFrom } from './api';
+import { downloadCsv, exportPath, filenameFrom } from './api';
 
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } },
@@ -35,12 +36,6 @@ describe('exports api (R-RPT-03)', () => {
       'payouts-2026-09.csv',
     );
     expect(filenameFrom(null, 'students')).toBe('students.csv');
-  });
-
-  it('reads the API error code', () => {
-    expect(exportErrorCode(new ApiError(400, { code: 'range_too_large' }))).toBe('range_too_large');
-    expect(exportErrorCode(new ApiError(500, null))).toBeNull();
-    expect(exportErrorCode(new Error('x'))).toBeNull();
   });
 
   it('downloads with the bearer token; a failed response throws the API error', async () => {
@@ -78,6 +73,6 @@ describe('exports api (R-RPT-03)', () => {
       vi.fn(async () => refusal),
     );
     const error = await downloadCsv({ kind: 'lessons' }).catch((e: unknown) => e);
-    expect(exportErrorCode(error)).toBe('range_too_large');
+    expect(apiErrorCode(error)).toBe('range_too_large');
   });
 });

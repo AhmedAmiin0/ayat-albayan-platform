@@ -1,6 +1,6 @@
 import type { CourseStopPreview } from '@ab/shared';
 import { counted, type PluralForm } from '@ab/core';
-import { ApiError } from '../../core/http';
+import { apiErrorCode } from '../../core/http';
 
 // Course actions for web and mobile: query key and error codes; words are injected.
 
@@ -59,20 +59,14 @@ const MOVE_CODES = [
 ] as const;
 export type CourseMoveErrorCode = (typeof MOVE_CODES)[number] | 'generic';
 
-function codeOf(error: unknown): unknown {
-  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null)
-    return undefined;
-  return 'code' in error.body ? error.body.code : undefined;
-}
-
 /** The `t.courseActions.errors` key of a failed stop. */
 export function courseStopErrorCode(error: unknown): CourseStopErrorCode {
-  const code = codeOf(error);
+  const code = apiErrorCode(error);
   return STOP_CODES.find((c) => c === code) ?? 'generic';
 }
 
 /** The `t.courseActions.errors` key of a failed teacher / time change. */
 export function courseMoveErrorCode(error: unknown): CourseMoveErrorCode {
-  const code = codeOf(error);
+  const code = apiErrorCode(error);
   return MOVE_CODES.find((c) => c === code) ?? 'generic';
 }
