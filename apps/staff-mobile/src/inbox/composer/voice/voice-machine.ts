@@ -49,7 +49,7 @@ const SENDABLE_KINDS: ReadonlySet<VoiceKind> = new Set(['holding', 'locked', 'st
 const MIC_KINDS: ReadonlySet<VoiceKind> = new Set(['idle', 'arming', 'holding']);
 
 const live = (s: VoiceState): boolean => LIVE_KINDS.has(s.kind);
-const recordingKind = (locked: boolean): VoiceKind => (locked ? 'locked' : 'holding');
+const recordingKind = (locked: boolean): 'locked' | 'holding' => (locked ? 'locked' : 'holding');
 
 /** Each event's move; an event that does not apply leaves the state as it is. */
 const STEPS: Steps = {

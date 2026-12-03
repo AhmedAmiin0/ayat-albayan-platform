@@ -47,13 +47,15 @@ function apiBody(error: unknown): ErrorBody | undefined {
   return error instanceof ApiError ? errorBody.safeParse(error.body).data : undefined;
 }
 
-/** In the viewer's tz. */
-export function conflictLine(
-  c: Pick<Conflict, 'kind' | 'startsAt'>,
-  cycle: ClockCycle,
-  tz: string,
-): string {
+type Clash = z.infer<typeof clashSchema>;
+
+function clashLine(c: Clash, cycle: ClockCycle, tz: string): string {
   return t.booking.conflict[c.kind].replace('{when}', whenIn(new Date(c.startsAt), tz, cycle));
+}
+
+/** In the viewer's tz. */
+export function conflictLine(c: Conflict, cycle: ClockCycle, tz: string): string {
+  return clashLine(c, cycle, tz);
 }
 
 /** The API's own refusal (invoice, makeup, the course guard): its code has a line in messages. */
@@ -66,7 +68,7 @@ function codedFailure(code: unknown): BookFailure | null {
 /** The 409s that carry data: the clashes, or the similar-named children. */
 function conflictFailure(body: ErrorBody, cycle: ClockCycle, tz: string): BookFailure | null {
   if (body.code === 'conflict') {
-    const lines = parsedEach(clashSchema, body.conflicts).map((c) => conflictLine(c, cycle, tz));
+    const lines = parsedEach(clashSchema, body.conflicts).map((c) => clashLine(c, cycle, tz));
     return { kind: 'conflict', lines };
   }
   const candidates = parsedEach(candidateSchema, body.candidates);
