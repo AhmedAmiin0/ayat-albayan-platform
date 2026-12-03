@@ -153,26 +153,6 @@
       "count": 1
     }
   },
-  "src/finance/expenses/ExpenseForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/finance/expenses/ExpensesScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/finance/payouts/PayoutActionBar.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/finance/pricing/QuoteCard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/finance/summary/SummaryCards.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -207,16 +187,6 @@
       "count": 1
     }
   },
-  "src/inbox/leads/detail/LeadAssign.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/leads/detail/LeadFacts.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/inbox/leads/list/LeadFilterSheet.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -225,11 +195,6 @@
   "src/inbox/leads/sales/SalesChatActions.tsx": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/inbox/lists/components/ListCheckRow.tsx": {
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "src/inbox/messages/components/MessageBubble/MessageBubble.tsx": {
@@ -260,11 +225,6 @@
       "count": 1
     }
   },
-  "src/inbox/messages/media/VideoTile.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/inbox/messages/photo/PdfPreview/PdfPreview.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -283,16 +243,6 @@
   },
   "src/inbox/messages/resend/FailedSheet/FailedSheet.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/qualification/components/DayChips.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/qualification/components/PreferenceFields.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -551,11 +501,6 @@
       "count": 3
     }
   },
-  "src/sales-money/components/EarningsTermsCard.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales-money/components/MyPaymentItem/MyPaymentItem.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -579,26 +524,8 @@
       "count": 1
     }
   },
-  "src/sales-subscribe/receipts/SalesChatMoney/SalesChatMoney.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales/sales/attendance/AttendanceLogScreen/AttendanceLogScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/sales/sales/components/HistoryEntryCard.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -610,11 +537,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/components/SalesLessonSheet.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales/sales/components/SalesTeacherHeader.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -622,11 +544,6 @@
   },
   "src/sales/sales/components/SalesTeacherRow.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales/sales/components/TeacherMeetingLink.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -662,11 +579,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/student/TrialSection.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/student-file/money/StudentPaymentsList.tsx": {
     "ab/module-boundaries": {
       "count": 3
@@ -698,14 +610,6 @@
       "count": 1
     }
   },
-  "src/students/course-pause/CoursePauseBanner.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/students/list/student-filters.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -732,21 +636,6 @@
       "count": 1
     }
   },
-  "src/teacher/report/components/ChoiceChips.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/teacher/report/components/ReportEntryCard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/teacher/report/components/ReportFooter.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/teacher/report/screens/ReportFormScreen/ReportFormScreen.tsx": {
     "complexity": {
       "count": 1
@@ -760,11 +649,6 @@
   "src/teacher/report/v2/picker/AyahStepper.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/teacher/report/v2/sections/SegmentCard.tsx": {
-    "complexity": {
-      "count": 2
     }
   },
   "src/teacher/screens/StudentReportsScreen/StudentReportsScreen.tsx": {
