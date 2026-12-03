@@ -1,6 +1,6 @@
 import type { FxRate } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import { FxService } from '@/modules/finance/fx/fx.service';
+import { FxService } from '@/modules/finance/fx';
 import { errorCode } from '@/common/http/errors';
 import { conversionFrom, type Conversion } from '@/modules/reporting/dashboard/work/conversion';
 

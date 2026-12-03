@@ -10,7 +10,7 @@ import {
   type QuoteResponse,
 } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import { FxService } from '@/modules/finance/fx/fx.service';
+import { FxService } from '@/modules/finance/fx';
 import type { CatalogQuery, PriceListQueryParams, QuoteQuery } from '@ab/shared';
 
 /** Site prices in the guardian's currency (docs/08); USD goes through FxService. */

@@ -2,7 +2,7 @@ import { wakesInbox } from '@ab/shared';
 import type { AnyPushKind } from '@ab/catalog';
 import { z } from 'zod';
 import { ar } from '@/common/infra/i18n/server-text';
-import { fill } from '@/modules/reporting/report-pdf/render/pdf-text';
+import { fill } from '@/modules/reporting/report-pdf';
 
 // Expo push API shapes and the pure parts of sending (R-MOB-01).
 

@@ -1,8 +1,6 @@
 import { receivablesOf, receivableTotals, type ReceivablesView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import { convert, round2 } from '@/modules/reporting/dashboard/work/conversion';
-import { riyadhDate } from '@/modules/reporting/dashboard/range';
-import { FxConverter } from '@/modules/reporting/dashboard/finance/fx-converter';
+import { convert, round2, riyadhDate, FxConverter } from '@/modules/reporting/dashboard';
 import { ReceivablesRepo } from './receivables.repo';
 import { ReceivablesSettings } from './receivables.settings';
 

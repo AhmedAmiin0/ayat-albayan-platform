@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { FxModule } from '@/modules/finance/fx/fx.module';
+import { FxModule } from '@/modules/finance/fx';
 import { DashboardController } from './dashboard.controller';
 import { DashboardRepo } from './dashboard.repo';
 import { DashboardService } from './dashboard.service';

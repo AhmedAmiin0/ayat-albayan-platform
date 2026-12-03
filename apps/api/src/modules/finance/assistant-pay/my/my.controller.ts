@@ -12,7 +12,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { PaymentAttachments } from '@/modules/finance/payments/attachments/payment-attachments.service';
+import { PaymentAttachments } from '@/modules/finance/payments';
 import { MyService } from './my.service';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;

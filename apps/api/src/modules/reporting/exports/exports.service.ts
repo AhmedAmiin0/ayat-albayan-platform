@@ -1,6 +1,6 @@
 import { monthStart, type DateRangeQuery } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import { rangeWindow, riyadhDate } from '@/modules/reporting/dashboard/range';
+import { rangeWindow, riyadhDate } from '@/modules/reporting/dashboard';
 import { toCsv } from './csv';
 import { lessonRows, studentRows } from './exports.rows';
 import { ExportsRepo, type PaymentCsvFilter } from './exports.repo';

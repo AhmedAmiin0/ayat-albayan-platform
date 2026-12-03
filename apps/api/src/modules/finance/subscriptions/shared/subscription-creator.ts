@@ -1,6 +1,6 @@
 import type { ChargeQuote, QuoteResponse, SubscriptionCreate, SubscriptionView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import { PricingService } from '@/modules/finance/pricing/pricing.service';
+import { PricingService } from '@/modules/finance/pricing';
 import { notFound } from '@/common/http/errors';
 import { subscriptionRow } from '@/modules/finance/subscriptions/list/subscription-row';
 import type { SubscriptionQuote } from '@ab/shared';

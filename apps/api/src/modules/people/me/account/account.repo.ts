@@ -2,8 +2,7 @@ import type { UserRole } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError } from '@/common/db/errors';
-import { phoneAware } from '@/modules/people/users/users.errors';
-import { phoneTaken } from '@/modules/people/users/store/users.links.repo';
+import { phoneAware, phoneTaken } from '@/modules/people/users';
 import { selfWritable, type AccountRow, type AccountStore, type SelfPatch } from './account.ports';
 
 interface RoleName {

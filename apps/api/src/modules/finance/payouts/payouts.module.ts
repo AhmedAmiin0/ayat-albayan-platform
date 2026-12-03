@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { TeacherEarningsModule } from '@/modules/finance/teacher-earnings/earnings.module';
-import { TeachersModule } from '@/modules/people/teachers/teachers.module';
+import { TeacherEarningsModule } from '@/modules/finance/teacher-earnings';
+import { TeachersModule } from '@/modules/people/teachers';
 import {
   PayoutPaymentController,
   PayoutsController,

@@ -2,7 +2,7 @@ import { Controller, Redirect } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { loadEnv } from '@/config/env/env';
-import { firstWebOrigin } from '@/modules/teaching/classroom/classroom.config';
+import { firstWebOrigin } from '@/modules/teaching/classroom';
 import { googleOAuthRoutes as routes } from './google-oauth.routes';
 import { GoogleOAuthService } from './google-oauth.service';
 

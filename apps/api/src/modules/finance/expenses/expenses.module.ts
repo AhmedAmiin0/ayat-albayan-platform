@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DashboardModule } from '@/modules/reporting/dashboard/dashboard.module';
+import { DashboardModule } from '@/modules/reporting/dashboard';
 import { ExpenseCategoriesController } from './expense-categories.controller';
 import { ExpenseReceipts } from './expense-receipts';
 import { ExpenseYearService } from './expense-year.service';

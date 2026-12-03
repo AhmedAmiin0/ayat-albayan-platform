@@ -1,5 +1,5 @@
 import type { ExpenseYearView } from '@ab/money';
-import { convert, round2, type Conversion } from '@/modules/reporting/dashboard/work/conversion';
+import { convert, round2, type Conversion } from '@/modules/reporting/dashboard';
 
 interface Row {
   month: string;

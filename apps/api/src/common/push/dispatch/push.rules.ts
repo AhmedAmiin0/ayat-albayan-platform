@@ -1,6 +1,6 @@
 import { notificationEntry, type NotificationKey } from '@ab/shared';
 import type { AnyPushKind } from '@ab/catalog';
-import type { RulesSnapshot } from '@/modules/messaging/notification-rules/store/rules.reader';
+import type { RulesSnapshot } from '@/modules/messaging/notification-rules';
 import { ruleOf } from '@/common/rules/rule-of';
 
 /**

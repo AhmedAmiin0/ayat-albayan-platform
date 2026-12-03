@@ -9,8 +9,7 @@ import {
 } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { DB, type Db } from '@/common/db/db.module';
-import { GuardiansService } from '@/modules/people/guardians/guardians.service';
-import { peopleErrors } from '@/modules/people/guardians/http';
+import { GuardiansService, peopleErrors } from '@/modules/people/guardians';
 import { maybe, one, rows } from '@/common/db/errors';
 import { detectDuplicates } from './duplicate-detector';
 import { LeadLink } from './lead-link';

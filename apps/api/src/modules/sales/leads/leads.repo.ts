@@ -6,7 +6,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { SortSpec } from '@/common/db/list-sort';
 import { readPage } from '@/common/db/page';
-import { guardianSearchFilter } from '@/modules/people/guardians/guardians.mapper';
+import { guardianSearchFilter } from '@/modules/people/guardians';
 import { OwnNumbers } from '@/modules/messaging/numbers';
 import { throwIfDbError, type PageQuery } from './http';
 

@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
+import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { readAll, readChunked } from '@/common/db/read-all';
 import { wakeOn } from '@/common/jobs';
 import { maybe, pgError, rows } from '@/common/db/errors';

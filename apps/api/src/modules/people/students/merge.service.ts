@@ -1,6 +1,6 @@
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { peopleErrors } from '@/modules/people/guardians/http';
+import { peopleErrors } from '@/modules/people/guardians';
 import { pgError } from '@/common/db/errors';
 
 interface MergeOptions {
