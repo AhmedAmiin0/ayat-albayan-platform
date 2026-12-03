@@ -82,11 +82,14 @@ interface SubscribeLink {
   label: string;
   accessibilityLabel?: string;
   href: Href;
+  targets?: undefined;
 }
 
 interface SubscribePick {
   label: string;
   targets: SubscribeTarget[];
+  href?: undefined;
+  accessibilityLabel?: undefined;
 }
 
 export type SubscribeAction = SubscribeLink | SubscribePick;
