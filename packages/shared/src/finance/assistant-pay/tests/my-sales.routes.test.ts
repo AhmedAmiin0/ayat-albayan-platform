@@ -51,6 +51,7 @@ const earnings = {
   commissions_total: { SAR: 40 },
   wallet: { SAR: { due: 40, paid: 0, this_month: 40 } },
   statements: [],
+  current_month: '2026-11',
 };
 
 describe('mySalesRoutes', () => {
@@ -95,6 +96,12 @@ describe('mySalesRoutes', () => {
     expect(mySalesRoutes.commissions.query.parse({})).toEqual({ page: 1, pageSize: 25 });
     expect(mySalesRoutes.commissions.query.safeParse({ pageSize: '101' }).success).toBe(false);
     expect(mySalesRoutes.paymentAttachments.params.safeParse({ id: 'p1' }).success).toBe(false);
+  });
+
+  it('names the current month as YYYY-MM so a client never guesses it', () => {
+    const r = mySalesRoutes.earnings.response;
+    expect(r.safeParse({ ...earnings, current_month: '2026-11-01' }).success).toBe(false);
+    expect(r.safeParse({ ...earnings, current_month: undefined }).success).toBe(false);
   });
 
   it('narrows the commissions to one YYYY-MM month, or every month without one', () => {
