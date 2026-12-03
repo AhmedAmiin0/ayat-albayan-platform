@@ -15,7 +15,7 @@ import {
 import type { AuthUser } from '@/common/auth/verify-token';
 import { CommissionBell } from '@/modules/finance/subscriptions';
 import { EarningsReceipts } from '@/modules/finance/teacher-earnings/earnings.receipts';
-import { AssistantRpc } from './assistant-pay.rpc';
+import { AssistantRpc } from './assistant-pay-rpc.repo';
 import { CommissionsRepo } from '@/modules/finance/assistant-pay/commissions/commissions.repo';
 import { MyRepo } from '@/modules/finance/assistant-pay/my/my.repo';
 import { StatementsRepo } from '@/modules/finance/assistant-pay/statements/statements.repo';

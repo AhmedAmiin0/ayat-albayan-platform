@@ -2,6 +2,7 @@ import type { Json } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { assistantError } from './assistant-pay.errors';
+import { rpcField } from './rpc-field';
 
 interface PaidArgs {
   paidAt: string;
@@ -9,9 +10,6 @@ interface PaidArgs {
   note: string | null;
   receiptPath: string | null;
 }
-
-const field = (data: Json, key: string): unknown =>
-  typeof data === 'object' && data !== null && !Array.isArray(data) ? data[key] : undefined;
 
 /**
  * The RPCs of migrations 20261006000272 / 273 (service role only; one transaction each, with its
@@ -30,7 +28,7 @@ export class AssistantRpc {
       p_actor: input.actorId,
     });
     if (error) throw assistantError(error);
-    return String(field(data, 'statement_id'));
+    return String(rpcField(data, 'statement_id'));
   }
 
   async approve(statementId: string, actorId: string): Promise<void> {
@@ -132,7 +130,7 @@ export class AssistantRpc {
       ...(input.broughtAt ? { p_brought_at: input.broughtAt } : {}),
     });
     if (error) throw assistantError(error);
-    return Number(field(data, 'changed') ?? 0);
+    return Number(rpcField(data, 'changed') ?? 0);
   }
 
   /** Runs the commission rule for this subscription's student (repeatable: one per student). */

@@ -7,7 +7,7 @@ import type {
   StatementPay as Pay,
   StatementsQuery as Query,
 } from '@/modules/finance/assistant-pay/shared/assistant-pay.dto';
-import { AssistantRpc } from '@/modules/finance/assistant-pay/shared/assistant-pay.rpc';
+import { AssistantRpc } from '@/modules/finance/assistant-pay/shared/assistant-pay-rpc.repo';
 import { StatementsRepo } from './statements.repo';
 import { toStatementView, type StatementRow } from './statements.mapper';
 

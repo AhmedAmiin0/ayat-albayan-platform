@@ -3,7 +3,7 @@ import { HttpException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { assistantError } from './assistant-pay.errors';
-import { AssistantRpc } from './assistant-pay.rpc';
+import { AssistantRpc } from './assistant-pay-rpc.repo';
 import { fakeSettings } from '@/common/settings/settings.fakes';
 import { AssistantPaySettings } from './assistant-pay.settings';
 import { TermsRepo } from '@/modules/finance/assistant-pay/terms/terms.repo';

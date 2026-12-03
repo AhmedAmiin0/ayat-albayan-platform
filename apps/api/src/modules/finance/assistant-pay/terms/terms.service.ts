@@ -6,7 +6,7 @@ import type {
 } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
-import { AssistantRpc } from '@/modules/finance/assistant-pay/shared/assistant-pay.rpc';
+import { AssistantRpc } from '@/modules/finance/assistant-pay/shared/assistant-pay-rpc.repo';
 import { termsColumns, toTermsView } from './terms.mapper';
 import { TermsRepo } from './terms.repo';
 import { TermsEnv } from './terms.env';

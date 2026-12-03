@@ -7,7 +7,7 @@ import type {
 import { Injectable } from '@nestjs/common';
 import { CommissionBell } from '@/modules/finance/subscriptions';
 import type { CommissionsQuery } from '@/modules/finance/assistant-pay/shared/assistant-pay.dto';
-import { AssistantRpc } from '@/modules/finance/assistant-pay/shared/assistant-pay.rpc';
+import { AssistantRpc } from '@/modules/finance/assistant-pay/shared/assistant-pay-rpc.repo';
 import { toCommissionView } from '@/modules/finance/assistant-pay/commissions/commissions.mapper';
 import { CommissionsRepo } from '@/modules/finance/assistant-pay/commissions/commissions.repo';
 
