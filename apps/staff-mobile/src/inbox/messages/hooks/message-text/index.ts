@@ -9,5 +9,5 @@ export {
   sendError,
   stamp,
   templateLine,
-  threadPreview,
 } from './message-text';
+export { threadPreview } from './thread-preview';

@@ -5,9 +5,7 @@ import {
   type MessageView,
   noteText,
   type NoteWords,
-  previewNote,
   reactionText,
-  type ThreadView,
 } from '@ab/shared';
 import { type ClockCycle, dayParts } from '@ab/time';
 import { clockIn, phoneTz } from '@/core/lib/clock';
@@ -20,20 +18,24 @@ import { heldLine } from '@/inbox/messages/hooks/held-line';
 type MediaKind = keyof typeof t.inbox.media;
 
 /** A deleted message, the ad's welcome, an unsupported echo (marker-notes). */
-const NOTES: NoteWords = {
+export const NOTES: NoteWords = {
   deleted: t.inbox.deletedMessage,
   adWelcome: t.inbox.adWelcome,
   unsupported: t.inbox.unsupportedEcho,
 };
 
+const KIND_OF_TOP_TYPE = new Map<string, MediaKind>([
+  ['image', 'image'],
+  ['audio', 'audio'],
+  ['video', 'video'],
+  ['application', 'document'],
+  ['text', 'document'],
+]);
+
 /** inbox.media.<kind> for a WhatsApp mime type. WhatsApp stickers are webp images. */
 export function mediaKind(mime: string | null): MediaKind {
-  if (!mime) return 'other';
   if (mime === 'image/webp') return 'sticker';
-  const top = mime.split('/')[0];
-  if (top === 'image' || top === 'audio' || top === 'video') return top;
-  if (top === 'application' || top === 'text') return 'document';
-  return 'other';
+  return KIND_OF_TOP_TYPE.get(mime?.split('/')[0] ?? '') ?? 'other';
 }
 
 type LineOf = Pick<MessageView, 'body' | 'media_mime' | 'interactive_payload'> &
@@ -44,32 +46,24 @@ export function mediaLine(m: LineOf): string | null {
   const note = noteText({ ...m, direction: m.direction ?? 'inbound' }, NOTES);
   if (note) return note;
   if (m.media_mime) return t.inbox.media[mediaKind(m.media_mime)];
-  if (m.body) return null;
-  const reacted = reactionText(m.interactive_payload, {
+  return m.body ? null : payloadLine(m.interactive_payload);
+}
+
+/** A fileless, bodiless message: a reaction, an unavailable one or an unsupported kind. */
+function payloadLine(payload: LineOf['interactive_payload']): string {
+  const reacted = reactionText(payload, {
     reacted: t.inbox.reacted,
     removed: t.inbox.reactionRemoved,
   });
   if (reacted) return reacted;
-  if (isUnavailableMessage(m.interactive_payload)) return t.inbox.unavailable;
-  return isUnsupportedMessage(m.interactive_payload) ? t.inbox.unsupported : t.inbox.media.other;
+  if (isUnavailableMessage(payload)) return t.inbox.unavailable;
+  return isUnsupportedMessage(payload) ? t.inbox.unsupported : t.inbox.media.other;
 }
 
 /** An unknown key shows as itself, never blank. */
 export function templateLine(key: string): string {
   const names: Record<string, string> = t.templates.names;
   return t.inbox.templateLine.replace('{name}', names[key] ?? key);
-}
-
-/** Meta `unsupported` (131060 on a new number's first message) gets its own line. */
-export function threadPreview(th: ThreadView): string {
-  const note = previewNote(th, NOTES);
-  if (note) return th.last_direction === 'outbound' ? `${t.inbox.you} ${note}` : note;
-  const media = th.last_media_mime ? t.inbox.media[mediaKind(th.last_media_mime)] : null;
-  const other = th.last_unsupported ? t.inbox.previewUnsupported : t.inbox.media.other;
-  const text = media
-    ? [media, th.last_body].filter(Boolean).join(': ')
-    : (th.last_body ?? (th.last_template_key ? templateLine(th.last_template_key) : other));
-  return th.last_direction === 'outbound' ? `${t.inbox.you} ${text}` : text;
 }
 
 /** The thread's zone: the phone's (phoneTz). */
@@ -122,7 +116,9 @@ export function deliveryTimes(m: MessageView, options: StampOptions): string {
     [t.messages.deliveredAt, m.delivered_at],
     [t.messages.readAt, m.read_at],
   ];
-  return steps.flatMap(([text, iso]) => (iso ? [text.replace('{time}', stamp(iso, options))] : [])).join(' · ');
+  return steps
+    .flatMap(([text, iso]) => (iso ? [text.replace('{time}', stamp(iso, options))] : []))
+    .join(' · ');
 }
 
 /** Maps Meta's code (messages.errors), else an unknown line carrying the code. */
