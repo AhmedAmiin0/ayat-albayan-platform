@@ -1,1 +1,2 @@
-export { LessonActions, type LessonActionsProps } from './LessonActions';
+export { LessonActions } from './LessonActions';
+export type { LessonActionsProps } from './LessonActions.types';
