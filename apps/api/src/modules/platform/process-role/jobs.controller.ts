@@ -1,14 +1,10 @@
-import {
-  Controller,
-  ForbiddenException,
-  Headers,
-  HttpCode,
-  NotFoundException,
-} from '@nestjs/common';
+import { lenientString } from '@ab/shared';
+import { Controller, ForbiddenException, HttpCode, NotFoundException } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { kickable } from '@/config/role/background-job';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { ZodHeader } from '@/common/http/zod-inputs';
 import { kickOptionsOfQuery } from '@/config/role/kick-options';
 import { INTERNAL_HEADER, validInternalToken } from '@/config/role/worker-kick';
 import { ConfigReloadJob } from './config-reload.job';
@@ -34,7 +30,7 @@ export class InternalJobsController {
   @HttpCode(202)
   async kick(
     @RouteInput() { params, query }: RouteInputOf<typeof routes.kick>,
-    @Headers(INTERNAL_HEADER) token: string | undefined,
+    @ZodHeader(INTERNAL_HEADER, lenientString) token: string | undefined,
   ): Promise<void> {
     if (!validInternalToken(token)) throw forbidden();
     const found = kickable(params.name);
@@ -51,7 +47,9 @@ export class InternalJobsController {
   /** PEER_RELOAD_PATH: another API copy took an admin save; reload this process's config. */
   @Route(routes.peerReload)
   @HttpCode(204)
-  async peerReload(@Headers(INTERNAL_HEADER) token: string | undefined): Promise<void> {
+  async peerReload(
+    @ZodHeader(INTERNAL_HEADER, lenientString) token: string | undefined,
+  ): Promise<void> {
     if (!validInternalToken(token)) throw forbidden();
     await this.refs.get(ConfigReloadJob, { strict: false }).reloadHere();
   }
