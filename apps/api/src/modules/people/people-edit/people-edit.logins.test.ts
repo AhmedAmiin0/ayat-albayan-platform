@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AuditRepo } from '@/common/audit/audit.repo';
 import { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians';
@@ -15,7 +16,7 @@ const NEW_PHONE = { phone_e164: '+201000000009' };
 
 function setup(results: Record<string, FakeResult[]>) {
   const fake = fakeDb(results);
-  const audit = new AuditService(fake.db);
+  const audit = new AuditService(new AuditRepo(fake.db));
   const guardians = new GuardiansService(fake.db);
   const service = new PeopleEditService(
     new PeopleEditRepo(fake.db),

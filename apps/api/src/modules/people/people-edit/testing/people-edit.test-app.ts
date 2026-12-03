@@ -10,6 +10,7 @@ import {
 } from '@/common/auth/auth.guard';
 import { AuthModule } from '@/common/auth/auth.module';
 import type { PermissionResolver } from '@/common/auth/permissions';
+import { AuditRepo } from '@/common/audit/audit.repo';
 import { AuditService } from '@/common/audit/audit.service';
 import { ResponseCheckInterceptor } from '@/common/http/returns';
 import { DB, DbModule } from '@/common/db/db.module';
@@ -135,7 +136,7 @@ export function roleSetup(results: Record<string, FakeResult[]>) {
   const service = new RoleSwitchService(
     new PeopleEditRepo(fake.db),
     new StudentRecordsRepo(fake.db),
-    new AuditService(fake.db),
+    new AuditService(new AuditRepo(fake.db)),
   );
   return { ...fake, service };
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AuditRepo } from '@/common/audit/audit.repo';
 import { AuditService } from '@/common/audit/audit.service';
 import { PackageEvents } from '@/common/infra/events/lesson-events';
 import type { PushService } from '@/common/push/push.service';
@@ -40,7 +41,7 @@ function world(n: number) {
 }
 
 function service(t: ReturnType<typeof world>): SubscriptionAlertsService {
-  const audit = new AuditService(t.db);
+  const audit = new AuditService(new AuditRepo(t.db));
   const subs = new SubscriptionsRepo(t.db);
   const packages = new PackagesService(subs, new BalanceRepo(t.db), audit, new PackageEvents());
   const statuses = new StudentStatusRepo(t.db, audit);

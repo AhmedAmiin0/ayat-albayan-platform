@@ -1,6 +1,6 @@
 import type { Json } from '@ab/db';
-import { Inject, Injectable } from '@nestjs/common';
-import { DB, type Db } from '@/common/db/db.module';
+import { Injectable } from '@nestjs/common';
+import { AuditRepo } from './audit.repo';
 
 export interface AuditEntry {
   /** auth.users id of the acting user; null for system jobs. */
@@ -17,10 +17,10 @@ export interface AuditEntry {
 /** Append-only audit trail (R-NFR-03). Throws if the row cannot be written. */
 @Injectable()
 export class AuditService {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(private readonly repo: AuditRepo) {}
 
   async record(entry: AuditEntry): Promise<void> {
-    const { error } = await this.db.from('audit_log').insert({
+    await this.repo.insert({
       actor_id: entry.actorId,
       entity: entry.entity,
       entity_id: entry.entityId,
@@ -28,6 +28,5 @@ export class AuditService {
       before: entry.before ?? null,
       after: entry.after ?? null,
     });
-    if (error) throw new Error(`audit_log insert failed: ${error.message}`);
   }
 }

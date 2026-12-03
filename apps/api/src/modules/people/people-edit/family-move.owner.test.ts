@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { AuditRepo } from '@/common/audit/audit.repo';
 import { AuditService } from '@/common/audit/audit.service';
 import { forbidden } from '@/common/http/errors';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
@@ -20,7 +21,7 @@ function setup(results: Record<string, FakeResult[]>) {
     new PeopleEditRepo(fake.db),
     new FamilySearchRepo(fake.db),
     new GuardiansService(fake.db),
-    new AuditService(fake.db),
+    new AuditService(new AuditRepo(fake.db)),
   );
   return { ...fake, service };
 }

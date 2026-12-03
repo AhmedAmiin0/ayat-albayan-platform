@@ -1,6 +1,7 @@
 import type { PeopleStudentPatch } from '@ab/shared';
 import { HttpException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
+import { AuditRepo } from '@/common/audit/audit.repo';
 import { AuditService } from '@/common/audit/audit.service';
 import { errorCode } from '@/common/http/errors';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
@@ -17,7 +18,7 @@ const RPC = 'rpc:set_student_phone';
 
 function setup(results: Record<string, FakeResult[]>) {
   const fake = fakeDb(results);
-  const audit = new AuditService(fake.db);
+  const audit = new AuditService(new AuditRepo(fake.db));
   const guardians = new GuardiansService(fake.db);
   const students = new StudentsService(fake.db, guardians, audit);
   const service = new PeopleEditService(new PeopleEditRepo(fake.db), students, guardians, audit);

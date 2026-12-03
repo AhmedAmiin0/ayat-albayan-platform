@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/common/db/db.module';
+import { AuditRepo } from './audit.repo';
 import { AuditService } from './audit.service';
 
 function fakeDb(error: { message: string } | null) {
@@ -11,7 +12,7 @@ function fakeDb(error: { message: string } | null) {
 describe('AuditService (R-NFR-03)', () => {
   it('writes one audit_log row mapped to DB columns', async () => {
     const { db, from, insert } = fakeDb(null);
-    await new AuditService(db).record({
+    await new AuditService(new AuditRepo(db)).record({
       actorId: 'u1',
       entity: 'students',
       entityId: 's1',
@@ -32,6 +33,6 @@ describe('AuditService (R-NFR-03)', () => {
   it('throws when the insert fails so callers never lose an audit row silently', async () => {
     const { db } = fakeDb({ message: 'boom' });
     const entry = { actorId: null, entity: 'leads', entityId: 'l1', action: 'status_change' };
-    await expect(new AuditService(db).record(entry)).rejects.toThrow(/boom/);
+    await expect(new AuditService(new AuditRepo(db)).record(entry)).rejects.toThrow(/boom/);
   });
 });
