@@ -1,17 +1,4 @@
 {
-  "public/sw.js": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/classroom/room/livekit/livekit-room/livekit-room.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "typescript/no-unsafe-enum-comparison": {
-      "count": 1
-    }
-  },
   "src/components/ui/layout/scroll-x.tsx": {
     "jsx-a11y/no-noninteractive-tabindex": {
       "count": 1
