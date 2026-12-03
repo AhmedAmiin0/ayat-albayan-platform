@@ -34,6 +34,7 @@ export function EditTimeForm({ lesson, onClose }: EditTimeFormProps) {
   const [lock, setLock] = useState<PayoutLock | null>(null);
   const failure = edit.isError ? editTimeFailure(edit.error, cycle, viewerZone) : null;
   const clash = failure?.kind === 'conflict' ? failure : null;
+  const errorLine = failure?.kind === 'error' ? <ErrorLine message={failure.text} /> : null;
   const frozen = lengthLocked(lock, lesson, state);
   const change = (patch: Partial<EditState>) => {
     edit.reset();
@@ -78,9 +79,9 @@ export function EditTimeForm({ lesson, onClose }: EditTimeFormProps) {
               // A move's picked start was offered for the other length: it is asked again.
               onRestore={() => change({ durationMin: lengthOf(lesson), ...(mode === 'move' ? { picked: null } : {}) })}
             />
-          ) : failure?.kind === 'error' ? (
-            <ErrorLine message={failure.text} />
-          ) : null}
+          ) : (
+            errorLine
+          )}
           <Button
             label={edit.isPending ? t.common.saving : t.editTime.submit}
             onPress={save}

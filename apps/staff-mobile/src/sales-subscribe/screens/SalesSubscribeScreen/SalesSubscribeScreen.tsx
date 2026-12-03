@@ -49,6 +49,25 @@ export function SalesSubscribeScreen() {
   const bookable = useSalesCourse(studentId).data?.blocked === null;
   const wizard = inTree(base, { pathname: '/inbox/sales-course', params: { studentId } });
   const courseDays = bookable ? () => router.push(wizard) : undefined;
+  const form =
+    students.length === 0 ? (
+      <EmptyState title={t.salesMoney.noOwnStudents} />
+    ) : (
+      <>
+        {courseDays ? (
+          <Button variant="secondary" label={t.booking.courseDays} onPress={courseDays} />
+        ) : null}
+        <SalesSubscribeForm
+          phone={phone}
+          students={students}
+          studentId={studentId}
+          onPick={setPicked}
+          renew={renew}
+          onDone={back}
+        />
+      </>
+    );
+  const loaded = family.data ? form : null;
   return (
     <Screen>
       <ScrollView
@@ -60,25 +79,7 @@ export function SalesSubscribeScreen() {
           title={renewing ? t.students.renew : t.salesMoney.newSubscription}
           leading={<BackButton onPress={back} />}
         />
-        {family.isError ? (
-          <ErrorState onRetry={() => void family.refetch()} />
-        ) : !family.data ? null : students.length === 0 ? (
-          <EmptyState title={t.salesMoney.noOwnStudents} />
-        ) : (
-          <>
-            {courseDays ? (
-              <Button variant="secondary" label={t.booking.courseDays} onPress={courseDays} />
-            ) : null}
-            <SalesSubscribeForm
-              phone={phone}
-              students={students}
-              studentId={studentId}
-              onPick={setPicked}
-              renew={renew}
-              onDone={back}
-            />
-          </>
-        )}
+        {family.isError ? <ErrorState onRetry={() => void family.refetch()} /> : loaded}
       </ScrollView>
     </Screen>
   );

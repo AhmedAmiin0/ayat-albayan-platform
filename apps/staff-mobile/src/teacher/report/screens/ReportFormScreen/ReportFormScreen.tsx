@@ -41,6 +41,14 @@ export function ReportFormScreen({ list = '/teacher/reports' }: ReportFormScreen
   const stale = form.isError && data !== undefined;
   const scroll = useRef<ScrollView>(null);
   const titled = (data?.entries.length ?? 0) > 1;
+  const fallback = form.isError ? (
+    <ErrorState
+      onRetry={() => void form.refetch()}
+      message={form.error instanceof ApiError ? reportErrorText(form.error) : undefined}
+    />
+  ) : (
+    <Note>{t.common.loading}</Note>
+  );
   return (
     <Screen>
       <ScreenHeader
@@ -65,13 +73,8 @@ export function ReportFormScreen({ list = '/teacher/reports' }: ReportFormScreen
             ))}
           </ScrollView>
         </KeyboardFrame>
-      ) : form.isError ? (
-        <ErrorState
-          onRetry={() => void form.refetch()}
-          message={form.error instanceof ApiError ? reportErrorText(form.error) : undefined}
-        />
       ) : (
-        <Note>{t.common.loading}</Note>
+        fallback
       )}
     </Screen>
   );

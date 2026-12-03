@@ -319,9 +319,6 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -918,9 +915,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/ops/values/sheet/SheetNotes.tsx": {
@@ -1158,9 +1152,6 @@
   "src/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen.tsx": {
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/sales/sales/attendance/AttendanceLogScreen/AttendanceLogScreen.tsx": {
@@ -1367,9 +1358,6 @@
   "src/teacher/report/screens/ReportFormScreen/ReportFormScreen.tsx": {
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/teacher/report/v2/hooks/use-v2-entry.ts": {
@@ -1438,9 +1426,6 @@
   "src/today/components/SummaryCard.tsx": {
     "max-lines-per-function": {
       "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
     }
   },
   "src/today/hero/HeroActions.tsx": {
