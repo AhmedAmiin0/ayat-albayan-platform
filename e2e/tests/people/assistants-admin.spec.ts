@@ -7,6 +7,9 @@ const EMAIL = 'e2e-assistant-admin@e2e.local';
 const NAME = 'مسؤولة مبيعات الاختبار';
 const PHONE = `+9665${String(Date.now()).slice(-8)}`;
 
+/** The id an insert returned, or '' so the next insert fails on its foreign key. */
+const firstId = (rows: { id: string }[]): string => rows[0]?.id ?? '';
+
 /** The assistant (a base-role sales profile) with every earlier trace of this spec removed. */
 async function seedAssistant(): Promise<string> {
   return withSql(async (sql) => {
@@ -32,15 +35,15 @@ async function seedAssistant(): Promise<string> {
  */
 async function seedPaidStudent(assistantId: string): Promise<void> {
   await withSql(async (sql) => {
-    const [g] = await sql<{ id: string }[]>`insert into public.guardians (name, phone_e164, country, tz)
-      values ('ولي أمر الاختبار', ${PHONE}, 'SA', 'Asia/Riyadh') returning id`;
-    const [s] = await sql<{ id: string }[]>`insert into public.students (guardian_id, name, name_normalized, tz, brought_by, brought_at)
-      values (${g?.id ?? ''}, 'سهيلة الاختبار', 'سهيلة الاختبار', 'Asia/Riyadh', ${assistantId}, now()) returning id`;
-    const [sub] = await sql<{ id: string }[]>`insert into public.subscriptions
+    const g = firstId(await sql<{ id: string }[]>`insert into public.guardians (name, phone_e164, country, tz)
+      values ('ولي أمر الاختبار', ${PHONE}, 'SA', 'Asia/Riyadh') returning id`);
+    const s = firstId(await sql<{ id: string }[]>`insert into public.students (guardian_id, name, name_normalized, tz, brought_by, brought_at)
+      values (${g}, 'سهيلة الاختبار', 'سهيلة الاختبار', 'Asia/Riyadh', ${assistantId}, now()) returning id`);
+    const sub = firstId(await sql<{ id: string }[]>`insert into public.subscriptions
       (student_id, package, duration, lessons_total, price, currency, price_source, starts_on)
-      values (${s?.id ?? ''}, '8', 30, 8, 500, 'SAR', '{}'::jsonb, (now() at time zone 'Asia/Riyadh')::date) returning id`;
+      values (${s}, '8', 30, 8, 500, 'SAR', '{}'::jsonb, (now() at time zone 'Asia/Riyadh')::date) returning id`);
     await sql`insert into public.payments (subscription_id, amount, currency, method, paid_at, kind)
-      values (${sub?.id ?? ''}, 500, 'SAR', 'bank', now(), 'payment')`;
+      values (${sub}, 500, 'SAR', 'bank', now(), 'payment')`;
   });
 }
 
