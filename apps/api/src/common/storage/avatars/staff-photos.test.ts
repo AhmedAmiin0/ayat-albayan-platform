@@ -3,6 +3,7 @@ import { PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { FakeAvatarFiles } from './avatars.fakes';
 import { StaffPhotos, staffPhotoPath } from './staff-photos';
+import { StaffPhotosRepo } from './staff-photos.repo';
 
 // Staff photos everywhere: one read and ONE signing call per list; null/absent when none.
 
@@ -36,7 +37,7 @@ describe('StaffPhotos', () => {
       ],
     });
     const files = new FakeAvatarFiles();
-    const urls = await new StaffPhotos(f.db, files).ofTeachers(['t1', 't2', 't3', 't1']);
+    const urls = await new StaffPhotos(new StaffPhotosRepo(f.db), files).ofTeachers(['t1', 't2', 't3', 't1']);
     expect(f.trips).toEqual(['teachers']);
     expect(f.argsOf('teachers', 'in')).toEqual(['id', ['t1', 't2', 't3']]);
     expect(files.batches).toEqual([['teachers/t1/avatar-1.png', 'p2/avatar-9.png']]);
@@ -62,7 +63,7 @@ describe('StaffPhotos', () => {
       teachers: [{ data: [{ profile_id: 'p1', avatar_path: 'teachers/t1/avatar-1.png' }] }],
     });
     const files = new FakeAvatarFiles();
-    const urls = await new StaffPhotos(f.db, files).ofProfiles(['p1', 'p2', 'p3', 'p4', 'p5']);
+    const urls = await new StaffPhotos(new StaffPhotosRepo(f.db), files).ofProfiles(['p1', 'p2', 'p3', 'p4', 'p5']);
     expect(files.batches).toEqual([['teachers/t1/avatar-1.png', 'p2/avatar-1.png']]);
     expect([...urls.keys()]).toEqual(['p1', 'p2']);
   });
@@ -70,8 +71,8 @@ describe('StaffPhotos', () => {
   it('no ids: no read and no signing call', async () => {
     const f = fakeDb({});
     const files = new FakeAvatarFiles();
-    expect((await new StaffPhotos(f.db, files).ofTeachers([])).size).toBe(0);
-    expect((await new StaffPhotos(f.db, files).ofProfiles([])).size).toBe(0);
+    expect((await new StaffPhotos(new StaffPhotosRepo(f.db), files).ofTeachers([])).size).toBe(0);
+    expect((await new StaffPhotos(new StaffPhotosRepo(f.db), files).ofProfiles([])).size).toBe(0);
     expect(f.trips).toEqual([]);
     expect(files.batches).toEqual([]);
   });
@@ -81,13 +82,13 @@ describe('StaffPhotos', () => {
 describe('StaffPhotos error paths: the answer a failed query gives today', () => {
   it('ofTeachers: a failed teachers read answers an empty map', async () => {
     const f = fakeDb({ teachers: [{ error: PG_ERRORS.unique }] });
-    const urls = await new StaffPhotos(f.db, new FakeAvatarFiles()).ofTeachers(['t1']);
+    const urls = await new StaffPhotos(new StaffPhotosRepo(f.db), new FakeAvatarFiles()).ofTeachers(['t1']);
     expect(urls.size).toBe(0);
   });
 
   it('ofProfiles: a failed profiles read answers an empty map', async () => {
     const f = fakeDb({ profiles: [{ error: PG_ERRORS.other }], teachers: [{ data: [] }] });
-    const urls = await new StaffPhotos(f.db, new FakeAvatarFiles()).ofProfiles(['p1']);
+    const urls = await new StaffPhotos(new StaffPhotosRepo(f.db), new FakeAvatarFiles()).ofProfiles(['p1']);
     expect(urls.size).toBe(0);
   });
 });

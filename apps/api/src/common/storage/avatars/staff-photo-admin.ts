@@ -1,14 +1,13 @@
 import type { AvatarUpload, SignedUpload, StaffPhotoView } from '@ab/shared';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { AuditService } from '@/common/audit/audit.service';
-import { DB, type Db } from '@/common/db/db.module';
 import { badRequest, notFound } from '@/common/http/errors';
 import { pgError } from '@/common/db/errors';
 import { avatarPath, teacherAvatarPath } from '@/common/storage/storage.paths';
 import { AvatarWriter, type AvatarSlot } from './avatar-writer';
-import { profileSlot, teacherSlot } from './photo-slots.repo';
 import { NOT_STAFF } from './staff-photos';
+import { StaffPhotosRepo } from './staff-photos.repo';
 
 interface Who {
   kind: 'teacher' | 'user';
@@ -28,24 +27,24 @@ function orNotFound<T>({ data, error }: Found<T>, code: string): NonNullable<T> 
 }
 
 const OWNER = {
-  teacher: async (db, id) => {
-    const found = await db.from('teachers').select('profile_id').eq('id', id).maybeSingle();
+  teacher: async (repo, id) => {
+    const found = await repo.teacherLogin(id);
     const { profile_id } = orNotFound(found, 'teacher_not_found');
     return profile_id ? { kind: 'user', id: profile_id } : { kind: 'teacher', id };
   },
-  user: async (db, id) => {
-    const found = await db.from('profiles').select('role').eq('id', id).maybeSingle();
+  user: async (repo, id) => {
+    const found = await repo.profileRole(id);
     const { role } = orNotFound(found, 'user_not_found');
     if (NOT_STAFF.has(role)) throw badRequest('avatar_not_staff');
     return { kind: 'user', id };
   },
-} satisfies Record<Who['kind'], (db: Db, id: string) => Promise<Who>>;
+} satisfies Record<Who['kind'], (repo: StaffPhotosRepo, id: string) => Promise<Who>>;
 
 /** A teacher with a login gets the login's photo, else the teacher record's; audited. */
 @Injectable()
 export class StaffPhotoAdmin {
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly repo: StaffPhotosRepo,
     private readonly writer: AvatarWriter,
     private readonly audit: AuditService,
   ) {}
@@ -94,14 +93,14 @@ export class StaffPhotoAdmin {
   /** A linked teacher's own record photo (null when none, or not a linked teacher). */
   private clearRecord(who: Who, owner: Who): Promise<string | null> {
     return who.kind === 'teacher' && owner.kind === 'user'
-      ? this.writer.clear(teacherSlot(this.db, who.id))
+      ? this.writer.clear(this.repo.teacherSlot(who.id))
       : Promise.resolve(null);
   }
 
   private slot(owner: Who): AvatarSlot {
     return owner.kind === 'teacher'
-      ? teacherSlot(this.db, owner.id)
-      : profileSlot(this.db, owner.id);
+      ? this.repo.teacherSlot(owner.id)
+      : this.repo.profileSlot(owner.id);
   }
 
   /**
@@ -109,7 +108,7 @@ export class StaffPhotoAdmin {
    * staff.
    */
   private owner(who: Who): Promise<Who> {
-    return OWNER[who.kind](this.db, who.id);
+    return OWNER[who.kind](this.repo, who.id);
   }
 
   private record(

@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 import { AVATAR_FILES, type AvatarFiles } from './avatar-files';
+import { StaffPhotosRepo } from './staff-photos.repo';
 
 /** Roles whose photo is never shown (students and families are initials only). */
 export const NOT_STAFF: ReadonlySet<string> = new Set(['student', 'guardian']);
@@ -29,7 +29,7 @@ export class StaffPhotos {
   private readonly log = new Logger(StaffPhotos.name);
 
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly repo: StaffPhotosRepo,
     @Inject(AVATAR_FILES) private readonly files: AvatarFiles,
   ) {}
 
@@ -70,10 +70,7 @@ export class StaffPhotos {
   private async teachers(ids: readonly string[]): Promise<Map<string, string>> {
     const unique = [...new Set(ids)];
     if (!unique.length) return new Map();
-    const { data, error } = await this.db
-      .from('teachers')
-      .select('id, avatar_path, profile:profiles!teachers_profile_id_fkey(avatar_path)')
-      .in('id', unique);
+    const { data, error } = await this.repo.teacherPhotos(unique);
     if (error) throw pgError(error);
     return this.sign(
       data.map((t) => ({
@@ -87,12 +84,8 @@ export class StaffPhotos {
     const unique = [...new Set(ids)];
     if (!unique.length) return new Map();
     const [profiles, teachers] = await Promise.all([
-      this.db.from('profiles').select('id, avatar_path, role').in('id', unique),
-      this.db
-        .from('teachers')
-        .select('profile_id, avatar_path')
-        .in('profile_id', unique)
-        .not('avatar_path', 'is', null),
+      this.repo.profilePhotos(unique),
+      this.repo.recordPhotosOfLogins(unique),
     ]);
     if (profiles.error) throw pgError(profiles.error);
     if (teachers.error) throw pgError(teachers.error);
