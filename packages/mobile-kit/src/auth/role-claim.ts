@@ -1,3 +1,5 @@
+import { jsonText } from '@ab/core';
+import { z } from 'zod';
 import { audience } from './audience';
 import type { AppSide as Audience } from '@ab/catalog';
 
@@ -28,6 +30,8 @@ export function isOtherAppRole(role: unknown): boolean {
   return OTHERS_OF[audience()].some((r) => r === role);
 }
 
+const claimSchema = jsonText(z.object({ user_role: z.unknown() }));
+
 /**
  * The `user_role` claim the auth hook puts on every access token (migration 005), read without
  * verifying: only for the offline fallback. The API checks the signed token on every call.
@@ -37,10 +41,8 @@ export function roleClaim(accessToken: string): AppRole | null {
   if (!payload) return null;
   try {
     const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-    const json: unknown = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')));
-    return typeof json === 'object' && json !== null
-      ? appRole((json as Record<string, unknown>).user_role)
-      : null;
+    const claim = claimSchema.safeParse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')));
+    return claim.success ? appRole(claim.data.user_role) : null;
   } catch {
     return null;
   }

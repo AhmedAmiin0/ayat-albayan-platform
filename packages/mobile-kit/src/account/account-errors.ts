@@ -1,13 +1,18 @@
-import { ACCOUNT_ERRORS, type AccountError } from '@ab/shared';
+import { accountErrorSchema, accountFieldSchema, type AccountError } from '@ab/shared';
+import { z } from 'zod';
 import { ApiError } from '../lib/http/api';
 import { t } from '../lib/i18n/i18n';
 import type { AccountField } from '@ab/shared';
 
 export type AccountFieldErrors = Partial<Record<AccountField, string>>;
 
-const FIELDS: readonly string[] = ['full_name', 'phone_e164', 'email', 'current_password', 'new_password', 'avatar'];
 /** phoneE164's reasons: one Arabic sentence for all of them. */
-const PHONE_REASONS: readonly string[] = ['empty', 'not_a_number', 'invalid_length', 'missing_country_code'];
+const PHONE_REASONS: readonly string[] = [
+  'empty',
+  'not_a_number',
+  'invalid_length',
+  'missing_country_code',
+];
 
 /** The field each domain code of /me belongs to (R-ACC-02..05). */
 const CODE_FIELD: Record<AccountError, AccountField> = {
@@ -26,45 +31,44 @@ const CODE_FIELD: Record<AccountError, AccountField> = {
   name_too_long: 'full_name',
 };
 
-const isCode = (code: unknown): code is AccountError => ACCOUNT_ERRORS.some((c) => c === code);
+/** An issue path's first segment, as an array item or before the first dot of a string. */
+const pathHead = z
+  .union([
+    z.array(z.unknown()).transform((path) => path[0]),
+    z.string().transform((path) => path.split('.')[0]),
+  ])
+  .catch(undefined);
+
+/** A path naming no input of the form (or `confirm`, which /me never checks) reads as `form`. */
+const issueField = pathHead.pipe(accountFieldSchema.exclude(['confirm']).catch('form'));
+
+const issueSchema = z.object({ path: issueField, message: z.string().catch('') });
+
+const failedBody = z.object({
+  message: z.literal('validation_failed'),
+  issues: z.array(issueSchema).min(1),
+});
+const codedBody = z.object({ code: accountErrorSchema });
+
+type Issue = z.infer<typeof issueSchema>;
 
 /** account.errors[code]; every phone reason reads as invalid_phone; an unknown code, generic. */
 export function accountMessage(code: string): string {
   const errors = t.account.errors;
   if (PHONE_REASONS.includes(code)) return errors.invalid_phone;
-  return isCode(code) ? errors[code] : errors.generic;
-}
-
-interface Issue {
-  path?: unknown;
-  message?: unknown;
-}
-
-interface ErrorBody {
-  code?: unknown;
-  message?: unknown;
-  issues?: unknown;
-}
-
-const dottedHead = (path: unknown): unknown =>
-  typeof path === 'string' ? path.split('.')[0] : undefined;
-
-function pathHead(path: unknown): unknown {
-  return Array.isArray(path) ? path[0] : dottedHead(path);
-}
-
-function issueField(path: unknown): AccountField {
-  const first = pathHead(path);
-  return typeof first === 'string' && FIELDS.includes(first) ? (first as AccountField) : 'form';
+  const known = accountErrorSchema.safeParse(code);
+  return known.success ? errors[known.data] : errors.generic;
 }
 
 function fromIssues(issues: Issue[]): AccountFieldErrors {
   const out: AccountFieldErrors = {};
-  for (const issue of issues) {
-    const field = issueField(issue.path);
-    out[field] ??= accountMessage(typeof issue.message === 'string' ? issue.message : '');
-  }
+  for (const issue of issues) out[issue.path] ??= accountMessage(issue.message);
   return out;
+}
+
+function fallbackError(fallback: AccountField): AccountFieldErrors {
+  const errors = t.account.errors;
+  return { [fallback]: fallback === 'avatar' ? errors.avatar_path : errors.generic };
 }
 
 /**
@@ -74,11 +78,10 @@ function fromIssues(issues: Issue[]): AccountFieldErrors {
  */
 export function accountErrors(error: unknown, fallback: AccountField = 'form'): AccountFieldErrors {
   const body = error instanceof ApiError ? error.body : null;
-  if (body && typeof body === 'object') {
-    const { code, message, issues } = body as ErrorBody;
-    const failed = message === 'validation_failed' && Array.isArray(issues) && issues.length > 0;
-    if (failed) return fromIssues(issues as Issue[]);
-    if (isCode(code)) return { [CODE_FIELD[code]]: accountMessage(code) };
-  }
-  return { [fallback]: fallback === 'avatar' ? t.account.errors.avatar_path : t.account.errors.generic };
+  const failed = failedBody.safeParse(body);
+  if (failed.success) return fromIssues(failed.data.issues);
+  const coded = codedBody.safeParse(body);
+  return coded.success
+    ? { [CODE_FIELD[coded.data.code]]: accountMessage(coded.data.code) }
+    : fallbackError(fallback);
 }

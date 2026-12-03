@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 /** The error codes of /me (400 / 409), for the forms' field-level messages. */
 export const ACCOUNT_ERRORS = [
   'wrong_password',
@@ -14,4 +16,5 @@ export const ACCOUNT_ERRORS = [
   'name_too_short',
   'name_too_long',
 ] as const;
-export type AccountError = (typeof ACCOUNT_ERRORS)[number];
+export const accountErrorSchema = z.enum(ACCOUNT_ERRORS);
+export type AccountError = z.infer<typeof accountErrorSchema>;
