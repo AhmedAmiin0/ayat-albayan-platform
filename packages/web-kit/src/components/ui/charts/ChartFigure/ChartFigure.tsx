@@ -8,7 +8,7 @@ import { ChartTable } from './ChartTable';
 export function ChartFigure({ title, summary, words, table, children }: ChartFigureProps) {
   const { titleId, view, setView } = useChartFigure();
   return (
-    <figure aria-labelledby={titleId} className="grid min-w-0 gap-3">
+    <figure aria-labelledby={titleId} className="grid min-w-0 grid-cols-1 gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p id={titleId} className="font-display text-h4 font-bold text-balance text-ink">
           {title}
