@@ -23,7 +23,7 @@ describe('UsersPage, English', () => {
   it('title, action, role and status read in English', async () => {
     granted.add('users.write');
     mockApi.onRead(byPath(fakeApi()));
-    renderWithClient(<UsersPage />);
+    renderWithClient(<UsersPage tab="accounts" onTab={() => undefined} />);
     expect(await screen.findByRole('button', { name: 'New user' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Users' })).toBeTruthy();
     expect(await screen.findByText('Disabled')).toBeTruthy();
