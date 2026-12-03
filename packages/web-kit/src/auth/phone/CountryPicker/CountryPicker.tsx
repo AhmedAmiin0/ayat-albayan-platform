@@ -2,7 +2,7 @@ import { nameOf } from '@ab/client-core';
 import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
 import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
 import { SearchInput } from '@ab/web-kit/components/ui/form/SearchInput';
-import { Dialog } from '@ab/web-kit/components/ui/overlay/dialog';
+import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
 import type { Props } from './CountryPicker.types';
 import { S, ROW } from './country-picker.helpers';

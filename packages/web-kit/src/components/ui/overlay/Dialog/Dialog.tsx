@@ -2,10 +2,10 @@ import type { Glyph, Tone } from '@ab/money';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@ab/web-kit/lib/utils';
-import { pickLayout } from './dialog-classes';
-import { DialogHeader } from './dialog-header';
+import { pickLayout } from '@ab/web-kit/components/ui/overlay/dialog-classes';
+import { DialogHeader } from '@ab/web-kit/components/ui/overlay/DialogHeader';
 import { jadwalClass } from '@ab/web-kit/components/ui/layout/page';
-import { useFocusTrap } from './use-focus-trap';
+import { useFocusTrap } from '@ab/web-kit/components/ui/overlay/use-focus-trap';
 
 export interface DialogProps {
   /** Bold title; also the dialog's accessible name. */
