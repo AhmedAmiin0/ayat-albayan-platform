@@ -67,3 +67,26 @@ describe('failureErrors', () => {
     ).toEqual(formLine('validation_failed'));
   });
 });
+
+describe('failureErrors with code fields', () => {
+  const codeFields = { wrong_password: 'full_name', email_taken: 'email' };
+
+  it('a domain code of a mounted field shows under it', () => {
+    const e = new ApiError(400, { code: 'wrong_password' });
+    expect(failureErrors(e, placed, codeFields)).toEqual({
+      fields: { full_name: [{ path: 'full_name', message: 'wrong_password' }] },
+    });
+  });
+
+  it('a domain code of a field that is not shown stays on the form line', () => {
+    const e = new ApiError(409, { code: 'email_taken' });
+    expect(failureErrors(e, placed, codeFields)).toEqual({
+      fields: {},
+      form: { email: [{ path: 'email', message: 'email_taken' }] },
+    });
+  });
+
+  it('issues and no answer still win over a placed code', () => {
+    expect(failureErrors(new TypeError('x'), placed, codeFields)).toEqual(formLine('no_answer'));
+  });
+});
