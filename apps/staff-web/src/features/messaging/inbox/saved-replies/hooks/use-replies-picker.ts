@@ -3,11 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { savedRepliesQuery } from '@/features/messaging/inbox/saved-replies/lib/api';
 import {
-  filterReplies,
-  matchReplies,
-  slashQuery,
-  slashStart,
-} from '@/features/messaging/inbox/saved-replies/lib/filter';
+  dismissMark,
+  openState,
+  shownReplies,
+  slashOf,
+} from '@/features/messaging/inbox/saved-replies/lib/picker-state';
 import { usePickerKeys, type PickerKeys } from './use-picker-keys';
 
 export interface RepliesPicker {
@@ -47,29 +47,37 @@ export interface PickerInput {
   onClose?: () => void;
 }
 
-/** Esc on a slash trigger keeps it closed until a new slash starts; loads on first open. */
-export function useRepliesPicker({ text, enabled, onPick, onClose }: PickerInput): RepliesPicker {
-  const [manual, setManual] = useState(false);
+/** A deleted «/» forgets its dismissal: the next «/» opens the list again. */
+function useSlashOpen({ text, enabled }: PickerInput, manual: boolean) {
   const [dismissedAt, setDismissedAt] = useState<number | null>(null);
+  const slash = slashOf(text, enabled);
+  if (slash === null && dismissedAt !== null) setDismissedAt(null);
+  return { slash, setDismissedAt, ...openState({ slash, text, enabled, manual, dismissedAt }) };
+}
+
+/** Each new search starts on its best (first) match, as WhatsApp. */
+function useFirstMatch(query: string, keys: PickerKeys): void {
+  const [seen, setSeen] = useState(query);
+  if (seen === query) return;
+  setSeen(query);
+  keys.setActive(0);
+}
+
+/** Esc on a slash trigger keeps it closed until a new slash starts; loads on first open. */
+export function useRepliesPicker(input: PickerInput): RepliesPicker {
+  const { text, onPick, onClose } = input;
+  const [manual, setManual] = useState(false);
   const [tab, setTab] = useState<SavedReplyScope>('shared');
   const [search, setSearch] = useState('');
   const [manage, setManage] = useState(false);
-  const slash = enabled ? slashQuery(text) : null;
-  // A deleted «/» forgets its dismissal: the next «/» opens the list again.
-  if (slash === null && dismissedAt !== null) setDismissedAt(null);
-  const slashOpen = slash !== null && dismissedAt !== slashStart(text);
-  const open = enabled && (manual || slashOpen);
-  const bySlash = open && !manual;
+  const { slash, open, bySlash, setDismissedAt } = useSlashOpen(input, manual);
   const replies = useQuery({ ...savedRepliesQuery, enabled: open });
-  const all = replies.data ?? [];
-  const list = bySlash
-    ? matchReplies(all, slash ?? '')
-    : filterReplies(all, { scope: tab, query: search });
+  const { list, query } = shownReplies(replies.data ?? [], { bySlash, slash, tab, search });
   const dismiss = () => {
     setManual(false);
     setManage(false);
     setSearch('');
-    setDismissedAt(slash === null ? null : slashStart(text));
+    setDismissedAt(dismissMark(slash, text));
   };
   const close = () => {
     dismiss();
@@ -83,13 +91,7 @@ export function useRepliesPicker({ text, enabled, onPick, onClose }: PickerInput
     onPick(reply);
   };
   const keys = usePickerKeys({ count: list.length, onPick: pick, onClose: close });
-  const query = bySlash ? (slash ?? '') : search;
-  // Each new search starts on its best (first) match, as WhatsApp.
-  const [seen, setSeen] = useState(query);
-  if (seen !== query) {
-    setSeen(query);
-    keys.setActive(0);
-  }
+  useFirstMatch(query, keys);
   return {
     ...{ open, bySlash, tab, search, setSearch, manage, list, keys, close, dismiss, pick, query },
     // Managing applies to her own replies, so it switches to them.
