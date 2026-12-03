@@ -1,63 +1,9 @@
-import type { RegistrationMatch } from '@ab/shared';
-import { formatPhone } from '@ab/core';
-import { useLocalSearchParams } from 'expo-router';
-import { backWithin } from '@/core/nav/back-within';
-import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import {
-  usePermissions,
-  t,
-  Screen,
-  ScreenHeader,
-  AppText,
-  Button,
-  BackButton,
-  ltr,
-  type,
-  useTheme,
-  ErrorLine,
-} from '@ab/mobile-kit';
-import { inTree, useTreeBase } from '@/core/nav/tree-base';
+import { t, Screen, ScreenHeader, BackButton, ErrorLine } from '@ab/mobile-kit';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
-import { SearchField } from '@/core/ui/form/SearchField';
-import { Note } from '@/more';
-import { CheckOutcome } from '@/registration-check/components/CheckOutcome';
-import { linkFamilyErrorText, useLinkFamily } from '@/registration-check/lib/link-family';
-import type { RegistrationCheckQuery } from '@ab/shared';
-import {
-  searchOf,
-  useRegistrationCheck,
-} from '@/registration-check/lib/registration-check';
-
-/** The chat's number and its lead (ThreadView.lead_id), from the chat's «⋮» menu. */
-type ParamKey = 'phone' | 'leadId';
-
-type Params = Partial<Record<ParamKey, string>>;
-
-/** The confirm question with the family's name and code, the code kept left-to-right. */
-const confirmText = (m: RegistrationMatch) =>
-  t.inbox.linkFamily.confirm.replace('{name}', m.name).replace('{code}', ltr(m.code));
-
-/** After the answer: linked now or already linked to this family, then back to the chat. */
-function LinkDone({ linked, onBack }: { linked: boolean; onBack: () => void }) {
-  const { color } = useTheme();
-  return (
-    <View style={{ gap: 12 }}>
-      <AppText
-        accessibilityRole="alert"
-        style={{
-          fontFamily: type.ui[600],
-          fontSize: type.size.body,
-          lineHeight: type.lineHeight(type.size.body),
-          color: color.ink,
-        }}
-      >
-        {linked ? t.inbox.linkFamily.done : t.inbox.linkFamily.already}
-      </AppText>
-      <Button label={t.inbox.subscription.backToChat} onPress={onBack} />
-    </View>
-  );
-}
+import { LinkDone } from './LinkDone';
+import { LinkSearch } from './LinkSearch';
+import { useLinkFamilyScreen } from './use-link-family-screen';
 
 /**
  * /…/inbox/link-family?phone&leadId, inside the chat's group in the admin and sales trees: find
@@ -66,71 +12,30 @@ function LinkDone({ linked, onBack }: { linked: boolean; onBack: () => void }) {
  * the lead does not change; back in the chat it shows the family as on the main number.
  */
 export function LinkFamilyScreen() {
-  const { phone = '', leadId = '' } = useLocalSearchParams<Params>();
-  const can = usePermissions();
-  const base = useTreeBase();
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState<RegistrationCheckQuery | null>(null);
-  const [picked, setPicked] = useState<RegistrationMatch | null>(null);
-  const check = useRegistrationCheck(search);
-  const link = useLinkFamily(leadId);
-  const back = () => backWithin(inTree(base, '/inbox'));
-  const find = (q: string) => {
-    setQuery(q);
-    const next = searchOf('name', q);
-    setSearch(next.search ?? null);
-  };
-  const pick = (m: RegistrationMatch | null) => {
-    link.reset();
-    setPicked(m);
-  };
-  // A name typed but not searched: for a name search only «too short» stops it (searchOf).
-  const short = query.trim() !== '' && !search;
-
-  const choice = picked ? (
-    <View style={{ gap: 8 }}>
-      <InlineConfirm
-        message={confirmText(picked)}
-        confirmLabel={link.isPending ? t.inbox.linkFamily.linking : t.inbox.linkFamily.submit}
-        busy={link.isPending}
-        onConfirm={() => link.mutate(picked.code)}
-        onCancel={() => !link.isPending && pick(null)}
-      />
-      {link.isError ? <ErrorLine message={linkFamilyErrorText(link.error)} /> : null}
-    </View>
-  ) : (
-    <>
-      <Note>{t.inbox.linkFamily.hint}</Note>
-      <SearchField label={t.registrationCheck.query} initial={query} onSearch={find} compact />
-      {short ? <Note>{t.registrationCheck.error.query_too_short}</Note> : null}
-      {search ? (
-        <CheckOutcome
-          check={check}
-          by="name"
-          onPick={pick}
-          pending={<Note>{t.registrationCheck.checking}</Note>}
-        />
-      ) : null}
-    </>
-  );
-  const body = link.data ? <LinkDone linked={link.data.linked} onBack={back} /> : choice;
-
+  const s = useLinkFamilyScreen();
   return (
     <Screen>
       <ScreenHeader
         title={t.inbox.linkFamily.title}
-        subtitle={phone ? ltr(formatPhone(phone)) : undefined}
+        subtitle={s.subtitle}
         size="h2"
         connecting
-        leading={<BackButton onPress={back} />}
+        leading={<BackButton onPress={s.back} />}
       />
-      {can('leads.link_family') && can('students.check_registration') && leadId ? (
+      {s.allowed ? (
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ gap: 12, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
         >
-          {body}
+          {s.done ? <LinkDone linked={s.done.linked} onBack={s.back} /> : null}
+          {s.picked ? (
+            <View style={{ gap: 8 }}>
+              <InlineConfirm {...s.confirm} />
+              {s.error ? <ErrorLine message={s.error} /> : null}
+            </View>
+          ) : null}
+          {s.searching ? <LinkSearch {...s.search} onSearch={s.find} /> : null}
         </ScrollView>
       ) : null}
     </Screen>
