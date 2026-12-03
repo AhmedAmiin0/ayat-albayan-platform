@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { ButtonRow } from './button-row';
+import { ButtonRow } from './ButtonRow';
 
 describe('ButtonRow (docs/07 «الأزرار»)', () => {
   it('gives every cell an equal share from a zero basis, never below its one-line label', () => {
@@ -12,7 +12,15 @@ describe('ButtonRow (docs/07 «الأزرار»)', () => {
       </ButtonRow>,
     );
     const row = screen.getByRole('group', { name: 'الحلقة' });
-    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['flex', 'flex-wrap', 'gap-2', '*:flex-[1_1_0]', '*:min-w-[min(100%,max-content)]']));
+    expect(row.className.split(' ')).toEqual(
+      expect.arrayContaining([
+        'flex',
+        'flex-wrap',
+        'gap-2',
+        '*:flex-[1_1_0]',
+        '*:min-w-[min(100%,max-content)]',
+      ]),
+    );
     expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 
