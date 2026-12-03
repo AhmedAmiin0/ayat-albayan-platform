@@ -1,10 +1,8 @@
 import { tzChoices, tzOptionLabel } from '@ab/time';
 import { Field, Select, tzCity, useClock, clockDir, ClockOptions, t } from '@ab/web-kit';
-import { WEEK_ORDER } from '@ab/shared';
 import { timeOptions } from '@/features/people/teachers';
 import type { QualFieldsProps } from './QualificationFields';
-
-const weekday: Record<string, string> = t.enums.weekday;
+import { AvailableDays } from './AvailableDays';
 
 /** Times are picked from 30-minute selects, never typed (rule 6, R-LEAD-03). */
 export function PreferenceFields({ form, errors, onChange }: QualFieldsProps) {
@@ -34,22 +32,7 @@ export function PreferenceFields({ form, errors, onChange }: QualFieldsProps) {
 
   return (
     <div className="grid gap-3">
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-semibold">{t.leads.availableDays}</legend>
-        <div className="flex flex-wrap gap-x-3.5 gap-y-1">
-          {WEEK_ORDER.map((day) => (
-            <label key={day} className="flex min-h-11 items-center gap-2 text-sm sm:min-h-8">
-              <input
-                type="checkbox"
-                checked={form.available_days.includes(day)}
-                onChange={() => toggle(day)}
-                className="size-4 accent-[var(--lapis)]"
-              />
-              <span>{weekday[String(day)]}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <AvailableDays days={form.available_days} onToggle={toggle} />
       <fieldset>
         <legend className="mb-1.5 text-sm font-semibold">{t.leads.preferredTime}</legend>
         <div className="grid grid-cols-2 gap-3">
