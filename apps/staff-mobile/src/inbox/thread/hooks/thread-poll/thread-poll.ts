@@ -1,10 +1,27 @@
-import { chatLiveKey, deltaQuery, freshRow, fullReadInterval, INBOX_REFRESH_MS, laterTicks, liveInterval, mergeDelta, needsFullRead } from '@ab/client-core';
+import {
+  chatLiveKey,
+  deltaQuery,
+  freshRow,
+  fullReadInterval,
+  INBOX_REFRESH_MS,
+  laterTicks,
+  liveInterval,
+  mergeDelta,
+  needsFullRead,
+} from '@ab/client-core';
 import type { ThreadDetail } from '@ab/shared';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useScreenFocused } from '@ab/mobile-kit';
 import { useInboxLive, useLiveWatch } from '@/inbox/thread/live/inbox-live';
 import { noteDelta } from '@/inbox/thread/live/delta-news';
-import { leavesGap, mergeNewest, sendKey, threadKey, threadReads, type ThreadCache } from '@/inbox/thread/hooks/thread-cache';
+import {
+  leavesGap,
+  mergeNewest,
+  sendKey,
+  threadKey,
+  threadReads,
+  type ThreadCache,
+} from '@/inbox/thread/hooks/thread-cache';
 
 /** The polls' own keys: outside threadKey, so a push's invalidation never runs them too. */
 export const threadPollsKey = ['thread-poll'];
@@ -38,6 +55,20 @@ const movedSince = (client: QueryClient, phone: string, at: number) =>
 const foldPage = (fresh: ThreadDetail, moved: boolean) => (old: ThreadCache | undefined) =>
   moved ? mergeNewest(old, laterTicks(old, fresh)) : mergeNewest(old, fresh, freshRow);
 
+type Delta = Awaited<ReturnType<typeof threadReads.delta>>;
+
+function applyDelta(
+  client: QueryClient,
+  phone: string,
+  { delta, asked }: { delta: Delta; asked: number | undefined },
+): void {
+  const queryKey = threadKey(phone);
+  // The cache moved meanwhile (a full read, the page poll): this answer may be older than it.
+  if (busy(client, phone) || client.getQueryState(queryKey)?.dataUpdatedAt !== asked) return;
+  if (needsFullRead(delta)) void client.invalidateQueries({ queryKey });
+  else client.setQueryData<ThreadCache>(queryKey, (old) => mergeDelta(old, delta));
+}
+
 /**
  * An open chat shows new messages and ticks while its screen is focused and the app is active
  * (TanStack skips an interval tick in the background, focusManager): every INBOX_REFRESH_MS a
@@ -63,11 +94,7 @@ export function useThreadPoll(phone: string, loaded: boolean) {
       const asked = client.getQueryState(queryKey)?.dataUpdatedAt;
       const delta = await threadReads.delta({ phone, query, signal });
       noteDelta(phone, client.getQueryData<ThreadCache>(queryKey), delta);
-      // The cache moved meanwhile (a full read, the page poll): this answer may be older than it.
-      if (busy(client, phone) || client.getQueryState(queryKey)?.dataUpdatedAt !== asked)
-        return Date.now();
-      if (needsFullRead(delta)) void client.invalidateQueries({ queryKey });
-      else client.setQueryData<ThreadCache>(queryKey, (old) => mergeDelta(old, delta));
+      applyDelta(client, phone, { delta, asked });
       return Date.now();
     },
     ...POLL,

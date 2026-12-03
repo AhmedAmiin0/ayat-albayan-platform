@@ -5,6 +5,12 @@ import { z } from 'zod';
 /** React Native types the inner view's handle as any; on device it is a native tag. */
 const innerNode = z.number();
 
+const innerOf = (view: ScrollView | null | undefined) =>
+  innerNode.safeParse(view?.getInnerViewNode()).data;
+
+const fieldOf = (fields: Map<string, View | null>, key: string | null) =>
+  key ? fields.get(key) : null;
+
 /**
  * After a failed send (`problem` set): scrolls the form's ScrollView to the first invalid question
  * (`firstInvalid` = the key its `register` was registered under), so the teacher does not have to
@@ -22,8 +28,8 @@ export function useScrollToInvalid(
   const { problem, firstInvalid } = opts;
   useEffect(() => {
     const view = scroll?.current;
-    const field = firstInvalid ? fields.get(firstInvalid) : null;
-    const inner = innerNode.safeParse(view?.getInnerViewNode()).data;
+    const field = fieldOf(fields, firstInvalid);
+    const inner = innerOf(view);
     if (!problem || !view || !field || inner === undefined) return;
     field.measureLayout(
       inner,
