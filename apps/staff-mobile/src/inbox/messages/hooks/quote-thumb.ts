@@ -4,6 +4,10 @@ import { pdfPageQuery, threadFileQuery } from '@/inbox/messages/hooks/thread-fil
 import { photoBox } from '@/inbox/messages/photo/media-problem';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
 
+const urlOf = (data: { url: string } | undefined): string | null => data?.url ?? null;
+
+const isPdfQuote = (quote: MessageQuote) => quoteKindOf(quote.media_mime) === 'pdf';
+
 /**
  * The thumb of a quoted photo or PDF, through the bubble's own queries (one
  * cache, no second request). A photo is signed as its bubble is (PhotoPreview); PDF page 1 only
@@ -15,6 +19,6 @@ export function useQuoteThumb(quote: MessageQuote, phone: string): string | null
   const photo = !teacher && photoBox(quote.media_mime) !== null;
   const file = useQuery({ ...threadFileQuery(phone, quote.id), enabled: photo });
   const page = useQuery({ ...pdfPageQuery(phone, quote.id, 1), enabled: false });
-  if (photo) return file.data?.url ?? null;
-  return !teacher && quoteKindOf(quote.media_mime) === 'pdf' ? (page.data?.url ?? null) : null;
+  if (photo) return urlOf(file.data);
+  return !teacher && isPdfQuote(quote) ? urlOf(page.data) : null;
 }

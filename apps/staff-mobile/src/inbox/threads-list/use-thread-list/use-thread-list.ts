@@ -29,6 +29,20 @@ interface ThreadListParams {
   live?: boolean;
 }
 
+interface Pages<T> {
+  pages: { items: T[]; total: number }[];
+}
+
+/** One row per phone across the loaded pages; the total is page 1's. */
+function listItems<T extends { phone_e164: string }>(data: Pages<T> | undefined) {
+  const pages = data?.pages ?? [];
+  const seen = new Set<string>();
+  const items = pages
+    .flatMap((p) => p.items)
+    .filter((th) => !seen.has(th.phone_e164) && seen.add(th.phone_e164));
+  return { items, total: pages[0]?.total ?? 0 };
+}
+
 /**
  * GET /threads (docs/12 H1): every WhatsApp conversation — leads, guardians, teachers — newest
  * first, by name / phone, unread, lead stage and chat list. A thread is keyed by its phone (one
@@ -66,13 +80,8 @@ export function useThreadList({
     // What the chat and the phone store hold over the last read shows at once (docs/43 43-1).
     select: withStoredList(client, queryKey, { threads, chat: storeReader.chat }),
   });
-  const pages = query.data?.pages;
-  const seen = new Set<string>();
-  const items = (pages ?? [])
-    .flatMap((p) => p.items)
-    .filter((th) => !seen.has(th.phone_e164) && seen.add(th.phone_e164));
   const { loadMore, refresh, pulling } = usePagedActions(query);
-  return withTracked(query, { items, total: pages?.[0]?.total ?? 0, loadMore, refresh, pulling });
+  return withTracked(query, { ...listItems(query.data), loadMore, refresh, pulling });
 }
 
 /** While none are waiting and more pages exist it pages on by itself and holds the empty title. */
