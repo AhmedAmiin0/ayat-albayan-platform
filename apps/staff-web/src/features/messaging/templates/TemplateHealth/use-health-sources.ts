@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@ab/web-kit';
 import { numbersQuery } from '@/features/messaging/numbers';
-import { templatesQuery } from '@/features/messaging/templates/api';
+import { otherLine, templatesQuery } from '@/features/messaging/templates/api';
 import { useCrmName } from '@/features/messaging/templates/crm/use-crm-name';
 import { useCrmStatus } from '@/features/messaging/templates/crm/use-crm-status';
 import { useTemplateActions } from '@/features/messaging/templates/use-template-actions';
@@ -19,5 +19,22 @@ export function useHealthSources() {
   const pick = useTemplateNumber(a.setNotice);
   const crmStatus = useCrmStatus(a.setNotice);
   const crmName = useCrmName(a.setNotice);
-  return { templates, lines, a, manage, numbers, pick, crmStatus, crmName };
+  const confirmSubmit = () => {
+    if (a.submitting) a.submit.mutate(a.submitting.key);
+  };
+  const confirmMove = () => {
+    if (a.moving) a.move.mutate({ key: a.moving.key, line: otherLine(a.moving.line) });
+  };
+  return {
+    templates,
+    lines,
+    a,
+    manage,
+    numbers,
+    pick,
+    crmStatus,
+    crmName,
+    confirmSubmit,
+    confirmMove,
+  };
 }

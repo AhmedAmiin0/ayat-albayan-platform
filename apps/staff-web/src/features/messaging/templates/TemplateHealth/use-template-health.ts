@@ -4,6 +4,8 @@ import { t } from '@ab/web-kit';
 import { templateColumns } from '@/features/messaging/templates/template-columns';
 import { useHealthSources } from './use-health-sources';
 
+const isUnapproved = (tpl: TemplateView): boolean => tpl.status !== 'approved';
+
 export function useTemplateHealth() {
   const src = useHealthSources();
   const { a, lines, pick, crmStatus, crmName } = src;
@@ -34,5 +36,6 @@ export function useTemplateHealth() {
     a.setNotice({ message: text.replace('{name}', saved.key) });
   };
   const rows = src.templates.data ?? [];
-  return { ...src, rows, editing, setEditing, columns, onEdited };
+  const needsAttention = rows.some(isUnapproved);
+  return { ...src, rows, needsAttention, editing, setEditing, columns, onEdited };
 }

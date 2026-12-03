@@ -14,7 +14,7 @@ export function LineDialogs({ h }: LineDialogsProps) {
           phone={lines.phones[a.submitting.line]}
           facts={lines.factsOf(a.submitting.line)}
           busy={a.submit.isPending}
-          onConfirm={() => a.submitting && a.submit.mutate(a.submitting.key)}
+          onConfirm={h.confirmSubmit}
           onClose={() => a.setSubmitting(null)}
         />
       )}
@@ -23,9 +23,7 @@ export function LineDialogs({ h }: LineDialogsProps) {
           template={a.moving}
           target={lines.factsOf(otherLine(a.moving.line))}
           busy={a.move.isPending}
-          onConfirm={() =>
-            a.moving && a.move.mutate({ key: a.moving.key, line: otherLine(a.moving.line) })
-          }
+          onConfirm={h.confirmMove}
           onClose={() => a.setMoving(null)}
         />
       )}
