@@ -4,16 +4,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/saved-replies/components/ReplyComposer/ReplyComposer.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/templates/numbers/SubmitTemplateDialog.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/people/assistants/students/BulkAssign.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -50,45 +40,6 @@
   },
   "src/features/reporting/reports/chart/ChartPoints.tsx": {
     "jsx-a11y/no-noninteractive-tabindex": {
-      "count": 1
-    }
-  },
-  "src/features/reporting/reports/entry-v2/use-report-entry-v2.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/reporting/reports/entry/ReportEntry.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/invoice/InvoiceField/InvoiceField.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/trial-date/dialog/TrialDateDialog/TrialDateDialog.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/feedback/public/FeedbackForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/meetings/instant/InstantLessonDialog.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
