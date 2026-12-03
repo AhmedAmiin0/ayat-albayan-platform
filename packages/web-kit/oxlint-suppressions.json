@@ -359,11 +359,6 @@
       "count": 1
     }
   },
-  "src/components/ui/layout/button-row.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/components/ui/layout/page-list.ts": {
     "stylistic/max-len": {
       "count": 1
