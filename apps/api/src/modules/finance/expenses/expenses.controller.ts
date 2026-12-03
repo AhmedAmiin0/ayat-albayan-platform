@@ -1,4 +1,10 @@
-import { monthStart, type ExpenseView, type ExpenseYearView } from '@ab/money';
+import {
+  expenseListQuery,
+  expenseYearQuery,
+  monthStart,
+  type ExpenseView,
+  type ExpenseYearView,
+} from '@ab/money';
 import { expenseRoutes as routes, type SignedDownload, type SignedUpload } from '@ab/shared';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
@@ -11,8 +17,14 @@ import { ExpensesService } from './expenses.service';
 
 type ListQuery = RouteInputOf<typeof routes.list>['query'];
 
-const monthsOf = (q: ListQuery): [string, string] =>
-  'month' in q ? [monthStart(q.month), monthStart(q.month)] : [`${q.year}-01-01`, `${q.year}-12-01`];
+const [monthQuery] = expenseListQuery.options;
+
+function monthsOf(q: ListQuery): [string, string] {
+  const month = monthQuery.safeParse(q);
+  if (month.success) return [monthStart(month.data.month), monthStart(month.data.month)];
+  const { year } = expenseYearQuery.parse(q);
+  return [`${year}-01-01`, `${year}-12-01`];
+}
 
 /** Expenses (X1–X4, R-RPT-02, issue E4): list, year table, CRUD, receipts. Admin only, audited. */
 @ApiBearerAuth()

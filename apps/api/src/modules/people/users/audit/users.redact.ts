@@ -1,4 +1,5 @@
 import type { Json } from '@ab/db';
+import { z } from 'zod';
 
 /**
  * A secret key: pass / token / secret / jwt anywhere in the name, `link` or `credential` only as
@@ -7,11 +8,13 @@ import type { Json } from '@ab/db';
  */
 const SECRET_KEY = /pass|token|secret|jwt|link$|credential$/i;
 
+const jsonObject = z.record(z.string(), z.custom<Json | undefined>());
+
 /** The audit trail never holds a secret: any key that looks like one is dropped, at any depth. */
 export function redact(value: Json): Json {
   if (Array.isArray(value)) return value.map(redact);
-  if (value === null || typeof value !== 'object') return value;
-  return redactObject(value);
+  const object = jsonObject.safeParse(value);
+  return object.success ? redactObject(object.data) : value;
 }
 
 function redactObject(value: Record<string, Json | undefined>): Json {

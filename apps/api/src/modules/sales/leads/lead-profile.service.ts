@@ -1,12 +1,13 @@
 import type { Json } from '@ab/db';
 import {
   nextFollowUpAt,
-  validTiming,
+  RULE_TIMING_SCHEMAS,
   type LeadFollowUp,
   type LeadQualificationPatch,
 } from '@ab/shared';
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { z } from 'zod';
 import { AuditService } from '@/common/audit/audit.service';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { LeadsRepo, type LeadRow } from './leads.repo';
@@ -17,12 +18,15 @@ interface LeadPatch<T> {
   actorId: string;
 }
 
+const jsonObject = z.record(z.string(), z.custom<Json>());
+
 /** L1 merge: sent keys overwrite, null clears, keys not sent stay (R-LEAD-03). */
 export function mergeQualification(
   current: Json,
   patch: LeadQualificationPatch,
 ): Record<string, Json> {
-  const base = current && typeof current === 'object' && !Array.isArray(current) ? current : {};
+  const stored = jsonObject.safeParse(current);
+  const base = stored.success ? stored.data : {};
   const merged: Record<string, Json | undefined> = { ...base, ...patch };
   return Object.fromEntries(
     Object.entries(merged).filter((e): e is [string, Json] => e[1] !== null && e[1] !== undefined),
@@ -80,11 +84,9 @@ export class LeadProfileService {
    * the request.
    */
   private async followUpHours(): Promise<readonly number[]> {
-    const timing = validTiming(
-      'follow_up_slots',
-      (await this.policy.rule('follow_up_slots')).timing,
-    );
-    if (timing && 'hours' in timing) return timing.hours;
+    const { timing } = await this.policy.rule('follow_up_slots');
+    const parsed = RULE_TIMING_SCHEMAS.follow_up_slots.safeParse(timing);
+    if (parsed.success) return parsed.data.hours;
     this.log.warn('follow_up_slots timing unread: the next follow-up shown uses the default hours');
     return SETTING_DEFAULTS.follow_up_hours;
   }

@@ -12,7 +12,7 @@ export function countBy<K extends string>(
   values: Iterable<K>,
 ): Record<K, number> {
   const out = Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>;
-  for (const v of values) if (v in out) out[v] += 1;
+  for (const v of values) if (Object.hasOwn(out, v)) out[v] += 1;
   return out;
 }
 
@@ -23,7 +23,11 @@ interface LoadInput {
 }
 
 /** Per active teacher: occupying lessons in the range and assigned trial/active students. */
-export function teacherLoad({ teachers, lessons, students }: LoadInput): DashboardSummary['teacher_load'] {
+export function teacherLoad({
+  teachers,
+  lessons,
+  students,
+}: LoadInput): DashboardSummary['teacher_load'] {
   const occupying: readonly LessonStatus[] = OCCUPYING_LESSON_STATUSES;
   const tally = (ids: Iterable<string | null>) => {
     const m = new Map<string, number>();

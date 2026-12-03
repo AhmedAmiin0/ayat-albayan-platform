@@ -25,7 +25,7 @@ export function para(value: string | null): string {
 /** Fill `{name}` slots of an ar.json string (values are inserted as given: escape them first). */
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (slot, name: string) =>
-    name in vars ? String(vars[name]) : slot,
+    Object.hasOwn(vars, name) ? String(vars[name]) : slot,
   );
 }
 

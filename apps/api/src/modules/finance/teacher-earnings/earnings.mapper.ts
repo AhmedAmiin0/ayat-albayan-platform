@@ -1,7 +1,7 @@
 import { outstanding, type TeacherEarningView, type TeacherPaymentView } from '@ab/money';
 import type { EarningRow, PaymentRow, SessionRow } from './earnings.repo';
 
-const names = (row: SessionRow): string[] =>
+const names = (row: EarningRow & Partial<Pick<SessionRow, 'lesson'>>): string[] =>
   (row.lesson?.lesson_students ?? []).flatMap((s) => (s.student ? [s.student.name] : []));
 
 export function toEarningView(row: EarningRow | SessionRow): TeacherEarningView {
@@ -16,7 +16,7 @@ export function toEarningView(row: EarningRow | SessionRow): TeacherEarningView 
     outstanding: outstanding(row),
     currency: 'EGP',
     status: row.status,
-    students: 'lesson' in row ? names(row) : [],
+    students: names(row),
   };
 }
 
