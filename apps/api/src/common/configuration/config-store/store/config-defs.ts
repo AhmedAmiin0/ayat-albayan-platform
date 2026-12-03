@@ -5,6 +5,7 @@ import {
   type SeedEntry,
   type SettingDef,
 } from '@ab/settings';
+import { z } from 'zod';
 
 /**
  * Every key the store knows (SEED_ENTRIES): the registry ∪ the google-sync rows, each with its code
@@ -28,9 +29,12 @@ export function seedEntryOf(key: string): SeedEntry | null {
   return SEED_BY_KEY.get(key) ?? null;
 }
 
+const plainObject = z.record(z.string(), z.unknown());
+
 /** A default safe to hand out: lists and objects are copied, so no caller mutates the registry. */
 export function defaultOf(def: SettingDef): unknown {
   const d: unknown = def.default;
   if (Array.isArray(d)) return Array.from<unknown>(d);
-  return d !== null && typeof d === 'object' ? { ...d } : d;
+  const object = plainObject.safeParse(d);
+  return object.success ? { ...object.data } : d;
 }

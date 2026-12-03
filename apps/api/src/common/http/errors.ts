@@ -5,6 +5,7 @@ import {
   HttpException,
   NotFoundException,
 } from '@nestjs/common';
+import { z } from 'zod';
 
 type Details = Record<string, unknown>;
 
@@ -25,10 +26,11 @@ export const forbidden = (code: string, details: Details = {}) =>
 
 export const notFound = (code: string) => new NotFoundException({ code, message: code });
 
+const codedBody = z.object({ code: z.string() });
+
 /** The `code` of an HttpException body, if it has one. */
 export function errorCode(e: unknown): string | undefined {
   if (!(e instanceof HttpException)) return undefined;
-  const body: unknown = e.getResponse();
-  if (typeof body !== 'object' || body === null || !('code' in body)) return undefined;
-  return typeof body.code === 'string' ? body.code : undefined;
+  const body = codedBody.safeParse(e.getResponse());
+  return body.success ? body.data.code : undefined;
 }

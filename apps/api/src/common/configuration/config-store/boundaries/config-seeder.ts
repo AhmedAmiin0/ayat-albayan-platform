@@ -8,6 +8,7 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from '@nestjs/common';
+import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { BackgroundJob } from '@/config/role/background-job';
@@ -16,17 +17,18 @@ import { BackgroundJob } from '@/config/role/background-job';
 export const SEED_DELAY_MS = 1_000;
 
 /** What config_seed answered: applied/failed, or skipped ('locked' | 'older_build'). */
-interface SeedOutcome {
-  applied?: number;
-  failed?: string[];
-  skipped?: string;
-  stored?: number;
-}
+const seedOutcome = z.object({
+  applied: z.number().optional(),
+  failed: z.array(z.string()).optional(),
+  skipped: z.string().optional(),
+  stored: z.number().optional(),
+});
+
+type SeedOutcome = z.infer<typeof seedOutcome>;
 
 type SeedLog = Pick<Logger, 'log' | 'warn' | 'error'>;
 
-const asOutcome = (data: unknown): SeedOutcome =>
-  data !== null && typeof data === 'object' && !Array.isArray(data) ? data : {};
+const asOutcome = (data: unknown): SeedOutcome => seedOutcome.safeParse(data).data ?? {};
 
 /**
  * One log line per run: skipped (and why), or applied with the failed keys (a warning when any).

@@ -1,3 +1,4 @@
+import { jsonText } from '@ab/core';
 import { z } from 'zod';
 
 /**
@@ -25,10 +26,12 @@ export interface CacheStore {
   close(): Promise<void>;
 }
 
+const jsonValue = jsonText(z.unknown());
+
 /** A stored value or message that is not JSON reads as a miss (never a thrown request). */
 export function parseJson(raw: string): { value: unknown } | null {
   try {
-    return { value: JSON.parse(raw) };
+    return { value: jsonValue.parse(raw) };
   } catch {
     return null;
   }

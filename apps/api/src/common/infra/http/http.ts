@@ -1,4 +1,5 @@
-import type { z } from 'zod';
+import { jsonText } from '@ab/core';
+import { z } from 'zod';
 import { readCapped } from './bytes';
 import { withDeadline, type Phase } from './deadline';
 import { Failed, Passthrough, type FetchLike, type HttpFailure } from './failure';
@@ -14,10 +15,12 @@ const TEXT_CAP = 300;
 /** The runtime's fetch, for an integration whose transport seam wraps it (crm's recording). */
 export const runtimeFetch: FetchLike = fetch;
 
-/** The one JSON.parse of the api's outbound calls: not JSON → null (the schema decides). */
+const jsonValue = jsonText(z.unknown());
+
+/** The one JSON decode of the api's outbound calls: not JSON → null (the schema decides). */
 function parseJson(text: string): unknown {
   try {
-    return JSON.parse(text);
+    return jsonValue.parse(text);
   } catch {
     return null;
   }
@@ -62,16 +65,18 @@ async function call<E extends Error, T>(
   const ms = req.timeoutMs ?? profile.timeoutMs;
   const run = { ms, caller: req.signal, errors: profile.errors, where };
   // docs/42 42-2: every call's time and status, logged (http-timing) whatever the outcome.
-  return timed(where, (seen) => withDeadline(run, async (signal: AbortSignal, phase: Phase) => {
-    const headers = await profile.headers();
-    const url = urlOf(profile.base(), req);
-    const send = profile.fetch ?? fetch;
-    phase.sent = true;
-    const res = await send(url, initOf({ profile, req, headers }, signal));
-    phase.headers = true;
-    seen(res.status);
-    return read(res, where);
-  }));
+  return timed(where, (seen) =>
+    withDeadline(run, async (signal: AbortSignal, phase: Phase) => {
+      const headers = await profile.headers();
+      const url = urlOf(profile.base(), req);
+      const send = profile.fetch ?? fetch;
+      phase.sent = true;
+      const res = await send(url, initOf({ profile, req, headers }, signal));
+      phase.headers = true;
+      seen(res.status);
+      return read(res, where);
+    }),
+  );
 }
 
 /** A non-2xx goes to the table (through Failed); a 2xx is the reader's. */

@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { z } from 'zod';
 import type { NotificationPolicy } from '@/modules/messaging/notification-rules';
 
 // W1–W3 (docs/23a §B2): the booking / reschedule / time-edit confirmations ride inside the write's
@@ -8,10 +9,11 @@ import type { NotificationPolicy } from '@/modules/messaging/notification-rules'
 
 const log = new Logger('BookingConfirmation');
 
+const confirmationRow = z.object({ template_key: z.string().startsWith('booking_confirmation') });
+
 /** A booking_confirmation* row (booking_confirmation, _meet, _plain). */
 export function isConfirmation(m: unknown): boolean {
-  if (typeof m !== 'object' || m === null || !('template_key' in m)) return false;
-  return typeof m.template_key === 'string' && m.template_key.startsWith('booking_confirmation');
+  return confirmationRow.safeParse(m).success;
 }
 
 /**

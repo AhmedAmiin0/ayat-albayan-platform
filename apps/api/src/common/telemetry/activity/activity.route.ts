@@ -91,11 +91,13 @@ export function entityOf(route: string, params: unknown): EntityRef {
 
 const FIELD = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 const MAX_FIELDS = 30;
+const jsonObject = z.record(z.string(), z.unknown());
 
 /** Top-level field NAMES of a JSON body (never values); map-like keys (ids, phones) are dropped. */
 export function fieldNames(body: unknown): string[] {
-  if (body === null || typeof body !== 'object' || Array.isArray(body)) return [];
-  return Object.keys(body)
+  const object = jsonObject.safeParse(body);
+  if (!object.success) return [];
+  return Object.keys(object.data)
     .filter((k) => FIELD.test(k))
     .slice(0, MAX_FIELDS);
 }

@@ -17,12 +17,15 @@ export function parseOrThrow<S extends z.ZodType>(schema: S, value: unknown): z.
   throw new ValidationFailed({ message: 'validation_failed', issues }, refs);
 }
 
+const sentKeys = z.record(z.string(), z.unknown());
+
 /**
  * Keeps only the keys the client actually sent. Shared `*UpdateSchema = create.partial()` still
  * applies defaults (a PATCH of the name alone would reset `status` to 'active').
  */
 export function sentOnly<T extends object>(parsed: T, body: unknown): Partial<T> {
-  const sent = new Set(body !== null && typeof body === 'object' ? Object.keys(body) : []);
+  const sentBody = sentKeys.safeParse(body);
+  const sent = new Set(sentBody.success ? Object.keys(sentBody.data) : []);
   return Object.fromEntries(Object.entries(parsed).filter(([k]) => sent.has(k))) as Partial<T>;
 }
 
