@@ -912,6 +912,12 @@
       "few": "{n} lessons",
       "other": "{n} lessons"
     },
+    "liveLessonCount": {
+      "one": "1 lesson, not counting cancelled or moved",
+      "two": "2 lessons, not counting cancelled or moved",
+      "few": "{n} lessons, not counting cancelled or moved",
+      "other": "{n} lessons, not counting cancelled or moved"
+    },
     "needsConfirmCount": "{n} to confirm",
     "group": "Group lesson",
     "students": "Students",
