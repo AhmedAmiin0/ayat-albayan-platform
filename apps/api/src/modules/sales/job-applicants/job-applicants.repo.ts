@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readPage } from '@/common/db/page';
 import { guardianSearchFilter } from '@/modules/people/guardians';
-import { throwIfDbError } from '@/modules/sales/leads/http';
+import { throwIfDbError } from '@/modules/sales/leads';
 import type { ApplicantStatus } from './applicant-state-machine';
 import { APPLICANT_SORT, applyApplicantFilters } from './job-applicants.list';
 
