@@ -3,7 +3,7 @@ import type { Attendance, LessonStatus } from '@ab/catalog';
 import { applyLessonEvent, isChargeable, isOpenLesson, LESSON_EVENT_TARGET } from '@ab/schedule';
 import type { Json } from '@ab/db';
 import { outcomeChange } from '@/modules/teaching/lessons/status/outcomes';
-import type { ChangeSet } from '@/modules/teaching/scheduling/change-set';
+import type { ChangeSet } from '@/modules/teaching/scheduling';
 import type { FormColumns } from '@/modules/reporting/reports/report.mapper';
 
 /** Payload of public.submit_report (migration 130). snake_case like the columns. */
