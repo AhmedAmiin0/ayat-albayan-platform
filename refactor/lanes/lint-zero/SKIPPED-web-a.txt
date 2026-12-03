@@ -1,2 +1,3 @@
 apps/staff-web/src/routes/admin/settings.communications.tsx the settings boundaries test pins the page import
 apps/staff-web/src/features/reporting/reports/chart/ChartPoints.tsx a focus target needs a design decision
+apps/staff-web/src/features/messaging/inbox/saved-replies/components/RepliesPanel.tsx keeping the box's focus on a press in the panel needs a design decision
