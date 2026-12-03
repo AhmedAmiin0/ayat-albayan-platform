@@ -1,9 +1,11 @@
 import type { Page } from '@ab/core';
+import type { mySalesRoutes } from '@ab/shared';
+import { monthRangeIn } from '@ab/time';
 import type { MyCommissionRow, MyEarnings, MyPaymentRow, MyStudentRow } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { can } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
-import type { PageQuery } from '@/common/http/http';
+import type { RouteInputOf } from '@/common/http/route';
 import { toMyCommission } from './my.commissions.mapper';
 import { buildEarnings, frozenLines } from './my.earnings';
 import { toMyPayment, toMyStudent } from './my.mapper';
@@ -12,6 +14,8 @@ import { StatementsRepo } from '@/modules/finance/assistant-pay/statements/state
 import { toStatementView } from '@/modules/finance/assistant-pay/statements/statements.mapper';
 import { toTermsView } from '@/modules/finance/assistant-pay/terms/terms.mapper';
 import { TermsRepo } from '@/modules/finance/assistant-pay/terms/terms.repo';
+
+type MyCommissionsQuery = RouteInputOf<typeof mySalesRoutes.commissions>['query'];
 
 /** The assistant's own pages (R-ASST-04, R-ASST-06). The profile id comes from the login, never from a parameter. */
 @Injectable()
@@ -25,7 +29,9 @@ export class MyService {
   /** The students I brought, newest first: when, the guardian's phone, whether the first subscription is paid, my commission. No price. */
   async students(user: AuthUser): Promise<MyStudentRow[]> {
     // The phone only for a holder of inbox.read (chatPhone): she sees it in the chats anyway.
-    const phones = can(user, 'inbox.read') ? this.queries.guardianPhones(user.id) : Promise.resolve(new Map<string, string>());
+    const phones = can(user, 'inbox.read')
+      ? this.queries.guardianPhones(user.id)
+      : Promise.resolve(new Map<string, string>());
     const [rows, byStudent] = await Promise.all([this.queries.students(user.id), phones]);
     return rows.flatMap((r) => toMyStudent(r, byStudent) ?? []);
   }
@@ -35,9 +41,16 @@ export class MyService {
     return (await this.queries.payments(user.id)).map(toMyPayment);
   }
 
-  async commissions(user: AuthUser, q: PageQuery): Promise<Page<MyCommissionRow>> {
-    const { rows, total } = await this.queries.commissionPage(user.id, q);
+  async commissions(user: AuthUser, q: MyCommissionsQuery): Promise<Page<MyCommissionRow>> {
+    const { rows, total } = await this.queries.commissionPage(user.id, await this.pageOf(user, q));
     return { items: rows.map(toMyCommission), total, page: q.page, pageSize: q.pageSize };
+  }
+
+  /** A month is cut in my own tz, as my statements are; without one the tz is not read. */
+  private async pageOf(user: AuthUser, { month, ...page }: MyCommissionsQuery) {
+    if (!month) return page;
+    const { from, to } = monthRangeIn(month, await this.queries.tz(user.id));
+    return { ...page, window: { from: from.toISOString(), to: to.toISOString() } };
   }
 
   async earnings(user: AuthUser, now = new Date()): Promise<MyEarnings> {

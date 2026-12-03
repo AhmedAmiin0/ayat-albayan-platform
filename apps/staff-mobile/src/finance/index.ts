@@ -7,3 +7,5 @@ export { DEFAULT_SELECTION as DEFAULT_PRICING, type Selection as PricingSelectio
 export { useQuote } from './pricing/use-quote';
 export { SummaryScreen } from './summary/SummaryScreen';
 export { Stepper } from './pricing/Stepper';
+export { MonthFilter } from './shared/MonthFilter';
+export { currentMonth } from './shared/month';

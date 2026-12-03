@@ -8,6 +8,7 @@ import type { SalesSubscriptionKind } from '@ab/shared';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
 import { myMoneyKeys, salesKeys, salesSubscriptionKeys } from '@/features/sales/keys';
+import type { MyCommissionsKey } from '@/features/sales/keys';
 
 const salesPortal = salesPortalCalls(call);
 const salesAssign = salesAssignCalls(call);
@@ -22,8 +23,8 @@ export const salesSubscriptionsQuery = (kind: SalesSubscriptionKind) =>
 
 const mine = mySalesCalls(call);
 
-// The assistant's own pages (R-ASST-06). The API answers only for the caller: students they brought,
-// payments they recorded, their commission and statements. Amounts stay per currency.
+// The assistant's own pages (R-ASST-06). The API answers only for the caller: students they
+// brought, payments they recorded, their commission and statements. Amounts stay per currency.
 
 /** GET /sales/me/students — the students I brought, newest first; no price, only «paid or not». */
 export const myStudentsQuery = queryOptions({
@@ -41,12 +42,21 @@ export const myEarningsQuery = queryOptions({
 export const MY_MONEY_KEY = myMoneyKeys.all;
 export const MY_COMMISSIONS_PAGE_SIZE = 20;
 
-/** GET /sales/me/commissions — one page of my commissions, newest first (the previous page stays while the next loads). */
-export const myCommissionsQuery = (page: number) =>
+const monthQuery = (month: string) => (month === '' ? {} : { month });
+/** The month sits last in the key; another month's rows must never stand in for this one's. */
+const sameMonth = (key: readonly unknown[] | undefined, month: string) => key?.at(-1) === month;
+
+/**
+ * GET /sales/me/commissions — one page of my commissions, newest first, of one month or of all
+ * (`''`); the previous page of the same month stays while the next loads.
+ */
+export const myCommissionsQuery = ({ page, month }: MyCommissionsKey) =>
   queryOptions({
-    queryKey: myMoneyKeys.commissions(page),
-    queryFn: () => mine.commissions({ page, pageSize: MY_COMMISSIONS_PAGE_SIZE }),
-    placeholderData: keepPreviousData,
+    queryKey: myMoneyKeys.commissions({ page, month }),
+    queryFn: () =>
+      mine.commissions({ page, pageSize: MY_COMMISSIONS_PAGE_SIZE, ...monthQuery(month) }),
+    placeholderData: (previous, query) =>
+      sameMonth(query?.queryKey, month) ? keepPreviousData(previous) : undefined,
   });
 
 /** GET /sales/me/payments — only the payments I recorded. */

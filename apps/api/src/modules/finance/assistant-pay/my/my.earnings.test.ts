@@ -59,6 +59,13 @@ describe('buildEarnings: this month so far', () => {
     expect(buildEarnings({ ...base, now: '2026-10-31T10:00:00Z', tz: 'UTC', commissions: [late] }).this_month['SAR']?.commissions).toBe(3);
   });
 
+  it('current_month is the month of now in my tz: 22:30 UTC on Nov 30 is December in Riyadh', () => {
+    const now = '2026-11-30T22:30:00Z';
+    expect(buildEarnings({ ...base, now }).current_month).toBe('2026-12');
+    expect(buildEarnings({ ...base, now, tz: 'UTC' }).current_month).toBe('2026-11');
+    expect(buildEarnings(base).current_month).toBe('2026-10');
+  });
+
   it('the month already has an approved or paid statement: its frozen totals, not a second salary', () => {
     const frozen = statement({ month: '2026-10-01', totals: { SAR: { salary: 1000, commissions: 29, adjustments: 0, total: 1029 } } });
     const out = buildEarnings({ ...base, commissions: [commission('c1', 29, { statement: { status: 'approved' } })], statements: [frozen, statement()] });

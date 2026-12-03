@@ -146,11 +146,6 @@
       "count": 2
     }
   },
-  "src/assistants/commission/MonthFilter.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/assistants/commission/commission-style.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -3659,22 +3654,6 @@
   },
   "src/sales-money/wallet/CommissionEntry.tsx": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/sales-money/wallet/MyWalletView.test.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales-money/wallet/MyWalletView.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },

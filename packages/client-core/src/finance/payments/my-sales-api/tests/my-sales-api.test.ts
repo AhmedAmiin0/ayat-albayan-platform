@@ -22,6 +22,7 @@ const earnings = {
   commissions_total: {},
   wallet: { SAR: { due: 40, paid: 0, this_month: 40 } },
   statements: [],
+  current_month: '2026-10',
 };
 
 describe('mySalesCalls: the signed-in assistant', () => {

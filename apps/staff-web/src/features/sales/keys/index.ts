@@ -9,3 +9,4 @@ export {
   salesSubscriptionKeys,
   stripeKeys,
 } from './sales.keys';
+export type { MyCommissionsKey } from './sales.keys';
