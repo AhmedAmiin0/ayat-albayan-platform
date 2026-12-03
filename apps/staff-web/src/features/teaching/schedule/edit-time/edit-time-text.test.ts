@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError, t, locale } from '@ab/web-kit';
-import { lengthText, lockedText, payoutLock, wasText, whenWithLength } from './edit-time-text';
+import {
+  dayText,
+  lengthText,
+  lockedText,
+  payoutLock,
+  wasText,
+  whenWithLength,
+} from './edit-time-text';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
 const C24 = { cycle: '24', locale, tz: 'Asia/Riyadh' } as const;
@@ -27,5 +34,10 @@ describe('edit-time wording (R-SCH-11)', () => {
     expect(text).toContain('2026');
     expect(text).toContain(t.enums.payoutStatus.approved);
     expect(payoutLock(new Error('x'))).toBeNull();
+  });
+
+  it('names a picked day by its weekday first', () => {
+    expect(dayText('2026-10-05')).toMatch(new RegExp(`^${t.enums.weekday[1]} \\S`));
+    expect(dayText('2026-10-10')).toMatch(new RegExp(`^${t.enums.weekday[6]} \\S`));
   });
 });

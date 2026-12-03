@@ -153,11 +153,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/templates/use-template-actions.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/people/assistants/students/BulkAssign.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -189,11 +184,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/reporting/exports/ExportsPanel.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -278,11 +268,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/schedule/edit-time/EditTimeFields.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/teaching/schedule/grid/WeekSchedule/WeekSchedule.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -319,6 +304,11 @@
   },
   "src/features/teaching/teacher/proposals/ProposeForm.tsx": {
     "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/routes/admin/settings.communications.tsx": {
+    "ab/module-boundaries": {
       "count": 1
     }
   }

@@ -1,15 +1,12 @@
 import type { TimeEditMode } from '@ab/schedule';
 import { DURATIONS } from '@ab/catalog';
-import { clockOf, clockTime, wallInstant, weekdayOf } from '@ab/time';
+import { clockOf, clockTime, wallInstant } from '@ab/time';
 import {
   Field,
   Input,
-  RadioChips,
   Select,
   tzCity,
   t,
-  dateLabel,
-  dayMonthLabel,
   ClockOptions,
   clockDir,
   type Clock,
@@ -18,6 +15,7 @@ import {
 } from '@ab/web-kit';
 import { validLength } from './edit-time';
 import { lengthText } from './edit-time-text';
+import { EditTimeDay } from './EditTimeDay';
 
 export interface FieldState {
   date: string;
@@ -40,13 +38,11 @@ export interface EditTimeFieldsProps {
   reasonMissing: boolean;
 }
 
-const weekday: Record<string, string> = t.enums.weekday;
 /** The four bookable lengths; a migrated lesson's odd one (40) stays so the select is honest. */
 const lengths = (current: number): number[] =>
   DURATIONS.some((d) => d === current)
     ? [...DURATIONS]
     : [...DURATIONS, current].sort((a, b) => a - b);
-const dayText = (date: string) => `${weekday[String(weekdayOf(date))] ?? ''} ${dayMonthLabel(date)}`;
 
 interface HintInput {
   /** The picker's zone (the teacher's) and the viewer's. */
@@ -71,36 +67,12 @@ export function EditTimeFields(props: EditTimeFieldsProps) {
   const clock = useClock();
   const viewer = useViewerTz();
   const move = mode === 'move';
-  const offChip = !days.includes(value.date);
   const lengthError = validLength(value.durationMin) ? undefined : t.lessons.timeEdit.pickLength;
+  const onDate = (date: string) => onChange({ date });
   const onReason = (e: { target: { value: string } }) => onChange({ reason: e.target.value });
   return (
     <div className="grid gap-4">
-      {move ? (
-        <>
-          <RadioChips
-            scroll
-            name="edit-time-day"
-            legend={t.lessons.timeEdit.date}
-            options={days.map((d) => ({ value: d, label: dayText(d) }))}
-            value={offChip ? null : value.date}
-            onChange={(date) => onChange({ date })}
-          />
-          <details open={offChip} className="grid gap-2">
-            <summary className="min-h-8 cursor-pointer text-sm font-semibold text-lapis">{t.lessons.timeEdit.otherDate}</summary>
-            <Field label={t.lessons.timeEdit.otherDate} hint={dateLabel(value.date)}>
-              {(p) => (
-                <Input {...p} type="date" dir="ltr" min={days[0]} value={value.date} onChange={(e) => e.target.value && onChange({ date: e.target.value })} />
-              )}
-            </Field>
-          </details>
-        </>
-      ) : (
-        <div className="grid gap-0.5">
-          <p className="text-sm font-semibold">{t.lessons.timeEdit.date}</p>
-          <p className="text-sm">{dayText(value.date)}</p>
-        </div>
-      )}
+      <EditTimeDay move={move} days={days} date={value.date} onDate={onDate} />
       <div className="grid grid-cols-2 gap-3">
         <Field label={t.lessons.timeEdit.time.replace('{city}', tzCity(tz) ?? tz)} hint={viewerHint({ tz, viewer, date: value.date, time: value.time }, clock)}>
           {(p) => (
