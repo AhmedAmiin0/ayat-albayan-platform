@@ -1,5 +1,5 @@
 import type { PaymentMethod } from '@ab/catalog';
-import { amountProblem, parseAmount } from '@ab/money';
+import { amountProblem, parseAmount, type AmountProblem } from '@ab/money';
 import { t } from '@ab/mobile-kit';
 import { paidAtFor } from '@/core/lib/money/paid-day';
 import type { Receipt } from '@/core/lib/receipts/receipt';
@@ -28,6 +28,15 @@ interface PayCheck {
   errors: { amount?: string; method?: string };
 }
 
+function amountLine(problem: NonNullable<AmountProblem>, ceiling: number): string {
+  const lines = {
+    required: () => t.common.required,
+    invalid: () => t.payments.mobile.amountInvalid,
+    overpayment: () => t.earnings.overpayment.replace('{amount}', egp(ceiling)),
+  };
+  return lines[problem]();
+}
+
 /**
  * The payment to send, or why not. `ceiling` = what the ticked sessions (or the whole balance)
  * still owe.
@@ -38,11 +47,10 @@ export function checkPayDraft(
 ): PayCheck {
   const amount = parseAmount(draft.amountText);
   const problem = amountProblem({ amount, text: draft.amountText, ceiling: ctx.ceiling });
-  const errors: PayCheck['errors'] = {};
-  if (problem === 'required') errors.amount = t.common.required;
-  if (problem === 'invalid') errors.amount = t.payments.mobile.amountInvalid;
-  if (problem === 'overpayment') errors.amount = t.earnings.overpayment.replace('{amount}', egp(ctx.ceiling));
-  if (!draft.method) errors.method = t.common.required;
+  const errors: PayCheck['errors'] = {
+    ...(problem && { amount: amountLine(problem, ctx.ceiling) }),
+    ...(!draft.method && { method: t.common.required }),
+  };
   if (problem || amount === null || !draft.method) return { errors };
   const paidAt = paidAtFor(ctx.now, draft.daysAgo).toISOString();
   return {
