@@ -9,6 +9,7 @@ import {
   myEarningsQuery,
 } from '@/features/sales/sales/api';
 import { CommissionEntry } from './CommissionEntry';
+import { CommissionMonth } from './CommissionMonth';
 import { WalletCard } from './WalletCard';
 import { listView, readView } from './wallet-view';
 
@@ -28,9 +29,9 @@ function Failed({ retry }: { retry: () => unknown }) {
 
 /** Balance per currency; a new-commission bell signal refreshes both without extra requests. */
 export function MyWallet() {
-  const [page, setPage] = useState(1);
+  const [shown, setShown] = useState({ page: 1, month: '' });
   const earnings = useQuery(myEarningsQuery);
-  const list = useQuery(myCommissionsQuery(page));
+  const list = useQuery(myCommissionsQuery(shown));
   useBellSignal('commission_earned', MY_MONEY_KEY);
   const rows = list.data?.items ?? [];
   const balance = {
@@ -57,12 +58,17 @@ export function MyWallet() {
         <h2 id="wallet-list-title" className="font-display text-h3 font-bold">
           {W.list}
         </h2>
+        <CommissionMonth
+          value={shown.month}
+          latest={earnings.data?.current_month}
+          onChange={(month) => setShown({ page: 1, month })}
+        />
         {entries[listView(rows.length, list)]}
         <Pager
-          page={page}
+          page={shown.page}
           total={list.data?.total ?? 0}
           pageSize={MY_COMMISSIONS_PAGE_SIZE}
-          onPage={setPage}
+          onPage={(page) => setShown({ ...shown, page })}
         />
       </section>
     </div>

@@ -5,6 +5,7 @@ import { ASSISTANT_COMMISSION_KINDS } from './kind';
 import { assistantTermsViewSchema } from './schemas';
 import { assistantStatementViewSchema, currencyTotalsSchema } from './statement-view.schemas';
 import { WALLET_VOID_REASONS } from './wallet';
+import { monthParam } from '../ledger';
 
 // Assistant (base role sales) own pages: snake_case, instants ISO UTC, months YYYY-MM-01.
 // Amounts are per currency; nothing here sums across currencies. No price ever leaves.
@@ -54,6 +55,8 @@ export const myEarningsSchema = z.object({
   /** The wallet per currency (walletTotals): owed, paid, earned this month; commissions only. */
   wallet: z.record(z.string(), walletTotalsSchema),
   statements: z.array(assistantStatementViewSchema),
+  /** The server's month now in the assistant's tz (YYYY-MM): the newest one a filter offers. */
+  current_month: monthParam,
 });
 
 /** GET /sales/me/commissions rows: mine only, newest first. No price or base amount. */

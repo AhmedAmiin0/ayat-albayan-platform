@@ -611,11 +611,6 @@
       "count": 2
     }
   },
-  "src/sales-money/wallet/MyWalletView.test.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales-subscribe/components/SalesReceiptField.tsx": {
     "max-lines-per-function": {
       "count": 1

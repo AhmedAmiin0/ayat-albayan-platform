@@ -84,6 +84,58 @@ describe('GET /sales/me/commissions («محفظتي»): my own commissions, one 
     expect(t.my.commissionPage).not.toHaveBeenCalled();
   });
 
+  it('no month: every month, as before; the tz is not even read', async () => {
+    await t.call({
+      method: 'GET',
+      url: '/sales/me/commissions?page=1&pageSize=20',
+      token: 'salesA',
+    });
+    expect(t.my.tz).not.toHaveBeenCalled();
+    expect(t.my.commissionPage.mock.calls[0]?.[1]).not.toHaveProperty('window');
+  });
+
+  it.each([
+    {
+      tz: 'Asia/Riyadh',
+      month: '2026-11',
+      from: '2026-10-31T21:00:00.000Z',
+      to: '2026-11-30T21:00:00.000Z',
+    },
+    {
+      tz: 'Africa/Cairo',
+      month: '2026-11',
+      from: '2026-10-31T22:00:00.000Z',
+      to: '2026-11-30T22:00:00.000Z',
+    },
+    {
+      tz: 'Europe/London',
+      month: '2026-03',
+      from: '2026-03-01T00:00:00.000Z',
+      to: '2026-03-31T23:00:00.000Z',
+    },
+    {
+      tz: 'Asia/Riyadh',
+      month: '2026-12',
+      from: '2026-11-30T21:00:00.000Z',
+      to: '2026-12-31T21:00:00.000Z',
+    },
+  ])('month in $tz: $month is cut at my own midnights', async ({ tz, month, ...window }) => {
+    t.my.tz.mockResolvedValue(tz);
+    const url = `/sales/me/commissions?month=${month}`;
+    expect((await t.call({ method: 'GET', url, token: 'salesB' })).statusCode).toBe(200);
+    expect(t.my.tz).toHaveBeenCalledWith(B);
+    expect(t.my.commissionPage).toHaveBeenCalledWith(B, { page: 1, pageSize: 25, window });
+  });
+
+  it('400 for a month that is not YYYY-MM; nothing read', async () => {
+    for (const month of ['', '2026-13', '2026-1', '2026-11-01', 'all']) {
+      const url = `/sales/me/commissions?month=${month}`;
+      expect((await t.call({ method: 'GET', url, token: 'salesA' })).statusCode).toBe(400);
+    }
+    expect(t.my.tz).not.toHaveBeenCalled();
+    expect(t.my.commissionPage).not.toHaveBeenCalled();
+  });
+
   it('403 for the admin, a teacher and a guardian (only self.sales_earnings)', async () => {
     for (const token of ['admin', 'teacher', 'guardian'] as const) {
       expect(

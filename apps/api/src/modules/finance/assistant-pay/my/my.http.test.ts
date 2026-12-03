@@ -110,6 +110,7 @@ describe('GET /sales/me/* (the assistant portal): who may call, and only ever my
       commissions_total: {},
       wallet: {},
     });
+    expect(res.json().current_month).toMatch(/^\d{4}-(0[1-9]|1[0-2])$/);
     for (const fn of [t.my.tz, t.my.commissions, t.my.adjustments, t.terms.get])
       expect(fn).toHaveBeenCalledWith(B);
     expect(t.statements.list).toHaveBeenCalledWith({ assistantId: B, hideDrafts: true });

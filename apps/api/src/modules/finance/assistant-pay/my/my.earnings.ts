@@ -89,5 +89,6 @@ export function buildEarnings(i: {
     commissions_total: sumByCurrency(i.commissions),
     wallet: walletTotals(walletLines(i), i.commissions, { month, tz: i.tz }),
     statements: [...i.statements],
+    current_month: month.slice(0, 7),
   };
 }

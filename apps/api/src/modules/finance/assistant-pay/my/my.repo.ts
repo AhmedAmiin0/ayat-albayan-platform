@@ -23,9 +23,7 @@ export type MyCommission = StatementState & {
   currency: string;
   earned_at: string;
 };
-/**
- * kind 'reversal' = a commission voided after its statement was approved or paid (migration 272).
- */
+/** kind 'reversal': a commission voided after its statement was approved or paid (mig. 272). */
 export type MyAdjustment = StatementState & {
   id: string;
   kind: string;
@@ -42,12 +40,6 @@ const GUARDIAN_PHONES = z.array(
 /** Cap on the assistant's own payment list (newest first). */
 export const MY_PAYMENTS_LIMIT = 500;
 
-/**
- * What the signed-in assistant may read of the money tables (service role). Every method takes the
- * profile id from the login, and every query filters on it: another assistant's rows, and any
- * payment recorded by someone else, never match (rule 9; RLS in migrations 271 and 274 is the
- * second wall).
- */
 /** Index (assistant_id, earned_at); the id breaks ties in the same direction. */
 const COMMISSION_ORDER: SortSpec<never> = {
   columns: {},
@@ -57,6 +49,12 @@ const COMMISSION_ORDER: SortSpec<never> = {
   ],
 };
 
+/**
+ * What the signed-in assistant may read of the money tables (service role). Every method takes the
+ * profile id from the login, and every query filters on it: another assistant's rows, and any
+ * payment recorded by someone else, never match (rule 9; RLS in migrations 271 and 274 is the
+ * second wall).
+ */
 @Injectable()
 export class MyRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -124,16 +122,18 @@ export class MyRepo {
     return data;
   }
 
-  /** One page of my commissions, newest first. */
+  /** One page of my commissions, newest first; with a window, only those earned in [from, to). */
   async commissionPage(
     assistantId: string,
-    q: PageQuery,
+    q: PageQuery & { window?: { from: string; to: string } },
   ): Promise<{ rows: MyCommissionSource[]; total: number }> {
-    const read = () =>
-      this.db
+    const read = () => {
+      const mine = this.db
         .from('assistant_commissions')
         .select(MY_COMMISSION_SELECT, { count: 'exact' })
         .eq('assistant_id', assistantId);
+      return q.window ? mine.gte('earned_at', q.window.from).lt('earned_at', q.window.to) : mine;
+    };
     return readPage(read, q, COMMISSION_ORDER);
   }
 

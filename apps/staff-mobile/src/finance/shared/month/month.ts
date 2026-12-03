@@ -11,9 +11,9 @@ export function shiftMonth(month: string, delta: number): string {
   return addCalendarMonths(month, delta).slice(0, 7);
 }
 
-/** Months after the current one hold nothing yet: the picker stops there. */
-export const canGoNext = (month: string, now: Date = new Date()): boolean =>
-  month < currentMonth(now);
+/** Months after the newest one hold nothing yet: the picker stops there. */
+export const canGoNext = (month: string, latest: string = currentMonth()): boolean =>
+  month < latest;
 
 /** The four years the summary offers, newest first (the web's list). */
 export function summaryYears(now: Date = new Date()): string[] {
