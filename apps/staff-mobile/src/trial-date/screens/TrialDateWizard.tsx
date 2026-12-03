@@ -1,7 +1,7 @@
 import type { TrialHistory } from '@ab/shared';
 import type { Program } from '@ab/catalog';
 import { backOr } from '@/core/nav/back-within';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { bookFailure } from '@/booking';
 import { t, BackButton, ScreenHeader } from '@ab/mobile-kit';
@@ -55,6 +55,53 @@ export function TrialDateWizard({ history, title, program, fallback }: TrialDate
   const position = t.booking.stepOf
     .replace('{n}', String(at + 1))
     .replace('{total}', String(STEPS.length));
+  const review = (
+    <TrialDateReview
+      draft={draft}
+      history={history}
+      body={body}
+      onLink={(meetingLink) => patch({ meetingLink })}
+      submit={{
+        busy: book.isPending,
+        failure: book.isError ? bookFailure(book.error, cycle, tz) : null,
+        onSubmit: () => body && book.mutate(body),
+      }}
+      onChangeSlot={() => {
+        patch({ startsAt: null });
+        go('slot');
+      }}
+    />
+  );
+  const views: Partial<Record<Step, ReactNode>> = {
+    teacher: (
+      <View style={{ gap: 16 }}>
+        <TrialHistoryList history={history} />
+        <TrialTeacherPick
+          current={draft.teacher}
+          program={history.program ?? program}
+          gender={history.teacher_gender_pref}
+          onKeep={() => go('slot')}
+          onPick={(teacher) => {
+            patch({ teacher, startsAt: null });
+            go('slot');
+          }}
+        />
+      </View>
+    ),
+    slot: draft.teacher ? (
+      <TrialSlotStep
+        teacherId={draft.teacher.id}
+        tz={draft.tz}
+        durationMin={draft.durationMin}
+        excludeLessonId={history.upcoming_id ?? undefined}
+        onLength={(durationMin) => patch({ durationMin, startsAt: null })}
+        onPick={(startsAt) => {
+          patch({ startsAt });
+          go('confirm');
+        }}
+      />
+    ) : undefined,
+  };
   return (
     <>
       <ScreenHeader
@@ -74,48 +121,8 @@ export function TrialDateWizard({ history, title, program, fallback }: TrialDate
             tz={draft.tz}
             onClose={leave}
           />
-        ) : step === 'teacher' ? (
-          <View style={{ gap: 16 }}>
-            <TrialHistoryList history={history} />
-            <TrialTeacherPick
-              current={draft.teacher}
-              program={history.program ?? program}
-              gender={history.teacher_gender_pref}
-              onKeep={() => go('slot')}
-              onPick={(teacher) => {
-                patch({ teacher, startsAt: null });
-                go('slot');
-              }}
-            />
-          </View>
-        ) : step === 'slot' && draft.teacher ? (
-          <TrialSlotStep
-            teacherId={draft.teacher.id}
-            tz={draft.tz}
-            durationMin={draft.durationMin}
-            excludeLessonId={history.upcoming_id ?? undefined}
-            onLength={(durationMin) => patch({ durationMin, startsAt: null })}
-            onPick={(startsAt) => {
-              patch({ startsAt });
-              go('confirm');
-            }}
-          />
         ) : (
-          <TrialDateReview
-            draft={draft}
-            history={history}
-            body={body}
-            onLink={(meetingLink) => patch({ meetingLink })}
-            submit={{
-              busy: book.isPending,
-              failure: book.isError ? bookFailure(book.error, cycle, tz) : null,
-              onSubmit: () => body && book.mutate(body),
-            }}
-            onChangeSlot={() => {
-              patch({ startsAt: null });
-              go('slot');
-            }}
-          />
+          (views[step] ?? review)
         )}
       </ScrollView>
     </>

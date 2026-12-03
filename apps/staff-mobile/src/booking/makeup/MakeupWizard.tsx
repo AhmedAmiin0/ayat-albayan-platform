@@ -1,7 +1,7 @@
 import { teacherName } from '@ab/schedule';
 import type { Gender, Program } from '@ab/catalog';
 import { backWithin } from '@/core/nav/back-within';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTabOpen } from '@/core/auth/use-tab-open';
 import { ScrollView, View } from 'react-native';
 import { t, BackButton, Button, ScreenHeader, locale } from '@ab/mobile-kit';
@@ -47,6 +47,59 @@ export function MakeupWizard({ source }: { source: MakeupSource }) {
     .replace('{n}', String(at + 1))
     .replace('{total}', String(steps.length));
 
+  const confirm = (
+    <MakeupConfirm
+      draft={draft}
+      busy={book.isPending}
+      failure={book.isError ? bookFailure(book.error, cycle, tz) : null}
+      onSubmit={() => book.mutate(draft)}
+      onChangeSlot={() => {
+        patch({ startsAt: null });
+        go('slot');
+      }}
+      onChangeInvoice={() => go('invoice')}
+    />
+  );
+  const views: Partial<Record<Step, ReactNode>> = {
+    teacher: (
+      <View style={{ gap: 12 }}>
+        <Button
+          label={t.booking.mobile.keepTeacher.replace('{teacher}', draft.teacher.name)}
+          onPress={onward}
+        />
+        <TeacherStep
+          {...filter}
+          onFilter={(f) => setFilter((old) => ({ ...old, ...f }))}
+          onPick={(teacher) => {
+            patch({
+              teacher: { id: teacher.id, name: teacherName(teacher, locale) },
+              startsAt: null,
+            });
+            onward();
+          }}
+        />
+      </View>
+    ),
+    slot: (
+      <SlotStep
+        teacherId={draft.teacher.id}
+        tz={source.tz}
+        durationMin={source.durationMin}
+        onPick={(startsAt) => {
+          patch({ startsAt });
+          onward();
+        }}
+      />
+    ),
+    invoice: (
+      <InvoiceStep
+        requestId={requestId}
+        value={draft.invoice}
+        onChange={(invoice) => patch({ invoice })}
+        onNext={onward}
+      />
+    ),
+  };
   return (
     <>
       <ScreenHeader
@@ -68,53 +121,8 @@ export function MakeupWizard({ source }: { source: MakeupSource }) {
             tz={source.tz}
             onDone={leave}
           />
-        ) : step === 'teacher' ? (
-          <View style={{ gap: 12 }}>
-            <Button
-              label={t.booking.mobile.keepTeacher.replace('{teacher}', draft.teacher.name)}
-              onPress={onward}
-            />
-            <TeacherStep
-              {...filter}
-              onFilter={(f) => setFilter((old) => ({ ...old, ...f }))}
-              onPick={(teacher) => {
-                patch({
-                  teacher: { id: teacher.id, name: teacherName(teacher, locale) },
-                  startsAt: null,
-                });
-                onward();
-              }}
-            />
-          </View>
-        ) : step === 'slot' ? (
-          <SlotStep
-            teacherId={draft.teacher.id}
-            tz={source.tz}
-            durationMin={source.durationMin}
-            onPick={(startsAt) => {
-              patch({ startsAt });
-              onward();
-            }}
-          />
-        ) : step === 'invoice' ? (
-          <InvoiceStep
-            requestId={requestId}
-            value={draft.invoice}
-            onChange={(invoice) => patch({ invoice })}
-            onNext={onward}
-          />
         ) : (
-          <MakeupConfirm
-            draft={draft}
-            busy={book.isPending}
-            failure={book.isError ? bookFailure(book.error, cycle, tz) : null}
-            onSubmit={() => book.mutate(draft)}
-            onChangeSlot={() => {
-              patch({ startsAt: null });
-              go('slot');
-            }}
-            onChangeInvoice={() => go('invoice')}
-          />
+          (views[step] ?? confirm)
         )}
       </ScrollView>
     </>

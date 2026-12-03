@@ -62,9 +62,6 @@
   "src/booking/makeup/MakeupWizard.tsx": {
     "max-lines-per-function": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
     }
   },
   "src/booking/makeup/makeup-draft.ts": {
@@ -1475,9 +1472,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/users/create/LinkPicker.tsx": {
