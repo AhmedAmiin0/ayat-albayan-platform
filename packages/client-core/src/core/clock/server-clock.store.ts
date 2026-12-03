@@ -20,3 +20,8 @@ export function learnServerTime(dateHeader: string | null, receivedAtMs: number)
 export function serverNow(localMs: number): Date {
   return new Date(localMs + serverClock.getState().offsetMs);
 }
+
+/** The server's time now, read when a handler or a mutation runs rather than at render. */
+export function currentServerNow(): Date {
+  return serverNow(Date.now());
+}

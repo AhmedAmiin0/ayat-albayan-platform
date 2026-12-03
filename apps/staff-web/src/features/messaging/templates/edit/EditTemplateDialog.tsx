@@ -1,9 +1,9 @@
 import type { TemplateView } from '@ab/shared';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { FormAlert, Dialog, t } from '@ab/web-kit';
 import { SaveActions } from '@/features/messaging/templates/create/SaveActions';
 import { editErrorText } from './edit-api';
-import type { TemplateListMode as EditMode } from '@ab/client-core';
+import { useServerNow, type TemplateListMode as EditMode } from '@ab/client-core';
 import { canSave, editState } from './edit-state';
 import { EditNotes } from './EditNotes';
 import { TemplateEditForm } from './TemplateEditForm';
@@ -22,7 +22,7 @@ export interface EditTemplateDialogProps {
 export function EditTemplateDialog({ tpl, mode, onSaved, onClose }: EditTemplateDialogProps) {
   const formId = useId();
   // Meta's limits read once, when the dialog opens.
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const state = editState(tpl, now);
   const save = useEditTemplate(onSaved);
   const busy = save.isPending;
