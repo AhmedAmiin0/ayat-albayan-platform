@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { JobApplicantsModule } from '@/modules/sales/job-applicants';
 import { SalesModule } from '@/modules/sales/sales';
 import { LeadFamilyController } from './lead-family.controller';
-import { LeadFamilyService } from './lead-family.service';
+import { LeadFamilyService } from './lead-family.repo';
 import { LeadProfileService } from './lead-profile.service';
 import { LeadsController } from './leads.controller';
 import { LeadsRepo } from './leads.repo';

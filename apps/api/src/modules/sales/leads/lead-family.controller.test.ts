@@ -7,7 +7,7 @@ import type { PermissionResolver } from '@/common/auth/permissions';
 import { DB, DbModule } from '@/common/db/db.module';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { LeadFamilyController } from './lead-family.controller';
-import { LeadFamilyService } from './lead-family.service';
+import { LeadFamilyService } from './lead-family.repo';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const LINK_URL = `/leads/${ID}/link-family`;

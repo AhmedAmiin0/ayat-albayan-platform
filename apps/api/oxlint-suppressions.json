@@ -54,11 +54,6 @@
       "count": 1
     }
   },
-  "src/modules/sales/leads/lead-family.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/teaching/classroom/classroom.public.controller.ts": {
     "ab/zod-inputs": {
       "count": 2

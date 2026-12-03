@@ -5,7 +5,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import { isAdmin } from '@/common/auth/roles';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { LeadFamilyService } from './lead-family.service';
+import { LeadFamilyService } from './lead-family.repo';
 
 /** Body is a generated code; answers never an id or a phone. */
 @ApiBearerAuth()

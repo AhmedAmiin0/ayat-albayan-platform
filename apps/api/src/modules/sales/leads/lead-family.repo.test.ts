@@ -2,7 +2,7 @@ import { HttpException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { errorCode } from '@/common/http/errors';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
-import { LeadFamilyService } from './lead-family.service';
+import { LeadFamilyService } from './lead-family.repo';
 
 const RPC = 'rpc:link_family_phone';
 const INPUT = { leadId: 'l1', code: 'AB-0183', actorId: 'u1', admin: true };
