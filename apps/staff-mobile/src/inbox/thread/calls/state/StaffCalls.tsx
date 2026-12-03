@@ -1,6 +1,6 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { GateStatus } from '@ab/mobile-kit';
-import { applyPlaybackMode } from '@/inbox/thread/calls/rtc/audio-route';
+import { usePlaybackMode } from '@/inbox/thread/calls/rtc/use-playback-mode';
 import { CallProvider } from './CallProvider';
 
 /** The staff trees that may call from the chat (docs/28): admin, salesperson and teacher. */
@@ -13,9 +13,7 @@ const CALLING: readonly GateStatus[] = ['admin', 'sales', 'teacher'];
  * family's number. At start it sets the app's playback audio mode, which every call restores.
  */
 export function StaffCalls({ gate, children }: { gate: GateStatus; children: ReactNode }) {
-  useEffect(() => {
-    void applyPlaybackMode();
-  }, []);
+  usePlaybackMode();
   return (
     <CallProvider enabled={CALLING.includes(gate)} showsPhone={gate !== 'teacher'}>
       {children}

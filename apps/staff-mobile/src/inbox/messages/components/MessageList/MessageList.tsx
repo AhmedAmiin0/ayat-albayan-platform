@@ -1,7 +1,7 @@
 import { ActivityIndicator, FlatList, View } from 'react-native';
 import { t, useTheme, EmptyState, FloatingDay } from '@ab/mobile-kit';
 import { SeenRowsContext } from '@/inbox/messages/hooks/seen-rows';
-import { CellFrames } from '@/inbox/messages/days/DayCell';
+import { CellFrames } from '@/inbox/messages/days/cell-frames';
 import { BackToNewest } from '@/inbox/thread/anchor';
 import type { MessageListProps } from './MessageList.types';
 import { useMessageList } from './use-message-list';

@@ -1,27 +1,25 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, type GestureResponderEvent, I18nManager, useWindowDimensions } from 'react-native';
+import { type ReactNode, useRef } from 'react';
+import {
+  Animated,
+  type GestureResponderEvent,
+  I18nManager,
+  useWindowDimensions,
+} from 'react-native';
 import { t } from '@ab/mobile-kit';
-import { cancelDistance, dragVerdict, hintOpacity, micShift, towardStart } from '@/inbox/composer/voice/voice-drag';
+import {
+  cancelDistance,
+  dragVerdict,
+  hintOpacity,
+  micShift,
+  towardStart,
+} from '@/inbox/composer/voice/voice-drag';
 import type { VoiceUi } from '@/inbox/composer/voice/use-voice';
+import { useScreenReader } from '@/core/ui/primitives/use-screen-reader';
 
-type Hold = Pick<VoiceUi, 'press' | 'release' | 'keep' | 'cancel' | 'lock' | 'recording' | 'drag' | 'hint'>;
-
-/** A screen reader is on (live): its users get tap-to-record locked, never hold-and-slide. */
-function useScreenReader(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void AccessibilityInfo.isScreenReaderEnabled()
-      .then((v) => live && setOn(v))
-      .catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setOn);
-    return () => {
-      live = false;
-      sub.remove();
-    };
-  }, []);
-  return on;
-}
+type Hold = Pick<
+  VoiceUi,
+  'press' | 'release' | 'keep' | 'cancel' | 'lock' | 'recording' | 'drag' | 'hint'
+>;
 
 /**
  * Hold the microphone to record, lift to send (as WhatsApp): slide toward the start (left in

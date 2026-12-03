@@ -1,11 +1,14 @@
 import type { SettingKey, SettingMeta } from '@ab/settings';
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { t, shape, useTheme, ScreenHeader, KeyboardScroll } from '@ab/mobile-kit';
-import type { AppTextNode } from '@ab/mobile-kit';
+import { useFocusOnMount } from '@/ops/values/hooks/use-focus-on-mount';
 import { useValueSheet } from '@/ops/values/hooks/use-value-sheet';
 import { DescriptionEditor } from './DescriptionEditor';
-import { useSheetDescription, type SheetDescription } from '@/ops/values/hooks/use-description-editor';
+import {
+  useSheetDescription,
+  type SheetDescription,
+} from '@/ops/values/hooks/use-description-editor';
 import { ValueSheetBody } from './ValueSheetBody';
 import { labelOf } from '@/ops/values/lib/value-text';
 
@@ -29,13 +32,15 @@ interface DescribingProps {
 
 /** Screen-reader focus moves to the title so the mode change is announced. */
 function Describing({ valueKey, description, onDone, onCancel }: DescribingProps) {
-  const titleRef = useRef<AppTextNode>(null);
-  useEffect(() => {
-    if (titleRef.current) AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
-  }, []);
+  const titleRef = useFocusOnMount();
   return (
     <View style={{ gap: 12 }}>
-      <ScreenHeader size="h2" title={t.mobileValues.description.title} subtitle={labelOf(valueKey)} titleRef={titleRef} />
+      <ScreenHeader
+        size="h2"
+        title={t.mobileValues.description.title}
+        subtitle={labelOf(valueKey)}
+        titleRef={titleRef}
+      />
       <DescriptionEditor
         valueKey={valueKey}
         initial={description.text ?? ''}
@@ -80,9 +85,7 @@ export function ValueSheet(props: ValueSheetProps) {
             backgroundColor: color.raised,
           }}
         >
-          <KeyboardScroll
-            contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-          >
+          <KeyboardScroll contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
             {describing ? (
               <Describing
                 valueKey={valueKey}

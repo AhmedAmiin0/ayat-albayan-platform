@@ -1,11 +1,8 @@
 import type { NoticeAction } from '@ab/client-core';
-import { useEffect } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t, shape, type, useTheme, AppText, IconButton, CloseIcon } from '@ab/mobile-kit';
-
-/** A notice closes itself after this long (ms); one with an action stays until closed. */
-const CALL_NOTICE_MS = 6000;
+import { useNoticeTimeout } from './use-notice-timeout';
 
 interface CallNoticeProps {
   text: string;
@@ -17,11 +14,7 @@ interface CallNoticeProps {
 export function CallNotice({ text, action, onDismiss }: CallNoticeProps) {
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
-  useEffect(() => {
-    if (action) return;
-    const timer = setTimeout(onDismiss, CALL_NOTICE_MS);
-    return () => clearTimeout(timer);
-  }, [text, action, onDismiss]);
+  useNoticeTimeout({ text, action, onDismiss });
   return (
     <View
       testID="call-notice"

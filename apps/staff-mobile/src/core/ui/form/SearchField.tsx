@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 import { t, shape, type, useTheme } from '@ab/mobile-kit';
+import { useUnmountTimer } from './use-unmount-timer';
 
 interface SearchFieldProps {
   /** Called with the trimmed text once typing pauses (and at once on the keyboard's search key). */
@@ -48,16 +49,14 @@ export function SearchField({
   const theme = useTheme();
   const { color } = theme;
   const [text, setText] = useState(initial);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const timer = useUnmountTimer();
 
   const change = (value: string) => {
     setText(value);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => onSearch(value.trim()), delayMs);
+    timer.start(() => onSearch(value.trim()), delayMs);
   };
   const submit = () => {
-    clearTimeout(timer.current);
+    timer.clear();
     onSearch(text.trim());
   };
 
