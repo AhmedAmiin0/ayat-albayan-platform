@@ -71,22 +71,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/steps/review/BookedPanel.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/review/ReviewStep/ReviewStep.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/trial-date/dialog/TrialDateDialog/TrialDateDialog.tsx": {
     "complexity": {
       "count": 1
