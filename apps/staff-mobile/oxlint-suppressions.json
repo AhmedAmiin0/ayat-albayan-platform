@@ -119,11 +119,6 @@
       "count": 1
     }
   },
-  "src/core/push/flow-backend.ts": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/core/push/notification-route/notification-route.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -545,11 +540,6 @@
       "count": 1
     }
   },
-  "src/sales-course/change/change-test-setup.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-course/components/CourseCheckNotice/CourseCheckNotice.tsx": {
     "complexity": {
       "count": 1
@@ -793,11 +783,6 @@
     },
     "complexity": {
       "count": 1
-    }
-  },
-  "src/subscribe/flow-backend.ts": {
-    "ab/module-boundaries": {
-      "count": 5
     }
   },
   "src/teacher/report/components/ChoiceChips.tsx": {
