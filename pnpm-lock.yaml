@@ -993,6 +993,9 @@ importers:
       '@tanstack/query-async-storage-persister':
         specifier: ^5.104.0
         version: 5.104.0
+      '@tanstack/react-form':
+        specifier: ^1.33.5
+        version: 1.33.5(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       zod:
         specifier: ^4.6.5
         version: 4.6.5

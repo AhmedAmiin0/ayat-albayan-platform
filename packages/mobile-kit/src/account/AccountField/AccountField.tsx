@@ -1,37 +1,9 @@
-import { View } from 'react-native';
-import { type, useTheme } from '../../theme';
-import { ErrorLine } from '../../ui/feedback/ErrorLine';
-import { Field, type FieldProps } from '../../ui/form/Field';
-import { AppText } from '../../ui/primitives/AppText';
+import type { FieldProps } from '../../ui/form/Field';
+import { HintedField, type HintedFieldProps } from '../../ui/form/route/TextField/HintedField';
 
-interface AccountFieldProps extends FieldProps {
-  /** The field's own message (account.errors.*), announced as an alert under it. */
-  error?: string;
-  /** A short line under the input (format, length). */
-  hint?: string;
-}
-
-/** ui/Field plus its hint and its field-level error (docs/07 §10: 13pt+ cinnabar under it). */
-export function AccountField({ error, hint, ...field }: AccountFieldProps) {
-  const { color } = useTheme();
-  return (
-    <View style={{ gap: 4 }}>
-      <Field {...field} accessibilityHint={error ?? hint} />
-      {hint ? (
-        <AppText
-          style={{
-            fontFamily: type.ui[400],
-            fontSize: type.size.xs,
-            lineHeight: type.lineHeight(type.size.xs),
-            color: color.ink3,
-          }}
-        >
-          {hint}
-        </AppText>
-      ) : null}
-      {error ? <ErrorLine message={error} /> : null}
-    </View>
-  );
+/** ui/Field plus its hint and its field-level error, as the kit text field shows them. */
+export function AccountField(props: HintedFieldProps) {
+  return <HintedField {...props} />;
 }
 
 /** The current-password input every sensitive change asks for (R-ACC-02..04). */
