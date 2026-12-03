@@ -1,9 +1,10 @@
-import { CONFLICT_KINDS, type Conflict } from '@ab/schedule';
+import { conflictSchema, type Conflict } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
 import { whenIn } from '@/core/lib/clock';
 import { ApiError, t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
 import type { StudentLabel as Candidate } from '@ab/shared';
+import { z } from 'zod';
 
 // What a failed POST /booking means for the trial wizard (docs/10 §3: clients switch on `code`).
 
@@ -21,21 +22,37 @@ export type BookFailure =
 const messages: Record<string, string | undefined> = { ...t.lessons.error, ...t.booking.error };
 const isInvoiceCode = (code: string) => code.startsWith('invoice_') || code === 'media_expired';
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null;
+const clashSchema = conflictSchema.pick({ kind: true, startsAt: true });
+const candidateSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  code: z.string().nullable().catch(null),
+});
+const errorBody = z.object({
+  code: z.unknown(),
+  conflicts: z.array(z.unknown()).catch([]),
+  candidates: z.array(z.unknown()).catch([]),
+});
+type ErrorBody = z.infer<typeof errorBody>;
+
+/** Only the entries the schema accepts: junk ones in an error body are dropped, not fatal. */
+function parsedEach<T>(schema: z.ZodType<T>, list: unknown[]): T[] {
+  return list.flatMap((v) => {
+    const parsed = schema.safeParse(v);
+    return parsed.success ? [parsed.data] : [];
+  });
 }
 
-function isConflict(v: unknown): v is Conflict {
-  return isRecord(v) && CONFLICT_KINDS.some((k) => k === v.kind) && typeof v.startsAt === 'string';
-}
-
-function toCandidate(v: unknown): Candidate | null {
-  if (!isRecord(v) || typeof v.id !== 'string' || typeof v.name !== 'string') return null;
-  return { id: v.id, name: v.name, code: typeof v.code === 'string' ? v.code : null };
+function apiBody(error: unknown): ErrorBody | undefined {
+  return error instanceof ApiError ? errorBody.safeParse(error.body).data : undefined;
 }
 
 /** In the viewer's tz. */
-export function conflictLine(c: Conflict, cycle: ClockCycle, tz: string): string {
+export function conflictLine(
+  c: Pick<Conflict, 'kind' | 'startsAt'>,
+  cycle: ClockCycle,
+  tz: string,
+): string {
   return t.booking.conflict[c.kind].replace('{when}', whenIn(new Date(c.startsAt), tz, cycle));
 }
 
@@ -47,45 +64,32 @@ function codedFailure(code: unknown): BookFailure | null {
 }
 
 /** The 409s that carry data: the clashes, or the similar-named children. */
-function conflictFailure(
-  body: Record<string, unknown>,
-  cycle: ClockCycle,
-  tz: string,
-): BookFailure | null {
-  const list = (key: string): unknown[] => {
-    const v = body[key];
-    return Array.isArray(v) ? v : [];
-  };
+function conflictFailure(body: ErrorBody, cycle: ClockCycle, tz: string): BookFailure | null {
   if (body.code === 'conflict') {
-    const lines = list('conflicts')
-      .filter(isConflict)
-      .map((c) => conflictLine(c, cycle, tz));
+    const lines = parsedEach(clashSchema, body.conflicts).map((c) => conflictLine(c, cycle, tz));
     return { kind: 'conflict', lines };
   }
-  const candidates = list('candidates')
-    .map(toCandidate)
-    .filter((c): c is Candidate => c !== null);
-  if (body.code === 'duplicate_student' && candidates.length > 0) {
-    return { kind: 'duplicate', candidates };
-  }
-  return null;
+  const candidates = parsedEach(candidateSchema, body.candidates);
+  const isDuplicate = body.code === 'duplicate_student' && candidates.length > 0;
+  return isDuplicate ? { kind: 'duplicate', candidates } : null;
 }
 
 /** A deliberate refusal with an explained code (a guard: course_exists…), not one to retry. */
 export function isCodedRefusal(error: unknown): boolean {
-  return (
-    error instanceof ApiError && isRecord(error.body) && codedFailure(error.body.code) !== null
-  );
+  const body = apiBody(error);
+  return body !== undefined && codedFailure(body.code) !== null;
+}
+
+function bodyFailure(error: ApiError, cycle: ClockCycle, tz: string): BookFailure | null {
+  const body = errorBody.safeParse(error.body).data;
+  if (body === undefined) return null;
+  const coded = codedFailure(body.code);
+  return coded ?? (error.status === 409 ? conflictFailure(body, cycle, tz) : null);
 }
 
 /** `cycle`, `tz`: the screen's (useClockCycle, useViewerTz), for the clash lines. */
 export function bookFailure(error: unknown, cycle: ClockCycle, tz: string): BookFailure {
   if (isOffline(error)) return { kind: 'error', text: t.booking.mobile.offline };
-  if (!(error instanceof ApiError) || !isRecord(error.body)) {
-    return { kind: 'error', text: t.common.error };
-  }
-  const coded = codedFailure(error.body.code);
-  if (coded) return coded;
-  const data = error.status === 409 ? conflictFailure(error.body, cycle, tz) : null;
-  return data ?? { kind: 'error', text: t.common.error };
+  const failure = error instanceof ApiError ? bodyFailure(error, cycle, tz) : null;
+  return failure ?? { kind: 'error', text: t.common.error };
 }
