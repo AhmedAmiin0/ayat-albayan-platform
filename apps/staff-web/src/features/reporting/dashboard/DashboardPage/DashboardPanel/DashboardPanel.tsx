@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { t } from '@ab/web-kit';
-import { MoneyKpis } from '@/features/finance/finance/MoneyKpis';
+import { MoneyKpis } from '@/features/finance/finance';
 import { MoneyPeriod } from '@/features/reporting/dashboard/finance/MoneyPeriod';
 import { KpiStrip } from '@/features/reporting/dashboard/funnel/KpiStrip';
 import { LeadsPeriod } from '@/features/reporting/dashboard/funnel/LeadsPeriod';

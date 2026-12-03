@@ -33,6 +33,15 @@ const answer = (path: string): unknown => {
 };
 
 const hasBaseColumns = (el: Element) => [...el.classList].some((c) => c.startsWith('grid-cols-'));
+const isLoose = (el: Element) => el.classList.contains('grid') && !hasBaseColumns(el);
+
+function looseGrids(table: Element, page: Element): string[] {
+  const out: string[] = [];
+  for (let el = table.parentElement; el && el !== page; el = el.parentElement) {
+    if (isLoose(el)) out.push(el.className);
+  }
+  return out;
+}
 
 const money = `${t.dashboard.byMonth} (${SUMMARY.finance.currency})`;
 /** The tab each table lives on (docs/66 UX-R2-5) and the table that says it has loaded. */
@@ -72,13 +81,9 @@ describe('dashboard layout never grows past the page', () => {
     let count = 0;
     for (const [tab, ready] of TABS) {
       const page = await renderPage(tab, ready);
-      const tables = page.querySelectorAll('table');
+      const tables = [...page.querySelectorAll('table')];
       count += tables.length;
-      for (const table of tables) {
-        for (let el = table.parentElement; el && el !== page; el = el.parentElement) {
-          if (el.classList.contains('grid') && !hasBaseColumns(el)) loose.add(el.className);
-        }
-      }
+      tables.flatMap((table) => looseGrids(table, page)).forEach((c) => loose.add(c));
     }
     expect(count).toBeGreaterThanOrEqual(5);
     expect([...loose]).toEqual([]);
