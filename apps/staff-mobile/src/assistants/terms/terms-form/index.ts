@@ -7,5 +7,4 @@ export {
   type TermsErrors,
   type TermsForm,
   todayDay,
-  toInput,
 } from './terms-form';
