@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { availabilityQuery, timeOffQuery } from '@/features/people/teachers/api';
-import { gridTz } from '@/features/people/teachers/availability/grid';
+import { availabilityQuery, gridTz, timeOffQuery } from '@/features/people/teachers';
 import type { TeacherAvailabilityProps } from './TeacherAvailability.types';
 import { availabilityTabs } from './availability-tabs';
 

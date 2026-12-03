@@ -1,22 +1,10 @@
-import {
-  BarList,
-  Cartouche,
-  FormAlert,
-  ListSkeleton,
-  PageHead,
-  Pager,
-  QueryState,
-  TabPanel,
-  Tabs,
-  t,
-} from '@ab/web-kit';
-import { FEEDBACK_PAGE_SIZE } from '@/features/teaching/feedback/api';
-import { FeedbackTable } from '@/features/teaching/feedback/FeedbackTable';
+import { BarList, Cartouche, PageHead, QueryState, TabPanel, Tabs, t } from '@ab/web-kit';
 import { FEEDBACK_TABS_ID } from './feedback-tabs';
+import { FeedbackResponses } from './FeedbackResponses';
 import type { FeedbackPageProps } from './FeedbackPage.types';
 import { useFeedbackPage } from './use-feedback-page';
 
-/** Every column sorts and filters on the server; the table stays when empty so filters clear. */
+/** Every column sorts and filters on the server; one list per tab (docs/66 §1). */
 export function FeedbackPage(props: FeedbackPageProps) {
   const v = useFeedbackPage(props);
   return (
@@ -44,26 +32,13 @@ export function FeedbackPage(props: FeedbackPageProps) {
             )}
           </QueryState>
         )}
-        {props.tab === 'responses' && v.list.isPending && <ListSkeleton />}
-        {props.tab === 'responses' && v.list.isError && (
-          <FormAlert>{t.feedback.listError}</FormAlert>
-        )}
-        {props.tab === 'responses' && v.list.data && (
-          <>
-            <FeedbackTable
-              rows={v.list.data.items}
-              showTeacher
-              teachers={v.teacherOptions}
-              sort={v.table.sort}
-              filters={v.table.filters}
-            />
-            <Pager
-              page={v.state.page}
-              total={v.list.data.total}
-              pageSize={FEEDBACK_PAGE_SIZE}
-              onPage={v.table.onPage}
-            />
-          </>
+        {props.tab === 'responses' && (
+          <FeedbackResponses
+            list={v.list}
+            page={v.state.page}
+            onPage={v.table.onPage}
+            table={{ teachers: v.teacherOptions, sort: v.table.sort, filters: v.table.filters }}
+          />
         )}
       </TabPanel>
     </>

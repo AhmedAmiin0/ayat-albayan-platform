@@ -1,6 +1,5 @@
 import { FormAlert, ListSkeleton, TabPanel, Tabs, t } from '@ab/web-kit';
-import { AvailabilityGrid } from '@/features/people/teachers/availability/AvailabilityGrid';
-import { TimeOffList } from '@/features/people/teachers/time-off/TimeOffList';
+import { AvailabilityGrid, TimeOffList } from '@/features/people/teachers';
 import { AVAILABILITY_TABS_ID } from './availability-tabs';
 import type { TeacherAvailabilityProps } from './TeacherAvailability.types';
 import { useTeacherAvailability } from './use-teacher-availability';

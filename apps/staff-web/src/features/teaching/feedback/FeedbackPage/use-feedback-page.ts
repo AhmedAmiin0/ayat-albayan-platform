@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { teacherLabel } from '@ab/web-kit';
-import { teacherOptionsQuery } from '@/features/people/students/api';
+import { teacherOptionsQuery } from '@/features/people/students';
 import { serverListProps, serverListState } from '@/lib/list/server-list-search';
 import { feedbackListQuery, feedbackSummaryQuery } from '@/features/teaching/feedback/api';
 import { FEEDBACK_LIST_KEYS } from '@/features/teaching/feedback/search';
