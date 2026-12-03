@@ -334,11 +334,6 @@
       "count": 1
     }
   },
-  "src/inbox/composer/send-file.ts": {
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/inbox/composer/voice/use-voice.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -383,11 +378,6 @@
     }
   },
   "src/inbox/lists/lib/use-list-membership.test.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/lists/lib/use-list-membership.ts": {
     "complexity": {
       "count": 1
     }
