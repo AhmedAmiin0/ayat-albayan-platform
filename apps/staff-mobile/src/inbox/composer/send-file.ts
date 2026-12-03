@@ -8,6 +8,7 @@ import type { ChatFilePick, ChatFileSource } from './send-file.types';
 export {
   ChatFileError,
   fileError,
+  fileRefusalCode,
   fileSendSteps,
   sendChatFile,
   useSendFile,

@@ -2,7 +2,7 @@ import { accountCalls, type PhotoSteps } from '@ab/client-core';
 import { avatarUploadSchema } from '@ab/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
-import { uploadSigned } from '@/lib/storage/upload-slot';
+import { signedUpload } from '@/lib/storage/upload-slot';
 
 /** Every /me call acts on the signed-in caller only (R-ACC-01..05). */
 export const PROFILE_KEY = ['me', 'profile'] as const;
@@ -33,10 +33,9 @@ export const changePassword = account.changePassword;
  */
 export async function uploadPhoto<T>(steps: PhotoSteps<T>, file: File): Promise<T> {
   const slot = avatarUploadSchema.parse({ mime: file.type, size: file.size });
-  const signed = await steps.uploadUrl(slot);
-  const { error } = await uploadSigned(signed, { body: file, contentType: file.type });
-  if (error) throw error;
-  return steps.set({ path: signed.path });
+  const sign = () => steps.uploadUrl(slot);
+  const path = await signedUpload({ sign, file: { body: file, contentType: file.type } });
+  return steps.set({ path });
 }
 
 /** R-ACC-05: the caller's own photo. */

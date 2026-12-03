@@ -1,5 +1,5 @@
 import { ApiError, t } from '@ab/mobile-kit';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
+import { UploadError } from '@ab/client-core';
 import { earningsErrorText } from './earnings-errors';
 
 test('the API code maps to the earnings wording', () => {
@@ -8,7 +8,7 @@ test('the API code maps to the earnings wording', () => {
 });
 
 test('upload failure, no answer at all, unknown codes and non-API errors', () => {
-  expect(earningsErrorText(new ReceiptUploadError('x'))).toBe(t.payments.mobile.uploadFailed);
+  expect(earningsErrorText(new UploadError('x'))).toBe(t.payments.mobile.uploadFailed);
   expect(earningsErrorText(new TypeError('Network request failed'))).toBe(t.payments.mobile.offline);
   expect(earningsErrorText(new ApiError(500, { code: 'boom' }))).toBe(t.common.error);
   expect(earningsErrorText(new ApiError(500, null))).toBe(t.common.error);

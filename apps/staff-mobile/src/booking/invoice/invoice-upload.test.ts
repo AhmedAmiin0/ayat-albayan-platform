@@ -1,7 +1,8 @@
 import { parseResponse } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 import type { Receipt } from '@/core/lib/receipts/receipt';
-import { InvoiceUploadError, uploadInvoice } from './invoice-upload';
+import { UploadError } from '@ab/client-core';
+import { uploadInvoice } from './invoice-upload';
 
 const mockApi = mockCall({ parse: parseResponse });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -47,10 +48,10 @@ test('asks the API to sign {requestId}/{uuid}.ext, uploads the bytes into `invoi
   });
 });
 
-test('Storage refuses: InvoiceUploadError; the API unreachable: its error, nothing uploaded', async () => {
+test('Storage refuses: UploadError; the API unreachable: its error, nothing uploaded', async () => {
   mockApi.answer('POST', SIGN, signed);
   mockUpload.mockResolvedValue({ data: null, error: new Error('mime type not supported') });
-  await expect(uploadInvoice(REQ, receipt)).rejects.toBeInstanceOf(InvoiceUploadError);
+  await expect(uploadInvoice(REQ, receipt)).rejects.toBeInstanceOf(UploadError);
   jest.clearAllMocks();
   mockApi.reset();
   mockApi.onWrite(() => {
