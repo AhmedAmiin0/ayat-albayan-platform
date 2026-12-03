@@ -1,20 +1,10 @@
 {
-  "src/common/audit/audit.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/common/auth/db-permission.resolver.ts": {
     "ab/forbidden-imports": {
       "count": 1
     }
   },
   "src/common/configuration/config-store/boundaries/config-seeder.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/common/configuration/custom-config/custom-config.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
     }
@@ -60,11 +50,6 @@
     }
   },
   "src/common/telemetry/activity/activity.writer.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/finance/subscriptions/money/commission-bell.ts": {
     "ab/forbidden-imports": {
       "count": 2
     }
