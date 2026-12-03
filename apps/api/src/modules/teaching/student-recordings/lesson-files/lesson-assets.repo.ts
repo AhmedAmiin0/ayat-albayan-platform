@@ -2,12 +2,7 @@ import type { Tables } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
-
-export interface AssetStudent {
-  id: string;
-  name: string;
-  code: string | null;
-}
+import type { StudentLabel as AssetStudent } from '@ab/shared';
 
 export type AssetReportRow = Pick<
   Tables<'lesson_reports'>,

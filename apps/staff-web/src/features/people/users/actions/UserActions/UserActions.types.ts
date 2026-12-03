@@ -1,6 +1,5 @@
 import type { UserDetail } from '@ab/shared';
-
-export type ActionMode = 'disable' | 'reset' | 'delete';
+import type { ActionMode } from '@ab/client-core';
 
 export interface UserActionsProps {
   user: UserDetail;

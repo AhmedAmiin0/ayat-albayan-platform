@@ -1,5 +1,6 @@
+import type { LinkKind } from '@ab/shared';
 import { ConflictException } from '@nestjs/common';
-import type { GuardianRec, LinkKind, NewProfile, ProfileRec } from './sign-in.ports';
+import type { GuardianRec, NewProfile, ProfileRec } from './sign-in.ports';
 import type { FamilyLogin, StudentRec, SubjectStore, TeacherRec } from './sign-in.ports';
 
 // Example people only (no real data): one family with an adult contact and a child, staff with

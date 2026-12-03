@@ -1,4 +1,4 @@
-import type { PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 export interface StudentLineProps {
   student: PickedStudent | null;

@@ -2,7 +2,7 @@ import type { ChatListRef, SubscriptionBadge, ThreadDetail, ThreadView } from '@
 import type { Dispatch, SetStateAction } from 'react';
 import type { InboxLead } from '@/features/messaging/inbox/api/api';
 import type { LeadNotice } from '@/features/messaging/inbox/lead/LeadPanel';
-import type { InboxMode } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
 import type { useThreadLog } from '@/features/messaging/inbox/threads/pane/anchor';
 

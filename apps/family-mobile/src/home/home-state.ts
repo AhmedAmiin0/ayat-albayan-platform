@@ -1,7 +1,5 @@
 import type { PortalHome } from '@ab/shared';
-
-/** What a list of the login's students shows: placeholders, the error, the empty note, the list. */
-export type HomeState = 'loading' | 'error' | 'empty' | 'list';
+import type { ListState as HomeState } from '@ab/client-core';
 
 interface HomeRead {
   data: PortalHome | undefined;

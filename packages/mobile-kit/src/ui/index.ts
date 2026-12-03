@@ -43,7 +43,7 @@ export { useA11yPref } from './primitives/use-a11y-pref';
 export { Wordmark } from './primitives/Wordmark';
 export { criticalSpring } from './motion/spring';
 export { StepStage } from './motion/StepStage';
-export { type StepDirection, type StepMotion, useStepMotion } from './motion/use-step-motion';
+export { type StepMotion, useStepMotion } from './motion/use-step-motion';
 export { LazyList, type LazyListProps } from './lists/LazyList';
 export { useInsetRows } from './lists/use-inset-rows';
 export { ExpoHost, type ExpoHostProps, NativeSlot } from './surface/ExpoHost';
@@ -75,4 +75,4 @@ export {
   SpeakerIcon,
   SwitchCameraIcon,
 } from './call/call-icons';
-export { MaintenanceScreen, type MaintenanceCover, type MaintenanceScreenProps } from './startup';
+export { MaintenanceScreen, type MaintenanceScreenProps } from './startup';

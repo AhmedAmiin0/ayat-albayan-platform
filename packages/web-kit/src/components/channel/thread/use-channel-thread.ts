@@ -1,7 +1,7 @@
-import { channelMode, isPending, liveChannelId } from '@ab/client-core';
+import { channelMode, isPending, liveChannelId, type ChannelRef } from '@ab/client-core';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { channelQuery, type ChannelRef } from '@ab/web-kit/components/channel/api';
+import { channelQuery } from '@ab/web-kit/components/channel/api';
 import { useChannelLive } from '@ab/web-kit/components/channel/use-channel-live';
 import { useNow } from '@ab/web-kit/lib/time/use-now';
 import { useChannelSend } from './use-channel-send';

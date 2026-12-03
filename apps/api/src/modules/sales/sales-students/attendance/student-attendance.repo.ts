@@ -7,10 +7,10 @@ import { maybe, pgError, rows } from '@/common/db/errors';
 import type {
   AttendanceLessonRow,
   AttendanceReportRow,
-  AttendanceStudent,
   CoursePackageRow,
   TaughtQuery,
 } from './student-attendance.rows';
+import type { StudentRef as AttendanceStudent } from '@ab/shared';
 
 /** docs/46 C5: `teacherId` keeps one teacher's lessons only. */
 interface AttendanceWindow {

@@ -4,13 +4,11 @@ import { otherZoneClock, RIYADH_TZ, type ClockCycle } from '@ab/time';
 import { clockIn, whenIn } from '@/core/lib/clock';
 import { t, locale, ltr } from '@ab/mobile-kit';
 import type { TreeBase } from '@/core/nav/tree-base';
+import type { StaffTree as DetailsRole } from '@ab/client-core';
 
 // What the lesson details sheet says (R-SCH-01): the viewer's time with every student's and the
 // teacher's own clock (the web drawer's wording), the length, the weekly series, each student's
 // report state and where a tap may go for the viewer's role. Pure, unit-tested.
-
-/** Who is looking: an admin (every action), a teacher (own lessons) or sales (read-only). */
-export type DetailsRole = 'admin' | 'teacher' | 'sales';
 
 export interface DetailsStudent {
   id: string;

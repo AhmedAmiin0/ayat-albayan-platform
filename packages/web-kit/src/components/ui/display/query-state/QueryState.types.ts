@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
+import type { QueryRead as QueryStateQuery } from '@ab/client-core';
 
 export type QueryStateKind = 'loading' | 'error' | 'empty' | 'data';
-
-/** What QueryState reads of a useQuery or useInfiniteQuery result. */
-export interface QueryStateQuery<T> {
-  data: T | undefined;
-  isError: boolean;
-  refetch: () => unknown;
-}
 
 export type QueryStateLoadable = Pick<QueryStateQuery<unknown>, 'data' | 'isError'>;
 

@@ -1,4 +1,4 @@
-import { pathKey, setViewerPersonTz } from '@ab/client-core';
+import { pathKey, setViewerPersonTz, type StaffTree as InboxMode } from '@ab/client-core';
 import type { ThreadLesson } from '@ab/shared';
 import type { Permission } from '@ab/catalog';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { message } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { routeFetch } from '@/features/messaging/inbox/testing/test-utils';
-import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
+import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
 import { ReplyActionsProvider, ReplyNoteLine } from './index';
 import { setConfirmationRequired } from '@ab/web-kit/testing';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';

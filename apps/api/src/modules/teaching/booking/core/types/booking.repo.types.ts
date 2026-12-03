@@ -1,11 +1,6 @@
 import type { Gender, LessonStatus, PackageSize, Program } from '@ab/catalog';
 import type { BookingPayload } from '@/modules/teaching/booking/core/booking.mapper';
 
-export interface Range {
-  from: Date;
-  to: Date;
-}
-
 export interface BookingStudent {
   id: string;
   name: string;

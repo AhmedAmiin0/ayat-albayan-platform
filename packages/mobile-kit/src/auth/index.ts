@@ -1,4 +1,4 @@
-export { type Audience, setAudience } from './audience';
+export { setAudience } from './audience';
 export { CodeSignIn } from './code/CodeSignIn';
 export { useCodeSignIn } from './code/use-code-sign-in';
 export { AuthAlert } from './forgot/AuthAlert';

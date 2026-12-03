@@ -3,12 +3,7 @@ import { useState } from 'react';
 import { Field, Input, Ltr, t } from '@ab/web-kit';
 import { useDebounced } from '@/features/finance/pricing';
 import { studentListQuery } from '@/features/people/students';
-
-export interface PickedStudent {
-  id: string;
-  name: string;
-  code: string | null;
-}
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 /** Search by name, phone or code (the students list API) and pick one student. */
 export function StudentPicker({ onPick }: { onPick: (student: PickedStudent) => void }) {

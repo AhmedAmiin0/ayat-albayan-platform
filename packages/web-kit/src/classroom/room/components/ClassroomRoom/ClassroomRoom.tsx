@@ -6,7 +6,7 @@ import { useRoomEntry } from '@ab/web-kit/classroom/entry/use-room-entry';
 import {
   roomKit, type RoomChatSlot, type RoomContext, type RoomKit,
 } from '@ab/web-kit/classroom/flow/room-kit';
-import type { RoomVariant } from '@ab/web-kit/classroom/flow/room-variant';
+import type { AppSide as RoomVariant } from '@ab/catalog';
 import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-room';
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';

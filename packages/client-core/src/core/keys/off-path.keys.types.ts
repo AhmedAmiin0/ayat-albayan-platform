@@ -1,4 +1,4 @@
-export type ReplyLessonFlow = 'sales' | 'admin';
+import type { RouteOwner as ReplyLessonFlow } from '@ab/catalog';
 
 type Key<A, B> = (a: A, b: B) => string[];
 

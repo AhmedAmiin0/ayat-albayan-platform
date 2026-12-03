@@ -1,10 +1,12 @@
 import type { SalesChatReceipt } from '@ab/shared';
 import { PAYMENT_ATTACHMENTS_MAX } from '@ab/money';
-import type { AttachmentItem } from '@/features/finance/payments';
+import type { AttachmentItemsProps } from '@/features/finance/payments';
 import { dateLabel } from '@/features/teaching/schedule';
 import { t } from '@ab/web-kit';
 
 // Attachments are optional (R-ASST-04; old students have no receipt), up to five, uploaded on save.
+
+type AttachmentItem = AttachmentItemsProps['items'][number];
 
 export type ReceiptChoice =
   | { kind: 'chat'; messageId: string; subscriptionId: string; path: string; label: string }

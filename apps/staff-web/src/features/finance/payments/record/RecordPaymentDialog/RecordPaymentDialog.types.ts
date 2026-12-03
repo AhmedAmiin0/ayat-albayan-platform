@@ -1,5 +1,6 @@
 import type { PaymentKind } from '@ab/catalog';
-import type { PickedStudent, SubscriptionView } from '@/features/finance/subscriptions';
+import type { SubscriptionView } from '@/features/finance/subscriptions';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 export interface RecordPaymentDialogProps {
   subscription?: SubscriptionView;

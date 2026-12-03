@@ -3,7 +3,8 @@ import type { BalanceView, StudentBalanceView, SubscriptionView } from '@ab/mone
 import { countsForMoney, livePackages, studentRemaining } from '@ab/money';
 import { studentIdLabel } from '@/common/db/student-label';
 import { emptyBalance, type BalanceRow } from './money/balance.repo';
-import type { StudentRef, SubRow } from './shared/subscriptions.repo';
+import type { SubRow } from './shared/subscriptions.repo';
+import type { StudentLabel as StudentRef } from '@ab/shared';
 
 export function studentRef(s: StudentRef | null, fallbackId: string): SubscriptionView['student'] {
   return studentIdLabel(s, fallbackId);

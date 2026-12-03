@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Field, Select, t } from '@ab/web-kit';
 import { studentSubscriptionsQuery, type SubscriptionView } from '@/features/finance/subscriptions';
 import { moneyText, packageName } from '@/features/finance/subscriptions';
-import { StudentPicker, type PickedStudent } from '@/features/finance/subscriptions';
+import { StudentPicker } from '@/features/finance/subscriptions';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 import { useFirstOwingPick } from './use-first-owing-pick';
 
 interface Props {

@@ -1,6 +1,7 @@
 import { useId, useState, type SubmitEvent } from 'react';
 import { useUploadMaxBytes } from '@ab/web-kit';
-import type { PickedStudent, SubscriptionView } from '@/features/finance/subscriptions';
+import type { SubscriptionView } from '@/features/finance/subscriptions';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 import { useRecordPayment } from '@/features/finance/payments/record/use-record-payment';
 import { dialogTitle, submitLabel } from './record-payment.helpers';
 import type { ProofFieldsProps } from './ProofFields';

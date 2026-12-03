@@ -1,10 +1,9 @@
-import type { LessonRecordingView } from '@ab/schedule';
+import type { LessonRecordingView, RoomTarget } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { BUCKETS, SIGNED_URL_SECONDS } from '@/common/storage/storage.paths';
 import { StorageService } from '@/common/storage/storage.service';
 import { RecordingRepo, type ListedRecording } from './recording.repo';
 import { toRecordingView } from './recording.mapper';
-import type { RoomTarget } from './recording-target';
 
 type SignableRecording = Pick<ListedRecording, 'id' | 'status' | 'file_path'>;
 

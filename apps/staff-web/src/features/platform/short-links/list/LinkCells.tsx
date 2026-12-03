@@ -3,7 +3,8 @@ import { SHORT_LINK_GATE_PATH, type ShortLinkRow } from '@ab/shared';
 import { Link } from '@tanstack/react-router';
 import { Icon, Ltr, t } from '@ab/web-kit';
 import { CopyButton } from '@/features/platform/short-links/shared/CopyButton';
-import { LINK_ROUTES, type LinkSection } from '@/features/platform/short-links/shared/link-routes';
+import { LINK_ROUTES } from '@/features/platform/short-links/shared/link-routes';
+import type { RouteOwner as LinkSection } from '@ab/catalog';
 import { RoleTag } from '@/features/platform/short-links/shared/PersonLine';
 import { useLinkDates } from '@/features/platform/short-links/shared/use-link-dates';
 

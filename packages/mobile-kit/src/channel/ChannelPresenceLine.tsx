@@ -1,5 +1,5 @@
 import { PresenceLabel } from '../ui/feedback/PresenceLabel';
-import type { ChannelRef } from './channel-api';
+import type { ChannelRef } from '@ab/client-core';
 import { useChannelPresence } from './use-channel-presence';
 
 export function ChannelPresenceLine({ refs }: { refs: ChannelRef }) {

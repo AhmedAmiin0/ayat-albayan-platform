@@ -7,6 +7,7 @@ import { readPage } from '@/common/db/page';
 import { studentIdsMatching } from '@/common/student-ids';
 import type { PageQuery } from '@/common/http/http';
 import { pgError } from '@/common/db/errors';
+import type { StudentLabel as ReportStudent } from '@ab/shared';
 
 export interface TeacherReportRow {
   id: string;
@@ -18,11 +19,6 @@ export interface TeacherReportRow {
   submitted_at: string | null;
   pdf_status: PdfStatus | null;
   sent_at: string | null;
-}
-export interface ReportStudent {
-  id: string;
-  code: string | null;
-  name: string;
 }
 
 const COLUMNS =

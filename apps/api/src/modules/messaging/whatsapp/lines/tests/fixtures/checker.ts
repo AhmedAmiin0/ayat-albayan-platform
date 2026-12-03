@@ -1,6 +1,7 @@
 import { LinesCheck } from '@/modules/messaging/whatsapp/lines/lines.check';
 import { CHAT_ENV, routedFetch } from '@/modules/messaging/whatsapp/whatsapp.lines.fakes';
-import { STUB_ENV, type Recorded } from '@/modules/messaging/whatsapp/whatsapp.fakes';
+import { STUB_ENV } from '@/modules/messaging/whatsapp/whatsapp.fakes';
+import type { HttpAnswer as Recorded } from '@ab/core';
 
 export const N = STUB_ENV.phoneNumberId;
 export const C = CHAT_ENV.phoneNumberId;

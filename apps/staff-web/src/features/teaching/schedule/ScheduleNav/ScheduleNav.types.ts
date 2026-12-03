@@ -7,8 +7,6 @@ export interface ScheduleNavProps {
   onSearch: (patch: Partial<ScheduleSearch>) => void;
 }
 
-export type View = 'day' | 'week';
-
 /** The dates the navigation reads: today, this week's Saturday and the day and week shown. */
 export interface NavDates {
   today: string;

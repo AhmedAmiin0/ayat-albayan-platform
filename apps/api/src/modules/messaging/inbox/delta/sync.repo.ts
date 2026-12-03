@@ -1,4 +1,5 @@
-import { NIL_UUID, type SyncCursor } from '@ab/shared';
+import { NIL_UUID } from '@ab/shared';
+import type { KeysetCursor as SyncCursor } from '@ab/core';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { afterCursor, type Keyset } from '@/common/db/page';

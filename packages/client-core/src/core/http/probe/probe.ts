@@ -1,5 +1,6 @@
 import { readJson } from '../api-error';
-import type { ProbeAnswer, ProbeOptions } from './probe.types';
+import type { ProbeOptions } from './probe.types';
+import type { HttpAnswer as ProbeAnswer } from '@ab/core';
 
 /** A probe that has not settled in 8 s counts as no answer. */
 export const PROBE_TIMEOUT_MS = 8_000;

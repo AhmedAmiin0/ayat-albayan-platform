@@ -13,6 +13,11 @@ import { z } from 'zod';
 // Whitelisted answers of the salesperson's package and transfer writes (docs/16 rows 16-19): never
 // the fx internals, the quote source, notes or another family's data.
 
+/** How the family pays for the package she sells: a bank transfer, or an online payment link. */
+export const SALES_PAY_METHODS = ['bank', 'online'] as const;
+export const salesPayMethodSchema = z.enum(SALES_PAY_METHODS);
+export type SalesPayMethod = z.infer<typeof salesPayMethodSchema>;
+
 /** An active teacher offered to her, by name only. */
 export const salesTeacherOptionSchema = z.object({ id: id(), name: z.string() });
 export type SalesTeacherOption = z.infer<typeof salesTeacherOptionSchema>;

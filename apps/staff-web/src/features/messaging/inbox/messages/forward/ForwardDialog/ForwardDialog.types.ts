@@ -1,5 +1,5 @@
 import type { ForwardResponse, MessageView, ThreadView } from '@ab/shared';
-import type { ForwardListState } from '@/features/messaging/inbox/messages/forward/forward-list-state';
+import type { ListState as ForwardListState } from '@ab/client-core';
 
 export interface ForwardDialogProps {
   message: MessageView;

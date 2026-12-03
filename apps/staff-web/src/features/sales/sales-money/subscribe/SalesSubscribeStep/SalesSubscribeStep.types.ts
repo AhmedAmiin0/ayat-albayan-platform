@@ -8,8 +8,6 @@ import type { startBody } from '@/features/sales/sales-money/subscribe/lib/start
 import type { useSalesSubscribeStep } from './use-sales-subscribe-step';
 import type { PaymentLinkView, SalesFamilyStudent, SalesMoneySubscriptionView } from '@ab/shared';
 
-export type PayMethod = 'bank' | 'online';
-
 export interface SalesSubscribeStepProps {
   students: SalesFamilyStudent[];
   /**

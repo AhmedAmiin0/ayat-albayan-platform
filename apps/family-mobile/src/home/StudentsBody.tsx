@@ -2,7 +2,8 @@ import type { PortalHome, PortalStudent } from '@ab/shared';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { t, EmptyState, ErrorState, SkeletonCard } from '@ab/mobile-kit';
-import { type HomeState, homeState } from './home-state';
+import { homeState } from './home-state';
+import type { ListState as HomeState } from '@ab/client-core';
 
 interface StudentsBodyProps {
   data: PortalHome | undefined;

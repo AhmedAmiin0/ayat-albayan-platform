@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
-import { handOff, type RoomTarget, liveKitNative } from '@ab/mobile-kit/room';
+import { handOff, liveKitNative } from '@ab/mobile-kit/room';
+import type { RoomTarget } from '@ab/schedule';
 import { roomRoute, roomWebUrl, type RoomEntry } from './join-target';
 import { roomMode } from './room-mode';
 import { sendJoin } from './fetch-join';

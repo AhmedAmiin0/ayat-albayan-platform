@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import type { ScheduleView } from './overview';
+import type { ScheduleView } from '@ab/client-core';
 import { PeriodSwitcher } from '@ab/mobile-kit';
 import { addDays, dayLabel, weekLabel, weekStart } from '@/calendar/lib/week';
 

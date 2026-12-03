@@ -3,7 +3,8 @@ import { useVideoPlayer } from 'expo-video';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { message, PHONE } from '@/inbox/shared/thread-fixtures';
-import { VideoTile, VIDEO_TILE } from './VideoTile';
+import { VideoTile } from './VideoTile';
+import { videoTile as VIDEO_TILE } from '@ab/catalog';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 
 // The ring and unloaded waveform are hidden from screen readers (their button speaks).

@@ -3,7 +3,9 @@ import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { t } from '@ab/mobile-kit';
 import { inTree, type TreeBase, useTreeBase } from '@/core/nav/tree-base';
-import { ThreadMenu, type ThreadMenuItem } from './ThreadMenu';
+import { ThreadMenu, type ThreadMenuProps } from './ThreadMenu';
+
+type ThreadMenuItem = ThreadMenuProps['items'][number];
 
 /** Routes stay inside the chat group so back returns to the chat, not the tabs. */
 const detailsHref = (base: TreeBase, id: string, phone: string): Href | null =>

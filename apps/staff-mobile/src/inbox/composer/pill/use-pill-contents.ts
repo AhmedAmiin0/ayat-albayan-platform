@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { insertAt } from '@ab/mobile-kit';
-import type { Selection } from '@/inbox/composer/ComposerInput';
+import type { TextSpan as Selection } from '@ab/core';
 import { useEditFocus } from '@/inbox/composer/edit/use-edit-focus';
 
 /** The emoji sheet and the caret it inserts at; closing the sheet gives the box its focus back. */

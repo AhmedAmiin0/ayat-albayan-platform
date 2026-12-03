@@ -8,7 +8,7 @@ import {
   pathKey,
   portalUnreadPath,
   teacherChannelCalls,
-  type ChannelAudience,
+  type ChannelRef,
 } from '@ab/client-core';
 import type { ChannelAttachmentInput } from '@ab/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
@@ -26,11 +26,6 @@ export const channelWrites = channelWritesByAudience(client);
 const teacherChannels = teacherChannelCalls(client);
 
 const poll = () => (document.hasFocus() ? env.inboxRefreshMs : false);
-
-export interface ChannelRef {
-  audience: ChannelAudience;
-  studentId: string;
-}
 
 /** `live`: the thread's socket is joined (use-channel-live), so the poll is only the fallback. */
 export const channelQuery = ({ audience, studentId }: ChannelRef, live = false) =>

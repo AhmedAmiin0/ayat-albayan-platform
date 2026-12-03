@@ -1,0 +1,16 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/reporting/report-page/report-page.types.ts",
+    "name": "PageFileRow",
+    "specifier": "@ab/shared",
+    "exported": "ReportAttachmentView"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/reporting/reports/report-row.ts",
+    "name": "ReportAttachmentRow",
+    "specifier": "@ab/shared",
+    "exported": "ReportAttachmentView"
+  }
+]

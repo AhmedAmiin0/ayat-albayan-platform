@@ -231,11 +231,6 @@
       "count": 3
     }
   },
-  "src/modules/finance/payments/payments.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/finance/payments/payments.service.ts": {
     "ab/module-boundaries": {
       "count": 1

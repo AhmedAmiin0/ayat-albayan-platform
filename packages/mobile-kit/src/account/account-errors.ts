@@ -1,17 +1,8 @@
 import { ACCOUNT_ERRORS, type AccountError } from '@ab/shared';
 import { ApiError } from '../lib/http/api';
 import { t } from '../lib/i18n/i18n';
+import type { AccountField } from '@ab/shared';
 
-/** Where a message shows: under one field, or under the section's button («form»). */
-export type AccountField =
-  | 'full_name'
-  | 'phone_e164'
-  | 'email'
-  | 'current_password'
-  | 'new_password'
-  | 'confirm'
-  | 'avatar'
-  | 'form';
 export type AccountFieldErrors = Partial<Record<AccountField, string>>;
 
 const FIELDS: readonly string[] = ['full_name', 'phone_e164', 'email', 'current_password', 'new_password', 'avatar'];

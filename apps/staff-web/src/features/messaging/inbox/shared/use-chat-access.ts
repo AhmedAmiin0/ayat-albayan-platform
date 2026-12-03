@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { canDo, meQuery } from '@ab/web-kit';
-import type { InboxMode } from './mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 
 export interface ChatAccess {
   /** The reply box (inbox.send); false shows the read-only line instead. */

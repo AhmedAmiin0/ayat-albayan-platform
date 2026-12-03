@@ -14,6 +14,7 @@ export {
 } from './maintenance';
 export { MaintenanceOnSchema } from './maintenance.schema';
 export type {
+  MaintenanceCover,
   MaintenanceFacts,
   MaintenanceProbes,
   MaintenanceState,

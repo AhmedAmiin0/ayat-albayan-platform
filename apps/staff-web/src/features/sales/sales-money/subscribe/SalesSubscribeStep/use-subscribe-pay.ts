@@ -1,10 +1,10 @@
-import type { PaymentLinkView } from '@ab/shared';
+import type { PaymentLinkView, SalesPayMethod as PayMethod } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useStripeFeature } from '@/features/sales/payment-links';
 import { refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
 import { useLinkPay } from '@/features/sales/sales-money/payment-link/use-link-pay';
-import type { PayMethod, SubscribePayOpts } from './SalesSubscribeStep.types';
+import type { SubscribePayOpts } from './SalesSubscribeStep.types';
 import { canPayOnline } from './subscribe-view';
 
 /** The pay method: bank transfer, or a card link for her own child when card payments are on. */

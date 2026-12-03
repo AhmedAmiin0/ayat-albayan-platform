@@ -1,4 +1,5 @@
-import type { ForwardListRead, ForwardListState } from './forward-list-state.types';
+import type { ForwardListRead } from './forward-list-state.types';
+import type { ListState as ForwardListState } from '@ab/client-core';
 
 /** What the chat list shows, the first matching state winning. */
 export function forwardListState(read: ForwardListRead): ForwardListState {

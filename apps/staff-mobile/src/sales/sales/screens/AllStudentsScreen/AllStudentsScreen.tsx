@@ -17,8 +17,7 @@ import { SearchField } from '@/core/ui/form/SearchField';
 import { AllStudentRow } from '@/sales/sales/components/AllStudentRow';
 import { useAllStudents } from '@/sales/sales/lib/sales-api';
 import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
-
-export type StudentsView = 'all' | 'mine';
+import type { StudentsView } from '@ab/shared';
 
 const VIEWS = (): { value: StudentsView; label: string }[] => [
   { value: 'all', label: t.sales.allStudents.title },

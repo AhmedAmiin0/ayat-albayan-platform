@@ -5,13 +5,13 @@ import { conflict } from '@/common/http/errors';
 import type {
   FamilyLogin,
   GuardianRec,
-  LinkKind,
   NewProfile,
   ProfileRec,
   StudentRec,
   SubjectStore,
   TeacherRec,
 } from '@/modules/people/sign-in/sign-in.ports';
+import type { LinkKind } from '@ab/shared';
 import { isStaff } from '@/modules/people/sign-in/sign-in.roles';
 import { familyByPhone } from './family-subjects.repo';
 import { teacherByPhone } from './teacher-subjects.repo';

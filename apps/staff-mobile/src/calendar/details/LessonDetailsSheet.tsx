@@ -7,7 +7,8 @@ import { DetailsAbout } from './DetailsAbout';
 import { DetailsHead } from './DetailsHead';
 import { DetailsStudents } from './DetailsStudents';
 import { DetailsWhen } from './DetailsWhen';
-import type { DetailsLesson, DetailsRole } from './details-text';
+import type { DetailsLesson } from './details-text';
+import type { StaffTree as DetailsRole } from '@ab/client-core';
 
 interface LessonDetailsSheetProps<L extends DetailsLesson> {
   /** The lesson to show; null = closed. */

@@ -2,9 +2,7 @@ import { isAccountDisabled, picksChild } from '@ab/client-core';
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
 import { meQuery, returnSearchOf, signOut, portalHomeQuery } from '@ab/web-kit';
-
-/** Who opened a family page: a guardian or a student, or a staff login (the «wrongApp» notice). */
-export type Visitor = 'family' | 'staff';
+import type { AppSide as Visitor } from '@ab/catalog';
 
 type Arrival = Visitor | 'out';
 

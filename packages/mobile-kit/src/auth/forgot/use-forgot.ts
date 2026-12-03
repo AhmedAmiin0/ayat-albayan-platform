@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { codesOpen, type CodesSide, RESEND_SECONDS } from '@ab/client-core';
+import { codesOpen, RESEND_SECONDS } from '@ab/client-core';
+import type { AppSide as CodesSide } from '@ab/catalog';
 import { loginCode } from '@ab/shared';
 import { t } from '../../lib/i18n/i18n';
 import { authApi } from './auth-api';

@@ -43,10 +43,10 @@
     }
   },
   "src/classroom/board/model/messages.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 3
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 3
     }
   },
@@ -71,10 +71,10 @@
     }
   },
   "src/classroom/room/components/VideoTile/VideoTile.tsx": {
-    "ab/no-restricted-syntax": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -102,37 +102,37 @@
     }
   },
   "src/classroom/room/livekit/use-room.ts": {
-    "ab/no-restricted-syntax": {
+    "max-lines-per-function": {
       "count": 1
     },
-    "max-lines-per-function": {
+    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
   "src/classroom/share/share-messages.ts": {
-    "ab/no-shape-checks": {
+    "complexity": {
       "count": 1
     },
-    "complexity": {
+    "ab/no-shape-checks": {
       "count": 1
     }
   },
   "src/classroom/share/use-share-requests.ts": {
-    "ab/no-restricted-syntax": {
+    "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
       "count": 1
     },
-    "max-lines-per-function": {
+    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
   "src/classroom/stage/StageScreen/StageScreen.tsx": {
-    "complexity": {
+    "max-lines-per-function": {
       "count": 1
     },
-    "max-lines-per-function": {
+    "complexity": {
       "count": 1
     }
   },

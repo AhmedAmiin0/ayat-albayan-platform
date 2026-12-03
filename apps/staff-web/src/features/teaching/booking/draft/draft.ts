@@ -8,6 +8,7 @@ import { pickedRule } from './draft.days';
 import { lacksSlot, requestFields, withWho } from './draft.request';
 import type { CourseDraft, TrialDateDraft } from './draft.flows';
 import type { NewStudentDraft } from '@/features/teaching/booking/steps/who/new-student';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 export { isOutside } from './draft.request';
 
@@ -22,12 +23,6 @@ export type StepKey = 'students' | 'missed' | 'teacher' | 'package' | 'slot' | '
 
 export { stepReady, stepsFor, stepsOf } from './draft.steps';
 export { days, draftPicks, pickPatch, withPicks } from './draft.days';
-
-export interface PickedStudent {
-  id: string;
-  name: string;
-  code: string | null;
-}
 
 export interface BookingDraft {
   /** Trial, package or makeup (R-SCH-10). */

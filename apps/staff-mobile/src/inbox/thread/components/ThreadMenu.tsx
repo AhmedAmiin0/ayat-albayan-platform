@@ -1,15 +1,10 @@
 import { t, Button, Sheet } from '@ab/mobile-kit';
 import { useAfterClose } from './use-after-close';
 
-export interface ThreadMenuItem {
-  label: string;
-  onPress: () => void;
-}
-
-interface ThreadMenuProps {
+export interface ThreadMenuProps {
   open: boolean;
   /** In order; each closes the menu, then runs. */
-  items: readonly ThreadMenuItem[];
+  items: readonly { label: string; onPress: () => void }[];
   label?: string;
   onClose: () => void;
 }
@@ -17,7 +12,7 @@ interface ThreadMenuProps {
 /** One overflow button leaves the name the width on a 360dp Android; no item outranks another. */
 export function ThreadMenu({ open, items, label = t.inbox.chatMenu, onClose }: ThreadMenuProps) {
   const afterClose = useAfterClose();
-  const run = (item: ThreadMenuItem) => {
+  const run = (item: ThreadMenuProps['items'][number]) => {
     onClose();
     afterClose(item.onPress);
   };

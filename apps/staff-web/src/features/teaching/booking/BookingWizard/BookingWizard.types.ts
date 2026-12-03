@@ -1,5 +1,5 @@
-import type { StudentRef } from '@ab/shared';
-import type { BookingDraft, PickedStudent, StepKey } from '@/features/teaching/booking/draft/draft';
+import type { StudentRef, StudentLabel as PickedStudent } from '@ab/shared';
+import type { BookingDraft, StepKey } from '@/features/teaching/booking/draft/draft';
 import type { BookHint } from '@/features/teaching/booking/hint';
 
 export interface BookingWizardProps {

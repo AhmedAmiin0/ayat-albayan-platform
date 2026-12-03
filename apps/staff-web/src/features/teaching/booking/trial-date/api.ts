@@ -1,4 +1,5 @@
-import { salesTrialDateCalls, trialDateCalls, type BookingMode } from '@ab/client-core';
+import { salesTrialDateCalls, trialDateCalls } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import type { BookingRequest } from '@ab/shared';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { lessonKeys, LESSONS_KEY } from '@/features/teaching/schedule';

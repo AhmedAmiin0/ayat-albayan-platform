@@ -1,5 +1,6 @@
 import type { MetaLineEnv } from '@/config/env/env';
 import type { TemplateRow } from './whatsapp.types';
+import type { HttpAnswer as Recorded } from '@ab/core';
 
 // Test-only (excluded from the build). Graph bodies recorded from tools/wa-stub on 2026-10-02
 // (`createStub` + real HTTP), trimmed; registry rows as migration 141 seeds them. No real people.
@@ -76,8 +77,6 @@ export const RECORDED = {
   createTemplate: { status: 200, body: { id: '964b3b49-13f6-4408-b518-23536278ea71', status: 'PENDING', category: 'UTILITY' } },
   read: { status: 200, body: { success: true } },
 } as const;
-
-export interface Recorded { status: number; body: unknown }
 
 /** A fetch that answers from a script and records every request. */
 export function scriptedFetch(...replies: (Recorded | Error)[]) {

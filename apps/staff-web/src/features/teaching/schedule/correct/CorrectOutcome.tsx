@@ -2,7 +2,8 @@ import { correctionTargets, type CorrectTo } from '@ab/schedule';
 import { useState } from 'react';
 import { Button, FormAlert, ButtonRow, t, useNow } from '@ab/web-kit';
 import { lessonErrorText } from '@/features/teaching/schedule/api';
-import { useCorrectLesson, type CorrectArea, type CorrectLesson } from './correct-api';
+import { useCorrectLesson, type CorrectLesson } from './correct-api';
+import type { RouteOwner as CorrectArea } from '@ab/catalog';
 import { CorrectAsk } from './CorrectAsk';
 
 export interface CorrectOutcomeProps {

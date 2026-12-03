@@ -1,8 +1,6 @@
 import { z } from 'zod';
-import {
-  targetOfRoom,
-  type RoomTarget,
-} from '@/modules/teaching/classroom/recordings/recording-target';
+import { targetOfRoom } from '@/modules/teaching/classroom/recordings/recording-target';
+import type { RoomTarget } from '@ab/schedule';
 
 const MINUTE_MS = 60_000;
 

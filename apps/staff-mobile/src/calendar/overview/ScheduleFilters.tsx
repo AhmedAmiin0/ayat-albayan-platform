@@ -1,7 +1,8 @@
 import { GENDERS, PROGRAMS } from '@ab/catalog';
 import { View } from 'react-native';
 import { t, FilterPills, type FilterPill } from '@ab/mobile-kit';
-import type { ScheduleView, TeacherFilter } from './overview';
+import type { TeacherFilter } from './overview';
+import type { ScheduleView } from '@ab/client-core';
 import { dayLabel } from '@/calendar/lib/week';
 
 export interface ScheduleFiltersProps {

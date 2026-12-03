@@ -15,7 +15,8 @@ import {
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { egressAnswer } from '@/modules/teaching/classroom/livekit/livekit-twirp';
 import { RecordingRepo } from './recording.repo';
-import { roomNameOf, type RoomTarget } from './recording-target';
+import { roomNameOf } from './recording-target';
+import type { RoomTarget } from '@ab/schedule';
 
 type StartOutcome = 'off' | 'running' | 'started' | 'failed';
 

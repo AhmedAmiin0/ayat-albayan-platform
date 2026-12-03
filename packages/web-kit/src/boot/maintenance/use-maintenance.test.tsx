@@ -1,4 +1,4 @@
-import type { ProbeAnswer } from '@ab/client-core';
+import type { HttpAnswer as ProbeAnswer } from '@ab/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { AnyRouter } from '@tanstack/react-router';
 import { act, renderHook, waitFor } from '@testing-library/react';

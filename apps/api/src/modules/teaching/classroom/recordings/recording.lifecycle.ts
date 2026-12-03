@@ -7,7 +7,8 @@ import {
 import { peopleIn } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
 import { RecordingRepo } from './recording.repo';
 import { RecordingStarter } from './recording.starter';
-import { targetOfRoom, type RoomTarget } from './recording-target';
+import { targetOfRoom } from './recording-target';
+import type { RoomTarget } from '@ab/schedule';
 
 /**
  * Keeps «every room recorded» true between joins, driven by LiveKit's webhook: an egress that

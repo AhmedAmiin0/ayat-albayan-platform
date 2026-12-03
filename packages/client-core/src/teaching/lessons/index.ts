@@ -42,3 +42,4 @@ export {
   type ProposalDecisionCalls,
   type TeacherProposalCalls,
 } from './proposal-calls';
+export type { ScheduleView } from './schedule-view.types';

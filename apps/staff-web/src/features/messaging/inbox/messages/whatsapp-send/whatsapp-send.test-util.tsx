@@ -6,7 +6,8 @@ import { t } from '@ab/web-kit';
 import { message } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { MessageBubble } from '@/features/messaging/inbox/messages/components/MessageBubble';
-import { InboxModeContext, type InboxMode } from '@/features/messaging/inbox/shared/mode';
+import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 
 export const NOW = new Date('2026-11-06T12:00:00Z');
 export const HELD_ID = 'c3333333-3333-4333-8333-333333333333';

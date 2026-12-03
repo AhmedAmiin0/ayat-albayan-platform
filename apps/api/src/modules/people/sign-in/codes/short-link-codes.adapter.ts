@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable, Inject } from '@nestjs/common';
-import type { LinkVisitor, ShortLinkCodes } from '@/common/http/short-link-codes';
+import type { ShortLinkCodes } from '@/common/http/short-link-codes';
+import type { ShortLinkPhone as LinkVisitor } from '@ab/shared';
 import { CodeIssuer } from './code-issuer';
 import { SignInLimits } from './code-limits';
 

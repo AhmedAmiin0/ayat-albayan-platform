@@ -111,3 +111,5 @@ export const shape = {
 } as const;
 export const space = [0, 4, 8, 12, 16, 24, 32, 48] as const;
 export const motion = { fast: 120, base: 200 } as const;
+/** A video or GIF bubble: fixed, so an inverted chat list never jumps; about WhatsApp's bubble. */
+export const videoTile = { width: 220, height: 160 } as const;

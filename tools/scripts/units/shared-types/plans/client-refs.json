@@ -1,0 +1,35 @@
+[
+  {
+    "op": "replace",
+    "from": "packages/mobile-kit/src/channel/channel-api.ts",
+    "name": "ChannelRef",
+    "specifier": "@ab/client-core"
+  },
+  {
+    "op": "replace",
+    "from": "packages/web-kit/src/components/channel/api.ts",
+    "name": "ChannelRef",
+    "specifier": "@ab/client-core"
+  },
+  {
+    "op": "replace",
+    "from": "packages/web-kit/src/components/channel/presence/channel-presence-api.ts",
+    "name": "PresenceChat",
+    "specifier": "@ab/client-core",
+    "exported": "ChannelRef"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/ops/reports/report-fields.ts",
+    "name": "ReportField",
+    "specifier": "@ab/client-core",
+    "exported": "ReportLine"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/students/course-actions/course-actions-api.ts",
+    "name": "SubRef",
+    "specifier": "@ab/client-core",
+    "exported": "CourseRef"
+  }
+]

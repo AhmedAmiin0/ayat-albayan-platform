@@ -5,7 +5,7 @@ import {
   type GoogleSyncState,
 } from '@ab/catalog';
 import { intlLocale } from '@ab/core';
-import type { Glyph, Tone } from '@ab/money';
+import type { StatusStyle as ChipStyle } from '@ab/money';
 import type { Clock } from '@ab/web-kit';
 import { dateAndClock, t, locale } from '@ab/web-kit';
 
@@ -25,11 +25,6 @@ export function fill(template: string, vars: Record<string, string | number>): s
   return template.replace(/\{(\w+)\}/g, (whole, key: string) =>
     Object.hasOwn(vars, key) ? String(vars[key]) : whole,
   );
-}
-
-export interface ChipStyle {
-  tone: Tone;
-  glyph: Glyph;
 }
 
 export const accountStyle: Record<GoogleAccountStatus, ChipStyle> = {

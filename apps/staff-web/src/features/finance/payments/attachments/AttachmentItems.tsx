@@ -1,20 +1,16 @@
 import { Button } from '@ab/web-kit';
 
-export interface AttachmentItem {
-  key: string;
-  name: string;
-}
 interface Texts {
   attachmentN: string;
   attachmentRemove: string;
 }
-interface Props {
-  items: AttachmentItem[];
+export interface AttachmentItemsProps {
+  items: { key: string; name: string }[];
   texts: Texts;
   onRemove: (index: number) => void;
 }
 
-export function AttachmentItems({ items, texts, onRemove }: Props) {
+export function AttachmentItems({ items, texts, onRemove }: AttachmentItemsProps) {
   if (items.length === 0) return null;
   return (
     <ul className="grid gap-1.5">

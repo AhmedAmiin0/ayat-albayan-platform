@@ -1,0 +1,8 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/inbox/shared/format.ts",
+    "name": "PluralForm",
+    "specifier": "@ab/core"
+  }
+]

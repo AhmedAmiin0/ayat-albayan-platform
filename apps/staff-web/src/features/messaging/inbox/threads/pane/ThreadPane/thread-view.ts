@@ -1,6 +1,6 @@
 import { threadBadge, type ThreadDetail, type ThreadView } from '@ab/shared';
 import { t } from '@ab/web-kit';
-import type { InboxMode } from '@/features/messaging/inbox/shared/mode';
+import type { StaffTree as InboxMode } from '@ab/client-core';
 import type {
   ComposerContext,
   LeadName,

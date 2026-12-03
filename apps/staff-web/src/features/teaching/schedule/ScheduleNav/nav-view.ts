@@ -1,6 +1,7 @@
 import { addDays, weekdayOf, weekStart } from '@ab/time';
 import { dayMonthLabel, t } from '@ab/web-kit';
-import type { View, ViewNav } from './ScheduleNav.types';
+import type { ViewNav } from './ScheduleNav.types';
+import type { ScheduleView as View } from '@ab/client-core';
 
 export const VIEWS: { value: View; label: string }[] = [
   { value: 'day', label: t.schedule.viewDay },

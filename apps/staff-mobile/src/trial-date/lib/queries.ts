@@ -6,7 +6,8 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import { pathKey, call } from '@ab/mobile-kit';
-import { salesTrialDateCalls, trialDateCalls, type BookingMode } from '@ab/client-core';
+import { salesTrialDateCalls, trialDateCalls } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { salesKeys } from '@/core/lib/keys';
 import { bookingPath, useBookingMode } from '@/booking/shared/booking-mode';
 import type { TrialDateBody } from './trial-date-body';

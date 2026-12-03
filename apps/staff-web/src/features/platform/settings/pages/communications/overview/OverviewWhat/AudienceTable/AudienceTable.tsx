@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { t, cn } from '@ab/web-kit';
 import { communicationsSearch } from '@/features/platform/settings/pages/page-search';
-import type { AudienceCount } from '@/features/platform/settings/pages/communications/overview/overview-counts';
+import type { AudienceCount } from '@ab/client-core';
 import {
   CELL,
   LINK,

@@ -2,8 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Ltr, t } from '@ab/web-kit';
 import { studentListQuery, StudentSearch } from '@/features/people/students';
-import type { PickedStudent } from '@/features/teaching/booking/draft/draft';
-import type { StudentRef } from '@ab/shared';
+import type { StudentRef, StudentLabel as PickedStudent } from '@ab/shared';
 
 export interface StudentStepProps {
   /** The student the wizard opened for; null when it opened without one. */

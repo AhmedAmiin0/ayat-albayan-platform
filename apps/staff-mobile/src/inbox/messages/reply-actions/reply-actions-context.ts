@@ -1,8 +1,6 @@
 import { NO_REPLY_RIGHTS, type ReplyLesson, type ReplyRights, type ThreadLesson } from '@ab/shared';
 import { createContext, useContext } from 'react';
-
-/** Whose reschedule sheet opens: sales' one-lesson sheet or the admin's (replyRights). */
-export type ReplyFlow = 'sales' | 'admin';
+import type { RouteOwner as ReplyFlow } from '@ab/catalog';
 
 export interface ReplyMove {
   messageId: string;

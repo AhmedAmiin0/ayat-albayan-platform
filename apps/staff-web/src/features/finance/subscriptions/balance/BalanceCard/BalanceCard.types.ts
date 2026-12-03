@@ -1,5 +1,5 @@
 import type { StudentBalanceView, SubscriptionView } from '@ab/money';
-import type { PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 export interface BalanceCardProps {
   student: PickedStudent;

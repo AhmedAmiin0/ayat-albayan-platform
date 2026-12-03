@@ -3,7 +3,7 @@ import type { StudentRecordingFilters, StudentRecordingView } from '@ab/schedule
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, teacherLabel } from '@ab/web-kit';
-import type { TeacherChoice } from './RecordingFiltersBar';
+import type { TeacherChoice } from '@ab/client-core';
 import { forbiddenList, shownPage } from './recording-format';
 import { studentRecordingsQuery } from './recordings-api';
 import { teacherOptionsQuery } from '@/features/people/students/api';

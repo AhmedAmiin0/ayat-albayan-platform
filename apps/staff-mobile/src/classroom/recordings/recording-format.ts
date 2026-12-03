@@ -1,14 +1,8 @@
 import type { Glyph, Tone } from '@ab/money';
-import type { LessonRecordingView } from '@ab/schedule';
+import type { LessonRecordingView, RoomTarget as RecordingSource } from '@ab/schedule';
 import { dateText, type ClockCycle } from '@ab/time';
 import { clockIn, dateWithClock } from '@/core/lib/clock';
 import { locale } from '@ab/mobile-kit';
-
-/** A recording list's source: a lesson (admin, its teacher) or a meeting (admin, creator). */
-export interface RecordingSource {
-  kind: 'lesson' | 'meeting';
-  id: string;
-}
 
 /** Recording status chip: under way = act, ready = ok, failed = bad (glyph + word, not colour). */
 export const RECORDING_CHIP: Record<LessonRecordingView['status'], { tone: Tone; glyph: Glyph }> = {

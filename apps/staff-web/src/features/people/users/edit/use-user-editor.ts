@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { t } from '@ab/web-kit';
 import { updateUser, USERS_KEY } from '@/features/people/users/api';
-import type { ActionMode } from '@/features/people/users/actions/UserActions';
+import type { ActionMode } from '@ab/client-core';
 import type { FormErrors } from '@/features/people/users/validation';
 import { editBody, editErrors, initialEditForm, type EditForm } from './edit-form';
 import type { UserEditorProps } from './UserEditor';

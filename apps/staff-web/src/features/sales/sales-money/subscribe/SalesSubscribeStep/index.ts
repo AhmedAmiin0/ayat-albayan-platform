@@ -1,6 +1,2 @@
 export { SalesSubscribeStep } from './SalesSubscribeStep';
-export type {
-  PayMethod,
-  SalesSubscribeStepProps,
-  StudentPickInput,
-} from './SalesSubscribeStep.types';
+export type { SalesSubscribeStepProps, StudentPickInput } from './SalesSubscribeStep.types';

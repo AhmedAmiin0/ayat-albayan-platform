@@ -26,13 +26,8 @@ import { AgendaLessonRow } from '@/calendar/agenda/AgendaLessonRow';
 import { LessonRowActions } from '@/calendar/agenda/LessonRowActions';
 import { LessonDetailsSheet } from '@/calendar/details/LessonDetailsSheet';
 import { useLessonDetails } from '@/calendar/details/use-lesson-details';
-import {
-  dayCounts,
-  itemKey,
-  teacherAgendas,
-  type ScheduleView,
-  type TeacherFilter,
-} from '@/calendar/overview/overview';
+import { dayCounts, itemKey, teacherAgendas, type TeacherFilter } from '@/calendar/overview/overview';
+import type { ScheduleView } from '@ab/client-core';
 import { ScheduleFilters } from '@/calendar/overview/ScheduleFilters';
 import { SchedulePeriod } from '@/calendar/overview/SchedulePeriod';
 import { TeacherHeader } from '@/calendar/overview/TeacherHeader';

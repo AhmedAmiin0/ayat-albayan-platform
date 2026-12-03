@@ -9,8 +9,10 @@ import { copyText } from '@/inbox/messages/copy-download/chat-tools';
 import { MoreIcon } from '@/inbox/shared/chat-icons';
 import { useBubbleChatActions } from '@/inbox/thread/hooks/chat-actions';
 import type { ThreadCache } from '@/inbox/thread/hooks/thread-cache';
-import { type ThreadMenuItem, ThreadMenu } from '@/inbox/thread/components/ThreadMenu';
+import { type ThreadMenuProps, ThreadMenu } from '@/inbox/thread/components/ThreadMenu';
 import { useChatSearch } from '@/inbox/thread/search';
+
+type ThreadMenuItem = ThreadMenuProps['items'][number];
 
 interface ThreadHeaderActionsProps {
   phone: string;

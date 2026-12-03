@@ -1,6 +1,7 @@
 import { weekStart } from '@ab/time';
 import { NAV_BY_VIEW } from './nav-view';
-import type { ScheduleNavProps, View } from './ScheduleNav.types';
+import type { ScheduleNavProps } from './ScheduleNav.types';
+import type { ScheduleView as View } from '@ab/client-core';
 
 /** What the bar shows and the searches its buttons send. */
 export function navModel({ search, today, onSearch }: ScheduleNavProps) {

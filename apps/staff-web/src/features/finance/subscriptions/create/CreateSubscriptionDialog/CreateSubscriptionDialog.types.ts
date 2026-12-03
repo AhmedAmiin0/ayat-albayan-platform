@@ -1,5 +1,5 @@
 import type { PricingForm } from '@/features/finance/subscriptions/create/pricing-form';
-import type { PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
+import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 export interface CreateSubscriptionDialogProps {
   /** Preset from the student profile; otherwise the admin picks one. */
