@@ -1,1 +1,2 @@
-export { CallProvider, type CallProviderProps } from './CallProvider';
+export { CallProvider } from './CallProvider';
+export type { CallProviderProps } from './CallProvider.types';
