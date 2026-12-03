@@ -1,10 +1,9 @@
-import { Button, Cartouche, Icon, PageHead, TabPanel, Tabs, Toast, t } from '@ab/web-kit';
-import { StaffPresenceBody } from '@/features/platform/presence';
+import { Button, Cartouche, Icon, PageHead, Toast, t } from '@ab/web-kit';
 import { CreateUserDialog } from '@/features/people/users/create/CreateUserDialog';
 import { UserDetailDialog } from '@/features/people/users/edit/UserDetailDialog';
 import { UsersAccounts } from './UsersAccounts';
+import { UsersPanels } from './UsersPanels';
 import type { UsersPageProps } from './UsersPage.types';
-import { USERS_TABS_ID } from './users-tabs';
 import { useUsersPage } from './use-users-page';
 
 /** An admin switches between the accounts and who is online now: one list per view. */
@@ -25,28 +24,17 @@ export function UsersPage(props: UsersPageProps) {
           </div>
         )}
       </PageHead>
-      {presence.shown && (
-        <>
-          <Tabs
-            label={t.users.tabs.label}
-            tabs={v.tabs}
-            value={v.panel}
-            onChange={props.onTab}
-            idPrefix={USERS_TABS_ID}
-          />
-          <TabPanel idPrefix={USERS_TABS_ID} value={v.panel}>
-            {v.panel === 'accounts' && <UsersAccounts {...v.accounts} />}
-            {v.panel === 'online' && (
-              <StaffPresenceBody
-                query={presence.query}
-                rows={presence.rows}
-                clock={presence.clock}
-              />
-            )}
-          </TabPanel>
-        </>
+      {presence.shown ? (
+        <UsersPanels
+          tabs={v.tabs}
+          panel={v.panel}
+          onTab={props.onTab}
+          accounts={v.accounts}
+          presence={presence}
+        />
+      ) : (
+        <UsersAccounts {...v.accounts} />
       )}
-      {!presence.shown && <UsersAccounts {...v.accounts} />}
       {v.creating && <CreateUserDialog onClose={v.stopCreate} />}
       {v.opened && (
         <UserDetailDialog
