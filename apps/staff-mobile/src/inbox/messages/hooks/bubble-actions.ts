@@ -7,7 +7,7 @@ import type {
 import { t, useHideRights } from '@ab/mobile-kit';
 import { useBubbleChatActions } from '@/inbox/thread/hooks/chat-actions';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
-import { bubbleOffers, offersAny } from './bubble-offers';
+import { bubbleOffers, type BubbleOffers, offersAny } from './bubble-offers';
 
 interface BubbleA11y {
   accessible?: boolean;
@@ -38,6 +38,16 @@ export function holdTop(e?: GestureResponderEvent): number | undefined {
     : undefined;
 }
 
+/** The screen reader's actions on a bubble; the long press (its menu) is always there. */
+function a11yActions(offers: BubbleOffers, canSend: boolean): AccessibilityActionInfo[] {
+  return [
+    ...(offers.reply && canSend ? [{ name: 'reply', label: t.inbox.reply.action }] : []),
+    ...(offers.forward ? [{ name: 'forward', label: t.inbox.forward.action }] : []),
+    ...(offers.react ? [{ name: 'react', label: t.inbox.reactions.react }] : []),
+    { name: 'longpress', label: t.inbox.reply.menu },
+  ];
+}
+
 /** What one bubble offers. Off outside a chat screen (no ChatActionsProvider). */
 export function useBubbleActions(m: MessageView): BubbleActions {
   const { enabled, canSend, setReply, openMenu, openForward, reactable } = useBubbleChatActions();
@@ -48,14 +58,9 @@ export function useBubbleActions(m: MessageView): BubbleActions {
     react: reactable(m),
     ...rights,
   });
-  const { reply, forward } = offers;
+  const { reply } = offers;
   const answer = () => setReply(m);
-  const actions: AccessibilityActionInfo[] = [
-    ...(reply && canSend ? [{ name: 'reply', label: t.inbox.reply.action }] : []),
-    ...(forward ? [{ name: 'forward', label: t.inbox.forward.action }] : []),
-    ...(offers.react ? [{ name: 'react', label: t.inbox.reactions.react }] : []),
-    { name: 'longpress', label: t.inbox.reply.menu },
-  ];
+  const actions = a11yActions(offers, canSend);
   const onAction = (e: AccessibilityActionEvent) => {
     if (e.nativeEvent.actionName === 'reply') answer();
     else if (e.nativeEvent.actionName === 'forward') openForward(m);
