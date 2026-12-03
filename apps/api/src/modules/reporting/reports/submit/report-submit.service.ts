@@ -2,7 +2,7 @@ import type { Json } from '@ab/db';
 import { reportBlock, type ReportSubmit, type ReportView } from '@ab/shared';
 import type { Attendance, Program } from '@ab/catalog';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { badRequest, conflict } from '@/common/http/errors';
+import { conflict } from '@/common/http/errors';
 import { ReportFollowUp } from './report-follow-up';
 import { ReportGate } from '@/modules/reporting/reports/shared/report-gate';
 import { callerActor, type ReportCaller } from '@/modules/reporting/reports/shared/report-access';
@@ -11,9 +11,10 @@ import {
   submitColumns,
   type FormColumns,
 } from '@/modules/reporting/reports/report.mapper';
-import type { ReportRow } from '@/modules/reporting/reports/report-row';
+import type { ReportLessonRow, ReportRow } from '@/modules/reporting/reports/report-row';
 import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
 import { submitPayload } from './submit-plan';
+import { followUpNames, submitAttendance } from './submit-checks';
 
 interface SubmitInput {
   id: string;
@@ -63,22 +64,15 @@ export class ReportSubmitService {
    */
   async write({ row, ctx, user }: Editable, form: SubmitWrite): Promise<ReportView> {
     if (form.expectedVersion !== row.version) throw conflict('version_conflict');
-    const lesson = await this.queries.lesson(row.lesson_id);
-    if (!lesson) throw new NotFoundException();
-    const block = reportBlock({
-      lessonStatus: lesson.status,
-      lessonStartsAt: new Date(lesson.starts_at),
-      now: ctx.now,
-    });
-    if (block) throw conflict(block);
-    if (!form.attendance) throw badRequest('missing_attendance');
-    if (!form.program && !row.program) throw badRequest('missing_program');
+    const lesson = await this.openLesson(row.lesson_id, ctx.now);
+    const attendance = submitAttendance(form, row.program);
+    const current = lesson.lesson_students.find((s) => s.student_id === row.student_id) ?? null;
     const payload = submitPayload({
       report: row,
       lesson,
-      current: lesson.lesson_students.find((s) => s.student_id === row.student_id) ?? null,
+      current,
       columns: form.columns,
-      attendance: form.attendance,
+      attendance,
       actor: callerActor(user),
       now: ctx.now,
       lateCancelHours: ctx.lateCancelHours,
@@ -86,10 +80,21 @@ export class ReportSubmitService {
     await this.queries.submit(
       form.content === undefined ? payload : { ...payload, content: form.content },
     );
-    const student =
-      lesson.lesson_students.find((s) => s.student_id === row.student_id)?.student?.name ?? '';
-    await this.followUp.submitted(row, { student, teacher: lesson.teacher?.display_name_ar ?? '' });
+    await this.followUp.submitted(row, followUpNames(lesson, current));
     return this.view(row.id, user);
+  }
+
+  /** The report's lesson, 404 when gone, 409 while its state blocks a report. */
+  private async openLesson(lessonId: string, now: Date): Promise<ReportLessonRow> {
+    const lesson = await this.queries.lesson(lessonId);
+    if (!lesson) throw new NotFoundException();
+    const block = reportBlock({
+      lessonStatus: lesson.status,
+      lessonStartsAt: new Date(lesson.starts_at),
+      now,
+    });
+    if (block) throw conflict(block);
+    return lesson;
   }
 
   /** R12 (admin): a failed PDF goes back to pending; 409 pdf_not_failed otherwise. */
