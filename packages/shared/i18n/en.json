@@ -793,7 +793,10 @@
     },
     "timeOffDeleteTitle": "Delete the time off {span}?",
     "timeOffDeleteBody": "This time becomes open for booking lessons again.",
-    "timeOffDeleteYes": "Delete time off"
+    "timeOffDeleteYes": "Delete time off",
+    "weeklyTab": "Weekly times",
+    "tabsLabel": "Availability sections",
+    "mineTitle": "My availability"
   },
   "leads": {
     "sortBy": "Sort",

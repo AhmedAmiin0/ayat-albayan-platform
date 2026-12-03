@@ -11,3 +11,7 @@ export { TeacherDashboard } from './TeacherDashboard';
 export { parseTeacherCalendarSearch } from './calendar-search';
 export { TeacherCalendar } from './TeacherCalendar';
 export { TeacherAvailabilityPage } from './proposals/TeacherAvailabilityPage';
+export {
+  availabilityTabSearchOf,
+  teacherAvailabilitySearch,
+} from './proposals/TeacherAvailability';

@@ -793,7 +793,10 @@
     },
     "timeOffDeleteTitle": "حذف الإجازة {span}؟",
     "timeOffDeleteBody": "يعود هذا الوقت متاحًا لحجز الحلقات.",
-    "timeOffDeleteYes": "حذف الإجازة"
+    "timeOffDeleteYes": "حذف الإجازة",
+    "weeklyTab": "الأوقات الأسبوعية",
+    "tabsLabel": "أقسام المواعيد المتاحة",
+    "mineTitle": "أوقاتي المتاحة"
   },
   "leads": {
     "sortBy": "الترتيب",
