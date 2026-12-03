@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyDraft } from '@/features/teaching/booking/draft/draft';
 import { ABRAR } from '@/features/teaching/booking/wizard-fixture';
 import { t } from '@ab/web-kit';
-import { LessonRows } from './LessonRows';
+import { LessonRows } from '@/features/teaching/booking/steps/slots/lesson-rows/LessonRows';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

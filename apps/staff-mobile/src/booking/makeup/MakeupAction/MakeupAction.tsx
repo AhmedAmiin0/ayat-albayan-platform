@@ -53,10 +53,7 @@ export function MakeupAction({
           }}
         >
           {group ? `${s.name}: ` : ''}
-          {t.booking.makeup.bookedChip.replace(
-            '{when}',
-            whenIn(new Date(s.makeup.starts_at), tz, cycle),
-          )}
+          {t.booking.makeup.bookedChip.replace('{when}', whenIn(new Date(s.makeup.starts_at), tz, cycle))}
         </AppText>
       ))}
     </View>

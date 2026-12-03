@@ -34,10 +34,7 @@ export function MakeupAction({ lesson }: { lesson: LessonView }) {
           {booked.map((s) => (
             <span key={s.id} className="rounded-sm border border-rule px-2 py-1 text-xs text-ink-2">
               {group && `${s.name}: `}
-              {t.booking.makeup.bookedChip.replace(
-                '{when}',
-                lessonWhenAt(new Date(s.makeup.starts_at), { tz, ...clock }),
-              )}
+              {t.booking.makeup.bookedChip.replace('{when}', lessonWhenAt(new Date(s.makeup.starts_at), { tz, ...clock }))}
             </span>
           ))}
         </div>
