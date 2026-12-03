@@ -8,7 +8,7 @@ import {
   type ReportLessonRow,
   type ReportRow,
 } from '@/modules/reporting/reports/report-row';
-import { callSubmitReport } from '@/modules/reporting/reports/submit/report-rpc';
+import { callSubmitReport } from '@/modules/reporting/reports/submit/report-rpc.repo';
 import type { SubmitPayload } from '@/modules/reporting/reports/submit/submit-plan';
 
 /** Empty on a draft nobody has filled in (attendance and program are prefilled, so not listed). */

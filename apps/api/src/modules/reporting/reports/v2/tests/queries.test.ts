@@ -3,7 +3,7 @@ import { fakeDb } from '@/common/db/testing/fake-db';
 import { ReportLessonQueries } from '@/modules/reporting/reports/shared/report-lesson.queries';
 import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
 import { lessonRow, LESSON_ID, STUDENT_ID } from '@/modules/reporting/reports/tests/reports.fakes';
-import { callSubmitReport } from '@/modules/reporting/reports/submit/report-rpc';
+import { callSubmitReport } from '@/modules/reporting/reports/submit/report-rpc.repo';
 
 const content = (surah: number, to: number) => ({ segments: [{ kind: 'new', surah, from: 1, to, grade: 'good' }] });
 
