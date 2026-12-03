@@ -7,16 +7,6 @@
       "count": 1
     }
   },
-  "src/components/shell/layout/FixedTopBarLayout.test.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/calls/screen/CallScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/messaging/calls/state/CallProvider/CallProvider.tsx": {
     "complexity": {
       "count": 1
@@ -59,21 +49,11 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/lead/FollowUpLine.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/lead/LinkFamilyDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/lead/qualification/PreferenceFields.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -134,11 +114,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/notification-rules/table/use-rule-row.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/messaging/notification-rules/timing/FollowUpEditor.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -149,16 +124,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/numbers/form/FallbackRankField.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/numbers/form/NumberSecretRow.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -237,11 +202,6 @@
       "count": 1
     }
   },
-  "src/features/reporting/reports/chart/GradeChart.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/reporting/reports/entry-v2/use-report-entry-v2.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -297,21 +257,11 @@
       "count": 1
     }
   },
-  "src/features/teaching/booking/trial-date/history/TrialHistoryTable/tests/TrialHistoryTable.test.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/feedback/public/FeedbackForm.tsx": {
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/meetings/NewMeetingMenu.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -369,11 +319,6 @@
   },
   "src/features/teaching/teacher/proposals/ProposeForm.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/routes/admin/settings.communications.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   }
