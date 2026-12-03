@@ -54,6 +54,7 @@ const EARNINGS: Earnings = {
   commissions_total: { SAR: 45 },
   wallet: { SAR: { due: 45, paid: 0, this_month: 0 } },
   statements: [STATEMENT],
+  current_month: '2026-12',
 };
 
 afterEach(() => mockApi.reset('read'));

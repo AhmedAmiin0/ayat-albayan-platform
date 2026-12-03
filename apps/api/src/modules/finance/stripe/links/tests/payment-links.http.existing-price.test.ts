@@ -74,9 +74,11 @@ describe('POST /sales/payment-links with subscriptionId: priced from the package
 
   let day = 0;
   /** The account's currencies are cached for a day: each case reads them anew. */
+  // Steps past the day-long currency cache the earlier tests filled at the real time.
   const newDay = () => {
+    const realNow = Date.now();
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(Date.parse('2026-11-29T14:14:00Z') + ++day * 2 * 86_400_000);
+    vi.setSystemTime(realNow + ++day * 2 * 86_400_000);
   };
   afterEach(() => vi.useRealTimers());
   const US = { supported_payment_currencies: ['usd', 'sar'] };

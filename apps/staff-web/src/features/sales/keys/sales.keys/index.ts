@@ -12,6 +12,7 @@ export {
 export type {
   ApplicantKeys,
   LeadKeys,
+  MyCommissionsKey,
   MyMoneyKeys,
   PaymentLinkKeys,
   PublicLinkKeys,
