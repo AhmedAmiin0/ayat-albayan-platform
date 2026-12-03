@@ -2,7 +2,7 @@ import type { MessageView } from '@ab/shared';
 import { type ReactNode, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Toast, ApiError, t } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { threadFileDownload } from '@/features/messaging/inbox/api/api';
 import { copyText, saveUrl } from './save-file';
 
@@ -20,7 +20,7 @@ export interface BubbleTools {
 function downloadError(e: unknown): string {
   if (e instanceof ApiError && e.status === 403) return t.inbox.mediaNotAllowed;
   if (e instanceof ApiError && e.status === 410) return t.inbox.mediaExpired;
-  return errorCode(e) === 'crm_no_media' ? t.inbox.mediaInCrm : t.inbox.download.failed;
+  return apiErrorCode(e) === 'crm_no_media' ? t.inbox.mediaInCrm : t.inbox.download.failed;
 }
 
 export function useBubbleTools(): BubbleTools {

@@ -1,6 +1,6 @@
 import { routePath } from '@ab/core';
 import { exportRoutes } from '@ab/shared';
-import { apiBlob, errorCode } from '@ab/web-kit';
+import { apiBlob } from '@ab/web-kit';
 import type { ExportKind, ExportRequest } from './api.types';
 
 // CSV downloads (docs/11 §9 C1–C4, R-RPT-03): the file comes through the shared client with the
@@ -15,9 +15,6 @@ export function exportPath({ kind, params = {} }: ExportRequest): string {
 export function filenameFrom(disposition: string | null, kind: ExportKind): string {
   return /filename="([^"]+)"/.exec(disposition ?? '')?.[1] ?? `${kind}.csv`;
 }
-
-/** The API error code of a failed export (range_too_large, invalid_month …), if any. */
-export const exportErrorCode = errorCode;
 
 export async function downloadCsv(req: ExportRequest): Promise<void> {
   const { blob, headers } = await apiBlob(exportPath(req));

@@ -1,5 +1,5 @@
 export { ApiError, readJson } from './api-error';
-export { apiErrorCode, pdfPageRetryable } from './api-error-code';
+export { apiErrorCode, apiIssueMessages, knownApiCode, pdfPageRetryable } from './api-error-code';
 export {
   boundReads,
   createApiClient,

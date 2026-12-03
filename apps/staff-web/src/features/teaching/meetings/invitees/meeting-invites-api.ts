@@ -1,7 +1,11 @@
-import { meetingCalls, meetingInviteCalls, type MeetingInviteResend } from '@ab/client-core';
+import {
+  meetingCalls,
+  meetingInviteCalls,
+  type MeetingInviteResend,
+  apiErrorCode,
+} from '@ab/client-core';
 import type { CreateMeeting, MeetingInviteeInput, UpdateMeeting } from '@ab/schedule';
 import { queryOptions } from '@tanstack/react-query';
-import { errorCode } from '@/features/teaching/schedule';
 import { t, call } from '@ab/web-kit';
 import { meetingKeys } from '@/features/teaching/meetings/internal/meeting.keys';
 
@@ -52,6 +56,6 @@ export function meetingErrorText(
   error: unknown,
   fallback: string = t.meetingInvites.error,
 ): string {
-  const code = errorCode(error) ?? '';
+  const code = apiErrorCode(error) ?? '';
   return ERRORS[code] ?? EXTRA[code] ?? fallback;
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { sendFile } from '@/features/messaging/inbox/api/api.files';
 import { sendErrorCode } from '@/features/messaging/inbox/composer/lib/send-error';
 import { sendStart, settleOwnSend } from '@/features/messaging/inbox/composer/lib/send-start';
@@ -34,7 +34,7 @@ export function useStagedSend(phone: string) {
     onError: async (e, s) => {
       if (getStaged(phone)?.requestId === s.requestId)
         setStaged(phone, { ...s, failed: sendErrorCode(e) });
-      if (errorCode(e) === 'session_closed') await rereadSentChat(queryClient, phone);
+      if (apiErrorCode(e) === 'session_closed') await rereadSentChat(queryClient, phone);
     },
   });
 }
