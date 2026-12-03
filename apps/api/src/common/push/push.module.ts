@@ -5,6 +5,7 @@ import { NotificationsController } from './notifications.controller';
 import { WebPushController } from './web-push.controller';
 import { NotificationsRepo } from './notifications.repo';
 import { PushAudience } from './dispatch/push.audience';
+import { ExpoDeliveryRepo } from './dispatch/expo-delivery.repo';
 import { PushChannels } from './dispatch/push.channels';
 import { PUSH_TRANSPORT, PushService, type PushTransport } from './push.service';
 import { fetchTransport, WEB_PUSH_KEYS, WEB_PUSH_TRANSPORT, WebPushSender, type WebPushKeysSource } from './web/web-push.sender';
@@ -20,6 +21,7 @@ import { fetchTransport, WEB_PUSH_KEYS, WEB_PUSH_TRANSPORT, WebPushSender, type 
     PushService,
     PushAudience,
     PushChannels,
+    ExpoDeliveryRepo,
     NotificationsRepo,
     WebPushSender,
     { provide: WEB_PUSH_TRANSPORT, useValue: fetchTransport },

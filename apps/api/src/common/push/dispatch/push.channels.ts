@@ -1,8 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { DB, type Db } from '@/common/db/db.module';
-import { expoDeliver, type PushTransport } from '@/common/push/expo/expo-deliver';
+import type { PushTransport } from '@/common/push/expo/expo-deliver';
 import type { PushText } from '@/common/push/expo/expo-push';
 import { WebPushSender, type WebPushPayload } from '@/common/push/web/web-push.sender';
+import { ExpoDeliveryRepo } from './expo-delivery.repo';
 
 export const PUSH_TRANSPORT = Symbol('PUSH_TRANSPORT');
 
@@ -25,7 +25,7 @@ export class PushChannels {
   private readonly log = new Logger(PushChannels.name);
 
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly expo: ExpoDeliveryRepo,
     @Inject(PUSH_TRANSPORT) private readonly transport: PushTransport,
     private readonly web: WebPushSender,
   ) {}
@@ -33,8 +33,7 @@ export class PushChannels {
   async send(d: ChannelDelivery): Promise<void> {
     const results = await Promise.allSettled([
       this.web.send(d.profile.id, d.web),
-      expoDeliver({
-        db: this.db,
+      this.expo.deliver({
         transport: this.transport,
         profile: d.profile,
         rowId: d.rowId,

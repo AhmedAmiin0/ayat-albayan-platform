@@ -5,6 +5,7 @@ import { systemResolver, type PermissionResolver } from '@/common/auth/permissio
 import type { Db } from '@/common/db/db.module';
 import type { ExpoTicket } from './expo/expo-push';
 import { PushAudience } from './dispatch/push.audience';
+import { ExpoDeliveryRepo } from './dispatch/expo-delivery.repo';
 import { PushChannels } from './dispatch/push.channels';
 import { PushService, type PushTransport } from './push.service';
 import type { WebPushSender } from './web/web-push.sender';
@@ -50,7 +51,6 @@ interface FakeStudent {
   contact_is_self: boolean;
 }
 
-/** students .in('profile_id', ids).eq('contact_is_self', v). */
 const studentsIn = (rows: FakeStudent[], ids: string[]) => ({
   eq: async (_c: string, v: boolean) => ({
     data: rows.filter((s) => ids.includes(s.profile_id) && s.contact_is_self === v),
@@ -135,7 +135,7 @@ export function pushService(
   } = {},
 ): PushService {
   const channels = new PushChannels(
-    db,
+    new ExpoDeliveryRepo(db),
     opts.transport ?? vi.fn<PushTransport>(),
     opts.web ?? fakeWeb().web,
   );
