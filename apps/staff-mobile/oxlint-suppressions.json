@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  "src/booking/invoice/InvoiceStep/InvoiceStep.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/booking/invoice/invoice-queries.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -95,16 +90,6 @@
     }
   },
   "src/classroom/assistants/AssistantsSection.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/classroom/links/JoinClassroomButton/JoinClassroomButton.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/classroom/links/SendLinkAction/SendLinkAction.tsx": {
     "complexity": {
       "count": 1
     }
@@ -209,11 +194,6 @@
       "count": 2
     }
   },
-  "src/inbox/composer/emoji/GifTab.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/quote/QuoteSheet/tests/actions.test.tsx": {
     "typescript/no-deprecated": {
       "count": 1
@@ -249,11 +229,6 @@
   },
   "src/inbox/lists/components/ListCheckRow.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/lists/components/ThreadListsSheet.tsx": {
-    "complexity": {
       "count": 1
     }
   },
@@ -352,11 +327,6 @@
   },
   "src/inbox/thread/calls/screen/CallScreen.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/thread/calls/state/call-test-kit.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -476,11 +446,6 @@
       "count": 1
     }
   },
-  "src/ops/values/sheet/SheetNotes.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/payments/components/PaymentForm.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -531,11 +496,6 @@
     }
   },
   "src/sales-course/change/CourseChangeReview.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales-course/change/OverrideField.tsx": {
     "complexity": {
       "count": 1
     }
@@ -746,21 +706,8 @@
       "count": 1
     }
   },
-  "src/students/course-pause/CoursePauseSection.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/students/list/student-filters.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/students/profile/BalanceCard/BalanceCard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
@@ -865,11 +812,6 @@
       "count": 1
     }
   },
-  "src/trial-date/components/TrialDateReview.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/trial-date/components/TrialTeacherPick.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -888,18 +830,8 @@
       "count": 1
     }
   },
-  "src/users/create/LinkPicker.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/users/edit/UserEditor.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/users/shared/fixtures.ts": {
-    "complexity": {
       "count": 1
     }
   },
