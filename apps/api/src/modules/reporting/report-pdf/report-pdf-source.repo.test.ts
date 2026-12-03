@@ -1,7 +1,7 @@
 import { COUNTS_FOR_MONEY } from '@ab/money';
 import { describe, expect, it } from 'vitest';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
-import { ReportPdfSource } from './report-pdf.source';
+import { ReportPdfSource } from './report-pdf-source.repo';
 
 /** A clock before every fixture lesson, since the next lesson is read after the lesson itself. */
 const EPOCH = new Date(0);

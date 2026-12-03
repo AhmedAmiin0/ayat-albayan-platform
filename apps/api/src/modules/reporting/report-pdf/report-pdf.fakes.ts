@@ -5,7 +5,7 @@ import type { PdfAssets } from './pdf-assets';
 import type { ReportPdfModel } from './render/pdf-model';
 import { ReportPdfRepo } from './report-pdf.repo';
 import { ReportPdfSettings } from './report-pdf.settings';
-import type { ReportSource } from './report-pdf.source';
+import type { ReportSource } from './report-pdf-source.repo';
 
 // Invented sample data for the template, smoke and job tests: no real student, teacher or
 // guardian (AB-0183 is the code docs/07 uses as its example).

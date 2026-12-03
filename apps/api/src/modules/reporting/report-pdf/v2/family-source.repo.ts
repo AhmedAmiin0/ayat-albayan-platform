@@ -1,5 +1,7 @@
 import { reportContentSchema, type ReportContent, type SurahRange } from '@ab/shared';
 import type { Db } from '@/common/db/db.module';
+import { pgError } from '@/common/db/errors';
+import { readFailed } from '@/modules/reporting/report-pdf/source-reads';
 
 /** What the v2 family report reads beyond the v1 source (form_version 2 only). */
 export interface FamilyExtras {
@@ -57,8 +59,8 @@ export async function loadFamilyExtras(
       .limit(1)
       .maybeSingle(),
   ]);
-  if (past.error) throw new Error(`v2 history read failed: ${past.error.message}`);
-  if (next.error) throw new Error(`next lesson read failed: ${next.error.message}`);
+  if (past.error) throw pgError(past.error, readFailed('v2 history read'));
+  if (next.error) throw pgError(next.error, readFailed('next lesson read'));
   return {
     content: contentOf(report.content),
     history: past.data.flatMap((r) => contentOf(r.content).segments),

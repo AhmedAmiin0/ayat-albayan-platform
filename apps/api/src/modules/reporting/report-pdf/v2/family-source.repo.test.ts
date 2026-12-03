@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { loadFamilyExtras } from './family-source';
+import { loadFamilyExtras } from './family-source.repo';
 
 const REPORT = { id: 'r1', student_id: 's1', content: { segments: [{ kind: 'new', surah: 67, from: 16, to: 22, grade: 'good' }] }, submitted_at: '2026-10-27T14:00:00Z' };
 const STARTS = '2026-10-27T13:00:00Z';

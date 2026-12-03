@@ -3,8 +3,9 @@ import { COUNTS_FOR_MONEY } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { SlotPackage } from './render/pdf-model';
-import { must, orEmpty } from './source-reads';
-import { loadFamilyExtras, type FamilyExtras } from './v2/family-source';
+import { pgError } from '@/common/db/errors';
+import { must, orEmpty, readFailed } from './source-reads';
+import { loadFamilyExtras, type FamilyExtras } from './v2/family-source.repo';
 
 const REPORT_COLUMNS =
   'id, lesson_id, student_id, teacher_id, attendance, program, recited, new_memorization, revision, theory, ' +
@@ -73,7 +74,7 @@ export class ReportPdfSource {
 
   async load(reportId: string, now: Date): Promise<ReportSource | null> {
     const res = await this.db.from('lesson_reports').select(REPORT_COLUMNS).eq('id', reportId).maybeSingle();
-    if (res.error) throw new Error(`report read failed: ${res.error.message}`);
+    if (res.error) throw pgError(res.error, readFailed('report read'));
     if (!res.data) return null;
     const report = res.data as unknown as ReportRow;
     const pair = { lesson_id: report.lesson_id, student_id: report.student_id };
@@ -132,7 +133,7 @@ export class ReportPdfSource {
       .eq('student_id', studentId)
       .eq('lessons.status', 'completed')
       .lt('lessons.starts_at', startsAt);
-    if (error) throw new Error(`lesson count failed: ${error.message}`);
+    if (error) throw pgError(error, readFailed('lesson count'));
     return count ?? 0;
   }
 }

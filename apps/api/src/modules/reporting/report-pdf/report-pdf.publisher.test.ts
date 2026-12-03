@@ -6,7 +6,7 @@ import type { PdfRenderer } from './render/pdf-renderer';
 import { sampleSource } from './report-pdf.fakes';
 import { ReportPdfPublisher } from './report-pdf.publisher';
 import { ReportPdfSettings } from './report-pdf.settings';
-import type { ReportPdfSource } from './report-pdf.source';
+import type { ReportPdfSource } from './report-pdf-source.repo';
 
 const NOW = new Date('2026-09-29T15:12:00Z');
 

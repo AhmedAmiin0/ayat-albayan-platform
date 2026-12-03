@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/modules/people/me/me.service.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
   "src/modules/people/students/students.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -22,16 +17,6 @@
   "src/modules/platform/google-sync/google-settings.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    }
-  },
-  "src/modules/reporting/report-pdf/report-pdf.source.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/modules/reporting/report-pdf/v2/family-source.ts": {
-    "ab/forbidden-imports": {
-      "count": 1
     }
   },
   "src/modules/reporting/reports/submit/submit-plan.ts": {

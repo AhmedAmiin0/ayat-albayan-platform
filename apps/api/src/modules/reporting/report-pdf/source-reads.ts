@@ -1,3 +1,5 @@
+import type { PgErrorMap } from '@/common/db/errors';
+
 interface Read<T> {
   data: T | null;
   error: { message: string } | null;
@@ -14,3 +16,8 @@ export function must<T>(res: Read<T>, what: string): T {
 export function orEmpty<T>(res: Read<T>, empty: T, what: string): T {
   return must({ data: res.data ?? empty, error: res.error }, what);
 }
+
+/** A failed read keeps its name in the job's error text unless a shared code answers it. */
+export const readFailed = (what: string): PgErrorMap => ({
+  otherwise: (e) => new Error(`${what} failed: ${e.message}`),
+});

@@ -1,5 +1,7 @@
+import { PostgrestError } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { must, orEmpty } from './source-reads';
+import { pgError } from '@/common/db/errors';
+import { must, orEmpty, readFailed } from './source-reads';
 
 const failed = { data: null, error: { message: 'boom' } };
 
@@ -28,5 +30,17 @@ describe('orEmpty', () => {
 
   it('still throws on a failed read', () => {
     expect(() => orEmpty(failed, { n: null }, 'slot')).toThrow('slot read failed: boom');
+  });
+});
+
+describe('readFailed', () => {
+  const pg = (code: string) => new PostgrestError({ code, message: 'boom', details: '', hint: '' });
+
+  it('names the failed read with the database text', () => {
+    expect(pgError(pg('XX000'), readFailed('report read')).message).toBe('report read failed: boom');
+  });
+
+  it('leaves the shared answer for a known code', () => {
+    expect(pgError(pg('23505'), readFailed('report read')).message).not.toContain('report read');
   });
 });

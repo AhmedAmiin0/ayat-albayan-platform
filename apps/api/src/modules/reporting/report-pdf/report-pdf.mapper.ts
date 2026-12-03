@@ -1,7 +1,7 @@
 import { REPORT_RUBRICS, RUBRIC_COLUMN, type Rubric } from '@ab/shared';
 import type { Grade } from '@ab/catalog';
 import { packageSlot, type ReportPdfModel } from './render/pdf-model';
-import type { ReportSource } from './report-pdf.source';
+import type { ReportSource } from './report-pdf-source.repo';
 import { reportReadyMessage, type ReportReadyMessage } from './report-ready';
 
 /** DB rows → what the template draws. Throws on a report without attendance (never submitted). */

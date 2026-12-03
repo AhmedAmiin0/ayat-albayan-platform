@@ -1,5 +1,5 @@
 import { reportDate, reportReadyDedupKey } from '@/modules/reporting/report-pdf/report-ready';
-import type { ReportSource } from '@/modules/reporting/report-pdf/report-pdf.source';
+import type { ReportSource } from '@/modules/reporting/report-pdf/report-pdf-source.repo';
 
 /** The two link templates (migration 20261106001400): the live page's URL button, no document. */
 export type ReportLinkKey = 'report_ready_teacher' | 'report_ready_family';

@@ -5,7 +5,7 @@ import {
   type PackageSlot,
   type PdfContact,
 } from '@/modules/reporting/report-pdf/render/pdf-model';
-import type { ReportSource } from '@/modules/reporting/report-pdf/report-pdf.source';
+import type { ReportSource } from '@/modules/reporting/report-pdf/report-pdf-source.repo';
 
 /**
  * What the v2 family report shows (docs/design/report-form/ParentReport.dc.html): done today with
