@@ -1,5 +1,12 @@
-import { termsFormOf, TERMS_DEFAULT_CURRENCY, type TermsForm } from '@ab/client-core';
-import { CURRENCY_ISOS, type AssistantTermsView } from '@ab/money';
+import {
+  termsFormOf,
+  termsToInput,
+  TERMS_DEFAULT_CURRENCY,
+  type TermsErrors,
+  type TermsForm,
+  type TermsRules,
+} from '@ab/client-core';
+import { CURRENCY_ISOS, type AssistantTermsInput, type AssistantTermsView } from '@ab/money';
 import { addCalendarDays, RIYADH_TZ, shiftCalendarMonths } from '@ab/time';
 import { localDate } from '@/core/lib/time/local-date';
 
@@ -26,6 +33,14 @@ export const todayDay = (now: Date = new Date()): string => localDate(now, RIYAD
 
 export function formOf(terms: AssistantTermsView | null, today = todayDay()): TermsForm {
   return termsFormOf(terms, today);
+}
+
+/** The checked terms as one shape: `value` only when they are valid, `errors` always. */
+export function termsOutcome(
+  form: TermsForm,
+  rules?: TermsRules,
+): { value?: AssistantTermsInput; errors: TermsErrors } {
+  return { errors: {}, ...termsToInput(form, rules) };
 }
 
 /** Months clamp to the last day: `2026-01-31` + 1 month → `2026-02-28`. */

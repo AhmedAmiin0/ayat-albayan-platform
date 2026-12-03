@@ -13,5 +13,5 @@ export function ReviewNotices({ clashes, failure, onChangeSlot }: ReviewNoticesP
   if (clashes.length > 0) return <ConflictNotice lines={clashes} onChangeSlot={onChangeSlot} />;
   if (!failure) return null;
   if (failure.kind === 'conflict') return <ConflictNotice lines={failure.lines} onChangeSlot={onChangeSlot} />;
-  return 'text' in failure ? <ErrorLine message={failure.text} /> : null;
+  return failure.kind === 'duplicate' ? null : <ErrorLine message={failure.text} />;
 }

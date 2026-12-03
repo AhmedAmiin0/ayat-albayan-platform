@@ -1,13 +1,16 @@
 import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { t } from '@ab/mobile-kit';
+import { z } from 'zod';
 import type { ChatChoice } from '@/inbox/lists/components/ChatListChips';
 import { ListChip } from '@/inbox/lists/components/ListChip';
 
 /** Converted leads are families by then and lost leads are not chased here. */
 const WORKED_STAGES: readonly LeadStatus[] = LEAD_STATUSES.filter((s) => s !== 'converted' && s !== 'lost');
 
+const stageChoiceSchema = z.object({ stage: z.enum(LEAD_STATUSES) });
+
 const stageOf = (choice: ChatChoice): LeadStatus | null =>
-  typeof choice === 'object' && 'stage' in choice ? choice.stage : null;
+  stageChoiceSchema.safeParse(choice).data?.stage ?? null;
 
 interface LeadChipsProps {
   value: ChatChoice;
