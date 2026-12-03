@@ -1,9 +1,4 @@
 {
-  "src/features/messaging/inbox/saved-replies/components/RepliesPanel.tsx": {
-    "jsx-a11y/no-noninteractive-element-interactions": {
-      "count": 1
-    }
-  },
   "src/features/people/students/list/StudentsPage.tsx": {
     "max-lines-per-function": {
       "count": 1

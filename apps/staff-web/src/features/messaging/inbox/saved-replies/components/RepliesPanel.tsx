@@ -6,6 +6,7 @@ import { PanelHead } from '@/features/messaging/inbox/saved-replies/panel/PanelH
 import { ReplyOptions } from './ReplyOptions';
 import { RepliesEmpty } from './RepliesEmpty';
 import { useOutsideClose } from '@/features/messaging/inbox/saved-replies/panel/use-outside-close';
+import { useKeepFocus } from '@/features/messaging/inbox/saved-replies/panel/use-keep-focus';
 import type { RepliesPicker } from '@/features/messaging/inbox/saved-replies/hooks/use-replies-picker';
 
 const S = t.savedReplies;
@@ -28,14 +29,13 @@ export function RepliesPanel({ picker, listId, onAdd, onEdit, onDelete }: Replie
   const { list, keys } = picker;
   const ref = useRef<HTMLElement>(null);
   useOutsideClose(ref, picker.dismiss);
+  useKeepFocus(ref, picker.bySlash);
   const managing = isManaging(picker);
   return (
     <section
       ref={ref}
       aria-label={S.title}
       className="grid gap-1 overflow-hidden rounded-lg border border-rule bg-raised pb-1 shadow-pop"
-      // After «/» the box drives the list: a click in it keeps the box's focus (↑ ↓ Enter Esc).
-      onMouseDown={picker.bySlash ? (e) => e.preventDefault() : undefined}
     >
       {!picker.bySlash && <PanelHead picker={picker} listId={listId} />}
       {list.length ? (
