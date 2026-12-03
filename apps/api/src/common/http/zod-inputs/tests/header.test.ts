@@ -1,28 +1,7 @@
-import { Controller, Get, Module } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { z } from 'zod';
-import { ZodHeader } from '@/common/http/zod-inputs';
-
-const lenient = z.string().optional().catch(undefined);
-const strict = z.string().min(2);
-
-@Controller('probe')
-class OneHeaderProbeController {
-  @Get('lenient')
-  lenient(@ZodHeader('X-Tag', lenient) tag: string | undefined) {
-    return { tag: tag ?? null };
-  }
-
-  @Get('strict')
-  strict(@ZodHeader('x-tag', strict) tag: string) {
-    return { tag };
-  }
-}
-
-@Module({ controllers: [OneHeaderProbeController] })
-class OneHeaderProbeModule {}
+import { OneHeaderProbeModule } from './fixtures/header-probe.module';
 
 let app: NestFastifyApplication;
 beforeAll(async () => {

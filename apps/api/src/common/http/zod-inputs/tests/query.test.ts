@@ -1,34 +1,9 @@
-import { Controller, Get, Module } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { z } from 'zod';
-import { badRequest } from '@/common/http/errors';
-import { declaredSchema, ZodPipe, ZodQuery } from '@/common/http/zod-inputs/zod-inputs';
-
-const month = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/) });
-
-function monthOrInvalid(value: unknown): z.output<typeof month> {
-  const parsed = month.safeParse(value);
-  if (!parsed.success) throw badRequest('invalid_month');
-  return parsed.data;
-}
-
-@Controller('probe')
-class QueryProbeController {
-  @Get('plain')
-  plain(@ZodQuery(month) query: z.output<typeof month>) {
-    return query;
-  }
-
-  @Get('own')
-  own(@ZodQuery(month, monthOrInvalid) query: z.output<typeof month>) {
-    return query;
-  }
-}
-
-@Module({ controllers: [QueryProbeController] })
-class QueryProbeModule {}
+import { declaredSchema, ZodPipe } from '@/common/http/zod-inputs/zod-inputs';
+import { month, monthOrInvalid } from './fixtures/query-probe';
+import { QueryProbeModule } from './fixtures/query-probe.module';
 
 describe('ZodQuery with the route parse', () => {
   let app: NestFastifyApplication;
