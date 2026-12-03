@@ -57,7 +57,8 @@ describe('dashboard charts (one bar system, each a labelled table)', () => {
     });
     expect(flagged()).toEqual(['no_show']);
     unmount();
-    render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, { wrapper: configWrapper(true) });
+    const required = configWrapper(true);
+    render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, { wrapper: required });
     expect(flagged()).toEqual(['scheduled', 'no_show']);
   });
 

@@ -13,6 +13,10 @@ export function LessonsByStatus({ counts }: { counts: Record<LessonStatus, numbe
     return { key: s, label: chip.label, value: counts[s], glyph: chip.glyph, flag };
   });
   return (
-    <StackedBar label={t.dashboard.lessonsByStatus} segments={segments} empty={t.dashboard.noLessons} />
+    <StackedBar
+      label={t.dashboard.lessonsByStatus}
+      segments={segments}
+      empty={t.dashboard.noLessons}
+    />
   );
 }
