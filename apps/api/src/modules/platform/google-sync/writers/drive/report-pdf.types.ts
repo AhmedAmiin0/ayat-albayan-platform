@@ -1,6 +1,6 @@
 import type { GoogleClient } from '@/modules/platform/google-sync/google-client.port';
 import type { SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
-import type { ReportSource } from '@/modules/platform/google-sync/sync/google-sync.source';
+import type { ReportSource } from '@/modules/platform/google-sync/sync/google-sync.source.repo';
 
 /** A report whose PDF is rendered, at its local lesson date. */
 export interface ReadyPdf {

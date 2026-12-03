@@ -7,7 +7,7 @@ import { DriveFiles } from './drive-files';
 import { TZ } from '@/modules/platform/google-sync/google-format';
 import type { GoogleClient } from '@/modules/platform/google-sync/google-client.port';
 import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
-import { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source';
+import { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source.repo';
 import { pdfName } from './pdf-name';
 import { localDate } from '@/modules/platform/google-sync/writers/sheets/sheet-dates';
 import {

@@ -8,7 +8,7 @@ import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/g
 import type {
   GoogleSyncSource,
   ReportSource,
-} from '@/modules/platform/google-sync/sync/google-sync.source';
+} from '@/modules/platform/google-sync/sync/google-sync.source.repo';
 import type { DriveFiles } from '@/modules/platform/google-sync/writers/drive/drive-files';
 import type { StudentDrive } from '@/modules/platform/google-sync/writers/drive/drive.types';
 import type { attendanceStats } from './attendance-row';

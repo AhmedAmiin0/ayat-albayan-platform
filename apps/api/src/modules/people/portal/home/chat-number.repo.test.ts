@@ -3,7 +3,7 @@ import { setNumbersOverlay } from '@/common/configuration/integrations/numbers-o
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import type { Db } from '@/common/db/db.module';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { ChatNumber } from './chat-number';
+import { ChatNumber } from './chat-number.repo';
 
 describe('ChatNumber: the academy chat line from the configured numbers', () => {
   afterEach(() => setNumbersOverlay(null));

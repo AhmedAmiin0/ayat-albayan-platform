@@ -5,7 +5,7 @@ import { MeZoneRepo } from '@/common/auth/me-zone.repo';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
 import { PortalScopes } from '@/modules/people/portal/scope/portal-scope';
-import { ChatNumber } from './chat-number';
+import { ChatNumber } from './chat-number.repo';
 import { PortalGuardianRepo } from './portal-guardian.repo';
 
 @Injectable()

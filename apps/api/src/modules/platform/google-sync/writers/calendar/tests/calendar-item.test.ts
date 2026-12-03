@@ -5,7 +5,7 @@ import {
   isWanted,
   keptEventId,
 } from '@/modules/platform/google-sync/writers/calendar/calendar-item';
-import type { LessonSource } from '@/modules/platform/google-sync/sync/google-sync.source';
+import type { LessonSource } from '@/modules/platform/google-sync/sync/google-sync.source.repo';
 import type { SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
 
 const item = (over: Partial<SyncItem>): SyncItem =>

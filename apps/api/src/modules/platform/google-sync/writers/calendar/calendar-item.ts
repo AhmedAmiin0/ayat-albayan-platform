@@ -1,6 +1,6 @@
 import type { EventCopy } from './event-format';
 import { eventWanted } from './event-format';
-import type { LessonSource } from '@/modules/platform/google-sync/sync/google-sync.source';
+import type { LessonSource } from '@/modules/platform/google-sync/sync/google-sync.source.repo';
 import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
 import { synced } from '@/modules/platform/google-sync/sync/write-context';
 

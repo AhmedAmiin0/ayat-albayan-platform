@@ -8,7 +8,7 @@ import { FakeGoogle } from '@/modules/platform/google-sync/http/google-client.fa
 import { fileById, fileNamed, sheetRows } from './google-reads';
 import type { GoogleData } from '@/modules/platform/google-sync/google-data';
 import type { GoogleMapRepo, StudentFiles } from '@/modules/platform/google-sync/map/google-map.repo';
-import type { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source';
+import type { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source.repo';
 import { fakeData, item, REPORT_ID, reportSource, STUDENT_ID } from '@/modules/platform/google-sync/google-sync.fakes';
 import { ReportPdfWriter } from '@/modules/platform/google-sync/writers/drive/report-pdf.writer';
 import { SheetRowsWriter } from '@/modules/platform/google-sync/writers/sheets/sheet-rows.writer';

@@ -6,7 +6,7 @@ import type { PdfRenderer } from '@/modules/reporting/report-pdf/render/pdf-rend
 import { sampleSource } from '@/modules/reporting/report-pdf/report-pdf.fakes';
 import { ReportPdfPublisher } from '@/modules/reporting/report-pdf/report-pdf.publisher';
 import { ReportPdfSettings } from '@/modules/reporting/report-pdf/report-pdf.settings';
-import { ReportPdfSource, type ReportSource } from '@/modules/reporting/report-pdf/report-pdf.source';
+import { ReportPdfSource, type ReportSource } from '@/modules/reporting/report-pdf/report-pdf.source.repo';
 import { familySource } from './family.fakes';
 
 /** A clock before every fixture lesson, since the next lesson is read after the lesson itself. */

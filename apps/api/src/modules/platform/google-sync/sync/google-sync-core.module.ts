@@ -17,7 +17,7 @@ import { GoogleItemsRepo } from './google-items.repo';
 import { GoogleSyncJob } from './google-sync.job';
 import { GoogleSyncProcessor } from './google-sync.processor';
 import { GoogleSyncAcademySettings } from './google-sync.settings';
-import { GoogleSyncSource } from './google-sync.source';
+import { GoogleSyncSource } from './google-sync.source.repo';
 import { GoogleWriters } from './google-writers';
 
 const clientFactory = {

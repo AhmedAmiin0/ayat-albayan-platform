@@ -1,6 +1,6 @@
 import type { Program } from '@ab/catalog';
 import type { LessonKind } from '@/modules/platform/google-sync/writers/calendar/event-format';
-import type { ReportSource } from './google-sync.source';
+import type { ReportSource } from './google-sync.source.repo';
 
 interface KindFacts {
   makeupOf: string | null;
