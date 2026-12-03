@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { MergeService } from './merge.service';
+import { MergeService } from './merge.repo';
 
 const OPTS = { keptId: 'a', mergedId: 'b', actorId: 'u1' };
 
