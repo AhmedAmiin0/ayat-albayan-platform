@@ -6,7 +6,7 @@ import { pgError } from '@/common/db/errors';
 import type { HttpFailure } from '@/common/infra/http/failure';
 import { createHttp } from '@/common/infra/http/http';
 import { encryptPayload } from './web-push.crypto';
-import { liveSessions } from '@/common/push/dispatch/push.sessions.repo';
+import { liveSessions } from '@/common/push/dispatch/push.sessions';
 import { vapidAuthorization, type VapidKeys } from './web-push.vapid';
 
 /** One POST to a push service; only the status is read. Injectable: tests stay off the network. */

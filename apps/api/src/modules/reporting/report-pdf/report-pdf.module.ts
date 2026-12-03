@@ -6,7 +6,7 @@ import { ReportPdfJob } from './report-pdf.job';
 import { ReportPdfPublisher } from './report-pdf.publisher';
 import { ReportPdfRepo } from './report-pdf.repo';
 import { ReportPdfSettings } from './report-pdf.settings';
-import { ReportPdfSource } from './report-pdf.source.repo';
+import { ReportPdfSource } from './report-pdf.source';
 import { ReportReadyRepo } from './ready/report-ready.repo';
 
 /**

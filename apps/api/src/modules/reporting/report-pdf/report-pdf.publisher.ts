@@ -7,7 +7,7 @@ import { pdfAssets } from './pdf-assets';
 import { footerLabel } from './render/pdf-pages';
 import { PdfRenderer } from './render/pdf-renderer';
 import { toModel } from './report-pdf.mapper';
-import { ReportPdfSource } from './report-pdf.source.repo';
+import { ReportPdfSource } from './report-pdf.source';
 import { readyMessages, type ReadyMessage } from './ready/report-ready-choice';
 import { ReportReadyRepo } from './ready/report-ready.repo';
 import { ReportPdfSettings, type ReportPdfSettingsValues } from './report-pdf.settings';

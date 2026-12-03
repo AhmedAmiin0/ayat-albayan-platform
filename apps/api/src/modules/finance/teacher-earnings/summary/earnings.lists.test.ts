@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { TEACHER } from '@/modules/finance/teacher-earnings/earnings.fakes';
-import { paymentsPage, sessionsPage } from './earnings.lists.repo';
+import { paymentsPage, sessionsPage } from './earnings.lists';
 
 const V = 'v_teacher_countable_earnings';
 const P = 'teacher_payments';

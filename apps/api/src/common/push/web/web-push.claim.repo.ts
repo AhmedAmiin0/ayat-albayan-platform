@@ -3,7 +3,7 @@ import { ConflictException } from '@nestjs/common';
 import { maybe } from '@/common/db/errors';
 import type { Db } from '@/common/db/db.module';
 import { DEVICE_IN_USE, mayClaimDevice } from '@/common/push/expo/push-claim';
-import { liveSessions } from '@/common/push/dispatch/push.sessions.repo';
+import { liveSessions } from '@/common/push/dispatch/push.sessions';
 
 async function isLiveSession(db: Db, sessionId: string | null): Promise<boolean> {
   return sessionId !== null && (await liveSessions(db, [sessionId])).has(sessionId);
