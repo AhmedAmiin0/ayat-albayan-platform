@@ -9,11 +9,13 @@ function cache(lists: { id: string; name: string }[]): ThreadCache {
   return { pages: [{ ...detail([]), lists }, detail([])], pageParams: [undefined, 'x'] };
 }
 
+const listsOn = (data: ThreadCache | undefined, page: number) => data?.pages[page]?.lists;
+
 test('adding puts the list on the newest page only, once', () => {
   const out = withMembership(cache([trial]), { list: paid, member: true });
-  expect(out?.pages[0]?.lists).toEqual([trial, paid]);
-  expect(out?.pages[1]?.lists).toBeUndefined();
-  expect(withMembership(out, { list: paid, member: true })?.pages[0]?.lists).toEqual([trial, paid]);
+  expect(listsOn(out, 0)).toEqual([trial, paid]);
+  expect(listsOn(out, 1)).toBeUndefined();
+  expect(listsOn(withMembership(out, { list: paid, member: true }), 0)).toEqual([trial, paid]);
 });
 
 test('removing takes it out; removing a non-member changes nothing', () => {

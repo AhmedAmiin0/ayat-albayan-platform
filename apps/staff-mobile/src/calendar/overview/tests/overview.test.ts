@@ -24,10 +24,13 @@ const label = (i: AgendaItem): string => {
 };
 const show = (items: AgendaItem[]) => items.map(label);
 
+const thursday = () =>
+  teacherAgendas(OVERVIEW, { start: THU, tz: 'Asia/Riyadh', view: 'day', filter: ALL });
+
 test('a day: every teacher by name, even with nothing booked; lessons and free gaps by time', () => {
-  const day = teacherAgendas(OVERVIEW, { start: THU, tz: 'Asia/Riyadh', view: 'day', filter: ALL });
+  const day = thursday();
   expect(day.map((a) => a.teacher.display_name_ar)).toEqual(['أبرار', 'سارة', 'عمر']);
-  const [a, s, o] = day;
+  const [a, s] = day;
   // The cancelled 16:00 stays hidden; the free gap sits between the held 10:00 and the 16:00.
   expect(show(a?.items ?? [])).toEqual([
     'l-done',
@@ -37,6 +40,10 @@ test('a day: every teacher by name, even with nothing booked; lessons and free g
   ]);
   expect(s?.items).toEqual([]);
   expect(s?.timeOff.map((off) => off.id)).toEqual(['off1']);
+});
+
+test('a day: a teacher with no lessons keeps the free window', () => {
+  const [, , o] = thursday();
   // A window and gap past midnight are clipped to the Riyadh day.
   expect(o?.items).toEqual([
     {

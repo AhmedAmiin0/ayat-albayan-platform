@@ -12,12 +12,15 @@ test('open packages over all her students; the picked one, else the only one', (
   expect(chosenOpen([openSub()], 'gone')?.id).toBe(SUB);
 });
 
+const openOf = (fam: ReturnType<typeof withOpenPackage>, index: number) =>
+  fam?.students[index]?.open;
+
 test('a just-created package joins its student once; nothing cached stays nothing', () => {
   const fam = familyOf(kid(), kid({ id: KID2 }));
   const once = withOpenPackage(fam, openSub());
-  expect(once?.students[0]?.open.map((o) => o.id)).toEqual([SUB]);
-  expect(once?.students[1]?.open).toEqual([]);
-  expect(withOpenPackage(once, openSub())?.students[0]?.open).toHaveLength(1);
+  expect(openOf(once, 0)?.map((o) => o.id)).toEqual([SUB]);
+  expect(openOf(once, 1)).toEqual([]);
+  expect(openOf(withOpenPackage(once, openSub()), 0)).toHaveLength(1);
   expect(withOpenPackage(undefined, openSub())).toBeUndefined();
 });
 
