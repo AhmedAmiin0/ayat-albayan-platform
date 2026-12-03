@@ -26,7 +26,12 @@ export interface PaymentDraft {
   attachments: Attachment[];
 }
 
-export const emptyDraft: PaymentDraft = { amountText: '', daysAgo: 0, receipt: null, attachments: [] };
+export const emptyDraft: PaymentDraft = {
+  amountText: '',
+  daysAgo: 0,
+  receipt: null,
+  attachments: [],
+};
 
 /**
  * The method picked. Onto a bank transfer the slip already picked becomes its first attachment;
@@ -34,7 +39,9 @@ export const emptyDraft: PaymentDraft = { amountText: '', daysAgo: 0, receipt: n
  */
 export function withMethod(draft: PaymentDraft, method: PaymentMethod): PaymentDraft {
   if (method !== 'bank') return { ...draft, method, attachments: [] };
-  const attachments = draft.receipt ? withAttachment(draft.attachments, { kind: 'file', receipt: draft.receipt }) : draft.attachments;
+  const attachments = draft.receipt
+    ? withAttachment(draft.attachments, { kind: 'file', receipt: draft.receipt })
+    : draft.attachments;
   return { ...draft, method, receipt: null, attachments };
 }
 
@@ -65,34 +72,44 @@ interface DraftCheck {
   errors: { amount?: string; method?: string };
 }
 
+interface PaymentContext {
+  sub: SubscriptionView;
+  now: Date;
+}
+
+function draftErrors(draft: PaymentDraft, amount: number | null): DraftCheck['errors'] {
+  const amountError = draft.amountText.trim() ? t.payments.mobile.amountInvalid : t.common.required;
+  return {
+    ...(amount === null ? { amount: amountError } : {}),
+    ...(draft.method ? {} : { method: t.common.required }),
+  };
+}
+
+function paymentInput(
+  draft: PaymentDraft,
+  valid: { amount: number; method: PaymentMethod },
+  { sub, now }: PaymentContext,
+): PaymentInput {
+  const bank = valid.method === 'bank';
+  return {
+    subscriptionId: sub.id,
+    student: sub.student,
+    amount: valid.amount,
+    currency: sub.currency,
+    method: valid.method,
+    paidAt: paidAtFor(now, draft.daysAgo).toISOString(),
+    receipt: bank ? null : draft.receipt,
+    ...(bank && draft.attachments.length ? { attachments: draft.attachments } : {}),
+  };
+}
+
 /**
  * The payment to send, or why not. The currency is always the package's (v1 rule, docs/11 §7:
  * another currency is 400 currency_mismatch), so it is never asked.
  */
-export function checkDraft(
-  draft: PaymentDraft,
-  context: { sub: SubscriptionView; now: Date },
-): DraftCheck {
+export function checkDraft(draft: PaymentDraft, context: PaymentContext): DraftCheck {
   const amount = parseAmount(draft.amountText);
-  const errors: DraftCheck['errors'] = {};
-  if (amount === null) {
-    errors.amount = draft.amountText.trim() ? t.payments.mobile.amountInvalid : t.common.required;
-  }
-  if (!draft.method) errors.method = t.common.required;
+  const errors = draftErrors(draft, amount);
   if (amount === null || !draft.method) return { errors };
-  const { sub, now } = context;
-  const bank = draft.method === 'bank';
-  return {
-    errors,
-    input: {
-      subscriptionId: sub.id,
-      student: sub.student,
-      amount,
-      currency: sub.currency,
-      method: draft.method,
-      paidAt: paidAtFor(now, draft.daysAgo).toISOString(),
-      receipt: bank ? null : draft.receipt,
-      ...(bank && draft.attachments.length ? { attachments: draft.attachments } : {}),
-    },
-  };
+  return { errors, input: paymentInput(draft, { amount, method: draft.method }, context) };
 }

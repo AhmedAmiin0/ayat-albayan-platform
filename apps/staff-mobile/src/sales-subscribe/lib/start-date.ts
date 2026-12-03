@@ -34,17 +34,12 @@ interface StartContext {
   lessonsTotal: number;
 }
 
-export function checkStart(draft: StartDraft, context: StartContext): StartCheck {
-  if (!context.canSet) return { ok: true, body: {} };
-  const startsOn = draft.alreadyStarted ? draft.past : draft.day;
-  const alreadyStarted = draft.alreadyStarted ? true : undefined;
-  const result = salesStartDate({ startsOn, alreadyStarted, canSet: true, today: context.today });
-  if (!result.ok) return { ok: false, error: t.salesMoney.error[result.code] };
-  if (!alreadyStarted) return { ok: true, body: { startsOn: result.startsOn } };
+/** A start already under way: the past day, then the used lessons the API would accept. */
+function pastStart(draft: StartDraft, context: StartContext, startsOn: string): StartCheck {
   const lessonsUsedBefore = usedBeforeOf(draft, context.lessonsTotal);
   const problem = usedBeforeProblem({
     lessonsUsedBefore,
-    startsOn: result.startsOn,
+    startsOn,
     today: context.today,
     canSet: true,
     lessonsTotal: context.lessonsTotal,
@@ -53,9 +48,19 @@ export function checkStart(draft: StartDraft, context: StartContext): StartCheck
   return {
     ok: true,
     body: {
-      startsOn: result.startsOn,
-      alreadyStarted,
+      startsOn,
+      alreadyStarted: true,
       ...(lessonsUsedBefore > 0 ? { lessonsUsedBefore } : {}),
     },
   };
+}
+
+export function checkStart(draft: StartDraft, context: StartContext): StartCheck {
+  if (!context.canSet) return { ok: true, body: {} };
+  const startsOn = draft.alreadyStarted ? draft.past : draft.day;
+  const alreadyStarted = draft.alreadyStarted ? true : undefined;
+  const result = salesStartDate({ startsOn, alreadyStarted, canSet: true, today: context.today });
+  if (!result.ok) return { ok: false, error: t.salesMoney.error[result.code] };
+  if (!alreadyStarted) return { ok: true, body: { startsOn: result.startsOn } };
+  return pastStart(draft, context, result.startsOn);
 }
