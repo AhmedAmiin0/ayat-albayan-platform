@@ -124,7 +124,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 4
+      "count": 3
     }
   },
   "src/calendar/agenda/RowDefaultActions.tsx": {
@@ -134,7 +134,7 @@
   },
   "src/calendar/agenda/agenda.ts": {
     "ab/module-boundaries": {
-      "count": 3
+      "count": 1
     }
   },
   "src/calendar/details/DetailsAbout.tsx": {
@@ -155,11 +155,6 @@
       "count": 1
     }
   },
-  "src/calendar/details/StudentPackageLine.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/calendar/overview/TeacherHeader.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -168,11 +163,6 @@
   "src/calendar/overview/overview-text.ts": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/calendar/overview/overview.ts": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/calendar/overview/tests/overview.test.ts": {
@@ -186,9 +176,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/calendar/screens/TeacherCalendarScreen/TeacherCalendarScreen.tsx": {
@@ -197,9 +184,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/classroom/assistants/AssistantsSection.tsx": {
@@ -215,19 +199,6 @@
   "src/classroom/links/SendLinkAction/SendLinkAction.tsx": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/classroom/links/join-text.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/classroom/links/link-api.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 2
     }
   },
   "src/classroom/sessions/AdminSessionsScreen/AdminSessionsScreen.tsx": {
@@ -273,24 +244,6 @@
       "count": 1
     }
   },
-  "src/earnings/components/PayForm.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/earnings/lib/earnings-errors.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/earnings/lib/pay-draft.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/earnings/screens/TeacherEarningsScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -301,11 +254,6 @@
   },
   "src/edit-time/components/EditTimeConfirm.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/edit-time/components/EditTimeFields.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -321,9 +269,6 @@
     }
   },
   "src/edit-time/lib/edit-time-errors.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -345,9 +290,6 @@
   },
   "src/finance/expenses/ExpenseForm.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -446,14 +388,6 @@
   "src/inbox/composer/voice/voice-machine.ts": {
     "complexity": {
       "count": 2
-    }
-  },
-  "src/inbox/composer/voice/voice-test-kit.tsx": {
-    "no-restricted-globals": {
-      "count": 1
-    },
-    "ab/no-global-fetch": {
-      "count": 1
     }
   },
   "src/inbox/leads/detail/LeadAssign.tsx": {
@@ -775,14 +709,6 @@
       "count": 1
     }
   },
-  "src/inbox/threads-list/chat-filter.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 5
-    }
-  },
   "src/inbox/threads-list/use-thread-list/use-thread-list.ts": {
     "complexity": {
       "count": 1
@@ -791,18 +717,8 @@
       "count": 1
     }
   },
-  "src/meetings/create/schedule-time/schedule-time.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/meetings/invite/use-may-invite-phones.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/money/subscriptions/SubscriptionsList.tsx": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -839,21 +755,11 @@
       "count": 1
     }
   },
-  "src/ops/activity/ActivityScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/ops/activity/activity-format/activity-format.ts": {
     "complexity": {
       "count": 1
     },
     "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/ops/dashboard/dashboard-queries.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -1058,9 +964,6 @@
   "src/sales-course/screens/CourseScreen/CourseScreen.tsx": {
     "complexity": {
       "count": 3
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/sales-money/components/EarningsTermsCard.tsx": {
@@ -1074,9 +977,6 @@
     }
   },
   "src/sales-money/lib/money-text/money-text.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -1116,14 +1016,6 @@
   },
   "src/sales-subscribe/payment-link/PaymentDoneScreen.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/payment-link/link-text.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -1242,7 +1134,7 @@
   },
   "src/student-file/recordings/recording-filters.ts": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/student-file/screens/StudentMoneyScreen.tsx": {
@@ -1373,17 +1265,7 @@
       "count": 1
     }
   },
-  "src/teacher/screens/TeacherMoreScreen/TeacherMoreScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/teaching/reschedule/MoveFields.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/teaching/reschedule/reschedule-body.ts": {
     "ab/module-boundaries": {
       "count": 1
     }
@@ -1414,11 +1296,6 @@
   "src/today/components/SummaryCard.tsx": {
     "max-lines-per-function": {
       "count": 2
-    }
-  },
-  "src/today/hero/HeroActions.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/today/lib/use-lesson-action.ts": {
@@ -1452,16 +1329,6 @@
     }
   },
   "src/trial-date/lib/queries.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/trial-date/lib/trial-date-body.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/trial-date/screens/TrialDateScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }
