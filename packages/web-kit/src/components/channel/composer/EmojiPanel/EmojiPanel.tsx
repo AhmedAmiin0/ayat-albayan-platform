@@ -1,12 +1,7 @@
 import { EMOJI } from '@ab/client-core';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { escapeCloses } from '@ab/web-kit/components/channel/composer/use-composer';
-
-interface Props {
-  onPick: (emoji: string) => void;
-  /** Esc in the grid: closes it (focus back on the box), never the panel around the chat. */
-  onClose: () => void;
-}
+import type { Props } from './EmojiPanel.types';
 
 /**
  * The composer's emoji grid (the shared ~80 built-in emoji, no library): it pops in above the

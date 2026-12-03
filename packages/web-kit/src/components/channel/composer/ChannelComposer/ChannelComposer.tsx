@@ -1,19 +1,17 @@
-import type { SubmitEvent } from 'react';
-import { ComposerHint, ComposerNotes, RoundAction } from '@ab/web-kit/components/channel/composer/ComposerParts';
+import {
+  ComposerHint,
+  ComposerNotes,
+  RoundAction,
+} from '@ab/web-kit/components/channel/composer/ComposerParts';
 import { ComposerPill } from '@ab/web-kit/components/channel/composer/ComposerPill';
 import { RecordingBar } from '@ab/web-kit/components/channel/composer/RecordingBar';
 import { ReplyBar } from '@ab/web-kit/components/channel/composer/ReplyBar';
-import { useComposer, type ComposerInput } from '@ab/web-kit/components/channel/composer/use-composer';
+import type { ChannelComposerProps } from './ChannelComposer.types';
+import { useChannelComposer } from './use-channel-composer';
 
 /** Text up to CHANNEL_BODY_MAX characters; the API trims and checks again. */
-export function ChannelComposer(props: ComposerInput) {
-  const s = useComposer(props);
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    s.sendText();
-  };
-  const empty = s.round === 'send' && s.text.trim() === '';
-  const recording = s.mic.state === 'recording';
+export function ChannelComposer(props: ChannelComposerProps) {
+  const { s, submit, empty, recording } = useChannelComposer(props);
   return (
     <form onSubmit={submit} className="grid gap-2 border-t border-rule pt-3">
       {props.reply.to && <ReplyBar to={props.reply.to} onCancel={props.reply.cancel} />}
