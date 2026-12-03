@@ -13,8 +13,8 @@ const render = (ui: ReactElement) =>
 describe('FooterAlerts', () => {
   it('the check, the API refusal and the block each read in their words', () => {
     const error = new ApiError(400, { issues: [{ message: 'invalid_range' }] });
-    render(<FooterAlerts problem="missing_topic" error={error} block="not_started" report={reportView()} tz="Asia/Riyadh" />);
-    expect(screen.getByText(t.reports.error.missing_topic)).toBeTruthy();
+    render(<FooterAlerts problem="missing_attendance" error={error} block="not_started" report={reportView()} tz="Asia/Riyadh" />);
+    expect(screen.getByText(t.reports.error.missing_attendance)).toBeTruthy();
     expect(screen.getByText(t.reports.error.invalid_range)).toBeTruthy();
     expect(screen.getByText(t.reports.error.not_started)).toBeTruthy();
   });

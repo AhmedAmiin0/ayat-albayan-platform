@@ -1,0 +1,34 @@
+[
+  {
+    "op": "replace",
+    "from": "packages/mobile-kit/src/room/model/room-types.ts",
+    "name": "RoomKind",
+    "specifier": "@ab/schedule"
+  },
+  {
+    "op": "replace",
+    "from": "packages/mobile-kit/src/room/model/room-types.ts",
+    "name": "RoomTarget",
+    "specifier": "@ab/schedule"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/teaching/classroom/recordings/recording-target.ts",
+    "name": "RoomTarget",
+    "specifier": "@ab/schedule"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/classroom/recordings/recording-format.ts",
+    "name": "RecordingSource",
+    "specifier": "@ab/schedule",
+    "exported": "RoomTarget"
+  },
+  {
+    "op": "replace",
+    "from": "packages/web-kit/src/classroom/api/moderation-api.ts",
+    "name": "RecordingSource",
+    "specifier": "@ab/schedule",
+    "exported": "RoomTarget"
+  }
+]

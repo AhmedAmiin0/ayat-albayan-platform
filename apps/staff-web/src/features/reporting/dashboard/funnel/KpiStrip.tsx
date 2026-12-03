@@ -42,7 +42,7 @@ export function KpiStrip({ summary, work }: KpiStripProps) {
         {kpis.map((k) => (
           <li key={k.key}>
             {k.key === 'needsConfirm' ? (
-              <Link to="/admin/schedule" search={{ status: 'scheduled' }} className={tile}>
+              <Link to="/admin/schedule" search={{ status: 'scheduled', week: summary?.range.from }} className={tile}>
                 <Figure kpi={k} loading={!summary} />
               </Link>
             ) : (

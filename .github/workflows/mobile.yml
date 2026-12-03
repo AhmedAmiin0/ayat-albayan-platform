@@ -11,8 +11,9 @@ name: mobile
 # @holdmycup/ayat-albayan-family, linked or created by `eas init` first): its eas.json `preview` APK, or an
 # OTA to its channel preview compared with its own last build. profile and branch apply to the staff app only.
 # app family + profile production (owner 2026-11-21): the Google Play bundle (eas.json `production`: an AAB,
-# channel and EAS environment production, so the build talks to the production API), tagged KIND aab. The staff
-# app with profile production is refused. Nothing is submitted.
+# channel and EAS environment production, so the build talks to the production API), tagged KIND aab.
+# app staff + profile production: the staff Google Play bundle (internal testing) on channel and environment
+# preview, so the OTAs the side-loaded APK gets reach it too; tagged KIND aab. Nothing is submitted.
 # app family + profile production + ota-update (lane L06, owner 2026-11-22): an OTA to the store build, channel
 # and EAS environment production, by hand only (an automatic run or action both is refused), behind the same
 # native-change guard compared with the last production build. runtimeVersion is the native fingerprint.
@@ -27,6 +28,7 @@ name: mobile
 run-name: >-
   mobile ${{ inputs.action }}
   ${{ inputs.app == 'family' && inputs.profile == 'production' && 'family-production'
+  || inputs.profile == 'production' && 'staff-production'
   || inputs.app == 'family' && 'family-preview'
   || inputs.profile == 'stripe-test' && 'stripe-test' || inputs.branch }}
 on:
@@ -48,7 +50,7 @@ on:
         options: [staff, family]
         default: staff
       profile:
-        description: "Staff app: preview (the normal one) or stripe-test (the separate Stripe test APK, channel stripe-test; branch is then ignored). Family app: preview (its APK) or production = the Google Play AAB (eas.json production, EAS environment production; not submitted) with build-android-apk, or an OTA to channel production with ota-update"
+        description: "Staff app: preview (the normal one), stripe-test (the separate Stripe test APK, channel stripe-test; branch is then ignored) or production (its Google Play AAB on channel preview). Family app: preview (its APK) or production = the Google Play AAB (eas.json production, EAS environment production; not submitted) with build-android-apk, or an OTA to channel production with ota-update"
         type: choice
         options: [preview, stripe-test, production]
         default: preview
@@ -93,11 +95,6 @@ jobs:
         env:
           REF: ${{ github.ref }}
         run: test "$REF" = refs/heads/develop || { echo "::error::run this workflow on develop (it is on $REF)"; exit 1; }
-      - name: Family production builds only
-        if: ${{ inputs.profile == 'production' && inputs.app != 'family' }}
-        run: |
-          echo "::error::profile production is the family app's Google Play build: choose app family"
-          exit 1
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
@@ -365,7 +362,7 @@ jobs:
           persist-credentials: false
       - name: Tag the APK
         id: tag_apk
-        if: ${{ needs.build.result == 'success' && !(inputs.app == 'family' && inputs.profile == 'production') }}
+        if: ${{ needs.build.result == 'success' && inputs.profile != 'production' }}
         env:
           KIND: apk
           # The family APK: mobile-family-v<version>-b<run> (release-tag.mjs prefixes a non-preview profile).
@@ -392,12 +389,12 @@ jobs:
           TAG: ${{ steps.tag_apk.outputs.tag }}
           APK_DIR: ${{ runner.temp }}/apk
         run: gh release upload "$TAG" "$APK_DIR"/*.apk --clobber
-      # The family Google Play bundle: aab-family-production-v<version>-b<run>, never a mobile-… APK tag.
+      # A Google Play bundle: aab-<app>-production-v<version>-b<run>, never a mobile-… APK tag.
       - name: Tag the AAB
-        if: ${{ needs.build.result == 'success' && inputs.app == 'family' && inputs.profile == 'production' }}
+        if: ${{ needs.build.result == 'success' && inputs.profile == 'production' }}
         env:
           KIND: aab
-          PROFILE: family-production
+          PROFILE: ${{ inputs.app == 'family' && 'family-production' || 'staff-production' }}
           EAS_URL: ${{ needs.build.outputs.eas_url }}
           ARTIFACT_URL: ${{ needs.build.outputs.artifact_url }}
           SHA256: ${{ needs.build.outputs.sha256 }}
@@ -410,6 +407,7 @@ jobs:
           # The run-name's own expression: ota-family-production-… for the store OTA (lane L06).
           CHANNEL: >-
             ${{ inputs.app == 'family' && inputs.profile == 'production' && 'family-production'
+            || inputs.profile == 'production' && 'staff-production'
             || inputs.app == 'family' && 'family-preview'
             || inputs.profile == 'stripe-test' && 'stripe-test' || inputs.branch }}
         run: node tools/scripts/ci-checks/release-tags/release-tag.mjs

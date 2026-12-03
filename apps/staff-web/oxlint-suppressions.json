@@ -489,7 +489,7 @@
   },
   "src/features/finance/payments/attachments/AttachmentItems.tsx": {
     "typescript/consistent-type-definitions": {
-      "count": 3
+      "count": 1
     }
   },
   "src/features/finance/payments/attachments/AttachmentPicker.tsx": {
@@ -569,7 +569,7 @@
       "count": 7
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/finance/payments/record/ShortfallNote.tsx": {
@@ -812,9 +812,6 @@
     }
   },
   "src/features/finance/subscriptions/create/StudentPicker.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -1553,7 +1550,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/messaging/inbox/sales/register-drafts.ts": {
@@ -1697,11 +1694,6 @@
   },
   "src/features/messaging/inbox/saved-replies/panel/use-outside-close.ts": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/shared/mode.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -2671,11 +2663,6 @@
     },
     "ab/no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/features/people/staff-photo/photo-error.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
     }
   },
   "src/features/people/staff-photo/use-staff-photo.ts": {
@@ -3759,7 +3746,7 @@
       "count": 1
     },
     "ab/no-shape-checks": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/platform/settings/values/hooks/save-result.ts": {
@@ -4049,7 +4036,7 @@
   },
   "src/features/reporting/reports/entry-v2/quran/SurahPicker.tsx": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/features/reporting/reports/entry-v2/quran/picker-state.ts": {
@@ -4824,9 +4811,6 @@
     }
   },
   "src/features/teaching/booking/draft/draft.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     },
@@ -5657,11 +5641,6 @@
       "count": 1
     },
     "typescript/restrict-template-expressions": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/reschedule/MakeupAction.tsx": {
-    "react/purity": {
       "count": 1
     }
   },

@@ -43,10 +43,9 @@ describe('v2 form values', () => {
   it('check like the API', () => {
     const opts = { version: 0, words: WORDS };
     expect(v2Problem(values(), opts)).toBe('missing_attendance');
-    expect(v2Problem({ ...values(), attendance: 'on_time' }, opts)).toBe('missing_segments');
+    expect(v2Problem({ ...values(), attendance: 'on_time' }, opts)).toBeNull();
     const ungraded = { ...values(), attendance: 'on_time' as const, content: { ...emptyContent(), segments: [seg('new', null)] } };
-    expect(v2Problem(ungraded, opts)).toBe('missing_grades');
-    expect(v2Problem({ ...ungraded, content: { ...emptyContent(), segments: [seg('new')] } }, opts)).toBeNull();
+    expect(v2Problem(ungraded, opts)).toBeNull();
     expect(v2Problem({ ...values(), attendance: 'absent' }, opts)).toBeNull();
   });
 });

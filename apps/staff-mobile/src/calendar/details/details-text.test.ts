@@ -64,7 +64,7 @@ test('reportState: nothing before the start or on a cancelled lesson; then sent 
 test('where a tap goes per role: admin file and sent report, teacher reports, sales «تفاصيل الطالب» of any student', () => {
   const sent = { ...yusuf, report: { id: 'r1', status: 'submitted' as const } };
   expect(studentHref('admin', { id: 's1' })).toBe('/students/s1');
-  expect(studentHref('teacher', { id: 's1' })).toBe('/teacher/reports/student/s1');
+  expect(studentHref('teacher', { id: 's1' })).toBe('/teacher/students/s1');
   // Sales opens any student's details; in the admin tree it opens the admin's file.
   expect(studentHref('sales', { id: 's1' })).toBe('/sales/students/s1');
   expect(studentHref('sales', { id: 's1' }, '')).toBe('/students/s1');

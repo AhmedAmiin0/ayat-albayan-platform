@@ -106,7 +106,11 @@ describe('AvailabilityController (R-TCH-02)', () => {
       const slots = [{ ...SLOT, end_time: '15:00' }];
       const res = await call('admin', { method: 'PUT', url: `/teachers/${OWN}/availability`, payload: { slots } });
       expect(res.statusCode).toBe(400);
-      expect(res.json().issues[0]).toEqual({ path: 'slots.0.end_time', message: 'end_before_start' });
+      expect(res.json().issues[0]).toEqual({
+        path: 'slots.0.end_time',
+        message: 'end_before_start',
+        code: 'custom',
+      });
     });
   });
 

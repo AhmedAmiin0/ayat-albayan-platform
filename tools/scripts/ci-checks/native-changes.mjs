@@ -25,10 +25,11 @@ const isNativeAsset = (f) => new RegExp(`^(${MOBILE}|apps/staff-mobile)/assets/[
 // docs/38: config plugins write native code at prebuild, pnpm patches native sources (not tests).
 const isNativeSource = (f) =>
   new RegExp(`^(${MOBILE}/plugins|patches)/`).test(f) && !/(\.test\.|__snapshots__)/.test(f);
-// eas.json profiles that never build the normal app (docs/30 Stripe test app; docs/50 family-*, now apps/family-mobile):
-// editing one is no reason for a new preview / production APK. Every other part of eas.json still is. For a
-// side profile's own OTA it is the reverse: only that profile (and the non-build parts) decide.
-export const SIDE_PROFILES = ['stripe-test', 'family-preview', 'family-production'];
+// eas.json profiles that never build the preview APK (docs/30 Stripe test app; docs/50 family-*,
+// now apps/family-mobile; production = each app's Google Play bundle): editing one is no reason
+// for a new preview APK. Every other part of eas.json still is. For a side profile's own OTA it
+// is the reverse: only that profile (and the non-build parts) decide.
+export const SIDE_PROFILES = ['stripe-test', 'family-preview', 'family-production', 'production'];
 // A profile's EXPO_PUBLIC_* env is inlined into the JS bundle, never the binary: an OTA brings
 // its own value (mobile.yml's EAS update step), so changing one needs no APK (docs/30).
 const nativeEnv = (env) => Object.fromEntries(Object.entries(env ?? {}).filter(([k]) => !k.startsWith('EXPO_PUBLIC_')));

@@ -44,14 +44,15 @@ test.each(['development', 'preview', 'production'])(
   },
 );
 
-test('the normal APK (preview) has the Stripe UI flag, its own channel and the normal app; development and production do not', () => {
+test('the normal APK (preview) and its Play bundle (production) have the Stripe UI flag; development does not', () => {
   expect(profiles.preview?.env).toEqual({
     EXPO_PUBLIC_FEATURE_STRIPE: '1',
     ORG_GRADLE_PROJECT_reactNativeArchitectures: 'arm64-v8a',
   });
   expect(profiles.preview?.channel).toBe('preview');
   expect(profiles.development?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBeUndefined();
-  expect(profiles.production?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBeUndefined();
+  expect(profiles.production?.env?.EXPO_PUBLIC_FEATURE_STRIPE).toBe('1');
+  expect(profiles.production?.channel).toBe('preview');
 });
 
 test('the stripe-test profile: the flag and its variant; an internal APK on its own channel, preview environment', () => {
@@ -72,7 +73,7 @@ test('the stripe-test profile: the flag and its variant; an internal APK on its 
   const flagged = Object.entries(profiles).filter(
     ([, p]) => p.env?.EXPO_PUBLIC_FEATURE_STRIPE !== undefined,
   );
-  expect(flagged.map(([name]) => name)).toEqual(['preview', 'stripe-test']);
+  expect(flagged.map(([name]) => name)).toEqual(['preview', 'stripe-test', 'production']);
 });
 
 test('preview and stripe-test builds get their own Android versionCode', () => {

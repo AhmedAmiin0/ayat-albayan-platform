@@ -3,6 +3,7 @@ import { asciiDigits } from '@ab/core';
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { addDaysIn } from '@ab/time';
 import { issueErrors, type LinkFieldErrors } from './link-form-errors';
+import type { ZonedClock as LinkClock } from '@ab/time';
 
 // The form is checked by the API's own schema so the form and the server never disagree.
 
@@ -46,12 +47,6 @@ export function emptyLinkForm(defaultDays: number): LinkForm {
     expiry: { kind: 'days', days: defaultDays },
     sendWhatsapp: false,
   };
-}
-
-export interface LinkClock {
-  now: Date;
-  /** The creator's zone keeps the wall clock across a DST change. */
-  tz: string;
 }
 
 /** An ISO instant, or '' for a date that does not parse (the schema then flags it). */

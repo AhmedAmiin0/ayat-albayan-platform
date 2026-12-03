@@ -18,3 +18,4 @@ export { SIGN_IN_ERRORS, signInErrorSchema, type SignInError } from './sign-in-e
 export { meLocaleOf, meLocaleSend } from './locale';
 export { meQueryOptions } from './me-query';
 export type { MeQuery } from './me-query';
+export { staffTreeSchema, type StaffTree } from './staff-tree.schemas';

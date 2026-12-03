@@ -1,7 +1,7 @@
 import type { Permission } from '@ab/catalog';
 import { screen } from '@testing-library/react-native';
 import { renderWithQuery, teacherPagesClient } from '@/test/query';
-import { pathKey, type TabItem } from '@ab/mobile-kit';
+import { pathKey, t, type TabItem } from '@ab/mobile-kit';
 import { TeacherTabs } from '@/teacher/components/TeacherTabs/TeacherTabs';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -27,28 +27,52 @@ jest.mock('@ab/mobile-kit/ui/tabs/AppNativeTabs', () => {
   };
 });
 
-const chatsHidden = () => {
-  const tabs: TabItem[] = mockTabs.mock.lastCall?.[0] ?? [];
-  return tabs.find((tab) => tab.name === 'chats')?.hidden;
-};
+const lastTabs = (): TabItem[] => mockTabs.mock.lastCall?.[0] ?? [];
+const tab = (name: string) => lastTabs().find((item) => item.name === name);
+const bar = () => lastTabs().filter((item) => !item.under && !item.hidden).map((item) => item.name);
 
-test('«المحادثات» shows with inbox.read and its switch on', async () => {
+test('the bar is today, schedule, student chat, students, more, in that order', async () => {
   await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
   await screen.findByText('teacher-tabs');
-  expect(chatsHidden()).toBe(false);
+  expect(bar()).toEqual(['today', 'schedule', 'messages', 'students', 'more']);
+  expect(tab('messages')?.title).toBe(t.teacherNav.messages);
+  expect(tab('students')?.title).toBe(t.teacherNav.students);
 });
 
-test('the switch off (the default) hides the chats tab', async () => {
+test('the student chat tab leaves with its page switch', async () => {
   await renderWithQuery(<TeacherTabs />, teacherPagesClient(false));
   await screen.findByText('teacher-tabs');
-  expect(chatsHidden()).toBe(true);
+  expect(tab('messages')?.hidden).toBe(true);
+  expect(bar()).toEqual(['today', 'schedule', 'students', 'more']);
 });
 
-test('the switch on without inbox.read still hides it', async () => {
+test('reports and the WhatsApp chats are screens of the navigator, never tabs', async () => {
+  await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
+  await screen.findByText('teacher-tabs');
+  expect(tab('reports')?.under).toBe('students');
+  expect(tab('chats')?.under).toBe('more');
+  expect(bar()).not.toContain('chats');
+  expect(bar()).not.toContain('reports');
+});
+
+test('the chats route opens with inbox.read and its switch on', async () => {
+  await renderWithQuery(<TeacherTabs />, teacherPagesClient(true));
+  await screen.findByText('teacher-tabs');
+  expect(tab('chats')?.hidden).toBe(false);
+});
+
+test('the chats switch off (the default) closes the chats route', async () => {
+  const client = teacherPagesClient(false, { teacher_student_messages_enabled: true });
+  await renderWithQuery(<TeacherTabs />, client);
+  await screen.findByText('teacher-tabs');
+  expect(tab('chats')?.hidden).toBe(true);
+});
+
+test('the chats switch on without inbox.read still closes it', async () => {
   const client = teacherPagesClient(true);
   const permissions: Permission[] = ['self.teacher', 'lessons.read'];
   client.setQueryData(pathKey('/auth/me'), { role: 'teacher', permissions });
   await renderWithQuery(<TeacherTabs />, client);
   await screen.findByText('teacher-tabs');
-  expect(chatsHidden()).toBe(true);
+  expect(tab('chats')?.hidden).toBe(true);
 });

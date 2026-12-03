@@ -1,5 +1,5 @@
 import type { ChannelPage } from '@ab/shared';
-import type { ChannelRef } from '@ab/web-kit/components/channel/api';
+import type { ChannelRef } from '@ab/client-core';
 
 export interface Props {
   /** The heading ('' = none: the page around it names the chat). */

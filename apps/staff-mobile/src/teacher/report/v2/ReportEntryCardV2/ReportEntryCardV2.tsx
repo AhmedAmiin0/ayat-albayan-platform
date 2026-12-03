@@ -18,7 +18,7 @@ import { V2Header } from '@/teacher/report/v2/V2Header';
 interface ReportEntryCardV2Props {
   form: ReportFormResponse;
   entry: ReportFormEntry;
-  /** The teacher's zone for the save line and the edit window. */
+  /** The teacher's zone for the head, the save line and the edit window. */
   tz: string;
 }
 
@@ -33,7 +33,7 @@ export function ReportEntryCardV2({ form, entry, tz }: ReportEntryCardV2Props) {
       accessibilityLabel={t.reports.entryFor.replace('{name}', entry.student.name)}
       style={{ gap: 14 }}
     >
-      <V2Header lesson={form.lesson} entry={entry} />
+      <V2Header lesson={form.lesson} entry={entry} tz={tz} />
       <AttendanceProgram s={s} />
       {present ? (
         <>

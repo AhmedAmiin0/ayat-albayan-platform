@@ -1,11 +1,11 @@
-import { reportStage, type ReportStage } from '@ab/client-core';
+import { reportStage, type ReportStage, type StaffTree as DetailsRole } from '@ab/client-core';
 import { pushInTab } from '@/core/nav/back-within';
 import { Fragment } from 'react';
 import { View } from 'react-native';
 import { t, useTheme, Button, useNow } from '@ab/mobile-kit';
 import { DetailsGroup } from './DetailsGroup';
 import { DetailsStudentRow } from './DetailsStudentRow';
-import { reportHref, type DetailsLesson, type DetailsRole } from './details-text';
+import { reportHref, type DetailsLesson } from './details-text';
 
 /** The teacher's one report form holds every student: its stage across them (docs/48). */
 const TEACHER_LABEL: Record<ReportStage, string> = {

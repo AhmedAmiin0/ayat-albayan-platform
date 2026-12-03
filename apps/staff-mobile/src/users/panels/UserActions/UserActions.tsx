@@ -5,10 +5,9 @@ import { View } from 'react-native';
 import { t, useTheme, Button, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
-import { enableUser, signOutUser, USERS_KEY } from '@/users/shared/api';
+import { USERS_KEY, usersApi } from '@/users/shared/api';
 import { userErrorText } from '@/users/shared/errors';
-
-export type ActionMode = 'disable' | 'reset' | 'delete';
+import type { ActionMode } from '@ab/client-core';
 
 export interface UserActionsProps {
   user: UserDetail;
@@ -23,14 +22,14 @@ export function UserActions({ user, onMode, onDone }: UserActionsProps) {
   const queryClient = useQueryClient();
   const [asking, setAsking] = useState<'enable' | 'signOut' | null>(null);
   const enable = useMutation({
-    mutationFn: enableUser,
+    mutationFn: usersApi.enableUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
       onDone(t.users.toast.enabled);
     },
   });
   const signOut = useMutation({
-    mutationFn: signOutUser,
+    mutationFn: usersApi.signOutUser,
     onSuccess: () => onDone(t.users.toast.signedOut),
   });
   const failed = enable.error ?? signOut.error;

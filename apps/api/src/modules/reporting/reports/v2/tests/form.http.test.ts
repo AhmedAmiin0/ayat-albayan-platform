@@ -10,6 +10,8 @@ const MEMORY = {
   recent_surahs: [67],
 };
 
+const NO_NOTES = { recited: null, new: null, revision: null };
+
 describe('report_form_v2 — the flag, the form and the v2 autosave', () => {
   let h: Awaited<ReturnType<typeof reportsApp>>;
   beforeAll(async () => {
@@ -74,6 +76,7 @@ describe('report_form_v2 — the flag, the form and the v2 autosave', () => {
         arabic: null,
         islamic: null,
         quick: [],
+        notes: NO_NOTES,
       },
     });
     expect(res.json().content).toEqual({
@@ -82,6 +85,7 @@ describe('report_form_v2 — the flag, the form and the v2 autosave', () => {
       arabic: null,
       islamic: null,
       quick: [],
+      notes: NO_NOTES,
     });
   });
 

@@ -3,7 +3,7 @@ import { teacherOptionFixture } from '@ab/shared/testing';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { studentKeys } from '@/core/lib/keys';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
-import type { TeacherChoice } from '@/student-file/recordings/RecordingFiltersBar';
+import type { TeacherChoice } from '@ab/client-core';
 import { useTeacherChoices } from '@/student-file/recordings/teacher-choices/teacher-choices';
 import { mockCall } from '@ab/testing/mock-call';
 

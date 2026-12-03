@@ -26,10 +26,19 @@ describe('pageLines', () => {
   });
 
   it('an original-form report: its four text answers after the attendance and the program', () => {
-    const lines = pageLines(report({ form_version: 1, recited: 'الملك 1–15', content: null }), words);
+    const answers = { recited: 'الملك 1–15', new_memorization: 'ن', revision: 'م', theory: 'ن' };
+    const lines = pageLines(report({ form_version: 1, ...answers, content: null }), words);
     expect(lines.slice(0, 6).map((l) => l.key)).toEqual([
       'attendance', 'program', 'recited', 'newMemorization', 'revision', 'theory',
     ]);
     expect(lines[2]?.value).toBe('الملك 1–15');
+  });
+
+  it('leaves out every blank answer, whatever the form version', () => {
+    const v1 = pageLines(report({ form_version: 1, recited: 'الملك', content: null }), words);
+    expect(v1.map((l) => l.key)).toEqual(['attendance', 'program', 'recited', 'overall', 'homework', 'note']);
+    const bare = report({ grade_overall: null, homework: null, notes: null });
+    expect(pageLines(bare, words).map((l) => l.key)).toEqual(['attendance', 'program']);
+    expect(pageLines(bare, words).every((l) => l.value !== null && l.value !== '')).toBe(true);
   });
 });

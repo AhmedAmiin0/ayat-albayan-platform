@@ -1,4 +1,5 @@
-import { courseCardCalls, courseKeys, readLessonAt, type CardTree } from '@ab/client-core';
+import { courseCardCalls, courseKeys, readLessonAt } from '@ab/client-core';
+import type { RouteOwner as CardTree } from '@ab/catalog';
 import type { CourseCardLesson, CourseExtendResult } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { queryOptions, useMutation } from '@tanstack/react-query';

@@ -1,17 +1,19 @@
 import { NotFoundException } from '@nestjs/common';
-import { pageQuery } from '@ab/core';
+import { pageQuery, toApiIssues } from '@ab/core';
 import { z } from 'zod';
 import { ValidationFailed } from './validation-failed';
 
 // ponytail: module-local; lift to common/ once a second module needs the same helpers.
 
-/** Validates with a shared zod schema → 400 `{ message: 'validation_failed', issues }`. */
+/**
+ * Validates with a shared zod schema → 400 `{ message: 'validation_failed', issues }`, each issue
+ * in the shared `apiIssueSchema` shape so clients word it as their own check would (docs/67).
+ */
 export function parseOrThrow<S extends z.ZodType>(schema: S, value: unknown): z.output<S> {
   const result = schema.safeParse(value);
   if (result.success) return result.data;
-  const path = (i: { path: PropertyKey[] }) => i.path.join('.');
-  const issues = result.error.issues.map((i) => ({ path: path(i), message: i.message }));
-  const refs = result.error.issues.map((i) => ({ path: path(i), code: i.code }));
+  const issues = toApiIssues(result.error.issues);
+  const refs = result.error.issues.map((i) => ({ path: i.path.join('.'), code: i.code }));
   throw new ValidationFailed({ message: 'validation_failed', issues }, refs);
 }
 

@@ -6,7 +6,8 @@ import {
 } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit/lib/http/api';
-import { CLASSROOM_KEY } from './api';
+import { classroomKeys } from './classroom.keys';
+import type { RoomTarget as RecordingSource } from '@ab/schedule';
 
 const room = lessonRoomSends(call);
 const moderation = roomModerationApi(call);
@@ -50,11 +51,6 @@ export function kickScope(room: string): {
   };
 }
 
-export interface RecordingSource {
-  kind: 'lesson' | 'meeting';
-  id: string;
-}
-
 const RECORDINGS: Record<RecordingSource['kind'], RoomModerationApi['lessonRecordings']> = {
   lesson: moderation.lessonRecordings,
   meeting: moderation.meetingRecordings,
@@ -66,13 +62,13 @@ const RECORDINGS: Record<RecordingSource['kind'], RoomModerationApi['lessonRecor
  */
 export const recordingsQuery = (source: RecordingSource) =>
   queryOptions({
-    queryKey: [...CLASSROOM_KEY, 'recordings', source.kind, source.id],
+    queryKey: classroomKeys.recordings(source.kind, source.id),
     queryFn: () => RECORDINGS[source.kind](source.id),
   });
 
 /** GET /recordings/status: can the server record at all (RECORDING_S3_* + LiveKit)? */
 export const recordingStatusQuery = queryOptions({
-  queryKey: [...CLASSROOM_KEY, 'recording-status'],
+  queryKey: classroomKeys.recordingStatus,
   queryFn: () => moderation.recordingStatus(),
   staleTime: 5 * 60_000,
 });

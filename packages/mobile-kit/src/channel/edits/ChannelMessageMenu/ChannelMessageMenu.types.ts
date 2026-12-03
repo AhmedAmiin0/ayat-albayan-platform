@@ -1,5 +1,5 @@
 import type { ChannelMessageView } from '@ab/shared';
-import type { ChannelRef } from '../../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 import type { MenuExits } from '../ChannelMenuSteps';
 import type { MenuOffers } from '@ab/client-core';
 

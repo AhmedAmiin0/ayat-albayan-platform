@@ -14,15 +14,13 @@ const BAD_URL = '/subscriptions/x/lessons-used-before';
 describe('/subscriptions/:id/lessons-used-before served from its route objects', () => {
   let app: NestFastifyApplication;
   let m: Mocks;
-  let edits: Awaited<ReturnType<typeof editApp>>['edits'];
   let call: Awaited<ReturnType<typeof editApp>>['call'];
 
-  beforeAll(async () => ({ app, m, call, edits } = await editApp()));
+  beforeAll(async () => ({ app, m, call } = await editApp()));
   afterAll(() => app.close());
   beforeEach(() => {
     resetMocks(m);
     salesDefaults(m);
-    edits.courseBooked.mockReset().mockResolvedValue(false);
     m.subs.get.mockResolvedValue(subRow({ lessons_used_before: 1 }));
     m.balances.forSubscriptions.mockResolvedValue(balanceOf(2));
   });

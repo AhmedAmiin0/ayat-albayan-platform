@@ -1,7 +1,7 @@
 import type { RoomPresence } from '@ab/schedule';
 import type { ReactNode } from 'react';
 import type { RoomPhase } from '../../model/room-phase';
-import type { RoomKind } from '../../model/room-types';
+import type { RoomKind } from '@ab/schedule';
 
 export interface ClosedLook {
   message: (kind: RoomKind) => string;

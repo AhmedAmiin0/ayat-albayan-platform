@@ -9,9 +9,17 @@ import type { Shot } from './store.types';
 const SHOT_SIZE = { width: 1080, height: 1920 } as const;
 const OUT_DIR = join(import.meta.dirname, '..', '..', 'store-shots');
 
-/** A phone context on a frozen clock: the countdown and «today» read the same in every shot. */
-export async function storePage(browser: Browser, frozenAt: Date): Promise<Page> {
+/**
+ * A phone context on a frozen clock: the countdown and «today» read the same in every shot.
+ * `storageState`: a saved staff session (the staff app's shots), else signed out.
+ */
+export async function storePage(
+  browser: Browser,
+  frozenAt: Date,
+  storageState?: string,
+): Promise<Page> {
   const context = await browser.newContext({
+    ...(storageState && { storageState }),
     viewport: { width: 360, height: 640 },
     deviceScaleFactor: 3,
     isMobile: true,

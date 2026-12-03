@@ -35,5 +35,5 @@ test('English: the new-form report reads en.json and English surah names', async
   expect(screen.getByText('Attended late')).toBeTruthy();
   expect(screen.getByText('Revision')).toBeTruthy();
   expect(screen.getByText(`Surah Al-Qalam · ayahs 1–20 · ${en.enums.grade.good}`)).toBeTruthy();
-  expect(screen.getByText('Homework before the next lesson')).toBeTruthy();
+  expect(screen.queryByText('Homework before the next lesson')).toBeNull();
 });

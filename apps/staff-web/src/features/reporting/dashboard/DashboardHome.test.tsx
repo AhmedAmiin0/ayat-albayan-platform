@@ -10,6 +10,7 @@ import { configWrapper } from '@ab/web-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
+const WEEK = '2026-10-03';
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   call: (request: unknown) => mockApi.call(request),
@@ -37,14 +38,15 @@ afterEach(() => {
 describe('TodayKpis', () => {
   it('shows bars while loading, then the numbers; saffron only where there is work', () => {
     const { rerender, container } = render(
-      <TodayKpis today={undefined} needsConfirmation={undefined} unpaid={undefined} />,
+      <TodayKpis today={undefined} needsConfirmation={undefined} unpaid={undefined} week={WEEK} />,
       { wrapper: configWrapper(true) },
     );
     expect(container.querySelectorAll('.animate-shimmer')).toHaveLength(4);
-    rerender(<TodayKpis today={{ lessons: 5, live: 1 }} needsConfirmation={2} unpaid={0} />);
-    expect(
-      screen.getByRole('link', { name: `${t.dashboard.home.lessonsToday} 5` }).getAttribute('href'),
-    ).toBe('/admin/classrooms');
+    rerender(
+      <TodayKpis today={{ lessons: 5, live: 1 }} needsConfirmation={2} unpaid={0} week={WEEK} />,
+    );
+    const remaining = screen.getByRole('link', { name: `${t.dashboard.home.remainingToday} 5` });
+    expect(remaining.getAttribute('href')).toBe('/admin/classrooms');
     expect(screen.getByText('2').className).toContain('text-act');
     expect(screen.getByText('0').className).not.toContain('text-act');
   });

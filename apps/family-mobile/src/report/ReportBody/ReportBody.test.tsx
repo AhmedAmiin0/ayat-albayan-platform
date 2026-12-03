@@ -3,13 +3,15 @@ import { t } from '@ab/mobile-kit';
 import { reportPage } from '@/portal/portal.fixtures';
 import { ReportBody } from './ReportBody';
 
-test('the overall grade, the teacher, a filled line and a blank one', async () => {
+test('the overall grade, the teacher and the filled lines; a blank line is not drawn', async () => {
   await render(<ReportBody view={reportPage()} />);
   const graded = screen.getAllByText(t.enums.grade.excellent).length;
   expect(graded).toBeGreaterThan(0);
   expect(screen.getByText(t.reportPage.teacher.replace('{name}', 'فاطمة'))).toBeTruthy();
   expect(screen.getByText('مراجعة سورة الملك')).toBeTruthy();
-  expect(screen.getAllByText(t.portal.app.report.blank).length).toBeGreaterThan(0);
+  expect(screen.queryByText(t.reports.v2.nextTitle)).toBeNull();
+  expect(screen.queryByText('لم يُكتب')).toBeNull();
+  expect(screen.queryByText('—')).toBeNull();
   expect(screen.queryByText(t.reportPage.edited)).toBeNull();
 });
 

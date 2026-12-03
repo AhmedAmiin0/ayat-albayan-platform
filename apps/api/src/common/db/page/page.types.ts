@@ -16,11 +16,6 @@ export interface Pageable<Row> extends Orderable<Pageable<Row>> {
   range(from: number, to: number): PromiseLike<CountedResult<Row>>;
 }
 
-export interface AtId {
-  at: string;
-  id: string;
-}
-
 /**
  * The keyset column, the unique column breaking its ties (`id` by default), the direction and
  * whether the cursor row itself belongs to the page.

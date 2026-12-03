@@ -2,7 +2,8 @@ import type { PortalLesson, PortalWayIn } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Linking, Vibration } from 'react-native';
 import { portalSend } from '@/portal';
-import { enterRoom, joinWay, useRoomsInApp, type JoinWay } from '@/room';
+import { enterRoom, joinWay, useRoomsInApp } from '@/room';
+import type { WayIn as JoinWay } from '@ab/client-core';
 
 // Classroom opens in-app while family_meetings_in_app is on, else a signed browser link.
 

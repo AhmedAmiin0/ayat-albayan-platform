@@ -1,8 +1,8 @@
-import type { CodesSide } from '@ab/client-core';
+import type { AppSide } from '@ab/catalog';
 import type { ReactNode } from 'react';
 
 export interface CodesGateProps {
-  side?: CodesSide;
+  side?: AppSide;
   fallback: ReactNode;
   children: ReactNode;
 }

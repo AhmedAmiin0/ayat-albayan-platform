@@ -5,10 +5,10 @@ import {
   SEND_UNCONFIRMED,
   type SentText,
   type TextAnswer,
+  apiErrorCode,
 } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BUNDLES, t, locale } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
 import { sendText } from '@/features/messaging/inbox/api/api';
 import {
   dropSending,
@@ -124,7 +124,7 @@ export function useTextSend(phone: string, hooks: SendHooks) {
       const failed = { text: sent.text, id: sent.clientRequestId, code };
       setDraft(sent.phone, { text: now.text || sent.text, failed }, sent.gen.draft);
       // The window may have closed since the page loaded: refetch so the composer switches.
-      if (errorCode(e) === 'session_closed') await rereadSentChat(client, sent.phone);
+      if (apiErrorCode(e) === 'session_closed') await rereadSentChat(client, sent.phone);
     },
     onSettled: hooks.settled,
   });

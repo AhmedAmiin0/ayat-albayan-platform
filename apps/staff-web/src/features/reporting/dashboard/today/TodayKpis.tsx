@@ -3,11 +3,13 @@ import type { ReactNode } from 'react';
 import { Skeleton, t, usePublicConfig, cn } from '@ab/web-kit';
 
 export interface TodayKpisProps {
-  /** Today's lessons and how many rooms are open now; undefined while the day loads. */
+  /** Today's lessons not yet held or closed, as /admin/classrooms lists them; undefined loading. */
   today: { lessons: number; live: number } | undefined;
   /** From GET /dashboard/summary (this week); undefined while it loads. */
   needsConfirmation: number | undefined;
   unpaid: number | undefined;
+  /** Saturday of the summary's week: the confirmation tile opens that week, the set it counts. */
+  week: string;
 }
 
 const tile =
@@ -42,14 +44,14 @@ function Tile({
 }
 
 /** The confirmation tile shows only while confirmation is required; highlighted only with work. */
-export function TodayKpis({ today, needsConfirmation, unpaid }: TodayKpisProps) {
+export function TodayKpis({ today, needsConfirmation, unpaid, week }: TodayKpisProps) {
   const required = usePublicConfig().lesson_confirmation_required;
   return (
     <section aria-label={t.dashboard.home.today}>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <li>
           <Link to="/admin/classrooms" className={tile}>
-            <Tile value={today?.lessons} label={t.dashboard.home.lessonsToday} />
+            <Tile value={today?.lessons} label={t.dashboard.home.remainingToday} />
           </Link>
         </li>
         <li>
@@ -59,7 +61,7 @@ export function TodayKpis({ today, needsConfirmation, unpaid }: TodayKpisProps) 
         </li>
         {required && (
           <li>
-            <Link to="/admin/schedule" search={{ status: 'scheduled' }} className={tile}>
+            <Link to="/admin/schedule" search={{ status: 'scheduled', week }} className={tile}>
               <Tile value={needsConfirmation} label={t.enums.lessonStatus.scheduled} act />
             </Link>
           </li>

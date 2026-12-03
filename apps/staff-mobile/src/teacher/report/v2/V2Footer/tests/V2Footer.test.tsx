@@ -30,14 +30,15 @@ async function open(content: ReportContent = emptyContent()) {
 
 beforeEach(() => jest.clearAllMocks());
 
-test('send stops on the form’s own check: attendance, then at least one part', async () => {
+test('send stops only on a missing attendance; attendance alone is enough', async () => {
   await open();
   await fireEvent.press(screen.getByText(v2.send));
   expect(screen.getByText(t.reports.error.missing_attendance)).toBeTruthy();
   await fireEvent.press(screen.getByRole('radio', { name: v2.attendance.on_time }));
   await fireEvent.press(screen.getByText(v2.send));
-  expect(screen.getByText(t.reports.error.missing_segments)).toBeTruthy();
-  expect(posts()).toHaveLength(0);
+  expect(screen.queryByText(t.reports.error.missing_attendance)).toBeNull();
+  await waitFor(() => expect(posts()).toHaveLength(1));
+  expect(posts()[0]?.[1]).toBe('/reports/r-1/v2/submit');
 });
 
 test('a complete report goes to /v2/submit with the overall it shows; then read-only, «تعديل التقرير»', async () => {

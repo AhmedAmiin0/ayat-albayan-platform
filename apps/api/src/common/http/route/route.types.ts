@@ -5,11 +5,18 @@ import type { ParamFailure } from '@/common/http/zod-inputs';
 type OutputOf<R, K extends 'params' | 'query' | 'body'> =
   R extends Record<K, infer S extends z.ZodType> ? z.output<S> : undefined;
 
-/** What a handler gets from @RouteInput(): each part parsed by the route's own schema. */
+type BodyOf<R extends RouteSpec> = R extends { partial: true }
+  ? Partial<OutputOf<R, 'body'>>
+  : OutputOf<R, 'body'>;
+
+/**
+ * What a handler gets from @RouteInput(): each part parsed by the route's own schema; a partial
+ * route's body holds only the keys the client sent.
+ */
 export interface RouteInputOf<R extends RouteSpec> {
   params: OutputOf<R, 'params'>;
   query: OutputOf<R, 'query'>;
-  body: OutputOf<R, 'body'>;
+  body: BodyOf<R>;
 }
 
 export interface RouteInputOptions {

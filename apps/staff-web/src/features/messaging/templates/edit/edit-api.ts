@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { templateKeys } from '@/features/messaging/keys';
 import { templateErrorText } from '@/features/messaging/templates/api';
 import { ApiError, call } from '@ab/web-kit';
+import type { TemplateListMode as EditMode } from '@ab/client-core';
 
 // The admin edits via templates.manage; authors use /messaging/templates/authored.
 
@@ -17,9 +18,6 @@ export const authoredTemplatesQuery = queryOptions({
   queryKey: templateKeys.authored(),
   queryFn: authored.list,
 });
-
-/** Who saves the edit: the admin's route, or the author's (the allow-list only). */
-export type EditMode = 'admin' | 'author';
 
 const EDIT: Record<EditMode, typeof admin.editContent> = {
   admin: admin.editContent,

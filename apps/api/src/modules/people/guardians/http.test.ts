@@ -21,7 +21,7 @@ describe('the guardian create body (parseOrThrow + blanksToNull)', () => {
       expect(e).toBeInstanceOf(BadRequestException);
       expect((e as BadRequestException).getResponse()).toEqual({
         message: 'validation_failed',
-        issues: [{ path: 'phone_e164', message: 'not_a_number' }],
+        issues: [{ path: 'phone_e164', message: 'not_a_number', code: 'custom' }],
       });
     }
   });

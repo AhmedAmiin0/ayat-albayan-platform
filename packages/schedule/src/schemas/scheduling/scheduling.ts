@@ -47,6 +47,9 @@ export const bookingBaseSchema = weeklyRuleSchema.extend({
   dayTimes: dayTimesSchema,
 });
 
+/** One occurrence, or this rule from that lesson on (R-SCH-07). */
+export const rescheduleScopeSchema = z.enum(['one', 'rule']);
+
 /** POST /lessons/:id/reschedule (R-SCH-07): one occurrence, or this rule from `startsOn` on. */
 export const rescheduleRequestSchema = z.discriminatedUnion('scope', [
   z.object({
@@ -67,7 +70,7 @@ export const rescheduleRequestSchema = z.discriminatedUnion('scope', [
 
 /** POST /lessons/:id/cancel (R-SCH-07). `rule` = this occurrence and every later one. */
 export const cancelRequestSchema = z.object({
-  scope: z.enum(['one', 'rule']),
+  scope: rescheduleScopeSchema,
   by: z.enum(CANCEL_BY),
   reason: requiredText,
 });
@@ -110,6 +113,7 @@ export const proposalApproveSchema = z.object({
 /** POST /lesson-proposals/:id/reject — `note` reaches the family. */
 export const proposalRejectSchema = z.object({ note: z.string().trim().max(500).optional() });
 
+export type RescheduleScope = z.infer<typeof rescheduleScopeSchema>;
 export type RescheduleRequest = z.infer<typeof rescheduleRequestSchema>;
 export type CancelRequest = z.infer<typeof cancelRequestSchema>;
 export type RuleCancelRequest = z.infer<typeof ruleCancelRequestSchema>;

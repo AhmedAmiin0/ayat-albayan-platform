@@ -19,6 +19,7 @@ jest.mock('../../auth/login-notice', () => ({
   setLoginNotice: (n: unknown) => mockSetNotice(n),
 }));
 jest.mock('../http/supabase', () => ({ supabase: { auth: { signOut: () => mockSignOut() } } }));
+jest.mock('expo-updates', () => ({ updateId: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b' }));
 
 // query-client registers its AppState listener on import: keep it before clearAllMocks wipes it.
 const onAppState = jest.mocked(AppState.addEventListener).mock.calls[0]?.[1];
@@ -75,6 +76,10 @@ test('persisted reads live a day and keep restored queries alive as long', () =>
   expect(persistOptions.maxAge).toBe(24 * 60 * 60 * 1000);
   expect(queryClient.getDefaultOptions().queries?.gcTime).toBe(persistOptions.maxAge);
   expect(typeof persistOptions.buster).toBe('string');
+});
+
+test('an over-the-air update starts from an empty cache: the buster names the update', () => {
+  expect(persistOptions.buster).toMatch(/\+0193a1b2c3d4$/);
 });
 
 test('sign-out clears the memory cache and the persisted copy', async () => {

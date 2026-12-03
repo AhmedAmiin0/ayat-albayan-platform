@@ -1,6 +1,6 @@
 import { useBlocker } from '@tanstack/react-router';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { Dialog } from '@ab/web-kit/components/ui/overlay/dialog';
+import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
 import type { RouteLeaveGuardProps } from './RouteLeaveGuard.types';
 
 /** Only a new pathname asks; a search change on the same page never does. */

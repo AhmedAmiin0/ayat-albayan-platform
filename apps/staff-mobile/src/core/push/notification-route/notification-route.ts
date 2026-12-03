@@ -80,7 +80,7 @@ const TEACHER_TODAY = '/teacher/today';
 /** A family's message in a student channel (docs/31 §2) opens that student's chat. */
 const toTeacherChannel = (data: unknown) => {
   const student = pushStudentId(data);
-  return student ? `/teacher/more/messages/${student}` : '/teacher/more/messages';
+  return student ? `/teacher/messages/${student}` : '/teacher/messages';
 };
 
 const toTeacherThread = (data: unknown, can: Can) => {

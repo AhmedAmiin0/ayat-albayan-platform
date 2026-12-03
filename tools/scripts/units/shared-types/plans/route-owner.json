@@ -1,0 +1,58 @@
+[
+  {
+    "op": "replace",
+    "from": "packages/shared/src/messaging/replies/reply-lesson.ts",
+    "name": "ConfirmRoute",
+    "specifier": "@ab/catalog",
+    "exported": "RouteOwner"
+  },
+  {
+    "op": "replace",
+    "from": "packages/client-core/src/core/keys/off-path.keys.types.ts",
+    "name": "ReplyLessonFlow",
+    "specifier": "@ab/catalog",
+    "exported": "RouteOwner"
+  },
+  {
+    "op": "replace",
+    "from": "packages/client-core/src/teaching/booking/booking-mode.ts",
+    "name": "BookingMode",
+    "specifier": "@ab/catalog",
+    "exported": "RouteOwner"
+  },
+  {
+    "op": "replace",
+    "from": "packages/client-core/src/teaching/booking/course-card/course-card-api/course-card-api.types.ts",
+    "name": "CardTree",
+    "specifier": "@ab/catalog",
+    "exported": "RouteOwner"
+  },
+  {
+    "op": "replace",
+    "from": "apps/api/src/modules/teaching/booking/course-change/course-change.plan.ts",
+    "name": "ChangeRole",
+    "specifier": "@ab/catalog",
+    "exported": "RouteOwner"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/inbox/messages/reply-actions/reply-actions-context.ts",
+    "name": "ReplyFlow",
+    "specifier": "@ab/catalog",
+    "exported": "RouteOwner"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/platform/short-links/shared/link-routes.ts",
+    "name": "LinkSection",
+    "specifier": "@ab/catalog",
+    "exported": "RouteOwner"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/teaching/schedule/correct/correct-api.ts",
+    "name": "CorrectArea",
+    "specifier": "@ab/catalog",
+    "exported": "RouteOwner"
+  }
+]

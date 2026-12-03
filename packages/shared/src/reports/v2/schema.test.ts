@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyContent, reportContentSchema } from './content';
+import { emptyContent, MAX_SEGMENTS, MAX_SEGMENTS_READ, reportContentSchema } from './content';
 import { reportV2DraftSchema, reportV2SubmitSchema } from './schema';
 
 const seg = (
@@ -7,6 +7,7 @@ const seg = (
   [surah, from, to]: [number, number, number],
   grade: string | null = 'excellent',
 ) => ({ kind, surah, from, to, grade });
+const parts = (n: number) => ({ segments: Array(n).fill(seg('new', [1, 1, 7])) });
 const quran = { segments: [seg('recited', [67, 1, 15]), seg('new', [67, 16, 22], 'very_good')] };
 const base = {
   expectedVersion: 0,
@@ -28,6 +29,7 @@ describe('reportContentSchema', () => {
       arabic: null,
       islamic: null,
       quick: [],
+      notes: { recited: null, new: null, revision: null },
     });
     expect(reportContentSchema.parse({ arabic: { topic: '  ' } }).arabic).toEqual({
       topic: null,
@@ -44,10 +46,9 @@ describe('reportContentSchema', () => {
     expect(bad(seg('new', [114, 1, 6]))).toBeUndefined();
   });
 
-  it('caps the parts and refuses unknown tracks and chips', () => {
-    expect(
-      reportContentSchema.safeParse({ segments: Array(10).fill(seg('new', [1, 1, 7])) }).success,
-    ).toBe(false);
+  it('reads up to MAX_SEGMENTS_READ parts and refuses unknown tracks and chips', () => {
+    expect(reportContentSchema.safeParse(parts(MAX_SEGMENTS + 1)).success).toBe(true);
+    expect(reportContentSchema.safeParse(parts(MAX_SEGMENTS_READ + 1)).success).toBe(false);
     expect(reportContentSchema.safeParse({ segments: [seg('tafsir', [1, 1, 7])] }).success).toBe(
       false,
     );
@@ -62,36 +63,50 @@ describe('reportV2DraftSchema', () => {
   });
 });
 
-describe('reportV2SubmitSchema — per program and attendance', () => {
-  it('Quran attended: needs a part, every part graded, and the overall grade', () => {
-    expect(problem({ ...base, content: quran })).toBeNull();
-    expect(problem({ ...base, content: {} })).toBe('missing_segments');
-    expect(problem({ ...base, content: { segments: [seg('new', [67, 16, 22], null)] } })).toBe(
-      'missing_grades',
-    );
-    expect(problem({ ...base, overall: null, content: quran })).toBe('missing_grades');
+describe('reportContentSchema — several surahs and track notes', () => {
+  it('keeps several surahs of one track, each with its own range and grade', () => {
+    const content = reportContentSchema.parse({
+      segments: [seg('new', [1, 1, 7]), seg('new', [112, 1, 4], null), seg('new', [113, 1, 5])],
+    });
+    expect(content.segments.map((s) => [s.kind, s.surah, s.grade])).toEqual([
+      ['new', 1, 'excellent'],
+      ['new', 112, null],
+      ['new', 113, 'excellent'],
+    ]);
   });
 
-  it('Arabic attended: needs the topic and the four skills', () => {
-    const skills = { reading: 'good', writing: 'good', listening: 'good', grammar: 'good' };
-    const arabic = (a: object) => problem({ ...base, program: 'arabic', content: { arabic: a } });
-    expect(arabic({ topic: 'الجملة الاسمية', skills })).toBeNull();
-    expect(arabic({ topic: null, skills })).toBe('missing_topic');
-    expect(arabic({ topic: 'الجملة الاسمية', skills: { ...skills, grammar: null } })).toBe(
-      'missing_grades',
-    );
+  it('parses a note per track, trimmed, empty as null, at most 1000 characters', () => {
+    const { notes } = reportContentSchema.parse({ notes: { recited: ' من الآية ١ ', new: '  ' } });
+    expect(notes).toEqual({ recited: 'من الآية ١', new: null, revision: null });
+    const long = (n: number) => ({ notes: { revision: 'ا'.repeat(n) } });
+    expect(reportContentSchema.safeParse(long(1000)).success).toBe(true);
+    expect(reportContentSchema.safeParse(long(1001)).success).toBe(false);
   });
 
-  it('Islamic studies (late): needs the area, the topic and both rates', () => {
-    const rates = { comprehension: 'excellent', participation: 'good' };
-    const islamic = (i: object) =>
-      problem({ ...base, attendance: 'late', program: 'islamic_studies', content: { islamic: i } });
-    expect(islamic({ domain: 'fiqh', topic: 'أركان الوضوء', rates })).toBeNull();
-    expect(islamic({ domain: null, topic: 'أركان الوضوء', rates })).toBe('missing_domain');
-    expect(islamic({ domain: 'fiqh', topic: '', rates })).toBe('missing_topic');
-    expect(
-      islamic({ domain: 'fiqh', topic: 'أركان الوضوء', rates: { comprehension: 'good' } }),
-    ).toBe('missing_grades');
+  it('still parses a stored content that has no notes (old reports)', () => {
+    const old = { segments: [seg('new', [67, 16, 22])], tajweed: null, quick: [] };
+    expect(reportContentSchema.parse(old).notes).toEqual({
+      recited: null,
+      new: null,
+      revision: null,
+    });
+  });
+});
+
+describe('reportV2SubmitSchema', () => {
+  it('only attendance is required: a report with nothing else submits, per program', () => {
+    const attendance = { expectedVersion: 0, attendance: 'on_time' } as const;
+    for (const program of ['quran', 'arabic', 'islamic_studies'] as const)
+      expect(problem({ ...attendance, program })).toBeNull();
+    expect(problem({ ...attendance, program: 'quran', attendance: 'late', content: {} })).toBeNull();
+  });
+
+  it('accepts ungraded parts, a half-filled Arabic or Islamic form and no overall grade', () => {
+    const ungraded = { segments: [seg('new', [67, 16, 22], null)] };
+    expect(problem({ ...base, overall: null, content: ungraded })).toBeNull();
+    expect(problem({ ...base, program: 'arabic', content: { arabic: { topic: 'س' } } })).toBeNull();
+    const islamic = { islamic: { domain: 'fiqh' } };
+    expect(problem({ ...base, program: 'islamic_studies', content: islamic })).toBeNull();
   });
 
   it('absent or excused: no content and no grade needed', () => {
@@ -104,5 +119,13 @@ describe('reportV2SubmitSchema — per program and attendance', () => {
     expect(
       reportV2SubmitSchema.safeParse({ ...base, program: undefined, content: quran }).success,
     ).toBe(false);
+  });
+});
+
+describe('the send cap', () => {
+  it('a send or an autosave holds at most MAX_SEGMENTS parts, the most older apps read', () => {
+    expect(problem({ ...base, content: parts(MAX_SEGMENTS + 1) })).toBe('too_many_segments');
+    expect(problem({ ...base, content: parts(MAX_SEGMENTS) })).toBeNull();
+    expect(reportV2DraftSchema.safeParse({ content: parts(MAX_SEGMENTS + 1) }).success).toBe(false);
   });
 });

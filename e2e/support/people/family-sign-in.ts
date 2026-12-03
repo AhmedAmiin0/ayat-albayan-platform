@@ -8,12 +8,12 @@ import { templateParam } from '../core/stub-template';
 // code as the stub captured it. Example data only; «Meta» is tools/wa-stub.
 
 const TEMPLATE = 'account_code';
-/** Codes leave from the CHAT line: the template lives on the chat WABA (= playwright.config.ts). */
-const CHAT_WABA = 'e2e-chat-waba';
+/** Codes leave from the NOTIFICATIONS line: the template is on its WABA (playwright.config.ts). */
+const CODE_WABA = 'e2e-waba';
 
-/** Codes can go out (two-line runs only: no chat line = no codes): the template exists and is approved (stub + DB), sending and family sign-in are on. */
+/** Codes can go out: the template exists and is approved (stub + DB), sending and family sign-in are on. */
 export async function openCodes(): Promise<void> {
-  const created = await fetch(`${STUB_URL}/v21.0/${CHAT_WABA}/message_templates`, {
+  const created = await fetch(`${STUB_URL}/v21.0/${CODE_WABA}/message_templates`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Bearer e2e-token' },
     body: JSON.stringify({
@@ -32,7 +32,7 @@ export async function openCodes(): Promise<void> {
     }),
   });
   expect([200, 400]).toContain(created.status); // 400 = left from an earlier run
-  await stubTemplateStatus(TEMPLATE, 'APPROVED', CHAT_WABA);
+  await stubTemplateStatus(TEMPLATE, 'APPROVED', CODE_WABA);
   await withSql((sql) => sql`update public.message_templates set status = 'approved' where key = ${TEMPLATE}`);
   await setMessaging(true);
   await setSetting('family_login_enabled', true);

@@ -20,7 +20,9 @@ export type ConflictInput = {
 };
 
 type Span = { starts_at: Date; ends_at: Date };
-const overlaps = (a: Span, b: Span) => a.starts_at < b.ends_at && b.starts_at < a.ends_at;
+/** Half-open spans: touching ends do not overlap, nor does an empty span on an edge. */
+export const spansOverlap = (a: Span, b: Span): boolean =>
+  a.starts_at < b.ends_at && b.starts_at < a.ends_at;
 
 /**
  * Every clash of every proposed occurrence (R-SCH-04, issue B3). Pure; the caller loads the rows.
@@ -44,14 +46,14 @@ function conflictsAt(p: Occurrence, input: ConflictInput, windows: Interval[]): 
   if (!windows.some((w) => w.start <= s && e <= w.end)) {
     out.push({ kind: 'outside_availability', ...at });
   }
-  if (input.timeOff.some((t) => overlaps(p, { starts_at: t.start, ends_at: t.end }))) {
+  if (input.timeOff.some((t) => spansOverlap(p, { starts_at: t.start, ends_at: t.end }))) {
     out.push({ kind: 'time_off', ...at });
   }
   for (const l of input.teacherLessons) {
-    if (overlaps(p, l)) out.push({ kind: 'teacher_busy', ...at, lessonId: l.id });
+    if (spansOverlap(p, l)) out.push({ kind: 'teacher_busy', ...at, lessonId: l.id });
   }
   for (const l of input.studentLessons) {
-    if (overlaps(p, l)) {
+    if (spansOverlap(p, l)) {
       out.push({ kind: 'student_busy', ...at, lessonId: l.id, studentId: l.student_id });
     }
   }

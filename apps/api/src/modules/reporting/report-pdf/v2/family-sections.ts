@@ -1,19 +1,26 @@
-import { ARABIC_SKILLS, ISLAMIC_RATES, JUZ_NAMES, surahName } from '@ab/shared';
+import { JUZ_NAMES, SEGMENT_KINDS, surahName } from '@ab/shared';
 import type { Grade, Program } from '@ab/catalog';
-import { AR, EMPTY, esc, fill, para } from '@/modules/reporting/report-pdf/render/pdf-text';
+import { AR, esc, fill, para } from '@/modules/reporting/report-pdf/render/pdf-text';
 import type { FamilyModel } from './family-model';
 
 const v = AR.reports.v2;
 const f = v.family;
 
-const gradeWord = (g: Grade | null) => (g === null ? EMPTY : esc(AR.enums.grade[g]));
+const gradePill = (g: Grade | null) => (g === null ? '' : `<span class="pill">${esc(AR.enums.grade[g])}</span>`);
 
 function row(title: string, input: { value?: string; grade: Grade | null }): string {
   const value = input.value ? `<span class="v">${input.value}</span>` : '';
-  return `<div class="row"><div class="what"><span class="k">${esc(title)}</span>${value}</div><span class="pill">${gradeWord(input.grade)}</span></div>`;
+  return `<div class="row"><div class="what"><span class="k">${esc(title)}</span>${value}</div>${gradePill(input.grade)}</div>`;
 }
 
 const line = (text: string) => `<p class="muted">${text}</p>`;
+
+type Grades = Partial<Record<string, Grade | null>>;
+
+const gradedRows = (titles: Record<string, string>, grades: Grades) =>
+  Object.entries(titles)
+    .filter(([k]) => grades[k])
+    .map(([k, title]) => row(title, { grade: grades[k] ?? null }));
 
 function quranParts({ content }: FamilyModel): string[] {
   const rows = content.segments.map((s) =>
@@ -22,10 +29,14 @@ function quranParts({ content }: FamilyModel): string[] {
       grade: s.grade,
     }),
   );
+  const notes = SEGMENT_KINDS.flatMap((k) => {
+    const note = content.notes[k];
+    return note ? [line(esc(`${v.segment[k]}: ${note}`))] : [];
+  });
   const theory = content.tajweed
     ? [line(esc(fill(f.theoryLine, { topic: v.tajweed[content.tajweed] })))]
     : [];
-  return [...rows, ...theory];
+  return [...rows, ...notes, ...theory];
 }
 
 function arabicParts({ content }: FamilyModel): string[] {
@@ -33,21 +44,22 @@ function arabicParts({ content }: FamilyModel): string[] {
   const topic = a?.topic
     ? [line(esc(fill(f.domainLine, { domain: v.topic, topic: a.topic })))]
     : [];
-  return [...topic, ...ARABIC_SKILLS.map((k) => row(v.skills[k], { grade: a?.skills[k] ?? null }))];
+  return [...topic, ...gradedRows(v.skills, a?.skills ?? {})];
 }
+
+const subject = (i: NonNullable<FamilyModel['content']['islamic']>): string[] => {
+  const area = i.domain ? v.domains[i.domain] : null;
+  if (area && i.topic) return [fill(f.domainLine, { domain: area, topic: i.topic })];
+  if (i.topic) return [fill(f.domainLine, { domain: v.topic, topic: i.topic })];
+  return area ? [area] : [];
+};
 
 function islamicParts({ content }: FamilyModel): string[] {
   const i = content.islamic;
-  const lines = [
-    ...(i?.domain && i.topic
-      ? [line(esc(fill(f.domainLine, { domain: v.domains[i.domain], topic: i.topic })))]
-      : []),
-    ...(i?.memorized ? [line(esc(fill(f.memorizedLine, { text: i.memorized })))] : []),
-  ];
-  return [
-    ...lines,
-    ...ISLAMIC_RATES.map((k) => row(v.islamicRates[k], { grade: i?.rates[k] ?? null })),
-  ];
+  if (!i) return [];
+  const memorized = i.memorized ? [fill(f.memorizedLine, { text: i.memorized })] : [];
+  const texts = [...subject(i), ...memorized].map((text) => line(esc(text)));
+  return [...texts, ...gradedRows(v.islamicRates, i.rates)];
 }
 
 const PARTS: Record<Program, (m: FamilyModel) => string[]> = {
@@ -59,7 +71,9 @@ const PARTS: Record<Program, (m: FamilyModel) => string[]> = {
 export function doneHtml(m: FamilyModel): string {
   const parts = PARTS[m.program](m);
   const done = parts.length > 0 ? `<section><h2>${esc(f.doneToday)}</h2>${parts.join('')}</section>` : '';
-  const overall = `<section class="overall"><span class="k">${esc(v.overall)}</span><span class="w">${gradeWord(m.overall)}</span></section>`;
+  const overall = m.overall
+    ? `<section class="overall"><span class="k">${esc(v.overall)}</span><span class="w">${esc(AR.enums.grade[m.overall])}</span></section>`
+    : '';
   return done + overall;
 }
 

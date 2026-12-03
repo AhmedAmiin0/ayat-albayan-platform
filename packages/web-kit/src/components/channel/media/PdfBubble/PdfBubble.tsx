@@ -1,11 +1,7 @@
-import { fileSizeText, type ChannelAttachmentView } from '@ab/shared';
+import { fileSizeText } from '@ab/shared';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-interface Props {
-  file: ChannelAttachmentView & { url: string };
-}
-
-const pdf = t.inbox.pdf;
+import type { Props } from './PdfBubble.types';
+import { pdf } from './pdf-bubble.helpers';
 
 /** Opens in the browser's own viewer. */
 export function PdfBubble({ file }: Props) {

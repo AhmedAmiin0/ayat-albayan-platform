@@ -1,4 +1,4 @@
-import type { BookingMode } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import type { QueryKey } from '@tanstack/react-query';
 
 const all = ['booking'] as const;

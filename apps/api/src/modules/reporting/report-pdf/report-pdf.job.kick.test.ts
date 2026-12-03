@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import { ReportPdfJob } from './report-pdf.job';
 import type { ReportPdfPublisher } from './report-pdf.publisher';
-import type { ReportPdfQueries } from './report-pdf.queries';
+import type { ReportPdfRepo } from './report-pdf.repo';
 
 function job() {
   const queries = {
@@ -11,7 +11,7 @@ function job() {
     pendingIds: vi.fn(async () => [] as string[]),
   };
   const j = new ReportPdfJob(
-    queries as unknown as ReportPdfQueries,
+    queries as unknown as ReportPdfRepo,
     {} as ReportPdfPublisher,
     fakePolicy(),
   );

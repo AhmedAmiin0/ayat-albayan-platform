@@ -1,4 +1,4 @@
-import { isPackageEnded } from '@ab/shared';
+import { isPackageEnded, type StudentLabel as PickedStudent } from '@ab/shared';
 import type { StudentStatus } from '@ab/catalog';
 import { renewalPricing } from '@ab/money';
 import { useQuery } from '@tanstack/react-query';
@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { Button, Toast, t } from '@ab/web-kit';
 import { studentBalanceQuery } from '@/features/finance/subscriptions/api';
 import { CreateSubscriptionDialog } from './CreateSubscriptionDialog';
-import type { PickedStudent } from './StudentPicker';
 
 export interface RenewSubscriptionButtonProps {
   student: PickedStudent & { status: StudentStatus };

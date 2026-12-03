@@ -55,7 +55,6 @@ export function DashboardPage({ search, onSearch }: DashboardPageProps) {
   const dayQ = useQuery(adminDayQuery(dayAround(now, 0)));
   const tab = search.work ?? 'reports';
   const failed = weekQ.isError || periodQ.isError || workQ.isError;
-  const onPeriod = (p: DayRange) => onSearch({ ...search, from: p.from, to: p.to });
   return (
     <>
       <PageHead>
@@ -68,6 +67,7 @@ export function DashboardPage({ search, onSearch }: DashboardPageProps) {
           today={todayCounts(dayQ.data, now, win)}
           needsConfirmation={weekQ.data?.needs_confirmation}
           unpaid={weekQ.data?.unpaid_subscriptions}
+          week={week.from}
         />
         <MoneyKpis />
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -81,7 +81,7 @@ export function DashboardPage({ search, onSearch }: DashboardPageProps) {
         <WeekSection week={week} data={weekQ.data} />
         <PeriodSection
           period={period}
-          onPeriod={onPeriod}
+          onPeriod={(p: DayRange) => onSearch({ ...search, from: p.from, to: p.to })}
           data={periodQ.data}
           stale={periodQ.isPlaceholderData}
         />

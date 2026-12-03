@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { LESSON_ID, REPORT_ID, STUDENT_ID, TEACHER_ID } from '@/modules/reporting/reports/tests/reports.fakes';
 import { reportsApp } from '@/modules/reporting/reports/tests/test-app';
-import type { TeacherReportRow } from '@/modules/reporting/reports/teacher/teacher-reports.queries';
+import type { TeacherReportRow } from '@/modules/reporting/reports/teacher/teacher-reports.repo';
 
 const HOUR = 3_600_000;
 const MINUTE = 60_000;

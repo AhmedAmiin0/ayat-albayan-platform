@@ -13,7 +13,7 @@ export {
   updatePayment,
   uploadReceipt,
 } from './api';
-export { type AttachmentItem, AttachmentItems } from './attachments/AttachmentItems';
+export { type AttachmentItemsProps, AttachmentItems } from './attachments/AttachmentItems';
 export { AttachmentPicker } from './attachments/AttachmentPicker';
 export { AttachmentsDialog } from './attachments/AttachmentsDialog';
 export { ReceiptField, receiptProblem } from './attachments/ReceiptField';

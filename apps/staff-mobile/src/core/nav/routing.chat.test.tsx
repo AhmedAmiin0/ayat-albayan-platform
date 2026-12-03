@@ -117,7 +117,7 @@ test.each([
 test.each([
   { tree: 'admin', path: '/students/channel/s1', group: '(admin-chat)' },
   { tree: 'sales', path: '/sales/students/channel/s1', group: '(sales-chat)' },
-  { tree: 'teacher', path: '/teacher/more/messages/s1', group: '(teacher-chat)' },
+  { tree: 'teacher', path: '/teacher/messages/s1', group: '(teacher-chat)' },
 ])(
   '$tree: the student chat $path opens in $group, a full screen with no tab bar',
   async ({ tree, path, group }) => {

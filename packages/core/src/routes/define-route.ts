@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { routeKey } from './route-key';
 import { pathParamNames } from './route-path';
-import { routeMethodSchema, routePublicSchema } from './route.schemas';
+import { routeMethodSchema, routePartialSchema, routePublicSchema } from './route.schemas';
 import type { Route, RouteSpec } from './route.types';
 
 const LISTS = ['permissions', 'tags'] as const;
@@ -41,11 +41,20 @@ function checkPublic(spec: RouteSpec): void {
   throw new Error(`${labelOf(spec)}: a public route cannot name permissions`);
 }
 
+const isPartialWithoutBody = (spec: RouteSpec): boolean =>
+  routePartialSchema.parse(spec).partial === true && spec.body === undefined;
+
+function checkPartial(spec: RouteSpec): void {
+  if (!isPartialWithoutBody(spec)) return;
+  throw new Error(`${labelOf(spec)}: a partial route needs a body`);
+}
+
 /** A frozen route object with its query key, typed by its own schemas (docs/62 part 3 §1). */
 export function defineRoute<const S extends RouteSpec>(spec: S): Route<S> {
   routeMethodSchema.parse(spec.method);
   checkParams(spec);
   checkLists(spec);
   checkPublic(spec);
+  checkPartial(spec);
   return Object.freeze({ ...spec, key: routeKey(spec) });
 }

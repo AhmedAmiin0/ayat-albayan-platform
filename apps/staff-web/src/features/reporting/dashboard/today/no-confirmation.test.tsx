@@ -21,23 +21,25 @@ vi.mock('@tanstack/react-router', async () => ({
 
 const NEEDS = t.enums.lessonStatus.scheduled;
 const UPCOMING = t.lessons.noConfirm.scheduled;
+const WEEK = '2026-10-03';
+const KPIS = { today: { lessons: 5, live: 1 }, unpaid: 2, week: WEEK };
 
 describe('dashboard without a lesson confirmation (owner 2026-11-02, the default)', () => {
   it('TodayKpis: three tiles, no «يحتاج تأكيد» (not even a 0)', () => {
-    render(<TodayKpis today={{ lessons: 5, live: 1 }} needsConfirmation={0} unpaid={2} />, {
+    render(<TodayKpis {...KPIS} needsConfirmation={0} />, {
       wrapper: configWrapper(),
     });
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(screen.queryByText(NEEDS)).toBeNull();
   });
 
-  it('TodayKpis with the confirmation on: the «يحتاج تأكيد» tile links to the schedule', () => {
-    render(<TodayKpis today={{ lessons: 5, live: 1 }} needsConfirmation={2} unpaid={2} />, {
+  it('TodayKpis with the confirmation on: the tile opens the counted week\'s scheduled lessons', () => {
+    render(<TodayKpis {...KPIS} needsConfirmation={2} />, {
       wrapper: configWrapper(true),
     });
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
-    expect(screen.getByRole('link', { name: `${NEEDS} 2` }).getAttribute('href')).toContain(
-      'scheduled',
+    expect(screen.getByRole('link', { name: `${NEEDS} 2` }).getAttribute('href')).toBe(
+      `/admin/schedule?status=scheduled&week=${WEEK}`,
     );
   });
 
@@ -49,7 +51,9 @@ describe('dashboard without a lesson confirmation (owner 2026-11-02, the default
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     unmount();
     render(<KpiStrip summary={SUMMARY} work="reports" />, { wrapper: configWrapper(true) });
-    expect(screen.getByText(NEEDS)).toBeTruthy();
+    expect(screen.getByText(NEEDS).closest('a')?.getAttribute('href')).toBe(
+      `/admin/schedule?status=scheduled&week=${SUMMARY.range.from}`,
+    );
   });
 
   it('lessons by status: the scheduled row reads «مجدولة»', () => {

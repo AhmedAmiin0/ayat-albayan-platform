@@ -25,7 +25,7 @@ export interface AudioPlayerControls {
  * One recording's player: the reducer holds the state, the AudioSource plays it. The stop is
  * saved on pause and skip, every few seconds while playing, and when the screen goes away.
  */
-export function useAudioPlayer(input: AudioPlayerInput): AudioPlayerControls {
+export function useRecordingPlayback(input: AudioPlayerInput): AudioPlayerControls {
   // The saved stop is read once: a save while playing never restarts the source.
   const [startAt] = useState(input.startAt);
   const [state, dispatch] = useReducer(playerReducer, initialPlayer(startAt));

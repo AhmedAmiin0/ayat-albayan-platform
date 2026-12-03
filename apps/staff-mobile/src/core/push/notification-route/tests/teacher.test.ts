@@ -39,10 +39,10 @@ test('routeIn picks the tree; the bell screen lives in each tree', () => {
 });
 
 test('a family message in a student channel opens «رسائل الطلاب» on that student (docs/31 §2)', () => {
-  expect(teacherRouteFor({ kind: 'channel_message', studentId: '5a000000-0000-4000-8000-000000000001' })).toBe('/teacher/more/messages/5a000000-0000-4000-8000-000000000001');
-  expect(teacherRouteFor({ kind: 'channel_message' })).toBe('/teacher/more/messages');
-  expect(teacherRouteFor({ kind: 'channel_message', studentId: '../x' })).toBe('/teacher/more/messages');
+  expect(teacherRouteFor({ kind: 'channel_message', studentId: '5a000000-0000-4000-8000-000000000001' })).toBe('/teacher/messages/5a000000-0000-4000-8000-000000000001');
+  expect(teacherRouteFor({ kind: 'channel_message' })).toBe('/teacher/messages');
+  expect(teacherRouteFor({ kind: 'channel_message', studentId: '../x' })).toBe('/teacher/messages');
   // A chat (app/(teacher-chat)): pushed as is, above her tabs; the list stays a tab screen.
-  expect(isThreadHref('/teacher/more/messages/5a000000-0000-4000-8000-000000000001')).toBe(true);
-  expect(isThreadHref('/teacher/more/messages')).toBe(false);
+  expect(isThreadHref('/teacher/messages/5a000000-0000-4000-8000-000000000001')).toBe(true);
+  expect(isThreadHref('/teacher/messages')).toBe(false);
 });

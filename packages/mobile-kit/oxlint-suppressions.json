@@ -95,9 +95,6 @@
   "src/lib/connectivity/connectivity.ts": {
     "stylistic/max-len": {
       "count": 2
-    },
-    "typescript/restrict-template-expressions": {
-      "count": 1
     }
   },
   "src/lib/connectivity/probe.ts": {
@@ -113,9 +110,6 @@
   "src/lib/http/api.ts": {
     "stylistic/max-len": {
       "count": 2
-    },
-    "typescript/no-unsafe-return": {
-      "count": 1
     }
   },
   "src/lib/http/client-tag.ts": {
@@ -123,24 +117,8 @@
       "count": 4
     }
   },
-  "src/lib/http/env.ts": {
-    "typescript/no-unsafe-assignment": {
-      "count": 3
-    },
-    "typescript/dot-notation": {
-      "count": 3
-    }
-  },
-  "src/lib/http/supabase.ts": {
-    "typescript/no-unsafe-argument": {
-      "count": 2
-    }
-  },
   "src/lib/i18n/i18n-overrides.ts": {
     "ab/no-shape-checks": {
-      "count": 1
-    },
-    "typescript/no-unsafe-argument": {
       "count": 1
     }
   },
@@ -304,14 +282,6 @@
   },
   "src/ui/motion/use-pulse.ts": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/primitives/Avatar.tsx": {
-    "stylistic/max-len": {
-      "count": 7
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },

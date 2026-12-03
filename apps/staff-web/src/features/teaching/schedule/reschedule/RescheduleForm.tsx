@@ -1,4 +1,4 @@
-import type { LessonView } from '@ab/schedule';
+import type { LessonView, RescheduleScope as Scope } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, FormAlert, ButtonRow, t, MoveReason, useClock, useViewerTz } from '@ab/web-kit';
@@ -10,7 +10,7 @@ import { conflictsOf, lessonErrorText, LESSONS_KEY, rescheduleLesson } from '@/f
 import { ConflictNotice } from './ConflictNotice';
 import { durationMin } from '@/features/teaching/schedule/lesson/lessons';
 import { familyTz, rescheduleBody, seriesDays } from './reschedule';
-import { ScopeRadios, type Scope } from './ScopeRadios';
+import { ScopeRadios } from './ScopeRadios';
 import { SlotPicker } from './SlotPicker';
 
 export interface RescheduleFormProps {

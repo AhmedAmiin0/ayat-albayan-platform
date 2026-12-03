@@ -256,7 +256,7 @@
       "count": 1
     },
     "ab/no-shape-checks": {
-      "count": 2
+      "count": 1
     }
   },
   "src/people/users/teacher-username.ts": {
@@ -279,11 +279,6 @@
     },
     "stylistic/max-len": {
       "count": 5
-    }
-  },
-  "src/teaching/booking/course-actions.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
     }
   },
   "src/teaching/booking/course-pause.ts": {
@@ -317,11 +312,6 @@
   },
   "src/teaching/reports/v2-lines.test.ts": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/teaching/reports/v2-lines.ts": {
-    "complexity": {
       "count": 1
     }
   },

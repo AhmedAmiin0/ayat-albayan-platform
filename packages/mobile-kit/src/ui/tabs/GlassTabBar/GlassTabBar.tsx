@@ -20,7 +20,7 @@ import { useGlassTabBar } from './use-glass-tab-bar';
  * Reduce Transparency: an opaque fill.
  */
 export function GlassTabBar({ state, navigation, insets, tabs }: GlassTabBarProps) {
-  const { bottom, tabWidth, x, sheen, surface } = useGlassTabBar({ state, insets });
+  const { bottom, tabWidth, x, sheen, surface } = useGlassTabBar({ state, insets, tabs });
 
   return (
     <>

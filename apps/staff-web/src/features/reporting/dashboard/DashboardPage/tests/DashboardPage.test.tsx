@@ -91,7 +91,7 @@ describe('DashboardPage (/admin, R-RPT-01/02/03)', () => {
     renderPage();
     const today = await screen.findByRole('region', { name: t.dashboard.home.today });
     expect(
-      await within(today).findByRole('link', { name: `${t.dashboard.home.lessonsToday} 0` }),
+      await within(today).findByRole('link', { name: `${t.dashboard.home.remainingToday} 0` }),
     ).toBeTruthy();
     expect(
       within(today)

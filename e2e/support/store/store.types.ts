@@ -32,4 +32,8 @@ export type Shot =
   | '05-children'
   | '06-home-dark'
   | '07-reports'
-  | '08-alerts';
+  | '08-alerts'
+  | 'staff-01-board'
+  | 'staff-02-calendar'
+  | 'staff-03-availability'
+  | 'staff-04-board-dark';

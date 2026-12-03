@@ -17,7 +17,6 @@ describe('/subscriptions/:id/lessons-used-before while the ownership rule is enf
   beforeEach(() => {
     resetMocks(m);
     salesDefaults(m);
-    edits.courseBooked.mockReset().mockResolvedValue(false);
     edits.setUsedBefore.mockReset().mockResolvedValue(subRow({ lessons_used_before: 1 }));
   });
 
@@ -27,7 +26,6 @@ describe('/subscriptions/:id/lessons-used-before while the ownership rule is enf
       const res = await call({ method, url: URL, token: 'salesB', ...(method === 'PATCH' ? { body } : {}) });
       expect([res.statusCode, res.json().code]).toEqual([403, 'not_your_student']);
     }
-    expect(edits.courseBooked).not.toHaveBeenCalled();
     expect(edits.setUsedBefore).not.toHaveBeenCalled();
   });
 

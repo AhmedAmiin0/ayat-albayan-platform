@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 import { ContentText } from '../../../ui/primitives/ContentText';
 import type { QuoteTextProps } from './QuoteText.types';
-import { GLYPH_ROW } from './quote-text.helpers';
 import { useQuoteText } from './use-quote-text';
 
 /** The quoted line on the side of its own language, after a file's emoji or drawn icon. */
@@ -14,7 +13,7 @@ export function QuoteText(p: QuoteTextProps) {
       </ContentText>
     );
   return (
-    <View style={GLYPH_ROW}>
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       {p.glyph}
       <ContentText source={p.text} numberOfLines={1} style={lineStyle}>
         {words}

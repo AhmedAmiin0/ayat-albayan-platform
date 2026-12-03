@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MAX_SEGMENTS } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { openV2, pick, v2Content } from '@/features/reporting/reports/entry-v2/v2-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
@@ -74,18 +75,18 @@ describe('the new report form (form_version 2): sections', () => {
     expect(screen.getByRole('button', { name: v2.addSegment })).toBeTruthy();
   });
 
-  it('a full form (9 parts) offers no add on any track and says why', async () => {
-    const segments = Array.from({ length: 9 }, (_, i) => ({
+  it('a full form (MAX_SEGMENTS parts) offers no add on any track and says why', async () => {
+    const segments = Array.from({ length: MAX_SEGMENTS }, (_, i) => ({
       kind: 'revision' as const,
-      surah: 78 + i,
+      surah: 70 + (i % 40),
       from: 1,
-      to: 5,
+      to: 1,
       grade: 'good' as const,
     }));
     await openV2({ read: apiFetch, report: { content: v2Content({ segments }) } });
     expect(screen.queryByRole('button', { name: v2.pickRange })).toBeNull();
     expect(screen.queryByRole('button', { name: v2.addSegment })).toBeNull();
-    expect(screen.getAllByText('الحد الأقصى 9 مقاطع')).toHaveLength(3);
+    expect(screen.getAllByText(`الحد الأقصى ${MAX_SEGMENTS} مقاطع`)).toHaveLength(3);
   });
 
   it('«تعديل الخطة» makes the next lesson editable', async () => {

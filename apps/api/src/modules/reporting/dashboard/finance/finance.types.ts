@@ -1,9 +1,5 @@
 import type { CostFact, ExpenseFact, PaymentFact } from './finance';
-
-export interface Window {
-  from: Date;
-  to: Date;
-}
+import type { UtcRange as Window } from '@ab/time';
 
 /** The card's read: the Riyadh window, and its first and last month ("YYYY-MM") for expenses. */
 export interface FinanceCardQuery {

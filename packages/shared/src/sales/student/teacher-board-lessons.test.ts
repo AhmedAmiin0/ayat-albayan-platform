@@ -56,6 +56,17 @@ describe('studentLessons', () => {
     expect(out.lessons.map((l) => l.id)).toContain('m');
   });
 
+  it('a cancelled last lesson adds no absence and no rate', () => {
+    const absent = { status: 'cancelled_by_admin', attendance: 'absent' } as const;
+    const only = [
+      lesson({ id: 'p', at: '2026-11-03T10:00:00Z', ...absent }),
+      lesson({ id: 'q', at: '2026-11-10T10:00:00Z', status: 'cancelled_by_teacher' }),
+    ];
+    const out = studentLessons(only, { studentId: 's1', now });
+    expect(out.last?.id).toBe('q');
+    expect(out.counts).toEqual({ present: 0, absent: 0, excused: 0, cancelled: 2, unmarked: 0 });
+  });
+
   it('nothing for a student without lessons', () => {
     const out = studentLessons(lessons, { studentId: 'none', now });
     expect(out).toMatchObject({ lessons: [], last: null, next: null, report: null });

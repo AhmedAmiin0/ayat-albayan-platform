@@ -1,4 +1,4 @@
-import type { ReportPageView } from '@ab/shared';
+import { emptyContent, type ReportPageView } from '@ab/shared';
 
 // Invented data: no real student, teacher or family.
 const grades = {
@@ -32,7 +32,7 @@ export function pageView(over: Partial<ReportPageView> = {}): ReportPageView {
       notes: 'أداء ممتاز',
       homework: 'مراجعة الملك',
       next_plan: null,
-      content: { segments: [], tajweed: null, arabic: null, islamic: null, quick: [] },
+      content: emptyContent(),
       version: 1,
       submitted_at: '2026-10-04T15:00:00Z',
       edited_at: null,

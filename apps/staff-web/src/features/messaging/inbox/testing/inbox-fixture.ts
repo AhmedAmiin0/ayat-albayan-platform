@@ -78,10 +78,12 @@ export function pupil(
     lessons_total: 8,
     lessons_used: 5,
     lessons_remaining: 3,
+    open_packages: 1,
     price: 290,
     currency: 'SAR',
     paid_amount: 0,
     due_amount: 290,
+    refunded_amount: 0,
     renews_on: null,
     starts_on: '2026-09-01',
   };

@@ -44,9 +44,15 @@
       "pnpm": "11.25.0"
     },
     "production": {
-      "channel": "production",
+      "channel": "preview",
       "autoIncrement": true,
-      "environment": "production",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_FEATURE_STRIPE": "1"
+      },
       "node": "24.15.0",
       "pnpm": "11.25.0"
     }

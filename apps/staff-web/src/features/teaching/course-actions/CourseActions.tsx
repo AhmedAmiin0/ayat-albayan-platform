@@ -1,4 +1,4 @@
-import type { BookingMode } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { useState } from 'react';
 import { usePermissions } from '@/features/people/auth';
 import { t } from '@ab/web-kit';

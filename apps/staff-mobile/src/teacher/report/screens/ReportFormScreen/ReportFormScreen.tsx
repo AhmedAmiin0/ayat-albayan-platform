@@ -17,6 +17,7 @@ import { reportErrorText, useReportForm } from '@/teacher/report/hooks/api';
 import { ReportEntryCard } from '@/teacher/report/components/ReportEntryCard';
 import { ReportEntryCardV2 } from '@/teacher/report/v2';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
+import type { ReportFormScreenProps } from './ReportFormScreen.types';
 
 /** The report's own form: the new one (form_version 2), else the Google Form's (v1, unchanged). */
 function EntryForm(p: ComponentProps<typeof ReportEntryCard>) {
@@ -27,10 +28,9 @@ function EntryForm(p: ComponentProps<typeof ReportEntryCard>) {
   );
 }
 
-const back = () => backWithin('/teacher/reports');
-
 /** Same questions, rules and API as the web form (R-REP-01/02, R-MOB-02); offline sends nothing. */
-export function ReportFormScreen() {
+export function ReportFormScreen({ list = '/teacher/reports' }: ReportFormScreenProps) {
+  const back = () => backWithin(list);
   const cycle = useClockCycle();
   const { lessonId = '' } = useLocalSearchParams<{ lessonId: string }>();
   const form = useReportForm(lessonId);

@@ -4,7 +4,7 @@ import { t, locale, cn } from '@ab/web-kit';
 
 export interface SurahListProps {
   query: string;
-  selected: number | null;
+  selected: readonly number[];
   onPick: (surah: number) => void;
 }
 
@@ -19,9 +19,9 @@ export function SurahList({ query, selected, onPick }: SurahListProps) {
         <li key={n} className="border-b border-rule last:border-b-0">
           <button
             type="button"
-            aria-pressed={selected === n}
+            aria-pressed={selected.includes(n)}
             onClick={() => onPick(n)}
-            className={cn('flex w-full items-center gap-3 px-3 py-2 text-start hover:bg-sunk', selected === n && 'bg-lapis-wash')}
+            className={cn('flex min-h-11 w-full items-center gap-3 px-3 py-2 text-start hover:bg-sunk', selected.includes(n) && 'bg-lapis-wash')}
           >
             <span className="w-7 text-xs tabular-nums text-ink-3">{n}</span>
             <span className="flex-1 text-sm font-semibold">{fillSlots(p.surahItem, { name: surahName(n, locale) })}</span>

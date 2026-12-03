@@ -21,10 +21,8 @@ export function IslamicSection({ s }: { s: ReportEntryV2State }) {
         options={domains}
         value={i.domain}
         onChange={(domain) => change({ domain })}
-        invalid={s.problem === 'missing_domain' && !i.domain}
-        required
       />
-      <TopicField label={v2.topic} value={i.topic} onChange={(topic) => change({ topic })} invalid={s.problem === 'missing_topic'} required />
+      <TopicField label={v2.topic} value={i.topic} onChange={(topic) => change({ topic })} />
       <TopicField label={`${v2.memorized} ${v2.optional}`} value={i.memorized} onChange={(memorized) => change({ memorized })} />
       {ISLAMIC_RATES.map((k) => (
         <GradeChips
@@ -33,7 +31,6 @@ export function IslamicSection({ s }: { s: ReportEntryV2State }) {
           label={v2.islamicRates[k]}
           value={i.rates[k]}
           onChange={(g) => change({ rates: { ...i.rates, [k]: g } })}
-          invalid={s.problem === 'missing_grades'}
         />
       ))}
     </section>

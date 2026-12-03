@@ -1,9 +1,10 @@
+import { apiErrorCode } from '@ab/client-core';
 import { useState } from 'react';
 import { Button, t } from '@ab/web-kit';
 import { currentMonth } from '@/features/finance/payouts/api';
 import { MonthSelect } from '@/features/finance/payouts/shared/MonthSelect';
 import { dayMonthLabel } from '@/features/teaching/schedule';
-import { downloadCsv, exportErrorCode, type ExportKind, type ExportRequest } from './api';
+import { downloadCsv, type ExportKind, type ExportRequest } from './api';
 
 export interface ExportsPanelProps {
   /** The dashboard period (Riyadh days): lessons and payments export this range. */
@@ -28,7 +29,7 @@ export function ExportsPanel({ period, month: initialMonth }: ExportsPanelProps)
     try {
       await downloadCsv(req);
     } catch (e) {
-      setError(errors[exportErrorCode(e) ?? ''] ?? t.exports.failed);
+      setError(errors[apiErrorCode(e) ?? ''] ?? t.exports.failed);
     } finally {
       setBusy(null);
     }

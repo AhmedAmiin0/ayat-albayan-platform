@@ -1,28 +1,11 @@
 import { emptyContent, type ReportContent } from '@ab/shared';
 import {
-  gradePart,
   gradeRate,
   gradeSkill,
-  placeRange,
   toggleQuick,
   toggleTajweed,
   withIslamic,
 } from './content-edit';
-
-const range = { surah: 67, from: 1, to: 15 };
-
-test('placeRange adds a part, then moves it keeping its grade', () => {
-  const added = placeRange(emptyContent(), { kind: 'new', index: -1, range });
-  expect(added.segments).toEqual([{ kind: 'new', ...range, grade: null }]);
-  const graded = gradePart(added, { index: 0, grade: 'good' });
-  const moved = placeRange(graded, {
-    kind: 'new',
-    index: 0,
-    range: { surah: 67, from: 16, to: 22 },
-  });
-  expect(moved.segments).toEqual([{ kind: 'new', surah: 67, from: 16, to: 22, grade: 'good' }]);
-  expect(gradePart(moved, { index: 5, grade: 'good' })).toBe(moved);
-});
 
 test('tajweed is one topic and clears on a second tap; quick notes toggle each', () => {
   const once = toggleTajweed(emptyContent(), 'madd');

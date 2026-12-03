@@ -16,12 +16,12 @@ import { fakeSettings } from '@/common/settings/settings.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
 import { StorageService } from '@/common/storage/storage.service';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
-import { ReportAttachmentsQueries } from '@/modules/reporting/reports/files/report-attachments.queries';
-import { ReportHistoryQueries } from '@/modules/reporting/reports/history/report-history.queries';
-import { ReportLessonQueries } from '@/modules/reporting/reports/shared/report-lesson.queries';
+import { ReportAttachmentsRepo } from '@/modules/reporting/reports/files/report-attachments.repo';
+import { ReportHistoryRepo } from '@/modules/reporting/reports/history/report-history.repo';
+import { ReportLessonRepo } from '@/modules/reporting/reports/shared/report-lesson.repo';
 import { ReportPdfQueue } from '@/modules/reporting/reports/submit/report-pdf.queue';
-import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
-import { TeacherReportsQueries } from '@/modules/reporting/reports/teacher/teacher-reports.queries';
+import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
+import { TeacherReportsRepo } from '@/modules/reporting/reports/teacher/teacher-reports.repo';
 import { AuditService } from '@/common/audit/audit.service';
 import { TEACHER_LINK_CONFIG } from '@/modules/reporting/reports/shared/teacher-link.config';
 import { TeacherLinkLimit } from '@/modules/reporting/reports/teacher-link/teacher-link.limit';
@@ -71,11 +71,11 @@ export async function reportsApp() {
     imports: [messagingRoot(ReportsModule, SignInModule, FeedbackLinksModule)],
   })
     .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
-    .overrideProvider(ReportsQueries).useValue(m.reports)
-    .overrideProvider(ReportLessonQueries).useValue(m.lessons)
-    .overrideProvider(ReportHistoryQueries).useValue(m.history)
-    .overrideProvider(TeacherReportsQueries).useValue(m.mine)
-    .overrideProvider(ReportAttachmentsQueries).useValue(m.files)
+    .overrideProvider(ReportsRepo).useValue(m.reports)
+    .overrideProvider(ReportLessonRepo).useValue(m.lessons)
+    .overrideProvider(ReportHistoryRepo).useValue(m.history)
+    .overrideProvider(TeacherReportsRepo).useValue(m.mine)
+    .overrideProvider(ReportAttachmentsRepo).useValue(m.files)
     .overrideProvider(StorageService).useValue(m.storage)
     .overrideProvider(TeachersRepo).useValue(m.teachers)
     .overrideProvider(SettingsService).useValue(m.settings)

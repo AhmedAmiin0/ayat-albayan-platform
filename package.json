@@ -43,6 +43,7 @@
     "structure:move": "node tools/scripts/ci-checks/lint/structure/move.ts",
     "guard:move-only": "node tools/scripts/units/move-only/gate.mjs",
     "guard:components": "node tools/scripts/ci-checks/lint/components/gate.mjs",
+    "guard:shared-types": "node tools/scripts/units/shared-types/guard/run.mjs",
     "guard:mappers": "node tools/scripts/ci-checks/lint/mappers/gate.mjs",
     "units:fold": "node tools/scripts/units/fold.ts",
     "components": "node tools/scripts/units/components/components.ts",
@@ -50,7 +51,8 @@
     "imports:absolute": "node tools/scripts/imports/absolute-imports.mjs",
     "imports:extensionless": "node tools/scripts/imports/extensionless.mjs",
     "imports:kit-entries": "node tools/scripts/imports/kit-entries.mjs",
-    "shared-types:inventory": "node tools/scripts/units/shared-types/inventory.mjs"
+    "shared-types:inventory": "node tools/scripts/units/shared-types/inventory.mjs",
+    "shared-types:move": "node tools/scripts/units/shared-types/move/run.mjs"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",

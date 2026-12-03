@@ -8,13 +8,17 @@ const p = t.reports.v2.picker;
 const step = (end: string, button: string) =>
   fireEvent.click(within(screen.getByRole('group', { name: end })).getByRole('button', { name: button }));
 
-function openPicker(target: PickTarget = { kind: 'new', index: -1, start: { surah: 67, from: 16, to: 30 }, after: 15 }) {
+function openPicker(
+  target: PickTarget = { kind: 'new', index: -1, start: { surah: 67, from: 16, to: 30 }, after: 15 },
+  multi = false,
+) {
   const onDone = vi.fn();
   render(
     <SurahPicker
       title={t.reports.v2.segment.new}
       target={target}
       recent={[67, 68]}
+      multi={multi}
       onDone={onDone}
       onClose={vi.fn()}
     />,
@@ -57,7 +61,7 @@ describe('«اختر السورة والآيات» picker', () => {
     expect(screen.getByRole('spinbutton', { name: p.from })).toHaveProperty('value', '30');
     type('20');
     fireEvent.click(screen.getByRole('button', { name: p.done }));
-    expect(onDone).toHaveBeenCalledWith({ surah: 67, from: 20, to: 30 });
+    expect(onDone).toHaveBeenCalledWith([{ surah: 67, from: 20, to: 30 }]);
   });
 
   it('another surah (recent chip) is the whole surah and drops the history line', () => {
@@ -77,5 +81,49 @@ describe('«اختر السورة والآيات» picker', () => {
     openPicker();
     const list = screen.getByRole('button', { name: /سورة الملك/ }).closest('ul');
     expect(list?.className).not.toMatch(/overflow|max-h/);
+  });
+
+  describe('several surahs at once (a new part)', () => {
+    const none: PickTarget = { kind: 'new', index: -1, start: null, after: null };
+    const tick = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+
+    it('every tap toggles a surah; «تمّ» returns one whole-surah range per picked surah', () => {
+      const onDone = openPicker(none, true);
+      expect(screen.getByText(p.multiHint)).toBeTruthy();
+      tick(/سورة الإخلاص/);
+      tick(/سورة الفلق/);
+      tick(/سورة الناس/);
+      expect(screen.getByText(p.selectedCount.replace('{n}', '3'))).toBeTruthy();
+      expect(screen.queryByRole('spinbutton', { name: p.from })).toBeNull();
+      tick(/سورة الفلق/);
+      expect(screen.getByRole('button', { name: /سورة الفلق/, pressed: false })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: p.done }));
+      expect(onDone).toHaveBeenCalledWith([
+        { surah: 112, from: 1, to: 4 },
+        { surah: 114, from: 1, to: 6 },
+      ]);
+    });
+
+    it('a single picked surah can still be narrowed with the steppers', () => {
+      const onDone = openPicker(none, true);
+      tick(/سورة الملك/);
+      step(p.to, p.dec);
+      fireEvent.click(screen.getByRole('button', { name: p.done }));
+      expect(onDone).toHaveBeenCalledWith([{ surah: 67, from: 1, to: 29 }]);
+    });
+
+    it('opens with the suggested surah ticked; unticking all disables «تمّ»', () => {
+      openPicker(undefined, true);
+      expect(screen.getByRole('button', { name: /سورة الملك/, pressed: true })).toBeTruthy();
+      tick(/سورة الملك/);
+      expect(screen.getByRole('button', { name: p.done })).toHaveProperty('disabled', true);
+    });
+
+    it('editing a part (single mode) shows no multi-select hint and replaces the pick', () => {
+      openPicker(undefined, false);
+      expect(screen.queryByText(p.multiHint)).toBeNull();
+      tick(/سورة القلم/);
+      expect(screen.getByRole('button', { name: /سورة الملك/, pressed: false })).toBeTruthy();
+    });
   });
 });

@@ -1,0 +1,16 @@
+[
+  {
+    "op": "replace",
+    "from": "apps/staff-web/src/features/teaching/schedule/reschedule/ScopeRadios.tsx",
+    "name": "Scope",
+    "specifier": "@ab/schedule",
+    "exported": "RescheduleScope"
+  },
+  {
+    "op": "replace",
+    "from": "apps/staff-mobile/src/teaching/reschedule/reschedule-body.ts",
+    "name": "Scope",
+    "specifier": "@ab/schedule",
+    "exported": "RescheduleScope"
+  }
+]

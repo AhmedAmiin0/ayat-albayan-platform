@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import type { ApiIssue } from '@ab/core';
 
 export interface IssueRef {
   path: string;
@@ -6,12 +7,12 @@ export interface IssueRef {
 }
 
 /**
- * The 400 of a failed zod parse. The answer keeps its `{ message, issues }` shape; the zod issue
- * codes ride on the exception only, for the activity log (never in the response).
+ * The 400 of a failed zod parse: `{ message, issues }` in the shared issue shape. `refs` keeps only
+ * paths and zod codes for the activity log, which never stores an issue message.
  */
 export class ValidationFailed extends BadRequestException {
   constructor(
-    body: { message: string; issues: { path: string; message: string }[] },
+    body: { message: string; issues: ApiIssue[] },
     readonly refs: IssueRef[],
   ) {
     super(body);

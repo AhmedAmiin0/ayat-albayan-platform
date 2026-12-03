@@ -1,4 +1,5 @@
 import {
+  apiErrorCode,
   ChannelFileError,
   channelFileCapMb,
   channelKey,
@@ -8,6 +9,7 @@ import {
   uploadChannelFile,
   type ChannelSlotAsk,
   type ChannelFileToSend,
+  type ChannelRef,
 } from '@ab/client-core';
 import type { ChannelAttachmentInput } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,9 +18,7 @@ import {
   channelCountKeys,
   channelWrites,
   sendChannelMessage,
-  type ChannelRef,
 } from '@ab/web-kit/components/channel/api';
-import { errorCode } from '@ab/web-kit/lib/http/error-code';
 import { supabase } from '@ab/web-kit/lib/http/supabase';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 
@@ -51,7 +51,7 @@ function fileSendProblem(e: unknown, mime: string): string {
   if (e instanceof ChannelFileError) {
     return media[e.code].replace('{n}', String(channelFileCapMb(mime)));
   }
-  return errors[errorCode(e) ?? ''] ?? media.failed;
+  return errors[apiErrorCode(e) ?? ''] ?? media.failed;
 }
 
 /** A file to send and the message it answers. */

@@ -1,7 +1,6 @@
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { ParamRedirect } from '@/core/nav/ParamRedirect';
 
-/** The old attendance log (docs/46 C5) now lives in the student file's lessons (docs/47). */
-export default function TeacherAttendanceRedirect() {
-  const id = useLocalSearchParams<{ id?: string }>().id ?? '';
-  return <Redirect href={`/teacher/reports/student/${id}`} />;
+/** The old path: kept so a push or a link in the wild still opens. */
+export default function OldAttendanceRedirect() {
+  return <ParamRedirect base="/teacher/students" param="id" />;
 }

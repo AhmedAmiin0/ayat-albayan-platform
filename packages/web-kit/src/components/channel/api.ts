@@ -1,6 +1,7 @@
 import {
   channelCallsByAudience,
   channelKey,
+  channelKeys,
   channelPollMs,
   channelWriterOf,
   channelWritesByAudience,
@@ -8,7 +9,7 @@ import {
   pathKey,
   portalUnreadPath,
   teacherChannelCalls,
-  type ChannelAudience,
+  type ChannelRef,
 } from '@ab/client-core';
 import type { ChannelAttachmentInput } from '@ab/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
@@ -26,11 +27,6 @@ export const channelWrites = channelWritesByAudience(client);
 const teacherChannels = teacherChannelCalls(client);
 
 const poll = () => (document.hasFocus() ? env.inboxRefreshMs : false);
-
-export interface ChannelRef {
-  audience: ChannelAudience;
-  studentId: string;
-}
 
 /** `live`: the thread's socket is joined (use-channel-live), so the poll is only the fallback. */
 export const channelQuery = ({ audience, studentId }: ChannelRef, live = false) =>
@@ -69,12 +65,12 @@ export const markChannelRead = ({ audience, studentId, at }: ChannelRef & { at: 
 
 /** A read or send changes the list and badge keys, never the open thread itself. */
 export const channelCountKeys = (studentId: string): readonly (readonly string[])[] => [
-  ['channel', 'teacher', 'list'],
+  channelKeys.teacherList,
   pathKey(portalUnreadPath(studentId)),
 ];
 
 export const teacherChannelsQuery = queryOptions({
-  queryKey: ['channel', 'teacher', 'list'],
+  queryKey: channelKeys.teacherList,
   queryFn: teacherChannels.list,
   refetchInterval: poll,
 });

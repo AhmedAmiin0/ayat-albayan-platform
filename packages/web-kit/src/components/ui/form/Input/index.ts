@@ -1,1 +1,2 @@
-export { controlClass, Input } from './Input';
+export { controlClass } from './input.helpers';
+export { Input } from './Input';

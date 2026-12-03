@@ -3,6 +3,7 @@ import { chatDayKey, RIYADH_TZ } from '@ab/time';
 import { isOpenLesson } from '@ab/schedule';
 import type { MessageView } from '../chat/message-view';
 import type { ThreadLesson } from '../chat/thread-reads';
+import type { RouteOwner as ConfirmRoute } from '@ab/catalog';
 
 // Which lesson a guardian's quick reply refers to and what the viewer may do from the chat; pure.
 
@@ -57,9 +58,6 @@ export function replyLesson(
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   return candidates[0] ?? null;
 }
-
-/** Whose confirm route: sales' POST /sales/lessons/:id/confirm (lessons.confirm) or the admin's (lessons.status). */
-export type ConfirmRoute = 'sales' | 'admin';
 
 export interface ReplyRights {
   reschedule: boolean;

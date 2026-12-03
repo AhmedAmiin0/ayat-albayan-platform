@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { restoreAppearance, saveAppearance, type AppearancePref } from './appearance';
+import { restoreAppearance, saveAppearance } from './appearance';
+import type { ThemePref as AppearancePref } from '@ab/catalog';
 
 /** Mounting also restores the saved choice in case the root layout has not yet. */
 export function useAppearancePref(): [AppearancePref, (pref: AppearancePref) => void] {

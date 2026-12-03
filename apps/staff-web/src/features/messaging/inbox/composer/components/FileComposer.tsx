@@ -2,7 +2,7 @@ import { WA_CAPTION_MAX } from '@ab/shared';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon, IconButton, controlClass, t, cn } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { sizeText } from '@/features/people/students/recordings/recording-format';
 import { ChatUploadError, sendFile, uploadChatFile } from '@/features/messaging/inbox/api/api.files';
 import { ComposerError } from './ComposerError';
@@ -88,7 +88,7 @@ export function FileComposer({ phone, file, onDone }: FileComposerProps) {
     },
     onError: async (e) => {
       // The window may have closed since the page loaded: refetch so the composer switches.
-      if (errorCode(e) === 'session_closed') await rereadSentChat(queryClient, phone);
+      if (apiErrorCode(e) === 'session_closed') await rereadSentChat(queryClient, phone);
     },
   });
   const pending = useIsMutating({ mutationKey }) > 0;

@@ -1,4 +1,3 @@
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ReportPageFiles } from '@ab/web-kit/report/ReportPageFiles';
 import type { ReportPageBodyProps } from './ReportPageBody.types';
 import { useReportPageBody } from './use-report-page-body';
@@ -23,13 +22,7 @@ export function ReportPageBody({ view, head = true }: ReportPageBodyProps) {
             className="grid gap-0.5 border-b border-rule pb-2 sm:grid-cols-[12rem_1fr] sm:gap-4"
           >
             <dt className="text-sm text-ink-3">{l.label}</dt>
-            <dd
-              className={
-                l.value ? 'whitespace-pre-line text-body text-ink' : 'text-body text-ink-3'
-              }
-            >
-              {l.value ?? t.mobileAdmin.reports.noContent}
-            </dd>
+            <dd className="whitespace-pre-line text-body text-ink">{l.value}</dd>
           </div>
         ))}
       </dl>

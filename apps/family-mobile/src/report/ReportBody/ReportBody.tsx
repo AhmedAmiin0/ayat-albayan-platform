@@ -36,9 +36,7 @@ export function ReportBody({ view }: ReportBodyProps) {
             }}
           >
             <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>{line.label}</AppText>
-            <AppText selectable style={{ color: line.value ? color.ink : color.ink3 }}>
-              {line.value ?? t.portal.app.report.blank}
-            </AppText>
+            <AppText selectable>{line.value}</AppText>
           </View>
         ))}
       </InsetGroup>

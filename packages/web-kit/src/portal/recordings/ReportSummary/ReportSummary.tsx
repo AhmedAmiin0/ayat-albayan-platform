@@ -1,16 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
 import { SectionHeader } from '@ab/web-kit/components/ui/surface/section-header';
-import { reportLines, reportPageByIdQuery } from '@ab/web-kit/report';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-/** How many report lines the lesson page shows before the full report link. */
-const SUMMARY_LINES = 5;
+import type { Props } from './ReportSummary.types';
+import { useReportSummary } from './use-report-summary';
 
 /** The report's first filled lines, two to a row where the card is wide enough. */
-export function ReportSummary({ reportId }: { reportId: string }) {
-  const page = useQuery(reportPageByIdQuery(reportId));
-  if (!page.data) return null;
-  const lines = reportLines(page.data.report).filter((l) => l.value).slice(0, SUMMARY_LINES);
+export function ReportSummary({ reportId }: Props) {
+  const { lines } = useReportSummary({ reportId });
+  if (!lines) return null;
   return (
     <section aria-label={t.lessonFiles.reportSummary} className="@container grid gap-2">
       <SectionHeader level={3} title={t.lessonFiles.reportSummary} />

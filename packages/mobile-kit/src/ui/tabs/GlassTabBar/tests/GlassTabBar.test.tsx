@@ -1,5 +1,6 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
+import type { ComponentType } from 'react';
 import { t } from '../../../../lib/i18n/i18n';
 import { useTabBarInset } from '../../../layout/tab-bar-inset';
 import { AppNativeTabs, type TabItem } from '../../AppNativeTabs';
@@ -17,7 +18,7 @@ function Plain() {
 }
 const screens = { a: Plain, b: Plain, c: Plain, d: Plain };
 const app = { _layout: () => <AppNativeTabs tabs={TABS} />, ...screens };
-async function open(routes: typeof app, initialUrl: string) {
+async function open(routes: Record<string, ComponentType>, initialUrl: string) {
   const pending = renderRouter(routes, { initialUrl });
   await pending;
   return { pathname: () => pending.getPathname() };
@@ -45,4 +46,19 @@ test('a tap opens its tab; a tap on the open tab stays there', async () => {
   await fireEvent.press(screen.getByRole('button', { name: /^b/ }));
   expect(router.pathname()).toBe('/b');
   expect(screen.getByRole('button', { selected: true }).props.accessibilityLabel).toMatch(/^b/);
+});
+
+const UNDER: TabItem[] = [
+  { name: 'a', title: 'a', icon: 'today' },
+  { name: 'd', title: 'd', icon: 'more' },
+  { name: 'e', title: 'e', icon: 'inbox', under: 'd' },
+];
+const underApp = { _layout: () => <AppNativeTabs tabs={UNDER} />, a: Plain, d: Plain, e: Plain };
+
+test('a route kept «under» a tab is reachable, has no tab, and lights its owner', async () => {
+  const router = await open(underApp, '/e');
+  expect(names()).toEqual(['a', 'd']);
+  expect(screen.getByRole('button', { selected: true }).props.accessibilityLabel).toBe('d');
+  await fireEvent.press(screen.getByRole('button', { name: 'd' }));
+  expect(router.pathname()).toBe('/d');
 });

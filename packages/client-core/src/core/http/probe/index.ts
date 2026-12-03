@@ -1,2 +1,2 @@
 export { probe, PROBE_TIMEOUT_MS } from './probe';
-export type { ProbeAnswer, ProbeOptions } from './probe.types';
+export type { ProbeOptions } from './probe.types';

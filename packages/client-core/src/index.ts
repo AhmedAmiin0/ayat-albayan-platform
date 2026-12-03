@@ -1,10 +1,13 @@
 // @ab/client-core (docs/27 §3.4, D3): code shared by web and mobile only. No DOM and no React
 // Native imports; react and @tanstack/react-query are peers, so a hook shares the app's client.
 export * from './core/http';
+export * from './core/clock';
+export * from './core/env';
 export * from './core/keys';
 export * from './core/query';
 export * from './core/paging';
 export * from './core/auth';
+export * from './core/form';
 export * from './people/users';
 export * from './people/family-auth';
 export * from './people/phone-countries';

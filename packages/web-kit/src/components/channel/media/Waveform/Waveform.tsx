@@ -2,16 +2,8 @@ import { formatClock, progressOf, seekAtPoint, seekByKey, waveBars } from '@ab/c
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
-
-interface Props {
-  /** The message id: the same bars on every render (waveBars). */
-  seed: string;
-  position: number;
-  duration: number;
-  seek: (position: number) => void;
-}
-
-const rtlOf = (el: HTMLElement): boolean => getComputedStyle(el).direction === 'rtl';
+import type { Props } from './Waveform.types';
+import { rtlOf } from './waveform.helpers';
 
 /**
  * The voice note's waveform as its seek slider: the played bars in the brand colour, filling from

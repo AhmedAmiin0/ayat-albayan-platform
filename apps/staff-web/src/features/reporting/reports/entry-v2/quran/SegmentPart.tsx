@@ -11,7 +11,6 @@ export interface SegmentPartProps {
   onPick: () => void;
   onGrade: (grade: Grade) => void;
   onRemove: () => void;
-  invalid: boolean;
 }
 
 export function SegmentPart({
@@ -20,7 +19,6 @@ export function SegmentPart({
   onPick,
   onGrade,
   onRemove,
-  invalid,
 }: SegmentPartProps) {
   const v2 = t.reports.v2;
   return (
@@ -36,7 +34,6 @@ export function SegmentPart({
         label={fillSlots(v2.rateOf, { title: v2.segment[segment.kind] })}
         value={segment.grade}
         onChange={onGrade}
-        invalid={invalid}
       />
       <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={onRemove}>
         {v2.removeSegment}

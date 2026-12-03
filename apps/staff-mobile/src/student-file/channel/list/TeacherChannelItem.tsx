@@ -38,7 +38,7 @@ export function TeacherChannelItem({ item }: { item: TeacherChannelRow }) {
           {unread ? <CountBadge n={item.unread} /> : null}
         </View>
       }
-      onPress={() => router.push(`/teacher/more/messages/${item.student_id}`)}
+      onPress={() => router.push(`/teacher/messages/${item.student_id}`)}
     />
   );
 }

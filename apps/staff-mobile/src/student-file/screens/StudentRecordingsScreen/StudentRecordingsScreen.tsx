@@ -40,7 +40,7 @@ export function StudentRecordingsScreen({ admin = true }: { admin?: boolean }) {
   const teachers = useTeacherChoices(list.items, admin);
   const manage = can('recordings.manage');
   const renderItem = useRecordingRow({ studentId: id, manage, admin, freshUrl: list.freshUrl });
-  const back = () => backWithin(admin ? `/students/${id}` : '/teacher/reports');
+  const back = () => backWithin(admin ? `/students/${id}` : '/teacher/students');
   return (
     <Screen list>
       <ScreenHeader

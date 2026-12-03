@@ -1,15 +1,16 @@
 import {
+  apiErrorCode,
   lessonActionCalls,
   lessonListCalls,
   lessonMoveCalls,
   proposalDecisionCalls,
   scheduleRuleCalls,
-  type BookingMode,
 } from '@ab/client-core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import type { CorrectTo, LessonTimeEdit } from '@ab/schedule';
 import type { CancelRequest, Conflict, RescheduleRequest, StatusRouteEvent } from '@ab/schedule';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { ApiError, errorCode, t, call } from '@ab/web-kit';
+import { ApiError, t, call } from '@ab/web-kit';
 import { bookingCallsOf } from '@/features/teaching/booking/mode';
 import type { Window } from '@ab/web-kit';
 import { lessonKeys } from './lesson.keys';
@@ -108,11 +109,9 @@ export const approveProposal = ({ id, override }: { id: string; override?: strin
 export const rejectProposal = ({ id, note }: { id: string; note?: string }) =>
   proposals.reject({ id }, note ? { note } : {});
 
-export { errorCode };
-
 /** The clashes of a 409 `{ code: 'conflict', conflicts }`, else null. */
 export function conflictsOf(error: unknown): Conflict[] | null {
-  if (errorCode(error) !== 'conflict' || !(error instanceof ApiError)) return null;
+  if (apiErrorCode(error) !== 'conflict' || !(error instanceof ApiError)) return null;
   const body = error.body as { conflicts?: unknown };
   return Array.isArray(body.conflicts) ? (body.conflicts as Conflict[]) : [];
 }
@@ -129,5 +128,5 @@ const ERROR_TEXT: Record<string, string> = {
 
 /** Arabic line for a failed lesson or booking command (docs/10 §3 codes), else the generic error. */
 export function lessonErrorText(error: unknown): string {
-  return ERROR_TEXT[errorCode(error) ?? ''] ?? t.common.error;
+  return ERROR_TEXT[apiErrorCode(error) ?? ''] ?? t.common.error;
 }

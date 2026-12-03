@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { t } from '../../lib/i18n/i18n';
 import { View } from 'react-native';
 import { ReplyIcon } from '../../chat-ui/icons/ReplyIcon';
-import type { ChannelRef } from '../channel-api';
+import type { ChannelRef } from '@ab/client-core';
 import { ChannelDeleteStep } from './ChannelDeleteStep';
 import { ChannelEditForm } from './ChannelEditForm';
 import { EditIcon, InfoIcon, TrashIcon } from './menu-icons';

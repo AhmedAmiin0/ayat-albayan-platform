@@ -1,8 +1,14 @@
-import { SEGMENT_KINDS, TAJWEED_TOPICS, segmentsOf, type SegmentKind } from '@ab/shared';
+import {
+  placeRanges,
+  SEGMENT_KINDS,
+  TAJWEED_TOPICS,
+  segmentsOf,
+  type SegmentKind,
+} from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { t } from '@ab/mobile-kit';
-import { placeRange, toggleTajweed } from '@/teacher/report/v2/hooks/content-edit';
+import { toggleTajweed } from '@/teacher/report/v2/hooks/content-edit';
 import type { V2EntryState } from '@/teacher/report/v2/hooks/use-v2-entry';
 import { startDraft } from '@/teacher/report/v2/picker/picker-state';
 import { SurahPickerSheet } from '@/teacher/report/v2/picker/SurahPickerSheet';
@@ -46,9 +52,10 @@ export function QuranSection({ s }: { s: V2EntryState }) {
           title={v2.segment[target.kind]}
           start={startOf(target)}
           recent={memory?.recent_surahs ?? []}
+          multi={target.index < 0}
           onCancel={() => setTarget(null)}
-          onDone={(range) => {
-            s.edit((c) => placeRange(c, { ...target, range }));
+          onDone={(ranges) => {
+            s.edit((c) => placeRanges(c, { ...target, ranges }));
             setTarget(null);
           }}
         />

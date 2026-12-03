@@ -11,11 +11,10 @@ export interface OverallCardProps {
   /** Null until a row is graded. */
   suggested: Grade | null;
   onChange: (grade: Grade) => void;
-  invalid: boolean;
 }
 
-/** Prefilled from the rows' grades until the teacher picks one. */
-export function OverallCard({ name, value, suggested, onChange, invalid }: OverallCardProps) {
+/** Optional; prefilled from the rows' grades until the teacher picks one. */
+export function OverallCard({ name, value, suggested, onChange }: OverallCardProps) {
   return (
     <section aria-label={t.reports.v2.overall} className={CARD}>
       <GradeChips
@@ -23,7 +22,6 @@ export function OverallCard({ name, value, suggested, onChange, invalid }: Overa
         label={t.reports.v2.overall}
         value={value}
         onChange={onChange}
-        invalid={invalid}
       />
       {suggested && (
         <p className="text-xs text-ink-3">{fillSlots(t.reports.v2.suggested, { grade: t.enums.grade[suggested] })}</p>

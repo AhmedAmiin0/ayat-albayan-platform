@@ -1,7 +1,8 @@
 // Test-only fakes for the calls provider (docs/28 PR 2): a fake WebRTC (no native module), the API
 // routes answered from a table, and the rows /calls/active lists. No network, no hosted call.
 import type { ActiveCallView, CallConfigView } from '@ab/shared';
-import type { MicAnswer, NativePeer, RtcDeps } from '@/inbox/thread/calls/rtc/media';
+import type { NativePeer, RtcDeps } from '@/inbox/thread/calls/rtc/media';
+import type { MediaAnswer as MicAnswer } from '@ab/mobile-kit/room';
 
 /** The inbound call that rings, and the outbound one this phone places. */
 export const IN_ID = 'c0000000-0000-4000-8000-000000000011';

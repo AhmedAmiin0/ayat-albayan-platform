@@ -14,7 +14,7 @@ export function ArabicSection({ s }: { s: ReportEntryV2State }) {
     s.setContent((c) => ({ ...c, arabic: { ...arabicOf(c), ...next } }));
   return (
     <section aria-label={t.enums.program.arabic} className={CARD}>
-      <TopicField label={v2.topic} value={a.topic} onChange={(topic) => change({ topic })} invalid={s.problem === 'missing_topic'} required />
+      <TopicField label={v2.topic} value={a.topic} onChange={(topic) => change({ topic })} />
       {ARABIC_SKILLS.map((k) => (
         <GradeChips
           key={k}
@@ -22,7 +22,6 @@ export function ArabicSection({ s }: { s: ReportEntryV2State }) {
           label={v2.skills[k]}
           value={a.skills[k]}
           onChange={(g) => change({ skills: { ...a.skills, [k]: g } })}
-          invalid={s.problem === 'missing_grades'}
         />
       ))}
     </section>

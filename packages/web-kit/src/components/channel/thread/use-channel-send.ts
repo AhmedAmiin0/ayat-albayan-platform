@@ -1,4 +1,5 @@
 import {
+  apiErrorCode,
   channelKey,
   channelSeatKey,
   pendingMessage,
@@ -6,17 +7,13 @@ import {
   withPending,
   withoutPending,
   type SendAttempt,
+  type ChannelRef,
 } from '@ab/client-core';
 import type { ChannelPage } from '@ab/shared';
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useRef } from 'react';
-import {
-  channelCountKeys,
-  sendChannelMessage,
-  type ChannelRef,
-} from '@ab/web-kit/components/channel/api';
+import { channelCountKeys, sendChannelMessage } from '@ab/web-kit/components/channel/api';
 import { draftKey } from '@ab/web-kit/components/channel/composer/draft-store';
-import { errorCode } from '@ab/web-kit/lib/http/error-code';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 
 /** The last attempt and the chat it was for: another student's chat never reuses its id. */
@@ -32,7 +29,7 @@ export interface TextSend {
 /** The API's refusal in words (the chat closed or off, the quoted message gone…), else the line. */
 function sendProblem(e: unknown): string {
   const errors: Readonly<Record<string, string>> = t.studentChannel.actions.errors;
-  return errors[errorCode(e) ?? ''] ?? t.studentChannel.sendFailed;
+  return errors[apiErrorCode(e) ?? ''] ?? t.studentChannel.sendFailed;
 }
 
 /** A failed send keeps its client_id so a resend is an API-deduped retry. */

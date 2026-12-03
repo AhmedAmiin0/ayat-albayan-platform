@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { KAPSO_ENV } from '@/modules/messaging/whatsapp/drivers/kapso/kapso.fakes';
 import { failurePlan } from '@/modules/messaging/whatsapp/sender/send-plan';
 import { HttpWhatsappClient } from '@/modules/messaging/whatsapp/whatsapp.client';
-import { RECORDED, scriptedFetch, STUB_ENV, type Recorded } from '@/modules/messaging/whatsapp/whatsapp.fakes';
+import { RECORDED, scriptedFetch, STUB_ENV } from '@/modules/messaging/whatsapp/whatsapp.fakes';
+import type { HttpAnswer as Recorded } from '@ab/core';
 import { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';
 
 // No double send: Meta's 131042 is an HTTP 4xx error body with no `messages[].id`, so the client

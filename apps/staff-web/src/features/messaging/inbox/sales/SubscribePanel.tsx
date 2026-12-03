@@ -1,11 +1,10 @@
-import type { ThreadPeople } from '@ab/shared';
+import type { ThreadPeople, StudentLabel as PickedStudent } from '@ab/shared';
 import { studentStatusStyle } from '@ab/money';
 import { Link } from '@tanstack/react-router';
 import { railThread, cn, Button, Ltr, StatusChip, Toast, t } from '@ab/web-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog';
-import type { PickedStudent } from '@/features/finance/subscriptions/create/StudentPicker';
 import { threadKeys } from '@/features/messaging/inbox/api/keys';
 import { leadKeys } from '@/features/sales/keys';
 import { SearchFromProfile } from '@/features/messaging/inbox/search';

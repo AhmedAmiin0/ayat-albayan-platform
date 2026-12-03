@@ -1,8 +1,8 @@
-import type { StudentRef, TrialDateResult } from '@ab/shared';
+import type { StudentRef, TrialDateResult, StudentLabel as PickedStudent } from '@ab/shared';
 import type { BookingResult } from '@ab/schedule';
 import { t } from '@ab/web-kit';
 import { mediaPhone } from './steps/review/booked';
-import type { BookingDraft, PickedStudent, StepKey } from './draft/draft';
+import type { BookingDraft, StepKey } from './draft/draft';
 import { teacherPatch, type BookHint } from './hint';
 import { InvoiceStep } from './invoice/InvoiceStep';
 import { KindStep } from './steps/who/KindStep';
