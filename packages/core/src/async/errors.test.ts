@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CodedError, errorCode, errorMessage, errorTextOf } from './errors';
+import { CodedError, errorMessage, errorTextOf } from './errors';
 
 describe('error helpers', () => {
   it('errorMessage reads an Error, else stringifies', () => {
@@ -18,16 +18,5 @@ describe('error helpers', () => {
     expect(e).toBeInstanceOf(Error);
     expect([e.code, e.message, e.name]).toEqual(['lesson_conflict', 'lesson_conflict', 'CodedError']);
     expect(new CodedError('x', 'readable').message).toBe('readable');
-  });
-
-  it('errorCode reads a string code, else null', () => {
-    expect(errorCode(new CodedError('a'))).toBe('a');
-    expect(errorCode({ code: 'b' })).toBe('b');
-    expect(errorCode(Object.assign(new Error('reset'), { code: 'ECONNRESET' }))).toBe('ECONNRESET');
-    expect(errorCode(undefined)).toBeNull();
-    expect(errorCode({ code: 7 })).toBeNull();
-    expect(errorCode(new Error('no code'))).toBeNull();
-    expect(errorCode(null)).toBeNull();
-    expect(errorCode('str')).toBeNull();
   });
 });

@@ -1,10 +1,11 @@
 import { webPushRoutes, webPushSubscriptionSchema } from '@ab/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit/lib/http/api';
+import { pushKeys } from './push.keys';
 
 /** The server's VAPID public key; null = browser push is off on the server. */
 export const webPushKeyQuery = queryOptions({
-  queryKey: ['web-push', 'key'], // outside NOTIFICATIONS_KEY: marking read never refetches it
+  queryKey: pushKeys.webPushKey,
   queryFn: () => call({ route: webPushRoutes.key }),
   staleTime: Infinity,
 });

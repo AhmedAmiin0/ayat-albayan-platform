@@ -1,10 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { conflictsOf, errorCode, lessonErrorText, overviewQuery, slotsQuery } from './api';
+import { apiErrorCode, parseResponse } from '@ab/client-core';
+import { conflictsOf, lessonErrorText, overviewQuery, slotsQuery } from './api';
 import { overview } from './overview-fixture';
 import { mockCall } from '@ab/testing/mock-call';
-import { parseResponse } from '@ab/client-core';
 
 const mockApi = mockCall({ parse: parseResponse });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -23,11 +23,11 @@ const CONFLICT = {
 
 describe('error helpers (docs/10 §3 errors)', () => {
   it('reads the domain code of an ApiError', () => {
-    expect(errorCode(new ApiError(409, { code: 'slot_taken', message: 'slot_taken' }))).toBe(
+    expect(apiErrorCode(new ApiError(409, { code: 'slot_taken', message: 'slot_taken' }))).toBe(
       'slot_taken',
     );
-    expect(errorCode(new ApiError(400, { message: 'validation_failed' }))).toBeNull();
-    expect(errorCode(new Error('network'))).toBeNull();
+    expect(apiErrorCode(new ApiError(400, { message: 'validation_failed' }))).toBeNull();
+    expect(apiErrorCode(new Error('network'))).toBeNull();
   });
 
   it('returns the conflicts of a 409 conflict only', () => {

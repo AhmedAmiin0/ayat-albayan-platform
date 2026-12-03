@@ -8,7 +8,8 @@ import {
   type SubscriptionPricing,
 } from '@ab/money';
 import { addCalendarDays } from '@ab/time';
-import { ApiError, t } from '@ab/mobile-kit';
+import { apiErrorCode } from '@ab/client-core';
+import { t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
 import type { PlanChoice } from '@/finance/pricing/selection';
 import { localDate } from '@/today/lib/timeline';
@@ -55,13 +56,6 @@ export function startDays(now: Date, tz: string, first?: string): string[] {
   return first && !days.includes(first) ? [first, ...days] : days;
 }
 
-function codeOf(error: unknown): string | undefined {
-  if (!(error instanceof ApiError)) return undefined;
-  const body = error.body;
-  if (typeof body !== 'object' || body === null || !('code' in body)) return undefined;
-  return typeof body.code === 'string' ? body.code : undefined;
-}
-
 // The used-lessons codes live with the package's payment words.
 const messages: Record<string, string | undefined> = {
   ...t.subscriptions.error,
@@ -74,6 +68,5 @@ const messages: Record<string, string | undefined> = {
  */
 export function subscribeErrorText(error: unknown, when: 'quote' | 'save'): string {
   if (when === 'save' && isOffline(error)) return t.subscriptions.mobile.offline;
-  const code = codeOf(error);
-  return (code === undefined ? undefined : messages[code]) ?? t.common.error;
+  return messages[apiErrorCode(error) ?? ''] ?? t.common.error;
 }

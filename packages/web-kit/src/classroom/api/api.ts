@@ -11,8 +11,9 @@ import { addCalendarDays, localDateIn, wallToUtc } from '@ab/time';
 import { queryOptions } from '@tanstack/react-query';
 import { publicCall, call } from '@ab/web-kit/lib/http/api';
 import { viewerZone } from '@ab/web-kit/lib/clock-text';
+import { classroomKeys } from './classroom.keys';
 
-export const CLASSROOM_KEY = ['classroom'] as const;
+export const CLASSROOM_KEY = classroomKeys.all;
 
 const assistants = assistantsApi(call);
 const joins = lessonJoinCalls(call);
@@ -36,14 +37,14 @@ export const copyJoinLinkUrl = (lessonId: string) => joins.linkUrl(lessonId);
 
 /** GET /assistants (admin): every assistant login. */
 export const assistantsQuery = queryOptions({
-  queryKey: [...CLASSROOM_KEY, 'assistants'],
+  queryKey: classroomKeys.assistants,
   queryFn: assistants.all,
 });
 
 /** GET /students/:id/assistants. */
 export const studentAssistantsQuery = (studentId: string) =>
   queryOptions({
-    queryKey: [...CLASSROOM_KEY, 'student', studentId],
+    queryKey: classroomKeys.student(studentId),
     queryFn: () => assistants.forStudent(studentId),
   });
 
@@ -65,7 +66,7 @@ export function localDay(now: Date, tz = viewerZone()): { from: string; to: stri
 /** GET /assistants/me/lessons for the local day. */
 export const assistantLessonsQuery = (day: { from: string; to: string }) =>
   queryOptions({
-    queryKey: [...CLASSROOM_KEY, 'mine', day.from],
+    queryKey: classroomKeys.mine(day.from),
     queryFn: () => assistants.mine(day),
   });
 
@@ -81,6 +82,6 @@ export function dayAround(
 /** GET /lessons?from&to (admin): every teacher's lessons of one local day. */
 export const adminDayQuery = (day: { from: string; to: string }) =>
   queryOptions({
-    queryKey: ['lessons', 'classrooms', day.from],
+    queryKey: classroomKeys.adminDay(day.from),
     queryFn: () => lists.list(day),
   });

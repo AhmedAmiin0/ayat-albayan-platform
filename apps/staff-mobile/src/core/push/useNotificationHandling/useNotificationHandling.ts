@@ -9,6 +9,7 @@ import { refreshInbox, refreshLists } from '@/inbox/thread/hooks/inbox-sync';
 import { pushKind, pushPhone, routeIn, type PushTree } from '@/core/push/notification-route';
 import { refreshForPush } from '@/core/push/push-refresh';
 import { tapRouter } from '@/core/push/tap-route';
+import { leadKeys, notificationKeys } from '@/core/lib/keys';
 
 /** An admin push in the foreground still shows: banner, notification list and sound. */
 export const FOREGROUND: Notifications.NotificationBehavior = {
@@ -50,11 +51,12 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
     Notifications.setNotificationHandler({ handleNotification: async () => FOREGROUND });
     const sub = Notifications.addNotificationReceivedListener((notification) => {
       const data = notification.request.content.data;
-      void client.invalidateQueries({ queryKey: ['notifications'] }); // the bell's list and badge
+      // The bell's list and its badge both sit under the notifications root.
+      void client.invalidateQueries({ queryKey: notificationKeys.all });
       const phone = pushPhone(data) ?? undefined;
       const kind = pushKind(data);
       const message = kind === 'new_lead' || kind === 'new_message';
-      if (message) void client.invalidateQueries({ queryKey: ['leads'] });
+      if (message) void client.invalidateQueries({ queryKey: leadKeys.all });
       refreshForPush(client, tree, kind); // docs/48: refreshes the thread, chats list and badge.
       if (phone) void refreshInbox(client, phone);
       else if (message) refreshLists(client);

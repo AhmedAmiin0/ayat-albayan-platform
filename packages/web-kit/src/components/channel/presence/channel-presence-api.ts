@@ -1,4 +1,4 @@
-import { channelPresenceKey, type ChannelRef as PresenceChat } from '@ab/client-core';
+import { channelKeys, type ChannelRef as PresenceChat } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { channelCalls } from '@ab/web-kit/components/channel/api';
 
@@ -12,7 +12,7 @@ import { channelCalls } from '@ab/web-kit/components/channel/api';
  */
 export const channelPresenceQuery = ({ audience, studentId }: PresenceChat, now: Date) =>
   queryOptions({
-    queryKey: [...channelPresenceKey(audience, studentId), now.getTime()],
+    queryKey: channelKeys.presence({ audience, studentId }, now.getTime()),
     queryFn: () => channelCalls[audience].presence(studentId),
     placeholderData: keepPreviousData,
   });

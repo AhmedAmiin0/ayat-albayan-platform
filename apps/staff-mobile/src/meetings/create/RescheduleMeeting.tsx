@@ -9,6 +9,7 @@ import { updateMeeting } from '@/meetings/invite/invite-api';
 import { inviteError } from '@/meetings/invite/invite-text';
 import { ScheduleFields } from './ScheduleFields';
 import { slotOf, type Slot } from './schedule-time';
+import { meetingKeys } from '@/core/lib/keys';
 
 const I = t.meetingInvites;
 
@@ -26,7 +27,7 @@ export function RescheduleMeeting({ meeting, tz, onDone }: RescheduleMeetingProp
   const save = useMutation({
     mutationFn: updateMeeting,
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['meetings'] });
+      await client.invalidateQueries({ queryKey: meetingKeys.all });
       onDone();
     },
   });

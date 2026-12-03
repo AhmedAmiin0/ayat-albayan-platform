@@ -26,12 +26,14 @@ const IGNORES = [
 const JS = '**/*.{js,mjs,cjs}';
 
 // docs/62 §4 and part 3: page queries and windows come from @ab/core's page unit, every path is
-// written once, in its route object, and every request goes through call(), in every workspace.
+// written once, in its route object, every request goes through call() and every query key comes
+// from a key factory, in every workspace.
 const DATA_RULES = {
   'ab/no-hand-paging': 'error',
   'ab/route-from-contract': 'error',
   'ab/no-api-path-literal': 'error',
   'ab/no-api-pair': 'error',
+  'ab/query-key-factory': 'error',
 };
 
 /** The base rules (plain or React) before the package's own blocks. */
@@ -40,7 +42,8 @@ const baseBlocks = (react) => [
   { files: ['**/*.ts'], rules: PLAIN_TS },
   // typescript-eslint's eslint-recommended turns these off for .ts/.tsx/.mts/.cts only.
   { files: ['**/*.{js,mjs,cjs,jsx}'], rules: JS_ONLY },
-  { files: TESTS, rules: off([...TEST_OFF, ...TYPED_TEST_OFF]) },
+  // A test pins the exact key a factory builds, so it may spell the key out.
+  { files: TESTS, rules: off([...TEST_OFF, ...TYPED_TEST_OFF, 'ab/query-key-factory']) },
   { files: [...TESTS, 'src/time/**'], rules: off(['no-restricted-properties']) },
   ...(react ? [REACT_BLOCK] : []),
 ];

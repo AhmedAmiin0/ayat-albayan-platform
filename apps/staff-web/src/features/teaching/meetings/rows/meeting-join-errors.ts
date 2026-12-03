@@ -1,5 +1,5 @@
 import { classroomErrorText, opensAtOf, ApiError, t } from '@ab/web-kit';
-import { errorCode } from '@/features/teaching/schedule';
+import { apiErrorCode } from '@ab/client-core';
 import { whenText } from '@/features/teaching/meetings/scheduled/meeting-when';
 import type { Clock } from '@ab/web-kit';
 
@@ -12,7 +12,7 @@ const R = t.meetings.internal.refusal;
  * check) have their own lines; anything else the classroom's line.
  */
 export function meetingJoinProblem(error: unknown, clock: Clock, tz: string): string {
-  const code = errorCode(error);
+  const code = apiErrorCode(error);
   if (code === 'join_not_open_yet') {
     const opens = opensAtOf(error);
     return opens ? R.notOpenAt.replace('{when}', whenText(opens, tz, clock)) : R.notOpen;

@@ -1,5 +1,5 @@
 import { CLASSROOM_ERRORS } from '@ab/schedule';
-import { errorCode } from '@ab/web-kit/lib/http/error-code';
+import { apiErrorCode } from '@ab/client-core';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { MediaDevice } from '@ab/web-kit/classroom/room/components/room-types';
 
@@ -13,7 +13,7 @@ export function classroomErrorKey(code: string | null): string {
 
 /** The words for a failed join / send-link call. */
 export function classroomErrorText(error: unknown): string {
-  return TEXT[classroomErrorKey(errorCode(error))] ?? t.classroom.error.unknown;
+  return TEXT[classroomErrorKey(apiErrorCode(error))] ?? t.classroom.error.unknown;
 }
 
 const nameOf = (e: unknown): string => (typeof e === 'object' && e !== null && 'name' in e ? String(e.name) : '');

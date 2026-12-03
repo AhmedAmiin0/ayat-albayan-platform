@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertPayment, netPaid, netPaidIn, paymentState } from './payment-state';
+import { convertPayment, netPaid, netPaidIn, paymentState, refundedIn } from './payment-state';
 
 describe('paymentState («مدفوع جزئيًا» is derived)', () => {
   it('none / partial / full by cents', () => {
@@ -38,6 +38,25 @@ describe('netPaidIn (only rows in the package currency count)', () => {
   it('no row in that currency is 0', () => {
     expect(netPaidIn(rows, 'EGP')).toBe(0);
     expect(netPaidIn([], 'SAR')).toBe(0);
+  });
+});
+
+describe('refundedIn (DATA-2: what was given back, shown beside the paid state)', () => {
+  const rows = [
+    { amount: 300, kind: 'payment', currency: 'SAR' },
+    { amount: 100.1, kind: 'refund', currency: 'SAR' },
+    { amount: 199.9, kind: 'refund', currency: 'SAR' },
+    { amount: 40, kind: 'refund', currency: 'USD' },
+  ] as const;
+
+  it('sums only the refunds in the package currency, in cents', () => {
+    expect(refundedIn(rows, 'SAR')).toBe(300);
+    expect(refundedIn(rows, 'USD')).toBe(40);
+  });
+
+  it('payments only or no rows → 0', () => {
+    expect(refundedIn([rows[0]], 'SAR')).toBe(0);
+    expect(refundedIn([], 'SAR')).toBe(0);
   });
 });
 
