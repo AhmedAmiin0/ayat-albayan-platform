@@ -40,35 +40,44 @@ export type VoiceEvent =
 
 export const IDLE: VoiceState = { kind: 'idle' };
 
-const live = (s: VoiceState): boolean => s.kind === 'holding' || s.kind === 'locked';
+type VoiceKind = VoiceState['kind'];
+type EventMap = { [E in VoiceEvent as E['type']]: E };
+type Steps = { [K in keyof EventMap]: (s: VoiceState, e: EventMap[K]) => VoiceState };
+
+const LIVE_KINDS: ReadonlySet<VoiceKind> = new Set(['holding', 'locked']);
+const SENDABLE_KINDS: ReadonlySet<VoiceKind> = new Set(['holding', 'locked', 'stopped', 'failed']);
+const MIC_KINDS: ReadonlySet<VoiceKind> = new Set(['idle', 'arming', 'holding']);
+
+const live = (s: VoiceState): boolean => LIVE_KINDS.has(s.kind);
+const recordingKind = (locked: boolean): VoiceKind => (locked ? 'locked' : 'holding');
+
+/** Each event's move; an event that does not apply leaves the state as it is. */
+const STEPS: Steps = {
+  arm: (s) => (s.kind === 'idle' ? { kind: 'arming' } : s),
+  reset: (s) => (s.kind === 'sending' ? s : IDLE),
+  recording: (s, e) => (s.kind === 'arming' ? { kind: recordingKind(e.locked) } : s),
+  lock: (s) => (s.kind === 'holding' ? { kind: 'locked' } : s),
+  keep: (s, e) => (live(s) ? { kind: 'stopped', take: e.take } : s),
+  send: (s, e) => (SENDABLE_KINDS.has(s.kind) ? { kind: 'sending', take: e.take } : s),
+  sent: (s) => (s.kind === 'sending' ? IDLE : s),
+  fail: (s) => (s.kind === 'sending' ? { kind: 'failed', take: s.take } : s),
+};
+
+function step<K extends keyof EventMap>(s: VoiceState, type: K, e: EventMap[K]): VoiceState {
+  return STEPS[type](s, e);
+}
 
 /** The next state; an event that does not apply leaves the state as it is. */
 export function voiceReducer(s: VoiceState, e: VoiceEvent): VoiceState {
-  switch (e.type) {
-    case 'arm':
-      return s.kind === 'idle' ? { kind: 'arming' } : s;
-    case 'reset':
-      return s.kind === 'sending' ? s : IDLE;
-    case 'recording':
-      return s.kind === 'arming' ? { kind: e.locked ? 'locked' : 'holding' } : s;
-    case 'lock':
-      return s.kind === 'holding' ? { kind: 'locked' } : s;
-    case 'keep':
-      return live(s) ? { kind: 'stopped', take: e.take } : s;
-    case 'send':
-      return live(s) || s.kind === 'stopped' || s.kind === 'failed' ? { kind: 'sending', take: e.take } : s;
-    case 'sent':
-      return s.kind === 'sending' ? IDLE : s;
-    case 'fail':
-      return s.kind === 'sending' ? { kind: 'failed', take: s.take } : s;
-  }
+  return step(s, e.type, e);
 }
 
 /** The microphone is open. */
 export const isRecording = live;
 
 /** The kept recording a send or retry uses (its id included), or null. */
-export const keptTake = (s: VoiceState): Take | null => (s.kind === 'stopped' || s.kind === 'failed' ? s.take : null);
+export const keptTake = (s: VoiceState): Take | null =>
+  s.kind === 'stopped' || s.kind === 'failed' ? s.take : null;
 
 /** What lifting the finger does: a hold under MIN_MS is a tap; a locked recording ignores it. */
 export function onRelease(s: VoiceState, ms: number): 'too_short' | 'send' | 'none' {
@@ -87,7 +96,7 @@ interface ModeInput {
 
 export function roundMode({ voice, text, staged, state }: ModeInput): 'mic' | 'send' {
   if (!voice || text.trim() !== '' || staged) return 'send';
-  return state.kind === 'idle' || state.kind === 'arming' || state.kind === 'holding' ? 'mic' : 'send';
+  return MIC_KINDS.has(state.kind) ? 'mic' : 'send';
 }
 
 /** The meter's dB (about -60 quiet … 0 loud) as a bar height 0–1. */
