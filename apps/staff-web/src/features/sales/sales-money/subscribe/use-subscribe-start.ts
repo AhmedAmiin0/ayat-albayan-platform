@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { usedBeforeMax } from '@ab/shared';
 import { useState } from 'react';
 import { usePermissions } from '@ab/web-kit';
@@ -8,7 +9,7 @@ import type { StartValue } from './SalesStartField';
 export function useSubscribeStart(lessonsTotal: number) {
   const canSet = usePermissions().can('subscriptions.set_start_date');
   // The API checks starts_on and used-before against the academy's day (docs/34 b).
-  const [today] = useState(() => todayIn('Asia/Riyadh'));
+  const today = todayIn('Asia/Riyadh', useServerNow());
   const [start, setStart] = useState<StartValue>({
     startsOn: today,
     alreadyStarted: false,

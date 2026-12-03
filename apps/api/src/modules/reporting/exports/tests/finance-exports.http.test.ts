@@ -11,8 +11,8 @@ import {
 import type { AuthUser } from '@/common/auth/verify-token';
 import { ReceivablesService } from '@/modules/finance/receivables/receivables.service';
 import { ExportsModule } from '@/modules/reporting/exports';
-import { ExportsQueries } from '@/modules/reporting/exports/exports.queries';
-import { FinanceExportsQueries } from '@/modules/reporting/exports/finance-exports.queries';
+import { ExportsRepo } from '@/modules/reporting/exports/exports.repo';
+import { FinanceExportsRepo } from '@/modules/reporting/exports/finance-exports.repo';
 
 const TEACHER_ID = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 const USERS: Record<string, AuthUser> = {
@@ -38,9 +38,9 @@ describe('GET /exports finance CSVs (R-TCH-04)', () => {
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
-      .overrideProvider(ExportsQueries)
+      .overrideProvider(ExportsRepo)
       .useValue({})
-      .overrideProvider(FinanceExportsQueries)
+      .overrideProvider(FinanceExportsRepo)
       .useValue(queries)
       .overrideProvider(ReceivablesService)
       .useValue(receivables)

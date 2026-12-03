@@ -11,7 +11,7 @@ import { asResponse } from '@/common/http/returns';
 import { ReportAccess } from '@/modules/reporting/reports/shared/report-access';
 import { ReportsSettings } from '@/modules/reporting/reports/shared/reports.settings';
 import { historyResponse, pendingViews } from './report-history.mapper';
-import { ReportHistoryQueries } from './report-history.queries';
+import { ReportHistoryRepo } from './report-history.repo';
 import { isAdmin } from '@/common/auth/roles';
 
 interface HistoryInput {
@@ -24,7 +24,7 @@ interface HistoryInput {
 @Injectable()
 export class ReportHistoryService {
   constructor(
-    private readonly queries: ReportHistoryQueries,
+    private readonly queries: ReportHistoryRepo,
     private readonly access: ReportAccess,
     @Inject(ReportsSettings) private readonly settings: ReportsSettings,
   ) {}

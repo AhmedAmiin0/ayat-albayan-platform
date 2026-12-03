@@ -31,7 +31,8 @@
     "@ab/shared": "workspace:*",
     "@ab/time": "workspace:*",
     "uqr": "0.1.3",
-    "zod": "^4.6.5"
+    "zod": "^4.6.5",
+    "zustand": "^5.1.0"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.104.0",
