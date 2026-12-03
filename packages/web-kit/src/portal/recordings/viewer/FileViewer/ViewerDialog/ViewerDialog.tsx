@@ -1,4 +1,4 @@
-import { Dialog } from '@ab/web-kit/components/ui/overlay/dialog';
+import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
 import { QueryState } from '@ab/web-kit/components/ui/display/query-state';
 import { fileLine, fileTitle } from '@ab/web-kit/lesson-files/file-words';
 import { ViewerActions, ViewerBody } from '@ab/web-kit/portal/recordings/viewer/ViewerParts';

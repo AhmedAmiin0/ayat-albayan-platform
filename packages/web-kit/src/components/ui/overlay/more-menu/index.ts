@@ -1,1 +1,1 @@
-export { MoreMenu } from './more-menu';
+export { MoreMenu } from './MoreMenu';
