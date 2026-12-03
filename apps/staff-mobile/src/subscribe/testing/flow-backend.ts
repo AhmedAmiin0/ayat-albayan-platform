@@ -4,7 +4,7 @@ import { child, family, leadOnly, sub, usedUp } from '@/inbox/subscription/peopl
 import { detail, PHONE } from '@/inbox/shared/thread-fixtures';
 import { booked, SUN_17 } from '@/booking/testing/fixtures';
 import { fakeBookingApi } from '@/booking/testing/test-utils';
-import { profile, quote, saved } from './fixtures';
+import { profile, quote, saved } from '@/subscribe/fixtures';
 
 // The finished package makes a new subscription turn the chat to subscribed on refetch.
 

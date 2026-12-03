@@ -6,7 +6,7 @@ import { t } from '@ab/mobile-kit';
 import { armCamera } from '@/test/native-mocks';
 import { booked } from '@/booking/testing/fixtures';
 import { pickLesson } from '@/booking/testing/lesson-times';
-import { subscribeBackend } from './flow-backend';
+import { subscribeBackend } from '@/subscribe/testing/flow-backend';
 import { CHILD } from './fixtures';
 import { fakeNow } from '@/test/fake-now';
 

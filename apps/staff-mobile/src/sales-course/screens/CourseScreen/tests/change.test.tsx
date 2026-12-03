@@ -4,7 +4,7 @@ import { maryam } from '@/booking/testing/fixtures';
 import { t } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
-import { changeApi, runningCourse, TZ } from '@/sales-course/change/change-test-setup';
+import { changeApi, runningCourse, TZ } from '@/sales-course/testing/change-test-setup';
 import { daysText } from '@/sales-course/lib/course-days';
 import { press } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen/CourseScreen';

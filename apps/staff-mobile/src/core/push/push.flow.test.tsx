@@ -4,7 +4,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t, supabase, DEVICE_KEY, TOKEN_KEY } from '@ab/mobile-kit';
 import { native } from '@/test/native-mocks';
 import { GUARDIAN_PHONE } from '@/inbox/shared/flow-backend';
-import { pushBackend } from './flow-backend';
+import { pushBackend } from '@/core/push/testing/flow-backend';
 
 // Jest has no EAS config; registerPush needs the linked project's id.
 // Signed in with a valid token (live-session.test.ts covers the check itself).

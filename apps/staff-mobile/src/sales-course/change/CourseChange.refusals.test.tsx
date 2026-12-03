@@ -10,7 +10,7 @@ import { isDisabled, press } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView } from '@/sales-course/testing/fixtures';
 import { z } from 'zod';
-import { changeApi, changeSundayToMonday, NOW, rowTime, runningCourse, timeLabel, TZ, windowed } from './change-test-setup';
+import { changeApi, changeSundayToMonday, NOW, rowTime, runningCourse, timeLabel, TZ, windowed } from '@/sales-course/testing/change-test-setup';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;

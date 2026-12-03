@@ -4,7 +4,7 @@ import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { fakeNow } from '@/test/fake-now';
 import { seedFullAccess } from '@/test/staff-me';
-import { changeBody, changeSundayToMonday, NOW } from '@/sales-course/change/change-test-setup';
+import { changeBody, changeSundayToMonday, NOW } from '@/sales-course/testing/change-test-setup';
 import { CourseActionsSection } from './CourseActionsSection';
 import { BASE, serve, SUB } from './fixtures';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';

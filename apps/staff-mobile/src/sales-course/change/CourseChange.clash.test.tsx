@@ -4,7 +4,7 @@ import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { isDisabled, press } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
-import { changeApi, changeSundayToMonday, NOW } from './change-test-setup';
+import { changeApi, changeSundayToMonday, NOW } from '@/sales-course/testing/change-test-setup';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

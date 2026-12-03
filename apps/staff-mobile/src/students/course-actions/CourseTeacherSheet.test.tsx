@@ -4,7 +4,7 @@ import { maryam, noAvailability } from '@/booking/testing/fixtures';
 import { ApiError, t } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
-import { NOW } from '@/sales-course/change/change-test-setup';
+import { NOW } from '@/sales-course/testing/change-test-setup';
 import { CourseActionsSection } from './CourseActionsSection';
 import { BASE, serve, SUB } from './fixtures';
 import { byPath, mockCall } from '@ab/testing/mock-call';

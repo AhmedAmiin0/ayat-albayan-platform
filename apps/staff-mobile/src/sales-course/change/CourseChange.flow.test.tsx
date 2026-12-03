@@ -19,7 +19,7 @@ import {
   SUN_4,
   THU_1,
   TZ,
-} from './change-test-setup';
+} from '@/sales-course/testing/change-test-setup';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;
