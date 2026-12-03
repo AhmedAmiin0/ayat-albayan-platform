@@ -1,5 +1,5 @@
 import { t, type TabOption } from '@ab/web-kit';
-import type { AssistantDetailTab } from './detail-tab.schemas';
+import type { AssistantDetailTab } from '@ab/client-core';
 
 export const ASSISTANT_DETAIL_TABS_ID = 'assistant';
 
