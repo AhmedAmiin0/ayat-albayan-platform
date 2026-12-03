@@ -12,17 +12,6 @@
       "count": 1
     }
   },
-  "src/classroom/share/use-share-requests.ts": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/ui/display/avatar.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
