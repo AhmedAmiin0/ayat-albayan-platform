@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import type { FakeResult } from '@/common/db/testing/fake-db';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { TeacherUsernames } from './teacher-username';
+import { TeacherUsernames } from './teacher-username.repo';
 
 const setWith = (error: FakeResult['error']) => {
   const { db } = fakeDb({ profiles: [{ error }] });

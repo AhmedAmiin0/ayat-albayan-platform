@@ -8,7 +8,7 @@ import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { withMeeting } from './meeting-view';
 import { TeachersRepo, withoutPath, type Teacher } from './teachers.repo';
 import { TeachersSettings } from './teachers.settings';
-import { TeacherUsernames } from './teacher-username';
+import { TeacherUsernames } from './teacher-username.repo';
 
 /**
  * Admin-only teacher CRUD (R-TCH-01); meeting_mode is written only here (teachers.write: admin).

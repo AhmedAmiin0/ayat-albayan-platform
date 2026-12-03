@@ -3,7 +3,7 @@ import { AvailabilityController } from './availability/availability.controller';
 import { AvailabilityRepo } from './availability/availability.repo';
 import { AvailabilityQuery } from './availability/availability.query';
 import { TeachersController } from './teachers.controller';
-import { TeacherUsernames } from './teacher-username';
+import { TeacherUsernames } from './teacher-username.repo';
 import { TeachersRepo } from './teachers.repo';
 import { TeachersSettings } from './teachers.settings';
 
