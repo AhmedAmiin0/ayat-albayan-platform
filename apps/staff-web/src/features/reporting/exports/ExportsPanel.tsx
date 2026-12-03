@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Button, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { currentMonth, MonthSelect } from '@/features/finance/payouts';
 import { dayMonthLabel } from '@/features/teaching/schedule';
-import { downloadCsv, exportErrorCode, type ExportKind, type ExportRequest } from './api';
+import { ExportRow } from './ExportRow';
+import { useExportRun } from './use-export-run';
 
 export interface ExportsPanelProps {
   /** The dashboard period (Riyadh days): lessons and payments export this range. */
@@ -11,44 +12,22 @@ export interface ExportsPanelProps {
   month: string;
 }
 
-const errors: Readonly<Record<string, string>> = t.exports.error;
+const RANGED = [
+  { kind: 'lessons' as const, label: t.exports.lessons },
+  { kind: 'payments' as const, label: t.exports.payments },
+];
+
+const spanOf = (period: ExportsPanelProps['period']) =>
+  t.dashboard.weekOf
+    .replace('{from}', dayMonthLabel(period.from))
+    .replace('{to}', dayMonthLabel(period.to));
 
 /** R-RPT-03: students, lessons, payments and payouts as CSV (UTF-8 with BOM: Arabic in Excel). */
 export function ExportsPanel({ period, month: initialMonth }: ExportsPanelProps) {
   const [month, setMonth] = useState(initialMonth);
-  const [busy, setBusy] = useState<ExportKind | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const span = t.dashboard.weekOf
-    .replace('{from}', dayMonthLabel(period.from))
-    .replace('{to}', dayMonthLabel(period.to));
-  const run = async (req: ExportRequest) => {
-    setBusy(req.kind);
-    setError(null);
-    try {
-      await downloadCsv(req);
-    } catch (e) {
-      setError(errors[exportErrorCode(e) ?? ''] ?? t.exports.failed);
-    } finally {
-      setBusy(null);
-    }
-  };
-  const button = (req: ExportRequest, label: string) => (
-    <Button
-      variant="secondary"
-      size="sm"
-      disabled={busy !== null}
-      aria-label={`${t.exports.download}: ${label}`}
-      onClick={() => void run(req)}
-    >
-      {busy === req.kind ? t.exports.preparing : t.exports.download}
-    </Button>
-  );
-  const ranged = [
-    { kind: 'lessons' as const, label: t.exports.lessons },
-    { kind: 'payments' as const, label: t.exports.payments },
-  ];
-  const row =
-    'flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule py-2.5 last:border-b-0';
+  const { busy, error, run } = useExportRun();
+  const span = spanOf(period);
+  const at = { busy, onRun: run };
   return (
     <section aria-labelledby="dash-exports" className="grid gap-1">
       <h2 id="dash-exports" className="font-display text-h4 font-bold text-ink">
@@ -56,31 +35,35 @@ export function ExportsPanel({ period, month: initialMonth }: ExportsPanelProps)
       </h2>
       <p className="text-xs text-pretty text-ink-3">{t.exports.hint}</p>
       <ul>
-        <li className={row}>
-          <span className="min-w-28 font-semibold">{t.exports.students}</span>
-          <span className="text-xs text-ink-2">{t.exports.allStudents}</span>
-          <span className="ms-auto">{button({ kind: 'students' }, t.exports.students)}</span>
-        </li>
-        {ranged.map((r) => (
-          <li key={r.kind} className={row}>
-            <span className="min-w-28 font-semibold">{r.label}</span>
-            <span className="text-xs text-ink-2">{span}</span>
-            <span className="ms-auto">{button({ kind: r.kind, params: period }, r.label)}</span>
-          </li>
-        ))}
-        <li className={row}>
-          <span className="min-w-28 font-semibold">{t.exports.payouts}</span>
-          {/* A custom month label because a native month input shows the OS locale. */}
-          <MonthSelect
-            label={t.exports.month}
-            value={month}
-            latest={currentMonth()}
-            onChange={setMonth}
+        <ExportRow
+          {...at}
+          req={{ kind: 'students' }}
+          label={t.exports.students}
+          detail={<span className="text-xs text-ink-2">{t.exports.allStudents}</span>}
+        />
+        {RANGED.map((r) => (
+          <ExportRow
+            key={r.kind}
+            {...at}
+            req={{ kind: r.kind, params: period }}
+            label={r.label}
+            detail={<span className="text-xs text-ink-2">{span}</span>}
           />
-          <span className="ms-auto">
-            {button({ kind: 'payouts', params: { month } }, t.exports.payouts)}
-          </span>
-        </li>
+        ))}
+        <ExportRow
+          {...at}
+          req={{ kind: 'payouts', params: { month } }}
+          label={t.exports.payouts}
+          detail={
+            // A custom month label because a native month input shows the OS locale.
+            <MonthSelect
+              label={t.exports.month}
+              value={month}
+              latest={currentMonth()}
+              onChange={setMonth}
+            />
+          }
+        />
       </ul>
       {error && (
         <p role="alert" className="text-xs text-danger">
