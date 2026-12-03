@@ -1,5 +1,5 @@
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
-import { Toast } from '@ab/web-kit/components/ui/overlay/toast';
+import { Toast } from '@ab/web-kit/components/ui/overlay/Toast';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import type { LanguageSwitchProps } from './LanguageSwitch.types';

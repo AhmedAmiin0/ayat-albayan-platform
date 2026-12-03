@@ -14,7 +14,7 @@ const month = (m: string, revenue: number, extra: { cost?: number; expenses?: nu
 };
 const finance = (patch: Partial<DashboardResponse['finance']> = {}): DashboardResponse['finance'] => ({
   currency: 'EGP', revenue: 0, teacher_cost: 0, expenses: 0, gross_margin: 0, by_source: [], fx_date: null, fx_missing: [], by_month: [], unrated_lessons: 0,
-  expenses_by_category: {}, fx_rates: {}, ...patch,
+  expenses_by_category: {}, fx_rates: {}, teacher_paid: 0, ...patch,
 });
 
 test('months without money are dropped and the rest run newest first', () => {

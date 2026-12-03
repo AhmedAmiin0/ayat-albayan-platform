@@ -9,6 +9,7 @@ import type { FxConverter } from './fx-converter';
 const ROWS = [
   { kind: 'payment', month: '2026-10', currency: 'SAR', key: 'facebook_ad', amount: 145, n: 1 },
   { kind: 'cost', month: '2026-10', currency: 'EGP', key: 'unknown', amount: 130, n: 1 },
+  { kind: 'paid', month: '2026-10', currency: 'EGP', key: '', amount: 26, n: 1 },
   { kind: 'expense', month: '2026-10', currency: 'EGP', key: 'ads', amount: 260, n: 1 },
   { kind: 'unrated', month: '', currency: '', key: '', amount: 0, n: 1 },
 ];
@@ -48,6 +49,7 @@ describe('FinanceService.finance (R-RPT-02)', () => {
       currency: 'SAR',
       revenue: 145,
       teacher_cost: 10,
+      teacher_paid: 2,
       expenses: 20,
       gross_margin: 115,
       fx_date: '2026-10-01T00:00:00Z',

@@ -4,7 +4,7 @@ import { conflict } from '@/common/http/errors';
 import { callerRole, ReportAccess, type ReportCaller } from '@/modules/reporting/reports/shared/report-access';
 import type { ViewContext } from '@/modules/reporting/reports/report.mapper';
 import type { ReportRow } from '@/modules/reporting/reports/report-row';
-import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
+import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
 import { ReportsSettings } from '@/modules/reporting/reports/shared/reports.settings';
 
 const instantOf = (at: string | null): Date | null => (at === null ? null : new Date(at));
@@ -18,7 +18,7 @@ type ReportContext = ViewContext & { lateCancelHours: number | null; formV2: boo
 @Injectable()
 export class ReportGate {
   constructor(
-    private readonly queries: ReportsQueries,
+    private readonly queries: ReportsRepo,
     readonly access: ReportAccess,
     private readonly settings: ReportsSettings,
   ) {}

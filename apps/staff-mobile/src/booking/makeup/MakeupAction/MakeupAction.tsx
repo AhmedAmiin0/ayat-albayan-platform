@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { makeupOffer, type LessonView } from '@ab/schedule';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -18,7 +19,7 @@ export function MakeupAction({
   const tz = useViewerTz();
   const { color } = useTheme();
   const { makeup_window_days: days } = usePublicConfig();
-  const { open, booked } = makeupOffer(lesson, new Date(), days);
+  const { open, booked } = makeupOffer(lesson, useServerNow(), days);
   if (open.length + booked.length === 0) return null;
   const group = lesson.students.length > 1;
   return (

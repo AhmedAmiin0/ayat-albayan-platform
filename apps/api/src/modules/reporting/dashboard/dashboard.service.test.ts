@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
-import type { DashboardQueries } from './dashboard.queries';
+import type { DashboardRepo } from './dashboard.repo';
 import { DashboardService } from './dashboard.service';
 import { DashboardSettings } from './dashboard.settings';
 import type { FinanceService } from './finance/finance.service';
-import type { WorkQueries } from './work/work.queries';
+import type { WorkRepo } from './work/work.repo';
 
 const NOW = new Date('2026-10-02T09:00:00.000Z');
 const SUHAILA = { id: 's1', code: 'AB-0183', name: 'سهيلة' };
@@ -17,6 +17,7 @@ const FINANCE = {
   currency: 'SAR',
   revenue: 145,
   teacher_cost: 0,
+  teacher_paid: 0,
   expenses: 0,
   gross_margin: 145,
   by_source: [],
@@ -27,6 +28,17 @@ const FINANCE = {
   fx_rates: { SAR: 1 },
   unrated_lessons: 0,
 };
+
+const renewal = (id: string, created_at: string) => ({
+  id,
+  kind: 'renewal_due',
+  subject_type: 'subscription',
+  subject_id: 'sub1',
+  title: null,
+  due_at: null,
+  done_at: null,
+  created_at,
+});
 
 function service(required = true) {
   const counts = {
@@ -52,28 +64,7 @@ function service(required = true) {
   const work = {
     pendingReports: vi.fn().mockResolvedValue(pending),
     unpaid: vi.fn().mockResolvedValue([]),
-    openTasks: vi.fn().mockResolvedValue([
-      {
-        id: 'k',
-        kind: 'renewal_due',
-        subject_type: 'subscription',
-        subject_id: 'sub1',
-        title: null,
-        due_at: null,
-        done_at: null,
-        created_at: 'x',
-      },
-      {
-        id: 'k2',
-        kind: 'renewal_due',
-        subject_type: 'subscription',
-        subject_id: 'sub1',
-        title: null,
-        due_at: null,
-        done_at: null,
-        created_at: 'y',
-      },
-    ]),
+    openTasks: vi.fn().mockResolvedValue([renewal('k', 'x'), renewal('k2', 'y')]),
     taskSubjects: vi
       .fn()
       .mockResolvedValue([
@@ -82,8 +73,8 @@ function service(required = true) {
   };
   const money = { finance: vi.fn().mockResolvedValue(FINANCE) };
   const svc = new DashboardService(
-    counts as unknown as DashboardQueries,
-    work as unknown as WorkQueries,
+    counts as unknown as DashboardRepo,
+    work as unknown as WorkRepo,
     money as unknown as FinanceService,
     readerOf(DashboardSettings, {
       reporting_currency: 'SAR',
@@ -133,10 +124,15 @@ describe('DashboardService.queue', () => {
     expect(q.unpaid).toEqual({ total: 0, items: [] });
   });
 
-  it('«يحتاج تأكيد» counts the window\'s scheduled lessons, the set the schedule link opens', async () => {
+  it("«يحتاج تأكيد» counts the window's scheduled lessons, the set the schedule link opens", async () => {
     const { svc, counts } = service();
     const of = (id: string, status: string) => ({ id, status, teacher_id: 't1' });
-    counts.lessons.mockResolvedValue([of('a', 'scheduled'), of('b', 'scheduled'), of('c', 'confirmed'), of('d', 'rescheduled')]);
+    counts.lessons.mockResolvedValue([
+      of('a', 'scheduled'),
+      of('b', 'scheduled'),
+      of('c', 'confirmed'),
+      of('d', 'rescheduled'),
+    ]);
     const s = await svc.summary({ from: '2026-10-03', to: '2026-10-09' }, NOW);
     expect([s.needs_confirmation, s.lessons_by_status.scheduled]).toEqual([2, 2]);
   });

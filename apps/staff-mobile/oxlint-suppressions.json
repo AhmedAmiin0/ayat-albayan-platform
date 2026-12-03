@@ -46,11 +46,6 @@
       "count": 1
     }
   },
-  "src/account/sections/NameSection.tsx": {
-    "typescript/no-confusing-void-expression": {
-      "count": 2
-    }
-  },
   "src/account/sections/PhoneSection.tsx": {
     "typescript/no-confusing-void-expression": {
       "count": 1
@@ -309,11 +304,6 @@
   },
   "src/booking/invoice/invoice-queries.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/booking/makeup/MakeupAction/MakeupAction.tsx": {
-    "react/purity": {
       "count": 1
     }
   },

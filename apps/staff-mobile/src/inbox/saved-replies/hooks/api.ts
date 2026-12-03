@@ -7,7 +7,7 @@ import {
 } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
-import { uploadSigned } from '@/core/lib/http/upload-slot';
+import { signedUpload } from '@/core/lib/http/upload-slot';
 import { ChatFileError, type ChatFilePick } from '@/inbox/composer/send-file';
 
 // Every write refetches; the API decides who may write the shared list (403 otherwise).
@@ -55,8 +55,8 @@ function sendMime(mime: string): ChatSendMime {
 
 /** The picked image / PDF into wa-media through a signed URL; resolves what POST / PATCH take. */
 export async function uploadReplyFile(file: ChatFilePick): Promise<{ path: string; name: string }> {
-  const signed = await savedReplies.uploadUrl({ mime: sendMime(file.mime), size: file.size });
-  const { error } = await uploadSigned(signed, { body: file.bytes, contentType: file.mime });
-  if (error) throw new ChatFileError('file_upload');
-  return { path: signed.path, name: file.filename };
+  const slot = { mime: sendMime(file.mime), size: file.size };
+  const sign = () => savedReplies.uploadUrl(slot);
+  const path = await signedUpload({ sign, file: { body: file.bytes, contentType: file.mime } });
+  return { path, name: file.filename };
 }

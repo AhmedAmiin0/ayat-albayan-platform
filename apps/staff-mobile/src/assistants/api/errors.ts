@@ -1,11 +1,10 @@
-import { knownApiCode } from '@ab/client-core';
+import { knownApiCode, UploadError } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
 
 const messages: Record<string, string | undefined> = { ...t.assistants.error };
 
 export function assistantsErrorText(error: unknown): string {
-  if (error instanceof ReceiptUploadError) return t.payments.mobile.uploadFailed;
+  if (error instanceof UploadError) return t.payments.mobile.uploadFailed;
   if (error instanceof TypeError) return t.mobileFinance.offline;
   const code = knownApiCode(error, messages);
   return (code ? messages[code] : undefined) ?? t.common.error;

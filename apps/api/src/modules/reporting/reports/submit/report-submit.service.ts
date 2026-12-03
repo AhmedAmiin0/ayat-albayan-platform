@@ -8,7 +8,7 @@ import { ReportGate } from '@/modules/reporting/reports/shared/report-gate';
 import { callerActor, type ReportCaller } from '@/modules/reporting/reports/shared/report-access';
 import { reportView, submitColumns, type FormColumns } from '@/modules/reporting/reports/report.mapper';
 import type { ReportRow } from '@/modules/reporting/reports/report-row';
-import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
+import { ReportsRepo } from '@/modules/reporting/reports/shared/reports.repo';
 import { submitPayload } from './submit-plan';
 
 type SubmitInput = { id: string; form: ReportSubmit; user: ReportCaller };
@@ -31,7 +31,7 @@ type SubmitWrite = {
 export class ReportSubmitService {
   constructor(
     private readonly gate: ReportGate,
-    private readonly queries: ReportsQueries,
+    private readonly queries: ReportsRepo,
     private readonly followUp: ReportFollowUp,
   ) {}
 

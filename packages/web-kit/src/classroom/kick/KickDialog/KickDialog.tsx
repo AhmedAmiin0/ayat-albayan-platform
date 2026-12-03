@@ -1,6 +1,6 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
-import { Dialog } from '@ab/web-kit/components/ui/overlay/dialog';
-import { Toast } from '@ab/web-kit/components/ui/overlay/toast';
+import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
+import { Toast } from '@ab/web-kit/components/ui/overlay/Toast';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { KickDialogProps } from './KickDialog.types';
 

@@ -35,6 +35,7 @@ export const SUMMARY: DashboardResponse = {
     currency: 'SAR',
     revenue: 335.45,
     teacher_cost: 12.88,
+    teacher_paid: 6.44,
     expenses: 1477.27,
     gross_margin: -1154.7,
     by_source: [

@@ -1,7 +1,7 @@
 import type { Tables, TablesInsert, TablesUpdate } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { REPORTABLE_STATUSES } from '@/modules/reporting/reports/history/report-history.queries';
+import { REPORTABLE_STATUSES } from '@/modules/reporting/reports/history/report-history.repo';
 import { done, maybe, one, pgError, rows } from '@/common/db/errors';
 import type { PayoutLesson, PayoutTeacher } from './payouts.plan';
 

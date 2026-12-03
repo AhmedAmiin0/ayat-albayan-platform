@@ -1,6 +1,6 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
-import { ButtonRow } from '@ab/web-kit/components/ui/layout/button-row';
+import { ButtonRow } from '@ab/web-kit/components/ui/layout/ButtonRow';
 import { Drawer } from '@ab/web-kit/components/ui/overlay/Drawer';
 import { MoveReason } from '@ab/web-kit/schedule/MoveReason';
 import { WeekSlotsFrame } from '@ab/web-kit/schedule/WeekSlotsFrame';

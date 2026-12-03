@@ -1,5 +1,5 @@
 import { ApiError, t } from '@ab/mobile-kit';
-import { ReceiptUploadError } from '@/core/lib/receipts/upload-receipt';
+import { UploadError } from '@ab/client-core';
 import { financeErrorText } from './errors';
 
 test('a known API code gets its own sentence, from any finance table', () => {
@@ -20,7 +20,7 @@ test('a zod issue message is read when it is a known code', () => {
 
 test('no answer is offline, a failed upload says so, anything else is the generic line', () => {
   expect(financeErrorText(new TypeError('Network request failed'))).toBe(t.mobileFinance.offline);
-  expect(financeErrorText(new ReceiptUploadError('x'))).toBe(t.payments.mobile.uploadFailed);
+  expect(financeErrorText(new UploadError('x'))).toBe(t.payments.mobile.uploadFailed);
   expect(financeErrorText(new ApiError(500, null))).toBe(t.common.error);
   expect(financeErrorText(new ApiError(409, { code: 'nope' }))).toBe(t.common.error);
 });

@@ -10,8 +10,8 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { requireAdmin } from './admin-only';
-import { GoogleItemsQueries } from '@/modules/platform/google-sync/sync/google-items.queries';
-import { GoogleLogQueries } from './google-log.queries';
+import { GoogleItemsRepo } from '@/modules/platform/google-sync/sync/google-items.repo';
+import { GoogleLogRepo } from './google-log.repo';
 import { GoogleSyncJob } from '@/modules/platform/google-sync/sync/google-sync.job';
 
 /** docs/24 §3. */
@@ -19,8 +19,8 @@ import { GoogleSyncJob } from '@/modules/platform/google-sync/sync/google-sync.j
 @Controller()
 export class GoogleItemsController {
   constructor(
-    private readonly log: GoogleLogQueries,
-    private readonly items: GoogleItemsQueries,
+    private readonly log: GoogleLogRepo,
+    private readonly items: GoogleItemsRepo,
     private readonly job: GoogleSyncJob,
   ) {}
 
