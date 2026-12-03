@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { ReportLessonQueries } from '@/modules/reporting/reports/shared/report-lesson.queries';
+import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number.repo';
 import { ReportsQueries } from '@/modules/reporting/reports/shared/reports.queries';
 import { lessonRow, LESSON_ID, STUDENT_ID } from '@/modules/reporting/reports/tests/reports.fakes';
 import { callSubmitReport } from '@/modules/reporting/reports/submit/report-rpc';
@@ -31,10 +32,13 @@ describe('v2 queries', () => {
       { id: 'bad', student_id: STUDENT_ID, form_version: 2, content: { segments: 'x' } },
     ];
     const { db, calls } = fakeDb({ lesson_reports: [{ data: rows }] });
-    const out = await new ReportLessonQueries(db).memory([STUDENT_ID], ['this']);
+    const queries = new ReportLessonQueries(db, new ReportNumberRepo(db));
+    const out = await queries.memory([STUDENT_ID], ['this']);
     expect(calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([['student_id', STUDENT_ID], ['form_version', 2], ['status', 'submitted']]);
     expect(out.get(STUDENT_ID)?.last.new).toEqual({ surah: 67, from: 1, to: 15 });
-    expect(await new ReportLessonQueries(fakeDb({}).db).memory([], [])).toEqual(new Map());
+    const empty = fakeDb({}).db;
+    const none = new ReportLessonQueries(empty, new ReportNumberRepo(empty));
+    expect(await none.memory([], [])).toEqual(new Map());
   });
 
   it('a payload with content goes to submit_report_content; without it, to submit_report as before', async () => {

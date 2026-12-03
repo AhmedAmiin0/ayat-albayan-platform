@@ -12,6 +12,7 @@ export {
   timeWithZone,
   weekdayName,
 } from './render/pdf-text';
+export { packageSlot, type SlotPackage } from './render/pdf-model';
 export { pdfAssets, type PdfAssets } from './pdf-assets';
 export { PdfRenderer } from './render/pdf-renderer';
 export { ReportPdfJob, RETRY_DELAYS_MS, RulesUnreadError, type RunSummary } from './report-pdf.job';
