@@ -49,7 +49,7 @@ describe('PasswordSection (R-ACC-04)', () => {
   it('a mismatch is caught here, at the confirmation', async () => {
     const { s, type } = await passwordSection();
     await type('old-pass', 'new-pass-1', 'new-pass-2');
-    expect(s.getByText(W.mismatch)).toBeTruthy();
+    expect(await s.findByText(W.mismatch)).toBeTruthy();
     expect(s.getByLabelText(W.confirm).getAttribute('aria-invalid')).toBe('true');
     expect(mockApi.writes()).toHaveLength(0);
   });
