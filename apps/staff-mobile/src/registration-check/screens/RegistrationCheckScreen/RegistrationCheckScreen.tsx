@@ -33,16 +33,14 @@ export function RegistrationCheckScreen() {
     phone: params.phone ? formatPhone(params.phone) : '',
     name: '',
   });
-  const [search, setSearch] = useState<RegistrationCheckQuery | null>(
-    'search' in first ? first.search : null,
-  );
+  const [search, setSearch] = useState<RegistrationCheckQuery | null>(first.search ?? null);
   const [invalid, setInvalid] = useState<string>();
   const check = useRegistrationCheck(search);
   const back = () => backWithin(inTree(base, '/inbox'));
 
   const submit = () => {
     const next = searchOf(by, text[by]);
-    if ('error' in next) {
+    if (next.error) {
       setInvalid(t.registrationCheck.error[next.error]);
       setSearch(null);
       return;

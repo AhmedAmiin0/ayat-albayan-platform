@@ -13,7 +13,9 @@ import { refusalBodySchema } from '@/core/lib/http/refusal-body.schemas';
 // the phone.
 
 export type CheckErrorCode = keyof typeof t.registrationCheck.error;
-type SearchResult = { search: RegistrationCheckQuery } | { error: CheckErrorCode };
+type SearchResult =
+  | { search: RegistrationCheckQuery; error?: undefined }
+  | { error: CheckErrorCode; search?: undefined };
 
 /** What she typed as the API's query, or the reason it is not one yet. */
 export function searchOf(by: RegistrationCheckBy, text: string): SearchResult {

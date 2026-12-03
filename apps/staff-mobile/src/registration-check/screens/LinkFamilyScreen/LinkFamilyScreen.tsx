@@ -78,7 +78,7 @@ export function LinkFamilyScreen() {
   const find = (q: string) => {
     setQuery(q);
     const next = searchOf('name', q);
-    setSearch('search' in next ? next.search : null);
+    setSearch(next.search ?? null);
   };
   const pick = (m: RegistrationMatch | null) => {
     link.reset();
