@@ -55,7 +55,7 @@ function paymentBody(input: PaymentInput, sent: SentFiles) {
 /** R-MOB-03 optimistic; one upload and one clientRequestId per payment so retries never double. */
 export function useRecordPayment(studentId: string) {
   const client = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<string>());
+  const [receiptOnce] = useState(() => uploadOnce());
   const [request] = useState(() => pendingRequestId(requestId));
   const attachmentPaths = useAttachmentPaths(uploadReceipt);
 

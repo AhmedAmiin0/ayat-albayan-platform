@@ -19,7 +19,7 @@ const manualMethod = teacherPaymentCreateSchema.shape.method;
  */
 export function usePayTeacher(teacherId: string) {
   const client = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<string>());
+  const [receiptOnce] = useState(() => uploadOnce());
   const [request] = useState(() => pendingRequestId(requestId));
 
   async function receiptPath(input: PayInput): Promise<string | null> {

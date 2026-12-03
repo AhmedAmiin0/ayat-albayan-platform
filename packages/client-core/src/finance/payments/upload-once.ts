@@ -4,11 +4,11 @@
  * a failed or lost POST re-sends that path instead of uploading the file again; another file is
  * uploaded anew. A failed upload keeps nothing, so the next try uploads again.
  */
-export function uploadOnce<K extends PropertyKey | object>(): (
-  key: K,
+export function uploadOnce(): (
+  key: PropertyKey | object,
   upload: () => Promise<string>,
 ) => Promise<string> {
-  let last: { key: K; path: string } | null = null;
+  let last: { key: PropertyKey | object; path: string } | null = null;
   return async (key, upload) => {
     if (last?.key === key) return last.path;
     const path = await upload();

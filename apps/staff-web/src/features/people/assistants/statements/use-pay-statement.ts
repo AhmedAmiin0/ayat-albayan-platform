@@ -19,7 +19,7 @@ export interface PayStatementInput {
 /** The receipt uploads once per file before the pay request. */
 export function usePayStatement(statementId: string, assistantId: string, onSaved: () => void) {
   const queryClient = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<File>());
+  const [receiptOnce] = useState(() => uploadOnce());
 
   const receiptPath = (file: File | null): Promise<string | null> =>
     file

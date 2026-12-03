@@ -20,7 +20,7 @@ type SaveBody = Parameters<typeof saveExpense>[0]['body'];
 
 function useSaveExpense({ expense, onSaved }: ExpenseDialogProps, file: File | null) {
   const queryClient = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<File>());
+  const [receiptOnce] = useState(() => uploadOnce());
   return useMutation({
     mutationFn: async (body: SaveBody) => {
       let receiptPath: string | undefined;

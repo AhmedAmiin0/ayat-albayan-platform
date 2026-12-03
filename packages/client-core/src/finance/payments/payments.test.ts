@@ -3,7 +3,7 @@ import { pendingRequestId, uploadOnce } from '../..';
 
 describe('uploadOnce', () => {
   it('uploads a file once: the retry re-sends its path', async () => {
-    const once = uploadOnce<string>();
+    const once = uploadOnce();
     const upload = vi.fn(async () => 'receipts/a.jpg');
     expect(await once('a', upload)).toBe('receipts/a.jpg');
     expect(await once('a', upload)).toBe('receipts/a.jpg');
@@ -11,7 +11,7 @@ describe('uploadOnce', () => {
   });
 
   it('another file uploads anew and becomes the remembered one', async () => {
-    const once = uploadOnce<string>();
+    const once = uploadOnce();
     await once('a', async () => 'pa');
     expect(await once('b', async () => 'pb')).toBe('pb');
     const again = vi.fn(async () => 'pa2');
@@ -20,14 +20,14 @@ describe('uploadOnce', () => {
   });
 
   it('a failed upload keeps nothing: the next try uploads again', async () => {
-    const once = uploadOnce<object>();
+    const once = uploadOnce();
     const file = {};
     await expect(once(file, async () => Promise.reject(new Error('storage')))).rejects.toThrow('storage');
     expect(await once(file, async () => 'p')).toBe('p');
   });
 
   it('keys by identity (a File object)', async () => {
-    const once = uploadOnce<object>();
+    const once = uploadOnce();
     const file = {};
     await once(file, async () => 'p1');
     const other = vi.fn(async () => 'p2');

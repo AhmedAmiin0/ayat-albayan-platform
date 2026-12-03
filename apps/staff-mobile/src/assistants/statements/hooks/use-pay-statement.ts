@@ -12,7 +12,7 @@ import { uploadStatementReceipt } from './upload-receipt';
 /** The receipt uploads once per photo, so a retry after a refused pay does not re-upload. */
 export function usePayStatement(statement: Pick<AssistantStatementView, 'id' | 'assistant'>) {
   const client = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<string>());
+  const [receiptOnce] = useState(() => uploadOnce());
   return useMutation({
     mutationFn: async (draft: PayDraft) => {
       const { receipt } = draft;

@@ -30,7 +30,7 @@ export function usePayoutMove() {
 /** The receipt uploads once; the pay POST settles the ledger and the month atomically. */
 export function usePayPayout(payout: PayoutView) {
   const client = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<string>());
+  const [receiptOnce] = useState(() => uploadOnce());
   return useMutation({
     mutationFn: async (draft: PayDraft) => {
       const { receipt } = draft;

@@ -17,7 +17,7 @@ export interface PayPayoutInput {
 /** The receipt is uploaded once per file, then the payout is paid. */
 export function usePayPayout(payout: PayoutView, onSaved: () => void) {
   const queryClient = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<File>());
+  const [receiptOnce] = useState(() => uploadOnce());
 
   const receiptPath = (file: File | null): Promise<string | null> =>
     file

@@ -25,7 +25,7 @@ export function usePayTeacher(teacherId: string, onSaved: (replayed: boolean) =>
   const queryClient = useQueryClient();
   const scope: Scope = { kind: 'admin', teacherId };
   const [requestId] = useState(() => crypto.randomUUID());
-  const [receiptOnce] = useState(() => uploadOnce<File>());
+  const [receiptOnce] = useState(() => uploadOnce());
 
   const receiptPath = (file: File | null): Promise<string | null> =>
     file

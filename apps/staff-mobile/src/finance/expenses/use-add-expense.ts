@@ -11,7 +11,7 @@ const calls = expenseCalls(call);
 /** The receipt uploads once so a retry after a failed POST does not upload it again. */
 export function useAddExpense() {
   const client = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<string>());
+  const [receiptOnce] = useState(() => uploadOnce());
   return useMutation({
     mutationFn: async (draft: ExpenseDraft) => {
       const { receipt } = draft;
