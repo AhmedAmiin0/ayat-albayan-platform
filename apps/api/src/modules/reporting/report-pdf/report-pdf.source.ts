@@ -3,6 +3,7 @@ import { COUNTS_FOR_MONEY } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { SlotPackage } from './render/pdf-model';
+import { must, orEmpty } from './source-reads';
 import { loadFamilyExtras, type FamilyExtras } from './v2/family-source';
 
 const REPORT_COLUMNS =
@@ -62,12 +63,6 @@ export interface ReportSource {
   family?: FamilyExtras;
 }
 
-function must<T>(res: { data: T | null; error: { message: string } | null }, what: string): T {
-  if (res.error) throw new Error(`${what} read failed: ${res.error.message}`);
-  if (res.data === null) throw new Error(`${what} not found`);
-  return res.data;
-}
-
 /**
  * Separate reads, not one embed: lesson_reports reaches students only through the composite FK to
  * lesson_students. A handful of reports a day makes seven small queries per PDF fine.
@@ -101,7 +96,7 @@ export class ReportPdfSource {
     ]);
     const l = must(lesson, 'lesson');
     const s = must(student, 'student');
-    const n = must({ data: seq.data ?? { seq: null }, error: seq.error }, 'sequence').seq;
+    const n = orEmpty(seq, { seq: null }, 'sequence').seq;
     return {
       report,
       lesson: { starts_at: l.starts_at, ends_at: l.ends_at, trial: l.rule?.package === 'trial' },
@@ -111,7 +106,7 @@ export class ReportPdfSource {
       teacher: must(teacher, 'teacher'),
       seq: n,
       completedBefore: n === null ? await this.completedBefore(report.student_id, l.starts_at) : 0,
-      packageN: must({ data: slot.data ?? { n: null }, error: slot.error }, 'package lesson').n,
+      packageN: orEmpty(slot, { n: null }, 'package lesson').n,
       packages: must(subs, 'subscriptions').map((p) => ({
         id: p.id,
         lessonsTotal: p.lessons_total,
@@ -120,10 +115,13 @@ export class ReportPdfSource {
         startsOn: p.starts_on,
         createdAt: p.created_at,
       })),
-      ...(report.form_version === 2
-        ? { family: await loadFamilyExtras(this.db, report, { startsAt: l.starts_at, now }) }
-        : {}),
+      ...(await this.family(report, { startsAt: l.starts_at, now })),
     };
+  }
+
+  private async family(report: ReportRow, at: { startsAt: string; now: Date }) {
+    if (report.form_version !== 2) return {};
+    return { family: await loadFamilyExtras(this.db, report, at) };
   }
 
   /** Completed lessons of the student that started before `startsAt` (R-LES-03 fallback). */
