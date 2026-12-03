@@ -5,16 +5,16 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import type { PageQuery } from '@/common/http/http';
 import { asResponse } from '@/common/http/returns';
 import { ReportGate } from '@/modules/reporting/reports/shared/report-gate';
-import { ReportHistoryQueries } from '@/modules/reporting/reports/history/report-history.queries';
+import { ReportHistoryRepo } from '@/modules/reporting/reports/history/report-history.repo';
 import { toTeacherReportView } from './teacher-reports.mapper';
-import { TeacherReportsQueries } from './teacher-reports.queries';
+import { TeacherReportsRepo } from './teacher-reports.repo';
 
 /** R-REP-02, R-TCH-03, R-NFR-08: drafts and missing reports stay in pending-reports. */
 @Injectable()
 export class TeacherReportsService {
   constructor(
-    private readonly queries: TeacherReportsQueries,
-    private readonly history: ReportHistoryQueries,
+    private readonly queries: TeacherReportsRepo,
+    private readonly history: ReportHistoryRepo,
     private readonly gate: ReportGate,
   ) {}
 

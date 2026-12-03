@@ -2,7 +2,7 @@ import { localDateIn, wallToUtc } from '@ab/time';
 import { errorMessage } from '@ab/core';
 import { Injectable, Logger } from '@nestjs/common';
 import { loadEnv } from '@/config/env/env';
-import { GoogleItemsQueries } from './google-items.queries';
+import { GoogleItemsRepo } from './google-items.repo';
 import { GoogleSyncProcessor } from './google-sync.processor';
 import { BackgroundJob } from '@/config/role/background-job';
 import { Ticker, TickerJob } from '@/common/jobs';
@@ -45,7 +45,7 @@ export class GoogleSyncJob extends TickerJob {
 
   constructor(
     private readonly processor: GoogleSyncProcessor,
-    private readonly items: GoogleItemsQueries,
+    private readonly items: GoogleItemsRepo,
   ) {
     super();
   }

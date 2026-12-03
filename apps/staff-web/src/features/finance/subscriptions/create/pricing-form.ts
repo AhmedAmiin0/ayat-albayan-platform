@@ -51,6 +51,6 @@ export function pricingLessons(p: SubscriptionPricing): number {
 }
 
 /** Today as a local YYYY-MM-DD in `tz` (the package's first day, in the student's tz). */
-export function todayIn(tz: string, now = new Date()): string {
+export function todayIn(tz: string, now: Date): string {
   return localDateIn(now, tz);
 }
