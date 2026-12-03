@@ -1,4 +1,5 @@
 import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { threadKeys } from '@/core/lib/keys';
 
 // Which chats lists are on screen, and when a change last left the hidden ones behind (docs/43
 // 43-1, AU1, AU2). A hidden list is never re-read on a send, an opened chat or an event: its read
@@ -8,7 +9,7 @@ import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query'
 // reads once more: the older answer never has the last word. A list that brings its page-1 read
 // (readListHead) re-reads page 1 only: every loaded page in sequence made the list seconds late.
 
-const LISTS = ['threads', 'list'];
+const LISTS = threadKeys.lists;
 type HeadRead = () => Promise<void>;
 const shown = new Map<string, { key: QueryKey; count: number; head?: HeadRead | undefined }>();
 const following = new Set<string>();

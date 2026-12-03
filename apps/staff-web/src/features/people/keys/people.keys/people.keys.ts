@@ -6,13 +6,11 @@ import type {
   RoleKeys,
   StudentKeys,
   TeacherKeys,
-  UserKeys,
 } from './people.keys.types';
 
 const students = ['students'] as const;
 const recordings = ['student-recordings'] as const;
 const teachers = ['teachers'] as const;
-const users = ['users'] as const;
 const guardians = ['guardians'] as const;
 const roles = ['roles'] as const;
 const assistantPay = ['assistant-pay'] as const;
@@ -45,14 +43,6 @@ export const teacherKeys: TeacherKeys = {
   timeOff: (id) => [...teachers, id, 'time-off'],
   me: () => [...teachers, 'me'],
   myStudents: (kind) => [...teachers, 'me', 'students', kind],
-};
-
-export const userKeys: UserKeys = {
-  all: users,
-  list: (view) => [...users, 'list', view],
-  roleOptions: () => [...users, 'role-options'],
-  candidates: (kind, q) => [...users, 'candidates', kind, q],
-  detail: (id) => [...users, 'detail', id],
 };
 
 export const guardianKeys: GuardianKeys = {

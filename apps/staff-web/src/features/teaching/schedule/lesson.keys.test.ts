@@ -14,6 +14,7 @@ describe('lesson keys', () => {
     ]);
     expect(lessonKeys.proposals()).toEqual(['lessons', 'proposals']);
     expect(lessonKeys.mine('from=a')).toEqual(['lessons', 'mine', 'from=a']);
+    expect(lessonKeys.myLists).toEqual(['lessons', 'mine']);
     expect(lessonKeys.attendance('s1', null)).toEqual(['lessons', 'attendance', 's1', 'current']);
     expect(lessonKeys.attendance('s1', '2026-11')).toEqual([
       'lessons',

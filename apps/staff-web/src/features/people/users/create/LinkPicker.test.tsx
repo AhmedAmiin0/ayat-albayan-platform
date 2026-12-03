@@ -8,8 +8,10 @@ import { LinkPicker } from './LinkPicker';
 
 const found = vi.hoisted(() => ({ rows: [] as LinkCandidate[] }));
 vi.mock('@/features/people/users/api', () => ({
-  candidatesQuery: (kind: string, q: string) =>
-    queryOptions({ queryKey: ['candidates', kind, q], queryFn: async () => found.rows }),
+  usersApi: {
+    candidatesQuery: (kind: string, q: string) =>
+      queryOptions({ queryKey: ['candidates', kind, q], queryFn: async () => found.rows }),
+  },
 }));
 
 const candidate = (n: number): LinkCandidate => ({

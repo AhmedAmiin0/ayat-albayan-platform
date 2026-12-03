@@ -6,7 +6,6 @@ export {
   roleKeys,
   studentKeys,
   teacherKeys,
-  userKeys,
 } from './people.keys';
 export type {
   AssistantPayKeys,
@@ -18,5 +17,4 @@ export type {
   RoleKeys,
   StudentKeys,
   TeacherKeys,
-  UserKeys,
 } from './people.keys.types';
