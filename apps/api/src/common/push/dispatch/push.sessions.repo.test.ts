@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fakePushDb, fakeWeb, flushPushes, okTickets, pushService } from '@/common/push/push.fakes';
 import type { PushTransport } from '@/common/push/push.service';
-import { liveSessions } from './push.sessions';
+import { liveSessions } from './push.sessions.repo';
 
 const T = 'ExponentPushToken[t]';
 const target = {

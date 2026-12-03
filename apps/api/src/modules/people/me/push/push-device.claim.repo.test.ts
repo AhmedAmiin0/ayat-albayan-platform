@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { claimDevice } from './push-device.claim';
+import { claimDevice } from './push-device.claim.repo';
 
 const CLAIM = { userId: 'p1', token: 'ExponentPushToken[x]', sessionId: 's1' };
 

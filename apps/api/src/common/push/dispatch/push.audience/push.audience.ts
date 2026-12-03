@@ -10,7 +10,7 @@ import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { DB, type Db } from '@/common/db/db.module';
 import { pushRoute, type PushRoute } from '@/common/push/dispatch/push.rules';
 import { readersOf, studentLogins } from '@/common/push/dispatch/push.readers';
-import { liveTokens } from '@/common/push/dispatch/push.sessions';
+import { liveTokens } from '@/common/push/dispatch/push.sessions.repo';
 
 /**
  * A profile a notification may go to (enabled, permitted for its kind); push_tokens: live ones

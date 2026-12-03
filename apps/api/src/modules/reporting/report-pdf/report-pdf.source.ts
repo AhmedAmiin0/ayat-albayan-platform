@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { SlotPackage } from './render/pdf-model';
 import { must, orEmpty } from './source-reads';
-import { loadFamilyExtras, type FamilyExtras } from './v2/family-source';
+import { loadFamilyExtras, type FamilyExtras } from './v2/family-source.repo';
 
 const REPORT_COLUMNS =
   'id, lesson_id, student_id, teacher_id, attendance, program, recited, new_memorization, revision, theory, ' +

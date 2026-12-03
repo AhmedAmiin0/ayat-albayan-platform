@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, rows } from '@/common/db/errors';
-import { claimDevice, type DeviceClaim } from './push/push-device.claim';
+import { claimDevice, type DeviceClaim } from './push/push-device.claim.repo';
 import { withoutPushToken, withPushToken } from './push/push-tokens';
 
 /**

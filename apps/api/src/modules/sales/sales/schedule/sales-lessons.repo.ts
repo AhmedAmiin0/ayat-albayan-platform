@@ -7,7 +7,7 @@ import { ownershipOf, type SalesOwnership } from '@/modules/sales/sales/sales-ow
  * Lessons that are still to come or were held; cancelled / rescheduled / no-show ones are not
  * meetings.
  */
-export const MEETING_STATUSES: readonly LessonStatus[] = [
+const MEETING_STATUSES: readonly LessonStatus[] = [
   'scheduled',
   'confirmed',
   'completed',

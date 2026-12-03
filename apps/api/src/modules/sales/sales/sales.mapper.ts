@@ -7,7 +7,7 @@ import { DEFAULT_JOIN_WINDOW, joinWindow, type JoinWindowConfig } from '@ab/sche
 import { asResponse } from '@/common/http/returns';
 import { ar } from '@/common/infra/i18n/server-text';
 import { studentIdLabel } from '@/common/db/student-label';
-import type { SalesLessonRow } from './schedule/sales-lessons';
+import type { SalesLessonRow } from './schedule/sales-lessons.repo';
 import type { SalesSubscriptionRow } from '@/modules/sales/sales/shared';
 
 /** Pending = still to be confirmed or paid (trial | unpaid | paused); confirmed = active. */

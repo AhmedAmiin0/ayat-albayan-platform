@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { inSalesScope, isSalesLesson } from '@/modules/sales/sales/schedule/sales-lessons';
+import { inSalesScope, isSalesLesson } from '@/modules/sales/sales/schedule/sales-lessons.repo';
 import { meetingRow, NONE, OWN_A } from '@/modules/sales/sales/sales.fakes';
 
 describe('inSalesScope: the one rule for the meetings list and the classroom', () => {

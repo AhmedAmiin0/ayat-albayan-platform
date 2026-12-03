@@ -6,7 +6,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { readAll, readChunked } from '@/common/db/read-all';
 import { maybe, pgError } from '@/common/db/errors';
 import { ledgerError } from './earnings.errors';
-import { paymentsPage, sessionsPage } from './summary/earnings.lists';
+import { paymentsPage, sessionsPage } from './summary/earnings.lists.repo';
 import type { Page } from '@ab/core';
 
 export type EarningRow = Tables<'teacher_session_earnings'>;

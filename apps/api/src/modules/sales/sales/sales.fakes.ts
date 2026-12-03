@@ -14,7 +14,7 @@ import {
 } from '@/common/auth/auth.guard';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { SalesAssignRepo } from './assign/sales-assign.repo';
-import type { SalesLessonRow } from './schedule/sales-lessons';
+import type { SalesLessonRow } from './schedule/sales-lessons.repo';
 import type { SalesOwnership } from './sales-ownership.repo';
 import { SalesRepo, type SalesSubscriptionRow } from '@/modules/sales/sales/shared';
 import { fakeSettings } from '@/common/settings/settings.fakes';
