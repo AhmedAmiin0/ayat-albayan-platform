@@ -16,18 +16,30 @@ export interface KnownTeacher {
   refetch: () => void;
 }
 
+type Teachers = ReturnType<typeof useBookingTeachers>;
+type TeacherOption = NonNullable<Teachers['data']>[number];
+type Flags = Pick<KnownTeacher, 'bookable' | 'pending' | 'failed' | 'unavailable'>;
+
+const NO_TEACHER: Flags = { bookable: false, pending: false, failed: false, unavailable: false };
+
+function teacherFlags(teachers: Teachers, found: TeacherOption | undefined): Flags {
+  const bookable = teachers.isSuccess && found?.has_availability === true;
+  return {
+    bookable,
+    pending: teachers.isPending,
+    failed: teachers.isError,
+    unavailable: teachers.isSuccess && !bookable,
+  };
+}
+
 /** Same options as CourseTeacherStep, any gender; nothing is read without an id. */
 export function useKnownTeacher(program: Program, teacherId: string | undefined): KnownTeacher {
-  const teachers = useBookingTeachers({ program, gender: null, enabled: teacherId !== undefined });
   const known = teacherId !== undefined;
+  const teachers = useBookingTeachers({ program, gender: null, enabled: known });
   const found = teachers.data?.find((o) => o.id === teacherId);
-  const bookable = known && teachers.isSuccess && found?.has_availability === true;
   return {
     name: found ? teacherName(found, locale) : '',
-    bookable,
-    pending: known && teachers.isPending,
-    failed: known && teachers.isError,
-    unavailable: known && teachers.isSuccess && !bookable,
+    ...(known ? teacherFlags(teachers, found) : NO_TEACHER),
     refetch: () => void teachers.refetch(),
   };
 }

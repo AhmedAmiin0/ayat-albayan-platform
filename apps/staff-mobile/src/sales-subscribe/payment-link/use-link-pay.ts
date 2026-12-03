@@ -21,29 +21,63 @@ interface LinkPayInput {
   phone: string;
 }
 
+type Quote = ReturnType<typeof useLinkQuote>;
+type Price = ReturnType<typeof linkPrice>;
+
+const pricedOf = (quote: Quote) =>
+  quote.isSuccess && !quote.isPlaceholderData ? quote.data : undefined;
+
+function useLinkPricing(studentId: string, pricing: SubscriptionPricing) {
+  const quote = useLinkQuote(studentId, pricing);
+  const priced = pricedOf(quote);
+  const target = useLinkTarget(studentId, priced);
+  const price = priced ? linkPrice(priced, target.pkg) : null;
+  return { quote, priced, target, price, cap: priced?.max_discount_pct ?? null };
+}
+
+/** With a custom amount off, always the reference price; a typed amount counts only when on. */
+const amountTextOf = (typedText: string | null, price: Price | null): string =>
+  typedText ?? String(price?.reference ?? '');
+
+const checkOf = (text: string, price: Price | null, cap: number | null) =>
+  price ? checkAmount(text, { reference: price.reference, maxDiscountPct: cap }) : null;
+
+function useLinkAmount({ price, cap }: ReturnType<typeof useLinkPricing>, key: string) {
+  const [typed, setTyped] = useState<{ key: string; text: string } | null>(null);
+  const [custom, setCustomOn] = useState(false);
+  const [tried, setTried] = useState(false);
+  const typedText = custom && typed?.key === key ? typed.text : null;
+  const amountText = amountTextOf(typedText, price);
+  return {
+    amountText,
+    custom,
+    check: checkOf(amountText, price, cap),
+    tried,
+    setTried,
+    setAmount: (text: string) => setTyped({ key, text }),
+    /** On or off, the amount starts again from the reference price. */
+    setCustom: (on: boolean) => {
+      setCustomOn(on);
+      setTyped(null);
+    },
+  };
+}
+
 /**
  * Online payment (docs/30): a link with a new package, or for the student's open unpaid one. A
  * custom amount must be > 0 and not below the admin's minimum for that price.
  */
 export function useLinkPay({ studentId, pricing, phone }: LinkPayInput) {
   const client = useQueryClient();
-  const [typed, setTyped] = useState<{ key: string; text: string } | null>(null);
-  const [custom, setCustomOn] = useState(false);
-  const [tried, setTried] = useState(false);
   const [link, setLink] = useState<PaymentLinkView | null>(null);
-  const quote = useLinkQuote(studentId, pricing);
-  const priced = quote.isSuccess && !quote.isPlaceholderData ? quote.data : undefined;
-  const target = useLinkTarget(studentId, priced);
-  const price = priced ? linkPrice(priced, target.pkg) : null;
-  const cap = priced?.max_discount_pct ?? null;
+  const pricedLink = useLinkPricing(studentId, pricing);
+  const { quote, priced, target, price, cap } = pricedLink;
   const key = `${studentId}|${JSON.stringify(pricing)}|${target.value}`;
-  // With a custom amount off, always the reference price; a typed amount counts only when on.
-  const amountText = custom && typed?.key === key ? typed.text : String(price?.reference ?? '');
-  const check =
-    price && checkAmount(amountText, { reference: price.reference, maxDiscountPct: cap });
+  const amount = useLinkAmount(pricedLink, key);
+  const { check } = amount;
   const create = useCreateLink();
   const submit = (extra: LinkExtra) => {
-    setTried(true);
+    amount.setTried(true);
     if (!price || !check?.ok) return;
     const pays = target.pkg ? { subscriptionId: target.pkg.id } : {};
     const body = { studentId, pricing, amount: check.amount, currency: price.currency, ...pays };
@@ -59,15 +93,11 @@ export function useLinkPay({ studentId, pricing, phone }: LinkPayInput) {
     target,
     price,
     minAmount: price ? minLinkAmount(price.reference, cap) : null,
-    amountText,
-    custom,
-    setAmount: (text: string) => setTyped({ key, text }),
-    /** On or off, the amount starts again from the reference price. */
-    setCustom: (on: boolean) => {
-      setCustomOn(on);
-      setTyped(null);
-    },
-    amountError: tried && check?.ok === false ? check.error : undefined,
+    amountText: amount.amountText,
+    custom: amount.custom,
+    setAmount: amount.setAmount,
+    setCustom: amount.setCustom,
+    amountError: amount.tried && check?.ok === false ? check.error : undefined,
     create,
     error: create.error,
     reset: create.reset,
