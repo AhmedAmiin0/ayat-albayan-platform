@@ -3868,11 +3868,6 @@
       "count": 1
     }
   },
-  "src/features/reporting/dashboard/funnel/SourceTable.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/reporting/dashboard/search.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1

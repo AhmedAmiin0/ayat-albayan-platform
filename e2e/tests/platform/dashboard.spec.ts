@@ -62,6 +62,7 @@ test.describe('dashboard numbers (R-RPT-01/02)', () => {
     await expect(cell(rowOf(page, ar.enums.leadStatus.trial_booked), 0)).toHaveText(String(reached('trial_booked', 'trial_done', 'converted')));
     await expect(cell(rowOf(page, ar.enums.leadStatus.converted), 0)).toHaveText(String(reached('converted')));
 
+    await page.getByRole('button', { name: ar.dashboard.chartView.table, exact: true }).click();
     const source = rowOf(page, ar.enums.leadSource.referral);
     await expect(cell(source, 0)).toHaveText(String(src(after)?.leads));
     await expect(cell(source, 1)).toHaveText(String(src(after)?.converted));

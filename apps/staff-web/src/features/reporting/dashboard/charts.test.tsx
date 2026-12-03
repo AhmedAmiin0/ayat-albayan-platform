@@ -6,7 +6,6 @@ import { ExpensesByCategory } from './finance/ExpensesByCategory';
 import { FinanceByMonth } from './finance/FinanceByMonth';
 import { FunnelChart } from './funnel/FunnelChart';
 import { LessonsByStatus } from './today/LessonsByStatus';
-import { SourceTable } from './funnel/SourceTable';
 import { loadLabel, TeacherLoad } from './today/TeacherLoad';
 import { configWrapper } from '@ab/web-kit/testing';
 
@@ -82,12 +81,6 @@ describe('dashboard charts (one bar system, each a labelled table)', () => {
     const table = screen.getByRole('table', { name: `${t.dashboard.byMonth} (SAR)` });
     expect(shares(table)).toEqual(['0.101', '0.000', '1.000', '0.031', '0.009', '0.026']);
     expect(table.textContent).toContain('-1,294');
-  });
-
-  it('by source: a guardian without a source reads «غير معروف»; ad spend note under it', () => {
-    render(<SourceTable rows={SUMMARY.finance.by_source} />);
-    expect(screen.getByRole('rowheader', { name: t.dashboard.unknownSource })).toBeTruthy();
-    expect(screen.getByText(t.dashboard.adSpendNote)).toBeTruthy();
   });
 
   it('expenses by category: only categories with spend; none → one line', () => {
