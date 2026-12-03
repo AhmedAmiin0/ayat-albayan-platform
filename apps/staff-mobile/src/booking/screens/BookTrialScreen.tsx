@@ -2,7 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCachedLead } from '@/inbox/leads/detail/use-cached-lead';
 import { t, BackButton, ErrorState, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { BookingModeProvider } from '@/booking/shared/booking-mode';
-import { isLeadSource, type BookingLead } from '@/booking/trial/lib/draft';
+import type { BookingLead } from '@/booking/trial/lib/draft';
+import { leadSourceSchema } from '@ab/shared';
 import { TrialWizard } from '@/booking/trial/components/TrialWizard';
 
 type ParamKey =
@@ -20,11 +21,12 @@ type Params = Partial<Record<ParamKey, string>>;
 /** The chat's own lead, from the route params (none without its id and number). */
 function chatLead({ leadId, phone, name, source }: Params): BookingLead | undefined {
   if (!leadId || !phone) return undefined;
+  const leadSource = leadSourceSchema.safeParse(source).data;
   return {
     id: leadId,
     phone_e164: phone,
     name: name ?? null,
-    ...(isLeadSource(source) ? { source } : {}),
+    ...(leadSource ? { source: leadSource } : {}),
   };
 }
 

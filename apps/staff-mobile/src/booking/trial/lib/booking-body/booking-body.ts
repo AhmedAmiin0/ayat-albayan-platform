@@ -1,12 +1,13 @@
 import { bookingInvoiceInput } from '@ab/client-core';
 import { registrationStatus } from '@ab/shared';
-import { normalizePhone } from '@ab/core';
+import { normalizePhone, type PhoneResult } from '@ab/core';
 import { dayTimesFromPicks } from '@ab/schedule';
 import type { BookingRequest } from '@ab/shared';
 import type { InvoiceDraft, InvoiceInput } from '@/booking/shared/contract';
 import { isOutside, type StudentChoice, type TrialDraft } from '@/booking/trial/lib/draft';
 import { picksOf } from '@/booking/shared/picks';
 import { ruleFromSlot } from '@/booking/shared/slots';
+import { z } from 'zod';
 
 interface BodyOptions {
   /** Idempotency key, the same on every retry of this wizard (rule 8). */
@@ -36,15 +37,22 @@ function ruleTiming(d: TrialDraft, startsAt: string) {
   return { ...rest, ...(dayTimes.length > 0 ? { dayTimes } : {}) };
 }
 
-/** Trial rule ends on its day (invariant 4); a child is active only on payment (docs/18 row 1). */
-export function toBookingRequest(d: TrialDraft, o: BodyOptions): BookingRequest | null {
-  const phone = normalizePhone(d.phone);
-  if (!d.teacher || !d.startsAt || !phone.ok) return null;
-  const base = {
+type ValidPhone = Extract<PhoneResult, { ok: true }>;
+
+interface BaseOptions {
+  teacherId: string;
+  startsAt: string;
+  requestId: string;
+}
+
+const existingChoice = z.object({ existingId: z.string() });
+
+function bookingBase(d: TrialDraft, o: BaseOptions) {
+  return {
     kind: d.kind,
-    teacherId: d.teacher.id,
+    teacherId: o.teacherId,
     // byday, startTimeLocal, startsOn, startsAt (+ dayTimes)
-    ...ruleTiming(d, d.startsAt),
+    ...ruleTiming(d, o.startsAt),
     tz: d.tz,
     durationMin: d.durationMin,
     package: d.pkg,
@@ -54,19 +62,27 @@ export function toBookingRequest(d: TrialDraft, o: BodyOptions): BookingRequest 
     // The API answers 400 invoice_required when a package arrives without one.
     ...(d.kind !== 'trial' && d.invoice ? { invoice: toInvoiceInput(d.invoice) } : {}),
   };
-  if (o.choice && 'existingId' in o.choice) return { ...base, studentIds: [o.choice.existingId] };
+}
+
+function guardianOf(d: TrialDraft, phone: ValidPhone) {
   return {
-    ...base,
-    newStudent: newStudent(d),
-    guardian: {
-      name: d.guardianName.trim(),
-      phone_e164: phone.e164,
-      tz: d.tz,
-      country: phone.country,
-      ...(d.source ? { source: d.source } : {}),
-    },
-    ...(o.choice ? { force: true } : {}),
+    name: d.guardianName.trim(),
+    phone_e164: phone.e164,
+    tz: d.tz,
+    country: phone.country,
+    ...(d.source ? { source: d.source } : {}),
   };
+}
+
+/** Trial rule ends on its day (invariant 4); a child is active only on payment (docs/18 row 1). */
+export function toBookingRequest(d: TrialDraft, o: BodyOptions): BookingRequest | null {
+  const phone = normalizePhone(d.phone);
+  if (!d.teacher || !d.startsAt || !phone.ok) return null;
+  const base = bookingBase(d, { teacherId: d.teacher.id, startsAt: d.startsAt, ...o });
+  const existing = existingChoice.safeParse(o.choice).data;
+  if (existing) return { ...base, studentIds: [existing.existingId] };
+  const force = o.choice ? { force: true } : {};
+  return { ...base, newStudent: newStudent(d), guardian: guardianOf(d, phone), ...force };
 }
 
 function newStudent(d: TrialDraft) {

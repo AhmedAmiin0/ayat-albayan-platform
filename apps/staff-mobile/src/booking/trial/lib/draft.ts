@@ -1,11 +1,4 @@
-import {
-  LEAD_SOURCES,
-  type Duration,
-  type Gender,
-  type LeadSource,
-  type PackageSize,
-  type Program,
-} from '@ab/catalog';
+import type { Duration, Gender, LeadSource, PackageSize, Program } from '@ab/catalog';
 import { normalizePhone, type PhoneCountry } from '@ab/core';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { RIYADH_TZ, TZ_OPTIONS } from '@ab/time';
@@ -22,9 +15,6 @@ export type BookingLead = Pick<LeadView, 'id' | 'name' | 'phone_e164'> & {
   /** leads.qualification jsonb prefills the child (R-LEAD-03). */
   qualification?: unknown;
 };
-
-/** A source from a route param (the chat's lead), checked against the enum. */
-export const isLeadSource = (v: unknown): v is LeadSource => LEAD_SOURCES.some((s) => s === v);
 
 export interface TrialDraft {
   leadId: string;
@@ -88,7 +78,7 @@ export function tzForPhone(phone: string): string {
 const ZONES: readonly string[] = TZ_OPTIONS;
 
 /** The parent's name falls back to the WhatsApp name. */
-export function draftFromLead(lead: BookingLead, pkg: PackageSize = 'trial'): TrialDraft {
+function leadPrefill(lead: BookingLead) {
   const q = qualForm(lead.qualification);
   return {
     leadId: lead.id,
@@ -99,6 +89,12 @@ export function draftFromLead(lead: BookingLead, pkg: PackageSize = 'trial'): Tr
     phone: lead.phone_e164,
     tz: ZONES.includes(q.tz) ? q.tz : tzForPhone(lead.phone_e164),
     source: lead.source ?? null,
+  };
+}
+
+export function draftFromLead(lead: BookingLead, pkg: PackageSize = 'trial'): TrialDraft {
+  return {
+    ...leadPrefill(lead),
     program: 'quran',
     gender: null,
     teacher: null,
