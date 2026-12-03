@@ -1,1 +1,0 @@
-export { StudentTabPanel } from './StudentTabPanel';

@@ -1,41 +1,62 @@
 import { isPackageEnded } from '@ab/shared';
 import { studentStatusStyle } from '@ab/money';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Button,
   buttonVariants,
   Cartouche,
   PageHead,
   StatusChip,
-  TabPanel,
-  Tabs,
   Toast,
+  ApiError,
   t,
+  FormAlert,
   HeadActions,
 } from '@ab/web-kit';
+import { EntityActivity } from '@/features/reporting/activity/EntityActivity';
+import { BroughtByField } from '@/features/people/assistants/students/BroughtByField';
+import { AssistantsManager } from '@/features/teaching/classroom/sessions/AssistantsManager';
+import { StudentJoinLink } from '@/features/teaching/classroom/student-link/StudentJoinLink';
 import { GuardianEditDialog } from '@/features/people/guardians/GuardianEditForm';
+import { studentQuery } from '@/features/people/students/api';
+import { BalanceCard } from '@/features/finance/subscriptions/balance/BalanceCard';
 import { RenewSubscriptionButton } from '@/features/finance/subscriptions/create/RenewSubscriptionButton';
+import { SiblingMerge } from '@/features/people/students/duplicates/SiblingMerge';
+import { StudentInvoices } from '@/features/people/students/profile/StudentInvoices';
+import { StudentPayments } from '@/features/people/students/profile/StudentPayments';
+import { StudentProfileForm } from '@/features/people/students/profile/StudentProfileForm';
 import { StudentMeta } from '@/features/people/students/profile/StudentMeta';
+import { StudentFamily } from '@/features/people/students/family/StudentFamily';
 import { PeopleEditActions, RemovedStudent } from '@/features/people/students/people-edit';
+import { StudentRecordings } from '@/features/people/students/recordings/StudentRecordings';
 import { CreateAccountButton } from '@/features/people/users/create/CreateAccountButton';
-import { TestChip } from '@/features/people/test-accounts';
-import { ProfileUnavailable } from './ProfileUnavailable';
-import { StudentTabPanel } from './StudentTabPanel';
-import type { StudentProfilePageProps } from './StudentProfilePage.types';
-import { STUDENT_TABS_ID } from './student-tabs';
-import { useStudentProfilePage } from './use-student-profile-page';
+import { TrialDatesSection } from '@/features/teaching/booking/trial-date/TrialDatesSection';
+import { MonitorChannel } from '@/features/teaching/student-channel';
+import { usePermissions } from '@/features/people/auth';
+import { CourseCardPanel } from '@/features/teaching/course-actions';
+import { TestChip, TestFlagSwitch } from '@/features/people/test-accounts';
 
 /** Renew leads the head only once the package ended; before that it sits in the overflow menu. */
 const headOf = (ended: boolean, nodes: { renew: ReactNode; book: ReactNode }) =>
   ended ? { primary: nodes.renew, extra: nodes.book } : { primary: nodes.book, extra: nodes.renew };
 
-/** R-STU-04, R-STU-05: the head and meta stay, one area below them at a time. */
-export function StudentProfilePage(props: StudentProfilePageProps) {
-  const v = useStudentProfilePage(props);
-  const student = v.query.data;
-  if (v.removed) return <RemovedStudent notice={v.removed} />;
-  if (!student) return <ProfileUnavailable error={v.query.error} onRetry={v.retry} />;
+/** R-STU-04, R-STU-05. */
+export function StudentProfilePage({ studentId }: { studentId: string }) {
+  const { data: student, error, isPending } = useQuery(studentQuery(studentId));
+  const [editGuardian, setEditGuardian] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const { can } = usePermissions();
+  // Converting to a guardian removed this student row, so the file is gone.
+  const [removed, setRemoved] = useState<string | null>(null);
+  if (removed) return <RemovedStudent notice={removed} />;
+  if (isPending) return <p className="text-ink-3">{t.common.loading}</p>;
+  if (error) {
+    const notFound = error instanceof ApiError && error.status === 404;
+    return <FormAlert>{notFound ? t.common.notFound : t.common.error}</FormAlert>;
+  }
+  const chatPhone = student.guardian.phone_e164;
   const book = (
     <Link to="/admin/book" search={{ studentId: student.id }} className={buttonVariants({ variant: 'secondary' })}>
       {t.booking.open}
@@ -64,7 +85,7 @@ export function StudentProfilePage(props: StudentProfilePageProps) {
               <Link to="/admin/students/$studentId/reports" params={{ studentId: student.id }} className={buttonVariants({ variant: 'secondary' })}>
                 {t.reports.history}
               </Link>
-              <Button type="button" variant="secondary" onClick={v.openGuardian}>
+              <Button type="button" variant="secondary" onClick={() => setEditGuardian(true)}>
                 {t.guardians.edit}
               </Button>
               <CreateAccountButton student={student} />
@@ -72,26 +93,34 @@ export function StudentProfilePage(props: StudentProfilePageProps) {
           }
         />
       </PageHead>
-      <PeopleEditActions studentId={student.id} onRemoved={v.setRemoved} />
+      <PeopleEditActions studentId={student.id} onRemoved={setRemoved} />
       <StudentMeta student={student} />
-      <Tabs
-        label={t.students.tabs.label}
-        tabs={v.tabs}
-        value={v.tab}
-        onChange={props.onTab}
-        idPrefix={STUDENT_TABS_ID}
-      />
-      <TabPanel idPrefix={STUDENT_TABS_ID} value={v.tab}>
-        <StudentTabPanel student={student} tab={v.tab} canWrite={v.canWrite} />
-      </TabPanel>
-      {v.editGuardian && (
+      <StudentFamily siblings={student.siblings} contactIsSelf={student.contact_is_self} />
+      <TrialDatesSection student={student} />
+      <CourseCardPanel studentId={student.id} chatPhone={chatPhone} />
+      <BalanceCard student={student} />
+      <StudentPayments studentId={student.id} />
+      <StudentInvoices studentId={student.id} />
+      <StudentRecordings studentId={student.id} role="admin" />
+      {can('student_channels.monitor') && <MonitorChannel studentId={student.id} audience="admin" />}
+      <TestFlagSwitch target="student" row={student} enabled={can('students.write')} />
+      <StudentProfileForm key={student.id} student={student} chatPhone={chatPhone} />
+      <AssistantsManager studentId={student.id} />
+      <BroughtByField studentId={student.id} />
+      <StudentJoinLink studentId={student.id} />
+      <SiblingMerge student={student} siblings={student.siblings} />
+      <EntityActivity entity="students" entityId={student.id} hideEmpty />
+      {editGuardian && (
         <GuardianEditDialog
           guardianId={student.guardian_id}
-          onClose={v.closeGuardian}
-          onDone={v.guardianDone}
+          onClose={() => setEditGuardian(false)}
+          onDone={(text) => {
+            setEditGuardian(false);
+            setNotice(text);
+          }}
         />
       )}
-      {v.notice && <Toast message={v.notice} onDismiss={v.dismiss} />}
+      {notice && <Toast message={notice} onDismiss={() => setNotice(null)} />}
     </>
   );
 }

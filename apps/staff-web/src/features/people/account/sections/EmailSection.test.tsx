@@ -26,7 +26,7 @@ beforeEach(() => {
 
 const M = t.account.email;
 async function emailSection() {
-  const r = renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
+  const r = renderWithClient(<AccountPage />);
   await screen.findByRole('region', { name: M.title });
   const s = section(M.title);
   const type = (email: string, password: string) => {

@@ -26,7 +26,7 @@ beforeEach(() => {
 const P = t.account.phone;
 const E = t.account.errors;
 async function phoneSection() {
-  renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
+  renderWithClient(<AccountPage />);
   await screen.findByRole('region', { name: P.title });
   const s = section(P.title);
   const type = (phone: string, password: string) => {

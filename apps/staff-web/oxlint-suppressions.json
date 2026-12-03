@@ -2358,6 +2358,11 @@
       "count": 1
     }
   },
+  "src/features/people/assistants/AssistantDetailPage.tsx": {
+    "stylistic/max-len": {
+      "count": 1
+    }
+  },
   "src/features/people/assistants/AssistantsList.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -2520,6 +2525,20 @@
       "count": 1
     },
     "complexity": {
+      "count": 1
+    },
+    "ab/module-boundaries": {
+      "count": 1
+    }
+  },
+  "src/features/people/assistants/students/BulkAssign.tsx": {
+    "typescript/consistent-type-definitions": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "stylistic/max-len": {
       "count": 1
     },
     "ab/module-boundaries": {
@@ -2826,8 +2845,11 @@
     "max-lines-per-function": {
       "count": 1
     },
+    "complexity": {
+      "count": 1
+    },
     "ab/module-boundaries": {
-      "count": 3
+      "count": 9
     }
   },
   "src/features/people/students/profile/profile-form.ts": {
@@ -2836,6 +2858,12 @@
     },
     "complexity": {
       "count": 1
+    },
+    "stylistic/max-len": {
+      "count": 2
+    },
+    "typescript/dot-notation": {
+      "count": 2
     },
     "typescript/no-unnecessary-condition": {
       "count": 1
@@ -2946,6 +2974,17 @@
       "count": 1
     },
     "stylistic/max-len": {
+      "count": 1
+    }
+  },
+  "src/features/people/teachers/detail/TeacherDetailPage.tsx": {
+    "no-nested-ternary": {
+      "count": 3
+    },
+    "stylistic/max-len": {
+      "count": 1
+    },
+    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -3082,6 +3121,9 @@
     },
     "complexity": {
       "count": 1
+    },
+    "ab/no-restricted-syntax": {
+      "count": 2
     }
   },
   "src/features/people/users/UsersSearch.tsx": {

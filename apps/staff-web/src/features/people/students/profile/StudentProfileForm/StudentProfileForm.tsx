@@ -69,26 +69,26 @@ export function StudentProfileForm({ student, chatPhone }: StudentProfileFormPro
     ],
   };
 
-  // The values the form loaded: only changed fields are sent, a changed status with expected_status.
-  const base = useRef(toProfileValues(student));
+  // The status the form shows as loaded (not picked by the admin): sent as expected_status (R-STU-05).
+  const loaded = useRef(student.status);
   const form = useForm({
     defaultValues: toProfileValues(student),
     onSubmit: async ({ value }) => {
-      const r = await saveProfile({ student, values: value, base: base.current, queryClient });
+      const r = await saveProfile({ student, values: value, loaded: loaded.current, queryClient });
       setMessage(r.message);
       if (r.saved) {
-        base.current = r.saved;
+        loaded.current = r.saved.status;
         form.reset(r.saved, { keepDefaultValues: true });
       }
       if (r.current) {
-        base.current = { ...base.current, status: r.current };
+        loaded.current = r.current;
         form.setFieldValue('status', r.current);
       }
     },
   });
   // An untouched form follows a refetched student (useForm resets it from the new defaults first).
   useEffect(() => {
-    if (!form.state.isTouched) base.current = toProfileValues(student);
+    if (!form.state.isTouched) loaded.current = student.status;
   }, [student, form]);
 
   return (

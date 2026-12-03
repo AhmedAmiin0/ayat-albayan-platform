@@ -1,48 +1,38 @@
-import {
-  Button,
-  Cartouche,
-  FormAlert,
-  ListSkeleton,
-  PageHead,
-  TabPanel,
-  Tabs,
-  t,
-} from '@ab/web-kit';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Button, Cartouche, PageHead, t } from '@ab/web-kit';
+import { rolesQuery, staffUsersQuery, type RoleView } from '@/features/people/roles/api';
 import { RoleDialog } from '@/features/people/roles/RoleDialog';
 import { RolesList } from '@/features/people/roles/RolesList';
 import { UsersList } from '@/features/people/roles/UsersList';
-import type { RolesPageProps } from './RolesPage.types';
-import { ROLES_TABS_ID } from './roles-tabs';
-import { useRolesPage } from './use-roles-page';
 
 const P = t.permissions.page;
 
-/** The roles and who holds them, one list per tab. */
-export function RolesPage({ tab, onTab }: RolesPageProps) {
-  const v = useRolesPage({ tab });
+/** Needs roles.manage; the API checks it on every call too. */
+export function RolesPage() {
+  const roles = useQuery(rolesQuery);
+  const users = useQuery(staffUsersQuery);
+  // undefined = closed, null = a new role.
+  const [editing, setEditing] = useState<RoleView | null | undefined>(undefined);
   return (
     <>
       <PageHead>
         <Cartouche>{P.title}</Cartouche>
-        <Button type="button" className="ms-auto" onClick={v.create}>
+        <Button type="button" className="ms-auto" onClick={() => setEditing(null)}>
           {P.newRole}
         </Button>
       </PageHead>
-      {v.failed && (
-        <FormAlert className="mb-3">
-          {t.common.loadFailed}{' '}
-          <Button type="button" variant="secondary" size="sm" onClick={v.retry}>
-            {t.common.retry}
-          </Button>
-        </FormAlert>
-      )}
-      <Tabs label={P.title} tabs={v.tabs} value={tab} onChange={onTab} idPrefix={ROLES_TABS_ID} />
-      <TabPanel idPrefix={ROLES_TABS_ID} value={tab}>
-        {v.loading && <ListSkeleton />}
-        {v.rolesList && <RolesList roles={v.rolesList} onEdit={v.edit} />}
-        {v.usersList && <UsersList {...v.usersList} />}
-      </TabPanel>
-      {v.editing !== undefined && <RoleDialog role={v.editing} onClose={v.close} />}
+      {(roles.isError || users.isError) && <p role="alert">{t.common.error}</p>}
+      {roles.isPending && <p className="text-sm text-ink-3">{t.common.loading}</p>}
+      <section aria-labelledby="roles-heading" className="grid gap-3">
+        <h2 id="roles-heading" className="text-base font-bold text-ink">{P.roles}</h2>
+        {roles.data && <RolesList roles={roles.data} onEdit={setEditing} />}
+      </section>
+      <section aria-labelledby="users-heading" className="mt-8 grid gap-3">
+        <h2 id="users-heading" className="text-base font-bold text-ink">{P.users}</h2>
+        {users.data && roles.data && <UsersList users={users.data} roles={roles.data} />}
+      </section>
+      {editing !== undefined && <RoleDialog role={editing} onClose={() => setEditing(undefined)} />}
     </>
   );
 }

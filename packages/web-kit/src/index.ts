@@ -44,7 +44,6 @@ export * from './components/channel/presence/use-presence-watch';
 export * from './components/legal';
 export * from './components/shell/BrandLockup';
 export * from './components/shell/LanguageSwitch';
-export * from './components/ui/charts/Bar';
 export * from './components/ui/display/avatar';
 export * from './components/ui/display/cartouche';
 export * from './components/ui/display/empty-state';

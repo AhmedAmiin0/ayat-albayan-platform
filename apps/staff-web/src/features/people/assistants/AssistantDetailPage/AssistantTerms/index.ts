@@ -1,1 +1,0 @@
-export { AssistantTerms } from './AssistantTerms';

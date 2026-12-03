@@ -3,10 +3,12 @@ import type { StatementCan } from '@/assistants/statements/hooks/statement-can';
 import { StatementsPanel } from '@/assistants/statements/components/StatementsPanel';
 import { TermsEditor } from '@/assistants/terms/TermsEditor';
 import { TermsView } from '@/assistants/terms/TermsView';
-import type { AssistantDetailTab, AssistantRow } from '@ab/client-core';
+import type { AssistantRow } from '@ab/client-core';
+
+export type AssistantTab = 'terms' | 'commissions' | 'statements';
 
 interface AssistantTabBodyProps {
-  tab: AssistantDetailTab;
+  tab: AssistantTab;
   assistant: AssistantRow;
   can: StatementCan;
   onNotice: (text: string) => void;

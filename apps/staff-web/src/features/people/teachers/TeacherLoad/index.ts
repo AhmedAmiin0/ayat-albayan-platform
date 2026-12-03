@@ -1,1 +1,0 @@
-export { TeacherLoad } from './TeacherLoad';

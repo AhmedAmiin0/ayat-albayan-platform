@@ -30,10 +30,9 @@ const STUDENT = {
 describe('StudentProfileForm: contact_is_self', () => {
   beforeEach(() => api.updateStudent.mockReset());
 
-  it('maps an absent value to «ولي الأمر» and sends it in the PATCH once changed', () => {
+  it('maps an absent value to «ولي الأمر» and always sends it in the PATCH', () => {
     expect(toProfileValues(STUDENT).contact_is_self).toBe(false);
-    const base = toProfileValues(STUDENT);
-    const r = toStudentPatch({ ...base, contact_is_self: true }, base);
+    const r = toStudentPatch({ ...toProfileValues(STUDENT), contact_is_self: true }, 'active');
     expect(r.ok && r.patch.contact_is_self).toBe(true);
   });
 

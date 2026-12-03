@@ -40,7 +40,7 @@ describe('UsersPage — username column', () => {
   });
 
   it('has the column and shows the username', async () => {
-    renderWithClient(<UsersPage tab="accounts" onTab={() => undefined} />);
+    renderWithClient(<UsersPage />);
     expect(await screen.findByText('ustadh.omar')).toBeTruthy();
     expect(screen.getByRole('columnheader', { name: t.familyAuth.usersColumn })).toBeTruthy();
   });

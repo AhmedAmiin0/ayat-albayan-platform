@@ -55,7 +55,7 @@ function renderPage(open: typeof OPEN | null) {
     ['/students/s1/', []],
     ['/students/s1', { ...STUDENT, status: open ? 'paused' : 'active' }],
   ]);
-  renderWithClient(<StudentProfilePage studentId="s1" tab="course" onTab={vi.fn()} />);
+  renderWithClient(<StudentProfilePage studentId="s1" />);
 }
 
 describe('StudentProfilePage: course pause', () => {

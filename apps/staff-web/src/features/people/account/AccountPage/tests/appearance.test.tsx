@@ -14,17 +14,16 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 describe('AccountPage appearance (moved out of the sidebar foot)', () => {
   it('shows the theme switch and no time-format switch while the profile still loads', () => {
     mockApi.onRead(() => new Promise(() => undefined));
-    renderWithClient(<AccountPage tab="appearance" onTab={vi.fn()} />);
+    renderWithClient(<AccountPage />);
     const region = screen.getByRole('region', { name: t.settings.sections.appearance });
     expect(within(region).getByRole('group', { name: t.theme.label })).toBeTruthy();
     expect(within(region).queryByRole('group', { name: t.clock.label })).toBeNull();
   });
 
-  it('opens with no profile error when the profile fails (a browser setting, UX-R2-78)', async () => {
+  it('stays when the profile fails to load (a browser setting, not a profile field)', async () => {
     mockApi.onRead(() => Promise.reject(new Error('offline')));
-    renderWithClient(<AccountPage tab="appearance" onTab={vi.fn()} />);
+    renderWithClient(<AccountPage />);
+    expect(await screen.findByText(t.account.loadError, {}, { timeout: 3000 })).toBeTruthy();
     expect(screen.getByRole('region', { name: t.settings.sections.appearance })).toBeTruthy();
-    await new Promise((done) => setTimeout(done, 50));
-    expect(screen.queryByText(t.account.loadError)).toBeNull();
   });
 });

@@ -19,7 +19,7 @@ beforeEach(() => {
 
 const N = t.account.name;
 async function nameSection() {
-  renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
+  renderWithClient(<AccountPage />);
   await screen.findByRole('region', { name: N.title });
   return section(N.title);
 }

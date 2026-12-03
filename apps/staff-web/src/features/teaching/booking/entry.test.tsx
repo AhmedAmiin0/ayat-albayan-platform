@@ -35,7 +35,7 @@ describe('booking entry on the student profile (R-SCH-06)', () => {
     mockApi.onRead(byPath(respond));
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <StudentProfilePage studentId={STUDENT_ID} tab="course" onTab={vi.fn()} />
+        <StudentProfilePage studentId={STUDENT_ID} />
       </QueryClientProvider>,
     );
     const link = await screen.findByRole('link', { name: t.booking.open });

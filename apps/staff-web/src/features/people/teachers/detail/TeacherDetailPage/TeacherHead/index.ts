@@ -1,1 +1,0 @@
-export { TeacherHead } from './TeacherHead';

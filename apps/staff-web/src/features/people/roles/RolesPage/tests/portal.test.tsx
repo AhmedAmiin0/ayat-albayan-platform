@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { RolesPage } from '@/features/people/roles/RolesPage';
+import { RolesPage } from '@/features/people/roles/RolesPage/RolesPage';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -30,7 +30,7 @@ async function openGuardian() {
   mockApi.onRead(async ({ path }) => (path === '/roles/staff-users' ? [] : [GUARDIAN]));
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RolesPage tab="roles" onTab={vi.fn()} />
+      <RolesPage />
     </QueryClientProvider>,
   );
   fireEvent.click(await screen.findByRole('button', { name: `${P.edit} ولي الأمر` }));

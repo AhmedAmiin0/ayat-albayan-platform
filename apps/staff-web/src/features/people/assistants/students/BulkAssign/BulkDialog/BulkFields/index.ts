@@ -1,1 +1,0 @@
-export { BulkFields } from './BulkFields';

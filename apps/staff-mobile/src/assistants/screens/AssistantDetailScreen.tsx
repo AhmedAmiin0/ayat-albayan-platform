@@ -4,8 +4,7 @@ import { t, BackButton, ErrorState, FilterPills, Screen, ScreenHeader } from '@a
 import { Note } from '@/core/ui/feedback/Note';
 import { LoadState } from '@/sales-money/components/LoadState';
 import { useAssistants } from '@/assistants/api/api';
-import type { AssistantDetailTab as Tab } from '@ab/client-core';
-import { AssistantTabBody } from '@/assistants/list/AssistantTabBody';
+import { AssistantTabBody, type AssistantTab as Tab } from '@/assistants/list/AssistantTabBody';
 import { useStatementCan } from '@/assistants/statements/hooks/statement-can';
 
 const TABS = (): { value: Tab; label: string }[] => [
