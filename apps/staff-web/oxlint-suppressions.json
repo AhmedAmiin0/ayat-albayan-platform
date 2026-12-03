@@ -7,14 +7,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/calls/state/CallProvider/CallProvider.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "jsx-a11y/media-has-caption": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/composer/components/ComposerPhone.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -57,11 +49,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/messages/components/MediaPlayer.tsx": {
-    "jsx-a11y/media-has-caption": {
-      "count": 2
-    }
-  },
   "src/features/messaging/inbox/sales/SubscribePanel.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -82,19 +69,6 @@
   },
   "src/features/messaging/inbox/saved-replies/components/ReplyEditorDialog.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/saved-replies/hooks/use-replies-picker.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/inbox/saved-replies/panel/PanelHead.tsx": {
-    "jsx-a11y/no-autofocus": {
       "count": 1
     }
   },
@@ -124,22 +98,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/templates/TemplateHealth.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/features/messaging/templates/crm/CrmStatusActions.tsx": {
-    "jsx-a11y/no-autofocus": {
       "count": 1
     }
   },
@@ -260,11 +218,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/schedule/api.ts": {
-    "ab/module-boundaries": {
       "count": 1
     }
   },
