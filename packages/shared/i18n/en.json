@@ -8913,7 +8913,7 @@
     }
   },
   "studentChannel": {
-    "title": "Student messages",
+    "title": "Family messages",
     "portalTab": "Chat with the teacher",
     "monitorTitle": "Teacher–family chat",
     "readOnly": "Read only: you cannot write in this chat.",
@@ -8938,7 +8938,7 @@
     },
     "listEmpty": "No current students yet",
     "listEmptyHint": "The chat of every student you teach now appears here.",
-    "pick": "Choose a student to see the chat.",
+    "pick": "Choose a student to see the messages",
     "unread": "{n} unread",
     "open": "Chat",
     "back": "All students",
