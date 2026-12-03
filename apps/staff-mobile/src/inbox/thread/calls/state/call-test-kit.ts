@@ -23,8 +23,21 @@ export const OFF: CallConfigView = {
 
 export function ringing(over: Partial<ActiveCallView> = {}): ActiveCallView {
   return {
-    ...{ id: IN_ID, phone_e164: '+966501234567', direction: 'inbound', status: 'ringing', end_reason: null, display_name: 'أم سهيلة' },
-    ...{ staff_id: null, started_at: '2026-10-26T10:00:00Z', answered_at: null, ended_at: null, duration_seconds: null },
+    ...{
+      id: IN_ID,
+      phone_e164: '+966501234567',
+      direction: 'inbound',
+      status: 'ringing',
+      end_reason: null,
+      display_name: 'أم سهيلة',
+    },
+    ...{
+      staff_id: null,
+      started_at: '2026-10-26T10:00:00Z',
+      answered_at: null,
+      ended_at: null,
+      duration_seconds: null,
+    },
     ...{ offer_sdp: 'v=0 their offer', answer_sdp: null },
     ...over,
   };
@@ -84,17 +97,31 @@ export function deferred<T>() {
   return { promise, resolve };
 }
 
+type ActiveRows = ActiveCallView[] | (() => Promise<ActiveCallView[]>);
+type Route = readonly [matches: (path: string) => boolean, answer: () => unknown];
+
+const activeRows = (active: ActiveRows | undefined) =>
+  typeof active === 'function' ? active() : (active ?? []);
+
 /** apiFetch answers: config, active rows (a value or a per-call function), permission, lists. */
 export function routes(input: {
   config: CallConfigView;
-  active?: ActiveCallView[] | (() => Promise<ActiveCallView[]>);
+  active?: ActiveRows;
   permission?: string;
 }) {
-  return async (path: string): Promise<unknown> => {
-    if (path === '/calls/config') return input.config;
-    if (path === '/calls/active') return typeof input.active === 'function' ? input.active() : (input.active ?? []);
-    if (path.startsWith('/calls/permission/')) return { state: input.permission ?? 'granted', expires_at: null };
-    if (path.startsWith('/calls')) return [];
-    throw new Error(`unexpected GET ${path}`);
+  const table: Route[] = [
+    [(path) => path === '/calls/config', () => input.config],
+    [(path) => path === '/calls/active', () => activeRows(input.active)],
+    [
+      (path) => path.startsWith('/calls/permission/'),
+      () => ({ state: input.permission ?? 'granted', expires_at: null }),
+    ],
+    [(path) => path.startsWith('/calls'), () => []],
+  ];
+  return (path: string): Promise<unknown> => {
+    const route = table.find(([matches]) => matches(path));
+    return route
+      ? Promise.resolve(route[1]())
+      : Promise.reject(new Error(`unexpected GET ${path}`));
   };
 }
