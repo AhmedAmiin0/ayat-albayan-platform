@@ -14,3 +14,15 @@ export interface SavedGrant {
   scopes: string[];
   userId: string;
 }
+
+/**
+ * The callback's outcome, shown by the web as a toast (?google=connected | ?google=error&reason=…).
+ */
+export type CallbackOutcome =
+  | 'connected'
+  | 'denied'
+  | 'state'
+  | 'exchange'
+  | 'scopes'
+  | 'not_configured'
+  | 'account';

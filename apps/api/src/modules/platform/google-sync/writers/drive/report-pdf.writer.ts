@@ -10,7 +10,13 @@ import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/g
 import { GoogleSyncSource } from '@/modules/platform/google-sync/sync/google-sync.source';
 import { pdfName } from './pdf-name';
 import { localDate } from '@/modules/platform/google-sync/writers/sheets/sheet-dates';
-import { later, planned, synced, type ItemWriter, type WriteCtx } from '@/modules/platform/google-sync/sync/write-context';
+import {
+  later,
+  planned,
+  synced,
+  type ItemWriter,
+  type WriteCtx,
+} from '@/modules/platform/google-sync/sync/write-context';
 import type { DriveNeed } from './drive.types';
 import type { PdfUpload, ReadyPdf } from './report-pdf.types';
 
@@ -43,7 +49,11 @@ export class ReportPdfWriter implements ItemWriter {
     const place = await this.drive.ensure({ google, studentId, studentName });
     if (!place) return { state: 'skipped', reason: 'drive_unconfirmed' };
     const spreadsheetId = place.sheetId;
-    const rows = await google.readValues({ spreadsheetId, range: 'A2:M', render: 'UNFORMATTED_VALUE' });
+    const rows = await google.readValues({
+      spreadsheetId,
+      range: 'A2:M',
+      render: 'UNFORMATTED_VALUE',
+    });
     const match = matchDate(rows, { date: r.date, pdfFileId: r.item.google_id });
     const alreadyInSheet = match.kind === 'script';
     const name = pdfName({ student: studentName, date: r.date, alreadyInSheet });
