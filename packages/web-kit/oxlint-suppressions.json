@@ -411,7 +411,7 @@
       "count": 1
     }
   },
-  "src/components/ui/overlay/Drawer.tsx": {
+  "src/components/ui/overlay/Drawer/Drawer.tsx": {
     "jsx-a11y/click-events-have-key-events": {
       "count": 1
     },
@@ -422,17 +422,17 @@
       "count": 1
     }
   },
-  "src/components/ui/overlay/dialog-header.tsx": {
+  "src/components/ui/overlay/DialogHeader/DialogHeader.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
   },
-  "src/components/ui/overlay/dialog.tsx": {
+  "src/components/ui/overlay/Dialog/Dialog.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
     }
   },
-  "src/components/ui/overlay/more-menu/more-menu.tsx": {
+  "src/components/ui/overlay/more-menu/MoreMenu/MoreMenu.tsx": {
     "jsx-a11y/click-events-have-key-events": {
       "count": 1
     },
@@ -440,12 +440,12 @@
       "count": 1
     }
   },
-  "src/components/ui/overlay/toast.test.tsx": {
+  "src/components/ui/overlay/Toast/Toast.test.tsx": {
     "typescript/no-floating-promises": {
       "count": 3
     }
   },
-  "src/components/ui/overlay/toast.tsx": {
+  "src/components/ui/overlay/Toast/Toast.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
     }
