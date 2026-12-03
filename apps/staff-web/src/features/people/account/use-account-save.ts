@@ -30,5 +30,11 @@ export function useAccountSave<B>(o: AccountSaveOptions<B>) {
       if (o.refreshAuth) await queryClient.invalidateQueries({ queryKey: meQuery.queryKey });
     },
   });
-  return { errors, setErrors, pending: mutation.isPending, submit: mutation.mutate };
+  return {
+    errors,
+    setErrors,
+    pending: mutation.isPending,
+    submit: mutation.mutate,
+    send: mutation.mutateAsync,
+  };
 }

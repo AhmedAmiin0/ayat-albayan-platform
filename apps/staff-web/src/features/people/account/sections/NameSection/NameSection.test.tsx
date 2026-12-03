@@ -1,6 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { PROFILE, renderWithClient, section } from '@/features/people/account/account-test-kit';
 import { AccountPage } from '@/features/people/account/AccountPage';
 import { mockCall } from '@ab/testing/mock-call';
@@ -50,6 +50,7 @@ describe('NameSection (R-ACC-02)', () => {
     const s = await nameSection();
     fireEvent.change(s.getByLabelText(N.label), { target: { value: 'س' } });
     fireEvent.click(s.getByRole('button', { name: t.account.save }));
+    await s.findByRole('alert');
     expect(s.getByText(t.account.errors.name_too_short)).toBeTruthy();
     expect(s.getByLabelText(N.label).getAttribute('aria-invalid')).toBe('true');
     expect(mockApi.writes()).toHaveLength(0);
@@ -62,5 +63,19 @@ describe('NameSection (R-ACC-02)', () => {
     fireEvent.click(s.getByRole('button', { name: t.account.save }));
     const busy = await s.findByRole('button', { name: t.account.saving });
     expect(busy.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('a server issue no field shows stays on the form line and a later save still sends', async () => {
+    const s = await nameSection();
+    const issue = { path: 'nickname', message: 'x' };
+    const body = { message: 'validation_failed', code: 'validation_failed', issues: [issue] };
+    mockApi.onWrite(() => Promise.reject(new ApiError(400, body)));
+    fireEvent.change(s.getByLabelText(N.label), { target: { value: 'سارة محمد' } });
+    fireEvent.click(s.getByRole('button', { name: t.account.save }));
+    expect((await s.findByRole('alert')).textContent).toBe(t.common.invalidValue);
+    mockApi.onWrite(() => ({ ...PROFILE, full_name: 'سارة علي' }));
+    fireEvent.change(s.getByLabelText(N.label), { target: { value: 'سارة علي' } });
+    fireEvent.click(s.getByRole('button', { name: t.account.save }));
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(2));
   });
 });

@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
-import { emailErrors, nameErrors, passwordErrors, phoneErrors, phoneValue } from './account-validation';
+import { emailErrors, passwordErrors, phoneErrors, phoneValue } from './account-validation';
 
 const E = t.account.errors;
 
 describe('«حسابي» client checks', () => {
-  it('name: 2 to 80 characters, trimmed (R-ACC-02)', () => {
-    expect(nameErrors(' س ')).toEqual({ full_name: E.name_too_short });
-    expect(nameErrors('x'.repeat(81))).toEqual({ full_name: E.name_too_long });
-    expect(nameErrors('سارة')).toEqual({});
-  });
-
   it('phone: E.164 out, blank removes, junk is invalid; the current password is required (R-ACC-02)', () => {
     expect(phoneValue('0551234567')).toBe('+966551234567');
     expect(phoneValue('  ')).toBeNull();
