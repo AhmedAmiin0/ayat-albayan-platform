@@ -1,5 +1,5 @@
 import type { StudentRecordingFilters, StudentRecordingStatus } from '@ab/schedule';
-import { addDays } from '@/calendar/lib/week';
+import { addDays } from '@/calendar';
 import { monthRange } from '@/money/shared/months';
 
 export const DATE_PRESETS = ['all', 'last7', 'last30', 'month'] as const;

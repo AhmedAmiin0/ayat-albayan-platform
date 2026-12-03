@@ -1,11 +1,11 @@
 import type { LessonView } from '@ab/schedule';
 import { sameClockAt, type ClockCycle } from '@ab/time';
 import { clockIn, type ViewerClock } from '@/core/lib/clock';
-import { clockAt } from '@/inbox/shared/format';
+import { clockAt } from '@/inbox';
 import { t, cityOf } from '@ab/mobile-kit';
 import { gridTz, slotRange } from '@/more/schedule';
 import { localDate } from '@/core/lib/time/local-date';
-import { visibleLessons } from '@/today/lib/timeline';
+import { visibleLessons } from '@/today';
 import { addDays, weekdayOf } from '@/calendar/lib/week';
 import type { AvailabilityRow } from '@ab/shared';
 

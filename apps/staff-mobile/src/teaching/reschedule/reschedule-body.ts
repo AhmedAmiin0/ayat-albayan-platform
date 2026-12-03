@@ -6,7 +6,7 @@ import {
   type RescheduleScope as Scope,
 } from '@ab/schedule';
 import { RIYADH_TZ } from '@ab/time';
-import { ruleFromSlot } from '@/booking/shared/slots';
+import { ruleFromSlot } from '@/booking';
 
 // Reschedule bodies (R-SCH-07, docs/10 route 8), as the web builds them; mobile has no override.
 

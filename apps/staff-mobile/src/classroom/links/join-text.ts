@@ -1,7 +1,7 @@
 import { t } from '@ab/mobile-kit';
 import type { JoinLinkResult } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
-import { lessonClock } from '@/today/lib/lesson-text';
+import { lessonClock } from '@/today';
 
 /** The line for a refused join: the API's `code` in words (the room's own wording). */
 export { classroomError as joinError } from '@ab/mobile-kit/room';

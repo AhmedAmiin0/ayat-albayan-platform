@@ -14,7 +14,7 @@ import { usePermissions, t, Button, type ButtonVariant, useNow, ErrorLine } from
 import { FeedbackRequestButton } from '@/feedback/FeedbackRequestButton';
 import { CancelLesson } from '@/today/components/CancelLesson';
 import { studentNames } from '@/today';
-import type { useLessonAction } from '@/today/lib/use-lesson-action';
+import type { useLessonAction } from '@/today';
 import { ButtonRow } from '@/core/ui/actions';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
 

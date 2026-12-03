@@ -4,7 +4,7 @@ import type { CourseBlock } from '@ab/shared';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { bookFailure, isCodedRefusal } from '@/booking';
-import { BookingModeProvider } from '@/booking/shared/booking-mode';
+import { BookingModeProvider } from '@/booking';
 import {
   t,
   AppText,

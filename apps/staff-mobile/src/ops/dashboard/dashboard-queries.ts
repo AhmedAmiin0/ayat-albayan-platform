@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { dashboardCalls } from '@ab/client-core';
 import { call } from '@ab/mobile-kit';
 import { dashboardRoutes } from '@ab/money';
-import { addDays, riyadhToday, weekStart } from '@/calendar/lib/week';
+import { addDays, riyadhToday, weekStart } from '@/calendar';
 
 const dashboard = dashboardCalls(call);
 

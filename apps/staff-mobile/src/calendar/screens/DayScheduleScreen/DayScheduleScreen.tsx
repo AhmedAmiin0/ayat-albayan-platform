@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { SectionList, type ScrollViewProps } from 'react-native';
 import { JoinAround } from '@/classroom';
-import { EditTimeSheet } from '@/edit-time/components/EditTimeSheet';
+import { EditTimeSheet } from '@/edit-time';
 import {
   t,
   BackButton,
@@ -18,8 +18,8 @@ import {
 } from '@ab/mobile-kit';
 import { useFollowingDay } from '@/core/lib/time/use-following-day';
 import { Note } from '@/core/ui/feedback/Note';
-import { RescheduleSheet } from '@/teaching/reschedule/RescheduleSheet';
-import { useLessonAction } from '@/today/lib/use-lesson-action';
+import { RescheduleSheet } from '@/teaching';
+import { useLessonAction } from '@/today';
 import { headerLine } from '@/calendar/agenda/agenda';
 import { AgendaItemRow } from '@/calendar/agenda/AgendaItemRow';
 import { AgendaLessonRow } from '@/calendar/agenda/AgendaLessonRow';

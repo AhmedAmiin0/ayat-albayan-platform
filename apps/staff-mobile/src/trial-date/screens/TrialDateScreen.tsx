@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { BookingModeProvider } from '@/booking/shared/booking-mode';
+import { BookingModeProvider } from '@/booking';
 import { useTreeBase } from '@/core/nav/tree-base';
 import { t, BackButton, EmptyState, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { programOf } from '@/trial-date/lib/trial-href';

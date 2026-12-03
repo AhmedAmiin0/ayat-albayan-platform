@@ -2,7 +2,7 @@ import type { Gender, Program } from '@ab/catalog';
 import type { LessonView, OverviewTeacher, OverviewTimeOff } from '@ab/schedule';
 import type { ScheduleOverview, Span } from '@ab/schedule';
 import { localDate } from '@/core/lib/time/local-date';
-import { visibleLessons } from '@/today/lib/timeline';
+import { visibleLessons } from '@/today';
 import { agendaDays } from '@/calendar/agenda/agenda';
 import { addDays, zonedMidnight } from '@/calendar/lib/week';
 import { clip, clipAll, freeAhead, joined } from './spans';

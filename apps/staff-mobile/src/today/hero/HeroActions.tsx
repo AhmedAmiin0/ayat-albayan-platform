@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { useJoinClassroom } from '@/classroom/links/use-join-classroom';
+import { useJoinClassroom } from '@/classroom';
 import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { ButtonRow } from '@/core/ui/actions';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';

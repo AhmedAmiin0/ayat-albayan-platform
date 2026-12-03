@@ -3,7 +3,7 @@ import { earningIdsOf, payCeiling, type TeacherEarningView } from '@ab/money';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Button, FilterPills, type FilterPill, ErrorLine, useNow, FormLabel } from '@ab/mobile-kit';
-import { AmountField } from '@/payments/components/AmountField';
+import { AmountField } from '@/payments';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ReceiptPicker } from '@/core/ui/form/ReceiptPicker';
 import { Note } from '@/core/ui/feedback/Note';

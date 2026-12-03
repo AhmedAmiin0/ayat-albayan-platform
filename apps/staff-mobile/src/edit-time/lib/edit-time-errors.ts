@@ -1,5 +1,5 @@
 import type { ClockCycle } from '@ab/time';
-import { bookFailure, type BookFailure } from '@/booking/shared/booking-errors';
+import { bookFailure, type BookFailure } from '@/booking';
 import { ApiError, t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
 

@@ -1,7 +1,7 @@
 import type { ActivityView } from '@ab/shared';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
-import { clockAt } from '@/inbox/shared/format';
+import { clockAt } from '@/inbox';
 import {
   BackButton,
   EmptyState,

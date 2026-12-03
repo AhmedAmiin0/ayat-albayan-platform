@@ -10,7 +10,7 @@ import {
   t,
 } from '@ab/mobile-kit';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
-import { useRenewalThreshold } from '@/payments/hooks/queries';
+import { useRenewalThreshold } from '@/payments';
 import { SearchField } from '@/core/ui/form/SearchField';
 import type { SubscriptionFilter } from '@ab/client-core';
 import { subscriptionParams } from '@/money/payments/filters';
