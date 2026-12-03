@@ -2,7 +2,7 @@ import type { Permission } from '@ab/catalog';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { errorCode } from '@/common/http/errors';
-import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership';
+import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership.repo';
 import type { SlotsQuery } from '@ab/schedule';
 import type { SlotsService } from '@/modules/teaching/booking/plan/slots.service';
 import type { TeacherOptionsService } from '@/modules/teaching/booking/teacher/teacher-options.service';

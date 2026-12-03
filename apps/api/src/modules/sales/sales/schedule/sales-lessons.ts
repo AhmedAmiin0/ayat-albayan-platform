@@ -1,7 +1,7 @@
 import type { LessonStatus } from '@ab/catalog';
 import type { Db } from '@/common/db/db.module';
 import { maybe, pgError, rows } from '@/common/db/errors';
-import { ownershipOf, type SalesOwnership } from '@/modules/sales/sales/sales-ownership';
+import { ownershipOf, type SalesOwnership } from '@/modules/sales/sales/sales-ownership.repo';
 
 /**
  * Lessons that are still to come or were held; cancelled / rescheduled / no-show ones are not

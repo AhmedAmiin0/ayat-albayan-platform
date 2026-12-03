@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readChunked } from '@/common/db/read-all';
 import { isSalesLesson, salesLessonsBetween, type SalesLessonRow } from '@/modules/sales/sales/schedule/sales-lessons';
-import { ownershipOf, type SalesOwnership } from '@/modules/sales/sales/sales-ownership';
+import { ownershipOf, type SalesOwnership } from '@/modules/sales/sales/sales-ownership.repo';
 
 /** The columns a salesperson may see of a subscription: never money (price, fx_*, notes). */
 export type SalesSubscriptionRow = Pick<Tables<'subscriptions'>, 'id' | 'package' | 'status' | 'starts_on' | 'lessons_total'> & {

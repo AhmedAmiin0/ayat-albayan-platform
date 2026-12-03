@@ -3,7 +3,7 @@ import { HttpException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { NO_OWNERSHIP, type SalesOwnership } from '@/modules/sales/sales/sales-ownership';
+import { NO_OWNERSHIP, type SalesOwnership } from '@/modules/sales/sales/sales-ownership.repo';
 import { errorCode } from '@/common/http/errors';
 import type { BookingService } from '@/modules/teaching/booking/core/booking.service';
 import { SalesOwnershipRule } from '@/modules/sales/sales/rule/sales-ownership-rule';

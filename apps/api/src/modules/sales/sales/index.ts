@@ -9,7 +9,7 @@ export {
   ownershipOf,
   type SalesOwnership,
   studentOwnerIds,
-} from './sales-ownership';
+} from './sales-ownership.repo';
 export { enforcesOwnership, SalesOwnershipRule } from './rule/sales-ownership-rule';
 export { type SalesScope, SalesScopes } from './sales-scope';
 export { SalesModule } from './sales.module';

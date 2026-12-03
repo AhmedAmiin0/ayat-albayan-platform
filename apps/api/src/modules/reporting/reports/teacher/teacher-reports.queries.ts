@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { SortSpec } from '@/common/db/list-sort';
 import { readPage } from '@/common/db/page';
-import { studentIdsMatching } from '@/common/student-ids';
+import { studentIdsMatching } from '@/common/student-ids.repo';
 import type { PageQuery } from '@/common/http/http';
 import { pgError } from '@/common/db/errors';
 import type { StudentLabel as ReportStudent } from '@ab/shared';

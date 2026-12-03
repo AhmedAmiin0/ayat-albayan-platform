@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { STUDENT_MATCH_LIMIT, studentIdsMatching } from './student-ids';
+import { STUDENT_MATCH_LIMIT, studentIdsMatching } from './student-ids.repo';
 
 describe('studentIdsMatching', () => {
   it('name or code contains the term (PostgREST-unsafe characters dropped), capped', async () => {

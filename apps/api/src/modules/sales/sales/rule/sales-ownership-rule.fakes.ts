@@ -2,7 +2,7 @@
 import type { AcademySettings } from '@ab/settings';
 import { vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
-import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership';
+import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership.repo';
 import { type SalesRepo, SalesSettings } from '@/modules/sales/sales/shared';
 import { SalesOwnershipRule } from './sales-ownership-rule';
 

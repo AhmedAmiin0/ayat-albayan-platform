@@ -1,6 +1,6 @@
 import { bookingRequestSchema, type BookingRequest } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership';
+import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership.repo';
 import { errorCode } from '@/common/http/errors';
 import { assertBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.scope';
 
