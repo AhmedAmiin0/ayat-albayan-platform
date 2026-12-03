@@ -6024,7 +6024,12 @@
         "notOpenAt": "This meeting is not open yet. It opens {when}.",
         "closed": "This meeting's time is over; it can no longer be joined.",
         "forbidden": "You are not allowed to join this meeting."
-      }
+      },
+      "endConfirm": "End the meeting for everyone?",
+      "endHint": "Everyone leaves and the meeting closes. This cannot be undone.",
+      "endYes": "End meeting",
+      "newLinkConfirm": "Create a new link? The current link will stop working",
+      "newLinkYes": "Create new link"
     }
   },
   "meetingInvites": {
