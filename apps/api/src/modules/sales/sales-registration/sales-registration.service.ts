@@ -7,7 +7,7 @@ import {
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
-import { WindowCounter } from '@/modules/teaching/feedback/public/feedback.window-counter';
+import { WindowCounter } from '@/modules/teaching/feedback';
 import { SalesRegistrationRepo } from './sales-registration.repo';
 
 /**

@@ -1,8 +1,8 @@
 import type { PaymentWrite, SignedDownload } from '@ab/shared';
 import { convertPayment } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import { FxService } from '@/modules/finance/fx/fx.service';
-import { InvoicesService } from '@/modules/finance/invoices/invoices.service';
+import { FxService } from '@/modules/finance/fx';
+import { InvoicesService } from '@/modules/finance/invoices';
 import { badRequest, errorCode } from '@/common/http/errors';
 import type { PaymentRow, PaymentSubscription } from './payments.repo';
 import { PaymentFiles } from './attachments/payment-files';

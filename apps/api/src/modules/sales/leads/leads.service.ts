@@ -3,11 +3,8 @@ import type { LeadStatus } from '@ab/catalog';
 import type { Page } from '@ab/core';
 import { ConflictException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
-import { SalesAssignService } from '@/modules/sales/sales/assign/sales-assign.service';
-import {
-  JobApplicantsRepo,
-  type JobApplicantRow,
-} from '@/modules/sales/job-applicants/job-applicants.repo';
+import { SalesAssignService } from '@/modules/sales/sales';
+import { JobApplicantsRepo, type JobApplicantRow } from '@/modules/sales/job-applicants';
 import { contactOf, e164Of } from './http';
 import { LeadsRepo, type LeadListFilter, type LeadRow } from './leads.repo';
 import type { Contact, InboundContact, LeadAction, LeadListRow, NewLead } from './leads.types';

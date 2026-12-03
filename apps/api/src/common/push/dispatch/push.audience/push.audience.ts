@@ -6,7 +6,7 @@ import {
   PERMISSION_RESOLVER,
   type PermissionResolver,
 } from '@/common/auth/permissions';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
+import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { DB, type Db } from '@/common/db/db.module';
 import { pushRoute, type PushRoute } from '@/common/push/dispatch/push.rules';
 import { readersOf, studentLogins } from '@/common/push/dispatch/push.readers';

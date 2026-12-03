@@ -4,7 +4,7 @@ import { OPEN_LESSON_STATUSES } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { StaffPhotos } from '@/common/storage/avatars/staff-photos';
-import { studentNameOrCodeFilter } from '@/modules/people/students/students.mapper';
+import { studentNameOrCodeFilter } from '@/modules/people/students';
 import { pgError } from '@/common/db/errors';
 import type { SortSpec } from '@/common/db/list-sort';
 import { readPage } from '@/common/db/page';

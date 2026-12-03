@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { profileSlot, teacherSlot } from './photo-slots';
+import { profileSlot, teacherSlot } from './photo-slots.repo';
 
 describe('photo slots error paths: the answer a failed query gives today', () => {
   it('a unique violation on the profile read is 409 duplicate', async () => {

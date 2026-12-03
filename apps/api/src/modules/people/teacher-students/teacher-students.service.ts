@@ -2,7 +2,7 @@ import { TEACHER_STUDENT_STATUSES, type TeacherStudentKind, type TeacherStudentV
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import { nextLessonByStudent, studentIdsOf, toStudentViews } from './teacher-students.mapper';
 import { TeacherStudentsRepo } from './teacher-students.repo';
 

@@ -7,7 +7,7 @@ import { badRequest, notFound } from '@/common/http/errors';
 import { pgError } from '@/common/db/errors';
 import { avatarPath, teacherAvatarPath } from '@/common/storage/storage.paths';
 import { AvatarWriter, type AvatarSlot } from './avatar-writer';
-import { profileSlot, teacherSlot } from './photo-slots';
+import { profileSlot, teacherSlot } from './photo-slots.repo';
 import { NOT_STAFF } from './staff-photos';
 
 interface Who {

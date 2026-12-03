@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { FxModule } from '@/modules/finance/fx/fx.module';
+import { FxModule } from '@/modules/finance/fx';
 import { PdfRenderer } from '@/modules/reporting/report-pdf';
 import { PriceListPdf, PriceListPdfSettings } from './list-pdf';
 import { PricingController } from './pricing.controller';

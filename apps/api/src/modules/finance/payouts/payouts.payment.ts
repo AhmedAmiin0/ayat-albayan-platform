@@ -2,8 +2,7 @@ import type { SignedDownload } from '@ab/shared';
 import { canTransitionPayout, type PayoutPay, type PayoutView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { conflict, notFound } from '@/common/http/errors';
-import { CorrectionsRepo } from '@/modules/finance/teacher-earnings/summary/corrections.repo';
-import { EarningsReceipts } from '@/modules/finance/teacher-earnings/earnings.receipts';
+import { CorrectionsRepo, EarningsReceipts } from '@/modules/finance/teacher-earnings';
 import { toPayoutView } from './payouts.mapper';
 import { PayoutsRepo, type PayoutRow } from './payouts.repo';
 

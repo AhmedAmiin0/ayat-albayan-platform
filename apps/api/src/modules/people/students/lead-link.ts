@@ -2,7 +2,7 @@ import type { LeadStatus } from '@ab/catalog';
 import { NotFoundException } from '@nestjs/common';
 import type { AuditService } from '@/common/audit/audit.service';
 import type { Db } from '@/common/db/db.module';
-import { peopleErrors } from '@/modules/people/guardians/http';
+import { peopleErrors } from '@/modules/people/guardians';
 import { done, maybe } from '@/common/db/errors';
 import { canTransitionLead } from '@ab/catalog';
 

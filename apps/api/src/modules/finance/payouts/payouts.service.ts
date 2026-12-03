@@ -2,7 +2,7 @@ import { canTransitionPayout, monthStart, type PayoutView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { conflict, notFound } from '@/common/http/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeachersRepo } from '@/modules/people/teachers';
 import { toPayoutView } from './payouts.mapper';
 import { approveBlock, monthWindow } from './payouts.plan';
 import { PayoutsRepo, type PayoutRow } from './payouts.repo';

@@ -2,8 +2,8 @@ import type { SalesFamilyView, SalesMoneySubscriptionView } from '@ab/shared';
 import type { StudentStatus } from '@ab/catalog';
 import { DEFAULT_RENEWAL_PRICING, type SubscriptionView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
-import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership.repo';
-import { SubscriptionsService } from '@/modules/finance/subscriptions/shared/subscriptions.service';
+import type { SalesOwnership } from '@/modules/sales/sales';
+import { SubscriptionsService } from '@/modules/finance/subscriptions';
 import { SalesFamilyRepo, toSalesSubscription } from '@/modules/sales/sales-money/shared';
 import { SalesRenewals } from './sales-renewals';
 

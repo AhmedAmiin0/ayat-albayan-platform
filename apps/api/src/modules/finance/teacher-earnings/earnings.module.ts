@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { TeachersModule } from '@/modules/people/teachers/teachers.module';
+import { TeachersModule } from '@/modules/people/teachers';
 import { TeacherMyEarningsController } from './earnings.mine.controller';
 import { TeacherEarningsController } from './earnings.controller';
 import { CorrectionsRepo } from './summary/corrections.repo';
