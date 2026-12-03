@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { useHolds, t, Button, Sheet } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { PillButton } from '@/core/ui/primitives/PillButton';
-import { ownStudents, useSalesFamily } from '@/sales-subscribe';
+import { ownStudents, useSalesFamily } from '@/sales-subscribe/lib/family';
 import { chatTrialHref } from '@/trial-date/lib/trial-href';
 
 /** iOS shows one modal at a time: the trial-date screen waits for the sheet to close. */
@@ -28,13 +28,7 @@ export function SalesTrialPills({ thread }: { thread: ThreadView | null }) {
   const [only] = students;
   if (!only) return null;
   if (students.length === 1) {
-    return (
-      <PillButton
-        label={t.trialDate.action}
-        accessibilityLabel={`${t.trialDate.action} — ${only.name}`}
-        onPress={() => go(only)}
-      />
-    );
+    return <PillButton label={t.trialDate.action} accessibilityLabel={`${t.trialDate.action} — ${only.name}`} onPress={() => go(only)} />;
   }
   const pick = (s: SalesFamilyStudent) => {
     setOpen(false);
@@ -43,12 +37,7 @@ export function SalesTrialPills({ thread }: { thread: ThreadView | null }) {
   return (
     <>
       <PillButton label={t.trialDate.action} onPress={() => setOpen(true)} />
-      <Sheet
-        open={open}
-        label={t.trialDate.mobile.pickStudent}
-        testID="trial-student-sheet"
-        onClose={() => setOpen(false)}
-      >
+      <Sheet open={open} label={t.trialDate.mobile.pickStudent} testID="trial-student-sheet" onClose={() => setOpen(false)}>
         {students.map((s) => (
           <Button key={s.id} variant="secondary" label={childLabel(s)} onPress={() => pick(s)} />
         ))}

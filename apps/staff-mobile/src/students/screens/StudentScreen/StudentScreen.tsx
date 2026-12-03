@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { ScrollView } from 'react-native';
-import { AssistantsSection } from '@/classroom';
+import { AssistantsSection } from '@/classroom/assistants/AssistantsSection';
 import {
   ApiError,
   t,
@@ -15,8 +15,8 @@ import {
 } from '@ab/mobile-kit';
 import { useStudentHref } from '@/core/nav/tree-base';
 import { MessageSearchRow } from '@/inbox';
-import { StudentFileSections } from '@/student-file';
-import { TrialDateSection } from '@/trial-date';
+import { StudentFileSections } from '@/student-file/components/StudentFileSections';
+import { TrialDateSection } from '@/trial-date/components/TrialDateSection';
 import { CourseCardSection } from '@/students/course-card/CourseCardSection';
 import { RenewRow } from '@/students/course-card/RenewRow';
 import { PeopleEditSection } from '@/students/people-edit/PeopleEditSection';

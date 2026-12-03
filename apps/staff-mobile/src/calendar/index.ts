@@ -18,4 +18,3 @@ export {
   weekWindow,
 } from './lib/week';
 export { riyadhMidnight } from './lib/week';
-export { SchedulePeriod } from './overview/SchedulePeriod';

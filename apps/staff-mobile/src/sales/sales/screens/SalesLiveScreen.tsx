@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { AssistantLessonItem, joinableRows } from '@/classroom';
+import { AssistantLessonItem } from '@/classroom/assistants/AssistantLessonItem';
+import { joinableRows } from '@/classroom/assistants/assistant-lessons';
 import {
   BackButton,
   EmptyState,

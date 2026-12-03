@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ConflictNotice } from '@/booking';
 import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
-import { familyTz } from '@/teaching';
+import { familyTz } from '@/teaching/reschedule/reschedule-body';
 import { canSubmit, editBody, lengthOf, type EditState } from '@/edit-time/lib/edit-time-body';
 import { editTimeFailure } from '@/edit-time/lib/edit-time-errors';
 import { lengthLocked, payoutLockOf, type PayoutLock } from '@/edit-time/lib/edit-time-lock';
@@ -29,12 +29,7 @@ export function EditTimeForm({ lesson, onClose }: EditTimeFormProps) {
   const mode = editMode(lesson);
   const edit = useEditTime(lesson.id);
   const [now] = useState(() => new Date());
-  const [state, setState] = useState<EditState>({
-    picked: null,
-    durationMin: lengthOf(lesson),
-    reason: '',
-    notify: true,
-  });
+  const [state, setState] = useState<EditState>({ picked: null, durationMin: lengthOf(lesson), reason: '', notify: true });
   // payout_locked outlives edit.reset(): it holds the length back whatever the form does next.
   const [lock, setLock] = useState<PayoutLock | null>(null);
   const failure = edit.isError ? editTimeFailure(edit.error, cycle, viewerZone) : null;
@@ -82,12 +77,7 @@ export function EditTimeForm({ lesson, onClose }: EditTimeFormProps) {
               lock={lock}
               original={lengthOf(lesson)}
               // A move's picked start was offered for the other length: it is asked again.
-              onRestore={() =>
-                change({
-                  durationMin: lengthOf(lesson),
-                  ...(mode === 'move' ? { picked: null } : {}),
-                })
-              }
+              onRestore={() => change({ durationMin: lengthOf(lesson), ...(mode === 'move' ? { picked: null } : {}) })}
             />
           ) : (
             errorLine

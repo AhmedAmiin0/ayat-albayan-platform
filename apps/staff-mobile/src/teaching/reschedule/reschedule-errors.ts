@@ -1,5 +1,5 @@
 import type { ClockCycle } from '@ab/time';
-import { bookFailure } from '@/booking';
+import { bookFailure } from '@/booking/shared/booking-errors';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { apiErrorCode } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
@@ -9,7 +9,8 @@ import { isOffline } from '@/core/lib/money/payment-errors';
 
 export type RescheduleFailure =
   /** One line per clash, in booking's wording. */
-  { kind: 'conflict'; lines: string[] } | { kind: 'error'; text: string };
+  | { kind: 'conflict'; lines: string[] }
+  | { kind: 'error'; text: string };
 
 const known: Record<string, string | undefined> = t.lessons.error;
 

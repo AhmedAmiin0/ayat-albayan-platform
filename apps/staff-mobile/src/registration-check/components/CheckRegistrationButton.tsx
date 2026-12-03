@@ -1,6 +1,6 @@
 import { type Href, router } from 'expo-router';
 import { useHolds, t, useTheme, Button, IconButton } from '@ab/mobile-kit';
-import { CheckPersonIcon } from '@/inbox';
+import { CheckPersonIcon } from '@/inbox/shared/chat-icons';
 
 /**
  * The registration-check button in a sales header (the chat thread, the students tab): opens the

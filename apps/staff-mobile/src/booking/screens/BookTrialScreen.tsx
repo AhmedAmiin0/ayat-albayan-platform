@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCachedLead } from '@/inbox';
+import { useCachedLead } from '@/inbox/leads/detail/use-cached-lead';
 import { t, BackButton, ErrorState, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { BookingModeProvider } from '@/booking/shared/booking-mode';
 import type { BookingLead } from '@/booking/trial/lib/draft';

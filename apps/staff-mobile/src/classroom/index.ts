@@ -10,6 +10,3 @@ export { RoomChatRoute } from './room-staff/RoomChatRoute';
 export { SheetLeave } from './links/sheet-leave';
 export { AssistantLessonsList } from './assistants/AssistantLessonsList';
 export { DaySwitcher } from './sessions/DaySwitcher';
-export { AssistantLessonItem } from './assistants/AssistantLessonItem';
-export { joinableRows } from './assistants/assistant-lessons';
-export { AssistantsSection } from './assistants/AssistantsSection';

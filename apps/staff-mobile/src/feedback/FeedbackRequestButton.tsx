@@ -1,6 +1,6 @@
 import type { LessonView } from '@ab/schedule';
 import { View } from 'react-native';
-import { useApprovedTemplates } from '@/inbox';
+import { useApprovedTemplates } from '@/inbox/composer/TemplatePicker';
 import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { askable, requestError } from './feedback-text';

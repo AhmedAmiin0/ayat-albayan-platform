@@ -4,7 +4,8 @@ import { useViewerTz, zoneNote } from '@/core/lib/clock';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useLessonDetails, riyadhToday, SchedulePeriod } from '@/calendar';
+import { useLessonDetails, riyadhToday } from '@/calendar';
+import { SchedulePeriod } from '@/calendar/overview/SchedulePeriod';
 import {
   BackButton,
   EmptyState,

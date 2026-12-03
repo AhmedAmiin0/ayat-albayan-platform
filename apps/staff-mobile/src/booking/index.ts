@@ -13,10 +13,3 @@ export {
   isCodedRefusal,
 } from './shared/booking-errors';
 export { bookingCallsOf } from './shared/booking-calls';
-export { bookingPath, useBookingMode } from './shared/booking-mode';
-export { TeacherStep } from './trial/components/TeacherStep';
-export { SummaryList } from './trial/components/ConfirmStep';
-export { PicksList } from './shared/PicksList';
-export type { SummaryRow } from './trial/lib/confirm-summary';
-export { dayAtText } from './shared/picks';
-export { useBookingTeachers } from './shared/queries';

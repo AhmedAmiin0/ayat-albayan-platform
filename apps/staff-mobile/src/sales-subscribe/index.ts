@@ -6,4 +6,3 @@ export { PaymentDoneScreen } from './payment-link/PaymentDoneScreen';
 export { PaymentLinksRow } from './payment-link/list/PaymentLinksRow';
 export { PaymentLinksScreen } from './payment-link/list/PaymentLinksScreen';
 export { PackagePayLink } from './PackagePayLink';
-export { ownStudents, useSalesFamily } from './lib/family';

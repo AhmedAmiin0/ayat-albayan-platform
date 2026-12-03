@@ -1,6 +1,6 @@
 import type { Program } from '@ab/catalog';
 import { teacherName } from '@ab/schedule';
-import { useBookingTeachers } from '@/booking';
+import { useBookingTeachers } from '@/booking/shared/queries';
 import { locale } from '@ab/mobile-kit';
 
 export interface KnownTeacher {

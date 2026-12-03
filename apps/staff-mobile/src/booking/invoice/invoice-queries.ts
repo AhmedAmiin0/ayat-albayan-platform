@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { chatFileCalls } from '@ab/client-core';
 import { pathKey, call } from '@ab/mobile-kit';
-import { threadPath } from '@/inbox';
+import { threadPath } from '@/inbox/thread/hooks/thread-cache';
 
 // Admin-only (a teacher gets 403). Signed URLs expire, so `noPersist` keeps these off the disk
 // cache (lib/query-client): a restart would show a dead thumbnail.

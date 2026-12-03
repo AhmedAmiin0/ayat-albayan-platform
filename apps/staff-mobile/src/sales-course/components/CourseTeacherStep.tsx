@@ -2,7 +2,7 @@ import type { SalesCourseView } from '@ab/shared';
 import { teacherName } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { TeacherStep } from '@/booking';
+import { TeacherStep } from '@/booking/trial/components/TeacherStep';
 import { t, locale, Button } from '@ab/mobile-kit';
 
 interface CourseTeacherStepProps {
@@ -19,9 +19,7 @@ export function CourseTeacherStep({ student, onPick, transfer }: CourseTeacherSt
   });
   return (
     <View style={{ gap: 12 }}>
-      {transfer ? (
-        <Button variant="secondary" label={t.salesMoney.stepTransfer} onPress={transfer} />
-      ) : null}
+      {transfer ? <Button variant="secondary" label={t.salesMoney.stepTransfer} onPress={transfer} /> : null}
       <TeacherStep
         {...filter}
         onFilter={(f) => setFilter((old) => ({ ...old, ...f }))}

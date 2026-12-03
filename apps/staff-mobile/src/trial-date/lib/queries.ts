@@ -9,7 +9,7 @@ import { pathKey, call } from '@ab/mobile-kit';
 import { salesTrialDateCalls, trialDateCalls } from '@ab/client-core';
 import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { salesKeys } from '@/core/lib/keys';
-import { bookingPath, useBookingMode } from '@/booking';
+import { bookingPath, useBookingMode } from '@/booking/shared/booking-mode';
 import type { TrialDateBody } from './trial-date-body';
 
 // Trial booking (R-SCH-06/07, R-STU-05, R-ASST-01) under /booking, or /sales/booking for sales.

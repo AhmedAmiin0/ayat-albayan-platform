@@ -2,7 +2,9 @@ import { courseLessonCount, type BookingRequest, type SalesCourseView } from '@a
 import { counted } from '@ab/core';
 import type { Conflict } from '@ab/schedule';
 import { View } from 'react-native';
-import { type BookFailure, ConflictNotice, SummaryList, PicksList } from '@/booking';
+import { type BookFailure, ConflictNotice } from '@/booking';
+import { SummaryList } from '@/booking/trial/components/ConfirmStep';
+import { PicksList } from '@/booking/shared/PicksList';
 import { t, AppText, Button, type, useTheme, ErrorLine } from '@ab/mobile-kit';
 import { localDay } from '@/core/lib/money/format';
 import { courseEnd } from '@/sales-course/lib/course-body';
