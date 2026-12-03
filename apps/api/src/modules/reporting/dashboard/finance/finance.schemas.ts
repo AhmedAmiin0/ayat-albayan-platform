@@ -1,9 +1,9 @@
 import { LEAD_SOURCES } from '@ab/catalog';
 import { z } from 'zod';
 
-/** One grouped row of finance_card_totals (migration 20261125000100). */
+/** One grouped row of finance_card_totals (migrations 20261125000100, 20261203000100). */
 export const financeTotalsRow = z.object({
-  kind: z.enum(['payment', 'cost', 'expense', 'unrated']),
+  kind: z.enum(['payment', 'cost', 'paid', 'expense', 'unrated']),
   month: z.string(),
   currency: z.string(),
   key: z.string(),

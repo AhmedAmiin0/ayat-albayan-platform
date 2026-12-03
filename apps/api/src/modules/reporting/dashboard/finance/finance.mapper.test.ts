@@ -68,13 +68,43 @@ describe('cardFacts (aggregate rows; totals are sums of the month rows, docs/65 
   });
 
   it('no rows: no facts and no unrated lessons', () => {
-    expect(cardFacts([])).toEqual({ payments: [], costs: [], expenses: [], unrated: 0 });
+    expect(cardFacts([])).toEqual({
+      payments: [],
+      costs: [],
+      paid: [],
+      expenses: [],
+      unrated: 0,
+    });
+  });
+
+  it('paid rows give what was paid of the earned cost, beside it (docs/65 DATA-1)', () => {
+    const facts = cardFacts([
+      row('cost', ['2026-10', 'EGP', 'referral', 130]),
+      row('paid', ['2026-10', 'EGP', '', 65]),
+      row('paid', ['2026-08', 'EGP', '', 1300]),
+    ]);
+    expect(facts.paid).toEqual([
+      { amount: 65, currency: 'EGP', month: '2026-10' },
+      { amount: 1300, currency: 'EGP', month: '2026-08' },
+    ]);
+    const t = financeTotals({ conversion, months, ...facts });
+    expect(t).toMatchObject({ teacher_cost: 10, teacher_paid: 5, gross_margin: -10 });
+  });
+
+  it('nothing paid: teacher_paid is 0 and the margin keeps the earned cost', () => {
+    const facts = cardFacts([row('cost', ['2026-09', 'EGP', 'unknown', 26])]);
+    expect(financeTotals({ conversion, months, ...facts })).toMatchObject({
+      teacher_cost: 2,
+      teacher_paid: 0,
+      gross_margin: -2,
+    });
   });
 });
 
 describe('currenciesOf', () => {
   it('collects every currency met once', () => {
-    const { payments, costs, expenses } = cardFacts(ROWS);
-    expect([...currenciesOf(payments, costs, expenses)].sort()).toEqual(['EGP', 'SAR', 'USD']);
+    const { payments, costs, paid, expenses } = cardFacts(ROWS);
+    const all = currenciesOf(payments, costs, paid, expenses);
+    expect([...all].sort()).toEqual(['EGP', 'SAR', 'USD']);
   });
 });
