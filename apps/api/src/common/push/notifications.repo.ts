@@ -10,7 +10,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import type { SortSpec } from '@/common/db/list-sort';
 import { readPage, toPage } from '@/common/db/page';
 import { notificationItem } from './notifications.mapper';
-import { assertBrowserClaim } from './web/web-push.claim';
+import { assertBrowserClaim } from './web/web-push.claim.repo';
 
 /** A retimed lesson's superseded rows (migration 174 appends «:old:<uuid>» to their dedup_key). */
 const SUPERSEDED = '%:old:%';

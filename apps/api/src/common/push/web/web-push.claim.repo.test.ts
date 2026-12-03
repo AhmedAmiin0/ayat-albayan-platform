@@ -1,7 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
-import { assertBrowserClaim } from './web-push.claim';
+import { assertBrowserClaim } from './web-push.claim.repo';
 
 // Review of #172 (PR #175): another person's live browser never moves on its endpoint alone.
 const P256 = 'B'.repeat(87);
