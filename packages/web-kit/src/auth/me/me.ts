@@ -24,6 +24,9 @@ export interface Me {
   is_test?: boolean;
 }
 
+/** The wire body: an older API may leave the permissions out. */
+type MeBody = Omit<Me, 'permissions'> & Partial<Pick<Me, 'permissions'>>;
+
 function signedOut(): null {
   setViewerPersonTz(null);
   return null;
@@ -39,7 +42,7 @@ export const meQuery = queryOptions({
     const { data } = await supabase.auth.getSession();
     if (!data.session) return signedOut();
     try {
-      const me = await call<Me>({ path: routePath(authMeRoutes.me) });
+      const me = await call<MeBody>({ path: routePath(authMeRoutes.me) });
       setViewerPersonTz(me.tz); // every time on screen now reads in the person's zone
       followProfileLocale(meLocaleOf(me)); // the login's language: a reload when it differs
       return { ...me, permissions: me.permissions ?? [] };
