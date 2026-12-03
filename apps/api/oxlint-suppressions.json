@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/common/auth/parity/route-walk.test-util.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/common/configuration/config-store/boundaries/config-seeder.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -25,11 +20,6 @@
     }
   },
   "src/common/push/dispatch/push.audience/push.audience.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
-    }
-  },
-  "src/common/push/dispatch/push.channels.ts": {
     "ab/forbidden-imports": {
       "count": 2
     }
@@ -74,11 +64,6 @@
       "count": 2
     }
   },
-  "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
-    "typescript/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
   "src/modules/finance/subscriptions/money/commission-bell.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -110,9 +95,6 @@
   "src/modules/people/me/me.service.ts": {
     "ab/forbidden-imports": {
       "count": 2
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
     }
   },
   "src/modules/people/students/lead-link.ts": {
@@ -140,11 +122,6 @@
       "count": 2
     }
   },
-  "src/modules/platform/google-sync/writers/calendar/content-hash.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/report-pdf/report-pdf.source.ts": {
     "ab/forbidden-imports": {
       "count": 2
@@ -157,12 +134,12 @@
   },
   "src/modules/reporting/reports/submit/submit-plan.ts": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/sales/job-applicants/job-applicants.repo.ts": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/sales/leads/lead-family.service.ts": {
