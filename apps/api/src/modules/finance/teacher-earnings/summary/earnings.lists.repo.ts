@@ -52,10 +52,13 @@ interface For<F> {
 
 function sessionsQuery(db: Db, q: For<EarningsListQuery>) {
   const f = q.filter;
-  let query = db.from(COUNTABLE).select('*', { count: 'exact' }).eq('teacher_id', q.teacherId);
+  let query = db
+    .from(COUNTABLE)
+    .select<'*', EarningRow>('*', { count: 'exact' })
+    .eq('teacher_id', q.teacherId);
   if (f.status === 'unpaid') query = query.in('status', [...UNPAID]);
   else if (f.status) query = query.eq('status', f.status);
-  return query.returns<EarningRow[]>();
+  return query;
 }
 
 /** One page of the teacher's countable sessions, with the students of each lesson attached. */
