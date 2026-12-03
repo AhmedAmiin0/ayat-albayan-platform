@@ -1,5 +1,5 @@
 import type { JoinRole } from '@ab/schedule';
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { DataPacketIn, RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import {
@@ -22,19 +22,22 @@ export interface BoardSyncOptions {
 
 export type BoardSend = (msg: BoardMessage, to?: string[]) => void;
 
+/** Sends one board message on the board topic, to `to` only when given. */
+const boardSender =
+  (sendData: BoardSyncOptions['room']['sendData']): BoardSend =>
+  (msg, to) =>
+    sendData(encodeMessage(msg), { topic: BOARD_TOPIC, ...(to && { to }) });
+
 /**
  * The board on the data channel (topic `board`, reliable): incoming messages go to the reducer,
  * a sync-request is answered to the asker only, and on connecting we ask once ourselves.
  */
 export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOptions): BoardSend {
   const { sendData, onData } = room;
-  const send = useCallback<BoardSend>(
-    (msg, to) => sendData(encodeMessage(msg), { topic: BOARD_TOPIC, ...(to && { to }) }),
-    [sendData],
-  );
   const role = me.role;
 
   useEffect(() => {
+    const send = boardSender(sendData);
     const handle = (packet: DataPacketIn) => {
       if (packet.topic !== BOARD_TOPIC) return;
       const msg = decodeMessage(packet.bytes);
@@ -49,14 +52,14 @@ export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOpt
       }
     };
     return onData(handle);
-  }, [onData, send, dispatch, state, role]);
+  }, [onData, sendData, dispatch, state, role]);
 
   const asked = useRef(false);
   useEffect(() => {
     if (status !== 'connected' || asked.current) return;
     asked.current = true;
-    send({ t: 'sync-request' });
-  }, [status, send]);
+    boardSender(sendData)({ t: 'sync-request' });
+  }, [status, sendData]);
 
-  return send;
+  return boardSender(sendData);
 }

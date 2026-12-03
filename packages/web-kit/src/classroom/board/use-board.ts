@@ -1,7 +1,15 @@
 import type { JoinRole } from '@ab/schedule';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
-import { canAllowStudents, canDraw, canManageBoard, EMPTY_BOARD, lastStrokeOf, type BoardState, type PenColor } from './model/model';
+import {
+  canAllowStudents,
+  canDraw,
+  canManageBoard,
+  EMPTY_BOARD,
+  lastStrokeOf,
+  type BoardState,
+  type PenColor,
+} from './model/model';
 import type { BoardMessage } from './model/messages';
 import { boardReducer } from './model/reducer';
 import { useBoardSync } from './use-board-sync';
@@ -43,7 +51,7 @@ export function useBoard({ room, role }: BoardArgs): BoardController {
   }, [state]);
 
   const identity = room.snap.tiles.find((x) => x.isLocal)?.identity ?? '';
-  const me = useMemo(() => ({ identity, role }), [identity, role]);
+  const me = { identity, role };
   const send = useBoardSync({ room, status: room.snap.status, me, state: stateRef, dispatch });
   const [tool, setTool] = useState<BoardTool>('pen');
   const [color, setColor] = useState<PenColor>('ink');
@@ -58,13 +66,10 @@ export function useBoard({ room, role }: BoardArgs): BoardController {
   }
   const visible = override ?? state.open;
 
-  const act = useCallback(
-    (msg: BoardMessage) => {
-      dispatch({ msg, from: me });
-      send(msg);
-    },
-    [me, send],
-  );
+  const act = (msg: BoardMessage) => {
+    dispatch({ msg, from: me });
+    send(msg);
+  };
   const manage = canManageBoard(role);
 
   return {

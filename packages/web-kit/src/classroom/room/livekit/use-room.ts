@@ -1,8 +1,17 @@
 import { chatOpen, dropsChat, type RoomJoinResult } from '@ab/schedule';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { connectFailureText } from './connect-failure';
 import { mediaErrorText } from './errors';
-import { BOTH_ON, EMPTY_SNAPSHOT, type MediaChoice, type DataPacketIn, type DataSendOptions, type ModeratedEvent, type RoomClient, type RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
+import {
+  BOTH_ON,
+  EMPTY_SNAPSHOT,
+  type MediaChoice,
+  type DataPacketIn,
+  type DataSendOptions,
+  type ModeratedEvent,
+  type RoomClient,
+  type RoomSnapshot,
+} from '@ab/web-kit/classroom/room/components/room-types';
 
 export interface RoomController {
   snap: RoomSnapshot;
@@ -25,15 +34,28 @@ export interface RoomController {
   setBoardTrack: (track: MediaStreamTrack | null) => void;
 }
 
+type Listeners<T> = RefObject<Set<(value: T) => void>>;
+
+interface RoomConnection {
+  client: RefObject<RoomClient | null>;
+  snap: RoomSnapshot;
+  notes: string[];
+  setNotes: (notes: string[]) => void;
+  failure: string | null;
+  data: Listeners<DataPacketIn>;
+  moderated: Listeners<ModeratedEvent>;
+  chat: boolean;
+}
+
 /**
  * Owns one client for the life of the component: connects on mount (with the device check's
  * `media` choice; none: the client's default, both on), disconnects on unmount.
  */
-export function useRoom(
+function useRoomConnection(
   join: RoomJoinResult,
   make: () => RoomClient,
   media?: MediaChoice,
-): RoomController {
+): RoomConnection {
   const chosen = media !== undefined;
   const { mic, cam, micId, camId } = media ?? BOTH_ON;
   const client = useRef<RoomClient | null>(null);
@@ -74,43 +96,43 @@ export function useRoom(
     };
   }, [join.url, join.token, chat, make, chosen, mic, cam, micId, camId]);
 
-  const run = useCallback((job: (c: RoomClient) => Promise<void>, device: 'mic' | 'cam' | 'share') => {
+  return { client, snap, notes, setNotes, failure, data, moderated, chat };
+}
+
+/** The call's controls and data channel over the one client `useRoomConnection` keeps. */
+export function useRoom(
+  join: RoomJoinResult,
+  make: () => RoomClient,
+  media?: MediaChoice,
+): RoomController {
+  const { client, snap, notes, setNotes, failure, data, moderated, chat } = useRoomConnection(
+    join,
+    make,
+    media,
+  );
+  const run = (job: (c: RoomClient) => Promise<void>, device: 'mic' | 'cam' | 'share') => {
     const c = client.current;
     if (!c) return;
     setNotes([]);
     job(c).catch((error: unknown) => setNotes([mediaErrorText(device, error)]));
-  }, []);
-
-  const attach = useCallback(
-    (key: string, el: HTMLVideoElement) =>
-      client.current?.attachVideo(key, el) ?? (() => undefined),
-    [],
-  );
-
-  const sendData = useCallback(
-    (bytes: Uint8Array, opts: DataSendOptions) => {
-      if (dropsChat(chat, opts.topic)) return;
-      client.current?.sendData(bytes, opts).catch(() => undefined);
-    },
-    [chat],
-  );
-  const onData = useCallback((listener: (packet: DataPacketIn) => void) => {
-    data.current.add(listener);
-    return () => void data.current.delete(listener);
-  }, []);
-
-  const onModerated = useCallback((listener: (e: ModeratedEvent) => void) => {
-    moderated.current.add(listener);
-    return () => void moderated.current.delete(listener);
-  }, []);
+  };
 
   return {
     snap,
-    sendData,
-    onData,
-    onModerated,
+    sendData: (bytes, opts) => {
+      if (dropsChat(chat, opts.topic)) return;
+      client.current?.sendData(bytes, opts).catch(() => undefined);
+    },
+    onData: (listener) => {
+      data.current.add(listener);
+      return () => void data.current.delete(listener);
+    },
+    onModerated: (listener) => {
+      moderated.current.add(listener);
+      return () => void moderated.current.delete(listener);
+    },
     setBoardTrack: (track) => run((c) => c.setBoardTrack(track), 'share'),
-    attach,
+    attach: (key, el) => client.current?.attachVideo(key, el) ?? (() => undefined),
     notes,
     failure,
     toggleMic: () => run((c) => c.setMic(!c.snapshot().micOn), 'mic'),
@@ -120,4 +142,3 @@ export function useRoom(
     leave: () => client.current?.disconnect(),
   };
 }
-
