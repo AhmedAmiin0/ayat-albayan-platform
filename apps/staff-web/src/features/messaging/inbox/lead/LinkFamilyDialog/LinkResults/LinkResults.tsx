@@ -1,18 +1,7 @@
-import type { RegistrationMatch } from '@ab/shared';
-import type { ReactNode } from 'react';
-import { Ltr, FormAlert, t } from '@ab/web-kit';
+import { FormAlert } from '@ab/web-kit';
 import { RegistrationMatches } from '@/features/sales/sales';
+import { confirmLine } from './confirm-line';
 import type { LinkResultsProps } from './LinkResults.types';
-
-/** The name and code are bidi islands so a Latin name never pulls the brackets. */
-function slot(part: string, m: RegistrationMatch, key: number): ReactNode {
-  if (part === '{name}') return <bdi key={key}>{m.name}</bdi>;
-  if (part === '{code}') return <Ltr key={key}>{m.code}</Ltr>;
-  return part;
-}
-
-const confirmLine = (m: RegistrationMatch): ReactNode[] =>
-  t.inbox.linkFamily.confirm.split(/(\{name\}|\{code\})/).map((part, i) => slot(part, m, i));
 
 /** The confirm line first: under 640px the dialog is a sheet and ten cards push the end away. */
 export function LinkResults({ picked, linkError, searchError, view, onPick }: LinkResultsProps) {

@@ -4,8 +4,6 @@ import type { NumberActionsProps } from './NumberActions.types';
 import { NumberButtons } from './NumberButtons';
 import { useNumberActions } from './use-number-actions';
 
-const a = t.numbers.actions;
-
 /**
  * A number's buttons (numbers.manage only): edit, enable / disable, make / unset default (enabled
  * numbers only), and delete, offered only once the number is disabled. Whatever changes which
@@ -41,9 +39,9 @@ export function NumberActions({ view }: NumberActionsProps) {
       {n.editing && <NumberFormDialog view={view} onClose={() => n.edit(false)} />}
       {n.deleting && (
         <ConfirmSwitchDialog
-          title={a.delete}
-          description={a.deleteConfirm}
-          yes={a.delete}
+          title={t.numbers.actions.delete}
+          description={t.numbers.actions.deleteConfirm}
+          yes={t.numbers.actions.delete}
           onYes={n.remove}
           onClose={() => n.setDeleting(false)}
           pending={n.removing}

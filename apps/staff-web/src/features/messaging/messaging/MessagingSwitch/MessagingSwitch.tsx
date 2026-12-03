@@ -6,8 +6,6 @@ import type { MessagingSwitchProps } from './MessagingSwitch.types';
 import { SwitchButton } from './SwitchButton';
 import { useMessagingSwitch } from './use-messaging-switch';
 
-const s = t.templates.settings;
-
 /** The only sending gate (docs/23: no env fuse); OFF applies before the next message is sent. */
 export function MessagingSwitch({ settings }: MessagingSwitchProps) {
   const m = useMessagingSwitch({ settings });
@@ -15,12 +13,12 @@ export function MessagingSwitch({ settings }: MessagingSwitchProps) {
     <div className="grid gap-3">
       <CrmNote done={settings.crm_cutover_done} />
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-semibold">{s.messagingEnabled}</span>
+        <span className="text-sm font-semibold">{t.templates.settings.messagingEnabled}</span>
         <StatusChip {...m.chip} />
         <SwitchButton enabled={m.enabled} pending={m.saving} onAsk={m.ask} />
       </div>
       {m.gate && <ServerGateNote gate={m.gate} />}
-      <p className="text-xs text-ink-3">{s.messagingEnabledHint}</p>
+      <p className="text-xs text-ink-3">{t.templates.settings.messagingEnabledHint}</p>
       {m.showError && <FormAlert>{t.common.error}</FormAlert>}
       {m.confirming === 'on' && (
         <EnableDialog
@@ -34,9 +32,9 @@ export function MessagingSwitch({ settings }: MessagingSwitchProps) {
       )}
       {m.confirming === 'off' && (
         <ConfirmSwitchDialog
-          title={s.disableTitle}
-          description={s.disableConfirm}
-          yes={s.disableYes}
+          title={t.templates.settings.disableTitle}
+          description={t.templates.settings.disableConfirm}
+          yes={t.templates.settings.disableYes}
           onYes={() => m.send(false)}
           onClose={m.close}
           pending={m.saving}
