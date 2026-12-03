@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Modal, ScrollView } from 'react-native';
 import { usePermissions, t, Button, Screen, ScreenHeader } from '@ab/mobile-kit';
-import { candidatesQuery } from '@/users/shared/api';
+import { usersApi } from '@/users/shared/api';
 import { CreateUserForm } from './CreateUserForm';
 
 export interface CreateAccountButtonProps {
@@ -14,7 +14,7 @@ export function CreateAccountButton({ student }: CreateAccountButtonProps) {
   const can = usePermissions();
   const [open, setOpen] = useState(false);
   const allowed = can('users.write');
-  const free = useQuery({ ...candidatesQuery('student', student.code ?? student.name), enabled: allowed });
+  const free = useQuery({ ...usersApi.candidatesQuery('student', student.code ?? student.name), enabled: allowed });
   // Not an array (older API, a stub): no button rather than crashing the student file.
   if (!allowed || !Array.isArray(free.data) || !free.data.some((c) => c.id === student.id))
     return null;

@@ -8,10 +8,12 @@ const SUB = {
   lessons_total: 8,
   lessons_used: 9,
   lessons_remaining: -1,
+  open_packages: 0,
   price: 400,
   currency: 'SAR',
   paid_amount: 400,
   due_amount: 0,
+  refunded_amount: 0,
   renews_on: null,
   starts_on: '2026-10-01',
 };

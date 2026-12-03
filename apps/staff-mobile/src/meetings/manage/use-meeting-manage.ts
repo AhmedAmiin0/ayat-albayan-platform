@@ -5,6 +5,7 @@ import { t } from '@ab/mobile-kit';
 import { endMeeting, newMeetingLink } from './api';
 import { cancelMeeting } from '@/meetings/invite/invite-api';
 import { manageError } from './meeting-text';
+import { meetingKeys } from '@/core/lib/keys';
 
 export type Asking = 'end' | 'link' | 'cancel';
 
@@ -17,7 +18,7 @@ export function useMeetingManage(id: string) {
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: ['meetings'] });
+  const refresh = () => client.invalidateQueries({ queryKey: meetingKeys.all });
   const settle = { onSettled: () => setAsking(null) };
   const end = useMutation({ mutationFn: endMeeting, onSuccess: refresh, ...settle });
   // A refused cancel (e.g. 410 meeting_ended) refreshes too, so the stale cancel button goes.

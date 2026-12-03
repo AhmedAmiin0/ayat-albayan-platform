@@ -1,4 +1,5 @@
 import {
+  namesOnePackage,
   packageChip,
   subscribeKind,
   type SubscriptionBadge,
@@ -32,19 +33,41 @@ export function packageChipProps(sub: ThreadSubscriptionView): StatusStyle & { l
   return { ...subscriptionStatusStyle[status], label: t.enums.subscriptionStatus[status] };
 }
 
-/** A custom count shows only the lessons left; an expired package shows only its name. */
+const sizeName = (sub: ThreadSubscriptionView): string | null =>
+  sub.package_size ? t.enums.packageSize[sub.package_size] : null;
+
+const openPackages = (sub: ThreadSubscriptionView): string =>
+  t.inbox.subscription.openPackages.replace('{n}', String(sub.open_packages));
+
+/**
+ * A custom count shows only the lessons left; an expired package shows only its name; lessons
+ * left from several open packages name the count, not one package (DATA-2).
+ */
 export function packageLine(sub: ThreadSubscriptionView): string {
-  const name = sub.package_size ? t.enums.packageSize[sub.package_size] : null;
+  const name = namesOnePackage(sub) ? sizeName(sub) : openPackages(sub);
   const left = sub.status === 'expired' ? null : progressOf(sub).remainingLabel;
   return [name, left].filter(Boolean).join(' — ');
 }
 
-/** Null when fully paid; a partly paid package still counts as unpaid until paid in full. */
-export function dueText(sub: Pick<ThreadSubscriptionView, 'due_amount' | 'paid_amount' | 'price' | 'currency'>): string | null {
+type MoneyFields = 'due_amount' | 'paid_amount' | 'price' | 'currency' | 'refunded_amount';
+
+function owedText(sub: Pick<ThreadSubscriptionView, MoneyFields>): string | null {
   if (sub.due_amount <= 0) return null;
   const part = partPaidText({ paid: sub.paid_amount, price: sub.price, currency: sub.currency });
-  if (part) return part;
-  return t.inbox.subscription.due.replace('{amount}', moneyText(sub.due_amount, sub.currency));
+  return part ?? t.inbox.subscription.due.replace('{amount}', moneyText(sub.due_amount, sub.currency));
+}
+
+const refundText = (sub: Pick<ThreadSubscriptionView, MoneyFields>): string | null =>
+  sub.refunded_amount > 0
+    ? t.inbox.subscription.refunded.replace('{amount}', moneyText(sub.refunded_amount, sub.currency))
+    : null;
+
+/**
+ * Null when fully paid with nothing refunded; a partly paid package still counts as unpaid. A
+ * refund is named beside it and never changes the status (DATA-2).
+ */
+export function dueText(sub: Pick<ThreadSubscriptionView, MoneyFields>): string | null {
+  return [owedText(sub), refundText(sub)].filter(Boolean).join(' · ') || null;
 }
 
 export function subscribeLabel(sub: ThreadSubscriptionView | null): string {

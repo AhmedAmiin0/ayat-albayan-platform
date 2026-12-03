@@ -1,9 +1,9 @@
-import { tidyUsername, usernameApiError, usernameChange } from '@ab/client-core';
+import { tidyUsername, userKeys, usernameApiError, usernameChange } from '@ab/client-core';
 import type { TeacherCreate, Teacher } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { t } from '@ab/web-kit';
-import { teacherKeys, userKeys } from '@/features/people/keys';
+import { teacherKeys } from '@/features/people/keys';
 import { saveTeacher } from '@/features/people/teachers/api';
 import {
   apiErrorMessage,

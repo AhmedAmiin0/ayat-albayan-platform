@@ -41,6 +41,10 @@ export function familyUnpaid(students: readonly BadgeStudent[]): boolean {
   );
 }
 
+/** Above one open package the lessons left are a sum, so the line names no single package. */
+export const namesOnePackage = (sub: Pick<ThreadSubscriptionView, 'open_packages'>): boolean =>
+  sub.open_packages <= 1;
+
 /** A paid package that only ran out stays `unpaid` in the DB but must not read unpaid. */
 const OWN_CHIP: ReadonlySet<SubscriptionStatus> = new Set(['paused', 'trial', 'cancelled']);
 

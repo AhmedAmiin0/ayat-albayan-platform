@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
-import { createUser, roleOptionsQuery, USERS_KEY } from '@/features/people/users/api';
+import { USERS_KEY, usersApi } from '@/features/people/users/api';
 import {
   initialCreateForm,
   type CreateForm,
@@ -12,13 +12,13 @@ import type { Issued } from './CreateUserDialog.types';
 export function useCreateUserDialog(prefill: Prefill | undefined) {
   const queryClient = useQueryClient();
   const formId = useId();
-  const options = useQuery(roleOptionsQuery);
+  const options = useQuery(usersApi.roleOptionsQuery);
   const [form, setForm] = useState<CreateForm>(() => initialCreateForm(prefill));
   const [errors, setErrors] = useState<FormErrors>({});
   // Only here: no query or storage ever holds the credential.
   const [issued, setIssued] = useState<Issued | null>(null);
   const create = useMutation({
-    mutationFn: createUser,
+    mutationFn: usersApi.createUser,
     gcTime: 0,
     onSuccess: async (result) => {
       setIssued({ credential: result.credential });

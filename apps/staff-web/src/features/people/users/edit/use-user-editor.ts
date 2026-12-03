@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { t } from '@ab/web-kit';
-import { updateUser, USERS_KEY } from '@/features/people/users/api';
+import { USERS_KEY, usersApi } from '@/features/people/users/api';
 import type { ActionMode } from '@ab/client-core';
 import type { FormErrors } from '@/features/people/users/validation';
 import { editBody, editErrors, initialEditForm, type EditForm } from './edit-form';
@@ -14,7 +14,7 @@ export function useUserEditor({ user, options, onClose, onDone }: UserEditorProp
   const [errors, setErrors] = useState<FormErrors>({});
   const [mode, setMode] = useState<ActionMode | null>(null);
   const save = useMutation({
-    mutationFn: updateUser,
+    mutationFn: usersApi.updateUser,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: USERS_KEY });
       onDone(t.users.toast.saved);

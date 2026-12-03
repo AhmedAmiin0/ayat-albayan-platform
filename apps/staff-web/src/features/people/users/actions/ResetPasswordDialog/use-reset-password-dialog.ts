@@ -1,7 +1,7 @@
 import type { CredentialMode, IssuedCredential, UserDetail } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
-import { resetPassword } from '@/features/people/users/api';
+import { usersApi } from '@/features/people/users/api';
 import { passwordError } from '@/features/people/users/validation';
 import { resetBody } from './reset-body';
 
@@ -12,7 +12,7 @@ export function useResetPasswordDialog(user: UserDetail) {
   const [error, setError] = useState<string | undefined>();
   const [issued, setIssued] = useState<{ credential: IssuedCredential | null } | null>(null);
   const reset = useMutation({
-    mutationFn: resetPassword,
+    mutationFn: usersApi.resetPassword,
     gcTime: 0,
     onSuccess: (r) => setIssued({ credential: r.credential }),
   });

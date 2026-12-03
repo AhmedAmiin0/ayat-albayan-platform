@@ -1,8 +1,8 @@
 import type { UserDetail } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
-import { userKeys } from '@/features/people/keys';
-import { deleteUser, disableUser } from '@/features/people/users/api';
+import { userKeys } from '@ab/client-core';
+import { usersApi } from '@/features/people/users/api';
 import { historyReferences, userErrorText } from '@/features/people/users/errors';
 import { HistoryReferences } from '@/features/people/users/edit/HistoryReferences';
 
@@ -24,11 +24,11 @@ export function DeleteUserDialog({ user, onBack, onDone }: DeleteUserDialogProps
     void queryClient.invalidateQueries({ queryKey: userKeys.all });
   };
   const remove = useMutation({
-    mutationFn: deleteUser,
+    mutationFn: usersApi.deleteUser,
     onSuccess: () => finish(t.users.toast.deleted),
   });
   const disable = useMutation({
-    mutationFn: disableUser,
+    mutationFn: usersApi.disableUser,
     onSuccess: () => finish(t.users.toast.disabled),
   });
   const references = historyReferences(remove.error);

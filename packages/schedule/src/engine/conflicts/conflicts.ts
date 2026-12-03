@@ -27,7 +27,9 @@ interface Span {
   starts_at: Date;
   ends_at: Date;
 }
-const overlaps = (a: Span, b: Span) => a.starts_at < b.ends_at && b.starts_at < a.ends_at;
+/** Half-open spans: touching ends do not overlap, nor does an empty span on an edge. */
+export const spansOverlap = (a: Span, b: Span): boolean =>
+  a.starts_at < b.ends_at && b.starts_at < a.ends_at;
 
 /**
  * Every clash of every proposed occurrence (R-SCH-04, issue B3). Pure; the caller loads the rows.
@@ -48,9 +50,9 @@ function conflictsAt(p: Occurrence, input: ConflictInput, windows: Interval[]): 
   const at = { startsAt: p.starts_at.toISOString(), endsAt: p.ends_at.toISOString() };
   const [s, e] = [p.starts_at.getTime(), p.ends_at.getTime()];
   const outside = !windows.some((w) => w.start <= s && e <= w.end);
-  const off = input.timeOff.some((t) => overlaps(p, { starts_at: t.start, ends_at: t.end }));
-  const teacherBusy = input.teacherLessons.filter((l) => overlaps(p, l));
-  const studentBusy = input.studentLessons.filter((l) => overlaps(p, l));
+  const off = input.timeOff.some((t) => spansOverlap(p, { starts_at: t.start, ends_at: t.end }));
+  const teacherBusy = input.teacherLessons.filter((l) => spansOverlap(p, l));
+  const studentBusy = input.studentLessons.filter((l) => spansOverlap(p, l));
   return [
     ...when(outside, { kind: 'outside_availability', ...at }),
     ...when(off, { kind: 'time_off', ...at }),
