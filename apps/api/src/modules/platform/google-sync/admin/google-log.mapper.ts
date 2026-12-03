@@ -2,7 +2,7 @@ import {
   GOOGLE_SKIP_REASONS,
   googlePlannedRequestSchema,
   type GoogleSyncItemView,
-} from '@ab/shared';
+} from '@ab/catalog';
 import { z } from 'zod';
 import { TZ } from '@/modules/platform/google-sync/google-format';
 import { localDate } from '@/modules/platform/google-sync/writers/sheets/sheet-dates';

@@ -1,4 +1,4 @@
-import type { GoogleSyncKind, GoogleSyncState } from '@ab/shared';
+import type { GoogleSyncKind, GoogleSyncState } from '@ab/catalog';
 
 /** One google_sync_items row as the log reads it. */
 export interface LogRow {

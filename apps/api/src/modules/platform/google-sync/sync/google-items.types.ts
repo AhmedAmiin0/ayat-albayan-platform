@@ -1,4 +1,4 @@
-import type { GooglePlannedRequest, GoogleSkipReason, GoogleSyncKind, GoogleSyncState } from '@ab/shared';
+import type { GooglePlannedRequest, GoogleSkipReason, GoogleSyncKind, GoogleSyncState } from '@ab/catalog';
 
 /** A claimed outbox row (google_sync_items). */
 export interface SyncItem {
