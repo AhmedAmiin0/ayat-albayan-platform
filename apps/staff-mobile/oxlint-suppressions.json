@@ -380,27 +380,6 @@
       "count": 1
     }
   },
-  "src/inbox/screens/LeadDetailScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/screens/privacy.helpers.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/inbox/shared/flow-backend.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/inbox/subscription/SubscriptionPanel/SubscriptionPanel.tsx": {
     "complexity": {
       "count": 1
@@ -415,11 +394,6 @@
     }
   },
   "src/inbox/thread/calls/screen/CallScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/thread/calls/screen/IncomingCall.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
@@ -502,11 +476,6 @@
       "count": 1
     }
   },
-  "src/ops/activity/ActivityFilterBar.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/ops/activity/activity-format/activity-format.ts": {
     "ab/no-shape-checks": {
       "count": 1
@@ -557,16 +526,6 @@
   },
   "src/ops/values/sheet/SheetNotes.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/ops/values/sheet/ValueSheet.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/ops/values/table/ValueRow.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -934,11 +893,6 @@
       "count": 2
     }
   },
-  "src/teacher/report/v2/ui/Card.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/teacher/screens/StudentReportsScreen/StudentReportsScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -951,16 +905,6 @@
   },
   "src/teaching/reschedule/reschedule-errors.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/test/fake-backend.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/today/components/CancelLesson.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
