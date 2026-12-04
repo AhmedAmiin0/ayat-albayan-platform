@@ -1,19 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { ScrollView } from 'react-native';
 import { AssistantsSection } from '@/classroom/assistants/AssistantsSection';
-import {
-  ApiError,
-  t,
-  Button,
-  BackButton,
-  ErrorState,
-  ltr,
-  Screen,
-  ScreenHeader,
-} from '@ab/mobile-kit';
-import { useStudentHref } from '@/core/nav/tree-base';
+import { BackButton, ltr, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { MessageSearchRow } from '@/inbox';
 import { StudentFileSections } from '@/student-file/components/StudentFileSections';
 import { TrialDateSection } from '@/trial-date/components/TrialDateSection';
@@ -26,33 +14,25 @@ import { GuardianCard } from '@/students/profile/GuardianCard';
 import { SiblingsList } from '@/students/profile/SiblingsList';
 import { StatusChanger } from '@/students/profile/StatusChanger';
 import { StudentFacts } from '@/students/profile/StudentFacts';
-import { studentProfileQuery } from '@/students/profile-query';
+import { StudentLinks } from './StudentLinks';
+import { StudentMissing } from './StudentMissing';
+import { useStudentScreen } from './use-student-screen';
 
 const back = () => backWithin('/students');
 
 /** Quick view (R-MOB-02): editing, adding and merging stay on the web. */
 export function StudentScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const query = useQuery(studentProfileQuery(id));
-  const student = query.data;
-  const to = useStudentHref();
-  const backButton = <BackButton onPress={back} />;
-
+  const { query, student, notFound, retry } = useStudentScreen();
   if (!student) {
-    const notFound = query.error instanceof ApiError && query.error.status === 404;
     return (
-      <Screen>
-        <ScreenHeader title={t.students.profile} size="h2" connecting leading={backButton} />
-        {query.isError ? (
-          <ErrorState
-            onRetry={() => void query.refetch()}
-            message={notFound ? t.common.notFound : undefined}
-          />
-        ) : null}
-      </Screen>
+      <StudentMissing
+        failed={query.isError}
+        notFound={notFound}
+        onRetry={retry}
+        leading={<BackButton onPress={back} />}
+      />
     );
   }
-
   return (
     <Screen>
       <ScreenHeader
@@ -60,7 +40,7 @@ export function StudentScreen() {
         size="h2"
         connecting
         subtitle={student.code ? ltr(student.code) : undefined}
-        leading={backButton}
+        leading={<BackButton onPress={back} />}
       />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 20, paddingBottom: 32 }}>
         <MessageSearchRow />
@@ -76,16 +56,7 @@ export function StudentScreen() {
             </>
           }
         />
-        <Button
-          variant="secondary"
-          label={t.mobileAdmin.reports.button}
-          onPress={() => router.push(to(`/students/reports/${student.id}`))}
-        />
-        <Button
-          variant="secondary"
-          label={t.sales.student.log.open}
-          onPress={() => router.push(to(`/students/${student.id}/attendance`))}
-        />
+        <StudentLinks studentId={student.id} />
         <BalanceCard studentId={student.id} />
         <StudentFileSections student={student} />
         <TrialDateSection student={student} />
