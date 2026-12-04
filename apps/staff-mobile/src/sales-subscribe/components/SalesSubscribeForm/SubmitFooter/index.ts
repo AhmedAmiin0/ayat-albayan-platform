@@ -1,0 +1,1 @@
+export { SubmitFooter } from './SubmitFooter';

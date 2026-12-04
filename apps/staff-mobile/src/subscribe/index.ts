@@ -10,4 +10,4 @@ export { StartDateEdit } from './start-date-edit';
 export { OpenPackageError } from './OpenPackageError';
 export type { CancelUnpaid } from './OpenPackageError/CancelUnpaidAction';
 export { PricingInputs } from './PricingInputs';
-export { INITIAL_FORM, pricingOf, startDays } from './subscribe-form';
+export { INITIAL_FORM, pricingOf, startDays, type SubscribeForm } from './subscribe-form';
