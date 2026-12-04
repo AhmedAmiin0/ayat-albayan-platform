@@ -3,7 +3,7 @@ import { formatPhone } from '@ab/core';
 import type { Glyph, Tone } from '@ab/money';
 import type { ClockCycle } from '@ab/time';
 import { t, ltr } from '@ab/mobile-kit';
-import { formatAt } from '@/ops/activity/activity-format';
+import { formatAt } from '@/core/lib/clock';
 
 // Same ar.json keys as the web's numbers page.
 

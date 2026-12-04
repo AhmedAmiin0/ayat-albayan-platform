@@ -6,7 +6,7 @@ import { ButtonRow } from '@/core/ui/actions';
 import { callErrorText } from '@/inbox/thread/calls/api/call-error';
 import { callApi } from '@/inbox/thread/calls/api/calls-api';
 import { threadKey } from '@/inbox/thread/hooks/thread-cache';
-import { leadAge } from '@/inbox/shared/format';
+import { leadAge } from '@/core/lib/time/age';
 
 interface PermissionDialogProps {
   ask: PermissionAsk;

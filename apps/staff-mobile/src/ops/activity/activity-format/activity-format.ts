@@ -1,19 +1,11 @@
-import { dateText } from '@ab/time';
 import type { ActivityView } from '@ab/shared';
 import type { StatusStyle } from '@ab/money';
 import type { ClockCycle } from '@ab/time';
-import { clockIn, dateWithClock } from '@/core/lib/clock';
-import { t, locale, isolate } from '@ab/mobile-kit';
+import { formatAt } from '@/core/lib/clock';
+import { t, isolate } from '@ab/mobile-kit';
 import { z } from 'zod';
 
 const labelsSchema = z.record(z.string(), z.unknown());
-
-// The log's times read in the viewer's zone (docs/34), 12 or 24 h as they chose, Western digits.
-
-export function formatAt(iso: string, cycle: ClockCycle, tz: string): string {
-  const day = dateText(new Date(iso), { tz, locale }, { dateStyle: 'medium' });
-  return dateWithClock(day, clockIn(new Date(iso), tz, cycle));
-}
 
 const lookup = (dict: object, key: string): string | undefined =>
   (dict as Record<string, string | undefined>)[key];
@@ -49,7 +41,11 @@ export function actorLine(row: Pick<ActivityView, 'actor_name' | 'actor_role'>):
   return `${row.actor_name ? isolate(row.actor_name) : t.activity.unknownUser} · ${roleLabel(row.actor_role)}`;
 }
 
-export function metaLine(row: Pick<ActivityView, 'entity' | 'at'>, cycle: ClockCycle, tz: string): string {
+export function metaLine(
+  row: Pick<ActivityView, 'entity' | 'at'>,
+  cycle: ClockCycle,
+  tz: string,
+): string {
   return [row.entity ? entityLabel(row.entity) : null, formatAt(row.at, cycle, tz)]
     .filter((p): p is string => p !== null)
     .join(' · ');

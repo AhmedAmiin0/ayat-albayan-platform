@@ -2,7 +2,6 @@ export {
   actionLabel,
   actorLine,
   entityLabel,
-  formatAt,
   metaLine,
   resultLabel,
   resultStyle,

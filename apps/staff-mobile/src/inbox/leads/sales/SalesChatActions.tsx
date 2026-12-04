@@ -1,7 +1,7 @@
 import type { ThreadView } from '@ab/shared';
 import { ScrollView } from 'react-native';
 import { useHolds } from '@ab/mobile-kit';
-import { useSalesFamily } from '@/sales-subscribe/lib/family';
+import { useSalesFamily } from '@/core/lib/money/sales-family';
 import { SalesChatMoney } from '@/sales-subscribe/receipts/SalesChatMoney';
 import { SalesTrialPills } from '@/trial-date/components/SalesTrialPills';
 

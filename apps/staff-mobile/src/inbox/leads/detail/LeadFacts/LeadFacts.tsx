@@ -3,7 +3,7 @@ import { leadStatusStyle } from '@ab/money';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { t, Ltr, StatusChip, AppText } from '@ab/mobile-kit';
-import { leadAge } from '@/inbox/shared/format';
+import { leadAge } from '@/core/lib/time/age';
 import type { LeadView } from '@ab/shared';
 import { useLeadFacts } from './use-lead-facts';
 

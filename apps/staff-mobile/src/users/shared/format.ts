@@ -2,7 +2,7 @@ import type { LinkCandidate, UserRoleOption, UserStatus } from '@ab/shared';
 import type { UserRole } from '@ab/catalog';
 import type { ClockCycle } from '@ab/time';
 import { t, locale, ltr } from '@ab/mobile-kit';
-import { formatAt } from '@/ops/activity/activity-format';
+import { formatAt } from '@/core/lib/clock';
 
 // The words the users screens print, as the web's usersColumns / UserSummary / RolePicker do.
 

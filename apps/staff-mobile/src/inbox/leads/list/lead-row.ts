@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { leadAge } from '@/inbox/shared/format';
+import { leadAge } from '@/core/lib/time/age';
 import { leadSourceWord } from '@/inbox/leads/detail/lead-words';
 import type { LeadView } from '@ab/shared';
 

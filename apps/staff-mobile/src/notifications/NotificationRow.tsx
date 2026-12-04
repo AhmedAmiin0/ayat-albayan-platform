@@ -1,5 +1,5 @@
 import type { NotificationItem } from '@ab/shared';
-import { leadAge } from '@/inbox/shared/format';
+import { leadAge } from '@/core/lib/time/age';
 import { t, type, useTheme, AppText, ListRow, StatusChip } from '@ab/mobile-kit';
 
 interface NotificationRowProps {

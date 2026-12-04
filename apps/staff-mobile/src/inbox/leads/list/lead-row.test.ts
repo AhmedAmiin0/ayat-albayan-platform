@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { leadAge } from '@/inbox/shared/format';
+import { leadAge } from '@/core/lib/time/age';
 import { free, owned } from './leads-fixtures';
 import { leadRowSubtitle } from './lead-row';
 

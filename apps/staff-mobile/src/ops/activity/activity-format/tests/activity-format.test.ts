@@ -3,12 +3,12 @@ import {
   actionLabel,
   actorLine,
   entityLabel,
-  formatAt,
   metaLine,
   resultLabel,
   resultStyle,
   roleLabel,
 } from '@/ops/activity/activity-format/activity-format';
+import { formatAt } from '@/core/lib/clock';
 
 test('an exact label, else verb + entity, else the raw key', () => {
   expect(actionLabel('expenses.create', 'expenses')).toBe(t.activity.actions.expenses.create);
@@ -45,8 +45,10 @@ test('time reads in Riyadh (UTC+3), 24 h, Western digits', () => {
   // 13:30Z is 16:30 in Riyadh.
   expect(formatAt('2026-10-04T13:30:00Z', '24', 'Asia/Riyadh')).toMatch(/16:30/);
   expect(formatAt('2026-10-04T13:30:00Z', '24', 'Asia/Riyadh')).not.toMatch(/[٠-٩]/);
-  expect(metaLine({ entity: 'students', at: '2026-10-04T13:30:00Z' }, '24', 'Asia/Riyadh')).toContain(
-    t.activity.entities.students,
+  expect(
+    metaLine({ entity: 'students', at: '2026-10-04T13:30:00Z' }, '24', 'Asia/Riyadh'),
+  ).toContain(t.activity.entities.students);
+  expect(metaLine({ entity: null, at: '2026-10-04T13:30:00Z' }, '24', 'Asia/Riyadh')).not.toContain(
+    '·',
   );
-  expect(metaLine({ entity: null, at: '2026-10-04T13:30:00Z' }, '24', 'Asia/Riyadh')).not.toContain('·');
 });
