@@ -27,7 +27,7 @@ export function PayoutsMonth({ month, onMonth }: PayoutsMonthProps) {
       <MissingRates items={v.missing} />
       <QueryState
         query={v.list}
-        isEmpty={(data) => data.length === 0}
+        isEmpty={v.isEmpty}
         empty={
           <TableBox center>
             <EmptyState title={t.payouts.empty} />

@@ -3,13 +3,16 @@ import { quoteSummary } from '@/features/finance/pricing/format';
 import { QuoteResult } from '@/features/finance/pricing/calculator/QuoteResult';
 import type { QuoteSectionProps } from './QuoteSection.types';
 
-const side =
-  'grid content-start gap-3 border-t border-rule pt-6 ' +
-  '@min-[880px]:border-t-0 @min-[880px]:border-s @min-[880px]:ps-10 @min-[880px]:pt-0';
-
 export function QuoteSection({ quote, stale }: QuoteSectionProps) {
   return (
-    <section aria-labelledby="pricing-result" aria-busy={quote.isFetching} className={side}>
+    <section
+      aria-labelledby="pricing-result"
+      aria-busy={quote.isFetching}
+      className={cn(
+        'grid content-start gap-3 border-t border-rule pt-6',
+        '@min-[880px]:border-t-0 @min-[880px]:border-s @min-[880px]:ps-10 @min-[880px]:pt-0',
+      )}
+    >
       <h2 id="pricing-result" className="font-display text-h4 font-bold text-ink">
         {t.pricing.resultTitle}
       </h2>

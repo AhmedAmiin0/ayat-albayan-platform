@@ -6,8 +6,6 @@ import { PRICING_TABS_ID, pricingTabs } from './pricing-tabs';
 import { QuoteSection } from './QuoteSection';
 import { usePricingPage } from './use-pricing-page';
 
-const calcGrid = 'grid gap-x-10 gap-y-8 @min-[880px]:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]';
-
 /** Every price comes from the API (docs/08); the steps only choose what to ask for. */
 export function PricingPage({ tab, onTab }: PricingPageProps) {
   const v = usePricingPage();
@@ -27,7 +25,7 @@ export function PricingPage({ tab, onTab }: PricingPageProps) {
       />
       <TabPanel idPrefix={PRICING_TABS_ID} value={tab}>
         {tab === 'calculator' && (
-          <div className={calcGrid}>
+          <div className="grid gap-x-10 gap-y-8 @min-[880px]:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
             <CalcSteps sel={v.sel} onChange={v.onChange} />
             <QuoteSection quote={v.quote} stale={v.stale} />
           </div>

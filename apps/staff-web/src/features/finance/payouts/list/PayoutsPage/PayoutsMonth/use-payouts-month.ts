@@ -66,6 +66,7 @@ export function usePayoutsMonth({ month }: { month: string }) {
     closeDialog: () => setDialog(null),
     approve,
     generate,
+    isEmpty: (data: readonly PayoutView[]) => data.length === 0,
     total: rows.reduce((n, p) => n + p.amount, 0),
     error: generate.error ?? approve.move.error ?? receipt.error,
   };
