@@ -1,0 +1,1 @@
+export { AyahInput } from './AyahInput';
