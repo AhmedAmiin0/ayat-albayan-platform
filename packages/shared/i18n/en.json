@@ -6279,8 +6279,8 @@
     "receivablesTitle": "Owed by students",
     "summaryTitle": "Finance summary",
     "moneyKpis": "Money figures",
-    "teachersOwedKpi": "Owed to teachers",
-    "receivablesKpi": "Owed by students",
+    "teachersOwedKpi": "Owed to teachers to date",
+    "receivablesKpi": "Owed by students to date",
     "kpiFailed": "Couldn't load “{kpi}”.",
     "noReceivables": "No student owes money",
     "daysLate": "{count} days ago",
@@ -6300,7 +6300,14 @@
     "invoicePayment": "Payment",
     "confirmed": "Confirmed",
     "notVoided": "Standing",
-    "status": "Status"
+    "status": "Status",
+    "tabs": {
+      "label": "Finance summary sections",
+      "month": "By month",
+      "category": "Expenses by category",
+      "exports": "Exports"
+    },
+    "toDate": "to date"
   },
   "table": {
     "sortAsc": "Sort ascending",

@@ -6279,8 +6279,8 @@
     "receivablesTitle": "مستحق على الطلاب",
     "summaryTitle": "الملخص المالي",
     "moneyKpis": "أرقام المالية",
-    "teachersOwedKpi": "مستحق للمعلمين",
-    "receivablesKpi": "مستحق على الطلاب",
+    "teachersOwedKpi": "مستحق للمعلمين حتى اليوم",
+    "receivablesKpi": "مستحق على الطلاب حتى اليوم",
     "kpiFailed": "تعذّر تحميل «{kpi}».",
     "noReceivables": "لا توجد مبالغ مستحقة على الطلاب",
     "daysLate": "منذ {count} يومًا",
@@ -6300,7 +6300,14 @@
     "invoicePayment": "الدفعة",
     "confirmed": "مؤكَّد",
     "notVoided": "سارية",
-    "status": "الحالة"
+    "status": "الحالة",
+    "tabs": {
+      "label": "أقسام الملخص المالي",
+      "month": "حسب الشهر",
+      "category": "المصروفات حسب البند",
+      "exports": "التصدير"
+    },
+    "toDate": "حتى اليوم"
   },
   "table": {
     "sortAsc": "ترتيب تصاعدي",
