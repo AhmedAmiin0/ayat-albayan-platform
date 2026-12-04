@@ -1,0 +1,1 @@
+export { StudentChips } from './StudentChips';
