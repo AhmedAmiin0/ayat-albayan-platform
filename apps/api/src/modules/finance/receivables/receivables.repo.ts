@@ -5,7 +5,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { readAll, readChunked } from '@/common/db/read-all';
 
 const SUB =
-  'id, price, currency, starts_on, status, cancel_kind, stop_owed_amount, student:students(id, code, name, guardian:guardians(name, phone_e164))';
+  'id, price, currency, starts_on, status, cancel_kind, stop_owed_amount, student:students!inner(id, code, name, guardian:guardians(name, phone_e164))';
 /**
  * A trial package never owes, nor an unused-cancelled one (a mistake, nothing
  * paid); every other status can (an expired package may still be unpaid), and so can a STOPPED one
@@ -14,7 +14,10 @@ const SUB =
 const OWING = ['unpaid', 'active', 'paused', 'expired'] as const satisfies readonly Exclude<SubscriptionStatus, 'trial' | 'cancelled'>[];
 const OWING_FILTER = `status.in.(${OWING.join(',')}),cancel_kind.eq.stopped`;
 
-/** Packages and their net paid for receivables (service role; admin-only routes). */
+/**
+ * Packages and their net paid for receivables (service role; admin-only routes).
+ * A test student's package never owes (docs/65 DATA-6).
+ */
 @Injectable()
 export class ReceivablesRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -26,6 +29,7 @@ export class ReceivablesRepo {
         .select(SUB)
         .or(OWING_FILTER)
         .gt('price', 0)
+        .eq('student.is_test', false)
         .order('starts_on')
         .order('id')
         .range(from, to),
