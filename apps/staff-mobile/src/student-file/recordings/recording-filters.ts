@@ -1,6 +1,6 @@
 import type { StudentRecordingFilters, StudentRecordingStatus } from '@ab/schedule';
 import { addDays } from '@/calendar';
-import { monthRange } from '@/money/shared/months';
+import { monthRange } from '@/core/lib/time/months';
 
 export const DATE_PRESETS = ['all', 'last7', 'last30', 'month'] as const;
 export type DatePreset = (typeof DATE_PRESETS)[number];
@@ -35,10 +35,7 @@ export function presetRange(preset: DatePreset, today: string): { from?: string;
 }
 
 /** GET /students/:id/recordings query: from / to / teacherId / status, only the ones set. */
-export function recordingParams(
-  f: RecordingFilters,
-  today: string,
-): StudentRecordingFilters {
+export function recordingParams(f: RecordingFilters, today: string): StudentRecordingFilters {
   const range = presetRange(f.preset, today);
   return { ...range, teacherId: f.teacherId || undefined, status: f.status || undefined };
 }

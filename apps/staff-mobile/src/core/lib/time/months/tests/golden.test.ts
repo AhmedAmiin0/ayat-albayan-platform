@@ -1,13 +1,17 @@
 import { digest, goldenDates } from '@ab/shared/testing';
-import { monthLabel, monthRange, recentMonths } from '@/money/shared/months/months';
+import { monthLabel, monthRange, recentMonths } from '@/core/lib/time/months/months';
 
 // Regression golden (docs/34 §7). Before the swap to the date-fns facade the old Date.UTC code
 // ran beside the new one over this sweep and agreed on every value; the digest is the old code's.
 
 const line = (d: string) =>
-  [recentMonths(d, 14).join(), JSON.stringify(monthRange(d.slice(0, 7))), monthLabel(d.slice(0, 7))].join(' ');
+  [
+    recentMonths(d, 14).join(),
+    JSON.stringify(monthRange(d.slice(0, 7))),
+    monthLabel(d.slice(0, 7)),
+  ].join(' ');
 
-test('recent months, a month\'s first and last day and its name, pinned', () => {
+test("recent months, a month's first and last day and its name, pinned", () => {
   expect(digest(goldenDates().map(line))).toBe('380:146f4369');
 });
 

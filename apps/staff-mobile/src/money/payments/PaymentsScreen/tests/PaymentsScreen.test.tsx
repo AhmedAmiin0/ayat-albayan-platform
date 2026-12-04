@@ -5,7 +5,7 @@ import { t, ltr, money } from '@ab/mobile-kit';
 import { payment } from '@/payments/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { PaymentsScreen } from '@/money/payments/PaymentsScreen/PaymentsScreen';
-import { monthLabel, monthRange, recentMonths } from '@/money/shared/months';
+import { monthLabel, monthRange, recentMonths } from '@/core/lib/time/months';
 import { mockCall } from '@ab/testing/mock-call';
 
 const aRead = (path: string) => expect.objectContaining({ method: 'GET', path });

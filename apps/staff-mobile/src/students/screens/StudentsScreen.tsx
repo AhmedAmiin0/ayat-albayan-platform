@@ -4,7 +4,7 @@ import type { StudentListItem } from '@ab/shared';
 import { EmptyState, ErrorState, LazyList, Screen, ScreenHeader, t } from '@ab/mobile-kit';
 import { SearchField } from '@/core/ui/form/SearchField';
 import { StudentFilterBar } from '@/students/list/StudentFilterBar';
-import { activeCount, listParams, NO_FILTERS, type StudentFilters } from '@/students/list/student-filters';
+import { activeCount, listParams, NO_FILTERS, type StudentFilters } from '@/core/lib/students';
 import { StudentRow } from '@/students/list/StudentRow';
 import { useStudentList } from '@/students/list/use-student-list-data';
 
@@ -21,7 +21,12 @@ export function StudentsScreen() {
   const failed = list.isError ? <ErrorState onRetry={list.refresh} /> : null;
   return (
     <Screen list>
-      <ScreenHeader title={t.nav.students} size="h2" connecting count={list.data ? list.total : undefined} />
+      <ScreenHeader
+        title={t.nav.students}
+        size="h2"
+        connecting
+        count={list.data ? list.total : undefined}
+      />
       <SearchField compact onSearch={setSearch} label={t.students.searchPlaceholder} />
       <StudentFilterBar value={filters} onChange={setFilters} searching={search !== ''} />
       <LazyList

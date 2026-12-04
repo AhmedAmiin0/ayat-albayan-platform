@@ -1,5 +1,5 @@
 import { BackButton, FilterPills, Screen, ScreenHeader, t } from '@ab/mobile-kit';
-import { KIND_EMPTY } from '@/students/list/student-kinds';
+import { KIND_EMPTY } from '@/core/lib/students';
 import { teacherLabel, teacherSubtitle } from '@/sales/sales/lib/sales-text';
 import { TeacherOverviewTab } from '@/sales/sales/teacher/TeacherOverviewTab';
 import { StudentsTab } from './StudentsTab';

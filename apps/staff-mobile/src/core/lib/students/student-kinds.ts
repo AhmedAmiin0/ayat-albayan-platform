@@ -41,7 +41,9 @@ export function kindPills(
 }
 
 export function countsLine(c: TeacherStudentCounts): string {
-  return L.counts.replace('{active}', String(c.active_count)).replace('{trial}', String(c.trial_count));
+  return L.counts
+    .replace('{active}', String(c.active_count))
+    .replace('{trial}', String(c.trial_count));
 }
 
 /** One kind's statuses summed; undefined until each is known. */

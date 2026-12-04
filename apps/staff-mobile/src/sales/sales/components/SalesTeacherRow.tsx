@@ -2,16 +2,12 @@ import type { SalesTeacherView } from '@ab/shared';
 import { router } from 'expo-router';
 import { t, ListRow, StatusChip, Avatar } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { countsLine } from '@/students/list/student-kinds';
+import { countsLine } from '@/core/lib/students';
 import { useSalesHrefs } from '@/sales/sales/lib/sales-href';
 import { teacherCounts, teacherLabel, teacherSubtitle } from '@/sales/sales/lib/sales-text';
 
 /** Never pay, rates or phone; the fixed meeting link only on the teacher's page. */
-export function SalesTeacherRow({
-  teacher,
-}: {
-  teacher: SalesTeacherView;
-}) {
+export function SalesTeacherRow({ teacher }: { teacher: SalesTeacherView }) {
   const href = useSalesHrefs();
   const name = teacherLabel(teacher);
   return (
@@ -25,7 +21,11 @@ export function SalesTeacherRow({
           <Note>{countsLine(teacher)}</Note>
         </>
       }
-      trailing={teacher.live_now ? <StatusChip tone="ok" glyph="fill" size="sm" label={t.sales.teachers.liveNow} /> : undefined}
+      trailing={
+        teacher.live_now ? (
+          <StatusChip tone="ok" glyph="fill" size="sm" label={t.sales.teachers.liveNow} />
+        ) : undefined
+      }
       onPress={() => router.push(href.teacher(teacher.id))}
     />
   );

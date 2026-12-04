@@ -2,7 +2,7 @@ import type { StudentListKind, TeacherListRow } from '@ab/shared';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { t, shape, type, useTheme, AppText } from '@ab/mobile-kit';
-import { KIND_LABEL } from '@/students/list/student-kinds';
+import { KIND_LABEL } from '@/core/lib/students';
 
 const L = t.studentLists;
 
@@ -37,7 +37,14 @@ export function TeacherCountLinks({ teacher, name }: TeacherCountLinksProps) {
             backgroundColor: pressed ? color.lapisWash : 'transparent',
           })}
         >
-          <AppText style={{ fontFamily: type.ui[600], fontSize: type.size.xs, color: color.lapis, fontVariant: ['tabular-nums'] }}>
+          <AppText
+            style={{
+              fontFamily: type.ui[600],
+              fontSize: type.size.xs,
+              color: color.lapis,
+              fontVariant: ['tabular-nums'],
+            }}
+          >
             {`${KIND_LABEL[kind]} ${n}`}
           </AppText>
         </Pressable>

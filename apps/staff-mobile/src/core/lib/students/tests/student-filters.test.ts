@@ -1,6 +1,21 @@
-import { activeCount, countOf, countParams, totalOf, listParams, NO_FILTERS, type StudentFilters } from './student-filters';
+import {
+  activeCount,
+  countOf,
+  countParams,
+  totalOf,
+  listParams,
+  NO_FILTERS,
+  type StudentFilters,
+} from '@/core/lib/students/student-filters';
 
-const set: StudentFilters = { ...NO_FILTERS, status: 'trial', teacher: 'none', package: 'low', tz: 'Africa/Cairo', sort: 'remaining' };
+const set: StudentFilters = {
+  ...NO_FILTERS,
+  status: 'trial',
+  teacher: 'none',
+  package: 'low',
+  tz: 'Africa/Cairo',
+  sort: 'remaining',
+};
 
 test('no filters: an empty request in the default order', () => {
   expect(Object.values(listParams(NO_FILTERS)).every((v) => v === undefined)).toBe(true);
@@ -8,7 +23,14 @@ test('no filters: an empty request in the default order', () => {
 });
 
 test('list params carry every set filter and the sort', () => {
-  expect(listParams(set)).toMatchObject({ status: 'trial', teacher: 'none', package: 'low', tz: 'Africa/Cairo', sort: 'remaining', dir: 'asc' });
+  expect(listParams(set)).toMatchObject({
+    status: 'trial',
+    teacher: 'none',
+    package: 'low',
+    tz: 'Africa/Cairo',
+    sort: 'remaining',
+    dir: 'asc',
+  });
   expect(listParams(set).program).toBeUndefined();
 });
 

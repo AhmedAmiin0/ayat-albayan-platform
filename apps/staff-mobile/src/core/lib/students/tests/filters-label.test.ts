@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { filtersButtonLabel } from './student-filters';
+import { filtersButtonLabel } from '@/core/lib/students/student-filters';
 
 const L = t.mobileStudentFile.list;
 

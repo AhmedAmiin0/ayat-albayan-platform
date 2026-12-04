@@ -1,5 +1,11 @@
 import { t } from '@ab/mobile-kit';
-import { countsLine, KIND_EMPTY, kindCounts, kindPills, presetKind } from './student-kinds';
+import {
+  countsLine,
+  KIND_EMPTY,
+  kindCounts,
+  kindPills,
+  presetKind,
+} from '@/core/lib/students/student-kinds';
 
 const L = t.studentLists;
 const S = t.enums.studentStatus;
@@ -15,7 +21,9 @@ test('the pills: every kind in order, all last, a count only when known', () => 
 });
 
 test('«مشترك n · تجريبي n» of a teacher', () => {
-  expect(countsLine({ active_count: 7, trial_count: 0 })).toBe(L.counts.replace('{active}', '7').replace('{trial}', '0'));
+  expect(countsLine({ active_count: 7, trial_count: 0 })).toBe(
+    L.counts.replace('{active}', '7').replace('{trial}', '0'),
+  );
 });
 
 test('the preset kind: the status param when the switch has it, else «مشترك»', () => {

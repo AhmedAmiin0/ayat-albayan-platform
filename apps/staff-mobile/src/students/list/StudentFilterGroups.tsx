@@ -5,7 +5,7 @@ import { tzChoices, tzOptionLabel } from '@ab/time';
 import { View } from 'react-native';
 import { t, FilterPills, locale } from '@ab/mobile-kit';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
-import { SORT_CHOICES, type FilterKey, type StudentFilters } from './student-filters';
+import { SORT_CHOICES, type FilterKey, type StudentFilters } from '@/core/lib/students';
 import type { TeacherOption } from '@ab/shared';
 
 const S = t.students;

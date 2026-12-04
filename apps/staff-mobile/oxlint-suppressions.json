@@ -66,12 +66,7 @@
   },
   "src/more/sections/TeacherStudentsSection/TeacherStudentsSection.tsx": {
     "ab/module-boundaries": {
-      "count": 4
-    }
-  },
-  "src/more/teachers/TeacherCountLinks.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
+      "count": 2
     }
   },
   "src/notifications/NotificationRow.tsx": {
@@ -89,29 +84,9 @@
       "count": 2
     }
   },
-  "src/sales/sales/components/SalesTeacherHeader.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales/sales/components/SalesTeacherRow.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales/sales/screens/SalesTeacherScreen/SalesTeacherScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/student-file/money/StudentPaymentsList.tsx": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/student-file/recordings/recording-filters.ts": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/student-file/screens/StudentMoneyScreen.tsx": {

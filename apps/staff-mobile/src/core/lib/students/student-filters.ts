@@ -6,14 +6,26 @@ import { z } from 'zod';
 /** The server's default (newest) or one column ascending (GET /students ?sort=&dir=). */
 export const SORT_CHOICES = ['newest', 'name', 'code', 'remaining'] as const;
 export type SortChoice = (typeof SORT_CHOICES)[number];
-const SORT_KEY: Record<Exclude<SortChoice, 'newest'>, StudentSortKey> = { name: 'name', code: 'code', remaining: 'remaining' };
+const SORT_KEY: Record<Exclude<SortChoice, 'newest'>, StudentSortKey> = {
+  name: 'name',
+  code: 'code',
+  remaining: 'remaining',
+};
 
 export type FilterKey = (typeof STUDENT_FILTER_KEYS)[number];
 
 /** An empty string means all; names match the API query (R-STU-01). */
 export type StudentFilters = Record<FilterKey, string> & { sort: SortChoice };
 
-export const NO_FILTERS: StudentFilters = { status: '', teacher: '', program: '', package: '', weekly: '', tz: '', sort: 'newest' };
+export const NO_FILTERS: StudentFilters = {
+  status: '',
+  teacher: '',
+  program: '',
+  package: '',
+  weekly: '',
+  tz: '',
+  sort: 'newest',
+};
 
 /** GET /students/status-counts params: all filters but `status` (counts are per status). */
 export function countParams(f: StudentFilters): Record<string, string | undefined> {
@@ -29,7 +41,8 @@ export function listParams(f: StudentFilters): Record<string, string | undefined
 }
 
 /** How many filters are set (the sort is not a filter). */
-export const activeCount = (f: StudentFilters): number => STUDENT_FILTER_KEYS.filter((k) => f[k] !== '').length;
+export const activeCount = (f: StudentFilters): number =>
+  STUDENT_FILTER_KEYS.filter((k) => f[k] !== '').length;
 
 /** The API's count for a status; undefined unless it is a number (never shown as «NaN»). */
 export function countOf(counts: unknown, status: StudentStatus): number | undefined {

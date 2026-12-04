@@ -12,7 +12,7 @@ import {
   NO_FILTERS,
   totalOf,
   type StudentFilters,
-} from './student-filters';
+} from '@/core/lib/students';
 import { useStatusCounts, useTeacherOptions } from './use-student-list-data';
 
 const L = t.mobileStudentFile.list;
@@ -44,11 +44,10 @@ export function StudentFilterBar({ value, onChange, searching = false }: Student
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <PillButton
-          label={filtersButtonLabel(open, n)}
-          onPress={() => setOpen((v) => !v)}
-        />
-        {n > 0 || value.sort !== 'newest' ? <PillButton label={L.clear} onPress={() => onChange(NO_FILTERS)} /> : null}
+        <PillButton label={filtersButtonLabel(open, n)} onPress={() => setOpen((v) => !v)} />
+        {n > 0 || value.sort !== 'newest' ? (
+          <PillButton label={L.clear} onPress={() => onChange(NO_FILTERS)} />
+        ) : null}
         <View style={{ flex: 1 }}>
           <FilterPills
             items={pills}

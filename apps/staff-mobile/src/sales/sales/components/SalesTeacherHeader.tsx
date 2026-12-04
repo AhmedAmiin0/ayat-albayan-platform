@@ -5,7 +5,7 @@ import { useViewerTz, zoneNote } from '@/core/lib/clock';
 import { t, Button, FilterPills, StatusChip } from '@ab/mobile-kit';
 import { usePlatformClassroom } from '@/core/lib/query/public-config';
 import { Note } from '@/core/ui/feedback/Note';
-import { kindPills } from '@/students/list/student-kinds';
+import { kindPills } from '@/core/lib/students';
 import { useSalesHrefs } from '@/sales/sales/lib/sales-href';
 import { teacherCounts } from '@/sales/sales/lib/sales-text';
 import { TeacherMeetingLink } from './TeacherMeetingLink';
@@ -28,7 +28,9 @@ export function SalesTeacherHeader({ teacher, kind, onKind }: SalesTeacherHeader
   return (
     <View style={{ gap: 8, paddingBottom: 12, alignItems: 'flex-start' }}>
       <Note>{teacherCounts(teacher)}</Note>
-      {teacher.live_now ? <StatusChip tone="ok" glyph="fill" size="sm" label={t.sales.teachers.liveNow} /> : null}
+      {teacher.live_now ? (
+        <StatusChip tone="ok" glyph="fill" size="sm" label={t.sales.teachers.liveNow} />
+      ) : null}
       <Button
         variant="secondary"
         label={t.sales.teachers.openSchedule}

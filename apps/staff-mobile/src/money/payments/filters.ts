@@ -1,6 +1,6 @@
 import type { PaymentKind } from '@ab/catalog';
 import type { SubscriptionFilter } from '@ab/client-core';
-import { monthRange } from '@/money/shared/months';
+import { monthRange } from '@/core/lib/time/months';
 
 /** Partial maps to `paid=partial`; `student` is the name search. */
 export function subscriptionParams(

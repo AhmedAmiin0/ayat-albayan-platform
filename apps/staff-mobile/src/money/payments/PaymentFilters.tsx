@@ -2,7 +2,7 @@ import { useServerNow } from '@ab/client-core';
 import { PAYMENT_KINDS, type PaymentKind } from '@ab/catalog';
 import { riyadhToday } from '@/calendar';
 import { t, FilterPills } from '@ab/mobile-kit';
-import { monthLabel, recentMonths } from '@/money/shared/months';
+import { monthLabel, recentMonths } from '@/core/lib/time/months';
 
 interface PaymentFiltersProps {
   kind: PaymentKind | 'all';

@@ -1,8 +1,7 @@
 import { statusParamOfKind, type StudentListKind } from '@ab/shared';
 import { useState, type ReactNode } from 'react';
 import { t, Button, ErrorState, FilterPills, InsetGroup, Section } from '@ab/mobile-kit';
-import { NO_FILTERS } from '@/students/list/student-filters';
-import { KIND_EMPTY, kindCounts, kindPills, presetKind } from '@/students/list/student-kinds';
+import { KIND_EMPTY, kindCounts, kindPills, NO_FILTERS, presetKind } from '@/core/lib/students';
 import { StudentRow } from '@/students/list/StudentRow';
 import { useStatusCounts, useStudentList } from '@/students/list/use-student-list-data';
 import { Note } from '@/core/ui/feedback/Note';
@@ -48,7 +47,12 @@ export function TeacherStudentsSection({ teacherId, status }: TeacherStudentsSec
       />
       {body[phase]}
       {list.hasNextPage ? (
-        <Button variant="ghost" label={t.common.more} busy={list.isFetchingNextPage} onPress={list.loadMore} />
+        <Button
+          variant="ghost"
+          label={t.common.more}
+          busy={list.isFetchingNextPage}
+          onPress={list.loadMore}
+        />
       ) : null}
     </Section>
   );

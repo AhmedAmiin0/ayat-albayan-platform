@@ -1,6 +1,6 @@
 import { learnServerTime } from '@ab/client-core';
 import { render, screen } from '@testing-library/react-native';
-import { monthLabel } from '@/money/shared/months';
+import { monthLabel } from '@/core/lib/time/months';
 import { PaymentFilters } from './PaymentFilters';
 
 // Late on 31 October on the device; the API is already in November in Riyadh.
