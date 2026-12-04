@@ -1,21 +1,14 @@
 import { Pressable, View } from 'react-native';
 import { useTheme } from '@ab/mobile-kit';
 import { RowLine } from './RowLine';
+import { lineStyle, pressStyle } from './row-style';
 import type { SalesLessonRowProps } from './SalesLessonRow.types';
 import { useSalesLessonRow } from './use-sales-lesson-row';
-
-const lineStyle = {
-  flexDirection: 'row' as const,
-  alignItems: 'center' as const,
-  gap: 12,
-  minHeight: 44,
-};
 
 /** Like Today's LessonRow (docs/29 §4): one 44pt button to the details, no buttons on it. */
 export function SalesLessonRow(props: SalesLessonRowProps) {
   const { color } = useTheme();
-  const { inset, line, label, hint } = useSalesLessonRow(props);
-  const { lesson, onOpen } = props;
+  const { inset, opens, open, line, label, hint } = useSalesLessonRow(props);
   return (
     <View
       style={{
@@ -25,13 +18,13 @@ export function SalesLessonRow(props: SalesLessonRowProps) {
           : { borderBottomWidth: 1, borderBottomColor: color.rule }),
       }}
     >
-      {onOpen ? (
+      {opens ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityHint={hint}
-          onPress={() => onOpen(lesson)}
-          style={({ pressed }) => [lineStyle, pressed ? { backgroundColor: color.sunk } : null]}
+          onPress={open}
+          style={pressStyle(color.sunk)}
         >
           <RowLine {...line} />
         </Pressable>

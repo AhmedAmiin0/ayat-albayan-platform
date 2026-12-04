@@ -9,11 +9,8 @@ import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
 import { rowWords, showsStatus, timeWidth } from './row-words';
 import type { SalesLessonRowProps } from './SalesLessonRow.types';
 
-export function useSalesLessonRow({
-  lesson,
-  dated = false,
-  hideStatus = false,
-}: SalesLessonRowProps) {
+export function useSalesLessonRow(props: SalesLessonRowProps) {
+  const { lesson, dated = false, hideStatus = false } = props;
   const { color } = useTheme();
   const { fontScale } = useWindowDimensions();
   const cycle = useClockCycle();
@@ -41,6 +38,8 @@ export function useSalesLessonRow({
   const spoken = rowWords({ running, shown: status, live, own: text.label(lesson.status) });
   return {
     inset: useInset(),
+    opens: props.onOpen !== undefined,
+    open: () => props.onOpen?.(lesson),
     line: {
       time,
       timeWidth: timeWidth(cycle, fontScale),

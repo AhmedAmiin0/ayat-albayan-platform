@@ -10,6 +10,6 @@ export const rowWords = <W>(p: { running: boolean; shown: boolean; live: W; own:
   ...(p.shown ? [p.own] : []),
 ];
 
-/** The time column fits «10:30 م» or «22:30», growing with the font scale up to 1.3. */
+/** The time column fits a 12-hour time and its suffix, growing with the font scale up to 1.3. */
 export const timeWidth = (cycle: '12' | '24', fontScale: number): number =>
   (cycle === '12' ? 70 : 46) * Math.min(Math.max(fontScale, 1), 1.3);
