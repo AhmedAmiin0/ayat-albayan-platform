@@ -54,14 +54,6 @@
       "count": 1
     }
   },
-  "src/inbox/composer/Composer.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/quote/QuoteSheet/tests/actions.test.tsx": {
     "typescript/no-deprecated": {
       "count": 1
@@ -70,14 +62,6 @@
   "src/inbox/leads/sales/SalesChatActions.tsx": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/inbox/messages/components/MessageBubble/MessageBubble.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "src/inbox/messages/list/MessageRow.tsx": {
