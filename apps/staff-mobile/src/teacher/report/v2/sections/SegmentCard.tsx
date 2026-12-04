@@ -16,6 +16,7 @@ import { Card } from '@/teacher/report/v2/ui/Card';
 import { GradePills } from '@/teacher/report/v2/ui/GradePills';
 import { ReportTextField } from '@/teacher/report/components/ReportTextField';
 import { RangeButton } from '@/teacher/report/v2/ui/RangeButton';
+import { JuzParts } from './JuzParts';
 
 interface SegmentCardProps {
   s: V2EntryState;
@@ -92,6 +93,7 @@ export function SegmentCard(p: SegmentCardProps) {
       {full && !p.s.locked ? (
         <Note>{fillSlots(v2.segmentsFull, { max: MAX_SEGMENTS })}</Note>
       ) : null}
+      <JuzParts s={p.s} kind={p.kind} />
     </Card>
   );
 }
