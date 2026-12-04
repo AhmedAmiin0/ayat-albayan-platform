@@ -6,3 +6,4 @@ export * from './schema';
 export * from './suggest';
 export * from './form';
 export * from './track-edit';
+export * from './juz-parts';

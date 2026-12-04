@@ -3,7 +3,6 @@ import {
   attended,
   emptyContent,
   ISLAMIC_RATES,
-  SEGMENT_KINDS,
   type ArabicSkill,
   type IslamicDomain,
   type IslamicRate,
@@ -15,7 +14,8 @@ import {
 } from '@ab/shared';
 import type { Attendance, Grade, Program } from '@ab/catalog';
 import type { Locale } from '@ab/core';
-import { fillSlots, rangeLabel, type RangeWords } from './v2-text';
+import type { RangeWords } from './v2-text';
+import { quranLines } from './v2-quran-lines';
 
 /** What the lines read: a ReportView, or the live page's report (ReportPageReport). */
 type LinesReport = Pick<
@@ -32,6 +32,8 @@ export interface ReportV2Words extends RangeWords {
   attendance: Record<Attendance, string>;
   programTitle: string;
   segment: Record<SegmentKind, string>;
+  /** «الجزء {juz} ({name})»: a whole-juz part. */
+  juzValue: string;
   tajweedTitle: string;
   tajweed: Record<TajweedTopic, string>;
   topic: string;
@@ -62,24 +64,7 @@ export interface ReportLine {
   value: string | null;
 }
 
-const gradeOf = (g: Grade | null, text: ReportV2Text) => (g ? text.grade[g] : null);
-
-function quranLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
-  const { v2 } = text;
-  const parts = c.segments.map((s, i) => {
-    const range = rangeLabel(s, { words: v2, lang: text.lang });
-    const grade = gradeOf(s.grade, text);
-    return { key: `segment.${i}`, label: v2.segment[s.kind], value: grade ? `${range} · ${grade}` : range };
-  });
-  const notes = SEGMENT_KINDS.map((k) => ({
-    key: `note.${k}`,
-    label: fillSlots(v2.trackNote, { track: v2.segment[k] }),
-    value: c.notes[k],
-  }));
-  const topic = c.tajweed ? v2.tajweed[c.tajweed] : null;
-  const tajweed = { key: 'tajweed', label: v2.tajweedTitle, value: topic };
-  return [...parts, ...notes, tajweed];
-}
+export const gradeOf = (g: Grade | null, text: ReportV2Text) => (g ? text.grade[g] : null);
 
 function arabicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
   const a = c.arabic;

@@ -2344,6 +2344,7 @@
       "missing_program": "Pick the program before sending",
       "invalid_range": "Pick ayahs that exist in the surah, from the lower to the higher",
       "too_many_segments": "The report has the most parts it can hold; remove one before sending",
+      "too_many_juz": "The report has the most juz it can hold; remove one before sending",
       "form_version_mismatch": "This report's form changed; refresh and try again"
     },
     "entryFor": "Report for {name}",
@@ -2435,6 +2436,10 @@
       "rateOf": "Grade for {title}",
       "addSegment": "+ Add another part",
       "segmentsFull": "Up to {max} parts",
+      "juzValue": "Juz {juz} ({name})",
+      "addJuz": "+ Add a whole juz",
+      "removeJuz": "Remove this juz",
+      "juzFull": "Up to {max} juz per report",
       "removeSegment": "Remove this part",
       "tajweedTitle": "Theory / tajweed",
       "optional": "(optional)",
@@ -2501,7 +2506,13 @@
         "done": "Done",
         "noMatch": "No surah matches that name or number",
         "multiHint": "You can pick several surahs at once; each becomes its own part",
-        "selectedCount": "Surahs selected: {n}"
+        "selectedCount": "Surahs selected: {n}",
+        "juzTitle": "Pick the juz",
+        "juzHint": "You can pick several juz at once; each gets its own grade",
+        "juzItem": "Juz {juz}",
+        "juzSelectedCount": "Juz selected: {n}",
+        "onTrack": "Added",
+        "overCap": "Only {left} of the picked fit in the report; the rest will not be added"
       },
       "suggest": {
         "homeworkQuran": "Revise Surah {surah} from ayah {from} to {to} every day.",
