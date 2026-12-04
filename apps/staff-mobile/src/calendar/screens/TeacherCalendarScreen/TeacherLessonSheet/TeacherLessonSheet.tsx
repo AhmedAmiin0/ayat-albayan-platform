@@ -1,8 +1,7 @@
 import { JoinAround } from '@/classroom';
-import { EditTimeSheet } from '@/edit-time';
-import { RescheduleSheet } from '@/teaching';
 import { RowDefaultActions } from '@/calendar/agenda/RowDefaultActions';
 import { LessonDetailsSheet } from '@/calendar/details/LessonDetailsSheet';
+import { MoveSheets } from '@/calendar/screens/MoveSheets';
 import type { TeacherCalendarState } from '@/calendar/screens/TeacherCalendarScreen/TeacherCalendarScreen.types';
 
 export function TeacherLessonSheet({ s }: { s: TeacherCalendarState }) {
@@ -16,12 +15,7 @@ export function TeacherLessonSheet({ s }: { s: TeacherCalendarState }) {
           <RowDefaultActions lesson={l} onReschedule={s.setMoving} onEditTime={s.setEditing} />
         </JoinAround>
       )}
-      sheets={
-        <>
-          <RescheduleSheet lesson={s.moving} onClose={() => s.setMoving(null)} />
-          <EditTimeSheet lesson={s.editing} onClose={() => s.setEditing(null)} />
-        </>
-      }
+      sheets={<MoveSheets s={s} />}
     />
   );
 }

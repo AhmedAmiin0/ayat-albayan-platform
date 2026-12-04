@@ -1,7 +1,6 @@
 import { JoinAround } from '@/classroom';
-import { EditTimeSheet } from '@/edit-time';
-import { RescheduleSheet } from '@/teaching';
 import { LessonDetailsSheet } from '@/calendar/details/LessonDetailsSheet';
+import { MoveSheets } from '@/calendar/screens/MoveSheets';
 import { DayRowActions } from '@/calendar/screens/DayScheduleScreen/DayRowActions';
 import type { DayScheduleState } from '@/calendar/screens/DayScheduleScreen/DayScheduleScreen.types';
 
@@ -16,12 +15,7 @@ export function DayLessonSheet({ s }: { s: DayScheduleState }) {
           <DayRowActions s={s} lesson={l} onLeave={s.details.close} />
         </JoinAround>
       )}
-      sheets={
-        <>
-          <RescheduleSheet lesson={s.moving} onClose={() => s.setMoving(null)} />
-          <EditTimeSheet lesson={s.editing} onClose={() => s.setEditing(null)} />
-        </>
-      }
+      sheets={<MoveSheets s={s} />}
     />
   );
 }
