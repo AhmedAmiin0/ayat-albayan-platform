@@ -2,14 +2,7 @@ import { chatBinding, type SalesPaymentView } from '@ab/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
-import {
-  t,
-  BackButton,
-  ltr,
-  Screen,
-  ScreenHeader,
-  KeyboardScroll,
-} from '@ab/mobile-kit';
+import { t, BackButton, ltr, Screen, ScreenHeader, KeyboardScroll } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { chosenOpen, openPackages, useSalesFamily } from '@/sales-subscribe/lib/family';
 import { TransferBody } from './TransferBody';
