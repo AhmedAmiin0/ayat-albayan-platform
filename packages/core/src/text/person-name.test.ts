@@ -32,6 +32,11 @@ describe('readableName', () => {
 });
 
 describe('personName schema', () => {
+  it('reports a blank name once, as too short', () => {
+    const issues = personName.safeParse('  ').error?.issues ?? [];
+    expect(issues.map((i) => i.code)).toEqual(['too_small']);
+  });
+
   it('trims a typed name with letters', () => {
     expect(personName.parse('  أم جود ')).toBe('أم جود');
   });

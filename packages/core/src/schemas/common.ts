@@ -35,6 +35,8 @@ export const requiredText = z.string().trim().min(1);
 export const optionalText = z.string().trim().min(1).nullish();
 
 /** A typed person's name: at least two letters and no chat handle (docs/65 DATA-9). */
-export const personName = requiredText.refine((name) => readableName(name) !== null, {
-  message: 'unreadable_name',
-});
+export const personName = z
+  .string()
+  .trim()
+  .min(1, { abort: true })
+  .refine((name) => readableName(name) !== null, { message: 'unreadable_name' });
