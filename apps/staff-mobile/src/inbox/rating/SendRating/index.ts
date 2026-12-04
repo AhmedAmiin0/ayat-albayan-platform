@@ -1,0 +1,1 @@
+export { SendRating } from './SendRating';

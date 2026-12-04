@@ -1,0 +1,1 @@
+export { RatingNotes } from './RatingNotes';

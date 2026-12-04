@@ -28,3 +28,18 @@ export const ratingApproved = (templates: readonly TemplateView[] | undefined): 
   (templateList.safeParse(templates).data ?? []).some(
     (x) => x.key === RATING_TEMPLATE && x.status === 'approved',
   );
+
+type Done = ReturnType<typeof ratingDone>;
+
+/** Which line shows under the button: a sent row and a refused row never show together. */
+export const ratingOutcome = (done: Done) => ({
+  sent: done && !done.error ? done.text : null,
+  failed: done?.error ? done.text : null,
+});
+
+/** The hint waits for an approved template and goes once a rating was asked for. */
+export const ratingNotes = (listed: boolean, approved: boolean, done: Done) => ({
+  notApproved: listed && !approved,
+  hint: approved && !done,
+  ...ratingOutcome(done),
+});
