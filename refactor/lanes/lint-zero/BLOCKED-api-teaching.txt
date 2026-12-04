@@ -1,0 +1,5 @@
+# Entries no part session can fix under the lane rules; each waits for an owner decision.
+apps/api/src/modules/teaching/classroom/classroom.public.controller.ts ab/zod-inputs: the guest join body is parsed after the rate limit, so a 429 comes before a bad body's 400; parsing it in the route changes that order
+apps/api/src/modules/teaching/classroom/internal-meetings/internal-meetings.controller.ts ab/zod-inputs: same as classroom.public.controller.ts (guest join of an internal meeting)
+apps/api/src/modules/teaching/classroom/student-link/student-link.controller.ts ab/zod-inputs: same as classroom.public.controller.ts (student link join)
+apps/api/src/modules/teaching/feedback/public/feedback.public.controller.ts ab/zod-inputs: the body is parsed after the token checks, so 409, 410, 404 and 429 come before a bad body's 400; parsing it in the route changes that order
