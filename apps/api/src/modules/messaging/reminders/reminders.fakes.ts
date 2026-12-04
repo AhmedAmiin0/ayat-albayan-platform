@@ -58,6 +58,8 @@ interface JobOpts {
    */
   rules?: Omit<FakePolicyInput, 'settings'>;
   teacherLinks?: Map<string, TeacherLinks>;
+  /** Lesson id → when its teacher's new-student alert was queued. */
+  alerted?: [string, string][];
 }
 
 /** A RemindersJob over mocked queries, settings and push; `queued` collects every queued row. */
@@ -69,6 +71,9 @@ export function fakeJob(opts: JobOpts = {}) {
     approved: vi.fn(async () => new Set(opts.approved ?? [])),
     queue: vi.fn(async (rows: readonly QueuedMessage[]) => queued.push(...rows)),
     pushedSubjects: vi.fn(async () => new Set(opts.pushed ?? [])),
+    teacherAlerts: vi.fn(
+      async (_lessons: readonly ReminderLesson[]) => new Map(opts.alerted ?? []),
+    ),
     roomLinks: vi.fn(async (candidates: readonly RoomCandidate[]) =>
       candidates.length > 0 ? (opts.room ?? []) : [],
     ),

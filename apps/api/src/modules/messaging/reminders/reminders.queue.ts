@@ -13,6 +13,7 @@ import { wantedTemplates } from './plan/reminders.templates';
 import type { QueueInput } from './reminders.job.types';
 import { RemindersRepo } from './reminders.repo';
 import { ReminderTeacherLinks, v3Approved } from './reminders.teacher-links';
+import { dueTeacherAlerts } from './reminders.teacher-alerted';
 
 const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
@@ -45,11 +46,13 @@ export class ReminderQueue {
     const plan = { minutesBefore, sameDay, dayBeforeAt, teacherMinutesBefore, origin: ctx.origin };
     const sent = sentLinks(lessons, ctx);
     const win = joinWindowConfig(settings);
-    const at = { minutesBefore, teacherMinutesBefore, now, origin: ctx.origin, win };
+    const timing = { minutesBefore, teacherMinutesBefore, now, teacherReminders: rules.teacher };
+    const teacherAlerted = await dueTeacherAlerts(this.queries, sent, timing);
+    const at = { ...timing, teacherAlerted, origin: ctx.origin, win };
     const teacherLinks = rules.teacher ? await this.teacherLinks.build(sent, at) : undefined;
     const teacherV3 = await v3Approved(this.queries, teacherLinks);
     const dayBefore = approved.has('lesson_reminder_24h');
-    const links = { teacherReminders: rules.teacher, teacherLinks, teacherV3 };
+    const links = { teacherReminders: rules.teacher, teacherLinks, teacherV3, teacherAlerted };
     const rows = planReminders({ ...plan, ...links, lessons: sent, dayBefore, now });
     const candidates = joinCandidates(lessons, ctx, { now, minutesBefore, win });
     return this.queries.queue([...rows, ...(await this.roomLinks(candidates, now))]);

@@ -59,5 +59,7 @@ export interface ReminderPlanInput {
   teacherLinks?: ReadonlyMap<string, TeacherLinks>;
   /** teacher_lesson_v3 approved: the teacher's reminder goes as it. */
   teacherV3?: boolean;
+  /** Lesson id → when its teacher's new-student alert was queued (teacher-due.ts). */
+  teacherAlerted?: ReadonlyMap<string, string>;
   now: Date;
 }
