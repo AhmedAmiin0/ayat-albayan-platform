@@ -310,7 +310,7 @@
       "count": 1
     }
   },
-  "src/teaching/reports/v2-lines.test.ts": {
+  "src/teaching/reports/v2-lines/tests/v2-lines.test.ts": {
     "stylistic/max-len": {
       "count": 1
     }

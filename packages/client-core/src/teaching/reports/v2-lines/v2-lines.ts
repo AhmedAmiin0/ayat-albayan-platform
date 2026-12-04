@@ -14,8 +14,8 @@ import {
 } from '@ab/shared';
 import type { Attendance, Grade, Program } from '@ab/catalog';
 import type { Locale } from '@ab/core';
-import type { RangeWords } from './v2-text';
-import { quranLines } from './v2-quran-lines';
+import type { RangeWords } from '../v2-text';
+import { gradeOf, quranLines } from './quran-lines';
 
 /** What the lines read: a ReportView, or the live page's report (ReportPageReport). */
 type LinesReport = Pick<
@@ -32,7 +32,7 @@ export interface ReportV2Words extends RangeWords {
   attendance: Record<Attendance, string>;
   programTitle: string;
   segment: Record<SegmentKind, string>;
-  /** «الجزء {juz} ({name})»: a whole-juz part. */
+  /** A whole-juz part, with {juz} and {name} slots. */
   juzValue: string;
   tajweedTitle: string;
   tajweed: Record<TajweedTopic, string>;
@@ -63,8 +63,6 @@ export interface ReportLine {
   label: string;
   value: string | null;
 }
-
-export const gradeOf = (g: Grade | null, text: ReportV2Text) => (g ? text.grade[g] : null);
 
 function arabicLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
   const a = c.arabic;

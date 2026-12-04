@@ -1,10 +1,14 @@
 import { JUZ_NAMES, SEGMENT_KINDS, type ReportContent } from '@ab/shared';
-import { gradeOf, type ReportLine, type ReportV2Text } from './v2-lines';
-import { fillSlots, rangeLabel } from './v2-text';
+import type { Grade } from '@ab/catalog';
+import { fillSlots, rangeLabel } from '../v2-text';
+import type { ReportLine, ReportV2Text } from './v2-lines';
+
+export const gradeOf = (g: Grade | null, text: ReportV2Text): string | null =>
+  g ? text.grade[g] : null;
 
 const withGrade = (value: string, grade: string | null) => (grade ? `${value} · ${grade}` : value);
 
-/** A Quran lesson's lines: its surah parts, then its whole-juz parts, each track's note, tajweed. */
+/** A Quran lesson's lines: surah parts, then whole-juz parts, each track's note, tajweed. */
 export function quranLines(c: ReportContent, text: ReportV2Text): ReportLine[] {
   const { v2 } = text;
   const parts = c.segments.map((s, i) => ({
