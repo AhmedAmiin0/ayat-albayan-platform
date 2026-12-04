@@ -7,7 +7,7 @@ import { useSeen } from '@/inbox/messages/hooks/seen-rows';
 import { problemText } from '@/inbox/messages/photo/MediaNote';
 import { mediaProblem } from '@/inbox/messages/photo/media-problem';
 import { PDF_CARD_WIDTH, pdfCard } from './pdf-card';
-import type { PageSize } from './pdf-card.types';
+import type { ImageLoadEventData } from 'react-native';
 import type { PdfPreviewProps } from './PdfPreview.types';
 
 /** Messages whose PDF thumb was re-signed once after a failed load; kept across a remount. */
@@ -44,7 +44,7 @@ export function usePdfPreview({ message: m, phone, kind }: PdfPreviewProps) {
     thumbHeight: Math.round(PDF_CARD_WIDTH * ratio),
     viewerOpen: open && doc !== null,
     label: `${t.inbox.pdf.open.replace('{name}', name)} · ${meta}`,
-    onLoad: (source: PageSize, uri: string) => {
+    onLoad: (source: ImageLoadEventData['source'], uri: string) => {
       setRatio(imageRatio(source));
       setLoaded(uri);
     },

@@ -1,4 +1,4 @@
-import type { PageSize } from '@/inbox/messages/photo/PdfPreview/pdf-card.types';
+import type { ImageLoadEventData } from 'react-native';
 
 export interface PdfThumbProps {
   id: string;
@@ -6,6 +6,6 @@ export interface PdfThumbProps {
   /** When the signed URL last changed. */
   version: number;
   height: number;
-  onLoad: (source: PageSize, uri: string) => void;
+  onLoad: (source: ImageLoadEventData['source'], uri: string) => void;
   onError: () => void;
 }

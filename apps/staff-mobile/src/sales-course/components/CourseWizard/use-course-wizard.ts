@@ -1,4 +1,4 @@
-import { useServerNow } from '@ab/client-core';
+import { useServerNow, type TeacherChoice } from '@ab/client-core';
 import {
   continueFits,
   courseOpensOn,
@@ -25,7 +25,7 @@ import { ConfirmStep } from './ConfirmStep';
 import { OpeningStep } from './OpeningStep';
 import { ResultStep } from './ResultStep';
 import { SlotStep } from './SlotStep';
-import type { CourseWizardProps, Teacher } from './CourseWizard.types';
+import type { CourseWizardProps } from './CourseWizard.types';
 
 const STEP_VIEWS = {
   continue: OpeningStep,
@@ -46,10 +46,10 @@ interface PicksInput {
 /** The teacher and weekly times: picked by hand, or carried over from the previous course. */
 function useCoursePicks({ view, now, go }: PicksInput) {
   const [same, setSame] = useState(false);
-  const [teacher, setTeacher] = useState<Teacher>({ id: '', name: '' });
+  const [teacher, setTeacher] = useState<TeacherChoice>({ id: '', name: '' });
   const [picks, setPicks] = useState<string[]>([]);
   const [prefilled, setPrefilled] = useState<PrefilledPick[]>([]);
-  const pickTeacher = (next: Teacher) => {
+  const pickTeacher = (next: TeacherChoice) => {
     setTeacher(next);
     setPrefilled([]);
     setPicks([]);

@@ -9,9 +9,3 @@ export interface PdfCardInput {
   /** The uri whose image has finished loading. */
   loaded: string | null;
 }
-
-/** A loaded image's natural size. */
-export interface PageSize {
-  width: number;
-  height: number;
-}
