@@ -9,19 +9,6 @@
       "count": 1
     }
   },
-  "src/booking/trial/components/ContactStep/ContactStep.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/booking/trial/components/WizardStep.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/booking/trial/lib/draft.ts": {
     "ab/module-boundaries": {
       "count": 1
