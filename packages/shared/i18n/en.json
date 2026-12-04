@@ -2717,7 +2717,9 @@
     "line": "{lessons} × {rate} = {amount}",
     "currency": "EGP",
     "approve": "Approve",
-    "markPaid": "Mark as paid",
+    "approving": "Approving…",
+    "approved": "Payouts approved for {teacher}",
+    "markPaid": "Record payment",
     "approvedAt": "Approved {date}",
     "paidAt": "Paid {date}",
     "exportCsv": "Export CSV",
@@ -2735,7 +2737,12 @@
       "reports_pending": "This teacher still has unwritten lesson reports for this month. Write them first, then approve",
       "payout_stale": "A lesson's time was edited after this payout was calculated. Press \"Calculate this month's payouts\" again, then approve"
     },
-    "mineEmpty": "No payouts calculated yet"
+    "mineEmpty": "No payouts calculated yet",
+    "tabs": {
+      "label": "Teacher payout sections",
+      "month": "Monthly statements",
+      "dues": "Dues to date"
+    }
   },
   "users": {
     "nav": "Users",
