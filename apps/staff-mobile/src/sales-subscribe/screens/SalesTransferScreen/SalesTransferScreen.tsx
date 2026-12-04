@@ -4,7 +4,7 @@ import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
 import { t, BackButton, ltr, Screen, ScreenHeader, KeyboardScroll } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
-import { chosenOpen, openPackages, useSalesFamily } from '@/sales-subscribe/lib/family';
+import { chosenOpen, openPackages, useSalesFamily } from '@/core/lib/money/sales-family';
 import { TransferBody } from './TransferBody';
 
 type Params = Partial<Record<'phone' | 'subscriptionId', string>>;

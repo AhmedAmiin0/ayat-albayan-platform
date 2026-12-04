@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { useHolds, t, Button, Sheet } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { PillButton } from '@/core/ui/primitives/PillButton';
-import { ownStudents, useSalesFamily } from '@/sales-subscribe/lib/family';
+import { ownStudents, useSalesFamily } from '@/core/lib/money/sales-family';
 import { chatTrialHref } from '@/trial-date/lib/trial-href';
 
 /** iOS shows one modal at a time: the trial-date screen waits for the sheet to close. */

@@ -7,7 +7,7 @@ import { type MoneyAction, pickMoneyAction } from './money-action';
 import { salesKeys } from '@/core/lib/keys';
 
 /**
- * GET /sales/money/family?phone under the chat money pills' key (sales-subscribe lib/family.ts), so
+ * GET /sales/money/family?phone under the chat money pills' key (core/lib/money/sales-family), so
  * both share one cache and refresh after a transfer; read here: @/sales-subscribe imports @/sales.
  */
 const families = salesMoneyFamilyCalls(call);

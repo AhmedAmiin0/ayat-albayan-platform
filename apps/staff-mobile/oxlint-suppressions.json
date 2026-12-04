@@ -46,7 +46,7 @@
   },
   "src/inbox/leads/sales/SalesChatActions.tsx": {
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     }
   },
   "src/inbox/messages/list/MessageRow.tsx": {
@@ -69,11 +69,6 @@
       "count": 2
     }
   },
-  "src/notifications/NotificationRow.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/registration-check/components/CheckRegistrationButton.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -89,14 +84,9 @@
       "count": 3
     }
   },
-  "src/student-file/screens/StudentMoneyScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/student-file/screens/StudentRecordingsScreen/StudentRecordingsScreen.tsx": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/students/screens/StudentScreen/StudentScreen.tsx": {
@@ -104,22 +94,7 @@
       "count": 3
     }
   },
-  "src/teacher/screens/StudentReportsScreen/StudentReportsScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/teaching/reschedule/MoveFields.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/trial-date/components/SalesTrialPills.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/users/shared/format.ts": {
     "ab/module-boundaries": {
       "count": 1
     }

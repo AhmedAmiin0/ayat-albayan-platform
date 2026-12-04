@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { useAttachmentPaths } from '@/payments';
-import { refreshFamily } from '@/sales-subscribe/lib/family';
+import { refreshFamily } from '@/core/lib/money/sales-family';
 import type { TransferInput } from '@/sales-subscribe/lib/transfer-form';
 import { uploadSalesReceipt } from './upload-sales-receipt';
 

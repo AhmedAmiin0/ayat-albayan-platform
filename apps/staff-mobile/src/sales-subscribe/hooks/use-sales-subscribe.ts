@@ -4,7 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
-import { refreshFamily, withOpenPackage } from '@/sales-subscribe/lib/family';
+import { refreshFamily, withOpenPackage } from '@/core/lib/money/sales-family';
 import { salesKeys } from '@/core/lib/keys';
 
 const subscribe = salesSubscribeCalls(call);

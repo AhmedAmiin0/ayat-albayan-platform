@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { backWithin } from '@/core/nav/back-within';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { useSalesCourse } from '@/sales-course';
-import { useSalesFamily } from '@/sales-subscribe/lib/family';
+import { useSalesFamily } from '@/core/lib/money/sales-family';
 import { childOf, isRenewing } from './subscribe-screen.helpers';
 
 /** A zone in the link is ignored (academy day rules); `renew` '1' opens the last package. */

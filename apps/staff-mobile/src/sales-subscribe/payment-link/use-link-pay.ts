@@ -3,7 +3,7 @@ import { minLinkAmount, type PaymentLinkCreate, type PaymentLinkView } from '@ab
 import type { SubscriptionPricing } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { refreshFamily } from '@/sales-subscribe/lib/family';
+import { refreshFamily } from '@/core/lib/money/sales-family';
 import { useCreateLink, useLinkQuote } from './link-api';
 import { checkAmount } from './link-text';
 

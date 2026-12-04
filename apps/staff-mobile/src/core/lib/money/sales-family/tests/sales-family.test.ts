@@ -1,4 +1,4 @@
-import { chosenOpen, openPackages, ownStudents, withOpenPackage } from './family';
+import { chosenOpen, openPackages, ownStudents, withOpenPackage } from '@/core/lib/money/sales-family';
 import { familyOf, KID2, kid, openSub, SUB } from '@/sales-subscribe/testing/fixtures';
 
 test('open packages over all her students; the picked one, else the only one', () => {

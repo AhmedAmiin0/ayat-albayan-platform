@@ -2,7 +2,7 @@ import type { ThreadView } from '@ab/shared';
 import { router } from 'expo-router';
 import { useHolds, t } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
-import { openPackages, useSalesFamily } from '@/sales-subscribe/lib/family';
+import { openPackages, useSalesFamily } from '@/core/lib/money/sales-family';
 import { subscribeParams } from './subscribe-params';
 
 const familyPhone = (thread: ThreadView | null) => (thread?.guardian_id ? thread.phone_e164 : '');
