@@ -1,9 +1,4 @@
 {
-  "src/common/telemetry/activity/activity.controller.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/reporting/reports/submit/submit-plan.ts": {
     "ab/module-boundaries": {
       "count": 1
