@@ -42,7 +42,7 @@ test.describe('finance card without test students (20261203000200)', () => {
     await rolledBack(async (tx) => {
       const { lesson, start } = await sharedLesson(tx);
       const real = await studentOf(tx, { phone: '+966511100301', source: 'referral', lesson });
-      const fake = await studentOf(tx, { phone: '+966511100302', source: 'ads', lesson });
+      const fake = await studentOf(tx, { phone: '+966511100302', source: 'facebook_ad', lesson });
       await tx`update public.students set is_test = true where id = ${fake}`;
       const at = iso(start + 10 * 60_000);
       const realSub = await paidPackage(tx, { student: real, currency: 'SAR', fxRate: null });
