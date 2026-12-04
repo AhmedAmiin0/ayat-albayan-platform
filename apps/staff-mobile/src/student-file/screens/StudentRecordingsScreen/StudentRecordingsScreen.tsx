@@ -1,7 +1,4 @@
 import type { StudentRecordingView } from '@ab/schedule';
-import { useLocalSearchParams } from 'expo-router';
-import { backWithin } from '@/core/nav/back-within';
-import { useState } from 'react';
 import {
   BackButton,
   EmptyState,
@@ -10,35 +7,25 @@ import {
   Screen,
   ScreenHeader,
   t,
-  usePermissions,
 } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
+import { isFiltered } from '@/student-file/recordings/recording-filters';
+import { RecordingFiltersBar } from '@/student-file/recordings/RecordingFiltersBar';
+import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 import { useStudentName } from '@/ops/reports/use-student-name';
 import { useTeacherMe } from '@/teacher/lib/queries';
-import { isFiltered, NO_FILTERS, recordingParams, utcToday, type RecordingFilters } from '@/student-file/recordings/recording-filters';
-import { RecordingFiltersBar } from '@/student-file/recordings/RecordingFiltersBar';
-import { useRecordingRow } from '@/student-file/recordings/RecordingRow';
-import { useRecordings } from '@/student-file/recordings/recordings-queries';
-import { useTeacherChoices } from '@/student-file/recordings/teacher-choices';
-import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
+import { recordingsName } from './recordings-screen.helpers';
+import { useStudentRecordingsScreen } from './use-student-recordings-screen';
 
 const R = t.mobileStudentFile.recordings;
 const keyOf = (r: StudentRecordingView) => r.id;
 
 /** Teachers see their own tz and no delete; controls follow recordings.manage, as the API. */
 export function StudentRecordingsScreen({ admin = true }: { admin?: boolean }) {
-  const { id = '' } = useLocalSearchParams<{ id?: string }>();
-  const can = usePermissions();
-  const me = useTeacherMe(!admin);
-  const adminName = useStudentName(id, admin);
-  const name = adminName ?? me.data?.students.find((s) => s.id === id)?.name;
-  const [filters, setFilters] = useState<RecordingFilters>(NO_FILTERS);
-  const params = recordingParams(filters, utcToday());
-  const list = useRecordings(id, params);
-  const teachers = useTeacherChoices(list.items, admin);
-  const manage = can('recordings.manage');
-  const renderItem = useRecordingRow({ studentId: id, manage, admin, freshUrl: list.freshUrl });
-  const back = () => backWithin(admin ? `/students/${id}` : '/teacher/students');
+  const { id, readable, filters, setFilters, list, teachers, renderItem, back } =
+    useStudentRecordingsScreen(admin);
+  const own = useTeacherMe(!admin).data?.students;
+  const name = recordingsName(useStudentName(id, admin), own, id);
   return (
     <Screen list>
       <ScreenHeader
@@ -49,7 +36,7 @@ export function StudentRecordingsScreen({ admin = true }: { admin?: boolean }) {
         subtitle={name}
         leading={<BackButton onPress={back} />}
       />
-      {can('recordings.read') ? (
+      {readable ? (
         <>
           <RecordingFiltersBar value={filters} onChange={setFilters} teachers={teachers} />
           {list.isError && list.data ? <Note>{R.error}</Note> : null}
