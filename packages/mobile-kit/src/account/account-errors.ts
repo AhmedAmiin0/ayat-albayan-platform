@@ -5,12 +5,24 @@ import type { AccountField } from '@ab/shared';
 
 export type AccountFieldErrors = Partial<Record<AccountField, string>>;
 
-const FIELDS: readonly string[] = ['full_name', 'phone_e164', 'email', 'current_password', 'new_password', 'avatar'];
+const FIELDS: readonly string[] = [
+  'full_name',
+  'phone_e164',
+  'email',
+  'current_password',
+  'new_password',
+  'avatar',
+];
 /** phoneE164's reasons: one Arabic sentence for all of them. */
-const PHONE_REASONS: readonly string[] = ['empty', 'not_a_number', 'invalid_length', 'missing_country_code'];
+const PHONE_REASONS: readonly string[] = [
+  'empty',
+  'not_a_number',
+  'invalid_length',
+  'missing_country_code',
+];
 
 /** The field each domain code of /me belongs to (R-ACC-02..05). */
-const CODE_FIELD: Record<AccountError, AccountField> = {
+export const CODE_FIELD: Record<AccountError, AccountField> = {
   wrong_password: 'current_password',
   password_required: 'current_password',
   password_too_short: 'new_password',
@@ -47,7 +59,11 @@ interface ErrorBody {
 }
 
 function issueField(path: unknown): AccountField {
-  const first = Array.isArray(path) ? path[0] : typeof path === 'string' ? path.split('.')[0] : undefined;
+  const first = Array.isArray(path)
+    ? path[0]
+    : typeof path === 'string'
+      ? path.split('.')[0]
+      : undefined;
   return typeof first === 'string' && FIELDS.includes(first) ? (first as AccountField) : 'form';
 }
 
@@ -73,5 +89,7 @@ export function accountErrors(error: unknown, fallback: AccountField = 'form'): 
     if (failed) return fromIssues(issues as Issue[]);
     if (isCode(code)) return { [CODE_FIELD[code]]: accountMessage(code) };
   }
-  return { [fallback]: fallback === 'avatar' ? t.account.errors.avatar_path : t.account.errors.generic };
+  return {
+    [fallback]: fallback === 'avatar' ? t.account.errors.avatar_path : t.account.errors.generic,
+  };
 }

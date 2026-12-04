@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { RIYADH_TZ } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -55,7 +56,7 @@ export function SubscribeScreen() {
   const profile = useProfile(first);
   const [studentId, setStudentId] = useState(first);
   const [form, setForm] = useState(() => formFrom(params));
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const { family, tz } = familyOf(profile.data);
   const today = localDate(now, tz);
   const [picked, setPicked] = useState(params.startsOn);

@@ -1,6 +1,6 @@
 import { apiErrorSchema } from '@ab/core';
 import { ApiError, apiErrorCode, isNoAnswer } from '../http';
-import type { FormIssueWithPath, IsPlaced, RouteFormErrors } from './form.types';
+import type { CodeFields, FormIssueWithPath, IsPlaced, RouteFormErrors } from './form.types';
 import { placeIssues } from './to-form-errors';
 
 type Handler = (e: unknown, isPlaced: IsPlaced) => RouteFormErrors;
@@ -27,8 +27,21 @@ const FAILURES: readonly (readonly [(e: unknown) => boolean, Handler])[] = [
   [isNoAnswer, () => formLine('no_answer')],
 ];
 
-/** Where a refused or unanswered send shows: server issues by field, anything else on the form. */
-export function failureErrors(e: unknown, isPlaced: IsPlaced): RouteFormErrors {
+function codeErrors(e: unknown, isPlaced: IsPlaced, codeFields: CodeFields): RouteFormErrors {
+  const code = apiErrorCode(e) ?? 'error';
+  const path = codeFields[code];
+  return path === undefined ? formLine(code) : placeIssues([{ path, message: code }], isPlaced);
+}
+
+/**
+ * Where a refused or unanswered send shows: server issues by field, a domain code under the field
+ * `codeFields` names for it, anything else on the form.
+ */
+export function failureErrors(
+  e: unknown,
+  isPlaced: IsPlaced,
+  codeFields: CodeFields = {},
+): RouteFormErrors {
   const hit = FAILURES.find(([test]) => test(e));
-  return hit ? hit[1](e, isPlaced) : formLine(apiErrorCode(e) ?? 'error');
+  return hit ? hit[1](e, isPlaced) : codeErrors(e, isPlaced, codeFields);
 }

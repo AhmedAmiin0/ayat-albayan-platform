@@ -6,6 +6,7 @@ import {
   filterLessons,
   isClosedLesson,
   lessonsOnDay,
+  liveCountText,
   needsConfirmCount,
   studentNames,
   studentTimes,
@@ -21,6 +22,24 @@ const A = lesson({ id: 'a', status: 'scheduled' });
 const B = lesson({ id: 'b', status: 'confirmed', teacher: FATMA, starts_at: '2026-10-05T10:00:00.000Z' });
 const MOVED = lesson({ id: 'c', status: 'rescheduled' });
 const CANCELLED = lesson({ id: 'd', status: 'cancelled_by_teacher' });
+
+describe('liveCountText (T-DATA-8)', () => {
+  it('counts neither moved, cancelled nor excused lessons, even when they are shown', () => {
+    const excused = lesson({ id: 'e', status: 'excused' });
+    expect(liveCountText([A, B, MOVED, CANCELLED, excused])).toBe(t.schedule.liveLessonCount.two);
+  });
+
+  it('says zero when every shown lesson is closed', () => {
+    const zero = t.schedule.liveLessonCount.other.replace('{n}', '0');
+    expect(liveCountText([MOVED, CANCELLED])).toBe(zero);
+  });
+
+  it('labels the count, and says nothing for an empty or unloaded week', () => {
+    expect(liveCountText([A, B, MOVED])).toBe(t.schedule.liveLessonCount.two);
+    expect(liveCountText([])).toBeNull();
+    expect(liveCountText(undefined)).toBeNull();
+  });
+});
 
 describe('filterLessons (docs/10 §5.1)', () => {
   it('hides moved, cancelled and excused rows by default', () => {

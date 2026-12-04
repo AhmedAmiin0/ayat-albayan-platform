@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useServerNow } from '@ab/client-core';
 import { View } from 'react-native';
 import { t, EmptyState, ErrorState, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { Note } from '@/more';
@@ -9,7 +9,7 @@ import { PaymentLinkItem } from './PaymentLinkItem';
 
 function LinksList() {
   const links = useLinks();
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   if (links.isError) return <ErrorState onRetry={() => void links.refetch()} />;
   if (!links.data) return <Note>{t.common.loading}</Note>;
   if (links.data.length === 0) return <EmptyState title={t.paymentLinks.empty} />;

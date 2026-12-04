@@ -1,5 +1,5 @@
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { profileFixture, savedProfile } from '@/test/account';
 import { renderWithQuery } from '@/test/query';
@@ -20,6 +20,8 @@ const send = mockApiSend;
 const e = t.account.errors;
 const saveIn = (title: string) =>
   screen.getByRole('button', { name: `${t.account.save} — ${title}` });
+/** The password form submits asynchronously: let its check finish before reading the screen. */
+const settle = () => act(() => new Promise((done) => setTimeout(done, 0)));
 /** The current-password inputs in screen order: phone, email, password. */
 function current(i: number) {
   const input = screen.getAllByLabelText(t.account.currentPassword)[i];
@@ -98,6 +100,7 @@ test('R-ACC-04: a mismatched confirmation is caught here, nothing sent', async (
   await fireEvent.changeText(screen.getByLabelText(t.account.password.new), 'new-secret-1');
   await fireEvent.changeText(screen.getByLabelText(t.account.password.confirm), 'new-secret-2');
   await fireEvent.press(saveIn(t.account.password.title));
+  await settle();
   expect(screen.getByText(t.account.password.mismatch)).toBeTruthy();
   expect(send).not.toHaveBeenCalled();
 });
@@ -108,6 +111,7 @@ test('R-ACC-04: PUT /me/password, the note, the inputs cleared', async () => {
   await fireEvent.changeText(screen.getByLabelText(t.account.password.new), 'new-secret-1');
   await fireEvent.changeText(screen.getByLabelText(t.account.password.confirm), 'new-secret-1');
   await fireEvent.press(saveIn(t.account.password.title));
+  await settle();
   expect(send).toHaveBeenCalledWith('PUT', '/me/password', {
     current_password: 'old-secret',
     new_password: 'new-secret-1',

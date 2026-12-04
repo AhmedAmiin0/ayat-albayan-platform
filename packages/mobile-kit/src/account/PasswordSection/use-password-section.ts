@@ -1,30 +1,29 @@
-import { useState } from 'react';
+import { checkedRouteForm, passwordChangeIssues } from '@ab/client-core';
+import { accountRoutes } from '@ab/shared';
 import { t } from '../../lib/i18n/i18n';
+import { useAppForm } from '../../ui/form/route';
 import { changePassword } from '../account-api';
-import { passwordChecks } from '../password-checks';
+import { CODE_FIELD } from '../account-errors';
 import { useAccountAction } from '../use-account-action';
+import { passwordMessages } from './password-messages';
 
-/** R-ACC-04: checked here, then PUT /me/password. */
+const EMPTY = { current_password: '', new_password: '', confirm: '' };
+
+/** R-ACC-04: checked here, then PUT /me/password; a success empties the three fields. */
 export function usePasswordSection() {
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [confirm, setConfirm] = useState('');
   const action = useAccountAction({
     run: changePassword,
     success: t.account.toast.password,
-    onDone: () => {
-      setCurrent('');
-      setNext('');
-      setConfirm('');
-    },
+    onDone: (): void => form.reset(),
   });
-  const save = () => {
-    const found = passwordChecks({ current, next, confirm });
-    const sendable = Object.keys(found).length === 0;
-    if (sendable) action.submit({ current_password: current, new_password: next });
-    else action.reject(found);
-  };
-  const empty = current === '' && next === '' && confirm === '';
-  const values = { current, next, confirm };
-  return { values, setCurrent, setNext, setConfirm, action, save, empty };
+  const form = useAppForm(
+    checkedRouteForm({
+      route: accountRoutes.password,
+      defaultValues: EMPTY,
+      send: action.send,
+      check: (value) => passwordChangeIssues(value),
+      codeFields: CODE_FIELD,
+    }),
+  );
+  return { form, notice: action.notice, messages: passwordMessages() };
 }
