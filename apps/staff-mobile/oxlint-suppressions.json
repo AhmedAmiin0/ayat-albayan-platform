@@ -101,11 +101,6 @@
       "count": 1
     }
   },
-  "src/inbox/messages/days/use-day-band.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/inbox/messages/list/MessageRow.tsx": {
     "ab/no-restricted-syntax": {
       "count": 1
@@ -153,11 +148,6 @@
       "count": 1
     }
   },
-  "src/inbox/thread/hooks/use-jump.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/inbox/threads-list/ThreadRow.tsx": {
     "ab/no-restricted-syntax": {
       "count": 2
@@ -198,19 +188,6 @@
   },
   "src/ops/settings/SharedRepliesScreen.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/ops/values/hooks/use-value-sheet.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/ops/values/screens/ValuesScreen/ValuesScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
@@ -363,16 +340,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/teacher/report/v2/hooks/use-v2-entry.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/teacher/report/v2/picker/AyahStepper.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
