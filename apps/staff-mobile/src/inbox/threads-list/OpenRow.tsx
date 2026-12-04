@@ -23,39 +23,43 @@ interface Voice {
   inCall: boolean;
 }
 
+const recordingOf = (ui: VoiceUi | null): VoiceUi | null =>
+  ui !== null && ui.state.kind !== 'idle' && ui.state.kind !== 'arming' ? ui : null;
+
+const nothingToSend = (p: OpenRowProps): boolean =>
+  (p.text.trim() === '' || p.blocked === true) && !p.staged;
+
+/** While recording, the round button sends the voice note; otherwise it sends the text. */
+function SendAction({ p, recording }: { p: OpenRowProps; recording: VoiceUi | null }) {
+  if (recording === null) {
+    return <RoundAction mode="send" disabled={p.sending || nothingToSend(p)} onSend={p.onSend} />;
+  }
+  const disabled = p.sending || recording.state.kind === 'sending';
+  return <RoundAction mode="send" disabled={disabled} onSend={() => void recording.finish()} />;
+}
+
 /** The pill, then the round button, in reading order: mirrored with the phone's direction. */
 function Row({ p, voice }: { p: OpenRowProps; voice: Voice }) {
   const { ui } = voice;
-  const state = ui?.state ?? IDLE;
   const mode = roundMode({
     voice: ui !== null && !voice.inCall,
     text: p.text,
     staged: p.staged,
-    state,
+    state: ui?.state ?? IDLE,
   });
-  const bar = ui !== null && state.kind !== 'idle' && state.kind !== 'arming';
-  const empty = (p.text.trim() === '' || p.blocked === true) && !p.staged;
-  const send = bar ? (
-    <RoundAction
-      mode="send"
-      disabled={p.sending || state.kind === 'sending'}
-      onSend={() => void ui.finish()}
-    />
+  const recording = recordingOf(ui);
+  const mic = mode === 'mic' ? ui : null;
+  const round = mic ? (
+    <MicHold voice={mic}>
+      <RoundAction mode="mic" />
+    </MicHold>
   ) : (
-    <RoundAction mode="send" disabled={p.sending || empty} onSend={p.onSend} />
+    <SendAction p={p} recording={recording} />
   );
-  const round =
-    mode === 'mic' && ui ? (
-      <MicHold voice={ui}>
-        <RoundAction mode="mic" />
-      </MicHold>
-    ) : (
-      send
-    );
   return (
     <ComposerBar
       above={ui ? <VoiceNoteLine note={ui.note} /> : null}
-      pill={bar ? <RecordingBar voice={ui} /> : <PillContents {...p} />}
+      pill={recording ? <RecordingBar voice={recording} /> : <PillContents {...p} />}
       action={round}
     />
   );
