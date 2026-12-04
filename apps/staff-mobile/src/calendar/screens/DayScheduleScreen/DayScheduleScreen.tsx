@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { t, BackButton, Screen, ScreenHeader, Notice } from '@ab/mobile-kit';
 import { SchedulePeriod } from '@/calendar/overview/SchedulePeriod';
-import { DayAgendaList } from './DayAgendaList';
+// The sheet loads before the list: the other order trips the @/inbox import cycle in tests.
 import { DayLessonSheet } from './DayLessonSheet';
 import { useDayScheduleScreen } from './use-day-schedule-screen';
+import { DayAgendaList } from './DayAgendaList';
 
 /** R-SCH-01, R-TCH-02: every teacher even with nothing booked; fetched once per week. */
 export function DayScheduleScreen({
