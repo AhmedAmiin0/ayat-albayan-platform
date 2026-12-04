@@ -2097,6 +2097,11 @@
       },
       "download": "Download the price list PDF",
       "failed": "Could not prepare the price list file. Try again."
+    },
+    "tabs": {
+      "label": "Pricing sections",
+      "calculator": "Calculator",
+      "prices": "All plan prices"
     }
   },
   "studentRecordings": {

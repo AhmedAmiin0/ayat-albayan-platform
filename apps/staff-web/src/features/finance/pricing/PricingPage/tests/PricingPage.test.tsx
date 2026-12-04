@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { fakePricingApi } from '@/features/finance/pricing/fake-pricing-api';
-import { PricingPage } from '@/features/finance/pricing/PricingPage/PricingPage';
+import { PricingPage, type PricingTab } from '@/features/finance/pricing/PricingPage';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -12,11 +12,11 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-function renderPage() {
+function renderPage(tab: PricingTab = 'calculator') {
   mockApi.onRead(({ path }) => Promise.resolve(fakePricingApi(path)));
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <PricingPage />
+      <PricingPage tab={tab} onTab={vi.fn()} />
     </QueryClientProvider>,
   );
 }
@@ -36,10 +36,10 @@ describe('PricingPage (docs/08)', () => {
       method: 'GET',
       path: '/pricing/quote?country=SA&duration=45&tier=standard&students=1&discount=0',
     });
-    expect(mockApi.reads()).toContainEqual({
-      method: 'GET',
-      path: '/pricing/catalog?country=SA&duration=45',
-    });
+    // The plans are read only when their tab opens.
+    expect(mockApi.reads().map((r) => r.path)).not.toContain(
+      '/pricing/catalog?country=SA&duration=45',
+    );
   });
 
   it('re-asks after a change and shows the new quote (الكويت, 3 مرات → 18 د.ك)', async () => {
@@ -56,9 +56,8 @@ describe('PricingPage (docs/08)', () => {
   it('quotes another country in USD with the rate date and the attribution link', async () => {
     renderPage();
     pick(t.pricing.steps.country, t.pricing.otherCountry);
-    // Both the quote and the catalog show converted prices, so each carries the attribution.
     const links = () => screen.queryAllByRole('link', { name: t.pricing.fx.attribution });
-    await waitFor(() => expect(links()).toHaveLength(2));
+    await waitFor(() => expect(links()).toHaveLength(1));
     for (const link of links()) {
       expect(link.getAttribute('href')).toBe('https://www.exchangerate-api.com');
     }
@@ -102,7 +101,7 @@ describe('PricingPage (docs/08)', () => {
   });
 
   it('lists every plan for the country and duration', async () => {
-    renderPage();
+    renderPage('prices');
     const table = await screen.findByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(7);
     expect(within(table).getByText(t.pricing.packages.premium.name)).toBeTruthy();
