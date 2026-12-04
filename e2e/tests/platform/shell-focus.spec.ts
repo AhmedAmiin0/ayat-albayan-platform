@@ -27,14 +27,15 @@ test.describe('admin shell: keyboard focus', () => {
     await expect(page.locator('aside > a').first()).toBeInViewport();
   });
 
-  test('the dashboard\'s wide table is a named region: Tab can land on it and the arrow keys scroll it', async ({ asRole }) => {
+  test('the finance summary\'s wide table is a named region: Tab can land on it and the arrow keys scroll it', async ({ asRole }) => {
     test.setTimeout(120_000);
     await seedDashboard(await resetAbrar());
     try {
       const page = await asRole('admin');
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto('/admin?tab=money');
-      await page.getByRole('button', { name: ar.dashboard.chartView.table, exact: true }).click();
+      // The dashboard draws money by month as a chart whose table fits a phone (docs/66 UX-R2-6);
+      // the 640px year table on /admin/finance keeps the scroll region.
+      await page.goto('/admin/finance');
       const region = page.getByRole('region', { name: new RegExp(ar.dashboard.byMonth) });
       await expect(region).toBeVisible();
       await region.focus();
