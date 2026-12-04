@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import {
@@ -27,11 +27,12 @@ async function passwordSection() {
   renderWithClient(<AccountPage tab="security" onTab={vi.fn()} />);
   await screen.findByRole('region', { name: W.title });
   const s = section(W.title);
-  const type = (current: string, next: string, confirm = next) => {
+  const type = async (current: string, next: string, confirm = next) => {
     fireEvent.change(s.getByLabelText(t.account.currentPassword), { target: { value: current } });
     fireEvent.change(s.getByLabelText(W.new), { target: { value: next } });
     fireEvent.change(s.getByLabelText(W.confirm), { target: { value: confirm } });
     fireEvent.click(s.getByRole('button', { name: t.account.save }));
+    await act(() => new Promise((done) => setTimeout(done, 0)));
   };
   return { s, type };
 }
@@ -47,7 +48,7 @@ describe('PasswordSection (R-ACC-04)', () => {
 
   it('a mismatch is caught here, at the confirmation', async () => {
     const { s, type } = await passwordSection();
-    type('old-pass', 'new-pass-1', 'new-pass-2');
+    await type('old-pass', 'new-pass-1', 'new-pass-2');
     expect(s.getByText(W.mismatch)).toBeTruthy();
     expect(s.getByLabelText(W.confirm).getAttribute('aria-invalid')).toBe('true');
     expect(mockApi.writes()).toHaveLength(0);
@@ -56,7 +57,7 @@ describe('PasswordSection (R-ACC-04)', () => {
   it('400 wrong_password shows at the current password', async () => {
     const { s, type } = await passwordSection();
     mockApi.onWrite(() => Promise.reject(domainError(400, 'wrong_password')));
-    type('bad-pass', 'new-pass-1');
+    await type('bad-pass', 'new-pass-1');
     expect(await s.findByText(t.account.errors.wrong_password)).toBeTruthy();
     expect(s.getByLabelText(t.account.currentPassword).getAttribute('aria-invalid')).toBe('true');
   });
@@ -64,7 +65,7 @@ describe('PasswordSection (R-ACC-04)', () => {
   it('a change: PUT /me/password, a toast, and the fields are emptied', async () => {
     const { s, type } = await passwordSection();
     mockApi.onWrite(() => undefined);
-    type('old-pass', 'new-pass-1');
+    await type('old-pass', 'new-pass-1');
     expect(await screen.findByText(t.account.toast.password)).toBeTruthy();
     expect(mockApi.writes()).toContainEqual({
       method: 'PUT',

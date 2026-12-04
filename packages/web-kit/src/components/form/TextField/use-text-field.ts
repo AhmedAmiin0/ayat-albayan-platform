@@ -10,6 +10,7 @@ export function useTextField(messages: FormMessages | undefined) {
     name: field.name,
     value: field.state.value,
     onChange: (e: ChangeEvent<HTMLInputElement>) => field.handleChange(e.target.value),
+    onValue: (value: string) => field.handleChange(value),
     onBlur: () => field.handleBlur(),
     error: formErrorText(field.state.meta.errors, messages),
   };

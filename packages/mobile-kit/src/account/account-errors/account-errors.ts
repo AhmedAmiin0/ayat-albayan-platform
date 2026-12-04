@@ -15,7 +15,7 @@ const PHONE_REASONS: readonly string[] = [
 ];
 
 /** The field each domain code of /me belongs to (R-ACC-02..05). */
-const CODE_FIELD: Record<AccountError, AccountField> = {
+export const CODE_FIELD: Record<AccountError, AccountField> = {
   wrong_password: 'current_password',
   password_required: 'current_password',
   password_too_short: 'new_password',

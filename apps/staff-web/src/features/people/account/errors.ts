@@ -7,7 +7,7 @@ export type AccountErrors = Partial<Record<AccountField, string>>;
 const MESSAGES: Record<string, string | undefined> = t.account.errors;
 
 /** Which input a domain code belongs to (400/409 of /me, docs contract). */
-const FIELD_OF: Record<string, AccountField | undefined> = {
+export const CODE_FIELDS: Record<string, AccountField | undefined> = {
   wrong_password: 'current_password',
   password_required: 'current_password',
   password_too_short: 'new_password',
@@ -61,7 +61,7 @@ const issueCode = (message: string): string =>
   PHONE_REASONS.has(message) ? 'invalid_phone' : message;
 
 const fieldOfIssue = (code: string, path: string): AccountField =>
-  FIELD_OF[code] ?? FIELD_OF_PATH[path] ?? 'form';
+  CODE_FIELDS[code] ?? FIELD_OF_PATH[path] ?? 'form';
 
 /** Each well-formed issue at its field, the first message winning; malformed ones are skipped. */
 function fromIssues(issues: readonly unknown[]): AccountErrors {
@@ -90,5 +90,5 @@ export function accountErrors(error: unknown): AccountErrors {
   const domain = domainBody.safeParse(error.body);
   if (!domain.success) return GENERIC;
   const { code } = domain.data;
-  return { [FIELD_OF[code] ?? 'form']: accountMessage(code) };
+  return { [CODE_FIELDS[code] ?? 'form']: accountMessage(code) };
 }

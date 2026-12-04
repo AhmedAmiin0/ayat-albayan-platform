@@ -27,3 +27,4 @@ export {
 } from './staff-photo-api';
 export { userCalls, type UserCalls } from './users-api';
 export { userKeys, usersClient, type UserRead, type UsersClient } from './users-client';
+export { passwordChangeIssues, type PasswordDraft } from './password-change';
