@@ -15,7 +15,10 @@ async function counted(q: PromiseLike<CountResult>): Promise<number> {
   return count ?? 0;
 }
 
-/** Status counts behind the dashboard (R-RPT-01, issue F3): every number is a status, read here. */
+/**
+ * Status counts behind the dashboard (R-RPT-01, issue F3): every number is a status, read here.
+ * Students flagged as test records are never counted (docs/65 DATA-6).
+ */
 @Injectable()
 export class DashboardRepo {
   constructor(
@@ -50,11 +53,24 @@ export class DashboardRepo {
 
   /** Status active only; pending_renewal and expired are not counted. */
   activeStudents(): Promise<number> {
-    return counted(this.db.from('students').select('id', { count: 'exact', head: true }).eq('status', 'active'));
+    return counted(
+      this.db
+        .from('students')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'active')
+        .eq('is_test', false),
+    );
   }
 
+  /** A test student's package stays out of the totals (docs/65 DATA-6). */
   unpaidSubscriptions(): Promise<number> {
-    return counted(this.db.from('subscriptions').select('id', { count: 'exact', head: true }).eq('status', 'unpaid'));
+    return counted(
+      this.db
+        .from('subscriptions')
+        .select('id, student:students!inner(is_test)', { count: 'exact', head: true })
+        .eq('status', 'unpaid')
+        .eq('student.is_test', false),
+    );
   }
 
   openTasks(): Promise<number> {
@@ -79,6 +95,7 @@ export class DashboardRepo {
         .select('id, teacher_id')
         .in('status', [...CURRENT_STUDENT_STATUSES])
         .not('teacher_id', 'is', null)
+        .eq('is_test', false)
         .order('id')
         .range(from, to),
     );
