@@ -30,3 +30,9 @@ export function inWindow(o: { date: string; from: string; to: string }): boolean
 export function localToday(o: { now: Date; tz: string }): string {
   return localDateIn(o.now, o.tz);
 }
+
+/** 'YYYY-MM-DD' part of a zone-less sheet date, or null. */
+export function sheetDay(raw: string | null): string | null {
+  const d = raw?.slice(0, 10);
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+}

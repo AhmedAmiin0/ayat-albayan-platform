@@ -41,6 +41,13 @@ test('a student who is their own contact says so; no phone (no chats): the guard
   await view.unmount();
 });
 
+test('a profile name with no letters reads as the role, without the role line', async () => {
+  mockApi.onRead(() => details({ family: { ...family, guardian_name: '🌸' } }));
+  await renderWithQuery(<SalesStudentScreen />);
+  expect(await screen.findByText(f.noGuardianName)).toBeTruthy();
+  expect(screen.queryByText('🌸')).toBeNull();
+});
+
 test('an old cache without `family`: no «العائلة» block', async () => {
   mockApi.onRead(() => details());
   await renderWithQuery(<SalesStudentScreen />);

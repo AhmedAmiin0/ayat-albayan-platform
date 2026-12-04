@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { orFilterTerm } from '@/common/db/or-filter';
-import { normalizePhone, pageOf, type Page } from '@ab/core';
+import { normalizePhone, pageOf, readableName, type Page } from '@ab/core';
 import { leadListItemSchema, type LeadListItem } from '@ab/shared';
 import { z } from 'zod';
 import { asResponse } from '@/common/http/returns';
@@ -38,6 +38,6 @@ export function e164Of(raw: string): string {
 }
 
 export const contactOf = (c: InboundContact): Contact => ({
-  name: c.name?.trim() || null,
+  name: readableName(c.name),
   at: c.at ?? new Date(),
 });

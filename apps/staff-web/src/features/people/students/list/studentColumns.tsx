@@ -1,4 +1,4 @@
-import { formatPhone } from '@ab/core';
+import { formatPhone, readableName } from '@ab/core';
 import { studentStatusStyle } from '@ab/money';
 import { createColumnHelper } from '@tanstack/react-table';
 import { hamishMeta, type DataTableFeatures } from '@/components/data-table/DataTable';
@@ -27,7 +27,9 @@ const guardianColumn = col.accessor('guardian_name', {
   header: () => t.students.guardian,
   cell: (c) => (
     <>
-      <span className="block">{c.getValue()}</span>
+      <span className="block">
+        {readableName(c.getValue()) ?? t.students.family.noGuardianName}
+      </span>
       <span className="block text-2xs text-ink-3">
         <Ltr>{formatPhone(c.row.original.guardian_phone)}</Ltr>
       </span>
