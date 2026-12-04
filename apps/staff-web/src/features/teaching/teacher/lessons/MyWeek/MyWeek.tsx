@@ -1,4 +1,3 @@
-import { counted } from '@ab/core';
 import type { LessonView } from '@ab/schedule';
 import { weekWindowIn, zonedPartsIn } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +14,7 @@ import {
   useViewerTz,
   cn,
 } from '@ab/web-kit';
-import { WeekGrid } from '@/features/teaching/schedule';
+import { WeekGrid, liveCountText } from '@/features/teaching/schedule';
 import { useFollowingDay } from '@/lib/time/use-following-day';
 import { myLessonsQuery, teacherMeQuery } from '@/features/teaching/teacher/api';
 import { LoadRetry } from '@/features/teaching/teacher/LoadRetry';
@@ -34,17 +33,13 @@ export function MyWeek({ toggle }: { toggle?: ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const open = lessons.data?.find((l) => l.id === openId);
-  const count = lessons.data?.length ?? 0;
+  const count = liveCountText(lessons.data);
 
   return (
     <>
       <PageHead>
         <Cartouche>{t.teacherNav.calendar}</Cartouche>
-        {count > 0 && (
-          <span className="text-sm text-ink-3 tabular-nums">
-            {counted(t.schedule.lessonCount, count)}
-          </span>
-        )}
+        {count && <span className="text-sm text-ink-3 tabular-nums">{count}</span>}
         {toggle}
       </PageHead>
       <WeekNav week={week} thisWeek={thisWeek} onWeek={setWeek} />

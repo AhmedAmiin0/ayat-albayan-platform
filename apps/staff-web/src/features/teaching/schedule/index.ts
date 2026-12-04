@@ -41,6 +41,7 @@ export {
   durationMin,
   filterLessons,
   isClosedLesson,
+  liveCountText,
   type LessonFilter,
   lessonsOnDay,
   needsConfirmCount,
