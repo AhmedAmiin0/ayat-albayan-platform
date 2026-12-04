@@ -43,7 +43,7 @@ function createSwipe(initial: OnReply): Swipe {
  * SwipeReply's responder, made once: it claims a touch only once it moves sideways, and hands it
  * back whenever the list asks, so a vertical scroll of the inverted list always wins.
  */
-export function useSwipeReply(onReply: OnReply): Pick<Swipe, 'x' | 'pan'> {
+export function useSwipeResponder(onReply: OnReply): Pick<Swipe, 'x' | 'pan'> {
   const [made] = useState(() => createSwipe(onReply));
   useLayoutEffect(() => made.update(onReply));
   return made;

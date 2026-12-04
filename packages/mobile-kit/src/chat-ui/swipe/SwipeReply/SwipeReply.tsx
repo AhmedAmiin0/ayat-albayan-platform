@@ -1,22 +1,9 @@
-import type { ReactNode } from 'react';
 import { Animated, View } from 'react-native';
 import { useTheme } from '../../../theme';
 import { ReplyIcon } from '../../icons/ReplyIcon';
-import { SWIPE_MAX as MAX } from '../swipe';
-import { useSwipeReply } from '../use-swipe-reply';
-
-interface SwipeReplyProps {
-  onReply?: () => void;
-  children: ReactNode;
-}
-
-const ICON = {
-  position: 'absolute',
-  top: 0,
-  bottom: 0,
-  start: 4,
-  justifyContent: 'center',
-} as const;
+import { ICON } from './swipe-reply.helpers';
+import type { SwipeReplyProps } from './SwipeReply.types';
+import { useSwipeReply } from './use-swipe-reply';
 
 /**
  * Swipe a bubble toward the inline-end to answer it, as WhatsApp: ours and
@@ -26,12 +13,8 @@ const ICON = {
  */
 export function SwipeReply({ onReply, children }: SwipeReplyProps) {
   const { color } = useTheme();
-  const { x, pan } = useSwipeReply(onReply);
+  const { x, pan, shown } = useSwipeReply(onReply);
   if (!onReply) return <>{children}</>;
-  const shown = x.interpolate({
-    inputRange: [-MAX, -16, 0, 16, MAX],
-    outputRange: [1, 0, 0, 0, 1],
-  });
   return (
     <View testID="swipe-reply" {...pan.panHandlers}>
       <Animated.View
