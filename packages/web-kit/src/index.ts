@@ -1,5 +1,4 @@
-// The kit's public api for the apps (docs/64 PR 5). LiveKit stays behind ./room and test data
-// behind ./testing, so importing the root keeps both out of an app's start.
+// Public api: LiveKit stays behind ./room and test data behind ./testing (docs/64 PR 5).
 export * from './auth/MeTestChip/MeTestChip';
 export * from './auth/PasswordInput/PasswordInput';
 export * from './auth/TestChip/TestChip';
