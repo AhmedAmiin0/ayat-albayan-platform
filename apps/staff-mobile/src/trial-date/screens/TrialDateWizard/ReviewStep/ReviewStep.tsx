@@ -4,22 +4,19 @@ import type { StepViewProps } from '@/trial-date/screens/TrialDateWizard/TrialDa
 
 /** The picked teacher and time to confirm; a failed booking shows its reason here. */
 export function ReviewStep({ wizard: w, history }: StepViewProps) {
-  const { draft, patch, go, book, body } = w;
+  const { book } = w;
   return (
     <TrialDateReview
-      draft={draft}
+      draft={w.draft}
       history={history}
-      body={body}
-      onLink={(meetingLink) => patch({ meetingLink })}
+      body={w.body}
+      onLink={w.setLink}
       submit={{
         busy: book.isPending,
         failure: book.isError ? bookFailure(book.error, w.cycle, w.tz) : null,
-        onSubmit: () => body && book.mutate(body),
+        onSubmit: w.submit,
       }}
-      onChangeSlot={() => {
-        patch({ startsAt: null });
-        go('slot');
-      }}
+      onChangeSlot={w.changeSlot}
     />
   );
 }

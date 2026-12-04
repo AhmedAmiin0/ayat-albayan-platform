@@ -21,7 +21,21 @@ import {
   type CourseStep,
 } from '@/sales-course/lib/course-steps';
 import { useKnownTeacher } from '@/sales-course/hooks/use-known-teacher';
+import { ConfirmStep } from './ConfirmStep';
+import { OpeningStep } from './OpeningStep';
+import { ResultStep } from './ResultStep';
+import { SlotStep } from './SlotStep';
 import type { CourseWizardProps, Teacher } from './CourseWizard.types';
+
+const STEP_VIEWS = {
+  continue: OpeningStep,
+  teacher: OpeningStep,
+  slot: SlotStep,
+  confirm: ConfirmStep,
+};
+
+/** A booked course shows its result; until then the current step. */
+const viewOf = (done: boolean, step: CourseStep) => (done ? ResultStep : STEP_VIEWS[step]);
 
 interface PicksInput {
   view: SalesCourseView;
@@ -92,6 +106,8 @@ export function useCourseWizard({ view, onLeave }: Pick<CourseWizardProps, 'view
     known,
     body,
     opensOn: courseOpensOn(view, now),
+    Body: viewOf(book.isSuccess && body !== null, step),
+    submit: () => (body ? book.mutate(body) : undefined),
     shownName: p.teacher.name || known.name,
     subtitle: book.isSuccess ? view.student.name : `${view.student.name} · ${position}`,
   };

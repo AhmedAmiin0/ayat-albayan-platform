@@ -4,22 +4,16 @@ import type { StepViewProps } from '@/trial-date/screens/TrialDateWizard/TrialDa
 
 /** The free slots of the picked teacher; with no teacher the review shows instead. */
 export function SlotStep(props: StepViewProps) {
-  const {
-    wizard: { draft, patch, go },
-    history,
-  } = props;
-  if (!draft.teacher) return <ReviewStep {...props} />;
+  const { wizard: w, history } = props;
+  if (!w.draft.teacher) return <ReviewStep {...props} />;
   return (
     <TrialSlotStep
-      teacherId={draft.teacher.id}
-      tz={draft.tz}
-      durationMin={draft.durationMin}
+      teacherId={w.draft.teacher.id}
+      tz={w.draft.tz}
+      durationMin={w.draft.durationMin}
       excludeLessonId={history.upcoming_id ?? undefined}
-      onLength={(durationMin) => patch({ durationMin, startsAt: null })}
-      onPick={(startsAt) => {
-        patch({ startsAt });
-        go('confirm');
-      }}
+      onLength={w.setLength}
+      onPick={w.pickSlot}
     />
   );
 }

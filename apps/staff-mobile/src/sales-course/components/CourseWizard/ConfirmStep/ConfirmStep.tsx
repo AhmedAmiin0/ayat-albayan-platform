@@ -14,7 +14,7 @@ export function ConfirmStep({ wizard: w, view }: StepViewProps) {
       booking={{
         busy: book.isPending,
         failure: book.isError ? bookFailure(book.error, w.cycle, w.tz) : null,
-        submit: () => (body ? book.mutate(body) : undefined),
+        submit: w.submit,
       }}
       onChangeSlot={() => w.go('slot')}
       prefilled={w.prefilled.map((p) => p.at)}

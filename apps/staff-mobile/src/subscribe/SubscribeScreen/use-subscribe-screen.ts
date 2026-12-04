@@ -1,7 +1,8 @@
 import { useServerNow } from '@ab/client-core';
 import { RIYADH_TZ } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
 import { ltr } from '@ab/mobile-kit';
 import { studentProfileQuery } from '@/students';
@@ -45,6 +46,9 @@ export function useSubscribeScreen() {
   // Off sends the default body, on adds the typed package price.
   const custom = useCustomPrice(quote.data);
   return {
+    back: () => backWithin('/inbox'),
+    // The academy's packages list: the open package is there to pay or cancel.
+    openPackages: () => router.push('/more/money/subscriptions'),
     renew: Boolean(params.renew),
     subtitle: childLine(family.find((f) => f.id === studentId)),
     profile,

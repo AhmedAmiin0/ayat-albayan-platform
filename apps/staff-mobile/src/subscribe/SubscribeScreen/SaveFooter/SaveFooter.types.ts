@@ -6,4 +6,6 @@ export interface SaveFooterProps {
   canSave: boolean;
   onStartFrom: (day: string) => void;
   onSubmit: () => void;
+  onBack: () => void;
+  onOpen: () => void;
 }

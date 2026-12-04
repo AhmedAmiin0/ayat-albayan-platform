@@ -9,9 +9,13 @@ import {
   trialDateDraft,
   type TrialDateDraft,
 } from '@/trial-date/lib/trial-date-body';
+import { ReviewStep } from './ReviewStep';
+import { SlotStep } from './SlotStep';
+import { TeacherStep } from './TeacherStep';
 import type { Step, TrialDateWizardProps } from './TrialDateWizard.types';
 
 const STEPS: readonly Step[] = ['teacher', 'slot', 'confirm'];
+const STEP_VIEWS = { teacher: TeacherStep, slot: SlotStep, confirm: ReviewStep };
 const stepName = (s: Step) =>
   ({
     teacher: t.booking.steps.teacher,
@@ -36,6 +40,7 @@ export function useTrialDateWizard({ history, fallback }: WizardInput) {
     setStep(next);
   };
   const leave = () => backOr(fallback);
+  const body = trialDateBody(draft, requestId);
   const position = t.booking.stepOf
     .replace('{n}', String(at + 1))
     .replace('{total}', String(STEPS.length));
@@ -48,7 +53,25 @@ export function useTrialDateWizard({ history, fallback }: WizardInput) {
     go,
     book,
     leave,
-    body: trialDateBody(draft, requestId),
+    body,
+    StepView: STEP_VIEWS[step],
+    setLink: (meetingLink: string) => patch({ meetingLink }),
+    setLength: (durationMin: TrialDateDraft['durationMin']) =>
+      patch({ durationMin, startsAt: null }),
+    submit: () => body && book.mutate(body),
+    keepTeacher: () => go('slot'),
+    pickTeacher: (teacher: NonNullable<TrialDateDraft['teacher']>) => {
+      patch({ teacher, startsAt: null });
+      go('slot');
+    },
+    pickSlot: (startsAt: string) => {
+      patch({ startsAt });
+      go('confirm');
+    },
+    changeSlot: () => {
+      patch({ startsAt: null });
+      go('slot');
+    },
     back: () => (book.isSuccess || at === 0 ? leave() : go(STEPS[at - 1] ?? 'teacher')),
     subtitle: book.isSuccess ? undefined : `${position} · ${stepName(step)}`,
   };

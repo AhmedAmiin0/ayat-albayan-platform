@@ -1,4 +1,3 @@
-import { backWithin } from '@/core/nav/back-within';
 import { ScrollView } from 'react-native';
 import { t, BackButton, ErrorState, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { CustomAmountPill } from '@/payments';
@@ -8,8 +7,6 @@ import { PricingInputs } from '@/subscribe/PricingInputs';
 import { PriceSection, StartDayField, StudentPills } from '@/subscribe/SubscribeParts';
 import { SaveFooter } from './SaveFooter';
 import { useSubscribeScreen } from './use-subscribe-screen';
-
-const back = () => backWithin('/inbox');
 
 /** A first day before the academy's today also asks lessons already used, sent only above 0. */
 export function SubscribeScreen() {
@@ -24,7 +21,7 @@ export function SubscribeScreen() {
         <ScreenHeader
           title={s.renew ? t.inbox.subscription.renew : t.subscriptions.new}
           subtitle={s.subtitle}
-          leading={<BackButton onPress={back} />}
+          leading={<BackButton onPress={s.back} />}
         />
         {s.profile.isError ? <ErrorState onRetry={s.retry} /> : null}
         <StudentPills family={s.family} value={s.studentId} onChange={s.setStudentId} />
@@ -48,6 +45,8 @@ export function SubscribeScreen() {
           canSave={s.canSave}
           onStartFrom={s.setPicked}
           onSubmit={s.submit}
+          onBack={s.back}
+          onOpen={s.openPackages}
         />
       </ScrollView>
     </Screen>
