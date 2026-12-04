@@ -3129,7 +3129,24 @@
       "addStudent": "Add student",
       "book": "Book a lesson",
       "teacher": "Teacher: {name}"
-    }
+    },
+    "pageTabs": {
+      "label": "Dashboard sections",
+      "today": "Today",
+      "work": "Work",
+      "week": "This week",
+      "money": "Money",
+      "leads": "Leads"
+    },
+    "chartView": {
+      "view": "View as",
+      "chart": "Chart",
+      "table": "Table"
+    },
+    "showPeriod": "Show",
+    "byMonthSummary": "Revenue, teacher earnings and expenses per month in {currency}; the line is the gross margin.",
+    "bySourceSummary": "Leads from each source, with how many of them subscribed.",
+    "convertedOf": "{converted} of {leads} subscribed"
   },
   "config": {
     "academyContact": "Academy contact details",

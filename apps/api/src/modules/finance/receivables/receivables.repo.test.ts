@@ -6,8 +6,15 @@ import { ReceivablesRepo } from './receivables.repo';
 
 describe('receivables OWING', () => {
   it('the packages query reads every status that can owe and a stopped package, never trial or unused', async () => {
-    const q = { select: vi.fn(), or: vi.fn(), gt: vi.fn(), order: vi.fn(), range: vi.fn() };
-    for (const k of ['select', 'or', 'gt', 'order'] as const) q[k].mockReturnValue(q);
+    const q = {
+      select: vi.fn(),
+      or: vi.fn(),
+      gt: vi.fn(),
+      eq: vi.fn(),
+      order: vi.fn(),
+      range: vi.fn(),
+    };
+    for (const k of ['select', 'or', 'gt', 'eq', 'order'] as const) q[k].mockReturnValue(q);
     q.range.mockResolvedValue({ data: [], error: null });
     const db = { from: vi.fn(() => q) } as unknown as Db;
     await new ReceivablesRepo(db).packages();

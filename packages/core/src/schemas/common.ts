@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizePhone } from '../phone';
+import { readableName } from '../text';
 
 /** Any typed phone → E.164 (R-STU-02). The issue message is the PhoneResult reason. */
 export const phoneE164 = z.string().transform((value, ctx) => {
@@ -32,3 +33,10 @@ export const instant = z.iso.datetime({ offset: true });
 
 export const requiredText = z.string().trim().min(1);
 export const optionalText = z.string().trim().min(1).nullish();
+
+/** A typed person's name: at least two letters and no chat handle (docs/65 DATA-9). */
+export const personName = z
+  .string()
+  .trim()
+  .min(1, { abort: true })
+  .refine((name) => readableName(name) !== null, { message: 'unreadable_name' });

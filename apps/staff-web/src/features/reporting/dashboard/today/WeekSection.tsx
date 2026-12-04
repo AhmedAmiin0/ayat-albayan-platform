@@ -1,4 +1,5 @@
-import { ScrollX, t } from '@ab/web-kit';
+import type { QueryRead } from '@ab/client-core';
+import { QueryState, ScrollX, t } from '@ab/web-kit';
 import { dayMonthLabel } from '@/features/teaching/schedule';
 import { sectionTitle } from '@/features/reporting/dashboard/shared/Bar';
 import { LessonsByStatus } from './LessonsByStatus';
@@ -9,10 +10,10 @@ import type { DashboardResponse } from '@ab/money';
 /** Saturday to Friday in Riyadh: lessons by status and teacher load (R-RPT-01). */
 export function WeekSection({
   week,
-  data,
+  query,
 }: {
   week: DayRange;
-  data: DashboardResponse | undefined;
+  query: QueryRead<DashboardResponse>;
 }) {
   const span = t.dashboard.weekOf.replace('{from}', dayMonthLabel(week.from)).replace('{to}', dayMonthLabel(week.to));
   return (
@@ -23,22 +24,22 @@ export function WeekSection({
         </h2>
         <span className="text-xs text-ink-3">{span}</span>
       </header>
-      {data ? (
-        <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2">
-          <div className="grid grid-cols-1 content-start gap-2">
-            <h3 className="text-sm font-semibold text-ink-2">{t.dashboard.lessonsByStatus}</h3>
-            <LessonsByStatus counts={data.lessons_by_status} />
+      <QueryState query={query} quiet>
+        {(data) => (
+          <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-2">
+            <div className="grid grid-cols-1 content-start gap-2">
+              <h3 className="text-sm font-semibold text-ink-2">{t.dashboard.lessonsByStatus}</h3>
+              <LessonsByStatus counts={data.lessons_by_status} />
+            </div>
+            <div className="grid grid-cols-1 content-start gap-2">
+              <h3 className="text-sm font-semibold text-ink-2">{t.dashboard.teacherLoad}</h3>
+              <ScrollX label={t.dashboard.teacherLoad}>
+                <TeacherLoad rows={data.teacher_load} />
+              </ScrollX>
+            </div>
           </div>
-          <div className="grid grid-cols-1 content-start gap-2">
-            <h3 className="text-sm font-semibold text-ink-2">{t.dashboard.teacherLoad}</h3>
-            <ScrollX label={t.dashboard.teacherLoad}>
-              <TeacherLoad rows={data.teacher_load} />
-            </ScrollX>
-          </div>
-        </div>
-      ) : (
-        <p className="text-sm text-ink-3">{t.common.loading}</p>
-      )}
+        )}
+      </QueryState>
     </section>
   );
 }

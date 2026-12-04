@@ -26,6 +26,15 @@ describe('ColumnChart', () => {
     expect(keys).toEqual(['2026-01', '2026-02']);
   });
 
+  it('lets every month slot and its columns shrink, so six grouped months fit a 360px page', () => {
+    const { container } = render(<ColumnChart label="x" months={MONTHS} series={[IN, OUT]} />);
+    const chart = screen.getByRole('img', { name: 'x' }).parentElement;
+    expect(chart?.className).toContain('grid-cols-1');
+    expect(chart?.className).toContain('min-w-0');
+    expect(column(container, '2026-01', 'in')?.className).toContain('min-w-0');
+    expect(column(container, '2026-01', 'in')?.className).not.toContain('w-full');
+  });
+
   it('groups one column per series in each month, scaled to the largest value', () => {
     const { container } = render(<ColumnChart label="x" months={MONTHS} series={[IN, OUT]} />);
     expect(column(container, '2026-02', 'in')?.style.blockSize).toBe('100%');
