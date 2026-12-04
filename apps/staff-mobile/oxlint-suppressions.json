@@ -229,11 +229,6 @@
       "count": 1
     }
   },
-  "src/sales-course/change/CourseChangeReview.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales-course/components/CourseConfirm.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -300,11 +295,6 @@
   },
   "src/sales/sales/components/SalesTeacherRow.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales/sales/lesson-actions/SalesLessonActions/SalesLessonActions.tsx": {
-    "complexity": {
       "count": 1
     }
   },
@@ -375,11 +365,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/teacher/report/screens/ReportFormScreen/ReportFormScreen.tsx": {
     "complexity": {
       "count": 1
     }
