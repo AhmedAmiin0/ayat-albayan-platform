@@ -83,11 +83,6 @@
       "count": 1
     }
   },
-  "src/inbox/leads/list/LeadFilterSheet.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/inbox/leads/sales/SalesChatActions.tsx": {
     "ab/module-boundaries": {
       "count": 3
@@ -139,11 +134,6 @@
     }
   },
   "src/inbox/thread/calls/screen/CallScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/thread/components/ChatHeader/ChatHeader.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
@@ -320,11 +310,6 @@
       "count": 3
     }
   },
-  "src/subscribe/PricingInputs.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/subscribe/SubscribeScreen/SubscribeScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -373,11 +358,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/users/edit/UserEditor.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
