@@ -12,12 +12,14 @@ export function EditTimeForm({ lesson, onClose }: EditTimeFormProps) {
   const { edit, mode, tz, failure, editor } = useEditTimeForm(lesson);
   if (edit.data) return <EditTimeDone done={edit.data} tz={tz} onClose={onClose} />;
   if (mode === null) return <ErrorLine message={t.editTime.error.time_edit_not_allowed} />;
-  const clash = failure?.kind === 'conflict' ? failure : null;
   return (
     <View style={{ gap: 16 }}>
       <EditTimeHeader lesson={lesson} mode={mode} tz={tz} />
-      {clash ? (
-        <ConflictNotice lines={clash.lines} onChangeSlot={() => editor.change({ picked: null })} />
+      {failure?.kind === 'conflict' ? (
+        <ConflictNotice
+          lines={failure.lines}
+          onChangeSlot={() => editor.change({ picked: null })}
+        />
       ) : (
         <EditTimeEditor {...editor} mode={mode} tz={tz} failure={failure} />
       )}

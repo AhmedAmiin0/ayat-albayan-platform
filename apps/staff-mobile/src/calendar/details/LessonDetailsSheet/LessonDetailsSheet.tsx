@@ -2,12 +2,13 @@ import { Modal } from 'react-native';
 import { t, Button, Screen, ScreenHeader, KeyboardScroll } from '@ab/mobile-kit';
 import type { DetailsLesson } from '@/calendar/details/details-text';
 import { DetailsBody } from './DetailsBody';
+import { sheetTitle } from './sheet-title';
 import type { LessonDetailsSheetProps } from './LessonDetailsSheet.types';
 
 /** A page sheet so the list stays put; a tap that navigates closes the sheet first. */
 export function LessonDetailsSheet<L extends DetailsLesson>(props: LessonDetailsSheetProps<L>) {
   const { lesson, role, onClose, sheets, readOnly = role === 'sales', ...rest } = props;
-  const title = lesson ? lesson.students.map((s) => s.name).join(t.common.listSeparator) : '';
+  const title = sheetTitle(lesson);
   return (
     <>
       <Modal

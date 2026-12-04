@@ -1,10 +1,7 @@
 import { Switch, View } from 'react-native';
 import { t, shape, type, useTheme, AppText } from '@ab/mobile-kit';
 
-interface EditTimeNotifyProps {
-  notify: boolean;
-  onNotify: (notify: boolean) => void;
-}
+import type { EditTimeNotifyProps } from './EditTimeNotify.types';
 
 export function EditTimeNotify({ notify, onNotify }: EditTimeNotifyProps) {
   const { color } = useTheme();
