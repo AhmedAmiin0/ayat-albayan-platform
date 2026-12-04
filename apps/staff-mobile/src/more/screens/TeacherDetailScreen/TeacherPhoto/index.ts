@@ -1,0 +1,1 @@
+export { TeacherPhoto } from './TeacherPhoto';
