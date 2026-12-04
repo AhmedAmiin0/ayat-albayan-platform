@@ -54,31 +54,41 @@ function hostContent(p: CallOverlayProps): { body: ReactNode; back: () => void }
   return { body, back: () => p.onSilence(incoming.id) };
 }
 
+/** The minimised call, when one is up: the bar shows it. */
+function minimisedOf({ session, phase }: CallSessionApi) {
+  return session?.minimised && phase ? { session, phase } : null;
+}
+
+/** The permission sheet waits while a call screen is up. */
+const askShown = (p: CallOverlayProps, hosted: boolean): PermissionAsk | null =>
+  hosted ? null : p.ask;
+
 /**
  * What the calls put above every screen: ONE Modal host whose content switches between the ring and
  * the call (two Modals swapped in one commit trip iOS's presentation), the minimised bar, and the
  * permission sheet when no call screen is up. The notice sits inside the host while it is visible.
  */
 export function CallOverlay(p: CallOverlayProps) {
-  const { store, session, phase } = p.s;
   const host = hostContent(p);
+  const minimised = minimisedOf(p.s);
+  const ask = askShown(p, host !== null);
   return (
     <>
-      <Modal visible={host !== null} animationType="fade" onRequestClose={host?.back} statusBarTranslucent>
+      <Modal
+        visible={host !== null}
+        animationType="fade"
+        onRequestClose={host?.back}
+        statusBarTranslucent
+      >
         {host?.body}
         {host ? p.notice : null}
       </Modal>
-      {session?.minimised && phase ? (
-        <CallBar
-          session={session}
-          row={p.s.row}
-          phase={phase}
-          onExpand={() => store.setMinimised(false)}
-        />
+      {minimised ? (
+        <CallBar {...minimised} row={p.s.row} onExpand={() => p.s.store.setMinimised(false)} />
       ) : null}
-      {p.ask && !host ? (
+      {ask ? (
         <PermissionDialog
-          ask={p.ask}
+          ask={ask}
           onClose={() => p.onAsk('closed')}
           onSent={() => p.onAsk('sent')}
         />
