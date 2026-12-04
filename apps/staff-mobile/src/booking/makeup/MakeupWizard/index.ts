@@ -1,0 +1,1 @@
+export { MakeupWizard } from './MakeupWizard';
