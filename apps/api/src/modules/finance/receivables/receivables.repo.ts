@@ -11,8 +11,21 @@ const SUB =
  * paid); every other status can (an expired package may still be unpaid), and so can a STOPPED one
  * (migration 991: the course stopped, the money kept).
  */
-const OWING = ['unpaid', 'active', 'paused', 'expired'] as const satisfies readonly Exclude<SubscriptionStatus, 'trial' | 'cancelled'>[];
+const OWING = ['unpaid', 'active', 'paused', 'expired'] as const satisfies readonly Exclude<
+  SubscriptionStatus,
+  'trial' | 'cancelled'
+>[];
 const OWING_FILTER = `status.in.(${OWING.join(',')}),cancel_kind.eq.stopped`;
+
+/** The student embed is null once its row is gone; such a package is dropped. */
+type Fetched = Omit<ReceivableIn, 'student' | 'guardian'> & {
+  student: {
+    id: string;
+    code: string | null;
+    name: string;
+    guardian: ReceivableIn['guardian'];
+  } | null;
+};
 
 /**
  * Packages and their net paid for receivables (service role; admin-only routes).
@@ -23,7 +36,7 @@ export class ReceivablesRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async packages(): Promise<ReceivableIn[]> {
-    const rows = await readAll((from, to) =>
+    const rows = await readAll<Fetched>((from, to) =>
       this.db
         .from('subscriptions')
         .select(SUB)
@@ -34,17 +47,23 @@ export class ReceivablesRepo {
         .order('id')
         .range(from, to),
     );
-    return rows.map((r) => ({
-      id: r.id,
-      student: { id: r.student.id, code: r.student.code ?? '', name: r.student.name },
-      guardian: r.student.guardian,
-      price: r.price,
-      currency: r.currency,
-      starts_on: r.starts_on,
-      status: r.status,
-      cancel_kind: r.cancel_kind,
-      stop_owed_amount: r.stop_owed_amount,
-    }));
+    return rows.flatMap((r) =>
+      r.student
+        ? [
+            {
+              id: r.id,
+              student: { id: r.student.id, code: r.student.code ?? '', name: r.student.name },
+              guardian: r.student.guardian,
+              price: r.price,
+              currency: r.currency,
+              starts_on: r.starts_on,
+              status: r.status,
+              cancel_kind: r.cancel_kind,
+              stop_owed_amount: r.stop_owed_amount,
+            },
+          ]
+        : [],
+    );
   }
 
   /** Net paid (payments − refunds) per package, in its own currency. */
