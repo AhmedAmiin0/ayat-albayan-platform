@@ -14,21 +14,6 @@
       "count": 1
     }
   },
-  "src/calendar/agenda/LessonRowActions/LessonRowActions.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/calendar/agenda/RowDefaultActions.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/calendar/overview/overview-text.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/classroom/sessions/AdminSessionsScreen/AdminSessionsScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -99,31 +84,6 @@
       "count": 1
     }
   },
-  "src/sales-course/components/CourseConfirm.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/sales-course/components/CourseTeacherStep.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales-course/hooks/use-known-teacher.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales-course/lib/course-days.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales-course/lib/course-summary.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-money/components/MyPaymentItem/MyPaymentItem.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -135,16 +95,6 @@
     }
   },
   "src/sales/sales/components/SalesTeacherRow.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales/sales/screens/SalesLiveScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/sales/sales/screens/SalesScheduleScreen/SalesScheduleScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }
@@ -189,27 +139,7 @@
       "count": 1
     }
   },
-  "src/teaching/reschedule/reschedule-errors.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/trial-date/components/PickedLines.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/trial-date/components/SalesTrialPills.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/trial-date/components/TrialTeacherPick.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/trial-date/lib/queries.ts": {
     "ab/module-boundaries": {
       "count": 1
     }

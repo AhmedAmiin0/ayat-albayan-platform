@@ -1,5 +1,5 @@
 import type { LessonView } from '@ab/schedule';
-import { editMode } from '@/edit-time/lib/types';
+import { editMode } from '@/edit-time';
 import { t, Button } from '@ab/mobile-kit';
 import { studentNames } from '@/today';
 import { ButtonRow } from '@/core/ui/actions';

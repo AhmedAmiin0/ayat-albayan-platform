@@ -19,3 +19,4 @@ export {
 export { FamilyRequests } from './requests/FamilyRequests';
 export { AdminLessonSheet } from './screens/AdminLessonSheet';
 export { useLessonAction } from './lib/use-lesson-action';
+export { CancelLesson } from './components/CancelLesson';

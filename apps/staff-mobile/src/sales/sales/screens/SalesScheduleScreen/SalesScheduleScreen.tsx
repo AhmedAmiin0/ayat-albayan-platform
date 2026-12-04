@@ -12,7 +12,7 @@ import {
 } from '@ab/mobile-kit';
 import { SalesLessonRow } from '@/sales/sales/components/SalesLessonRow';
 import { SalesLessonSheet } from '@/sales/sales/components/SalesLessonSheet';
-import { SchedulePeriod } from '@/calendar/overview/SchedulePeriod';
+import { SchedulePeriod } from '@/calendar';
 import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 import { ScheduleFilters } from './ScheduleFilters';
 import type { SalesScheduleScreenProps } from './SalesScheduleScreen.types';

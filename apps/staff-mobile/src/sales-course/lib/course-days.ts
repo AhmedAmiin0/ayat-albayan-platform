@@ -6,7 +6,7 @@ import {
   type CourseChangeRequest,
   type DayTime,
 } from '@ab/schedule';
-import { dayAtText } from '@/booking/shared/picks';
+import { dayAtText } from '@/booking';
 import type { ViewerClock } from '@/core/lib/clock';
 import { t } from '@ab/mobile-kit';
 
@@ -55,5 +55,10 @@ export function takenDays(
   return WEEK_ORDER.filter((w) => hit.has(w));
 }
 
-export const takenTexts = (input: TakenInput, conflicts: readonly Pick<Conflict, 'startsAt'>[]): string[] =>
-  takenDays(input, conflicts).map((w) => t.booking.courseChange.continueTaken.replace('{day}', weekdayName(w)));
+export const takenTexts = (
+  input: TakenInput,
+  conflicts: readonly Pick<Conflict, 'startsAt'>[],
+): string[] =>
+  takenDays(input, conflicts).map((w) =>
+    t.booking.courseChange.continueTaken.replace('{day}', weekdayName(w)),
+  );

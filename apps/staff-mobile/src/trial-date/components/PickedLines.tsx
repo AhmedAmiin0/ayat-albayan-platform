@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { SummaryList } from '@/booking/trial/components/ConfirmStep';
+import { SummaryList } from '@/booking';
 import { t, type, useTheme, AppText } from '@ab/mobile-kit';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import type { TrialDateDraft } from '@/trial-date/lib/trial-date-body';

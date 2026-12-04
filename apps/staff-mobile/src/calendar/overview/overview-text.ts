@@ -1,6 +1,6 @@
 import type { OverviewTeacher, OverviewTimeOff, Span } from '@ab/schedule';
 import { RIYADH_TZ, type ClockCycle } from '@ab/time';
-import { teacherLoad } from '@/booking/trial/components/TeacherStep';
+import { teacherLoad } from '@/booking';
 import { t, cityOf } from '@ab/mobile-kit';
 import { formatTimeOff } from '@/more';
 import { clockIn, isolated, rangeOf } from '@/core/lib/clock';

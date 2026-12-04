@@ -1,8 +1,8 @@
 import { View } from 'react-native';
-import { MakeupAction } from '@/booking/makeup/MakeupAction';
+import { MakeupAction } from '@/booking';
 import { t, ErrorLine } from '@ab/mobile-kit';
 import { FeedbackRequestButton } from '@/feedback';
-import { CancelLesson } from '@/today/components/CancelLesson';
+import { CancelLesson } from '@/today';
 import { ButtonRow } from '@/core/ui/actions';
 import type { LessonRowActionsProps } from './LessonRowActions.types';
 import { RowButton } from './RowButton';

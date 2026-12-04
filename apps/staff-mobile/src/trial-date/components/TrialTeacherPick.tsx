@@ -2,7 +2,7 @@ import type { Gender, Program } from '@ab/catalog';
 import { teacherName, type BookingTeacherOption } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { TeacherStep } from '@/booking/trial/components/TeacherStep';
+import { TeacherStep } from '@/booking';
 import { t, locale, type, useTheme, AppText, Button } from '@ab/mobile-kit';
 
 interface TrialTeacherPickProps {
@@ -44,7 +44,10 @@ export function TrialTeacherPick({
           >
             {t.trialDate.lastTeacher}
           </AppText>
-          <Button label={t.booking.mobile.keepTeacher.replace('{teacher}', current.name)} onPress={onKeep} />
+          <Button
+            label={t.booking.mobile.keepTeacher.replace('{teacher}', current.name)}
+            onPress={onKeep}
+          />
         </View>
       ) : null}
       <TeacherStep
