@@ -1,4 +1,4 @@
-import { myPayoutRoutes, payoutRoutes as routes, type SignedDownload } from '@ab/shared';
+import { payoutRoutes as routes } from '@ab/shared';
 import type { PayoutGenerateResult, PayoutView } from '@ab/money';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
@@ -6,10 +6,9 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { badRequest } from '@/common/http/errors';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { PayoutsGenerator } from './payouts.generate';
-import { PayoutsLedger } from './payouts.ledger';
-import { PayoutsPayment } from './payouts.payment';
-import { PayoutsService } from './payouts.service';
+import { PayoutsGenerator } from '@/modules/finance/payouts/payouts.generate';
+import { PayoutsLedger } from '@/modules/finance/payouts/payouts.ledger';
+import { PayoutsService } from '@/modules/finance/payouts/payouts.service';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
 
@@ -48,7 +47,10 @@ export class PayoutsController {
 
   @Route(routes.reopen)
   @HttpCode(200)
-  reopen(@RouteInput() { params }: In<'reopen'>, @CurrentUser() user: AuthUser): Promise<PayoutView> {
+  reopen(
+    @RouteInput() { params }: In<'reopen'>,
+    @CurrentUser() user: AuthUser,
+  ): Promise<PayoutView> {
     return this.ledger.reopen(params.id, user.id);
   }
 
@@ -59,41 +61,5 @@ export class PayoutsController {
     @CurrentUser() user: AuthUser,
   ): Promise<PayoutView> {
     return this.ledger.unpay(params.id, { ...body, actorId: user.id });
-  }
-}
-
-/** Y4 marks paid with its receipt: settlement and status in one transaction (PayoutsPayment). */
-@ApiBearerAuth()
-@Controller()
-export class PayoutPaymentController {
-  constructor(private readonly payment: PayoutsPayment) {}
-
-  @Route(routes.receipt)
-  receipt(@RouteInput() { params }: In<'receipt'>): Promise<SignedDownload> {
-    return this.payment.receipt(params.id);
-  }
-
-  @Route(routes.pay)
-  @HttpCode(200)
-  pay(@RouteInput() { params, body }: In<'pay'>, @CurrentUser() user: AuthUser): Promise<PayoutView> {
-    return this.payment.pay(params.id, body, user.id);
-  }
-}
-
-/** Y5 GET /teachers/me/payouts?month — the signed-in teacher's own (R-TCH-04). */
-@ApiBearerAuth()
-@Controller()
-export class TeacherPayoutsController {
-  constructor(
-    private readonly payouts: PayoutsService,
-    private readonly ledger: PayoutsLedger,
-  ) {}
-
-  @Route(myPayoutRoutes.mine)
-  async mine(
-    @RouteInput() { query }: RouteInputOf<typeof myPayoutRoutes.mine>,
-    @CurrentUser() user: AuthUser,
-  ): Promise<PayoutView[]> {
-    return this.ledger.annotate(await this.payouts.mine(user.id, query.month));
   }
 }

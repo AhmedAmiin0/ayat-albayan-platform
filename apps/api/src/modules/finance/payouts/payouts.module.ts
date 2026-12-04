@@ -5,7 +5,7 @@ import {
   PayoutPaymentController,
   PayoutsController,
   TeacherPayoutsController,
-} from './payouts.controller';
+} from './controllers';
 import { PayoutsGenerator } from './payouts.generate';
 import { PayoutsLedger } from './payouts.ledger';
 import { PayoutsPayment } from './payouts.payment';
