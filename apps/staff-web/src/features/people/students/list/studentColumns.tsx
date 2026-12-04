@@ -1,4 +1,4 @@
-import { formatPhone } from '@ab/core';
+import { formatPhone, readableName } from '@ab/core';
 import { studentStatusStyle } from '@ab/money';
 import { createColumnHelper } from '@tanstack/react-table';
 import { hamishMeta, type DataTableFeatures } from '@/components/data-table/DataTable';
@@ -47,7 +47,10 @@ export function studentColumns(onOpen: (studentId: string) => void, pick?: PickC
             {c.getValue()}
           </button>
           <TestChip when={c.row.original.is_test === true} className="mt-1" />
-          <StudentNote text={studentNote(c.row.original)} className="mt-[3px] hidden text-2xs @max-[940px]:block" />
+          <StudentNote
+            text={studentNote(c.row.original)}
+            className="mt-[3px] hidden text-2xs @max-[940px]:block"
+          />
         </>
       ),
       meta: { className: stacked.name, sortKey: 'name', filter: text },
@@ -56,13 +59,20 @@ export function studentColumns(onOpen: (studentId: string) => void, pick?: PickC
       header: () => t.students.guardian,
       cell: (c) => (
         <>
-          <span className="block">{c.getValue()}</span>
+          <span className="block">
+            {readableName(c.getValue()) ?? t.students.family.noGuardianName}
+          </span>
           <span className="block text-2xs text-ink-3">
             <Ltr>{formatPhone(c.row.original.guardian_phone)}</Ltr>
           </span>
         </>
       ),
-      meta: { className: stacked.guardian, sortKey: 'guardian', filter: text, filterKey: 'guardian' },
+      meta: {
+        className: stacked.guardian,
+        sortKey: 'guardian',
+        filter: text,
+        filterKey: 'guardian',
+      },
     }),
     col.accessor('program', {
       header: () => t.students.program,

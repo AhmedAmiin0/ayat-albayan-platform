@@ -1,5 +1,5 @@
 import type { SalesStudentView } from '@ab/shared';
-import { formatPhone } from '@ab/core';
+import { formatPhone, readableName } from '@ab/core';
 import { studentStatusStyle } from '@ab/money';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
@@ -25,7 +25,8 @@ export const allStudentColumns = col.columns([
   }),
   col.accessor('teacher_name', {
     header: () => t.sales.allStudents.teacher,
-    cell: (c) => c.getValue() ?? <span className="text-ink-3">{t.sales.allStudents.noTeacher}</span>,
+    cell: (c) =>
+      c.getValue() ?? <span className="text-ink-3">{t.sales.allStudents.noTeacher}</span>,
     meta: { className: 'text-ink-2 max-sm:order-2 max-sm:text-sm' },
   }),
   col.accessor((s) => t.enums.program[s.program], {
@@ -51,6 +52,7 @@ export const allStudentColumns = col.columns([
   }),
   col.accessor('guardian_name', {
     header: () => t.sales.allStudents.guardian,
+    cell: (c) => readableName(c.getValue()) ?? t.students.family.noGuardianName,
     meta: { className: 'text-xs text-ink-3 max-sm:order-6 max-sm:basis-full' },
   }),
   col.accessor('guardian_phone', {
