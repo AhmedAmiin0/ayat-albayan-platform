@@ -109,14 +109,6 @@
       "count": 1
     }
   },
-  "src/inbox/messages/photo/PhotoPreview.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/saved-replies/components/SavedRepliesSheet/SavedRepliesSheet.tsx": {
     "max-lines-per-function": {
       "count": 1
