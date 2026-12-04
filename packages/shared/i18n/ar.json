@@ -3129,7 +3129,24 @@
       "addStudent": "إضافة طالب",
       "book": "حجز حلقة",
       "teacher": "المعلم/ة: {name}"
-    }
+    },
+    "pageTabs": {
+      "label": "أقسام لوحة التحكم",
+      "today": "اليوم",
+      "work": "المهام",
+      "week": "هذا الأسبوع",
+      "money": "المال",
+      "leads": "العملاء"
+    },
+    "chartView": {
+      "view": "طريقة العرض",
+      "chart": "رسم",
+      "table": "جدول"
+    },
+    "showPeriod": "عرض",
+    "byMonthSummary": "الإيرادات وما استحقه المعلمون والمصروفات لكل شهر بعملة {currency}، والخط هامش الربح.",
+    "bySourceSummary": "عدد العملاء من كل مصدر، وبجانبه عدد من اشترك منهم.",
+    "convertedOf": "{converted} من {leads} اشتركوا"
   },
   "config": {
     "academyContact": "بيانات تواصل الأكاديمية",

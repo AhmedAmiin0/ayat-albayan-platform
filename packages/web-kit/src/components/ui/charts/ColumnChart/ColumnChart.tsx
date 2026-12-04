@@ -9,7 +9,7 @@ export function ColumnChart({ label, months, series, line }: ColumnChartProps) {
   const max = chartMax({ series, line });
   const drawn = drawSeries(series);
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 grid-cols-1 gap-2">
       <div
         role="img"
         aria-label={label}
@@ -25,7 +25,7 @@ export function ColumnChart({ label, months, series, line }: ColumnChartProps) {
               <span
                 key={s.key}
                 data-column={s.key}
-                className={cn('block w-full max-w-6 rounded-t-xs', s.fill)}
+                className={cn('block min-w-0 max-w-6 flex-1 rounded-t-xs', s.fill)}
                 style={{ blockSize: heightOf(s.values[i] ?? 0, max) }}
               />
             ))}
