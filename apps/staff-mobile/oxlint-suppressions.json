@@ -349,9 +349,6 @@
     }
   },
   "src/students/screens/StudentScreen/StudentScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 3
     }
