@@ -44,14 +44,6 @@
       "count": 1
     }
   },
-  "src/earnings/screens/TeacherEarningsScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/feedback/FeedbackRequestButton.tsx": {
     "ab/module-boundaries": {
       "count": 1
