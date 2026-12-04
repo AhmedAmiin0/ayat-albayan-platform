@@ -125,14 +125,6 @@
       "count": 1
     }
   },
-  "src/sales-course/components/CourseWizard/CourseWizard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales-course/hooks/use-known-teacher.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -177,12 +169,6 @@
     }
   },
   "src/sales/sales/screens/SalesScheduleScreen/SalesScheduleScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -217,14 +203,6 @@
       "count": 3
     }
   },
-  "src/subscribe/SubscribeScreen/SubscribeScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/teacher/screens/StudentReportsScreen/StudentReportsScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -257,14 +235,6 @@
   },
   "src/trial-date/lib/queries.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/trial-date/screens/TrialDateWizard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
