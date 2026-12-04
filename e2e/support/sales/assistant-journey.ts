@@ -6,6 +6,7 @@ import { bearer, API } from '../core/messages';
 import { withSql } from '../core/schedule';
 import { studentStatusOf } from '../people/student-statuses';
 import { stubSent } from '../core/wa-stub';
+import { collectPageErrors, expectVisibleOrDescribe } from './chat-diagnostics';
 
 export { fromChatMore } from '../messaging/chat-more';
 
@@ -41,8 +42,9 @@ async function lastStatusRow(studentId: string): Promise<StatusRow | undefined> 
 
 /** The assistant's chat with the family, freshly loaded (no cached registration check). */
 export async function openChat(page: Page, phone: string): Promise<void> {
+  const errors = collectPageErrors(page);
   await page.goto(`/sales/inbox?phone=${encodeURIComponent(phone)}`);
-  await expect(chatMore(page)).toBeVisible({ timeout: 30_000 });
+  await expectVisibleOrDescribe(chatMore(page), { page, errors, timeout: 30_000 });
 }
 
 export async function checkRegistration(page: Page, expected: string): Promise<void> {
