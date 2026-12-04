@@ -6,7 +6,7 @@ export type AccountErrors = Partial<Record<AccountField, string>>;
 const MESSAGES: Record<string, string | undefined> = t.account.errors;
 
 /** Which input a domain code belongs to (400/409 of /me, docs contract). */
-const FIELD_OF: Record<string, AccountField | undefined> = {
+export const CODE_FIELDS: Record<string, AccountField | undefined> = {
   wrong_password: 'current_password',
   password_required: 'current_password',
   password_too_short: 'new_password',
@@ -55,7 +55,7 @@ function fromIssues(issues: unknown[]): AccountErrors {
     if (!isRecord(issue) || typeof issue.message !== 'string') continue;
     const code = PHONE_REASONS.has(issue.message) ? 'invalid_phone' : issue.message;
     const path = issuePath(issue.path);
-    const field = FIELD_OF[code] ?? FIELD_OF_PATH[path] ?? 'form';
+    const field = CODE_FIELDS[code] ?? FIELD_OF_PATH[path] ?? 'form';
     out[field] ??= accountMessage(code);
   }
   return Object.keys(out).length > 0 ? out : { form: t.account.errors.generic };
@@ -68,7 +68,8 @@ function fromIssues(issues: unknown[]): AccountErrors {
 export function accountErrors(error: unknown): AccountErrors {
   const body = error instanceof ApiError && isRecord(error.body) ? error.body : null;
   if (!body) return { form: t.account.errors.generic };
-  if (body.message === 'validation_failed' && Array.isArray(body.issues)) return fromIssues(body.issues);
+  if (body.message === 'validation_failed' && Array.isArray(body.issues))
+    return fromIssues(body.issues);
   const code = typeof body.code === 'string' ? body.code : '';
-  return { [FIELD_OF[code] ?? 'form']: accountMessage(code) };
+  return { [CODE_FIELDS[code] ?? 'form']: accountMessage(code) };
 }

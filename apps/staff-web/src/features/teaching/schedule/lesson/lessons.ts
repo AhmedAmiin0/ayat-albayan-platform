@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { joinNames } from '@ab/shared';
 import type { LessonStatus } from '@ab/catalog';
 import { type LessonView, needsConfirmation } from '@ab/schedule';
@@ -28,6 +29,17 @@ export function filterLessons(lessons: readonly LessonView[], f: LessonFilter): 
     if (f.status) return l.status === f.status;
     return f.showClosed === true || !isClosedLesson(l.status);
   });
+}
+
+const liveCount = (lessons: readonly LessonView[]): number =>
+  lessons.filter((l) => !isClosedLesson(l.status)).length;
+
+/**
+ * The admin and teacher weeks count what will or did take place, labelled, also while closed
+ * lessons are shown (T-DATA-8); nothing for an empty or unloaded week.
+ */
+export function liveCountText(lessons: readonly LessonView[] | undefined): string | null {
+  return lessons?.length ? counted(t.schedule.liveLessonCount, liveCount(lessons)) : null;
 }
 
 /** Group names joined with an attached conjunction, as in the WhatsApp text. */

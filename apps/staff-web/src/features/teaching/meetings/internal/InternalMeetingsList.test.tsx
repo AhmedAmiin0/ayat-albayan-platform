@@ -19,6 +19,12 @@ mockApi.onWrite(bySend((...args: unknown[]) => api.send(...args)));
 const L = t.meetings.internal;
 const M = t.meetingInvites.list;
 const TZ = 'Asia/Riyadh';
+const menuOf = (title: string) => t.common.rowActions.replace('{name}', title);
+
+function pick(title: string, item: string) {
+  fireEvent.click(screen.getByRole('button', { name: menuOf(title) }));
+  fireEvent.click(screen.getByRole('menuitem', { name: item }));
+}
 
 function open(rows: MeetingView[]) {
   api.fetch.mockResolvedValue(rows);
@@ -47,7 +53,9 @@ describe('InternalMeetingsList «الاجتماعات الداخلية»', () =>
     expect(
       screen.getAllByRole('link', { name: M.enter }).map((a) => a.getAttribute('href')),
     ).toEqual(['/meeting/m-1', '/meeting/m-3']);
-    expect(screen.getAllByRole('button', { name: L.end })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: menuOf('لغيري') })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: menuOf('قديم') }));
+    expect(screen.queryByRole('menuitem', { name: L.end })).toBeNull();
     expect(screen.getByText(L.ended)).toBeTruthy();
     expect(screen.getAllByText(M.instant)).toHaveLength(3);
   });
@@ -55,7 +63,9 @@ describe('InternalMeetingsList «الاجتماعات الداخلية»', () =>
   it('«رابط جديد» shows the fresh link; «إنهاء الاجتماع» posts end', async () => {
     api.send.mockResolvedValueOnce({ id: 'm-1', url: 'https://app.example.test/m/new' });
     open([row()]);
-    fireEvent.click(await screen.findByRole('button', { name: L.newLink }));
+    await screen.findByText('اجتماع الإدارة');
+    pick('اجتماع الإدارة', L.newLink);
+    fireEvent.click(screen.getByRole('button', { name: L.newLinkYes }));
     await waitFor(() =>
       expect(screen.getByLabelText<HTMLInputElement>(L.link).value).toBe(
         'https://app.example.test/m/new',
@@ -63,7 +73,8 @@ describe('InternalMeetingsList «الاجتماعات الداخلية»', () =>
     );
     expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/link');
     api.send.mockResolvedValueOnce(undefined);
-    fireEvent.click(screen.getByRole('button', { name: L.end }));
+    pick('اجتماع الإدارة', L.end);
+    fireEvent.click(screen.getByRole('button', { name: L.endYes }));
     await waitFor(() => expect(api.send).toHaveBeenCalledWith('POST', '/meetings/m-1/end'));
   });
 
@@ -88,8 +99,9 @@ describe('InternalMeetingsList «الاجتماعات الداخلية»', () =>
     ).toBeTruthy();
     expect(screen.getByText(M.inviteesCount.replace('{n}', '3'))).toBeTruthy();
     expect(screen.queryByRole('link', { name: M.enter })).toBeNull();
-    expect(screen.getByRole('button', { name: M.reschedule })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: L.end })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: menuOf('اجتماع الإدارة') }));
+    expect(screen.getByRole('menuitem', { name: M.reschedule })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: L.end })).toBeNull();
   });
 
   it('a cancelled one says «ملغى» with no enter; an invitation to me says «أنت مدعو» without the creator actions', async () => {
@@ -113,8 +125,10 @@ describe('InternalMeetingsList «الاجتماعات الداخلية»', () =>
     expect(
       screen.getAllByRole('link', { name: M.enter }).map((a) => a.getAttribute('href')),
     ).toEqual(['/meeting/m-2']);
-    expect(screen.queryByRole('button', { name: M.cancel })).toBeNull();
-    expect(screen.getAllByRole('button', { name: M.invitees })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: menuOf('دعوة') })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: menuOf('اجتماع الإدارة') }));
+    expect(screen.queryByRole('menuitem', { name: M.cancel })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: M.invitees })).toBeTruthy();
   });
 
   it('says so when there are none', async () => {

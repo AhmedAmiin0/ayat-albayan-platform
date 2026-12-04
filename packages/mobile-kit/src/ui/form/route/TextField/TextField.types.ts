@@ -1,5 +1,5 @@
 import type { FieldProps } from '../../Field';
-import type { FormMessages } from '../route-form.types';
+import type { FormMessages } from '@ab/client-core';
 
 type Passthrough =
   | 'autoComplete'
@@ -8,6 +8,8 @@ type Passthrough =
   | 'ltr'
   | 'secureTextEntry'
   | 'keyboardType'
+  | 'autoCapitalize'
+  | 'autoCorrect'
   | 'required';
 
 export interface TextFieldProps extends Pick<FieldProps, Passthrough> {
