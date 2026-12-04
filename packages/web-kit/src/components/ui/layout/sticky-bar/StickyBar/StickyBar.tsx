@@ -1,7 +1,5 @@
-import { cn } from '@ab/web-kit/lib/utils';
 import type { StickyBarProps } from './StickyBar.types';
-
-const SURFACE = { page: 'bg-page', card: 'bg-card' } as const;
+import { stickyBarClass } from './sticky-bar.helpers';
 
 /**
  * A form's actions pinned to the bottom of the page's one scroll area (docs/66 section 1), so a
@@ -13,11 +11,7 @@ export function StickyBar({ children, label, surface = 'page', className }: Stic
     <div
       role={label ? 'group' : undefined}
       aria-label={label}
-      className={cn(
-        'sticky bottom-0 z-10 grid gap-2 border-t border-rule py-3',
-        SURFACE[surface],
-        className,
-      )}
+      className={stickyBarClass(surface, className)}
     >
       {children}
     </div>

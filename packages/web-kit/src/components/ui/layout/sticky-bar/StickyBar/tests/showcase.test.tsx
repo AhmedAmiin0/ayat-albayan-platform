@@ -1,9 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import {
-  StickyBarShowcase,
-} from '@ab/web-kit/components/ui/layout/sticky-bar/StickyBar/StickyBar.showcase';
+import { StickyBarShowcase } from '@ab/web-kit/components/ui/layout/sticky-bar/StickyBar/StickyBar.showcase';
 
 it('shows a staff and a family bar in each direction and theme, with 44 px actions', () => {
   render(<StickyBarShowcase />);

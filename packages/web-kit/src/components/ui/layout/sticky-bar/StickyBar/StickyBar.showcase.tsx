@@ -23,14 +23,20 @@ export function StickyBarShowcase() {
         >
           <StickyBar label={t.reports.formTitle}>
             <div className="flex flex-wrap gap-3">
-              <Button size="lg" onClick={noop}>{t.reports.v2.send}</Button>
-              <Button size="lg" variant="secondary" onClick={noop}>{t.reports.v2.saveDraft}</Button>
+              <Button size="lg" onClick={noop}>
+                {t.reports.v2.send}
+              </Button>
+              <Button size="lg" variant="secondary" onClick={noop}>
+                {t.reports.v2.saveDraft}
+              </Button>
             </div>
             <p className="text-xs text-ink-3">{t.reports.v2.sendHint}</p>
           </StickyBar>
           <StickyBar label={t.common.actions} surface="card">
             <div className="flex gap-2.5">
-              <Button variant="ghost" onClick={noop}>{t.common.cancel}</Button>
+              <Button variant="ghost" onClick={noop}>
+                {t.common.cancel}
+              </Button>
               <Button onClick={noop}>{t.common.save}</Button>
             </div>
           </StickyBar>
