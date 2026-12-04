@@ -1,0 +1,1 @@
+export { TeacherPending } from './TeacherPending';
