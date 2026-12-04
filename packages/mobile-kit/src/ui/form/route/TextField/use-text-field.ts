@@ -1,6 +1,6 @@
 import { formErrorText } from '../error-text';
 import { useFieldContext } from '../form-context';
-import type { FormMessages } from '../route-form.types';
+import type { FormMessages } from '@ab/client-core';
 
 /** The bound field of the surrounding AppField: its value, its handlers and its text error. */
 export function useTextField(messages: FormMessages | undefined) {

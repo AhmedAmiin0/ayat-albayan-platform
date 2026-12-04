@@ -13,14 +13,6 @@
       "count": 1
     }
   },
-  "src/account/password-checks.ts": {
-    "ab/no-if-chains": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/auth/forgot/auth-errors.ts": {
     "stylistic/max-len": {
       "count": 1

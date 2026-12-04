@@ -95,7 +95,7 @@ describe('WeekSchedule (R-SCH-01, R-SCH-03)', () => {
     renderWeek();
     const grid = await screen.findByRole('table', { name: t.schedule.grid });
     expect(within(grid).queryByText(t.enums.lessonStatus.rescheduled)).toBeNull();
-    expect(screen.getByText(t.schedule.lessonCount.two)).toBeTruthy();
+    expect(screen.getByText(t.schedule.liveLessonCount.two)).toBeTruthy();
     expect(screen.getByText(t.schedule.needsConfirmCount.replace('{n}', '1')).className).toContain(
       'text-act',
     );
@@ -105,6 +105,7 @@ describe('WeekSchedule (R-SCH-01, R-SCH-03)', () => {
     const onSearch = renderWeek({ closed: true });
     const grid = await screen.findByRole('table', { name: t.schedule.grid });
     expect(within(grid).getByText(t.enums.lessonStatus.rescheduled)).toBeTruthy();
+    expect(screen.getByText(t.schedule.liveLessonCount.two)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.schedule.nextWeek }));
     expect(onSearch).toHaveBeenCalledWith({ closed: true, week: '2026-10-10' });
     openFilters();
