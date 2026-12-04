@@ -1,74 +1,19 @@
-import { useServerNow } from '@ab/client-core';
-import { RIYADH_TZ } from '@ab/time';
-import { useQuery } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
-import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import {
-  pathKey,
-  t,
-  Button,
-  BackButton,
-  ErrorState,
-  ltr,
-  Screen,
-  ScreenHeader,
-} from '@ab/mobile-kit';
-import { studentProfileQuery } from '@/students';
-import { localDate } from '@/core/lib/time/local-date';
-import { adminCancelPackage, CustomAmountPill } from '@/payments';
+import { t, BackButton, ErrorState, Screen, ScreenHeader } from '@ab/mobile-kit';
+import { CustomAmountPill } from '@/payments';
 import { CustomPriceField } from '@/subscribe/custom-price/CustomPriceField';
-import { useCustomPrice } from '@/subscribe/custom-price/use-custom-price';
 import { NoCommissionNote } from '@/subscribe/NoCommissionNote';
-import { OpenPackageError } from '@/subscribe/OpenPackageError';
 import { PricingInputs } from '@/subscribe/PricingInputs';
-import { formFrom, type FormPrefill } from '@/subscribe/form-prefill';
-import { pricingOf, startDays, subscribeErrorText } from '@/subscribe/subscribe-form';
-import { PriceSection, SavedPanel, StartDayField, StudentPills } from '@/subscribe/SubscribeParts';
-import { useCreateSubscription, useSubscriptionQuote } from '@/subscribe/use-subscribe';
-import { usePastUsedBefore } from '@/subscribe/UsedBeforeField';
-import type { StudentProfileView, StudentRef } from '@ab/shared';
-
-type Params = FormPrefill & { studentId?: string; startsOn?: string; renew?: string };
+import { PriceSection, StartDayField, StudentPills } from '@/subscribe/SubscribeParts';
+import { SaveFooter } from './SaveFooter';
+import { useSubscribeScreen } from './use-subscribe-screen';
 
 const back = () => backWithin('/inbox');
-/** The academy's packages list: the open package is there to pay or cancel. */
-const openPackages = () => router.push('/more/money/subscriptions');
-
-/** GET /students/:id (the student screen's key): name, code, zone and the siblings to pick from. */
-function useProfile(id: string) {
-  return useQuery({ ...studentProfileQuery(id), enabled: id !== '' });
-}
-
-/** The child with its siblings (the pills) and the family's zone (the day chips). */
-const familyOf = (p: StudentProfileView | undefined) =>
-  // docs/34 b: no family yet reads as the academy's zone (a data default, not a display).
-  p ? { family: [p, ...p.siblings], tz: p.tz } : { family: [], tz: RIYADH_TZ };
-
-const childLine = (s: StudentRef | undefined) =>
-  s ? [s.name, s.code ? ltr(s.code) : null].filter(Boolean).join(' · ') : undefined;
 
 /** A first day before the academy's today also asks lessons already used, sent only above 0. */
 export function SubscribeScreen() {
-  const params = useLocalSearchParams<Params>();
-  const first = params.studentId ?? '';
-  const profile = useProfile(first);
-  const [studentId, setStudentId] = useState(first);
-  const [form, setForm] = useState(() => formFrom(params));
-  const now = useServerNow();
-  const { family, tz } = familyOf(profile.data);
-  const today = localDate(now, tz);
-  const [picked, setPicked] = useState(params.startsOn);
-  const startsOn = picked ?? today;
-  const pricing = pricingOf(form);
-  const quote = useSubscriptionQuote(studentId, pricing);
-  const save = useCreateSubscription();
-  const priced = quote.isSuccess && !quote.isPlaceholderData;
-  const used = usePastUsedBefore({ startsOn, quote: quote.data, now, today });
-  // Off sends the default body, on adds the typed package price.
-  const custom = useCustomPrice(quote.data);
-
+  const s = useSubscribeScreen();
   return (
     <Screen>
       <ScrollView
@@ -77,55 +22,33 @@ export function SubscribeScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
-          title={params.renew ? t.inbox.subscription.renew : t.subscriptions.new}
-          subtitle={childLine(family.find((f) => f.id === studentId))}
+          title={s.renew ? t.inbox.subscription.renew : t.subscriptions.new}
+          subtitle={s.subtitle}
           leading={<BackButton onPress={back} />}
         />
-        {profile.isError ? <ErrorState onRetry={() => void profile.refetch()} /> : null}
-        <StudentPills family={family} value={studentId} onChange={setStudentId} />
+        {s.profile.isError ? <ErrorState onRetry={s.retry} /> : null}
+        <StudentPills family={s.family} value={s.studentId} onChange={s.setStudentId} />
         <PricingInputs
-          form={form}
-          onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
-          discountExtra={<CustomAmountPill on={custom.on} onChange={custom.setOn} />}
+          form={s.form}
+          onChange={s.patchForm}
+          discountExtra={<CustomAmountPill on={s.custom.on} onChange={s.custom.setOn} />}
         />
-        <PriceSection quote={quote} />
-        <CustomPriceField price={custom} />
-        <StartDayField
-          days={startDays(now, tz, params.startsOn)}
-          value={startsOn}
-          onChange={setPicked}
-        />
+        <PriceSection quote={s.quote} />
+        <CustomPriceField price={s.custom} />
+        <StartDayField days={s.days} value={s.startsOn} onChange={s.setPicked} />
         <NoCommissionNote
-          startsOn={startsOn}
-          usedBefore={used.body.lessonsUsedBefore ?? 0}
-          now={now}
+          startsOn={s.startsOn}
+          usedBefore={s.used.body.lessonsUsedBefore ?? 0}
+          now={s.now}
         />
-        {used.field}
-        {save.isError ? (
-          <OpenPackageError
-            error={save.error}
-            text={subscribeErrorText(save.error, 'save')}
-            onOpen={openPackages}
-            onStartFrom={setPicked}
-            cancelUnpaid={{
-              cancel: adminCancelPackage,
-              stale: [['students', studentId], pathKey('/subscriptions')],
-              onDone: save.reset,
-            }}
-          />
-        ) : null}
-        {save.isSuccess ? (
-          <SavedPanel onBack={back} />
-        ) : (
-          <Button
-            label={save.isPending ? t.common.saving : t.inbox.subscription.make}
-            busy={save.isPending}
-            disabled={!priced || !custom.ok}
-            onPress={() =>
-              save.mutate({ studentId, pricing, startsOn, ...used.body, ...custom.body })
-            }
-          />
-        )}
+        {s.used.field}
+        <SaveFooter
+          save={s.save}
+          studentId={s.studentId}
+          canSave={s.canSave}
+          onStartFrom={s.setPicked}
+          onSubmit={s.submit}
+        />
       </ScrollView>
     </Screen>
   );

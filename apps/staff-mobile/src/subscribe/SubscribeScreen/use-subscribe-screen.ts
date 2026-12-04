@@ -1,0 +1,68 @@
+import { useServerNow } from '@ab/client-core';
+import { RIYADH_TZ } from '@ab/time';
+import { useQuery } from '@tanstack/react-query';
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ltr } from '@ab/mobile-kit';
+import { studentProfileQuery } from '@/students';
+import { localDate } from '@/core/lib/time/local-date';
+import { useCustomPrice } from '@/subscribe/custom-price/use-custom-price';
+import { formFrom } from '@/subscribe/form-prefill';
+import { pricingOf, startDays } from '@/subscribe/subscribe-form';
+import { useCreateSubscription, useSubscriptionQuote } from '@/subscribe/use-subscribe';
+import { usePastUsedBefore } from '@/subscribe/UsedBeforeField';
+import type { StudentProfileView, StudentRef } from '@ab/shared';
+import type { SubscribeParams } from './SubscribeScreen.types';
+
+/** GET /students/:id (the student screen's key): name, code, zone and the siblings to pick from. */
+function useProfile(id: string) {
+  return useQuery({ ...studentProfileQuery(id), enabled: id !== '' });
+}
+
+/** The child with its siblings (the pills) and the family's zone (the day chips). */
+const familyOf = (p: StudentProfileView | undefined) =>
+  // docs/34 b: no family yet reads as the academy's zone (a data default, not a display).
+  p ? { family: [p, ...p.siblings], tz: p.tz } : { family: [], tz: RIYADH_TZ };
+
+const childLine = (s: StudentRef | undefined) =>
+  s ? [s.name, s.code ? ltr(s.code) : null].filter(Boolean).join(' · ') : undefined;
+
+export function useSubscribeScreen() {
+  const params = useLocalSearchParams<SubscribeParams>();
+  const first = params.studentId ?? '';
+  const profile = useProfile(first);
+  const [studentId, setStudentId] = useState(first);
+  const [form, setForm] = useState(() => formFrom(params));
+  const now = useServerNow();
+  const { family, tz } = familyOf(profile.data);
+  const today = localDate(now, tz);
+  const [picked, setPicked] = useState(params.startsOn);
+  const startsOn = picked ?? today;
+  const pricing = pricingOf(form);
+  const quote = useSubscriptionQuote(studentId, pricing);
+  const save = useCreateSubscription();
+  const used = usePastUsedBefore({ startsOn, quote: quote.data, now, today });
+  // Off sends the default body, on adds the typed package price.
+  const custom = useCustomPrice(quote.data);
+  return {
+    renew: Boolean(params.renew),
+    subtitle: childLine(family.find((f) => f.id === studentId)),
+    profile,
+    retry: () => void profile.refetch(),
+    family,
+    studentId,
+    setStudentId,
+    form,
+    patchForm: (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch })),
+    quote,
+    custom,
+    days: startDays(now, tz, params.startsOn),
+    startsOn,
+    setPicked,
+    now,
+    used,
+    save,
+    canSave: quote.isSuccess && !quote.isPlaceholderData && custom.ok,
+    submit: () => save.mutate({ studentId, pricing, startsOn, ...used.body, ...custom.body }),
+  };
+}
