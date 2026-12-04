@@ -1,0 +1,1 @@
+export { TeacherEarningsScreen } from './TeacherEarningsScreen';

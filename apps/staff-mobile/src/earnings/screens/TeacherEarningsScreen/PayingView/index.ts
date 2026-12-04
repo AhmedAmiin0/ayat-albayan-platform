@@ -1,0 +1,1 @@
+export { PayingView } from './PayingView';
