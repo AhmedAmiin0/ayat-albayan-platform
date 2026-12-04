@@ -1,18 +1,15 @@
-import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import {
   t,
   BackButton,
   EmptyState,
   ErrorState,
-  ltr,
   Screen,
   ScreenHeader,
   KeyboardScroll,
 } from '@ab/mobile-kit';
-import { isOffline } from '@/core/lib/money/payment-errors';
 import { PaymentForm } from '@/payments/components/PaymentForm';
-import { useStudentBalance } from '@/payments/hooks/queries';
+import { usePaymentScreen } from './use-payment-screen';
 
 const back = () => backWithin('/students');
 
@@ -22,12 +19,8 @@ const back = () => backWithin('/students');
  * offline too, but then only says why nothing can be recorded until the network is back.
  */
 export function PaymentScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const balance = useStudentBalance(id);
+  const { id, balance, current, offline, retry, title, subtitle } = usePaymentScreen();
   const data = balance.data;
-  const current = data?.current;
-  const offline = balance.isError && isOffline(balance.error);
-  const retry = () => void balance.refetch();
   const failed = balance.isError ? (
     <ErrorState onRetry={retry} message={offline ? t.payments.mobile.offline : undefined} />
   ) : null;
@@ -36,8 +29,8 @@ export function PaymentScreen() {
   return (
     <Screen>
       <ScreenHeader
-        title={current ? t.payments.mobile.recordFor.replace('{student}', current.student.name) : t.payments.record}
-        subtitle={current ? ltr(current.student.code) : undefined}
+        title={title}
+        subtitle={subtitle}
         leading={<BackButton onPress={back} />}
       />
       {data && current ? (
