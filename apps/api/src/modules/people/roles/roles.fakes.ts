@@ -1,6 +1,7 @@
 import { defaultGrantsOf, USER_ROLES } from '@ab/catalog';
-import type { AuditEntry, AuditService } from '@/common/audit/audit.service';
+import type { AuditService } from '@/common/audit/audit.service';
 import { PermissionCache } from '@/common/auth/permission.cache';
+import { FakeAudit } from '@/modules/people/roles/testing/fake-audit';
 import { RolesService } from './roles.service';
 import type { NewRole, ProfileRecord, RoleNames, RoleRecord, RoleStore } from './roles.store';
 
@@ -83,15 +84,6 @@ export const profile = (
   role,
   role_id,
 });
-
-/** AuditService stand-in: keeps the rows it was asked to write. */
-class FakeAudit {
-  rows: AuditEntry[] = [];
-
-  async record(entry: AuditEntry): Promise<void> {
-    this.rows.push(entry);
-  }
-}
 
 /** The service on a fake store, a real cache and a fake audit. */
 export function rolesHarness(profiles: ProfileRecord[]): {
