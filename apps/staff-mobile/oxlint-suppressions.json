@@ -14,15 +14,7 @@
       "count": 1
     }
   },
-  "src/calendar/agenda/AgendaDayView.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/calendar/agenda/LessonRowActions/LessonRowActions.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -32,32 +24,8 @@
       "count": 1
     }
   },
-  "src/calendar/details/DetailsStudentRow.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/calendar/overview/overview-text.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/calendar/screens/DayScheduleScreen/DayScheduleScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/calendar/screens/TeacherCalendarScreen/TeacherCalendarScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
