@@ -2255,6 +2255,7 @@
   "reports": {
     "title": "Lesson reports",
     "formTitle": "Lesson report",
+    "sendBar": "Send or save the report",
     "open": "Write report",
     "edit": "Edit report",
     "resume": "Continue the report",
