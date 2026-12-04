@@ -5,7 +5,9 @@ import { ChatHeader } from '@/inbox/thread/components/ChatHeader/ChatHeader';
 const LONG = 'عبد الرحمن بن محمد بن عبد الله آل سليمان الشهري';
 
 test('one line: the name and the subtitle are each cut to one line, the name is the header', async () => {
-  await render(<ChatHeader title={LONG} subtitle="عميل محتمل · ‎+966 55 214 7730‎" onBack={jest.fn()} />);
+  await render(
+    <ChatHeader title={LONG} subtitle="عميل محتمل · ‎+966 55 214 7730‎" onBack={jest.fn()} />,
+  );
   const title = screen.getByRole('header', { name: LONG });
   expect(title.props.numberOfLines).toBe(1);
   expect(screen.getByTestId('chat-subtitle').props.numberOfLines).toBe(1);
