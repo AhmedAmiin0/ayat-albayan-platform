@@ -1,7 +1,8 @@
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { declaredSchema, ZodPipe } from '@/common/http/zod-inputs/zod-inputs';
+import { declaredSchema } from '@/common/http/zod-inputs/zod-schemas';
+import { ZodPipe } from '@/common/http/zod-inputs/zod.pipe';
 import { month, monthOrInvalid } from './fixtures/query-probe';
 import { QueryProbeModule } from './fixtures/query-probe.module';
 

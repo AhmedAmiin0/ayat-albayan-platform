@@ -1,6 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import { z } from 'zod';
-import { ZodPipe } from './zod-inputs';
+import { ZodPipe } from './zod.pipe';
 
 const requestHeaders = z.object({ headers: z.unknown() });
 
