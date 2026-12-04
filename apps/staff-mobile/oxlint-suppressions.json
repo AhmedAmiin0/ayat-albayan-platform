@@ -239,11 +239,6 @@
       "count": 2
     }
   },
-  "src/sales-subscribe/components/SalesReceiptField.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/sales-subscribe/components/SalesSubscribeForm.tsx": {
     "max-lines-per-function": {
       "count": 1
