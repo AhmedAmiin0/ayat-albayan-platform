@@ -62,14 +62,6 @@
       "count": 1
     }
   },
-  "src/inbox/composer/TemplateForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 2
-    }
-  },
   "src/inbox/composer/quote/QuoteSheet/tests/actions.test.tsx": {
     "typescript/no-deprecated": {
       "count": 1
@@ -98,22 +90,6 @@
   },
   "src/inbox/messages/list/MessageRow.tsx": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/inbox/messages/photo/PdfPreview/PdfPreview.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/inbox/saved-replies/components/SavedRepliesSheet/SavedRepliesSheet.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
       "count": 1
     }
   },
