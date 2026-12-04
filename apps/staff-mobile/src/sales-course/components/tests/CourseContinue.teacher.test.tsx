@@ -7,7 +7,7 @@ import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { daysText } from '@/sales-course/lib/course-days';
 import { fakeCourseApi, isDisabled, press } from '@/sales-course/testing/course-test-utils';
-import { CourseContinue } from './CourseContinue';
+import { CourseContinue } from '@/sales-course/components/CourseContinue';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView } from '@/sales-course/testing/fixtures';
 import { mockCall } from '@ab/testing/mock-call';
