@@ -96,7 +96,8 @@ const firstOf = (content: ReportContent, kind: SegmentKind) =>
 
 /**
  * The v1 grade columns a v2 report still fills, so the history chart and lists read it: each
- * track's first surah part (else its first juz part) → recitation / memorization / revision. The other rubrics stay null.
+ * track's first surah part (else its first juz part) → recitation / memorization / revision.
+ * The other rubrics stay null.
  */
 export function legacyGrades(content: ReportContent) {
   return {

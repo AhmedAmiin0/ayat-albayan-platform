@@ -1,6 +1,6 @@
 import { JUZ_COUNT, PAGE_COUNT, globalAyah, juzOf, juzPages } from '../quran/quran';
 import { PAGE_STARTS } from '../quran/quran-data';
-import type { ReportContent } from './content';
+import type { ReportContent, ReportJuzPart } from './content';
 import type { SurahRange } from '../report-routes/report-form.schemas';
 import { contentRanges } from './juz-parts';
 
@@ -43,13 +43,19 @@ function pagesHeld(juz: number, held: ReadonlySet<number>): { done: number; tota
 const juzAt = (s: SurahRange | undefined): number | null =>
   s ? juzOf({ surah: s.surah, ayah: s.from }) : null;
 
+const juzPartAt = (p: ReportJuzPart | undefined): number | null => p?.juz ?? null;
+
 /** The juz of today's new memorization (a surah part, else a juz part), else of its first part. */
-const anchorJuz = (today: ReportContent): number | null =>
-  juzAt(today.segments.find((s) => s.kind === 'new')) ??
-  today.juzParts.find((p) => p.kind === 'new')?.juz ??
-  juzAt(today.segments[0]) ??
-  today.juzParts[0]?.juz ??
-  null;
+function anchorJuz(today: ReportContent): number | null {
+  const isNew = (p: { kind: string }) => p.kind === 'new';
+  const order = [
+    juzAt(today.segments.find(isNew)),
+    juzPartAt(today.juzParts.find(isNew)),
+    juzAt(today.segments[0]),
+    juzPartAt(today.juzParts[0]),
+  ];
+  return order.find((j) => j !== null) ?? null;
+}
 
 /**
  * Progress in the juz of this lesson's new memorization (else its first part), counted in whole
