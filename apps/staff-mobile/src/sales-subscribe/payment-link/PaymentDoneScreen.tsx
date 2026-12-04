@@ -13,6 +13,7 @@ import {
 } from '@ab/mobile-kit';
 import { inTree, type TreeBase } from '@/core/nav/tree-base';
 import { Note } from '@/more';
+import { doneNotes } from './done-notes';
 import { STRIPE_FEATURE } from './flag';
 import { useLinkByToken } from './link-api';
 import { PaymentLinkItem } from './list/PaymentLinkItem';
@@ -28,7 +29,6 @@ interface LinkOutcomeProps {
   base: TreeBase;
 }
 
-/** The webhook may arrive after Stripe's redirect, so a payment can still be confirming. */
 function LinkOutcome({ token, r, base }: LinkOutcomeProps) {
   const result = useLinkByToken(token, r === 'done');
   const now = useServerNow();
@@ -36,14 +36,15 @@ function LinkOutcome({ token, r, base }: LinkOutcomeProps) {
   if (result.data === undefined) return <Note>{t.common.loading}</Note>;
   const link = result.link;
   if (!link) return <EmptyState title={pl.pay.notFound} />;
-  const open = link.status === 'open';
-  const stuck = r === 'done' && open && result.timedOut;
+  const { notes, stuck } = doneNotes({ r, status: link.status, timedOut: result.timedOut });
   return (
     <>
-      {link.status === 'paid' ? <Note>{pl.mobile.paid}</Note> : null}
-      {r === 'cancelled' && open ? <Note>{pl.pay.cancelTitle}</Note> : null}
-      {r === 'done' && open ? <Note>{stuck ? pl.mobile.notConfirmed : pl.mobile.confirming}</Note> : null}
-      {stuck ? <Button variant="secondary" label={pl.mobile.refresh} onPress={result.retry} /> : null}
+      {notes.map((note) => (
+        <Note key={note}>{note}</Note>
+      ))}
+      {stuck ? (
+        <Button variant="secondary" label={pl.mobile.refresh} onPress={result.retry} />
+      ) : null}
       <View style={{ marginHorizontal: -16 }}>
         <PaymentLinkItem link={link} now={now} readOnly />
       </View>
