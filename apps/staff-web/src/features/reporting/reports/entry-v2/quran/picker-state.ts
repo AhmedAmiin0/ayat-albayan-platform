@@ -1,4 +1,13 @@
-import { ayahCount, segmentsOf, suggestRange, type MemoryView, type ReportContent, type SegmentKind, type SurahRange } from '@ab/shared';
+import {
+  ayahCount,
+  segmentsLeft,
+  segmentsOf,
+  suggestRange,
+  type MemoryView,
+  type ReportContent,
+  type SegmentKind,
+  type SurahRange,
+} from '@ab/shared';
 
 /** What the picker edits: a part (index in content.segments) or a new one (-1) of a track. */
 export interface PickTarget {
@@ -69,3 +78,11 @@ export function rangeAfterPick(
   if (picked.length === 1 && only !== undefined) return surahStart(range, only);
   return picked.length === 0 ? null : range;
 }
+
+/** The surah parts a pick may fill: the free ones, plus the edited part's own place. */
+export const surahRoom = (content: ReportContent, index: number): number =>
+  segmentsLeft(content) + Number(index >= 0);
+
+/** How many fit when more are picked than there is room for (the rest are not added), else null. */
+export const overCap = (picked: number, room: number): number | null =>
+  picked > room ? room : null;
