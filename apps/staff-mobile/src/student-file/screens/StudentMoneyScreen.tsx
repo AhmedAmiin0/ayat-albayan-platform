@@ -5,6 +5,7 @@ import { usePermissions, t, BackButton, FilterPills, Screen, ScreenHeader } from
 import { useStudentName } from '@/ops/reports/use-student-name';
 import { StudentInvoicesList } from '@/student-file/money/StudentInvoicesList';
 import { StudentPaymentsList } from '@/student-file/money/StudentPaymentsList';
+import { moneyTabs } from '@/student-file/money/money-tabs';
 
 const M = t.mobileStudentFile.money;
 
@@ -14,11 +15,9 @@ export function StudentMoneyScreen() {
   const can = usePermissions();
   const name = useStudentName(id, true);
   const [tab, setTab] = useState<'payments' | 'invoices'>('payments');
-  const tabs = [
-    ...(can('payments.read') ? [{ value: 'payments' as const, label: M.tabPayments }] : []),
-    ...(can('invoices.read') ? [{ value: 'invoices' as const, label: M.tabInvoices }] : []),
-  ];
-  const shown = tabs.some((x) => x.value === tab) ? tab : tabs[0]?.value;
+  const labels = { payments: M.tabPayments, invoices: M.tabInvoices };
+  const { tabs, shownFor } = moneyTabs(can, labels);
+  const shown = shownFor(tab);
   const back = () => backWithin(`/students/${id}`);
   return (
     <Screen>
