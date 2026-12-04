@@ -36,6 +36,23 @@ function registerItem(base: TreeBase, thread: ThreadView | null): ThreadMenuItem
     : [];
 }
 
+const optional = (on: boolean, item: ThreadMenuItem): ThreadMenuItem[] => (on ? [item] : []);
+
+/** The picker searches with the registration check (either tree), so it needs that key too. */
+const linkLeadOf = (allowed: boolean, thread: ThreadView | null): string | null =>
+  allowed && thread && canLinkFamily(thread) ? thread.lead_id : null;
+
+function checkItem(base: TreeBase, phone: string): ThreadMenuItem {
+  const href = inTree(base, { pathname: '/inbox/registration-check', params: { phone } });
+  return { label: t.registrationCheck.action, onPress: () => router.push(href) };
+}
+
+function linkItems(base: TreeBase, phone: string, leadId: string | null): ThreadMenuItem[] {
+  if (leadId === null) return [];
+  const href = inTree(base, { pathname: '/inbox/link-family', params: { phone, leadId } });
+  return [{ label: t.inbox.linkFamily.action, onPress: () => router.push(href) }];
+}
+
 /** Registration comes first, and only on a lead still in the funnel (registerHref). */
 function useMenuItems({ phone, sales, thread, openLists }: MenuOptions) {
   const base = useTreeBase();
@@ -43,9 +60,7 @@ function useMenuItems({ phone, sales, thread, openLists }: MenuOptions) {
   const search = useChatSearch();
   const lists = useHolds('inbox.lists');
   const checks = useHolds('students.check_registration');
-  const check = checks && sales;
-  // The picker searches with the registration check (either tree), so it needs that key too.
-  const linkLead = useHolds('leads.link_family') && checks && thread && canLinkFamily(thread) ? thread.lead_id : null;
+  const linkLead = linkLeadOf(useHolds('leads.link_family') && checks, thread);
   const items: ThreadMenuItem[] = [
     ...registerItem(base, sales ? thread : null),
     ...(search ? [{ label: t.inbox.chatSearch.open, onPress: search.open }] : []),
@@ -53,16 +68,10 @@ function useMenuItems({ phone, sales, thread, openLists }: MenuOptions) {
       label: t.inbox.copy.phone,
       onPress: () => copyText({ title: t.inbox.copy.phoneTitle, text: phone }, showCopy),
     },
+    ...optional(lists, { label: t.inbox.lists.title, onPress: openLists }),
+    ...(checks && sales ? [checkItem(base, phone)] : []),
+    ...linkItems(base, phone, linkLead),
   ];
-  if (lists) items.push({ label: t.inbox.lists.title, onPress: openLists });
-  if (check) {
-    const href = inTree(base, { pathname: '/inbox/registration-check', params: { phone } });
-    items.push({ label: t.registrationCheck.action, onPress: () => router.push(href) });
-  }
-  if (linkLead) {
-    const href = inTree(base, { pathname: '/inbox/link-family', params: { phone, leadId: linkLead } });
-    items.push({ label: t.inbox.linkFamily.action, onPress: () => router.push(href) });
-  }
   return { items, lists };
 }
 
