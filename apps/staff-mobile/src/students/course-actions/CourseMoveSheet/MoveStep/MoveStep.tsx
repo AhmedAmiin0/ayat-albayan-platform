@@ -8,6 +8,7 @@ export function MoveStep({ view, studentId, onPick }: MoveStepProps) {
   const errors = t.courseActions.errors;
   if (view.isError) return <ErrorLine message={errors[courseMoveErrorCode(view.error)]} />;
   if (!view.data) return <SheetLines lines={[t.common.loading]} />;
-  const currentId = view.data.course.teacherId;
-  return <TeacherStep studentId={studentId} currentId={currentId} onPick={onPick} />;
+  return (
+    <TeacherStep studentId={studentId} currentId={view.data.course.teacherId} onPick={onPick} />
+  );
 }

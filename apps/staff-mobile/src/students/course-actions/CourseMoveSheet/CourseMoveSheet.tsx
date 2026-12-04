@@ -9,7 +9,6 @@ import { useCourseMoveSheet } from './use-course-move-sheet';
 /** The admin may override a clash with a reason, sales never. */
 export function CourseMoveSheet(props: CourseMoveSheetProps) {
   const { admin, view, title, setTeacher, target, flow, leave } = useCourseMoveSheet(props);
-  const close = <Button variant="ghost" label={t.common.close} onPress={props.onClose} />;
   return (
     <Modal
       visible
@@ -29,7 +28,11 @@ export function CourseMoveSheet(props: CourseMoveSheetProps) {
             />
           ) : (
             <>
-              <ScreenHeader size="h2" title={title} trailing={close} />
+              <ScreenHeader
+                size="h2"
+                title={title}
+                trailing={<Button variant="ghost" label={t.common.close} onPress={props.onClose} />}
+              />
               <ScrollView
                 style={{ flex: 1 }}
                 contentContainerStyle={{ gap: 16, paddingBottom: 32 }}
