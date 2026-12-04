@@ -1,8 +1,9 @@
 import type { Conflict } from '@ab/schedule';
 import { View } from 'react-native';
-import { bookFailure, conflictLine, isCodedRefusal, ConflictNotice } from '@/booking';
-import { t, AppText, ErrorState, NuqtaGlyph, type, useTheme, ErrorLine } from '@ab/mobile-kit';
+import { conflictLine, ConflictNotice } from '@/booking';
+import { t, AppText, NuqtaGlyph, type, useTheme } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
+import { CheckFailed } from './CheckFailed';
 
 export interface CourseCheckNoticeProps {
   /** The check's state (useCourseCheck): pending, its clashes, or its refusal. */
@@ -22,11 +23,14 @@ export function CourseCheckNotice({ check, onChangeSlot }: CourseCheckNoticeProp
   const { color } = useTheme();
   const note = { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 };
   if (check.error) {
-    const failure = bookFailure(check.error, cycle, tz);
-    if (failure.kind === 'conflict') return <ConflictNotice lines={failure.lines} onChangeSlot={onChangeSlot} />;
-    if (failure.kind !== 'duplicate' && isCodedRefusal(check.error)) return <ErrorLine message={failure.text} />;
-    const message = failure.kind === 'error' ? failure.text : t.common.error;
-    return <ErrorState message={message} onRetry={() => void check.refetch()} />;
+    return (
+      <CheckFailed
+        error={check.error}
+        refetch={check.refetch}
+        onChangeSlot={onChangeSlot}
+        viewer={{ cycle, tz }}
+      />
+    );
   }
   if (check.isPending || !check.data)
     return <AppText style={note}>{t.booking.seriesChecking}</AppText>;
