@@ -13,9 +13,21 @@ describe('the guardian create body (parseOrThrow + blanksToNull)', () => {
     expect(dto.phone_e164).toBe('+966501234567');
   });
 
+  it('names an unreadable guardian name in the 400', () => {
+    const body = { name: '🌸', phone_e164: '0501234567', tz: 'Asia/Riyadh' };
+    expect(() => parseOrThrow(createBody, body)).toThrow(BadRequestException);
+    try {
+      parseOrThrow(createBody, body);
+    } catch (e) {
+      expect((e as BadRequestException).getResponse()).toMatchObject({
+        issues: [{ path: 'name', message: 'unreadable_name' }],
+      });
+    }
+  });
+
   it('throws 400 validation_failed with the issue path and reason', () => {
     try {
-      parseOrThrow(createBody, { name: 'x', phone_e164: '@handle', tz: 'Asia/Riyadh' });
+      parseOrThrow(createBody, { name: 'أم جود', phone_e164: '@handle', tz: 'Asia/Riyadh' });
       expect.unreachable();
     } catch (e) {
       expect(e).toBeInstanceOf(BadRequestException);

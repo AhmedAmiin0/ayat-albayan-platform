@@ -1,5 +1,5 @@
 import { parseSalesFamily, type FamilySibling, type SalesStudentFamily } from '@ab/shared';
-import { formatPhone } from '@ab/core';
+import { formatPhone, readableName } from '@ab/core';
 import { studentStatusStyle } from '@ab/money';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -41,7 +41,11 @@ export function FamilySection({ family: raw, phone }: FamilySectionProps) {
             onPress={() => open(s)}
             accessibilityHint={fill(f.openStudent, { name: s.name })}
             trailing={
-              <StatusChip {...studentStatusStyle[s.status]} label={t.enums.studentStatus[s.status]} size="sm" />
+              <StatusChip
+                {...studentStatusStyle[s.status]}
+                label={t.enums.studentStatus[s.status]}
+                size="sm"
+              />
             }
           />
         ))}
@@ -54,11 +58,12 @@ export function FamilySection({ family: raw, phone }: FamilySectionProps) {
 function GuardianRow({ name, phone }: { name: string | null; phone: string | null }) {
   const base = useTreeBase();
   const openChat = phone ? () => router.push(familyChatHref(base, phone)) : undefined;
+  const shown = readableName(name);
   return (
     <ListRow
-      title={name ?? t.students.family.noGuardianName}
+      title={shown ?? t.students.family.noGuardianName}
       meta={phone ? formatPhone(phone) : undefined}
-      subtitle={name ? t.students.guardian : undefined}
+      subtitle={shown ? t.students.guardian : undefined}
       onPress={openChat}
       accessibilityHint={openChat ? t.students.family.openChat : undefined}
     />

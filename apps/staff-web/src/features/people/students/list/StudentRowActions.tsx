@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { clickToChatLink } from '@ab/core';
+import { clickToChatLink, readableName } from '@ab/core';
 import { Icon, IconButton, iconButtonClass, t } from '@ab/web-kit';
 import type { StudentListItem } from '@ab/shared';
 
@@ -16,7 +16,10 @@ export function StudentRowActions({ row, onOpen }: StudentRowActionsProps) {
         href={clickToChatLink(row.guardian_phone)}
         target="_blank"
         rel="noreferrer"
-        aria-label={t.students.whatsappTo.replace('{name}', row.guardian_name)}
+        aria-label={t.students.whatsappTo.replace(
+          '{name}',
+          readableName(row.guardian_name) ?? t.students.family.noGuardianName,
+        )}
         className={iconButtonClass}
         onClick={own}
       >

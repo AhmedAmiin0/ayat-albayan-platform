@@ -4,6 +4,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
 import { Amount } from '@/features/finance/subscriptions/balance/Amount';
 import { t } from '@ab/web-kit';
+import { readableName } from '@ab/core';
 
 const col = createColumnHelper<DataTableFeatures, ReceivableRow>();
 
@@ -15,7 +16,11 @@ export const receivableColumns = col.columns([
     id: 'student',
     header: () => t.subscriptions.student,
     cell: (c) => (
-      <Link to="/admin/students/$studentId" params={{ studentId: c.row.original.student.id }} className="font-semibold text-ink hover:underline">
+      <Link
+        to="/admin/students/$studentId"
+        params={{ studentId: c.row.original.student.id }}
+        className="font-semibold text-ink hover:underline"
+      >
         {c.getValue()}
       </Link>
     ),
@@ -24,19 +29,23 @@ export const receivableColumns = col.columns([
   col.accessor((r) => r.guardian?.name ?? '', {
     id: 'guardian',
     header: () => t.finance.guardian,
-    cell: (c) => <span className="text-ink-3">{c.getValue()}</span>,
+    cell: (c) => <span className="text-ink-3">{readableName(c.getValue()) ?? '—'}</span>,
     meta: { className: 'max-sm:order-3 max-sm:text-xs', filter: { kind: 'text' } },
   }),
   col.accessor('owed', {
     header: () => t.finance.owed,
-    cell: (c) => <Amount amount={c.getValue()} currency={c.row.original.currency} className="font-semibold" />,
+    cell: (c) => (
+      <Amount amount={c.getValue()} currency={c.row.original.currency} className="font-semibold" />
+    ),
     meta: { className: 'max-sm:order-2' },
   }),
   col.accessor('paid', {
     header: () => t.finance.paid,
     cell: (c) => (
       <span className="text-ink-3">
-        {t.payments.paidOf.replace('{paid}', String(c.getValue())).replace('{price}', String(owedFor(c.row.original)))}
+        {t.payments.paidOf
+          .replace('{paid}', String(c.getValue()))
+          .replace('{price}', String(owedFor(c.row.original)))}
       </span>
     ),
     meta: { className: 'max-sm:order-4 max-sm:text-xs' },
@@ -53,6 +62,9 @@ export const receivableColumns = col.columns([
   col.accessor('bucket', {
     header: () => t.finance.agingBucket,
     cell: (c) => <span className="text-ink-2">{t.finance.aging[c.getValue()]}</span>,
-    meta: { className: 'max-sm:order-6 max-sm:text-xs', filter: { kind: 'select', options: bucketOptions } },
+    meta: {
+      className: 'max-sm:order-6 max-sm:text-xs',
+      filter: { kind: 'select', options: bucketOptions },
+    },
   }),
 ]);
