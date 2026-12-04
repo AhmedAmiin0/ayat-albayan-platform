@@ -1,6 +1,6 @@
 import type { Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
-import type { ReminderLesson } from './plan/reminders.plan.types';
+import type { ReminderLesson } from './reminders.plan.types';
 
 /**
  * Lesson id → when its teacher's new-student alert (teacher_new_student:<lesson>:<teacher>) was
