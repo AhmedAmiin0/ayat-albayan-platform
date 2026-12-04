@@ -1,0 +1,1 @@
+export { CourseFallback } from './CourseFallback';

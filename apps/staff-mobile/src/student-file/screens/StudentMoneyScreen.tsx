@@ -22,7 +22,14 @@ export function StudentMoneyScreen() {
   return (
     <Screen>
       <ScreenHeader title={M.title} subtitle={name} leading={<BackButton onPress={back} />} />
-      {tabs.length > 1 ? <FilterPills items={tabs} value={shown ?? 'payments'} onChange={setTab} accessibilityLabel={M.tabsLabel} /> : null}
+      {tabs.length > 1 ? (
+        <FilterPills
+          items={tabs}
+          value={shown ?? 'payments'}
+          onChange={setTab}
+          accessibilityLabel={M.tabsLabel}
+        />
+      ) : null}
       {shown === 'payments' ? <StudentPaymentsList studentId={id} /> : null}
       {shown === 'invoices' ? <StudentInvoicesList studentId={id} /> : null}
     </Screen>
