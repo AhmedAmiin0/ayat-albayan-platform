@@ -6,5 +6,7 @@ export interface PageWatch {
   errors: string[];
   console: string[];
   pending: Map<Request, number>;
+  /** Requests that failed, with the browser's reason, and answers of 400 or more. */
+  failed: string[];
   stop: () => void;
 }
