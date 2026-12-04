@@ -13,9 +13,8 @@ import { useSalesSubscribeForm } from './use-sales-subscribe-form';
 /** The child, the package and its price, the teacher and the start day, then save or a link. */
 export function SalesSubscribeForm(props: SalesSubscribeFormProps) {
   const f = useSalesSubscribeForm(props);
-  const { payment, start } = f;
-  if (payment.pay.link)
-    return <LinkCreated link={payment.pay.link} phone={props.phone} onSent={props.onDone} />;
+  if (f.payment.pay.link)
+    return <LinkCreated link={f.payment.pay.link} phone={props.phone} onSent={props.onDone} />;
   return (
     <>
       <ChildPills students={props.students} value={props.studentId} onChange={f.pick} />
@@ -23,10 +22,10 @@ export function SalesSubscribeForm(props: SalesSubscribeFormProps) {
         form={f.form}
         freeDiscount={false}
         onChange={f.patchForm}
-        discountExtra={<CustomAmountPill {...payment.pill} />}
+        discountExtra={<CustomAmountPill {...f.payment.pill} />}
       />
-      {payment.canOnline ? (
-        <PayMethodPills value={payment.method} onChange={payment.setMethod} />
+      {f.payment.canOnline ? (
+        <PayMethodPills value={f.payment.method} onChange={f.payment.setMethod} />
       ) : null}
       <PriceBlock form={f} />
       <SalesTeacherPills
@@ -35,11 +34,11 @@ export function SalesSubscribeForm(props: SalesSubscribeFormProps) {
         onChange={f.teacher.setTeacher}
       />
       <StartDateField
-        canSet={start.canSet}
-        days={start.days}
-        academyToday={start.academyToday}
-        draft={start.start}
-        onChange={start.patchStart}
+        canSet={f.start.canSet}
+        days={f.start.days}
+        academyToday={f.start.academyToday}
+        draft={f.start.start}
+        onChange={f.start.patchStart}
         error={f.startError}
         lessonsTotal={f.lessonsTotal}
       />

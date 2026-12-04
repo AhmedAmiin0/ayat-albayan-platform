@@ -145,14 +145,6 @@
       "count": 2
     }
   },
-  "src/sales-subscribe/components/SalesSubscribeForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales/sales/components/SalesTeacherHeader.tsx": {
     "ab/module-boundaries": {
       "count": 1
