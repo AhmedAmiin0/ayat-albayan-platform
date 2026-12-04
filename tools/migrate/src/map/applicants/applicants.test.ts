@@ -57,4 +57,26 @@ describe('job applicants', () => {
       ['test_row', 'reject'],
     ]);
   });
+
+  it('dates an applicant by the earliest conversation day, Riyadh midnight in UTC', () => {
+    const out = mapJobApplicants(
+      bundleOf({
+        hub_conversations: [conv({ date: '2025-03-09' })],
+        book_conversations: [conv({ date: '2025-03-04T00:00:00' })],
+        hub_job_replies: [row({ name: null, phone: '+20 10 11110002', message: 'رد' })],
+      }),
+    );
+    const created = out.map((m) => (m.ok ? m.value.columns.created_at : 'issue'));
+    expect(created).toEqual(['2025-03-03T21:00:00.000Z', undefined]);
+  });
+
+  it('leaves the date out when the cell is empty or not a date', () => {
+    const out = mapJobApplicants(
+      bundleOf({ hub_conversations: [conv({ date: 'أمس' }), conv({ phone: '+20 10 11110003' })] }),
+    );
+    expect(out.map((m) => (m.ok ? m.value.columns.created_at : 'issue'))).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
 });

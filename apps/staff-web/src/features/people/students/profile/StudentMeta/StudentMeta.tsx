@@ -1,4 +1,4 @@
-import { formatPhone } from '@ab/core';
+import { formatPhone, readableName } from '@ab/core';
 import { secondPhoneOf } from '@ab/shared';
 import { Link } from '@tanstack/react-router';
 import { Ltr, t } from '@ab/web-kit';
@@ -17,9 +17,13 @@ export function StudentMeta({ student }: StudentMetaProps) {
     [t.students.code, <Ltr key="c">{student.code ?? '—'}</Ltr>],
     [
       t.students.guardian,
-      <Link key="g" to="/admin/inbox" search={{ page: 1, phone: guardian.phone_e164 }}
-        className={LINK}>
-        {guardian.name}
+      <Link
+        key="g"
+        to="/admin/inbox"
+        search={{ page: 1, phone: guardian.phone_e164 }}
+        className={LINK}
+      >
+        {readableName(guardian.name) ?? t.students.family.noGuardianName}
       </Link>,
     ],
     [t.students.guardianPhone, <Ltr key="p">{formatPhone(guardian.phone_e164)}</Ltr>],
@@ -27,8 +31,14 @@ export function StudentMeta({ student }: StudentMetaProps) {
     [
       t.students.effectiveLink,
       link ? (
-        <a key="l" href={link} target="_blank" rel="noreferrer" dir="ltr"
-          className={`block truncate py-3 sm:py-0 ${LINK}`}>
+        <a
+          key="l"
+          href={link}
+          target="_blank"
+          rel="noreferrer"
+          dir="ltr"
+          className={`block truncate py-3 sm:py-0 ${LINK}`}
+        >
           {link.replace(/^https?:\/\//, '')}
         </a>
       ) : (

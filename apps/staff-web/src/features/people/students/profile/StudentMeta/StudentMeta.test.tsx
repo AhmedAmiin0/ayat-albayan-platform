@@ -35,6 +35,11 @@ describe('StudentMeta', () => {
     expect(values()).toEqual(['AB-0183', 'أم سهيلة', formatPhone(MAIN), '—']);
   });
 
+  it.each(['-', '🌸', '@abu_ali'])('names an unreadable guardian name «%s» by the role', (name) => {
+    render(<StudentMeta student={student({ guardian: { ...GUARDIAN, name } })} />);
+    expect(values()[1]).toBe(t.students.family.noGuardianName);
+  });
+
   it('shows a dash for a student without a code', () => {
     render(<StudentMeta student={student({ code: null })} />);
     expect(values()[0]).toBe('—');
