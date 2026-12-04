@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { outcomeChange, type OutcomeInput } from '@/modules/teaching/lessons/status/outcomes';
+import { outcomeChange } from './outcomes';
+import type { OutcomeInput } from './outcomes.types';
 
 const lesson = { id: 'L1', status: 'confirmed' as const, starts_at: '2026-10-04T14:00:00Z' };
 const base: OutcomeInput = {

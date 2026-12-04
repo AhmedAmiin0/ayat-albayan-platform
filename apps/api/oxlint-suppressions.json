@@ -1,9 +1,4 @@
 {
-  "src/modules/reporting/reports/submit/submit-plan.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/classroom.public.controller.ts": {
     "ab/zod-inputs": {
       "count": 2

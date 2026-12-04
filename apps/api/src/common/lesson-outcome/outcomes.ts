@@ -1,12 +1,8 @@
 import { attendanceSchema, type LessonStatus } from '@ab/catalog';
-import {
-  isChargeable,
-  LESSON_EVENT_TARGET,
-  statusRouteEventSchema,
-  type StatusRouteEvent,
-} from '@ab/schedule';
+import { isChargeable, LESSON_EVENT_TARGET, statusRouteEventSchema } from '@ab/schedule';
 import { z } from 'zod';
 import type { LessonChange } from '@/modules/teaching/scheduling';
+import type { OutcomeInput } from './outcomes.types';
 
 /** Attendance recorded by each outcome event (docs/10 route 7). */
 export const ATTENDANCE = z.record(statusRouteEventSchema, attendanceSchema).readonly().decode({
@@ -15,18 +11,6 @@ export const ATTENDANCE = z.record(statusRouteEventSchema, attendanceSchema).rea
   mark_no_show: 'absent',
   excuse: 'excused',
 });
-
-export interface OutcomeInput {
-  lesson: { id: string; status: LessonStatus; starts_at: string };
-  /** The lesson's own new status (applyLessonEvent of the lesson-wide event). */
-  to: LessonStatus;
-  event: StatusRouteEvent;
-  /** Per-student events in a group / sibling lesson; the others follow `event` (R-STU-04). */
-  students?: readonly { studentId: string; event: StatusRouteEvent }[];
-  now: Date;
-  /** settings.late_cancel_hours; null = OFF. */
-  lateCancelHours: number | null;
-}
 
 /**
  * The change set entry of an attendance outcome (R-SCH-03, R-SCH-07): the lesson moves to `to`,

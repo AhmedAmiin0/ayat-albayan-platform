@@ -9,7 +9,7 @@ import { z } from 'zod';
 import type { LessonChange } from '@/modules/teaching/scheduling';
 import type { Commit } from '@/modules/teaching/lessons/store/lesson-store';
 import { cancelChange } from '@/modules/teaching/lessons/status/transition';
-import { outcomeChange } from '@/modules/teaching/lessons/status/outcomes';
+import { outcomeChange } from '@/common/lesson-outcome';
 
 interface Lesson {
   id: string;

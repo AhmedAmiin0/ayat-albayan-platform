@@ -6,7 +6,7 @@ import { LessonAccess } from '@/modules/teaching/lessons/store/lesson-access';
 import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
-import { outcomeChange } from './outcomes';
+import { outcomeChange } from '@/common/lesson-outcome';
 import { invalidTransition } from './transition';
 
 /** Outcomes that only make sense once the lesson has started; `excuse` is allowed any time. */
