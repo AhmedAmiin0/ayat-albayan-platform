@@ -1,0 +1,1 @@
+export { DetailsStudentRow } from './DetailsStudentRow';

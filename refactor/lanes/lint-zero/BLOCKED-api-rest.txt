@@ -1,3 +1,0 @@
-# Entries no api-rest session can fix inside its own area; each needs a code move in teaching.
-apps/api/src/common/telemetry/activity/activity.controller.ts ab/module-boundaries: the feedback index import loads teaching into a cycle (1b938333d); WindowCounter must move out of teaching/feedback first
-apps/api/src/modules/reporting/reports/submit/submit-plan.ts ab/module-boundaries: the lessons index import loads teaching into a cycle (2574656e2); outcomeChange must move out of teaching/lessons first

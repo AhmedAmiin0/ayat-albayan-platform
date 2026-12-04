@@ -1,111 +1,31 @@
-import { teacherName, type LessonView } from '@ab/schedule';
-import { RIYADH_TZ } from '@ab/time';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { FlatList } from 'react-native';
-import { JoinAround } from '@/classroom';
-import { EditTimeSheet } from '@/edit-time';
-import { t, locale, BackButton, ErrorState, Screen, ScreenHeader, useNow } from '@ab/mobile-kit';
-import { useFollowingDay } from '@/core/lib/time/use-following-day';
-import { Note } from '@/core/ui/feedback/Note';
-import { RescheduleSheet } from '@/teaching';
-import { agendaDays, availabilityLine, headerLine } from '@/calendar/agenda/agenda';
-import { AgendaDayView } from '@/calendar/agenda/AgendaDayView';
-import { RowDefaultActions } from '@/calendar/agenda/RowDefaultActions';
-import { LessonDetailsSheet } from '@/calendar/details/LessonDetailsSheet';
-import { useLessonDetails } from '@/calendar/details/use-lesson-details';
-import { PeriodSwitcher } from '@ab/mobile-kit';
-import { useAvailability, useTeacher, useWeekLessons } from '@/calendar/lib/queries';
-import { addDays, viewerToday, weekLabel, weekStart, weekWindow } from '@/calendar/lib/week';
-import { useClockCycle, useViewerTz, zoneNote } from '@/core/lib/clock';
+import { router } from 'expo-router';
+import { t, BackButton, PeriodSwitcher, Screen, ScreenHeader } from '@ab/mobile-kit';
+import { addDays, weekLabel, weekStart } from '@/calendar/lib/week';
+import { TeacherLessonSheet } from './TeacherLessonSheet';
+import { TeacherWeekList } from './TeacherWeekList';
+import { useTeacherCalendarScreen } from './use-teacher-calendar-screen';
 
 /** R-TCH-02, R-SCH-01: offline the saved week stays with its last update time. */
 export function TeacherCalendarScreen() {
-  const cycle = useClockCycle();
-  const tz = useViewerTz();
-  const { id = '' } = useLocalSearchParams<{ id?: string }>();
-  // The viewer's days (docs/34): week window, day buckets and clock are one zone.
-  const today = viewerToday(useNow(), tz);
-  const [start, setStart] = useFollowingDay(weekStart(today));
-  const lessons = useWeekLessons({ ...weekWindow(start, tz), teacherId: id });
-  const teacher = useTeacher(id);
-  const grid = useAvailability(id);
-  const [moving, setMoving] = useState<LessonView | null>(null);
-  const [editing, setEditing] = useState<LessonView | null>(null);
-  const details = useLessonDetails(lessons.data);
-  const loaded = lessons.data !== undefined;
-  const days = agendaDays(lessons.data ?? [], start, tz);
-  const empty = days.every((d) => d.lessons.length === 0);
-  const zone = zoneNote(tz);
-  const subtitle = headerLine([t.calendar.teacherCalendar, zone], lessons, { cycle, tz });
-
+  const s = useTeacherCalendarScreen();
   return (
     <Screen>
       <ScreenHeader
-        title={(teacher.data && teacherName(teacher.data, locale)) ?? t.calendar.teacherCalendar}
-        subtitle={subtitle}
+        title={s.title}
+        subtitle={s.subtitle}
         leading={<BackButton onPress={() => router.back()} />}
       />
       <PeriodSwitcher
-        label={weekLabel(start)}
-        current={start === weekStart(today)}
+        label={weekLabel(s.start)}
+        current={s.start === weekStart(s.today)}
         prevLabel={t.schedule.prevWeek}
         nextLabel={t.schedule.nextWeek}
-        onPrev={() => setStart(addDays(start, -7))}
-        onNext={() => setStart(addDays(start, 7))}
-        onToday={() => setStart(weekStart(today))}
+        onPrev={() => s.setStart(addDays(s.start, -7))}
+        onNext={() => s.setStart(addDays(s.start, 7))}
+        onToday={() => s.setStart(weekStart(s.today))}
       />
-      <FlatList
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 24 }}
-        data={loaded ? days : []}
-        keyExtractor={(day) => day.date}
-        extraData={cycle}
-        ListHeaderComponent={loaded && empty ? <Note>{t.schedule.emptyTeacher}</Note> : null}
-        renderItem={({ item }) => (
-          <AgendaDayView
-            day={item}
-            today={item.date === today}
-            available={availabilityLine(grid.data ?? [], {
-              date: item.date,
-              teacherTz: teacher.data?.tz ?? RIYADH_TZ,
-              cycle,
-            })}
-            onReschedule={setMoving}
-            onEditTime={setEditing}
-            onOpen={details.open}
-          />
-        )}
-        refreshing={lessons.isRefetching}
-        onRefresh={() => {
-          void lessons.refetch();
-          void grid.refetch();
-        }}
-        // A new week has no data yet: say it is loading rather than show a blank screen.
-        ListEmptyComponent={
-          lessons.isPending ? (
-            <Note>{t.common.loading}</Note>
-          ) : (
-            <ErrorState onRetry={() => void lessons.refetch()} />
-          )
-        }
-      />
-      <LessonDetailsSheet
-        lesson={details.lesson}
-        role="admin"
-        onClose={details.close}
-        actions={(l) => (
-          <JoinAround lesson={l}>
-            <RowDefaultActions lesson={l} onReschedule={setMoving} onEditTime={setEditing} />
-          </JoinAround>
-        )}
-        sheets={
-          <>
-            <RescheduleSheet lesson={moving} onClose={() => setMoving(null)} />
-            <EditTimeSheet lesson={editing} onClose={() => setEditing(null)} />
-          </>
-        }
-      />
+      <TeacherWeekList s={s} />
+      <TeacherLessonSheet s={s} />
     </Screen>
   );
 }

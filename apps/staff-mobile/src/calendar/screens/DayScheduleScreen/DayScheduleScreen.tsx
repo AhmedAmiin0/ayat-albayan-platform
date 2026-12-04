@@ -1,138 +1,27 @@
-import type { LessonView } from '@ab/schedule';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { SectionList, type ScrollViewProps } from 'react-native';
-import { JoinAround } from '@/classroom';
-import { EditTimeSheet } from '@/edit-time';
-import {
-  t,
-  BackButton,
-  EmptyState,
-  ErrorState,
-  Screen,
-  ScreenHeader,
-  useTabBarInset,
-  Notice,
-  useNow,
-  KeyboardScroll,
-} from '@ab/mobile-kit';
-import { useFollowingDay } from '@/core/lib/time/use-following-day';
-import { Note } from '@/core/ui/feedback/Note';
-import { RescheduleSheet } from '@/teaching';
-import { useLessonAction } from '@/today';
-import { headerLine } from '@/calendar/agenda/agenda';
-import { AgendaItemRow } from '@/calendar/agenda/AgendaItemRow';
-import { AgendaLessonRow } from '@/calendar/agenda/AgendaLessonRow';
-import { LessonRowActions } from '@/calendar/agenda/LessonRowActions';
-import { LessonDetailsSheet } from '@/calendar/details/LessonDetailsSheet';
-import { useLessonDetails } from '@/calendar/details/use-lesson-details';
-import { dayCounts, itemKey, teacherAgendas, type TeacherFilter } from '@/calendar/overview/overview';
-import type { ScheduleView } from '@ab/client-core';
-import { ScheduleFilters } from '@/calendar/overview/ScheduleFilters';
+import { t, BackButton, Screen, ScreenHeader, Notice } from '@ab/mobile-kit';
 import { SchedulePeriod } from '@/calendar/overview/SchedulePeriod';
-import { TeacherHeader } from '@/calendar/overview/TeacherHeader';
-import { useOverview } from '@/calendar/overview/use-overview';
-import { viewerToday, weekStart, weekWindow } from '@/calendar/lib/week';
-import { useClockCycle, useViewerTz, zoneNote } from '@/core/lib/clock';
-
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const ALL: TeacherFilter = { program: 'all', gender: 'all' };
-const keyboardScroll = (scroll: ScrollViewProps) => <KeyboardScroll {...scroll} />;
+// The sheet loads before the list: the other order trips the @/inbox import cycle in tests.
+import { DayLessonSheet } from './DayLessonSheet';
+import { useDayScheduleScreen } from './use-day-schedule-screen';
+import { DayAgendaList } from './DayAgendaList';
 
 /** R-SCH-01, R-TCH-02: every teacher even with nothing booked; fetched once per week. */
 export function DayScheduleScreen({
   back = false, initialDate,
 }: { back?: boolean; initialDate?: string }) {
-  const cycle = useClockCycle();
-  const now = useNow();
-  const tz = useViewerTz();
-  // The viewer's days (docs/34): the overview window, day buckets and clock are one zone.
-  const today = viewerToday(now, tz);
-  const [date, setDate] = useFollowingDay(today,
-    initialDate && DATE.test(initialDate) ? initialDate : undefined);
-  const [view, setView] = useState<ScheduleView>('day');
-  const [filter, setFilter] = useState<TeacherFilter>(ALL);
-  const [moving, setMoving] = useState<LessonView | null>(null);
-  const [editing, setEditing] = useState<LessonView | null>(null);
-  const action = useLessonAction();
-  const inset = useTabBarInset();
-  const start = weekStart(date);
-  const overview = useOverview(weekWindow(start, tz));
-  const data = overview.data;
-  const details = useLessonDetails(data?.lessons);
-  const day = view === 'day';
-  const from = day ? date : start;
-  const agendas = data ? teacherAgendas(data, { start: from, tz, view, filter, now }) : [];
-  const subtitle = headerLine([zoneNote(tz)], overview, { cycle, tz });
-  const actionsOf = (lesson: LessonView, onLeave?: () => void) => (
-    <LessonRowActions lesson={lesson} action={action} onReschedule={setMoving}
-      onEditTime={setEditing} onLeave={onLeave} />
-  );
-  const lessonRow = (lesson: LessonView) => (
-    <AgendaLessonRow key={lesson.id} lesson={lesson} onReschedule={setMoving}
-      actions={actionsOf(lesson)} onOpen={details.open} />
-  );
-  const settled = data ? (
-    <EmptyState title={t.booking.noTeachers} />
-  ) : (
-    <ErrorState onRetry={() => void overview.refetch()} />
-  );
-
+  const s = useDayScheduleScreen(initialDate);
   return (
     <Screen list>
       <ScreenHeader
         title={t.schedule.nav}
-        subtitle={subtitle}
-        leading={
-          back ? (
-            <BackButton onPress={() => router.back()} />
-          ) : undefined
-        }
+        subtitle={s.subtitle}
+        leading={back ? <BackButton onPress={() => router.back()} /> : undefined}
       />
-      <SchedulePeriod view={view} date={date} today={today} onDate={setDate} />
-      {action.notice ? <Notice message={action.notice} /> : null}
-      <SectionList
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 24 + inset }}
-        // The cancel reason is typed inside the list: it scrolls above the keyboard, taps land.
-        renderScrollComponent={keyboardScroll}
-        // Android defaults to false: the teacher stays on top while their day scrolls.
-        stickySectionHeadersEnabled
-        ListHeaderComponent={
-          <ScheduleFilters
-            view={view}
-            filter={filter}
-            date={date}
-            days={day && data ? dayCounts(data, { start, tz }, filter) : null}
-            onView={setView}
-            onFilter={setFilter}
-            onDate={setDate}
-          />
-        }
-        sections={agendas.map((agenda) => ({ key: agenda.teacher.id, agenda, data: agenda.items }))}
-        keyExtractor={itemKey}
-        renderSectionHeader={({ section }) => (
-          <TeacherHeader agenda={section.agenda} showWindows={day} />
-        )}
-        renderItem={({ item }) => <AgendaItemRow item={item} lessonRow={lessonRow} />}
-        refreshing={overview.isRefetching}
-        onRefresh={() => void overview.refetch()}
-        ListEmptyComponent={
-          overview.isPending ? <Note>{t.common.loading}</Note> : settled
-        }
-      />
-      <LessonDetailsSheet
-        lesson={details.lesson}
-        role="admin"
-        onClose={details.close}
-        actions={(l) => <JoinAround lesson={l}>{actionsOf(l, details.close)}</JoinAround>}
-        sheets={
-          <>
-            <RescheduleSheet lesson={moving} onClose={() => setMoving(null)} />
-            <EditTimeSheet lesson={editing} onClose={() => setEditing(null)} />
-          </>
-        }
-      />
+      <SchedulePeriod view={s.view} date={s.date} today={s.today} onDate={s.setDate} />
+      {s.action.notice ? <Notice message={s.action.notice} /> : null}
+      <DayAgendaList s={s} />
+      <DayLessonSheet s={s} />
     </Screen>
   );
 }

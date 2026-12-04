@@ -2,6 +2,7 @@ import { continueFits, type BookedCourse, type SalesCourseView } from '@ab/share
 import { View } from 'react-native';
 import { CurrentCourse } from '@/sales-course/change/CurrentCourse';
 import { CourseContinue } from './CourseContinue';
+import { continueStart, repeatsPrevious } from './course-opening.helpers';
 import { CourseTeacherStep } from './CourseTeacherStep';
 import type { KnownTeacher } from '@/sales-course/hooks/use-known-teacher';
 
@@ -27,22 +28,21 @@ interface CourseOpeningProps {
 
 export function CourseOpening(props: CourseOpeningProps) {
   const { view, step, opensOn, known, change, transfer } = props;
-  const previous = view.previous ?? null;
-  // The renewal choice already names the previous course's days, so the course above omits them.
-  const repeats = step === 'continue' && previous?.subscriptionId === change?.course.subscriptionId;
+  const start = continueStart(step, view.previous, opensOn);
+  const repeats = repeatsPrevious(step, view.previous, change?.course);
   return (
     <View style={{ gap: 16 }}>
       {change ? (
         <CurrentCourse course={change.course} onChange={change.open} secondary hideDays={repeats} />
       ) : null}
-      {step === 'continue' && previous && opensOn ? (
+      {start ? (
         <CourseContinue
-          previous={previous}
-          opensOn={opensOn}
+          previous={start.previous}
+          opensOn={start.opensOn}
           teacher={known}
           adjustTo={continueFits(view) ? null : view.perWeek}
           saved={Boolean(view.draft)}
-          onSame={() => props.onSame(previous, opensOn)}
+          onSame={() => props.onSame(start.previous, start.opensOn)}
           onOther={props.onOther}
           transfer={transfer}
         />
