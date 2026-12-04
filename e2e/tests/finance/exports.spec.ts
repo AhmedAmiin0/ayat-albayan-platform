@@ -5,7 +5,8 @@ import { seedPackageStudent } from '../../support/finance/money';
 import { riyadhToday, uniqueName } from '../../support/finance/money-extra';
 import { addDays, resetAbrar, withSql } from '../../support/core/schedule';
 
-// CSV exports (R-RPT-03) from the ExportsPanel on /admin: students, lessons, payments, payouts.
+// CSV exports (R-RPT-03) from the ExportsPanel on /admin/finance: students, lessons, payments,
+// payouts. Their period is the page's year, today's by default (docs/66 UX-R2-5).
 // Each file starts with the U+FEFF BOM, has the ar.json header row, E.164 phones, AB-nnnn codes and
 // Riyadh «YYYY-MM-DD HH:MM» times (compared with SQL's own conversion), and a `<name>-<range>.csv`
 // name.
@@ -30,7 +31,9 @@ const HEADERS = {
 };
 const STAMP = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
 const today = riyadhToday();
-const range = { from: addDays(today, -7), to: today };
+const range = { from: `${today.slice(0, 4)}-01-01`, to: today };
+/** The seed's lesson 3 days ago and payment yesterday fall out of the year on 1-3 January. */
+const inYear = (day: string) => day >= range.from;
 const lastMonth = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1))
   .toISOString()
   .slice(0, 7);
@@ -93,7 +96,7 @@ test.describe('CSV exports (R-RPT-03)', () => {
     const seed = await seedPackageStudent({ teacherId: await resetAbrar(), paid: true, guardian: 'أم تصدير', student });
     const facts = await factsOf(seed.studentId);
     const page = await asRole('admin');
-    await page.goto(`/admin?from=${range.from}&to=${range.to}`);
+    await page.goto('/admin/finance');
 
     await expectStudents(page, facts, student);
 
@@ -102,19 +105,21 @@ test.describe('CSV exports (R-RPT-03)', () => {
     expect(lessons.text.startsWith(BOM)).toBe(true);
     expect(lessons.rows[0]).toEqual(HEADERS.lessons);
     const mine = lessons.rows.filter((r) => r[4] === facts.code);
-    expect(mine).toHaveLength(2); // the completed one 3 days ago and today's
+    expect(mine).toHaveLength(inYear(addDays(today, -3)) ? 2 : 1);
     const todays = mine.find((r) => r[6] === ar.enums.lessonStatus.scheduled);
     expect(todays).toEqual([facts.lesson.date, facts.lesson.time, ar.enums.duration[90], 'أبرار', facts.code, student, ar.enums.lessonStatus.scheduled, '', ar.common.yes]);
-    const done = mine.find((r) => r[6] === ar.enums.lessonStatus.completed);
-    expect(done?.[7]).toBe(ar.enums.attendance.on_time);
-    expect(`${String(done?.[0])} ${String(done?.[1])}`).toMatch(STAMP);
+    for (const done of mine.filter((r) => r[6] === ar.enums.lessonStatus.completed)) {
+      expect(done[7]).toBe(ar.enums.attendance.on_time);
+      expect(done.slice(0, 2).join(' ')).toMatch(STAMP);
+    }
 
     const payments = await download(page, 'payments');
     expect(payments.name).toBe(`payments-${range.from}_${range.to}.csv`);
     expect(payments.text.startsWith(BOM)).toBe(true);
     expect(payments.rows[0]).toEqual(HEADERS.payments);
-    const pay = payments.rows.find((r) => r[1] === facts.code);
-    expect(pay).toEqual([facts.paid, facts.code, student, ar.enums.packageSize['4'], '4', ar.enums.paymentKind.payment, String(seed.price), 'SAR', ar.enums.paymentMethod.bank, '', 'e2e seed']);
+    const pays = payments.rows.filter((r) => r[1] === facts.code);
+    const pay = [facts.paid, facts.code, student, ar.enums.packageSize['4'], '4', ar.enums.paymentKind.payment, String(seed.price), 'SAR', ar.enums.paymentMethod.bank, '', 'e2e seed'];
+    expect(pays).toEqual(inYear(facts.paid.slice(0, 10)) ? [pay] : []);
 
     // Payouts: the panel starts on last month; the file has the header whatever was approved.
     const payouts = await download(page, 'payouts');

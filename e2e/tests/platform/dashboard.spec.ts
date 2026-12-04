@@ -58,8 +58,9 @@ test.describe('dashboard numbers (R-RPT-01/02)', () => {
     expect(delta('leads')).toBe(3);
     expect(delta('converted')).toBe(1);
 
-    // The page shows exactly those numbers.
-    await page.goto(`/admin?from=${period.from}&to=${period.to}`);
+    // The page shows exactly those numbers, one tab at a time (docs/66 UX-R2-5).
+    const range = `from=${period.from}&to=${period.to}`;
+    await page.goto(`/admin?tab=work&${range}`);
     const strip = page.getByRole('navigation', { name: ar.dashboard.kpiStrip });
     const sql = await kpiCounts();
     expect(after.unpaid_subscriptions).toBe(sql.unpaid);
@@ -68,33 +69,35 @@ test.describe('dashboard numbers (R-RPT-01/02)', () => {
     await expect(strip.getByRole('link', { name: new RegExp(`^${sql.tasks} ${ar.dashboard.tasks}`) })).toBeVisible();
     await expect(strip.getByRole('link', { name: new RegExp(`^${sql.unpaid} ${ar.dashboard.unpaidSubscriptions}`) })).toBeVisible();
 
+    await page.goto(`/admin?tab=leads&${range}`);
     const reached = (...keys: string[]) => keys.reduce((n, k) => n + (after.funnel[k] ?? 0), 0);
     const all = Object.values(after.funnel).reduce((n, v) => n + v, 0);
     await expect(cell(rowOf(page, ar.dashboard.leadsInRange), 0)).toHaveText(String(all));
     await expect(cell(rowOf(page, ar.enums.leadStatus.trial_booked), 0)).toHaveText(String(reached('trial_booked', 'trial_done', 'converted')));
     await expect(cell(rowOf(page, ar.enums.leadStatus.converted), 0)).toHaveText(String(reached('converted')));
 
-    await expect(cell(rowOf(page, ar.enums.lessonStatus.confirmed), 0)).toHaveText(
-      String(week.lessons_by_status.confirmed),
-    );
-    await expect(cell(rowOf(page, ar.enums.lessonStatus.no_show), 0)).toHaveText(
-      String(week.lessons_by_status.no_show),
-    );
+    await page.getByRole('button', { name: ar.dashboard.chartView.table, exact: true }).click();
+    await expectReferralRow(page, after);
+
+    await page.goto('/admin?tab=week');
+    const byStatus = page.getByRole('group', { name: ar.dashboard.lessonsByStatus });
+    const segment = (key: string) => byStatus.locator(`[data-segment="${key}"]`);
+    await expect(segment('confirmed')).toContainText(String(week.lessons_by_status.confirmed));
+    await expect(segment('no_show')).toContainText(String(week.lessons_by_status.no_show));
     const load = week.teacher_load.find((r) => r.display_name_ar === 'أبرار');
     expect(load?.lessons).toBeGreaterThanOrEqual(3);
     await expect(cell(rowOf(page, 'أبرار'), 1)).toHaveText(String(load?.lessons));
 
+    await page.goto(`/admin?tab=money&${range}`);
     await expect(figure(page, ar.dashboard.revenue)).toContainText(`${money(f.revenue)} ${SAR}`);
     await expect(figure(page, ar.dashboard.expenses)).toContainText(`${money(f.expenses)} ${SAR}`);
     await expect(figure(page, ar.dashboard.grossMargin)).toContainText(`${money(f.gross_margin)} ${SAR}`);
-    await expectReferralRow(page, after);
-
     // Narrowing the period to today re-queries: the figures follow the API for that range.
     const narrow = await summaryOf(page, { from: today, to: today });
     const form = page.getByRole('form', { name: ar.dashboard.range });
     await form.getByLabel(ar.dashboard.from, { exact: true }).fill(today);
     await form.getByLabel(ar.dashboard.to, { exact: true }).fill(today);
-    await form.getByRole('button', { name: ar.common.search }).click();
+    await form.getByRole('button', { name: ar.dashboard.showPeriod }).click();
     await expect(page).toHaveURL(new RegExp(`from=${today}&to=${today}|to=${today}&from=${today}`));
     await expect(figure(page, ar.dashboard.revenue)).toContainText(`${money(narrow.finance.revenue)} ${SAR}`);
     await expect(figure(page, ar.dashboard.expenses)).toContainText(`${money(narrow.finance.expenses)} ${SAR}`);

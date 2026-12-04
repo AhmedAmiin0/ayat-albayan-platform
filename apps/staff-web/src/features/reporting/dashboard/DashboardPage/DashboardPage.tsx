@@ -1,100 +1,33 @@
-import { addCalendarMonths } from '@ab/time';
-import { useQuery } from '@tanstack/react-query';
-import {
-  Cartouche,
-  FormAlert,
-  PageHead,
-  adminDayQuery,
-  dayAround,
-  useNow,
-  t,
-  useJoinWindow,
-} from '@ab/web-kit';
-import { ExportsPanel } from '@/features/reporting/exports';
-import { MoneyKpis } from '@/features/finance/finance';
-import { summaryQuery, workQuery } from '@/features/reporting/dashboard/api';
-import { KpiStrip } from '@/features/reporting/dashboard/funnel/KpiStrip';
-import { PeriodSection } from '@/features/reporting/dashboard/PeriodSection';
+import { Cartouche, FormAlert, PageHead, TabPanel, Tabs, t } from '@ab/web-kit';
 import { QuickActions } from '@/features/reporting/dashboard/work/QuickActions';
-import { RecentInbox } from '@/features/reporting/dashboard/work/RecentInbox';
-import {
-  type DashboardSearch,
-  type DayRange,
-  periodOf,
-  riyadhToday,
-  thisWeek,
-} from '@/features/reporting/dashboard/search';
-import { todayCounts } from '@/features/reporting/dashboard/today/today';
-import { TodayKpis } from '@/features/reporting/dashboard/today/TodayKpis';
-import { TodayLessons } from '@/features/reporting/dashboard/today/TodayLessons';
-import { WeekSection } from '@/features/reporting/dashboard/today/WeekSection';
-import { WorkPanel } from '@/features/reporting/dashboard/work/WorkPanel';
-
-export interface DashboardPageProps {
-  search: DashboardSearch;
-  onSearch: (next: DashboardSearch) => void;
-}
-
-/** "2026-10-02" → "2026-09": payouts are approved for the month that just ended. */
-export function previousMonth(today: string): string {
-  return addCalendarMonths(today, -1).slice(0, 7);
-}
-
-const card = 'rounded-md border border-rule p-4';
+import { DashboardPanel } from './DashboardPanel';
+import type { DashboardPageProps } from './DashboardPage.types';
+import { DASHBOARD_TABS_ID } from './dashboard-tabs';
+import { useDashboardPage } from './use-dashboard-page';
 
 /**
- * /admin (R-RPT-01/02/03): quick actions, today's four numbers, then a grid (1 column on phones,
- * 2 on tablets, 3 on desktops) of today's lessons, the work queue and the latest messages; below
- * them this week, the period and the CSV exports.
- * Every number comes from the API.
+ * /admin (R-RPT-01/02/03): quick actions, then one section per tab (docs/66 §1): today, the work
+ * queue, this week, money and leads. Every number comes from the API.
  */
-export function DashboardPage({ search, onSearch }: DashboardPageProps) {
-  const now = useNow();
-  const win = useJoinWindow();
-  const today = riyadhToday(); // academy day (docs/34 b): the period's ?from&to are Riyadh days
-  const week = thisWeek(today);
-  const period = periodOf(search, today);
-  const weekQ = useQuery(summaryQuery(week));
-  const periodQ = useQuery(summaryQuery(period));
-  const workQ = useQuery(workQuery);
-  const dayQ = useQuery(adminDayQuery(dayAround(now, 0)));
-  const tab = search.work ?? 'reports';
-  const failed = weekQ.isError || periodQ.isError || workQ.isError;
+export function DashboardPage(props: DashboardPageProps) {
+  const v = useDashboardPage(props);
   return (
     <>
       <PageHead>
         <Cartouche>{t.admin.dashboardTitle}</Cartouche>
         <QuickActions />
       </PageHead>
-      <div className="grid grid-cols-1 gap-8">
-        {failed && <FormAlert>{t.dashboard.loadFailed}</FormAlert>}
-        <TodayKpis
-          today={todayCounts(dayQ.data, now, win)}
-          needsConfirmation={weekQ.data?.needs_confirmation}
-          unpaid={weekQ.data?.unpaid_subscriptions}
-          week={week.from}
-        />
-        <MoneyKpis />
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          <TodayLessons lessons={dayQ.data} className="md:col-span-2 xl:col-span-1 xl:row-span-2" />
-          <section
-            aria-label={t.dashboard.home.work}
-            className={`grid grid-cols-1 content-start gap-4 ${card}`}
-          >
-            <KpiStrip summary={weekQ.data} work={tab} />
-            <WorkPanel tab={tab} work={workQ.data} />
-          </section>
-          <RecentInbox />
-        </div>
-        <WeekSection week={week} data={weekQ.data} />
-        <PeriodSection
-          period={period}
-          onPeriod={(p: DayRange) => onSearch({ ...search, from: p.from, to: p.to })}
-          data={periodQ.data}
-          stale={periodQ.isPlaceholderData}
-        />
-        <ExportsPanel period={period} month={previousMonth(today)} />
-      </div>
+      {v.failed && <FormAlert>{t.dashboard.loadFailed}</FormAlert>}
+      <Tabs
+        label={t.dashboard.pageTabs.label}
+        tabs={v.tabs}
+        value={v.tab}
+        onChange={v.onTab}
+        idPrefix={DASHBOARD_TABS_ID}
+      />
+      <TabPanel idPrefix={DASHBOARD_TABS_ID} value={v.tab}>
+        <DashboardPanel tab={v.tab} view={v.panel} />
+      </TabPanel>
     </>
   );
 }

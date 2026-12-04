@@ -1,10 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Cartouche, Field, FormAlert, PageHead, Select, t } from '@ab/web-kit';
-import { summaryQuery } from '@/features/reporting/dashboard';
-import { FinanceByMonth } from '@/features/reporting/dashboard';
-import { FinanceTotals } from '@/features/reporting/dashboard';
-import { riyadhToday } from '@/features/reporting/dashboard';
+import {
+  FinanceByMonth,
+  FinanceTotals,
+  previousMonth,
+  riyadhToday,
+  summaryQuery,
+} from '@/features/reporting/dashboard';
+import { ExportsPanel } from '@/features/reporting/exports';
 import { yearRange } from './api';
 import { MoneyKpis } from './MoneyKpis';
 
@@ -44,6 +48,7 @@ export function FinanceSummaryPage() {
         ) : (
           <p className="text-sm text-ink-3">{t.common.loading}</p>
         )}
+        <ExportsPanel period={yearRange(year, today)} month={previousMonth(today)} />
       </div>
     </>
   );

@@ -6,7 +6,6 @@ import { ExpensesByCategory } from './finance/ExpensesByCategory';
 import { FinanceByMonth } from './finance/FinanceByMonth';
 import { FunnelChart } from './funnel/FunnelChart';
 import { LessonsByStatus } from './today/LessonsByStatus';
-import { SourceTable } from './funnel/SourceTable';
 import { loadLabel, TeacherLoad } from './today/TeacherLoad';
 import { configWrapper } from '@ab/web-kit/testing';
 
@@ -29,16 +28,37 @@ describe('dashboard charts (one bar system, each a labelled table)', () => {
     expect(shares(table)[0]).toBe('1.000');
   });
 
-  it('lessons by status: only statuses with lessons, each with its chip word', () => {
+  it('lessons by status: one share bar, only statuses with lessons, each with its word', () => {
     const wrapper = configWrapper(true);
-    render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, { wrapper });
-    const table = screen.getByRole('table', { name: t.dashboard.lessonsByStatus });
-    expect(within(table).getAllByRole('rowheader').map((h) => h.textContent)).toEqual([
-      t.enums.lessonStatus.scheduled,
-      t.enums.lessonStatus.completed,
-      t.enums.lessonStatus.no_show,
+    const { container } = render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, {
+      wrapper,
+    });
+    const bar = screen.getByRole('group', { name: t.dashboard.lessonsByStatus });
+    const items = within(bar).getAllByRole('listitem');
+    expect(items.map((i) => i.getAttribute('data-segment'))).toEqual([
+      'scheduled',
+      'completed',
+      'no_show',
     ]);
-    expect(shares(table)).toEqual(['0.500', '1.000', '0.500']);
+    expect(items[0]?.textContent).toContain(t.enums.lessonStatus.scheduled);
+    expect(items[1]?.textContent).toContain('2');
+    expect(items[1]?.textContent).toContain('50%');
+    expect(container.querySelector('table')).toBeNull();
+  });
+
+  it('lessons by status: only a status that needs someone leaves the neutral inks', () => {
+    const flagged = () =>
+      [...document.querySelectorAll('[data-fill]')]
+        .filter((f) => /bg-(act|danger)/.test(f.className))
+        .map((f) => f.getAttribute('data-fill'));
+    const { unmount } = render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, {
+      wrapper: configWrapper(),
+    });
+    expect(flagged()).toEqual(['no_show']);
+    unmount();
+    const required = configWrapper(true);
+    render(<LessonsByStatus counts={SUMMARY.lessons_by_status} />, { wrapper: required });
+    expect(flagged()).toEqual(['scheduled', 'no_show']);
   });
 
   it('no lessons: one plain line', () => {
@@ -61,12 +81,6 @@ describe('dashboard charts (one bar system, each a labelled table)', () => {
     const table = screen.getByRole('table', { name: `${t.dashboard.byMonth} (SAR)` });
     expect(shares(table)).toEqual(['0.101', '0.000', '1.000', '0.031', '0.009', '0.026']);
     expect(table.textContent).toContain('-1,294');
-  });
-
-  it('by source: a guardian without a source reads «غير معروف»; ad spend note under it', () => {
-    render(<SourceTable rows={SUMMARY.finance.by_source} />);
-    expect(screen.getByRole('rowheader', { name: t.dashboard.unknownSource })).toBeTruthy();
-    expect(screen.getByText(t.dashboard.adSpendNote)).toBeTruthy();
   });
 
   it('expenses by category: only categories with spend; none → one line', () => {

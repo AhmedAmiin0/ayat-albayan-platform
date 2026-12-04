@@ -1,14 +1,16 @@
 import { dateRangeQuery, type DashboardSummary, WORK_TABS, type WorkTab } from '@ab/money';
 import { addCalendarMonths, addDays, riyadhToday, weekStart } from '@ab/time';
+import { dashboardTabSearch, type DashboardTab } from './dashboard-tab.schemas';
 
 /** Local Riyadh days, inclusive (the summary's `range`). */
 export type DayRange = DashboardSummary['range'];
 
-/** /admin URL state; defaults (the last 6 months, the reports queue) stay out of the URL. */
+/** /admin URL state; defaults (today, the last 6 months, the reports queue) stay out of the URL. */
 export interface DashboardSearch {
   from?: string;
   to?: string;
   work?: WorkTab;
+  tab?: DashboardTab;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -17,8 +19,12 @@ const day = (v: unknown) =>
 
 /** Route `validateSearch`: a bad day or tab is dropped. */
 export function parseDashboardSearch(s: Record<string, unknown>): DashboardSearch {
-  const work = WORK_TABS.find((w) => w === s.work);
-  const out: DashboardSearch = { from: day(s.from), to: day(s.to), work };
+  const out: DashboardSearch = {
+    from: day(s.from),
+    to: day(s.to),
+    work: WORK_TABS.find((w) => w === s.work),
+    ...dashboardTabSearch.parse(s),
+  };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
 }
 
@@ -47,4 +53,9 @@ export function rangeError(r: DayRange): 'invalid_range' | 'range_too_large' | n
   if (parsed.success) return null;
   const tooLarge = parsed.error.issues.some((i) => i.message === 'range_too_large');
   return tooLarge ? 'range_too_large' : 'invalid_range';
+}
+
+/** "2026-10-02" → "2026-09": payouts are approved for the month that just ended. */
+export function previousMonth(today: string): string {
+  return addCalendarMonths(today, -1).slice(0, 7);
 }

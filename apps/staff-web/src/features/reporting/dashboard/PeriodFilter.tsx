@@ -46,7 +46,7 @@ export function PeriodFilter({ value, onChange }: PeriodFilterProps) {
       {field('from', t.dashboard.from)}
       {field('to', t.dashboard.to)}
       <Button type="submit" variant="secondary" size="sm">
-        {t.common.search}
+        {t.dashboard.showPeriod}
       </Button>
       {error && (
         <p id="dash-range-error" role="alert" className="basis-full text-xs text-danger">
