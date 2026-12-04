@@ -17,3 +17,5 @@ export interface WaveformProps {
   onSeek: (fraction: number) => void;
   seek?: WaveSeek;
 }
+
+export type WaveformInput = Pick<WaveformProps, 'progress' | 'onSeek' | 'seek'>;

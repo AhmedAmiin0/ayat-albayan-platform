@@ -1,31 +1,15 @@
-import { toApiIssues, type RouteBody } from '@ab/core';
-import { z } from 'zod';
-import { failureErrors } from './failure-errors';
+import type { RouteBody } from '@ab/core';
 import type {
   BodyRoute,
-  IsPlaced,
+  CheckedFormOptions,
+  FormConfig,
   RouteFormConfig,
-  RouteFormErrors,
   RouteFormOptions,
   SubmitArgs,
 } from './form.types';
-import { toFormErrors } from './to-form-errors';
+import { submitCheck } from './submit-check';
 
-async function check<R extends BodyRoute>(
-  options: RouteFormOptions<R>,
-  args: SubmitArgs<RouteBody<R>>,
-): Promise<RouteFormErrors | undefined> {
-  const isPlaced: IsPlaced = (name) => Boolean(args.formApi.fieldInfo[name]?.instance);
-  const body: R['body'] = options.route.body;
-  const parsed = z.safeParse(body, args.value);
-  if (!parsed.success) return toFormErrors(toApiIssues(parsed.error.issues), isPlaced);
-  try {
-    await options.send(parsed.data);
-    return undefined;
-  } catch (e) {
-    return failureErrors(e, isPlaced);
-  }
-}
+const noIssues = () => [];
 
 /**
  * TanStack Form options that check the value with the route's own body schema on submit, then
@@ -33,10 +17,21 @@ async function check<R extends BodyRoute>(
  * land in the same place (docs/67).
  */
 export function routeForm<R extends BodyRoute>(options: RouteFormOptions<R>): RouteFormConfig<R> {
+  const checked = { ...options, check: noIssues };
   return {
     defaultValues: options.defaultValues,
     validators: {
-      onSubmitAsync: (args: SubmitArgs<RouteBody<R>>) => check(options, args),
+      onSubmitAsync: (args: SubmitArgs<RouteBody<R>>) => submitCheck(checked, args),
     },
+  };
+}
+
+/** routeForm with the form's own check first, for values or rules the body does not hold. */
+export function checkedRouteForm<R extends BodyRoute, V extends RouteBody<R>>(
+  options: CheckedFormOptions<R, V>,
+): FormConfig<V> {
+  return {
+    defaultValues: options.defaultValues,
+    validators: { onSubmitAsync: (args: SubmitArgs<V>) => submitCheck(options, args) },
   };
 }

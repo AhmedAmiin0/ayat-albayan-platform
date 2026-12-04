@@ -35,6 +35,10 @@ const INVITEE = {
   sent_at: null,
 };
 const ADMIN_ME: Me = { id: 'u-1', email: null, role: 'admin', permissions: [] };
+function pick(item: string) {
+  fireEvent.click(screen.getByRole('button', { name: /اجتماع الإدارة/ }));
+  fireEvent.click(screen.getByRole('menuitem', { name: item }));
+}
 const TEXT = 'ندعوكم… https://app.example.test/m/personal';
 
 function open() {
@@ -68,7 +72,8 @@ describe('InternalMeetingsList — the creator manages a scheduled meeting', () 
   it('«غيّر الموعد» patches the new time (viewer clock → UTC) and duration', async () => {
     api.send.mockResolvedValue(undefined);
     open();
-    fireEvent.click(await screen.findByRole('button', { name: M.reschedule }));
+    await screen.findByText('اجتماع الإدارة');
+    pick(M.reschedule);
     const dialog = screen.getByRole('dialog', { name: M.reschedule });
     expect(within(dialog).getByLabelText<HTMLSelectElement>(t.meetingInvites.time).value).toBe(
       '15:00',
@@ -92,7 +97,8 @@ describe('InternalMeetingsList — the creator manages a scheduled meeting', () 
   it('«ألغِ الاجتماع» asks first, then posts cancel', async () => {
     api.send.mockResolvedValue(undefined);
     open();
-    fireEvent.click(await screen.findByRole('button', { name: M.cancel }));
+    await screen.findByText('اجتماع الإدارة');
+    pick(M.cancel);
     const dialog = screen.getByRole('dialog', { name: M.cancel });
     expect(within(dialog).getByText(M.cancelConfirm)).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: M.cancel }));
@@ -106,7 +112,8 @@ describe('InternalMeetingsList — the creator manages a scheduled meeting', () 
       invitation_text: TEXT,
     });
     open();
-    fireEvent.click(await screen.findByRole('button', { name: M.invitees }));
+    await screen.findByText('اجتماع الإدارة');
+    pick(M.invitees);
     const dialog = screen.getByRole('dialog', { name: M.invitees });
     expect(await within(dialog).findByText(R.windowClosed)).toBeTruthy();
     expect(api.fetch).toHaveBeenCalledWith('/meetings/m-1/invitees');

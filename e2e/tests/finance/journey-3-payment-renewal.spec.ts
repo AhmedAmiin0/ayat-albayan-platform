@@ -59,7 +59,7 @@ test.describe('journey 3 — payment → active → renewal at 2 left (R-PAY-01,
     // The admin sees the task, worded from ar.json: on the dashboard with the live balance line;
     // on the packages page without it (the package row above carries the live balance).
     const task = ar.dashboard.task.renewal_due.replace('{student}', 'سهيلة');
-    await page.goto('/admin?work=tasks');
+    await page.goto('/admin?tab=work&work=tasks');
     await expect(page.getByText(task.replace('{left}', 'بقيت حلقتان')).first()).toBeVisible();
     await page.goto('/admin/subscriptions');
     await expect(page.getByText(task.replace(/:\s*\{left\}$/, ''), { exact: true }).first()).toBeVisible();

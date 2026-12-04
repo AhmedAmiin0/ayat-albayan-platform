@@ -19,7 +19,7 @@ export const TEACHER_NAV_ITEMS = [
   { to: '/teacher/availability', label: t.availability.title, icon: 'grid', permission: 'self.teacher' },
   { to: '/teacher/inbox', label: t.teacherNav.chats, icon: 'chat', permission: 'inbox.read' },
   { to: '/teacher/students', label: t.teacherNav.students, icon: 'users', permission: 'self.teacher' },
-  { to: '/teacher/messages', label: t.teacherNav.messages, icon: 'chat', permission: 'self.teacher' },
+  { to: '/teacher/messages', label: t.teacherNav.messages, icon: 'send', permission: 'self.teacher' },
   { to: '/teacher/earnings', label: t.teacherNav.payouts, icon: 'wallet', permission: 'self.teacher' },
   { to: '/teacher/payouts', label: t.teacherNav.statements, icon: 'receipt', permission: 'self.teacher' },
   { to: '/teacher/feedback', label: t.teacherNav.feedback, icon: 'star', permission: 'self.teacher' },

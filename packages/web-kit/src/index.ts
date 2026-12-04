@@ -1,5 +1,4 @@
-// The kit's public api for the apps (docs/64 PR 5). LiveKit stays behind ./room and test data
-// behind ./testing, so importing the root keeps both out of an app's start.
+// Public api: LiveKit stays behind ./room and test data behind ./testing (docs/64 PR 5).
 export * from './auth/MeTestChip/MeTestChip';
 export * from './auth/PasswordInput/PasswordInput';
 export * from './auth/TestChip/TestChip';
@@ -46,6 +45,10 @@ export * from './components/legal';
 export * from './components/shell/BrandLockup';
 export * from './components/shell/LanguageSwitch';
 export * from './components/ui/charts/Bar';
+export * from './components/ui/charts/BarList';
+export * from './components/ui/charts/ChartFigure';
+export * from './components/ui/charts/ColumnChart';
+export * from './components/ui/charts/StackedBar';
 export * from './components/ui/display/avatar';
 export * from './components/ui/display/cartouche';
 export * from './components/ui/display/empty-state';
@@ -102,6 +105,7 @@ export * from './lesson-files/file-words';
 export * from './lib/clock';
 export { ClockOptions } from './lib/ClockOptions';
 export * from './lib/clock-text';
+export * from './lib/form';
 export * from './lib/http/api';
 export * from './lib/http/api/api';
 export * from './lib/http/client-tag';

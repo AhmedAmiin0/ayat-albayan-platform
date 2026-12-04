@@ -4,7 +4,7 @@ import type { LeadRow } from './leads.repo';
 export interface InboundContact {
   /** Raw WhatsApp / typed phone; normalised to E.164 (rule 7). */
   phone: string;
-  /** WhatsApp profile name; only fills an empty lead name. */
+  /** WhatsApp profile name; only fills an empty lead name, and only when it has letters. */
   name?: string | null;
   /** Used for a new lead only; an existing lead keeps its source. */
   source?: LeadSource;

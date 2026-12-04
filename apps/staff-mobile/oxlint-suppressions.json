@@ -2680,12 +2680,6 @@
     }
   },
   "src/meetings/create/ScheduleFields.tsx": {
-    "react/purity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -2776,14 +2770,6 @@
   },
   "src/money/attachments/receipt-file.ts": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/money/payments/PaymentFilters.tsx": {
-    "react/purity": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -2884,13 +2870,7 @@
     }
   },
   "src/more/availability/UpcomingTimeOff.tsx": {
-    "react/purity": {
-      "count": 1
-    },
     "no-nested-ternary": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -3701,11 +3681,8 @@
     }
   },
   "src/sales-subscribe/components/StartDateField.tsx": {
-    "react/purity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/sales-subscribe/components/TransferForm.tsx": {

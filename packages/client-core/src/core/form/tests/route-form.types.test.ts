@@ -1,7 +1,7 @@
 import type { RouteBody } from '@ab/core';
 import { accountRoutes } from '@ab/shared';
 import { describe, expectTypeOf, it, vi } from 'vitest';
-import { routeForm, type BodyRoute } from '..';
+import { checkedRouteForm, routeForm, type BodyRoute } from '..';
 
 type ProfileBody = RouteBody<typeof accountRoutes.updateProfile>;
 
@@ -22,5 +22,15 @@ describe('routeForm types', () => {
 
   it('a body with only the name is accepted beside the preprocessed phone', () => {
     expectTypeOf<{ full_name: string }>().toExtend<ProfileBody>();
+  });
+});
+
+describe('checkedRouteForm types', () => {
+  it('the values are the body plus the form-only fields', () => {
+    const defaultValues = { current_password: '', new_password: '', confirm: '' };
+    const route = accountRoutes.password;
+    const options = checkedRouteForm({ route, defaultValues, send: vi.fn(), check: () => [] });
+    expectTypeOf(options.defaultValues).toEqualTypeOf<typeof defaultValues>();
+    expectTypeOf(options.defaultValues).toExtend<RouteBody<typeof route>>();
   });
 });

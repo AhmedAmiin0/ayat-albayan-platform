@@ -45,3 +45,11 @@ test('a release with no drag and a taken-over drag do not seek', async () => {
   await fireEvent(wave, 'responderRelease');
   expect(onSeek).not.toHaveBeenCalled();
 });
+
+test('the bars claim a touch and keep a drag from the list and the bubble swipe', async () => {
+  await render(<Waveform {...base} onSeek={jest.fn()} />);
+  const wave = screen.getByTestId('voice-wave', { includeHiddenElements: true });
+  expect(wave.props.onStartShouldSetResponder()).toBe(true);
+  expect(wave.props.onMoveShouldSetResponder()).toBe(true);
+  expect(wave.props.onResponderTerminationRequest()).toBe(false);
+});
