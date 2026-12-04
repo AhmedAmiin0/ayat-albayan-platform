@@ -17,14 +17,20 @@ describe('track edits', () => {
     expect(moved.segments).toEqual([{ kind: 'new', surah: 67, from: 16, to: 22, grade: 'good' }]);
   });
 
-  it('placeRanges adds one part per surah to the track; an existing part takes only the first', () => {
+  it('placeRanges adds one part per surah; an existing part takes the first, the rest are added', () => {
     const added = placeRanges(emptyContent(), { kind: 'new', index: -1, ranges: two });
     expect(added.segments.map((x) => [x.kind, x.surah, x.grade])).toEqual([
       ['new', 112, null],
       ['new', 113, null],
     ]);
-    const moved = placeRanges(added, { kind: 'new', index: 1, ranges: two });
-    expect(moved.segments.map((x) => x.surah)).toEqual([112, 112]);
+    const graded = { ...added, segments: added.segments.map((x) => ({ ...x, grade: 'good' as const })) };
+    const moved = placeRanges(graded, { kind: 'new', index: 1, ranges: [{ surah: 1, from: 1, to: 7 }, ...two] });
+    expect(moved.segments.map((x) => [x.surah, x.grade])).toEqual([
+      [112, 'good'],
+      [1, 'good'],
+      [112, null],
+      [113, null],
+    ]);
     expect(placeRanges(added, { kind: 'new', index: 0, ranges: [] })).toBe(added);
   });
 
