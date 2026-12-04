@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
-import { ActivityController, AuthSessionController } from './activity.controller';
+import { ActivityController } from './activity-list.controller';
+import { AuthSessionController } from './activity.controller';
 import { ActivityInterceptor } from './activity.interceptor';
 import { ActivityRepo } from './activity.repo';
 import { ActivityRetentionJob } from './activity.retention.job';
