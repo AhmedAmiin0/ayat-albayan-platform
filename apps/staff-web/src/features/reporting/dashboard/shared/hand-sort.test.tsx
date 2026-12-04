@@ -4,7 +4,6 @@ import { t } from '@ab/web-kit';
 import { SUMMARY } from '@/features/reporting/dashboard/dashboard-fixture';
 import { FinanceByMonth } from '@/features/reporting/dashboard/finance/FinanceByMonth';
 import { sortRows, toggleSort } from './hand-sort';
-import { SourceTable } from '@/features/reporting/dashboard/funnel/SourceTable';
 import { TeacherLoad } from '@/features/reporting/dashboard/today/TeacherLoad';
 
 vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
@@ -29,17 +28,6 @@ describe('hand-sort', () => {
 });
 
 describe('dashboard summary tables sort by any column (rows keep their row headers)', () => {
-  it('source: leads asc puts «unknown» (0) first, then desc reverses; aria-sort follows', () => {
-    render(<SourceTable rows={SUMMARY.finance.by_source} />);
-    const name = t.dashboard.bySource;
-    expect(rowHeads(name)).toEqual([t.enums.leadSource.facebook_ad, t.dashboard.unknownSource]);
-    fireEvent.click(screen.getByRole('button', { name: t.dashboard.leads }));
-    expect(rowHeads(name)).toEqual([t.dashboard.unknownSource, t.enums.leadSource.facebook_ad]);
-    expect(screen.getByRole('columnheader', { name: t.dashboard.leads }).getAttribute('aria-sort')).toBe('ascending');
-    fireEvent.click(screen.getByRole('button', { name: t.dashboard.leads }));
-    expect(rowHeads(name)).toEqual([t.enums.leadSource.facebook_ad, t.dashboard.unknownSource]);
-  });
-
   it('months: newest first on the month header’s second click', () => {
     render(<FinanceByMonth months={SUMMARY.finance.by_month} currency="SAR" />);
     const month = screen.getByRole('button', { name: t.dashboard.month });

@@ -58,7 +58,7 @@ describe('DashboardPage KPIs and work queue (/admin, R-RPT-01/02/03)', () => {
   });
 
   it('money KPIs: owed to teachers (ledger) and owed by students, each linking to its page', async () => {
-    renderPage();
+    renderPage({ tab: 'money' });
     const kpis = await screen.findByRole('list', { name: t.finance.moneyKpis });
     const teachers = await within(kpis).findByRole('link', {
       name: new RegExp(t.finance.teachersOwedKpi),
@@ -72,7 +72,7 @@ describe('DashboardPage KPIs and work queue (/admin, R-RPT-01/02/03)', () => {
   });
 
   it('KPI strip: Amiri numerals, saffron only where there is work, each a filter link', async () => {
-    renderPage();
+    renderPage({ tab: 'work' });
     const strip = await screen.findByRole('navigation', { name: t.dashboard.kpiStrip });
     const confirm = await within(strip).findByRole('link', {
       name: `3 ${t.enums.lessonStatus.scheduled}`,
@@ -92,7 +92,7 @@ describe('DashboardPage KPIs and work queue (/admin, R-RPT-01/02/03)', () => {
   });
 
   it('the queue follows ?work: reports by default, tasks when picked', async () => {
-    renderPage({ work: 'tasks' });
+    renderPage({ tab: 'work', work: 'tasks' });
     expect(await screen.findByRole('heading', { level: 2, name: t.dashboard.tasks })).toBeTruthy();
     expect(await screen.findByRole('button', { name: t.dashboard.taskDone })).toBeTruthy();
     const strip = screen.getByRole('navigation', { name: t.dashboard.kpiStrip });

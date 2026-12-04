@@ -67,7 +67,7 @@ export function TodayKpis({ today, needsConfirmation, unpaid, week }: TodayKpisP
           </li>
         )}
         <li>
-          <Link to="/admin" search={(prev) => ({ ...prev, work: 'unpaid' })} className={tile}>
+          <Link to="/admin" search={(prev) => ({ ...prev, tab: 'work', work: 'unpaid' })} className={tile}>
             <Tile value={unpaid} label={t.dashboard.unpaidSubscriptions} act />
           </Link>
         </li>

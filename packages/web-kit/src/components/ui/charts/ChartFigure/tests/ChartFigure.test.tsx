@@ -26,6 +26,12 @@ describe('ChartFigure', () => {
     expect(figure.querySelector('figcaption')?.textContent).toBe('ارتفعت في فبراير');
   });
 
+  it('is one explicit column, so a wide table view cannot stretch an auto track', () => {
+    renderFigure();
+    const figure = screen.getByRole('figure', { name: 'حسب الشهر' });
+    expect(figure.className).toContain('grid-cols-1');
+  });
+
   it('shows the chart first and keeps the same numbers in a table for screen readers', () => {
     renderFigure();
     expect(screen.getByTestId('chart')).toBeTruthy();

@@ -2,8 +2,7 @@ import { digest, goldenDates, goldenInstants } from '@ab/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { currentMonth } from '@/features/finance/payouts';
 import { ledgerMonthRange } from '@/features/people/assistants/api';
-import { previousMonth } from '@/features/reporting/dashboard/DashboardPage';
-import { defaultPeriod } from '@/features/reporting/dashboard/search';
+import { defaultPeriod, previousMonth } from '@/features/reporting/dashboard/search';
 import { monthLabel as dashboardMonth } from '@/features/reporting/dashboard/shared/format';
 import { monthLabel, monthOptions } from './MonthSelect';
 

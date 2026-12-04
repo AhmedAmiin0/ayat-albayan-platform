@@ -1,8 +1,9 @@
 import type { LessonView } from '@ab/schedule';
+import type { QueryRead } from '@ab/client-core';
 import { clockOf } from '@ab/time';
 import {
   Avatar,
-  ListSkeleton,
+  QueryState,
   StatusChip,
   useNow,
   t,
@@ -59,34 +60,38 @@ function LessonItem({ lesson, live }: { lesson: LessonView; live: boolean }) {
 }
 
 export function TodayLessons({
-  lessons,
+  query,
   className,
 }: {
-  lessons: LessonView[] | undefined;
+  query: QueryRead<LessonView[]>;
   className?: string;
 }) {
   const now = useNow();
   const win = useJoinWindow();
-  const list = lessons ? todaysLessons(lessons) : undefined;
   return (
     <section aria-labelledby="dash-today" className={cn('@container grid content-start gap-2 rounded-md border border-rule p-4', className)}>
       <h2 id="dash-today" className={sectionTitle}>
         {t.dashboard.home.todayList}
       </h2>
-      {!list && <ListSkeleton rows={3} />}
-      {list?.length === 0 && (
-        <div className="grid justify-items-center gap-1 py-8 text-center">
-          <p className="font-semibold">{t.dashboard.home.todayEmpty}</p>
-          <p className="max-w-[40ch] text-sm text-ink-3">{t.dashboard.home.todayEmptyHint}</p>
-        </div>
-      )}
-      {list && list.length > 0 && (
-        <ul className="max-h-[520px] overflow-y-auto overscroll-contain pe-1">
-          {list.map((l) => (
-            <LessonItem key={l.id} lesson={l} live={isLiveNow(l, now, win)} />
-          ))}
-        </ul>
-      )}
+      <QueryState
+        query={query}
+        rows={3}
+        isEmpty={(all) => todaysLessons(all).length === 0}
+        empty={
+          <div className="grid justify-items-center gap-1 py-8 text-center">
+            <p className="font-semibold">{t.dashboard.home.todayEmpty}</p>
+            <p className="max-w-[40ch] text-sm text-ink-3">{t.dashboard.home.todayEmptyHint}</p>
+          </div>
+        }
+      >
+        {(all) => (
+          <ul>
+            {todaysLessons(all).map((l) => (
+              <LessonItem key={l.id} lesson={l} live={isLiveNow(l, now, win)} />
+            ))}
+          </ul>
+        )}
+      </QueryState>
     </section>
   );
 }
