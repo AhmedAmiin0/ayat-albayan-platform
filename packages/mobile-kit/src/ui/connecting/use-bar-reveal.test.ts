@@ -20,6 +20,15 @@ function mountOpening(first: () => void) {
 
 beforeEach(() => timing.mockClear());
 
+test('a new onClosed on each render does not restart the slide', async () => {
+  const hook = await mountOpening(jest.fn());
+  await hook.rerender({ open: true, onClosed: jest.fn() });
+  const runs = timing.mock.calls.length;
+  await hook.rerender({ open: true, onClosed: jest.fn() });
+  await hook.rerender({ open: true, onClosed: jest.fn() });
+  expect(timing.mock.calls.length).toBe(runs);
+});
+
 test('the close calls the newest onClosed once, after the slide ends', async () => {
   const hook = await mountOpening(jest.fn());
   await hook.rerender({ open: true, onClosed: jest.fn() });
