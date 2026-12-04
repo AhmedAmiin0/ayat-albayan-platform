@@ -1,0 +1,1 @@
+export { PaymentProof } from './PaymentProof';
