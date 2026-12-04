@@ -8,6 +8,8 @@ type Passthrough =
   | 'ltr'
   | 'secureTextEntry'
   | 'keyboardType'
+  | 'autoCapitalize'
+  | 'autoCorrect'
   | 'required';
 
 export interface TextFieldProps extends Pick<FieldProps, Passthrough> {

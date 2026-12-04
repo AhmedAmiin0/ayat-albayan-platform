@@ -3848,22 +3848,9 @@
       "count": 1
     }
   },
-  "src/features/reporting/dashboard/DashboardPage/DashboardPage.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/features/reporting/dashboard/DashboardPage/tests/layout.test.tsx": {
-    "max-depth": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 4
-    }
-  },
-  "src/features/reporting/dashboard/PeriodSection.tsx": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/features/reporting/dashboard/finance/ExpensesByCategory.tsx": {
@@ -3877,11 +3864,6 @@
     }
   },
   "src/features/reporting/dashboard/funnel/KpiStrip.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/reporting/dashboard/funnel/SourceTable.tsx": {
     "no-nested-ternary": {
       "count": 1
     }
@@ -3926,11 +3908,6 @@
   "src/features/reporting/dashboard/work/QuickActions.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/features/reporting/dashboard/work/RecentInbox.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/features/reporting/dashboard/work/TasksList.tsx": {
@@ -5137,19 +5114,6 @@
       "count": 2
     }
   },
-  "src/features/teaching/feedback/FeedbackPage.test.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 4
-    }
-  },
-  "src/features/teaching/feedback/FeedbackPage.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/teaching/feedback/FeedbackRequestButton.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -5295,11 +5259,6 @@
   },
   "src/features/teaching/meetings/invitees/meeting-invites-api.ts": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/meetings/rows/MeetingRow.tsx": {
-    "complexity": {
       "count": 1
     }
   },
@@ -5634,11 +5593,6 @@
     },
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/features/teaching/teacher/proposals/TeacherAvailability.tsx": {
-    "ab/module-boundaries": {
-      "count": 4
     }
   },
   "src/features/teaching/teacher/reports/MyFeedback.tsx": {

@@ -38,7 +38,7 @@ const show = (studentId: string | null, onPick = vi.fn()) => {
   return onPick;
 };
 
-describe('TeacherMessagesPage «رسائل الطلاب»', () => {
+describe('TeacherMessagesPage «رسائل الأسر»', () => {
   afterEach(() => {
     mockApi.reset('read');
     mockApi.reset('write');
@@ -48,7 +48,7 @@ describe('TeacherMessagesPage «رسائل الطلاب»', () => {
     mockApi.onRead(() => ROWS);
     const onPick = show(null);
     expect(await screen.findByText(c.unread.replace('{n}', '2'))).toBeTruthy();
-    expect(screen.getByText(c.pick)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: c.pick })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /سلمى/ }));
     expect(onPick).toHaveBeenCalledWith('s1');
   });

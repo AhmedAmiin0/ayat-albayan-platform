@@ -61,6 +61,12 @@ describe('AvailabilityWeek (R-TCH-02, docs/07 §8)', () => {
     expect(mid?.className).not.toMatch(/(^|\s)translate-x-1\/2/);
   });
 
+  it('axis hours read on the 12-hour clock, with no padded 24-hour numbers (UX-R2-72)', () => {
+    renderWeek(emptyGrid());
+    const ticks = [...document.querySelectorAll('[data-axis-hour]')].map((tick) => tick.textContent);
+    expect(ticks).toEqual(['8 ص', '12 م', '4 م', '8 م', '12 ص']);
+  });
+
   it('the range whose selects have focus is drawn as the band being edited', () => {
     renderWeek({ ...emptyGrid(), 1: [r('15:00', '16:00'), r('17:00', '20:00')] });
     const monday = row(1);

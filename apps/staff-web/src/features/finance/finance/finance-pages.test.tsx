@@ -121,4 +121,11 @@ describe('finance pages', () => {
     expect(yearRange('2025', '2026-10-05')).toEqual({ from: '2025-01-01', to: '2025-12-31' });
     expect(yearRange('2026', '2026-10-05')).toEqual({ from: '2026-01-01', to: '2026-10-05' });
   });
+
+  it('summary: the CSV exports moved here from the dashboard, for the chosen year', async () => {
+    show(<FinanceSummaryPage />);
+    const exports = await screen.findByRole('region', { name: t.exports.title });
+    const download = `${t.exports.download}: ${t.exports.lessons}`;
+    expect(within(exports).getByRole('button', { name: download })).toBeTruthy();
+  });
 });
