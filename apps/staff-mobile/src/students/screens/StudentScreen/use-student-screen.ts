@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { ApiError } from '@ab/mobile-kit';
-import { studentProfileQuery } from '@/students/profile-query';
+import { studentProfileQuery } from '@/core/lib/students';
 
 export function useStudentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
 import { ltr } from '@ab/mobile-kit';
-import { studentProfileQuery } from '@/students';
+import { studentProfileQuery } from '@/core/lib/students';
 import { localDate } from '@/core/lib/time/local-date';
 import { useCustomPrice } from '@/subscribe/custom-price/use-custom-price';
 import { formFrom } from '@/subscribe/form-prefill';

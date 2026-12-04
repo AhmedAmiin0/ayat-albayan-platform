@@ -1,7 +1,7 @@
 import { studentProfileFixture } from '@ab/shared/testing';
 import { pathKey } from '@ab/mobile-kit';
 import { createTestQueryClient } from '@/test/query';
-import { studentProfileQuery } from '@/students/profile-query';
+import { studentProfileQuery } from '@/core/lib/students';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall({ strict: true });

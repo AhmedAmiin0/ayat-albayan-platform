@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { t, Screen, ScreenHeader, BackButton } from '@ab/mobile-kit';
 import { backWithin } from '@/core/nav/back-within';
-import { useStudentName } from '@/ops/reports/use-student-name';
+import { useStudentName } from '@/core/lib/students';
 import { ReportsPane } from '@/teacher/student-file';
 
 /** Every sent report (R-REP-05), opening read-only; teachers use the student file (docs/47). */

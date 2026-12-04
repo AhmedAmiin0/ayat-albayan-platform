@@ -18,3 +18,5 @@ export {
   kindPills,
   presetKind,
 } from './student-kinds';
+export { studentProfileQuery } from './student-profile-query';
+export { useStudentName } from './use-student-name';
