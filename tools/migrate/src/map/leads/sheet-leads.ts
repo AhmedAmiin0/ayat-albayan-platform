@@ -3,6 +3,7 @@ import type { Enums } from '@ab/db';
 import type { SourceBundle } from '../../entities/contract.ts';
 import { leadSource, sheetLeadStatus } from '../../sources/values.ts';
 import type { RowIssue, SourceRef, SourceRow } from '../../types.ts';
+import { sheetDay } from '../../time.ts';
 import { type PhoneInfo, toE164 } from './phone.ts';
 
 const CONVERSATION_SPECS = ['hub_conversations', 'book_conversations'] as const;
@@ -80,14 +81,8 @@ function readRow(row: SourceRow, issues: RowIssue[]): SheetLead | undefined {
     source,
     summary: str(row, 'summary'),
     agreedSlot: str(row, 'agreed_slot'),
-    date: localDate(str(row, 'date')),
+    date: sheetDay(str(row, 'date')),
   };
-}
-
-/** 'YYYY-MM-DD' part of a zone-less sheet date, or null. */
-function localDate(raw: string | null): string | null {
-  const d = raw?.slice(0, 10);
-  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
 }
 
 export function sheetLeads(bundle: Pick<SourceBundle, 'sheets'>): SheetLeads {
