@@ -1,5 +1,4 @@
-import { weekBounds } from '@ab/client-core';
-import { useState } from 'react';
+import { weekBounds, useServerNow } from '@ab/client-core';
 import { View } from 'react-native';
 import { useViewerClock } from '@/core/lib/clock';
 import { t, ErrorState, Button, cityOf, FormLabel } from '@ab/mobile-kit';
@@ -39,7 +38,7 @@ interface LessonTimesStepProps extends Pick<SlotStepProps, Inherited> {
 export function LessonTimesStep(props: LessonTimesStepProps) {
   const { teacherId, tz, durationMin, from, exclude, opens, multi } = props;
   const viewer = useViewerClock();
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const days = useLessonRows(multi, tz, props.startRows ?? 1);
   const window = slotWindow(windowStart(now, from));
   const slots = useSlots({ teacherId, ...window, durationMin, ...excludeParams(exclude) });
