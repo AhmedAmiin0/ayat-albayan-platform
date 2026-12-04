@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BackgroundJob, backgroundJobs, kickable } from '@/config/role/background-job/background-job';
+import {
+  BackgroundJob,
+  backgroundJobs,
+  kickable,
+} from '@/config/role/background-job/background-job';
 import { INTERNAL_HEADER, internalToken } from '@/config/role/worker-kick';
+import { NoKick } from './fixtures/no-kick';
 
 @BackgroundJob({ name: 'test-sender', kick: 'kick' })
 class FakeJob {
@@ -81,9 +86,6 @@ describe('@BackgroundJob: the one role switch', () => {
     expect(() => BackgroundJob({ name: 'test-sender', kick: 'kick' })(FakeJob)).toThrow(
       'declared twice',
     );
-    class NoKick {
-      readonly kind = 'no hooks';
-    }
     expect(() => BackgroundJob({ name: 'x' })(NoKick)).toThrow(
       'onApplicationBootstrap() is missing',
     );
