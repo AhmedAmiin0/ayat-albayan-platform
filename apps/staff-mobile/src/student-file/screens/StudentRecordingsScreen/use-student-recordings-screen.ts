@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { usePermissions } from '@ab/mobile-kit';
+import { t, usePermissions } from '@ab/mobile-kit';
 import { backWithin } from '@/core/nav/back-within';
 import {
+  isFiltered,
   NO_FILTERS,
   recordingParams,
   utcToday,
@@ -11,6 +12,8 @@ import {
 import { useRecordingRow } from '@/student-file/recordings/RecordingRow';
 import { useRecordings } from '@/student-file/recordings/recordings-queries';
 import { useTeacherChoices } from '@/student-file/recordings/teacher-choices';
+
+const R = t.mobileStudentFile.recordings;
 
 export function useStudentRecordingsScreen(admin: boolean) {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
@@ -24,6 +27,8 @@ export function useStudentRecordingsScreen(admin: boolean) {
     filters,
     setFilters,
     list,
+    count: list.data ? list.total : undefined,
+    emptyTitle: isFiltered(filters) ? R.emptyFiltered : R.empty,
     teachers: useTeacherChoices(list.items, admin),
     renderItem: useRecordingRow({ studentId: id, manage, admin, freshUrl: list.freshUrl }),
     back: () => backWithin(admin ? `/students/${id}` : '/teacher/students'),
