@@ -2,7 +2,7 @@ import { activitySessionRoutes } from '@ab/shared';
 import { Controller, HttpCode, HttpException, HttpStatus, Ip } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Route } from '@/common/http/route';
-import { WindowCounter } from '@/common/rate-limit/window-counter';
+import { WindowCounter } from '@/common/infra/rate-limit/window-counter';
 import { CurrentUser, Public, SignedIn } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 

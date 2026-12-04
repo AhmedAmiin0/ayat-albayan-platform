@@ -1,6 +1,6 @@
 import { canSkip, userOnlyFlags } from '@ab/shared';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { WindowCounter } from '@/common/rate-limit/window-counter';
+import { WindowCounter } from '@/common/infra/rate-limit/window-counter';
 
 /** A bucket key; userIsTest: the login's is_test (portal calls), absent on public routes. */
 interface LimitKey {

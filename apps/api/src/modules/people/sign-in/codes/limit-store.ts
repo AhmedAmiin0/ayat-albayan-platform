@@ -1,4 +1,4 @@
-import { WindowCounter } from '@/common/rate-limit/window-counter';
+import { WindowCounter } from '@/common/infra/rate-limit/window-counter';
 
 /** One bucket of a limit: its key (kind + who) and how many hits the window allows. */
 export interface LimitBucket {

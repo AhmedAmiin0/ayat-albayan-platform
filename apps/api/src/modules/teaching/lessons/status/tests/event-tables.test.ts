@@ -9,7 +9,7 @@ import {
 } from '@ab/schedule';
 import { ATTENDANCE_EVENT } from '@ab/shared';
 import { CORRECT_EVENT } from '@/modules/teaching/lessons/auto-held/correction-change';
-import { ATTENDANCE } from '@/common/lesson-outcome';
+import { ATTENDANCE } from '@/common/rules/lesson-outcome';
 import { CANCEL_EVENT } from '@/modules/teaching/lessons/status/transition';
 
 describe('lesson event tables agree with the state machine (docs/62 part 2 §1)', () => {

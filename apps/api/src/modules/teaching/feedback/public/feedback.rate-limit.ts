@@ -1,7 +1,7 @@
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import type { FeedbackSettings } from '@/modules/teaching/feedback/feedback.settings';
-import { MIN_MS, WINDOW_MS, WindowCounter } from '@/common/rate-limit/window-counter';
+import { MIN_MS, WINDOW_MS, WindowCounter } from '@/common/infra/rate-limit/window-counter';
 
 export interface LimitCall {
   ip: string;

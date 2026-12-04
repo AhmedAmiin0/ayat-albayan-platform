@@ -2,7 +2,7 @@ import { ATTENDANCE_EVENT, nextVersion } from '@ab/shared';
 import type { Attendance, LessonStatus } from '@ab/catalog';
 import { applyLessonEvent, isChargeable, isOpenLesson, LESSON_EVENT_TARGET } from '@ab/schedule';
 import type { Json } from '@ab/db';
-import { outcomeChange } from '@/common/lesson-outcome';
+import { outcomeChange } from '@/common/rules/lesson-outcome';
 import type { ChangeSet } from '@/modules/teaching/scheduling';
 import type { FormColumns } from '@/modules/reporting/reports/report.mapper';
 
