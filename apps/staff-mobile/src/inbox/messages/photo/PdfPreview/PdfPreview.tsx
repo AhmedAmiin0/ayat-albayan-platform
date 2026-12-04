@@ -1,90 +1,33 @@
-import { pdfBubbleName, pdfMetaLine } from '@ab/shared';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import {
-  t,
-  shape,
-  type,
-  useTheme,
-  AppText,
-  useSmallText,
-  A4,
-  imageRatio,
-  PdfBadge,
-  PdfStrip,
-} from '@ab/mobile-kit';
-import { ContentText } from '@/core/ui/primitives/ContentText';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { shape, useTheme, PdfStrip } from '@ab/mobile-kit';
 import { DownloadLink } from '@/inbox/messages/copy-download/DownloadLink';
-import { finalError, pdfPageQuery } from '@/inbox/messages/hooks/thread-file';
-import { useSeen } from '@/inbox/messages/hooks/seen-rows';
-import { MediaNote, problemText } from '@/inbox/messages/photo/MediaNote';
-import { mediaProblem } from '@/inbox/messages/photo/media-problem';
+import { MediaNote } from '@/inbox/messages/photo/MediaNote';
 import { ThreadPdfViewer } from '@/inbox/messages/photo/ThreadPdfViewer';
+import { PDF_CARD_WIDTH } from './pdf-card';
+import { PdfCaption } from './PdfCaption';
+import { PdfThumb } from './PdfThumb';
 import type { PdfPreviewProps } from './PdfPreview.types';
-
-/** The card's width: page 1 fills it from its top (as WhatsApp). */
-const WIDTH = 240;
-
-/** Messages whose PDF thumb was re-signed once after a failed load; kept across a remount. */
-const resigned = new Set<string>();
-
-/** No line while a page shows or loads; after that, the failure or an empty line. */
-const stripNote = (busy: boolean, failed: boolean): string | null => {
-  if (busy) return null;
-  return failed ? t.inbox.pdf.pageFailed : '';
-};
+import { usePdfPreview } from './use-pdf-preview';
 
 /** Page 1 is asked once on screen (useSeen) so long threads never burst; a 4xx drops the card. */
-export function PdfPreview({ message: m, phone, kind, onLongPress, fallback }: PdfPreviewProps) {
+export function PdfPreview(props: PdfPreviewProps) {
   const { color } = useTheme();
-  const small = useSmallText();
-  const client = useQueryClient();
-  const query = pdfPageQuery(phone, m.id, 1);
-  const first = useQuery({ ...query, enabled: useSeen(m.id) });
-  const [noThumb, setNoThumb] = useState(false);
-  const [loaded, setLoaded] = useState<string | null>(null);
-  const [ratio, setRatio] = useState(A4);
-  const [open, setOpen] = useState(false);
-  // `?? null`: a test (or a proxy) may answer null, which TanStack keeps as data.
-  const doc = first.data ?? null;
-  if (!doc && first.error && finalError(first.error)) {
-    const text = problemText(mediaProblem(first.error), kind);
-    return text ? <MediaNote text={text} /> : <>{fallback}</>;
-  }
-  const failed = !doc && first.error !== null && !first.isFetching;
-  const uri = doc && !noThumb ? doc.url : null;
-  const waiting = uri ? loaded !== uri : !doc && !failed;
-  const note = stripNote(Boolean(uri) || waiting, failed);
-  const name = pdfBubbleName(m, t.inbox.pdf.untitled);
-  // Never the name twice («File / File»): «PDF» until page 1 tells the count and size.
-  const meta = doc ? pdfMetaLine(doc, t.inbox.pdf) : t.inbox.pdf.type;
-  const onError = () => {
-    if (resigned.has(m.id)) {
-      setNoThumb(true);
-      return;
-    }
-    resigned.add(m.id);
-    void client.invalidateQueries({ queryKey: query.queryKey, exact: true });
-  };
-  // After a page-load failure a tap only retries; a viewer must never open by itself later.
-  const show = () => {
-    setOpen(!failed);
-    if (failed) void first.refetch();
-  };
+  const r = usePdfPreview(props);
+  const { message: m, phone } = props;
+  if (r.blocked) return r.blockedText ? <MediaNote text={r.blockedText} /> : <>{props.fallback}</>;
   return (
     <View style={{ gap: 2 }}>
       <Pressable
         testID={`pdf-${m.id}`}
         accessibilityRole="button"
-        accessibilityLabel={`${t.inbox.pdf.open.replace('{name}', name)} · ${meta}`}
-        accessibilityHint={note || undefined}
-        accessibilityState={{ busy: waiting }}
-        onPress={show}
-        onLongPress={onLongPress}
+        accessibilityLabel={r.label}
+        accessibilityHint={r.note || undefined}
+        accessibilityState={{ busy: r.waiting }}
+        onPress={r.show}
+        onLongPress={props.onLongPress}
         delayLongPress={350}
         style={{
-          width: WIDTH,
+          width: PDF_CARD_WIDTH,
           minHeight: shape.control.touch,
           overflow: 'hidden',
           borderRadius: shape.radius.md,
@@ -93,55 +36,23 @@ export function PdfPreview({ message: m, phone, kind, onLongPress, fallback }: P
           backgroundColor: color.sunk,
         }}
       >
-        <PdfStrip waiting={waiting} note={note}>
-          {uri ? (
-            <Image
-              // A re-signed URL is a new image: mount it afresh so its own load or error is heard.
-              key={first.dataUpdatedAt}
-              testID={`pdf-thumb-${m.id}`}
-              source={{ uri }}
-              resizeMode="cover"
-              // Android decodes the 1600 px page down to the card, not at full size.
-              resizeMethod="resize"
-              accessibilityIgnoresInvertColors
-              onLoad={(e) => {
-                setRatio(imageRatio(e.nativeEvent.source));
-                setLoaded(uri);
-              }}
-              onError={onError}
-              // Full width in the page's own shape: a landscape page is never cut at the sides.
-              style={{ position: 'absolute', top: 0, width: WIDTH, height: Math.round(WIDTH * ratio) }}
+        <PdfStrip waiting={r.waiting} note={r.note}>
+          {r.uri ? (
+            <PdfThumb
+              id={m.id}
+              uri={r.uri}
+              version={r.version}
+              height={r.thumbHeight}
+              onLoad={r.onLoad}
+              onError={r.onError}
             />
           ) : null}
         </PdfStrip>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8 }}>
-          <PdfBadge />
-          <View style={{ flex: 1, gap: 2 }}>
-            <ContentText
-              source={name}
-              numberOfLines={2}
-              style={{
-                fontFamily: type.ui[600],
-                fontSize: type.size.sm,
-                lineHeight: type.lineHeight(type.size.sm),
-                color: color.ink,
-              }}
-            >
-              {name}
-            </ContentText>
-            <AppText numberOfLines={1} style={small}>{meta}</AppText>
-          </View>
-        </View>
+        <PdfCaption name={r.name} meta={r.meta} metaStyle={r.small} />
       </Pressable>
       <DownloadLink message={m} phone={phone} />
-      {open && doc ? (
-        <ThreadPdfViewer
-          message={m}
-          phone={phone}
-          doc={doc}
-          name={name}
-          onClose={() => setOpen(false)}
-        />
+      {r.viewerOpen && r.doc ? (
+        <ThreadPdfViewer message={m} phone={phone} doc={r.doc} name={r.name} onClose={r.close} />
       ) : null}
     </View>
   );

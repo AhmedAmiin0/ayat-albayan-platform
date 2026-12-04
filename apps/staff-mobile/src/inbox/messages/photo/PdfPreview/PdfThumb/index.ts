@@ -1,0 +1,1 @@
+export { PdfThumb } from './PdfThumb';
