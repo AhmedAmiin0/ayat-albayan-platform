@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { studentsApp } from '@/modules/sales/sales-students/sales-students.fakes';
-import { lessonRow, NOW, STORED_HELD_REPORT, STUDENT, uuidOf } from '@/modules/sales/sales-students/attendance/student-attendance.fakes';
+import { lessonRow, NOW, STORED_HELD_REPORT, STUDENT, uuidOf } from '@/modules/sales/sales-students/attendance/testing/student-attendance.fakes';
 
 type App = Awaited<ReturnType<typeof studentsApp>>;
 const TEACHER_ROW = '7e000000-0000-4000-8000-000000000001';

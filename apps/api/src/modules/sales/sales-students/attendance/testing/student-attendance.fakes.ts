@@ -1,6 +1,6 @@
 // Secrets present on purpose (test-only).
 import type { Mock } from 'vitest';
-import type { AttendanceLessonRow } from './student-attendance.rows';
+import type { AttendanceLessonRow } from '@/modules/sales/sales-students/attendance/student-attendance.rows';
 
 export const STUDENT = '51000000-0000-4000-8000-0000000000a1';
 /** Her teachers row (the teacher reader's lessons). */

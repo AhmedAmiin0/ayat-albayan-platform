@@ -7,7 +7,7 @@ import {
   STUDENT_HEAD,
   TEACHER_ROW,
   uuidOf,
-} from '@/modules/sales/sales-students/attendance/student-attendance.fakes';
+} from '@/modules/sales/sales-students/attendance/testing/student-attendance.fakes';
 
 type App = Awaited<ReturnType<typeof studentsApp>>;
 const OTHER = '7c000000-0000-4000-8000-0000000000e2';

@@ -1,5 +1,5 @@
-import { Controller, Get, Module } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { Controller, Get } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { corsOptions } from './cors';
@@ -12,14 +12,12 @@ class PingController {
   }
 }
 
-@Module({ controllers: [PingController] })
-class PingModule {}
-
 describe('cors for the web apps', () => {
   let app: NestFastifyApplication;
 
   beforeAll(async () => {
-    app = await NestFactory.create<NestFastifyApplication>(PingModule, new FastifyAdapter(), {
+    const mod = await Test.createTestingModule({ controllers: [PingController] }).compile();
+    app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
       logger: false,
     });
     app.enableCors(corsOptions(' https://staff.example , https://family.example'));

@@ -15,7 +15,7 @@ import type { TrialLessonRead } from '@/modules/teaching/booking';
 import { TeacherMeRepo } from '@/modules/teaching/lessons';
 import { type AttendanceRow, type LessonFacts, SalesStudentRepo } from './shared/sales-student.repo';
 import { ruleRow, upcomingRow } from './sales-students.schedule.fakes';
-import { resetAttendance } from './attendance/student-attendance.fakes';
+import { resetAttendance } from './attendance/testing/student-attendance.fakes';
 import { StudentAttendanceRepo } from './attendance/student-attendance.repo';
 import { LessonServices } from './lessons/lesson-services';
 import { resetOverview } from './teachers/sales-teacher-overview.fakes';

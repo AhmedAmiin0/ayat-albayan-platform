@@ -1,21 +1,10 @@
-import { Injectable, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { describe, expect, it } from 'vitest';
 import { AuditService } from '@/common/audit/audit.service';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { WhatsappModule } from '@/modules/messaging/whatsapp';
-import { featureRoot, messagingRoot } from '.';
-
-@Injectable()
-class NeedsGlobals {
-  constructor(
-    readonly audit: AuditService,
-    readonly policy: NotificationPolicy,
-  ) {}
-}
-
-@Module({ providers: [NeedsGlobals] })
-class ProbeModule {}
+import { featureRoot, messagingRoot } from '@/common/infra/test-root';
+import { NeedsGlobals } from './fixtures/needs-globals';
+import { ProbeModule } from './fixtures/probe.module';
 
 describe('featureRoot', () => {
   it('lists the infrastructure, the placeholders and the given features', () => {

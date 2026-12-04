@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackgroundJob } from '@/config/role/background-job/background-job';
+import { PlainJob } from './fixtures/plain-job';
 
 @BackgroundJob({ name: 'test-shutdown' })
 class StoppingJob {
@@ -10,13 +11,6 @@ class StoppingJob {
   beforeApplicationShutdown(): Promise<void> {
     this.stopped += 1;
     return Promise.resolve();
-  }
-}
-
-@BackgroundJob({ name: 'test-no-shutdown' })
-class PlainJob {
-  onApplicationBootstrap(): void {
-    return undefined;
   }
 }
 

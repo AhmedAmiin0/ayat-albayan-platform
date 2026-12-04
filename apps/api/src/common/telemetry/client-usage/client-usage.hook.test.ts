@@ -1,6 +1,6 @@
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
-import { Controller, Get, Module, Param } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { Controller, Get, Param } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ClientUsageCounter } from './client-usage.counter';
 import { registerClientUsage, UNMATCHED_ROUTE } from './client-usage.hook';
@@ -13,15 +13,13 @@ class ThingsController {
   }
 }
 
-@Module({ controllers: [ThingsController] })
-class TestModule {}
-
 describe('client usage hook (X-AB-Client × route template)', () => {
   let app: NestFastifyApplication;
   const counter = new ClientUsageCounter();
 
   beforeAll(async () => {
-    app = await NestFactory.create<NestFastifyApplication>(TestModule, new FastifyAdapter(), {
+    const mod = await Test.createTestingModule({ controllers: [ThingsController] }).compile();
+    app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
       logger: false,
     });
     app.enableCors({ origin: ['https://web.example'] });
