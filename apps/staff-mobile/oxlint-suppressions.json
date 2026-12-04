@@ -163,11 +163,6 @@
       "count": 2
     }
   },
-  "src/inbox/threads-list/ThreadsList/ThreadsList.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/more/screens/MoreScreen/MoreScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -224,11 +219,6 @@
       "count": 1
     }
   },
-  "src/payments/screens/PaymentScreen/PaymentScreen.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/registration-check/components/CheckRegistrationButton.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -277,11 +267,6 @@
       "count": 1
     }
   },
-  "src/sales-course/screens/CourseScreen/CourseScreen.tsx": {
-    "complexity": {
-      "count": 3
-    }
-  },
   "src/sales-money/components/MyPaymentItem/MyPaymentItem.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -296,16 +281,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/payment-link/PaymentDoneScreen.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen.tsx": {
     "complexity": {
       "count": 1
     }
@@ -371,9 +346,6 @@
     }
   },
   "src/student-file/screens/StudentMoneyScreen.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -384,11 +356,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/students/course-actions/CourseMoveSheet.tsx": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/students/screens/StudentScreen/StudentScreen.tsx": {
