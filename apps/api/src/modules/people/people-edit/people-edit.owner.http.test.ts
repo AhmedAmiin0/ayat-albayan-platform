@@ -30,7 +30,7 @@ describe('/people/* writes and the ownership rule', () => {
     {
       method: 'PATCH',
       url: `/people/guardians/${G}`,
-      payload: { name: 'x' },
+      payload: { name: 'أم جود' },
       code: 'not_your_family',
     },
     {
