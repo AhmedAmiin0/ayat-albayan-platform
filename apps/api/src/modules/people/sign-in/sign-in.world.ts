@@ -10,7 +10,7 @@ import { SignInAccounts } from './flows/sign-in.accounts';
 import { SignInKit } from './flows/sign-in.kit';
 import { PasswordTargets } from './flows/targets';
 import { TeacherCodeService } from './flows/teacher-code.service';
-import { FakeAudit, FakeCodes, FakeCodeSend, fakeSettings } from './sign-in.fakes';
+import { FakeAudit, FakeCodes, FakeCodeSend, fakeSettings } from '@/modules/people/sign-in/testing';
 import { FakeAuth } from './sign-in.fakes.auth';
 import { FakeSubjects } from './sign-in.fakes.accounts';
 

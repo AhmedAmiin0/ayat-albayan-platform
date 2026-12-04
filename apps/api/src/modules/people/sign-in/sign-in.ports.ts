@@ -2,7 +2,7 @@ import type { PasswordSession, CodeSession, LinkKind } from '@ab/shared';
 import type { UserRole } from '@ab/catalog';
 
 // Family accounts (docs/30): what the sign-in flows read and write, as ports so the flows are
-// tested on in-memory fakes (sign-in.fakes.ts) and run on Supabase (codes.queries,
+// tested on in-memory fakes (testing/sign-in.fakes.ts) and run on Supabase (codes.queries,
 // subjects.queries, auth-gate).
 /** report_view: a report page; short_link: a managed link's gate. */
 type AccountPurpose = 'sign_in' | 'reset_password' | 'set_password';

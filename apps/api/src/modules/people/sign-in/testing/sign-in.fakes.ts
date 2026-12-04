@@ -1,9 +1,14 @@
 import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
-import type { AuditEntry, AuditService } from '@/common/audit/audit.service';
 import type { SettingsService } from '@/common/settings/settings.service';
-import type { CodeSend } from '@/modules/messaging/whatsapp';
-import type { CodePurpose, CodeStore, LiveCode, NewCode, PhoneStats, Subject } from './sign-in.ports';
-import { SignInSettings } from './sign-in.settings';
+import type {
+  CodePurpose,
+  CodeStore,
+  LiveCode,
+  NewCode,
+  PhoneStats,
+  Subject,
+} from '@/modules/people/sign-in/sign-in.ports';
+import { SignInSettings } from '@/modules/people/sign-in/sign-in.settings';
 
 // In-memory ports of the sign-in flows (docs/30): the SQL semantics of login_code_take / _spend.
 
@@ -77,44 +82,6 @@ export class FakeCodes implements CodeStore {
       sentLastDay: day.length,
       failedLastDay: day.reduce((n, r) => n + r.attempts - (r.usedAt ? 1 : 0), 0),
     };
-  }
-}
-
-/** The WhatsApp side: every code that would have gone out, by phone. */
-export class FakeCodeSend {
-  readonly sent: { phone: string; code: string }[] = [];
-  open = true;
-
-  async available(): Promise<boolean> {
-    return this.open;
-  }
-
-  async send(input: { phone: string; code: string }): Promise<{ status: 'sent' } | { status: 'unavailable' }> {
-    if (!this.open) return { status: 'unavailable' };
-    this.sent.push(input);
-    return { status: 'sent' };
-  }
-
-  lastTo(phone: string): string {
-    const hit = [...this.sent].reverse().find((s) => s.phone === phone);
-    if (!hit) throw new Error(`no code sent to ${phone}`);
-    return hit.code;
-  }
-
-  asPort(): CodeSend {
-    return this as unknown as CodeSend;
-  }
-}
-
-export class FakeAudit {
-  readonly entries: AuditEntry[] = [];
-
-  async record(entry: AuditEntry): Promise<void> {
-    this.entries.push(entry);
-  }
-
-  asPort(): AuditService {
-    return this as unknown as AuditService;
   }
 }
 

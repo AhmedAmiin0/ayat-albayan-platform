@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { errorCode } from '@/common/http/errors';
-import { FakeAudit } from '@/modules/people/sign-in/sign-in.fakes';
+import { FakeAudit } from '@/modules/people/sign-in/testing';
 import { FakeAuth } from '@/modules/people/sign-in/sign-in.fakes.auth';
 import { FakeSubjects, PHONES } from '@/modules/people/sign-in/sign-in.fakes.accounts';
 import type { StudentRec } from '@/modules/people/sign-in/sign-in.ports';

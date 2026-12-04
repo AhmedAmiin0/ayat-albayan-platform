@@ -9,7 +9,7 @@ import { AuditService } from '@/common/audit/audit.service';
 import { fakeSettings } from '@/common/settings/settings.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
 import { CodeSend } from '@/modules/messaging/whatsapp';
-import { FakeAudit, FakeCodes, FakeCodeSend, PEPPER } from './sign-in.fakes';
+import { FakeAudit, FakeCodes, FakeCodeSend, PEPPER } from '@/modules/people/sign-in/testing';
 import { FakeAuth } from './sign-in.fakes.auth';
 import { FakeSubjects } from './sign-in.fakes.accounts';
 import { LIMIT_STORE, MemoryLimitStore } from './codes/limit-store';
