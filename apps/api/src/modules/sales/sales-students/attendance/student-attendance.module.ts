@@ -3,10 +3,8 @@ import { ReportsSharedModule } from '@/modules/reporting/reports';
 import { SalesModule } from '@/modules/sales/sales';
 import { SalesStudentsSharedModule } from '@/modules/sales/sales-students/shared';
 import { LessonsModule } from '@/modules/teaching/lessons';
-import {
-  SalesStudentAttendanceController,
-  StudentAttendanceController,
-} from './student-attendance.controller';
+import { SalesStudentAttendanceController } from './sales-student-attendance.controller';
+import { StudentAttendanceController } from './student-attendance.controller';
 import { StudentAttendanceRepo } from './student-attendance.repo';
 import { StudentAttendanceService } from './student-attendance.service';
 import { TeacherAttendanceController } from './teacher-attendance.controller';

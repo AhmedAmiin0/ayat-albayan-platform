@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELD_REPORT, NOW, octoberLessons } from '@/modules/sales/sales-students/attendance/student-attendance.fakes';
+import { HELD_REPORT, NOW, octoberLessons } from '@/modules/sales/sales-students/attendance/testing/student-attendance.fakes';
 import { toAttendanceTable } from '@/modules/sales/sales-students/attendance/student-attendance.mapper';
 import { rowReport } from '@/modules/sales/sales-students/attendance/teacher-row-report';
 
