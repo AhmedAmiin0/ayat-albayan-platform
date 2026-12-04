@@ -5,8 +5,9 @@
 -- What: finance_card_totals is re-created (CREATE OR REPLACE, same signature and row shape) with
 -- two filters:
 --   payment  a payment of a test student's package is left out;
---   cost     a test student's share of a lesson is left out; the share is still the lesson amount
---            over all its students, so a real student's share of a mixed lesson is unchanged.
+--   cost     a test student's share of a lesson is left out. The share is divided before that
+--            filter (a window runs after WHERE), so it is still the lesson amount over all its
+--            students and a real student's share of a mixed lesson is unchanged.
 -- Unchanged: paid (cash the teacher received is real whoever sat in the lesson), expense and
 -- unrated. Teachers and meetings carry no test flag, so they stay in. No row of any table changes.
 -- RLS / grants: security invoker; service role only, as before.
@@ -40,15 +41,18 @@ create or replace function public.finance_card_totals(
       and (v.starts_at at time zone t.tz) >= (p_from at time zone 'Asia/Riyadh')
       and (v.starts_at at time zone t.tz) < (p_to at time zone 'Asia/Riyadh')
   ),
-  shares as (
+  all_shares as (
     select l.month, coalesce(g.source::text, 'unknown') as key,
-           l.amount / count(*) over (partition by l.lesson_id) as amount
+           l.amount / count(*) over (partition by l.lesson_id) as amount,
+           coalesce(st.is_test, false) as is_test
     from lessons l
     left join public.lesson_students ls on ls.lesson_id = l.lesson_id
     left join public.students st on st.id = ls.student_id
     left join public.guardians g on g.id = st.guardian_id
     where l.amount is not null
-      and not coalesce(st.is_test, false)
+  ),
+  shares as (
+    select a.month, a.key, a.amount from all_shares a where not a.is_test
   )
   select 'payment', pay.month, case when quote is null then pay.currency else 'SAR' end,
          pay.key, sum(signed / coalesce(quote, 1)), count(*)
