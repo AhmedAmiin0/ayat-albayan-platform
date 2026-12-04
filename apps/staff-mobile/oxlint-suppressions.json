@@ -257,11 +257,6 @@
       "count": 2
     }
   },
-  "src/sales-course/components/CourseOpening.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales-course/components/CourseTeacherStep.tsx": {
     "ab/module-boundaries": {
       "count": 1
