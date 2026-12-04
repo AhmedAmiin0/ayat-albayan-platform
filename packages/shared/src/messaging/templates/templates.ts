@@ -18,6 +18,7 @@ export const TEMPLATE_KEYS = [
   'report_ready',
   'report_ready_teacher',
   'report_ready_family',
+  'report_ready_v2',
   'renewal_due',
   'follow_up_slots',
   'lesson_feedback_request',

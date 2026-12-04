@@ -4033,6 +4033,7 @@
       "report_ready": "تقرير الحلقة (PDF)",
       "report_ready_teacher": "تقرير الحلقة للمعلم/ة (رابط)",
       "report_ready_family": "تقرير الحلقة لولي الأمر (رابط)",
+      "report_ready_v2": "تقرير الحلقة (PDF مع رابط وزرّين)",
       "renewal_due": "تذكير التجديد",
       "follow_up_slots": "متابعة بموعدين مقترحين",
       "lesson_feedback_request": "طلب رأي بعد الحلقة",
@@ -4195,7 +4196,8 @@
       "tz_city": "الرياض",
       "lesson_kind": "تجريبية",
       "contact_name": "أحمد",
-      "feedback_link": "https://example.com/r/Ab12Cd34Ef"
+      "feedback_link": "https://example.com/r/Ab12Cd34Ef",
+      "report_link": "https://app.ayatalbayan.com/report/0123456789abcdef0123456789abcdef"
     },
     "teacherLessonMinutes": "{n} دقيقة",
     "teacherReminderCrm": "{when} · {students} · رابط الحلقة: {join} · تقرير الحلقة: {report}",
