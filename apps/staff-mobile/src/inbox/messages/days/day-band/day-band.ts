@@ -6,8 +6,8 @@ import type {
 } from 'react-native';
 import { type, CHIP_BOX, CHIP_MARGIN, chipCovered } from '@ab/mobile-kit';
 import type { Live, Sync } from './day-band.types';
-import { dayLabel } from './day-label';
-import { type DayRow, separatorsOf, topmost } from './day-separators';
+import { dayLabel } from '@/inbox/messages/days/day-label';
+import { type DayRow, separatorsOf, topmost } from '@/inbox/messages/days/day-separators';
 
 type Scroll = NativeSyntheticEvent<NativeScrollEvent>;
 
@@ -20,7 +20,7 @@ const topLabel = (tokens: readonly ViewToken<DayRow>[]) => {
 };
 
 /** Whether an inline separator on screen covers the floating day's place (chipCovered). */
-export function coveredNow(l: Live): boolean {
+function coveredNow(l: Live): boolean {
   const seps = separatorsOf(l, l.tokens);
   const chip = l.chip || chipGuess(l.fontScale);
   return (

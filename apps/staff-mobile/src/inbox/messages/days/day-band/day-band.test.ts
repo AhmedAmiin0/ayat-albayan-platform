@@ -2,8 +2,8 @@ import type { LayoutRectangle, ViewToken } from 'react-native';
 import { CHIP_MARGIN } from '@ab/mobile-kit';
 import { message } from '@/inbox/shared/thread-fixtures';
 import { dayBand } from './day-band';
-import { dayLabel } from './day-label';
-import type { DayRow } from './day-separators';
+import { dayLabel } from '@/inbox/messages/days/day-label';
+import type { DayRow } from '@/inbox/messages/days/day-separators';
 
 const A = message({ id: 'a', body: 'a', created_at: '2026-09-29T10:00:00Z' });
 const B = message({ id: 'b', body: 'b', created_at: '2026-10-02T08:00:00Z' });

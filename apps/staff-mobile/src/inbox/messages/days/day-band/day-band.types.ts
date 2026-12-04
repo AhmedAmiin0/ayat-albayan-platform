@@ -1,6 +1,6 @@
 import type { ViewToken } from 'react-native';
 import type { Frame, Viewport } from '@ab/mobile-kit';
-import type { DayRow, Loaded } from './day-separators';
+import type { DayRow, Loaded } from '@/inbox/messages/days/day-separators';
 
 export interface Live extends Loaded {
   fontScale: number;
