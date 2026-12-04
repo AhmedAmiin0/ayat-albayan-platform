@@ -3,7 +3,7 @@ import { LEAD_SOURCES, type LeadSource } from '@ab/catalog';
 import { t, type FilterPill } from '@ab/mobile-kit';
 import { NO_ASSIGNEE } from '@ab/shared';
 import type { LeadFilters } from '@/inbox/leads/list/lead-filters';
-import type { SheetPerson } from './LeadFilterSheet.types';
+import type { LeadFilterSheetProps } from './LeadFilterSheet.types';
 
 export function sourcePills(): FilterPill<string>[] {
   return [
@@ -12,7 +12,7 @@ export function sourcePills(): FilterPill<string>[] {
   ];
 }
 
-export function ownerPills(people: readonly SheetPerson[]): FilterPill<string>[] {
+export function ownerPills(people: LeadFilterSheetProps['people']): FilterPill<string>[] {
   return [
     { value: '', label: t.leads.assigneeAll },
     { value: NO_ASSIGNEE, label: t.sales.assign.none },
