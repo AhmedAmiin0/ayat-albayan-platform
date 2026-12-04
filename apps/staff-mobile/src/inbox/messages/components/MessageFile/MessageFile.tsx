@@ -1,76 +1,18 @@
-import { baseMime, isGifMessage, isPdfMime, isPlayableMime, type MessageView } from '@ab/shared';
-import { useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
-import { t, shape, type, useTheme, AppText, useSmallText } from '@ab/mobile-kit';
-import { DownloadLink } from '@/inbox/messages/copy-download/DownloadLink';
+import type { MessageView } from '@ab/shared';
+import type { ReactNode } from 'react';
+import { t } from '@ab/mobile-kit';
 import { mediaKind } from '@/inbox/messages/hooks/message-text';
-import { useThreadFile } from '@/inbox/messages/hooks/thread-file';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
 import { VideoTile } from '@/inbox/messages/media/VideoTile';
 import { VoiceNote } from '@/inbox/messages/media/VoiceNote';
-import { MediaNote, problemText } from '@/inbox/messages/photo/MediaNote';
-import { mediaProblem, type MediaProblem, photoBox } from '@/inbox/messages/photo/media-problem';
+import { MediaNote } from '@/inbox/messages/photo/MediaNote';
+import { photoBox } from '@/inbox/messages/photo/media-problem';
 import { PdfPreview } from '@/inbox/messages/photo/PdfPreview';
 import { PhotoPreview } from '@/inbox/messages/photo/PhotoPreview';
 import { GifBubble } from '@/inbox/messages/media/gif/GifBubble';
-
-type State = { step: 'idle' | 'loading' } | { step: 'problem'; problem: MediaProblem };
-
-/**
- * Asked only on the tap (W6): the file opens in the phone's viewer. HEIC, and a PDF the preview
- * cannot show (PdfPreview's fallback on a 4xx: no preview, a bad request).
- */
-function FileOpener({
-  message: m, phone, kind,
-}: { message: MessageView; phone: string; kind: string }) {
-  const { color } = useTheme();
-  const small = useSmallText();
-  const fetchFile = useThreadFile(phone, m.id);
-  const [state, setState] = useState<State>({ step: 'idle' });
-
-  const open = async () => {
-    setState({ step: 'loading' });
-    try {
-      const file = await fetchFile();
-      setState({ step: 'idle' });
-      await Linking.openURL(file.url);
-    } catch (e) {
-      setState({ step: 'problem', problem: mediaProblem(e) });
-    }
-  };
-
-  const ended = state.step === 'problem' ? problemText(state.problem, kind) : null;
-  if (ended) return <MediaNote text={ended} />;
-  const busy = state.step === 'loading';
-  const label = t.inbox.viewMedia.replace('{kind}', kind);
-  return (
-    <View style={{ gap: 2 }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={{ busy, disabled: busy }}
-        disabled={busy}
-        onPress={() => void open()}
-        style={{ minHeight: shape.control.touch, justifyContent: 'center' }}
-      >
-        <AppText
-          style={{
-            fontFamily: type.ui[600],
-            fontSize: type.size.sm,
-            lineHeight: type.lineHeight(type.size.sm),
-            color: color.lapis,
-            textDecorationLine: 'underline',
-          }}
-        >
-          {busy ? t.common.loading : label}
-        </AppText>
-      </Pressable>
-      {m.media_name ? <AppText style={small}>{m.media_name}</AppText> : null}
-      <DownloadLink message={m} phone={phone} />
-      {state.step === 'problem' ? <AppText accessibilityRole="alert" style={small}>{t.common.error}</AppText> : null}
-    </View>
-  );
-}
+import { FileOpener } from './FileOpener';
+import { fileKind } from './file-kind';
+import type { FileKind, FileViewArgs } from './MessageFile.types';
 
 interface MessageFileProps {
   message: MessageView;
@@ -79,23 +21,20 @@ interface MessageFileProps {
   onLongPress?: () => void;
 }
 
+const views: Record<FileKind, (a: FileViewArgs) => ReactNode> = {
+  gif: (a) => <GifBubble {...a} kind={t.inbox.media.gif} />,
+  voice: (a) => <VoiceNote {...a} />,
+  video: (a) => <VideoTile {...a} />,
+  pdf: (a) => <PdfPreview {...a} fallback={<FileOpener {...a} />} />,
+  file: (a) => <FileOpener {...a} />,
+};
+
 /** HEIC opens in the phone viewer; teachers get the label only, the API refuses media (403). */
 export function MessageFile({ message: m, phone, onLongPress }: MessageFileProps) {
   const teacher = useThreadMode().kind === 'teacher';
   const kind = t.inbox.media[mediaKind(m.media_mime)];
   if (teacher) return <MediaNote text={`${kind} · ${t.inbox.mediaNotAllowed}`} />;
   const box = photoBox(m.media_mime);
-  if (box) return <PhotoPreview message={m} phone={phone} box={box} kind={kind}
-    onLongPress={onLongPress} />;
-  // A GIF plays inline, muted and looping, before any other video.
-  const gif = isGifMessage(m) ? t.inbox.media.gif : null;
-  if (gif) return <GifBubble message={m} phone={phone} kind={gif} onLongPress={onLongPress} />;
-  const playable = isPlayableMime(m.media_mime);
-  if (playable && baseMime(m.media_mime).startsWith('audio/')) return <VoiceNote message={m} phone={phone} kind={kind} onLongPress={onLongPress} />;
-  if (playable) return <VideoTile message={m} phone={phone} kind={kind}
-    onLongPress={onLongPress} />;
-  const opener = <FileOpener message={m} phone={phone} kind={kind} />;
-  if (isPdfMime(m.media_mime)) return <PdfPreview message={m} phone={phone} kind={kind}
-    onLongPress={onLongPress} fallback={opener} />;
-  return opener;
+  const args = { message: m, phone, kind, onLongPress };
+  return box ? <PhotoPreview {...args} box={box} /> : views[fileKind(m)](args);
 }
