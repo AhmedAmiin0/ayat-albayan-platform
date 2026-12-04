@@ -24,12 +24,20 @@ async function expectNoSideways(page: Page, at: string) {
   expect.soft(await documentOverflow(page), `${at}: the document`).toBeLessThanOrEqual(0);
 }
 
-/** Money and leads draw a chart first (docs/66 UX-R2-6): measure it, then the wide table view. */
-async function measureViews(page: Page, at: string, tableWord: string) {
+const clickAll = async (page: Page, name: string) => {
+  const buttons = await page.getByRole('button', { name, exact: true }).all();
+  for (const button of buttons) await button.click();
+};
+
+/**
+ * Money and leads draw a chart first (docs/66 UX-R2-6): measure it, then the wide table view, then
+ * go back to the chart for the next width.
+ */
+async function measureViews(page: Page, at: string, words: { chart: string; table: string }) {
   await expectNoSideways(page, `${at} chart`);
-  const toTable = page.getByRole('button', { name: tableWord, exact: true });
-  for (const button of await toTable.all()) await button.click();
+  await clickAll(page, words.table);
   await expectNoSideways(page, `${at} table`);
+  await clickAll(page, words.chart);
 }
 
 test.describe('the dashboard never scrolls sideways', () => {
@@ -45,18 +53,20 @@ test.describe('the dashboard never scrolls sideways', () => {
       const page = await asRole('admin');
       if (lang === 'en') await page.addInitScript(`localStorage.setItem(${JSON.stringify(LOCALE_STORAGE_KEY)}, 'en')`);
 
-      for (const width of WIDTHS) {
-        await page.setViewportSize({ width, height: 900 });
-        // One section per tab (docs/66 UX-R2-5): each tab with a wide table is measured.
-        for (const [tab, table] of [
-          ['leads', dict.dashboard.bySource],
-          ['money', dict.dashboard.byMonth],
-          ['week', dict.dashboard.teacherLoad],
-        ] as const) {
-          await page.goto(`/admin?tab=${tab}`);
-          await page.waitForLoadState('networkidle');
-          await expect(page.getByRole('table', { name: table })).toBeAttached();
-          await measureViews(page, `/admin?tab=${tab} ${lang} @${width}px`, dict.dashboard.chartView.table);
+      // One section per tab (docs/66 UX-R2-5): each tab with a wide table is loaded once, once its
+      // table has rows, and measured at every width.
+      for (const [tab, table] of [
+        ['leads', dict.dashboard.bySource],
+        ['money', dict.dashboard.byMonth],
+        ['week', dict.dashboard.teacherLoad],
+      ] as const) {
+        await page.goto(`/admin?tab=${tab}`);
+        const rows = page.getByRole('table', { name: table }).locator('tbody tr');
+        await expect(rows.first()).toBeAttached();
+        for (const width of WIDTHS) {
+          await page.setViewportSize({ width, height: 900 });
+          const at = `/admin?tab=${tab} ${lang} @${width}px`;
+          await measureViews(page, at, dict.dashboard.chartView);
         }
       }
     });
