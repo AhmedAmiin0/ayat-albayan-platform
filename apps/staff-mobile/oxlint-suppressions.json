@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/booking/makeup/MakeupWizard.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/booking/screens/BookTrialScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
@@ -58,11 +53,6 @@
       "count": 1
     }
   },
-  "src/calendar/details/LessonDetailsSheet.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/calendar/overview/overview-text.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -80,11 +70,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/classroom/assistants/AssistantsSection.tsx": {
     "complexity": {
       "count": 1
     }
@@ -109,22 +94,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/edit-time/components/EditTimeConfirm.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/edit-time/components/EditTimeForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -185,11 +154,6 @@
       "count": 1
     }
   },
-  "src/inbox/messages/components/MessageFile/MessageFile.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/messages/days/use-day-band.ts": {
     "max-lines-per-function": {
       "count": 1
@@ -216,11 +180,6 @@
       "count": 1
     }
   },
-  "src/inbox/messages/resend/FailedSheet/FailedSheet.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/rating/SendRating.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -237,11 +196,6 @@
       "count": 1
     }
   },
-  "src/inbox/thread/calls/screen/CallOverlay.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/thread/calls/screen/CallScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -252,18 +206,8 @@
       "count": 1
     }
   },
-  "src/inbox/thread/components/ThreadHeaderActions/ThreadHeaderActions.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/inbox/thread/hooks/use-jump.ts": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/inbox/threads-list/OpenRow.tsx": {
-    "complexity": {
       "count": 1
     }
   },
