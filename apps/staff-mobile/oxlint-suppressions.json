@@ -181,11 +181,6 @@
       "count": 1
     }
   },
-  "src/ops/notif-rules/components/EssentialOffSheet.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/ops/settings/SharedRepliesScreen.tsx": {
     "max-lines-per-function": {
       "count": 1
