@@ -4,7 +4,8 @@ import { Cartouche, Field, FormAlert, PageHead, Select, t } from '@ab/web-kit';
 import { summaryQuery } from '@/features/reporting/dashboard/api';
 import { FinanceByMonth } from '@/features/reporting/dashboard/finance/FinanceByMonth';
 import { FinanceTotals } from '@/features/reporting/dashboard/finance/FinanceTotals';
-import { riyadhToday } from '@/features/reporting/dashboard/search';
+import { previousMonth, riyadhToday } from '@/features/reporting/dashboard/search';
+import { ExportsPanel } from '@/features/reporting/exports';
 import { yearRange } from './api';
 import { MoneyKpis } from './MoneyKpis';
 
@@ -44,6 +45,7 @@ export function FinanceSummaryPage() {
         ) : (
           <p className="text-sm text-ink-3">{t.common.loading}</p>
         )}
+        <ExportsPanel period={yearRange(year, today)} month={previousMonth(today)} />
       </div>
     </>
   );

@@ -17,6 +17,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 }));
 vi.mock('@tanstack/react-router', async () => ({ Link: (await import('./link-mock')).Link }));
 
+const read = <T,>(data: T) => ({ data, isError: false, refetch: vi.fn() });
+
 const wrap = (ui: ReactNode) =>
   render(
     <QueryClientProvider
@@ -56,10 +58,10 @@ describe('TodayLessons', () => {
   it('lists today by time with the teacher, a status chip and a live mark on an open room', () => {
     wrap(
       <TodayLessons
-        lessons={[
+        query={read([
           lessonAt({ id: 'b', startsAt: '2026-10-05T15:00:00.000Z', student: 'يوسف' }),
           lessonAt({ id: 'a', startsAt: '2026-10-05T09:50:00.000Z', student: 'سارة' }),
-        ]}
+        ])}
       />,
     );
     const items = within(screen.getByRole('list')).getAllByRole('listitem');
@@ -73,7 +75,7 @@ describe('TodayLessons', () => {
   it('owner 2026-10-18 «responsive bug in todays lesson»: a row folds by the card width, the buttons under the details', () => {
     const { container } = wrap(
       <TodayLessons
-        lessons={[lessonAt({ id: 'a', startsAt: '2026-10-05T09:50:00.000Z', student: 'سارة' })]}
+        query={read([lessonAt({ id: 'a', startsAt: '2026-10-05T09:50:00.000Z', student: 'سارة' })])}
       />,
     );
     expect(container.querySelector('section')?.className).toContain('@container');
@@ -83,12 +85,23 @@ describe('TodayLessons', () => {
     expect(item.querySelector('[data-join]')?.className).toContain('col-start-2');
   });
 
+  it('the list flows in the page: no scroll box of its own inside the tab (docs/66 §1)', () => {
+    wrap(
+      <TodayLessons
+        query={read([lessonAt({ id: 'a', startsAt: '2026-10-05T09:50:00.000Z', student: 'سارة' })])}
+      />,
+    );
+    const list = screen.getByRole('list');
+    expect(list.className).not.toMatch(/overflow-(y-)?(auto|scroll)/);
+    expect(list.className).not.toContain('max-h-');
+  });
+
   it('says there is nothing today, and shows bars while loading', () => {
-    const { rerender, container } = wrap(<TodayLessons lessons={undefined} />);
+    const { rerender, container } = wrap(<TodayLessons query={read(undefined)} />);
     expect(container.querySelector('[aria-busy=true]')).toBeTruthy();
     rerender(
       <QueryClientProvider client={new QueryClient()}>
-        <TodayLessons lessons={[]} />
+        <TodayLessons query={read([])} />
       </QueryClientProvider>,
     );
     expect(screen.getByText(t.dashboard.home.todayEmpty)).toBeTruthy();

@@ -300,9 +300,6 @@
     },
     "stylistic/max-len": {
       "count": 1
-    },
-    "typescript/restrict-template-expressions": {
-      "count": 2
     }
   },
   "tests/finance/payouts.spec.ts": {
