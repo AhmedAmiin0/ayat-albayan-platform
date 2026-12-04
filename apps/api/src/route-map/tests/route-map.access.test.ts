@@ -1,72 +1,13 @@
-import { defineRoute } from '@ab/core';
-import { Controller, Get } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
-import { Permissions, Public, SignedIn } from '@/common/auth/decorators';
-import { Route } from '@/common/http/route';
-import { routeLines } from './route-map.test-util';
-
-const response = z.object({ ok: z.boolean() });
-const one = defineRoute({ method: 'GET', path: '/probe/x', response, permissions: ['a.read'] });
-const two = defineRoute({
-  method: 'GET',
-  path: '/probe/x',
-  response,
-  permissions: ['b.write', 'a.read'],
-});
-
-@Controller('probe')
-class SingleKey {
-  @Get('x')
-  @Permissions('students.read')
-  handle() {
-    return { ok: true };
-  }
-}
-
-@Controller()
-class OneItemList {
-  @Route(defineRoute({ ...one, permissions: ['students.read'] }))
-  handle() {
-    return { ok: true };
-  }
-}
-
-@Controller()
-class TwoItemList {
-  @Route(two)
-  handle() {
-    return { ok: true };
-  }
-}
-
-const open = defineRoute({ method: 'GET', path: '/probe/x', response, isPublic: true });
-
-@Controller('probe')
-class OwnPublic {
-  @Get('x')
-  @Public()
-  handle() {
-    return { ok: true };
-  }
-}
-
-@Controller()
-class RoutePublic {
-  @Route(open)
-  handle() {
-    return { ok: true };
-  }
-}
-
-@Controller()
-class RoutePublicSignedIn {
-  @Route(open)
-  @SignedIn()
-  handle() {
-    return { ok: true };
-  }
-}
+import { routeLines } from '@/route-map/route-map.test-util';
+import {
+  OneItemList,
+  OwnPublic,
+  RoutePublic,
+  RoutePublicSignedIn,
+  SingleKey,
+  TwoItemList,
+} from '@/route-map/tests/fixtures';
 
 const lineOf = (cls: { name: string; prototype: object }): string =>
   routeLines([cls])[0]?.replace(`${cls.name}.`, 'X.') ?? '';
