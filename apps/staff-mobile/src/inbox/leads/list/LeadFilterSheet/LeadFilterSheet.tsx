@@ -9,13 +9,6 @@ import type { LeadFilterSheetProps } from './LeadFilterSheet.types';
 export function LeadFilterSheet(props: LeadFilterSheetProps) {
   const { visible, filters, total, onChange, onClose } = props;
   const count = activeFilterCount(filters);
-  const clear = (
-    <Button
-      variant="ghost"
-      label={t.mobileLeads.clearFilters}
-      onPress={() => onChange(NO_FILTERS)}
-    />
-  );
   return (
     <Modal
       visible={visible}
@@ -24,7 +17,18 @@ export function LeadFilterSheet(props: LeadFilterSheetProps) {
       onRequestClose={onClose}
     >
       <Screen sheet>
-        <ScreenHeader title={t.mobileLeads.filterTitle} trailing={count ? clear : undefined} />
+        <ScreenHeader
+          title={t.mobileLeads.filterTitle}
+          trailing={
+            count ? (
+              <Button
+                variant="ghost"
+                label={t.mobileLeads.clearFilters}
+                onPress={() => onChange(NO_FILTERS)}
+              />
+            ) : undefined
+          }
+        />
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 16, paddingBottom: 16 }}>
           <LeadFilterGroups {...props} />
         </ScrollView>

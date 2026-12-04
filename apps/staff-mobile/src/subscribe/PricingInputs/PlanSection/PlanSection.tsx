@@ -4,17 +4,15 @@ import { Stepper } from '@/finance';
 import { PLANS } from '@/subscribe/PricingInputs/pricing-pills';
 import type { PricingSectionProps } from '@/subscribe/PricingInputs/PricingInputs.types';
 
-const s = t.subscriptions;
-
 /** The package pills; a custom package also takes its lesson count. */
 export function PlanSection({ form, onChange }: PricingSectionProps) {
   return (
-    <Section title={s.package}>
+    <Section title={t.subscriptions.package}>
       <FilterPills
         items={PLANS}
         value={form.plan}
         onChange={(plan) => onChange({ plan })}
-        accessibilityLabel={s.package}
+        accessibilityLabel={t.subscriptions.package}
         role="radiogroup"
       />
       {form.plan === 'custom' ? (

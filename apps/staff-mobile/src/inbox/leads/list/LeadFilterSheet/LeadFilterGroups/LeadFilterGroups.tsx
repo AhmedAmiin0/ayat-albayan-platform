@@ -4,6 +4,7 @@ import { AssignUnassigned } from '@/inbox/leads/detail/AssignUnassigned';
 import { leadSortChoices } from '@/inbox/leads/list/lead-sort';
 import {
   ownerPills,
+  withAssignee,
   sourcePills,
   withSort,
   withSource,
@@ -32,7 +33,7 @@ export function LeadFilterGroups({ filters, people, assign, onChange }: LeadFilt
           accessibilityLabel={t.sales.assign.label}
           items={ownerPills(people)}
           value={filters.assignee ?? ''}
-          onChange={(v) => onChange({ ...filters, assignee: v || undefined })}
+          onChange={(v) => onChange(withAssignee(filters, v))}
         />
         {assign ? <AssignUnassigned owners={people.length} /> : null}
       </FilterGroup>

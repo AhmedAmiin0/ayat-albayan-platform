@@ -5,24 +5,22 @@ import { PlanSection } from './PlanSection';
 import { COUNTRIES, DURATIONS } from './pricing-pills';
 import type { PricingInputsProps } from './PricingInputs.types';
 
-const s = t.subscriptions;
-
 /** One child per package (docs/08); never computes a price. */
 export function PricingInputs(props: PricingInputsProps) {
   const { form, onChange, freeDiscount = true, discountExtra } = props;
   return (
     <>
-      <Section title={s.country}>
+      <Section title={t.subscriptions.country}>
         <FilterPills
           items={COUNTRIES}
           value={form.country}
           onChange={(country) => onChange({ country })}
-          accessibilityLabel={s.country}
+          accessibilityLabel={t.subscriptions.country}
           role="radiogroup"
         />
       </Section>
       <PlanSection form={form} onChange={onChange} />
-      <Section title={s.duration}>
+      <Section title={t.subscriptions.duration}>
         {form.plan === 'weekly' ? (
           <Note>{t.pricing.fixedDuration}</Note>
         ) : (
@@ -30,7 +28,7 @@ export function PricingInputs(props: PricingInputsProps) {
             items={DURATIONS}
             value={form.duration}
             onChange={(duration) => onChange({ duration })}
-            accessibilityLabel={s.duration}
+            accessibilityLabel={t.subscriptions.duration}
             role="radiogroup"
           />
         )}

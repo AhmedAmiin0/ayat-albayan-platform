@@ -24,6 +24,11 @@ export function withSource(filters: LeadFilters, value: string): LeadFilters {
   return { ...filters, source: LEAD_SOURCES.find((s): s is LeadSource => s === value) };
 }
 
+/** The empty pill means any owner. */
+export function withAssignee(filters: LeadFilters, value: string): LeadFilters {
+  return { ...filters, assignee: value || undefined };
+}
+
 export function withSort(filters: LeadFilters, value: string): LeadFilters {
   const { sort, dir } = leadSortFromValue(value);
   return { ...filters, sort, dir };

@@ -3,18 +3,16 @@ import { DiscountField } from '@/finance';
 import { DISCOUNT_PILLS } from '@/subscribe/PricingInputs/pricing-pills';
 import type { DiscountSectionProps } from '@/subscribe/PricingInputs/PricingInputs.types';
 
-const s = t.subscriptions;
-
 /** The site's discount pills, the free number when allowed, and the caller's extra row. */
 export function DiscountSection(props: DiscountSectionProps) {
   const { form, onChange, freeDiscount, discountExtra } = props;
   return (
-    <Section title={s.discount}>
+    <Section title={t.subscriptions.discount}>
       <FilterPills
         items={DISCOUNT_PILLS}
         value={form.discount}
         onChange={(discount) => onChange({ discount })}
-        accessibilityLabel={s.discount}
+        accessibilityLabel={t.subscriptions.discount}
         role="radiogroup"
       />
       {freeDiscount ? (
