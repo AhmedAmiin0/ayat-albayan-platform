@@ -1,4 +1,4 @@
-import { shape, type } from '../../../theme';
+import { shape, space, type } from '../../../theme';
 
 export const TITLE = type.size.sm;
 export const HINT = type.size.xs;
@@ -6,7 +6,7 @@ export const HINT = type.size.xs;
 export const LINE = type.lineHeight(TITLE);
 
 export const CARD = {
-  marginTop: 12,
+  marginTop: space[3],
   borderRadius: shape.radius.lg,
   paddingVertical: 9,
   paddingHorizontal: 14,
