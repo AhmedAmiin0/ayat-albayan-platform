@@ -1,65 +1,38 @@
-import { useRef, useState } from 'react';
-import {
-  type AccessibilityActionEvent,
-  type GestureResponderEvent,
-  I18nManager,
-  View,
-} from 'react-native';
+import { View } from 'react-native';
 import { shape } from '../../../theme';
 import { WaveBars } from '../WaveBars';
-import { touchFraction } from '../voice-math';
-import type { WaveSeek, WaveformProps } from './Waveform.types';
-
-const STEP_S = 5;
-const ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;
-
-/** What the screen reader gets: the adjustable value and its ±5 s actions once loaded. */
-function a11yOf(seek: WaveSeek | undefined) {
-  if (!seek)
-    return { accessible: false, importantForAccessibility: 'no-hide-descendants' } as const;
-  const value = { min: 0, max: Math.round(seek.max), now: Math.round(seek.now), text: seek.text };
-  return {
-    accessible: true,
-    importantForAccessibility: 'yes',
-    accessibilityValue: value,
-    accessibilityActions: ACTIONS,
-  } as const;
-}
+import { claim, keep } from './waveform.helpers';
+import type { WaveformProps } from './Waveform.types';
+import { useWaveform } from './use-waveform';
 
 /**
  * ~28 bars (voice-math waveBars), the played part in the brand colour, a dot at the position; fills
  * from the reading start (the right in Arabic). A drag moves the dot and seeks once, on release.
  */
 export function Waveform({ seed, progress, label, onSeek, seek }: WaveformProps) {
-  const width = useRef(0);
-  const [held, setHeld] = useState<number | null>(null);
-  const at = (e: GestureResponderEvent) =>
-    touchFraction(e.nativeEvent.locationX, width.current, I18nManager.isRTL);
-  const step = (e: AccessibilityActionEvent) =>
-    seek?.onStep(e.nativeEvent.actionName === 'increment' ? STEP_S : -STEP_S);
-  const release = () => {
-    if (held !== null) onSeek(held);
-    setHeld(null);
-  };
+  const { a11y, shown, onLayout, onStep, onHold, onRelease, onDrop } = useWaveform({
+    progress,
+    onSeek,
+    seek,
+  });
   return (
     <View
       testID="voice-wave"
-      {...a11yOf(seek)}
+      {...a11y}
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      onAccessibilityAction={step}
-      onLayout={(e) => (width.current = e.nativeEvent.layout.width)}
-      onStartShouldSetResponder={() => true}
-      onMoveShouldSetResponder={() => true}
-      // A drag along the bars is a seek, never the list's scroll or the bubble's swipe-to-reply.
-      onResponderTerminationRequest={() => false}
-      onResponderGrant={(e) => setHeld(at(e))}
-      onResponderMove={(e) => setHeld(at(e))}
-      onResponderRelease={release}
-      onResponderTerminate={() => setHeld(null)}
+      onAccessibilityAction={onStep}
+      onLayout={onLayout}
+      onStartShouldSetResponder={claim}
+      onMoveShouldSetResponder={claim}
+      onResponderTerminationRequest={keep}
+      onResponderGrant={onHold}
+      onResponderMove={onHold}
+      onResponderRelease={onRelease}
+      onResponderTerminate={onDrop}
       style={{ flex: 1, height: shape.control.touch, justifyContent: 'center' }}
     >
-      <WaveBars seed={seed} shown={held ?? progress} />
+      <WaveBars seed={seed} shown={shown} />
     </View>
   );
 }

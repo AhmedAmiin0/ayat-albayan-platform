@@ -9,6 +9,7 @@ import type { QueuedMessage } from './queued-row';
 import type { RoomCandidate } from './plan/reminders.links';
 import { REMINDER_LESSON_STATUSES, type ReminderLesson } from './plan/reminders.plan';
 import { roomLinkRows } from './plan/reminders.room';
+import { teacherAlertsOf } from './reminders.alerts.repo';
 
 const LESSON_SELECT =
   'id, starts_at, ends_at, status, meeting_link, teacher:teachers(id, display_name_ar, phone_e164, tz, meeting_mode, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students(student:students(id, name, code, guardian:guardians(id, phone_e164, tz)))' as const;
@@ -75,6 +76,12 @@ export class RemindersRepo {
 
   approved(keys: readonly TemplateKey[]): Promise<Set<string>> {
     return approvedTemplates(this.db, keys);
+  }
+
+  teacherAlerts(
+    lessons: readonly Pick<ReminderLesson, 'id' | 'teacher'>[],
+  ): Promise<Map<string, string>> {
+    return teacherAlertsOf(this.db, lessons);
   }
 
   /** New rows wake the sender once per batch (docs/42 42-1) instead of its 30 s poll. */
