@@ -1,21 +1,7 @@
-import { Global, Module, type DynamicModule } from '@nestjs/common';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules';
-import { InboundMedia, InboundMediaRepo } from '@/modules/messaging/whatsapp';
+import { Module, type DynamicModule } from '@nestjs/common';
 import { INFRA } from './infra';
+import { MessagingPlaceholders } from './messaging-placeholders.module';
 import type { Feature } from './test-root.types';
-
-/**
- * Globals AppModule gets from the WhatsApp and notification-rules modules, whose own graphs reach
- * most of the app: empty placeholders that a test overrides when its routes use them.
- */
-const PLACEHOLDERS = [NotificationPolicy, InboundMedia, InboundMediaRepo];
-
-@Global()
-@Module({
-  providers: PLACEHOLDERS.map((provide) => ({ provide, useValue: {} })),
-  exports: PLACEHOLDERS,
-})
-class MessagingPlaceholders {}
 
 @Module({})
 class FeatureTestRoot {}
