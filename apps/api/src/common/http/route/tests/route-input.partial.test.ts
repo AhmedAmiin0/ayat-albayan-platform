@@ -1,5 +1,5 @@
 import { defineRoute } from '@ab/core';
-import { Controller, Module } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, expectTypeOf, it } from 'vitest';
@@ -40,12 +40,9 @@ class PartialProbeController {
   }
 }
 
-@Module({ controllers: [PartialProbeController] })
-class PartialProbeModule {}
-
 let app: NestFastifyApplication;
 beforeAll(async () => {
-  const mod = await Test.createTestingModule({ imports: [PartialProbeModule] }).compile();
+  const mod = await Test.createTestingModule({ controllers: [PartialProbeController] }).compile();
   app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

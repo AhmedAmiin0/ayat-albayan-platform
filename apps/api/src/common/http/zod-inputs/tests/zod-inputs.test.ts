@@ -1,4 +1,4 @@
-import { Controller, Get, Module, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -39,12 +39,9 @@ class ProbeController {
   }
 }
 
-@Module({ controllers: [ProbeController] })
-class ProbeModule {}
-
 let app: NestFastifyApplication;
 beforeAll(async () => {
-  const mod = await Test.createTestingModule({ imports: [ProbeModule] }).compile();
+  const mod = await Test.createTestingModule({ controllers: [ProbeController] }).compile();
   app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

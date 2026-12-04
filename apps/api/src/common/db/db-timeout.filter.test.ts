@@ -1,4 +1,4 @@
-import { Controller, Get, Module, NotFoundException, Post } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Post } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
@@ -35,16 +35,13 @@ class ThrowingController {
   }
 }
 
-@Module({
-  controllers: [ThrowingController],
-  providers: [{ provide: APP_FILTER, useClass: DbTimeoutFilter }],
-})
-class TestModule {}
-
 describe('DbTimeoutFilter (a stalled database call → 503, everything else as before)', () => {
   let app: NestFastifyApplication;
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [TestModule] }).compile();
+    const mod = await Test.createTestingModule({
+      controllers: [ThrowingController],
+      providers: [{ provide: APP_FILTER, useClass: DbTimeoutFilter }],
+    }).compile();
     const adapter = new FastifyAdapter();
     app = mod.createNestApplication<NestFastifyApplication>(adapter, { logger: false });
     await app.init();

@@ -1,4 +1,4 @@
-import { Controller, Get, HttpException, Module, NotFoundException } from '@nestjs/common';
+import { Controller, Get, HttpException, NotFoundException } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
@@ -28,16 +28,13 @@ class ThrowingController {
   }
 }
 
-@Module({
-  controllers: [ThrowingController],
-  providers: [{ provide: APP_FILTER, useClass: ErrorCodeFilter }],
-})
-class TestModule {}
-
 describe('ErrorCodeFilter: the code beside every answered error', () => {
   let app: NestFastifyApplication;
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [TestModule] }).compile();
+    const mod = await Test.createTestingModule({
+      controllers: [ThrowingController],
+      providers: [{ provide: APP_FILTER, useClass: ErrorCodeFilter }],
+    }).compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
       logger: false,
     });

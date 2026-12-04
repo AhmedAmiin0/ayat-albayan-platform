@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Module, Res } from '@nestjs/common';
+import { Controller, Get, HttpCode, Res } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
@@ -60,15 +60,12 @@ class ReturnsProbeController {
   }
 }
 
-@Module({
-  controllers: [ReturnsProbeController],
-  providers: [{ provide: APP_INTERCEPTOR, useFactory: () => new ResponseCheckInterceptor(true) }],
-})
-class ReturnsProbeModule {}
-
 let app: NestFastifyApplication;
 beforeAll(async () => {
-  const mod = await Test.createTestingModule({ imports: [ReturnsProbeModule] }).compile();
+  const mod = await Test.createTestingModule({
+    controllers: [ReturnsProbeController],
+    providers: [{ provide: APP_INTERCEPTOR, useFactory: () => new ResponseCheckInterceptor(true) }],
+  }).compile();
   app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
