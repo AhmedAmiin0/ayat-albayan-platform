@@ -244,15 +244,7 @@
       "count": 1
     }
   },
-  "src/sales-course/components/CourseCheckNotice/CourseCheckNotice.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales-course/components/CourseConfirm.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
