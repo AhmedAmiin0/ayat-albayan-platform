@@ -1,9 +1,10 @@
 import { Children, isValidElement, useState, type ReactNode } from 'react';
-import { type LayoutChangeEvent, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { rowFits } from '../row-fit';
-import { GAP, hasIcon, labelOf } from './button-row.helpers';
+import { GAP, hasIcon, labelOf } from './button-row-items';
+import type { ButtonRowView } from './ButtonRow.types';
 
-export function useButtonRow(children: ReactNode) {
+export function useButtonRow(children: ReactNode): ButtonRowView {
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
   const items = Children.toArray(children).filter(isValidElement);
@@ -14,6 +15,5 @@ export function useButtonRow(children: ReactNode) {
     gap: GAP,
     icons: items.filter(hasIcon).length,
   });
-  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
-  return { items, fits, onLayout };
+  return { items, fits, onLayout: (e) => setWidth(e.nativeEvent.layout.width) };
 }
