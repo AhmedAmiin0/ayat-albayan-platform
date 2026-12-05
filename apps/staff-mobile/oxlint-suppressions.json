@@ -1,24 +1,4 @@
 {
-  "src/booking/invoice/invoice-queries.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/booking/screens/BookTrialScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/booking/trial/lib/draft.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/classroom/sessions/AdminSessionsScreen/AdminSessionsScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/core/lib/clipboard.ts": {
     "typescript/no-deprecated": {
       "count": 1
@@ -69,11 +49,6 @@
       "count": 2
     }
   },
-  "src/registration-check/components/CheckRegistrationButton.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-money/components/MyPaymentItem/MyPaymentItem.tsx": {
     "ab/module-boundaries": {
       "count": 2
@@ -92,11 +67,6 @@
   "src/students/screens/StudentScreen/StudentScreen.tsx": {
     "ab/module-boundaries": {
       "count": 3
-    }
-  },
-  "src/teaching/reschedule/MoveFields.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   }
 }
