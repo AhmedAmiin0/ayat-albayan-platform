@@ -10,7 +10,6 @@ import { configWrapper } from '@ab/web-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
-const WEEK = '2026-10-03';
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   call: (request: unknown) => mockApi.call(request),
@@ -38,19 +37,28 @@ afterEach(() => {
 });
 
 describe('TodayKpis', () => {
-  it('shows bars while loading, then the numbers; saffron only where there is work', () => {
-    const { rerender, container } = render(
-      <TodayKpis today={undefined} needsConfirmation={undefined} unpaid={undefined} week={WEEK} />,
-      { wrapper: configWrapper(true) },
-    );
-    expect(container.querySelectorAll('.animate-shimmer')).toHaveLength(4);
-    rerender(
-      <TodayKpis today={{ lessons: 5, live: 1 }} needsConfirmation={2} unpaid={0} week={WEEK} />,
-    );
+  it('shows bars while loading, then the two facts of today, each opening the classrooms', () => {
+    const { rerender, container } = render(<TodayKpis today={undefined} />, {
+      wrapper: configWrapper(true),
+    });
+    expect(container.querySelectorAll('.animate-shimmer')).toHaveLength(2);
+    rerender(<TodayKpis today={{ lessons: 5, live: 1 }} />);
     const remaining = screen.getByRole('link', { name: `${t.dashboard.home.remainingToday} 5` });
     expect(remaining.getAttribute('href')).toBe('/admin/classrooms');
-    expect(screen.getByText('2').className).toContain('text-act');
-    expect(screen.getByText('0').className).not.toContain('text-act');
+    const live = screen.getByRole('link', { name: `${t.dashboard.home.openNow} 1` });
+    expect(live.getAttribute('href')).toBe('/admin/classrooms');
+  });
+
+  it('UX-8: the work facts live only in the work tab, never as a today tile', () => {
+    render(<TodayKpis today={{ lessons: 0, live: 0 }} />, { wrapper: configWrapper(true) });
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.queryByText(t.enums.lessonStatus.scheduled)).toBeNull();
+    expect(screen.queryByText(t.dashboard.unpaidSubscriptions)).toBeNull();
+  });
+
+  it('UX-8: tiles in one row share one height, so a wrapped label never makes one taller', () => {
+    render(<TodayKpis today={{ lessons: 2, live: 0 }} />, { wrapper: configWrapper() });
+    for (const link of screen.getAllByRole('link')) expect(link.className).toContain('h-full');
   });
 });
 
@@ -69,7 +77,10 @@ describe('TodayLessons', () => {
     expect(items[0]?.textContent).toContain(t.dashboard.home.live);
     expect(items[1]?.textContent).not.toContain(t.dashboard.home.live);
     expect(items[0]?.textContent).toContain(t.dashboard.home.teacher.replace('{name}', 'أبرار'));
-    expect(screen.getAllByRole('button', { name: t.classroom.enter }).length).toBeGreaterThan(0);
+    // One action per lesson (UX-8): the open room's join, the later lesson's "open the room now".
+    expect(screen.getAllByRole('link', { name: t.classroom.enter })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: t.classroom.openNow })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: t.classroom.enter })).toBeNull();
   });
 
   it('owner 2026-10-18 «responsive bug in todays lesson»: a row folds by the card width, the buttons under the details', () => {

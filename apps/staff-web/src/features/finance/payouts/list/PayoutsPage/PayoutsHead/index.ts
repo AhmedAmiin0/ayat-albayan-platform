@@ -1,1 +1,0 @@
-export { PayoutsHead } from './PayoutsHead';

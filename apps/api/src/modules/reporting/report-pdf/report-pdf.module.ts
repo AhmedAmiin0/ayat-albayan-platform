@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ShortLinksModule } from '@/modules/platform/short-links';
-import { ReportFeedbackLink } from './report-feedback-link';
+import { ReportFeedbackLink } from './feedback-link';
 import { PdfRenderer } from './render/pdf-renderer';
 import { ReportPdfJob } from './report-pdf.job';
 import { ReportPdfPublisher } from './report-pdf.publisher';

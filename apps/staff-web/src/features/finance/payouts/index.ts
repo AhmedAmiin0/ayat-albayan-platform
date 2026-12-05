@@ -19,4 +19,4 @@ export {
   payoutColumns,
   payoutStatusOptions,
 } from './list/payout-columns';
-export { PayoutsPage } from './list/PayoutsPage';
+export { PayoutsPage, payoutsTabSearch, payoutsTabSearchOf } from './list/PayoutsPage';

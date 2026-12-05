@@ -1,6 +1,7 @@
 import type { Json } from '@ab/db';
 import {
   attended,
+  JUZ_NAMES,
   keptContent,
   legacyGrades,
   legacyTexts,
@@ -23,6 +24,10 @@ interface StoredForm {
   form_version: number;
   content: Json | null;
 }
+
+/** A whole-juz part in the sheet text, named as the family report names it. */
+const juzLabel = (juz: number): string =>
+  ar.reports.v2.juzValue.replace('{juz}', String(juz)).replace('{name}', JUZ_NAMES[juz - 1] ?? '');
 
 /**
  * The stored v2 content, re-read through the schema (defaults filled); null on v1 or a row it
@@ -68,7 +73,7 @@ function attendedFields(form: ReportV2Submit, content: ReportContent) {
   const quran = form.program === 'quran';
   const suggest = ar.reports.v2.suggest;
   return {
-    ...legacyTexts(content, (topic) => ar.reports.v2.tajweed[topic]),
+    ...legacyTexts(content, (topic) => ar.reports.v2.tajweed[topic], juzLabel),
     overall: form.overall,
     homework: orSuggested(form.homework, quran, () => suggestHomework(content, suggest)),
     nextPlan: orSuggested(form.nextPlan, quran, () => suggestNextPlan(content, suggest)),

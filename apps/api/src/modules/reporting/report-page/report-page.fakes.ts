@@ -64,9 +64,14 @@ export function pageRow(over: Partial<PageReportRow> = {}): PageReportRow {
   };
 }
 
-export function pageFacts(): PageFacts {
+export function pageFacts(over: Partial<PageFacts> = {}): PageFacts {
   return {
-    lesson: { starts_at: '2026-10-04T14:00:00Z', ends_at: '2026-10-04T14:45:00Z', teacher_id: 't1' },
+    lesson: {
+      starts_at: '2026-10-04T14:00:00Z',
+      ends_at: '2026-10-04T14:45:00Z',
+      teacher_id: 't1',
+      rule: null,
+    },
     student: {
       name: 'سهيلة',
       code: 'AB-0001',
@@ -81,5 +86,8 @@ export function pageFacts(): PageFacts {
       phone_e164: '+15550000002',
       status: 'active',
     },
+    packageN: 2,
+    packages: [{ id: 'p1', lessonsTotal: 8, startsOn: '2026-10-01', createdAt: '2026-10-01T08:00:00Z' }],
+    ...over,
   };
 }

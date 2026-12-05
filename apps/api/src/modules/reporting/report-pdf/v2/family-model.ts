@@ -4,6 +4,7 @@ import {
   packageSlot,
   type PackageSlot,
   type PdfContact,
+  sequenceNo,
 } from '@/modules/reporting/report-pdf/render/pdf-model';
 import type { ReportSource } from '@/modules/reporting/report-pdf/report-pdf-source.repo';
 
@@ -49,7 +50,7 @@ export function toFamilyModel(source: ReportSource, now: Date): FamilyModel {
     program,
     startsAt: new Date(source.lesson.starts_at),
     tz: source.guardian.tz,
-    lessonNo: source.seq ?? source.completedBefore + 1,
+    lessonNo: sequenceNo(source),
     slot: packageSlot(source.packageN, source.packages),
     attendance: report.attendance,
     content: family.content,

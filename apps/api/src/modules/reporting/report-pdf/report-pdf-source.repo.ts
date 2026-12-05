@@ -1,7 +1,7 @@
 import type { Attendance, Grade, Program } from '@ab/catalog';
-import { COUNTS_FOR_MONEY } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { packageNOf, slotPackagesOf } from './file-name';
 import type { SlotPackage } from './render/pdf-model';
 import { pgError } from '@/common/db/errors';
 import { must, orEmpty, readFailed } from './source-reads';
@@ -78,7 +78,7 @@ export class ReportPdfSource {
     if (!res.data) return null;
     const report = res.data as unknown as ReportRow;
     const pair = { lesson_id: report.lesson_id, student_id: report.student_id };
-    const [lesson, student, teacher, seq, slot, subs] = await Promise.all([
+    const [lesson, student, teacher, seq, packageN, packages] = await Promise.all([
       this.db.from('lessons').select('starts_at, ends_at, rule:schedule_rules(package)').eq('id', report.lesson_id).maybeSingle(),
       this.db
         .from('students')
@@ -87,13 +87,8 @@ export class ReportPdfSource {
         .maybeSingle(),
       this.db.from('teachers').select('display_name_ar, phone_e164, tz').eq('id', report.teacher_id).maybeSingle(),
       this.db.from('v_lesson_sequence').select('seq').match(pair).maybeSingle(),
-      this.db.from('v_package_lessons').select('n').match(pair).maybeSingle(),
-      // An unused cancel holds no slot; a stopped one holds what it used (v_package_lessons, 991).
-      this.db
-        .from('subscriptions')
-        .select('id, lessons_total, lessons_used_before, lessons_used_at_stop, starts_on, created_at')
-        .eq('student_id', report.student_id)
-        .or(COUNTS_FOR_MONEY),
+      packageNOf(this.db, pair),
+      slotPackagesOf(this.db, report.student_id),
     ]);
     const l = must(lesson, 'lesson');
     const s = must(student, 'student');
@@ -107,15 +102,8 @@ export class ReportPdfSource {
       teacher: must(teacher, 'teacher'),
       seq: n,
       completedBefore: n === null ? await this.completedBefore(report.student_id, l.starts_at) : 0,
-      packageN: orEmpty(slot, { n: null }, 'package lesson').n,
-      packages: must(subs, 'subscriptions').map((p) => ({
-        id: p.id,
-        lessonsTotal: p.lessons_total,
-        lessonsUsedBefore: p.lessons_used_before,
-        lessonsUsedAtStop: p.lessons_used_at_stop,
-        startsOn: p.starts_on,
-        createdAt: p.created_at,
-      })),
+      packageN,
+      packages,
       ...(await this.family(report, { startsAt: l.starts_at, now })),
     };
   }

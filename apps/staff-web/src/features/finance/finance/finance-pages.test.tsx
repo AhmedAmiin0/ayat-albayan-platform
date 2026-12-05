@@ -7,6 +7,8 @@ import { SUMMARY } from '@/features/reporting/dashboard/dashboard-fixture';
 import { t } from '@ab/web-kit';
 import { yearRange } from './api';
 import { FinanceSummaryPage } from './FinanceSummaryPage';
+
+const noop = () => undefined;
 import { InvoicesPage } from './InvoicesPage';
 import { ReceivablesPage } from './ReceivablesPage';
 
@@ -113,17 +115,17 @@ describe('finance pages', () => {
   });
 
   it('summary: a year of the dashboard money (this year up to today)', async () => {
-    show(<FinanceSummaryPage />);
+    show(<FinanceSummaryPage year="2026" onYear={noop} tab="month" onTab={noop} />);
     expect((await screen.findAllByText(t.dashboard.grossMargin)).length).toBeGreaterThan(0);
     expect(apiFetch).toHaveBeenCalledWith(
-      expect.stringMatching(/^\/dashboard\/summary\?from=\d{4}-01-01&to=/),
+      expect.stringMatching(/^\/dashboard\/summary\?from=2026-01-01&to=/),
     );
     expect(yearRange('2025', '2026-10-05')).toEqual({ from: '2025-01-01', to: '2025-12-31' });
     expect(yearRange('2026', '2026-10-05')).toEqual({ from: '2026-01-01', to: '2026-10-05' });
   });
 
   it('summary: the CSV exports moved here from the dashboard, for the chosen year', async () => {
-    show(<FinanceSummaryPage />);
+    show(<FinanceSummaryPage year="2026" onYear={noop} tab="exports" onTab={noop} />);
     const exports = await screen.findByRole('region', { name: t.exports.title });
     const download = `${t.exports.download}: ${t.exports.lessons}`;
     expect(within(exports).getByRole('button', { name: download })).toBeTruthy();

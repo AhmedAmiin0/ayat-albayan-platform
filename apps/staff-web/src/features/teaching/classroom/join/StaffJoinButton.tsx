@@ -2,7 +2,16 @@ import type { LessonStatus } from '@ab/catalog';
 import { isOpenLesson, joinWindow } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button, FormAlert, t, useJoinWindow, classroomErrorText, useNow } from '@ab/web-kit';
+import {
+  Button,
+  FormAlert,
+  t,
+  useJoinWindow,
+  classroomErrorText,
+  useNow,
+  joinHint,
+  useClock,
+} from '@ab/web-kit';
 import { LESSONS_KEY } from '@/features/teaching/schedule';
 import { EnterButton, type JoinableLesson } from './JoinButton';
 import { openRoom } from '@/features/teaching/classroom/api/meetings-api';
@@ -18,10 +27,14 @@ interface Props {
 const withOpened = <L extends JoinableLesson>(lesson: L, openedAt: string | null): L =>
   openedAt ? { ...lesson, room_opened_at: openedAt } : lesson;
 
-/** Opening early opens the room for everyone (POST /lessons/:id/room/open); join enables now. */
+/**
+ * One action at a time (docs/65 UX-8): before the window, «open the room now» with the opening time
+ * (POST /lessons/:id/room/open opens it for everyone); from then on, the join.
+ */
 export function StaffJoinButton({ lesson, size = 'md', variant }: Props) {
   const now = useNow();
   const win = useJoinWindow();
+  const cycle = useClock().cycle;
   const client = useQueryClient();
   const [openedAt, setOpenedAt] = useState<string | null>(null);
   const shown = withOpened(lesson, openedAt);
@@ -37,23 +50,27 @@ export function StaffJoinButton({ lesson, size = 'md', variant }: Props) {
   const early = joinWindow(shown, now, win).state === 'early';
   return (
     <div className="grid gap-1.5">
-      <EnterButton
-        lesson={shown}
-        size={size}
-        now={now}
-        variant={variant}
-        className="justify-items-stretch"
-      />
-      {early && (
-        <Button
-          type="button"
-          variant="secondary"
+      {early ? (
+        <div className="grid gap-1">
+          <Button
+            type="button"
+            variant="secondary"
+            size={size}
+            disabled={open.isPending}
+            onClick={() => open.mutate(lesson.id)}
+          >
+            {open.isPending ? t.classroom.opening : t.classroom.openNow}
+          </Button>
+          <p className="text-xs text-ink-3">{joinHint(shown, now, { win, cycle }).hint}</p>
+        </div>
+      ) : (
+        <EnterButton
+          lesson={shown}
           size={size}
-          disabled={open.isPending}
-          onClick={() => open.mutate(lesson.id)}
-        >
-          {open.isPending ? t.classroom.opening : t.classroom.openNow}
-        </Button>
+          now={now}
+          variant={variant}
+          className="justify-items-stretch"
+        />
       )}
       {open.isSuccess && !early && (
         <p role="status" className="text-xs text-ink-2">

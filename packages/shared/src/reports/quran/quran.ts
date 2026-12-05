@@ -70,6 +70,27 @@ export function juzPages(juz: number): { first: number; last: number; count: num
   return { first, last, count: last - first + 1 };
 }
 
+const TOTAL_AYAHS = 6236;
+
+/** The ayah at a global position (1–6236). */
+function ayahAt(position: number): AyahRef {
+  const index = lastStartAtOrBefore(OFFSETS.slice(0, SURAH_COUNT).map((o) => o + 1), position);
+  return { surah: index + 1, ayah: position - (OFFSETS[index] ?? 0) };
+}
+
+/** A juz as one ayah range per surah it holds, in mushaf order (juz 1: 1:1–7, 2:1–141). */
+export function juzRanges(juz: number): { surah: number; from: number; to: number }[] {
+  const start = JUZ_STARTS[juz - 1];
+  if (start === undefined) throw new RangeError(`not a juz: ${juz}`);
+  const first = ayahAt(start);
+  const last = ayahAt((JUZ_STARTS[juz] ?? TOTAL_AYAHS + 1) - 1);
+  return Array.from({ length: last.surah - first.surah + 1 }, (_, i) => {
+    const surah = first.surah + i;
+    const from = surah === first.surah ? first.ayah : 1;
+    return { surah, from, to: surah === last.surah ? last.ayah : ayahCount(surah) };
+  });
+}
+
 export interface RangeInfo {
   ayahs: number;
   firstPage: number;

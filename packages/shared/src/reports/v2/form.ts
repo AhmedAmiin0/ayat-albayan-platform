@@ -12,7 +12,7 @@ import {
   reportV2SubmitSchema,
   type ReportV2DraftBody,
   type ReportV2SubmitBody,
-  type V2Problem,
+  type V2FormProblem,
 } from './schema';
 import { suggestHomework, suggestNextPlan, type SuggestWords } from './suggest';
 
@@ -109,12 +109,11 @@ export function v2SubmitBody(
 export function v2Problem(
   v: V2Values,
   opts: { version: number; words: SuggestWords },
-): V2Problem | 'invalid_range' | 'too_many_segments' | null {
+): V2FormProblem | null {
   const r = reportV2SubmitSchema.safeParse(v2SubmitBody(v, opts));
   return r.success
     ? null
-    : ((r.error.issues[0]?.message as V2Problem | 'invalid_range' | 'too_many_segments' | undefined) ??
-        'missing_attendance');
+    : ((r.error.issues[0]?.message as V2FormProblem | undefined) ?? 'missing_attendance');
 }
 
 /** The segments of one track, with their index in content.segments (for updates). */

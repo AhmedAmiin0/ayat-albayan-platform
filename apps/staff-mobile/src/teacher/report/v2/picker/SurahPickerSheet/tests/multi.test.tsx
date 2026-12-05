@@ -6,13 +6,13 @@ import { SurahPickerSheet } from '@/teacher/report/v2/picker/SurahPickerSheet/Su
 const p = t.reports.v2.picker;
 const onDone = jest.fn();
 
-async function open(start = startDraft({ current: null, last: null })) {
+async function open(start = startDraft({ current: null, last: null }), room = 9) {
   await render(
     <SurahPickerSheet
       title="الحفظ الجديد"
       start={start}
       recent={[]}
-      multi
+      room={room}
       onCancel={jest.fn()}
       onDone={onDone}
     />,
@@ -63,4 +63,28 @@ test('opens with the suggested surah ticked; unticking all disables «تمّ»',
   expect(screen.getByRole('button', { name: p.done }).props.accessibilityState).toMatchObject({
     disabled: true,
   });
+});
+
+test('editing a part ticks more surahs too: its range stays until a second is ticked', async () => {
+  await open(startDraft({ current: { surah: 67, from: 1, to: 15 }, last: null }));
+  expect(screen.getByText(p.multiHint)).toBeTruthy();
+  expect(row(67).props.accessibilityRole).toBe('checkbox');
+  expect(screen.getByLabelText(p.to).props.value).toBe('15');
+  await tick(68);
+  expect(screen.queryByLabelText(p.from)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: p.done }));
+  expect(onDone).toHaveBeenCalledWith([
+    { surah: 67, from: 1, to: 30 },
+    { surah: 68, from: 1, to: 52 },
+  ]);
+});
+
+test('more surahs ticked than fit: says how many fit before «تمّ»', async () => {
+  await open(undefined, 2);
+  const over = p.overCap.replace('{left}', '2');
+  await tick(112);
+  await tick(113);
+  expect(screen.queryByText(over)).toBeNull();
+  await tick(114);
+  expect(screen.getByText(over)).toBeTruthy();
 });

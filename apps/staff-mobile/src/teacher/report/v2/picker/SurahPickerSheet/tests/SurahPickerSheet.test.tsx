@@ -15,7 +15,7 @@ async function open(
       title="الحفظ الجديد"
       start={start}
       recent={recent}
-      multi={false}
+      room={9}
       onCancel={jest.fn()}
       onDone={onDone}
     />,
@@ -111,6 +111,7 @@ test('a step after typing drops the typed digits: «تمّ» writes the stepped 
 test('digits typed before a surah change are dropped: «تمّ» writes the range shown', async () => {
   await open(startDraft({ current: { surah: 67, from: 1, to: 30 }, last: null }));
   await fireEvent.changeText(screen.getByLabelText(p.to), '25');
+  await fireEvent.press(screen.getByRole('radio', { name: 'الملك' }));
   await fireEvent.press(screen.getByRole('radio', { name: 'القلم' }));
   await fireEvent.press(screen.getByRole('button', { name: p.done }));
   expect(onDone).toHaveBeenLastCalledWith([{ surah: 68, from: 1, to: 52 }]);

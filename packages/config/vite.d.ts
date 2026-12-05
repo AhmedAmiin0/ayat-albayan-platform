@@ -17,6 +17,8 @@ export interface WebConfigOptions {
   icons?: 'staff' | 'family';
   /** The app's name in its X-AB-Client tag, `<client>/<build>` (default 'web'). */
   client?: 'web' | 'family-web';
+  /** Vite's mode; `e2e` serves without the dev socket, so nothing can reload a page mid-test. */
+  mode?: string;
 }
 
 /** The Vite config of a web workspace (docs/51 §2). */

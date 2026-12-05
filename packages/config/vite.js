@@ -8,15 +8,21 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { kitPublic } from './vite-public.js';
 
+// The e2e dev server runs without Vite's socket: when that socket dropped, Vite's client polled
+// and reloaded the page mid-test, and the reload stayed on the boot screen.
+const SOCKET_BY_MODE = new Map([['e2e', false]]);
+
 /**
  * `dir`: the workspace folder (import.meta.dirname). `port`: the dev server's. `routes`: the app
  * has TanStack file routes (src/routes). `cacheDir`: a second dev server's own Vite cache.
  * `kitDir`, `brandDir`: absolute folders of @ab/web-kit and of @ab/catalog's brand marks, named by
  * the caller so this package reaches into neither. `icons`: the app's icon set in <kitDir>/icons,
- * served at its root (vite-public.js). `client`: the app's name in its X-AB-Client tag.
+ * served at its root (vite-public.js). `client`: the app's name in its X-AB-Client tag. `mode`:
+ * Vite's mode (`--mode e2e` turns the dev socket off).
  */
 export function webConfig(options) {
   const { dir, port, routes = true, cacheDir, kitDir, brandDir, icons, client = 'web' } = options;
+  const { mode } = options;
   return defineConfig({
     define: { 'import.meta.env.VITE_CLIENT_APP': JSON.stringify(client) },
     plugins: [
@@ -34,6 +40,6 @@ export function webConfig(options) {
       // One React, one query client and one router for the app and the kit's sources.
       dedupe: ['react', 'react-dom', '@tanstack/react-query', '@tanstack/react-router'],
     },
-    server: { port },
+    server: { port, ws: SOCKET_BY_MODE.get(mode) },
   });
 }

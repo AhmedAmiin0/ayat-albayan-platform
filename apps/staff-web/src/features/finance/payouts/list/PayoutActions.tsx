@@ -4,10 +4,11 @@ import type { PayoutAction } from './payout-columns';
 
 interface Props {
   payout: PayoutView;
+  approving: boolean;
   onAction: (action: PayoutAction) => void;
 }
 
-export function PayoutActions({ payout, onAction }: Props) {
+export function PayoutActions({ payout, approving, onAction }: Props) {
   const btn = (
     action: PayoutAction,
     label: string,
@@ -17,7 +18,18 @@ export function PayoutActions({ payout, onAction }: Props) {
       {label}
     </Button>
   );
-  if (payout.status === 'draft') return btn('approve', t.payouts.approve);
+  if (payout.status === 'draft')
+    return (
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        disabled={approving}
+        onClick={() => onAction('approve')}
+      >
+        {approving ? t.payouts.approving : t.payouts.approve}
+      </Button>
+    );
   if (payout.status === 'approved')
     return (
       <div className="flex flex-wrap gap-1.5">

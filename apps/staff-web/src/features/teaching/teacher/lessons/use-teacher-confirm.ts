@@ -1,4 +1,4 @@
-import { teacherLessonCalls } from '@ab/client-core';
+import { currentServerNow, teacherLessonCalls } from '@ab/client-core';
 import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import { LESSONS_KEY } from '@/features/teaching/schedule';
 import { call } from '@ab/web-kit';
@@ -22,7 +22,7 @@ export function useTeacherConfirm(lessonId: string, onConfirmed?: () => void) {
     onSuccess: () => onConfirmed?.(),
     onMutate: async () => {
       await holdMyLessons(client);
-      const patch = { teacher_confirmed_at: new Date().toISOString() };
+      const patch = { teacher_confirmed_at: currentServerNow().toISOString() };
       return patchMyLesson(client, { id: lessonId, patch });
     },
     onError: (_error, _vars, snapshot) => restoreMyLessons(client, snapshot),

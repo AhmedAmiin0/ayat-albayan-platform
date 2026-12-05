@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { dateText, nextDstTransition } from '@ab/time';
 import { useId } from 'react';
 import { Icon, Label, Ltr, TimeZoneSelect, tzCity, t, locale } from '@ab/web-kit';
@@ -21,7 +22,7 @@ function ZoneText({ template, tz }: { template: string; tz: string }) {
 
 /** Shown when the zone shifts within 30 days (docs/07 §8). */
 function dstTemplate(tz: string): string | null {
-  const shift = nextDstTransition(tz, new Date());
+  const shift = nextDstTransition(tz, currentServerNow());
   if (!shift) return null;
   const weekday = dateText(shift.day, { tz, locale }, { weekday: 'long' });
   const date = `${weekday} ${dateText(shift.day, { tz, locale }, { day: 'numeric', month: 'long' })}`;

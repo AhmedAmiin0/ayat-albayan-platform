@@ -21,12 +21,10 @@ async function guardianOf(guardianId: string): Promise<{ digits: string; tz: str
 
 type Seed = Awaited<ReturnType<typeof seedPackageStudent>>;
 
-/** The report PDF's name: the student code and the lesson day in the guardian's zone. */
-async function reportFileName(seed: Seed, tz: string): Promise<string> {
-  const [info] = await withSql((sql) => sql<{ code: string; starts_at: Date }[]>`
-    select s.code, l.starts_at from public.students s, public.lessons l where s.id = ${seed.studentId} and l.id = ${seed.todayLessonId}`);
-  const date = (info?.starts_at ?? new Date()).toLocaleDateString('en-CA', { timeZone: tz });
-  return `${info?.code ?? ''}_${date}_${ar.reports.pdfFileSuffix}.pdf`;
+async function studentName(seed: Seed): Promise<string> {
+  const [info] = await withSql((sql) => sql<{ name: string }[]>`
+    select name from public.students where id = ${seed.studentId}`);
+  return info?.name ?? '';
 }
 
 async function expectServesPdf(doc: ReturnType<typeof documentOf>): Promise<void> {
@@ -54,7 +52,7 @@ test.describe('guardian deliveries over WhatsApp (R-REP-03, R-SUB-02)', () => {
     test.setTimeout(420_000);
     const teacherId = await resetAbrar();
     const seed = await seedPackageStudent({ teacherId, paid: true, guardian: 'أم ملك', student: 'ملك' });
-    const { digits, tz } = await guardianOf(seed.guardianId);
+    const { digits } = await guardianOf(seed.guardianId);
     restore = await approveTemplates(await asRole('admin'), KEYS);
     const teacher = await asRole('teacher');
     await teacher.goto('/teacher');
@@ -65,7 +63,9 @@ test.describe('guardian deliveries over WhatsApp (R-REP-03, R-SUB-02)', () => {
     const [sent] = (await sentToDigits(digits)).filter((m) => m.template === 'report_ready');
     expect(JSON.stringify(sent?.body)).toContain('ملك');
     const doc = documentOf(sent);
-    expect(doc?.filename).toBe(await reportFileName(seed, tz));
+    // A package lesson: lesson-{its place in the package}-{student}.pdf.
+    expect(doc?.filename).toMatch(/^lesson-\d+-/);
+    expect(doc?.filename.endsWith(`-${await studentName(seed)}.pdf`)).toBe(true);
     await expect
       .poll(async () => (await reportRow(seed.todayLessonId)).sent_at, WAIT)
       .not.toBeNull();

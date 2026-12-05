@@ -1,19 +1,17 @@
+import { useServerNow } from '@ab/client-core';
 import type { CourseSubscription, SalesCourseView } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Dialog, t } from '@ab/web-kit';
-import { BookingWizard } from '@/features/teaching/booking';
-import type { BookingDraft } from '@/features/teaching/booking';
 import {
   BookingModeContext,
+  BookingWizard,
   ChatReturnContext,
   CourseHeldContext,
+  type BookingDraft,
 } from '@/features/teaching/booking';
 import { refreshAfterSalesWrite, salesCourseQuery } from '@/features/sales/sales-money/api';
-import {
-  continuePlan,
-  type ContinuePlan,
-} from '@/features/sales/sales-money/course/course-continue';
+import { continuePlan } from '@/features/sales/sales-money/course/course-continue';
 import {
   courseDraft,
   courseFixedText,
@@ -45,10 +43,6 @@ function CourseBlocked({ view }: { view: SalesCourseView }) {
   );
 }
 
-/** The previous days prefilled when she continues or adjusts them; else null (empty picker). */
-const wizardStart = (plan: ContinuePlan | null, continuing: boolean): ContinuePlan | null =>
-  continuing ? plan : null;
-
 interface BookingProps {
   view: SalesCourseView;
   draft: BookingDraft;
@@ -60,7 +54,7 @@ function CourseBooking({ view, draft, onClose }: BookingProps) {
   const [choice, setChoice] = useState<Choice>(null);
   // Hold mode: the picks were kept as a draft, booked after the payment.
   const [saved, setSaved] = useState(false);
-  const [now] = useState(() => new Date().toISOString());
+  const now = useServerNow().toISOString();
   const plan = continuePlan(view, now);
   if (saved) return <CourseSaved onClose={onClose} />;
   if (plan && choice === null) {
@@ -74,7 +68,8 @@ function CourseBooking({ view, draft, onClose }: BookingProps) {
       />
     );
   }
-  const start = wizardStart(plan, choice === 'continue') ?? {
+  // The previous days prefilled when she continues; else the course's own start.
+  const start = (choice === 'continue' ? plan : null) ?? {
     draft: courseDraft(view, now) ?? draft,
     hint: courseHint(view),
   };

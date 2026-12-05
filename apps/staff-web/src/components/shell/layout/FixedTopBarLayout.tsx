@@ -25,7 +25,7 @@ export function FixedTopBarLayout({ topNav, bar, wide = false, children }: Fixed
   return (
     <div
       className={cn(
-        'mx-auto flex h-dvh flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] sm:px-2 sm:pb-3 shell:px-6',
+        'mx-auto flex h-dvh flex-col overflow-clip pb-[env(safe-area-inset-bottom)] sm:px-2 sm:pb-3 shell:px-6',
         full ? 'max-w-none' : 'max-w-[1180px]',
       )}
     >

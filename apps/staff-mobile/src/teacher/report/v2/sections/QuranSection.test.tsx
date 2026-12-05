@@ -116,7 +116,7 @@ test('«+ أضف» on a track picks several surahs at once: one part per surah',
   expect(screen.getAllByText(v2.pickRange)).toHaveLength(2);
 });
 
-test('editing an existing part picks one surah (radio list, no multi-select)', async () => {
+test('editing a part ticks several surahs: the part takes the first, the rest are added', async () => {
   await open(null);
   const [, newPart] = pickButtons();
   if (!newPart) throw new Error('no new part');
@@ -124,8 +124,15 @@ test('editing an existing part picks one surah (radio list, no multi-select)', a
   await tick(112);
   await fireEvent.press(screen.getByRole('button', { name: v2.picker.done }));
   await fireEvent.press(screen.getByText('سورة الإخلاص · الآيات 1–4'));
-  expect(screen.getByLabelText(/^112 · /).props.accessibilityRole).toBe('button');
-  expect(screen.queryByText(v2.picker.multiHint)).toBeNull();
+  expect(screen.getByLabelText(/^112 · /).props.accessibilityRole).toBe('checkbox');
+  expect(screen.getByText(v2.picker.multiHint)).toBeTruthy();
+  await tick(112);
+  await tick(113);
+  await tick(114);
+  await fireEvent.press(screen.getByRole('button', { name: v2.picker.done }));
+  expect(screen.queryByText('سورة الإخلاص · الآيات 1–4')).toBeNull();
+  expect(screen.getByText('سورة الفلق · الآيات 1–5')).toBeTruthy();
+  expect(screen.getByText('سورة الناس · الآيات 1–6')).toBeTruthy();
 });
 
 test('each track has its own optional note field, up to 1000 characters', async () => {
