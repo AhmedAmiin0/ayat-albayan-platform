@@ -1,3 +1,4 @@
+import { learnServerTime } from '@ab/client-core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
@@ -88,5 +89,19 @@ describe('«روابط الدفع» under «مدفوعاتي»', () => {
     fireEvent.click(await screen.findByRole('button', { name: `${P.cancel} — سهيلة` }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: P.cancel }));
     expect(await screen.findByText(P.error.link_not_open)).toBeTruthy();
+  });
+
+  it('a link reads expired by the server clock when the PC is days behind (docs/57 R16)', async () => {
+    const device = Date.parse('2026-10-30T09:00:00Z');
+    vi.useFakeTimers({ toFake: ['Date'], now: device });
+    learnServerTime('Mon, 02 Nov 2026 09:00:00 GMT', device);
+    const due = linkView({ id: 'link-4', expires_at: '2026-11-01T09:00:00Z' });
+    routeFetch(apiFetch, [['/stripe/feature', { stripe: true }], ['/sales/payment-links', [due]]]);
+    vi.stubEnv('VITE_FEATURE_STRIPE', '1');
+    renderWithClient(<PaymentLinksSection />);
+    const table = await screen.findByRole('table', { name: P.list });
+    expect(within(table).getByText(P.status.expired)).toBeTruthy();
+    learnServerTime(new Date(device).toUTCString(), device);
+    vi.useRealTimers();
   });
 });

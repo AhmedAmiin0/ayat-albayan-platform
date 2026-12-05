@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { learnServerTime, serverNow } from '..';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { currentServerNow, learnServerTime, serverNow } from '..';
 import { serverClock } from '../server-clock.store';
 
 const DEVICE = Date.parse('2026-10-03T10:00:00.000Z');
@@ -39,5 +39,16 @@ describe('server clock (R16: «now» is the server time)', () => {
   it('moves once the skew reaches a minute', () => {
     learnServerTime('Sat, 03 Oct 2026 10:01:00 GMT', DEVICE);
     expect(serverClock.getState().offsetMs).toBe(60_000);
+  });
+});
+
+describe('currentServerNow (a handler or mutation reads «now» when it runs)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('is the device time plus the learned offset at the moment of the call', () => {
+    vi.useFakeTimers({ now: DEVICE });
+    learnServerTime('Sat, 03 Oct 2026 12:00:00 GMT', DEVICE);
+    vi.setSystemTime(DEVICE + HOUR);
+    expect(currentServerNow().toISOString()).toBe('2026-10-03T13:00:00.000Z');
   });
 });

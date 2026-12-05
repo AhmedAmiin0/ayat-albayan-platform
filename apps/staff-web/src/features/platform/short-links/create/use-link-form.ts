@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import {
   emptyLinkForm, linkServerErrors, SHORT_LINK_DEFAULT_DAYS, splitLinkCheck, toCreateBody,
   type LinkFieldErrors, type LinkForm,
@@ -31,7 +32,8 @@ export function useLinkForm(onCreated: (code: string) => void): LinkFormState {
       flushSync(() => setErrors(found));
       focusFirstInvalid(root);
     };
-    const { body, errors: found } = splitLinkCheck(toCreateBody(form, { now: new Date(), tz }));
+    const asked = toCreateBody(form, { now: currentServerNow(), tz });
+    const { body, errors: found } = splitLinkCheck(asked);
     show(found);
     if (body === null) return;
     create.mutate(body, { onError: (e) => show(linkServerErrors(e)) });
