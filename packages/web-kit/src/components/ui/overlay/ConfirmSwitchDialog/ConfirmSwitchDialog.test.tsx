@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { ConfirmSwitchDialog, type ConfirmSwitchProps } from './ConfirmSwitchDialog';
+import { ConfirmSwitchDialog } from './ConfirmSwitchDialog';
+import type { ConfirmSwitchProps } from './ConfirmSwitchDialog.types';
 
 function renderDialog(over: Partial<ConfirmSwitchProps> = {}) {
   const onYes = vi.fn();
