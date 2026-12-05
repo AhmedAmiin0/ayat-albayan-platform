@@ -27,9 +27,7 @@ interface StoredForm {
 
 /** A whole-juz part in the sheet text, named as the family report names it. */
 const juzLabel = (juz: number): string =>
-  ar.reports.v2.juzValue
-    .replace('{juz}', String(juz))
-    .replace('{name}', JUZ_NAMES[juz - 1] ?? '');
+  ar.reports.v2.juzValue.replace('{juz}', String(juz)).replace('{name}', JUZ_NAMES[juz - 1] ?? '');
 
 /**
  * The stored v2 content, re-read through the schema (defaults filled); null on v1 or a row it

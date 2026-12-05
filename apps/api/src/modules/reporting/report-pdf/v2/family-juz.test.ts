@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { STUB_ASSETS } from '@/modules/reporting/report-pdf/report-pdf.fakes';
 import { content, familyModel } from './family.fakes';
-import { loadFamilyExtras } from './family-source';
+import { loadFamilyExtras } from './family-source.repo';
 import { familyHtml } from './family-template';
 
 // Whole-juz parts on the family report: a row each, and their ayahs count in the juz progress.

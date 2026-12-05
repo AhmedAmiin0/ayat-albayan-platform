@@ -1,5 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { currentMonth, PayoutsPage, payoutsTabSearch, payoutsTabSearchOf } from '@/features/finance/payouts';
+import {
+  currentMonth,
+  PayoutsPage,
+  payoutsTabSearch,
+  payoutsTabSearchOf,
+} from '@/features/finance/payouts';
 import { parseMonthSearch } from '@/features/finance/subscriptions';
 
 /** /admin/payouts — teacher payouts by month and dues to date (R-PAY-02, R-TCH-04). */

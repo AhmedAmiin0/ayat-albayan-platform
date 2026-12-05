@@ -19,6 +19,17 @@ async function guardianOf(guardianId: string): Promise<{ digits: string; tz: str
   return { digits: (g?.phone ?? '').replace(/\D/g, ''), tz: g?.tz ?? 'Asia/Riyadh' };
 }
 
+/** A package lesson's PDF: lesson-{its place in the package}-{student}.pdf. */
+async function expectLessonFileName(
+  doc: ReturnType<typeof documentOf>,
+  studentId: string,
+): Promise<void> {
+  const [info] = await withSql((sql) => sql<{ name: string }[]>`
+    select name from public.students where id = ${studentId}`);
+  expect(doc?.filename).toMatch(/^lesson-\d+-/);
+  expect(doc?.filename.endsWith(`-${info?.name ?? ''}.pdf`)).toBe(true);
+}
+
 async function expectServesPdf(doc: ReturnType<typeof documentOf>): Promise<void> {
   const file = await fetch(doc?.link ?? '');
   expect(file.status).toBe(200);
@@ -54,12 +65,8 @@ test.describe('guardian deliveries over WhatsApp (R-REP-03, R-SUB-02)', () => {
     await expect.poll(async () => (await sentToDigits(digits)).filter((m) => m.template === 'report_ready').length, WAIT).toBe(1);
     const [sent] = (await sentToDigits(digits)).filter((m) => m.template === 'report_ready');
     expect(JSON.stringify(sent?.body)).toContain('ملك');
-    const [info] = await withSql((sql) => sql<{ name: string }[]>`
-      select name from public.students where id = ${seed.studentId}`);
     const doc = documentOf(sent);
-    // A package lesson: lesson-{its place in the package}-{student}.pdf.
-    expect(doc?.filename).toMatch(/^lesson-\d+-/);
-    expect(doc?.filename.endsWith(`-${info?.name ?? ''}.pdf`)).toBe(true);
+    await expectLessonFileName(doc, seed.studentId);
     await expect
       .poll(async () => (await reportRow(seed.todayLessonId)).sent_at, WAIT)
       .not.toBeNull();

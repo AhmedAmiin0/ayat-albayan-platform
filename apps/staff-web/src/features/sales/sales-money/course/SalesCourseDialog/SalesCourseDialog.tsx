@@ -3,8 +3,7 @@ import type { CourseSubscription, SalesCourseView } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Dialog, t } from '@ab/web-kit';
-import { BookingWizard } from '@/features/teaching/booking';
-import type { BookingDraft } from '@/features/teaching/booking';
+import { BookingWizard, type BookingDraft } from '@/features/teaching/booking';
 import {
   BookingModeContext,
   ChatReturnContext,

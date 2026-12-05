@@ -1,5 +1,5 @@
 import { toMessage } from '@/modules/reporting/report-pdf/report-pdf.mapper';
-import type { ReportSource } from '@/modules/reporting/report-pdf/report-pdf.source';
+import type { ReportSource } from '@/modules/reporting/report-pdf/report-pdf-source.repo';
 import type { ReportReadyV2Message } from './report-ready-v2-message.types';
 
 export interface V2Input {
