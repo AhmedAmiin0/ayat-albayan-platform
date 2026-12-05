@@ -119,8 +119,8 @@ jest.mock('@shopify/flash-list/dist/recyclerview/utils/measureLayout', () => {
 });
 
 // A native module: the library's own jest mock, but its KeyboardAvoidingView pads by the library's
-// formula against a fake keyboard (src/testing/keyboard-fake), so a test sees a frame clear it.
+// formula against a fake keyboard (src/testing/fake-keyboard-view), so a test sees a frame clear it.
 jest.mock('react-native-keyboard-controller', () => ({
   ...require('react-native-keyboard-controller/jest'),
-  KeyboardAvoidingView: require('./src/testing/keyboard-fake').FakeKeyboardAvoidingView,
+  KeyboardAvoidingView: require('./src/testing/fake-keyboard-view').FakeKeyboardAvoidingView,
 }));
