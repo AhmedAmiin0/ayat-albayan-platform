@@ -3858,6 +3858,8 @@
     "messageSearch": {
       "section": "Messages",
       "chats": "Chats",
+      "inMessages": "In message text",
+      "tabs": "Search results",
       "empty": "No matching messages",
       "more": "Show more messages",
       "failed": "Could not search the messages. Please try again.",

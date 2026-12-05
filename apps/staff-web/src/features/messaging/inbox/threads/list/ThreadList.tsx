@@ -46,7 +46,12 @@ export function ThreadList({ search, threads, onFilter, total }: ThreadListProps
           />
         }
       />
-      <ThreadResults search={search} threads={threads} />
+      <ThreadResults
+        search={search}
+        threads={threads}
+        total={total}
+        onTab={(tab) => onFilter({ tab })}
+      />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils'
 import { ThreadList } from '@/features/messaging/inbox/threads/list/ThreadList';
 import { emptyTitle } from '@/features/messaging/inbox/threads/list/empty-title';
 import { mockCall } from '@ab/testing/mock-call';
+import type { InboxResultTab } from '@/features/messaging/inbox/shared/result-tab.schemas';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -28,27 +29,37 @@ const HIT = {
   display_name: 'ولي أمر تجريبي',
 };
 
-function show(q: string, opts: { threads?: ReturnType<typeof thread>[]; msg?: string } = {}) {
+interface ShowOptions {
+  threads?: ReturnType<typeof thread>[];
+  msg?: string;
+  tab?: InboxResultTab;
+  onFilter?: (patch: Record<string, unknown>) => void;
+}
+
+function show(q: string, opts: ShowOptions = {}) {
   const open = vi.fn();
   renderWithClient(
     <ChatAnchorContext value={{ msg: undefined, anchor: vi.fn(), open }}>
       <ThreadList
-        search={{ page: 1, q, msg: opts.msg }}
+        search={{ page: 1, q, msg: opts.msg, tab: opts.tab }}
         threads={opts.threads ?? []}
-        onFilter={vi.fn()}
+        onFilter={opts.onFilter ?? vi.fn()}
+        total={opts.threads?.length}
       />
     </ChatAnchorContext>,
   );
   return open;
 }
 
+const tab = (name: string) => screen.getByRole('tab', { name: new RegExp(name) });
+
 afterEach(() => mockApi.reset('read'));
 
-describe('«الرسائل» in the chats list (docs/37 NEW 1)', () => {
+describe('message hits as a search tab (docs/37 NEW 1, docs/66 UX-R2-53)', () => {
   it('1–2 characters: the hint, no section and no request', () => {
     show('اَبْ');
     expect(screen.getByText(W.hint)).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: W.section })).toBeNull();
+    expect(screen.queryByRole('tab')).toBeNull();
     expect(mockApi.reads()).toHaveLength(0);
   });
 
@@ -56,7 +67,8 @@ describe('«الرسائل» in the chats list (docs/37 NEW 1)', () => {
     mockApi.onRead(() => ({ items: [HIT], next_cursor: 'c_1' }));
     show('اسلام');
     expect(await screen.findByText(HIT.display_name)).toBeTruthy();
-    expect(screen.getByRole('heading', { name: W.section })).toBeTruthy();
+    expect(tab(W.inMessages).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel', { name: new RegExp(W.inMessages) })).toBeTruthy();
     expect(screen.queryByText(emptyTitle({ page: 1, q: 'اسلام' }))).toBeNull();
     expect(document.querySelector('mark')?.textContent).toBe('إسلام');
     expect(mockApi.reads()).toContainEqual({
@@ -83,10 +95,28 @@ describe('«الرسائل» in the chats list (docs/37 NEW 1)', () => {
     expect(screen.queryByRole('button', { name: W.more })).toBeNull();
   });
 
-  it('no chat but message hits: no «no chats» empty state; with chats, «المحادثات» labels them', async () => {
+  it('with chats: «المحادثات (n)» opens first and the hits wait in their own tab', async () => {
     mockApi.onRead(() => ({ items: [HIT], next_cursor: null }));
-    show('اسلام', { threads: [thread()] });
-    expect(await screen.findByText(W.chats)).toBeTruthy();
+    const onFilter = vi.fn();
+    show('اسلام', { threads: [thread()], onFilter });
+    expect(tab(W.chats).getAttribute('aria-selected')).toBe('true');
+    expect(tab(W.chats).textContent).toContain('1');
+    expect(screen.queryByText(HIT.display_name)).toBeNull();
+    fireEvent.click(tab(W.inMessages));
+    expect(onFilter).toHaveBeenCalledWith({ tab: 'messages' });
+  });
+
+  it('a picked «في نص الرسائل» shows the hits beside matching chats', async () => {
+    mockApi.onRead(() => ({ items: [HIT], next_cursor: null }));
+    show('اسلام', { threads: [thread()], tab: 'messages' });
+    expect(await screen.findByText(HIT.display_name)).toBeTruthy();
+    expect(screen.queryByRole('list', { name: t.inbox.title })).toBeNull();
+  });
+
+  it('a picked chats tab with no chat says no chat matches', () => {
+    mockApi.onRead(() => ({ items: [HIT], next_cursor: null }));
+    show('اسلام', { tab: 'chats' });
+    expect(screen.getByText(emptyTitle({ page: 1, q: 'اسلام' }))).toBeTruthy();
   });
 
   it('nothing found says so', async () => {

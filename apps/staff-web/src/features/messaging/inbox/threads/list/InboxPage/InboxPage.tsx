@@ -11,6 +11,7 @@ import { useListsAccess } from '@/features/messaging/inbox/lists/lib/use-lists-a
 import { parseInboxSearch, type InboxSearch } from '@/features/messaging/inbox/shared/search';
 import { ChatAnchorContext, type ChatAnchor } from '@/features/messaging/inbox/shared/chat-anchor';
 import { ThreadList } from '@/features/messaging/inbox/threads/list/ThreadList';
+import { resultTab } from '@/features/messaging/inbox/threads/list/message-hits';
 import { ThreadPane } from '@/features/messaging/inbox/threads/pane/ThreadPane';
 import { CallsLog } from '@/features/messaging/calls';
 import { CallsTabs } from '@/features/messaging/calls';
@@ -35,6 +36,7 @@ export function InboxPage({ search, onSearch, head }: InboxPageProps) {
   const threads = useThreads(shown); // Calls log (docs/28) replaces chats only while calls are on.
   const callsLog = useCallsEnabled() && !!shown.calls;
   const { phone, msg, ...listSearch } = shown;
+  const pagesChats = resultTab(shown, (threads.data?.total ?? 0) > 0) !== 'messages';
   const filter = (patch: Record<string, unknown>) =>
     onSearch(parseInboxSearch({ ...shown, ...patch, page: 1 }));
   const anchor: ChatAnchor = {
@@ -69,12 +71,14 @@ export function InboxPage({ search, onSearch, head }: InboxPageProps) {
         {!callsLog && threads.data && (
           <>
             <ThreadList search={shown} threads={threads.data.items} onFilter={filter} total={threads.isPlaceholderData ? undefined : threads.data.total} />
-            <Pager
-              page={shown.page}
-              total={threads.data.total}
-              pageSize={threads.data.pageSize}
-              onPage={(page) => onSearch({ ...shown, page })}
-            />
+            {pagesChats && (
+              <Pager
+                page={shown.page}
+                total={threads.data.total}
+                pageSize={threads.data.pageSize}
+                onPage={(page) => onSearch({ ...shown, page })}
+              />
+            )}
           </>
         )}
       </div>
