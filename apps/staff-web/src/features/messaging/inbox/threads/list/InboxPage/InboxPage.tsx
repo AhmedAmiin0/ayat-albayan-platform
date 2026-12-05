@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { EmptyState, Pager, ListSkeleton, paneScroll, t, cn } from '@ab/web-kit';
+import { EmptyState, Pager, QueryState, paneScroll, t, cn } from '@ab/web-kit';
 import { useThreads } from '@/features/messaging/inbox/api/list-ticks';
 import { useInboxLive } from '@/features/messaging/inbox/api/live';
 import { InboxListHead } from '@/features/messaging/inbox/threads/list/InboxListHead';
@@ -66,20 +66,27 @@ export function InboxPage({ search, onSearch, head }: InboxPageProps) {
         <CallsTabs calls={callsLog} onPick={(calls) => filter({ calls: calls || undefined })} />
         {callsLog && <CallsLog />}
         {!callsLog && lists && <ChatListsBar active={list} onPick={(next) => filter({ list: next })} />}
-        {!callsLog && threads.isError && <p role="alert">{t.common.error}</p>}
-        {!callsLog && threads.isPending && <ListSkeleton rows={6} />}
-        {!callsLog && threads.data && (
-          <>
-            <ThreadList search={shown} threads={threads.data.items} onFilter={filter} total={threads.isPlaceholderData ? undefined : threads.data.total} />
-            {pagesChats && (
-              <Pager
-                page={shown.page}
-                total={threads.data.total}
-                pageSize={threads.data.pageSize}
-                onPage={(page) => onSearch({ ...shown, page })}
-              />
+        {!callsLog && (
+          <QueryState query={threads} rows={6}>
+            {(data) => (
+              <>
+                <ThreadList
+                  search={shown}
+                  threads={data.items}
+                  onFilter={filter}
+                  total={threads.isPlaceholderData ? undefined : data.total}
+                />
+                {pagesChats && (
+                  <Pager
+                    page={shown.page}
+                    total={data.total}
+                    pageSize={data.pageSize}
+                    onPage={(page) => onSearch({ ...shown, page })}
+                  />
+                )}
+              </>
             )}
-          </>
+          </QueryState>
         )}
       </div>
       {phone ? (

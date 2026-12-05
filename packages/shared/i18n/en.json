@@ -3318,6 +3318,8 @@
     "chatMenu": "Chat options",
     "empty": "No messages yet",
     "emptyUnread": "No new messages",
+    "emptyFiltered": "No conversations match the search or filters",
+    "clearFilters": "Clear search and filters",
     "unknownNumber": "Unknown number",
     "unread": {
       "one": "1 new message",
