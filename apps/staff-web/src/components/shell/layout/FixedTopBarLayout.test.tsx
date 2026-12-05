@@ -95,4 +95,10 @@ describe('FixedTopBarLayout', () => {
     expect(page).toEqual(expect.arrayContaining(['shell:m-0', 'shell:px-3', 'shell:pt-3', 'shell:pb-3', 'max-sm:px-2']));
     expect(page).not.toContain('max-sm:[&>div]:pb-0');
   });
+
+  it('clips without scrolling: a tapped grade (focused sr-only radio) never moves the page away', () => {
+    const { container } = renderAt('/teacher/report/l1');
+    expect(root(container)).toContain('overflow-clip');
+    expect(root(container)).not.toContain('overflow-hidden');
+  });
 });
