@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react-native';
 import { t, listKey } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { cachedList, huda } from '@/inbox/shared/fixtures';
-import { findCachedLead } from '@/inbox/leads/detail/use-cached-lead';
+import { findCachedLead } from '@/core/lib/query/use-cached-lead';
 import { answer, hudaProfile, QUALIFICATION, hudaRow } from '@/inbox/qualification/lib/fixtures';
 import { LeadProfileSection } from '@/inbox/qualification/components/LeadProfileSection/LeadProfileSection';
 import { byPath, mockCall } from '@ab/testing/mock-call';

@@ -1,7 +1,7 @@
 import { formatPhone } from '@ab/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ltr } from '@ab/mobile-kit';
-import { useCachedLead } from '@/inbox/leads/detail/use-cached-lead';
+import { useCachedLead } from '@/core/lib/query/use-cached-lead';
 
 export function useLeadDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
