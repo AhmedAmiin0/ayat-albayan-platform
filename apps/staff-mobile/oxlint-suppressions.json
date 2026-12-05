@@ -14,11 +14,6 @@
       "count": 1
     }
   },
-  "src/finance/summary/SummaryCards.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/quote/QuoteSheet/tests/actions.test.tsx": {
     "typescript/no-deprecated": {
       "count": 1
@@ -45,21 +40,6 @@
     }
   },
   "src/more/sections/TeacherStudentsSection/TeacherStudentsSection.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/sales-money/components/MyPaymentItem/MyPaymentItem.tsx": {
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/student-file/money/StudentPaymentsList.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/student-file/screens/StudentRecordingsScreen/StudentRecordingsScreen.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }
