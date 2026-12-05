@@ -7,6 +7,11 @@ const LOUD = new Set(['error', 'warning']);
 /** The dev server's client logs its socket state (lost, fallback, polling) at log or info level. */
 const isLoud = (m: ConsoleMessage): boolean => LOUD.has(m.type()) || m.text().startsWith('[vite]');
 
+/** Boot steps in order: index.html's module, the translation overrides (≤ 1.5 s), the app. */
+const MILESTONES = [/\/src\/main\.tsx/, /\/i18n\/[a-z]+\/overrides/, /\/src\/boot\.tsx/];
+
+const isMilestone = (url: string): boolean => MILESTONES.some((m) => m.test(url));
+
 const failureOf = (r: Request): string =>
   `${r.method()} ${r.url()} ${r.failure()?.errorText ?? ''}`;
 
@@ -21,8 +26,14 @@ function handlersOf(page: Page, watch: Omit<PageWatch, 'page' | 'stop'>) {
     console: (m: ConsoleMessage): void => {
       if (isLoud(m)) watch.console.push(at(`${m.type()}: ${m.text()}`));
     },
-    request: (r: Request): void => void watch.pending.set(r, Date.now()),
-    settled: (r: Request): void => void watch.pending.delete(r),
+    request: (r: Request): void => {
+      watch.pending.set(r, Date.now());
+      if (isMilestone(r.url())) mark(`asked ${r.url()}`);
+    },
+    settled: (r: Request): void => {
+      watch.pending.delete(r);
+      if (isMilestone(r.url())) mark(`answered ${r.url()}`);
+    },
     failed: (r: Request): void => {
       watch.pending.delete(r);
       watch.failed.push(at(failureOf(r)));
