@@ -1,7 +1,7 @@
 import { lessonWhenAt } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { Dialog, t, useClock } from '@ab/web-kit';
-import { ProposeForm } from './ProposeForm';
+import { ProposeForm } from '@/features/teaching/teacher/proposals/ProposeForm';
 
 export interface TeacherProposalProps {
   lesson: LessonView;
@@ -25,7 +25,6 @@ export function TeacherProposal({ lesson, tz, open, onClose, onDone }: TeacherPr
           <ProposeForm
             lesson={lesson}
             tz={tz}
-            bare
             onBack={onClose}
             onDone={(message) => {
               onClose();
