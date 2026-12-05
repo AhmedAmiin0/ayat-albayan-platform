@@ -4045,6 +4045,7 @@
       "report_ready": "Lesson report (PDF)",
       "report_ready_teacher": "Lesson report for the teacher (link)",
       "report_ready_family": "Lesson report for the guardian (link)",
+      "report_ready_v2": "Lesson report (PDF with a link and two buttons)",
       "renewal_due": "Renewal reminder",
       "follow_up_slots": "Follow-up with two suggested times",
       "lesson_feedback_request": "Lesson feedback request",
@@ -4207,7 +4208,8 @@
       "tz_city": "Riyadh",
       "lesson_kind": "Trial",
       "contact_name": "Ahmed",
-      "feedback_link": "https://example.com/r/Ab12Cd34Ef"
+      "feedback_link": "https://example.com/r/Ab12Cd34Ef",
+      "report_link": "https://app.ayatalbayan.com/report/0123456789abcdef0123456789abcdef"
     },
     "teacherLessonMinutes": "{n} minutes",
     "teacherReminderCrm": "{when} · {students} · Lesson link: {join} · Lesson report: {report}",

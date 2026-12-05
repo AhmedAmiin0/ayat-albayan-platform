@@ -10,6 +10,8 @@ const base = {
     report: { ...sampleSource().report, version: 1, submitted_at: '2026-09-29T14:41:00Z' },
   }),
   feedbackUrl: 'https://api.example/r/Ab12Cd34Ef',
+  feedbackToken: 'tok.sig',
+  origin: 'https://app.example',
   now: NOW,
   pdfPath: 's1/l1.pdf',
   minutes: 30,

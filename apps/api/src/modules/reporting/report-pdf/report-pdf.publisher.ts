@@ -11,7 +11,7 @@ import { ReportPdfSource } from './report-pdf.source';
 import { readyMessages, type ReadyMessage } from './ready/report-ready-choice';
 import { ReportReadyRepo } from './ready/report-ready.repo';
 import { ReportPdfSettings, type ReportPdfSettingsValues } from './report-pdf.settings';
-import { ReportFeedbackLink } from './report-feedback-link';
+import { ReportFeedbackLink } from './feedback-link';
 import { reportHtml } from './template/template';
 import { toFamilyModel } from './v2/family-model';
 import { familyHtml } from './v2/family-template';
@@ -67,9 +67,9 @@ export class ReportPdfPublisher {
     // The stored path («minio:…» once MinIO keeps new files, docs/45) is what the report row keeps.
     const key = reportPdfPath({ studentId, lessonId });
     const path = await this.storage.upload({ bucket: BUCKETS.reports, path: key, body, contentType: 'application/pdf' });
-    const feedbackUrl = await this.feedback.url({ lessonId, studentId }, now);
+    const links = await this.feedback.links({ lessonId, studentId }, now);
     const approved = await this.templates.approved();
-    const messages = readyMessages({ source, feedbackUrl, now, pdfPath: path, approved, minutes });
+    const messages = readyMessages({ source, ...links, now, pdfPath: path, approved, minutes });
     return { path, messages };
   }
 
