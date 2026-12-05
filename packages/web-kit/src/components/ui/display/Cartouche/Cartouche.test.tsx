@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Cartouche } from './cartouche';
+import { Cartouche } from './Cartouche';
 
 describe('Cartouche (the screen title)', () => {
   it('is the h1 by default', () => {

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { LinkedBody } from './linked-body';
+import { LinkedBody } from './LinkedBody';
 
 describe('LinkedBody', () => {
   it('keeps plain text as written', () => {

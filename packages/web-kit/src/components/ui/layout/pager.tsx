@@ -3,7 +3,7 @@ import { cn } from '@ab/web-kit/lib/utils';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { pageCount, pageList } from './page-list';
-import { Rosette } from '@ab/web-kit/components/ui/display/rosette';
+import { Rosette } from '@ab/web-kit/components/ui/display/Rosette';
 
 export interface PagerProps {
   /** 1-based current page. */

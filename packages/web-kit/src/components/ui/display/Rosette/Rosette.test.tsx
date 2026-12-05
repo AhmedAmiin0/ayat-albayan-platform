@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Rosette } from './rosette';
+import { Rosette } from './Rosette';
 
 describe('Rosette', () => {
   it('holds only the number, over a decorative ring', () => {

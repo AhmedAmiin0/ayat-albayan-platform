@@ -1,5 +1,5 @@
 import { LanguageSwitch } from '@ab/web-kit/components/shell/LanguageSwitch';
-import { Cartouche } from '@ab/web-kit/components/ui/display/cartouche';
+import { Cartouche } from '@ab/web-kit/components/ui/display/Cartouche';
 import { Logo } from '@ab/web-kit/components/ui/display/mark';
 import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
