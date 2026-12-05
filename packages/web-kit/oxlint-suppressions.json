@@ -305,11 +305,6 @@
       "count": 1
     }
   },
-  "src/components/ui/display/linked-body.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/components/ui/display/mark.test.tsx": {
     "typescript/dot-notation": {
       "count": 3

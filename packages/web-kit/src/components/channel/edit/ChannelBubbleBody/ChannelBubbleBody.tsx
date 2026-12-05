@@ -1,6 +1,6 @@
 import { QuoteBlock } from '@ab/web-kit/components/channel/bubble/QuoteBlock';
 import { AttachmentBody } from '@ab/web-kit/components/channel/media/AttachmentBody';
-import { LinkedBody } from '@ab/web-kit/components/ui/display/linked-body';
+import { LinkedBody } from '@ab/web-kit/components/ui/display/LinkedBody';
 import { ChannelEditForm } from '@ab/web-kit/components/channel/edit/ChannelEditForm';
 import type { Props } from './ChannelBubbleBody.types';
 
