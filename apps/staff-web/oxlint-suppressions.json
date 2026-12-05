@@ -5481,17 +5481,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/schedule/reschedule/RescheduleForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 4
-    }
-  },
   "src/features/teaching/schedule/reschedule/SlotPicker.tsx": {
     "ab/module-boundaries": {
       "count": 1

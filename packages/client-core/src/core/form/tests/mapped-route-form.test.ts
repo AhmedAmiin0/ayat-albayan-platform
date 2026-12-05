@@ -57,4 +57,12 @@ describe('mappedRouteForm', () => {
     expect(await options.validators.onSubmitAsync({ value, formApi })).toBeUndefined();
     expect(send).toHaveBeenCalledOnce();
   });
+
+  it('refuses values that make no body on the form line and sends nothing', async () => {
+    const send = vi.fn();
+    const options = mappedRouteForm({ route, defaultValues: 0, send, toBody: () => null });
+    const found = await options.validators.onSubmitAsync({ value: 0, formApi });
+    expect(Object.keys(found?.form ?? {})).toEqual(['']);
+    expect(send).not.toHaveBeenCalled();
+  });
 });

@@ -4,17 +4,10 @@ import { zonedPartsIn } from '@ab/time';
 import { useSelector } from '@tanstack/react-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { clockDir, t, useAppForm, useClock } from '@ab/web-kit';
-import { LESSON_ERROR_TEXT, LESSONS_KEY } from '@/features/teaching/schedule';
+import { LESSON_FORM_TEXT, LESSONS_KEY } from '@/features/teaching/schedule';
 import { proposeLesson } from '@/features/teaching/teacher/api';
 import { draftIssues, proposalBody } from './propose-draft';
 import type { ProposeFormProps } from './ProposeForm.types';
-
-/** A refusal with no word of its own, or no answer, reads the generic error as before. */
-const messages = {
-  ...LESSON_ERROR_TEXT,
-  noAnswer: t.common.error,
-  savedUnread: t.common.error,
-};
 
 /** Date and time in the teacher's zone, never free text (rule 6); the admin checks conflicts. */
 export function useProposeForm({ lesson, tz, onDone }: ProposeFormProps) {
@@ -41,5 +34,5 @@ export function useProposeForm({ lesson, tz, onDone }: ProposeFormProps) {
     }),
   );
   const noDate = useSelector(form.store, (s) => s.values.date === '');
-  return { form, today, clockDir: clockDir(clock), noDate, messages };
+  return { form, today, clockDir: clockDir(clock), noDate, messages: LESSON_FORM_TEXT };
 }

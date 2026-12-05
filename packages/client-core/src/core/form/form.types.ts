@@ -52,7 +52,8 @@ export interface SubmitPlan<R extends BodyRoute, V> {
   send: (body: z.output<R['body']>) => Promise<unknown>;
   check: (value: V) => readonly FormIssueWithPath[];
   codeFields?: CodeFields;
-  toBody: (value: V) => RouteBody<R>;
+  /** null when the values make no body; the body parse then refuses it on the form line. */
+  toBody: (value: V) => RouteBody<R> | null;
 }
 
 /**

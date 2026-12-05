@@ -126,6 +126,13 @@ export const LESSON_ERROR_TEXT: Readonly<Record<string, string>> = {
   not_started: t.lessons.notStarted,
 };
 
+/** A form's texts: the lesson codes, and the generic error for a refusal or no answer. */
+export const LESSON_FORM_TEXT = {
+  ...LESSON_ERROR_TEXT,
+  noAnswer: t.common.error,
+  savedUnread: t.common.error,
+};
+
 /** Arabic line for a failed lesson or booking command (docs/10 §3 codes), else the generic error. */
 export function lessonErrorText(error: unknown): string {
   return LESSON_ERROR_TEXT[apiErrorCode(error) ?? ''] ?? t.common.error;

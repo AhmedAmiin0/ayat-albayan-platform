@@ -18,6 +18,7 @@ export {
   conflictsOf,
   editLessonTime,
   LESSON_ERROR_TEXT,
+  LESSON_FORM_TEXT,
   lessonErrorText,
   LESSONS_KEY,
   overviewQuery,
