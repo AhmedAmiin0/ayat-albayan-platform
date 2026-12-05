@@ -1,6 +1,7 @@
 import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { E164_RE } from '@ab/core';
 import { z } from 'zod';
+import { inboxResultTabSearch, type InboxResultTab } from './result-tab.schemas';
 
 /** No `sort` means newest message first. */
 export const THREAD_SORTS = ['unread', 'name'] as const;
@@ -24,6 +25,8 @@ export type InboxSearch = {
   msg?: string;
   /** A student id whose course wizard opens on the chat. */
   course?: string;
+  /** The open search tab (chats or message text); none = the default for the results. */
+  tab?: InboxResultTab;
   page: number;
 };
 
@@ -43,6 +46,11 @@ const courseParam = (s: Record<string, unknown>): Pick<InboxSearch, 'course'> =>
   return course ? { course } : {};
 };
 
+const tabParam = (s: Record<string, unknown>): Pick<InboxSearch, 'tab'> => {
+  const { tab } = inboxResultTabSearch.parse(s);
+  return tab ? { tab } : {};
+};
+
 /** Route `validateSearch`: a bad phone closes the thread; blank search, unknown sort/status, a non-id list drop; bad page → 1. */
 export function parseInboxSearch(s: Record<string, unknown>): InboxSearch {
   const page = Number(s['page']);
@@ -58,7 +66,7 @@ export function parseInboxSearch(s: Record<string, unknown>): InboxSearch {
   if (status) out.f_status = status;
   if (typeof s['list'] === 'string' && UUID.test(s['list'])) out.list = s['list'];
   if (s['calls'] === true || s['calls'] === 'true') out.calls = true;
-  return { ...out, ...anchorOf(s.msg, out.phone), ...courseParam(s) };
+  return { ...out, ...anchorOf(s.msg, out.phone), ...courseParam(s), ...tabParam(s) };
 }
 
 /** Another chat opens live: the list's state without the old chat's anchor (docs/37). */
