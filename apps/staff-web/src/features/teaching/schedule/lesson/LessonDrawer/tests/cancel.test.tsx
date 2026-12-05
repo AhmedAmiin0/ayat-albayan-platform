@@ -14,6 +14,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
+const reasonInvalid = () => screen.getByLabelText(t.lessons.reason).getAttribute('aria-invalid');
+
 function openCancel(l: LessonView) {
   const onDone = vi.fn();
   render(
@@ -33,6 +35,7 @@ describe('LessonDrawer cancel (R-SCH-07)', () => {
     const onDone = openCancel(lesson({ id: 'l-3' }));
     const form = screen.getByRole('form', { name: t.lessons.cancelTitle });
     fireEvent.submit(form);
+    await waitFor(() => expect(reasonInvalid()).toBe('true'));
     expect(screen.getByText(t.common.required)).toBeTruthy();
     expect(mockApi.writes()).toHaveLength(0);
 

@@ -17,3 +17,13 @@ it('draws an unchanged frame and a refused one in each direction and theme', asy
   fireEvent.click(first.getAllByRole('button', { name: A.save })[1] ?? document.body);
   expect((await first.findByRole('alert')).textContent).toBe(t.common.noAnswer);
 });
+
+it('draws a named frame with a back action beside its save in each direction and theme', () => {
+  render(<FormFrameShowcase />);
+  for (const key of ['rtl-light', 'rtl-dark', 'ltr-light', 'ltr-dark']) {
+    const frame = within(screen.getByRole('region', { name: key }));
+    const named = within(frame.getByRole('form', { name: 'with back' }));
+    const names = named.getAllByRole('button').map((b) => b.textContent);
+    expect(names).toEqual([A.save, t.common.cancel]);
+  }
+});

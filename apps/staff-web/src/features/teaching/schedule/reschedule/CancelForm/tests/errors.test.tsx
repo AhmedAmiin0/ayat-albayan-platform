@@ -1,0 +1,46 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { ApiError, t } from '@ab/web-kit';
+import { lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
+import { CancelForm } from '@/features/teaching/schedule/reschedule/CancelForm';
+import { mockCall } from '@ab/testing/mock-call';
+
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+
+afterEach(() => mockApi.reset('write'));
+
+function renderForm() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <CancelForm lesson={lesson({ id: 'l-9' })} onBack={vi.fn()} onDone={vi.fn()} />
+    </QueryClientProvider>,
+  );
+  return screen.getByLabelText(t.lessons.reason);
+}
+
+it('shows a blank reason under the reason field and sends nothing', async () => {
+  const reason = renderForm();
+  fireEvent.click(screen.getByRole('button', { name: t.lessons.cancelSubmit }));
+  await waitFor(() => expect(reason.getAttribute('aria-invalid')).toBe('true'));
+  const describedBy = reason.getAttribute('aria-describedby') ?? '';
+  expect(document.getElementById(describedBy.split(' ').at(-1) ?? '')?.textContent).toBe(
+    t.common.required,
+  );
+  expect(mockApi.writes()).toHaveLength(0);
+});
+
+it("shows the server's lesson code on the form line", async () => {
+  mockApi.onWrite(() => {
+    throw new ApiError(409, { code: 'invalid_transition' });
+  });
+  const reason = renderForm();
+  fireEvent.change(reason, { target: { value: 'سفر' } });
+  fireEvent.click(screen.getByRole('button', { name: t.lessons.cancelSubmit }));
+  expect((await screen.findByRole('alert')).textContent).toBe(t.lessons.invalidTransition);
+  expect(reason.getAttribute('aria-invalid')).not.toBe('true');
+});
