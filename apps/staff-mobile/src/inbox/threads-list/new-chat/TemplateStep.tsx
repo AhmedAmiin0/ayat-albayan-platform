@@ -6,7 +6,7 @@ import { t, ScreenHeader, BackButton, Button, ltr, ErrorLine } from '@ab/mobile-
 import { Note } from '@/core/ui/feedback/Note';
 import { TemplateForm } from '@/inbox/composer/TemplateForm';
 import { TemplateList, templateName } from '@/inbox/composer/TemplateList';
-import { useApprovedTemplates } from '@/inbox/composer/TemplatePicker';
+import { useApprovedTemplates } from '@/core/lib/query/use-approved-templates';
 import { type FoundNumber, useFirstTemplate } from './use-new-chat';
 
 interface TemplateStepProps {

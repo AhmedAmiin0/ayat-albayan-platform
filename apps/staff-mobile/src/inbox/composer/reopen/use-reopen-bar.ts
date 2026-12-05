@@ -9,7 +9,7 @@ import type { MessageView, ThreadView } from '@ab/shared';
 import type { MessageStatus } from '@ab/catalog';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useApprovedTemplates } from '@/inbox/composer/TemplatePicker';
+import { useApprovedTemplates } from '@/core/lib/query/use-approved-templates';
 import { threadKey, threadMessages, type ThreadCache } from '@/inbox/thread/hooks/thread-cache';
 import { useComposerDraft } from '@/inbox/composer/draft-store';
 import { PINS } from '@/inbox/thread/send/pinned-send';

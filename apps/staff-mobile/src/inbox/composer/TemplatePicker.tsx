@@ -1,29 +1,12 @@
-import {
-  RATING_TEMPLATE,
-  templateCatalogRoutes,
-  type TemplateParamsInput,
-  type TemplateView,
-  type ThreadLesson,
-} from '@ab/shared';
-import { useQuery } from '@tanstack/react-query';
+import type { TemplateParamsInput, TemplateView, ThreadLesson } from '@ab/shared';
 import { useState } from 'react';
 import { Modal } from 'react-native';
-import { t, pathKey, Button, Screen, ScreenHeader } from '@ab/mobile-kit';
+import { t, Button, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { TemplateForm } from './TemplateForm';
 import { TemplateList, templateName } from './TemplateList';
 import type { Outgoing } from '@/inbox/thread/hooks/use-thread';
 import { reopenAllowed } from '@/inbox/composer/reopen/reopen-choices';
-import { adminTemplates } from '@/inbox/composer/templates';
-
-/** Only Meta-approved templates; lesson_rating is left out since only the web picks its lesson. */
-export function useApprovedTemplates(enabled: boolean) {
-  return useQuery({
-    queryKey: pathKey(templateCatalogRoutes.list.path),
-    queryFn: adminTemplates.list,
-    select: (rows) => rows.filter((row) => row.status === 'approved' && row.key !== RATING_TEMPLATE),
-    enabled,
-  });
-}
+import { useApprovedTemplates } from '@/core/lib/query/use-approved-templates';
 
 interface TemplatePickerProps {
   visible: boolean;
