@@ -189,30 +189,17 @@
       "count": 1
     }
   },
-  "src/ui/connecting/CheckBadge/CheckBadge.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    }
-  },
   "src/ui/connecting/ConnectingBar/ConnectingBar.test.tsx": {
     "typescript/no-unnecessary-boolean-literal-compare": {
       "count": 1
     }
   },
-  "src/ui/connecting/ConnectingDots/ConnectingDots.test.tsx": {
+  "src/ui/connecting/ConnectingBar/ConnectingBar.tsx": {
     "stylistic/max-len": {
-      "count": 1
+      "count": 2
     },
-    "typescript/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    }
-  },
-  "src/ui/connecting/ConnectingDots/ConnectingDots.tsx": {
-    "stylistic/max-len": {
-      "count": 1
+    "ab/no-restricted-syntax": {
+      "count": 2
     }
   },
   "src/ui/connecting/HeaderConnectingBar/HeaderConnectingBar.tsx": {

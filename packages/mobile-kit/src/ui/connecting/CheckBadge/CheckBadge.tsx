@@ -1,13 +1,14 @@
 import { Animated, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../../../theme';
+import { TICK_LENGTH } from '../badge-pop';
+import { AnimatedPath, SIZE } from './check-badge.motion';
 import type { CheckBadgeProps } from './CheckBadge.types';
-import { AnimatedPath, SIZE, TICK_LENGTH, TRAVEL } from './check-badge.helpers';
 import { useCheckBadge } from './use-check-badge';
 
 export function CheckBadge({ still }: CheckBadgeProps) {
   const { color } = useTheme();
-  const { scale, dash } = useCheckBadge({ still });
+  const { scale, dashOffset } = useCheckBadge(still);
   return (
     <View
       testID="check-badge"
@@ -27,10 +28,7 @@ export function CheckBadge({ still }: CheckBadgeProps) {
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeDasharray={TICK_LENGTH}
-            strokeDashoffset={dash.interpolate({
-              inputRange: [0, TRAVEL],
-              outputRange: [0, TICK_LENGTH],
-            })}
+            strokeDashoffset={dashOffset}
           />
         </Svg>
       </Animated.View>

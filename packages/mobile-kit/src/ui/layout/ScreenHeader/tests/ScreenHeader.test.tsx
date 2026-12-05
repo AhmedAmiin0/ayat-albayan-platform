@@ -1,8 +1,8 @@
 import { formatPhone } from '@ab/core';
 import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { Ltr, ltr } from '../../primitives/Ltr';
-import { ScreenHeader } from './ScreenHeader';
+import { Ltr, ltr } from '../../../primitives/Ltr';
+import { ScreenHeader } from '../ScreenHeader';
 
 test('one Amiri header, a subtitle, the small mark by default', async () => {
   await render(<ScreenHeader title="الطلاب" subtitle="عرض 25 من 107" />);

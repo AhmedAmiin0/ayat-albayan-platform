@@ -1,10 +1,9 @@
 import { use } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import type { KeyboardFrameProps } from './KeyboardFrame.types';
+import { keyboardAvoidProps } from './keyboard-avoid';
 
-export function useKeyboardFrame(props: KeyboardFrameProps) {
-  const { children, style, inScreen = true, testID = 'keyboard-frame' } = props;
+export function useKeyboardFrame(inScreen: boolean) {
   // ExpoRoot provides the insets; a test without a provider gets a frame at the window's top.
   const top = use(SafeAreaInsetsContext)?.top ?? 0;
-  return { children, style, inScreen, testID, top };
+  return keyboardAvoidProps(inScreen ? top : 0);
 }

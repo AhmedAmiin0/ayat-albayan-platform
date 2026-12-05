@@ -1,6 +1,6 @@
 import { View } from 'react-native';
+import { GAP } from './button-row-items';
 import type { ButtonRowProps } from './ButtonRow.types';
-import { GAP } from './button-row.helpers';
 import { useButtonRow } from './use-button-row';
 
 /**

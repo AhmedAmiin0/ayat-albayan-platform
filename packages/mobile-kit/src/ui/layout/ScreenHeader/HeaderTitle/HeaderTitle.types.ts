@@ -3,6 +3,6 @@ import type { AppTextNode } from '../../../primitives/AppText';
 
 export interface HeaderTitleProps {
   title: string;
-  count?: number;
-  titleRef?: Ref<AppTextNode>;
+  count: number | undefined;
+  titleRef: Ref<AppTextNode> | undefined;
 }
