@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { AdminNav } from '@/components/shell/nav/AdminNav/AdminNav';
+import { ADMIN_NAV_ITEMS } from '@/components/shell/nav/admin-nav-items';
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => (
@@ -79,6 +80,12 @@ describe('AdminNav', () => {
     const label = screen.getByText(t.nav.students);
     expect(label.className).toContain('shell:whitespace-normal');
     expect(label.className).not.toContain('truncate');
+  });
+
+  it('gives messages and online classrooms their own icons (docs/65 UX-9)', () => {
+    const iconOf = (key: string) => ADMIN_NAV_ITEMS.find((item) => item.key === key)?.icon;
+    expect(iconOf('classrooms')).toBe('monitor');
+    expect(iconOf('inbox')).toBe('chat');
   });
 
   it('shows real counts; work counts are saffron and say what they are', () => {
