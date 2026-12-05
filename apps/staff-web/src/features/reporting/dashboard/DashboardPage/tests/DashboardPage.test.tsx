@@ -84,20 +84,24 @@ describe('DashboardPage (/admin, R-RPT-01/02/03)', () => {
     await vi.waitFor(() => expect(texts()).toContain(t.dashboard.loadFailed));
   });
 
-  it("opens with today: four numbers, today's lessons and the quick actions", async () => {
+  it("opens with today: today's two numbers, today's lessons and the quick actions", async () => {
     renderPage();
     const today = await screen.findByRole('region', { name: t.dashboard.home.today });
     expect(
       await within(today).findByRole('link', { name: `${t.dashboard.home.remainingToday} 0` }),
     ).toBeTruthy();
-    expect(
-      within(today)
-        .getByRole('link', { name: `${t.dashboard.unpaidSubscriptions} 2` })
-        .getAttribute('href'),
-    ).toBe('/admin?tab=work&work=unpaid');
     expect(screen.getByRole('heading', { name: t.dashboard.home.todayList })).toBeTruthy();
     expect(await screen.findByText(t.dashboard.home.todayEmpty)).toBeTruthy();
     expect(screen.getByRole('group', { name: t.dashboard.home.quick })).toBeTruthy();
+  });
+
+  it('UX-8: the confirmation and unpaid counts show once, in the work tab, not on today', async () => {
+    renderPage();
+    const today = await screen.findByRole('region', { name: t.dashboard.home.today });
+    await within(today).findByRole('link', { name: `${t.dashboard.home.remainingToday} 0` });
+    expect(within(today).queryByText(t.dashboard.unpaidSubscriptions)).toBeNull();
+    expect(within(today).queryByText(t.enums.lessonStatus.scheduled)).toBeNull();
+    expect(screen.queryByRole('navigation', { name: t.dashboard.kpiStrip })).toBeNull();
   });
 
   it('payouts export defaults to the month that just ended', () => {

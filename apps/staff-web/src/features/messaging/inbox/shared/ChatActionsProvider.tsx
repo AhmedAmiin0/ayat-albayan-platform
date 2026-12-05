@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { canReact, type MessageView, type ThreadView } from '@ab/shared';
 import { useState, type ReactNode } from 'react';
 import { Toast, t } from '@ab/web-kit';
@@ -37,7 +38,7 @@ export function ChatActionsProvider({ thread, enabled, children }: ChatActionsPr
     editing: replyBlocked ? null : picks.editing,
     forward: (m) => setForwarding(m),
     notLoaded: () => setNotice({ text: t.inbox.reply.notLoaded, tone: 'info' }),
-    reactable: (m) => enabled && canReact(m, thread, new Date()),
+    reactable: (m) => enabled && canReact(m, thread, currentServerNow()),
     react: (m, emoji) => reactNow({ message: m, emoji }),
   };
 

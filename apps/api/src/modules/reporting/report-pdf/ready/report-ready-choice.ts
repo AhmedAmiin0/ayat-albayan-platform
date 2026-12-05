@@ -1,6 +1,8 @@
 import { toMessage } from '@/modules/reporting/report-pdf/report-pdf.mapper';
 import type { ReportReadyMessage } from '@/modules/reporting/report-pdf/report-ready';
 import { SEND_GRACE_MS } from './render-cutoff';
+import { reportReadyV2Message, type V2Input } from './report-ready-v2-message';
+import type { ReportReadyV2Message } from './report-ready-v2-message.types';
 import {
   familyLinkMessage,
   teacherLinkMessage,
@@ -9,11 +11,10 @@ import {
 } from './report-link-message';
 
 /** What the PDF job queues for one report. */
-export type ReadyMessage = ReportReadyMessage | ReportLinkMessage;
+export type ReadyMessage = ReportReadyMessage | ReportLinkMessage | ReportReadyV2Message;
 
-interface ChoiceInput extends LinkInput {
-  pdfPath: string;
-  /** The approved keys among report_ready_family / report_ready_teacher (ReportReadyRepo). */
+interface ChoiceInput extends LinkInput, V2Input {
+  /** The approved keys among the report templates (ReportReadyRepo). */
   approved: ReadonlySet<string>;
   /** settings.report_teacher_edit_minutes: when the first close-time render is due. */
   minutes: number;
@@ -51,13 +52,15 @@ const FAMILY: Record<FamilyWay, (input: ChoiceInput) => ReadyMessage> = {
 };
 
 /**
- * The messages after a rendered PDF: the family gets report_ready_family
+ * The messages after a rendered PDF: the family gets report_ready_v2 (the PDF, the page link and
+ * two buttons) while it is approved and the feedback link was made, else report_ready_family
  * while it is approved, else report_ready (session_report_pdf, the PDF as a document); the
  * teacher gets report_ready_teacher only while it is approved (and they have a phone), else
  * nothing extra. Each is deduped per report, so an edit's re-render never sends again.
  */
 export function readyMessages(input: ChoiceInput): ReadyMessage[] {
   const way: FamilyWay = input.approved.has('report_ready_family') ? 'link' : 'document';
+  const family = reportReadyV2Message(input) ?? FAMILY[way](input);
   const teacher = teacherDue(input) ? teacherLinkMessage(input) : null;
-  return [FAMILY[way](input), ...(teacher ? [teacher] : [])];
+  return [family, ...(teacher ? [teacher] : [])];
 }

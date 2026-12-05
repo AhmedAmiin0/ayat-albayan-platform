@@ -1,9 +1,8 @@
-import type { PayoutView } from '@/features/finance/payouts/api';
-import type { PayoutAction } from '@/features/finance/payouts/list/payout-columns';
+import type { PayoutsTab } from './payouts-tab.schemas';
 
 export interface PayoutsPageProps {
   month: string;
   onMonth: (month: string) => void;
+  tab: PayoutsTab;
+  onTab: (tab: PayoutsTab) => void;
 }
-
-export type PayoutHandlers = Record<PayoutAction, (p: PayoutView) => void>;

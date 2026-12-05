@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { ThreadView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -39,7 +40,9 @@ export function SalesRegisterDialog({
   const queryClient = useQueryClient();
   const phone = thread.phone_e164;
   // A draft for another lead, or with a first lesson now past, does not resume as it was (M3).
-  const [saved] = useState(() => resumable(registerDrafts.get(phone), thread.lead_id, new Date()));
+  const [saved] = useState(() =>
+    resumable(registerDrafts.get(phone), thread.lead_id, currentServerNow()),
+  );
   // The «first lesson passed» line stays only until she picks a new time (round 3).
   const [pastShown, setPastShown] = useState(saved?.droppedPast ?? false);
   const onProgress: NonNullable<BookingWizardProps['onProgress']> = ({ draft, step, booked }) => {

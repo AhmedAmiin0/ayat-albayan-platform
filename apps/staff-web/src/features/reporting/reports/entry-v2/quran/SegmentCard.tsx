@@ -10,6 +10,7 @@ import {
 import { Button, t } from '@ab/web-kit';
 import type { ReportEntryV2State } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
 import { CARD, CARD_TITLE } from '@/features/reporting/reports/entry-v2/v2-classes';
+import { JuzParts } from './JuzParts';
 import { SegmentPart } from './SegmentPart';
 import { TrackNote } from './TrackNote';
 
@@ -58,6 +59,12 @@ export function SegmentCard({ s, kind, onPick }: SegmentCardProps) {
       ) : (
         <p className="text-xs text-ink-3">{fillSlots(v2.segmentsFull, { max: MAX_SEGMENTS })}</p>
       )}
+      <JuzParts
+        name={`${s.report.id}-${kind}`}
+        kind={kind}
+        content={content}
+        setContent={s.setContent}
+      />
       <TrackNote
         kind={kind}
         value={content.notes[kind]}

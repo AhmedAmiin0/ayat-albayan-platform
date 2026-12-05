@@ -520,7 +520,11 @@ Req: R-REP-01, R-REP-02.
 - Needs: `ci/query-key-lint`
 - Audit items: WEB-6
 
-Needs lane L35 (the G3 lint infrastructure). Split into numbered PRs: `fix/booking-server-time` (slice 1), then `fix/client-now-2` … `fix/client-now-4`, the rule in the last one.
+Needs lane L35 (the G3 lint infrastructure). Split into numbered PRs: `fix/booking-server-time` (slice 1), then `fix/client-now-2` … `fix/client-now-7`, the rule in the last one. Each slice needs the one before it merged:
+- `fix/client-now-4`: staff-web's remaining decision sites (pay days, payroll months, short links, reactions, link and template states) and client-core's `currentServerNow()` for handlers.
+- `fix/client-now-5`: staff-mobile's helpers with a `new Date()` default, its finance and short-link writes and its inbox decision sites.
+- `fix/client-now-6`: web-kit, mobile-kit and client-core sites; the UI timers move into named `*.timer.ts` hooks, ids stop using the clock.
+- `fix/client-now-7`: `ab/no-client-now` on at zero violations.
 
 Goal (audit WEB-6; docs/57 R16): booking, makeup and package screens use the PC's clock (MakeupAction.tsx:20, LessonRows.tsx:70, SlotPicker.tsx:35, pricing-form.ts:53). The server already re-checks (booking.plan.ts:14-21).
 

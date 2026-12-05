@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { CourseSubscription, SalesCourseView } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -60,7 +61,7 @@ function CourseBooking({ view, draft, onClose }: BookingProps) {
   const [choice, setChoice] = useState<Choice>(null);
   // Hold mode: the picks were kept as a draft, booked after the payment.
   const [saved, setSaved] = useState(false);
-  const [now] = useState(() => new Date().toISOString());
+  const now = useServerNow().toISOString();
   const plan = continuePlan(view, now);
   if (saved) return <CourseSaved onClose={onClose} />;
   if (plan && choice === null) {

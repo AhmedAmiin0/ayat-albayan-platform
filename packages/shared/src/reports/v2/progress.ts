@@ -1,7 +1,8 @@
 import { JUZ_COUNT, PAGE_COUNT, globalAyah, juzOf, juzPages } from '../quran/quran';
 import { PAGE_STARTS } from '../quran/quran-data';
-import type { ReportContent } from './content';
+import type { ReportContent, ReportJuzPart } from './content';
 import type { SurahRange } from '../report-routes/report-form.schemas';
+import { contentRanges } from './juz-parts';
 
 /** Pages of the current juz held, and the juz completed. */
 export interface JuzProgress {
@@ -39,6 +40,23 @@ function pagesHeld(juz: number, held: ReadonlySet<number>): { done: number; tota
   return { done, total: count };
 }
 
+const juzAt = (s: SurahRange | undefined): number | null =>
+  s ? juzOf({ surah: s.surah, ayah: s.from }) : null;
+
+const juzPartAt = (p: ReportJuzPart | undefined): number | null => p?.juz ?? null;
+
+/** The juz of today's new memorization (a surah part, else a juz part), else of its first part. */
+function anchorJuz(today: ReportContent): number | null {
+  const isNew = (p: { kind: string }) => p.kind === 'new';
+  const order = [
+    juzAt(today.segments.find(isNew)),
+    juzPartAt(today.juzParts.find(isNew)),
+    juzAt(today.segments[0]),
+    juzPartAt(today.juzParts[0]),
+  ];
+  return order.find((j) => j !== null) ?? null;
+}
+
 /**
  * Progress in the juz of this lesson's new memorization (else its first part), counted in whole
  * pages over the student's v2 history (this report included). null when the lesson has no part.
@@ -48,10 +66,9 @@ export function juzProgress(
   today: ReportContent,
   history: readonly SurahRange[],
 ): JuzProgress | null {
-  const anchor = today.segments.find((s) => s.kind === 'new') ?? today.segments[0];
-  if (!anchor) return null;
-  const held = heldPositions([...history, ...today.segments]);
-  const juz = juzOf({ surah: anchor.surah, ayah: anchor.from });
+  const juz = anchorJuz(today);
+  if (juz === null) return null;
+  const held = heldPositions([...history, ...contentRanges(today)]);
   const completed = Array.from({ length: JUZ_COUNT }, (_, i) => i + 1).filter((j) => {
     const { done, total } = pagesHeld(j, held);
     return done === total;

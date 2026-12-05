@@ -9,22 +9,27 @@ export interface LegacyTexts {
   theory: string | null;
 }
 
-const rangesOf = (content: ReportContent, kind: SegmentKind): string | null => {
-  const parts = content.segments
+type JuzLabel = (juz: number) => string;
+
+const rangesOf = (content: ReportContent, kind: SegmentKind, juzLabel: JuzLabel): string | null => {
+  const ranges = content.segments
     .filter((s) => s.kind === kind)
     .map((s) => `${surahName(s.surah)} ${s.from}–${s.to}`);
+  const juz = content.juzParts.filter((p) => p.kind === kind).map((p) => juzLabel(p.juz));
+  const parts = [...ranges, ...juz];
   return parts.length > 0 ? parts.join('، ') : null;
 };
 
-/** Each track's parts as surah ranges joined; a track with no part is null. */
+/** Each track's surah ranges, then its juz, joined; a track with no part is null. */
 export function legacyTexts(
   content: ReportContent,
   tajweedLabel: (topic: TajweedTopic) => string,
+  juzLabel: JuzLabel,
 ): LegacyTexts {
   return {
-    recited: rangesOf(content, 'recited'),
-    newMemorization: rangesOf(content, 'new'),
-    revision: rangesOf(content, 'revision'),
+    recited: rangesOf(content, 'recited', juzLabel),
+    newMemorization: rangesOf(content, 'new', juzLabel),
+    revision: rangesOf(content, 'revision', juzLabel),
     theory: tajweedText(content, tajweedLabel) ?? topicText(content),
   };
 }

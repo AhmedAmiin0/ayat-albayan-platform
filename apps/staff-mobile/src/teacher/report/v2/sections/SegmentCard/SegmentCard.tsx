@@ -3,6 +3,7 @@ import { t, Button } from '@ab/mobile-kit';
 import { Note } from '@/more';
 import { Card } from '@/teacher/report/v2/ui/Card';
 import { ReportTextField } from '@/teacher/report/components/ReportTextField';
+import { JuzParts } from '@/teacher/report/v2/sections/JuzParts';
 import { Part } from './Part';
 import type { SegmentCardProps } from './SegmentCard.types';
 import { segmentCardView } from './segment-card.helpers';
@@ -27,6 +28,7 @@ export function SegmentCard(p: SegmentCardProps) {
         <Button variant="secondary" label={t.reports.v2.addSegment} onPress={() => p.onOpen(-1)} />
       ) : null}
       {c.fullNote ? <Note>{c.fullNote}</Note> : null}
+      <JuzParts s={p.s} kind={p.kind} />
     </Card>
   );
 }

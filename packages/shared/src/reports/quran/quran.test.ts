@@ -6,6 +6,7 @@ import {
   isAyah,
   juzOf,
   juzPages,
+  juzRanges,
   nextAyah,
   mushafPageOf,
   rangeInfo,
@@ -98,5 +99,34 @@ describe('next ayah and search', () => {
     expect(searchSurahs('mulk')).toEqual([67]);
     expect(searchSurahs('القَلَم')).toEqual([68]);
     expect(searchSurahs('zzz')).toEqual([]);
+  });
+});
+
+describe('the surah ranges of a juz', () => {
+  it('juz 1 is al-Fatiha and al-Baqarah 1–141; juz 2 starts mid-surah', () => {
+    expect(juzRanges(1)).toEqual([
+      { surah: 1, from: 1, to: 7 },
+      { surah: 2, from: 1, to: 141 },
+    ]);
+    expect(juzRanges(2)).toEqual([{ surah: 2, from: 142, to: 252 }]);
+  });
+
+  it('juz 30 is an-Naba 1–40 to an-Nas, one range per surah', () => {
+    const amma = juzRanges(30);
+    expect(amma).toHaveLength(37);
+    expect(amma[0]).toEqual({ surah: 78, from: 1, to: 40 });
+    expect(amma.at(-1)).toEqual({ surah: 114, from: 1, to: 6 });
+  });
+
+  it('the 30 juz cover every ayah once, in order', () => {
+    const all = Array.from({ length: 30 }, (_, i) => juzRanges(i + 1)).flat();
+    expect(all.reduce((n, r) => n + r.to - r.from + 1, 0)).toBe(6236);
+    const starts = all.map((r) => globalAyah({ surah: r.surah, ayah: r.from }));
+    expect(starts.every((p, i) => i === 0 || p > (starts[i - 1] ?? 0))).toBe(true);
+  });
+
+  it('throws outside 1–30', () => {
+    expect(() => juzRanges(0)).toThrow(RangeError);
+    expect(() => juzRanges(31)).toThrow(RangeError);
   });
 });

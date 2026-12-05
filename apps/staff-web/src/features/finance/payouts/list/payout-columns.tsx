@@ -17,6 +17,8 @@ export type PayoutAction = 'approve' | 'pay' | 'reopen' | 'unpay' | 'receipt';
 interface Handlers {
   onAction: (p: PayoutView, action: PayoutAction) => void;
   teachers: FilterOption[];
+  /** The payout whose approve is in flight: its button waits (docs/66 UX-R2-42). */
+  approving?: string;
 }
 
 /** Also used by the teacher's own statements. */
@@ -89,7 +91,7 @@ const statusColumn = col.accessor('status', {
 });
 
 /** Approved and paid payouts are frozen (R-PAY-02); client sort and filter on the whole month. */
-export function payoutColumns({ onAction, teachers }: Handlers) {
+export function payoutColumns({ onAction, teachers, approving }: Handlers) {
   return col.columns([
     col.accessor((p) => teacherLabel(p.teacher), {
       id: 'teacher',
@@ -109,7 +111,13 @@ export function payoutColumns({ onAction, teachers }: Handlers) {
       header: () => t.common.actions,
       cell: (c) => {
         const p = c.row.original;
-        return <PayoutActions payout={p} onAction={(a) => onAction(p, a)} />;
+        return (
+          <PayoutActions
+            payout={p}
+            approving={approving === p.id}
+            onAction={(a) => onAction(p, a)}
+          />
+        );
       },
       meta: { className: 'w-px max-sm:order-6' },
     }),

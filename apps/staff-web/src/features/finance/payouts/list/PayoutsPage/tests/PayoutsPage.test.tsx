@@ -62,7 +62,7 @@ describe('PayoutsPage (R-PAY-02, R-TCH-04, E3)', () => {
   });
 
   it('the dues summary: total owed and each teacher linked to their earnings page', async () => {
-    renderPage();
+    renderPage([PAYOUT], 'dues');
     const link = await screen.findByRole('link', { name: 'أبرار' });
     expect(link.getAttribute('href')).toBe('/admin/teachers/t1/earnings');
     expect(screen.getByText(t.finance.owedTotal)).toBeTruthy();

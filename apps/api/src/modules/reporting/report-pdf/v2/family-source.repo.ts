@@ -1,4 +1,9 @@
-import { reportContentSchema, type ReportContent, type SurahRange } from '@ab/shared';
+import {
+  contentRanges,
+  reportContentSchema,
+  type ReportContent,
+  type SurahRange,
+} from '@ab/shared';
 import type { Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 import { readFailed } from '@/modules/reporting/report-pdf/source-reads';
@@ -63,7 +68,7 @@ export async function loadFamilyExtras(
   if (next.error) throw pgError(next.error, readFailed('next lesson read'));
   return {
     content: contentOf(report.content),
-    history: past.data.flatMap((r) => contentOf(r.content).segments),
+    history: past.data.flatMap((r) => contentRanges(contentOf(r.content))),
     nextLessonAt: next.data?.starts_at ?? null,
   };
 }

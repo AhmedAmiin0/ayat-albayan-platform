@@ -26,7 +26,7 @@ export function AdminLayout({ nav, title, children }: AdminLayoutProps) {
   const aside = useRevealCurrentNav(pathname, nav);
   const inbox = isInboxPath(pathname);
   return (
-    <div className="flex h-dvh flex-col overflow-hidden shell:grid shell:grid-cols-[236px_minmax(0,1fr)]">
+    <div className="flex h-dvh flex-col overflow-clip shell:grid shell:grid-cols-[236px_minmax(0,1fr)]">
       <MenuBar home="/admin" title={title} nav={nav} email={me?.email} className="shell:hidden sm:mx-2" />
       <aside
         ref={aside}

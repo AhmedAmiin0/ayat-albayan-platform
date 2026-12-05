@@ -65,7 +65,8 @@ test.describe('meetings', () => {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' });
     if (today.format(startsAt) !== today.format(new Date())) await page.getByRole('button', { name: ar.schedule.nextDay }).click();
     const item = page.getByRole('listitem').filter({ hasText: name });
-    await expect(item.getByRole('button', { name: ar.classroom.enter })).toBeDisabled();
+    // One action at a time (docs/65 UX-8): no idle join beside "open the room now".
+    await expect(item.getByRole('button', { name: ar.classroom.enter })).toHaveCount(0);
     await item.getByRole('button', { name: ar.classroom.openNow }).click();
     await expect(item.getByRole('link', { name: ar.classroom.enter })).toHaveAttribute('href', `/classroom/${lessonId}`);
     const opened = await withSql(async (sql) => {

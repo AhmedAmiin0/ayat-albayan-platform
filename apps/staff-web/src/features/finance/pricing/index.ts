@@ -1,4 +1,4 @@
-export { PricingPage } from './PricingPage';
+export { PricingPage, pricingTabSearch, pricingTabSearchOf } from './PricingPage';
 export { Money, type MoneyProps } from './Money';
 export {
   catalogQuery,

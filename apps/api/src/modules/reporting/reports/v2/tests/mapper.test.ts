@@ -3,7 +3,8 @@ import { storedContent, v2DraftColumns, v2Fields, v2SubmitColumns } from '@/modu
 
 const segments = [{ kind: 'new' as const, surah: 67, from: 16, to: 22, grade: 'excellent' as const }];
 const notes = { recited: null, new: null, revision: null };
-const content = { segments, tajweed: null, arabic: null, islamic: null, quick: [], notes };
+const empty = { tajweed: null, arabic: null, islamic: null, quick: [] };
+const content = { segments, juzParts: [], ...empty, notes };
 
 describe('report-v2.mapper', () => {
   it('reads content only on a v2 row; unreadable content reads as null', () => {

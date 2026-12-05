@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import {
   fillSlots, linkServerErrors, splitLinkCheck, toUpdateBody, type LinkEdit, type LinkFieldErrors,
 } from '@ab/client-core';
@@ -46,7 +47,8 @@ export function usePatchLink(link: Pick<ShortLinkDetail, 'code'>, onSaved: () =>
   const [errors, setErrors] = useState<LinkFieldErrors>({});
   const update = useUpdateLink(onSaved);
   const save = (edit: LinkEdit) => {
-    const { body, errors: found } = splitLinkCheck(toUpdateBody(edit, { now: new Date(), tz }));
+    const asked = toUpdateBody(edit, { now: currentServerNow(), tz });
+    const { body, errors: found } = splitLinkCheck(asked);
     setErrors(found);
     if (body === null) return;
     update.mutate({ code: link.code, body }, { onError: (e) => setErrors(linkServerErrors(e)) });

@@ -65,12 +65,13 @@ export const WHATSAPP_ENTRIES = [
     rowSwitch: { key: 'teacher_whatsapp_new_student', isOn: (s) => s.teacher_whatsapp_new_student },
   },
   {
-    // The family's PDF (report_ready) or, once approved, the live page's link to the family
-    // and the teacher (report_ready_family / _teacher): one rule for all.
+    // The family's PDF (report_ready, or report_ready_v2 with the page link and buttons once
+    // approved) or the live page's link to the family and the teacher (report_ready_family /
+    // _teacher): one rule for all.
     ...ROW,
     key: 'report_ready',
     audience: 'guardian',
-    templates: ['report_ready', 'report_ready_family', 'report_ready_teacher'],
+    templates: ['report_ready', 'report_ready_v2', 'report_ready_family', 'report_ready_teacher'],
     automatic: false,
     essential: true,
   },
