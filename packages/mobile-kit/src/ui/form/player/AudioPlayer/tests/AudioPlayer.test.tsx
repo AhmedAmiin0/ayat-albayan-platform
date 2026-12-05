@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { I18nManager } from 'react-native';
-import { t } from '../../../../lib/i18n/i18n';
-import type { AudioSource, AudioSourceEvents, CreateAudioSource } from '../audio-source';
-import { AudioPlayer } from './AudioPlayer';
+import { t } from '../../../../../lib/i18n/i18n';
+import type { AudioSource, AudioSourceEvents, CreateAudioSource } from '../../audio-source.types';
+import { AudioPlayer } from '../AudioPlayer';
 
 /** A fake media: records the commands, lets the test report what the media did. */
 function fakeSource() {
