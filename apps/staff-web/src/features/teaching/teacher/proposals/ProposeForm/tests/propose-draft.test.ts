@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { draftIssues, proposalBody } from '@/features/teaching/teacher/proposals/ProposeForm/propose-draft';
+import {
+  draftIssues,
+  proposalBody,
+} from '@/features/teaching/teacher/proposals/ProposeForm/propose-draft';
 
 const CAIRO = 'Africa/Cairo';
 

@@ -24,5 +24,7 @@ export function moveBody(lesson: LessonView, draft: MoveDraft): RescheduleReques
 }
 
 /** A move that makes no body reads the generic error on the form line, as it always did. */
-export const moveIssues = (lesson: LessonView) => (draft: MoveDraft): ApiIssue[] =>
-  moveBody(lesson, draft) === null ? [{ path: '', message: 'error', code: 'custom' }] : [];
+export const moveIssues =
+  (lesson: LessonView) =>
+  (draft: MoveDraft): ApiIssue[] =>
+    moveBody(lesson, draft) === null ? [{ path: '', message: 'error', code: 'custom' }] : [];

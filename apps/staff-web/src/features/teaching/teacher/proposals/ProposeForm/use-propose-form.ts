@@ -34,5 +34,12 @@ export function useProposeForm({ lesson, tz, onDone }: ProposeFormProps) {
     }),
   );
   const noDate = useSelector(form.store, (s) => s.values.date === '');
-  return { form, today, clockDir: clockDir(clock), noDate, messages: LESSON_FORM_TEXT };
+  return {
+    form,
+    today,
+    clockDir: clockDir(clock),
+    noDate,
+    messages: LESSON_FORM_TEXT,
+    words: t.teacherDash.propose,
+  };
 }

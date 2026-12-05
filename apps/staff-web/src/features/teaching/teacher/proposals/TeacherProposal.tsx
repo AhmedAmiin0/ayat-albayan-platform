@@ -19,7 +19,9 @@ export function TeacherProposal({ lesson, tz, open, onClose, onDone }: TeacherPr
   const when = proposal && lessonWhenAt(new Date(proposal.proposed_starts_at), { tz, ...clock });
   return (
     <>
-      {when && <p className="text-sm text-act">{t.teacherDash.propose.pending.replace('{when}', when)}</p>}
+      {when && (
+        <p className="text-sm text-act">{t.teacherDash.propose.pending.replace('{when}', when)}</p>
+      )}
       {open && (
         <Dialog title={t.teacherDash.propose.title} onClose={onClose}>
           <ProposeForm

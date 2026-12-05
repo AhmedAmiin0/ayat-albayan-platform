@@ -7,7 +7,6 @@ import { useRescheduleForm } from './use-reschedule-form';
 
 export function RescheduleForm(props: RescheduleFormProps) {
   const { form, formId, draft, messages, ...move } = useRescheduleForm(props);
-  const { lesson } = props;
   return (
     <form.AppForm>
       <section aria-label={t.lessons.rescheduleTitle} className="grid gap-4">
@@ -38,7 +37,7 @@ export function RescheduleForm(props: RescheduleFormProps) {
         </form.FormFrame>
         <MoveActions
           conflicts={move.conflicts}
-          teacherTz={lesson.teacher.tz}
+          teacherTz={props.lesson.teacher.tz}
           busy={move.busy}
           onChangeSlot={move.changeSlot}
           onOverride={move.override}

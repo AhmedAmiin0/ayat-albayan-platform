@@ -1,12 +1,11 @@
-import { Button, ClockOptions, Field, Select, t } from '@ab/web-kit';
+import { Button, ClockOptions, Field, Select } from '@ab/web-kit';
 import { timeOptions } from '@/features/people/teachers';
 import type { ProposeFormProps } from './ProposeForm.types';
 import { useProposeForm } from './use-propose-form';
 
 /** Always inside a Dialog, which carries the title and the frame. */
 export function ProposeForm(props: ProposeFormProps) {
-  const { form, today, clockDir, noDate, messages } = useProposeForm(props);
-  const words = t.teacherDash.propose;
+  const { form, today, clockDir, noDate, messages, words } = useProposeForm(props);
   return (
     <form.AppForm>
       <form.FormFrame

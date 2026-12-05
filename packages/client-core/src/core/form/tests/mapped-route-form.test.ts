@@ -42,9 +42,7 @@ describe('mappedRouteForm', () => {
   });
 
   it("runs the form's own check first", async () => {
-    const check = (): ApiIssue[] => [
-      { path: 'day', message: 'date_in_past', code: 'custom' },
-    ];
+    const check = (): ApiIssue[] => [{ path: 'day', message: 'date_in_past', code: 'custom' }];
     const { send, errors } = submit({ day: '2026-10-06', note: '' }, check);
     expect((await errors)?.fields.day?.[0]).toMatchObject({ message: 'date_in_past' });
     expect(send).not.toHaveBeenCalled();
