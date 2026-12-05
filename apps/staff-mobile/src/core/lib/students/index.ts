@@ -1,7 +1,6 @@
 export {
   activeCount,
   countOf,
-  countParams,
   filtersButtonLabel,
   listParams,
   NO_FILTERS,

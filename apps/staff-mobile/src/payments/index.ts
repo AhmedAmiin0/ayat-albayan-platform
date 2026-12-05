@@ -11,7 +11,6 @@ export { ShortfallNote } from './components/ShortfallNote';
 export { AmountField } from './components/AmountField';
 export { CustomAmountPill } from './components/CustomAmountPill';
 export { instantDay, localDay } from '@/core/lib/money/format';
-export { AdminAmountEdit } from './amount-edit/AdminAmountEdit';
 export { SalesAmountEdit } from './amount-edit/SalesAmountEdit';
 // Renewal waits for the balance.
 export { useStudentBalance } from './hooks/queries';
