@@ -1,11 +1,11 @@
 import { View } from 'react-native';
-import { space, useTheme } from '../../../theme';
+import { shape, space, useTheme } from '../../../theme';
 import { PasswordToggle } from './PasswordToggle';
 
-const frame = { height: 48, gap: space[2] } as const;
+const frame = { height: shape.control.touch } as const;
 
 /**
- * A hidden and a shown toggle at the inline end of a field-high row, and an LTR row, in the
+ * A hidden and a shown toggle at the inline end of a 44 pt row, and an LTR row, in the
  * current scheme (flip the device to dark). Each is a 44 pt toggle button; a press only washes it.
  */
 export function PasswordToggleShowcase() {
