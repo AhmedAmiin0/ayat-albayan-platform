@@ -1,20 +1,8 @@
-import type { ReactNode } from 'react';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-export interface ConfirmSwitchProps {
-  title: string;
-  /** What the change does, in plain words (who is reached, what stops). */
-  description: string;
-  yes: string;
-  onYes: () => void;
-  onClose: () => void;
-  pending: boolean;
-  failed: boolean;
-  children?: ReactNode;
-}
+import type { ConfirmSwitchProps } from './ConfirmSwitchDialog.types';
 
 /**
  * A dangerous switch asks first (docs/23a §E H4): cancel is the default focus, the consequence is

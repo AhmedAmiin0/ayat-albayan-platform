@@ -1,15 +1,11 @@
-import { useBlocker } from '@tanstack/react-router';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
 import type { RouteLeaveGuardProps } from './RouteLeaveGuard.types';
+import { useRouteLeaveGuard } from './use-route-leave-guard';
 
 /** Only a new pathname asks; a search change on the same page never does. */
 export function RouteLeaveGuard({ when, words }: RouteLeaveGuardProps) {
-  const blocker = useBlocker({
-    shouldBlockFn: ({ current, next }) => when && current.pathname !== next.pathname,
-    enableBeforeUnload: when,
-    withResolver: true,
-  });
+  const { blocker } = useRouteLeaveGuard({ when });
   if (blocker.status !== 'blocked') return null;
   return (
     <Dialog
