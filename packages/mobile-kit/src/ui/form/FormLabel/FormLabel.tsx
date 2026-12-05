@@ -1,11 +1,6 @@
 import { type, useTheme } from '../../../theme';
 import { AppText } from '../../primitives/AppText';
-
-interface FormLabelProps {
-  children: string;
-  /** Draws the «*»; a screen reader hears the label without it, the hint says it is required. */
-  required?: boolean;
-}
+import type { FormLabelProps } from './FormLabel.types';
 
 /** A form group's label, styled like ui/Field's own label so every row of the form matches. */
 export function FormLabel({ children, required = false }: FormLabelProps) {
