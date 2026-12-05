@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/core/push/notification-route/notification-route.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/quote/QuoteSheet/tests/actions.test.tsx": {
     "typescript/no-deprecated": {
       "count": 1
