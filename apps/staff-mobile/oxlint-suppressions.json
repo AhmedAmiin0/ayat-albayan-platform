@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/feedback/FeedbackRequestButton.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/inbox/composer/quote/QuoteSheet/tests/actions.test.tsx": {
     "typescript/no-deprecated": {
       "count": 1
@@ -21,7 +16,7 @@
   },
   "src/inbox/leads/sales/SalesChatActions.tsx": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/inbox/messages/list/MessageRow.tsx": {
@@ -32,11 +27,6 @@
   "src/inbox/threads-list/ThreadRow.tsx": {
     "ab/no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "src/more/screens/MoreScreen/MoreScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   }
 }
