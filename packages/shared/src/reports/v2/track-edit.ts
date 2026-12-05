@@ -15,17 +15,18 @@ export function placeRange(
 }
 
 /**
- * Several surahs at once: index -1 adds one part per range (up to MAX_SEGMENTS); an existing part
- * is moved to the first range only.
+ * Several surahs at once, one part per range (up to MAX_SEGMENTS): index -1 adds them all; an
+ * existing part moves to the first range (keeping its grade) and the others are added after.
  */
 export function placeRanges(
   c: ReportContent,
   change: { kind: SegmentKind; index: number; ranges: readonly SurahRange[] },
 ): ReportContent {
   const { kind, index, ranges } = change;
-  const [first] = ranges;
-  if (index >= 0) return first ? placeRange(c, { kind, index, range: first }) : c;
-  return ranges.reduce((acc, range) => placeRange(acc, { kind, index: -1, range }), c);
+  const [first, ...rest] = ranges;
+  const moved = index >= 0 && first ? placeRange(c, { kind, index, range: first }) : c;
+  const added = index >= 0 ? rest : ranges;
+  return added.reduce((acc, range) => placeRange(acc, { kind, index: -1, range }), moved);
 }
 
 /** One Quran track's free-text line; an empty text is stored as null on parse. */

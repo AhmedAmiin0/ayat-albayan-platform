@@ -25,6 +25,7 @@ describe('reportContentSchema', () => {
   it('fills every part with its default', () => {
     expect(emptyContent()).toEqual({
       segments: [],
+      juzParts: [],
       tajweed: null,
       arabic: null,
       islamic: null,

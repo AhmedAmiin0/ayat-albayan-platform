@@ -6,7 +6,8 @@ import type { FamilyModel } from './family-model';
 const v = AR.reports.v2;
 const f = v.family;
 
-const gradePill = (g: Grade | null) => (g === null ? '' : `<span class="pill">${esc(AR.enums.grade[g])}</span>`);
+const gradePill = (g: Grade | null) =>
+  g === null ? '' : `<span class="pill">${esc(AR.enums.grade[g])}</span>`;
 
 function row(title: string, input: { value?: string; grade: Grade | null }): string {
   const value = input.value ? `<span class="v">${input.value}</span>` : '';
@@ -29,6 +30,12 @@ function quranParts({ content }: FamilyModel): string[] {
       grade: s.grade,
     }),
   );
+  const juz = content.juzParts.map((p) =>
+    row(v.segment[p.kind], {
+      value: esc(fill(v.juzValue, { juz: p.juz, name: JUZ_NAMES[p.juz - 1] ?? '' })),
+      grade: p.grade,
+    }),
+  );
   const notes = SEGMENT_KINDS.flatMap((k) => {
     const note = content.notes[k];
     return note ? [line(esc(`${v.segment[k]}: ${note}`))] : [];
@@ -36,7 +43,7 @@ function quranParts({ content }: FamilyModel): string[] {
   const theory = content.tajweed
     ? [line(esc(fill(f.theoryLine, { topic: v.tajweed[content.tajweed] })))]
     : [];
-  return [...rows, ...notes, ...theory];
+  return [...rows, ...juz, ...notes, ...theory];
 }
 
 function arabicParts({ content }: FamilyModel): string[] {
@@ -70,7 +77,8 @@ const PARTS: Record<Program, (m: FamilyModel) => string[]> = {
 
 export function doneHtml(m: FamilyModel): string {
   const parts = PARTS[m.program](m);
-  const done = parts.length > 0 ? `<section><h2>${esc(f.doneToday)}</h2>${parts.join('')}</section>` : '';
+  const done =
+    parts.length > 0 ? `<section><h2>${esc(f.doneToday)}</h2>${parts.join('')}</section>` : '';
   const overall = m.overall
     ? `<section class="overall"><span class="k">${esc(v.overall)}</span><span class="w">${esc(AR.enums.grade[m.overall])}</span></section>`
     : '';
@@ -97,11 +105,15 @@ export function progressHtml(m: FamilyModel): string {
 }
 
 export function homeworkHtml(m: FamilyModel): string {
-  return m.homework ? `<section><h2>${esc(v.homework)}</h2><p class="text">${para(m.homework)}</p></section>` : '';
+  return m.homework
+    ? `<section><h2>${esc(v.homework)}</h2><p class="text">${para(m.homework)}</p></section>`
+    : '';
 }
 
 export function noteHtml(m: FamilyModel): string {
   const quick = m.content.quick.map((q) => v.quick[q]);
   const text = [quick.join('، '), m.notes?.trim() ?? ''].filter(Boolean).join('. ');
-  return text ? `<section class="note"><h2>${esc(f.teacherNote)}</h2><p class="text">${para(text)}</p></section>` : '';
+  return text
+    ? `<section class="note"><h2>${esc(f.teacherNote)}</h2><p class="text">${para(text)}</p></section>`
+    : '';
 }

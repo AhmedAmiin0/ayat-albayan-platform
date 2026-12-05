@@ -12179,6 +12179,51 @@
                ]
               }
              },
+             "juzParts": {
+              "default": [],
+              "maxItems": 90,
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "recited",
+                  "new",
+                  "revision"
+                 ]
+                },
+                "juz": {
+                 "type": "integer",
+                 "minimum": 1,
+                 "maximum": 30
+                },
+                "grade": {
+                 "default": null,
+                 "anyOf": [
+                  {
+                   "type": "string",
+                   "enum": [
+                    "excellent",
+                    "very_good",
+                    "good",
+                    "acceptable",
+                    "needs_review"
+                   ]
+                  },
+                  {
+                   "type": "null"
+                  }
+                 ]
+                }
+               },
+               "required": [
+                "kind",
+                "juz"
+               ]
+              }
+             },
              "tajweed": {
               "default": null,
               "anyOf": [
@@ -19670,6 +19715,51 @@
             ]
            }
           },
+          "juzParts": {
+           "default": [],
+           "maxItems": 90,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "kind": {
+              "type": "string",
+              "enum": [
+               "recited",
+               "new",
+               "revision"
+              ]
+             },
+             "juz": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+             },
+             "grade": {
+              "default": null,
+              "anyOf": [
+               {
+                "type": "string",
+                "enum": [
+                 "excellent",
+                 "very_good",
+                 "good",
+                 "acceptable",
+                 "needs_review"
+                ]
+               },
+               {
+                "type": "null"
+               }
+              ]
+             }
+            },
+            "required": [
+             "kind",
+             "juz"
+            ]
+           }
+          },
           "tajweed": {
            "default": null,
            "anyOf": [
@@ -20689,6 +20779,51 @@
                 "surah",
                 "from",
                 "to"
+               ]
+              }
+             },
+             "juzParts": {
+              "default": [],
+              "maxItems": 90,
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "recited",
+                  "new",
+                  "revision"
+                 ]
+                },
+                "juz": {
+                 "type": "integer",
+                 "minimum": 1,
+                 "maximum": 30
+                },
+                "grade": {
+                 "default": null,
+                 "anyOf": [
+                  {
+                   "type": "string",
+                   "enum": [
+                    "excellent",
+                    "very_good",
+                    "good",
+                    "acceptable",
+                    "needs_review"
+                   ]
+                  },
+                  {
+                   "type": "null"
+                  }
+                 ]
+                }
+               },
+               "required": [
+                "kind",
+                "juz"
                ]
               }
              },
@@ -21893,6 +22028,51 @@
             ]
            }
           },
+          "juzParts": {
+           "default": [],
+           "maxItems": 90,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "kind": {
+              "type": "string",
+              "enum": [
+               "recited",
+               "new",
+               "revision"
+              ]
+             },
+             "juz": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+             },
+             "grade": {
+              "default": null,
+              "anyOf": [
+               {
+                "type": "string",
+                "enum": [
+                 "excellent",
+                 "very_good",
+                 "good",
+                 "acceptable",
+                 "needs_review"
+                ]
+               },
+               {
+                "type": "null"
+               }
+              ]
+             }
+            },
+            "required": [
+             "kind",
+             "juz"
+            ]
+           }
+          },
           "tajweed": {
            "default": null,
            "anyOf": [
@@ -22610,6 +22790,51 @@
             ]
            }
           },
+          "juzParts": {
+           "default": [],
+           "maxItems": 90,
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "kind": {
+              "type": "string",
+              "enum": [
+               "recited",
+               "new",
+               "revision"
+              ]
+             },
+             "juz": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+             },
+             "grade": {
+              "default": null,
+              "anyOf": [
+               {
+                "type": "string",
+                "enum": [
+                 "excellent",
+                 "very_good",
+                 "good",
+                 "acceptable",
+                 "needs_review"
+                ]
+               },
+               {
+                "type": "null"
+               }
+              ]
+             }
+            },
+            "required": [
+             "kind",
+             "juz"
+            ]
+           }
+          },
           "tajweed": {
            "default": null,
            "anyOf": [
@@ -23277,6 +23502,51 @@
            "surah",
            "from",
            "to"
+          ]
+         }
+        },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
           ]
          }
         },
@@ -78398,6 +78668,51 @@
           ]
          }
         },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
+          ]
+         }
+        },
         "tajweed": {
          "default": null,
          "anyOf": [
@@ -78912,6 +79227,51 @@
          "surah",
          "from",
          "to"
+        ]
+       }
+      },
+      "juzParts": {
+       "default": [],
+       "maxItems": 90,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "recited",
+           "new",
+           "revision"
+          ]
+         },
+         "juz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+         },
+         "grade": {
+          "default": null,
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             "excellent",
+             "very_good",
+             "good",
+             "acceptable",
+             "needs_review"
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "kind",
+         "juz"
         ]
        }
       },
@@ -79523,6 +79883,51 @@
            "surah",
            "from",
            "to"
+          ]
+         }
+        },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
           ]
          }
         },
@@ -80379,6 +80784,51 @@
            "surah",
            "from",
            "to"
+          ]
+         }
+        },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
           ]
          }
         },
@@ -81326,6 +81776,51 @@
           ]
          }
         },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
+          ]
+         }
+        },
         "tajweed": {
          "default": null,
          "anyOf": [
@@ -81834,6 +82329,51 @@
          "surah",
          "from",
          "to"
+        ]
+       }
+      },
+      "juzParts": {
+       "default": [],
+       "maxItems": 90,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "recited",
+           "new",
+           "revision"
+          ]
+         },
+         "juz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+         },
+         "grade": {
+          "default": null,
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             "excellent",
+             "very_good",
+             "good",
+             "acceptable",
+             "needs_review"
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "kind",
+         "juz"
         ]
        }
       },
@@ -82445,6 +82985,51 @@
            "surah",
            "from",
            "to"
+          ]
+         }
+        },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
           ]
          }
         },
@@ -105854,6 +106439,51 @@
           ]
          }
         },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
+          ]
+         }
+        },
         "tajweed": {
          "default": null,
          "anyOf": [
@@ -106367,6 +106997,51 @@
          "surah",
          "from",
          "to"
+        ]
+       }
+      },
+      "juzParts": {
+       "default": [],
+       "maxItems": 90,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "recited",
+           "new",
+           "revision"
+          ]
+         },
+         "juz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+         },
+         "grade": {
+          "default": null,
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             "excellent",
+             "very_good",
+             "good",
+             "acceptable",
+             "needs_review"
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "kind",
+         "juz"
         ]
        }
       },
@@ -106969,6 +107644,51 @@
            "surah",
            "from",
            "to"
+          ]
+         }
+        },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
           ]
          }
         },
@@ -107908,6 +108628,51 @@
           ]
          }
         },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
+          ]
+         }
+        },
         "tajweed": {
          "default": null,
          "anyOf": [
@@ -108415,6 +109180,51 @@
          "surah",
          "from",
          "to"
+        ]
+       }
+      },
+      "juzParts": {
+       "default": [],
+       "maxItems": 90,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "recited",
+           "new",
+           "revision"
+          ]
+         },
+         "juz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+         },
+         "grade": {
+          "default": null,
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             "excellent",
+             "very_good",
+             "good",
+             "acceptable",
+             "needs_review"
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "kind",
+         "juz"
         ]
        }
       },
@@ -109017,6 +109827,51 @@
            "surah",
            "from",
            "to"
+          ]
+         }
+        },
+        "juzParts": {
+         "default": [],
+         "maxItems": 90,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "recited",
+             "new",
+             "revision"
+            ]
+           },
+           "juz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "grade": {
+            "default": null,
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "excellent",
+               "very_good",
+               "good",
+               "acceptable",
+               "needs_review"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "juz"
           ]
          }
         },

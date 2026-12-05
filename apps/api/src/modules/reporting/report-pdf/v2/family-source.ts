@@ -1,4 +1,9 @@
-import { reportContentSchema, type ReportContent, type SurahRange } from '@ab/shared';
+import {
+  contentRanges,
+  reportContentSchema,
+  type ReportContent,
+  type SurahRange,
+} from '@ab/shared';
 import type { Db } from '@/common/db/db.module';
 
 /** What the v2 family report reads beyond the v1 source (form_version 2 only). */
@@ -53,7 +58,7 @@ export async function loadFamilyExtras(
   if (next.error) throw new Error(`next lesson read failed: ${next.error.message}`);
   return {
     content: contentOf(report.content),
-    history: past.data.flatMap((r) => contentOf(r.content).segments),
+    history: past.data.flatMap((r) => contentRanges(contentOf(r.content))),
     nextLessonAt: next.data?.starts_at ?? null,
   };
 }
