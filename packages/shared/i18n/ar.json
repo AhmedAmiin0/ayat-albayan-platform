@@ -2097,6 +2097,11 @@
       },
       "download": "نزّل قائمة الأسعار PDF",
       "failed": "تعذّر تجهيز ملف الأسعار، حاول مرة أخرى."
+    },
+    "tabs": {
+      "label": "أقسام الأسعار",
+      "calculator": "الحاسبة",
+      "prices": "أسعار كل الخطط"
     }
   },
   "studentRecordings": {
@@ -2728,7 +2733,9 @@
     "line": "{lessons} × {rate} = {amount}",
     "currency": "ج.م",
     "approve": "اعتماد",
-    "markPaid": "دُفعت",
+    "approving": "جارٍ الاعتماد…",
+    "approved": "اعتُمدت مستحقات {teacher}",
+    "markPaid": "سجّل الدفع",
     "approvedAt": "اعتُمدت {date}",
     "paidAt": "دُفعت {date}",
     "exportCsv": "تصدير CSV",
@@ -2746,7 +2753,12 @@
       "reports_pending": "توجد تقارير حلقات لم تُكتب بعد للمعلم/ة في هذا الشهر، اكتبوها أولًا ثم اعتمد",
       "payout_stale": "عُدّل وقت حلقة بعد حساب المستحقات، اضغط «احسب مستحقات الشهر» مرة أخرى ثم اعتمد"
     },
-    "mineEmpty": "لا توجد مستحقات محسوبة بعد"
+    "mineEmpty": "لا توجد مستحقات محسوبة بعد",
+    "tabs": {
+      "label": "أقسام مستحقات المعلمين",
+      "month": "كشوف الشهر",
+      "dues": "المستحقات حتى اليوم"
+    }
   },
   "users": {
     "nav": "المستخدمون",
@@ -2953,7 +2965,7 @@
   },
   "earnings": {
     "title": "مستحقات المعلم",
-    "mineTitle": "أرباحي",
+    "mineTitle": "مستحقاتي",
     "back": "العودة إلى ملف المعلم/ة",
     "open": "مستحقات",
     "currency": "ج.م",
@@ -6280,8 +6292,8 @@
     "receivablesTitle": "مستحق على الطلاب",
     "summaryTitle": "الملخص المالي",
     "moneyKpis": "أرقام المالية",
-    "teachersOwedKpi": "مستحق للمعلمين",
-    "receivablesKpi": "مستحق على الطلاب",
+    "teachersOwedKpi": "مستحق للمعلمين حتى اليوم",
+    "receivablesKpi": "مستحق على الطلاب حتى اليوم",
     "kpiFailed": "تعذّر تحميل «{kpi}».",
     "noReceivables": "لا توجد مبالغ مستحقة على الطلاب",
     "daysLate": "منذ {count} يومًا",
@@ -6301,7 +6313,14 @@
     "invoicePayment": "الدفعة",
     "confirmed": "مؤكَّد",
     "notVoided": "سارية",
-    "status": "الحالة"
+    "status": "الحالة",
+    "tabs": {
+      "label": "أقسام الملخص المالي",
+      "month": "حسب الشهر",
+      "category": "المصروفات حسب البند",
+      "exports": "التصدير"
+    },
+    "toDate": "حتى اليوم"
   },
   "table": {
     "sortAsc": "ترتيب تصاعدي",

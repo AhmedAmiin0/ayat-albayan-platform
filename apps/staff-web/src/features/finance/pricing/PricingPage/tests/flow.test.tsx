@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { fakePricingApi } from '@/features/finance/pricing/fake-pricing-api';
-import { PricingPage } from '@/features/finance/pricing/PricingPage/PricingPage';
+import { PricingPage, type PricingTab } from '@/features/finance/pricing/PricingPage';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -12,11 +12,11 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-function renderPage() {
+function renderPage(tab: PricingTab = 'calculator') {
   mockApi.onRead(({ path }) => Promise.resolve(fakePricingApi(path)));
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <PricingPage />
+      <PricingPage tab={tab} onTab={vi.fn()} />
     </QueryClientProvider>,
   );
 }

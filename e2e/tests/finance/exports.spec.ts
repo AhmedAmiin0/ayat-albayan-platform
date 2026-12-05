@@ -82,7 +82,7 @@ test.describe('CSV exports (R-RPT-03)', () => {
     const seed = await seedPackageStudent({ teacherId: await resetAbrar(), paid: true, guardian: 'أم تصدير', student });
     const facts = await factsOf(seed.studentId);
     const page = await asRole('admin');
-    await page.goto('/admin/finance');
+    await page.goto('/admin/finance?tab=exports');
 
     const students = await download(page, 'students');
     expect(students.name).toBe(`students-${today}.csv`);

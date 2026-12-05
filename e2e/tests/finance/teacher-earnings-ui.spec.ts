@@ -8,7 +8,9 @@ async function setup(): Promise<{ teacherId: string; lessonId: string }> {
   return withSql(async (sql) => {
     await sql`update public.teachers set rate_30 = 50, rate_45 = 70, rate_60 = 90 where id = ${teacherId}`;
     const start = new Date(Math.floor((Date.now() - 3 * 86_400_000) / 3_600_000) * 3_600_000);
-    const [l] = await sql<{ id: string }[]>`insert into public.lessons (teacher_id, starts_at, ends_at, status)
+    const [l] = await sql<
+      { id: string }[]
+    >`insert into public.lessons (teacher_id, starts_at, ends_at, status)
       values (${teacherId}, ${start.toISOString()}, ${new Date(start.getTime() + 45 * 60_000).toISOString()}, 'completed')
       returning id`;
     if (!l) throw new Error('lesson not written');
@@ -24,7 +26,9 @@ const paidOf = (lessonId: string) =>
   });
 
 test.describe('teacher earnings pages', () => {
-  test('admin pays a session, voids the payment with a reason; the teacher sees «أرباحي»', async ({ asRole }) => {
+  test('admin pays a session, voids the payment with a reason; the teacher sees «أرباحي»', async ({
+    asRole,
+  }) => {
     const { teacherId, lessonId } = await setup();
     const admin = await asRole('admin');
     await admin.goto(`/admin/teachers/${teacherId}/earnings`);
@@ -40,23 +44,29 @@ test.describe('teacher earnings pages', () => {
     const confirm = admin.getByRole('dialog', { name: ar.finance.voidTitle });
     await confirm.getByLabel(ar.finance.reason).fill('حُوّل لمعلم آخر');
     await confirm.getByRole('button', { name: ar.finance.voidPayment }).click();
-    await expect(history.getByText(ar.finance.voided.replace('{reason}', 'حُوّل لمعلم آخر'))).toBeVisible();
+    await expect(
+      history.getByText(ar.finance.voided.replace('{reason}', 'حُوّل لمعلم آخر')),
+    ).toBeVisible();
     await expect(history.getByRole('button', { name: ar.finance.voidPayment })).toHaveCount(0);
     expect(await paidOf(lessonId)).toEqual({ paid: 0, status: 'earned' });
 
     const teacher = await asRole('teacher');
     await teacher.goto('/teacher/earnings');
     await expect(teacher.getByRole('heading', { name: ar.earnings.mineTitle })).toBeVisible();
-    await expect(teacher.getByText(ar.finance.voided.replace('{reason}', 'حُوّل لمعلم آخر'))).toBeVisible();
+    await expect(
+      teacher.getByText(ar.finance.voided.replace('{reason}', 'حُوّل لمعلم آخر')),
+    ).toBeVisible();
     await expect(teacher.getByRole('button', { name: ar.finance.voidPayment })).toHaveCount(0);
     await teacher.getByRole('link', { name: ar.earnings.monthly }).first().click();
     await expect(teacher).toHaveURL(/\/teacher\/payouts$/);
   });
 
-  test('«مستحقات المعلمين» lists what each teacher is owed and opens their page', async ({ asRole }) => {
+  test('«مستحقات المعلمين» lists what each teacher is owed and opens their page', async ({
+    asRole,
+  }) => {
     const { teacherId } = await setup();
     const admin = await asRole('admin');
-    await admin.goto('/admin/payouts');
+    await admin.goto('/admin/payouts?tab=dues');
     const dues = admin.getByRole('region', { name: ar.finance.duesTitle });
     await expect(dues).toContainText('70');
     await dues.getByRole('link', { name: 'أبرار' }).click();

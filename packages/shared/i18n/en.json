@@ -2097,6 +2097,11 @@
       },
       "download": "Download the price list PDF",
       "failed": "Could not prepare the price list file. Try again."
+    },
+    "tabs": {
+      "label": "Pricing sections",
+      "calculator": "Calculator",
+      "prices": "All plan prices"
     }
   },
   "studentRecordings": {
@@ -2728,7 +2733,9 @@
     "line": "{lessons} × {rate} = {amount}",
     "currency": "EGP",
     "approve": "Approve",
-    "markPaid": "Mark as paid",
+    "approving": "Approving…",
+    "approved": "Payouts approved for {teacher}",
+    "markPaid": "Record payment",
     "approvedAt": "Approved {date}",
     "paidAt": "Paid {date}",
     "exportCsv": "Export CSV",
@@ -2746,7 +2753,12 @@
       "reports_pending": "This teacher still has unwritten lesson reports for this month. Write them first, then approve",
       "payout_stale": "A lesson's time was edited after this payout was calculated. Press \"Calculate this month's payouts\" again, then approve"
     },
-    "mineEmpty": "No payouts calculated yet"
+    "mineEmpty": "No payouts calculated yet",
+    "tabs": {
+      "label": "Teacher payout sections",
+      "month": "Monthly statements",
+      "dues": "Dues to date"
+    }
   },
   "users": {
     "nav": "Users",
@@ -6280,8 +6292,8 @@
     "receivablesTitle": "Owed by students",
     "summaryTitle": "Finance summary",
     "moneyKpis": "Money figures",
-    "teachersOwedKpi": "Owed to teachers",
-    "receivablesKpi": "Owed by students",
+    "teachersOwedKpi": "Owed to teachers to date",
+    "receivablesKpi": "Owed by students to date",
     "kpiFailed": "Couldn't load “{kpi}”.",
     "noReceivables": "No student owes money",
     "daysLate": "{count} days ago",
@@ -6301,7 +6313,14 @@
     "invoicePayment": "Payment",
     "confirmed": "Confirmed",
     "notVoided": "Standing",
-    "status": "Status"
+    "status": "Status",
+    "tabs": {
+      "label": "Finance summary sections",
+      "month": "By month",
+      "category": "Expenses by category",
+      "exports": "Exports"
+    },
+    "toDate": "to date"
   },
   "table": {
     "sortAsc": "Sort ascending",
