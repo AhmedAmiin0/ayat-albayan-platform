@@ -1,0 +1,1 @@
+export { CheckPersonIcon } from './CheckPersonIcon';

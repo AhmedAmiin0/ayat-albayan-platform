@@ -40,25 +40,6 @@ export const ComposeIcon = (p: IconProps) => (
 );
 export const CopyIcon = (p: IconProps) => <Line {...p} d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM16 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />;
 export const MoreIcon = (p: IconProps) => <Line {...p} d="M12 5h.01M12 12h.01M12 19h.01" />;
-export function CheckPersonIcon({ color, size = 22 }: IconProps) {
-  return (
-    <Svg
-      {...hidden}
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke={color}
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <Path d="M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
-      <Path d="M3 21v-1a6 6 0 0 1 9.5-4.9" />
-      <Path d="m15 19 2 2 4-4.5" />
-    </Svg>
-  );
-}
 export const ForwardIcon = (p: IconProps) => (
   <View style={{ transform: [{ scaleX: I18nManager.isRTL ? -1 : 1 }] }}>
     <Line {...p} d="M14 7l6 5-6 5M20 12H10a6 6 0 0 0-6 6" />
