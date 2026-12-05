@@ -4655,6 +4655,12 @@
     "openUnread": "Notifications, {n} unread",
     "menuUnread": "Unread notifications: {n}",
     "empty": "No notifications yet.",
+    "emptyUnread": "No unread notifications.",
+    "filter": {
+      "label": "Show notifications",
+      "all": "All",
+      "unread": "Unread"
+    },
     "loadError": "Couldn’t load notifications.",
     "retry": "Try again",
     "markAll": "Mark all as read",
