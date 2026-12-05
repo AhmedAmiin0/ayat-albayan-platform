@@ -110,7 +110,6 @@ export * from './lib/form';
 export * from './lib/http/api';
 export * from './lib/http/api/api';
 export * from './lib/http/client-tag';
-export * from './lib/http/env';
 export * from './lib/http/env/env';
 export * from './lib/http/supabase';
 export * from './lib/i18n/i18n';
