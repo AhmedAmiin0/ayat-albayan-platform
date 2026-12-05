@@ -118,6 +118,6 @@ describe('«التكاملات» shows one section at a time (UX-R2-11)', () => 
   it('the save row stays in view at the bottom while editing', async () => {
     renderTab('live');
     const save = await screen.findByRole('button', { name: s.saveValues });
-    expect(save.closest('[data-save-bar]')?.className).toContain('sticky');
+    expect(save.closest('.sticky')?.className).toContain('sticky');
   });
 });

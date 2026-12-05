@@ -13,11 +13,11 @@ export function Screen({
   sheet = false,
 }: ScreenProps) {
   const { color } = useTheme();
-  const { edges, scroll: scrollBody, body } = useScreen({ chat, list, sheet });
+  const { edges, body, scrollContent } = useScreen({ chat, list, sheet });
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: color.margin }} edges={edges}>
       {scroll ? (
-        <ScrollView testID="screen-scroll" style={{ flex: 1 }} contentContainerStyle={scrollBody}>
+        <ScrollView testID="screen-scroll" style={{ flex: 1 }} contentContainerStyle={scrollContent}>
           {children}
         </ScrollView>
       ) : (

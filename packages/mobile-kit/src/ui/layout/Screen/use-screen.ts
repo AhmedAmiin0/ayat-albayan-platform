@@ -1,16 +1,16 @@
 import { use } from 'react';
 import { useTabBarInset } from '../tab-bar-inset';
-import type { ScreenShape } from './Screen.types';
-import { FullScreenContext } from './full-screen-context';
-import { bodyStyle, edgesOf, scrollStyle } from './screen.helpers';
+import { FullScreenContext } from './full-screen';
+import { screenBody, screenEdges, scrollContent } from './screen-frame';
+import type { ScreenFlags, ScreenView } from './Screen.types';
 
-export function useScreen({ chat, list, sheet }: Required<ScreenShape>) {
+export function useScreen({ chat, list, sheet }: ScreenFlags): ScreenView {
   const bar = useTabBarInset();
   const fullScreen = use(FullScreenContext);
   const inset = sheet ? 0 : bar;
   return {
-    edges: edgesOf(chat || fullScreen),
-    scroll: scrollStyle(inset),
-    body: bodyStyle(chat || list, inset),
+    edges: screenEdges(chat || fullScreen),
+    body: screenBody(chat || list, inset),
+    scrollContent: scrollContent(inset),
   };
 }
