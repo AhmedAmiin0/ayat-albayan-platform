@@ -9,6 +9,9 @@ import { inviteeOptionsQuery } from './meeting-invites-api';
 const L = t.meetingInvites;
 const ROLES: Record<string, string | undefined> = t.activity.roles;
 
+// The dialog body is the one scroller (docs/66 section 1): a few options, then a narrower search.
+const SHOWN = 6;
+
 interface Props {
   kind: MeetingInviteeOption['kind'];
   picked: readonly PickedInvitee[];
@@ -21,7 +24,7 @@ export function InviteeSearch({ kind, picked, onAdd, disabled }: Props) {
   const [search, setSearch] = useState('');
   const q = useDebounced(search.trim(), 250);
   const options = useQuery(inviteeOptionsQuery(q));
-  const items = (options.data ?? []).filter((o) => o.kind === kind).slice(0, 8);
+  const items = (options.data ?? []).filter((o) => o.kind === kind).slice(0, SHOWN);
   return (
     <div className="grid gap-2">
       <Field label={L.search}>
@@ -30,7 +33,7 @@ export function InviteeSearch({ kind, picked, onAdd, disabled }: Props) {
       {options.isFetching && <p className="text-xs text-ink-3">{t.common.loading}</p>}
       {options.isSuccess && items.length === 0 && <p className="text-sm text-ink-2">{L.noOptions}</p>}
       {items.length > 0 && (
-        <ul className="grid max-h-56 divide-y divide-rule overflow-y-auto rounded-md border border-rule">
+        <ul className="grid divide-y divide-rule rounded-md border border-rule">
           {items.map((o) => {
             const item = fromOption(o);
             const added = hasInvitee(picked, item.key);
