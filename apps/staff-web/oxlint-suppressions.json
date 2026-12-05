@@ -4,21 +4,6 @@
       "count": 1
     }
   },
-  "src/routes/admin/(finance)/finance.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/routes/admin/(finance)/payouts.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/routes/admin/(finance)/pricing.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/routes/admin/settings.communications.tsx": {
     "ab/module-boundaries": {
       "count": 1
