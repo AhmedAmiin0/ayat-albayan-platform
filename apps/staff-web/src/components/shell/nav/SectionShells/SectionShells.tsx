@@ -53,7 +53,14 @@ export function SalesShell() {
   const nav = loaded ? <SalesNav can={can} unread={unread} /> : <NavSkeleton layout="row" />;
   return (
     <CallProvider>
-      <AppShell title={t.assistantPortal.title} home="/sales" titles={SALES_TITLES} topNav={nav} wide />
+      <AppShell
+        title={t.assistantPortal.title}
+        home="/sales"
+        titles={SALES_TITLES}
+        topNav={nav}
+        unread={unread}
+        wide
+      />
     </CallProvider>
   );
 }
