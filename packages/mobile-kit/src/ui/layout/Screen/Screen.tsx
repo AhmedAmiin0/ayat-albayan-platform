@@ -1,21 +1,23 @@
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../../../theme';
 import type { ScreenProps } from './Screen.types';
 import { useScreen } from './use-screen';
 
-export { FullScreenProvider } from './full-screen';
-
 /** Put a FlatList last with flex 1; `scroll` for plain-row screens so the last row shows. */
-export function Screen({ children, scroll, ...layout }: ScreenProps) {
-  const { background, edges, scrollContent, body } = useScreen(layout);
+export function Screen({
+  children,
+  scroll = false,
+  chat = false,
+  list = false,
+  sheet = false,
+}: ScreenProps) {
+  const { color } = useTheme();
+  const { edges, body, scrollContent } = useScreen({ chat, list, sheet });
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: background }} edges={edges}>
-      {scroll === true ? (
-        <ScrollView
-          testID="screen-scroll"
-          style={{ flex: 1 }}
-          contentContainerStyle={scrollContent}
-        >
+    <SafeAreaView style={{ flex: 1, backgroundColor: color.margin }} edges={edges}>
+      {scroll ? (
+        <ScrollView testID="screen-scroll" style={{ flex: 1 }} contentContainerStyle={scrollContent}>
           {children}
         </ScrollView>
       ) : (

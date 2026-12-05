@@ -1,1 +1,2 @@
-export { FullScreenProvider, Screen } from './Screen';
+export { FullScreenContext as FullScreenProvider } from './full-screen';
+export { Screen } from './Screen';
