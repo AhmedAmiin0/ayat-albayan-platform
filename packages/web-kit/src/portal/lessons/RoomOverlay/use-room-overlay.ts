@@ -1,4 +1,4 @@
-import { useRoomContext } from '@ab/web-kit/portal/lessons/room/RoomContext';
+import { useRoomContext } from '@ab/web-kit/portal/lessons/room/use-room-context';
 import { useRoomChat } from '@ab/web-kit/portal/lessons/room/use-room-chat';
 import { useRoomRejoin } from '@ab/web-kit/portal/lessons/room/use-room-rejoin';
 import type { Props } from './RoomOverlay.types';

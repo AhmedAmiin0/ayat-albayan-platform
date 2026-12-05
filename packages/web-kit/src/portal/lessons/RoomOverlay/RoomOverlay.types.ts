@@ -1,5 +1,5 @@
 import type { RoomJoinResult } from '@ab/schedule';
-import type { RoomLesson } from '@ab/web-kit/portal/lessons/room/RoomContext';
+import type { RoomLesson } from '@ab/web-kit/portal/lessons/room/room-context.types';
 
 export interface Props {
   join: RoomJoinResult;
