@@ -2325,7 +2325,6 @@
     "sentAt": "Sent on WhatsApp {when}",
     "downloadPdf": "Download PDF",
     "retryPdf": "Regenerate PDF",
-    "pdfFileSuffix": "lesson-report",
     "error": {
       "lesson_cancelled": "This lesson was cancelled or rescheduled, so it has no report",
       "not_started": "This lesson hasn't started yet. Send the report after its time",

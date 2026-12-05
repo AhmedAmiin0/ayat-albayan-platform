@@ -69,9 +69,12 @@ export class ReportPageService {
     const path = row.pdf_status === 'ready' ? row.pdf_path : null;
     if (!path) return { files, pdf: null };
     const name = {
-      code: facts.student.code ?? '',
+      student: { name: facts.student.name, code: facts.student.code ?? '' },
       startsAt: new Date(facts.lesson.starts_at),
       tz: facts.student.tz,
+      trial: facts.lesson.rule?.package === 'trial',
+      packageN: facts.packageN,
+      packages: facts.packages,
     };
     const pdf = await this.storage.signedDownload({
       bucket: BUCKETS.reports,
