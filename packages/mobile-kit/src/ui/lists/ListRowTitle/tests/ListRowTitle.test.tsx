@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { shape, type } from '../../../theme';
-import { ltr } from '../../primitives/Ltr';
-import { ListRowTitle } from './ListRowTitle';
+import { shape, type } from '../../../../theme';
+import { ltr } from '../../../primitives/Ltr';
+import { ListRowTitle } from '../ListRowTitle';
 
 const flat = (style: unknown): Record<string, unknown> =>
   Object.assign({}, ...[style].flat(Infinity));
@@ -23,8 +23,9 @@ test('with a link: the header (lg, bold, one line) is a 44pt spoken link', async
   expect(name.props.numberOfLines).toBe(1);
   const target = screen.getByRole('link', { name: 'فتح ملف الطالب سهيلة' });
   const slop = target.props.hitSlop as { top: number; bottom: number };
-  expect(type.lineHeight(type.size.lg) + slop.top + slop.bottom)
-    .toBeGreaterThanOrEqual(shape.control.touch);
+  expect(type.lineHeight(type.size.lg) + slop.top + slop.bottom).toBeGreaterThanOrEqual(
+    shape.control.touch,
+  );
   await fireEvent.press(target);
   expect(onPress).toHaveBeenCalledTimes(1);
 });
