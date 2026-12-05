@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError } from '@/common/db/errors';
+import { packageNOf, slotPackagesOf } from '@/modules/reporting/report-pdf';
 import { ownershipOf } from '@/modules/sales/sales';
 import type { PageFacts, PageKey, PageReportRow } from './report-page.types';
 
@@ -27,14 +28,15 @@ export class ReportPageRepo {
     return data;
   }
 
-  /** The lesson, the student (with the family's accounts) and the teacher of a report. */
+  /** The lesson, the student (with the family's accounts), the teacher and the lesson number. */
   async facts(
     row: Pick<PageReportRow, 'lesson_id' | 'student_id' | 'teacher_id'>,
   ): Promise<PageFacts | null> {
-    const [lesson, student, teacher] = await Promise.all([
+    const pair = { lesson_id: row.lesson_id, student_id: row.student_id };
+    const [lesson, student, teacher, packageN, packages] = await Promise.all([
       this.db
         .from('lessons')
-        .select('starts_at, ends_at, teacher_id')
+        .select('starts_at, ends_at, teacher_id, rule:schedule_rules(package)')
         .eq('id', row.lesson_id)
         .maybeSingle(),
       this.db
@@ -47,10 +49,13 @@ export class ReportPageRepo {
         .select('id, display_name_ar, profile_id, phone_e164, status')
         .eq('id', row.teacher_id)
         .maybeSingle(),
+      packageNOf(this.db, pair),
+      slotPackagesOf(this.db, row.student_id),
     ]);
     for (const res of [lesson, student, teacher]) if (res.error) throw pgError(res.error);
     if (!lesson.data || !student.data || !teacher.data) return null;
-    return { lesson: lesson.data, student: student.data, teacher: teacher.data };
+    const people = { student: student.data, teacher: teacher.data };
+    return { lesson: lesson.data, ...people, packageN, packages };
   }
 
   /** Whether the student is one an assistant owns (SalesRepo.ownership: her leads and brought). */

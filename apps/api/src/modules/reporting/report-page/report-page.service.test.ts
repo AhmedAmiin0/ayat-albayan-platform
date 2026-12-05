@@ -6,10 +6,10 @@ import type { ReportPageRepo } from './report-page.repo';
 import { ReportPageService } from './report-page.service';
 import { ReportReaders } from './report-readers';
 
-function setup(row = pageRow()) {
+function setup(row = pageRow(), facts = pageFacts()) {
   const repo = {
     report: vi.fn(async () => row),
-    facts: vi.fn(async () => pageFacts()),
+    facts: vi.fn(async () => facts),
     owns: vi.fn(async (profileId: string) => profileId === 'owner'),
   };
   const storage = {
@@ -51,7 +51,7 @@ describe('ReportPageService.signedIn — the live page for a reader', () => {
     ]);
     expect(view.pdf).toEqual({ url: 'https://files.example/report.pdf' });
     expect(storage.signedDownload).toHaveBeenCalledWith(
-      expect.objectContaining({ bucket: 'reports', path: 's1/l1.pdf' }),
+      expect.objectContaining({ bucket: 'reports', path: 's1/l1.pdf', download: 'lesson-2-سهيلة.pdf' }),
     );
     expect(view.report).toMatchObject({
       form_version: 2,
@@ -95,5 +95,24 @@ describe('ReportPageService answers', () => {
     await expect(
       service.signedIn({ by: 'public', value: PUBLIC_ID }, user('admin')),
     ).rejects.toMatchObject({ message: 'response_invalid' });
+  });
+});
+
+describe('ReportPageService: the PDF download name', () => {
+  const savedAs = async (facts: ReturnType<typeof pageFacts>, name: string) => {
+    const { service, storage } = setup(pageRow(), facts);
+    await service.signedIn({ by: 'public', value: PUBLIC_ID }, user('admin'));
+    expect(storage.signedDownload).toHaveBeenCalledWith(
+      expect.objectContaining({ download: name }),
+    );
+  };
+
+  it('a trial lesson: lesson-trial-{student}', async () => {
+    const lesson = { ...pageFacts().lesson, rule: { package: 'trial' as const } };
+    await savedAs(pageFacts({ lesson }), 'lesson-trial-سهيلة.pdf');
+  });
+
+  it('no package slot: the lesson date in the student zone', async () => {
+    await savedAs(pageFacts({ packageN: null }), 'lesson-2026-10-04-سهيلة.pdf');
   });
 });

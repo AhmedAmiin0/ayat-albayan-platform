@@ -54,6 +54,10 @@ export interface SlotPackage {
   createdAt: string;
 }
 
+/** R-LES-03, printed without a package slot: v_lesson_sequence.seq, else completed + 1. */
+export const sequenceNo = (s: { seq: number | null; completedBefore: number }): number =>
+  s.seq ?? s.completedBefore + 1;
+
 const byStart = (a: SlotPackage, b: SlotPackage) =>
   a.startsOn.localeCompare(b.startsOn) ||
   Date.parse(a.createdAt) - Date.parse(b.createdAt) ||

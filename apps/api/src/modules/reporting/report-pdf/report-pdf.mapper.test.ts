@@ -74,7 +74,7 @@ describe('report PDF mapper (R-REP-01: everything derived from the DB)', () => {
       template_params: {
         '1': 'سلمى عبد الرحمن',
         '4': 'https://api.example/r/Ab12Cd34Ef',
-        document: { bucket: 'reports', path: 's1/l1.pdf', filename: 'AB-0183_2026-09-29_تقرير-الحلقة.pdf' },
+        document: { bucket: 'reports', path: 's1/l1.pdf', filename: 'lesson-6-سلمى عبد الرحمن.pdf' },
       },
     });
   });
@@ -85,5 +85,22 @@ describe('toMessage: the crm report kind (docs/19)', () => {
     const trial = { ...sampleSource(), lesson: { ...sampleSource().lesson, trial: true } };
     expect(toMessage(trial, AT, NOW).template_params.crm).toEqual({ report: 'trial' });
     expect(toMessage(sampleSource(), AT, NOW).template_params.crm).toEqual({ report: 'regular' });
+  });
+});
+
+describe('toMessage: the document is named by the number the PDF prints', () => {
+  const name = (over: Parameters<typeof sampleSource>[0]) =>
+    toMessage(sampleSource(over), AT, NOW).template_params.document.filename;
+
+  it('no package slot: the lesson sequence, else completed before + 1', () => {
+    expect(name({ packageN: null })).toBe('lesson-14-سلمى عبد الرحمن.pdf');
+    expect(name({ packageN: null, seq: null, completedBefore: 4 })).toBe(
+      'lesson-5-سلمى عبد الرحمن.pdf',
+    );
+  });
+
+  it('a trial lesson: lesson-trial', () => {
+    const lesson = { ...sampleSource().lesson, trial: true };
+    expect(name({ lesson, packageN: null })).toBe('lesson-trial-سلمى عبد الرحمن.pdf');
   });
 });

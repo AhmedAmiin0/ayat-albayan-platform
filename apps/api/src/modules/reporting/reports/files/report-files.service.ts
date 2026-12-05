@@ -9,7 +9,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { attachmentPath, BUCKETS, isPathOf } from '@/common/storage/storage.paths';
 import { StorageService } from '@/common/storage/storage.service';
 import { SNIFF_BYTES, sniffMime } from '@/common/storage/file-sniff';
-import { reportFileName } from '@/modules/reporting/report-pdf/report-ready';
+import { reportFileName } from '@/modules/reporting/report-pdf';
 import { badRequest, conflict } from '@/common/http/errors';
 import { ReportAttachmentsRepo } from './report-attachments.repo';
 import type { ReportRow } from '@/modules/reporting/reports/report-row';
