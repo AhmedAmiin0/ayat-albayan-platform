@@ -38,15 +38,5 @@
     "ab/module-boundaries": {
       "count": 1
     }
-  },
-  "src/more/sections/TeacherStudentsSection/TeacherStudentsSection.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/students/screens/StudentScreen/StudentScreen.tsx": {
-    "ab/module-boundaries": {
-      "count": 3
-    }
   }
 }
