@@ -2,10 +2,9 @@ import type { Duration, Gender, LeadSource, PackageSize, Program } from '@ab/cat
 import { normalizePhone, type PhoneCountry } from '@ab/core';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { RIYADH_TZ, TZ_OPTIONS } from '@ab/time';
-import { qualForm } from '@/inbox/qualification/lib/qualification-form';
 import type { BookingKind, InvoiceDraft } from '@/booking/shared/contract';
 import { DEFAULT_MINUTES } from './package-choice';
-import type { LeadView } from '@ab/shared';
+import { leadQualForm, type LeadView } from '@ab/shared';
 
 // R-MOB-02, R-LEAD-06: the wizard state; pure, sent by booking-body.ts.
 
@@ -79,7 +78,7 @@ const ZONES: readonly string[] = TZ_OPTIONS;
 
 /** The parent's name falls back to the WhatsApp name. */
 function leadPrefill(lead: BookingLead) {
-  const q = qualForm(lead.qualification);
+  const q = leadQualForm(lead.qualification);
   return {
     leadId: lead.id,
     studentName: q.student_name,

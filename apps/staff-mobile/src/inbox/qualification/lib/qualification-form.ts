@@ -12,9 +12,6 @@ export {
   type QualTextField as TextField,
 } from '@ab/shared';
 
-/** The one shared week order (docs/07 §8). */
-export { WEEK_ORDER } from '@ab/shared';
-
 const LAST_MINUTE = 23 * 60 + 59;
 const toTime = (minutes: number): string =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { t, FilterPills, FormLabel } from '@ab/mobile-kit';
-import { DayChips } from '@/inbox/qualification/components/DayChips';
+import { DayChips } from '@/core/ui/form/DayChips';
 import type { QualFieldsProps } from '@/inbox/qualification/components/QualificationFields';
 import { QualText } from '@/inbox/qualification/components/QualText';
 import { PrefGroup } from './PrefGroup';

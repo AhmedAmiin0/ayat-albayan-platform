@@ -2,7 +2,7 @@ import type { LessonView, RescheduleScope as Scope } from '@ab/schedule';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { ConflictNotice, ruleFromSlot } from '@/booking';
-import { DayChips } from '@/inbox/qualification/components/DayChips';
+import { DayChips } from '@/core/ui/form/DayChips';
 import { t, Button, FilterPills, ErrorLine, FormLabel } from '@ab/mobile-kit';
 import type { useReschedule } from './queries';
 import { repeatDays, rescheduleBody, seriesDays } from './reschedule-body';

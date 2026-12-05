@@ -1,5 +1,5 @@
 import { t, shape, type, useTheme } from '@ab/mobile-kit';
-import { WEEK_ORDER } from '@/inbox/qualification/lib/qualification-form';
+import { WEEK_ORDER } from '@ab/shared';
 import type { DayChipsProps } from './DayChips.types';
 import { toggleDay } from './toggle-day';
 
