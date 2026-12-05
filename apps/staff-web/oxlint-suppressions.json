@@ -5278,27 +5278,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 7
-    }
-  },
-  "src/features/teaching/schedule/edit-time/EditTimeForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    },
-    "stylistic/max-len": {
-      "count": 4
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
+      "count": 6
     }
   },
   "src/features/teaching/schedule/edit-time/edit-time-fixture.tsx": {
