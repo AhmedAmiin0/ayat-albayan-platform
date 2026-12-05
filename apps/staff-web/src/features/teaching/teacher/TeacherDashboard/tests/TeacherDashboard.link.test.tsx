@@ -41,7 +41,8 @@ describe('TeacherDashboard (R-TCH-03, R-SCH-08)', () => {
     expect(screen.queryByRole('region', { name: t.teacherDash.joinLink })).toBeNull();
     expect(drawer.queryByRole('link', { name: t.teacherDash.join })).toBeNull();
     expect(drawer.queryByRole('link', { name: t.teacherDash.joinLink })).toBeNull();
-    expect(drawer.getByRole('button', { name: t.classroom.enter })).toBeTruthy();
+    expect(drawer.getByRole('button', { name: t.classroom.openNow })).toBeTruthy();
+    expect(drawer.queryByRole('button', { name: t.classroom.enter })).toBeNull();
   });
 
   it('academy switch ON but the teacher is static: with no hero, the banner stays', async () => {
