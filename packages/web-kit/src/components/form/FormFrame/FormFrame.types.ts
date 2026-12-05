@@ -3,7 +3,9 @@ import type { ButtonProps } from '@ab/web-kit/components/ui/form/Button';
 import type { FormMessages } from '@ab/client-core';
 
 export interface FormFrameProps {
-  submitLabel: string;
+  /** With none, the frame draws no button: a FormSubmit naming its `id` sends it from outside. */
+  submitLabel?: string;
+  id?: string;
   /** The label while the send is pending (default: submitLabel). */
   busyLabel?: string;
   messages?: FormMessages;
@@ -17,7 +19,10 @@ export interface FormFrameProps {
   children: ReactNode;
 }
 
-export type FormFrameState = Omit<FormFrameProps, 'variant' | 'label' | 'actions' | 'children'>;
+export type FormFrameState = Omit<
+  FormFrameProps,
+  'variant' | 'label' | 'actions' | 'children' | 'id'
+>;
 
 /** The part of a submit event the frame uses. */
 export interface SubmitLike {
