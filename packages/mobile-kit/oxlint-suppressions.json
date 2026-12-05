@@ -269,11 +269,6 @@
       "count": 1
     }
   },
-  "src/ui/lists/ListRowTitle/ListRowTitle.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/ui/motion/use-pulse.ts": {
     "stylistic/max-len": {
       "count": 1
