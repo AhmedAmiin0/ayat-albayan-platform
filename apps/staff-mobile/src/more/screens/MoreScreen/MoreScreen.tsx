@@ -16,7 +16,7 @@ import {
   AppearancePicker,
   LanguageRow,
 } from '@ab/mobile-kit';
-import { SalesSection } from '@/sales/sales/components/SalesSection';
+import { SalesSection } from '@/more/sections/SalesSection';
 import { AdminOpsSection } from '@/more/sections/AdminOpsSection';
 import { ClockFormatPicker } from '@/more/appearance/ClockFormatPicker';
 import { ClassroomSection } from '@/more/sections/ClassroomSection';

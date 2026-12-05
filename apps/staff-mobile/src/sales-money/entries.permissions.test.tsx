@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { t } from '@ab/mobile-kit';
 import { FinanceSection } from '@/more/sections/FinanceSection';
 import { MoreScreen } from '@/more/screens/MoreScreen';
-import { SalesSection } from '@/sales/sales/components/SalesSection';
+import { SalesSection } from '@/more/sections/SalesSection';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({ signOutDevice: jest.fn(async () => undefined) }));
