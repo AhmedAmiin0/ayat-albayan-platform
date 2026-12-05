@@ -9,14 +9,14 @@ import type { FormFrameState, SubmitLike } from './FormFrame.types';
  * The button's label and state, the form line, and a submit that stops the browser's own one and
  * never runs twice at once, whichever button sends it.
  */
-export function useFormFrame({ submitLabel, busyLabel, changesOnly, messages }: FormFrameState) {
+export function useFormFrame({ submitLabel, messages, ...rest }: FormFrameState) {
   const form = useFormContext();
   const submit = (event: SubmitLike) => {
     event.preventDefault();
     if (form.state.isSubmitting) return;
     void form.handleSubmit();
   };
-  const button = useSubmitState({ label: submitLabel, busyLabel, changesOnly });
+  const button = useSubmitState({ label: submitLabel, ...rest });
   const submitError = useSelector(form.store, (s): unknown => s.errorMap.onSubmit);
   return {
     ...button,

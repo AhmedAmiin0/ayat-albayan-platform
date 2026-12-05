@@ -11,6 +11,8 @@ export interface FormFrameProps {
   messages?: FormMessages;
   /** Off while every value is still its default: nothing to save yet. */
   changesOnly?: boolean;
+  /** Off while the form says it cannot be sent yet (a rule it shows as the user types). */
+  blocked?: boolean;
   variant?: ButtonProps['variant'];
   /** The form's accessible name. */
   label?: string;
