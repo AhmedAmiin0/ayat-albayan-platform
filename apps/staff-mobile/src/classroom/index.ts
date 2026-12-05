@@ -12,3 +12,4 @@ export { AssistantLessonsList } from './assistants/AssistantLessonsList';
 export { DaySwitcher } from './sessions/DaySwitcher';
 export { AssistantLessonItem } from './assistants/AssistantLessonItem';
 export { joinableRows } from './assistants/assistant-lessons';
+export { AssistantsSection } from './assistants/AssistantsSection';

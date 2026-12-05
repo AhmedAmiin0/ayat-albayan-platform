@@ -1,10 +1,10 @@
 import { backWithin } from '@/core/nav/back-within';
 import { ScrollView } from 'react-native';
-import { AssistantsSection } from '@/classroom/assistants/AssistantsSection';
+import { AssistantsSection } from '@/classroom';
 import { BackButton, ltr, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { MessageSearchRow } from '@/inbox';
-import { StudentFileSections } from '@/student-file/components/StudentFileSections';
-import { TrialDateSection } from '@/trial-date/components/TrialDateSection';
+import { StudentFileSections } from '@/student-file';
+import { TrialDateSection } from '@/trial-date';
 import { CourseCardSection } from '@/students/course-card/CourseCardSection';
 import { RenewRow } from '@/students/course-card/RenewRow';
 import { PeopleEditSection } from '@/students/people-edit/PeopleEditSection';
