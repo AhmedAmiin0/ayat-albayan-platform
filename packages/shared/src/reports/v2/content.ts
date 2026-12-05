@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { GRADES } from '@ab/catalog';
-import { isAyah, SURAH_COUNT } from '../quran/quran';
+import { isAyah, JUZ_COUNT, SURAH_COUNT } from '../quran/quran';
 
 // The v2 lesson report's structured content (docs/design/report-form): stored
 // whole in lesson_reports.content (jsonb, form_version 2, migration 20261028000940).
@@ -33,6 +33,11 @@ export type QuickNote = (typeof QUICK_NOTES)[number];
 export const MAX_SEGMENTS = 9;
 /** What a saved report may hold when read: above the send cap, so raising it breaks no reader. */
 export const MAX_SEGMENTS_READ = 40;
+
+/** A form sends at most this many whole-juz parts, over its three tracks. */
+export const MAX_JUZ_PARTS = JUZ_COUNT;
+/** What a saved report may hold when read: every juz on every track. */
+export const MAX_JUZ_PARTS_READ = JUZ_COUNT * SEGMENT_KINDS.length;
 
 const grade = z.enum(GRADES).nullable().default(null);
 const shortText = z
@@ -67,6 +72,13 @@ export const segmentSchema = z
     path: ['to'],
   });
 
+/** One whole juz of a track and its grade (the surah parts' sibling, for a juz done in one go). */
+export const juzPartSchema = z.object({
+  kind: z.enum(SEGMENT_KINDS),
+  juz: z.int().min(1).max(JUZ_COUNT),
+  grade,
+});
+
 const gradesOf = <K extends string>(keys: readonly K[]) =>
   z.object(Object.fromEntries(keys.map((k) => [k, grade])) as Record<K, typeof grade>);
 
@@ -95,6 +107,10 @@ export const reportContentSchema = z.object({
     .array(segmentSchema)
     .max(MAX_SEGMENTS_READ, { message: 'too_many_segments' })
     .default([]),
+  juzParts: z
+    .array(juzPartSchema)
+    .max(MAX_JUZ_PARTS_READ, { message: 'too_many_juz' })
+    .default([]),
   tajweed: z.enum(TAJWEED_TOPICS).nullable().default(null),
   arabic: arabicContentSchema.nullable().default(null),
   islamic: islamicContentSchema.nullable().default(null),
@@ -103,6 +119,7 @@ export const reportContentSchema = z.object({
 });
 
 export type ReportSegment = z.output<typeof segmentSchema>;
+export type ReportJuzPart = z.output<typeof juzPartSchema>;
 export type TrackNotes = z.output<typeof trackNotesSchema>;
 export type ArabicContent = z.output<typeof arabicContentSchema>;
 export type IslamicContent = z.output<typeof islamicContentSchema>;

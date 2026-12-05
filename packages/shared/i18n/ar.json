@@ -2097,6 +2097,11 @@
       },
       "download": "نزّل قائمة الأسعار PDF",
       "failed": "تعذّر تجهيز ملف الأسعار، حاول مرة أخرى."
+    },
+    "tabs": {
+      "label": "أقسام الأسعار",
+      "calculator": "الحاسبة",
+      "prices": "أسعار كل الخطط"
     }
   },
   "studentRecordings": {
@@ -2325,7 +2330,6 @@
     "sentAt": "أُرسل على الواتساب {when}",
     "downloadPdf": "تحميل PDF",
     "retryPdf": "جهّز ملف PDF مرة أخرى",
-    "pdfFileSuffix": "تقرير-الحلقة",
     "error": {
       "lesson_cancelled": "أُلغيت هذه الحلقة أو تغيّر موعدها، لا يوجد تقرير لها",
       "not_started": "لم تبدأ الحلقة بعد، أرسل التقرير بعد موعدها",
@@ -2345,6 +2349,7 @@
       "missing_program": "اختر البرنامج قبل الإرسال",
       "invalid_range": "اختر آيات موجودة في السورة، من الأصغر إلى الأكبر",
       "too_many_segments": "بلغ التقرير الحد الأقصى للمقاطع، احذف مقطعًا قبل الإرسال",
+      "too_many_juz": "بلغ التقرير الحد الأقصى للأجزاء، احذف جزءًا قبل الإرسال",
       "form_version_mismatch": "تغيّر نموذج هذا التقرير، حدّث الصفحة وحاول مرة أخرى"
     },
     "entryFor": "تقرير {name}",
@@ -2436,6 +2441,10 @@
       "rateOf": "تقييم {title}",
       "addSegment": "+ أضف مقطعًا آخر",
       "segmentsFull": "الحد الأقصى {max} مقاطع",
+      "juzValue": "الجزء {juz} ({name})",
+      "addJuz": "+ أضف جزءًا كاملًا",
+      "removeJuz": "احذف هذا الجزء",
+      "juzFull": "الحد الأقصى {max} جزءًا في التقرير",
       "removeSegment": "احذف هذا المقطع",
       "tajweedTitle": "الدرس النظري / التجويد",
       "optional": "(اختياري)",
@@ -2502,7 +2511,13 @@
         "done": "تمّ",
         "noMatch": "لا توجد سورة بهذا الاسم أو الرقم",
         "multiHint": "يمكنك اختيار عدة سور دفعة واحدة، ولكل سورة مقطعها",
-        "selectedCount": "عدد السور المختارة: {n}"
+        "selectedCount": "عدد السور المختارة: {n}",
+        "juzTitle": "اختر الأجزاء",
+        "juzHint": "يمكنك اختيار عدة أجزاء دفعة واحدة، ولكل جزء تقديره",
+        "juzItem": "الجزء {juz}",
+        "juzSelectedCount": "عدد الأجزاء المختارة: {n}",
+        "onTrack": "مضاف",
+        "overCap": "يتسع التقرير لـ {left} فقط من المختار، ولن يُضاف الباقي"
       },
       "suggest": {
         "homeworkQuran": "مراجعة سورة {surah} من الآية {from} إلى {to} يوميًا.",
@@ -2718,7 +2733,9 @@
     "line": "{lessons} × {rate} = {amount}",
     "currency": "ج.م",
     "approve": "اعتماد",
-    "markPaid": "دُفعت",
+    "approving": "جارٍ الاعتماد…",
+    "approved": "اعتُمدت مستحقات {teacher}",
+    "markPaid": "سجّل الدفع",
     "approvedAt": "اعتُمدت {date}",
     "paidAt": "دُفعت {date}",
     "exportCsv": "تصدير CSV",
@@ -2736,7 +2753,12 @@
       "reports_pending": "توجد تقارير حلقات لم تُكتب بعد للمعلم/ة في هذا الشهر، اكتبوها أولًا ثم اعتمد",
       "payout_stale": "عُدّل وقت حلقة بعد حساب المستحقات، اضغط «احسب مستحقات الشهر» مرة أخرى ثم اعتمد"
     },
-    "mineEmpty": "لا توجد مستحقات محسوبة بعد"
+    "mineEmpty": "لا توجد مستحقات محسوبة بعد",
+    "tabs": {
+      "label": "أقسام مستحقات المعلمين",
+      "month": "كشوف الشهر",
+      "dues": "المستحقات حتى اليوم"
+    }
   },
   "users": {
     "nav": "المستخدمون",
@@ -2943,7 +2965,7 @@
   },
   "earnings": {
     "title": "مستحقات المعلم",
-    "mineTitle": "أرباحي",
+    "mineTitle": "مستحقاتي",
     "back": "العودة إلى ملف المعلم/ة",
     "open": "مستحقات",
     "currency": "ج.م",
@@ -4034,6 +4056,7 @@
       "report_ready": "تقرير الحلقة (PDF)",
       "report_ready_teacher": "تقرير الحلقة للمعلم/ة (رابط)",
       "report_ready_family": "تقرير الحلقة لولي الأمر (رابط)",
+      "report_ready_v2": "تقرير الحلقة (PDF مع رابط وزرّين)",
       "renewal_due": "تذكير التجديد",
       "follow_up_slots": "متابعة بموعدين مقترحين",
       "lesson_feedback_request": "طلب رأي بعد الحلقة",
@@ -4196,7 +4219,8 @@
       "tz_city": "الرياض",
       "lesson_kind": "تجريبية",
       "contact_name": "أحمد",
-      "feedback_link": "https://example.com/r/Ab12Cd34Ef"
+      "feedback_link": "https://example.com/r/Ab12Cd34Ef",
+      "report_link": "https://app.ayatalbayan.com/report/0123456789abcdef0123456789abcdef"
     },
     "teacherLessonMinutes": "{n} دقيقة",
     "teacherReminderCrm": "{when} · {students} · رابط الحلقة: {join} · تقرير الحلقة: {report}",
@@ -6268,8 +6292,8 @@
     "receivablesTitle": "مستحق على الطلاب",
     "summaryTitle": "الملخص المالي",
     "moneyKpis": "أرقام المالية",
-    "teachersOwedKpi": "مستحق للمعلمين",
-    "receivablesKpi": "مستحق على الطلاب",
+    "teachersOwedKpi": "مستحق للمعلمين حتى اليوم",
+    "receivablesKpi": "مستحق على الطلاب حتى اليوم",
     "kpiFailed": "تعذّر تحميل «{kpi}».",
     "noReceivables": "لا توجد مبالغ مستحقة على الطلاب",
     "daysLate": "منذ {count} يومًا",
@@ -6289,7 +6313,14 @@
     "invoicePayment": "الدفعة",
     "confirmed": "مؤكَّد",
     "notVoided": "سارية",
-    "status": "الحالة"
+    "status": "الحالة",
+    "tabs": {
+      "label": "أقسام الملخص المالي",
+      "month": "حسب الشهر",
+      "category": "المصروفات حسب البند",
+      "exports": "التصدير"
+    },
+    "toDate": "حتى اليوم"
   },
   "table": {
     "sortAsc": "ترتيب تصاعدي",

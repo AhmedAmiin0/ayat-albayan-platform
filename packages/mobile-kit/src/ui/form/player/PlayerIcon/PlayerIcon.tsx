@@ -1,7 +1,8 @@
 import Svg, { Path } from 'react-native-svg';
+import { PATHS } from './player-icon.paths';
 import type { PlayerIconProps } from './PlayerIcon.types';
-import { PATHS } from './player-icon.helpers';
 
+/** Brand-drawn in react-native-svg on both platforms; the button around it speaks. */
 export function PlayerIcon({ name, color, size = 24 }: PlayerIconProps) {
   return (
     <Svg

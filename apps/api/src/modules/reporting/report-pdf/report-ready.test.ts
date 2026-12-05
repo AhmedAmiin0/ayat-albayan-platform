@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reportDate, reportFileName, reportReadyDedupKey, reportReadyMessage, type ReportReadyInput } from './report-ready';
+import { reportDate, reportReadyDedupKey, reportReadyMessage, type ReportReadyInput } from './report-ready';
 
 const guardian = { id: 'g1', phone_e164: '+966551234567', tz: 'Asia/Riyadh' };
 const NOW = new Date('2026-09-29T15:12:00Z');
@@ -14,14 +14,18 @@ const input = (over: Partial<ReportReadyInput> = {}): ReportReadyInput => ({
   pdfPath: 's1/l1.pdf',
   teacherName: 'أ. هدى',
   feedbackUrl: FEEDBACK,
+  numbering: { packageN: null, packages: [], lessonNo: 3 },
   ...over,
 });
 
 describe('report_ready message (R-REP-03, docs/19 «Report flow»)', () => {
-  it('file name: code, the local lesson date, the ar.json suffix', () => {
-    expect(
-      reportFileName({ code: 'AB-0183', startsAt: new Date('2026-09-29T22:30:00Z'), tz: 'Asia/Riyadh' }),
-    ).toBe('AB-0183_2026-09-30_تقرير-الحلقة.pdf');
+  it('file name: lesson-{N}-{student}, the date in the guardian zone without a number', () => {
+    const none = { packageN: null, packages: [], lessonNo: null };
+    const late = new Date('2026-09-29T22:30:00Z');
+    const msg = reportReadyMessage(input({ startsAt: late, numbering: none }), NOW);
+    expect(msg.template_params.document.filename).toBe('lesson-2026-09-30-سلمى.pdf');
+    const trial = reportReadyMessage(input({ trial: true }), NOW);
+    expect(trial.template_params.document.filename).toBe('lesson-trial-سلمى.pdf');
   });
 
   it('one message per report, whatever the version', () => {
@@ -41,7 +45,7 @@ describe('report_ready message (R-REP-03, docs/19 «Report flow»)', () => {
         '2': '29/09/2026',
         '3': 'أ. هدى',
         '4': FEEDBACK,
-        document: { bucket: 'reports', path: 's1/l1.pdf', filename: 'AB-0183_2026-09-29_تقرير-الحلقة.pdf' },
+        document: { bucket: 'reports', path: 's1/l1.pdf', filename: 'lesson-3-سلمى.pdf' },
         crm: { report: 'regular' },
       },
       dedup_key: 'report_ready:r1',

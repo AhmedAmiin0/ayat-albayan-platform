@@ -17,6 +17,8 @@ export type PayoutAction = 'approve' | 'pay' | 'reopen' | 'unpay' | 'receipt';
 type Handlers = {
   onAction: (p: PayoutView, action: PayoutAction) => void;
   teachers: FilterOption[];
+  /** The payout whose approve is in flight: its button waits (docs/66 UX-R2-42). */
+  approving?: string;
 };
 
 /** Also used by the teacher's own statements. */
@@ -37,13 +39,16 @@ export function breakdownLines(p: PayoutView): string[] {
 }
 
 /** Approved and paid payouts are frozen (R-PAY-02); client sort and filter on the whole month. */
-export function payoutColumns({ onAction, teachers }: Handlers) {
+export function payoutColumns({ onAction, teachers, approving }: Handlers) {
   return col.columns([
     col.accessor((p) => teacherLabel(p.teacher), {
       id: 'teacher',
       header: () => t.payouts.teacher,
       cell: (c) => <span className="font-semibold text-ink">{c.getValue()}</span>,
-      meta: { className: 'max-sm:order-1 max-sm:flex-[1_1_60%]', filter: { kind: 'select', options: teachers } },
+      meta: {
+        className: 'max-sm:order-1 max-sm:flex-[1_1_60%]',
+        filter: { kind: 'select', options: teachers },
+      },
     }),
     col.accessor('lessons_count', {
       header: () => t.payouts.lessons,
@@ -79,19 +84,32 @@ export function payoutColumns({ onAction, teachers }: Handlers) {
         const when = p.paid_at ?? p.approved_at;
         return (
           <div className="grid justify-items-start gap-0.5">
-            <StatusChip size="sm" {...payoutStatusStyle[p.status]} label={t.enums.payoutStatus[p.status]} />
+            <StatusChip
+              size="sm"
+              {...payoutStatusStyle[p.status]}
+              label={t.enums.payoutStatus[p.status]}
+            />
             {when && <span className="text-2xs text-ink-3">{formatDate(when)}</span>}
           </div>
         );
       },
-      meta: { className: 'max-sm:order-2', filter: { kind: 'select', options: payoutStatusOptions } },
+      meta: {
+        className: 'max-sm:order-2',
+        filter: { kind: 'select', options: payoutStatusOptions },
+      },
     }),
     col.display({
       id: 'actions',
       header: () => t.common.actions,
       cell: (c) => {
         const p = c.row.original;
-        return <PayoutActions payout={p} onAction={(a) => onAction(p, a)} />;
+        return (
+          <PayoutActions
+            payout={p}
+            approving={approving === p.id}
+            onAction={(a) => onAction(p, a)}
+          />
+        );
       },
       meta: { className: 'w-px max-sm:order-6' },
     }),

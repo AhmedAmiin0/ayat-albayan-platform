@@ -3,6 +3,7 @@ import { MAX_SEGMENTS, segmentsOf, withSegment, withTrackNote, type ReportConten
 import { Button, t } from '@ab/web-kit';
 import type { ReportEntryV2State } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
 import { CARD, CARD_TITLE } from '@/features/reporting/reports/entry-v2/v2-classes';
+import { JuzParts } from './JuzParts';
 import { SegmentPart } from './SegmentPart';
 import { TrackNote } from './TrackNote';
 
@@ -47,6 +48,12 @@ export function SegmentCard({ s, kind, onPick }: SegmentCardProps) {
           {v2.addSegment}
         </Button>
       )}
+      <JuzParts
+        name={`${s.report.id}-${kind}`}
+        kind={kind}
+        content={content}
+        setContent={s.setContent}
+      />
       <TrackNote
         kind={kind}
         value={content.notes[kind]}

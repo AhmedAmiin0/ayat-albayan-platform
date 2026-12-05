@@ -4,7 +4,7 @@ import { t } from '@ab/web-kit';
 import type { ReportEntryV2State } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
 import { ToggleChips } from '@/features/reporting/reports/entry-v2/ToggleChips';
 import { CARD, CARD_TITLE, OPTIONAL } from '@/features/reporting/reports/entry-v2/v2-classes';
-import { pickTarget, type PickTarget } from './picker-state';
+import { pickTarget, surahRoom, type PickTarget } from './picker-state';
 import { SegmentCard } from './SegmentCard';
 import { SurahPicker } from './SurahPicker';
 
@@ -13,7 +13,7 @@ export interface QuranSectionProps {
   memory: MemoryView | null | undefined;
 }
 
-/** Quran: the three tracks with their surah parts, the picker, and the optional tajweed topic. */
+/** Quran: the three tracks with their surah and juz parts, the picker, and the tajweed topic. */
 export function QuranSection({ s, memory }: QuranSectionProps) {
   const v2 = t.reports.v2;
   const [target, setTarget] = useState<PickTarget | null>(null);
@@ -50,7 +50,7 @@ export function QuranSection({ s, memory }: QuranSectionProps) {
           title={v2.segment[target.kind]}
           target={target}
           recent={memory?.recent_surahs ?? []}
-          multi={target.index < 0}
+          room={surahRoom(content, target.index)}
           onDone={done}
           onClose={() => setTarget(null)}
         />

@@ -1,52 +1,37 @@
 import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import { shape } from '../../../../theme';
 import { AppText } from '../../../primitives/AppText';
 import { ltr } from '../../../primitives/Ltr';
-import type { SeekBarProps } from './ProgressBar.types';
-import { ACTIONS, claimTouch } from './progress-bar.helpers';
+import type { ProgressBarProps } from './ProgressBar.types';
 import { useProgressBar } from './use-progress-bar';
 
-/** A screen reader swipes it 10 s; an unknown length shows a dash. */
-export function ProgressBar({ position, duration, seek }: SeekBarProps) {
-  const { color, setWidth, share, total, at, small, touch, onAction } = useProgressBar({
-    position,
-    duration,
-    seek,
-  });
+/** The seek bar: a tap or drag lands on its share, a screen reader adjusts it 10 s a swipe. */
+export function ProgressBar(props: ProgressBarProps) {
+  const view = useProgressBar(props);
   return (
     <View style={{ gap: 6 }}>
       <View
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={t.audioPlayer.seek}
-        accessibilityValue={{
-          text: t.audioPlayer.position.replace('{at}', at).replace('{total}', total),
-        }}
-        accessibilityActions={ACTIONS}
-        onAccessibilityAction={onAction}
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        onStartShouldSetResponder={claimTouch}
-        onMoveShouldSetResponder={claimTouch}
-        onResponderGrant={touch}
-        onResponderMove={touch}
+        accessibilityValue={{ text: view.spoken }}
+        accessibilityActions={view.actions}
+        onAccessibilityAction={view.onAction}
+        onLayout={view.onLayout}
+        onStartShouldSetResponder={view.claim}
+        onMoveShouldSetResponder={view.claim}
+        onResponderGrant={view.touch}
+        onResponderMove={view.touch}
         testID="player-seek"
-        style={{ height: 44, justifyContent: 'center' }}
+        style={view.hit}
       >
-        <View style={{ height: 6, borderRadius: shape.radius.pill, backgroundColor: color.sunk }}>
-          <View
-            style={{
-              width: `${Math.round(share * 100)}%`,
-              height: 6,
-              borderRadius: shape.radius.pill,
-              backgroundColor: color.lapisFill,
-            }}
-          />
+        <View style={view.track}>
+          <View style={view.fill} />
         </View>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <AppText style={small}>{ltr(at)}</AppText>
-        <AppText style={small}>{ltr(total)}</AppText>
+        <AppText style={view.clock}>{ltr(view.at)}</AppText>
+        <AppText style={view.clock}>{ltr(view.total)}</AppText>
       </View>
     </View>
   );

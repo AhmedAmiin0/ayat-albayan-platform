@@ -137,7 +137,7 @@ export default defineConfig({
       stdout: process.env.CI ? 'pipe' : 'ignore',
     },
     {
-      command: `pnpm exec vite --port ${WEB_PORT} --strictPort`,
+      command: `pnpm exec vite --mode e2e --port ${WEB_PORT} --strictPort`,
       cwd: '../apps/staff-web',
       url: WEB_URL,
       // The open inbox refreshes every second (10 s in the app): a status chip shows without a 10 s wait.

@@ -24,3 +24,32 @@ describe('ReportPageRepo error paths: the answer a failed query gives today', ()
     });
   });
 });
+
+describe('ReportPageRepo.facts: what the PDF download name needs', () => {
+  const row = { lesson_id: 'l1', student_id: 's1', teacher_id: 't1' };
+  const tables = () => ({
+    lessons: [{ data: { starts_at: '2026-10-04T14:00:00Z', rule: { package: 'trial' } } }],
+    students: [{ data: { name: 'سهيلة', code: 'AB-0001' } }],
+    teachers: [{ data: { id: 't1' } }],
+    v_package_lessons: [{ data: { n: 3 } }],
+    subscriptions: [{ data: [{ id: 'p1', lessons_total: 8, starts_on: '2026-10-01' }] }],
+  });
+
+
+  it('the rule package, the package lesson n and the student packages', async () => {
+    const { db, calls } = fakeDb(tables());
+    const facts = await new ReportPageRepo(db).facts(row);
+    expect(facts).toMatchObject({
+      lesson: { rule: { package: 'trial' } },
+      packageN: 3,
+      packages: [{ id: 'p1', lessonsTotal: 8, startsOn: '2026-10-01' }],
+    });
+    const lessonSelect = calls.find((c) => c.table === 'lessons' && c.method === 'select');
+    expect(lessonSelect?.args[0]).toContain('rule:schedule_rules(package)');
+  });
+
+  it('a failed package read throws', async () => {
+    const { db } = fakeDb({ ...tables(), subscriptions: [{ error: PG_ERRORS.other }] });
+    await expect(new ReportPageRepo(db).facts(row)).rejects.toThrow();
+  });
+});

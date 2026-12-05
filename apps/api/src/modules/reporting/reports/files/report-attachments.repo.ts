@@ -2,6 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one } from '@/common/db/errors';
 import type { ReportAttachmentView as ReportAttachmentRow } from '@ab/shared';
+import {
+  packageNOf,
+  type ReportFileNameInput,
+  slotPackagesOf,
+} from '@/modules/reporting/report-pdf';
 
 const COLUMNS = 'id, storage_path, mime, size, created_at' as const;
 
@@ -14,27 +19,42 @@ interface NewAttachment {
   created_by: string | null;
 }
 
-interface PdfNameInput { code: string; startsAt: Date; tz: string }
-
 /** report_attachments rows (R-REP-02); the objects live in the report-attachments bucket. */
 @Injectable()
 export class ReportAttachmentsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** What the PDF's file name is made of (reportFileName): code, lesson start, guardian tz. */
-  async pdfName(input: { studentId: string; lessonId: string }): Promise<PdfNameInput | null> {
-    const [studentRes, lessonRes] = await Promise.all([
+  /** What the PDF's file name is made of (reportFileName), the date in the guardian's zone. */
+  async pdfName(input: {
+    studentId: string;
+    lessonId: string;
+  }): Promise<ReportFileNameInput | null> {
+    const pair = { lesson_id: input.lessonId, student_id: input.studentId };
+    const [studentRes, lessonRes, packageN, packages] = await Promise.all([
       this.db
         .from('students')
-        .select('code, guardian:guardians(tz)')
+        .select('name, code, guardian:guardians(tz)')
         .eq('id', input.studentId)
         .maybeSingle(),
-      this.db.from('lessons').select('starts_at').eq('id', input.lessonId).maybeSingle(),
+      this.db
+        .from('lessons')
+        .select('starts_at, rule:schedule_rules(package)')
+        .eq('id', input.lessonId)
+        .maybeSingle(),
+      packageNOf(this.db, pair),
+      slotPackagesOf(this.db, input.studentId),
     ]);
     const student = maybe(studentRes);
     const lesson = maybe(lessonRes);
     if (!student?.code || !lesson) return null;
-    return { code: student.code, startsAt: new Date(lesson.starts_at), tz: student.guardian.tz };
+    return {
+      student: { name: student.name, code: student.code },
+      startsAt: new Date(lesson.starts_at),
+      tz: student.guardian.tz,
+      trial: lesson.rule?.package === 'trial',
+      packageN,
+      packages,
+    };
   }
 
   async add(row: NewAttachment): Promise<ReportAttachmentRow> {

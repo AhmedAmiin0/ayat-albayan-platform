@@ -1,6 +1,14 @@
-import { emptyContent, type MemoryView } from '@ab/shared';
+import { emptyContent, MAX_SEGMENTS, type MemoryView } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { clampRange, pickedRanges, pickTarget, surahStart, toggleSurah } from './picker-state';
+import {
+  clampRange,
+  overCap,
+  pickedRanges,
+  pickTarget,
+  surahRoom,
+  surahStart,
+  toggleSurah,
+} from './picker-state';
 
 const memory: MemoryView = {
   last: {
@@ -80,5 +88,23 @@ describe('multi-select', () => {
       { surah: 114, from: 1, to: 6 },
     ]);
     expect(pickedRanges([], null)).toEqual([]);
+  });
+});
+
+describe('room for the picked surahs', () => {
+  const part = { kind: 'new' as const, surah: 68, from: 1, to: 5, grade: null };
+  const full = { ...emptyContent(), segments: Array.from({ length: MAX_SEGMENTS }, () => part) };
+
+  it('a new part fills the free parts; an edited part also takes its own place', () => {
+    expect(surahRoom(emptyContent(), -1)).toBe(MAX_SEGMENTS);
+    expect(surahRoom(full, 0)).toBe(1);
+    expect(surahRoom({ ...emptyContent(), segments: [part] }, 0)).toBe(MAX_SEGMENTS);
+  });
+
+  it('says how many fit only when more are picked than the room', () => {
+    expect(overCap(3, 3)).toBeNull();
+    expect(overCap(0, 0)).toBeNull();
+    expect(overCap(4, 3)).toBe(3);
+    expect(overCap(2, 0)).toBe(0);
   });
 });

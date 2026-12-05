@@ -16,12 +16,7 @@ import type { DashboardPanelView } from './DashboardPanel.types';
 export const DASHBOARD_PANELS: Record<DashboardTab, (v: DashboardPanelView) => ReactNode> = {
   today: (v) => (
     <>
-      <TodayKpis
-        today={v.today}
-        needsConfirmation={v.weekQ.data?.needs_confirmation}
-        unpaid={v.weekQ.data?.unpaid_subscriptions}
-        week={v.week.from}
-      />
+      <TodayKpis today={v.today} />
       <TodayLessons query={v.lessons} />
     </>
   ),

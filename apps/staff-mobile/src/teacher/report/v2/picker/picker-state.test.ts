@@ -6,7 +6,7 @@ import {
   rangeOf,
   setBound,
   startDraft,
-  toggleSurah,
+  togglePicked,
 } from './picker-state';
 
 test('an existing part opens on its own range, not on the history', () => {
@@ -63,9 +63,9 @@ describe('applyTyped: «تمّ» with digits not yet applied', () => {
   });
 });
 
-test('toggleSurah keeps the tap order and a second tap unpicks', () => {
-  expect(toggleSurah(toggleSurah([], 114), 113)).toEqual([114, 113]);
-  expect(toggleSurah([114, 113], 114)).toEqual([113]);
+test('togglePicked keeps the tap order and a second tap unpicks', () => {
+  expect(togglePicked(togglePicked([], 114), 113)).toEqual([114, 113]);
+  expect(togglePicked([114, 113], 114)).toEqual([113]);
 });
 
 test('one picked surah keeps its range; several take whole surahs; none gives none', () => {

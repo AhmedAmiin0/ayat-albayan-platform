@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { webConfig } from './vite.js';
+
+const REPO = fileURLToPath(new URL('../../', import.meta.url));
+const base = {
+  dir: `${REPO}apps/staff-web`,
+  port: 5173,
+  routes: false,
+  kitDir: `${REPO}packages/web-kit`,
+  brandDir: `${REPO}packages/catalog/brand`,
+};
+
+test('the e2e mode serves without the dev socket, so a lost socket cannot reload a page', () => {
+  assert.equal(webConfig({ ...base, mode: 'e2e' }).server.ws, false);
+});
+
+test('every other mode keeps the dev socket for hot reload', () => {
+  for (const mode of [undefined, 'development', 'test', 'production']) {
+    assert.equal(webConfig({ ...base, mode }).server.ws, undefined);
+  }
+});
+
+test('the dev server keeps its port in every mode', () => {
+  assert.equal(webConfig({ ...base, mode: 'e2e' }).server.port, 5173);
+  assert.equal(webConfig(base).server.port, 5173);
+});

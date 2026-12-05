@@ -1,4 +1,5 @@
 import {
+  currentServerNow,
   paymentCalls,
   type PaymentCreateBody,
   type PaymentListQuery,
@@ -92,7 +93,7 @@ export async function uploadReceipt(input: {
 }
 
 /** Today → now; an earlier day → noon Riyadh on that day (never in the future: paid_at_future). */
-export function paidAtFor(day: string, now = new Date()): string {
+export function paidAtFor(day: string, now = currentServerNow()): string {
   // academy day (docs/34 b): a payment day is a Riyadh day, stored at its noon
   const today = riyadhToday(now);
   return day >= today ? now.toISOString() : wallInstant(day, '12:00', RIYADH_TZ).toISOString();

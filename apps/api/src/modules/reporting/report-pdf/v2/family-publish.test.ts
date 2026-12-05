@@ -25,7 +25,12 @@ function publisher(source: ReportSource) {
     renderer as unknown as PdfRenderer,
     storage as unknown as StorageService,
   );
-  const feedback = { url: vi.fn(async () => 'https://api.example/r/Ab12Cd34Ef') };
+  const links = {
+    feedbackUrl: 'https://api.example/r/Ab12Cd34Ef',
+    feedbackToken: 'tok.sig',
+    origin: 'https://app.example',
+  };
+  const feedback = { links: vi.fn(async () => links) };
   const templates = { approved: vi.fn(async () => new Set<string>()) };
   Object.assign(p, { settings: new ReportPdfSettings(fakeSettings()), feedback, templates });
   return { p, renderer, storage };
