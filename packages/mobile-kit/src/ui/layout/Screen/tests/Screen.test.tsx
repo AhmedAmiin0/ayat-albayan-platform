@@ -1,8 +1,9 @@
 import { render, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { FullScreenProvider, Screen } from '../Screen';
+import { FullScreenContext as FullScreenProvider } from '../full-screen';
+import { Screen } from '../Screen';
 
-// The safe-area host gets every edge as additive / off (SafeAreaView turns the edges list into that).
+// SafeAreaView turns the edges list into additive / off per edge.
 const bottom = () => screen.toJSON()?.props.edges?.bottom;
 
 test('scroll: the rows sit in a ScrollView, so the last one («تسجيل الخروج») can always be reached', async () => {
@@ -26,7 +27,7 @@ test('default: no ScrollView (a FlatList placed last does the scrolling)', async
   expect(screen.getByText('row')).toBeTruthy();
 });
 
-test('the bottom safe area: off in a tab screen (the tab bar owns it), on for a chat and under FullScreenProvider', async () => {
+test('the bottom safe area: off in a tab screen, on for a chat and under FullScreenProvider', async () => {
   await render(
     <Screen>
       <Text>tab</Text>
