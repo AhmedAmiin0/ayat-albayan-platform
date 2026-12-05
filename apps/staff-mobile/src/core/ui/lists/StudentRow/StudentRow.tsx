@@ -2,11 +2,11 @@ import { studentStatusStyle } from '@ab/money';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { t, ListRow, StatusChip } from '@ab/mobile-kit';
-import { studentNote } from '@/students/profile/student-note';
-import { StudentNote } from '@/students/profile/StudentNote';
-import type { StudentListItem } from '@ab/shared';
+import { studentNote } from './student-note';
+import { StudentNote } from './StudentNote';
+import type { StudentRowProps } from './StudentRow.types';
 
-export function StudentRow({ student }: { student: StudentListItem }) {
+export function StudentRow({ student }: StudentRowProps) {
   const note = studentNote(student);
   return (
     <ListRow

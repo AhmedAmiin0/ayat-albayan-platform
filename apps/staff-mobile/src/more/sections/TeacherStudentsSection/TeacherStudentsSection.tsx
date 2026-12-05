@@ -1,7 +1,7 @@
 import { statusParamOfKind, type StudentListKind } from '@ab/shared';
 import { useState, type ReactNode } from 'react';
 import { t, Button, ErrorState, FilterPills, InsetGroup, Section } from '@ab/mobile-kit';
-import { StudentRow } from '@/students/list/StudentRow';
+import { StudentRow } from '@/core/ui/lists/StudentRow';
 import {
   KIND_EMPTY,
   kindCounts,

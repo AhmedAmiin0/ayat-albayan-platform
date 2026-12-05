@@ -1,8 +1,9 @@
 import { View } from 'react-native';
 import { type, useTheme, NuqtaGlyph, toneColors, AppText } from '@ab/mobile-kit';
+import type { StudentNoteProps } from './StudentNote.types';
 
 /** Same as the web row (docs/07 §6). */
-export function StudentNote({ text }: { text: string }) {
+export function StudentNote({ text }: StudentNoteProps) {
   const { color } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

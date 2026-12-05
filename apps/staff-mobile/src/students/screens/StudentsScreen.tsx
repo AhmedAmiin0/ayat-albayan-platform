@@ -11,7 +11,7 @@ import {
   type StudentFilters,
   useStudentList,
 } from '@/core/lib/students';
-import { StudentRow } from '@/students/list/StudentRow';
+import { StudentRow } from '@/core/ui/lists/StudentRow';
 
 const keyOf = (s: StudentListItem) => s.id;
 const renderRow = ({ item }: { item: StudentListItem }) => <StudentRow student={item} />;
