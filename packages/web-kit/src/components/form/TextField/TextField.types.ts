@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import type { FormMessages } from '@ab/client-core';
 
-type Passthrough = 'dir' | 'autoComplete' | 'maxLength' | 'inputMode' | 'type';
+type Passthrough = 'dir' | 'autoComplete' | 'maxLength' | 'inputMode' | 'type' | 'placeholder';
 
 export interface TextFieldProps extends Pick<ComponentProps<'input'>, Passthrough> {
   label: string;

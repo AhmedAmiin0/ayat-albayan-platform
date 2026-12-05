@@ -10,10 +10,14 @@ export interface FormFrameProps {
   /** Off while every value is still its default: nothing to save yet. */
   changesOnly?: boolean;
   variant?: ButtonProps['variant'];
+  /** The form's accessible name. */
+  label?: string;
+  /** Other buttons of the form (back, cancel), drawn in one row after the submit button. */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
-export type FormFrameState = Omit<FormFrameProps, 'variant' | 'children'>;
+export type FormFrameState = Omit<FormFrameProps, 'variant' | 'label' | 'actions' | 'children'>;
 
 /** The part of a submit event the frame uses. */
 export interface SubmitLike {
@@ -25,4 +29,6 @@ export interface FrameCase {
   name: string;
   changesOnly: boolean;
   send: () => Promise<unknown>;
+  /** Draws a back action beside the save. */
+  withBack?: boolean;
 }
