@@ -23,3 +23,5 @@ export { useAttachmentPaths } from './receipts/attachments';
 export { AttachmentRow } from './receipts/AttachmentRow';
 export { attachmentsFull, withAttachment, withoutAttachment } from './receipts/attachments';
 export { PhotoButtons } from './receipts/PhotoButtons';
+export { PaymentItem } from './components/PaymentItem';
+export { PaymentTotals } from './components/PaymentTotals';

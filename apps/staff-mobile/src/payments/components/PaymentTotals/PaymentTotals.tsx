@@ -1,15 +1,16 @@
 import { View } from 'react-native';
 import { t, shape, type, useTheme, AppText, money } from '@ab/mobile-kit';
-import type { PeriodTotal } from '@ab/money';
+import type { PaymentTotalsProps } from './PaymentTotals.types';
+import { usePaymentTotals } from './use-payment-totals';
 
 /**
  * The filter's net per currency (payments minus refunds), and any refunds: a list's
  * header inside the gutter (one container rule; the list puts 12pt under it).
  */
-export function PaymentTotals({ totals }: { totals: readonly PeriodTotal[] }) {
+export function PaymentTotals({ totals }: PaymentTotalsProps) {
   const { color } = useTheme();
+  const { small } = usePaymentTotals();
   if (totals.length === 0) return null;
-  const small = { fontFamily: type.ui[500], fontSize: type.size.xs, color: color.ink2, fontVariant: ['tabular-nums' as const] };
   return (
     <View
       accessibilityLabel={t.mobileMoney.periodTotal}
@@ -24,12 +25,24 @@ export function PaymentTotals({ totals }: { totals: readonly PeriodTotal[] }) {
     >
       <AppText style={small}>{t.mobileMoney.periodTotal}</AppText>
       {totals.map((x) => (
-        <View key={x.currency} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 }}>
-          <AppText style={{ fontFamily: type.ui[700], fontSize: type.size.lg, color: color.ink, fontVariant: ['tabular-nums'] }}>
+        <View
+          key={x.currency}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 }}
+        >
+          <AppText
+            style={{
+              fontFamily: type.ui[700],
+              fontSize: type.size.lg,
+              color: color.ink,
+              fontVariant: ['tabular-nums'],
+            }}
+          >
             {money(x.net, x.currency)}
           </AppText>
           {x.refunds > 0 ? (
-            <AppText style={small}>{t.mobileMoney.refundsOf.replace('{amount}', money(x.refunds, x.currency))}</AppText>
+            <AppText style={small}>
+              {t.mobileMoney.refundsOf.replace('{amount}', money(x.refunds, x.currency))}
+            </AppText>
           ) : null}
         </View>
       ))}

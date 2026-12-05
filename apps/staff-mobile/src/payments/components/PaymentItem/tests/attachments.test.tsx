@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { payment } from '@/payments/fixtures';
 import { renderWithQuery } from '@/test/query';
-import { PaymentItem } from '@/money/payments/PaymentItem/PaymentItem';
+import { PaymentItem } from '@/payments/components/PaymentItem/PaymentItem';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

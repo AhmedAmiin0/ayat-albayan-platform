@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t, pathKey, money } from '@ab/mobile-kit';
 import { payment } from '@/payments/fixtures';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { PaymentItem } from '@/money/payments/PaymentItem/PaymentItem';
+import { PaymentItem } from '@/payments/components/PaymentItem/PaymentItem';
 import { mockCall } from '@ab/testing/mock-call';
 
 // Only the amount is patched.

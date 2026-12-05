@@ -17,8 +17,7 @@ import {
 import { usePagedList } from '@/core/lib/query/use-paged-list';
 import { paymentParams } from '@/money/payments/filters';
 import { PaymentFilters } from '@/money/payments/PaymentFilters';
-import { PaymentItem } from '@/money/payments/PaymentItem';
-import { PaymentTotals } from '@/money/payments/PaymentTotals';
+import { PaymentItem, PaymentTotals } from '@/payments';
 import { periodTotals } from '@/core/lib/money/money-reads';
 import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
@@ -53,8 +52,13 @@ export function PaymentsScreen() {
         ListFooterComponent={
           list.data ? (
             <AppText
-              style={{ paddingTop: 12, fontFamily: type.ui[400], fontSize: type.size.xs,
-                color: color.ink3 }}>
+              style={{
+                paddingTop: 12,
+                fontFamily: type.ui[400],
+                fontSize: type.size.xs,
+                color: color.ink3,
+              }}
+            >
               {t.mobileMoney.webOnlyEdit}
             </AppText>
           ) : null
