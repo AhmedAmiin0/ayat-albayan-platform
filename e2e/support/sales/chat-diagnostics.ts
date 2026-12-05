@@ -1,4 +1,4 @@
-import type { ConsoleMessage, Locator, Page, Request, Response } from '@playwright/test';
+import type { ConsoleMessage, Frame, Locator, Page, Request, Response } from '@playwright/test';
 import { expect } from '../core/fixtures';
 import type { PageWatch } from './chat-diagnostics.types';
 
@@ -10,43 +10,65 @@ const isLoud = (m: ConsoleMessage): boolean => LOUD.has(m.type()) || m.text().st
 const failureOf = (r: Request): string =>
   `${r.method()} ${r.url()} ${r.failure()?.errorText ?? ''}`;
 
+type Handlers = ReturnType<typeof handlersOf>;
+
+function handlersOf(page: Page, watch: Omit<PageWatch, 'page' | 'stop'>) {
+  const began = Date.now();
+  const at = (line: string): string => `+${Date.now() - began}ms ${line}`;
+  const mark = (line: string): void => void watch.timeline.push(at(line));
+  return {
+    error: (e: Error): void => void watch.errors.push(at(e.message)),
+    console: (m: ConsoleMessage): void => {
+      if (isLoud(m)) watch.console.push(at(`${m.type()}: ${m.text()}`));
+    },
+    request: (r: Request): void => void watch.pending.set(r, Date.now()),
+    settled: (r: Request): void => void watch.pending.delete(r),
+    failed: (r: Request): void => {
+      watch.pending.delete(r);
+      watch.failed.push(at(failureOf(r)));
+    },
+    response: (r: Response): void => {
+      if (r.status() >= 400) watch.failed.push(at(`${r.status()} ${r.url()}`));
+    },
+    navigated: (f: Frame): void => {
+      if (f === page.mainFrame()) mark(`navigated ${f.url()}`);
+    },
+    ready: (): void => mark('domcontentloaded'),
+    load: (): void => mark('load'),
+    crash: (): void => mark('crash'),
+  };
+}
+
+function bind(page: Page, h: Handlers, on: boolean): void {
+  const method = on ? page.on.bind(page) : page.off.bind(page);
+  method('pageerror', h.error);
+  method('console', h.console);
+  method('request', h.request);
+  method('requestfinished', h.settled);
+  method('requestfailed', h.failed);
+  method('response', h.response);
+  method('framenavigated', h.navigated);
+  method('domcontentloaded', h.ready);
+  method('load', h.load);
+  method('crash', h.crash);
+}
+
 /**
- * Records uncaught errors, loud console lines, requests that have not settled, and requests that
- * failed or answered 400 or more: a module that never arrived leaves no other trace once settled.
+ * Records uncaught errors, loud console lines, requests that have not settled, requests that
+ * failed or answered 400 or more, and the main frame's navigations and load events, each with its
+ * time since the watch began: the order tells a reload from a dropped dev server socket.
  */
 export function watchPage(page: Page): PageWatch {
-  const errors: string[] = [];
-  const lines: string[] = [];
-  const failed: string[] = [];
-  const pending = new Map<Request, number>();
-  const onError = (e: Error): void => void errors.push(e.message);
-  const onConsole = (m: ConsoleMessage): void => {
-    if (isLoud(m)) lines.push(`${m.type()}: ${m.text()}`);
+  const watch: Omit<PageWatch, 'page' | 'stop'> = {
+    errors: [],
+    console: [],
+    failed: [],
+    timeline: [],
+    pending: new Map(),
   };
-  const onRequest = (r: Request): void => void pending.set(r, Date.now());
-  const onSettled = (r: Request): void => void pending.delete(r);
-  const onFailed = (r: Request): void => {
-    pending.delete(r);
-    failed.push(failureOf(r));
-  };
-  const onResponse = (r: Response): void => {
-    if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`);
-  };
-  page.on('pageerror', onError);
-  page.on('console', onConsole);
-  page.on('request', onRequest);
-  page.on('requestfinished', onSettled);
-  page.on('requestfailed', onFailed);
-  page.on('response', onResponse);
-  const stop = (): void => {
-    page.off('pageerror', onError);
-    page.off('console', onConsole);
-    page.off('request', onRequest);
-    page.off('requestfinished', onSettled);
-    page.off('requestfailed', onFailed);
-    page.off('response', onResponse);
-  };
-  return { page, errors, console: lines, pending, failed, stop };
+  const h = handlersOf(page, watch);
+  bind(page, h, true);
+  return { page, ...watch, stop: () => bind(page, h, false) };
 }
 
 const pendingLines = (watch: PageWatch): string =>
@@ -76,6 +98,7 @@ async function describe(watch: PageWatch): Promise<string> {
     `[console] ${watch.console.join(' | ')}`,
     `[pending requests]\n${pendingLines(watch)}`,
     `[failed requests]\n${watch.failed.join('\n')}`,
+    `[timeline]\n${watch.timeline.join('\n')}`,
     `[boot] ${await bootOf(watch.page)}`,
   ].join('\n');
 }

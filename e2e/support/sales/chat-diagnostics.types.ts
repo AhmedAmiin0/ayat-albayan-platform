@@ -8,5 +8,7 @@ export interface PageWatch {
   pending: Map<Request, number>;
   /** Requests that failed, with the browser's reason, and answers of 400 or more. */
   failed: string[];
+  /** Main frame navigations, load events and crashes, in order. */
+  timeline: string[];
   stop: () => void;
 }
