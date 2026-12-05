@@ -1,6 +1,7 @@
 import { pausePreviewLines, resumePreviewLines } from '@ab/client-core';
 import {
   coursePauseProblem,
+  coursePauseProblemSchema,
   type CoursePausePreview,
   type CoursePauseProblem,
   type CoursePauseStart,
@@ -8,6 +9,7 @@ import {
 } from '@ab/shared';
 import { dayIn } from '@/features/teaching/schedule';
 import { t } from '@ab/web-kit';
+import { z } from 'zod';
 
 /** Dates are YYYY-MM-DD; an empty until means until resumed. */
 export interface PauseDraft {
@@ -47,3 +49,26 @@ const endsBefore = (until: string, from: string) => until !== '' && until < from
 /** A new end before the open pause starts, shown as it is typed; empty means until resumed. */
 export const untilIssue = (until: string, from: string) =>
   endsBefore(until, from) ? { message: 'invalid_range' } : undefined;
+
+const PROBLEM_FIELD = z
+  .record(coursePauseProblemSchema, z.enum(['from', 'until']))
+  .readonly()
+  .decode({ date_in_past: 'from', invalid_range: 'until' });
+
+interface DraftIssueInput {
+  draft: PauseDraft;
+  today: string;
+  field: 'from' | 'until';
+}
+
+/** The draft's problem as an issue of the date it belongs to, shown as the dates are typed. */
+export function draftIssue({ draft, today, field }: DraftIssueInput) {
+  const problem = draftProblem(draft, today);
+  return problem !== null && PROBLEM_FIELD[problem] === field ? { message: problem } : undefined;
+}
+
+/** A refusal the pause has no word for reads its generic line. */
+export function pauseMessages() {
+  const words = t.coursePause.errors;
+  return { ...words, error: words.generic, noAnswer: words.generic, savedUnread: words.generic };
+}

@@ -1,4 +1,5 @@
-import { t, Dialog, Button } from '@ab/web-kit';
+import { t, Dialog } from '@ab/web-kit';
+import { SheetActions } from '@/features/teaching/course-pause/SheetActions';
 import type { ChangeUntilDialogProps } from './ChangeUntilDialog.types';
 import { useChangeUntilDialog } from './use-change-until-dialog';
 
@@ -12,12 +13,9 @@ export function ChangeUntilDialog(props: ChangeUntilDialogProps) {
         title={t.coursePause.changeUntilTitle}
         onClose={props.onClose}
         actions={
-          <>
-            <Button type="button" variant="ghost" onClick={props.onClose}>
-              {t.common.cancel}
-            </Button>
+          <SheetActions onClose={props.onClose}>
             <form.FormSubmit form={formId} label={t.coursePause.save} blocked={wrong} />
-          </>
+          </SheetActions>
         }
       >
         <form.FormFrame id={formId} messages={messages}>

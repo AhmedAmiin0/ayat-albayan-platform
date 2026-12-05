@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draftOn, draftProblem, startBody, untilIssue } from './pause-form';
+import { draftIssue, draftOn, draftProblem, startBody, untilIssue } from './pause-form';
 
 const TODAY = '2026-10-28';
 
@@ -34,5 +34,17 @@ describe('pause-form', () => {
     expect(untilIssue('2026-11-01', '2026-11-05')).toEqual({ message: 'invalid_range' });
     expect(untilIssue('2026-11-05', '2026-11-05')).toBeUndefined();
     expect(untilIssue('', '2026-11-05')).toBeUndefined();
+  });
+
+  it('puts each problem under its own date, and nothing under the other one', () => {
+    const past = { from: '2026-10-27', until: '', reason: '' };
+    const backwards = { from: '2026-11-05', until: '2026-11-01', reason: '' };
+    const at = (draft: typeof past, field: 'from' | 'until') =>
+      draftIssue({ draft, today: TODAY, field });
+    expect(at(past, 'from')).toEqual({ message: 'date_in_past' });
+    expect(at(past, 'until')).toBeUndefined();
+    expect(at(backwards, 'until')).toEqual({ message: 'invalid_range' });
+    expect(at(backwards, 'from')).toBeUndefined();
+    expect(at(draftOn(TODAY), 'from')).toBeUndefined();
   });
 });

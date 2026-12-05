@@ -5064,16 +5064,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/course-pause/CoursePauseSheet.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/course-pause/PauseFields.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/teaching/course-pause/api.ts": {
     "stylistic/max-len": {
       "count": 2
