@@ -55,6 +55,8 @@ export interface CheckedFormOptions<R extends BodyRoute, V extends RouteBody<R>>
   send: (body: z.output<R['body']>) => Promise<unknown>;
   check: (value: V) => readonly FormIssueWithPath[];
   codeFields?: CodeFields;
+  /** The body the values make, when a value is held apart from its body form ('' for none). */
+  toBody?: (value: V) => RouteBody<R>;
 }
 
 /** A form's own texts by issue message (domain codes, `account.errors.*`); a miss reads common. */

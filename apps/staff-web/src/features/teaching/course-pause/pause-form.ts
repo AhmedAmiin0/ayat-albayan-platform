@@ -41,3 +41,9 @@ export const resumeLines = (preview: CourseResumePreview, tz: string): string[] 
     words: { back: t.coursePause.resumeBack, extendDays: t.coursePause.resumeExtend },
     day: dayIn(tz),
   });
+
+const endsBefore = (until: string, from: string) => until !== '' && until < from;
+
+/** A new end before the open pause starts, shown as it is typed; empty means until resumed. */
+export const untilIssue = (until: string, from: string) =>
+  endsBefore(until, from) ? { message: 'invalid_range' } : undefined;

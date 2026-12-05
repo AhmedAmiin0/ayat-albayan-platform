@@ -16,7 +16,8 @@ async function sendParsed<R extends BodyRoute, V extends RouteBody<R>>(
   isPlaced: IsPlaced,
 ): Promise<RouteFormErrors | undefined> {
   const body: R['body'] = options.route.body;
-  const parsed = z.safeParse(body, value);
+  const { toBody = (v: V): RouteBody<R> => v } = options;
+  const parsed = z.safeParse(body, toBody(value));
   if (!parsed.success) return toFormErrors(toApiIssues(parsed.error.issues), isPlaced);
   try {
     await options.send(parsed.data);
