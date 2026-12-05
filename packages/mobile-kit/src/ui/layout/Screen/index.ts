@@ -1,1 +1,2 @@
-export { FullScreenProvider, Screen } from './Screen';
+export { FullScreenProvider } from './full-screen';
+export { Screen } from './Screen';
