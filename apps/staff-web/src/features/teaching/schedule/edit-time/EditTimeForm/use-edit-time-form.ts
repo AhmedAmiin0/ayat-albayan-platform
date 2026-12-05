@@ -68,7 +68,9 @@ function useDraftForm(target: EditTarget, save: EditSave) {
   );
   const override = (reason: string) => {
     form.setFieldValue('override', reason);
-    void form.handleSubmit().finally(() => form.setFieldValue('override', ''));
+    // A change check would clear the refusal the send just put on the form line.
+    const clear = () => form.setFieldValue('override', '', { dontValidate: true });
+    void form.handleSubmit().finally(clear);
   };
   const draft = useSelector(form.store, (s) => s.values);
   const choice = useChoice(target, draft);

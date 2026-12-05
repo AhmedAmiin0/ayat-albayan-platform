@@ -52,7 +52,9 @@ export function useRescheduleForm(props: RescheduleFormProps) {
   };
   const override = (reason: string) => {
     form.setFieldValue('override', reason);
-    void form.handleSubmit().finally(() => form.setFieldValue('override', ''));
+    // A change check would clear the refusal the send just put on the form line.
+    const clear = () => form.setFieldValue('override', '', { dontValidate: true });
+    void form.handleSubmit().finally(clear);
   };
   const tz = familyTz(lesson);
   const time = {
