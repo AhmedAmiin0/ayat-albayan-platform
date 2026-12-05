@@ -1,7 +1,7 @@
 import type { LessonView } from '@ab/schedule';
 import { HeroCard } from '@/today/hero/HeroCard';
 import type { TodaySource } from '@/today/lib/today-source';
-import { useDayLessons } from '@/today/lib/use-day-lessons';
+import { useDayLessons } from '@/core/lib/query/use-day-lessons';
 import { useLessonAction } from '@/today/lib/use-lesson-action';
 import { AdminLessonSheet } from './AdminLessonSheet';
 import { TodayLayout } from './TodayLayout';

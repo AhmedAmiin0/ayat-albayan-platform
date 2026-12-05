@@ -14,7 +14,7 @@ import {
 } from '@ab/mobile-kit';
 import { useFollowingDay } from '@/core/lib/time/use-following-day';
 import { useJoinWindow } from '@/core/lib/query/public-config';
-import { useDayLessons } from '@/today/lib/use-day-lessons';
+import { useDayLessons } from '@/core/lib/query/use-day-lessons';
 import { DaySwitcher } from '@/classroom/sessions/DaySwitcher';
 import { SessionGroupList } from '@/classroom/sessions/SessionGroupList';
 import { SESSION_GROUPS } from '@ab/client-core';
