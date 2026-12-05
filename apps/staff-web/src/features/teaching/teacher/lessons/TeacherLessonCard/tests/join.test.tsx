@@ -31,12 +31,21 @@ function card(over: Parameters<typeof lesson>[0], auto = false) {
   });
   render(
     <QueryClientProvider client={client}>
-      <TeacherLessonCard lesson={lesson(over)} tz="Africa/Cairo" fallbackLink={MINE} onDone={vi.fn()} />
+      <TeacherLessonCard
+        lesson={lesson(over)}
+        tz="Africa/Cairo"
+        fallbackLink={MINE}
+        onDone={vi.fn()}
+      />
     </QueryClientProvider>,
   );
 }
 
-const classroom = () => screen.queryByRole('button', { name: t.classroom.enter });
+/** The classroom's one action: "open the room now" before the window, then the join (UX-8). */
+const classroom = () =>
+  screen.queryByRole('button', {
+    name: (n) => n === t.classroom.enter || n === t.classroom.openNow,
+  });
 const more = () => screen.queryByRole('button', { name: t.common.more });
 
 it('her own link on a static lesson: one «ادخل الحلقة», no classroom, no copy (owner Q3)', () => {
@@ -51,7 +60,9 @@ it('her own link on a static lesson: one «ادخل الحلقة», no classroom
 it('no link of its own: the classroom, her profile link as a peer, «انسخ رابط الطالب» under «المزيد»', () => {
   card({ status: 'confirmed', platform_classroom: false, meeting_link: null });
   expect(classroom()).toBeTruthy();
-  expect(screen.getByRole('link', { name: t.teacherDash.joinLink }).getAttribute('href')).toBe(MINE);
+  expect(screen.getByRole('link', { name: t.teacherDash.joinLink }).getAttribute('href')).toBe(
+    MINE,
+  );
   expect(more()).toBeTruthy();
 });
 
@@ -72,11 +83,14 @@ it('a platform lesson: the classroom only', () => {
   expect(screen.queryByRole('link', { name: t.teacherDash.joinLink })).toBeNull();
 });
 
-it.each(['rescheduled', 'cancelled_by_admin'] as const)('no way in to a %s lesson (the old slot)', (status) => {
-  card({ status });
-  expect(screen.queryByRole('link', { name: t.teacherDash.join })).toBeNull();
-  expect(classroom()).toBeNull();
-});
+it.each(['rescheduled', 'cancelled_by_admin'] as const)(
+  'no way in to a %s lesson (the old slot)',
+  (status) => {
+    card({ status });
+    expect(screen.queryByRole('link', { name: t.teacherDash.join })).toBeNull();
+    expect(classroom()).toBeNull();
+  },
+);
 
 it('docs/07 §6: while live, one filled control («ادخل الحلقة»), the report a peer', () => {
   vi.setSystemTime(new Date('2026-10-04T14:10:00.000Z'));
