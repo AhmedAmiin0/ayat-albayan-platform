@@ -4,9 +4,14 @@ import type { StudentListItem } from '@ab/shared';
 import { EmptyState, ErrorState, LazyList, Screen, ScreenHeader, t } from '@ab/mobile-kit';
 import { SearchField } from '@/core/ui/form/SearchField';
 import { StudentFilterBar } from '@/students/list/StudentFilterBar';
-import { activeCount, listParams, NO_FILTERS, type StudentFilters } from '@/core/lib/students';
+import {
+  activeCount,
+  listParams,
+  NO_FILTERS,
+  type StudentFilters,
+  useStudentList,
+} from '@/core/lib/students';
 import { StudentRow } from '@/students/list/StudentRow';
-import { useStudentList } from '@/students/list/use-student-list-data';
 
 const keyOf = (s: StudentListItem) => s.id;
 const renderRow = ({ item }: { item: StudentListItem }) => <StudentRow student={item} />;

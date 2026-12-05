@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 import { studentKeys } from '@/core/lib/keys';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
-import { countParams, type StudentFilters } from '@/core/lib/students';
+import { countParams, type StudentFilters } from './student-filters';
 
 const students = studentCalls(call);
 

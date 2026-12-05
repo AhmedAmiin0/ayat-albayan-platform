@@ -12,8 +12,9 @@ import {
   NO_FILTERS,
   totalOf,
   type StudentFilters,
+  useStatusCounts,
+  useTeacherOptions,
 } from '@/core/lib/students';
-import { useStatusCounts, useTeacherOptions } from './use-student-list-data';
 
 const L = t.mobileStudentFile.list;
 

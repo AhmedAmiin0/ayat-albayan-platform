@@ -20,3 +20,4 @@ export {
 } from './student-kinds';
 export { studentProfileQuery } from './student-profile-query';
 export { useStudentName } from './use-student-name';
+export { useStatusCounts, useStudentList, useTeacherOptions } from './use-student-list-data';

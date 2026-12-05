@@ -1,9 +1,16 @@
 import { statusParamOfKind, type StudentListKind } from '@ab/shared';
 import { useState, type ReactNode } from 'react';
 import { t, Button, ErrorState, FilterPills, InsetGroup, Section } from '@ab/mobile-kit';
-import { KIND_EMPTY, kindCounts, kindPills, NO_FILTERS, presetKind } from '@/core/lib/students';
 import { StudentRow } from '@/students/list/StudentRow';
-import { useStatusCounts, useStudentList } from '@/students/list/use-student-list-data';
+import {
+  KIND_EMPTY,
+  kindCounts,
+  kindPills,
+  NO_FILTERS,
+  presetKind,
+  useStatusCounts,
+  useStudentList,
+} from '@/core/lib/students';
 import { Note } from '@/core/ui/feedback/Note';
 import { queryPhase, type QueryPhase } from '@/core/lib/query-phase';
 
