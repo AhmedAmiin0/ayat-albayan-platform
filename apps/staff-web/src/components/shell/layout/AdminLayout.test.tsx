@@ -70,6 +70,13 @@ describe('AdminLayout sidebar', () => {
     expect(container.querySelector('[data-side-nav]')?.className).toContain('shell:overflow-x-hidden');
   });
 
+  it('clips without scrolling: a tapped grade (focused sr-only radio) never moves the page away', () => {
+    const { container } = render(<AdminLayout nav={nav} title="t">x</AdminLayout>);
+    const shell = container.firstElementChild?.className.split(' ') ?? [];
+    expect(shell).toContain('overflow-clip');
+    expect(shell).not.toContain('overflow-hidden');
+  });
+
   it('aligns the logo with the icon edge of the items (24px from the sidebar edge)', () => {
     const { container } = render(<AdminLayout nav={nav} title="t">x</AdminLayout>);
     expect(container.querySelector('aside a')?.className).toContain('shell:px-3');
