@@ -1,4 +1,9 @@
-import { hasAttachments, hasReceipt, isPdfName, isPdfReceipt } from './receipt-file';
+import {
+  hasAttachments,
+  hasReceipt,
+  isPdfName,
+  isPdfReceipt,
+} from '@/core/ui/payment-files/receipt-file';
 
 test('a receipt or the booking invoice counts; neither does not', () => {
   expect(hasReceipt({ receipt_path: 'a/b.jpg', invoice_id: null })).toBe(true);

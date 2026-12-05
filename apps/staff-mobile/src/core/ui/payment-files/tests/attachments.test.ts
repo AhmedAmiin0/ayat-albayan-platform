@@ -1,6 +1,6 @@
 import type { PaymentAttachmentView } from '@ab/money';
 import { t } from '@ab/mobile-kit';
-import { attachmentRows, isPdfAttachment } from './attachments';
+import { attachmentRows, isPdfAttachment } from '@/core/ui/payment-files/attachments';
 
 const row = (over: Partial<PaymentAttachmentView>): PaymentAttachmentView => ({
   id: 'a',

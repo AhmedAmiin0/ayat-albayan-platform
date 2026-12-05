@@ -20,7 +20,9 @@ export function attachmentRows(list: readonly PaymentAttachmentView[]): Attachme
   let n = 0;
   return list.map((view) => {
     if (!view.legacy) n += 1;
-    const label = view.legacy ? t.payments.legacyReceipt : t.payments.attachmentN.replace('{n}', String(n));
+    const label = view.legacy
+      ? t.payments.legacyReceipt
+      : t.payments.attachmentN.replace('{n}', String(n));
     return { view, label, pdf: isPdfAttachment(view) };
   });
 }

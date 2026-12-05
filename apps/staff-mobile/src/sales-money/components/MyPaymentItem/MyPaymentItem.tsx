@@ -1,8 +1,8 @@
 import type { MyPaymentRow } from '@ab/money';
 import { View } from 'react-native';
 import { AppText, Ltr, money } from '@ab/mobile-kit';
-import { AttachmentsViewer } from '@/money/attachments/AttachmentsViewer';
-import { hasAttachments } from '@/money/attachments/receipt-file';
+import { AttachmentsViewer } from '@/core/ui/payment-files/AttachmentsViewer';
+import { hasAttachments } from '@/core/ui/payment-files/receipt-file';
 import { SalesAmountEdit } from '@/payments';
 import { useMyPaymentItem } from './use-my-payment-item';
 

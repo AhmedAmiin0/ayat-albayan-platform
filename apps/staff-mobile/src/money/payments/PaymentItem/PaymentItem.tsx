@@ -2,9 +2,9 @@ import type { PaymentView } from '@ab/money';
 import { View } from 'react-native';
 import { t, type, useTheme, AppText, Ltr, money } from '@ab/mobile-kit';
 import { instantDay } from '@/core/lib/money/format';
-import { AttachmentsViewer } from '@/money/attachments/AttachmentsViewer';
-import { hasAttachments } from '@/money/attachments/receipt-file';
-import { ReceiptViewer } from '@/money/attachments/ReceiptViewer';
+import { AttachmentsViewer } from '@/core/ui/payment-files/AttachmentsViewer';
+import { hasAttachments } from '@/core/ui/payment-files/receipt-file';
+import { ReceiptViewer } from '@/core/ui/payment-files/ReceiptViewer';
 import { useViewerTz } from '@/core/lib/clock';
 import { AdminAmountEdit } from '@/payments';
 

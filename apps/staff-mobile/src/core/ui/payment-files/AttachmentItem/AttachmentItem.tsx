@@ -1,14 +1,18 @@
 import { Image, Linking, View } from 'react-native';
 import { t, shape, type, useTheme, AppText, Button } from '@ab/mobile-kit';
-import type { AttachmentRow } from './attachments';
+import type { AttachmentItemProps } from './AttachmentItem.types';
 
 /** A PDF opens in the phone's own viewer (Linking); an image shows whole. */
-export function AttachmentItem({ row }: { row: AttachmentRow }) {
+export function AttachmentItem({ row }: AttachmentItemProps) {
   const { color } = useTheme();
   const { url } = row.view;
   if (row.pdf) {
     return (
-      <Button variant="secondary" label={`${row.label} · ${t.mobileMoney.openPdf}`} onPress={() => void Linking.openURL(url)} />
+      <Button
+        variant="secondary"
+        label={`${row.label} · ${t.mobileMoney.openPdf}`}
+        onPress={() => void Linking.openURL(url)}
+      />
     );
   }
   return (
