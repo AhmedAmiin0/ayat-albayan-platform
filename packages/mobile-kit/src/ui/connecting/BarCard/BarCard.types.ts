@@ -8,3 +8,17 @@ export interface BarCardProps {
   /** Side margin: 16 under the safe area; 0 under a title already in the screen's 16 pt column. */
   gutter: number;
 }
+
+export interface BarLook {
+  bg: string;
+  ink: string;
+  dots: string;
+}
+
+export interface BarCardView {
+  look: BarLook;
+  title: string;
+  /** The check-your-connection line, only after 10 s of connecting. */
+  hint: string | null;
+  label: string;
+}

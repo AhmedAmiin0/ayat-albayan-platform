@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react-native';
 import { useColorScheme } from 'react-native';
-import { t } from '../../../lib/i18n/i18n';
-import { palette } from '../../../theme';
-import { BarCard } from './BarCard';
-import { barLook } from './bar-card.helpers';
+import { t } from '../../../../lib/i18n/i18n';
+import { palette } from '../../../../theme';
+import { BarCard } from '../BarCard';
+import { barLook } from '../bar-look';
 
 // The card's shape and its tokens per phase, in light and dark (never a hex in the component).
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({

@@ -1,7 +1,6 @@
-import { useCheckPop } from '../use-check-pop';
-import type { CheckBadgeProps } from './CheckBadge.types';
-import { TRAVEL } from './check-badge.helpers';
+import type { BadgePop } from '../badge-pop.types';
+import { useBadgePop } from '../use-badge-pop';
 
-export function useCheckBadge({ still }: CheckBadgeProps) {
-  return useCheckPop(still, TRAVEL);
+export function useCheckBadge(still: boolean): BadgePop {
+  return useBadgePop(still);
 }

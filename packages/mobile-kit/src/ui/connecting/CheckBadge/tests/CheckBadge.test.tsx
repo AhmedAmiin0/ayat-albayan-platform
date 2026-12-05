@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react-native';
 import { Animated } from 'react-native';
-import { palette } from '../../../theme';
-import { CheckBadge } from './CheckBadge';
+import { palette } from '../../../../theme';
+import { CheckBadge } from '../CheckBadge';
 
-// The 20 pt badge pops (0.6 → 1.12 → 1 in 320 ms) while the tick draws (24 → 0, 360 ms after 120 ms).
+// The 20 pt badge pops (0.6 → 1.12 → 1, 320 ms) while the tick draws (24 → 0, 360 ms, 120 ms late).
 jest.useFakeTimers();
 const timing = jest.spyOn(Animated, 'timing');
 const badge = (id: string) => screen.getByTestId(id, { includeHiddenElements: true });
@@ -13,7 +13,7 @@ beforeEach(() => jest.clearAllMocks());
 test('pops on the native driver and draws its white tick on the ok circle', async () => {
   await render(<CheckBadge still={false} />);
   const configs = timing.mock.calls.map(([, config]) => config);
-  const pop = configs.filter((c) => c.useNativeDriver === true);
+  const pop = configs.filter((c) => c.useNativeDriver);
   expect(pop.map((c) => c.toValue)).toEqual([1.12, 1]);
   expect(pop.reduce((sum, c) => sum + (c.duration ?? 0), 0)).toBe(320);
   expect(configs).toContainEqual(
