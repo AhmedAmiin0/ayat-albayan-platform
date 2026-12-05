@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
-import { FullScreenProvider } from '../full-screen';
+import { FullScreenContext as FullScreenProvider } from '../full-screen';
 import { Screen } from '../Screen';
 
 // SafeAreaView turns the edges list into additive / off per edge.
