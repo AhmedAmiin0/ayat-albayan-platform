@@ -7,10 +7,7 @@ import { pathKey } from '@ab/mobile-kit';
 
 export type ThreadCache = InfiniteData<ThreadDetail>;
 
-/** App route of a thread. The + travels encoded (%2B); useLocalSearchParams decodes it. */
-export const threadHref = (phone: string) => `/inbox/thread/${encodeURIComponent(phone)}`;
-/** API path of a thread (GET /threads/:phone, POST …/text, POST …/template). */
-export const threadPath = (phone: string) => `/threads/${encodeURIComponent(phone)}`;
+export { threadHref, threadPath } from '@/core/nav/thread-links';
 /** ['threads', phone]: a push for this phone refreshes exactly this thread. */
 export const threadKey = (phone: string) => pathKey(`/threads/${phone}`);
 
