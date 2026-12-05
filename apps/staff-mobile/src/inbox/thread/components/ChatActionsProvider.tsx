@@ -1,4 +1,4 @@
-import { staffMaySend } from '@ab/client-core';
+import { staffMaySend, currentServerNow, useServerNow } from '@ab/client-core';
 import { canReact, type MessageView, type ThreadView } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { type ReactNode, useMemo, useState } from 'react';
@@ -44,7 +44,8 @@ export function ChatActionsProvider({ phone, thread, children }: ChatActionsProv
   const [failed, setFailed] = useState<MessageView | null>(null);
   const { mutate: reactNow } = useReact(phone, (text) => say({ text }));
   const own = isOwnThread(mode, thread);
-  const chat = sendState(thread, new Date());
+  const now = useServerNow();
+  const chat = sendState(thread, now);
   // Reply follows the text rule; a reaction keeps the window.
   const canSend = !own && staffMaySend(chat, mode.kind !== 'teacher');
   const windowOpen = !own && chat.open;
@@ -65,7 +66,7 @@ export function ChatActionsProvider({ phone, thread, children }: ChatActionsProv
       reactable: (m) =>
         enabled &&
         windowOpen &&
-        canReact(m, { reactable: reactableNow, session_open: true }, new Date()),
+        canReact(m, { reactable: reactableNow, session_open: true }, currentServerNow()),
       react: (m, emoji) => reactNow({ message: m, emoji }),
       openReactors: setReactors,
       openFailed: setFailed,
