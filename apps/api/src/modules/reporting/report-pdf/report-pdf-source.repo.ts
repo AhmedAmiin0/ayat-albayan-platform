@@ -73,19 +73,31 @@ export class ReportPdfSource {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async load(reportId: string, now: Date): Promise<ReportSource | null> {
-    const res = await this.db.from('lesson_reports').select(REPORT_COLUMNS).eq('id', reportId).maybeSingle();
+    const res = await this.db
+      .from('lesson_reports')
+      .select(REPORT_COLUMNS)
+      .eq('id', reportId)
+      .maybeSingle();
     if (res.error) throw pgError(res.error, readFailed('report read'));
     if (!res.data) return null;
     const report = res.data as unknown as ReportRow;
     const pair = { lesson_id: report.lesson_id, student_id: report.student_id };
     const [lesson, student, teacher, seq, packageN, packages] = await Promise.all([
-      this.db.from('lessons').select('starts_at, ends_at, rule:schedule_rules(package)').eq('id', report.lesson_id).maybeSingle(),
+      this.db
+        .from('lessons')
+        .select('starts_at, ends_at, rule:schedule_rules(package)')
+        .eq('id', report.lesson_id)
+        .maybeSingle(),
       this.db
         .from('students')
         .select('name, code, program, guardians(id, phone_e164, tz)')
         .eq('id', report.student_id)
         .maybeSingle(),
-      this.db.from('teachers').select('display_name_ar, phone_e164, tz').eq('id', report.teacher_id).maybeSingle(),
+      this.db
+        .from('teachers')
+        .select('display_name_ar, phone_e164, tz')
+        .eq('id', report.teacher_id)
+        .maybeSingle(),
       this.db.from('v_lesson_sequence').select('seq').match(pair).maybeSingle(),
       packageNOf(this.db, pair),
       slotPackagesOf(this.db, report.student_id),

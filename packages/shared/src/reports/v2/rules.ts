@@ -30,7 +30,11 @@ export function memoryOf(contents: readonly ReportContent[]): MemoryView {
 
 /** The last range of this track in the newest report that has one. */
 function lastRangeOf(contents: readonly ReportContent[], kind: SegmentKind): SurahRange | null {
-  return contents.map((c) => lastRange(c, kind)).find((r) => r !== null) ?? null;
+  for (const content of contents) {
+    const range = lastRange(content, kind);
+    if (range) return range;
+  }
+  return null;
 }
 
 const recentSurahs = (contents: readonly ReportContent[]): number[] =>
