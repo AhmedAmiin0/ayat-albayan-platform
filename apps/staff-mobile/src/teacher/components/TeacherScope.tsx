@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { ThreadModeProvider } from '@/inbox';
 import { NotLinkedScreen } from '@/teacher/screens/NotLinkedScreen';
-import { isNotLinked, useTeacherMe } from '@/teacher/lib/queries';
+import { isNotLinked } from '@/teacher/lib/queries';
+import { useTeacherMe } from '@/core/lib/query/use-teacher-me';
 
 /**
  * What every teacher screen runs inside, her tabs and her chat above them ((teacher-chat)): the

@@ -18,7 +18,7 @@ import { backWithin } from '@/core/nav/back-within';
 import { Note } from '@/core/ui/feedback/Note';
 import { useTeacherStudentHead } from '@/teacher/board/teacher-board-api';
 import { TrialChatNote } from '@/teacher/components/TrialChatNote';
-import { useTeacherMe } from '@/teacher/lib/queries';
+import { useTeacherMe } from '@/core/lib/query/use-teacher-me';
 import { CourseLine } from '@/teacher/student-file/CourseLine';
 import { LogPane } from '@/teacher/student-file/LogPane';
 import { PendingBlock } from '@/teacher/student-file/PendingBlock';

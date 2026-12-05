@@ -4,7 +4,8 @@ import { t } from '@ab/mobile-kit';
 import { useViewerTz } from '@/core/lib/clock';
 import { usePagedList } from '@/core/lib/query/use-paged-list';
 import { PendingReportRow, StudentHistoryRow, SubmittedReportRow } from '@/core/ui/lists/ReportRows';
-import { usePendingReports, useTeacherMe } from '@/teacher/lib/queries';
+import { usePendingReports } from '@/teacher/lib/queries';
+import { useTeacherMe } from '@/core/lib/query/use-teacher-me';
 import type {
   ReportRows,
   ReportsView,

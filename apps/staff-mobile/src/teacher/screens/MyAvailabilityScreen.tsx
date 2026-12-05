@@ -3,7 +3,7 @@ import { ScrollView } from 'react-native';
 import { t, BackButton, Screen, ScreenHeader } from '@ab/mobile-kit';
 import { UpcomingTimeOff } from '@/more';
 import { WeeklyAvailability } from '@/more';
-import { useTeacherMe } from '@/teacher/lib/queries';
+import { useTeacherMe } from '@/core/lib/query/use-teacher-me';
 
 /** My weekly availability and upcoming time-off, read-only (R-TCH-02): the admin edits them. */
 export function MyAvailabilityScreen() {

@@ -13,15 +13,9 @@ import { ApiError, pathKey, call } from '@ab/mobile-kit';
 // The signed-in teacher's own reads (R-TCH-03, R-TCH-04). Every route is scoped by the session on
 // the API (no teacher id to tamper with); the persisted cache keeps them for an offline start.
 
-const ME = '/teachers/me';
 const history = reportHistoryCalls(call);
 const lessons = teacherLessonCalls(call);
 const availability = availabilityCalls(call);
-
-/** GET /teachers/me: name, tz, link, students. 404 `teacher_not_linked` without a teachers row. */
-export function useTeacherMe(enabled = true) {
-  return useQuery({ queryKey: pathKey(ME), queryFn: () => lessons.me(), enabled });
-}
 
 export function isNotLinked(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;

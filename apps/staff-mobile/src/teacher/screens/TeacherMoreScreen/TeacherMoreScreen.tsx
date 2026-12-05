@@ -15,7 +15,7 @@ import {
   LanguageRow,
 } from '@ab/mobile-kit';
 import { ClockFormatPicker } from '@/more';
-import { useTeacherMe } from '@/teacher/lib/queries';
+import { useTeacherMe } from '@/core/lib/query/use-teacher-me';
 import { useChatsOn } from '@/teacher/lib/use-chats-on';
 import { useTeacherGateOpen } from '@/teacher/lib/teacher-pages';
 

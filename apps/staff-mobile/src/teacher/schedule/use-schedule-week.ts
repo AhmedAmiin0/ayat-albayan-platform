@@ -3,7 +3,8 @@ import { addDays, agendaDays, useLessonDetails, viewerToday, weekStart, weekWind
 import { useViewerTz } from '@/core/lib/clock';
 import { usePullRefresh, useScreenFocused, useNow } from '@ab/mobile-kit';
 import { useFollowingDay } from '@/core/lib/time/use-following-day';
-import { useMyAvailability, useMyLessons, useTeacherMe } from '@/teacher/lib/queries';
+import { useMyAvailability, useMyLessons } from '@/teacher/lib/queries';
+import { useTeacherMe } from '@/core/lib/query/use-teacher-me';
 
 /** Her week in her own days (docs/34), polled every 30 s while in front (docs/48). */
 export function useScheduleWeek() {

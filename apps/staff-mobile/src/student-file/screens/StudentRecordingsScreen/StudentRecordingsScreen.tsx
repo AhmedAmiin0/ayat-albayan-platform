@@ -12,7 +12,7 @@ import { Note } from '@/core/ui/feedback/Note';
 import { RecordingFiltersBar } from '@/student-file/recordings/RecordingFiltersBar';
 import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 import { useStudentName } from '@/core/lib/students';
-import { useTeacherMe } from '@/teacher/lib/queries';
+import { useTeacherMe } from '@/core/lib/query/use-teacher-me';
 import { recordingsName } from './recordings-screen.helpers';
 import { useStudentRecordingsScreen } from './use-student-recordings-screen';
 
