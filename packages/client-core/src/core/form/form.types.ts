@@ -45,18 +45,31 @@ export type RouteFormConfig<R extends BodyRoute> = FormConfig<RouteBody<R>>;
 /** The field each domain code shows under; a code with none shows on the form line. */
 export type CodeFields = Readonly<Partial<Record<string, string>>>;
 
-/**
- * A route form whose values hold more than the body (a confirmation) or whose rules the body
- * schema cannot state: `check` runs first, then the body schema, then the send.
- */
-export interface CheckedFormOptions<R extends BodyRoute, V extends RouteBody<R>> {
+/** What a submit runs: the form's own check, the body its values make, then the send. */
+export interface SubmitPlan<R extends BodyRoute, V> {
   route: R;
   defaultValues: V;
   send: (body: z.output<R['body']>) => Promise<unknown>;
   check: (value: V) => readonly FormIssueWithPath[];
   codeFields?: CodeFields;
+  toBody: (value: V) => RouteBody<R>;
+}
+
+/**
+ * A route form whose values hold more than the body (a confirmation) or whose rules the body
+ * schema cannot state: `check` runs first, then the body schema, then the send.
+ */
+export interface CheckedFormOptions<R extends BodyRoute, V extends RouteBody<R>> extends Omit<
+  SubmitPlan<R, V>,
+  'toBody'
+> {
   /** The body the values make, when a value is held apart from its body form ('' for none). */
   toBody?: (value: V) => RouteBody<R>;
+}
+
+/** A route form whose values are not the body's fields (a date and a time for one instant). */
+export interface MappedFormOptions<R extends BodyRoute, V> extends Omit<SubmitPlan<R, V>, 'check'> {
+  check?: SubmitPlan<R, V>['check'];
 }
 
 /** A form's own texts by issue message (domain codes, `account.errors.*`); a miss reads common. */
