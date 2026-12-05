@@ -1,15 +1,15 @@
 import { type, useTheme } from '../../../../theme';
 import { AppText } from '../../../primitives/AppText';
+import { COUNT, TITLE } from '../screen-header.style';
 import type { HeaderTitleProps } from './HeaderTitle.types';
-import { TITLE } from './header-title.helpers';
 
+/** One line always, even where a title wraps in English: it shrinks to fit. */
 export function HeaderTitle({ title, count, titleRef }: HeaderTitleProps) {
   const { color } = useTheme();
   return (
     <AppText
       ref={titleRef}
       accessibilityRole="header"
-      // One line always, even where a title wraps in English: it shrinks to fit.
       numberOfLines={1}
       adjustsFontSizeToFit
       minimumFontScale={0.7}
@@ -25,16 +25,7 @@ export function HeaderTitle({ title, count, titleRef }: HeaderTitleProps) {
     >
       {title}
       {count === undefined ? null : (
-        <AppText
-          style={{
-            fontFamily: type.ui[500],
-            fontSize: type.size.sm,
-            color: color.ink3,
-            fontVariant: ['tabular-nums'],
-          }}
-        >
-          {` · ${count}`}
-        </AppText>
+        <AppText style={[COUNT, { color: color.ink3 }]}>{` · ${count}`}</AppText>
       )}
     </AppText>
   );

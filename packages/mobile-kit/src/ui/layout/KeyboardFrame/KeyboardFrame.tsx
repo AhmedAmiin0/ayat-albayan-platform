@@ -1,12 +1,16 @@
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import type { KeyboardFrameProps } from './KeyboardFrame.types';
-import { keyboardAvoidProps } from './keyboard-frame.helpers';
 import { useKeyboardFrame } from './use-keyboard-frame';
 
-export function KeyboardFrame(props: KeyboardFrameProps) {
-  const { children, style, inScreen, testID, top } = useKeyboardFrame(props);
+export function KeyboardFrame({
+  children,
+  style,
+  inScreen = true,
+  testID = 'keyboard-frame',
+}: KeyboardFrameProps) {
+  const avoid = useKeyboardFrame(inScreen);
   return (
-    <KeyboardAvoidingView testID={testID} style={style} {...keyboardAvoidProps(inScreen ? top : 0)}>
+    <KeyboardAvoidingView testID={testID} style={style} {...avoid}>
       {children}
     </KeyboardAvoidingView>
   );

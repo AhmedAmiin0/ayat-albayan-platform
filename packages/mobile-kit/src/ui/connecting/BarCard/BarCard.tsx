@@ -1,25 +1,30 @@
 import { View } from 'react-native';
-import { t } from '../../../lib/i18n/i18n';
-import { AppText } from '../../primitives/AppText';
 import { type, useTheme } from '../../../theme';
+import { AppText } from '../../primitives/AppText';
 import { CheckBadge } from '../CheckBadge';
 import { ConnectingDots } from '../ConnectingDots';
+import { CARD, HINT, LINE, TITLE } from './bar-card.style';
 import type { BarCardProps } from './BarCard.types';
-import { TITLE, HINT, LINE, barLook, cardStyle } from './bar-card.helpers';
+import { useBarCard } from './use-bar-card';
 
 export function BarCard({ phase, still, gutter }: BarCardProps) {
   const { color } = useTheme();
-  const look = barLook(phase, color);
-  const c = t.mobile.connection;
-  const title = phase === 'connected' ? c.connected : c.connecting;
+  const { look, title, hint, label } = useBarCard(phase);
   return (
     <View
       testID="connecting-bar"
       accessible
       accessibilityRole="text"
       accessibilityLiveRegion="polite"
-      accessibilityLabel={phase === 'check' ? `${title} ${c.checkInternet}` : title}
-      style={cardStyle(phase, gutter, look.bg)}
+      accessibilityLabel={label}
+      style={[
+        CARD,
+        {
+          marginHorizontal: gutter,
+          alignItems: hint === null ? 'center' : 'flex-start',
+          backgroundColor: look.bg,
+        },
+      ]}
     >
       <View style={{ height: LINE, justifyContent: 'center' }}>
         {phase === 'connected' ? (
@@ -34,7 +39,7 @@ export function BarCard({ phase, still, gutter }: BarCardProps) {
         >
           {title}
         </AppText>
-        {phase === 'check' ? (
+        {hint === null ? null : (
           <AppText
             style={{
               color: color.act,
@@ -43,9 +48,9 @@ export function BarCard({ phase, still, gutter }: BarCardProps) {
               lineHeight: type.lineHeight(HINT),
             }}
           >
-            {c.checkInternet}
+            {hint}
           </AppText>
-        ) : null}
+        )}
       </View>
     </View>
   );
