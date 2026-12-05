@@ -11,7 +11,7 @@ import {
   t,
 } from '@ab/mobile-kit';
 import { SearchField } from '@/core/ui/form/SearchField';
-import { useReceivables } from '@/money/shared/queries';
+import { useReceivables } from '@/core/lib/money/money-reads';
 import { ReceivableItem } from '@/money/receivables/ReceivableItem';
 import { filterReceivables } from '@/money/receivables/receivables';
 import { ReceivablesSummary } from '@/money/receivables/ReceivablesSummary';

@@ -3,7 +3,7 @@ import { usePagedList } from '@/core/lib/query/use-paged-list';
 import { EmptyState, ErrorState, LazyList, t } from '@ab/mobile-kit';
 import { PaymentItem } from '@/money/payments/PaymentItem';
 import { PaymentTotals } from '@/money/payments/PaymentTotals';
-import { periodTotals } from '@/money/shared/queries';
+import { periodTotals } from '@/core/lib/money/money-reads';
 import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 const keyOf = (p: PaymentView) => p.id;

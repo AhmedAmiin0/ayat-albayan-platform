@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { t } from '@ab/mobile-kit';
-import { useReceivables } from '@/money/shared/queries';
+import { useReceivables } from '@/core/lib/money/money-reads';
 import { Note } from '@/core/ui/feedback/Note';
 import { KpiCard } from './KpiCard';
 import { useTeacherDues } from '@/finance/shared/queries';

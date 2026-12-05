@@ -1,7 +1,7 @@
 import { dehydrate, QueryClient } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react-native';
 import { persistOptions, pathKey } from '@ab/mobile-kit';
-import { periodTotals, usePaymentAttachments, useReceiptUrl } from './queries';
+import { periodTotals, usePaymentAttachments, useReceiptUrl } from './money-reads';
 import { queryWrapper } from '@/test/query';
 
 test('totals come off the first page, ignoring anything malformed', () => {

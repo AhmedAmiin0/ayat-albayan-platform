@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { t, type, useTheme, AppText, Button } from '@ab/mobile-kit';
 import { AttachmentItem } from './AttachmentItem';
 import { attachmentRows } from './attachments';
-import { usePaymentAttachments } from '@/money/shared/queries';
+import { usePaymentAttachments } from '@/core/lib/money/money-reads';
 
 interface AttachmentsViewerProps {
   /** The API path to GET: /payments/:id/attachments, or /sales/me/payments/:id/attachments. */

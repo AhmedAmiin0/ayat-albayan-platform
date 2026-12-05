@@ -2,7 +2,7 @@ import type { PaymentView } from '@ab/money';
 import { useState } from 'react';
 import { ActivityIndicator, Image, Linking, View } from 'react-native';
 import { t, shape, type, useTheme, AppText, Button } from '@ab/mobile-kit';
-import { useReceiptUrl } from '@/money/shared/queries';
+import { useReceiptUrl } from '@/core/lib/money/money-reads';
 import { isPdfReceipt } from './receipt-file';
 
 /** A spinner, the failure, a PDF button, or the whole image (contain, nothing cropped). */

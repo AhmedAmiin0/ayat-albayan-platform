@@ -19,7 +19,7 @@ import { paymentParams } from '@/money/payments/filters';
 import { PaymentFilters } from '@/money/payments/PaymentFilters';
 import { PaymentItem } from '@/money/payments/PaymentItem';
 import { PaymentTotals } from '@/money/payments/PaymentTotals';
-import { periodTotals } from '@/money/shared/queries';
+import { periodTotals } from '@/core/lib/money/money-reads';
 import { ListEmptySlot } from '@/core/ui/feedback/ListEmptySlot';
 
 const keyOf = (p: PaymentView) => p.id;
