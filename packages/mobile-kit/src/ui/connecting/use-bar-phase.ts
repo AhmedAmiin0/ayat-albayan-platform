@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import { useEffect, useState } from 'react';
 import type { ConnState } from '../../lib/connectivity/connectivity-machine';
 import {
@@ -13,7 +14,7 @@ import {
 export function useBarPhase({ status, since }: Pick<ConnState, 'status' | 'since'>): BarPhase {
   // Mounted mid-outage (a screen pushed while connecting): already in its phase, so it does not slide in again.
   const [phase, setPhase] = useState<BarPhase>(() =>
-    status === 'online' ? 'hidden' : connectingPhase(Date.now() - (since ?? Date.now())),
+    status === 'online' ? 'hidden' : connectingPhase(deviceNowMs() - (since ?? deviceNowMs())),
   );
   const [seen, setSeen] = useState(status);
   // A status change resets the phase in the same render (React's «adjusting state on a prop change»).
@@ -30,10 +31,10 @@ export function useBarPhase({ status, since }: Pick<ConnState, 'status' | 'since
   }, [done]);
   useEffect(() => {
     if (status === 'online') return undefined;
-    const start = since ?? Date.now();
-    const update = () => setPhase(connectingPhase(Date.now() - start));
+    const start = since ?? deviceNowMs();
+    const update = () => setPhase(connectingPhase(deviceNowMs() - start));
     const timers = [0, BAR_DELAY_MS, HINT_AFTER_MS].map((at) =>
-      setTimeout(update, Math.max(0, at - (Date.now() - start))),
+      setTimeout(update, Math.max(0, at - (deviceNowMs() - start))),
     );
     return () => timers.forEach(clearTimeout);
   }, [status, since]);

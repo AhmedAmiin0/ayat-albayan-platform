@@ -1,4 +1,10 @@
-import { channelKey, pendingMessage, withPending, type ChannelRef } from '@ab/client-core';
+import {
+  channelKey,
+  currentServerNow,
+  pendingMessage,
+  withPending,
+  type ChannelRef,
+} from '@ab/client-core';
 import type { ChannelPage } from '@ab/shared';
 import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useChannelSettle } from '../channel-api';
@@ -23,7 +29,8 @@ export function useSendText(ref: ChannelRef) {
     onMutate: async (input: ChannelSendInput) => {
       await client.cancelQueries({ queryKey: key });
       const before = client.getQueryData<ChannelPages>(key);
-      const row = pendingMessage({ body: input.body, clientId: input.clientId, at: new Date() });
+      const at = currentServerNow();
+      const row = pendingMessage({ body: input.body, clientId: input.clientId, at });
       client.setQueryData(key, withPending(before, row));
       return { before };
     },

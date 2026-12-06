@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import { useEffect, useState } from 'react';
 
 /** How often the recording clock is read. */
@@ -11,8 +12,8 @@ export function useElapsed(on: boolean, read: (() => number) | undefined): numbe
   const [ms, setMs] = useState(0);
   useEffect(() => {
     if (!on) return undefined;
-    const started = Date.now();
-    const tick = () => setMs(read ? read() : Date.now() - started);
+    const started = deviceNowMs();
+    const tick = () => setMs(read ? read() : deviceNowMs() - started);
     tick();
     const timer = setInterval(tick, TICK_MS);
     return () => {

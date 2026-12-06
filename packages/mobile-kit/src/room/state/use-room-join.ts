@@ -1,4 +1,4 @@
-import { apiErrorCode } from '@ab/client-core';
+import { apiErrorCode, deviceNowMs } from '@ab/client-core';
 import { useState, type ActionDispatch } from 'react';
 import { mediaWish } from '../model/cam-mic';
 import { takeHandoff } from '../model/join-handoff';
@@ -42,7 +42,7 @@ export function useRoomJoin(input: JoinInput) {
       await platform.audio.start();
       await client.connect(creds, mediaWish(answer, wanted));
       dispatch({ type: 'joined' });
-      setJoinedAt(Date.now());
+      setJoinedAt(deviceNowMs());
       input.onJoined();
     } catch (e) {
       client.disconnect();

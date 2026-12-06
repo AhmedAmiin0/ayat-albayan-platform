@@ -1714,11 +1714,6 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/threads/pane/WindowBanner.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/messaging/inbox/threads/pane/read-error.ts": {
     "stylistic/max-len": {
       "count": 1

@@ -40,7 +40,7 @@ export function useUploadQueue(choice: Choice) {
   const pick = async (files: readonly File[]) => {
     stopped.current = false;
     const lines = files.map((file, i) => ({
-      key: `${String(Date.now())}-${String(i)}`,
+      key: `${crypto.randomUUID()}-${String(i)}`,
       name: file.name,
       state: pickProblem({ mime: file.type, size: file.size }) ?? ('queued' as const),
     }));

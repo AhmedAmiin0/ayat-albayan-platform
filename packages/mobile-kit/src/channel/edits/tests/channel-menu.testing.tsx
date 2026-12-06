@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { ChannelMessageView, ChannelPage } from '@ab/shared';
 import type { MockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, within } from '@testing-library/react-native';
@@ -6,7 +7,8 @@ import { ChannelThread } from '../../ChannelThread';
 import { channelMessage, channelPage } from '../../testing/channel-fixtures';
 
 export const inText = (s: string) => new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-export const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+export const ago = (min: number) =>
+  new Date(currentServerNow().getTime() - min * 60_000).toISOString();
 export const msg = (over: Partial<ChannelMessageView>): ChannelMessageView =>
   channelMessage({
     ...{ body: 'الحلقة غدًا', sender_role: 'teacher', sender_name: 'أبرار' },
