@@ -4538,22 +4538,12 @@
       "count": 1
     }
   },
-  "src/features/sales/sales/subscriptions/SalesSubscriptions/SalesSubscriptions.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/sales/sales/subscriptions/SalesSubscriptions/tests/SalesSubscriptions.test.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
   },
   "src/features/sales/sales/subscriptions/SalesSubscriptions/tests/en.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/sales/sales/subscriptions/SubscriptionHistory/SubscriptionHistory.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
