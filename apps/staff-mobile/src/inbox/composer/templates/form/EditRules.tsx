@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { nextEditAt } from '@ab/shared';
 import type { TemplateStatus } from '@ab/catalog';
 import { dateClockText } from '@ab/time';
@@ -15,7 +16,7 @@ const DAY = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 
 /** When the next edit opens, read at this moment (outside render: the clock is impure). */
 const nextFrom = (input: Pick<EditRulesProps, 'status' | 'edits'>): string | null =>
-  nextEditAt({ ...input, now: new Date() });
+  nextEditAt({ ...input, now: currentServerNow() });
 
 /** Meta's edit rules, the code-bound one, and when the next edit opens when it is not now. */
 export function EditRules({ status, edits, codeBound }: EditRulesProps) {

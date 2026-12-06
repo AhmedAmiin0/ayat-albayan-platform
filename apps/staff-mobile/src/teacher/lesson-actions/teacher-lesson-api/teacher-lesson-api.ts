@@ -1,5 +1,5 @@
 import type { TeacherCancelRequest } from '@ab/schedule';
-import { apiErrorCode, teacherLessonCalls } from '@ab/client-core';
+import { apiErrorCode, currentServerNow, teacherLessonCalls } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { isNetworkError, t, pathKey, call } from '@ab/mobile-kit';
@@ -52,7 +52,10 @@ export function useTeacherConfirm(lessonId: string) {
     mutationFn: () => lessons.confirm({ id: lessonId }),
     onMutate: async () => {
       await client.cancelQueries({ queryKey: MINE });
-      return patchMine(client, { id: lessonId, teacher_confirmed_at: new Date().toISOString() });
+      return patchMine(client, {
+        id: lessonId,
+        teacher_confirmed_at: currentServerNow().toISOString(),
+      });
     },
     onError: (_error, _vars, snapshot) => restoreMine(client, snapshot),
     // A 409 refetches too, so a stale button goes.
