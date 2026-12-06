@@ -35,15 +35,16 @@ describe('NotificationBell', () => {
     expect(bellRead).not.toHaveBeenCalled();
   });
 
-  it('names the unread count on the button; the badge is decorative and capped at 9+', async () => {
+  // docs/65 UX-9, T-UX-4: «9+» hid a count in the twenties; two digits fit the disc.
+  it('names the unread count on the button; the badge is decorative and capped at 99+', async () => {
     bellRead.mockResolvedValue(page([ITEM], 12));
     renderWithClient(<NotificationBell />);
     const button = await screen.findByRole('button', { name: t.bell.openUnread.replace('{n}', '12') });
     const badge = button.querySelector('[aria-hidden="true"]:not(svg)');
-    expect(badge?.textContent).toBe('9+');
+    expect(badge?.textContent).toBe('12');
     expect(badge?.className).not.toMatch(/\[/);
     expect(bellRead).toHaveBeenCalledWith(BELL_PAGE);
-    expect([badgeText(1), badgeText(9), badgeText(10)]).toEqual(['1', '9', '9+']);
+    expect([1, 9, 24, 99, 100, 2400].map(badgeText)).toEqual(['1', '9', '24', '99', '99+', '99+']);
   });
 
   it('no badge and the plain name when everything is read', async () => {
