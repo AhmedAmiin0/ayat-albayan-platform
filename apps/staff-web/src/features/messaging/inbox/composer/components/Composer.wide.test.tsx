@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -18,7 +19,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const OPEN = thread({
   session_open: true,
-  last_inbound_at: new Date(Date.now() - 3_600_000).toISOString(),
+  last_inbound_at: new Date(currentServerNow().getTime() - 3_600_000).toISOString(),
 });
 
 // W2: a 1280px laptop gets the compact composer too (the #112 pass mobile already had).

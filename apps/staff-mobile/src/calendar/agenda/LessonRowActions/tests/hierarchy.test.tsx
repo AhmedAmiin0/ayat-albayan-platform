@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { OVERVIEW } from '@/calendar/overview/overview-fixtures';
@@ -19,10 +20,19 @@ const pending = OVERVIEW.lessons.find((l) => l.id === 'l-pending');
 
 test('«تأكيد» is the one filled button while the lesson waits for it; «إلغاء» is secondary, not the same look', async () => {
   if (!pending) throw new Error('fixture');
-  await render(<LessonRowActions lesson={{ ...pending, status: 'scheduled' }} action={action} onReschedule={jest.fn()} />);
+  await render(
+    <LessonRowActions
+      lesson={{ ...pending, status: 'scheduled' }}
+      action={action}
+      onReschedule={jest.fn()}
+    />,
+  );
   const look = (name: string) => {
     const style = screen.getByRole('button', { name: new RegExp(name) }).props.style;
-    return StyleSheet.flatten(typeof style === 'function' ? style({ pressed: false }) : style) as { backgroundColor: string; borderWidth: number };
+    return StyleSheet.flatten(typeof style === 'function' ? style({ pressed: false }) : style) as {
+      backgroundColor: string;
+      borderWidth: number;
+    };
   };
   const confirm = look(t.today.confirm);
   const cancel = look(t.today.cancel);
@@ -33,8 +43,13 @@ test('«تأكيد» is the one filled button while the lesson waits for it; «�
 
 test('a live lesson: «ادخل الحلقة» is the primary, so «تأكيد» steps down to outlined; «إلغاء» is the danger in the row', async () => {
   if (!pending) throw new Error('fixture');
-  const now = Date.now();
-  const live = { ...pending, status: 'scheduled' as const, starts_at: new Date(now - 60_000).toISOString(), ends_at: new Date(now + 3_600_000).toISOString() };
+  const now = currentServerNow().getTime();
+  const live = {
+    ...pending,
+    status: 'scheduled' as const,
+    starts_at: new Date(now - 60_000).toISOString(),
+    ends_at: new Date(now + 3_600_000).toISOString(),
+  };
   await render(<LessonRowActions lesson={live} action={action} onReschedule={jest.fn()} />);
   const look = (name: string) =>
     StyleSheet.flatten(screen.getByRole('button', { name: new RegExp(name) }).props.style);

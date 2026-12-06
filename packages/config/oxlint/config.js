@@ -36,9 +36,21 @@ const DATA_RULES = {
   'ab/query-key-factory': 'error',
 };
 
+// docs/57 R16: the web and phone apps and their kits take «now» from the server's clock.
+const CLIENT_DIRS = new Set([
+  'apps/staff-web',
+  'apps/staff-mobile',
+  'apps/family-web',
+  'apps/family-mobile',
+  'packages/web-kit',
+  'packages/mobile-kit',
+  'packages/client-core',
+]);
+const clockRules = (dir) => ({ 'ab/no-client-now': CLIENT_DIRS.has(dir) ? 'error' : 'off' });
+
 /** The base rules (plain or React) before the package's own blocks. */
-const baseBlocks = (react) => [
-  { files: ['**/*'], rules: { ...ALL, ...TYPED, ...DATA_RULES } },
+const baseBlocks = ({ react, dir }) => [
+  { files: ['**/*'], rules: { ...ALL, ...TYPED, ...DATA_RULES, ...clockRules(dir) } },
   { files: ['**/*.ts'], rules: PLAIN_TS },
   // typescript-eslint's eslint-recommended turns these off for .ts/.tsx/.mts/.cts only.
   { files: ['**/*.{js,mjs,cjs,jsx}'], rules: JS_ONLY },
@@ -53,7 +65,11 @@ const baseBlocks = (react) => [
  * lint.blocks.js); last, plain JS files lose the type-aware rules (disableTypeChecked).
  */
 export function packageOverrides({ dir, react, blocks }) {
-  const all = [...baseBlocks(react), ...blocks, { files: [JS], rules: off(Object.keys(TYPED)) }];
+  const all = [
+    ...baseBlocks({ react, dir }),
+    ...blocks,
+    { files: [JS], rules: off(Object.keys(TYPED)) },
+  ];
   return toOverrides(dir, all);
 }
 

@@ -1,4 +1,4 @@
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { supabase } from '../lib/http/supabase';
 import { hasLiveSession } from './live-session';
 
@@ -26,9 +26,9 @@ test('no session, an expired one (refresh failed offline) or no expiry: not live
 
 test('with no time given, the expiry is checked against the server clock, not the device', async () => {
   jest.useFakeTimers({ now: NOW + 2 * 3_600_000 });
-  learnServerTime(new Date(NOW).toUTCString(), Date.now());
+  learnServerTime(new Date(NOW).toUTCString(), deviceNowMs());
   getSession.mockResolvedValueOnce(session(NOW / 1000 + 600));
   await expect(hasLiveSession()).resolves.toBe(true);
-  learnServerTime(new Date().toUTCString(), Date.now());
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   jest.useRealTimers();
 });

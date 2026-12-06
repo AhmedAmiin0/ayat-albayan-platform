@@ -1,4 +1,4 @@
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -16,13 +16,13 @@ beforeEach(() => {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('ar');
 });
 afterEach(() => {
-  learnServerTime(new Date().toUTCString(), Date.now());
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   cleanup();
   vi.unstubAllGlobals();
 });
 
 it('a device two hours behind the api still waits before «أعد إرسال الرمز»', async () => {
-  learnServerTime(new Date(Date.now() + 2 * 3_600_000).toUTCString(), Date.now());
+  learnServerTime(new Date(deviceNowMs() + 2 * 3_600_000).toUTCString(), deviceNowMs());
   stubApi({
     [`GET ${GATE}`]: () => json(200, OPEN_VIEW),
     [`POST ${GATE}/otp/start`]: () => new Response(null, { status: 202 }),

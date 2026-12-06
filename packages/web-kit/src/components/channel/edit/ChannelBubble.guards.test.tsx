@@ -1,4 +1,4 @@
-import { ApiError } from '@ab/client-core';
+import { ApiError, currentServerNow } from '@ab/client-core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +25,7 @@ describe('channel bubble: offered only where the API accepts it', () => {
   });
 
   it("the offers follow the thread's ticking clock: «تعديل» goes once 15 minutes pass", () => {
-    const now = new Date();
+    const now = currentServerNow();
     const m = msg(14);
     const bubble = (at: Date) => (
       <QueryClientProvider client={new QueryClient()}>

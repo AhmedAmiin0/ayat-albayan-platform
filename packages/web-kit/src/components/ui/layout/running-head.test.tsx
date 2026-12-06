@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RunningHead } from './running-head';
@@ -9,7 +9,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-10-01T12:20:30Z'));
 });
 afterEach(() => {
-  learnServerTime(new Date().toUTCString(), Date.now());
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   vi.useRealTimers();
 });
 
@@ -44,7 +44,7 @@ describe('RunningHead', () => {
   });
 
   it('shows the server time and ticks on the server minute (a device 2 h 10 s behind)', () => {
-    learnServerTime('Thu, 01 Oct 2026 14:20:40 GMT', Date.now());
+    learnServerTime('Thu, 01 Oct 2026 14:20:40 GMT', deviceNowMs());
     render(<RunningHead />);
     expect(screen.getByText(t.runningHead.riyadh).textContent).toContain('5:20 م');
     act(() => {

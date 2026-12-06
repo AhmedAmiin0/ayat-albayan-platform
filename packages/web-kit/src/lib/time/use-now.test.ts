@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { useNow } from './use-now';
 
 const show = (state: DocumentVisibilityState) => {
@@ -17,7 +17,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  learnServerTime(new Date().toUTCString(), Date.now());
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -49,7 +49,7 @@ test('unmount clears the interval and the listener', () => {
 });
 
 test('reads the server clock: a device two hours behind still shows the server time', () => {
-  learnServerTime('Mon, 26 Oct 2026 22:59:00 GMT', Date.now());
+  learnServerTime('Mon, 26 Oct 2026 22:59:00 GMT', deviceNowMs());
   const { result } = renderHook(() => useNow());
   expect(result.current.toISOString()).toBe('2026-10-26T22:59:00.000Z');
   act(() => {

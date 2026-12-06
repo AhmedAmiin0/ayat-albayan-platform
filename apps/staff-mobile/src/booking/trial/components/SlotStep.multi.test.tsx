@@ -1,4 +1,4 @@
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { pickProgress } from '@ab/schedule';
 import { useState } from 'react';
@@ -54,7 +54,7 @@ beforeEach(() => {
   mockApi.onRead(byPath(api.fetch));
 });
 afterEach(() => {
-  learnServerTime(new Date().toUTCString(), Date.now());
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   jest.useRealTimers();
 });
 
@@ -128,10 +128,12 @@ test('a later `from` opens the window there, 7 days on', async () => {
 
 test('a phone two days behind asks for slots from the server now (docs/57 R16)', async () => {
   jest.useFakeTimers({ now: new Date('2026-10-03T12:00:30.000Z'), advanceTimers: true });
-  learnServerTime('Mon, 05 Oct 2026 12:00:30 GMT', Date.now());
+  learnServerTime('Mon, 05 Oct 2026 12:00:30 GMT', deviceNowMs());
   await renderWithQuery(<Harness need={2} />);
   await box('19:00');
   const path = mockApi.reads().find((r) => r.path.startsWith('/booking/slots'))?.path ?? '';
   // To the minute: the clock moves a few ms while the screen renders.
-  expect(new URLSearchParams(path.split('?')[1]).get('from')?.slice(0, 16)).toBe('2026-10-05T12:00');
+  expect(new URLSearchParams(path.split('?')[1]).get('from')?.slice(0, 16)).toBe(
+    '2026-10-05T12:00',
+  );
 });

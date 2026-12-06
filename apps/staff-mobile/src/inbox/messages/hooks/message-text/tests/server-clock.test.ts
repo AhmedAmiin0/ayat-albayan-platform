@@ -1,4 +1,4 @@
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { queuedLine, stamp } from '@/inbox/messages/hooks/message-text';
 
@@ -12,7 +12,7 @@ beforeEach(() => {
   learnServerTime(SERVER, DEVICE);
 });
 afterEach(() => {
-  learnServerTime(new Date().toUTCString(), Date.now());
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   jest.useRealTimers();
 });
 

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -31,14 +32,16 @@ jest.mock('expo-router', () => ({
 }));
 
 const UUID = expect.stringMatching(/^[0-9a-f-]{36}$/);
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const openThread = detail([inbound], { thread: { ...thread, last_inbound_at: minutesAgo(5) } });
 const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
 
 type Gate = { open: boolean; reason: 'switch_off' | 'not_configured' | null; queued: number };
 
 async function open(gate: Gate = { open: true, reason: null, queued: 0 }) {
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/messages/gate' ? gate : openThread));
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path === '/messages/gate' ? gate : openThread,
+  );
   const client = createTestQueryClient();
   await renderWithQuery(<ThreadScreen />, client);
   await screen.findByText(inbound.body ?? '');
@@ -67,8 +70,13 @@ test('inside 24 h: free text shows at once as queued, then becomes the API row',
   expect(screen.getByLabelText(ticksLabel(t.enums.messageStatus.queued))).toBeTruthy();
   expect(box().props.value).toBe('');
 
-  const after = detail([inbound, message({ id: uid('srv'), body: 'أهلًا يا أم سلمى', status: 'sent' })]);
-  mockApiFetch.mockImplementation(async (path: string) => (path === '/messages/gate' ? { open: true, reason: null, queued: 0 } : after));
+  const after = detail([
+    inbound,
+    message({ id: uid('srv'), body: 'أهلًا يا أم سلمى', status: 'sent' }),
+  ]);
+  mockApiFetch.mockImplementation(async (path: string) =>
+    path === '/messages/gate' ? { open: true, reason: null, queued: 0 } : after,
+  );
   answer(sentText({ id: uid('srv'), body: 'أهلًا يا أم سلمى', status: 'sent' }));
   await waitFor(() => expect(cached(client).map((m) => m.id)).toEqual([inbound.id, uid('srv')]));
   expect(await screen.findByLabelText(ticksLabel(t.enums.messageStatus.sent))).toBeTruthy();

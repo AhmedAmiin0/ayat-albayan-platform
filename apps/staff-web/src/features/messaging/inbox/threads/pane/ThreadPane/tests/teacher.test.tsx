@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { uid } from '@/features/messaging/inbox/testing/uid';
 import type { ThreadDetail } from '@ab/shared';
 import type { TeacherMe } from '@ab/schedule';
@@ -107,7 +108,7 @@ describe('teacher mode in the chat (R-TCH-03, R-MSG-05)', () => {
     render(
       'teacher',
       <ul>
-        <ThreadRow thread={th} search={{ page: 1 }} active={false} now={new Date()} />
+        <ThreadRow thread={th} search={{ page: 1 }} active={false} now={currentServerNow()} />
       </ul>,
     );
     const link = screen.getByRole('link');

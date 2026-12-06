@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { daysBefore } from '@ab/shared';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -31,7 +32,7 @@ const creates = () =>
   apiSend.mock.calls
     .filter(([, path]) => path === '/sales/subscriptions')
     .map((c) => c[2] as Record<string, unknown>);
-const today = todayIn('Asia/Riyadh', new Date());
+const today = todayIn('Asia/Riyadh', currentServerNow());
 
 function open() {
   routeFetch(apiFetch, [

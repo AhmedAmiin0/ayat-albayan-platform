@@ -1,3 +1,4 @@
+import { deviceNowMs } from '../../core/clock';
 import type { ActiveCallView } from '@ab/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MicError, type CallPeer } from './call-peer';
@@ -46,7 +47,11 @@ describe('CallStore (the shared call steps, behind fakes)', () => {
     const { store, sends, audio, peer } = setup();
     store.begin(target);
     await flush();
-    expect(sends.startCall).toHaveBeenCalledWith({ phone: target.phone, sdp: 'v=0 ours', clientRequestId: 'r1' });
+    expect(sends.startCall).toHaveBeenCalledWith({
+      phone: target.phone,
+      sdp: 'v=0 ours',
+      clientRequestId: 'r1',
+    });
     expect(store.get().session?.id).toBe('c1');
     expect(audio.route).toHaveBeenCalledWith(false);
     store.hangup();
@@ -62,7 +67,11 @@ describe('CallStore (the shared call steps, behind fakes)', () => {
     store.configure(async () => Promise.reject(new MicError('blocked')), []);
     store.begin(target);
     await flush();
-    expect(store.get()).toMatchObject({ session: null, notice: 'denied', noticeAction: 'settings' });
+    expect(store.get()).toMatchObject({
+      session: null,
+      notice: 'denied',
+      noticeAction: 'settings',
+    });
     store.configure(null, []);
     store.begin(target);
     await flush();
@@ -75,8 +84,8 @@ describe('CallStore (the shared call steps, behind fakes)', () => {
     const { store, sends, peer } = setup();
     store.begin(target);
     await vi.advanceTimersByTimeAsync(0);
-    store.follow({ answer: 'v=0 a', gone: false, deadline: Date.now() + 1_000, off: false });
-    store.follow({ answer: 'v=0 a', gone: false, deadline: Date.now() + 1_000, off: false });
+    store.follow({ answer: 'v=0 a', gone: false, deadline: deviceNowMs() + 1_000, off: false });
+    store.follow({ answer: 'v=0 a', gone: false, deadline: deviceNowMs() + 1_000, off: false });
     expect(peer.applyAnswer).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1_000);
     expect(sends.endCall).toHaveBeenCalledWith('c1');

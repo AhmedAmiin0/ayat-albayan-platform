@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
@@ -34,7 +35,7 @@ test('no lesson ahead: the empty note instead of the next-lesson card', async ()
 });
 
 test('a lesson ahead: the next-lesson card and no empty note', async () => {
-  mockApi.onRead(() => answer([lesson(new Date(), 30)]));
+  mockApi.onRead(() => answer([lesson(currentServerNow(), 30)]));
   await show();
   expect(await screen.findByText(t.portal.app.lesson.roomNote)).toBeTruthy();
   expect(screen.queryByText(t.portal.lessonsEmpty)).toBeNull();

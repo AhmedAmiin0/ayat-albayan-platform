@@ -1,4 +1,4 @@
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { dayLabel, opensDay, rowTime } from './day-label';
 import { clock, deviceTimeZone } from '@/inbox/messages/hooks/message-text';
@@ -39,7 +39,9 @@ test('opensDay: newest first, a row opens its day when the older row above it is
 });
 
 test('a chat row: the clock today, else the day as the separators word it', () => {
-  expect(rowTime('2026-10-27T05:00:00Z', '24', RIYADH)).toBe(clock('2026-10-27T05:00:00Z', '24', 'Asia/Riyadh'));
+  expect(rowTime('2026-10-27T05:00:00Z', '24', RIYADH)).toBe(
+    clock('2026-10-27T05:00:00Z', '24', 'Asia/Riyadh'),
+  );
   expect(rowTime('2026-10-27T05:00:00Z', '24', RIYADH)).toBe('08:00');
   expect(rowTime('2026-10-26T05:00:00Z', '24', RIYADH)).toBe(t.inbox.dayYesterday);
   expect(rowTime('2026-09-29T05:00:00Z', '24', RIYADH)).toBe('29 سبتمبر');
@@ -53,8 +55,8 @@ test('a chat row without a valid time shows no time (never a crash)', () => {
 
 test('with no «now», today is the server day, not the device day', () => {
   jest.useFakeTimers({ now: Date.parse('2026-10-26T20:00:00Z') });
-  learnServerTime('Tue, 27 Oct 2026 09:00:00 GMT', Date.now());
+  learnServerTime('Tue, 27 Oct 2026 09:00:00 GMT', deviceNowMs());
   expect(dayLabel('2026-10-27T05:00:00Z', { tz: 'Asia/Riyadh' })).toBe(t.inbox.dayToday);
-  learnServerTime(new Date().toUTCString(), Date.now());
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   jest.useRealTimers();
 });

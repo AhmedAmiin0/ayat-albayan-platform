@@ -1,4 +1,4 @@
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { render, screen } from '@testing-library/react-native';
 import { monthLabel } from '@/money/shared/months';
 import { PaymentFilters } from './PaymentFilters';
@@ -10,12 +10,12 @@ const props = { kind: 'all' as const, month: 'all', onKind: jest.fn(), onMonth: 
 
 beforeEach(() => jest.useFakeTimers({ now: DEVICE, advanceTimers: true }));
 afterEach(() => {
-  learnServerTime(DEVICE.toUTCString(), Date.now());
+  learnServerTime(DEVICE.toUTCString(), deviceNowMs());
   jest.useRealTimers();
 });
 
 test('the month chips end at the academy month by the server clock', async () => {
-  learnServerTime(SERVER.toUTCString(), Date.now());
+  learnServerTime(SERVER.toUTCString(), deviceNowMs());
   await render(<PaymentFilters {...props} />);
   expect(screen.getByText(monthLabel('2026-11'))).toBeTruthy();
   expect(screen.queryByText(monthLabel('2026-05'))).toBeNull();

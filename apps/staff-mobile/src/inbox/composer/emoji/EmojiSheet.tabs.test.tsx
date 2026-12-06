@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { aMessageView } from '@ab/shared/testing';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
@@ -18,7 +19,7 @@ const ITEM = { message_id: M1, phone: PHONE, key: 'sha:abc=' };
 const FILE = {
   url: 'https://storage.test/s.webp',
   mime: 'image/webp',
-  expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+  expires_at: new Date(currentServerNow().getTime() + 3_600_000).toISOString(),
 };
 const c = t.inbox.composer;
 

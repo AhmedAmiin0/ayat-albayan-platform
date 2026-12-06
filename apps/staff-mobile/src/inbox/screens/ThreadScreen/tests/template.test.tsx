@@ -2,7 +2,7 @@ import type { ThreadLesson } from '@ab/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { detail, inbound, meetReminder, notApproved, plainReminder, thread, uid } from '@/inbox/shared/thread-fixtures';
+import { detail, inbound, meetReminder, minutesAgo, notApproved, plainReminder, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen/ThreadScreen';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -23,7 +23,7 @@ jest.mock('expo-router', () => ({
 
 const names = t.templates.names;
 const labels = t.inbox.composer.paramNames;
-const twoDaysAgo = new Date(Date.now() - 2 * 24 * 3_600_000).toISOString();
+const twoDaysAgo = minutesAgo(2 * 24 * 60);
 const LESSON: ThreadLesson = {
   id: uid('l1'),
   starts_at: '2026-10-04T14:00:00Z',
