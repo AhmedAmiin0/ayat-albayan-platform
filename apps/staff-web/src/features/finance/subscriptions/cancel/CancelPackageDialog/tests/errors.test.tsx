@@ -1,0 +1,53 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { ApiError, t } from '@ab/web-kit';
+import { CancelPackageDialog } from '@/features/finance/subscriptions/cancel/CancelPackageDialog';
+import { mockCall } from '@ab/testing/mock-call';
+
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+
+afterEach(() => mockApi.reset('read'));
+const words = t.subscriptions.cancel;
+
+function renderDialog(cancel: () => Promise<number>) {
+  mockApi.onRead(() => ({ subscriptionId: 'sub-1', block: null, lessons: 0 }));
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <CancelPackageDialog
+        subscriptionId="sub-1"
+        label="a package"
+        cancel={cancel}
+        onClose={vi.fn()}
+        onDone={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+}
+
+async function confirm() {
+  const button = screen.getByRole<HTMLButtonElement>('button', { name: words.confirm });
+  await vi.waitFor(() => expect(button.disabled).toBe(false));
+  fireEvent.click(button);
+}
+
+it('shows a reason over the limit under its field and sends nothing', async () => {
+  const cancel = vi.fn(() => Promise.resolve(0));
+  renderDialog(cancel);
+  const reason = screen.getByLabelText(words.reason);
+  fireEvent.change(reason, { target: { value: 'x'.repeat(501) } });
+  await confirm();
+  await waitFor(() => expect(reason.getAttribute('aria-invalid')).toBe('true'));
+  expect(screen.getByText(t.common.invalidValue)).toBeTruthy();
+  expect(cancel).not.toHaveBeenCalled();
+});
+
+it('shows a refusal on the form line', async () => {
+  renderDialog(() => Promise.reject(new ApiError(409, { code: 'already_cancelled' })));
+  await confirm();
+  expect((await screen.findByRole('alert')).textContent).toBe(words.errors.already_cancelled);
+});
