@@ -1,6 +1,6 @@
 import { formatClock } from '@ab/client-core';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
-import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
+import { Ltr } from '@ab/web-kit/components/ui/display/Ltr';
 import { IconButton } from '@ab/web-kit/components/ui/form/IconButton';
 import type { Props } from './RecordingBar.types';
 import { m } from './recording-bar.helpers';

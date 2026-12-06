@@ -1,7 +1,7 @@
 import { LanguageSwitch } from '@ab/web-kit/components/shell/LanguageSwitch';
 import { Cartouche } from '@ab/web-kit/components/ui/display/Cartouche';
 import { Logo } from '@ab/web-kit/components/ui/display/mark';
-import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
+import { ListSkeleton } from '@ab/web-kit/components/ui/display/ListSkeleton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { PublicReport } from '@ab/web-kit/report/PublicReport';
 import { ReportPageBody } from '@ab/web-kit/report/ReportPageBody';

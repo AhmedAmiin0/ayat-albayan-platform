@@ -1,6 +1,6 @@
 import { paymentInstructions } from '@ab/client-core';
 import type { PortalPackageView } from '@ab/shared';
-import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
+import { EmptyState } from '@ab/web-kit/components/ui/display/EmptyState';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { PaymentsList } from '@ab/web-kit/portal/package/PaymentsList';
 import { PackageCard } from '@ab/web-kit/portal/package/PackagePanel/PackageCard';

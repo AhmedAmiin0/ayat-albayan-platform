@@ -1,4 +1,4 @@
-import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
+import { Ltr } from '@ab/web-kit/components/ui/display/Ltr';
 import type { Props } from './SeekBar.types';
 import { P, seekBarView } from './seek-bar.helpers';
 

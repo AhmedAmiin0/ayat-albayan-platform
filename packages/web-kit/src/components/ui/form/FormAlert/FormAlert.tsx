@@ -1,4 +1,4 @@
-import { isolateLtr } from '@ab/web-kit/components/ui/display/ltr';
+import { isolateLtr } from '@ab/web-kit/components/ui/display/Ltr';
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
 import { cn } from '@ab/web-kit/lib/utils';
 import type { FormAlertProps } from './FormAlert.types';

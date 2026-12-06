@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { HighlightDiff } from './highlight-diff';
+import { HighlightDiff } from './HighlightDiff';
 
 describe('HighlightDiff', () => {
   it('keeps the name in one run and wraps only the differing letter', () => {

@@ -5,7 +5,7 @@ import { cn } from '@ab/web-kit/lib/utils';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { IconButton } from '@ab/web-kit/components/ui/form/IconButton';
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
-import { toneClass } from '@ab/web-kit/components/ui/display/status-chip';
+import { toneClass } from '@ab/web-kit/components/ui/display/StatusChip';
 
 export interface DialogHeaderProps {
   title: string;

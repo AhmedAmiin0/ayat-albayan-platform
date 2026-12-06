@@ -1,5 +1,5 @@
 import { formatClock } from '@ab/client-core';
-import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
+import { Ltr } from '@ab/web-kit/components/ui/display/Ltr';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { PlayerButtons } from '@ab/web-kit/lesson-files/PlayerButtons';

@@ -1,5 +1,5 @@
 import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
-import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
+import { Ltr } from '@ab/web-kit/components/ui/display/Ltr';
 import { Waveform } from '@ab/web-kit/components/channel/media/Waveform';
 import type { Props } from './VoiceBubble.types';
 import { m } from './voice-bubble.helpers';

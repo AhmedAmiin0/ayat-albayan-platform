@@ -1,6 +1,6 @@
 import { nameOf } from '@ab/client-core';
-import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
-import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
+import { EmptyState } from '@ab/web-kit/components/ui/display/EmptyState';
+import { Ltr } from '@ab/web-kit/components/ui/display/Ltr';
 import { SearchInput } from '@ab/web-kit/components/ui/form/SearchInput';
 import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
 import { locale } from '@ab/web-kit/lib/i18n/locale';

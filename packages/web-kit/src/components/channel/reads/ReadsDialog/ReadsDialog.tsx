@@ -1,5 +1,5 @@
 import { ReadsList } from '@ab/web-kit/components/channel/reads/ReadsList';
-import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
+import { ListSkeleton } from '@ab/web-kit/components/ui/display/ListSkeleton';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { Dialog } from '@ab/web-kit/components/ui/overlay/Dialog';
