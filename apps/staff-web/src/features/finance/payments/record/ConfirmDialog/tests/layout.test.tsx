@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { ConfirmDialog } from './ConfirmDialog';
+import { ConfirmDialog } from '@/features/finance/payments/record/ConfirmDialog';
 
 const base = {
   title: t.expenses.deleteConfirm,
