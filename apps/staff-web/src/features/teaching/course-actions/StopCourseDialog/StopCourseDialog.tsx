@@ -16,17 +16,9 @@ const MESSAGES = {
 
 /** A short reason shows under its field after confirm; a money problem shows as it is typed. */
 export function StopCourseDialog(props: StopCourseDialogProps) {
-  const { form, formId, preview, finished, money, liveMoney, open, sending } =
+  const { form, formId, preview, done, money, liveMoney, open, sending } =
     useStopCourseDialog(props);
-  if (finished) {
-    return (
-      <StopDoneDialog
-        done={finished}
-        chat={props.chat}
-        onClose={() => props.onDone(finished.head)}
-      />
-    );
-  }
+  if (done) return <StopDoneDialog {...done} />;
   const actions = (
     <>
       <Button type="button" variant="ghost" onClick={props.onClose}>
