@@ -1,3 +1,4 @@
+import { deviceNowMs } from '../../../core/clock';
 import type { Call } from '../../../core/http';
 import { callReads } from './calls-api';
 import type { ActiveCallsInput, ActivePoll, CallQueries } from './calls-api.types';
@@ -37,7 +38,7 @@ export function callQueries(call: Call): CallQueries {
       queryKey: callsKeys.active,
       // poll: a ring must show while realtime is unreachable (docs/28 §9).
       queryFn: async (): Promise<ActivePoll> => {
-        const startedAt = Date.now();
+        const startedAt = deviceNowMs();
         return { startedAt, rows: await reads.active() };
       },
       enabled: input.enabled,

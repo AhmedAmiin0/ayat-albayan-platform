@@ -1,3 +1,5 @@
+import { currentServerNow } from '../../core/clock';
+
 // Online now (docs/33 §1.1): Supabase Realtime Presence on private topics 'presence:<profile id>'.
 // A user tracks only their own topic; a viewer subscribes (never tracks) to the topics of the
 // people it shows. RLS (migration 985) refuses a track elsewhere and a watch the API would not
@@ -58,7 +60,7 @@ export function trackSelf(client: PresenceRealtimeLike, profileId: string): () =
       const joined = client.channel(presenceTopic(profileId), { config });
       channel = joined.subscribe((status) => {
         if (status === 'SUBSCRIBED')
-          void joined.track({ at: new Date().toISOString() }).catch(() => undefined);
+          void joined.track({ at: currentServerNow().toISOString() }).catch(() => undefined);
       });
     } catch {
       channel = null;
