@@ -27,4 +27,22 @@ describe('Toast', () => {
     fireEvent.click(screen.getByRole('button', { name: t.common.back }));
     expect(onClick).toHaveBeenCalledOnce();
   });
+  it('restarts the countdown when the pointer leaves', () => {
+    const onDismiss = vi.fn();
+    render(<Toast message={t.students.created} onDismiss={onDismiss} duration={1000} />);
+    fireEvent.mouseEnter(screen.getByRole('status'));
+    act(() => vi.advanceTimersByTime(5000));
+    fireEvent.mouseLeave(screen.getByRole('status'));
+    act(() => vi.advanceTimersByTime(999));
+    expect(onDismiss).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
+
+  it('never dismisses itself without onDismiss and has no action button', () => {
+    render(<Toast message={t.students.created} />);
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });

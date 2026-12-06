@@ -46,4 +46,22 @@ describe('MoreMenu: focus comes back to «المزيد» (m12)', () => {
     expect(more().getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(more());
   });
+  it('the trigger opens and closes the panel', () => {
+    render(<Page />);
+    const panel = () =>
+      screen.getByRole('button', { name: 'سجّل تحويلًا', hidden: true }).parentElement;
+    fireEvent.click(more());
+    expect(more().getAttribute('aria-expanded')).toBe('true');
+    expect(panel()?.hidden).toBe(false);
+    fireEvent.click(more());
+    expect(more().getAttribute('aria-expanded')).toBe('false');
+    expect(panel()?.hidden).toBe(true);
+  });
+
+  it('a pointer down outside closes it', () => {
+    render(<Page />);
+    fireEvent.click(more());
+    fireEvent.pointerDown(document.body);
+    expect(more().getAttribute('aria-expanded')).toBe('false');
+  });
 });
