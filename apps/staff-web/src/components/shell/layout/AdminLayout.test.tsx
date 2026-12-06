@@ -20,7 +20,7 @@ vi.mock('@ab/web-kit/auth/me/me', () => ({ meQuery: {} }));
 vi.mock('@/components/shell/nav/Crumbs', () => ({ Crumbs: () => null }));
 vi.mock('@/components/shell/header/MenuBar', () => ({ MenuBar: () => <header data-menu-bar /> }));
 vi.mock('@/components/shell/account/SideFoot', () => ({ SideFoot: () => <div data-side-foot /> }));
-vi.mock('@ab/web-kit/components/ui/layout/running-head', () => ({
+vi.mock('@ab/web-kit/components/ui/layout/RunningHead/RunningHead', () => ({
   RunningHead: ({ end, layout }: { end?: ReactNode; layout?: string }) => (
     <div data-running-head data-layout={layout}>
       {end}
