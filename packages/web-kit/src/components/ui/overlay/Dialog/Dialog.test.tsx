@@ -101,4 +101,15 @@ describe('Dialog', () => {
     // Primary on top on phones: the actions column is reversed.
     expect(screen.getByRole('button', { name: t.students.merge }).parentElement?.className).toContain('flex-col-reverse');
   });
+  it('locks the page scroll while open and restores it on close', () => {
+    document.body.style.overflow = 'auto';
+    const { unmount } = render(
+      <Dialog title={t.students.duplicateTitle} onClose={vi.fn()}>
+        {t.students.duplicateWarning}
+      </Dialog>,
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.body.style.overflow).toBe('auto');
+  });
 });
