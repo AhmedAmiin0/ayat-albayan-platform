@@ -16,12 +16,14 @@ const kinds = (): { value: SalesSubscriptionKind; label: string }[] => [
 type OpenHistory = ((id: string | null) => void) | undefined;
 
 const columnsFor = (open: OpenHistory) =>
-  open ? [...salesSubscriptionColumns, historyColumn((id) => open(id))] : salesSubscriptionColumns;
+  open
+    ? [...salesSubscriptionColumns, historyColumn((id) => open(id))]
+    : salesSubscriptionColumns;
 
 const emptyTextOf = (kind: SalesSubscriptionKind): string =>
   kind === 'pending' ? t.sales.subscriptions.emptyPending : t.sales.subscriptions.emptyConfirmed;
 
-/** Only the selected kind is fetched; the history column and drawer exist on the confirmed list only. */
+/** Only the selected kind is fetched; only the confirmed list has the history column. */
 export function useSalesSubscriptions({ kind, history, onHistory }: SalesSubscriptionsProps) {
   const list = useQuery(salesSubscriptionsQuery(kind));
   const openHistory = kind === 'confirmed' ? onHistory : undefined;
