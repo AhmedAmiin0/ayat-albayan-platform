@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { dateLabel } from '@/features/teaching/schedule';
 import type { SalesSubscriptionKind, SalesSubscriptionView } from '@ab/shared';
 import { SalesSubscriptions } from '@/features/sales/sales/subscriptions/SalesSubscriptions/SalesSubscriptions';
 import { mockCall } from '@ab/testing/mock-call';
@@ -87,6 +88,15 @@ describe('SalesSubscriptions «الاشتراكات»', () => {
     const tab = screen.getByRole('tab', { selected: true });
     expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
     expect(tab.getAttribute('aria-controls')).toBe(panel.id);
+  });
+
+  it('shows the status as a chip and the start as a written day, not an ISO string', async () => {
+    open();
+    await screen.findByText('سهيلة');
+    const chip = screen.getByText(t.enums.subscriptionStatus.unpaid);
+    expect(chip.closest('[data-tone]')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('2026-10-05');
+    expect(document.body.textContent).toContain(dateLabel('2026-10-05'));
   });
 
   it('says so when a segment is empty', async () => {
