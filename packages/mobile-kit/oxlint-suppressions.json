@@ -194,14 +194,6 @@
       "count": 1
     }
   },
-  "src/ui/connecting/ConnectingBar/ConnectingBar.tsx": {
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/ui/connecting/HeaderConnectingBar/HeaderConnectingBar.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -258,11 +250,6 @@
   },
   "src/ui/startup/StartupEmblem/StartupEmblem.test.tsx": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/startup/StartupOverlay/StartupOverlay.tsx": {
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
