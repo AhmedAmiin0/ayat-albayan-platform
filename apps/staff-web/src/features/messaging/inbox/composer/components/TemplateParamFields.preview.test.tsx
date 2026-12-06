@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { t } from '@ab/web-kit';
 import { template } from '@/features/messaging/inbox/testing/inbox-fixture';
 import { TemplateParamFields } from './TemplateParamFields';
 
@@ -46,5 +47,11 @@ describe('the composer preview draws the template like WhatsApp (owner 2026-10-2
   it('no buttons: no button list', () => {
     const fig = preview({ buttons: [], display: null });
     expect(within(fig).queryByRole('list')).toBeNull();
+  });
+
+  it('an empty variable reads as its field name, never a raw {{n}} (docs/65 UX-11)', () => {
+    const fig = preview({ body_ar: 'حلقة {{1}} يوم {{2}}', params: ['student_names', 'lesson_when'] });
+    expect(fig.textContent).not.toMatch(/\{\{\d\}\}/);
+    expect(fig.textContent).toContain(`[${t.inbox.composer.paramNames.student_names}]`);
   });
 });

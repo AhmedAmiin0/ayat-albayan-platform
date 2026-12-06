@@ -1,6 +1,7 @@
 import { renderTemplateBody, templateBlock, type TemplateView } from '@ab/shared';
 import { Field, Input, Ltr, cn, t } from '@ab/web-kit';
-import { freeTextField, paramFields, toParamsInput, urlButton, type ParamSlot, type ParamValues } from '@/features/messaging/inbox/composer/lib/template-params';
+import { freeTextField, paramFields, urlButton, type ParamSlot, type ParamValues } from '@/features/messaging/inbox/composer/lib/template-params';
+import { previewParams } from '@/features/messaging/inbox/composer/lib/template-preview';
 import { TemplateButtons } from '@/features/messaging/inbox/messages/template/TemplateButtons';
 import { TemplateFrame } from '@/features/messaging/inbox/messages/template/TemplateFrame';
 import { FreeTextField } from '@/features/messaging/inbox/composer/free-text';
@@ -43,7 +44,7 @@ export function TemplateParamFields({
   const url = urlButton(tpl);
   // A template whose variable is the staff's own free text.
   const free = freeTextField(tpl);
-  const params = toParamsInput(tpl, values);
+  const params = previewParams(tpl, values);
   const preview = renderTemplateBody(tpl.body_ar, params);
   // As the family will see it in WhatsApp: header, body, grey footer, the buttons under it.
   const block = templateBlock(tpl, params);
