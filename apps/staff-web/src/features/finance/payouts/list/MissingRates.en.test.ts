@@ -6,7 +6,5 @@ vi.mock('@ab/web-kit/lib/i18n/i18n', async (orig) => ({ ...(await orig<object>()
 
 it('joins the missing durations with «and»', () => {
   expect(durationsText([45, 60])).toBe('45 and 60');
-  expect(en.payouts.ratesMissing.replace('{durations}', durationsText([30]))).toMatch(
-    /^The rate for 30-minute lessons/,
-  );
+  expect(en.payouts.ratesMissing.replace('{durations}', durationsText([30]))).toMatch(/^The rate for 30-minute lessons/);
 });

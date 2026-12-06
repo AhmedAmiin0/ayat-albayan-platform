@@ -6,8 +6,7 @@ import { partPaidText } from '@/features/finance/subscriptions/payment-lines';
 
 /** Expected end from the booked lessons (R-SUB-03). */
 export function endLine(s: SubscriptionView): string {
-  if (s.balance.ended_at)
-    return t.subscriptions.endedAt.replace('{date}', formatDate(s.balance.ended_at));
+  if (s.balance.ended_at) return t.subscriptions.endedAt.replace('{date}', formatDate(s.balance.ended_at));
   if (s.balance.projected_end_at)
     return t.subscriptions.projectedEnd.replace('{date}', formatDate(s.balance.projected_end_at));
   return t.subscriptions.noProjection;

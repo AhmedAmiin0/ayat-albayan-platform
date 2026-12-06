@@ -71,9 +71,7 @@ function TickRow({ row }: { row: TeacherEarningView }) {
 
 /** The session's date and time in the viewer's cycle (12 or 24 h). */
 function SessionDate({ iso }: { iso: string }) {
-  return (
-    <span className="font-semibold tabular-nums text-ink">{formatDateTime(iso, useClock())}</span>
-  );
+  return <span className="font-semibold tabular-nums text-ink">{formatDateTime(iso, useClock())}</span>;
 }
 
 const pickColumn = col.display({
@@ -103,11 +101,7 @@ export function sessionColumns(selectable: boolean) {
     }),
     col.accessor('minutes', {
       header: () => t.earnings.duration,
-      cell: (c) => (
-        <span className="tabular-nums">
-          {t.earnings.minutes.replace('{count}', String(c.getValue()))}
-        </span>
-      ),
+      cell: (c) => <span className="tabular-nums">{t.earnings.minutes.replace('{count}', String(c.getValue()))}</span>,
       meta: { className: 'max-sm:order-4 max-sm:text-xs', sortKey: 'minutes' },
     }),
     col.accessor('amount', {
@@ -127,13 +121,7 @@ export function sessionColumns(selectable: boolean) {
     }),
     col.accessor('status', {
       header: () => t.earnings.status,
-      cell: (c) => (
-        <StatusChip
-          size="sm"
-          {...earningStatusStyle[c.getValue()]}
-          label={t.earnings.statusName[c.getValue()]}
-        />
-      ),
+      cell: (c) => <StatusChip size="sm" {...earningStatusStyle[c.getValue()]} label={t.earnings.statusName[c.getValue()]} />,
       meta: { className: 'max-sm:order-2', sortKey: 'status' },
     }),
   ]);

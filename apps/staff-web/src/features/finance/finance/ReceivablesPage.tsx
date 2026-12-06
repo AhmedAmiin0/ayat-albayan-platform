@@ -12,18 +12,15 @@ export function ReceivablesPage() {
       <PageHead>
         <Cartouche>{t.finance.receivablesTitle}</Cartouche>
         <div className="ms-auto">
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={csv.isPending}
-            onClick={() => csv.mutate()}
-          >
+          <Button type="button" variant="secondary" disabled={csv.isPending} onClick={() => csv.mutate()}>
             {t.payouts.exportCsv}
           </Button>
         </div>
       </PageHead>
       {csv.isError && <FormAlert>{t.common.error}</FormAlert>}
-      <QueryState query={q}>{(view) => <ReceivablesBody view={view} />}</QueryState>
+      <QueryState query={q}>
+        {(view) => <ReceivablesBody view={view} />}
+      </QueryState>
     </>
   );
 }

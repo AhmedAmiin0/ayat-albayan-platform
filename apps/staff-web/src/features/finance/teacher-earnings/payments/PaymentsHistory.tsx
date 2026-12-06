@@ -10,15 +10,7 @@ import { paymentsQuery, receiptUrl, type Scope } from '@/features/finance/teache
 import { teacherPaymentColumns } from './teacher-payment-columns';
 import { VoidPaymentDialog } from './VoidPaymentDialog';
 
-function Receipt({
-  scope,
-  payment,
-  onClose,
-}: {
-  scope: Scope;
-  payment: TeacherPaymentView;
-  onClose: () => void;
-}) {
+function Receipt({ scope, payment, onClose }: { scope: Scope; payment: TeacherPaymentView; onClose: () => void }) {
   const signed = useQuery({
     queryKey: financeFileKeys.teacherReceipt(payment.id),
     queryFn: () => receiptUrl(scope, payment.id),
@@ -29,12 +21,7 @@ function Receipt({
       {signed.isError && <FormAlert>{apiErrorText(signed.error, t.earnings.error)}</FormAlert>}
       {signed.isPending && <p className="text-ink-3">{t.common.loading}</p>}
       {signed.data && (
-        <a
-          href={signed.data.url}
-          target="_blank"
-          rel="noreferrer"
-          className="text-sm text-lapis underline underline-offset-4"
-        >
+        <a href={signed.data.url} target="_blank" rel="noreferrer" className="text-sm text-lapis underline underline-offset-4">
           {t.payments.openReceipt}
         </a>
       )}
@@ -56,18 +43,11 @@ export function PaymentsHistory({ scope }: { scope: Scope }) {
   const list = useQuery(paymentsQuery(scope, { page, sort, filters }));
   const admin = scope.kind === 'admin';
   const columns = useMemo(
-    () =>
-      teacherPaymentColumns({
-        admin,
-        onAction: (p, action) => (action === 'receipt' ? setReceipt(p) : setVoiding(p)),
-      }),
+    () => teacherPaymentColumns({ admin, onAction: (p, action) => (action === 'receipt' ? setReceipt(p) : setVoiding(p)) }),
     [admin],
   );
   const onFilter = (key: string, value: string) => {
-    setFilters((f) => ({
-      ...Object.fromEntries(Object.entries(f).filter(([k]) => k !== key)),
-      ...(value.trim() ? { [key]: value.trim() } : {}),
-    }));
+    setFilters((f) => ({ ...Object.fromEntries(Object.entries(f).filter(([k]) => k !== key)), ...(value.trim() ? { [key]: value.trim() } : {}) }));
     setPage(1);
   };
   // A filter that matches nothing keeps the table (and its filter row) on screen.
@@ -84,26 +64,12 @@ export function PaymentsHistory({ scope }: { scope: Scope }) {
           data={list.data.items}
           getRowId={(p) => p.id}
           emptyText={t.earnings.noPayments}
-          sort={{
-            key: sort.sort,
-            dir: sort.dir,
-            onChange: (n) => (
-              setSort(n.key ? { sort: n.key, ...(n.dir ? { dir: n.dir } : {}) } : {}),
-              setPage(1)
-            ),
-          }}
+          sort={{ key: sort.sort, dir: sort.dir, onChange: (n) => (setSort(n.key ? { sort: n.key, ...(n.dir ? { dir: n.dir } : {}) } : {}), setPage(1)) }}
           filters={{ values: filters, onChange: onFilter }}
           toolbar={{ total: list.data.total }}
         />
       )}
-      {list.data && (
-        <Pager
-          page={list.data.page}
-          total={list.data.total}
-          pageSize={list.data.pageSize}
-          onPage={setPage}
-        />
-      )}
+      {list.data && <Pager page={list.data.page} total={list.data.total} pageSize={list.data.pageSize} onPage={setPage} />}
       {receipt && <Receipt scope={scope} payment={receipt} onClose={() => setReceipt(null)} />}
       {voiding && <VoidPaymentDialog payment={voiding} onClose={() => setVoiding(null)} />}
     </section>

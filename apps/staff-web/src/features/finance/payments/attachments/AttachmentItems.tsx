@@ -19,13 +19,7 @@ export function AttachmentItems({ items, texts, onRemove }: AttachmentItemsProps
             <span className="min-w-0 truncate text-ink-2" dir="auto">
               {item.name}
             </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              aria-label={`${texts.attachmentRemove} ${label}`}
-              onClick={() => onRemove(i)}
-            >
+            <Button type="button" variant="ghost" size="sm" aria-label={`${texts.attachmentRemove} ${label}`} onClick={() => onRemove(i)}>
               {texts.attachmentRemove}
             </Button>
           </li>

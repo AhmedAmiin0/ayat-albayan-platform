@@ -5,9 +5,8 @@ import { usePayDialog } from './use-pay-dialog';
 
 export function PayDialog(props: PayDialogProps) {
   const pay = usePayDialog(props);
-  const { form, messages } = pay;
   return (
-    <form.AppForm>
+    <pay.form.AppForm>
       <Dialog
         title={t.earnings.payFor.replace('{teacher}', props.teacher.name)}
         onClose={props.onClose}
@@ -16,7 +15,7 @@ export function PayDialog(props: PayDialogProps) {
             <Button type="button" variant="ghost" onClick={props.onClose}>
               {t.common.cancel}
             </Button>
-            <form.FormSubmit
+            <pay.form.FormSubmit
               form={pay.formId}
               label={t.earnings.confirm}
               busyLabel={t.earnings.saving}
@@ -25,12 +24,17 @@ export function PayDialog(props: PayDialogProps) {
           </>
         }
       >
-        <form.FormFrame id={pay.formId} messages={messages}>
+        <pay.form.FormFrame id={pay.formId} messages={pay.messages}>
           <p className="text-sm text-ink-2">{pay.summary}</p>
-          <PayFields form={form} messages={messages} today={pay.today} dayHint={pay.dayHint} />
+          <PayFields
+            form={pay.form}
+            messages={pay.messages}
+            today={pay.today}
+            dayHint={pay.dayHint}
+          />
           {pay.refusal && <FormAlert>{pay.refusal}</FormAlert>}
-        </form.FormFrame>
+        </pay.form.FormFrame>
       </Dialog>
-    </form.AppForm>
+    </pay.form.AppForm>
   );
 }

@@ -13,9 +13,7 @@ export function durationsText(durations: readonly number[]): string {
 export function MissingRates({ items }: { items: PayoutGenerateResult['missing_rates'] }) {
   return items.map((m) => (
     <FormAlert key={m.teacher_id} className="mb-2">
-      {t.payouts.ratesMissing
-        .replace('{durations}', durationsText(m.durations))
-        .replace('{teacher}', teacherLabel(m))}{' '}
+      {t.payouts.ratesMissing.replace('{durations}', durationsText(m.durations)).replace('{teacher}', teacherLabel(m))}{' '}
       <Link
         to="/admin/teachers/$teacherId"
         params={{ teacherId: m.teacher_id }}

@@ -43,13 +43,9 @@ describe('teacher earnings tables: server sort + filters (R-NFR-08)', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.earnings.amount }));
     await vi.waitFor(listed('/teacher-earnings/t1/payments?sort=amount&page=1&pageSize=20'));
     openFilters();
-    fireEvent.change(screen.getByRole('combobox', { name: by(t.finance.voidedColumn) }), {
-      target: { value: 'false' },
-    });
+    fireEvent.change(screen.getByRole('combobox', { name: by(t.finance.voidedColumn) }), { target: { value: 'false' } });
     await vi.waitFor(listedLike(/sort=amount&voided=false&page=1/));
-    fireEvent.change(screen.getByRole('combobox', { name: by(t.payments.method) }), {
-      target: { value: 'cash' },
-    });
+    fireEvent.change(screen.getByRole('combobox', { name: by(t.payments.method) }), { target: { value: 'cash' } });
     await vi.waitFor(listedLike(/voided=false&method=cash/));
   });
 
@@ -57,9 +53,7 @@ describe('teacher earnings tables: server sort + filters (R-NFR-08)', () => {
     mockApi.onRead(() => (mockApi.reads().length === 1 ? page([PAYMENT]) : page([])));
     show(<PaymentsHistory scope={{ kind: 'mine' }} />);
     await findFilters();
-    fireEvent.change(screen.getByRole('combobox', { name: by(t.payments.method) }), {
-      target: { value: 'cash' },
-    });
+    fireEvent.change(screen.getByRole('combobox', { name: by(t.payments.method) }), { target: { value: 'cash' } });
     expect(await screen.findByText(t.earnings.noPayments)).toBeTruthy();
     expect(screen.getByRole('combobox', { name: by(t.payments.method) })).toBeTruthy();
   });

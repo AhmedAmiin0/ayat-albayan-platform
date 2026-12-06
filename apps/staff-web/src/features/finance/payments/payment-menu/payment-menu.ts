@@ -4,6 +4,7 @@ import type { PaymentView } from '@/features/finance/payments/api';
 import { amountEditable } from '@/features/finance/payments/amount/amount-check';
 import type { PaymentMenuEntry, PaymentMenuOptions } from './payment-menu.types';
 
+
 const hasReceipt = (p: PaymentView): boolean => Boolean(p.receipt_path ?? p.invoice_id);
 const hasAttachments = (p: PaymentView): boolean => p.method === 'bank' || Boolean(p.receipt_path);
 const always = (): boolean => true;

@@ -29,10 +29,7 @@ type Handlers = {
 };
 
 /** A trial is never a package. */
-const packageOptions = PACKAGE_SIZES.filter((p) => p !== 'trial').map((p) => ({
-  value: p,
-  label: t.enums.packageSize[p],
-}));
+const packageOptions = PACKAGE_SIZES.filter((p) => p !== 'trial').map((p) => ({ value: p, label: t.enums.packageSize[p] }));
 
 /**
  * Packages list (R-SUB-01): student, package, price/paid, the package line, status, actions.
@@ -53,11 +50,7 @@ export function subscriptionColumns({
       header: () => t.subscriptions.student,
       cell: (c) => (
         <div className="grid">
-          <button
-            type="button"
-            onClick={() => onOpen(c.getValue().id)}
-            className="text-start font-semibold text-ink hover:underline"
-          >
+          <button type="button" onClick={() => onOpen(c.getValue().id)} className="text-start font-semibold text-ink hover:underline">
             {c.getValue().name}
           </button>
           <Ltr className="text-2xs text-ink-3">{c.getValue().code}</Ltr>
@@ -68,11 +61,7 @@ export function subscriptionColumns({
     col.accessor('package', {
       header: () => t.subscriptions.package,
       cell: (c) => packageName(c.row.original),
-      meta: {
-        className: 'max-sm:order-3 max-sm:text-xs',
-        sortKey: 'package',
-        filter: { kind: 'select', options: packageOptions },
-      },
+      meta: { className: 'max-sm:order-3 max-sm:text-xs', sortKey: 'package', filter: { kind: 'select', options: packageOptions } },
     }),
     col.accessor('price', {
       header: () => t.subscriptions.price,
@@ -98,13 +87,7 @@ export function subscriptionColumns({
       cell: (c) => {
         if (!countsForMoney(c.row.original)) return <span className="text-sm text-ink-3">—</span>;
         const p = progressOf(c.getValue());
-        return (
-          <span
-            className={cn('text-sm', p.tone === 'act' ? 'font-semibold text-act' : 'text-ink-2')}
-          >
-            {p.remainingLabel}
-          </span>
-        );
+        return <span className={cn('text-sm', p.tone === 'act' ? 'font-semibold text-act' : 'text-ink-2')}>{p.remainingLabel}</span>;
       },
       meta: { className: 'max-sm:order-5 max-sm:text-xs' },
     }),
@@ -115,11 +98,7 @@ export function subscriptionColumns({
         const part = partPaidText(c.row.original);
         return (
           <div className="grid justify-items-start gap-0.5">
-            <StatusChip
-              size="sm"
-              {...subscriptionStatusStyle[c.getValue()]}
-              label={t.enums.subscriptionStatus[c.getValue()]}
-            />
+            <StatusChip size="sm" {...subscriptionStatusStyle[c.getValue()]} label={t.enums.subscriptionStatus[c.getValue()]} />
             {part && <span className="text-2xs font-semibold text-act">{part}</span>}
           </div>
         );
@@ -138,12 +117,7 @@ export function subscriptionColumns({
           <div className="flex gap-2">
             {/* A stopped course owes its stored decision (owedFor), never price − paid. */}
             {owesMore(s) && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => onPay(s, 'payment')}
-              >
+              <Button type="button" variant="secondary" size="sm" onClick={() => onPay(s, 'payment')}>
                 {t.payments.record}
               </Button>
             )}
@@ -153,12 +127,7 @@ export function subscriptionColumns({
               </Button>
             )}
             {canPause && !isCancelled(s) && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => (s.status === 'paused' ? onResume(s) : onPause(s))}
-              >
+              <Button type="button" variant="ghost" size="sm" onClick={() => (s.status === 'paused' ? onResume(s) : onPause(s))}>
                 {s.status === 'paused' ? t.coursePause.resume : t.coursePause.action}
               </Button>
             )}

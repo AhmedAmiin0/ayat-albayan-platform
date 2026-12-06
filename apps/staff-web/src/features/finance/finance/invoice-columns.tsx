@@ -9,12 +9,8 @@ const col = createColumnHelper<DataTableFeatures, InvoiceView>();
 export type InvoiceAction = 'open' | 'record';
 type Handlers = { onAction: (invoice: InvoiceView, action: InvoiceAction) => void };
 
-const kindLabel = (kind: InvoiceView['kind']) =>
-  kind === 'makeup' ? t.finance.invoiceMakeup : t.finance.invoicePackage;
-const kindOptions = (['package', 'makeup'] as const).map((k) => ({
-  value: k,
-  label: kindLabel(k),
-}));
+const kindLabel = (kind: InvoiceView['kind']) => (kind === 'makeup' ? t.finance.invoiceMakeup : t.finance.invoicePackage);
+const kindOptions = (['package', 'makeup'] as const).map((k) => ({ value: k, label: kindLabel(k) }));
 
 /**
  * Booking invoices (R-PAY-03): date, students, kind, recorded mark, actions. Server sort
@@ -37,18 +33,11 @@ export function invoiceColumns({ onAction }: Handlers) {
     col.accessor('kind', {
       header: () => t.finance.kind,
       cell: (c) => <span className="text-xs text-ink-3">{kindLabel(c.getValue())}</span>,
-      meta: {
-        className: 'max-sm:order-3',
-        sortKey: 'kind',
-        filter: { kind: 'select', options: kindOptions },
-      },
+      meta: { className: 'max-sm:order-3', sortKey: 'kind', filter: { kind: 'select', options: kindOptions } },
     }),
     col.accessor('payment_id', {
       header: () => t.finance.invoicePayment,
-      cell: (c) =>
-        c.getValue() ? (
-          <span className="text-xs font-semibold text-ink-2">{t.finance.invoicePaid}</span>
-        ) : null,
+      cell: (c) => (c.getValue() ? <span className="text-xs font-semibold text-ink-2">{t.finance.invoicePaid}</span> : null),
       meta: { className: 'max-sm:order-4' },
     }),
     col.display({
@@ -62,12 +51,7 @@ export function invoiceColumns({ onAction }: Handlers) {
               {t.finance.openInvoice}
             </Button>
             {!i.payment_id && i.students.length > 0 && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => onAction(i, 'record')}
-              >
+              <Button type="button" variant="secondary" size="sm" onClick={() => onAction(i, 'record')}>
                 {t.finance.recordFromInvoice}
               </Button>
             )}

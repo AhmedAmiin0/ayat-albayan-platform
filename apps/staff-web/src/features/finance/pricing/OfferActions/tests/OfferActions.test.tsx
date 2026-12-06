@@ -44,9 +44,6 @@ describe('OfferActions', () => {
     fireEvent.click(copy);
     expect(writeText).not.toHaveBeenCalled();
     expect(screen.queryByRole('link', { name: t.pricing.sendWhatsapp })).toBeNull();
-    expect(screen.getByRole('button', { name: t.pricing.sendWhatsapp })).toHaveProperty(
-      'disabled',
-      true,
-    );
+    expect(screen.getByRole('button', { name: t.pricing.sendWhatsapp })).toHaveProperty('disabled', true);
   });
 });

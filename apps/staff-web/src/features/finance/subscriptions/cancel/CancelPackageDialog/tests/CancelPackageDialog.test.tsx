@@ -104,9 +104,7 @@ describe('CancelPackageDialog from the BalanceCard', () => {
       return balanceOf([FRESH]);
     });
     mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
-    await clickConfirm(
-      within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }),
-    );
+    await clickConfirm(within(dialog).getByRole('button', { name: t.subscriptions.cancel.confirm }));
     expect(await within(dialog).findByText(t.subscriptions.cancel.errors.has_lessons)).toBeTruthy();
     expect(within(dialog).queryByText(t.subscriptions.cancel.lessonsChanged)).toBeNull();
   });

@@ -1,5 +1,6 @@
 import type { SubscriptionCancel } from '@ab/money';
 
+
 export interface CancelPackageDialogProps {
   /** The package: its booked lessons are counted in the confirmation. */
   subscriptionId: string;

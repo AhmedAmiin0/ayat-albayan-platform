@@ -33,4 +33,5 @@ describe('payout helpers', () => {
     ]);
     expect(monthLabel('2026-10')).toBe('أكتوبر 2026');
   });
+
 });

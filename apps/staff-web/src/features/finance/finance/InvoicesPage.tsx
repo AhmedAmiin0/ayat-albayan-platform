@@ -21,24 +21,17 @@ export function InvoicesPage({ search, onSearch }: Props) {
   const list = useQuery(invoicesQuery(q));
   const [paying, setPaying] = useState<InvoiceView | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const open = useMutation({
-    mutationFn: invoiceDownload,
-    onSuccess: (r) => void window.open(r.url, '_blank', 'noopener'),
-  });
+  const open = useMutation({ mutationFn: invoiceDownload, onSuccess: (r) => void window.open(r.url, '_blank', 'noopener') });
   const openFile = open.mutate;
   const columns = useMemo(
-    () =>
-      invoiceColumns({
-        onAction: (i, action) => (action === 'open' ? openFile(i.id) : setPaying(i)),
-      }),
+    () => invoiceColumns({ onAction: (i, action) => (action === 'open' ? openFile(i.id) : setPaying(i)) }),
     [openFile],
   );
   const reset = (patch: Record<string, unknown>) => onSearch({ ...patch, page: undefined });
   const filterValues = { student: search.f_student ?? '', kind: search.f_kind ?? '' };
   const extra = invoiceRangeFilters({ search, onChange: reset });
   // A filter that matches nothing keeps the table (its toolbar and chips) on screen.
-  const bare =
-    list.data?.total === 0 && !search.from && !search.to && Object.keys(q.filters).length === 0;
+  const bare = list.data?.total === 0 && !search.from && !search.to && Object.keys(q.filters).length === 0;
   const student = paying?.students[0];
   return (
     <>
@@ -54,27 +47,12 @@ export function InvoicesPage({ search, onSearch }: Props) {
           data={list.data.items}
           getRowId={(i) => i.id}
           emptyText={t.finance.noInvoices}
-          sort={{
-            key: q.sort.sort,
-            dir: q.sort.dir,
-            onChange: (next) => reset(toSortSearch(next)),
-          }}
-          filters={{
-            values: filterValues,
-            onChange: (key, v) => reset(toFilterSearch(key, v)),
-            onClear: (keys) => reset(clearFilterSearch(keys)),
-          }}
+          sort={{ key: q.sort.sort, dir: q.sort.dir, onChange: (next) => reset(toSortSearch(next)) }}
+          filters={{ values: filterValues, onChange: (key, v) => reset(toFilterSearch(key, v)), onClear: (keys) => reset(clearFilterSearch(keys)) }}
           toolbar={{ extra, total: list.isPlaceholderData ? undefined : list.data?.total }}
         />
       )}
-      {list.data && (
-        <Pager
-          page={list.data.page}
-          total={list.data.total}
-          pageSize={list.data.pageSize}
-          onPage={(p) => onSearch({ page: p > 1 ? p : undefined })}
-        />
-      )}
+      {list.data && <Pager page={list.data.page} total={list.data.total} pageSize={list.data.pageSize} onPage={(p) => onSearch({ page: p > 1 ? p : undefined })} />}
       {paying && student && (
         <RecordPaymentDialog
           invoiceId={paying.id}
