@@ -17,6 +17,7 @@ export { type AttachmentItemsProps, AttachmentItems } from './attachments/Attach
 export { AttachmentPicker } from './attachments/AttachmentPicker';
 export { AttachmentsDialog } from './attachments/AttachmentsDialog';
 export { ReceiptField, receiptProblem } from './attachments/ReceiptField';
+export { receiptIssues } from './attachments/receipt-issues';
 export {
   addAttachments,
   attachmentLabels,
@@ -30,7 +31,9 @@ export {
   salesAmountEditable,
 } from './amount/amount-check';
 export { EditAmountDialog } from './amount/EditAmountDialog';
+export { CancelActions } from './record/CancelActions';
 export { ConfirmDialog } from './record/ConfirmDialog';
+export { MethodSelect, type PayMethod } from './record/MethodSelect';
 export { PaymentFields, type PaymentForm } from './record/PaymentFields';
 export { RecordPaymentDialog } from './record/RecordPaymentDialog';
 export { ShortfallNote } from './record/ShortfallNote';
