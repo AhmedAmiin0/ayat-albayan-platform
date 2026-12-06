@@ -268,28 +268,6 @@
       "count": 1
     }
   },
-  "src/features/finance/expenses/ExpenseDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    },
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/features/finance/expenses/ExpenseFields.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/features/finance/expenses/ExpenseYearTable.tsx": {
     "stylistic/max-len": {
       "count": 1
@@ -529,19 +507,6 @@
       "count": 1
     }
   },
-  "src/features/finance/payments/record/ConfirmDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    }
-  },
-  "src/features/finance/payments/record/EditPaymentDialog.tsx": {
-    "stylistic/max-len": {
-      "count": 4
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/features/finance/payments/record/PaymentFields.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -635,20 +600,6 @@
       "count": 2
     }
   },
-  "src/features/finance/payouts/pay/PayPayoutDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    },
-    "ab/module-boundaries": {
-      "count": 2
-    }
-  },
   "src/features/finance/payouts/pay/PayoutDialogs.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -665,7 +616,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/finance/payouts/shared/MonthSelect.tsx": {
@@ -868,20 +819,6 @@
       "count": 1
     }
   },
-  "src/features/finance/teacher-earnings/payments/PayDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
   "src/features/finance/teacher-earnings/payments/PaymentsHistory.tsx": {
     "complexity": {
       "count": 1
@@ -910,14 +847,6 @@
     },
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/features/finance/teacher-earnings/payments/use-pay-teacher.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/finance/teacher-earnings/session-columns.tsx": {

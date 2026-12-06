@@ -2,6 +2,7 @@ import {
   apiErrorCode,
   channelKey,
   channelSeatKey,
+  currentServerNow,
   pendingMessage,
   sendIdFor,
   withPending,
@@ -43,7 +44,7 @@ export function useChannelSend(refs: ChannelRef) {
     onMutate: async (attempt) => {
       await client.cancelQueries({ queryKey: key });
       const { body, clientId } = attempt;
-      const row = pendingMessage({ body, clientId, at: new Date() });
+      const row = pendingMessage({ body, clientId, at: currentServerNow() });
       client.setQueryData<Pages>(key, (before) => withPending(before, row));
     },
     // Only this send's row goes: anything that arrived meanwhile (a live message) stays.

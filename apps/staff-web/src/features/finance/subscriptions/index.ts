@@ -44,6 +44,7 @@ export {
 } from './create/pricing-form';
 export {
   apiErrorText,
+  moneyFormText,
   currencySymbol,
   moneyText,
   packageName,

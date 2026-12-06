@@ -1,4 +1,4 @@
-import { lessonMinutes } from '@ab/client-core';
+import { lessonMinutes, useServerNow } from '@ab/client-core';
 import type { PortalLesson, PortalStudent } from '@ab/shared';
 import { firstName } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
@@ -31,13 +31,16 @@ const sublineOf = (lesson: PortalLesson, student: PortalStudent): string =>
   A.askSubline
     .replace('{student}', firstName(student.name))
     .replace('{teacher}', teacherLabel(lesson.teacher))
-    .replace('{minutes}', t.portal.app.lesson.minutes.replace('{n}', String(lessonMinutes(lesson))));
+    .replace(
+      '{minutes}',
+      t.portal.app.lesson.minutes.replace('{n}', String(lessonMinutes(lesson))),
+    );
 
 /** The lesson keeps its time until the request is answered. */
 export function AskTimeDrawer(props: AskTimeDrawerProps) {
   const { lesson, student, busy, error, onClose, onSend } = props;
   const tz = useViewerTz();
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const first = currentWeekStart(now, tz);
   const [week, setWeek] = useState(() => openingWeek(lesson.starts_at, { first, tz }));
   const [startsAt, setStartsAt] = useState<string | null>(null);

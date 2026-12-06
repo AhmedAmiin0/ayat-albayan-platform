@@ -73,3 +73,8 @@ export function apiErrorText(e: unknown, table: ErrorTable): string {
   if (!text) return t.common.error;
   return typeof body.currency === 'string' ? text.replace('{currency}', body.currency) : text;
 }
+
+/** A money form's texts: its codes, and the generic error for no answer as apiErrorText gives. */
+export function moneyFormText(table: ErrorTable): ErrorTable {
+  return { ...table, noAnswer: t.common.error, savedUnread: t.common.error };
+}
