@@ -1,16 +1,20 @@
-import { Button, FormAlert, ButtonRow, t, MoveReason } from '@ab/web-kit';
+import type { ReactNode } from 'react';
+import { Button, FormAlert, ButtonRow, t } from '@ab/web-kit';
 import { lessonErrorText } from '@/features/teaching/schedule/api';
 import type { ProposalWords } from './proposal-words';
 
 interface ProposalAnswerProps {
   words: ProposalWords;
   busy: boolean;
-  /** The last failed answer, if any. */
+  /** The last failed approval, if any. */
   error: unknown;
+  /** The decline's form: it draws the decline's own issues here. */
+  frame: ReactNode;
   /** The family's request only: the note they read with a decline. */
-  note: { value: string; onChange: (value: string) => void };
+  note: ReactNode;
+  /** The button that sends the decline's form. */
+  reject: ReactNode;
   onApprove: () => void;
-  onReject: () => void;
   /** A family's request opens the move form on the week they asked for. */
   onPickOther: () => void;
 }
@@ -18,18 +22,12 @@ interface ProposalAnswerProps {
 const P = t.lessons.proposal;
 
 export function ProposalAnswer(props: ProposalAnswerProps) {
-  const { words, busy, error, note, onApprove, onReject, onPickOther } = props;
+  const { words, busy, error, frame, note, reject, onApprove, onPickOther } = props;
   return (
     <>
       {error ? <FormAlert>{lessonErrorText(error)}</FormAlert> : null}
-      {words.family && (
-        <MoveReason
-          {...note}
-          label={P.decisionNote}
-          hint={P.decisionNoteHint}
-          placeholder={P.decisionNotePlaceholder}
-        />
-      )}
+      {frame}
+      {words.family && note}
       <ButtonRow>
         <Button type="button" disabled={busy} onClick={onApprove}>
           {P.approve}
@@ -39,9 +37,7 @@ export function ProposalAnswer(props: ProposalAnswerProps) {
             {P.pickOther}
           </Button>
         )}
-        <Button type="button" variant="secondary" disabled={busy} onClick={onReject}>
-          {words.reject}
-        </Button>
+        {reject}
       </ButtonRow>
       {words.family && <p className="text-xs text-ink-3">{P.pickOtherHint}</p>}
     </>

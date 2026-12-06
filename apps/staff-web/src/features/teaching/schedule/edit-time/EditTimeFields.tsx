@@ -1,4 +1,5 @@
 import type { TimeEditMode } from '@ab/schedule';
+import type { ReactNode } from 'react';
 import { DURATIONS } from '@ab/catalog';
 import { clockOf, clockTime, wallInstant, weekdayOf } from '@ab/time';
 import {
@@ -23,7 +24,6 @@ export interface FieldState {
   date: string;
   time: string;
   durationMin: number;
-  reason: string;
 }
 
 export interface EditTimeFieldsProps {
@@ -36,8 +36,8 @@ export interface EditTimeFieldsProps {
   times: readonly string[];
   /** Move: today and the next six days. */
   days: readonly string[];
-  /** Correct: the reason is required and the last submit found it empty. */
-  reasonMissing: boolean;
+  /** The reason field, bound to the form. */
+  children: ReactNode;
 }
 
 const weekday: Record<string, string> = t.enums.weekday;
@@ -62,8 +62,8 @@ function viewerHint(p: HintInput, clock: Clock): string | undefined {
   return t.lessons.timeEdit.viewerEquiv.replace('{time}', clockOf(at, { ...clock, tz: p.viewer }));
 }
 
-/** All picked, none typed (R-SCH-11); reason required for a correction; odd lengths flagged. */
-export function EditTimeFields({ mode, tz, value, onChange, times, days, reasonMissing }: EditTimeFieldsProps) {
+/** All picked, none typed (R-SCH-11); odd lengths flagged. */
+export function EditTimeFields({ mode, tz, value, onChange, times, days, children }: EditTimeFieldsProps) {
   const clock = useClock();
   const viewer = useViewerTz();
   const move = mode === 'move';
@@ -113,14 +113,7 @@ export function EditTimeFields({ mode, tz, value, onChange, times, days, reasonM
           )}
         </Field>
       </div>
-      <Field
-        label={t.lessons.timeEdit.reason}
-        hint={t.lessons.timeEdit.reasonHint}
-        required={!move}
-        error={reasonMissing ? t.lessons.error.reason_required : undefined}
-      >
-        {(p) => <Input {...p} value={value.reason} maxLength={300} onChange={(e) => onChange({ reason: e.target.value })} />}
-      </Field>
+      {children}
     </div>
   );
 }
