@@ -6,6 +6,7 @@ import { chatListsQuery } from '@/features/messaging/inbox/lists/lib/api';
 import { AutoListChip } from '@/features/messaging/inbox/lists/components/AutoListNote';
 import { CreateListDialog } from '@/features/messaging/inbox/lists/components/CreateListDialog';
 import { useMembership } from '@/features/messaging/inbox/lists/lib/use-membership';
+import { listLabel } from '@/features/messaging/inbox/lists/lib/list-label';
 
 const L = t.inbox.lists;
 
@@ -52,13 +53,13 @@ export function ThreadListsDialog({ phone, lists, onClose }: ThreadListsDialogPr
                     type="checkbox"
                     checked={member.has(l.id)}
                     onChange={(e) => toggle(l.id, e.target.checked)}
-                    aria-label={l.name}
+                    aria-label={listLabel(l.name)}
                     aria-describedby={l.auto_rule ? `auto-chip-${l.id} auto-${l.id}` : undefined}
                     className="size-4 shrink-0 accent-[var(--lapis)]"
                   />
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="min-w-0 truncate">{l.name}</span>
+                      <span className="min-w-0 truncate">{listLabel(l.name)}</span>
                       {l.auto_rule && <AutoListChip id={`auto-chip-${l.id}`} />}
                     </span>
                     {l.auto_rule && (

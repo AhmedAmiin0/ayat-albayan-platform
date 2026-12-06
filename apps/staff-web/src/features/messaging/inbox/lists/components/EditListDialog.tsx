@@ -6,6 +6,7 @@ import { listErrorText, refreshLists, renameList } from '@/features/messaging/in
 import { AutoListNote } from './AutoListNote';
 import { DeleteListDialog } from './DeleteListDialog';
 import { ListNameForm } from './ListNameForm';
+import { listLabel } from '@/features/messaging/inbox/lists/lib/list-label';
 
 const L = t.inbox.lists;
 
@@ -44,7 +45,7 @@ export function EditListDialog({ list, onClose, onDeleted }: EditListDialogProps
     </>
   );
   return (
-    <Dialog layout="center" title={L.edit} description={list.name} onClose={onClose} actions={actions}>
+    <Dialog layout="center" title={L.edit} description={listLabel(list.name)} onClose={onClose} actions={actions}>
       {list.auto_rule && <AutoListNote rule={list.auto_rule} className="mb-3" />}
       <ListNameForm
         id={formId}

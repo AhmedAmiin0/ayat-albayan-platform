@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { t } from '@ab/web-kit';
 import { inboxBase, useInboxMode } from '@/features/messaging/inbox/shared/mode';
 import type { InboxSearch } from '@/features/messaging/inbox/shared/search';
+import { listLabel } from '@/features/messaging/inbox/lists/lib/list-label';
 
 export interface ThreadListChipsProps {
   phone: string;
@@ -28,7 +29,7 @@ export function ThreadListChips({ phone, lists, listSearch }: ThreadListChipsPro
           search={{ ...listSearch, list: l.id, phone, page: 1 }}
           className="inline-flex min-h-6 items-center rounded-full border border-rule px-2 text-2xs text-ink-2 no-underline outline-offset-[-2px] hover:bg-sunk max-sm:min-h-11 max-sm:px-3 pointer-coarse:min-h-11"
         >
-          {l.name}
+          {listLabel(l.name)}
         </Link>
       ))}
     </span>
