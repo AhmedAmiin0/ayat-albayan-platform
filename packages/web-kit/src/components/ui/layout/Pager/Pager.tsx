@@ -2,23 +2,18 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
-import { pageCount, pageList } from './page-list';
+import { pageCount, pageList } from '@ab/web-kit/components/ui/layout/page-list';
 import { Rosette } from '@ab/web-kit/components/ui/display/Rosette';
-
-export interface PagerProps {
-  /** 1-based current page. */
-  page: number;
-  total: number;
-  pageSize: number;
-  onPage: (page: number) => void;
-}
+import type { PagerProps } from './Pager.types';
 
 /** R-NFR-08, docs/07 §6; nothing for an empty list, steps only with more than one page. */
 export function Pager({ page, total, pageSize, onPage }: PagerProps) {
   if (total === 0) return null;
   const pages = pageCount(total, pageSize);
   const shown = Math.max(0, Math.min(pageSize, total - (page - 1) * pageSize));
-  const count = t.common.showing.replace('{shown}', String(shown)).replace('{total}', String(total));
+  const count = t.common.showing
+    .replace('{shown}', String(shown))
+    .replace('{total}', String(total));
 
   return (
     <nav
@@ -52,11 +47,21 @@ export function Pager({ page, total, pageSize, onPage }: PagerProps) {
             )}
           </ol>
           <div className="flex gap-1.5">
-            <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => onPage(page - 1)}
+            >
               <Icon name="chevron-right" />
               {t.common.prevPage}
             </Button>
-            <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={page >= pages}
+              onClick={() => onPage(page + 1)}
+            >
               {t.common.nextPage}
               <Icon name="chevron-left" />
             </Button>

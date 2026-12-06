@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { RunningHead } from './running-head';
+import { RunningHead } from './RunningHead';
 
 beforeEach(() => {
   vi.useFakeTimers();
