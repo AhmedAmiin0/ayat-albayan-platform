@@ -44,4 +44,16 @@ describe('Pager', () => {
     rerender(<Pager page={1} total={0} pageSize={25} onPage={() => undefined} />);
     expect(container.textContent).toBe('');
   });
+  it('a middle page: the previous step and one gap on each side', () => {
+    const onPage = vi.fn();
+    const { container } = render(<Pager page={5} total={200} pageSize={10} onPage={onPage} />);
+    expect(container.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: t.common.prevPage }));
+    expect(onPage).toHaveBeenCalledWith(4);
+  });
+
+  it('a page past the end shows none of the total', () => {
+    render(<Pager page={9} total={45} pageSize={20} onPage={() => undefined} />);
+    expect(screen.getByText('عرض 0 من 45')).toBeTruthy();
+  });
 });
