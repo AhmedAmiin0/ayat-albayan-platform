@@ -11,9 +11,9 @@ describe('Toast', () => {
     const onDismiss = vi.fn();
     render(<Toast message={t.students.created} onDismiss={onDismiss} />);
     expect(screen.getByRole('status').textContent).toBe(t.students.created);
-    act(() => vi.advanceTimersByTime(4999));
+    act(() => void vi.advanceTimersByTime(4999));
     expect(onDismiss).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
+    act(() => void vi.advanceTimersByTime(1));
     expect(onDismiss).toHaveBeenCalledOnce();
   });
 
@@ -22,7 +22,7 @@ describe('Toast', () => {
     const onClick = vi.fn();
     render(<Toast message={t.common.error} tone="error" onDismiss={onDismiss} action={{ label: t.common.back, onClick }} />);
     fireEvent.mouseEnter(screen.getByRole('status'));
-    act(() => vi.advanceTimersByTime(10_000));
+    act(() => void vi.advanceTimersByTime(10_000));
     expect(onDismiss).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: t.common.back }));
     expect(onClick).toHaveBeenCalledOnce();
@@ -31,17 +31,17 @@ describe('Toast', () => {
     const onDismiss = vi.fn();
     render(<Toast message={t.students.created} onDismiss={onDismiss} duration={1000} />);
     fireEvent.mouseEnter(screen.getByRole('status'));
-    act(() => vi.advanceTimersByTime(5000));
+    act(() => void vi.advanceTimersByTime(5000));
     fireEvent.mouseLeave(screen.getByRole('status'));
-    act(() => vi.advanceTimersByTime(999));
+    act(() => void vi.advanceTimersByTime(999));
     expect(onDismiss).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
+    act(() => void vi.advanceTimersByTime(1));
     expect(onDismiss).toHaveBeenCalledOnce();
   });
 
   it('never dismisses itself without onDismiss and has no action button', () => {
     render(<Toast message={t.students.created} />);
-    act(() => vi.advanceTimersByTime(60_000));
+    act(() => void vi.advanceTimersByTime(60_000));
     expect(screen.getByRole('status')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
