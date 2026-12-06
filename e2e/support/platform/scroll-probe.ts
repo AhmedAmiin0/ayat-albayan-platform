@@ -23,15 +23,23 @@ const PROBE = `(() => {
   };
   const box = frame ? frame.getBoundingClientRect() : { bottom: 0 };
   const insideScroller = (el) => inner.some((s) => s !== el && s.contains(el));
+  // An element's reach: its border box, its bottom margin, or content running past its own box
+  // (an inner scroller's content is its own business).
+  const reach = (el) => {
+    const r = el.getBoundingClientRect();
+    const margin = parseFloat(getComputedStyle(el).marginBottom) || 0;
+    const content = inner.includes(el) ? r.bottom : r.top + el.scrollHeight;
+    return Math.max(r.bottom + margin, content);
+  };
   const pastFrame = frame
     ? [...frame.querySelectorAll('*')].filter(
-        (el) => el.getBoundingClientRect().bottom > box.bottom + 1 && !insideScroller(el),
+        (el) => reach(el) > box.bottom + 1 && !insideScroller(el),
       )
     : [];
   const below = pastFrame
     .filter((el) => !pastFrame.some((other) => other !== el && el.contains(other)))
     .slice(0, 3)
-    .map((el) => label(el) + ' +' + Math.round(el.getBoundingClientRect().bottom - box.bottom));
+    .map((el) => label(el) + ' +' + Math.round(reach(el) - box.bottom));
   return {
     inner: inner.map(label),
     frameOver: frame ? frame.scrollHeight - frame.clientHeight : 0,
