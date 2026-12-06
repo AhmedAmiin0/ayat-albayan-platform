@@ -1,7 +1,8 @@
 import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Button, buttonVariants } from './Button';
+import { Button } from './Button';
+import { buttonVariants } from './button.helpers';
 
 describe('Button (docs/07 §6)', () => {
   it('defaults to the lapis primary at 40px', () => {

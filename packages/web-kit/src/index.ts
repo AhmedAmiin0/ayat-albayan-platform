@@ -61,7 +61,7 @@ export * from './components/ui/display/nuqta-glyph';
 export * from './components/ui/display/query-state';
 export * from './components/ui/display/skeleton';
 export * from './components/ui/display/status-chip';
-export * from './components/ui/form/Button/Button';
+export * from './components/ui/form/Button';
 export * from './components/ui/form/Field';
 export * from './components/ui/form/FormAlert/FormAlert';
 export * from './components/ui/form/IconButton';
