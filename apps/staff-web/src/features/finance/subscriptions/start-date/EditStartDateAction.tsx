@@ -2,7 +2,10 @@ import type { SubscriptionStatus } from '@ab/catalog';
 import { useState } from 'react';
 import { Button, Toast, t } from '@ab/web-kit';
 import { usePermissions } from '@/features/people/auth';
-import { EditStartDateDialog, type StartDatePackage } from './EditStartDateDialog';
+import {
+  EditStartDateDialog,
+  type StartDatePackage,
+} from '@/features/finance/subscriptions/start-date/EditStartDateDialog';
 
 export interface EditStartDateActionProps {
   pkg: StartDatePackage & { status: SubscriptionStatus | null };

@@ -55,7 +55,9 @@ describe('Stepper', () => {
     );
     const group = screen.getByRole('group', { name: t.salesMoney.usedBefore });
     expect(group.querySelector('input')).toBeNull();
-    expect(screen.getByLabelText(t.salesMoney.usedBefore, { selector: 'output' }).textContent).toBe('2');
+    expect(screen.getByLabelText(t.salesMoney.usedBefore, { selector: 'output' }).textContent).toBe(
+      '2',
+    );
     fireEvent.click(screen.getByRole('button', { name: names.more }));
     expect(onChange).toHaveBeenCalledWith(3);
   });

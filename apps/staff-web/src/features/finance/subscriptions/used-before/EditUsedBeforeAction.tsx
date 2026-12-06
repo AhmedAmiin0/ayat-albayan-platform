@@ -4,7 +4,7 @@ import { riyadhToday } from '@ab/time';
 import { useState } from 'react';
 import { Button, Toast, t } from '@ab/web-kit';
 import { usePermissions } from '@/features/people/auth';
-import { EditUsedBeforeDialog } from './EditUsedBeforeDialog';
+import { EditUsedBeforeDialog } from '@/features/finance/subscriptions/used-before/EditUsedBeforeDialog';
 
 /** What the card knows of the package: enough to offer the edit (the dialog reads the rest). */
 export interface UsedBeforePackage {
