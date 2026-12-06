@@ -2519,11 +2519,6 @@
       "count": 1
     }
   },
-  "src/features/people/roles/UsersList.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/people/roles/role-form.ts": {
     "stylistic/max-len": {
       "count": 2
