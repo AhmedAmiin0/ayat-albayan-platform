@@ -30,6 +30,7 @@ const ROW = leadListItem({
 const SARA = { id: '22222222-2222-4222-8222-222222222222', name: 'سارة', open_leads: 0 };
 
 function renderInbox(search: LeadSearch) {
+  mockApi.answer('GET', '/leads/status-counts', []);
   mockApi.onRead(({ path }) =>
     Promise.resolve(
       path.startsWith('/sales/people') ? [SARA] : { items: [ROW], total: 1, page: 1, pageSize: 25 },

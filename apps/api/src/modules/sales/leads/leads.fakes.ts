@@ -69,8 +69,10 @@ export function fakeDeps() {
   const leads = fakeQueries();
   const applicants = fakeQueries();
   const audit = { record: vi.fn().mockResolvedValue(undefined) };
+  const counts = { statusCounts: vi.fn() };
   return {
     leads,
+    counts,
     applicants,
     audit,
     asLeads: leads as unknown as LeadsRepo,

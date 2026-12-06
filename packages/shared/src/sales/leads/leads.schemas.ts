@@ -50,6 +50,19 @@ export const leadListQuerySchema = z.object({
 export type LeadListQuery = z.infer<typeof leadListQuerySchema>;
 export type LeadListQueryInput = z.input<typeof leadListQuerySchema>;
 
+/** GET /leads/status-counts: the toolbar filters the status tabs count under (docs/65 UX-10). */
+export const leadStatusCountsQuerySchema = leadListQuerySchema.pick({
+  source: true,
+  q: true,
+  assignee: true,
+});
+export const leadStatusCountSchema = z.object({
+  status: leadStatusSchema,
+  n: z.number().int().nonnegative(),
+});
+export type LeadStatusCountsQuery = z.infer<typeof leadStatusCountsQuerySchema>;
+export type LeadStatusCount = z.infer<typeof leadStatusCountSchema>;
+
 /** A GET /leads row: every lead column and the name of the salesperson who follows it up. */
 export const leadListItemSchema = leadRowSchema.extend({ assigned_to_name: z.string().nullable() });
 export type LeadListItem = z.infer<typeof leadListItemSchema>;

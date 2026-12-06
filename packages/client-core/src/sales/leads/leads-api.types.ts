@@ -2,6 +2,7 @@ import type { RouteResult } from '@ab/core';
 import type {
   LeadFollowUp,
   LeadListQueryInput,
+  LeadStatusCountsQuery,
   LeadQualificationPatch,
   leadReadRoutes,
   LeadStatusBody,
@@ -34,4 +35,7 @@ export interface LeadWriteCalls {
 
 export interface LeadReadCalls {
   list: (query: LeadListQueryInput) => Promise<RouteResult<typeof leadReadRoutes.list>>;
+  statusCounts: (
+    query: LeadStatusCountsQuery,
+  ) => Promise<RouteResult<typeof leadReadRoutes.statusCounts>>;
 }

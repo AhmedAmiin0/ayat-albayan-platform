@@ -46,6 +46,7 @@ function renderInbox(
   opts: { total?: number; items?: LeadListItem[] } = {},
 ) {
   const items = opts.items ?? [ROW];
+  mockApi.answer('GET', '/leads/status-counts', []);
   mockApi.onRead(() => ({
     items,
     total: opts.total ?? items.length,
@@ -96,9 +97,12 @@ describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
     const { onSearch } = renderInbox({ status: 'lost', source: 'referral', page: 3 });
     await screen.findByText('أم سهيلة');
     expect(screen.getByRole('tablist').getAttribute('aria-orientation')).toBe('vertical');
-    fireEvent.click(screen.getByRole('tab', { name: t.enums.leadStatus.no_reply }));
+    // Once the counts land each tab's name ends with its count.
+    const tab = (name: string) => screen.getByRole('tab', { name: new RegExp(`^${name}`) });
+    await screen.findByRole('tab', { name: new RegExp(`^${t.enums.leadStatus.no_reply}\\W+0$`) });
+    fireEvent.click(tab(t.enums.leadStatus.no_reply));
     expect(onSearch).toHaveBeenLastCalledWith({ status: 'no_reply', source: 'referral', page: 1 });
-    fireEvent.click(screen.getByRole('tab', { name: t.leads.filterAll }));
+    fireEvent.click(tab(t.leads.filterAll));
     expect(onSearch).toHaveBeenLastCalledWith({ source: 'referral', page: 1 });
   });
 

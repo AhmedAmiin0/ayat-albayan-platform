@@ -76,6 +76,7 @@ describe('sales keys', () => {
       PRICING,
     ]);
     expect(leadKeys.list({ page: 1 })).toEqual(['leads', { page: 1 }]);
+    expect(leadKeys.statusCounts({ q: 'a' })).toEqual(['leads', 'status-counts', { q: 'a' }]);
     expect(applicantKeys.list({ page: 1 })).toEqual(['job-applicants', { page: 1 }]);
     expect(stripeKeys.feature()).toEqual(['stripe', 'feature']);
     expect(publicLinkKeys.link('tok')).toEqual(['pay', 'tok']);

@@ -5,6 +5,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { searchTerm, toLeadListPage } from './http';
+import { LeadCountsRepo } from './lead-counts.repo';
 import { LeadProfileService } from './lead-profile.service';
 import { LeadsService } from './leads.service';
 
@@ -15,12 +16,19 @@ export class LeadsController {
   constructor(
     private readonly leads: LeadsService,
     private readonly profile: LeadProfileService,
+    private readonly counts: LeadCountsRepo,
   ) {}
 
   @Route(reads.list)
   async list(@RouteInput() { query }: RouteInputOf<typeof reads.list>) {
     const page = await this.leads.list({ ...query, q: searchTerm(query.q) });
     return toLeadListPage(page);
+  }
+
+  /** The status tabs' counts under the toolbar's filters (docs/65 UX-10). */
+  @Route(reads.statusCounts)
+  statusCounts(@RouteInput() { query }: RouteInputOf<typeof reads.statusCounts>) {
+    return this.counts.statusCounts(query);
   }
 
   @Route(routes.changeStatus)

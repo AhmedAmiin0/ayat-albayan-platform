@@ -47,6 +47,7 @@ function renderInbox(
   opts: { total?: number; items?: LeadListItem[] } = {},
 ) {
   const items = opts.items ?? [ROW];
+  mockApi.answer('GET', '/leads/status-counts', []);
   mockApi.onRead(() => ({
     items,
     total: opts.total ?? items.length,

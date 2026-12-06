@@ -849,6 +849,7 @@
     "sourceAll": "Source: All",
     "count": "{n} total",
     "countStatus": "{n} {status}",
+    "tabCount": "{status}, {n}",
     "mobile": {
       "offline": "The connection dropped, so this is the last data we received and changes can't be saved right now. Try again when you're back online."
     },

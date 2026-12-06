@@ -6336,6 +6336,17 @@ export type Database = {
       is_my_report: { Args: { p_report: string }; Returns: boolean };
       is_my_report_pdf: { Args: { p_name: string }; Returns: boolean };
       is_my_sales_lesson: { Args: { p_lesson: string }; Returns: boolean };
+      lead_status_counts: {
+        Args: {
+          p_assignee?: string;
+          p_exclude?: string[];
+          p_name?: string;
+          p_phone?: string;
+          p_source?: Database['public']['Enums']['lead_source'];
+          p_unassigned?: boolean;
+        };
+        Returns: { n: number; status: Database['public']['Enums']['lead_status'] }[];
+      };
       lesson_counts_for_pay: {
         Args: { p_rule: string; p_status: Database['public']['Enums']['lesson_status'] };
         Returns: boolean;

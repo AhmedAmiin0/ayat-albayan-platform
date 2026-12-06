@@ -74,7 +74,11 @@ export function LeadsInbox({ search, onSearch }: LeadsInboxProps) {
         total={leads.isPlaceholderData ? undefined : leads.data?.total}
       />
       <div className="grid flex-auto gap-[22px] shell:h-0 shell:min-h-[420px] shell:grid-cols-[196px_minmax(0,1fr)] shell:grid-rows-[minmax(0,1fr)]">
-        <LeadStatusTabs value={search.status} onChange={(status) => filter({ status })} />
+        <LeadStatusTabs
+          value={search.status}
+          filters={search}
+          onChange={(status) => filter({ status })}
+        />
         <div
           className={cn(
             'flex min-w-0 flex-col transition-opacity duration-[120ms] shell:min-h-0',

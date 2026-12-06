@@ -30,6 +30,7 @@ const askLabel = (row: LeadListItem) =>
   t.leads.reclassifyRow.replace('{name}', row.name ?? row.phone_e164);
 
 async function openConfirm(row: LeadListItem = ROW) {
+  mockApi.answer('GET', '/leads/status-counts', []);
   mockApi.onRead(() => ({ items: [row], total: 1, page: 1, pageSize: 25 }));
   render(
     <QueryClientProvider

@@ -35,6 +35,7 @@ const chipName = (label: string, value: string) =>
   );
 
 function renderInbox(search: LeadSearch, total = 7) {
+  mockApi.answer('GET', '/leads/status-counts', []);
   mockApi.onRead(({ path }) =>
     Promise.resolve(
       path.startsWith('/sales/people') ? [SARA] : { items: [ROW], total, page: 1, pageSize: 25 },

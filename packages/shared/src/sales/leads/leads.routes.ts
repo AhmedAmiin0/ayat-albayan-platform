@@ -7,6 +7,8 @@ import {
   leadListQuerySchema,
   leadRowSchema,
   leadStatusBodySchema,
+  leadStatusCountSchema,
+  leadStatusCountsQuerySchema,
 } from './leads.schemas';
 
 const byId = z.object({ id: id() });
@@ -21,6 +23,14 @@ export const leadReadRoutes = {
     path: '/leads',
     query: leadListQuerySchema,
     response: pageOf(leadListItemSchema),
+  }),
+  /** Leads per status under the same filters; a status with none is left out. */
+  statusCounts: defineRoute({
+    ...READ,
+    method: 'GET',
+    path: '/leads/status-counts',
+    query: leadStatusCountsQuerySchema,
+    response: z.array(leadStatusCountSchema),
   }),
 };
 

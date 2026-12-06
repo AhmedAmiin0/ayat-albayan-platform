@@ -49,6 +49,7 @@ const PEOPLE = [
 ];
 
 function open(row: LeadListItem = ROW) {
+  mockApi.answer('GET', '/leads/status-counts', []);
   mockApi.onRead(async ({ path }) =>
     path.startsWith('/sales/people') ? PEOPLE : { items: [row], total: 1, page: 1, pageSize: 25 },
   );

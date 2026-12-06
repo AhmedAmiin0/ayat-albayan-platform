@@ -8,7 +8,10 @@ const page = (items: unknown[]) => ({ items, total: items.length, page: 1, pageS
 describe('leadReadRoutes', () => {
   it('keeps the path, the permission and the tag the api serves today', () => {
     const wire = Object.values(routes).map((r) => [r.method, r.path, r.permissions, r.tags]);
-    expect(wire).toEqual([['GET', '/leads', ['leads.read'], ['leads']]]);
+    expect(wire).toEqual([
+      ['GET', '/leads', ['leads.read'], ['leads']],
+      ['GET', '/leads/status-counts', ['leads.read'], ['leads']],
+    ]);
   });
 
   it('pages with 25 rows by default and keeps the filters, the sort and the search text', () => {

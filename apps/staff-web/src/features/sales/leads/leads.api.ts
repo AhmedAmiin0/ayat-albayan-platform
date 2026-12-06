@@ -4,7 +4,7 @@ import { sortFilterParams } from '@/lib/list/list-search';
 import type { ListUrlState } from '@/lib/list/list-url';
 import type { LeadSearch } from './types';
 import { jobApplicantCalls, leadReadCalls, leadWriteCalls } from '@ab/client-core';
-import { jobApplicantListQuerySchema } from '@ab/shared';
+import { jobApplicantListQuerySchema, type LeadStatusCountsQuery } from '@ab/shared';
 import { applicantKeys, leadKeys } from '@/features/sales/keys';
 
 export const PAGE_SIZE = 25;
@@ -24,6 +24,16 @@ export const leadsQuery = (s: LeadSearch) =>
     // A filter/page switch keeps the old rows (dimmed, aria-busy) until the new page lands.
     placeholderData: keepPreviousData,
   });
+
+/** GET /leads/status-counts: the status tabs' counts under the toolbar filters (docs/65 UX-10). */
+export const leadStatusCountsQuery = ({ source, q, assignee }: LeadStatusCountsQuery) => {
+  const filters = { source, q, assignee };
+  return queryOptions({
+    queryKey: leadKeys.statusCounts(filters),
+    queryFn: () => leadReads.statusCounts(filters),
+    placeholderData: keepPreviousData,
+  });
+};
 
 /** GET /job-applicants: page, column sort and filters (R-NFR-08). */
 export const jobApplicantsQuery = (s: ListUrlState) =>

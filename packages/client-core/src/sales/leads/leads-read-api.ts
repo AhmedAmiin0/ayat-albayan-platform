@@ -6,5 +6,6 @@ import type { LeadReadCalls } from './leads-api.types';
 export function leadReadCalls(call: Call): LeadReadCalls {
   return {
     list: (query) => call({ route: leadReadRoutes.list, query }),
+    statusCounts: (query) => call({ route: leadReadRoutes.statusCounts, query }),
   };
 }

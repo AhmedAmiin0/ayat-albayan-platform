@@ -9,6 +9,7 @@ import { JobApplicantsModule } from '@/modules/sales/job-applicants/job-applican
 import { JobApplicantsRepo } from '@/modules/sales/job-applicants/job-applicants.repo';
 import { fakeDeps } from './leads.fakes';
 import { LeadsModule } from './leads.module';
+import { LeadCountsRepo } from './lead-counts.repo';
 import { LeadsRepo } from './leads.repo';
 
 const USERS: Record<string, AuthUser> = {
@@ -37,6 +38,8 @@ export async function testApp() {
     .useValue(verify)
     .overrideProvider(LeadsRepo)
     .useValue(deps.leads)
+    .overrideProvider(LeadCountsRepo)
+    .useValue(deps.counts)
     .overrideProvider(JobApplicantsRepo)
     .useValue(deps.applicants)
     .overrideProvider(AuditService)

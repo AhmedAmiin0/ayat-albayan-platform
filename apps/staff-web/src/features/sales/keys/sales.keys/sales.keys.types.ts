@@ -59,6 +59,7 @@ export interface PaymentLinkKeys {
 export interface LeadKeys {
   all: readonly ['leads'];
   list: One<unknown>;
+  statusCounts: One<unknown>;
 }
 
 export interface ApplicantKeys {

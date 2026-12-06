@@ -4045,11 +4045,6 @@
       "count": 1
     }
   },
-  "src/features/sales/leads/list/LeadStatusTabs.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/sales/leads/list/LeadsToolbar.tsx": {
     "ab/module-boundaries": {
       "count": 1

@@ -66,6 +66,7 @@ export const paymentLinkKeys: PaymentLinkKeys = {
 export const leadKeys: LeadKeys = {
   all: leads,
   list: (search) => [...leads, search],
+  statusCounts: (filters) => [...leads, 'status-counts', filters],
 };
 
 export const applicantKeys: ApplicantKeys = {
