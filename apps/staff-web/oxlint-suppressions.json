@@ -268,28 +268,6 @@
       "count": 1
     }
   },
-  "src/features/finance/expenses/ExpenseDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    },
-    "ab/module-boundaries": {
-      "count": 3
-    }
-  },
-  "src/features/finance/expenses/ExpenseFields.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/features/finance/expenses/ExpenseYearTable.tsx": {
     "stylistic/max-len": {
       "count": 1
