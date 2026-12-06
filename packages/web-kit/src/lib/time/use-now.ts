@@ -1,10 +1,14 @@
+import { currentServerNow } from '@ab/client-core';
 import { useEffect, useState } from 'react';
 
-/** Re-read when the tab is shown again since background timers are throttled. */
+/**
+ * The server's «now» (docs/57 R16), re-read every `intervalMs` and when the tab is shown again
+ * since background timers are throttled.
+ */
 export function useNow(intervalMs = 60_000): Date {
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState(currentServerNow);
   useEffect(() => {
-    const tick = () => setNow(new Date());
+    const tick = () => setNow(currentServerNow());
     const onVisible = () => {
       if (document.visibilityState === 'visible') tick();
     };

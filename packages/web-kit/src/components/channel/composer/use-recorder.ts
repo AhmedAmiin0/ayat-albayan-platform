@@ -1,4 +1,4 @@
-import type { ChannelFileToSend } from '@ab/client-core';
+import { deviceNowMs, type ChannelFileToSend } from '@ab/client-core';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 // A voice note from the browser's microphone (MediaRecorder): the types the chat takes, in the
@@ -24,7 +24,7 @@ function noteOf(take: Take): ChannelFileToSend {
   const mime = (take.recorder.mimeType || 'audio/webm').split(';')[0] ?? 'audio/webm';
   const blob = new Blob(take.chunks, { type: mime });
   const name = `voice.${EXT[mime] ?? 'm4a'}`;
-  return { mime, name, size: blob.size, bytes: blob, durationMs: Date.now() - take.started };
+  return { mime, name, size: blob.size, bytes: blob, durationMs: deviceNowMs() - take.started };
 }
 
 const freeStream = (stream: MediaStream): void =>
@@ -53,7 +53,7 @@ async function openTake(): Promise<Take> {
   try {
     const mimeType = typeOf();
     const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-    const current: Take = { recorder, stream, chunks: [], started: Date.now() };
+    const current: Take = { recorder, stream, chunks: [], started: deviceNowMs() };
     recorder.ondataavailable = (e) => current.chunks.push(e.data);
     recorder.start();
     return current;
