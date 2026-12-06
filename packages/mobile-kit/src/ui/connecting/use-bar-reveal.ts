@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 
 const REVEAL_MS = 260;
@@ -10,7 +10,7 @@ interface RevealOptions {
   /** The card's measured height (its 12 pt top margin included); 0 until its first layout. */
   content: number;
   still: boolean;
-  /** The close has finished: the bar can unmount. Keep it stable (useCallback). */
+  /** The close has finished: the bar can unmount. */
   onClosed: () => void;
 }
 
@@ -48,9 +48,10 @@ export function useBarReveal({ open, content, still, onClosed }: RevealOptions) 
   const [opacity] = useState(() => new Animated.Value(0));
   const mountedOpen = useRef(open);
   const revealed = useRef(false);
+  const closed = useEffectEvent(onClosed);
   useEffect(() => {
     if (!open) mountedOpen.current = false;
-    if (!open && !revealed.current) return onClosed(); // never revealed (not measured yet)
+    if (!open && !revealed.current) return closed(); // never revealed (not measured yet)
     if (open && content === 0) return undefined; // not measured yet
     revealed.current = true;
     const jump = open && mountedOpen.current;
@@ -65,9 +66,9 @@ export function useBarReveal({ open, content, still, onClosed }: RevealOptions) 
       if (!finished || open) return;
       revealed.current = false;
       height.setValue(0);
-      onClosed();
+      closed();
     });
     return () => run.stop();
-  }, [open, content, still, height, opacity, onClosed]);
+  }, [open, content, still, height, opacity]);
   return { height, opacity };
 }

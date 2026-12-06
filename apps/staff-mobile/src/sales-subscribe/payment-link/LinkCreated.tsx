@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { PaymentLinkView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -34,7 +35,8 @@ export function LinkCreated({ link, phone, onSent }: LinkCreatedProps) {
   const { color } = useTheme();
   const client = useQueryClient();
   // Read at render, as the web dialog: the button is off (with the box's note) where no text goes.
-  const closed = !chatMaySend(client, phone, new Date());
+  const now = useServerNow();
+  const closed = !chatMaySend(client, phone, now);
   const [copy, setCopy] = useState<'copied' | 'shared' | 'failed' | null>(null);
   const send = () => {
     // After a reply she had half-written (drafts outlive the chat), never over it.

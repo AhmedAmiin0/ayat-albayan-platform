@@ -55,8 +55,15 @@ export async function searchChats(page: Page, q: string): Promise<void> {
   await page.getByRole('searchbox', { name: ar.common.search, exact: true }).first().fill(q);
 }
 
+/** Message hits sit in their own search tab beside the chats (docs/66 UX-R2-53). */
+export async function openMessageHits(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: ar.inbox.messageSearch.inMessages }).click({ timeout: 30_000 });
+}
+
 export const messageHit = (page: Page, name: string) =>
-  page.getByRole('region', { name: ar.inbox.messageSearch.section }).getByRole('button', { name: new RegExp(name) });
+  page
+    .getByRole('tabpanel', { name: ar.inbox.messageSearch.inMessages })
+    .getByRole('button', { name: new RegExp(name) });
 
 /** GET /threads/search as the page's signed-in user: the phones of the hits. */
 export async function hitPhones(page: Page, q: string): Promise<string[]> {

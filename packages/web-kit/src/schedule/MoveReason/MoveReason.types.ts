@@ -6,4 +6,6 @@ export interface MoveReasonProps {
   /** Default: the teacher reads it in the student file. */
   hint?: string;
   placeholder?: string;
+  /** The issue of a form that holds the reason, shown under it. */
+  error?: string | undefined;
 }

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { mockCall, type CallHandler } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { badgeText, NotificationBell } from '@/features/messaging/notifications/NotificationBell/NotificationBell';
+import { badgeText, NotificationBell } from '@/features/messaging/notifications/NotificationBell';
 import { ITEM, page, READ_ITEM, renderWithClient } from '@/features/messaging/notifications/notifications-test-kit';
 
 const granted = vi.hoisted(() => new Set<string>());
@@ -41,6 +41,7 @@ describe('NotificationBell', () => {
     const button = await screen.findByRole('button', { name: t.bell.openUnread.replace('{n}', '12') });
     const badge = button.querySelector('[aria-hidden="true"]:not(svg)');
     expect(badge?.textContent).toBe('9+');
+    expect(badge?.className).not.toMatch(/\[/);
     expect(bellRead).toHaveBeenCalledWith(BELL_PAGE);
     expect([badgeText(1), badgeText(9), badgeText(10)]).toEqual(['1', '9', '9+']);
   });

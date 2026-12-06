@@ -1,7 +1,7 @@
 import type { ThreadFile } from '@ab/shared';
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import { chatFileCalls, offPathKeys, pdfPageRetryable } from '@ab/client-core';
+import { chatFileCalls, offPathKeys, pdfPageRetryable, currentServerNow } from '@ab/client-core';
 import { ApiError, call } from '@ab/mobile-kit';
 import { threadKeys } from '@/core/lib/keys';
 
@@ -17,7 +17,7 @@ const SIGNED_MS = 60 * 60_000;
 /** How long a signed URL stays fresh: until `expires_at` less the margin. */
 export function signedStaleTime(
   file: { expires_at: string } | undefined,
-  now: number = Date.now(),
+  now: number = currentServerNow().getTime(),
 ): number {
   if (!file) return 0;
   const left = Date.parse(file.expires_at) - MARGIN_MS - now;

@@ -1,5 +1,10 @@
 import {
-  linkServerErrors, splitLinkCheck, toUpdateBody, type LinkEdit, type LinkFieldErrors,
+  currentServerNow,
+  type LinkEdit,
+  type LinkFieldErrors,
+  linkServerErrors,
+  splitLinkCheck,
+  toUpdateBody,
 } from '@ab/client-core';
 import { useState } from 'react';
 import { useViewerTz } from '@/core/lib/clock';
@@ -11,7 +16,8 @@ export function usePatchLink(code: string, onSaved: () => void) {
   const tz = useViewerTz();
   const update = useUpdateLink();
   const save = (edit: LinkEdit) => {
-    const { body, errors: wrong } = splitLinkCheck(toUpdateBody(edit, { now: new Date(), tz }));
+    const asked = toUpdateBody(edit, { now: currentServerNow(), tz });
+    const { body, errors: wrong } = splitLinkCheck(asked);
     setErrors(wrong);
     if (body === null) return;
     update.mutate(
