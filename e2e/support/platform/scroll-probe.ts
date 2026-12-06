@@ -21,8 +21,19 @@ const PROBE = `(() => {
     }
     return false;
   };
+  const box = frame ? frame.getBoundingClientRect() : { bottom: 0 };
+  const insideScroller = (el) => inner.some((s) => s !== el && s.contains(el));
+  const below = frame
+    ? [...frame.querySelectorAll('*')]
+        .filter((el) => el.getBoundingClientRect().bottom > box.bottom + 1 && !insideScroller(el))
+        .filter((el) => el.children.length === 0)
+        .slice(0, 3)
+        .map((el) => label(el) + ' +' + Math.round(el.getBoundingClientRect().bottom - box.bottom))
+    : [];
   return {
     inner: inner.map(label),
+    frameOver: frame ? frame.scrollHeight - frame.clientHeight : 0,
+    below,
     nested: inner.filter(hasScrollingAncestor).map(label),
     frame: frame ? frame.scrollHeight > frame.clientHeight + 1 : false,
     tableBoxes: document.querySelectorAll('[data-table-box]').length,

@@ -77,7 +77,8 @@ async function expectOneScroller(page: Page, at: string, path: string) {
   const phone = page.viewportSize()?.width === 390;
   const scrollers = p.inner.length + (p.frame && !phone ? 1 : 0);
   const allowed = allowedAt(path, phone).inner;
-  expect.soft(scrollers, `${at}: ${p.inner.join(', ')}`).toBeLessThanOrEqual(allowed);
+  const frameNote = p.frame ? `; frame +${p.frameOver}px: ${p.below.join(', ')}` : '';
+  expect.soft(scrollers, `${at}: ${p.inner.join(', ')}${frameNote}`).toBeLessThanOrEqual(allowed);
   expect.soft(p.nested, `${at}: a scroller inside a scroller`).toEqual([]);
   expect.soft(p.tableBoxes, `${at}: table boxes`).toBeLessThanOrEqual(1);
   expect.soft(p.sideways.frame, `${at}: the frame scrolls sideways`).toBeLessThanOrEqual(0);
