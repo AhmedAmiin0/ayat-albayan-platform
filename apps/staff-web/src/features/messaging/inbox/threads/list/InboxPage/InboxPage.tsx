@@ -92,7 +92,7 @@ export function InboxPage({ search, onSearch, head }: InboxPageProps) {
       {phone ? (
         <ThreadPane key={phone} phone={phone} listSearch={listSearch} />
       ) : (
-        <EmptyState title={t.inbox.pickThread} className="self-start max-shell:hidden">
+        <EmptyState title={t.inbox.pickThread} className="content-center max-shell:hidden">
           {t.inbox.pickThreadHint}
         </EmptyState>
       )}

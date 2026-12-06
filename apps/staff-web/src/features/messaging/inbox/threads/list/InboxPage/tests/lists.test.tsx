@@ -120,10 +120,11 @@ describe('InboxPage «القوائم» chip row (docs/22 §4)', () => {
     await waitFor(() => expect(threadCalls().at(-1)).not.toContain('list='));
   });
 
-  it('scrolls sideways inside itself, never widening the page (#120)', async () => {
+  it('wraps its chips instead of scrolling sideways, never widening the page (#120, UX-11)', async () => {
     show({ search: { page: 1 } });
     const ul = await row();
-    expect(ul.className).toContain('overflow-x-auto');
+    expect(ul.className).toContain('flex-wrap');
+    expect(ul.className).not.toContain('overflow-x-auto');
     expect(ul.className).toContain('min-w-0');
     expect(ul.parentElement?.className).toContain('min-w-0');
   });

@@ -98,4 +98,14 @@ describe('InboxPage layout (sales)', () => {
     await screen.findAllByRole('heading', { level: 1 });
     expect(screen.queryByRole('button', { name: t.inbox.newChat.title })).toBeNull();
   });
+
+  it('no open chat: the «choose a conversation» state fills the thread column (UX-11)', async () => {
+    renderInbox();
+    const title = await screen.findByRole('heading', { name: t.inbox.pickThread });
+    const box = title.parentElement;
+    if (!box) throw new Error('no empty state');
+    expect(layout().lastElementChild).toBe(box);
+    expect(box.className).not.toContain('self-start');
+    expect(box.className).toContain('content-center');
+  });
 });
