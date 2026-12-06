@@ -23,13 +23,15 @@ const PROBE = `(() => {
   };
   const box = frame ? frame.getBoundingClientRect() : { bottom: 0 };
   const insideScroller = (el) => inner.some((s) => s !== el && s.contains(el));
-  const below = frame
-    ? [...frame.querySelectorAll('*')]
-        .filter((el) => el.getBoundingClientRect().bottom > box.bottom + 1 && !insideScroller(el))
-        .filter((el) => el.children.length === 0)
-        .slice(0, 3)
-        .map((el) => label(el) + ' +' + Math.round(el.getBoundingClientRect().bottom - box.bottom))
+  const pastFrame = frame
+    ? [...frame.querySelectorAll('*')].filter(
+        (el) => el.getBoundingClientRect().bottom > box.bottom + 1 && !insideScroller(el),
+      )
     : [];
+  const below = pastFrame
+    .filter((el) => !pastFrame.some((other) => other !== el && el.contains(other)))
+    .slice(0, 3)
+    .map((el) => label(el) + ' +' + Math.round(el.getBoundingClientRect().bottom - box.bottom));
   return {
     inner: inner.map(label),
     frameOver: frame ? frame.scrollHeight - frame.clientHeight : 0,

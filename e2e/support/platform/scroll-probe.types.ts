@@ -7,7 +7,7 @@ export interface ScrollProbe {
   frame: boolean;
   /** How far the frame's content runs past its height, in px (for the failure message). */
   frameOver: number;
-  /** Up to three leaf elements outside any inner scroller that end below the frame. */
+  /** Up to three deepest elements outside any inner scroller that end below the frame. */
   below: string[];
   tableBoxes: number;
   sideways: { frame: number; document: number };
