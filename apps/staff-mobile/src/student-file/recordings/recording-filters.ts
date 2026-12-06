@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { StudentRecordingFilters, StudentRecordingStatus } from '@ab/schedule';
 import { addDays } from '@/calendar';
 import { monthRange } from '@/core/lib/time/months';
@@ -24,7 +25,7 @@ export const isFiltered = (f: RecordingFilters): boolean =>
   f.preset !== 'all' || f.teacherId !== '' || f.status !== '';
 
 /** Today's UTC date, per call: the API reads from/to as UTC dates (dayBounds), like the web. */
-export const utcToday = (now: Date = new Date()): string => now.toISOString().slice(0, 10);
+export const utcToday = (now: Date = currentServerNow()): string => now.toISOString().slice(0, 10);
 
 /** A preset's lesson day range (UTC days, both ends included); `today` is YYYY-MM-DD. */
 export function presetRange(preset: DatePreset, today: string): { from?: string; to?: string } {

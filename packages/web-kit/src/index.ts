@@ -143,7 +143,7 @@ export * from './push/WebPushToggle/WebPushToggle';
 export * from './push/notifications-api';
 export * from './push/web-push';
 export * from './report';
-export * from './schedule/MoveReason/MoveReason';
+export * from './schedule/MoveReason';
 export * from './schedule/WeekSlotsFrame/WeekSlotsFrame';
 export * from './schedule/slots';
 export * from './schedule/tz';

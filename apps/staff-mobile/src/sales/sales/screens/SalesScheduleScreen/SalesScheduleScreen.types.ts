@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { FilterPill } from '@ab/mobile-kit';
-import type { ScheduleStatus } from '@/sales/sales/lib/schedule-status';
+import type { ScheduleStatus } from '@ab/schedule';
 
 export interface SalesScheduleScreenProps {
   asTab?: boolean;

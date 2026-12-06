@@ -48,7 +48,7 @@ describe('a confirmed subscription’s history («السجل»)', () => {
         name: t.sales.history.openFor.replace('{name}', 'سهيلة'),
       }),
     );
-    const section = await screen.findByRole('region', {
+    const section = await screen.findByRole('dialog', {
       name: t.sales.history.title.replace('{name}', 'سهيلة'),
     });
     expect(mockApi.reads()).toContainEqual({
@@ -75,10 +75,39 @@ describe('a confirmed subscription’s history («السجل»)', () => {
     expect(within(section).getByText(t.enums.paymentKind.payment, { exact: false })).toBeTruthy();
     expect(within(section).getByText('1,290').closest('li')?.textContent).toMatch(/1,290\s+ر\.س/);
     expect(section.textContent).not.toMatch(/SAR|١/);
-    fireEvent.click(within(section).getByRole('button', { name: t.sales.history.close }));
+    fireEvent.click(within(section).getByRole('button', { name: t.common.close }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('names the drawer after the row while the history still loads', async () => {
+    mockApi.onRead(({ path }) =>
+      path.endsWith('/history') ? new Promise(() => undefined) : Promise.resolve(CONFIRMED),
+    );
+    renderWithQuery(<Harness />);
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: t.sales.history.openFor.replace('{name}', 'سهيلة'),
+      }),
+    );
     expect(
-      screen.queryByRole('region', { name: t.sales.history.title.replace('{name}', 'سهيلة') }),
-    ).toBeNull();
+      await screen.findByRole('dialog', {
+        name: t.sales.history.title.replace('{name}', 'سهيلة'),
+      }),
+    ).toBeTruthy();
+  });
+
+  it('a failed history load keeps the drawer open with a retry', async () => {
+    mockApi.onRead(({ path }) =>
+      path.endsWith('/history') ? Promise.reject(new Error('down')) : Promise.resolve(CONFIRMED),
+    );
+    renderWithQuery(<Harness />);
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: t.sales.history.openFor.replace('{name}', 'سهيلة'),
+      }),
+    );
+    const drawer = await screen.findByRole('dialog');
+    expect(await within(drawer).findByRole('button', { name: t.common.retry })).toBeTruthy();
   });
 
   it('only on «مؤكدة»: the pending list has no history button', async () => {

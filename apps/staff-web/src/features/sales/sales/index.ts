@@ -22,7 +22,7 @@ export { RegistrationMatches } from './registration/RegistrationMatches';
 export { confirmErrorText } from './schedule/SalesConfirmLesson';
 export { firstSalesRoute } from './first-sales-route';
 export { SalesSchedule } from './schedule/SalesSchedule';
-export { parseSalesScheduleSearch } from './schedule/schedule-search';
+export { salesScheduleSearchSchema } from './schedule/schedule-search.schemas';
 export { SalesLiveStrip } from './live/SalesLiveStrip';
 export { SalesMoney } from './money/SalesMoney';
 export { parseMoneySearch, parseSalesSubscriptionsSearch, parseStudentsSearch } from './search';

@@ -1,44 +1,49 @@
-import { Button, Field, FormAlert, Input, t } from '@ab/web-kit';
-import { focusOnMount } from '@/lib/dom/mount-refs';
+import { Button, ClockOptions, Field, Select } from '@ab/web-kit';
+import { timeOptions } from '@/features/people/teachers';
 import type { ProposeFormProps } from './ProposeForm.types';
-import { ProposeWhen } from './ProposeWhen';
 import { useProposeForm } from './use-propose-form';
 
+/** Always inside a Dialog, which carries the title and the frame. */
 export function ProposeForm(props: ProposeFormProps) {
-  const s = useProposeForm(props);
-
+  const { form, today, clockDir, noDate, messages, words } = useProposeForm(props);
   return (
-    <form
-      noValidate
-      aria-label={t.teacherDash.propose.title}
-      className={s.className}
-      onSubmit={s.onSubmit}
-    >
-      {s.titled && (
-        <h4 ref={focusOnMount} tabIndex={-1} className="font-semibold outline-none">
-          {t.teacherDash.propose.title}
-        </h4>
-      )}
-      <ProposeWhen {...s.when} />
-      <Field label={t.teacherDash.propose.note}>
-        {(p) => (
-          <Input
-            {...p}
-            value={s.note}
-            maxLength={500}
-            onChange={(e) => s.setNote(e.target.value)}
-          />
-        )}
-      </Field>
-      {s.error && <FormAlert>{s.error}</FormAlert>}
-      <div className="flex flex-wrap justify-end gap-2.5">
-        <Button type="button" variant="ghost" size="lg" onClick={s.onBack}>
-          {t.teacherDash.propose.back}
-        </Button>
-        <Button type="submit" size="lg" disabled={!s.canSubmit}>
-          {t.teacherDash.propose.submit}
-        </Button>
-      </div>
-    </form>
+    <form.AppForm>
+      <form.FormFrame
+        label={words.title}
+        submitLabel={words.submit}
+        blocked={noDate}
+        messages={messages}
+        actions={
+          <Button type="button" variant="ghost" onClick={props.onBack}>
+            {words.back}
+          </Button>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <form.AppField name="date">
+            {(f) => <f.TextField label={words.date} type="date" dir="ltr" min={today} />}
+          </form.AppField>
+          <form.Field name="time">
+            {(f) => (
+              <Field label={words.time}>
+                {(p) => (
+                  <Select
+                    {...p}
+                    dir={clockDir}
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(e.target.value)}
+                  >
+                    <ClockOptions times={timeOptions(f.state.value)} />
+                  </Select>
+                )}
+              </Field>
+            )}
+          </form.Field>
+        </div>
+        <form.AppField name="note">
+          {(f) => <f.TextField label={words.note} maxLength={500} />}
+        </form.AppField>
+      </form.FormFrame>
+    </form.AppForm>
   );
 }

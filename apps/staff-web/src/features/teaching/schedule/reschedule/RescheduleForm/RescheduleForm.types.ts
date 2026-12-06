@@ -8,16 +8,12 @@ export interface RescheduleFormProps {
   near?: string;
 }
 
-export interface RescheduleMoveInput {
-  lesson: LessonView;
+/** The move as picked; '' is no slot yet, a null byday is the old rule's days (seriesDays). */
+export interface MoveDraft {
   scope: RescheduleScope;
-  startsAt: string | null;
-  byday: number[];
+  startsAt: string;
+  byday: number[] | null;
   reason: string;
-  onDone: (message: string) => void;
-}
-
-export interface DayChoice {
-  fixed: number;
-  value: number[];
+  /** The reason to book over a clash, set only by the conflict notice's own send. */
+  override: string;
 }

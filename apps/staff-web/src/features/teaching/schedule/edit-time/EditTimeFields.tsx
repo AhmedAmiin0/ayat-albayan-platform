@@ -1,9 +1,9 @@
 import type { TimeEditMode } from '@ab/schedule';
+import type { ReactNode } from 'react';
 import { DURATIONS } from '@ab/catalog';
 import { clockOf, clockTime, wallInstant } from '@ab/time';
 import {
   Field,
-  Input,
   Select,
   tzCity,
   t,
@@ -21,7 +21,6 @@ export interface FieldState {
   date: string;
   time: string;
   durationMin: number;
-  reason: string;
 }
 
 export interface EditTimeFieldsProps {
@@ -34,8 +33,8 @@ export interface EditTimeFieldsProps {
   times: readonly string[];
   /** Move: today and the next six days. */
   days: readonly string[];
-  /** Correct: the reason is required and the last submit found it empty. */
-  reasonMissing: boolean;
+  /** The reason field, bound to the form. */
+  children: ReactNode;
 }
 
 /** The four bookable lengths; a migrated lesson's odd one (40) stays so the select is honest. */
@@ -61,15 +60,14 @@ function viewerHint(p: HintInput, clock: Clock): string | undefined {
   return t.lessons.timeEdit.viewerEquiv.replace('{time}', clockOf(at, { ...clock, tz: p.viewer }));
 }
 
-/** All picked, none typed (R-SCH-11); reason required for a correction; odd lengths flagged. */
+/** All picked, none typed (R-SCH-11); odd lengths flagged. */
 export function EditTimeFields(props: EditTimeFieldsProps) {
-  const { mode, tz, value, onChange, times, days, reasonMissing } = props;
+  const { mode, tz, value, onChange, times, days, children } = props;
   const clock = useClock();
   const viewer = useViewerTz();
   const move = mode === 'move';
   const lengthError = validLength(value.durationMin) ? undefined : t.lessons.timeEdit.pickLength;
   const onDate = (date: string) => onChange({ date });
-  const onReason = (e: { target: { value: string } }) => onChange({ reason: e.target.value });
   return (
     <div className="grid gap-4">
       <EditTimeDay move={move} days={days} date={value.date} onDate={onDate} />
@@ -100,14 +98,7 @@ export function EditTimeFields(props: EditTimeFieldsProps) {
           )}
         </Field>
       </div>
-      <Field
-        label={t.lessons.timeEdit.reason}
-        hint={t.lessons.timeEdit.reasonHint}
-        required={!move}
-        error={reasonMissing ? t.lessons.error.reason_required : undefined}
-      >
-        {(p) => <Input {...p} value={value.reason} maxLength={300} onChange={onReason} />}
-      </Field>
+      {children}
     </div>
   );
 }

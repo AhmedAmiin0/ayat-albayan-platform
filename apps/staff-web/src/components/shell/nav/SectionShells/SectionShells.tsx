@@ -70,6 +70,7 @@ export function SalesShell() {
         home="/sales"
         titles={SALES_TITLES}
         topNav={nav}
+        unread={unread}
         wide
       />
     </CallProvider>

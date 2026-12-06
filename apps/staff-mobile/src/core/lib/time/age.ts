@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import type { PluralForm } from '@ab/core';
 
@@ -20,7 +21,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 /** Lead age, like the web inbox column: minutes under an hour, hours under a day, then days. */
-export function leadAge(iso: string, now: Date = new Date()): string {
+export function leadAge(iso: string, now: Date = currentServerNow()): string {
   const ms = Math.max(0, now.getTime() - Date.parse(iso));
   const age = t.mobile.age;
   if (ms < MINUTE) return age.now;

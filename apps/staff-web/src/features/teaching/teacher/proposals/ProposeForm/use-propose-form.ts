@@ -1,25 +1,22 @@
-import { useServerNow } from '@ab/client-core';
+import { mappedRouteForm, useServerNow } from '@ab/client-core';
+import { lessonProposeRoutes, type LessonProposalRequest } from '@ab/schedule';
 import { zonedPartsIn } from '@ab/time';
+import { useSelector } from '@tanstack/react-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { clockDir, t, useClock } from '@ab/web-kit';
-import { timeOptions } from '@/features/people/teachers';
-import { lessonErrorText, LESSONS_KEY } from '@/features/teaching/schedule';
+import { clockDir, t, useAppForm, useClock } from '@ab/web-kit';
+import { LESSON_FORM_TEXT, LESSONS_KEY } from '@/features/teaching/schedule';
 import { proposeLesson } from '@/features/teaching/teacher/api';
-import { formClass, proposeBody } from './propose-form';
+import { draftIssues, proposalBody } from './propose-draft';
 import type { ProposeFormProps } from './ProposeForm.types';
 
 /** Date and time in the teacher's zone, never free text (rule 6); the admin checks conflicts. */
-export function useProposeForm({ lesson, tz, onBack, onDone, bare }: ProposeFormProps) {
+export function useProposeForm({ lesson, tz, onDone }: ProposeFormProps) {
   const queryClient = useQueryClient();
-  const now = useServerNow();
   const clock = useClock();
+  const today = zonedPartsIn(useServerNow(), tz).date;
   const start = zonedPartsIn(new Date(lesson.starts_at), tz);
-  const [date, setDate] = useState(start.date);
-  const [time, setTime] = useState(start.time);
-  const [note, setNote] = useState('');
   const send = useMutation({
-    mutationFn: () => proposeLesson({ id: lesson.id, body: proposeBody({ date, time, note, tz }) }),
+    mutationFn: (body: LessonProposalRequest) => proposeLesson({ id: lesson.id, body }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: LESSONS_KEY });
       onDone(t.teacherDash.propose.sent);
@@ -27,26 +24,22 @@ export function useProposeForm({ lesson, tz, onBack, onDone, bare }: ProposeForm
     // A 409 proposal_pending: re-read, so the card stops offering it before the 30 s poll.
     onError: () => queryClient.invalidateQueries({ queryKey: LESSONS_KEY }),
   });
+  const form = useAppForm(
+    mappedRouteForm({
+      route: lessonProposeRoutes.propose,
+      defaultValues: { date: start.date, time: start.time, note: '' },
+      send: send.mutateAsync,
+      check: draftIssues,
+      toBody: (draft) => proposalBody(draft, tz),
+    }),
+  );
+  const noDate = useSelector(form.store, (s) => s.values.date === '');
   return {
-    className: formClass(bare),
-    titled: !bare,
-    when: {
-      today: zonedPartsIn(now, tz).date,
-      date,
-      setDate,
-      time,
-      setTime,
-      dir: clockDir(clock),
-      times: timeOptions(time),
-    },
-    note,
-    setNote,
-    error: send.isError ? lessonErrorText(send.error) : null,
-    canSubmit: Boolean(date) && !send.isPending,
-    onBack,
-    onSubmit: (e: { preventDefault: () => void }) => {
-      e.preventDefault();
-      send.mutate();
-    },
+    form,
+    today,
+    clockDir: clockDir(clock),
+    noDate,
+    messages: LESSON_FORM_TEXT,
+    words: t.teacherDash.propose,
   };
 }

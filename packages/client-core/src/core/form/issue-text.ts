@@ -23,9 +23,15 @@ const KEY_TEXT = z
     error: (c) => c.error,
   });
 
+function byMessage(issue: unknown, messages: FormMessages | undefined): string | undefined {
+  const parsed = formIssueSchema.safeParse(issue);
+  return parsed.success ? messages?.[parsed.data.message] : undefined;
+}
+
 /**
- * The text of the first issue: the form's own message for it, else the shared one of its kind.
- * `common` is read when shown, so the admins' text overrides loaded after boot apply.
+ * The text of the first issue: the form's own text for its message, else the form's own text of
+ * its kind (`required`, `error`…), else the shared one of its kind. `common` is read when shown,
+ * so the admins' text overrides loaded after boot apply.
  */
 export function issueText(
   errors: readonly unknown[],
@@ -34,7 +40,6 @@ export function issueText(
 ): string | undefined {
   const first: unknown = errors.flat()[0];
   if (first === undefined) return undefined;
-  const parsed = formIssueSchema.safeParse(first);
-  const own = parsed.success ? messages?.[parsed.data.message] : undefined;
-  return own ?? KEY_TEXT[issueKey(first)](common);
+  const key = issueKey(first);
+  return byMessage(first, messages) ?? messages?.[key] ?? KEY_TEXT[key](common);
 }

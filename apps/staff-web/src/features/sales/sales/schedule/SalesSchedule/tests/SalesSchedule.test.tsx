@@ -4,7 +4,7 @@ import { t } from '@ab/web-kit';
 import { scheduleLesson, teacher } from '@/features/sales/sales/academy.fixtures';
 import { renderWithQuery } from '@/features/sales/sales/academy.test-utils';
 import { SalesSchedule } from '@/features/sales/sales/schedule/SalesSchedule/SalesSchedule';
-import type { SalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search';
+import type { SalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search.schemas';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();

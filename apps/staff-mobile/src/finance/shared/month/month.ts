@@ -1,9 +1,10 @@
+import { currentServerNow } from '@ab/client-core';
 import { addCalendarMonths, RIYADH_TZ } from '@ab/time';
 import { localDate } from '@/core/lib/time/local-date';
 
 /** This month in Riyadh, `YYYY-MM` (the academy's reporting clock, as the web's currentMonth). */
 // academy day (docs/34 b): the finance month is the academy's.
-export const currentMonth = (now: Date = new Date()): string =>
+export const currentMonth = (now: Date = currentServerNow()): string =>
   localDate(now, RIYADH_TZ).slice(0, 7);
 
 /** `2026-12` + 1 → `2027-01`. */
@@ -16,13 +17,16 @@ export const canGoNext = (month: string, latest: string = currentMonth()): boole
   month < latest;
 
 /** The four years the summary offers, newest first (the web's list). */
-export function summaryYears(now: Date = new Date()): string[] {
+export function summaryYears(now: Date = currentServerNow()): string[] {
   const year = Number(currentMonth(now).slice(0, 4));
   return Array.from({ length: 4 }, (_, i) => String(year - i));
 }
 
 /** A year's dashboard range in Riyadh days; the current year ends today. */
-export function yearRange(year: string, now: Date = new Date()): { from: string; to: string } {
+export function yearRange(
+  year: string,
+  now: Date = currentServerNow(),
+): { from: string; to: string } {
   const today = localDate(now, RIYADH_TZ);
   return { from: `${year}-01-01`, to: today.startsWith(year) ? today : `${year}-12-31` };
 }

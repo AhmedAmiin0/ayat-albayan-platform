@@ -65,7 +65,7 @@ test.describe('sales double role', () => {
 
     await page.goto('/sales/subscriptions?kind=confirmed');
     await page.getByRole('button', { name: ar.sales.history.openFor.replace('{name}', names.mine) }).click();
-    const history = page.getByRole('region', { name: ar.sales.history.title.replace('{name}', names.mine) });
+    const history = page.getByRole('dialog', { name: ar.sales.history.title.replace('{name}', names.mine) });
     await expect(history).toContainText(ar.sales.history.current);
     await expect(history).toContainText(ar.enums.paymentKind.payment);
     await expect(history).toContainText(`333 ${ar.pricing.currencies.SAR}`);

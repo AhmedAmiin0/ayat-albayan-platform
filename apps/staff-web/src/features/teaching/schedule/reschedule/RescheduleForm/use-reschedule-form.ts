@@ -1,59 +1,84 @@
-import type { RescheduleScope } from '@ab/schedule';
-import { useState } from 'react';
-import { useClock, useViewerTz } from '@ab/web-kit';
-import { pickedText } from '@/features/teaching/booking';
-import { conflictsOf, lessonErrorText } from '@/features/teaching/schedule/api';
-import { durationMin } from '@/features/teaching/schedule/lesson/lessons';
+import { mappedRouteForm } from '@ab/client-core';
+import { lessonMoveRoutes, type RescheduleRequest } from '@ab/schedule';
+import { useSelector } from '@tanstack/react-form';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useId } from 'react';
+import { t, useAppForm, useClock, useViewerTz } from '@ab/web-kit';
+import { isMakeup } from '@/features/teaching/booking';
+import {
+  conflictsOf,
+  LESSON_FORM_TEXT,
+  LESSONS_KEY,
+  rescheduleLesson,
+} from '@/features/teaching/schedule/api';
 import { familyTz } from '@/features/teaching/schedule/reschedule/reschedule';
-import { currentDays, dayChoice, seriesAllowed, showsDays } from './reschedule-form';
+import { emptyMove, moveBody, moveDays, moveIssues } from './move-draft';
 import type { RescheduleFormProps } from './RescheduleForm.types';
-import { useRescheduleMove } from './use-reschedule-move';
+
+/** A clash stays in the mutation for the conflict notice, so the form line shows no copy of it. */
+function keepConflict(e: unknown): void {
+  if (conflictsOf(e) === null) throw e;
+}
+
+function useMove({ lesson, onDone }: RescheduleFormProps) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RescheduleRequest) => rescheduleLesson({ id: lesson.id, body }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: LESSONS_KEY });
+      onDone(t.lessons.rescheduled);
+    },
+  });
+}
 
 /** Picks a start on the teacher's slot grid (R-SCH-07, journey 4); a 409 clash allows override. */
-export function useRescheduleForm({ lesson, onDone, onBack, near }: RescheduleFormProps) {
-  const clock = { ...useClock(), tz: useViewerTz() };
-  const [scope, setScope] = useState<RescheduleScope>('one');
-  const [startsAt, setStartsAt] = useState<string | null>(null);
-  const [picked, setByday] = useState<number[] | null>(null);
-  const [reason, setReason] = useState('');
-  const tz = familyTz(lesson);
-  const byday = currentDays(lesson, startsAt, picked);
-  const move = useRescheduleMove({ lesson, scope, startsAt, byday, reason, onDone });
-  const onPick = (slot: { starts_at: string }) => {
+export function useRescheduleForm(props: RescheduleFormProps) {
+  const { lesson, near } = props;
+  const move = useMove(props);
+  const form = useAppForm(
+    mappedRouteForm({
+      route: lessonMoveRoutes.reschedule,
+      defaultValues: emptyMove(),
+      send: (body) => move.mutateAsync(body).catch(keepConflict),
+      check: moveIssues(lesson),
+      toBody: (draft) => moveBody(lesson, draft),
+    }),
+  );
+  const draft = useSelector(form.store, (s) => s.values);
+  const pick = (startsAt: string) => {
     move.reset();
-    setStartsAt(slot.starts_at);
-    setByday(null);
+    form.setFieldValue('startsAt', startsAt);
+    form.setFieldValue('byday', null);
+  };
+  const override = (reason: string) => {
+    form.setFieldValue('override', reason);
+    // A change check would clear the refusal the send just put on the form line.
+    const clear = () => form.setFieldValue('override', '', { dontValidate: true });
+    void form.handleSubmit().finally(clear);
+  };
+  const tz = familyTz(lesson);
+  const time = {
+    lesson,
+    near: near ?? lesson.starts_at,
+    startsAt: draft.startsAt,
+    scope: draft.scope,
+    tz,
+    clock: { ...useClock(), tz: useViewerTz() },
+    days: moveDays(lesson, draft),
+    onPick: pick,
+    onDays: (days: number[]) => form.setFieldValue('byday', days),
   };
   return {
-    teacherTz: lesson.teacher.tz,
-    onBack,
-    slot: {
-      teacherId: lesson.teacher.id,
-      durationMin: durationMin(lesson),
-      studentIds: lesson.students.map((st) => st.id),
-      studentTz: tz,
-      near: near ?? lesson.starts_at,
-      value: startsAt,
-      onPick,
-    },
-    scope,
-    setScope,
-    ruleAllowed: seriesAllowed(lesson),
-    startsAt,
-    pickedLine: startsAt ? pickedText(startsAt, tz, clock) : null,
-    days: showsDays(scope, startsAt) ? dayChoice(startsAt, tz, byday) : null,
-    setByday,
-    reason,
-    setReason,
+    form,
+    formId: useId(),
+    draft,
+    time,
+    ruleAllowed: lesson.rule_id !== null && !isMakeup(lesson),
     conflicts: conflictsOf(move.error),
-    error: move.isError ? lessonErrorText(move.error) : null,
     busy: move.isPending,
-    canSubmit: startsAt !== null && !move.isPending,
-    onChangeSlot: () => {
-      move.reset();
-      setStartsAt(null);
-    },
-    onOverride: (why: string) => move.mutate(why),
-    onSubmit: () => move.mutate(undefined),
+    messages: LESSON_FORM_TEXT,
+    pick,
+    override,
+    changeSlot: () => pick(''),
   };
 }

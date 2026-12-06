@@ -1,4 +1,4 @@
-import { useNow } from '@ab/mobile-kit';
+import { useServerNow } from '@ab/client-core';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
 import { errorLines } from '@/inbox/composer/use-composer-send';
 import type { ComposerProps } from './Composer.types';
@@ -9,7 +9,7 @@ import { useTemplatePicker } from './use-template-picker';
 
 export function useComposer({ phone, thread, lessons, student, fresh = false }: ComposerProps) {
   const staff = useThreadMode().kind !== 'teacher';
-  const gate = chatGate(thread, useNow(), staff);
+  const gate = chatGate(thread, useServerNow(), staff);
   const { replies, send, fileError, rowOf } = useComposerDraft(phone, staff);
   const quote = useQuoteSheet({ phone, staff, open: gate.may });
   const picker = useTemplatePicker({

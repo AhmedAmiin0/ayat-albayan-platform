@@ -6,13 +6,11 @@ export interface ProposeFormProps {
   tz: string;
   onBack: () => void;
   onDone: (message: string) => void;
-  /** Inside a Dialog (phones): the dialog carries the title and the frame. */
-  bare?: boolean;
 }
 
-export interface ProposeInput {
+/** The proposal as picked: a date and a time on the teacher's clock, and an optional note. */
+export interface ProposeDraft {
   date: string;
   time: string;
   note: string;
-  tz: string;
 }

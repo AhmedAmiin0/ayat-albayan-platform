@@ -1,7 +1,7 @@
-import { staffMaySend } from '@ab/client-core';
+import { staffMaySend, useServerNow } from '@ab/client-core';
 import type { ThreadView } from '@ab/shared';
 import { View } from 'react-native';
-import { t, type, useTheme, useNow, AppText, Avatar, Checkbox } from '@ab/mobile-kit';
+import { t, type, useTheme, AppText, Avatar, Checkbox } from '@ab/mobile-kit';
 import { chatName } from '@/inbox/thread/hooks/forward-text';
 import { useThreadMode } from '@/inbox/thread/hooks/thread-mode';
 import { sendState } from '@/inbox/thread/hooks/chat-window';
@@ -38,8 +38,7 @@ export function ForwardRow({ thread: th, checked, disabled, onToggle }: ForwardR
   const { color } = useTheme();
   const name = chatName(th);
   const staff = useThreadMode().kind !== 'teacher';
-  // Uses the device clock, like the composer.
-  const closed = !staffMaySend(sendState(th, useNow()), staff);
+  const closed = !staffMaySend(sendState(th, useServerNow()), staff);
   return (
     // The list's inset card draws the rules; a picked chat keeps its wash.
     <View style={{ backgroundColor: checked ? color.lapisWash : 'transparent' }}>

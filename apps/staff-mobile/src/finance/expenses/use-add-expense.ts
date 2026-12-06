@@ -1,4 +1,4 @@
-import { expenseCalls, uploadOnce } from '@ab/client-core';
+import { currentServerNow, expenseCalls, uploadOnce } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
@@ -18,7 +18,7 @@ export function useAddExpense() {
       const path = receipt
         ? await receiptOnce(receipt.uri, () => uploadExpenseReceipt(receipt))
         : null;
-      return calls.create(expenseBody(draft, path, new Date()));
+      return calls.create(expenseBody(draft, path, currentServerNow()));
     },
     onSuccess: () =>
       Promise.all(expenseKeys.added.map((queryKey) => client.invalidateQueries({ queryKey }))),

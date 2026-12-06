@@ -3318,6 +3318,8 @@
     "chatMenu": "Chat options",
     "empty": "No messages yet",
     "emptyUnread": "No new messages",
+    "emptyFiltered": "No conversations match the search or filters",
+    "clearFilters": "Clear search and filters",
     "unknownNumber": "Unknown number",
     "unread": {
       "one": "1 new message",
@@ -3858,6 +3860,8 @@
     "messageSearch": {
       "section": "Messages",
       "chats": "Chats",
+      "inMessages": "In message text",
+      "tabs": "Search results",
       "empty": "No matching messages",
       "more": "Show more messages",
       "failed": "Could not search the messages. Please try again.",
@@ -4651,6 +4655,12 @@
     "openUnread": "Notifications, {n} unread",
     "menuUnread": "Unread notifications: {n}",
     "empty": "No notifications yet.",
+    "emptyUnread": "No unread notifications.",
+    "filter": {
+      "label": "Show notifications",
+      "all": "All",
+      "unread": "Unread"
+    },
     "loadError": "Couldn’t load notifications.",
     "retry": "Try again",
     "markAll": "Mark all as read",
@@ -5738,7 +5748,6 @@
       "open": "History",
       "openFor": "History of {name}'s subscription",
       "title": "{name}'s subscriptions",
-      "close": "Close the history",
       "current": "The opened subscription",
       "used": "{used} of {total} used",
       "remaining": "Remaining: {n}",
@@ -5850,6 +5859,7 @@
     "academySchedule": {
       "title": "Lesson schedule",
       "readOnly": "View only: editing, cancelling and booking are done by the admin.",
+      "actHint": "Select a lesson to confirm or move it, as your permissions allow; new bookings start from the chat.",
       "empty": "No lessons on this day",
       "emptyTeacher": "No lessons for this teacher on this day",
       "lessonsCount": "Lessons: {n}",

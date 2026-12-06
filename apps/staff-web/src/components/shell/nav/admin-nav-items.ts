@@ -17,7 +17,7 @@ export const ADMIN_NAV_GROUPS = [
     { key: 'students', to: '/admin/students', label: t.nav.students, icon: 'users', permission: 'students.read' },
     { key: 'teachers', to: '/admin/teachers', label: t.nav.teachers, icon: 'teacher', permission: 'teachers.read' },
     { key: 'schedule', to: '/admin/schedule', label: t.schedule.nav, icon: 'calendar', permission: 'lessons.read' },
-    { key: 'classrooms', to: '/admin/classrooms', label: t.classroom.admin.nav, icon: 'chat', permission: 'lessons.read' },
+    { key: 'classrooms', to: '/admin/classrooms', label: t.classroom.admin.nav, icon: 'monitor', permission: 'lessons.read' },
     { key: 'feedback', to: '/admin/feedback', label: t.nav.feedback, icon: 'star', permission: 'feedback.read' },
   ],
   // Every money page in one titled section (see MONEY_GROUP).

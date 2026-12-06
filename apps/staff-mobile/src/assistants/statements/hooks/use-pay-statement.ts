@@ -1,4 +1,4 @@
-import { uploadOnce } from '@ab/client-core';
+import { currentServerNow, uploadOnce } from '@ab/client-core';
 import type { AssistantStatementView } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -24,7 +24,7 @@ export function usePayStatement(statement: Pick<AssistantStatementView, 'id' | '
       return call<AssistantStatementView>({
         method: 'POST',
         path: routePath(assistantStatementRoutes.pay, { id: statement.id }),
-        body: payBody(draft, path, new Date()),
+        body: payBody(draft, path, currentServerNow()),
       });
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ASSISTANTS_KEY }),

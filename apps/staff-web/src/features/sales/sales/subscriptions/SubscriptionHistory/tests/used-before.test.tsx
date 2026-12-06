@@ -55,7 +55,7 @@ describe('the history’s «تعديل عدد الحلقات المستخدمة�
     serve(HISTORY_ID);
     renderWithQuery(<SubscriptionHistory id={HISTORY_ID} onClose={vi.fn()} />);
     fireEvent.click(await screen.findByRole('button', { name: e.action }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog', { name: e.title }));
     fireEvent.click(await dialog.findByRole('button', { name: t.salesMoney.usedBeforeMore }));
     mockApi.onWrite(() => RESULT);
     fireEvent.click(dialog.getByRole('button', { name: e.save }));

@@ -1,8 +1,8 @@
-import { staffMaySend } from '@ab/client-core';
+import { currentServerNow, staffMaySend, useServerNow } from '@ab/client-core';
 import { canReact, type MessageView, type ThreadView } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { useState } from 'react';
-import { ltr, useNow } from '@ab/mobile-kit';
+import { ltr } from '@ab/mobile-kit';
 import type {
   BubbleChatActions,
   ChatActions,
@@ -63,7 +63,7 @@ export function useChatActionsState(phone: string, thread: ThreadView | null) {
   const { setReply } = target;
   const reactableNow = thread?.reactable;
   const { mutate: reactNow } = useReact(phone, (text) => say({ text }));
-  const { canSend, windowOpen } = chatGate(mode, thread, useNow());
+  const { canSend, windowOpen } = chatGate(mode, thread, useServerNow());
   const enabled = mode.kind === 'admin';
   const threadName = nameOf(thread, phone);
   const bubble: BubbleChatActions = {
@@ -78,7 +78,7 @@ export function useChatActionsState(phone: string, thread: ThreadView | null) {
     reactable: (m) =>
       enabled &&
       windowOpen &&
-      canReact(m, { reactable: reactableNow, session_open: true }, new Date()),
+      canReact(m, { reactable: reactableNow, session_open: true }, currentServerNow()),
     react: (m, emoji) => reactNow({ message: m, emoji }),
     openReactors: setReactors,
     openFailed: setFailed,

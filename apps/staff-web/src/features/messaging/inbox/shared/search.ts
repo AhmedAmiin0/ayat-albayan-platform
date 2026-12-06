@@ -1,6 +1,7 @@
 import { LEAD_STATUSES, type LeadStatus } from '@ab/catalog';
 import { E164_RE } from '@ab/core';
 import { z } from 'zod';
+import { inboxResultTabSearch, type InboxResultTab } from './result-tab.schemas';
 
 /** No `sort` means newest message first. */
 export const THREAD_SORTS = ['unread', 'name'] as const;
@@ -24,6 +25,8 @@ export interface InboxSearch {
   msg?: string;
   /** A student id whose course wizard opens on the chat. */
   course?: string;
+  /** The open search tab (chats or message text); none = the default for the results. */
+  tab?: InboxResultTab;
   page: number;
 }
 
@@ -41,6 +44,11 @@ const courseSchema = z.object({ course: z.uuid().optional().catch(undefined) });
 const courseParam = (s: Record<string, unknown>): Pick<InboxSearch, 'course'> => {
   const { course } = courseSchema.parse(s);
   return course ? { course } : {};
+};
+
+const tabParam = (s: Record<string, unknown>): Pick<InboxSearch, 'tab'> => {
+  const { tab } = inboxResultTabSearch.parse(s);
+  return tab ? { tab } : {};
 };
 
 const trimmed = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
@@ -82,7 +90,7 @@ export function parseInboxSearch(s: Record<string, unknown>): InboxSearch {
     ...flagParams(s),
     ...choiceParams(s),
   };
-  return { ...out, ...anchorOf(s.msg, out.phone), ...courseParam(s) };
+  return { ...out, ...anchorOf(s.msg, out.phone), ...courseParam(s), ...tabParam(s) };
 }
 
 /** Another chat opens live: the list's state without the old chat's anchor (docs/37). */
