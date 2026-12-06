@@ -1,5 +1,5 @@
-import { Button, Dialog, formErrorText, t } from '@ab/web-kit';
-import { MethodSelect, ReceiptField } from '@/features/finance/payments';
+import { Dialog, formErrorText, t } from '@ab/web-kit';
+import { CancelActions, MethodSelect, ReceiptField } from '@/features/finance/payments';
 import type { PayPayoutDialogProps } from './PayPayoutDialog.types';
 import { usePayPayoutDialog } from './use-pay-payout-dialog';
 
@@ -11,16 +11,13 @@ export function PayPayoutDialog(props: PayPayoutDialogProps) {
         title={title}
         onClose={props.onClose}
         actions={
-          <>
-            <Button type="button" variant="ghost" onClick={props.onClose}>
-              {t.common.cancel}
-            </Button>
+          <CancelActions onClose={props.onClose}>
             <form.FormSubmit
               form={formId}
               label={t.finance.confirmPaid}
               busyLabel={t.earnings.saving}
             />
-          </>
+          </CancelActions>
         }
       >
         <form.FormFrame id={formId} messages={messages}>

@@ -1,7 +1,8 @@
-import { Button, Dialog, t } from '@ab/web-kit';
+import { Dialog, t } from '@ab/web-kit';
 import { studentLabel } from '@/features/finance/subscriptions';
 import { paidAtDay } from '@/features/finance/payments/record/pay-day';
 import { PaymentFields } from '@/features/finance/payments/record/PaymentFields';
+import { CancelActions } from '@/features/finance/payments/record/CancelActions';
 import type { EditPaymentDialogProps } from './EditPaymentDialog.types';
 import { useEditPaymentDialog } from './use-edit-payment-dialog';
 
@@ -14,12 +15,9 @@ export function EditPaymentDialog(props: EditPaymentDialogProps) {
         description={studentLabel(props.payment.student)}
         onClose={props.onClose}
         actions={
-          <>
-            <Button type="button" variant="ghost" onClick={props.onClose}>
-              {t.common.cancel}
-            </Button>
+          <CancelActions onClose={props.onClose}>
             <form.FormSubmit form={formId} label={t.common.save} />
-          </>
+          </CancelActions>
         }
       >
         <form.FormFrame id={formId} messages={messages}>

@@ -1,4 +1,5 @@
-import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
+import { Dialog, FormAlert, t } from '@ab/web-kit';
+import { CancelActions } from '@/features/finance/payments';
 import { PayFields } from './PayFields';
 import type { PayDialogProps } from './PayDialog.types';
 import { usePayDialog } from './use-pay-dialog';
@@ -11,17 +12,14 @@ export function PayDialog(props: PayDialogProps) {
         title={t.earnings.payFor.replace('{teacher}', props.teacher.name)}
         onClose={props.onClose}
         actions={
-          <>
-            <Button type="button" variant="ghost" onClick={props.onClose}>
-              {t.common.cancel}
-            </Button>
+          <CancelActions onClose={props.onClose}>
             <pay.form.FormSubmit
               form={pay.formId}
               label={t.earnings.confirm}
               busyLabel={t.earnings.saving}
               blocked={pay.blocked}
             />
-          </>
+          </CancelActions>
         }
       >
         <pay.form.FormFrame id={pay.formId} messages={pay.messages}>

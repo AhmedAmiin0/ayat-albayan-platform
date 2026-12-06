@@ -1,4 +1,5 @@
-import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
+import { Dialog, FormAlert, t } from '@ab/web-kit';
+import { CancelActions } from '@/features/finance/payments/record/CancelActions';
 import type { ConfirmDialogProps } from './ConfirmDialog.types';
 import { useConfirmDialog } from './use-confirm-dialog';
 
@@ -12,17 +13,14 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         onClose={props.onClose}
         compact={!asked}
         actions={
-          <>
-            <Button type="button" variant="ghost" onClick={props.onClose}>
-              {t.common.cancel}
-            </Button>
+          <CancelActions onClose={props.onClose}>
             <form.FormSubmit
               form={formId}
               variant="danger"
               label={props.confirmLabel}
               blocked={props.pending}
             />
-          </>
+          </CancelActions>
         }
       >
         <form.FormFrame id={formId}>
