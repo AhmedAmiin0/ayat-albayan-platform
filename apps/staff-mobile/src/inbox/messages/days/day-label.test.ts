@@ -1,3 +1,4 @@
+import { learnServerTime } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { dayLabel, opensDay, rowTime } from './day-label';
 import { clock, deviceTimeZone } from '@/inbox/messages/hooks/message-text';
@@ -48,4 +49,12 @@ test('a chat row without a valid time shows no time (never a crash)', () => {
   expect(rowTime(undefined, '24', RIYADH)).toBe('');
   expect(rowTime('', '24', RIYADH)).toBe('');
   expect(rowTime('not a date', '24', RIYADH)).toBe('');
+});
+
+test('with no «now», today is the server day, not the device day', () => {
+  jest.useFakeTimers({ now: Date.parse('2026-10-26T20:00:00Z') });
+  learnServerTime('Tue, 27 Oct 2026 09:00:00 GMT', Date.now());
+  expect(dayLabel('2026-10-27T05:00:00Z', { tz: 'Asia/Riyadh' })).toBe(t.inbox.dayToday);
+  learnServerTime(new Date().toUTCString(), Date.now());
+  jest.useRealTimers();
 });
