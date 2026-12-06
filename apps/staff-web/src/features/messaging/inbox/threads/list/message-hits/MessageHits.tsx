@@ -1,5 +1,4 @@
 import type { MessageSearchHit } from '@ab/shared';
-import { useId } from 'react';
 import { Button, t, useNow } from '@ab/web-kit';
 import { useChatAnchor } from '@/features/messaging/inbox/shared/chat-anchor';
 import { MessageHitRow } from './MessageHitRow';
@@ -23,23 +22,19 @@ const LINE: Record<HitsPhase, string> = {
 
 /** docs/37 NEW 1: newest first with no total; the list keeps the search beside the chat. */
 export function MessageHits({ hits: s, active }: MessageHitsProps) {
-  const heading = useId();
   const now = useNow();
   const { open } = useChatAnchor();
   const go = (hit: MessageSearchHit) => open({ phone: hit.phone_e164, msg: hit.id });
   const line = LINE[s.phase];
   return (
-    <section aria-labelledby={heading} className="mt-3">
-      <h3 id={heading} className="px-2.5 pb-1 text-xs font-semibold text-ink-3">
-        {WORDS.section}
-      </h3>
+    <div>
       {line && (
         <p role="status" className="px-2.5 py-2 text-sm text-ink-3">
           {line}
         </p>
       )}
       {s.hits.length > 0 && (
-        <ul aria-labelledby={heading} className="border-t border-rule">
+        <ul aria-label={WORDS.inMessages} className="border-t border-rule">
           {s.hits.map((hit) => (
             <MessageHitRow
               key={hit.id}
@@ -59,6 +54,6 @@ export function MessageHits({ hits: s, active }: MessageHitsProps) {
           </Button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

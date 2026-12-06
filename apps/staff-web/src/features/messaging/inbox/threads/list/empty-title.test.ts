@@ -11,8 +11,14 @@ describe('emptyTitle', () => {
 
   it('a list hidden by unread, a search or a status is not called empty', () => {
     expect(emptyTitle({ page: 1, list: LIST, unread: true })).toBe(t.inbox.emptyUnread);
-    expect(emptyTitle({ page: 1, list: LIST, q: 'أحمد' })).toBe(t.inbox.empty);
-    expect(emptyTitle({ page: 1, list: LIST, f_status: 'new' })).toBe(t.inbox.empty);
+    expect(emptyTitle({ page: 1, list: LIST, q: 'أحمد' })).toBe(t.inbox.emptyFiltered);
+    expect(emptyTitle({ page: 1, list: LIST, f_status: 'new' })).toBe(t.inbox.emptyFiltered);
+  });
+
+  it('a search or a status with no match says so, list or not (docs/66 UX-R2-55)', () => {
+    expect(emptyTitle({ page: 1, q: 'أحمد' })).toBe(t.inbox.emptyFiltered);
+    expect(emptyTitle({ page: 1, f_status: 'new' })).toBe(t.inbox.emptyFiltered);
+    expect(emptyTitle({ page: 1, unread: true, q: 'أحمد' })).toBe(t.inbox.emptyFiltered);
   });
 
   it('no list: «لا محادثات» or «لا غير مقروءة» as before', () => {

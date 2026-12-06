@@ -36,7 +36,7 @@ afterEach(() => {
 it("the bell rows (compiled) age with the panel's one clock (one timer), no remount", async () => {
   const timers = vi.spyOn(globalThis, 'setInterval');
   bellRead.mockResolvedValue(page([ITEM, { ...READ_ITEM, created_at: ITEM.created_at }]));
-  renderWithClient(<NotificationList onPick={vi.fn()} />);
+  renderWithClient(<NotificationList onPick={vi.fn()} filter="all" />);
   const rows = () => [...document.querySelectorAll('li time')].map((el) => el.textContent);
   await screen.findByText(ITEM.title);
   expect(rows()).toEqual(Array(2).fill(notificationTime(ITEM.created_at, C24, START)));

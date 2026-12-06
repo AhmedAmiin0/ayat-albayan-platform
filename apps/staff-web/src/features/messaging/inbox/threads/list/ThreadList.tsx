@@ -46,7 +46,13 @@ export function ThreadList({ search, threads, onFilter, total }: ThreadListProps
           />
         }
       />
-      <ThreadResults search={search} threads={threads} />
+      <ThreadResults
+        search={search}
+        threads={threads}
+        total={total}
+        onTab={(tab) => onFilter({ tab })}
+        onClear={() => onFilter({ ...CLEAR_THREAD_FILTERS, q: undefined, unread: undefined })}
+      />
     </>
   );
 }

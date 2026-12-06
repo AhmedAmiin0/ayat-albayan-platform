@@ -37,7 +37,7 @@ describe('readyMessages: report_ready_v2 (the PDF, the page link and two buttons
         document: {
           bucket: 'reports',
           path: 's1/l1.pdf',
-          filename: expect.stringMatching(/^AB-\d{4}_2026-09-29_.+\.pdf$/) as string,
+          filename: 'lesson-6-سلمى عبد الرحمن.pdf',
         },
         buttons: ['tok.sig', PUBLIC_ID],
       },
