@@ -4,9 +4,14 @@ import { useState } from 'react';
 import { t } from '@ab/web-kit';
 
 /** Off sends the default body. */
-export interface CustomPriceBody { customPrice?: number }
+export interface CustomPriceBody {
+  customPrice?: number;
+}
 
-interface Typed { key: string; text: string }
+interface Typed {
+  key: string;
+  text: string;
+}
 
 interface Opts {
   quote: QuotedPrice | undefined;

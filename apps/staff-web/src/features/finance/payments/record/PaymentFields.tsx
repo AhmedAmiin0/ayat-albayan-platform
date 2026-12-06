@@ -63,7 +63,14 @@ export function PaymentFields(props: Props) {
       </Field>
       <Field label={t.payments.paidAt} hint={dateLabel(form.day)}>
         {(p) => (
-          <Input {...p} type="date" dir="ltr" max={today} value={form.day} onChange={(e) => set({ day: e.target.value })} />
+          <Input
+            {...p}
+            type="date"
+            dir="ltr"
+            max={today}
+            value={form.day}
+            onChange={(e) => set({ day: e.target.value })}
+          />
         )}
       </Field>
       <Field label={t.payments.note}>

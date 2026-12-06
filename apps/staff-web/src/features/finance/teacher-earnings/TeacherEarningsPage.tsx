@@ -27,7 +27,10 @@ export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
   const [selected, setSelected] = useState<Map<string, TeacherEarningView>>(new Map());
   const [paying, setPaying] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const ledger = useMutation({ mutationFn: () => downloadCsv({ kind: 'teacher-ledger', params: { month: currentMonth(), teacherId } }) });
+  const ledger = useMutation({
+    mutationFn: () =>
+      downloadCsv({ kind: 'teacher-ledger', params: { month: currentMonth(), teacherId } }),
+  });
 
   if (balance.isError) return <FormAlert>{t.common.notFound}</FormAlert>;
   if (!balance.data) return <ListSkeleton />;
@@ -39,15 +42,26 @@ export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
       <PageHead className="mb-3.5">
         <Cartouche>{`${t.earnings.title} · ${teacherLabel(data.teacher)}`}</Cartouche>
         <div className="ms-auto flex flex-wrap gap-2.5">
-          <Link to="/admin/teachers/$teacherId" params={{ teacherId }} className="self-center text-sm text-lapis underline underline-offset-4">
+          <Link
+            to="/admin/teachers/$teacherId"
+            params={{ teacherId }}
+            className="self-center text-sm text-lapis underline underline-offset-4"
+          >
             {t.earnings.back}
           </Link>
-          <Button type="button" variant="secondary" disabled={ledger.isPending} onClick={() => ledger.mutate()}>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={ledger.isPending}
+            onClick={() => ledger.mutate()}
+          >
             {t.finance.ledgerCsv}
           </Button>
           <Button disabled={!canPay} onClick={() => setPaying(true)}>
             <Icon name="wallet" />
-            {selected.size > 0 ? t.earnings.payChosen.replace('{count}', String(selected.size)) : t.earnings.pay}
+            {selected.size > 0
+              ? t.earnings.payChosen.replace('{count}', String(selected.size))
+              : t.earnings.pay}
           </Button>
         </div>
       </PageHead>

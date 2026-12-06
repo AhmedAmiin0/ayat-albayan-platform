@@ -29,11 +29,20 @@ export function expenseColumns({ label, categories, onAction }: Options) {
       id: 'category',
       header: () => t.expenses.category,
       cell: (c) => <span className="font-semibold text-ink">{c.getValue()}</span>,
-      meta: { className: 'max-sm:order-1 max-sm:flex-[1_1_50%]', filter: { kind: 'select', options: categories } },
+      meta: {
+        className: 'max-sm:order-1 max-sm:flex-[1_1_50%]',
+        filter: { kind: 'select', options: categories },
+      },
     }),
     col.accessor('amount', {
       header: () => t.expenses.amount,
-      cell: (c) => <Amount amount={c.getValue()} currency={c.row.original.currency} className={c.row.original.is_draft ? 'text-ink-3' : undefined} />,
+      cell: (c) => (
+        <Amount
+          amount={c.getValue()}
+          currency={c.row.original.currency}
+          className={c.row.original.is_draft ? 'text-ink-3' : undefined}
+        />
+      ),
       meta: { className: 'max-sm:order-2' },
     }),
     col.accessor((e) => (e.is_draft ? 'draft' : 'confirmed'), {
@@ -41,8 +50,11 @@ export function expenseColumns({ label, categories, onAction }: Options) {
       header: () => t.finance.status,
       cell: (c) => {
         const e = c.row.original;
-        if (e.is_draft) return <span className="text-2xs font-semibold text-act">{t.finance.draftMark}</span>;
-        return e.recurring ? <span className="text-2xs text-ink-3">{t.finance.recurring}</span> : null;
+        if (e.is_draft)
+          return <span className="text-2xs font-semibold text-act">{t.finance.draftMark}</span>;
+        return e.recurring ? (
+          <span className="text-2xs text-ink-3">{t.finance.recurring}</span>
+        ) : null;
       },
       meta: { className: 'max-sm:order-3', filter: { kind: 'select', options: stateOptions } },
     }),
@@ -61,7 +73,10 @@ export function expenseColumns({ label, categories, onAction }: Options) {
       id: 'note',
       header: () => t.expenses.note,
       cell: (c) => <span className="text-ink-2">{c.getValue()}</span>,
-      meta: { className: 'max-sm:order-6 max-sm:basis-full max-sm:text-xs whitespace-normal', filter: { kind: 'text' } },
+      meta: {
+        className: 'max-sm:order-6 max-sm:basis-full max-sm:text-xs whitespace-normal',
+        filter: { kind: 'text' },
+      },
     }),
     col.display({
       id: 'actions',

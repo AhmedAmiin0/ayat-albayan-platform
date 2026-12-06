@@ -45,5 +45,9 @@ it('pays with the trimmed note and no receipt', async () => {
   fireEvent.change(screen.getByLabelText(t.payments.note), { target: { value: ' نقدا ' } });
   fireEvent.click(screen.getByRole('button', { name: t.finance.confirmPaid }));
   await vi.waitFor(() => expect(mockApi.writes()).toHaveLength(1));
-  expect(mockApi.writes()[0]?.body).toMatchObject({ method: 'bank', note: 'نقدا', receiptPath: null });
+  expect(mockApi.writes()[0]?.body).toMatchObject({
+    method: 'bank',
+    note: 'نقدا',
+    receiptPath: null,
+  });
 });

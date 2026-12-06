@@ -9,7 +9,9 @@ describe('PricingFields discount', () => {
   it('admin: a free 0–100 number, no pills', () => {
     const set = vi.fn();
     render(<PricingFields form={INITIAL_PRICING} set={set} />);
-    fireEvent.change(screen.getByRole('spinbutton', { name: t.subscriptions.discount }), { target: { value: '23' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: t.subscriptions.discount }), {
+      target: { value: '23' },
+    });
     expect(set).toHaveBeenCalledWith({ discount: 23 });
     expect(screen.queryByRole('group', { name: t.subscriptions.discount })).toBeNull();
   });
@@ -21,7 +23,9 @@ describe('PricingFields discount', () => {
     );
     expect(screen.queryByRole('spinbutton', { name: t.subscriptions.discount })).toBeNull();
     expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(3);
-    expect(screen.getByRole('button', { pressed: true }).textContent).toBe(t.pricing.discounts['5']);
+    expect(screen.getByRole('button', { pressed: true }).textContent).toBe(
+      t.pricing.discounts['5'],
+    );
     fireEvent.click(screen.getByRole('button', { name: t.pricing.discounts['15'] }));
     expect(set).toHaveBeenCalledWith({ discount: 15 });
   });

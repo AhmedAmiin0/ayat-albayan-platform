@@ -19,7 +19,10 @@ export function MyEarnings() {
       <PageHead>
         <Cartouche>{t.earnings.mineTitle}</Cartouche>
         {pageOn('statements') && (
-          <Link to="/teacher/payouts" className="ms-auto self-center text-sm text-lapis underline underline-offset-4">
+          <Link
+            to="/teacher/payouts"
+            className="ms-auto self-center text-sm text-lapis underline underline-offset-4"
+          >
             {t.earnings.monthly}
           </Link>
         )}

@@ -20,7 +20,13 @@ export function AddCategory({ onAdded }: { onAdded: (key: string) => void }) {
   });
   if (!open)
     return (
-      <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => setOpen(true)}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="justify-self-start"
+        onClick={() => setOpen(true)}
+      >
         {t.finance.addCategory}
       </Button>
     );
@@ -30,12 +36,26 @@ export function AddCategory({ onAdded }: { onAdded: (key: string) => void }) {
         {(p) => <Input {...p} value={labelAr} onChange={(e) => setLabelAr(e.target.value)} />}
       </Field>
       <Field label={t.finance.categoryKey} hint={t.finance.categoryKeyHint}>
-        {(p) => <Input {...p} dir="ltr" value={key} onChange={(e) => setKey(e.target.value.trim().toLowerCase())} />}
+        {(p) => (
+          <Input
+            {...p}
+            dir="ltr"
+            value={key}
+            onChange={(e) => setKey(e.target.value.trim().toLowerCase())}
+          />
+        )}
       </Field>
-      <Button type="button" variant="secondary" disabled={add.isPending || !labelAr.trim() || !key} onClick={() => add.mutate({ key, labelAr: labelAr.trim() })}>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={add.isPending || !labelAr.trim() || !key}
+        onClick={() => add.mutate({ key, labelAr: labelAr.trim() })}
+      >
         {t.common.add}
       </Button>
-      {add.isError && <FormAlert className="sm:col-span-3">{apiErrorText(add.error, t.finance.error)}</FormAlert>}
+      {add.isError && (
+        <FormAlert className="sm:col-span-3">{apiErrorText(add.error, t.finance.error)}</FormAlert>
+      )}
     </div>
   );
 }

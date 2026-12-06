@@ -44,7 +44,9 @@ export function EditStartDateDialog({ pkg, onClose, onSaved }: Props) {
       }
     >
       <form id={formId} className="grid gap-4" onSubmit={submit} noValidate>
-        <p className="text-sm text-ink-2">{e.current.replace('{date}', dateLabel(pkg.starts_on))}</p>
+        <p className="text-sm text-ink-2">
+          {e.current.replace('{date}', dateLabel(pkg.starts_on))}
+        </p>
         <Field label={e.label} hint={e.hint}>
           {(p) => (
             <Input

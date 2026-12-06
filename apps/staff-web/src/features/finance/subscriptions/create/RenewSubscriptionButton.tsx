@@ -29,7 +29,12 @@ export function RenewSubscriptionButton({
   if (!offered(ended, balance.data)) return null;
   return (
     <>
-      <Button type="button" variant={primary ? 'primary' : 'secondary'} disabled={balance.isPending} onClick={() => setOpen(true)}>
+      <Button
+        type="button"
+        variant={primary ? 'primary' : 'secondary'}
+        disabled={balance.isPending}
+        onClick={() => setOpen(true)}
+      >
         {t.students.renew}
       </Button>
       {open && (

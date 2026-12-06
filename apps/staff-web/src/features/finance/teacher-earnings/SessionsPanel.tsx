@@ -67,7 +67,9 @@ export function SessionsPanel({ scope, selected, onSelected }: Props) {
       </div>
       {list.isError && <FormAlert>{t.common.error}</FormAlert>}
       {list.isPending && <ListSkeleton />}
-      {list.data?.total === 0 && <EmptyState title={status === 'all' ? t.earnings.empty : t.earnings.emptyFilter} />}
+      {list.data?.total === 0 && (
+        <EmptyState title={status === 'all' ? t.earnings.empty : t.earnings.emptyFilter} />
+      )}
       {list.data && list.data.total > 0 && (
         <>
           <PickContext.Provider value={pick ?? null}>

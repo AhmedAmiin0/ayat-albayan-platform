@@ -1,7 +1,13 @@
 import { PACKAGE_SIZES, SUBSCRIPTION_STATUSES, type PackageSize } from '@ab/catalog';
 import { SUBSCRIPTION_SORT_KEYS } from '@ab/money';
 import type { SubscriptionFilter } from '@ab/client-core';
-import { parseFilterSearch, parseSortSearch, type FilterSearch, type SortDir, type SortSearch } from '@/lib/list/list-search';
+import {
+  parseFilterSearch,
+  parseSortSearch,
+  type FilterSearch,
+  type SortDir,
+  type SortSearch,
+} from '@/lib/list/list-search';
 
 // URL search of the money pages; defaults (no filter, page 1, this month) stay out of the URL.
 
@@ -24,7 +30,13 @@ export function parseSubscriptionsSearch(s: Record<string, unknown>): Subscripti
   const status = [...SUBSCRIPTION_STATUSES, 'partial' as const].find((x) => x === s['status']);
   const f = parseFilterSearch(s, ['student', 'package']);
   const pkg = PACKAGE_SIZES.find((x) => x === f['package']);
-  return { ...parsePage(s), status, ...parseSortSearch(s, SUBSCRIPTION_SORT_KEYS), f_student: f['student'], f_package: pkg };
+  return {
+    ...parsePage(s),
+    status,
+    ...parseSortSearch(s, SUBSCRIPTION_SORT_KEYS),
+    f_student: f['student'],
+    f_package: pkg,
+  };
 }
 
 /** The table's server sort and column filters (API keys) of a parsed URL. */

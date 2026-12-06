@@ -1,7 +1,5 @@
-import { PAYMENT_METHODS } from '@ab/catalog';
-import { Button, Dialog, Field, formErrorText, Select, t } from '@ab/web-kit';
-import { ReceiptField } from '@/features/finance/payments/attachments/ReceiptField';
-import { payMethodSchema } from '@/features/finance/payments/record/pay-method';
+import { Button, Dialog, formErrorText, t } from '@ab/web-kit';
+import { MethodSelect, ReceiptField } from '@/features/finance/payments';
 import type { PayPayoutDialogProps } from './PayPayoutDialog.types';
 import { usePayPayoutDialog } from './use-pay-payout-dialog';
 
@@ -29,23 +27,7 @@ export function PayPayoutDialog(props: PayPayoutDialogProps) {
           <p className="text-sm text-ink-2">{due}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <form.Field name="method">
-              {(f) => (
-                <Field label={t.payments.method}>
-                  {(p) => (
-                    <Select
-                      {...p}
-                      value={f.state.value}
-                      onChange={(e) => f.handleChange(payMethodSchema.parse(e.target.value))}
-                    >
-                      {PAYMENT_METHODS.map((m) => (
-                        <option key={m} value={m}>
-                          {t.enums.paymentMethod[m]}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
-                </Field>
-              )}
+              {(f) => <MethodSelect value={f.state.value} onChange={f.handleChange} />}
             </form.Field>
             <form.AppField name="day">
               {(f) => <f.TextField type="date" dir="ltr" max={today} label={t.payments.paidAt} />}

@@ -18,8 +18,7 @@ const isHasLessons = (error: unknown): boolean =>
   error instanceof ApiError && hasLessonsBody.safeParse(error.body).success;
 
 /** A refusal over a count that moved, once the refetched check allows the cancel again. */
-const countChanged = (error: unknown, allowed: boolean): boolean =>
-  isHasLessons(error) && allowed;
+const countChanged = (error: unknown, allowed: boolean): boolean => isHasLessons(error) && allowed;
 
 /** The reason (when typed) and the booked count the person saw; none when the check failed. */
 function cancelBody(input: { reason: string; booked: number | null }): SubscriptionCancel {

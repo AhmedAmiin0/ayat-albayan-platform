@@ -43,11 +43,20 @@ it('confirms without a reason when none is asked', async () => {
 });
 
 it("shows the server's refusal on the form line", () => {
-  render(<ConfirmDialog {...base} withReason error={t.finance.error.already_voided} onConfirm={vi.fn()} />);
+  render(
+    <ConfirmDialog
+      {...base}
+      withReason
+      error={t.finance.error.already_voided}
+      onConfirm={vi.fn()}
+    />,
+  );
   expect(screen.getByRole('alert').textContent).toBe(t.finance.error.already_voided);
 });
 
 it('keeps confirm off while the caller sends', () => {
   render(<ConfirmDialog {...base} pending onConfirm={vi.fn()} />);
-  expect(screen.getByRole('button', { name: t.common.confirm }).hasAttribute('disabled')).toBe(true);
+  expect(screen.getByRole('button', { name: t.common.confirm }).hasAttribute('disabled')).toBe(
+    true,
+  );
 });

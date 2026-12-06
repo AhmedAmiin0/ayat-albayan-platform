@@ -20,7 +20,10 @@ export function MoneyKpis() {
             <Amount amount={o.total} currency={o.currency} className="text-2xl font-bold" />
             {o.fx_missing.length > 0 && (
               <span className="text-2xs text-act">
-                {t.finance.fxMissing.replace('{currencies}', o.fx_missing.join(t.common.listSeparator))}
+                {t.finance.fxMissing.replace(
+                  '{currencies}',
+                  o.fx_missing.join(t.common.listSeparator),
+                )}
               </span>
             )}
           </>

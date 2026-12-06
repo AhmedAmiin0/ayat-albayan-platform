@@ -13,7 +13,10 @@ export interface PaymentFilterFieldsProps {
   setPicked: (name: string | null) => void;
 }
 
-const kindOptions = [{ value: '', label: t.finance.all }, ...PAYMENT_KINDS.map((k) => ({ value: k, label: t.enums.paymentKind[k] }))];
+const kindOptions = [
+  { value: '', label: t.finance.all },
+  ...PAYMENT_KINDS.map((k) => ({ value: k, label: t.enums.paymentKind[k] })),
+];
 
 export function PaymentFilterFields({
   value,
@@ -26,7 +29,12 @@ export function PaymentFilterFields({
       {value.studentId ? (
         <p className="flex min-h-11 items-center gap-2 text-sm">
           <span className="font-semibold text-ink">{name}</span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => (setPicked(null), onChange({ studentId: undefined }))}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => (setPicked(null), onChange({ studentId: undefined }))}
+          >
             {t.finance.allStudents}
           </Button>
         </p>

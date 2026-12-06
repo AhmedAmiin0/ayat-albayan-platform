@@ -14,7 +14,8 @@ export function Amount({
 }) {
   return (
     <span className="whitespace-nowrap">
-      <Ltr className={cn('tabular-nums', className)}>{formatAmount(amount)}</Ltr> {currencySymbol(currency)}
+      <Ltr className={cn('tabular-nums', className)}>{formatAmount(amount)}</Ltr>{' '}
+      {currencySymbol(currency)}
     </span>
   );
 }

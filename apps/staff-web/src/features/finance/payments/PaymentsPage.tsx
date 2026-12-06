@@ -48,7 +48,8 @@ export function PaymentsPage({ search, onSearch }: Props) {
   const [open, setOpen] = useState<{ payment: PaymentView; action: PaymentAction } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const csv = useMutation({
-    mutationFn: () => downloadCsv({ kind: 'payments', params: { ...filterParams(filters), ...csvRange(filters) } }),
+    mutationFn: () =>
+      downloadCsv({ kind: 'payments', params: { ...filterParams(filters), ...csvRange(filters) } }),
   });
   const canWrite = usePermissions().can('payments.write');
   const columns = useMemo(
@@ -77,7 +78,12 @@ export function PaymentsPage({ search, onSearch }: Props) {
             </Button>
           }
           more={
-            <Button type="button" variant="secondary" disabled={csv.isPending} onClick={() => csv.mutate()}>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={csv.isPending}
+              onClick={() => csv.mutate()}
+            >
               {t.payouts.exportCsv}
             </Button>
           }

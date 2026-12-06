@@ -4,9 +4,17 @@ import { apiErrorText } from '@/features/finance/subscriptions';
 import { ApiError, t } from '@ab/web-kit';
 import { addAttachments, attachmentLabels } from './attachments';
 
-const file = (type: string, size = 10) => new File([new Uint8Array(size)], `f.${type.split('/')[1] ?? 'x'}`, { type });
+const file = (type: string, size = 10) =>
+  new File([new Uint8Array(size)], `f.${type.split('/')[1] ?? 'x'}`, { type });
 const wrap = (f: File) => f;
-const row = (id: string, legacy = false): PaymentAttachmentView => ({ id, mime: 'image/jpeg', size: 1, url: `https://s/${id}`, expires_at: '', legacy });
+const row = (id: string, legacy = false): PaymentAttachmentView => ({
+  id,
+  mime: 'image/jpeg',
+  size: 1,
+  url: `https://s/${id}`,
+  expires_at: '',
+  legacy,
+});
 
 describe('payment attachments «المرفقات»', () => {
   it('adds good files, leaves out a wrong type or a too large one and says why', () => {

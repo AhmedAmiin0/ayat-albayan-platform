@@ -3,9 +3,7 @@ import { round2 } from '@ab/core';
 import { payoutRoutes } from '@ab/shared';
 import { useId } from 'react';
 import { t, teacherLabel, useAppForm, useUploadMaxBytes } from '@ab/web-kit';
-import { paidAtFor } from '@/features/finance/payments/api';
-import { receiptIssues } from '@/features/finance/payments/attachments/receipt-issues';
-import { paidAtDay } from '@/features/finance/payments/record/pay-day';
+import { paidAtDay, paidAtFor, receiptIssues } from '@/features/finance/payments';
 import { moneyFormText, moneyText } from '@/features/finance/subscriptions';
 import { usePayPayout, type PayPayoutInput } from '@/features/finance/payouts/pay/use-pay-payout';
 import type { PayPayoutDialogProps } from './PayPayoutDialog.types';
@@ -16,7 +14,12 @@ const toBody = (input: PayPayoutInput) => ({
   note: input.note.trim() || null,
 });
 
-const startValues = (): PayPayoutInput => ({ day: paidAtDay(), method: 'bank', note: '', file: null });
+const startValues = (): PayPayoutInput => ({
+  day: paidAtDay(),
+  method: 'bank',
+  note: '',
+  file: null,
+});
 
 const messages = () =>
   moneyFormText({ ...t.payouts.error, ...t.earnings.error, ...t.payments.error });

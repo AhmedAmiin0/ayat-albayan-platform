@@ -10,7 +10,6 @@ import { paymentMenu, type PaymentMenuOptions } from './payment-menu';
 
 const col = createColumnHelper<DataTableFeatures, PaymentView>();
 
-
 const methodOptions = PAYMENT_METHODS.map((m) => ({ value: m, label: t.enums.paymentMethod[m] }));
 
 /** Server sort (R-PAY-01, R-NFR-08) on amount, method and date only. */
@@ -32,10 +31,23 @@ export function paymentColumns({ onAction, canWrite }: PaymentMenuOptions) {
         const p = c.row.original;
         return (
           <div className="grid justify-items-start gap-0.5">
-            {p.kind === 'refund' && <span className="text-2xs font-semibold text-danger">{t.enums.paymentKind.refund}</span>}
-            <Amount amount={p.kind === 'refund' ? -p.amount : p.amount} currency={p.currency} className="font-semibold" />
+            {p.kind === 'refund' && (
+              <span className="text-2xs font-semibold text-danger">
+                {t.enums.paymentKind.refund}
+              </span>
+            )}
+            <Amount
+              amount={p.kind === 'refund' ? -p.amount : p.amount}
+              currency={p.currency}
+              className="font-semibold"
+            />
             {p.original && (
-              <span className="text-2xs text-ink-3">{t.finance.sentAs.replace('{amount}', moneyText(p.original.amount, p.original.currency))}</span>
+              <span className="text-2xs text-ink-3">
+                {t.finance.sentAs.replace(
+                  '{amount}',
+                  moneyText(p.original.amount, p.original.currency),
+                )}
+              </span>
             )}
           </div>
         );
@@ -45,7 +57,11 @@ export function paymentColumns({ onAction, canWrite }: PaymentMenuOptions) {
     col.accessor('method', {
       header: () => t.payments.method,
       cell: (c) => t.enums.paymentMethod[c.getValue()],
-      meta: { className: 'max-sm:order-3 max-sm:text-xs', sortKey: 'method', filter: { kind: 'select', options: methodOptions } },
+      meta: {
+        className: 'max-sm:order-3 max-sm:text-xs',
+        sortKey: 'method',
+        filter: { kind: 'select', options: methodOptions },
+      },
     }),
     col.accessor('paid_at', {
       header: () => t.payments.paidAt,

@@ -19,7 +19,9 @@ const months = Array.from({ length: 12 * 12 }, (_, i) => {
 function monthLines(): string[] {
   return months.map((m) => {
     const options = monthOptions(m, { count: 24, value: '2019-01' }).join(',');
-    return [monthLabel(m), dashboardMonth(m), JSON.stringify(ledgerMonthRange(m)), options].join(' ');
+    return [monthLabel(m), dashboardMonth(m), JSON.stringify(ledgerMonthRange(m)), options].join(
+      ' ',
+    );
   });
 }
 

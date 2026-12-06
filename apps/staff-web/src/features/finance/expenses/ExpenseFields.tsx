@@ -22,16 +22,28 @@ export function ExpenseFields({ form, set, categories, amountError }: Props) {
       <Field label={t.expenses.category}>
         {(p) => (
           <Select {...p} value={form.category} onChange={(e) => set({ category: e.target.value })}>
-            {categories.filter((c) => c.active || c.key === form.category).map((c) => (
-              <option key={c.key} value={c.key}>
-                {categoryLabel(categories, c.key)}
-              </option>
-            ))}
+            {categories
+              .filter((c) => c.active || c.key === form.category)
+              .map((c) => (
+                <option key={c.key} value={c.key}>
+                  {categoryLabel(categories, c.key)}
+                </option>
+              ))}
           </Select>
         )}
       </Field>
       <Field label={t.expenses.amount} error={amountError}>
-        {(p) => <Input {...p} type="text" inputMode="decimal" dir="ltr" value={form.amount} onChange={(e) => set({ amount: e.target.value })} required />}
+        {(p) => (
+          <Input
+            {...p}
+            type="text"
+            inputMode="decimal"
+            dir="ltr"
+            value={form.amount}
+            onChange={(e) => set({ amount: e.target.value })}
+            required
+          />
+        )}
       </Field>
       <Field label={t.expenses.currency}>
         {(p) => (
@@ -45,12 +57,28 @@ export function ExpenseFields({ form, set, categories, amountError }: Props) {
         )}
       </Field>
       <Field label={t.finance.paidOn}>
-        {(p) => <Input {...p} type="date" dir="ltr" value={form.paidOn} onChange={(e) => set({ paidOn: e.target.value })} />}
+        {(p) => (
+          <Input
+            {...p}
+            type="date"
+            dir="ltr"
+            value={form.paidOn}
+            onChange={(e) => set({ paidOn: e.target.value })}
+          />
+        )}
       </Field>
-      <Field label={t.finance.vendor}>{(p) => <Input {...p} value={form.vendor} onChange={(e) => set({ vendor: e.target.value })} />}</Field>
+      <Field label={t.finance.vendor}>
+        {(p) => (
+          <Input {...p} value={form.vendor} onChange={(e) => set({ vendor: e.target.value })} />
+        )}
+      </Field>
       <Field label={t.payments.method}>
         {(p) => (
-          <Select {...p} value={form.method} onChange={(e) => set({ method: e.target.value as ExpenseForm['method'] })}>
+          <Select
+            {...p}
+            value={form.method}
+            onChange={(e) => set({ method: e.target.value as ExpenseForm['method'] })}
+          >
             <option value="">—</option>
             {PAYMENT_METHODS.map((m) => (
               <option key={m} value={m}>
@@ -60,8 +88,15 @@ export function ExpenseFields({ form, set, categories, amountError }: Props) {
           </Select>
         )}
       </Field>
-      <Field label={t.expenses.note}>{(p) => <Input {...p} value={form.note} onChange={(e) => set({ note: e.target.value })} />}</Field>
-      <CheckField label={t.finance.recurringLabel} checked={form.recurring} onChange={(v) => set({ recurring: v })} hint={t.finance.recurringHint} />
+      <Field label={t.expenses.note}>
+        {(p) => <Input {...p} value={form.note} onChange={(e) => set({ note: e.target.value })} />}
+      </Field>
+      <CheckField
+        label={t.finance.recurringLabel}
+        checked={form.recurring}
+        onChange={(v) => set({ recurring: v })}
+        hint={t.finance.recurringHint}
+      />
     </div>
   );
 }

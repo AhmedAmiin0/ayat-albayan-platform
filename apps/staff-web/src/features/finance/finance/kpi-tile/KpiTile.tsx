@@ -14,7 +14,11 @@ export function KpiTile<T>({ label, to, query, children }: KpiTileProps<T>) {
   );
   return (
     <li>
-      <QueryState query={query} loading={busy} errorText={t.finance.kpiFailed.replace('{kpi}', label)}>
+      <QueryState
+        query={query}
+        loading={busy}
+        errorText={t.finance.kpiFailed.replace('{kpi}', label)}
+      >
         {(data) => (
           <Link to={to} className={`${box} no-underline hover:bg-sunk/75`}>
             <span className="text-xs text-ink-2">{label}</span>
