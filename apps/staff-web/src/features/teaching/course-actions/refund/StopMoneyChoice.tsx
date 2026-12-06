@@ -9,7 +9,7 @@ import {
 import type { CourseStopPreview, StopRefund } from '@ab/shared';
 import { Field, Input, RadioChips, t } from '@ab/web-kit';
 import { moneyText } from '@/features/finance/subscriptions';
-import type { StopMoneyView } from './use-stop-money';
+import type { StopMoneyView } from './stop-money-view';
 
 type Fmt = (n: number) => string;
 

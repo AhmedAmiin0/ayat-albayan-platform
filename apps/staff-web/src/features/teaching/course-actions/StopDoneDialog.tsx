@@ -45,7 +45,10 @@ export function StopDoneDialog({ done, chat, onClose }: StopDoneDialogProps) {
           <p className="font-semibold text-ink">{done.head}</p>
           <p className="text-ink-2">{done.status}</p>
         </div>
-        <section aria-label={words.nextTitle} className="grid gap-1 rounded-md bg-sunk px-3.5 py-2.5">
+        <section
+          aria-label={words.nextTitle}
+          className="grid gap-1 rounded-md bg-sunk px-3.5 py-2.5"
+        >
           <h3 className="text-xs font-semibold text-ink-3">{words.nextTitle}</h3>
           <p>{done.next}</p>
         </section>

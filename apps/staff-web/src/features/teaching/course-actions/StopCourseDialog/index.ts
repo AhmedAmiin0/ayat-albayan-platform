@@ -1,1 +1,2 @@
-export { type CourseActionDialogProps, StopCourseDialog } from './StopCourseDialog';
+export { StopCourseDialog } from './StopCourseDialog';
+export type { CourseActionDialogProps } from './StopCourseDialog.types';
