@@ -1,5 +1,5 @@
-import type { Glyph, Tone } from '@ab/money';
 import type { ReactNode } from 'react';
+import type { GlyphTileProps } from './GlyphTile';
 
 export interface DialogHeaderProps {
   title: string;
@@ -7,7 +7,7 @@ export interface DialogHeaderProps {
   descId: string;
   onClose: () => void;
   description?: ReactNode;
-  glyph?: { tone: Tone; shape: Glyph };
+  glyph?: GlyphTileProps['glyph'];
   /** The layout's phone classes: the sheet's top bar, or none for a compact confirm. */
   className?: string;
 }

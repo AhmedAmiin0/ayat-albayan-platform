@@ -1,16 +1,9 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { IconButton } from '@ab/web-kit/components/ui/form/IconButton';
-import { useFocusTrap } from '@ab/web-kit/components/ui/overlay/use-focus-trap';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-
-export interface DrawerProps {
-  /** Amiri title; also the panel's accessible name. */
-  title: string;
-  onClose: () => void;
-  children: ReactNode;
-}
+import type { DrawerProps } from './Drawer.types';
+import { useDrawer } from './use-drawer';
 
 /**
  * Side panel at the inline-end (the lesson drawer): modal like Dialog (focus trapped, Esc closes,
@@ -18,19 +11,9 @@ export interface DrawerProps {
  * body (and the action buttons at its end) scrolls under it. Render it conditionally.
  */
 export function Drawer({ title, onClose, children }: DrawerProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-  useFocusTrap(ref, onClose);
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
-
+  const { ref, titleId, onScrimClick } = useDrawer(onClose);
   return createPortal(
-    <div className="fixed inset-0 z-50 animate-fade-in bg-scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 animate-fade-in bg-scrim" onClick={onScrimClick}>
       <div
         ref={ref}
         role="dialog"
