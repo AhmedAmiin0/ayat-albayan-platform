@@ -1,7 +1,8 @@
+import { currentServerNow } from '@ab/client-core';
 import type { LessonStatus } from '@ab/catalog';
 import { allowedLessonEvents, type LessonView } from '@ab/schedule';
 
-const iso = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
+const iso = (min: number) => new Date(currentServerNow().getTime() + min * 60_000).toISOString();
 export const ID = {
   open: '00000000-0000-4000-8000-000000000001',
   later: '00000000-0000-4000-8000-000000000002',

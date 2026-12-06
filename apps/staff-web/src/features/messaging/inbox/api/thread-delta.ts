@@ -1,4 +1,11 @@
-import { deltaQuery, mergeDelta, needsFullRead, type ThreadDeltaQuery } from '@ab/client-core';
+import {
+  currentServerNow,
+  deltaQuery,
+  deviceNowMs,
+  mergeDelta,
+  needsFullRead,
+  type ThreadDeltaQuery,
+} from '@ab/client-core';
 import type { ThreadDelta } from '@ab/shared';
 import {
   type QueryClient,
@@ -31,10 +38,11 @@ const busy = (client: QueryClient, phone: string): boolean =>
 const overtaken = (client: QueryClient, phone: string, asked: number | undefined): boolean =>
   busy(client, phone) || client.getQueryState(threadQuery(phone).queryKey)?.dataUpdatedAt !== asked;
 
-const deltaFor = (client: QueryClient, phone: string): ThreadDeltaQuery | null =>
-  document.hasFocus()
-    ? deltaQuery(client.getQueryData(threadQuery(phone).queryKey), Date.now())
-    : null;
+/** A pending row's age is judged on the server clock; the returned run marks are device time. */
+const deltaFor = (client: QueryClient, phone: string): ThreadDeltaQuery | null => {
+  const cache = client.getQueryData(threadQuery(phone).queryKey);
+  return document.hasFocus() ? deltaQuery(cache, currentServerNow().getTime()) : null;
+};
 
 /**
  * The open chat's delta read (GET /threads/:phone?after=…, ~2 rows; the server stamps read_at as a
@@ -47,13 +55,13 @@ async function readThreadDelta(
   signal: AbortSignal,
 ): Promise<number> {
   const query = deltaFor(client, phone);
-  if (query === null) return Date.now();
+  if (query === null) return deviceNowMs();
   const asked = client.getQueryState(threadQuery(phone).queryKey)?.dataUpdatedAt;
   const delta = await threadReads.delta({ phone, query, signal });
   // A full read that landed meanwhile is newer than this answer: keep it.
-  if (overtaken(client, phone, asked)) return Date.now();
+  if (overtaken(client, phone, asked)) return deviceNowMs();
   fold[needsFullRead(delta) ? 'full' : 'merge'](client, phone, delta);
-  return Date.now();
+  return deviceNowMs();
 }
 
 /**
