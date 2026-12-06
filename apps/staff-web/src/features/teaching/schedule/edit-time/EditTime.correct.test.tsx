@@ -31,6 +31,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 }));
 
 const TIME = new RegExp(t.lessons.timeEdit.time.replace('{city}', '.+'));
+const reasonInvalid = () =>
+  screen.getByLabelText(t.lessons.timeEdit.reason).getAttribute('aria-invalid');
 const optionsOf = () =>
   within(screen.getByLabelText(TIME))
     .getAllByRole('option')
@@ -71,10 +73,11 @@ describe('«عدّل الوقت» on a held lesson: correct what was recorded (R
     expect(screen.getByText(t.lessons.timeEdit.payoutWarn)).toBeTruthy();
   });
 
-  it('refuses a blank reason before calling the API', () => {
+  it('refuses a blank reason before calling the API', async () => {
     openEditTime(HELD);
     pick.duration(60);
     pick.save();
+    await waitFor(() => expect(reasonInvalid()).toBe('true'));
     expect(screen.getByText(t.lessons.error.reason_required)).toBeTruthy();
     expect(mockApi.writes()).toHaveLength(0);
     pick.reason('   ');
