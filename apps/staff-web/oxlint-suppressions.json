@@ -4492,11 +4492,6 @@
       "count": 2
     }
   },
-  "src/features/sales/sales/schedule/SalesSchedule/SalesSchedule.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/sales/sales/schedule/SalesSchedule/tests/SalesSchedule.test.tsx": {
     "typescript/no-unnecessary-condition": {
       "count": 2
@@ -4504,14 +4499,6 @@
   },
   "src/features/sales/sales/schedule/ScheduleLessonItem.tsx": {
     "ab/module-boundaries": {
-      "count": 2
-    }
-  },
-  "src/features/sales/sales/schedule/schedule-search.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/dot-notation": {
       "count": 2
     }
   },
@@ -4538,22 +4525,12 @@
       "count": 1
     }
   },
-  "src/features/sales/sales/subscriptions/SalesSubscriptions/SalesSubscriptions.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/sales/sales/subscriptions/SalesSubscriptions/tests/SalesSubscriptions.test.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
   },
   "src/features/sales/sales/subscriptions/SalesSubscriptions/tests/en.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/sales/sales/subscriptions/SubscriptionHistory/SubscriptionHistory.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
