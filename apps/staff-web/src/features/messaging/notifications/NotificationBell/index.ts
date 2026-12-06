@@ -1,1 +1,2 @@
-export { badgeText, NotificationBell } from './NotificationBell';
+export { badgeText } from './badge-text';
+export { NotificationBell } from './NotificationBell';

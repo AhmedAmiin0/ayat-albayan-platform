@@ -2,8 +2,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { mockCall, type CallHandler } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { ITEM, page, READ_ITEM, renderWithClient } from './notifications-test-kit';
-import { NotificationPanel } from './NotificationPanel';
+import { ITEM, page, READ_ITEM, renderWithClient } from '@/features/messaging/notifications/notifications-test-kit';
+import { NotificationPanel } from '@/features/messaging/notifications/NotificationPanel';
 
 const bellRead = vi.fn<CallHandler>();
 const bellWrite = vi.fn<CallHandler>();

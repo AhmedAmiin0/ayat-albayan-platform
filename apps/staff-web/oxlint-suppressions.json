@@ -1691,7 +1691,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/messaging/inbox/threads/list/NewChatForm.tsx": {
