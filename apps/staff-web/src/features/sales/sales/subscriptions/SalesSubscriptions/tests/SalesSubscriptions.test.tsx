@@ -80,6 +80,15 @@ describe('SalesSubscriptions «الاشتراكات»', () => {
     expect(document.body.textContent).not.toMatch(/SAR|EGP|ريال|جنيه|سعر|\$/);
   });
 
+  it('puts the list in a tab panel named by its selected tab', async () => {
+    open();
+    await screen.findByText('سهيلة');
+    const panel = screen.getByRole('tabpanel');
+    const tab = screen.getByRole('tab', { selected: true });
+    expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
+    expect(tab.getAttribute('aria-controls')).toBe(panel.id);
+  });
+
   it('says so when a segment is empty', async () => {
     open({ pending: [], confirmed: [] });
     expect(await screen.findByText(t.sales.subscriptions.emptyPending)).toBeTruthy();
@@ -96,6 +105,7 @@ describe('SalesSubscriptions «الاشتراكات»', () => {
         <Harness />
       </QueryClientProvider>,
     );
-    expect(await screen.findByText(t.sales.retry)).toBeTruthy();
+    expect(await screen.findByRole('button', { name: t.common.retry })).toBeTruthy();
+    expect(screen.getByText(t.sales.loadFailed, { exact: false })).toBeTruthy();
   });
 });

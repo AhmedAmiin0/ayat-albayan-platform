@@ -5748,7 +5748,6 @@
       "open": "History",
       "openFor": "History of {name}'s subscription",
       "title": "{name}'s subscriptions",
-      "close": "Close the history",
       "current": "The opened subscription",
       "used": "{used} of {total} used",
       "remaining": "Remaining: {n}",
