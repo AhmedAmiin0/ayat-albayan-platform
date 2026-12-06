@@ -1,12 +1,10 @@
-import { Button, Dialog, t } from '@ab/web-kit';
+import { Button, Dialog } from '@ab/web-kit';
 import { dateLabel } from '@/features/teaching/schedule';
 import type { EditStartDateDialogProps } from './EditStartDateDialog.types';
 import { useEditStartDateDialog } from './use-edit-start-date-dialog';
 
-const e = t.salesMoney.startDateEdit;
-
 export function EditStartDateDialog(props: EditStartDateDialogProps) {
-  const { form, formId, cleared, messages, min, max } = useEditStartDateDialog(props);
+  const { form, formId, cleared, messages, min, max, e } = useEditStartDateDialog(props);
   return (
     <form.AppForm>
       <Dialog

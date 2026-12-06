@@ -26,6 +26,7 @@ export function useEditStartDateDialog({ pkg, onSaved }: EditStartDateDialogProp
     cleared,
     messages: moneyFormText(t.salesMoney.startDateEdit.errors),
     min: startDateEditMin(today),
+    e: t.salesMoney.startDateEdit,
     max: startDateEditMax({ today, lessonsUsedBefore: pkg.lessons_used_before ?? 0 }),
   };
 }

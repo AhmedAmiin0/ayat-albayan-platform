@@ -21,11 +21,7 @@ function packageRows(card: CourseCardView, tz: string): Row[] {
 function courseRows(course: Course, days: string): Row[] {
   const lines = cardLines(course);
   const unbooked = lines.unbooked ? [{ text: lines.unbooked, tone: 'font-semibold text-act' }] : [];
-  return [
-    { text: days, tone: 'font-semibold text-ink' },
-    { text: lines.teacher, tone: QUIET },
-    ...unbooked,
-  ];
+  return [{ text: days, tone: 'font-semibold text-ink' }, { text: lines.teacher, tone: QUIET }, ...unbooked];
 }
 
 /**

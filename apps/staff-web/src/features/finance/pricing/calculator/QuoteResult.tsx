@@ -54,7 +54,10 @@ export function QuoteResult({ quote: q, stale }: QuoteResultProps) {
           {sessionsOf(q)} · {durationLabel(q.duration)} {t.pricing.perCircle}
         </p>
       </div>
-      <figure aria-labelledby={captionId} className="grid gap-2 border-y border-rule py-3.5">
+      <figure
+        aria-labelledby={captionId}
+        className="grid gap-2 border-y border-rule py-3.5"
+      >
         <figcaption id={captionId} className="text-xs font-semibold text-ink-3">
           {t.pricing.packagePrice}
         </figcaption>

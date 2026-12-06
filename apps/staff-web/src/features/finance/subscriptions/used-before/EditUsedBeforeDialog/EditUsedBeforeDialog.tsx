@@ -3,10 +3,8 @@ import { EditForm } from './EditForm';
 import type { EditUsedBeforeDialogProps } from './EditUsedBeforeDialog.types';
 import { useEditUsedBeforeDialog } from './use-edit-used-before-dialog';
 
-const e = t.salesMoney.usedBeforeEdit;
-
 export function EditUsedBeforeDialog(props: EditUsedBeforeDialogProps) {
-  const { state, run, blocked } = useEditUsedBeforeDialog(props);
+  const { state, run, blocked, e } = useEditUsedBeforeDialog(props);
   return (
     <Dialog
       title={e.title}

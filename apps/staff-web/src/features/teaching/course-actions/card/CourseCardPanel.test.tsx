@@ -122,9 +122,7 @@ describe('CourseCardPanel', () => {
       String(at).endsWith('/course-card') ? Promise.reject(new Error('offline')) : [],
     );
     renderWithClient(<CourseCardPanel studentId="s1" />);
-    expect(
-      await screen.findByRole('button', { name: t.common.retry }, { timeout: 3000 }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('button', { name: t.common.retry }, { timeout: 3000 })).toBeTruthy();
     expect(screen.getByText(t.common.loadFailed)).toBeTruthy();
   });
 });

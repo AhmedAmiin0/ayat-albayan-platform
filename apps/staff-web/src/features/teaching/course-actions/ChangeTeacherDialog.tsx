@@ -28,10 +28,7 @@ function TeacherSteps({ studentId, mode, view, teachers, onDone }: StepsProps) {
   const teacher = teachers.find((x) => x.id === draft.teacherId);
   const done = async () => {
     await invalidate();
-    const named = t.courseActions.teacher.reviewNew.replace(
-      '{name}',
-      teacher?.display_name_ar ?? '',
-    );
+    const named = t.courseActions.teacher.reviewNew.replace('{name}', teacher?.display_name_ar ?? '');
     onDone(`${t.courseActions.teacher.done} · ${named}`);
   };
   if (moving && teacher) {

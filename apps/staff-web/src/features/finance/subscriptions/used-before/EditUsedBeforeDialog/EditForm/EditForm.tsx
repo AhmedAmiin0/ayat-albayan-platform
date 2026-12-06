@@ -3,11 +3,8 @@ import { Stepper } from '@/features/finance/pricing';
 import type { EditFormProps } from './EditForm.types';
 import { useEditForm } from './use-edit-form';
 
-const e = t.salesMoney.usedBeforeEdit;
-const STEPS = { less: t.salesMoney.usedBeforeLess, more: t.salesMoney.usedBeforeMore };
-
 export function EditForm(props: EditFormProps) {
-  const { form, from, same, messages } = useEditForm(props);
+  const { form, from, same, messages, e, steps } = useEditForm(props);
   return (
     <form.AppForm>
       <form.FormFrame submitLabel={e.save} messages={messages} blocked={same}>
@@ -21,7 +18,7 @@ export function EditForm(props: EditFormProps) {
               min={0}
               max={props.state.max}
               onChange={f.handleChange}
-              stepLabels={STEPS}
+              stepLabels={steps}
               typed={false}
               error={formErrorText(f.state.meta.errors, messages)}
             />

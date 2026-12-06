@@ -18,5 +18,7 @@ export function useEditForm({ state, run }: EditFormProps) {
     }),
   );
   const same = useSelector(form.store, (s) => s.values.lessonsUsedBefore === from);
-  return { form, from, same, messages: moneyFormText(t.salesMoney.usedBeforeEdit.errors) };
+  const steps = { less: t.salesMoney.usedBeforeLess, more: t.salesMoney.usedBeforeMore };
+  const e = t.salesMoney.usedBeforeEdit;
+  return { form, from, same, e, steps, messages: moneyFormText(e.errors) };
 }
