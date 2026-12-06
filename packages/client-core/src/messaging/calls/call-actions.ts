@@ -1,4 +1,5 @@
 import type { ActiveCallView } from '@ab/shared';
+import { deviceNowMs } from '../../core/clock';
 import type { CallRuntime } from './call-actions.types';
 import { MicError, type CallPeer } from './call-peer';
 import type { CallSession, CallTarget } from './call-phase';
@@ -14,7 +15,7 @@ function failureText(e: unknown, platform: CallPlatform): string {
 
 const fresh = (target: CallTarget, direction: CallSession['direction'], id: string | null): CallSession => ({
   ...target,
-  ...{ id, direction, startedAt: Date.now() },
+  ...{ id, direction, startedAt: deviceNowMs() },
   ...{ muted: false, speaker: false, minimised: false, ended: false },
 });
 

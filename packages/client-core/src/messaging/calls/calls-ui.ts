@@ -1,4 +1,5 @@
 import type { CallConfigView } from '@ab/shared';
+import { deviceNowMs } from '../../core/clock';
 import type { CallTarget } from './call-phase';
 
 // The calls UI both apps hand down through React context, and the small pure pieces their hooks
@@ -35,8 +36,9 @@ export function ringWhile(
 }
 
 /**
- * The call timer's clock for useSyncExternalStore: Date.now() re-read every second, and only while
- * someone listens (`subscribe`; a stopped timer passes `still`); the snapshot is the last tick.
+ * The call timer's clock for useSyncExternalStore: the device clock re-read every second, and
+ * only while someone listens (`subscribe`; a stopped timer passes `still`); the snapshot is the
+ * last tick.
  */
 interface SecondClock {
   read: () => number;
@@ -45,14 +47,14 @@ interface SecondClock {
 }
 
 export function secondClock(): SecondClock {
-  let now = Date.now();
+  let now = deviceNowMs();
   return {
     read: (): number => now,
     still: (): (() => void) => () => undefined,
     subscribe: (listener: () => void): (() => void) => {
-      now = Date.now();
+      now = deviceNowMs();
       const id = setInterval(() => {
-        now = Date.now();
+        now = deviceNowMs();
         listener();
       }, 1_000);
       return () => clearInterval(id);

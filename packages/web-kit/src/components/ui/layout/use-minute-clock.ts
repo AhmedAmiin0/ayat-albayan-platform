@@ -1,17 +1,18 @@
+import { currentServerNow } from '@ab/client-core';
 import { useEffect, useState } from 'react';
 
-/** Current time, re-rendered on every minute boundary. */
+/** The server's time, re-rendered on every server minute boundary. */
 export function useMinuteClock(): Date {
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState(currentServerNow);
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>;
     const schedule = () => {
       id = setTimeout(
         () => {
-          setNow(new Date());
+          setNow(currentServerNow());
           schedule();
         },
-        60_000 - (Date.now() % 60_000),
+        60_000 - (currentServerNow().getTime() % 60_000),
       );
     };
     schedule();

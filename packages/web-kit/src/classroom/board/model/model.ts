@@ -53,7 +53,10 @@ export interface Drawer {
 }
 
 /** Staff always; a guest when all students may or this one was allowed by name; sales never. */
-export function canDraw(who: Drawer, perms: Pick<BoardState, 'studentsCanDraw' | 'allowed'>): boolean {
+export function canDraw(
+  who: Drawer,
+  perms: Pick<BoardState, 'studentsCanDraw' | 'allowed'>,
+): boolean {
   if (who.role === null) return false;
   if (STAFF.has(who.role)) return true;
   return who.role === 'guest' && (perms.studentsCanDraw || perms.allowed.includes(who.identity));
@@ -63,7 +66,8 @@ export function canDraw(who: Drawer, perms: Pick<BoardState, 'studentsCanDraw' |
 export const canManageBoard = (role: JoinRole | null): boolean => role !== null && STAFF.has(role);
 
 /** Letting students draw is the teacher's or admin's call. */
-export const canAllowStudents = (role: JoinRole | null): boolean => role === 'teacher' || role === 'admin';
+export const canAllowStudents = (role: JoinRole | null): boolean =>
+  role === 'teacher' || role === 'admin';
 
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 
@@ -92,5 +96,6 @@ export function lastStrokeOf(strokes: readonly Stroke[], by: string): Stroke | u
   return undefined;
 }
 
-/** Unique enough across the room: identity + a local counter + time. */
-export const strokeId = (by: string, seq: number): string => `${by}#${seq}.${Date.now().toString(36)}`;
+/** Unique: identity + a local counter + a random tail (a rejoin resets the counter). */
+export const strokeId = (by: string, seq: number): string =>
+  `${by}#${seq}.${crypto.randomUUID().slice(0, 8)}`;

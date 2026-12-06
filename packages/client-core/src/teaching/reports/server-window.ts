@@ -1,4 +1,5 @@
 import type { ReportView } from '@ab/shared';
+import { currentServerNow } from '../../core/clock';
 import { msUntilClose } from './send-state';
 
 type WindowFields = Pick<ReportView, 'can_edit' | 'edit_until' | 'sent_at' | 'pdf_status'>;
@@ -58,7 +59,7 @@ interface CloseRefetchPlan {
  * app's useWindowClose effect (web and mobile share this, only the refetch differs).
  */
 export function scheduleCloseRefetch(r: CloseReport, plan: CloseRefetchPlan): () => void {
-  const wait = closeRefetchIn(r, { now: new Date(), round: plan.round });
+  const wait = closeRefetchIn(r, { now: currentServerNow(), round: plan.round });
   if (wait === null) return () => undefined;
   const id = setTimeout(() => void plan.refetch().then(plan.next), wait);
   return () => clearTimeout(id);
