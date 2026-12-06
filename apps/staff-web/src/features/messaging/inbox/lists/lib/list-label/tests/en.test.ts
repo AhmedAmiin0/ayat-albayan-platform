@@ -1,6 +1,6 @@
 import en from '@ab/shared/i18n/en.json';
 import { describe, expect, it, vi } from 'vitest';
-import { listLabel } from './list-label';
+import { listLabel } from '@/features/messaging/inbox/lists/lib/list-label/list-label';
 
 vi.mock('@ab/web-kit/lib/i18n/i18n', async (orig) => ({ ...(await orig<object>()), t: en }));
 

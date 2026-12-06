@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
-import { listLabel } from './list-label';
+import { listLabel } from '@/features/messaging/inbox/lists/lib/list-label/list-label';
 
 const L = t.inbox.lists;
 
