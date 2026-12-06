@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import { onlineManager } from '@tanstack/react-query';
 import { createConnectivity } from './connectivity-store';
 
@@ -37,8 +38,8 @@ test('probes back off 1 s, 2 s, 4 s; the first success → online, paused querie
   const store = make();
   store.reportFailure();
   const at: number[] = [];
-  probe.mockImplementation(async () => (at.push(Date.now()), at.length === 4));
-  const start = Date.now();
+  probe.mockImplementation(async () => (at.push(deviceNowMs()), at.length === 4));
+  const start = deviceNowMs();
   await jest.advanceTimersByTimeAsync(1000 + 2000 + 4000 + 8000);
   expect(at.map((t) => t - start)).toEqual([1000, 3000, 7000, 15000]);
   expect(store.getState().status).toBe('online');

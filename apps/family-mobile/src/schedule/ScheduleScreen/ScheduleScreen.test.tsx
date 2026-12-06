@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
@@ -35,7 +36,7 @@ const lessonsAsked = () =>
 beforeEach(() => jest.clearAllMocks());
 
 test("a student's own week: «my schedule», this week, and its lessons by day", async () => {
-  asStudent({ lessons: [lesson(new Date(), 0, { id: 'a' })] });
+  asStudent({ lessons: [lesson(currentServerNow(), 0, { id: 'a' })] });
   await show();
   expect(await screen.findByText(S.mine)).toBeTruthy();
   expect(screen.getByText(S.thisWeek)).toBeTruthy();

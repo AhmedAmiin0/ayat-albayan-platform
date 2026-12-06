@@ -7,7 +7,7 @@ import { ChatActionsProvider } from '@/inbox/thread/components/ChatActionsProvid
 import { MessageBubble } from '@/inbox/messages/components/MessageBubble';
 import { message, PHONE, sentText, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { type ThreadMode, ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
-import { ApiError } from '@ab/client-core';
+import { ApiError, currentServerNow } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 
 // Meta 131060 on a new number's first message gets clearer words and a resend request.
@@ -18,7 +18,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const OPEN: ThreadView = { ...thread, last_inbound_at: minutesAgo(5) };
 const CLOSED: ThreadView = { ...thread, last_inbound_at: minutesAgo(3 * 24 * 60) };
 const unavailable = message({

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { t } from '@ab/mobile-kit';
@@ -22,7 +23,10 @@ jest.mock('expo-image-picker', () => ({
 }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 
-const OPEN = { ...thread, last_inbound_at: new Date(Date.now() - 5 * 60_000).toISOString() };
+const OPEN = {
+  ...thread,
+  last_inbound_at: new Date(currentServerNow().getTime() - 5 * 60_000).toISOString(),
+};
 const c = t.inbox.composer;
 
 async function sheet() {

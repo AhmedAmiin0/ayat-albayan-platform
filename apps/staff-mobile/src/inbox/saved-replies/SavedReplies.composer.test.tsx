@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react-nativ
 import { t } from '@ab/mobile-kit';
 import { savedProfile } from '@/test/account';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { detail, inbound, sentText, thread, uid } from '@/inbox/shared/thread-fixtures';
+import { detail, inbound, minutesAgo, sentText, thread, uid } from '@/inbox/shared/thread-fixtures';
 import { ThreadModeProvider } from '@/inbox/thread/hooks/thread-mode';
 import { ThreadScreen } from '@/inbox/screens/ThreadScreen';
 import { REPLIES } from './testing/fixtures';
@@ -26,7 +26,6 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
 const student = { id: uid('st1'), name: 'سلمى', code: 'AB-0001', teacher_name: null, status: 'active' as const, subscription: null };
 const people = { guardian: null, lead: null, students: [student] };
 

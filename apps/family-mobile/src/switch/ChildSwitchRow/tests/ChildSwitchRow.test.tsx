@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
@@ -40,9 +41,9 @@ test('the child in view: the name, the code, selected, and a press picks it', as
 });
 
 test('a coming lesson adds the next line; an unseen report adds the new mark', async () => {
-  mockAnswers['/portal/students/s1/lessons'] = { lessons: [lesson(new Date(), 60 * 26)] };
+  mockAnswers['/portal/students/s1/lessons'] = { lessons: [lesson(currentServerNow(), 60 * 26)] };
   mockAnswers['/portal/students/s1/reports'] = {
-    reports: [{ ...sent, id: 'r-new', sent_at: new Date().toISOString() }],
+    reports: [{ ...sent, id: 'r-new', sent_at: currentServerNow().toISOString() }],
   };
   await show('guardian', false);
   expect(await screen.findByText(t.portal.newReport)).toBeTruthy();

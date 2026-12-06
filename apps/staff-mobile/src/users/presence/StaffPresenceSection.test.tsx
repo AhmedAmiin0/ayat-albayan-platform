@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { presenceRoutes } from '@ab/shared';
 import type { StaffPresenceRow } from '@ab/shared';
 import { act, screen, waitFor, within } from '@testing-library/react-native';
@@ -18,7 +19,7 @@ jest.mock('@ab/mobile-kit/lib/http/supabase', () =>
 );
 
 const p = t.presence;
-const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+const ago = (min: number) => new Date(currentServerNow().getTime() - min * 60_000).toISOString();
 const row = (id: string, last: string | null): StaffPresenceRow => ({
   profile_id: id,
   name: `اسم ${id}`,

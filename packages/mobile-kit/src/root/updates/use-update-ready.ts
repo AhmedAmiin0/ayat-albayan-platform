@@ -1,4 +1,4 @@
-import { createUpdateChecker } from '@ab/client-core';
+import { createUpdateChecker, deviceNowMs } from '@ab/client-core';
 import { useState } from 'react';
 import { logWarning } from '../../lib/log/log';
 import { useOnAppActive } from '../../lib/presence/use-on-app-active';
@@ -12,7 +12,7 @@ interface UpdateReady {
 
 /** Checks when the app comes back to the foreground; never reloads by itself. */
 export function useUpdateReady(port: UpdatesPort): UpdateReady {
-  const [checker] = useState(() => createUpdateChecker({ source: port, now: Date.now }));
+  const [checker] = useState(() => createUpdateChecker({ source: port, now: deviceNowMs }));
   const [ready, setReady] = useState(false);
   useOnAppActive(() => void checker.onActive().then(setReady));
   return { ready, restart: () => port.reload().catch(logWarning) };

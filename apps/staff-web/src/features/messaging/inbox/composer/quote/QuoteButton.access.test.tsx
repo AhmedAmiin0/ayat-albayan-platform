@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakePricingApi } from '@/features/finance/pricing/fake-pricing-api';
@@ -18,7 +19,7 @@ vi.mock('@ab/web-kit/lib/http/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'x' } } }) } },
 }));
 
-const OPEN = { session_open: true, last_inbound_at: new Date().toISOString() };
+const OPEN = { session_open: true, last_inbound_at: currentServerNow().toISOString() };
 const CLOSED = { session_open: false, last_inbound_at: null };
 const props = {
   context: {},

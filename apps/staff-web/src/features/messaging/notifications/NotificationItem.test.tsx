@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { mockCall, type CallHandler } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,7 +27,7 @@ vi.mock('@ab/web-kit/auth/me/me', async () => {
 const row = (item = ITEM, onPick = vi.fn()) =>
   renderWithClient(
     <ul>
-      <NotificationItem item={item} onPick={onPick} now={new Date()} />
+      <NotificationItem item={item} onPick={onPick} now={currentServerNow()} />
     </ul>,
   );
 
@@ -54,9 +55,7 @@ describe('NotificationItem', () => {
     const onPick = vi.fn();
     row(ITEM, onPick);
     fireEvent.click(screen.getByRole('button'));
-    await waitFor(() =>
-      expect(bellWrite).toHaveBeenCalledWith(markRead({ ids: [ITEM.id] })),
-    );
+    await waitFor(() => expect(bellWrite).toHaveBeenCalledWith(markRead({ ids: [ITEM.id] })));
     expect(navigate).toHaveBeenCalledWith({ href: `/admin/students/${STUDENT_ID}` });
     expect(onPick).toHaveBeenCalled();
   });

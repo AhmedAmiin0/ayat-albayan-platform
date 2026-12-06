@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { StaffPresence } from '@ab/shared';
 import type { UserRole } from '@ab/catalog';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -33,7 +34,8 @@ vi.mock('@ab/client-core', async (orig) => ({
   watchPresence: () => () => undefined,
 }));
 
-const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const ago = (minutes: number) =>
+  new Date(currentServerNow().getTime() - minutes * 60_000).toISOString();
 const row = (name: string, role: UserRole, lastSeenAt: string | null) => ({
   profile_id: name,
   name,

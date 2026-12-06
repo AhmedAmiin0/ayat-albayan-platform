@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { localDateIn } from '@ab/time';
@@ -26,7 +27,7 @@ test('no sent report: the empty note', async () => {
 
 test("this month's count on top, then a row per report", async () => {
   // The 15th, so a row's day tile never reads like the count of 2.
-  const mid = new Date(`${localDateIn(new Date(), student().tz).slice(0, 7)}-15T12:00:00Z`);
+  const mid = new Date(`${localDateIn(currentServerNow(), student().tz).slice(0, 7)}-15T12:00:00Z`);
   mockReports.reports = [report(mid, { id: 'a' }), report(mid, { id: 'b' })];
   await show();
   expect(await screen.findByText(R.thisMonth)).toBeTruthy();

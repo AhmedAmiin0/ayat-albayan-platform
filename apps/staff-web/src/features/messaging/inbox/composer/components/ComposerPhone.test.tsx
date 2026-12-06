@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -21,7 +22,7 @@ vi.mock('@ab/web-kit/lib/http/supabase', () => ({
 
 const OPEN = {
   session_open: true,
-  last_inbound_at: new Date(Date.now() - 3_600_000).toISOString(),
+  last_inbound_at: new Date(currentServerNow().getTime() - 3_600_000).toISOString(),
 };
 const CLOSED = { session_open: false, last_inbound_at: null };
 const props = {

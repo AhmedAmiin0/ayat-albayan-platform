@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import type { MessageView } from '@ab/shared';
 import { useState } from 'react';
@@ -28,7 +29,10 @@ const held = message({
   body: 'السلام عليكم',
   phone_e164: PHONE,
 });
-const pending = { ...held, app_send_until: new Date(Date.now() + 5 * 60_000).toISOString() };
+const pending = {
+  ...held,
+  app_send_until: new Date(currentServerNow().getTime() + 5 * 60_000).toISOString(),
+};
 const unconfirmed: MessageView = { ...held, status: 'failed', error_code: 'app_send_unconfirmed' };
 const show = (m: MessageView) => renderWithQuery(<MessageBubble message={m} phone={PHONE} />);
 const button = (name: string) => screen.queryByRole('button', { name });

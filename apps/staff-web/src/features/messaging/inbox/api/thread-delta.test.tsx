@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { uid } from '@/features/messaging/inbox/testing/uid';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
@@ -26,7 +27,7 @@ const sent = message({
   id: 'c0000000-0000-4000-8000-0000000000a1',
   direction: 'outbound',
   status: 'queued',
-  created_at: new Date().toISOString(),
+  created_at: currentServerNow().toISOString(),
 });
 
 function setup(delta: unknown) {
@@ -59,7 +60,7 @@ describe('useLiveThread: the open chat polls a delta between full reads', () => 
     const fresh = message({
       id: uid('m2'),
       body: 'جديد',
-      created_at: new Date(Date.now() + 1000).toISOString(),
+      created_at: new Date(currentServerNow().getTime() + 1000).toISOString(),
     });
     const { hook } = setup({
       messages: [fresh],
