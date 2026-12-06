@@ -7,7 +7,8 @@ const RING =
 
 export function Rosette({ value, className }: { value: number; className?: string }) {
   return (
-    <span className={cn('relative grid size-10 place-items-center', className)}>
+    // size-9: the pager's desktop page button is 36px; a larger ring spills past the page frame.
+    <span className={cn('relative grid size-9 place-items-center', className)}>
       <svg viewBox="0 0 16 16" aria-hidden="true" className="absolute inset-0 size-full text-gold">
         <path fill="none" stroke="currentColor" strokeWidth="1.1" vectorEffect="non-scaling-stroke" d={RING} />
         <circle cx="8" cy="8" r="4.6" fill="none" stroke="currentColor" strokeWidth=".8" vectorEffect="non-scaling-stroke" />
