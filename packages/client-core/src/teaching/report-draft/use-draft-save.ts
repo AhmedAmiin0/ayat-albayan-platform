@@ -1,6 +1,7 @@
 import { AUTOSAVE_MS, shouldSave } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useState } from 'react';
+import { currentServerNow } from '../../core/clock';
 import { NO_STORE, savesNow, subscribeOnline } from './draft-rules';
 import type {
   DraftSave,
@@ -55,7 +56,7 @@ export function useDraftSave<B, V>(input: DraftSaveInput<B, V>): DraftSave {
       onSaved(view);
       setSaved(next.text);
       setFailed(null);
-      setResult({ kind: 'saved', at: new Date() });
+      setResult({ kind: 'saved', at: currentServerNow() });
       await store.drop(id);
     },
     onError: async (error, next) => {

@@ -1,4 +1,5 @@
 import type { ActiveCallView, CallIceServer } from '@ab/shared';
+import { deviceNowMs } from '../../core/clock';
 import { acceptRinging, beginCall, hangUp, teardown, type CallRuntime } from './call-actions';
 import type { CallPeer } from './call-peer';
 import type { CallDerived, CallSession, CallTarget } from './call-phase';
@@ -44,7 +45,7 @@ export class CallStore implements CallRuntime {
   readonly get = (): CallStoreState => this.state;
 
   notify = (notice: string | null, action?: NoticeAction) => this.set({ notice, noticeAction: notice ? (action ?? null) : null });
-  markId = () => this.set({ idAt: Date.now() });
+  markId = () => this.set({ idAt: deviceNowMs() });
   currentSession = () => this.state.session;
   setSession = (update: (s: CallSession | null) => CallSession | null) => this.set({ session: update(this.state.session) });
 
@@ -124,11 +125,11 @@ export class CallStore implements CallRuntime {
     if (id) void this.platform.sends.endCall(id).catch(() => undefined);
   }
 
-  /** The unanswered call's end (Date.now() ms), replaced when it moves; null = no timer. */
+  /** The unanswered call's end (device ms), replaced when it moves; null = no timer. */
   private schedule(at: number | null): void {
     if (this.deadline?.at === at) return;
     if (this.deadline) clearTimeout(this.deadline.timer);
-    this.deadline = at === null ? null : { at, timer: setTimeout(() => this.hangup(), Math.max(0, at - Date.now())) };
+    this.deadline = at === null ? null : { at, timer: setTimeout(() => this.hangup(), Math.max(0, at - deviceNowMs())) };
   }
 
   private set(patch: Partial<CallStoreState>): void {

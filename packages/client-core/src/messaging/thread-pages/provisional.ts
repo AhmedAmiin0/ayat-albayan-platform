@@ -1,4 +1,5 @@
 import type { MessageView, ThreadView } from '@ab/shared';
+import { currentServerNow } from '../../core/clock';
 
 interface Provisional {
   id: string;
@@ -34,7 +35,7 @@ export function provisionalMessage(p: Provisional): MessageView {
     delivered_at: null,
     read_at: null,
     sent_manually_at: null,
-    created_at: (p.now ?? new Date()).toISOString(),
+    created_at: (p.now ?? currentServerNow()).toISOString(),
     click_to_chat: null,
     lesson: null,
   };

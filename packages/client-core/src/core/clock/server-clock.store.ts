@@ -1,4 +1,5 @@
 import { createStore } from 'zustand/vanilla';
+import { deviceNowMs } from './device-clock.timer';
 import type { ServerClockState } from './server-clock.types';
 import { offsetFrom } from './server-offset';
 
@@ -23,5 +24,5 @@ export function serverNow(localMs: number): Date {
 
 /** The server's time now, read when a handler or a mutation runs rather than at render. */
 export function currentServerNow(): Date {
-  return serverNow(Date.now());
+  return serverNow(deviceNowMs());
 }

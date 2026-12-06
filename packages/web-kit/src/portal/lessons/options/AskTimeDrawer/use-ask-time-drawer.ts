@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { bookableWindow, currentWeekStart, openingWeek } from '@ab/web-kit/schedule/slots';
@@ -9,7 +10,7 @@ type Input = Pick<AskTimeDrawerProps, 'lesson' | 'student' | 'busy' | 'onSend'>;
 
 export function useAskTimeDrawer({ lesson, student, busy, onSend }: Input) {
   const tz = useViewerTz();
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const first = currentWeekStart(now, tz);
   const [week, setWeek] = useState(() => openingWeek(lesson.starts_at, { first, tz }));
   const [startsAt, setStartsAt] = useState<string | null>(null);
