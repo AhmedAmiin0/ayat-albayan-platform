@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Page, PageHead, jadwalClass } from './page';
+import { Page, PageHead, jadwalClass } from './Page';
 
 describe('Page', () => {
   it('is the framed work card, flat on phones, with the caller class and props', () => {

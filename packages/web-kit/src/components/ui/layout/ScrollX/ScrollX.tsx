@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { cn } from '@ab/web-kit/lib/utils';
+import type { ScrollXProps } from './ScrollX.types';
 
 /**
  * A wide table scrolling sideways in its own box (components.css `.ab-scroll-x`). A scrollable box
@@ -7,17 +7,14 @@ import { cn } from '@ab/web-kit/lib/utils';
  * named region, so Tab lands on it (the global lapis focus ring) and the arrow keys scroll it.
  * `label` is the table's own name, which names the region too.
  */
-export function ScrollX({
-  label,
-  className,
-  children,
-}: {
-  label: string;
-  className?: string;
-  children: ReactNode;
-}) {
+export function ScrollX({ label, className, children }: ScrollXProps) {
   return (
-    <div role="region" tabIndex={0} aria-label={label} className={cn('ab-scroll-x rounded-xs', className)}>
+    <div
+      role="region"
+      tabIndex={0}
+      aria-label={label}
+      className={cn('ab-scroll-x rounded-xs', className)}
+    >
       {children}
     </div>
   );

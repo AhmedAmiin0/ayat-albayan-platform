@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ScrollX } from './scroll-x';
+import { ScrollX } from './ScrollX';
 
 describe('ScrollX', () => {
   it('a named, keyboard-focusable region around the scrolling box', () => {
