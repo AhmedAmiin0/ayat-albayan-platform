@@ -4937,9 +4937,6 @@
   "src/features/teaching/classroom/sessions/AdminSessions/AdminSessions.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    },
-    "ab/no-if-chains": {
-      "count": 1
     }
   },
   "src/features/teaching/classroom/sessions/AssistantsManager.tsx": {

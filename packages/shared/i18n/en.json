@@ -5511,7 +5511,12 @@
       "live": "Started",
       "ended": "Ended",
       "more": "More options",
-      "time": "{from} – {to}"
+      "time": "{from} – {to}",
+      "tabs": {
+        "label": "Lessons and meetings",
+        "lessons": "Lessons",
+        "meetings": "Internal meetings"
+      }
     },
     "sectionTitle": "Online classroom",
     "sectionHint": "Join yourself, or send/copy the link for the student",
