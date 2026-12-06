@@ -58,7 +58,7 @@ export function LeadsInbox({ search, onSearch }: LeadsInboxProps) {
   return (
     <>
       <PageHead>
-        <Cartouche>{t.leads.title}</Cartouche>
+        <Cartouche>{t.nav.leads}</Cartouche>
         <AssignUnassignedButton />
         {leads.data && (
           <span className="text-sm text-ink-3 tabular-nums">{countLabel(leads.data.total, search.status)}</span>

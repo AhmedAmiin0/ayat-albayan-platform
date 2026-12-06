@@ -469,7 +469,7 @@
     "dashboard": "Dashboard",
     "students": "Students",
     "teachers": "Teachers",
-    "leads": "New leads",
+    "leads": "Leads",
     "conversations": "Conversations",
     "chats": "Chats",
     "jobApplicants": "Job applications",
@@ -483,7 +483,7 @@
     "expenses": "Expenses",
     "inbox": "Messages",
     "templates": "WhatsApp templates",
-    "feedback": "Your opinion matters",
+    "feedback": "Feedback",
     "activity": "Activity log",
     "roles": "Roles and permissions",
     "shortLinks": "Short links"

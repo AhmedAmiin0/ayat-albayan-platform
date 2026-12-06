@@ -39,6 +39,12 @@ const filterBy = (col: string) => t.table.filterBy.replace('{col}', col);
 describe('FeedbackPage (admin)', () => {
   afterEach(() => mockApi.reset('read'));
 
+  it('is headed by its nav name, the one the teacher nav uses (docs/65 UX-9)', () => {
+    open();
+    expect(screen.getByRole('heading', { level: 1, name: t.nav.feedback })).toBeTruthy();
+    expect(t.nav.feedback).toBe(t.teacherNav.feedback);
+  });
+
   it('lists the answers with kind, rating and recommendation; a pending request says it has not answered', async () => {
     open();
     const rows = await screen.findAllByRole('row');

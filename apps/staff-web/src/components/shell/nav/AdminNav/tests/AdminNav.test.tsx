@@ -75,7 +75,7 @@ describe('AdminNav', () => {
     expect(cls).not.toMatch(/border-s-|\b(?:pl|pr|ml|mr)-/);
   });
 
-  it('a long label wraps in the sidebar (never an ellipsis, English «Your opinion matters»)', () => {
+  it('a long label wraps in the sidebar (never an ellipsis)', () => {
     render(<AdminNav />);
     const label = screen.getByText(t.nav.students);
     expect(label.className).toContain('shell:whitespace-normal');

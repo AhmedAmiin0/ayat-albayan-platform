@@ -10,7 +10,7 @@ export function FeedbackPage(props: FeedbackPageProps) {
   return (
     <>
       <PageHead>
-        <Cartouche>{t.feedback.title}</Cartouche>
+        <Cartouche>{t.nav.feedback}</Cartouche>
       </PageHead>
       <Tabs
         label={t.feedback.tabs.label}

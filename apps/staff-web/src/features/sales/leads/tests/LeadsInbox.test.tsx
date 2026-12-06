@@ -69,7 +69,8 @@ describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
   it('lists leads under the cartouche with avatar, LTR phone, source and status chip', async () => {
     renderInbox({ status: 'interested_no_slot', page: 1 });
     expect(await screen.findByText('أم سهيلة')).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1, name: t.leads.title })).toBeTruthy();
+    // The nav, the breadcrumb and the heading name the page alike (docs/65 UX-9).
+    expect(screen.getByRole('heading', { level: 1, name: t.nav.leads })).toBeTruthy();
     const row = within(screen.getByRole('listitem'));
     expect(row.getByText('+966 50 123 4567').getAttribute('dir')).toBe('ltr'); // grouped, display only
     expect(row.getByText(t.enums.leadSource.facebook_ad)).toBeTruthy();
