@@ -2,19 +2,26 @@ import { gradeStyle, leadStatusStyle, studentStatusStyle } from '@ab/money';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { StatusChip, toneClass } from './status-chip';
+import { toneClass } from './status-chip.helpers';
+import { StatusChip } from './StatusChip';
 
 describe('StatusChip', () => {
   it('shows the nuqta glyph AND the ar.json word, coloured by tone', () => {
     render(<StatusChip {...leadStatusStyle.new} label={t.enums.leadStatus.new} />);
     const chip = screen.getByText(t.enums.leadStatus.new).parentElement as HTMLElement;
-    expect(chip.dataset['tone']).toBe('act');
+    expect(chip.getAttribute('data-tone')).toBe('act');
     expect(chip.className).toContain('text-act');
     expect(chip.querySelector('[data-glyph]')?.getAttribute('data-glyph')).toBe('hollow');
   });
 
   it('stopped states are struck; sm is 22px', () => {
-    render(<StatusChip {...studentStatusStyle.churned} label={t.enums.studentStatus.churned} size="sm" />);
+    render(
+      <StatusChip
+        {...studentStatusStyle.churned}
+        label={t.enums.studentStatus.churned}
+        size="sm"
+      />,
+    );
     const chip = screen.getByText(t.enums.studentStatus.churned).parentElement as HTMLElement;
     expect(chip.className).toContain('h-[22px]');
     expect(chip.querySelector('[data-glyph]')?.getAttribute('data-glyph')).toBe('struck');
@@ -23,7 +30,9 @@ describe('StatusChip', () => {
   it('grades render ordinal pips, filled first', () => {
     render(<StatusChip {...gradeStyle.very_good} label={t.enums.grade.very_good} />);
     const chip = screen.getByText(t.enums.grade.very_good).parentElement as HTMLElement;
-    const glyphs = [...chip.querySelectorAll('[data-glyph]')].map((g) => g.getAttribute('data-glyph'));
+    const glyphs = [...chip.querySelectorAll('[data-glyph]')].map((g) =>
+      g.getAttribute('data-glyph'),
+    );
     expect(glyphs).toEqual(['fill', 'fill', 'fill', 'fill', 'hollow']);
   });
 

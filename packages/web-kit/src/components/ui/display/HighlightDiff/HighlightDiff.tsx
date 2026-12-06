@@ -1,11 +1,6 @@
 import { diffSegments } from '@ab/core';
-
-export interface HighlightDiffProps {
-  /** The name to show, exactly as typed / stored. */
-  text: string;
-  /** The name it is compared with; letters of `text` that differ get underlined. */
-  against: string;
-}
+import { Fragment } from 'react';
+import type { HighlightDiffProps } from './HighlightDiff.types';
 
 /** R-STU-03: the diff letter is a plain span so Arabic joining survives; wrap it in flex. */
 export function HighlightDiff({ text, against }: HighlightDiffProps) {
@@ -21,7 +16,7 @@ export function HighlightDiff({ text, against }: HighlightDiffProps) {
             {s.text}
           </span>
         ) : (
-          s.text
+          <Fragment key={i}>{s.text}</Fragment>
         ),
       )}
     </span>

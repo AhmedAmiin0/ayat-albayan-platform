@@ -1,7 +1,7 @@
 import { packageSummary } from '@ab/client-core';
 import type { PortalPackage } from '@ab/shared';
 import { subscriptionStatusStyle } from '@ab/money';
-import { StatusChip } from '@ab/web-kit/components/ui/display/status-chip';
+import { StatusChip } from '@ab/web-kit/components/ui/display/StatusChip';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { amountText, dayText, usedOfText } from '@ab/web-kit/portal/package/package-text';
 

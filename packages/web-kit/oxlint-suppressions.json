@@ -315,16 +315,6 @@
       "count": 1
     }
   },
-  "src/components/ui/display/status-chip.test.tsx": {
-    "typescript/dot-notation": {
-      "count": 1
-    }
-  },
-  "src/components/ui/display/status-chip.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/components/ui/form/RadioChips/RadioChips.tsx": {
     "typescript/prefer-nullish-coalescing": {
       "count": 1
@@ -336,11 +326,6 @@
     }
   },
   "src/components/ui/form/Select/Select.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/components/ui/layout/page-list.ts": {
     "stylistic/max-len": {
       "count": 1
     }
@@ -362,6 +347,11 @@
   },
   "src/components/ui/layout/ScrollX/ScrollX.tsx": {
     "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/components/ui/layout/page-list.ts": {
+    "stylistic/max-len": {
       "count": 1
     }
   },

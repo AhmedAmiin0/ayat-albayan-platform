@@ -1,4 +1,4 @@
-import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
+import { ListSkeleton } from '@ab/web-kit/components/ui/display/ListSkeleton';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { CodeGate } from '@ab/web-kit/report/CodeGate';

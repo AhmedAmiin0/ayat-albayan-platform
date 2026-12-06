@@ -1,18 +1,7 @@
+import { Skeleton } from '@ab/web-kit/components/ui/display/Skeleton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
-
-/** One shimmering placeholder bar (motion.css `.ab-skeleton`; still under reduced motion). */
-export function Skeleton({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={cn('ab-skeleton block h-4 animate-shimmer rounded-sm', className)} />;
-}
-
-export interface ListSkeletonProps {
-  /** Placeholder rows; a list page shows about one screenful. */
-  rows?: number;
-  /** Spoken while loading. */
-  label?: string;
-  className?: string;
-}
+import type { ListSkeletonProps } from './ListSkeleton.types';
 
 /** role=status with aria-busy; the words stay for screen readers and tests. */
 export function ListSkeleton({ rows = 4, label = t.common.loading, className }: ListSkeletonProps) {

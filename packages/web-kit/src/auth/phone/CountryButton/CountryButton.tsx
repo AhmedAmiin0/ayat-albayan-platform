@@ -1,5 +1,5 @@
 import { nameOf } from '@ab/client-core';
-import { Ltr } from '@ab/web-kit/components/ui/display/ltr';
+import { Ltr } from '@ab/web-kit/components/ui/display/Ltr';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';

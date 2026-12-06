@@ -1,6 +1,6 @@
 import type { ChannelAudience, ChannelRef } from '@ab/client-core';
 import type { ChannelPage } from '@ab/shared';
-import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
+import { ListSkeleton } from '@ab/web-kit/components/ui/display/ListSkeleton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ClosedChannel } from '@ab/web-kit/components/channel/closed/ClosedChannel';
 import { ChannelLoadFailed } from '@ab/web-kit/components/channel/thread/ChannelLoadFailed';

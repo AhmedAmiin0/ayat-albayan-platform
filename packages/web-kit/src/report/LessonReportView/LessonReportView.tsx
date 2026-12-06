@@ -1,4 +1,4 @@
-import { ListSkeleton } from '@ab/web-kit/components/ui/display/skeleton';
+import { ListSkeleton } from '@ab/web-kit/components/ui/display/ListSkeleton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ReportPageBody } from '@ab/web-kit/report/ReportPageBody';
 import type { Props } from './LessonReportView.types';

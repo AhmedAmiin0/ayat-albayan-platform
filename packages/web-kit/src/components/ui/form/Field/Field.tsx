@@ -1,5 +1,5 @@
 import { Label, RequiredMark } from '@ab/web-kit/components/ui/form/Label';
-import { isolateLtr } from '@ab/web-kit/components/ui/display/ltr';
+import { isolateLtr } from '@ab/web-kit/components/ui/display/Ltr';
 import { NuqtaGlyph } from '@ab/web-kit/components/ui/display/nuqta-glyph';
 import type { FieldProps } from './Field.types';
 import { useField } from './use-field';

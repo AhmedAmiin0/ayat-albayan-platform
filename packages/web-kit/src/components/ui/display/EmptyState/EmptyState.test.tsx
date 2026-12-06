@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { EmptyState } from './empty-state';
+import { EmptyState } from './EmptyState';
 
 describe('EmptyState', () => {
   it('shows the title as a heading with a decorative rhombus', () => {

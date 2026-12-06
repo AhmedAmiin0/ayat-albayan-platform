@@ -4,7 +4,7 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { Field } from '@ab/web-kit/components/ui/form/Field';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { Input } from '@ab/web-kit/components/ui/form/Input';
-import { isolateLtr } from './ltr';
+import { isolateLtr } from './ltr.helpers';
 
 const CODES = t.common.phoneErrors.missing_country_code;
 

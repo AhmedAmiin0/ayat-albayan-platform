@@ -1,4 +1,4 @@
-import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
+import { EmptyState } from '@ab/web-kit/components/ui/display/EmptyState';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import type { RouteNotFoundProps } from './RouteNotFound.types';
 import { useRouteNotFound } from './use-route-not-found';

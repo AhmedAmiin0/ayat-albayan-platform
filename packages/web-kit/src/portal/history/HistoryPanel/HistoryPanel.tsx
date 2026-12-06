@@ -1,4 +1,4 @@
-import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
+import { EmptyState } from '@ab/web-kit/components/ui/display/EmptyState';
 import { QueryState } from '@ab/web-kit/components/ui/display/query-state';
 import type { Props } from './HistoryPanel.types';
 import { HistoryMonths, noMonths } from './HistoryMonths';
