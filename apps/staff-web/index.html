@@ -31,6 +31,16 @@
         <p class="px-4 text-center font-display text-h3">أكاديمية آيات البيان · جارٍ التحميل…</p>
       </div>
     </div>
+    <script>
+      // The splash follows the saved language (@ab/core LOCALE_STORAGE_KEY) before the app loads.
+      try {
+        if (localStorage.getItem('ab.locale') === 'en') {
+          document.documentElement.lang = 'en';
+          document.documentElement.dir = 'ltr';
+          document.querySelector('#root p').textContent = 'Ayat Al-Bayan Academy · Loading…';
+        }
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

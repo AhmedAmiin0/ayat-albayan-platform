@@ -1335,9 +1335,6 @@
     }
   },
   "src/inbox/composer/Composer.tsx": {
-    "react/purity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     },
@@ -2166,9 +2163,6 @@
     }
   },
   "src/inbox/screens/ThreadScreen/ThreadScreen.tsx": {
-    "react/purity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     },
@@ -2478,9 +2472,6 @@
     }
   },
   "src/inbox/thread/components/ChatActionsProvider.tsx": {
-    "react/purity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     },
@@ -3723,11 +3714,6 @@
   },
   "src/sales-subscribe/lib/transfer-form.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/payment-link/LinkCreated.tsx": {
-    "react/purity": {
       "count": 1
     }
   },
