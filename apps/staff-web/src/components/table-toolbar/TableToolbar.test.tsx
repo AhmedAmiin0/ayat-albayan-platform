@@ -32,6 +32,12 @@ describe('TableToolbar', () => {
     expect(box?.className).not.toContain('basis-44');
   });
 
+  it('keeps the end slot inside the row, so a wide segment strip scrolls in itself (docs/66 §1.3)', () => {
+    render(<TableToolbar chips={[]} onClearAll={vi.fn()} end={<b>شرائح</b>} />);
+    const end = screen.getByText('شرائح').parentElement;
+    for (const c of ['min-w-0', 'max-w-full']) expect(end?.className).toContain(c);
+  });
+
   it('the button counts the set filters; the panel holds the fields and closes on «عرض النتائج»', () => {
     render(<TableToolbar fields={<p>حقول</p>} chips={[chip()]} onClearAll={vi.fn()} />);
     const button = screen.getByRole('button', { name: new RegExp(`^${t.table.filter}`) });
