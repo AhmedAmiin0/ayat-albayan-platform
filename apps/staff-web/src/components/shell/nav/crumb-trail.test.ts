@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
+import { ADMIN_NAV_ITEMS } from './admin-nav-items';
 import { crumbsFor } from './crumb-trail';
 
 describe('crumbsFor', () => {
@@ -18,6 +19,22 @@ describe('crumbsFor', () => {
     ['/admin/students/abc/reports/l1', [{ label: t.nav.students, to: '/admin/students' }, { label: t.reports.formTitle }]],
   ])('%s', (path, crumbs) => {
     expect(crumbsFor(path)).toEqual(crumbs);
+  });
+
+  // docs/65 UX-9: classrooms, finance, invoices, feedback, short links and receivables had none.
+  it.each(ADMIN_NAV_ITEMS.map((item) => [item.to, item.label]))(
+    'every nav page has its trail under its nav name: %s',
+    (path, label) => {
+      expect(crumbsFor(path).at(-1)).toEqual({ label });
+      expect(crumbsFor(path).length).toBeGreaterThan(1);
+    },
+  );
+
+  it('a detail page under a nav page keeps the section crumb', () => {
+    expect(crumbsFor('/admin/short-links/abc')).toEqual([
+      { label: t.nav.dashboard, to: '/admin' },
+      { label: t.nav.shortLinks },
+    ]);
   });
 
   it('has none outside /admin or for unknown sections', () => {

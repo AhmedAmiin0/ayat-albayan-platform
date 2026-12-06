@@ -1,4 +1,5 @@
 import { t } from '@ab/web-kit';
+import { ADMIN_NAV_ITEMS } from './admin-nav-items';
 
 type CrumbTarget = '/admin' | '/admin/students' | '/admin/teachers';
 export interface Crumb {
@@ -7,21 +8,21 @@ export interface Crumb {
   to?: CrumbTarget;
 }
 
-const SECTIONS: Record<string, { label: string; profile?: string }> = {
+interface Section {
+  label: string;
+  profile?: string;
+}
+
+/** Each nav page under its nav name, so the trail, the nav and the heading agree (docs/65 UX-9). */
+const NAV_SECTIONS: Record<string, Section> = Object.fromEntries(
+  ADMIN_NAV_ITEMS.map((item) => [item.to.replace('/admin/', ''), { label: item.label }]),
+);
+
+const SECTIONS: Record<string, Section> = {
+  ...NAV_SECTIONS,
   students: { label: t.nav.students, profile: t.students.profile },
   teachers: { label: t.nav.teachers, profile: t.teachers.profile },
-  leads: { label: t.nav.leads },
-  'job-applicants': { label: t.nav.jobApplicants },
-  pricing: { label: t.pricing.title },
-  schedule: { label: t.schedule.nav },
   book: { label: t.booking.title },
-  subscriptions: { label: t.nav.subscriptions },
-  payments: { label: t.payments.title },
-  payouts: { label: t.nav.payouts },
-  assistants: { label: t.assistants.nav },
-  expenses: { label: t.nav.expenses },
-  inbox: { label: t.nav.inbox },
-  settings: { label: t.settings.title },
 };
 
 /** /admin/students/$id/reports[/$lessonId]: the report history, or one report. */
