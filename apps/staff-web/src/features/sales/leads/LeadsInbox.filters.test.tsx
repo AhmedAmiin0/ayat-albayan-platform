@@ -54,22 +54,23 @@ function renderInbox(search: LeadSearch, total = 7) {
 afterEach(() => mockApi.reset('read'));
 
 describe('LeadsInbox on the shared filter toolbar', () => {
-  it('one search box and «تصفية»: no select sits in the row any more', async () => {
+  it('one search box, «تصفية» and the visible order: the filters stay in the panel', async () => {
     renderInbox({ page: 1 });
     await screen.findByText('أم سهيلة');
     expect(
       screen.getByRole('searchbox', { name: t.common.search }).getAttribute('placeholder'),
     ).toBe(t.leads.searchPlaceholder);
     expect(screen.queryByRole('combobox', { name: t.leads.source })).toBeNull();
-    expect(screen.queryByRole('combobox', { name: t.leads.sortBy })).toBeNull();
+    expect(screen.getByRole('combobox', { name: t.leads.sortBy })).toBeTruthy();
     const panel = openFilters();
-    for (const name of [t.leads.source, t.sales.assign.label, t.leads.sortBy]) {
+    expect(panel.querySelectorAll('select')).toHaveLength(2);
+    for (const name of [t.leads.source, t.sales.assign.label]) {
       expect(panel.querySelector('select')).not.toBeNull();
       expect(screen.getByRole('combobox', { name })).toBeTruthy();
     }
   });
 
-  it("set source, assignee and order are chips with the salesperson's name; each removes only itself", async () => {
+  it("set source and assignee are chips with the salesperson's name; the order is no chip", async () => {
     const onSearch = renderInbox({
       page: 2,
       status: 'new',
@@ -79,7 +80,10 @@ describe('LeadsInbox on the shared filter toolbar', () => {
     });
     await screen.findByRole('button', { name: chipName(t.sales.assign.label, SARA.name) });
     const button = screen.getByRole('button', { name: new RegExp(`^${t.table.filter}`) });
-    expect(button.textContent).toContain('3');
+    expect(button.textContent).toContain('2');
+    expect(
+      screen.queryByRole('button', { name: chipName(t.leads.sortBy, t.leads.sort.name) }),
+    ).toBeNull();
     fireEvent.click(
       screen.getByRole('button', { name: chipName(t.leads.source, t.enums.leadSource.referral) }),
     );
@@ -89,18 +93,9 @@ describe('LeadsInbox on the shared filter toolbar', () => {
       assignee: SARA.id,
       sort: 'name',
     });
-    fireEvent.click(
-      screen.getByRole('button', { name: chipName(t.leads.sortBy, t.leads.sort.name) }),
-    );
-    expect(onSearch).toHaveBeenLastCalledWith({
-      page: 1,
-      status: 'new',
-      source: 'referral',
-      assignee: SARA.id,
-    });
   });
 
-  it('«مسح الكل» drops the three but keeps the status tab and the search text', async () => {
+  it('«مسح الكل» drops the filters but keeps the status tab, the search text and the order', async () => {
     const onSearch = renderInbox({
       page: 2,
       status: 'new',
@@ -113,7 +108,7 @@ describe('LeadsInbox on the shared filter toolbar', () => {
       name: chipName(t.sales.assign.label, t.sales.assign.none),
     });
     clearAllFilters();
-    expect(onSearch).toHaveBeenLastCalledWith({ page: 1, status: 'new', q: 'سهيلة' });
+    expect(onSearch).toHaveBeenLastCalledWith({ page: 1, status: 'new', q: 'سهيلة', sort: 'name' });
   });
 
   it("the panel's primary button names the leads the filters leave", async () => {

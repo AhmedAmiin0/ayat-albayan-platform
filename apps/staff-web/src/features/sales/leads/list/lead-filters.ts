@@ -2,8 +2,6 @@ import { NO_ASSIGNEE } from '@ab/shared';
 import { chipIfSet } from '@/components/table-toolbar/fields';
 import type { FilterChip } from '@/components/table-toolbar/types';
 import { t } from '@ab/web-kit';
-import { leadSortValue } from '@ab/client-core';
-import { leadSortChoices } from './lead-sort';
 import type { LeadSearch } from '@/features/sales/leads/types';
 
 export interface LeadChipsOptions {
@@ -15,15 +13,17 @@ export interface LeadChipsOptions {
 }
 
 /** The salesperson's id is never shown. */
-function assigneeText(assignee: string | undefined, people: LeadChipsOptions['people']): string | undefined {
+function assigneeText(
+  assignee: string | undefined,
+  people: LeadChipsOptions['people'],
+): string | undefined {
   if (!assignee) return undefined;
   if (assignee === NO_ASSIGNEE) return t.sales.assign.none;
   return people.find((p) => p.id === assignee)?.name ?? t.common.loading;
 }
 
-/** The set source, assignee and order of the inbox as removable chips (the status is the fihris beside the list). */
+/** The set source and assignee as removable chips (the status is the fihris, the order its own control). */
 export function leadFilterChips({ search, people, onFilter }: LeadChipsOptions): FilterChip[] {
-  const sort = leadSortValue(search);
   return [
     ...chipIfSet({
       id: 'source',
@@ -39,13 +39,6 @@ export function leadFilterChips({ search, people, onFilter }: LeadChipsOptions):
       text: assigneeText(search.assignee, people),
       onRemove: () => onFilter({ assignee: undefined }),
     }),
-    ...chipIfSet({
-      id: 'sort',
-      label: t.leads.sortBy,
-      value: sort,
-      text: leadSortChoices().find((c) => c.value === sort)?.label,
-      onRemove: () => onFilter({ sort: undefined, dir: undefined }),
-    }),
   ];
 }
 
@@ -53,6 +46,4 @@ export function leadFilterChips({ search, people, onFilter }: LeadChipsOptions):
 export const CLEAR_LEAD_FILTERS = {
   source: undefined,
   assignee: undefined,
-  sort: undefined,
-  dir: undefined,
 };

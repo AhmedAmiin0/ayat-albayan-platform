@@ -4,6 +4,7 @@ import { TableToolbar } from '@/components/table-toolbar/TableToolbar';
 import { salesPeopleQuery } from '@/features/sales/sales/api';
 import { t } from '@ab/web-kit';
 import { LeadFilterFields } from './LeadFilterFields';
+import { LeadSortSelect } from './LeadSortSelect';
 import { CLEAR_LEAD_FILTERS, leadFilterChips } from './lead-filters';
 import type { LeadSearch } from '@/features/sales/leads/types';
 
@@ -33,6 +34,7 @@ export function LeadsToolbar({ search, onFilter, total }: LeadsToolbarProps) {
       chips={leadFilterChips(options)}
       onClearAll={() => onFilter(CLEAR_LEAD_FILTERS)}
       resultCount={total}
+      end={<LeadSortSelect sort={search} onSort={onFilter} />}
     />
   );
 }

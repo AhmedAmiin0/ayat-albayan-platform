@@ -29,7 +29,9 @@ type Notice = Pick<ToastProps, 'message' | 'tone'>;
 /** Under a status filter the count names what it counts. */
 function countLabel(total: number, status: LeadSearch['status']): string {
   if (!status) return t.leads.count.replace('{n}', String(total));
-  return t.leads.countStatus.replace('{n}', String(total)).replace('{status}', t.enums.leadStatus[status]);
+  return t.leads.countStatus
+    .replace('{n}', String(total))
+    .replace('{status}', t.enums.leadStatus[status]);
 }
 
 /**
@@ -61,7 +63,9 @@ export function LeadsInbox({ search, onSearch }: LeadsInboxProps) {
         <Cartouche>{t.leads.title}</Cartouche>
         <AssignUnassignedButton />
         {leads.data && (
-          <span className="text-sm text-ink-3 tabular-nums">{countLabel(leads.data.total, search.status)}</span>
+          <span className="text-sm text-ink-3 tabular-nums">
+            {countLabel(leads.data.total, search.status)}
+          </span>
         )}
       </PageHead>
       <LeadsToolbar
@@ -72,7 +76,10 @@ export function LeadsInbox({ search, onSearch }: LeadsInboxProps) {
       <div className="grid flex-auto gap-[22px] shell:h-0 shell:min-h-[420px] shell:grid-cols-[196px_minmax(0,1fr)] shell:grid-rows-[minmax(0,1fr)]">
         <LeadStatusTabs value={search.status} onChange={(status) => filter({ status })} />
         <div
-          className={cn('flex min-w-0 flex-col transition-opacity duration-[120ms] shell:min-h-0', leads.isPlaceholderData && 'opacity-60')}
+          className={cn(
+            'flex min-w-0 flex-col transition-opacity duration-[120ms] shell:min-h-0',
+            leads.isPlaceholderData && 'opacity-60',
+          )}
           aria-busy={leads.isPlaceholderData || undefined}
         >
           {leads.isError && <p role="alert">{t.common.error}</p>}
@@ -82,6 +89,7 @@ export function LeadsInbox({ search, onSearch }: LeadsInboxProps) {
               <TableBox center={leads.data.items.length === 0}>
                 <LeadList
                   leads={leads.data.items}
+                  sort={search}
                   confirmId={confirmId}
                   busy={reclassify.isPending}
                   onConfirm={setConfirmId}

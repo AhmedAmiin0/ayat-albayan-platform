@@ -58,10 +58,9 @@ describe('LeadsInbox order + assignee filter (R-NFR-08, R-LEAD-05)', () => {
     });
   });
 
-  it('«الترتيب» picks an order on page 1, and back to the default clears it', async () => {
+  it('«الترتيب» sits in the toolbar row, picks an order on page 1, and the default clears it', async () => {
     const onSearch = renderInbox({ page: 3, status: 'new', sort: 'name' });
     await screen.findByText('أم سهيلة');
-    openFilters();
     const order = screen.getByRole('combobox', { name: t.leads.sortBy });
     expect((order as HTMLSelectElement).value).toBe('name');
     fireEvent.change(order, { target: { value: 'created_at:desc' } });
