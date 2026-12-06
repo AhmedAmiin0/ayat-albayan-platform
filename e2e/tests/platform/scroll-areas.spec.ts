@@ -92,22 +92,20 @@ test.beforeAll(async ({ browser }) => {
   scene = await seedResponsiveScene(browser);
 });
 
-for (const lang of ['ar', 'en'] as const) {
-  for (const [role, pages] of [
-    ['admin', ADMIN_PAGES],
-    ['teacher', TEACHER_PAGES],
-  ] as const) {
-    for (const path of pages) {
-      test(`${role} ${path} has one scroll area (${lang})`, async ({ asRole }) => {
-        test.setTimeout(60_000);
-        const page = await asRole(role);
-        if (lang === 'en') await page.addInitScript(inEnglish);
-        await gotoLoaded(page, pathIn(path, scene));
-        for (const size of SIZES) {
-          await page.setViewportSize(size);
-          await expectOneScroller(page, `${path} ${lang} @${size.width}x${size.height}`, path);
-        }
-      });
+const CASES = (['ar', 'en'] as const).flatMap((lang) => [
+  ...ADMIN_PAGES.map((path) => ({ lang, role: 'admin' as const, path })),
+  ...TEACHER_PAGES.map((path) => ({ lang, role: 'teacher' as const, path })),
+]);
+
+for (const { lang, role, path } of CASES) {
+  test(`${role} ${path} has one scroll area (${lang})`, async ({ asRole }) => {
+    test.setTimeout(60_000);
+    const page = await asRole(role);
+    if (lang === 'en') await page.addInitScript(inEnglish);
+    await gotoLoaded(page, pathIn(path, scene));
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await expectOneScroller(page, `${path} ${lang} @${size.width}x${size.height}`, path);
     }
-  }
+  });
 }
