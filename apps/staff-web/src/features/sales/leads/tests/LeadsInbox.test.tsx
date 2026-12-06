@@ -117,4 +117,21 @@ describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
       screen.queryByRole('link', { name: t.booking.trialFor.replace('{name}', 'أم جود') }),
     ).toBeNull();
   });
+  it('the row time follows the order and sits apart from the name and source (docs/65 UX-10)', async () => {
+    renderInbox({ page: 1 });
+    await screen.findByText('أم سهيلة');
+    const time = screen.getByRole('listitem').querySelector('time');
+    expect(time?.getAttribute('dateTime')).toBe(ROW.last_inbound_at);
+    expect(time?.textContent.startsWith(`${t.leads.rowTime.message}: `)).toBe(true);
+    const source = screen.getByText(t.enums.leadSource.facebook_ad);
+    expect(source.parentElement).not.toBe(screen.getByText('أم سهيلة').parentElement);
+    expect(source.parentElement?.firstElementChild).toBe(source);
+  });
+
+  it('sorted by when added, the row shows the added date', async () => {
+    renderInbox({ page: 1, sort: 'created_at', dir: 'desc' });
+    const time = (await screen.findByText('أم سهيلة')).closest('li')?.querySelector('time');
+    expect(time?.getAttribute('dateTime')).toBe(ROW.created_at);
+    expect(time?.textContent.startsWith(`${t.leads.rowTime.added}: `)).toBe(true);
+  });
 });

@@ -82,6 +82,7 @@ export function LeadsInbox({ search, onSearch }: LeadsInboxProps) {
               <TableBox center={leads.data.items.length === 0}>
                 <LeadList
                   leads={leads.data.items}
+                  order={search}
                   confirmId={confirmId}
                   busy={reclassify.isPending}
                   onConfirm={setConfirmId}

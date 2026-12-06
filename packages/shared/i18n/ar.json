@@ -800,6 +800,11 @@
   },
   "leads": {
     "sortBy": "الترتيب",
+    "rowTime": {
+      "message": "آخر رسالة",
+      "added": "أُضيف",
+      "line": "{label}: {age}"
+    },
     "assigneeAll": "المسؤول: الكل",
     "sort": {
       "recent": "آخر رسالة واردة أولًا",

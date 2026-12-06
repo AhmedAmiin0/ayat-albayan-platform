@@ -800,6 +800,11 @@
   },
   "leads": {
     "sortBy": "Sort",
+    "rowTime": {
+      "message": "Last message",
+      "added": "Added",
+      "line": "{label}: {age}"
+    },
     "assigneeAll": "Owner: all",
     "sort": {
       "recent": "Latest message first",
