@@ -6,9 +6,13 @@ import type { MoveReasonProps } from './MoveReason.types';
 import { MAX } from './move-reason.helpers';
 
 /** docs/47: free text the teacher reads in the student file, said so under the field. */
-export function MoveReason({ value, onChange, label, hint, placeholder }: MoveReasonProps) {
+export function MoveReason({ value, onChange, label, hint, placeholder, error }: MoveReasonProps) {
   return (
-    <Field label={label ?? t.reschedule.reason} hint={hint ?? t.reschedule.reasonHint}>
+    <Field
+      label={label ?? t.reschedule.reason}
+      hint={hint ?? t.reschedule.reasonHint}
+      error={error}
+    >
       {(control) => (
         <textarea
           {...control}

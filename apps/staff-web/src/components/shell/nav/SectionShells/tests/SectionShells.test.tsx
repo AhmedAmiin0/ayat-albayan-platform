@@ -5,10 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { AdminShell, AssistantShell, PortalShell, SalesShell, SHELL_OF, TeacherShell } from '@/components/shell/nav/SectionShells/SectionShells';
 
 const inboxRealtime = vi.hoisted(() => vi.fn<(enabled: boolean) => void>());
-const appShell = vi.hoisted(() => vi.fn<(props: { wide?: boolean }) => null>(() => null));
+const appShell = vi.hoisted(() =>
+  vi.fn<(props: { wide?: boolean; unread?: number }) => null>(() => null),
+);
 vi.mock('@/components/shell/layout/AppShell', () => ({ AppShell: appShell }));
 vi.mock('@ab/web-kit/auth/use-permissions', () => ({ usePermissions: () => ({ permissions: [], can: () => true }) }));
-vi.mock('@/features/sales/sales/use-sales-unread', () => ({ useSalesUnread: () => 0 }));
+vi.mock('@/features/sales/sales/use-sales-unread', () => ({ useSalesUnread: () => 7 }));
 vi.mock('@/components/shell/nav/use-nav-counts', () => ({ useNavCounts: () => ({}) }));
 // The calls provider (docs/28) has its own tests; here it only passes the shell through.
 vi.mock('@/features/messaging/inbox', () => ({
@@ -48,5 +50,14 @@ describe('the inbox over realtime (docs/12 §15)', () => {
     expect(inboxRealtime.mock.calls).toEqual([[true], [true]]);
     for (const Shell of [TeacherShell, AssistantShell, PortalShell]) render(<Shell />);
     expect(inboxRealtime).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the tab title (docs/65 UX-9)', () => {
+  it('the sales shell hands its unread count to the shell, which writes the tab title', () => {
+    render(<SalesShell />);
+    expect(appShell.mock.lastCall?.[0].unread).toBe(7);
+    render(<AdminShell />);
+    expect(appShell.mock.lastCall?.[0].unread).toBeUndefined();
   });
 });

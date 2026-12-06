@@ -41,6 +41,15 @@ describe('issueText', () => {
     expect(issueText([issue], COMMON, {})).toBe(text);
   });
 
+  it("reads the form's own text of a kind when it has none for the message", () => {
+    const own = { required: 'reason needed', error: 'try again', noAnswer: 'try again later' };
+    const blank = { message: 'x', code: 'too_small', origin: 'string', minimum: 1 };
+    expect(issueText([blank], COMMON, own)).toBe('reason needed');
+    expect(issueText([{ message: 'forbidden' }], COMMON, own)).toBe('try again');
+    expect(issueText([{ message: 'no_answer' }], COMMON, own)).toBe('try again later');
+    expect(issueText([{ message: 'no_answer' }], COMMON, { no_answer: 'own' })).toBe('own');
+  });
+
   it('reads the generic error for anything that is not an issue', () => {
     expect(issueText(['boom'], COMMON, { boom: 'never' })).toBe('error');
   });

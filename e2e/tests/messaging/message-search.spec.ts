@@ -3,7 +3,7 @@ import { freshDigits } from '../../support/core/messages';
 import { resetAbrar } from '../../support/core/schedule';
 import { bubble, openThread } from '../../support/messaging/inbox';
 import {
-  addMessage, familyOf, hitPhones, messageHit, searchChats, seedChat,
+  addMessage, familyOf, hitPhones, messageHit, openMessageHits, searchChats, seedChat,
 } from '../../support/messaging/message-search-ui';
 
 // Message search (docs/37): jump 300 rows back in ONE anchored request; seeded in the DB.
@@ -11,14 +11,16 @@ import {
 const S = ar.inbox.chatSearch;
 
 test.describe('inbox — message search (docs/37)', () => {
-  test('a word from a message shows «الرسائل»; a tap opens the chat at that bubble', async ({ asRole }) => {
+  test('a word from a message shows in «في نص الرسائل»; a tap opens the chat at that bubble', async ({ asRole }) => {
     test.setTimeout(120_000);
     const word = `zqglobal${freshDigits().slice(-5)}`;
     const chat = await seedChat({ label: 'بحث عام', count: 3, oldest: `موعد ${word} غدًا` });
     const page = await asRole('admin');
     await page.goto('/admin/inbox');
     await searchChats(page, word);
-    await expect(page.getByRole('heading', { name: ar.inbox.messageSearch.section })).toBeVisible({ timeout: 30_000 });
+    await openMessageHits(page);
+    const hitsTab = page.getByRole('tab', { name: ar.inbox.messageSearch.inMessages });
+    await expect(hitsTab).toHaveAttribute('aria-selected', 'true');
     await messageHit(page, chat.name).click();
     await expect(page).toHaveURL(/msg=/);
     const log = page.getByRole('log', { name: ar.messages.log });
@@ -31,6 +33,7 @@ test.describe('inbox — message search (docs/37)', () => {
     const page = await asRole('admin');
     await page.goto('/admin/inbox');
     await searchChats(page, `مدرسه ${tag}`);
+    await openMessageHits(page);
     await expect(messageHit(page, chat.name)).toBeVisible({ timeout: 30_000 });
   });
 

@@ -1,4 +1,4 @@
-export { checkedRouteForm, routeForm } from './route-form';
+export { checkedRouteForm, mappedRouteForm, routeForm } from './route-form';
 export { issueKey } from './issue-key';
 export { issueText } from './issue-text';
 export { formLines } from './form-lines';
@@ -18,6 +18,7 @@ export type {
   FormMessages,
   IssuesText,
   IsPlaced,
+  MappedFormOptions,
   RouteFormConfig,
   RouteFormErrors,
   RouteFormOptions,
