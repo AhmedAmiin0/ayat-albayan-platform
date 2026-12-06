@@ -1,13 +1,30 @@
-import { describe, expect, it } from 'vitest';
-import { canAllowStudents, canDraw, canManageBoard, lastStrokeOf, normalize, round4, strokeId, type Stroke } from './model';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  canAllowStudents,
+  canDraw,
+  canManageBoard,
+  lastStrokeOf,
+  normalize,
+  round4,
+  strokeId,
+  type Stroke,
+} from './model';
 
-const stroke = (id: string, by: string): Stroke => ({ id, by, color: 'ink', width: 0.004, erase: false, pts: [0, 0] });
+const stroke = (id: string, by: string): Stroke => ({
+  id,
+  by,
+  color: 'ink',
+  width: 0.004,
+  erase: false,
+  pts: [0, 0],
+});
 
 describe('board model', () => {
   it('teacher, admin and assistant draw; a guest only when allowed; sales and unknown never', () => {
     const off = { studentsCanDraw: false, allowed: [] };
     const all = { studentsCanDraw: true, allowed: [] };
-    for (const role of ['teacher', 'admin', 'assistant'] as const) expect(canDraw({ identity: 'x', role }, off)).toBe(true);
+    for (const role of ['teacher', 'admin', 'assistant'] as const)
+      expect(canDraw({ identity: 'x', role }, off)).toBe(true);
     expect(canDraw({ identity: 'g', role: 'guest' }, off)).toBe(false);
     expect(canDraw({ identity: 'g', role: 'guest' }, all)).toBe(true);
     expect(canDraw({ identity: 's', role: 'sales' }, all)).toBe(false);
@@ -49,5 +66,11 @@ describe('board model', () => {
   it('stroke ids carry the author and differ per stroke', () => {
     expect(strokeId('me', 1)).toMatch(/^me#1\./);
     expect(strokeId('me', 1)).not.toBe(strokeId('me', 2));
+  });
+
+  it('stroke ids differ after a rejoin restarts the counter in the same millisecond', () => {
+    vi.useFakeTimers({ now: Date.parse('2026-10-01T12:00:00Z') });
+    expect(strokeId('me', 1)).not.toBe(strokeId('me', 1));
+    vi.useRealTimers();
   });
 });

@@ -10,8 +10,8 @@ import { useMarkRead } from './use-mark-read';
 /**
  * One student's thread: the pages (live over the socket, polled as the fallback), what this
  * viewer may do (channelMode), the send, the read mark (visible tab only, the API's newest time,
- * never my pending row's) and the one ticking clock every bubble and the presence line share (not
- * new Date() in render, which the compiler would keep).
+ * never my pending row's) and the one ticking server clock every bubble and the presence line share
+ * (not read in render, which the compiler would keep).
  */
 export function useChannelThread(refs: ChannelRef) {
   const { audience, studentId } = refs;
