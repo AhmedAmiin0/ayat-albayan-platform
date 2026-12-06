@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { SalesSchedule } from '@/features/sales/sales/schedule/SalesSchedule';
-import { parseSalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search';
+import { salesScheduleSearchSchema } from '@/features/sales/sales/schedule/schedule-search.schemas';
 
 export const Route = createFileRoute('/sales/schedule')({
-  validateSearch: parseSalesScheduleSearch,
+  validateSearch: (search: Record<string, unknown>) => salesScheduleSearchSchema.parse(search),
   component: SalesScheduleRoute,
 });
 

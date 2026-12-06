@@ -5748,7 +5748,6 @@
       "open": "History",
       "openFor": "History of {name}'s subscription",
       "title": "{name}'s subscriptions",
-      "close": "Close the history",
       "current": "The opened subscription",
       "used": "{used} of {total} used",
       "remaining": "Remaining: {n}",
@@ -5860,6 +5859,7 @@
     "academySchedule": {
       "title": "Lesson schedule",
       "readOnly": "View only: editing, cancelling and booking are done by the admin.",
+      "actHint": "Select a lesson to confirm or move it, as your permissions allow; new bookings start from the chat.",
       "empty": "No lessons on this day",
       "emptyTeacher": "No lessons for this teacher on this day",
       "lessonsCount": "Lessons: {n}",

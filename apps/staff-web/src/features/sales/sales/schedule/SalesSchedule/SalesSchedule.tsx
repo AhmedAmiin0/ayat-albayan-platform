@@ -1,68 +1,51 @@
-import { ACADEMY_TZ, zonedPartsIn } from '@ab/time';
-import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Cartouche,
-  EmptyState,
-  FormAlert,
-  PageHead,
-  ListSkeleton,
-  useNow,
-  t,
-} from '@ab/web-kit';
-import { salesScheduleQuery, salesTeachersQuery } from '@/features/sales/sales/academy-api';
+import { Cartouche, EmptyState, PageHead, QueryState, TabPanel, Tabs, t } from '@ab/web-kit';
 import { SalesDayBoard } from '@/features/sales/sales/schedule/SalesDayBoard';
 import { SalesDayNav } from '@/features/sales/sales/schedule/SalesDayNav';
-import type { SalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search';
 import { TeacherSelect } from '@/features/sales/sales/teachers/TeacherSelect';
+import type { SalesScheduleProps } from './SalesSchedule.types';
+import { SCHEDULE_TABS_ID } from './schedule-tabs';
+import { useSalesSchedule } from './use-sales-schedule';
 
-export interface SalesScheduleProps {
-  search: SalesScheduleSearch;
-  onSearch: (next: SalesScheduleSearch) => void;
-}
-
-/** The academy's day, read-only; the drawer offers only confirm (lessons.confirm). */
-export function SalesSchedule({ search, onSearch }: SalesScheduleProps) {
-  const now = useNow();
-  // academy day (docs/34 b): GET /sales/schedule reads `date` as a Riyadh day (times: viewer's)
-  const today = zonedPartsIn(now, ACADEMY_TZ).date;
-  const date = search.date ?? today;
-  const day = useQuery(salesScheduleQuery({ date, teacherId: search.teacherId }));
-  const teachers = useQuery(salesTeachersQuery);
-  const patch = (next: SalesScheduleSearch) =>
-    onSearch(Object.fromEntries(Object.entries({ ...search, ...next }).filter(([, v]) => v)));
-  const lessons = day.data?.lessons ?? [];
+/** The academy's day by teacher, one status tab at a time (docs/66 UX-R2-64). */
+export function SalesSchedule(props: SalesScheduleProps) {
+  const s = useSalesSchedule(props);
   return (
     <>
       <PageHead>
         <Cartouche>{t.sales.academySchedule.title}</Cartouche>
-        <p className="text-sm text-ink-2">{t.sales.academySchedule.readOnly}</p>
+        <p className="text-sm text-ink-2">{s.headLine}</p>
       </PageHead>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <SalesDayNav date={date} today={today} onDate={(next) => patch({ date: next })} />
-        <TeacherSelect teachers={teachers.data ?? []} value={search.teacherId ?? ''} onChange={(id) => patch({ teacherId: id || undefined })} />
-      </div>
-      {day.isPending && <ListSkeleton />}
-      {day.isError && (
-        <FormAlert>
-          {t.sales.loadFailed}{' '}
-          <Button type="button" variant="secondary" size="sm" onClick={() => void day.refetch()}>
-            {t.sales.retry}
-          </Button>
-        </FormAlert>
-      )}
-      {day.isSuccess && lessons.length === 0 && (
-        <EmptyState
-          title={
-            search.teacherId ? t.sales.academySchedule.emptyTeacher : t.sales.academySchedule.empty
-          }
+        <SalesDayNav date={s.date} today={s.today} onDate={(date) => s.patch({ date })} />
+        <TeacherSelect
+          teachers={s.teachers ?? []}
+          value={props.search.teacherId ?? ''}
+          onChange={(id) => s.patch({ teacherId: id || undefined })}
         />
-      )}
-      {lessons.length > 0 && (
-        <div className={day.isPlaceholderData ? 'opacity-60' : undefined} aria-busy={day.isPlaceholderData || undefined}>
-          <SalesDayBoard lessons={lessons} now={now} />
-        </div>
-      )}
+      </div>
+      <Tabs
+        label={t.sales.academySchedule.status.label}
+        tabs={s.tabs}
+        value={s.tab}
+        onChange={s.setTab}
+        idPrefix={SCHEDULE_TABS_ID}
+      />
+      <TabPanel idPrefix={SCHEDULE_TABS_ID} value={s.tab}>
+        <QueryState query={s.day} errorText={t.sales.loadFailed}>
+          {() =>
+            s.empty ? (
+              <EmptyState title={s.empty} />
+            ) : (
+              <div
+                className={s.day.isPlaceholderData ? 'opacity-60' : undefined}
+                aria-busy={s.day.isPlaceholderData || undefined}
+              >
+                <SalesDayBoard lessons={s.shown} now={s.now} />
+              </div>
+            )
+          }
+        </QueryState>
+      </TabPanel>
     </>
   );
 }

@@ -28,9 +28,9 @@ import {
   byScheduleStatus,
   SCHEDULE_STATUSES,
   scheduleStatusCounts,
-  statusPill,
   type ScheduleStatus,
-} from '@/sales/sales/lib/schedule-status';
+} from '@ab/schedule';
+import { statusPill } from '@/sales/sales/lib/schedule-status';
 import { useLessonStatusText } from '@/core/ui/feedback/lesson-status';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
