@@ -9883,7 +9883,7 @@
     "edited": "The report was edited after it was sent",
     "gate": {
       "title": "WhatsApp verification",
-      "intro": "To view the report we send a verification code by WhatsApp to one of the numbers we have on file for this lesson.",
+      "intro": "To view the report we send a verification code by WhatsApp to the guardian's number we have on file.",
       "sendTo": "Send the code to {masked}",
       "sent": "If the number is on file, the code arrives in a moment. Enter it here.",
       "code": "Verification code",
