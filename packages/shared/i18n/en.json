@@ -578,6 +578,17 @@
       "openChat": "Open the guardian's chat",
       "openStudent": "Open {name}'s file",
       "noGuardianName": "Guardian"
+    },
+    "tabs": {
+      "label": "Student file sections",
+      "course": "Lessons and package",
+      "payments": "Payments",
+      "recordings": "Recordings",
+      "data": "Details",
+      "family": "Family",
+      "chat": "Chat",
+      "activity": "Activity",
+      "noFamily": "No siblings on this guardian number"
     }
   },
   "guardians": {
@@ -721,6 +732,9 @@
     "rate60": "1 hour",
     "rate90": "1.5 hours",
     "maxStudents": "Max students",
+    "load": "Load",
+    "loadOf": "of {max}",
+    "noMax": "No limit",
     "studentsCount": "Number of students",
     "status": "Status",
     "tz": "Time zone",
@@ -776,7 +790,13 @@
       "two": "2 hours available per week",
       "few": "{n} hours available per week",
       "other": "{n} hours available per week"
-    }
+    },
+    "timeOffDeleteTitle": "Delete the time off {span}?",
+    "timeOffDeleteBody": "This time becomes open for booking lessons again.",
+    "timeOffDeleteYes": "Delete time off",
+    "weeklyTab": "Weekly times",
+    "tabsLabel": "Availability sections",
+    "mineTitle": "My availability"
   },
   "leads": {
     "sortBy": "Sort",
@@ -894,6 +914,12 @@
       "two": "2 lessons",
       "few": "{n} lessons",
       "other": "{n} lessons"
+    },
+    "liveLessonCount": {
+      "one": "1 lesson, not counting cancelled or moved",
+      "two": "2 lessons, not counting cancelled or moved",
+      "few": "{n} lessons, not counting cancelled or moved",
+      "other": "{n} lessons, not counting cancelled or moved"
     },
     "needsConfirmCount": "{n} to confirm",
     "group": "Group lesson",
@@ -1703,7 +1729,9 @@
       "label": "Sales team sections",
       "list": "Sales team",
       "commissions": "Commissions",
-      "statements": "Monthly statements"
+      "statements": "Monthly statements",
+      "terms": "Terms",
+      "detailLabel": "Salesperson page sections"
     },
     "name": "Name",
     "salary": "Monthly salary",
@@ -1827,7 +1855,17 @@
       "bulkDone": "Salesperson assigned to {count} students",
       "pick": "Select {name}",
       "pickColumn": "Select",
-      "hint": "Changing the salesperson after a commission is earned needs that commission voided first."
+      "hint": "Changing the salesperson after a commission is earned needs that commission voided first.",
+      "pickPrompt": "Choose a salesperson",
+      "removeOption": "Remove the salesperson",
+      "removeTitle": "Remove the salesperson?",
+      "removeYes": "Remove",
+      "removeBody": {
+        "one": "The sign-up credit will be removed from 1 student.",
+        "two": "The sign-up credit will be removed from 2 students.",
+        "few": "The sign-up credit will be removed from {n} students.",
+        "other": "The sign-up credit will be removed from {n} students."
+      }
     }
   },
   "pricing": {
@@ -2059,6 +2097,11 @@
       },
       "download": "Download the price list PDF",
       "failed": "Could not prepare the price list file. Try again."
+    },
+    "tabs": {
+      "label": "Pricing sections",
+      "calculator": "Calculator",
+      "prices": "All plan prices"
     }
   },
   "studentRecordings": {
@@ -2217,6 +2260,7 @@
   "reports": {
     "title": "Lesson reports",
     "formTitle": "Lesson report",
+    "sendBar": "Send or save the report",
     "open": "Write report",
     "edit": "Edit report",
     "resume": "Continue the report",
@@ -2286,7 +2330,6 @@
     "sentAt": "Sent on WhatsApp {when}",
     "downloadPdf": "Download PDF",
     "retryPdf": "Regenerate PDF",
-    "pdfFileSuffix": "lesson-report",
     "error": {
       "lesson_cancelled": "This lesson was cancelled or rescheduled, so it has no report",
       "not_started": "This lesson hasn't started yet. Send the report after its time",
@@ -2306,6 +2349,7 @@
       "missing_program": "Pick the program before sending",
       "invalid_range": "Pick ayahs that exist in the surah, from the lower to the higher",
       "too_many_segments": "The report has the most parts it can hold; remove one before sending",
+      "too_many_juz": "The report has the most juz it can hold; remove one before sending",
       "form_version_mismatch": "This report's form changed; refresh and try again"
     },
     "entryFor": "Report for {name}",
@@ -2397,6 +2441,10 @@
       "rateOf": "Grade for {title}",
       "addSegment": "+ Add another part",
       "segmentsFull": "Up to {max} parts",
+      "juzValue": "Juz {juz} ({name})",
+      "addJuz": "+ Add a whole juz",
+      "removeJuz": "Remove this juz",
+      "juzFull": "Up to {max} juz per report",
       "removeSegment": "Remove this part",
       "tajweedTitle": "Theory / tajweed",
       "optional": "(optional)",
@@ -2463,7 +2511,13 @@
         "done": "Done",
         "noMatch": "No surah matches that name or number",
         "multiHint": "You can pick several surahs at once; each becomes its own part",
-        "selectedCount": "Surahs selected: {n}"
+        "selectedCount": "Surahs selected: {n}",
+        "juzTitle": "Pick the juz",
+        "juzHint": "You can pick several juz at once; each gets its own grade",
+        "juzItem": "Juz {juz}",
+        "juzSelectedCount": "Juz selected: {n}",
+        "onTrack": "Added",
+        "overCap": "Only {left} of the picked fit in the report; the rest will not be added"
       },
       "suggest": {
         "homeworkQuran": "Revise Surah {surah} from ayah {from} to {to} every day.",
@@ -2679,7 +2733,9 @@
     "line": "{lessons} × {rate} = {amount}",
     "currency": "EGP",
     "approve": "Approve",
-    "markPaid": "Mark as paid",
+    "approving": "Approving…",
+    "approved": "Payouts approved for {teacher}",
+    "markPaid": "Record payment",
     "approvedAt": "Approved {date}",
     "paidAt": "Paid {date}",
     "exportCsv": "Export CSV",
@@ -2697,7 +2753,12 @@
       "reports_pending": "This teacher still has unwritten lesson reports for this month. Write them first, then approve",
       "payout_stale": "A lesson's time was edited after this payout was calculated. Press \"Calculate this month's payouts\" again, then approve"
     },
-    "mineEmpty": "No payouts calculated yet"
+    "mineEmpty": "No payouts calculated yet",
+    "tabs": {
+      "label": "Teacher payout sections",
+      "month": "Monthly statements",
+      "dues": "Dues to date"
+    }
   },
   "users": {
     "nav": "Users",
@@ -2895,6 +2956,11 @@
       "invalid": "The link is invalid or has expired. Ask the administration for a new one.",
       "failed": "The password could not be saved; ask the administration for a new link.",
       "checking": "Checking the link…"
+    },
+    "tabs": {
+      "label": "Users view",
+      "accounts": "Accounts",
+      "online": "Online now"
     }
   },
   "earnings": {
@@ -3086,7 +3152,24 @@
       "addStudent": "Add student",
       "book": "Book a lesson",
       "teacher": "Teacher: {name}"
-    }
+    },
+    "pageTabs": {
+      "label": "Dashboard sections",
+      "today": "Today",
+      "work": "Work",
+      "week": "This week",
+      "money": "Money",
+      "leads": "Leads"
+    },
+    "chartView": {
+      "view": "View as",
+      "chart": "Chart",
+      "table": "Table"
+    },
+    "showPeriod": "Show",
+    "byMonthSummary": "Revenue, teacher earnings and expenses per month in {currency}; the line is the gross margin.",
+    "bySourceSummary": "Leads from each source, with how many of them subscribed.",
+    "convertedOf": "{converted} of {leads} subscribed"
   },
   "config": {
     "academyContact": "Academy contact details",
@@ -3235,6 +3318,8 @@
     "chatMenu": "Chat options",
     "empty": "No messages yet",
     "emptyUnread": "No new messages",
+    "emptyFiltered": "No conversations match the search or filters",
+    "clearFilters": "Clear search and filters",
     "unknownNumber": "Unknown number",
     "unread": {
       "one": "1 new message",
@@ -3775,6 +3860,8 @@
     "messageSearch": {
       "section": "Messages",
       "chats": "Chats",
+      "inMessages": "In message text",
+      "tabs": "Search results",
       "empty": "No matching messages",
       "more": "Show more messages",
       "failed": "Could not search the messages. Please try again.",
@@ -3973,6 +4060,7 @@
       "report_ready": "Lesson report (PDF)",
       "report_ready_teacher": "Lesson report for the teacher (link)",
       "report_ready_family": "Lesson report for the guardian (link)",
+      "report_ready_v2": "Lesson report (PDF with a link and two buttons)",
       "renewal_due": "Renewal reminder",
       "follow_up_slots": "Follow-up with two suggested times",
       "lesson_feedback_request": "Lesson feedback request",
@@ -4135,7 +4223,8 @@
       "tz_city": "Riyadh",
       "lesson_kind": "Trial",
       "contact_name": "Ahmed",
-      "feedback_link": "https://example.com/r/Ab12Cd34Ef"
+      "feedback_link": "https://example.com/r/Ab12Cd34Ef",
+      "report_link": "https://app.ayatalbayan.com/report/0123456789abcdef0123456789abcdef"
     },
     "teacherLessonMinutes": "{n} minutes",
     "teacherReminderCrm": "{when} · {students} · Lesson link: {join} · Lesson report: {report}",
@@ -4566,6 +4655,12 @@
     "openUnread": "Notifications, {n} unread",
     "menuUnread": "Unread notifications: {n}",
     "empty": "No notifications yet.",
+    "emptyUnread": "No unread notifications.",
+    "filter": {
+      "label": "Show notifications",
+      "all": "All",
+      "unread": "Unread"
+    },
     "loadError": "Couldn’t load notifications.",
     "retry": "Try again",
     "markAll": "Mark all as read",
@@ -5090,10 +5185,10 @@
     "reports": "Reports",
     "payouts": "My earnings",
     "feedback": "Feedback",
-    "chats": "Chats",
+    "chats": "WhatsApp chats",
     "students": "Students",
     "statements": "Monthly statements",
-    "messages": "Student messages"
+    "messages": "Family messages"
   },
   "teacherBoard": {
     "tab": "My students",
@@ -5287,7 +5382,12 @@
       "good": "Good",
       "needs_work": "Needs improvement"
     },
-    "quickRatingCol": "WhatsApp rating"
+    "quickRatingCol": "WhatsApp rating",
+    "tabs": {
+      "label": "Feedback sections",
+      "responses": "Responses",
+      "teachers": "By teacher"
+    }
   },
   "teacherToday": {
     "awaiting": "Awaiting your confirmation",
@@ -5648,7 +5748,6 @@
       "open": "History",
       "openFor": "History of {name}'s subscription",
       "title": "{name}'s subscriptions",
-      "close": "Close the history",
       "current": "The opened subscription",
       "used": "{used} of {total} used",
       "remaining": "Remaining: {n}",
@@ -5760,6 +5859,7 @@
     "academySchedule": {
       "title": "Lesson schedule",
       "readOnly": "View only: editing, cancelling and booking are done by the admin.",
+      "actHint": "Select a lesson to confirm or move it, as your permissions allow; new bookings start from the chat.",
       "empty": "No lessons on this day",
       "emptyTeacher": "No lessons for this teacher on this day",
       "lessonsCount": "Lessons: {n}",
@@ -5990,7 +6090,12 @@
         "notOpenAt": "This meeting is not open yet. It opens {when}.",
         "closed": "This meeting's time is over; it can no longer be joined.",
         "forbidden": "You are not allowed to join this meeting."
-      }
+      },
+      "endConfirm": "End the meeting for everyone?",
+      "endHint": "Everyone leaves and the meeting closes. This cannot be undone.",
+      "endYes": "End meeting",
+      "newLinkConfirm": "Create a new link? The current link will stop working",
+      "newLinkYes": "Create new link"
     }
   },
   "meetingInvites": {
@@ -6197,8 +6302,8 @@
     "receivablesTitle": "Owed by students",
     "summaryTitle": "Finance summary",
     "moneyKpis": "Money figures",
-    "teachersOwedKpi": "Owed to teachers",
-    "receivablesKpi": "Owed by students",
+    "teachersOwedKpi": "Owed to teachers to date",
+    "receivablesKpi": "Owed by students to date",
     "kpiFailed": "Couldn't load “{kpi}”.",
     "noReceivables": "No student owes money",
     "daysLate": "{count} days ago",
@@ -6218,7 +6323,14 @@
     "invoicePayment": "Payment",
     "confirmed": "Confirmed",
     "notVoided": "Standing",
-    "status": "Status"
+    "status": "Status",
+    "tabs": {
+      "label": "Finance summary sections",
+      "month": "By month",
+      "category": "Expenses by category",
+      "exports": "Exports"
+    },
+    "toDate": "to date"
   },
   "table": {
     "sortAsc": "Sort ascending",
@@ -7136,6 +7248,12 @@
     },
     "web": {
       "newPasswordRequired": "Enter the new password."
+    },
+    "tabs": {
+      "label": "Account sections",
+      "profile": "Profile",
+      "security": "Security",
+      "appearance": "Appearance"
     }
   },
   "mobileSalesMoney": {
@@ -8860,7 +8978,7 @@
     }
   },
   "studentChannel": {
-    "title": "Student messages",
+    "title": "Family messages",
     "portalTab": "Chat with the teacher",
     "monitorTitle": "Teacher–family chat",
     "readOnly": "Read only: you cannot write in this chat.",
@@ -8885,7 +9003,7 @@
     },
     "listEmpty": "No current students yet",
     "listEmptyHint": "The chat of every student you teach now appears here.",
-    "pick": "Choose a student to see the chat.",
+    "pick": "Choose a student to see the messages",
     "unread": "{n} unread",
     "open": "Chat",
     "back": "All students",
@@ -9007,6 +9125,12 @@
       "micDenied": "The microphone is not allowed. Allow it in the browser settings, then try again.",
       "closePhoto": "Close the photo",
       "download": "Download the file"
+    },
+    "portalTabUnread": {
+      "one": "Chat with the teacher, 1 unread message",
+      "two": "Chat with the teacher, 2 unread messages",
+      "few": "Chat with the teacher, {n} unread messages",
+      "other": "Chat with the teacher, {n} unread messages"
     }
   },
   "packagePayment": {
@@ -9321,7 +9445,8 @@
         "other": "{n} lessons booked"
       },
       "clashes": "Some new lessons clash with other lessons; check them in the schedule"
-    }
+    },
+    "allUpcoming": "All upcoming lessons ({n})"
   },
   "coursePause": {
     "action": "Pause",

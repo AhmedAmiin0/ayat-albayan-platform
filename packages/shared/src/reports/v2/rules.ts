@@ -7,23 +7,25 @@ import {
   ISLAMIC_RATES,
   SEGMENT_KINDS,
   type ReportContent,
-  type ReportSegment,
   type SegmentKind,
 } from './content';
 import type { MemoryView, SurahRange } from '../report-routes/report-form.schemas';
+import { lastJuzRange } from './juz-parts';
 
 const RECENT = 4;
+
+/** A track's last range: its last surah part, else its last juz part's last surah range. */
+function lastRange(content: ReportContent, kind: SegmentKind): SurahRange | null {
+  const seg = content.segments.filter((s) => s.kind === kind).at(-1);
+  return seg ? { surah: seg.surah, from: seg.from, to: seg.to } : lastJuzRange(content, kind);
+}
 
 /** History (submitted v2 contents, newest first) → MemoryView. Old (v1) reports are never read. */
 export function memoryOf(contents: readonly ReportContent[]): MemoryView {
   const last = Object.fromEntries(SEGMENT_KINDS.map((k) => [k, null])) as MemoryView['last'];
   const recent: number[] = [];
   for (const content of contents) {
-    for (const kind of SEGMENT_KINDS) {
-      const mine = content.segments.filter((s) => s.kind === kind);
-      const seg = mine[mine.length - 1];
-      if (seg && last[kind] === null) last[kind] = { surah: seg.surah, from: seg.from, to: seg.to };
-    }
+    for (const kind of SEGMENT_KINDS) last[kind] ??= lastRange(content, kind);
     for (const s of content.segments)
       if (!recent.includes(s.surah) && recent.length < RECENT) recent.push(s.surah);
   }
@@ -48,7 +50,8 @@ export function suggestRange(last: SurahRange | null): SurahRange | null {
 
 /** The grades a program's content carries, in form order. */
 export function contentGrades(program: Program, content: ReportContent): (Grade | null)[] {
-  if (program === 'quran') return content.segments.map((s) => s.grade);
+  if (program === 'quran')
+    return [...content.segments.map((s) => s.grade), ...content.juzParts.map((p) => p.grade)];
   if (program === 'arabic') return ARABIC_SKILLS.map((k) => content.arabic?.skills[k] ?? null);
   return ISLAMIC_RATES.map((k) => content.islamic?.rates[k] ?? null);
 }
@@ -77,6 +80,7 @@ export function keptContent(
     return {
       ...empty,
       segments: content.segments,
+      juzParts: content.juzParts,
       tajweed: content.tajweed,
       quick: content.quick,
       notes: content.notes,
@@ -85,17 +89,20 @@ export function keptContent(
   return { ...empty, islamic: content.islamic, quick: content.quick };
 }
 
-const firstOf = (segments: readonly ReportSegment[], kind: SegmentKind) =>
-  segments.find((s) => s.kind === kind)?.grade ?? null;
+const firstOf = (content: ReportContent, kind: SegmentKind) =>
+  content.segments.find((s) => s.kind === kind)?.grade ??
+  content.juzParts.find((p) => p.kind === kind)?.grade ??
+  null;
 
 /**
  * The v1 grade columns a v2 report still fills, so the history chart and lists read it: each
- * track's first part → recitation / memorization / revision. The other rubrics stay null.
+ * track's first surah part (else its first juz part) → recitation / memorization / revision.
+ * The other rubrics stay null.
  */
 export function legacyGrades(content: ReportContent) {
   return {
-    grade_recitation: firstOf(content.segments, 'recited'),
-    grade_memorization: firstOf(content.segments, 'new'),
-    grade_revision: firstOf(content.segments, 'revision'),
+    grade_recitation: firstOf(content, 'recited'),
+    grade_memorization: firstOf(content, 'new'),
+    grade_revision: firstOf(content, 'revision'),
   };
 }

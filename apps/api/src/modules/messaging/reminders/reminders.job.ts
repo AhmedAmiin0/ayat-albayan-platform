@@ -12,6 +12,7 @@ import { RemindersRepo } from './reminders.repo';
 import { lookaheadHours, reminderRules, type ReminderRules } from './plan/reminders.rules';
 import { RemindersSettings, type RemindersSettingsValues } from './reminders.settings';
 import { ReminderTeacherLinks, v3Approved } from './reminders.teacher-links';
+import { dueTeacherAlerts } from './reminders.teacher-alerted';
 import { Ticker, TickerJob } from '@/common/jobs';
 import { BackgroundJob } from '@/config/role/background-job';
 
@@ -103,10 +104,12 @@ export class RemindersJob extends TickerJob {
     const plan = { minutesBefore, sameDay, dayBeforeAt, teacherReminders: rules.teacher, teacherMinutesBefore, origin: ctx.origin };
     const sent = sentLinks(lessons, ctx);
     const win = joinWindowConfig(settings);
-    const at = { minutesBefore, teacherMinutesBefore, now, origin: ctx.origin, win };
+    const timing = { minutesBefore, teacherMinutesBefore, now, teacherReminders: rules.teacher };
+    const teacherAlerted = await dueTeacherAlerts(this.queries, sent, timing);
+    const at = { ...timing, teacherAlerted, origin: ctx.origin, win };
     const teacherLinks = rules.teacher ? await this.teacherLinks.build(sent, at) : undefined;
     const teacherV3 = await v3Approved(this.queries, teacherLinks);
-    const rows = planReminders({ ...plan, lessons: sent, teacherLinks, teacherV3, dayBefore: approved.has('lesson_reminder_24h'), now });
+    const rows = planReminders({ ...plan, lessons: sent, teacherLinks, teacherV3, teacherAlerted, dayBefore: approved.has('lesson_reminder_24h'), now });
     const candidates = joinCandidates(lessons, ctx, { now, minutesBefore, win });
     return this.queries.queue([...rows, ...(await this.roomLinks(candidates, now))]);
   }

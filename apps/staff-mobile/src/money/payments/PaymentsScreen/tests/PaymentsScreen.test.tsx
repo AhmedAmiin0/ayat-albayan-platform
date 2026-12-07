@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { riyadhToday } from '@/calendar/lib/week';
@@ -73,7 +74,7 @@ test('type and month chips filter on the server', async () => {
   await waitFor(() =>
     expect(mockApi.reads()).toContainEqual(aRead('/payments?kind=refund&page=1&pageSize=25')),
   );
-  const month = recentMonths(riyadhToday(new Date()))[1] ?? '';
+  const month = recentMonths(riyadhToday(currentServerNow()))[1] ?? '';
   const { from, to } = monthRange(month);
   await fireEvent.press(screen.getByRole('tab', { name: monthLabel(month) }));
   await waitFor(() =>

@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Alert, type AlertButton } from 'react-native';
@@ -13,13 +14,20 @@ const getPermissions = jest.mocked(Notifications.getPermissionsAsync);
 const requestPermissions = jest.mocked(Notifications.requestPermissionsAsync);
 type Perm = Awaited<ReturnType<typeof Notifications.getPermissionsAsync>>;
 const perm = (granted: boolean, canAskAgain = true) =>
-  ({ granted, canAskAgain, status: granted ? 'granted' : 'undetermined', expires: 'never' }) as Perm;
+  ({
+    granted,
+    canAskAgain,
+    status: granted ? 'granted' : 'undetermined',
+    expires: 'never',
+  }) as Perm;
 
 /** Answers the rationale alert by pressing the button with this label. */
 function answerRationale(label: string) {
-  return jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons?: AlertButton[]) => {
-    buttons?.find((b) => b.text === label)?.onPress?.();
-  });
+  return jest
+    .spyOn(Alert, 'alert')
+    .mockImplementation((_title, _message, buttons?: AlertButton[]) => {
+      buttons?.find((b) => b.text === label)?.onPress?.();
+    });
 }
 
 beforeEach(async () => {
@@ -59,7 +67,7 @@ test('«ليس الآن» skips the system prompt; the rationale comes back only
   await expect(ensurePushPermission()).resolves.toBe(false);
   expect(alert).toHaveBeenCalledTimes(1);
 
-  await AsyncStorage.setItem(ASKED_KEY, String(Date.now() - ASK_AGAIN_MS - 1));
+  await AsyncStorage.setItem(ASKED_KEY, String(deviceNowMs() - ASK_AGAIN_MS - 1));
   await expect(ensurePushPermission()).resolves.toBe(false);
   expect(alert).toHaveBeenCalledTimes(2);
 });

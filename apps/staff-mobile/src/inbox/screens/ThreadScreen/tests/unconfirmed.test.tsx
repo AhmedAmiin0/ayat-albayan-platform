@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -21,7 +22,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const openThread = detail([inbound], { thread: { ...thread, last_inbound_at: minutesAgo(5) } });
 const gate = { open: true, reason: null, queued: 0 };
 const box = () => screen.getByLabelText(t.inbox.composer.placeholder);
@@ -35,7 +36,7 @@ const first = sentText({
   id: uid('srv'),
   body: 'تمام',
   status: 'sent',
-  created_at: new Date().toISOString(),
+  created_at: currentServerNow().toISOString(),
 });
 
 async function timedOut() {

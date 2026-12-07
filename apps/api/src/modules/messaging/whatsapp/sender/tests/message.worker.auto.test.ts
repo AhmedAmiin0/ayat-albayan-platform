@@ -55,7 +55,7 @@ describe('isAutomatic: job-made reminders, classroom links, follow-ups, renewals
     expect(isAutomatic({ template_key: key, created_by: ADMIN })).toBe(false);
   });
 
-  it.each(['booking_confirmation', 'booking_confirmation_meet', 'report_ready', 'lesson_feedback_request', null])('%s is never automatic', (key) => {
+  it.each(['booking_confirmation', 'booking_confirmation_meet', 'report_ready', 'report_ready_v2', 'lesson_feedback_request', null])('%s is never automatic', (key) => {
     expect(isAutomatic({ template_key: key, created_by: null })).toBe(false);
   });
 
@@ -65,7 +65,7 @@ describe('isAutomatic: job-made reminders, classroom links, follow-ups, renewals
     // A schedule change a person made: never held by the automatic switch.
     onAction.push('lesson_rescheduled', 'lesson_cancelled', 'course_paused', 'course_resumed');
     // The report's link to the family and the teacher, after a teacher submitted it.
-    onAction.push('report_ready_family', 'report_ready_teacher');
+    onAction.push('report_ready_family', 'report_ready_teacher', 'report_ready_v2');
     // teacher_lesson_v3 also carries the new-student alert (a booking): never held.
     onAction.push('teacher_lesson_v3');
     expect([...AUTOMATIC_KEYS, ...onAction].sort()).toEqual([...TEMPLATE_KEYS].sort());

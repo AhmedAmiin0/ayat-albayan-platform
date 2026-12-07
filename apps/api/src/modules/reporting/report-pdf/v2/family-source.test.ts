@@ -13,7 +13,7 @@ describe('loadFamilyExtras — the v2 reads of the family report', () => {
       lessons: [{ data: { starts_at: '2026-10-29T13:00:00Z' } }],
     });
     const out = await loadFamilyExtras(db, REPORT, AT);
-    expect(out.history).toEqual([{ kind: 'new', surah: 67, from: 1, to: 15, grade: 'good' }]);
+    expect(out.history).toEqual([{ surah: 67, from: 1, to: 15 }]);
     expect(out.content.segments).toHaveLength(1);
     expect(out.nextLessonAt).toBe('2026-10-29T13:00:00Z');
     const on = (table: string, method: string) =>

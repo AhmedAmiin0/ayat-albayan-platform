@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { useNow } from './use-now';
 
 const show = (state: DocumentVisibilityState) => {
@@ -10,9 +11,13 @@ const show = (state: DocumentVisibilityState) => {
 };
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: new Date('2026-10-26T20:59:00Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+  vi.useFakeTimers({
+    now: new Date('2026-10-26T20:59:00Z'),
+    toFake: ['Date', 'setInterval', 'clearInterval'],
+  });
 });
 afterEach(() => {
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -41,4 +46,14 @@ test('unmount clears the interval and the listener', () => {
   unmount();
   expect(vi.getTimerCount()).toBe(0);
   expect(remove).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
+});
+
+test('reads the server clock: a device two hours behind still shows the server time', () => {
+  learnServerTime('Mon, 26 Oct 2026 22:59:00 GMT', deviceNowMs());
+  const { result } = renderHook(() => useNow());
+  expect(result.current.toISOString()).toBe('2026-10-26T22:59:00.000Z');
+  act(() => {
+    vi.advanceTimersByTime(60_000);
+  });
+  expect(result.current.toISOString()).toBe('2026-10-26T23:00:00.000Z');
 });

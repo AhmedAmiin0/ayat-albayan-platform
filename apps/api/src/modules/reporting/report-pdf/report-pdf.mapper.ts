@@ -1,6 +1,6 @@
 import { REPORT_RUBRICS, RUBRIC_COLUMN, type Rubric } from '@ab/shared';
 import type { Grade } from '@ab/catalog';
-import { packageSlot, type ReportPdfModel } from './render/pdf-model';
+import { packageSlot, type ReportPdfModel, sequenceNo } from './render/pdf-model';
 import type { ReportSource } from './report-pdf.source';
 import { reportReadyMessage, type ReportReadyMessage } from './report-ready';
 
@@ -18,7 +18,7 @@ export function toModel(source: ReportSource, now: Date): ReportPdfModel {
     startsAt: new Date(source.lesson.starts_at),
     endsAt: new Date(source.lesson.ends_at),
     tz: guardian.tz,
-    lessonNo: source.seq ?? source.completedBefore + 1,
+    lessonNo: sequenceNo(source),
     slot: packageSlot(source.packageN, source.packages),
     attendance: report.attendance,
     recited: report.recited,
@@ -55,6 +55,11 @@ export function toMessage(
       teacherName: source.teacher.display_name_ar,
       feedbackUrl: at.feedbackUrl,
       trial: source.lesson.trial === true,
+      numbering: {
+        packageN: source.packageN,
+        packages: source.packages,
+        lessonNo: sequenceNo(source),
+      },
     },
     now,
   );

@@ -1,19 +1,21 @@
-import type { StudentListKind } from '@ab/shared';
+import { CURRENT_LIST_KINDS } from '@ab/shared';
 import { t } from '@ab/web-kit';
 
-// Board segments (docs/46 D4, docs/48); docs/47 PR2 adds a paused segment here.
+// Board segments (docs/46 D4, docs/48): current students only, so no «stopped» segment.
 
-export type BoardSegment = StudentListKind;
+export type BoardSegment = (typeof CURRENT_LIST_KINDS)[number];
 
 /** Reading order; all is the default. */
-export const BOARD_SEGMENTS: readonly BoardSegment[] = ['active', 'trial', 'all'];
+export const BOARD_SEGMENTS: readonly BoardSegment[] = CURRENT_LIST_KINDS;
 export const DEFAULT_SEGMENT: BoardSegment = 'all';
 
 const L = t.studentLists;
+const S = t.enums.studentStatus;
 
 export const SEGMENT_LABEL: Record<BoardSegment, string> = {
   active: L.active,
   trial: L.trial,
+  renewal: S.pending_renewal,
   all: L.all,
 };
 
@@ -21,5 +23,6 @@ export const SEGMENT_LABEL: Record<BoardSegment, string> = {
 export const EMPTY_TITLE: Record<BoardSegment, string> = {
   active: L.emptyActive,
   trial: L.emptyTrial,
+  renewal: L.emptyAll,
   all: t.teacherBoard.noStudents,
 };

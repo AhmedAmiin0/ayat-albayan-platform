@@ -36,13 +36,30 @@ describe('StaffJoinButton «افتح الحلقة الآن»', () => {
     vi.useRealTimers();
   });
 
-  it('before the window: the join button is off and «افتح الحلقة الآن» is offered', () => {
+  it('before the window: only «افتح الحلقة الآن» and when the room opens, no idle join', () => {
+    show();
+    expect(screen.getByRole('button', { name: t.classroom.openNow })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.classroom.enter })).toBeNull();
+    expect(screen.queryByRole('link', { name: t.classroom.enter })).toBeNull();
+    expect(screen.getByText(/15:45|3:45/)).toBeTruthy();
+  });
+
+  it('inside the window: only the join link, no «افتح الحلقة الآن»', () => {
+    vi.setSystemTime(new Date('2026-10-03T15:55:00.000Z'));
+    show();
+    expect(screen.getByRole('link', { name: t.classroom.enter })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.classroom.openNow })).toBeNull();
+  });
+
+  it('after the lesson: the closed join and its hint, never «افتح الحلقة الآن»', () => {
+    vi.setSystemTime(new Date('2026-10-04T12:00:00.000Z'));
     show();
     expect(screen.getByRole('button', { name: t.classroom.enter })).toHaveProperty(
       'disabled',
       true,
     );
-    expect(screen.getByRole('button', { name: t.classroom.openNow })).toBeTruthy();
+    expect(screen.getByText(t.classroom.closedHint)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.classroom.openNow })).toBeNull();
   });
 
   it('opening the room turns the join button on at once', async () => {

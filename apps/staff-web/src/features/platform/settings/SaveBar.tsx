@@ -1,10 +1,10 @@
-import { Button, FormAlert, t } from '@ab/web-kit';
+import { Button, FormAlert, StickyBar, t } from '@ab/web-kit';
 import type { SettingsFormState } from './registry-form/use-settings-form';
 
 /** The one save for every registry field; the switches save on their own. */
 export function SaveBar({ state }: { state: SettingsFormState }) {
   return (
-    <div className="sticky bottom-0 z-10 grid gap-2 border-t border-rule bg-page py-3">
+    <StickyBar>
       {state.failed && <FormAlert>{t.common.error}</FormAlert>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-3">{t.settings.saveBar}</p>
@@ -12,6 +12,6 @@ export function SaveBar({ state }: { state: SettingsFormState }) {
           {state.saving ? t.common.saving : t.common.save}
         </Button>
       </div>
-    </div>
+    </StickyBar>
   );
 }

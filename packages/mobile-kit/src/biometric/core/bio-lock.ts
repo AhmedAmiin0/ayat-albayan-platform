@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
@@ -58,7 +59,7 @@ export const bioLock = new Store({
     cancel: t.biometric.cancel,
   }),
 });
-wireBioLock(bioLock, { appState: AppState, auth: supabase.auth, now: Date.now });
+wireBioLock(bioLock, { appState: AppState, auth: supabase.auth, now: deviceNowMs });
 void bioLock.boot();
 
 /** The lock's state, live. */

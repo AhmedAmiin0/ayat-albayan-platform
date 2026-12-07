@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { ChannelPresence } from '@ab/shared';
 import { act, screen, waitFor } from '@testing-library/react-native';
 import { t } from '../lib/i18n/i18n';
@@ -16,7 +17,7 @@ jest.mock('../lib/http/supabase', () =>
 );
 
 const p = t.presence;
-const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+const ago = (min: number) => new Date(currentServerNow().getTime() - min * 60_000).toISOString();
 const answer = (over: Partial<ChannelPresence> = {}): ChannelPresence => ({
   enabled: true,
   peers: [{ profile_id: 'g1', role: 'guardian', last_seen_at: ago(5) }],

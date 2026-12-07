@@ -34,16 +34,22 @@ describe('ClassroomActions buttons fill the drawer width', () => {
         <ClassroomActions lesson={L} />
       </QueryClientProvider>,
     );
-    const names = [
-      t.classroom.enter,
-      t.classroom.openNow,
-      t.classroom.copyLink,
-      t.classroom.sendLink,
-    ];
+    const names = [t.classroom.openNow, t.classroom.copyLink, t.classroom.sendLink];
     for (const name of names) {
       const b = screen.getByRole('button', { name });
       expect(b.className).not.toContain('justify-self-start');
       expect(b.parentElement?.className).not.toContain('justify-items-start');
     }
+  });
+
+  it('inside the window the join fills the column too', () => {
+    vi.setSystemTime(new Date('2026-10-03T15:55:00.000Z'));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ClassroomActions lesson={L} />
+      </QueryClientProvider>,
+    );
+    const join = screen.getByRole('link', { name: t.classroom.enter });
+    expect(join.parentElement?.className).not.toContain('justify-items-start');
   });
 });

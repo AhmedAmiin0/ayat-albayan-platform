@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { staffMaySend } from '@ab/client-core';
+import { staffMaySend, useServerNow } from '@ab/client-core';
 import type { ThreadView } from '@ab/shared';
 import { View } from 'react-native';
 import { t, type, useTheme, AppText, Avatar, Checkbox } from '@ab/mobile-kit';
@@ -29,8 +29,8 @@ export const ForwardRow = memo(function ForwardRow({
   const { color } = useTheme();
   const name = chatName(th);
   const staff = useThreadMode().kind !== 'teacher';
-  // Uses the device clock, like the composer.
-  const closed = !staffMaySend(sendState(th, new Date()), staff);
+  const now = useServerNow();
+  const closed = !staffMaySend(sendState(th, now), staff);
   return (
     // The list's inset card draws the rules; a picked chat keeps its wash.
     <View style={{ backgroundColor: checked ? color.lapisWash : 'transparent' }}>

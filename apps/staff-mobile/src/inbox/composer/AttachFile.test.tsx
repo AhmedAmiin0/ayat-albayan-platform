@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ApiError, t } from '@ab/mobile-kit';
@@ -23,17 +24,31 @@ jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({
     storage: { from: () => ({ uploadToSignedUrl: (...a: unknown[]) => mockUpload(...a) }) },
   },
 }));
-jest.mock('expo-image-picker', () => ({ launchCameraAsync: jest.fn(), launchImageLibraryAsync: jest.fn() }));
+jest.mock('expo-image-picker', () => ({
+  launchCameraAsync: jest.fn(),
+  launchImageLibraryAsync: jest.fn(),
+}));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const OPEN = { ...thread, last_inbound_at: minutesAgo(5) };
 const CLOSED = { ...thread, last_inbound_at: minutesAgo(3 * 24 * 60) };
 const attach = () => screen.queryByRole('button', { name: t.inbox.composer.attach });
 const paperclip = () => screen.getByRole('button', { name: t.inbox.composer.attach });
-const signed = { bucket: 'wa-media', path: 'out/u1/r1/x.jpg', token: 'tok', signed_url: 'https://s.test/up' };
+const signed = {
+  bucket: 'wa-media',
+  path: 'out/u1/r1/x.jpg',
+  token: 'tok',
+  signed_url: 'https://s.test/up',
+};
 const SENT = 'c3333333-3333-4333-8333-333333333333';
-const photo = { uri: 'file:///p.jpg', width: 1, height: 1, base64: 'aGVsbG8=', mimeType: 'image/jpeg' };
+const photo = {
+  uri: 'file:///p.jpg',
+  width: 1,
+  height: 1,
+  base64: 'aGVsbG8=',
+  mimeType: 'image/jpeg',
+};
 
 async function show(th: typeof thread, mode: ThreadMode = { kind: 'admin' }) {
   const client = createTestQueryClient();

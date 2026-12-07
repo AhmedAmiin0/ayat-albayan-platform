@@ -5649,9 +5649,6 @@
     }
   },
   "src/modules/reporting/report-pdf/v2/family-model.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 1
     }
@@ -5669,9 +5666,6 @@
   },
   "src/modules/reporting/reports/files/report-files.service.ts": {
     "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -5888,7 +5882,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/module-boundaries": {
       "count": 2

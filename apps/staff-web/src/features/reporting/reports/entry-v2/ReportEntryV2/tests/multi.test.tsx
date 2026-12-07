@@ -38,7 +38,33 @@ describe('the new report form: several surahs and track notes', () => {
     fireEvent.change(note, { target: { value: 'من الآية ١' } });
     expect(note).toHaveProperty('value', 'من الآية ١');
     expect(note.getAttribute('maxlength')).toBe('1000');
-    expect(screen.getAllByRole('textbox', { name: new RegExp(v2.trackNote.replace('{track}', '')) }))
-      .toHaveLength(3);
+    expect(
+      screen.getAllByRole('textbox', { name: new RegExp(v2.trackNote.replace('{track}', '')) }),
+    ).toHaveLength(3);
+  });
+
+  it('a track takes whole juz from its own picker; each is graded and removed on its own', async () => {
+    await openV2({ read: apiFetch, report: { content: v2Content({}) } });
+    const revision = screen.getByRole('region', { name: v2.segment.revision });
+    fireEvent.click(within(revision).getByRole('button', { name: v2.addJuz }));
+    const dialog = screen.getByRole('dialog', {
+      name: `${v2.picker.juzTitle} · ${v2.segment.revision}`,
+    });
+    for (const name of [/^الجزء 30 /, /^الجزء 29 /])
+      fireEvent.click(within(dialog).getByRole('button', { name }));
+    fireEvent.click(within(dialog).getByRole('button', { name: v2.picker.done }));
+    expect(within(revision).getByText('الجزء 30 (عم)')).toBeTruthy();
+    const rate = within(revision).getByRole('group', {
+      name: v2.rateOf.replace('{title}', 'الجزء 29 (تبارك)'),
+    });
+    fireEvent.click(within(rate).getByRole('radio', { name: t.enums.grade.good }));
+    expect(within(rate).getByRole('radio', { name: t.enums.grade.good })).toHaveProperty(
+      'checked',
+      true,
+    );
+    const [first] = within(revision).getAllByRole('button', { name: v2.removeJuz });
+    if (first) fireEvent.click(first);
+    expect(within(revision).queryByText('الجزء 30 (عم)')).toBeNull();
+    expect(within(revision).getByText('الجزء 29 (تبارك)')).toBeTruthy();
   });
 });

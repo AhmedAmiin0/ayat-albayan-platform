@@ -69,6 +69,14 @@ describe('TeacherBoard «طلابي» (docs/46 C1, docs/48)', () => {
     expect(screen.getByRole('link', { name: 'جود' })).toBeTruthy();
   });
 
+  it('package ended has its own segment, so the segments add up to «الكل» (T-DATA-3)', () => {
+    renderBoard();
+    expect(within(kinds()).getAllByRole('button')).toHaveLength(4);
+    fireEvent.click(segment(t.enums.studentStatus.pending_renewal, 2));
+    const names = screen.getAllByRole('link').map((a) => a.textContent);
+    expect(names).toEqual(['مريم', 'هند']);
+  });
+
   it('soonest next lesson first, then the rest by name', () => {
     renderBoard();
     const names = screen.getAllByRole('link').map((a) => a.textContent);
@@ -93,5 +101,7 @@ describe('TeacherBoard «طلابي» (docs/46 C1, docs/48)', () => {
     expect(screen.getByText(t.teacherBoard.emptyHint)).toBeTruthy();
     fireEvent.click(segment(t.studentLists.trial, 0));
     expect(screen.getByText(t.studentLists.emptyTrial)).toBeTruthy();
+    fireEvent.click(segment(t.enums.studentStatus.pending_renewal, 0));
+    expect(screen.getByText(t.studentLists.emptyAll)).toBeTruthy();
   });
 });

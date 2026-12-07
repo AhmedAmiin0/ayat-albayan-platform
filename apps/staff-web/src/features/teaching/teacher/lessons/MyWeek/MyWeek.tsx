@@ -1,4 +1,3 @@
-import { counted } from '@ab/core';
 import type { LessonView } from '@ab/schedule';
 import { addDays, weekWindowIn, zonedPartsIn } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
@@ -19,7 +18,7 @@ import {
   cn,
 } from '@ab/web-kit';
 import { studentNames } from '@/features/teaching/schedule/lesson/lessons';
-import { dayMonthLabel } from '@/features/teaching/schedule';
+import { dayMonthLabel, liveCountText } from '@/features/teaching/schedule';
 import { WeekGrid } from '@/features/teaching/schedule/grid/WeekGrid';
 import { useFollowingDay } from '@/lib/time/use-following-day';
 import { myLessonsQuery, teacherMeQuery } from '@/features/teaching/teacher/api';
@@ -37,14 +36,13 @@ export function MyWeek({ toggle }: { toggle?: ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const open = lessons.data?.find((l) => l.id === openId);
+  const count = liveCountText(lessons.data);
 
   return (
     <>
       <PageHead>
         <Cartouche>{t.teacherNav.calendar}</Cartouche>
-        {lessons.data && lessons.data.length > 0 && (
-          <span className="text-sm text-ink-3 tabular-nums">{counted(t.schedule.lessonCount, lessons.data.length)}</span>
-        )}
+        {count && <span className="text-sm text-ink-3 tabular-nums">{count}</span>}
         {toggle}
       </PageHead>
       <div role="group" aria-label={t.booking.weekNav} className="mb-4 flex flex-wrap items-center gap-2">

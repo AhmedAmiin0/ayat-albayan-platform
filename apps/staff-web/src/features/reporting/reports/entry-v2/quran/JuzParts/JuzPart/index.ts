@@ -1,0 +1,1 @@
+export { JuzPart } from './JuzPart';

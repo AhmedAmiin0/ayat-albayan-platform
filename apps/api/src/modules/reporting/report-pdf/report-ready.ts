@@ -1,11 +1,7 @@
 import type { CrmReportKind } from '@ab/shared';
 import { BUCKETS } from '@/common/storage/storage.paths';
-import { AR, localDate } from './render/pdf-text';
-
-/** Code, the lesson's local date, then reports.pdfFileSuffix. */
-export function reportFileName(input: { code: string; startsAt: Date; tz: string }): string {
-  return `${input.code}_${localDate(input.startsAt, input.tz)}_${AR.reports.pdfFileSuffix}.pdf`;
-}
+import { reportFileName, type ReportFileNameInput } from './file-name';
+import { localDate } from './render/pdf-text';
 
 export interface ReportReadyInput {
   reportId: string;
@@ -24,6 +20,8 @@ export interface ReportReadyInput {
    * report_trial_session.
    */
   trial?: boolean;
+  /** What the PDF's lesson number is made of: it names the document. */
+  numbering: Pick<ReportFileNameInput, 'packageN' | 'packages' | 'lessonNo'>;
 }
 
 /** One `messages` insert. Shape of the columns the PDF job writes. */
@@ -88,9 +86,11 @@ export function reportReadyMessage(input: ReportReadyInput, now: Date): ReportRe
         bucket: BUCKETS.reports,
         path: input.pdfPath,
         filename: reportFileName({
-          code: input.studentCode,
+          ...input.numbering,
+          student: { name: input.studentName, code: input.studentCode },
           startsAt: input.startsAt,
           tz: guardian.tz,
+          trial: input.trial === true,
         }),
       },
       crm: { report: input.trial ? 'trial' : 'regular' },

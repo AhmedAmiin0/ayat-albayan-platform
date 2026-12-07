@@ -1,3 +1,4 @@
 export { LastMessageLine } from './LastMessageLine';
-export { StaffPresencePanel } from './staff/StaffPresencePanel';
+export { StaffPresenceBody } from './staff/StaffPresenceBody';
+export { useStaffPresence } from './staff/use-staff-presence';
 export { usePresenceSelf } from './use-presence-self';

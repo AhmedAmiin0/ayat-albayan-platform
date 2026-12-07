@@ -1,4 +1,4 @@
-import { triesAfterWindow } from '@ab/client-core';
+import { triesAfterWindow, useServerNow } from '@ab/client-core';
 import type { ThreadLesson, ThreadView } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -55,7 +55,8 @@ export function Composer({
   };
   // Why a photo / PDF did not go (AttachFile), until the next pick.
   const [fileError, setFileError] = useState<string | null>(null);
-  const chat = sendState(thread, new Date());
+  const now = useServerNow();
+  const chat = sendState(thread, now);
   const open = chat.open;
   // A Kapso chat line still tries every staff send after the window.
   const trying = triesAfterWindow(chat, staff);

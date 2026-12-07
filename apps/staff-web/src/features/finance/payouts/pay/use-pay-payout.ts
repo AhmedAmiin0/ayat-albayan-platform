@@ -1,15 +1,14 @@
 import { uploadOnce } from '@ab/client-core';
-import type { PaymentMethod } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { paidAtFor } from '@/features/finance/payments/api';
+import { paidAtFor, type PayMethod } from '@/features/finance/payments';
 import { MONEY_KEY } from '@/features/finance/subscriptions/api';
 import { uploadTeacherReceipt } from '@/features/finance/teacher-earnings/api';
 import { payPayout, type PayoutView } from '@/features/finance/payouts/api';
 
 export type PayPayoutInput = {
   day: string;
-  method: PaymentMethod;
+  method: PayMethod;
   note: string;
   file: File | null;
 };

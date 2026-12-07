@@ -15,6 +15,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 const AHEAD = lesson({ id: 'b', starts_at: '2026-10-05T13:00:00.000Z' });
 const w = t.teacherBoard;
 
+const reasonField = (dialog: HTMLElement) => within(dialog).getByLabelText(new RegExp(w.reason));
+
 function openCancel(onDone = vi.fn()) {
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -35,13 +37,14 @@ describe('TeacherLessonPeers — «إلغاء الحلقة» (docs/46 C3, D3)', 
     mockApi.reset('write');
   });
 
-  it('the reason is required: a blank one sends nothing', () => {
+  it('the reason is required: a blank one sends nothing', async () => {
     const { dialog } = openCancel();
     expect(within(dialog).getByText(w.cancelHint)).toBeTruthy();
     fireEvent.change(within(dialog).getByLabelText(new RegExp(w.reason)), {
       target: { value: '   ' },
     });
     fireEvent.click(within(dialog).getByRole('button', { name: w.cancelSubmit }));
+    await waitFor(() => expect(reasonField(dialog).getAttribute('aria-invalid')).toBe('true'));
     expect(within(dialog).getByText(w.reasonRequired)).toBeTruthy();
     expect(mockApi.writes()).toHaveLength(0);
   });

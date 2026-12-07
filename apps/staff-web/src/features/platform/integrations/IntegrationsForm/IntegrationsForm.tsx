@@ -1,4 +1,4 @@
-import { ConfirmSwitchDialog, Button, FormAlert, t } from '@ab/web-kit';
+import { ConfirmSwitchDialog, Button, FormAlert, StickyBar, t } from '@ab/web-kit';
 import { IntegrationGroup } from '@/features/platform/integrations/rows/IntegrationGroup';
 import type { IntegrationsFormProps } from './IntegrationsForm.types';
 import { useIntegrationsForm } from './use-integrations-form';
@@ -30,10 +30,7 @@ export function IntegrationsForm(props: IntegrationsFormProps) {
           failed={f.save.isError}
         />
       )}
-      <div
-        data-save-bar
-        className="sticky bottom-0 z-10 grid gap-2 border-t border-rule bg-page py-3"
-      >
+      <StickyBar>
         {f.save.isError && !f.confirming && <FormAlert>{t.common.error}</FormAlert>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-ink-3">{t.integrations.clearHint}</p>
@@ -46,7 +43,7 @@ export function IntegrationsForm(props: IntegrationsFormProps) {
             {f.save.isPending ? t.common.saving : t.integrations.saveValues}
           </Button>
         </div>
-      </div>
+      </StickyBar>
     </>
   );
 }

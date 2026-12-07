@@ -46,7 +46,7 @@ const png = (size = 1024, type = 'image/png') => {
   return f;
 };
 async function avatarSection() {
-  renderWithClient(<AccountPage />);
+  renderWithClient(<AccountPage tab="profile" onTab={vi.fn()} />);
   await screen.findByRole('region', { name: A.title });
   const s = section(A.title);
   const pick = (file: File) =>

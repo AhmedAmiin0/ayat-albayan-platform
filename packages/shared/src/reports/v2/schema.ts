@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ATTENDANCES, GRADES, PROGRAMS } from '@ab/catalog';
-import { MAX_SEGMENTS, reportContentSchema } from './content';
+import { MAX_JUZ_PARTS, MAX_SEGMENTS, reportContentSchema } from './content';
 
 // v2 report commands (PUT /reports/:id/v2/draft, POST /reports/:id/v2/submit). camelCase like the
 // v1 commands; the identity is never sent (R-REP-01). Notes, homework and the next plan keep the
@@ -13,10 +13,15 @@ const longText = z
   .transform((v) => (v === '' ? null : v))
   .nullish();
 
-const sentContent = reportContentSchema.refine((c) => c.segments.length <= MAX_SEGMENTS, {
-  message: 'too_many_segments',
-  path: ['segments'],
-});
+const sentContent = reportContentSchema
+  .refine((c) => c.segments.length <= MAX_SEGMENTS, {
+    message: 'too_many_segments',
+    path: ['segments'],
+  })
+  .refine((c) => c.juzParts.length <= MAX_JUZ_PARTS, {
+    message: 'too_many_juz',
+    path: ['juzParts'],
+  });
 
 /** Autosave: every field optional; only the fields sent are written. */
 export const reportV2DraftSchema = z.object({
@@ -31,6 +36,8 @@ export const reportV2DraftSchema = z.object({
 
 /** What a send still lacks: only the attendance (everything else is optional). */
 export type V2Problem = 'missing_attendance';
+/** Every message the form's own check can give (v2Problem). */
+export type V2FormProblem = V2Problem | 'invalid_range' | 'too_many_segments' | 'too_many_juz';
 
 /**
  * Submit: the whole form. Only attendance and program are required; the program's content, the

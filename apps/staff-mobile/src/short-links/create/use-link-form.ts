@@ -1,11 +1,12 @@
 import {
+  currentServerNow,
   emptyLinkForm,
+  type LinkFieldErrors,
+  type LinkForm,
   linkServerErrors,
   SHORT_LINK_DEFAULT_DAYS,
   splitLinkCheck,
   toCreateBody,
-  type LinkFieldErrors,
-  type LinkForm,
 } from '@ab/client-core';
 import { useState } from 'react';
 import { useViewerTz } from '@/core/lib/clock';
@@ -19,7 +20,8 @@ export function useLinkForm(onCreated: (code: string) => void) {
   const create = useCreateLink();
   const set = (patch: Partial<LinkForm>) => setForm((f) => ({ ...f, ...patch }));
   const submit = () => {
-    const { body, errors: wrong } = splitLinkCheck(toCreateBody(form, { now: new Date(), tz }));
+    const asked = toCreateBody(form, { now: currentServerNow(), tz });
+    const { body, errors: wrong } = splitLinkCheck(asked);
     setErrors(wrong);
     if (body === null) return;
     create.mutate(body, {

@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { SiblingMerge } from './SiblingMerge';
 
+vi.mock('@tanstack/react-router', async () => ({ Link: (await import('@/features/reporting/dashboard/link-mock')).Link }));
+
 const api = vi.hoisted(() => ({ mergeStudents: vi.fn() }));
 vi.mock('@/features/people/students/api', async (importOriginal) => ({ ...(await importOriginal<object>()), ...api }));
 
@@ -18,6 +20,15 @@ const renderMerge = (siblings = [SIB]) =>
   );
 
 describe('SiblingMerge (R-STU-03)', () => {
+  it('each sibling links to their own file, with the status and code (UX-R2-17)', () => {
+    renderMerge();
+    const name = t.students.family.openStudent.replace('{name}', SIB.name);
+    const link = screen.getByRole('link', { name });
+    expect(link.getAttribute('href')).toBe('/admin/students/s2');
+    expect(screen.getByText(t.enums.studentStatus.trial)).toBeTruthy();
+    expect(screen.getByText('AB-0190')).toBeTruthy();
+  });
+
   it('folds the sibling into the open profile: this student is kept', async () => {
     api.mergeStudents.mockResolvedValue({ merge_id: 'm1' });
     renderMerge();

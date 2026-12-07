@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { ChannelPresence } from '@ab/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -27,7 +28,7 @@ vi.mock('@ab/client-core', async (orig) => ({
   },
 }));
 
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 const answer = (over: Partial<ChannelPresence> = {}): ChannelPresence => ({
   enabled: true,
   peers: [
@@ -44,7 +45,7 @@ const show = (body: ChannelPresence) => {
       <ChannelPresenceLine
         chat={{ audience: 'portal', studentId: 's1' }}
         tz="Asia/Riyadh"
-        now={new Date()}
+        now={currentServerNow()}
       />
     </QueryClientProvider>,
   );
@@ -89,10 +90,10 @@ describe('ChannelPresenceLine: the student channel header (docs/33)', () => {
         />
       </QueryClientProvider>
     );
-    const { container, rerender } = render(line(new Date()));
+    const { container, rerender } = render(line(currentServerNow()));
     const seen = p.lastSeen.replace('{when}', p.minutes.few.replace('{n}', '10'));
     await screen.findByText(seen);
-    rerender(line(new Date(Date.now() + 60_000)));
+    rerender(line(new Date(currentServerNow().getTime() + 60_000)));
     expect(container.textContent).toContain(p.lastSeen.split('{when}')[0]);
     await waitFor(() => expect(mockApi.reads()).toHaveLength(2));
     // waitFor's own 50 ms poll aside, nothing ticks here.

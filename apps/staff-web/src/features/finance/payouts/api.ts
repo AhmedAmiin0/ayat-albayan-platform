@@ -1,4 +1,4 @@
-import { payoutCalls, teacherEarningCalls } from '@ab/client-core';
+import { currentServerNow, payoutCalls, teacherEarningCalls } from '@ab/client-core';
 import { riyadhToday } from '@ab/time';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
@@ -37,7 +37,7 @@ export const earningsSummaryQuery = () =>
   });
 
 /** This month in Riyadh, YYYY-MM (the academy's reporting clock). */
-export function currentMonth(now = new Date()): string {
+export function currentMonth(now = currentServerNow()): string {
   // academy day (docs/34 b): the payroll month is a Riyadh month
   return riyadhToday(now).slice(0, 7);
 }

@@ -1,42 +1,35 @@
-import { PLAYER_SPEEDS, speedLabel, type PlayerSpeed } from '@ab/client-core';
 import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import { type, useTheme } from '../../../../theme';
-import { FilterPills } from '../../FilterPills';
+import { space } from '../../../../theme';
 import { AppText } from '../../../primitives/AppText';
 import { IconButton } from '../../../primitives/IconButton';
+import { FilterPills } from '../../FilterPills';
 import { PlayerIcon } from '../PlayerIcon';
-import type { AudioPlayerControls } from '../use-audio-player';
+import type { PlayerControlsProps } from './PlayerControls.types';
+import { SPEEDS } from './player-speeds';
+import { usePlayerControls } from './use-player-controls';
 
-type SpeedKey = `${PlayerSpeed}`;
-const SPEEDS = PLAYER_SPEEDS.map((s) => ({ value: `${s}` as const, label: speedLabel(s) }));
-const SPEED_OF = Object.fromEntries(PLAYER_SPEEDS.map((s) => [`${s}`, s])) as Record<
-  SpeedKey,
-  PlayerSpeed
->;
-
-export function PlayerControls({ player }: { player: AudioPlayerControls }) {
-  const { color } = useTheme();
-  const playing = player.state.status === 'playing';
-  const ten = { fontSize: type.size['2xs'], color: color.ink3 };
+/** Back 10 s, play or pause, forward 10 s, and the speed pills as one radio group. */
+export function PlayerControls(props: PlayerControlsProps) {
+  const view = usePlayerControls(props);
   return (
-    <View style={{ gap: 12, alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <IconButton label={t.audioPlayer.back} onPress={() => player.skip(-1)}>
-          <PlayerIcon name="back" color={color.ink2} />
-          <AppText style={ten}>10</AppText>
+    <View style={{ gap: space[3], alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[4] }}>
+        <IconButton label={t.audioPlayer.back} onPress={() => props.player.skip(-1)}>
+          <PlayerIcon name="back" color={view.ink} />
+          <AppText style={view.ten}>10</AppText>
         </IconButton>
         <IconButton
           variant="filled"
-          label={playing ? t.audioPlayer.pause : t.audioPlayer.play}
-          onPress={player.toggle}
+          label={view.toggleLabel}
+          onPress={props.player.toggle}
           testID="player-toggle"
         >
-          <PlayerIcon name={playing ? 'pause' : 'play'} color={color.onLapis} />
+          <PlayerIcon name={view.playing ? 'pause' : 'play'} color={view.onLapis} />
         </IconButton>
-        <IconButton label={t.audioPlayer.forward} onPress={() => player.skip(1)}>
-          <PlayerIcon name="forward" color={color.ink2} />
-          <AppText style={ten}>10</AppText>
+        <IconButton label={t.audioPlayer.forward} onPress={() => props.player.skip(1)}>
+          <PlayerIcon name="forward" color={view.ink} />
+          <AppText style={view.ten}>10</AppText>
         </IconButton>
       </View>
       <FilterPills
@@ -44,8 +37,8 @@ export function PlayerControls({ player }: { player: AudioPlayerControls }) {
         wrap
         accessibilityLabel={t.audioPlayer.speed}
         items={SPEEDS}
-        value={`${player.state.speed}`}
-        onChange={(v) => player.setSpeed(SPEED_OF[v])}
+        value={view.speed}
+        onChange={view.pickSpeed}
       />
     </View>
   );

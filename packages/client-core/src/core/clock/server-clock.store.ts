@@ -1,4 +1,5 @@
 import { createStore } from 'zustand/vanilla';
+import { deviceNowMs } from './device-clock.timer';
 import type { ServerClockState } from './server-clock.types';
 import { offsetFrom } from './server-offset';
 
@@ -19,4 +20,9 @@ export function learnServerTime(dateHeader: string | null, receivedAtMs: number)
 /** The server's time at the device time `localMs` (docs/57 R16). */
 export function serverNow(localMs: number): Date {
   return new Date(localMs + serverClock.getState().offsetMs);
+}
+
+/** The server's time now, read when a handler or a mutation runs rather than at render. */
+export function currentServerNow(): Date {
+  return serverNow(deviceNowMs());
 }

@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { PaymentLinkView } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -18,7 +19,7 @@ export function PaymentLinksSection() {
 function PaymentLinksList() {
   const queryClient = useQueryClient();
   const [cancelling, setCancelling] = useState<PaymentLinkView | null>(null);
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const columns = useMemo(() => linkColumns({ now, onCancel: setCancelling }), [now]);
   const cancel = useMutation({
     mutationFn: cancelPaymentLink,

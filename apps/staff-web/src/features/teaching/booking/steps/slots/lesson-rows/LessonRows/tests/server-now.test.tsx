@@ -1,4 +1,4 @@
-import { learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,13 +39,13 @@ describe('LessonRows reads «past» by the server clock (docs/57 R16, R-SCH-01)'
     vi.setSystemTime(DEVICE);
   });
   afterEach(() => {
-    learnServerTime(DEVICE.toUTCString(), Date.now());
+    learnServerTime(DEVICE.toUTCString(), deviceNowMs());
     vi.useRealTimers();
     mockApi.reset('read');
   });
 
   it('a time the skewed device still sees ahead is past by the server time', () => {
-    learnServerTime(SERVER, Date.now());
+    learnServerTime(SERVER, deviceNowMs());
     pickSunday('17:00');
     expect(screen.getByText(t.lessonTimes.past)).toBeTruthy();
   });

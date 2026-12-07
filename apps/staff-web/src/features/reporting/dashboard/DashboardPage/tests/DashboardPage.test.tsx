@@ -3,11 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { SUMMARY, WORK } from '@/features/reporting/dashboard/dashboard-fixture';
-import {
-  DashboardPage,
-  previousMonth,
-} from '@/features/reporting/dashboard/DashboardPage/DashboardPage';
-import type { DashboardSearch } from '@/features/reporting/dashboard/search';
+import { DashboardPage } from '@/features/reporting/dashboard/DashboardPage/DashboardPage';
+import { previousMonth, type DashboardSearch } from '@/features/reporting/dashboard/search';
 import { setConfirmationRequired } from '@ab/web-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -61,7 +58,7 @@ describe('DashboardPage (/admin, R-RPT-01/02/03)', () => {
   });
 
   it('reads this Riyadh week and the default six-month period, plus the queue', async () => {
-    renderPage();
+    renderPage({ tab: 'leads' });
     await screen.findByRole('table', { name: t.dashboard.funnel });
     const paths = mockApi
       .reads()
@@ -73,7 +70,7 @@ describe('DashboardPage (/admin, R-RPT-01/02/03)', () => {
   });
 
   it('the pending reports queue says how many more there are', async () => {
-    renderPage();
+    renderPage({ tab: 'work' });
     expect(await screen.findByText(t.dashboard.more.replace('{n}', '22'))).toBeTruthy();
     expect(screen.getByRole('link', { name: t.reports.open }).getAttribute('href')).toBe(
       '/admin/students/s1/reports/l1',
@@ -87,21 +84,24 @@ describe('DashboardPage (/admin, R-RPT-01/02/03)', () => {
     await vi.waitFor(() => expect(texts()).toContain(t.dashboard.loadFailed));
   });
 
-  it("opens with today: four numbers, today's lessons, the work queue and the latest messages", async () => {
+  it("opens with today: today's two numbers, today's lessons and the quick actions", async () => {
     renderPage();
     const today = await screen.findByRole('region', { name: t.dashboard.home.today });
     expect(
       await within(today).findByRole('link', { name: `${t.dashboard.home.remainingToday} 0` }),
     ).toBeTruthy();
-    expect(
-      within(today)
-        .getByRole('link', { name: `${t.dashboard.unpaidSubscriptions} 2` })
-        .getAttribute('href'),
-    ).toBe('/admin?work=unpaid');
     expect(screen.getByRole('heading', { name: t.dashboard.home.todayList })).toBeTruthy();
     expect(await screen.findByText(t.dashboard.home.todayEmpty)).toBeTruthy();
-    expect(await screen.findByText(t.dashboard.home.inboxEmpty)).toBeTruthy();
     expect(screen.getByRole('group', { name: t.dashboard.home.quick })).toBeTruthy();
+  });
+
+  it('UX-8: the confirmation and unpaid counts show once, in the work tab, not on today', async () => {
+    renderPage();
+    const today = await screen.findByRole('region', { name: t.dashboard.home.today });
+    await within(today).findByRole('link', { name: `${t.dashboard.home.remainingToday} 0` });
+    expect(within(today).queryByText(t.dashboard.unpaidSubscriptions)).toBeNull();
+    expect(within(today).queryByText(t.enums.lessonStatus.scheduled)).toBeNull();
+    expect(screen.queryByRole('navigation', { name: t.dashboard.kpiStrip })).toBeNull();
   });
 
   it('payouts export defaults to the month that just ended', () => {

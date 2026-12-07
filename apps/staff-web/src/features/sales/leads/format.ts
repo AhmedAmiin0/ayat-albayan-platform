@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { intlLocale } from '@ab/core';
 import { dateText } from '@ab/time';
 import type { Clock } from '@ab/web-kit';
@@ -23,7 +24,7 @@ export function formatDate(iso: string | null): string {
 }
 
 /** Minutes under an hour, hours under a day. */
-export function formatAge(iso: string, now: Date = new Date()): string {
+export function formatAge(iso: string, now: Date = currentServerNow()): string {
   const ms = now.getTime() - new Date(iso).getTime();
   if (ms < HOUR) return relative.format(-Math.floor(ms / MINUTE), 'minute');
   if (ms < DAY) return relative.format(-Math.floor(ms / HOUR), 'hour');

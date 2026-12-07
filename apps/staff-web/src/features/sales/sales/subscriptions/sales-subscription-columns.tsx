@@ -1,11 +1,12 @@
 import { SUBSCRIPTION_STATUSES } from '@ab/catalog';
+import { subscriptionStatusStyle } from '@ab/money';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
-import { Ltr, t } from '@ab/web-kit';
+import { Ltr, StatusChip, t } from '@ab/web-kit';
 import type { SalesSubscriptionView } from '@ab/shared';
+import { dateLabel } from '@/features/teaching/schedule';
 
 const col = createColumnHelper<DataTableFeatures, SalesSubscriptionView>();
-const STATUS: Record<string, string | undefined> = t.enums.subscriptionStatus;
 const statusOptions = SUBSCRIPTION_STATUSES.map((s) => ({
   value: s,
   label: t.enums.subscriptionStatus[s],
@@ -32,8 +33,14 @@ export const salesSubscriptionColumns = col.columns([
   }),
   col.accessor('status', {
     header: () => t.sales.subscriptions.status,
-    cell: (c) => STATUS[c.getValue()] ?? c.getValue(),
-    meta: { className: 'text-ink-2 max-sm:order-3 max-sm:text-sm', filter: { kind: 'select', options: statusOptions } },
+    cell: (c) => (
+      <StatusChip
+        size="sm"
+        {...subscriptionStatusStyle[c.getValue()]}
+        label={t.enums.subscriptionStatus[c.getValue()]}
+      />
+    ),
+    meta: { className: 'max-sm:order-3', filter: { kind: 'select', options: statusOptions } },
   }),
   col.accessor('lessons_total', {
     header: () => t.sales.subscriptions.lessonsCol,
@@ -42,10 +49,7 @@ export const salesSubscriptionColumns = col.columns([
   }),
   col.accessor('starts_on', {
     header: () => t.sales.subscriptions.startsCol,
-    cell: (c) => {
-      const on = c.getValue();
-      return on ? <Ltr className="tabular-nums">{on}</Ltr> : '—';
-    },
-    meta: { className: 'text-xs text-ink-3 max-sm:order-5 max-sm:basis-full' },
+    cell: (c) => <span className="tabular-nums">{dateLabel(c.getValue())}</span>,
+    meta: { className: 'text-sm text-ink-2 max-sm:order-5 max-sm:basis-full' },
   }),
 ]);

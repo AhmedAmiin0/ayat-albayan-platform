@@ -11,17 +11,17 @@ export interface SurahPickerProps {
   target: PickTarget;
   /** The student's recent surahs (memory.recent_surahs). */
   recent: readonly number[];
-  /** Several surahs can be ticked at once (a new part); else one surah and its range. */
-  multi: boolean;
+  /** How many surah parts the pick may fill; more ticked ones are not added. */
+  room: number;
   onDone: (ranges: SurahRange[]) => void;
   onClose: () => void;
 }
 
-export function SurahPicker({ title, target, recent, multi, onDone, onClose }: SurahPickerProps) {
+export function SurahPicker({ title, target, recent, room, onDone, onClose }: SurahPickerProps) {
   const p = t.reports.v2.picker;
-  const { query, setQuery, range, picked, after, pick, narrow, ranges } = useSurahPicker({
+  const { query, setQuery, range, picked, after, pick, narrow, ranges, fits } = useSurahPicker({
     target,
-    multi,
+    room,
   });
   const several = picked.length > 1;
   const summary = range ? rangeSummary(range, { ayahs: t.reports.v2.ayahs, summary: p.summary }) : null;
@@ -43,9 +43,14 @@ export function SurahPicker({ title, target, recent, multi, onDone, onClose }: S
             ))}
           </div>
         )}
-        {multi && <p className="text-xs text-ink-2">{p.multiHint}</p>}
+        <p className="text-xs text-ink-2">{p.multiHint}</p>
         <SurahList query={query} selected={picked} onPick={pick} />
         {several && <p role="status" className="text-sm text-ink-2">{fillSlots(p.selectedCount, { n: picked.length })}</p>}
+        {fits !== null && (
+          <p role="status" className="text-sm text-ink-2">
+            {fillSlots(p.overCap, { left: fits })}
+          </p>
+        )}
         {range && !several && (
           <div className="grid gap-2">
             <div className="flex flex-wrap gap-4">

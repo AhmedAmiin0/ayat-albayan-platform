@@ -1,4 +1,4 @@
-import { payoutCalls, uploadOnce } from '@ab/client-core';
+import { currentServerNow, payoutCalls, uploadOnce } from '@ab/client-core';
 import type { PayoutView } from '@ab/money';
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -37,7 +37,7 @@ export function usePayPayout(payout: PayoutView) {
       const path = receipt
         ? await receiptOnce(receipt.uri, () => uploadTeacherReceipt(payout.teacher.id, receipt))
         : null;
-      const body = payBody(draft, path, new Date());
+      const body = payBody(draft, path, currentServerNow());
       return payouts.pay(payout.id, body);
     },
     onSuccess: () => refreshMoney(client),

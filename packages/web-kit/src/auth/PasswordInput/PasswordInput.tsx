@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import type { FieldControlProps } from '@ab/web-kit/components/ui/form/Field';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
 import { Input } from '@ab/web-kit/components/ui/form/Input';
@@ -8,11 +8,16 @@ type Props = FieldControlProps & {
   value: string;
   onValue: (value: string) => void;
   /** `new-password` for a new one (password managers offer to generate and save it). */
-  autoComplete?: 'current-password' | 'new-password';
+  autoComplete?: ComponentProps<'input'>['autoComplete'];
 };
 
 /** The label must not contain the password label e2e uses; the wrapper is the LTR island. */
-export function PasswordInput({ value, onValue, autoComplete = 'current-password', ...field }: Props) {
+export function PasswordInput({
+  value,
+  onValue,
+  autoComplete = 'current-password',
+  ...field
+}: Props) {
   const [shown, setShown] = useState(false);
   return (
     <div dir="ltr" className="relative">

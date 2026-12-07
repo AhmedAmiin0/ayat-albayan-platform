@@ -72,6 +72,7 @@ describe('report_form_v2 — the flag, the form and the v2 autosave', () => {
       homework: 'x',
       content: {
         segments: content.segments,
+        juzParts: [],
         tajweed: null,
         arabic: null,
         islamic: null,
@@ -81,6 +82,7 @@ describe('report_form_v2 — the flag, the form and the v2 autosave', () => {
     });
     expect(res.json().content).toEqual({
       segments: [],
+      juzParts: [],
       tajweed: null,
       arabic: null,
       islamic: null,

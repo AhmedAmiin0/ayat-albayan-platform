@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -36,7 +37,9 @@ async function open() {
   mockApi.onRead(async ({ path: p }) =>
     p === '/messages/gate'
       ? { open: true, reason: null, queued: 0 }
-      : detail([inbound], { thread: { ...thread, last_inbound_at: new Date().toISOString() } }),
+      : detail([inbound], {
+          thread: { ...thread, last_inbound_at: currentServerNow().toISOString() },
+        }),
   );
   await renderWithQuery(
     <SafeAreaProvider initialMetrics={metrics}>

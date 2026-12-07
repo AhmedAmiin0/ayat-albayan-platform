@@ -65,7 +65,7 @@ export function QuoteResult({ quote: q, stale }: QuoteResultProps) {
           <Money
             amount={q.price}
             currency={q.currency}
-            numberClassName="font-display text-[44px] font-bold leading-none"
+            numberClassName="font-display text-h1 font-bold leading-none"
           />
           {q.students > 1 && (
             <span className="text-xs font-medium text-ink-3">{t.pricing.perStudent}</span>

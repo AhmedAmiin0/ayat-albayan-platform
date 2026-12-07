@@ -55,6 +55,12 @@ describe('guardianRoutes (R-STU-02, R-STU-04)', () => {
     expect(guardianRoutes.update.body.parse({ notes: '' })).toEqual({ notes: null });
   });
 
+  it.each(['-', '🌸', 'م', '0501234567', '@abu_ali'])('refuses %s as a typed name', (name) => {
+    const body = { name, phone_e164: '0501234567', tz: 'Asia/Riyadh' };
+    expect(guardianRoutes.create.body.safeParse(body).success).toBe(false);
+    expect(guardianRoutes.update.body.safeParse({ name }).success).toBe(false);
+  });
+
   it.each([
     ['a bad id', { id: 'x', phone: '+966552220000' }],
     ['a bad phone', { id: ID, phone: '@handle' }],

@@ -14,8 +14,10 @@ import { useBarReveal } from '../use-bar-reveal';
 function useAnnounce(phase: BarPhase) {
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
-    if (phase === 'connecting') AccessibilityInfo.announceForAccessibility(t.mobile.connection.connecting);
-    if (phase === 'connected') AccessibilityInfo.announceForAccessibility(t.mobile.connection.connected);
+    if (phase === 'connecting')
+      AccessibilityInfo.announceForAccessibility(t.mobile.connection.connecting);
+    if (phase === 'connected')
+      AccessibilityInfo.announceForAccessibility(t.mobile.connection.connected);
   }, [phase]);
 }
 
@@ -53,7 +55,11 @@ export function ConnectingBar({
   return (
     <View testID="connecting-bar-frame" style={{ paddingTop: inset, backgroundColor: background }}>
       <Animated.View testID="connecting-bar-reveal" style={{ height, overflow: 'hidden' }}>
-        <Animated.View testID="connecting-bar-measure" style={{ opacity }} onLayout={(e) => setContent(Math.ceil(e.nativeEvent.layout.height))}>
+        <Animated.View
+          testID="connecting-bar-measure"
+          style={{ opacity }}
+          onLayout={(e) => setContent(Math.ceil(e.nativeEvent.layout.height))}
+        >
           <BarCard phase={shown} still={still} gutter={gutter} />
         </Animated.View>
       </Animated.View>

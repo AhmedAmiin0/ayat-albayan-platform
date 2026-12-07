@@ -1,4 +1,5 @@
-import { sessionWindowOpen, type ThreadView } from '@ab/shared';
+import { useServerNow } from '@ab/client-core';
+import { sessionWindowOpen, type ThreadLesson, type ThreadView } from '@ab/shared';
 import { formatPhone } from '@ab/core';
 import { useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
@@ -19,21 +20,23 @@ import { SubscriptionPanel } from '@/inbox/subscription/SubscriptionPanel';
 import { ThreadHeaderActions } from '@/inbox/thread/components/ThreadHeaderActions';
 import { ChatSearchButton } from '@/inbox/thread/search';
 import { useHeaderStudents } from '@/inbox/thread/components/HeaderStudents';
-import { isOwnThread, threadBase, useThreadMode, type ThreadMode } from '@/inbox/thread/hooks/thread-mode';
+import {
+  isOwnThread,
+  threadBase,
+  useThreadMode,
+  type ThreadMode,
+} from '@/inbox/thread/hooks/thread-mode';
 import { useInboxRead } from '@/inbox/thread/hooks/inbox-sync';
 import { useThread } from '@/inbox/thread/hooks/use-thread';
 import { useLastMessageLine } from '@/inbox/thread/hooks/use-last-message';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
-import type { ThreadLesson } from '@ab/shared';
 import type { ClockCycle } from '@ab/time';
 
 type ThreadQuery = ReturnType<typeof useThread>;
 
 const NO_LESSONS: ThreadLesson[] = [];
 
-/**
- * The phone icon: only once the chat is loaded (no flash), never in a teacher's own chat (docs/28).
- */
+/** The phone icon: only on a loaded chat (no flash), never in a teacher's own chat (docs/28). */
 const callable = (mode: ThreadMode, thread: ThreadView | null): boolean =>
   thread !== null && !isOwnThread(mode, thread);
 
@@ -46,9 +49,8 @@ const contactAvatar = (thread: ThreadView | null, phone: string) => (
 function subtitleOf(
   phone: string,
   query: ThreadQuery,
-  who: { teacher: boolean; cycle: ClockCycle; tz: string },
+  { teacher, cycle, tz }: { teacher: boolean; cycle: ClockCycle; tz: string },
 ): string {
-  const { teacher, cycle, tz } = who;
   if (query.isError && query.dataUpdatedAt > 0) {
     return t.mobile.lastUpdated.replace('{time}', clockAt(query.dataUpdatedAt, cycle, tz));
   }
@@ -64,6 +66,7 @@ export function ThreadScreen() {
   const tz = useViewerTz();
   const { phone = '' } = useLocalSearchParams<{ phone: string }>();
   const mode = useThreadMode();
+  const now = useServerNow();
   const base = useTreeBase();
   const teacher = mode.kind === 'teacher';
   const sales = useHolds('self.sales');
@@ -75,7 +78,9 @@ export function ThreadScreen() {
   // Pushed from the tabs, back pops the whole chat group; a cold start on the chat opens its list.
   const title = thread?.display_name ?? (teacher ? kindLabel(thread) : ltr(formatPhone(phone)));
   const call = <CallButton phone={phone} name={title} canSend={callable(mode, thread)} />;
-  const students = useHeaderStudents(mode.kind === 'admin' ? (query.data?.pages[0]?.people?.students ?? []) : []);
+  const students = useHeaderStudents(
+    mode.kind === 'admin' ? (query.data?.pages[0]?.people?.students ?? []) : [],
+  );
   const back = () => backWithin(inTree(base, threadBase(mode)));
   return (
     // Reply and forward state belongs to this chat; another chat starts clean.
@@ -95,7 +100,10 @@ export function ThreadScreen() {
                 <ThreadHeaderActions phone={phone} data={query.data} sales={sales} />
               </>
             ) : (
-              <>{call}<ChatSearchButton /></>
+              <>
+                {call}
+                <ChatSearchButton />
+              </>
             )
           }
         />
@@ -117,7 +125,7 @@ export function ThreadScreen() {
             <ChatNotice />
             {mode.kind === 'admin' &&
             thread?.guardian_id &&
-            !sessionWindowOpen(thread.last_inbound_at, new Date()) ? (
+            !sessionWindowOpen(thread.last_inbound_at, now) ? (
               <SendRating thread={thread} />
             ) : null}
             {isOwnThread(mode, thread) ? (

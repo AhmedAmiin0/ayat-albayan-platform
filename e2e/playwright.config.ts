@@ -27,10 +27,8 @@ const E2E_WA_CHAT_KEYS = {
   // The stub's chat app equals the API's, so the line check shows the chat webhook as ours.
   WA_CHAT_APP_ID: 'e2e-chat-app',
 };
-/**
- * The kapso driver (docs/19): fake key and webhook secret shared by the stub and the API (env
- * fallback). Inert until a spec switches a line to kapso in the database (kapso-driver.spec.ts).
- */
+// The kapso driver (docs/19): a fake key and webhook secret shared by the stub and the API, inert
+// until a spec switches a line to kapso in the database (kapso-driver.spec.ts).
 const E2E_KAPSO = { KAPSO_API_KEY: 'e2e-kapso-key', KAPSO_WEBHOOK_SECRET: 'e2e-kapso-webhook-secret' };
 /** Google sync (docs/24): a local stub with a fake OAuth client; nothing reaches Google. */
 const GOOGLE_STUB_PORT = 4120; // = support/google.ts GOOGLE_STUB
@@ -137,13 +135,15 @@ export default defineConfig({
       stdout: process.env.CI ? 'pipe' : 'ignore',
     },
     {
-      command: `pnpm exec vite --port ${WEB_PORT} --strictPort`,
+      // Built: on a busy runner the dev server's unbundled modules can abort and stall boot.
+      command: `pnpm exec vite build --mode e2e && pnpm exec vite preview --mode e2e --port ${WEB_PORT} --strictPort`,
       cwd: '../apps/staff-web',
       url: WEB_URL,
+      timeout: 240_000,
       // The open inbox refreshes every second (10 s in the app): a status chip shows without a 10 s wait.
       env: { VITE_API_URL: `http://localhost:${API_PORT}`, VITE_INBOX_REFRESH_MS: '1000' },
       reuseExistingServer: !process.env.CI,
-      stdout: process.env.CI ? 'pipe' : 'ignore', // Vite's log: why a page hangs on the boot screen
+      stdout: process.env.CI ? 'pipe' : 'ignore',
     },
     familyWebServer({ apiUrl: `http://localhost:${API_PORT}`, staffUrl: WEB_URL, reuse: !process.env.CI }),
   ],

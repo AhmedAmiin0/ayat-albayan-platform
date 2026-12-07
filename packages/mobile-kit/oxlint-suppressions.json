@@ -13,14 +13,6 @@
       "count": 1
     }
   },
-  "src/account/password-checks.ts": {
-    "ab/no-if-chains": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/auth/forgot/AuthAlert/AuthAlert.tsx": {
     "stylistic/max-len": {
       "count": 2
@@ -202,22 +194,6 @@
       "count": 1
     }
   },
-  "src/ui/connecting/CheckBadge/CheckBadge.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    }
-  },
-  "src/ui/connecting/CheckBadge/CheckBadge.tsx": {
-    "stylistic/max-len": {
-      "count": 5
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/ui/connecting/ConnectingBar/ConnectingBar.test.tsx": {
     "typescript/no-unnecessary-boolean-literal-compare": {
       "count": 1
@@ -229,19 +205,6 @@
     },
     "ab/no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "src/ui/connecting/ConnectingDots/ConnectingDots.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-boolean-literal-compare": {
-      "count": 1
-    }
-  },
-  "src/ui/connecting/ConnectingDots/ConnectingDots.tsx": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/ui/connecting/HeaderConnectingBar/HeaderConnectingBar.tsx": {
@@ -293,11 +256,6 @@
       "count": 1
     }
   },
-  "src/ui/layout/KeyboardFrame/KeyboardFrame.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/ui/layout/ListRow/ListRow.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -306,42 +264,8 @@
       "count": 4
     }
   },
-  "src/ui/layout/Screen/Screen.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 4
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/Screen/tests/Screen.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/Screen/tests/inset.test.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/layout/ScreenHeader/ScreenHeader.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/ui/layout/tab-bar-inset.ts": {
     "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/ui/lists/ListRowTitle/ListRowTitle.tsx": {
-    "complexity": {
       "count": 1
     }
   },

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { MAX_SEGMENTS } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import type { PickTarget } from './picker-state';
 import { SurahPicker } from './SurahPicker';
@@ -10,7 +11,7 @@ const step = (end: string, button: string) =>
 
 function openPicker(
   target: PickTarget = { kind: 'new', index: -1, start: { surah: 67, from: 16, to: 30 }, after: 15 },
-  multi = false,
+  room = MAX_SEGMENTS,
 ) {
   const onDone = vi.fn();
   render(
@@ -18,7 +19,7 @@ function openPicker(
       title={t.reports.v2.segment.new}
       target={target}
       recent={[67, 68]}
-      multi={multi}
+      room={room}
       onDone={onDone}
       onClose={vi.fn()}
     />,
@@ -66,6 +67,7 @@ describe('«اختر السورة والآيات» picker', () => {
 
   it('another surah (recent chip) is the whole surah and drops the history line', () => {
     openPicker();
+    fireEvent.click(screen.getByRole('button', { name: 'الملك' }));
     fireEvent.click(screen.getByRole('button', { name: 'القلم' }));
     expect(screen.getByRole('status').textContent).toBe('52 آية · الصفحة 564–566 · الجزء 29.');
   });
@@ -83,12 +85,12 @@ describe('«اختر السورة والآيات» picker', () => {
     expect(list?.className).not.toMatch(/overflow|max-h/);
   });
 
-  describe('several surahs at once (a new part)', () => {
+  describe('several surahs at once', () => {
     const none: PickTarget = { kind: 'new', index: -1, start: null, after: null };
     const tick = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 
     it('every tap toggles a surah; «تمّ» returns one whole-surah range per picked surah', () => {
-      const onDone = openPicker(none, true);
+      const onDone = openPicker(none);
       expect(screen.getByText(p.multiHint)).toBeTruthy();
       tick(/سورة الإخلاص/);
       tick(/سورة الفلق/);
@@ -105,7 +107,7 @@ describe('«اختر السورة والآيات» picker', () => {
     });
 
     it('a single picked surah can still be narrowed with the steppers', () => {
-      const onDone = openPicker(none, true);
+      const onDone = openPicker(none);
       tick(/سورة الملك/);
       step(p.to, p.dec);
       fireEvent.click(screen.getByRole('button', { name: p.done }));
@@ -113,17 +115,33 @@ describe('«اختر السورة والآيات» picker', () => {
     });
 
     it('opens with the suggested surah ticked; unticking all disables «تمّ»', () => {
-      openPicker(undefined, true);
+      openPicker();
       expect(screen.getByRole('button', { name: /سورة الملك/, pressed: true })).toBeTruthy();
       tick(/سورة الملك/);
       expect(screen.getByRole('button', { name: p.done })).toHaveProperty('disabled', true);
     });
 
-    it('editing a part (single mode) shows no multi-select hint and replaces the pick', () => {
-      openPicker(undefined, false);
-      expect(screen.queryByText(p.multiHint)).toBeNull();
-      tick(/سورة القلم/);
-      expect(screen.getByRole('button', { name: /سورة الملك/, pressed: false })).toBeTruthy();
+    it('editing a part also takes several surahs: the part is the first, the rest are new', () => {
+      const start = { surah: 112, from: 1, to: 2 };
+      const onDone = openPicker({ kind: 'new', index: 0, start, after: null });
+      expect(screen.getByText(p.multiHint)).toBeTruthy();
+      tick(/سورة الناس/);
+      expect(screen.getByRole('button', { name: /سورة الإخلاص/, pressed: true })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: p.done }));
+      expect(onDone).toHaveBeenCalledWith([
+        { surah: 112, from: 1, to: 4 },
+        { surah: 114, from: 1, to: 6 },
+      ]);
+    });
+
+    it('more surahs than the report holds: says how many fit before «تمّ»', () => {
+      openPicker(none, 2);
+      tick(/سورة الإخلاص/);
+      tick(/سورة الفلق/);
+      expect(screen.queryByText(p.overCap.replace('{left}', '2'))).toBeNull();
+      tick(/سورة الناس/);
+      const warning = screen.getByText(p.overCap.replace('{left}', '2'));
+      expect(warning.getAttribute('role')).toBe('status');
     });
   });
 });

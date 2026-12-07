@@ -520,7 +520,12 @@ Req: R-REP-01, R-REP-02.
 - Needs: `ci/query-key-lint`
 - Audit items: WEB-6
 
-Needs lane L35 (the G3 lint infrastructure). Split into numbered PRs: `fix/booking-server-time` (slice 1), then `fix/client-now-2` … `fix/client-now-4`, the rule in the last one.
+Needs lane L35 (the G3 lint infrastructure). Split into numbered PRs: `fix/booking-server-time` (slice 1), then `fix/client-now-2` … `fix/client-now-8`, the rule in the last one. Each slice needs the one before it merged:
+- `fix/client-now-4`: staff-web's remaining decision sites (pay days, payroll months, short links, reactions, link and template states) and client-core's `currentServerNow()` for handlers.
+- `fix/client-now-5`: staff-mobile's helpers with a `new Date()` default, its finance and short-link writes and its inbox decision sites.
+- `fix/client-now-6`: client-core and web-kit sites. Device time is read only through client-core's `deviceNowMs()` (`core/clock/device-clock.timer.ts`): the server clock's offset and UI timers (call times, a recording's length); web-kit's `useNow` and the running head tick on the server clock; board stroke ids stop using the clock.
+- `fix/client-now-7`: mobile-kit sites (its `useNow`, the slot week picker, push and notification marks, elapsed and startup timers through `deviceNowMs()`), staff-mobile's display clocks left after slice 5 (chat day chips and message stamps, the leads list clock, thread polls, the voice hold), staff-web's thread delta polls and window banner, and the test fixtures that build times from the device clock.
+- `fix/client-now-8`: `ab/no-client-now` on at zero violations; only `*.timer.ts` files are exempt (today `device-clock.timer.ts` alone).
 
 Goal (audit WEB-6; docs/57 R16): booking, makeup and package screens use the PC's clock (MakeupAction.tsx:20, LessonRows.tsx:70, SlotPicker.tsx:35, pricing-form.ts:53). The server already re-checks (booking.plan.ts:14-21).
 

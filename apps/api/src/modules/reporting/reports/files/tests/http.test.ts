@@ -26,12 +26,19 @@ describe('report PDF (R6, R12) and attachments (R7–R10; R-REP-02/03)', () => {
     expect((await h.call({ method: 'GET', url: `${BASE}/pdf` })).json()).toEqual(SIGNED);
     expect(h.storage.signedDownload).toHaveBeenCalledWith({ bucket: 'reports', path: 's/l.pdf' });
     // Saved under the WhatsApp file name, not the lesson uuid.
-    h.files.pdfName.mockResolvedValue({ code: 'AB-0183', startsAt: new Date('2026-09-29T14:00:00Z'), tz: 'Asia/Riyadh' });
+    h.files.pdfName.mockResolvedValue({
+      student: { name: 'سلمى', code: 'AB-0183' },
+      startsAt: new Date('2026-09-29T14:00:00Z'),
+      tz: 'Asia/Riyadh',
+      trial: false,
+      packageN: 6,
+      packages: [{ id: 'p1', lessonsTotal: 8, startsOn: '2026-09-01', createdAt: '2026-09-01T08:00:00Z' }],
+    });
     await h.call({ method: 'GET', url: `${BASE}/pdf` });
     expect(h.storage.signedDownload).toHaveBeenLastCalledWith({
       bucket: 'reports',
       path: 's/l.pdf',
-      download: 'AB-0183_2026-09-29_تقرير-الحلقة.pdf',
+      download: 'lesson-6-سلمى.pdf',
     });
   });
 

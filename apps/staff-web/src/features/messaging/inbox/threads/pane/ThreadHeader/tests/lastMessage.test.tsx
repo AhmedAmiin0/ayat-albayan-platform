@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { InboxModeContext } from '@/features/messaging/inbox/shared/mode';
@@ -37,7 +38,7 @@ describe('ThreadHeader: «آخر رسالة …» for a WhatsApp contact (docs/3
   afterEach(() => apiFetch.mockReset());
 
   it('the time since their last inbound message', () => {
-    show(new Date(Date.now() - 3 * 60_000).toISOString());
+    show(new Date(currentServerNow().getTime() - 3 * 60_000).toISOString());
     const when = p.minutes.few.replace('{n}', '3');
     expect(screen.getByText(p.lastMessage.replace('{when}', when))).toBeTruthy();
   });

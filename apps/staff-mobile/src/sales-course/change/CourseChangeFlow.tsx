@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import { changePicks, changePrefillFrom, type BookedCourse, type SalesCourseView } from '@ab/shared';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
@@ -35,7 +36,7 @@ export function CourseChangeFlow({
   const viewer = { tz, cycle };
   const { color } = useTheme();
   const [step, setStep] = useState<'slot' | 'review'>(target?.review ? 'review' : 'slot');
-  const [now] = useState(() => new Date());
+  const now = useServerNow();
   const [first] = useState(() => changePicks(course, now));
   const [opens] = useState(() => changePrefillFrom(course, now));
   const from = dayStartUtc(opens, course.tz).toISOString();

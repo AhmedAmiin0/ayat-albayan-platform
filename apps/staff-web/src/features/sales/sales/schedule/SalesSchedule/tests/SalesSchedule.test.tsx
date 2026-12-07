@@ -1,10 +1,11 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { scheduleLesson, teacher } from '@/features/sales/sales/academy.fixtures';
 import { renderWithQuery } from '@/features/sales/sales/academy.test-utils';
 import { SalesSchedule } from '@/features/sales/sales/schedule/SalesSchedule/SalesSchedule';
-import type { SalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search';
+import type { SalesScheduleSearch } from '@/features/sales/sales/schedule/schedule-search.schemas';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -13,7 +14,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const iso = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
+const iso = (min: number) => new Date(currentServerNow().getTime() + min * 60_000).toISOString();
 const NOW_LESSON = scheduleLesson({
   id: 'l-now',
   starts_at: iso(-5),

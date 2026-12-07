@@ -14,7 +14,7 @@ export interface CallSession {
   phone: string;
   name: string;
   direction: CallDirection;
-  /** Date.now() when the user tapped (outbound) or accepted (inbound). */
+  /** Device ms when the user tapped (outbound) or accepted (inbound). */
   startedAt: number;
   muted: boolean;
   speaker: boolean;
@@ -66,7 +66,7 @@ export interface CallDerived {
   phase: CallPhase | null;
   /** The server stopped listing our call (it ended). */
   gone: boolean;
-  /** When an unanswered outbound call is ended from here (Date.now() ms); null = no timer. */
+  /** When an unanswered outbound call is ended from here (device ms); null = no timer. */
   deadline: number | null;
   incoming: ActiveCallView | undefined;
   /** WhatsApp's answer to our offer (the connect webhook), once it arrived. */

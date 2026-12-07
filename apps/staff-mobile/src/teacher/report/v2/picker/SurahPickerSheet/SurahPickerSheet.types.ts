@@ -5,8 +5,8 @@ export interface SurahPickerSheetProps {
   title: string;
   start: PickerStart;
   recent: readonly number[];
-  /** Several surahs can be ticked at once (a new part); else one surah and its range. */
-  multi: boolean;
+  /** Surah parts the form can still take from this pick; more ticked than this are dropped. */
+  room: number;
   onCancel: () => void;
   onDone: (ranges: SurahRange[]) => void;
 }

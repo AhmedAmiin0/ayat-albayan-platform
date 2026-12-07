@@ -59,9 +59,9 @@ test.describe('admin report edit and PDF (R-REP-02/03, R12)', () => {
     expect(file.status()).toBe(200);
     expect(file.headers()['content-type']).toContain('application/pdf');
     expect((await file.body()).subarray(0, 4).toString()).toBe('%PDF');
-    const [student] = await withSql((sql) => sql<{ code: string }[]>`select code from public.students where id = ${seed.studentId}`);
+    const [student] = await withSql((sql) => sql<{ name: string }[]>`select name from public.students where id = ${seed.studentId}`);
     const name = decodeURIComponent(url);
-    expect(name).toContain(`${student?.code ?? ''}_`);
-    expect(name).toContain(`${ar.reports.pdfFileSuffix}.pdf`);
+    expect(name).toMatch(/lesson-\d+-/);
+    expect(name).toContain(`-${student?.name ?? ''}.pdf`);
   });
 });

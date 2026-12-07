@@ -29,7 +29,12 @@ function setup(found = true, store = fakeSettings()) {
     storage as unknown as StorageService,
   );
   // The settings arrive by property injection (the constructor stays at three parameters).
-  const feedback = { url: vi.fn(async () => 'https://api.example/r/Ab12Cd34Ef') };
+  const links = {
+    feedbackUrl: 'https://api.example/r/Ab12Cd34Ef',
+    feedbackToken: 'tok.sig',
+    origin: 'https://app.example',
+  };
+  const feedback = { links: vi.fn(async () => links) };
   const templates = { approved: vi.fn(async () => new Set<string>()) };
   Object.assign(publisher, { settings: new ReportPdfSettings(store), feedback, templates });
   return { publisher, renderer, storage, source, feedback };

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type {
   ForwardResult,
   MessageView,
@@ -35,7 +36,7 @@ const LESSON: ThreadLesson = {
   tz: 'Asia/Riyadh',
 };
 
-const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+const ago = (ms: number) => new Date(currentServerNow().getTime() - ms).toISOString();
 const HOUR = 3_600_000;
 
 /** A lead (new, Facebook ad) inside the 24 h window, with one unread message from her. */
@@ -82,7 +83,7 @@ export function inboxBackend() {
   const byPhone = (phone: string) => rows.find((r) => r.phone_e164 === phone);
 
   function record(phone: string, row: MessageView): MessageView {
-    const sent = message({ ...row, phone_e164: phone, status: 'sent', created_at: new Date().toISOString() });
+    const sent = message({ ...row, phone_e164: phone, status: 'sent', created_at: currentServerNow().toISOString() });
     log[phone] = [...(log[phone] ?? []), sent];
     const at = rows.findIndex((r) => r.phone_e164 === phone);
     const current = rows[at];
