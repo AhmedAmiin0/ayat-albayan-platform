@@ -52,6 +52,12 @@ describe('the report page code gate over HTTP (no login)', () => {
     expect(bad.statusCode).toBe(400);
   });
 
+  it("never sends a code to the teacher's number: 400, nothing asked", async () => {
+    const res = await app.inject({ method: 'POST', url: `${BASE}/code`, payload: { to: 'teacher' } });
+    expect(res.statusCode).toBe(400);
+    expect(codes.request).not.toHaveBeenCalled();
+  });
+
   it('a verified code sets the report cookie; the typed digits are folded', async () => {
     codes.verify.mockResolvedValue('ab_report=t; Path=/');
     const res = await app.inject({

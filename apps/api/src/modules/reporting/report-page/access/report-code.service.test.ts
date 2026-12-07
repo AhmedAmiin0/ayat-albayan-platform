@@ -39,12 +39,12 @@ const cookieOf = (setCookie: string) => setCookie.split(';')[0] ?? '';
 describe("ReportCodeService — the report page's WhatsApp code", () => {
   it('a code goes to the phone ON FILE of the chosen target, bound to this report', async () => {
     const { svc, codes, limits } = setup();
-    await svc.request({ ...call, to: 'teacher' });
+    await svc.request({ ...call, to: 'family' });
     expect(limits.assert).toHaveBeenCalledWith('request', {
       ip: call.ip,
       identifier: `report:${PUBLIC_ID}`,
     });
-    expect(codes.issue).toHaveBeenCalledWith({ reportId: REPORT_ID, phone: '+15550000002' });
+    expect(codes.issue).toHaveBeenCalledWith({ reportId: REPORT_ID, phone: '+15550000001' });
   });
 
   it("a right code: a cookie for this report's routes that opens the page", async () => {
@@ -104,10 +104,10 @@ describe("ReportCodeService — the report page's WhatsApp code", () => {
     expect((await svc.access(PUBLIC_ID)).available).toBe(false);
   });
 
-  it('a report not yet sent to the family: no family code, the session URLs last 30 min', async () => {
+  it('a report not yet sent to the family: no code for anyone, the session URLs last 30 min', async () => {
     const { svc, codes, pages } = setup();
     pages.find.mockResolvedValue({ row: pageRow({ sent_at: null }), facts: pageFacts() });
-    expect((await svc.access(PUBLIC_ID)).to.map((c) => c.to)).toEqual(['teacher']);
+    expect((await svc.access(PUBLIC_ID)).to).toEqual([]);
     await svc.request({ ...call, to: 'family' });
     expect(codes.issue).not.toHaveBeenCalled();
     const set = await svc.verify({ ...call, code: '123456' }, NOW);
@@ -122,16 +122,10 @@ describe("ReportCodeService — the report page's WhatsApp code", () => {
     await expect(svc.request({ ...call, to: 'family' })).rejects.toMatchObject({ status: 404 });
   });
 
-  it('access: the masked numbers only, never a full phone', async () => {
+  it("access: the family's masked number only, never a full phone or the teacher's", async () => {
     const { svc } = setup();
     const view = await svc.access(PUBLIC_ID);
-    expect(view).toEqual({
-      available: true,
-      to: [
-        { to: 'family', masked: '••••01' },
-        { to: 'teacher', masked: '••••02' },
-      ],
-    });
+    expect(view).toEqual({ available: true, to: [{ to: 'family', masked: '••••01' }] });
     expect(JSON.stringify(view)).not.toContain('+1555');
   });
 });
