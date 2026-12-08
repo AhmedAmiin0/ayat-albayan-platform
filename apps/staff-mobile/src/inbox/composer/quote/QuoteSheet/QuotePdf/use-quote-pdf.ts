@@ -6,6 +6,7 @@ import { call, t } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { fileError, fileSendSteps } from '@/inbox/composer/send-file';
 import { threadPath } from '@/inbox/thread/hooks/thread-cache';
+import { quotePdfSendKey } from '@/inbox/composer/quote/quote.keys';
 import type { MadePdf, QuotePdfProps } from './QuotePdf.types';
 
 const CHOICE_KEYS = ['country', 'students', 'discount', 'rounding'] as const;
@@ -30,6 +31,7 @@ export function useQuotePdf({ phone, choice, onSent }: QuotePdfProps) {
   const client = useQueryClient();
   const make = useMutation({ mutationFn: makePdf });
   const send = useMutation({
+    mutationKey: quotePdfSendKey(phone),
     mutationFn: (pdf: MadePdf) => queuePdf(phone, pdf),
     ...fileSendSteps(client, phone),
   });
