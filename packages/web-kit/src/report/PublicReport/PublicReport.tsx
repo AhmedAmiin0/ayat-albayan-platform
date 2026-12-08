@@ -10,13 +10,13 @@ import { ReportPageBody } from '@ab/web-kit/report/ReportPageBody';
  * The page for a browser that is not one of the report's signed-in readers: this report's cookie
  * opens it; without one (401 code_required) the WhatsApp code; an unknown report says «not found».
  */
-export function PublicReport({ publicId }: { publicId: string }) {
+export function PublicReport({ publicId, file }: { publicId: string; file?: string }) {
   const page = useQuery(publicPageQuery(publicId));
   const gate = page.isError && needsCode(page.error);
   return (
     <>
       {page.isPending && <ListSkeleton />}
-      {page.data && <ReportPageBody view={page.data} />}
+      {page.data && <ReportPageBody view={page.data} file={file} />}
       {gate && <CodeGate publicId={publicId} onVerified={() => void page.refetch()} />}
       {page.isError && !gate && <FormAlert>{t.reportPage.notFound}</FormAlert>}
     </>
