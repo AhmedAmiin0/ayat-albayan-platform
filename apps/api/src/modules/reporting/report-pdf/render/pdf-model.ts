@@ -1,5 +1,6 @@
 import type { Rubric } from '@ab/shared';
 import type { Attendance, Grade, Program } from '@ab/catalog';
+import type { PdfFile } from './pdf-files.types';
 
 /** Everything the report PDF shows (R-REP-03, docs/07 §13): read from the DB, never typed. */
 export interface ReportPdfModel {
@@ -27,6 +28,8 @@ export interface ReportPdfModel {
   generatedAt: Date;
   /** The footer's contact line (settings.academy_contact); absent = the built-in CONTACT. */
   contact?: PdfContact;
+  /** The teacher's files, linked through the report page; absent or empty = no section. */
+  files?: PdfFile[];
 }
 
 /** Already display-ready: the site as typed, the WhatsApp number grouped («+966 56 610 1447»). */

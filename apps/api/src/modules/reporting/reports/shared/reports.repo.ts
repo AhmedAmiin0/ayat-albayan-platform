@@ -124,4 +124,17 @@ export class ReportsRepo {
       .eq('status', 'submitted')
       .is('pdf_status', null));
   }
+
+  /**
+   * The report's files changed: a built or failed PDF is built again. A pending one already will
+   * be, and one rendering now is left alone, since its worker finishes only the state it claimed.
+   */
+  async rerenderPdf(id: string): Promise<void> {
+    done(await this.db
+      .from('lesson_reports')
+      .update({ pdf_status: 'pending', pdf_error: null })
+      .eq('id', id)
+      .eq('status', 'submitted')
+      .in('pdf_status', ['ready', 'failed']));
+  }
 }

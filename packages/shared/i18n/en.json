@@ -2382,7 +2382,8 @@
       "guardianSign": "Guardian's acknowledgment",
       "closing": "May Allah bless the student and make them a source of benefit, and make the Quran the spring of their heart and the light of their chest.",
       "whatsapp": "WhatsApp",
-      "generated": "Report generated automatically by the student follow-up system"
+      "generated": "Report generated automatically by the student follow-up system",
+      "filesHint": "Each attachment opens on the report page after the verification code sent over WhatsApp."
     },
     "submittedTitle": "Sent reports",
     "noSubmitted": "No sent reports yet",
@@ -9876,6 +9877,7 @@
     "teacher": "Teacher: {name}",
     "files": "Teacher's attachments",
     "file": "Attachment {n}",
+    "fileGone": "This attachment is no longer available. These are the lesson's other attachments.",
     "downloadPdf": "Download the report (PDF)",
     "pdfPending": "The PDF is being prepared; open the page again shortly.",
     "notFound": "We could not find this report, or you may not view it.",

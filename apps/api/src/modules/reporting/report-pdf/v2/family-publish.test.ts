@@ -59,6 +59,22 @@ describe('the family report keeps the same sending path; only the page changes f
     expect(v2.storage.upload).toHaveBeenCalledWith(expect.objectContaining({ bucket: 'reports', path: a.path }));
   });
 
+  it('both pages link the teacher\'s files through the report page, in upload order', async () => {
+    const files = [
+      { id: 'f2', mime: 'audio/mpeg', size: 1_048_576, created_at: '2026-10-27T14:05:00Z' },
+      { id: 'f1', mime: 'image/png', size: 524_288, created_at: '2026-10-27T14:01:00Z' },
+    ];
+    for (const base of [sampleSource(), familySource()]) {
+      const report = { ...base.report, attachments: files };
+      const { p, renderer } = publisher({ ...base, report });
+      await p.publish('r1', NOW);
+      const html = renderer.render.mock.calls[0]?.[0] ?? '';
+      const page = `https://app.example/report/${base.report.public_id}`;
+      expect(html).toContain(`<a href="${page}?file=f1">مرفق 1</a>`);
+      expect(html).toContain(`<a href="${page}?file=f2">مرفق 2</a>`);
+    }
+  });
+
   it('ReportPdfSource reads the v2 parts only for a v2 report', async () => {
     const report = { id: 'r1', lesson_id: 'l1', student_id: 's1', teacher_id: 't1', attendance: 'on_time', version: 1 };
     const v1 = fakeDb(tables({ ...report, form_version: 1 }));
