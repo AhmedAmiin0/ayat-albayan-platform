@@ -58,6 +58,12 @@ export const reportPageViewSchema = z.object({
   pdf: z.object({ url: z.url() }).nullable(),
 });
 
+/** The page's search: `?file=` names the file a PDF link opens; a bad value is dropped. */
+export const reportPageSearchSchema = z.object({
+  file: reportPageFileSchema.shape.id.optional().catch(undefined),
+});
+
 export type ReportPageReport = z.infer<typeof reportPageReportSchema>;
 export type ReportPageFile = z.infer<typeof reportPageFileSchema>;
 export type ReportPageView = z.infer<typeof reportPageViewSchema>;
+export type ReportPageSearch = z.infer<typeof reportPageSearchSchema>;

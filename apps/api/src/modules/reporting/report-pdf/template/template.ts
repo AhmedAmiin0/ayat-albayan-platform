@@ -1,7 +1,14 @@
 import type { PdfAssets } from '@/modules/reporting/report-pdf/pdf-assets';
 import type { ReportPdfModel } from '@/modules/reporting/report-pdf/render/pdf-model';
 import { AR, esc } from '@/modules/reporting/report-pdf/render/pdf-text';
-import { closingHtml, contentHtml, footerHtml, notesHtml, sectionHtml } from './template.body';
+import {
+  closingHtml,
+  contentHtml,
+  filesHtml,
+  footerHtml,
+  notesHtml,
+  sectionHtml,
+} from './template.body';
 import { REPORT_CSS } from './template.css';
 import { gradesHtml } from './template.grades';
 import { attendanceHtml, headerHtml, metaHtml } from './template.header';
@@ -24,6 +31,7 @@ export function reportHtml(model: ReportPdfModel, assets: PdfAssets): string {
     sectionHtml(AR.reports.detailTitle),
     gradesHtml(model),
     notesHtml(model),
+    filesHtml(model),
     closingHtml(),
     footerHtml(model),
     '</div></main></body></html>',

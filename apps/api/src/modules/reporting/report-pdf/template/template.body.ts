@@ -1,4 +1,5 @@
 import { packageProgress } from '@ab/money';
+import { filesListHtml } from '@/modules/reporting/report-pdf/render/pdf-files-html';
 import type { ReportPdfModel } from '@/modules/reporting/report-pdf/render/pdf-model';
 import { AR, esc, ltr, para, stamp } from '@/modules/reporting/report-pdf/render/pdf-text';
 import { ornament } from './template.header';
@@ -37,6 +38,11 @@ export function notesHtml(m: ReportPdfModel): string {
     field(r.nextPlan, m.nextPlan, true),
     '</div>',
   ].join('');
+}
+
+export function filesHtml(m: Pick<ReportPdfModel, 'files'>): string {
+  const list = filesListHtml(m.files ?? []);
+  return list ? `${sectionHtml(AR.reportPage.files)}${list}` : '';
 }
 
 /** The two signature lines and the closing du'a, as on today's report. */

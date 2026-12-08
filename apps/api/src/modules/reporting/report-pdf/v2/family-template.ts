@@ -2,6 +2,7 @@ import { attendanceStyle, packageProgress } from '@ab/money';
 import type { PdfAssets } from '@/modules/reporting/report-pdf/pdf-assets';
 import { AR, esc, fill, localDate, ltr, stamp, timeWithZone, weekdayName } from '@/modules/reporting/report-pdf/render/pdf-text';
 import { FAMILY_CSS } from './family-css';
+import { filesHtml } from './family-files';
 import type { FamilyModel } from './family-model';
 import { doneHtml, homeworkHtml, noteHtml, progressHtml } from './family-sections';
 
@@ -59,9 +60,11 @@ function footerHtml(m: FamilyModel): string {
  */
 export function familyHtml(m: FamilyModel, assets: PdfAssets): string {
   const attended = m.attendance === 'on_time' || m.attendance === 'late';
-  const sections = attended
-    ? [doneHtml(m), progressHtml(m), homeworkHtml(m), noteHtml(m), nextHtml(m)]
-    : [`<p class="text">${esc(fill(f.absentLine, { attendance: v.attendance[m.attendance] }))}</p>`, noteHtml(m), nextHtml(m)];
+  const absent = esc(fill(f.absentLine, { attendance: v.attendance[m.attendance] }));
+  const lesson = attended
+    ? [doneHtml(m), progressHtml(m), homeworkHtml(m)]
+    : [`<p class="text">${absent}</p>`];
+  const sections = [...lesson, noteHtml(m), filesHtml(m), nextHtml(m)];
   return [
     '<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8">',
     `<title>${esc(v.formTitle)}</title>`,
