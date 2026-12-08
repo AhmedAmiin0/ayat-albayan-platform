@@ -1,8 +1,10 @@
 import { priceList } from '@ab/money';
 import { pricingRoutes } from '@ab/shared';
+import { useQuery } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
-import { t } from '@ab/mobile-kit';
+import { ApiError, t } from '@ab/mobile-kit';
+import { threadKey } from '@/inbox/thread/hooks/thread-cache';
 import { bulkSa } from '@/finance/pricing/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { QuoteSheet } from '@/inbox/composer/quote/QuoteSheet/QuoteSheet';
@@ -38,9 +40,20 @@ beforeEach(() => {
   openUrl.mockReset().mockResolvedValue(true);
 });
 
+/** The open chat behind the sheet, whose next read has not answered. */
+function SlowChat() {
+  useQuery({ queryKey: threadKey(PHONE), queryFn: () => Promise.withResolvers<never>().promise });
+  return null;
+}
+
 async function allPrices(open = true) {
   const onClose = jest.fn();
-  await renderWithQuery(<QuoteSheet phone={PHONE} open={open} onClose={onClose} />);
+  await renderWithQuery(
+    <>
+      <SlowChat />
+      <QuoteSheet phone={PHONE} open={open} onClose={onClose} />
+    </>,
+  );
   await screen.findByTestId('quote-preview');
   await fireEvent.press(screen.getByRole('radio', { name: t.inbox.quote.mode.all }));
   return onClose;
@@ -99,4 +112,29 @@ test('a failed PDF says so and sends nothing', async () => {
   await fireEvent.press(button(p.create));
   expect(await screen.findByText(p.failed)).toBeTruthy();
   expect(screen.queryByRole('button', { name: p.send })).toBeNull();
+});
+
+test('the sheet closes once the API queued the PDF, without waiting for the chat to read again', async () => {
+  const onClose = await allPrices();
+  await fireEvent.press(button(p.create));
+  await screen.findByRole('button', { name: p.open });
+  await fireEvent.press(button(p.send));
+  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  expect(screen.queryByText(p.sending)).toBeNull();
+});
+
+test('the sheet stays open while the PDF is sent, so a refusal shows', async () => {
+  const sending = Promise.withResolvers<never>();
+  mockCall.mockImplementation(async (r: Sent) =>
+    r.path?.endsWith('/file') ? sending.promise : answer(r),
+  );
+  const onClose = await allPrices();
+  await fireEvent.press(button(p.create));
+  await screen.findByRole('button', { name: p.open });
+  await fireEvent.press(button(p.send));
+  await screen.findByText(p.sending);
+  await fireEvent.press(button(t.inbox.quote.close));
+  expect(onClose).not.toHaveBeenCalled();
+  sending.reject(new ApiError(400, { code: 'file_path' }));
+  expect(await screen.findByText(t.inbox.error.file_path)).toBeTruthy();
 });
