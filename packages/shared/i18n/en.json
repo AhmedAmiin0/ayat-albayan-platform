@@ -9877,7 +9877,7 @@
     "teacher": "Teacher: {name}",
     "files": "Teacher's attachments",
     "file": "Attachment {n}",
-    "fileGone": "This attachment is no longer available. These are the lesson's other attachments.",
+    "fileGone": "This attachment is no longer available.",
     "downloadPdf": "Download the report (PDF)",
     "pdfPending": "The PDF is being prepared; open the page again shortly.",
     "notFound": "We could not find this report, or you may not view it.",

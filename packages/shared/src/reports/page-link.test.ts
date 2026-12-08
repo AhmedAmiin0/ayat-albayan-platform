@@ -12,12 +12,14 @@ describe('reportFileUrl', () => {
   });
 
   it('gives a search the page reads back to the same file', () => {
-    const url = new URL(
-      reportFileUrl({ origin: 'https://a.test', publicId: PUBLIC_ID, fileId: FILE }),
-    );
-    expect(reportPageSearchSchema.parse(Object.fromEntries(url.searchParams))).toEqual({
-      file: FILE,
-    });
+    const url = reportFileUrl({ origin: 'https://a.test', publicId: PUBLIC_ID, fileId: FILE });
+    const file = decodeURIComponent(url.split('?file=')[1] ?? '');
+    expect(reportPageSearchSchema.parse({ file })).toEqual({ file: FILE });
+  });
+
+  it('escapes an id that is not URL-safe, so it cannot add a parameter', () => {
+    const url = reportFileUrl({ origin: 'https://a.test', publicId: PUBLIC_ID, fileId: 'a&b=c' });
+    expect(url.endsWith('?file=a%26b%3Dc')).toBe(true);
   });
 });
 
