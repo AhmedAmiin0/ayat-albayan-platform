@@ -1,6 +1,9 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
+import { addCalendarDays, RIYADH_TZ } from '@ab/time';
 import { dayLabel } from '@/calendar';
+import { localDate } from '@/today';
+import { currentServerNow } from '@ab/client-core';
 import { renderWithQuery } from '@/test/query';
 import { familyOf, kid, openSub, salesQuote, SUB } from '@/sales-subscribe/testing/fixtures';
 import { linkQuote } from '@/sales-subscribe/testing/link-fixtures';
@@ -57,6 +60,9 @@ beforeEach(() => {
   );
 });
 
+const TODAY = localDate(currentServerNow(), RIYADH_TZ);
+const FROM = addCalendarDays(TODAY, 1);
+
 test('duplicate_open_package: «already open», open it or cancel it; no second link button', async () => {
   await createFailing(new ApiError(409, { code: 'duplicate_open_package', id: SUB }));
   expect(await screen.findByText(o.duplicate)).toBeTruthy();
@@ -68,24 +74,24 @@ test('duplicate_open_package: «already open», open it or cancel it; no second 
 test('renewal_overlaps_current: its words, «start from» sets the day, cancel is offered', async () => {
   const error = new ApiError(400, {
     code: 'renewal_overlaps_current',
-    from: '2026-12-10',
+    from: FROM,
     id: SUB,
     status: 'unpaid',
-    until: '2026-12-09',
+    until: TODAY,
   });
   await createFailing(error);
   const words = o.overlapUnpaid
-    .replace('{until}', dayLabel('2026-12-09'))
-    .replace('{from}', dayLabel('2026-12-10'));
+    .replace('{until}', dayLabel(TODAY))
+    .replace('{from}', dayLabel(FROM));
   expect(await screen.findByText(words)).toBeTruthy();
   expect(screen.getByRole('button', { name: o.cancelUnpaid })).toBeTruthy();
   await fireEvent.press(
-    screen.getByRole('button', { name: o.startFrom.replace('{from}', dayLabel('2026-12-10')) }),
+    screen.getByRole('button', { name: o.startFrom.replace('{from}', dayLabel(FROM)) }),
   );
   failing(error);
   await fireEvent.press(screen.getByRole('button', { name: t.paymentLinks.create }));
   await waitFor(() => expect(posted(LINKS)).toHaveLength(2));
-  expect(posted(LINKS)[1]?.[2]).toMatchObject({ startsOn: '2026-12-10' });
+  expect(posted(LINKS)[1]?.[2]).toMatchObject({ startsOn: FROM });
 });
 
 test('any other link failure keeps its single line of text', async () => {
