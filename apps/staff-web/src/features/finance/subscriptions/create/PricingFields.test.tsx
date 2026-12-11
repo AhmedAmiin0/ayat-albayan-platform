@@ -1,5 +1,5 @@
 import { DISCOUNTS } from '@ab/money';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { INITIAL_PRICING } from './pricing-form';
@@ -26,3 +26,22 @@ describe('PricingFields discount', () => {
     expect(set).toHaveBeenCalledWith({ discount: 15 });
   });
 });
+
+describe('PricingFields duration', () => {
+  it('weekly offers 90 minutes too, and the select stays open', () => {
+    render(<PricingFields form={{ ...INITIAL_PRICING, pkg: 'weekly', duration: 90 }} set={vi.fn()} />);
+    const select = screen.getByRole('combobox', { name: t.subscriptions.duration });
+    expect(select.hasAttribute('disabled')).toBe(false);
+    expect(within(select).getByRole('option', { name: t.pricing.durations['90'] })).toBeTruthy();
+  });
+
+  it('another package has no 90 minutes; picking weekly sets 90', () => {
+    const set = vi.fn();
+    render(<PricingFields form={INITIAL_PRICING} set={set} />);
+    const select = screen.getByRole('combobox', { name: t.subscriptions.duration });
+    expect(within(select).queryByRole('option', { name: t.pricing.durations['90'] })).toBeNull();
+    fireEvent.change(screen.getByRole('combobox', { name: t.subscriptions.package }), { target: { value: 'weekly' } });
+    expect(set).toHaveBeenCalledWith({ pkg: 'weekly', duration: 90 });
+  });
+});
+

@@ -32,11 +32,13 @@ test('a price list has every duration and package: without the plan steps both a
   expect(screen.getAllByLabelText(p.steps.discount)).toHaveLength(2);
 });
 
-test('the weekly package has one duration: a note stands in for the duration pills', async () => {
-  const weekly = { ...DEFAULT_SELECTION, plan: 'weekly' } as const;
-  await render(<PricingSteps selection={weekly} onChange={jest.fn()} />);
-  expect(screen.getByText(p.fixedDuration)).toBeTruthy();
-  expect(radio(p.durations['45'])).toBeNull();
+test('weekly offers a 90-minute lesson too; the other plans do not', async () => {
+  const weekly = { ...DEFAULT_SELECTION, plan: 'weekly', duration: '90' } as const;
+  const view = await render(<PricingSteps selection={weekly} onChange={jest.fn()} />);
+  expect(radio(p.durations['90'])?.props.accessibilityState).toEqual({ checked: true });
+  expect(radio(p.durations['30'])).toBeTruthy();
+  await view.rerender(<PricingSteps selection={DEFAULT_SELECTION} onChange={jest.fn()} />);
+  expect(radio(p.durations['90'])).toBeNull();
 });
 
 test('each step hands back only what it changed', async () => {
@@ -51,7 +53,7 @@ test('each step hands back only what it changed', async () => {
   expect(onChange.mock.calls).toEqual([
     [{ country: 'AE' }],
     [{ duration: '60' }],
-    [{ plan: 'bulk' }],
+    [{ plan: 'bulk', duration: '45' }],
     [{ students: 2 }],
     [{ discount: '15' }],
     [{ discount: '12.5' }],

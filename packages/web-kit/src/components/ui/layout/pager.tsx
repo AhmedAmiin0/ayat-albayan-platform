@@ -20,10 +20,12 @@ export function Pager({ page, total, pageSize, onPage }: PagerProps) {
   const shown = Math.max(0, Math.min(pageSize, total - (page - 1) * pageSize));
   const count = t.common.showing.replace('{shown}', String(shown)).replace('{total}', String(total));
 
+  // pb-1: the Latin count line draws about 3px below its own box; with one page it is the frame's
+  // last line, and without the room the frame scrolls beside the fill table.
   return (
     <nav
       aria-label={t.common.pages}
-      className="flex flex-wrap items-center justify-center gap-3 pt-3.5 text-xs text-ink-3 sm:justify-between"
+      className="flex flex-wrap items-center justify-center gap-3 pt-3.5 pb-1 text-xs text-ink-3 sm:justify-between"
     >
       <span className="w-full text-center tabular-nums sm:w-auto">{count}</span>
       {pages > 1 && (

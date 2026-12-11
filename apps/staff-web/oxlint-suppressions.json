@@ -739,7 +739,7 @@
       "count": 1
     }
   },
-  "src/features/finance/subscriptions/create/pricing-form.ts": {
+  "src/features/finance/subscriptions/create/pricing-form/pricing-form.ts": {
     "stylistic/max-len": {
       "count": 1
     },
@@ -2510,11 +2510,6 @@
     "no-nested-ternary": {
       "count": 2
     },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/features/people/roles/UsersList.tsx": {
     "stylistic/max-len": {
       "count": 1
     }
@@ -4927,9 +4922,6 @@
   "src/features/teaching/classroom/sessions/AdminSessions/AdminSessions.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    },
-    "ab/no-if-chains": {
-      "count": 1
     }
   },
   "src/features/teaching/classroom/sessions/AssistantsManager.tsx": {

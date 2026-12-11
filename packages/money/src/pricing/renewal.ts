@@ -5,8 +5,8 @@ import {
   CUSTOM_COUNT_MIN,
   DEFAULT_DURATION,
   PACKAGE_IDS,
-  PRICING_DURATIONS,
 } from './catalog';
+import { defaultDurationOf, durationsOf } from './durations';
 import { SITE_COUNTRIES } from './currency';
 import type { RenewalPricing } from './renewal-pricing.schemas';
 
@@ -40,8 +40,9 @@ export function renewalPricing(last: LastPackage | null | undefined): RenewalPri
   if (!last) return DEFAULT_RENEWAL_PRICING;
   const quote: unknown = last.price_source;
   const tier = among(PACKAGE_IDS, field(quote, 'package'));
+  const sold = durationsOf(tier);
   const duration =
-    among(PRICING_DURATIONS, field(quote, 'duration')) ?? among(PRICING_DURATIONS, last.duration) ?? DEFAULT_DURATION;
+    among(sold, field(quote, 'duration')) ?? among(sold, last.duration) ?? defaultDurationOf(tier);
   return {
     pkg: tier ?? 'custom',
     count: tier ? CUSTOM_COUNT_DEFAULT : clampCount(lessonsOf(field(quote, 'lessons'), last.lessons_total)),

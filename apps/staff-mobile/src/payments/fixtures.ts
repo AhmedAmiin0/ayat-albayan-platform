@@ -7,7 +7,7 @@ export const STUDENT = { id: 's1', code: 'AB-0183', name: 'هدى' };
 export const SUB_ID = '6f1c2a8e-3b4d-4e5f-9a0b-1c2d3e4f5a6b';
 export const OLD_SUB_ID = '0a9b8c7d-6e5f-4a3b-8c1d-2e3f4a5b6c7d';
 
-const weekly = { ...quote({ tier: 'weekly', duration: 45, country: 'SA', students: 1, discount: 0 }), fx: null };
+const weekly = { ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }), fx: null };
 
 export function subscription(over: Partial<SubscriptionView> = {}): SubscriptionView {
   const id = over.id ?? SUB_ID;

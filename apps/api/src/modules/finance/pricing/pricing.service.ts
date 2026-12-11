@@ -4,8 +4,10 @@ import {
   priceList,
   quote,
   siteCountry,
+  WEEKLY,
   type CatalogResponse,
   type FxRate,
+  type PricedPackage,
   type PriceListResponse,
   type QuoteResponse,
 } from '@ab/money';
@@ -20,9 +22,13 @@ export class PricingService {
 
   async catalog({ country, duration }: CatalogQuery): Promise<CatalogResponse> {
     const fx = await this.usdRate(country);
-    const packages = PACKAGE_IDS.map((tier) =>
-      quote({ tier, duration, country, students: 1, discount: 0, usdRate: fx?.rate }),
-    );
+    const priced = (p: PricedPackage) =>
+      quote({ ...p, country, students: 1, discount: 0, usdRate: fx?.rate });
+    // Weekly is also sold at 90 minutes, a length outside the catalog's: listed once, last.
+    const packages = [
+      ...PACKAGE_IDS.map((tier) => priced({ tier, duration })),
+      priced({ tier: WEEKLY.id, duration: WEEKLY.duration }),
+    ];
     const currency = currencyForCountry(country).iso;
     return { country: siteCountry(country), currency, duration, packages, fx };
   }

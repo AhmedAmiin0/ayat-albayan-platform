@@ -52,8 +52,11 @@ describe('packageLine', () => {
     );
   });
 
-  it('weekly says its fixed 90 minutes whatever duration was asked', () => {
-    expect(packageLine(quote({ ...base, tier: 'weekly', duration: 30 }), labels)).toBe(
+  it('weekly says the length it was quoted at', () => {
+    expect(packageLine(quote({ ...base, tier: 'weekly', duration: 45 }), labels)).toBe(
+      'Weekly (4 lessons - 45 min each)',
+    );
+    expect(packageLine(quote({ ...base, tier: 'weekly', duration: 90 }), labels)).toBe(
       'Weekly (4 lessons - 90 min each)',
     );
   });

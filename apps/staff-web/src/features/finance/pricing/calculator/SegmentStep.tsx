@@ -7,10 +7,8 @@ export interface SegmentStepProps<V extends string> {
   options: SegmentOption<V>[];
   value: V;
   onChange: (value: V) => void;
-  /** Under the group (the weekly package's fixed-duration note replaces the group). */
+  /** Under the group (the custom count's stepper). */
   children?: ReactNode;
-  /** Hide the group, keep the label and children. */
-  hidden?: boolean;
 }
 
 /** One calculator step: a label over a segmented group that wraps instead of scrolling. */
@@ -20,7 +18,6 @@ export function SegmentStep<V extends string>({
   value,
   onChange,
   children,
-  hidden,
 }: SegmentStepProps<V>) {
   return (
     <div className="grid content-start justify-items-start gap-1.5">
@@ -28,15 +25,13 @@ export function SegmentStep<V extends string>({
       <span aria-hidden="true" className="text-xs font-semibold text-ink-2">
         {label}
       </span>
-      {!hidden && (
-        <SegmentedControl
-          label={label}
-          options={options}
-          value={value}
-          onChange={onChange}
-          className="flex-wrap"
-        />
-      )}
+      <SegmentedControl
+        label={label}
+        options={options}
+        value={value}
+        onChange={onChange}
+        className="flex-wrap"
+      />
       {children}
     </div>
   );

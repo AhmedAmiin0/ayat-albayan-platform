@@ -67,6 +67,16 @@ describe('RolesPage «الأدوار والصلاحيات»', () => {
     expect(screen.getAllByText(P.system).length).toBeGreaterThan(0);
   });
 
+  it('the roles table scrolls sideways in its own named region, not the page (docs/66 §1.3)', async () => {
+    renderPage();
+    expect(await screen.findByRole('region', { name: P.roles })).toBeTruthy();
+  });
+
+  it('the users table scrolls sideways in its own named region too', async () => {
+    renderPage('users');
+    expect(await screen.findByRole('region', { name: P.users })).toBeTruthy();
+  });
+
   it('the users tab gives each staff user a role selector', async () => {
     renderPage('users');
     const select = await screen.findByRole('combobox', { name: `${P.role}: سارة` });

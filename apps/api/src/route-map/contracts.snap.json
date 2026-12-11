@@ -19046,6 +19046,47 @@
        "pattern": "^[A-Za-z]{2}$"
       },
       "duration": {
+       "default": 90,
+       "type": "number"
+      },
+      "students": {
+       "default": 1,
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 6
+      },
+      "discount": {
+       "default": 0,
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "rounding": {
+       "type": "string",
+       "enum": [
+        "nearest",
+        "up",
+        "down"
+       ]
+      },
+      "tier": {
+       "type": "string",
+       "const": "weekly"
+      },
+      "count": {}
+     },
+     "required": [
+      "tier"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "country": {
+       "type": "string",
+       "pattern": "^[A-Za-z]{2}$"
+      },
+      "duration": {
        "default": 45,
        "type": "number"
       },
@@ -19076,7 +19117,6 @@
         "standard",
         "premium",
         "bulk",
-        "weekly",
         "monthly"
        ]
       },
@@ -26346,7 +26386,8 @@
           "enum": [
            30,
            45,
-           60
+           60,
+           90
           ]
          },
          "discount": {
@@ -88553,15 +88594,38 @@
       {
        "type": "object",
        "properties": {
+        "country": {
+         "type": "string",
+         "pattern": "^[A-Za-z]{2}$"
+        },
+        "discount": {
+         "default": 0,
+         "type": "number",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "tier": {
+         "type": "string",
+         "const": "weekly"
+        },
         "duration": {
-         "default": 45,
+         "default": 90,
          "type": "number",
          "enum": [
           30,
           45,
-          60
+          60,
+          90
          ]
-        },
+        }
+       },
+       "required": [
+        "tier"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
         "country": {
          "type": "string",
          "pattern": "^[A-Za-z]{2}$"
@@ -88579,8 +88643,16 @@
           "standard",
           "premium",
           "bulk",
-          "weekly",
           "monthly"
+         ]
+        },
+        "duration": {
+         "default": 45,
+         "type": "number",
+         "enum": [
+          30,
+          45,
+          60
          ]
         }
        },
@@ -88591,15 +88663,6 @@
       {
        "type": "object",
        "properties": {
-        "duration": {
-         "default": 45,
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60
-         ]
-        },
         "country": {
          "type": "string",
          "pattern": "^[A-Za-z]{2}$"
@@ -88614,6 +88677,15 @@
          "type": "integer",
          "minimum": 1,
          "maximum": 60
+        },
+        "duration": {
+         "default": 45,
+         "type": "number",
+         "enum": [
+          30,
+          45,
+          60
+         ]
         }
        },
        "required": [
@@ -88917,15 +88989,38 @@
       {
        "type": "object",
        "properties": {
+        "country": {
+         "type": "string",
+         "pattern": "^[A-Za-z]{2}$"
+        },
+        "discount": {
+         "default": 0,
+         "type": "number",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "tier": {
+         "type": "string",
+         "const": "weekly"
+        },
         "duration": {
-         "default": 45,
+         "default": 90,
          "type": "number",
          "enum": [
           30,
           45,
-          60
+          60,
+          90
          ]
-        },
+        }
+       },
+       "required": [
+        "tier"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
         "country": {
          "type": "string",
          "pattern": "^[A-Za-z]{2}$"
@@ -88943,8 +89038,16 @@
           "standard",
           "premium",
           "bulk",
-          "weekly",
           "monthly"
+         ]
+        },
+        "duration": {
+         "default": 45,
+         "type": "number",
+         "enum": [
+          30,
+          45,
+          60
          ]
         }
        },
@@ -88955,15 +89058,6 @@
       {
        "type": "object",
        "properties": {
-        "duration": {
-         "default": 45,
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60
-         ]
-        },
         "country": {
          "type": "string",
          "pattern": "^[A-Za-z]{2}$"
@@ -88978,6 +89072,15 @@
          "type": "integer",
          "minimum": 1,
          "maximum": 60
+        },
+        "duration": {
+         "default": 45,
+         "type": "number",
+         "enum": [
+          30,
+          45,
+          60
+         ]
         }
        },
        "required": [
@@ -92781,15 +92884,38 @@
       {
        "type": "object",
        "properties": {
+        "country": {
+         "type": "string",
+         "pattern": "^[A-Za-z]{2}$"
+        },
+        "discount": {
+         "default": 0,
+         "type": "number",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "tier": {
+         "type": "string",
+         "const": "weekly"
+        },
         "duration": {
-         "default": 45,
+         "default": 90,
          "type": "number",
          "enum": [
           30,
           45,
-          60
+          60,
+          90
          ]
-        },
+        }
+       },
+       "required": [
+        "tier"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
         "country": {
          "type": "string",
          "pattern": "^[A-Za-z]{2}$"
@@ -92807,8 +92933,16 @@
           "standard",
           "premium",
           "bulk",
-          "weekly",
           "monthly"
+         ]
+        },
+        "duration": {
+         "default": 45,
+         "type": "number",
+         "enum": [
+          30,
+          45,
+          60
          ]
         }
        },
@@ -92819,15 +92953,6 @@
       {
        "type": "object",
        "properties": {
-        "duration": {
-         "default": 45,
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60
-         ]
-        },
         "country": {
          "type": "string",
          "pattern": "^[A-Za-z]{2}$"
@@ -92842,6 +92967,15 @@
          "type": "integer",
          "minimum": 1,
          "maximum": 60
+        },
+        "duration": {
+         "default": 45,
+         "type": "number",
+         "enum": [
+          30,
+          45,
+          60
+         ]
         }
        },
        "required": [
@@ -93329,15 +93463,38 @@
       {
        "type": "object",
        "properties": {
+        "country": {
+         "type": "string",
+         "pattern": "^[A-Za-z]{2}$"
+        },
+        "discount": {
+         "default": 0,
+         "type": "number",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "tier": {
+         "type": "string",
+         "const": "weekly"
+        },
         "duration": {
-         "default": 45,
+         "default": 90,
          "type": "number",
          "enum": [
           30,
           45,
-          60
+          60,
+          90
          ]
-        },
+        }
+       },
+       "required": [
+        "tier"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
         "country": {
          "type": "string",
          "pattern": "^[A-Za-z]{2}$"
@@ -93355,8 +93512,16 @@
           "standard",
           "premium",
           "bulk",
-          "weekly",
           "monthly"
+         ]
+        },
+        "duration": {
+         "default": 45,
+         "type": "number",
+         "enum": [
+          30,
+          45,
+          60
          ]
         }
        },
@@ -93367,15 +93532,6 @@
       {
        "type": "object",
        "properties": {
-        "duration": {
-         "default": 45,
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60
-         ]
-        },
         "country": {
          "type": "string",
          "pattern": "^[A-Za-z]{2}$"
@@ -93390,6 +93546,15 @@
          "type": "integer",
          "minimum": 1,
          "maximum": 60
+        },
+        "duration": {
+         "default": 45,
+         "type": "number",
+         "enum": [
+          30,
+          45,
+          60
+         ]
         }
        },
        "required": [
