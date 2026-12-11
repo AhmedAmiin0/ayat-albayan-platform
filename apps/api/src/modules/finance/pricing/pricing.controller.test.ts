@@ -57,14 +57,20 @@ describe('/pricing access and validation', () => {
 });
 
 describe('GET /pricing/catalog', () => {
-  it('SA, default 45 min: the six site packages in SAR, no FX', async () => {
+  it('SA, default 45 min: the six site packages in SAR, then weekly at 90, no FX', async () => {
     const res = await h.get('/pricing/catalog?country=sa');
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body).toMatchObject({ country: 'SA', currency: 'SAR', duration: 45, fx: null });
-    expect(body.packages.map((p: { package: string }) => p.package)).toEqual([...PACKAGE_IDS]);
+    expect(body.packages.map((p: { package: string }) => p.package)).toEqual([
+      ...PACKAGE_IDS,
+      'weekly',
+    ]);
+    expect(body.packages.map((p: { duration: number }) => p.duration)).toEqual([
+      45, 45, 45, 45, 45, 45, 90,
+    ]);
     expect(body.packages.map((p: { price: number }) => p.price)).toEqual([
-      120, 180, 240, 385, 60, 285,
+      120, 180, 240, 385, 60, 285, 145,
     ]);
     expect(h.queries.newest).not.toHaveBeenCalledWith('USD');
   });
@@ -72,13 +78,15 @@ describe('GET /pricing/catalog', () => {
   it('OM at 60 min divides by 10', async () => {
     const body = (await h.get('/pricing/catalog?country=OM&duration=60')).json();
     expect(body.currency).toBe('OMR');
-    expect(body.packages.map((p: { price: number }) => p.price)).toEqual([16, 24, 32, 50, 8, 38]);
+    const prices = body.packages.map((p: { price: number }) => p.price);
+    expect(prices).toEqual([16, 24, 32, 50, 8, 38, 15]);
   });
 
   it('another country is USD with the stored rate attached', async () => {
     const body = (await h.get('/pricing/catalog?country=EG&duration=45')).json();
     expect(body).toMatchObject({ country: null, currency: 'USD' });
-    expect(body.packages.map((p: { price: number }) => p.price)).toEqual([30, 45, 60, 97, 15, 72]);
+    const prices = body.packages.map((p: { price: number }) => p.price);
+    expect(prices).toEqual([30, 45, 60, 97, 15, 72, 37]);
     expect(body.fx).toEqual({
       quote: 'USD',
       rate: 0.25,

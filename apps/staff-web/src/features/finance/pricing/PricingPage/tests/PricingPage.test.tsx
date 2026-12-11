@@ -117,10 +117,12 @@ describe('PricingPage (docs/08)', () => {
     expect(await screen.findByText(t.pricing.afterDiscount)).toBeTruthy();
   });
 
-  it('lists every plan for the country and duration', async () => {
+  it('lists every plan for the country and duration, then weekly at 90', async () => {
     renderPage('prices');
     const table = await screen.findByRole('table');
-    expect(within(table).getAllByRole('row')).toHaveLength(7);
+    // A header row, the six packages at 45 minutes, and weekly again at 90.
+    expect(within(table).getAllByRole('row')).toHaveLength(8);
+    expect(within(table).getAllByText(t.pricing.packages.weekly.name)).toHaveLength(2);
     expect(within(table).getByText(t.pricing.packages.premium.name)).toBeTruthy();
   });
 });

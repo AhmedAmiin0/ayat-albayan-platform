@@ -46,4 +46,13 @@ describe('PlansTable (clientSort + clientFilter)', () => {
     fireEvent.change(screen.getByRole('combobox', { name: by(t.pricing.steps.duration) }), { target: { value: '90' } });
     expect(plans()).toEqual([name]);
   });
+
+  it('lists weekly twice, at the catalog length and at 90 minutes, as the catalog sends it', () => {
+    render(<PlansTable packages={[...PACKAGES, WEEKLY_90]} />);
+    const name = t.pricing.packages.weekly.name;
+    expect(plans().filter((p) => p === name)).toHaveLength(2);
+    openFilters();
+    fireEvent.change(screen.getByRole('combobox', { name: by(t.pricing.steps.duration) }), { target: { value: '90' } });
+    expect(plans()).toEqual([name]);
+  });
 });

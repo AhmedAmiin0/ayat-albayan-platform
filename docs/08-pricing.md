@@ -54,6 +54,8 @@ The «عرض سعر» sheet in the staff chat has two modes: «باقة واحد
 - With no discount every mode gives the total.
 - `GET /pricing/quote` takes `rounding=nearest|up|down` (left out: nearest; anything else is a 400).
 
+**Catalog.** `GET /pricing/catalog?country=SA&duration=45` answers the six packages at that duration in catalog order, then weekly again at 90 minutes, its one length outside the catalog's, so the plans table can filter weekly by either length.
+
 **Price list.** `GET /pricing/list?country=SA&students=2&discount=10&rounding=down`: the same permission (`pricing.read`) and the same query rules as the quote, without `duration`, `tier` or `count`. `country` left out, or not one of the site's countries, lists USD through the stored rate (§4). The answer is `{ country, currency, students, discount, groups: [{ duration, packages }], weekly, fx }`:
 
 - `groups`: 30, 45 and 60 minutes, each with the six packages priced per duration in catalog order (starter, standard, premium, bulk, weekly, monthly);

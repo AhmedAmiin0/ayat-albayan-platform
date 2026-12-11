@@ -5,7 +5,9 @@ import {
   PRICING_DURATIONS,
   quote,
   roundingSchema,
+  WEEKLY,
   type PriceListResponse,
+  type PricedPackage,
   type Quote,
 } from '@ab/money';
 import { quoteQuerySchema } from '@ab/shared';
@@ -42,9 +44,11 @@ type Asked = ReturnType<typeof options>;
 type Answer = QuoteResponse | CatalogResponse | PriceListResponse;
 
 function catalog({ fx, ...o }: Asked): CatalogResponse {
-  const packages: Quote[] = PACKAGE_IDS.map((tier) =>
-    quote({ ...o, tier, students: 1, discount: 0 }),
-  );
+  const priced = (p: PricedPackage) => quote({ ...o, ...p, students: 1, discount: 0 });
+  const packages: Quote[] = [
+    ...PACKAGE_IDS.map((tier) => priced({ tier, duration: o.duration })),
+    priced({ tier: WEEKLY.id, duration: WEEKLY.duration }),
+  ];
   const first = packages[0];
   if (!first) throw new Error('empty catalog');
   return { country: first.country, currency: first.currency, duration: o.duration, packages, fx };
