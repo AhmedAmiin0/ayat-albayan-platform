@@ -1,6 +1,6 @@
 import { GOLDEN_ZONES, digest, goldenInstants } from '@ab/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { todayIn } from './pricing-form';
+import { todayIn } from '@/features/finance/subscriptions/create/pricing-form/pricing-form';
 
 // Regression golden (docs/34 §7): todayIn (the package's first day) moved from
 // toLocaleDateString('en-CA', tz) to localDateIn; both agreed over this sweep (digests: old code).

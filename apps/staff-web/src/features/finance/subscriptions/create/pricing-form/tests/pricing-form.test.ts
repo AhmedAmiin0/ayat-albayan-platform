@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { INITIAL_PRICING, packageChange, pricingBody } from './pricing-form';
+import {
+  INITIAL_PRICING,
+  packageChange,
+  pricingBody,
+} from '@/features/finance/subscriptions/create/pricing-form/pricing-form';
 
 describe('pricingBody: the length goes with the package', () => {
   it('weekly is sent at the length picked, 90 included', () => {
