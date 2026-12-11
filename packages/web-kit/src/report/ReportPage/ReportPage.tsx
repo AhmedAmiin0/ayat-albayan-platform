@@ -11,9 +11,10 @@ import { ReportPageBody } from '@ab/web-kit/report/ReportPageBody';
 /**
  * /report/:publicId: the report's live page, without the app shell, rendered
  * from the saved report with the teacher's files and the PDF. Read with the browser's session:
- * the report's readers see it; anyone else verifies by a WhatsApp code (PublicReport).
+ * the report's readers see it; anyone else verifies by a WhatsApp code (PublicReport). `file` is
+ * the `?file=` a link in the report PDF carries: that attachment is marked.
  */
-export function ReportPage({ publicId }: { publicId: string }) {
+export function ReportPage({ publicId, file }: { publicId: string; file?: string }) {
   const query = useQuery(reportPageQuery(publicId));
   return (
     <main className="min-h-screen bg-page px-4 py-6 sm:py-10">
@@ -24,8 +25,8 @@ export function ReportPage({ publicId }: { publicId: string }) {
         </div>
         <Cartouche>{t.reportPage.title}</Cartouche>
         {query.isPending && <ListSkeleton />}
-        {query.isError && <PublicReport publicId={publicId} />}
-        {query.data && <ReportPageBody view={query.data} />}
+        {query.isError && <PublicReport publicId={publicId} file={file} />}
+        {query.data && <ReportPageBody view={query.data} file={file} />}
       </div>
     </main>
   );

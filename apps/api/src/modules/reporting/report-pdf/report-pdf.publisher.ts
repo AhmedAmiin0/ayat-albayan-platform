@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { StorageService } from '@/common/storage/storage.service';
 import { BUCKETS, reportPdfPath } from '@/common/storage/storage.paths';
 import { pdfContact } from './render/pdf-contact';
+import { pdfFiles } from './render/pdf-files';
 import { pdfAssets } from './pdf-assets';
 import { footerLabel } from './render/pdf-pages';
 import { PdfRenderer } from './render/pdf-renderer';
@@ -53,21 +54,23 @@ export class ReportPdfPublisher {
     const settings = await this.readSettings();
     const contact = settings ? pdfContact(settings) : undefined;
     const minutes = settings?.report_teacher_edit_minutes ?? DEFAULT_MINUTES;
-    const model = { ...toModel(source, now), contact };
+    const { student_id: studentId, lesson_id: lessonId } = source.report;
+    const links = await this.feedback.links({ lessonId, studentId }, now);
+    const { attachments, public_id: publicId } = source.report;
+    const files = pdfFiles({ attachments, origin: links.origin, publicId });
+    const model = { ...toModel(source, now), contact, files };
     // A v2 report gets the v2 family page; every v1 report keeps the v1 page forever.
     const html =
       source.report.form_version === 2
-        ? familyHtml({ ...toFamilyModel(source, now), contact }, pdfAssets())
+        ? familyHtml({ ...toFamilyModel(source, now), contact, files }, pdfAssets())
         : reportHtml(model, pdfAssets());
     const body = await this.renderer.render(
       html,
       footerLabel({ code: model.student.code, startsAt: model.startsAt, tz: model.tz }),
     );
-    const { student_id: studentId, lesson_id: lessonId } = source.report;
     // The stored path («minio:…» once MinIO keeps new files, docs/45) is what the report row keeps.
     const key = reportPdfPath({ studentId, lessonId });
     const path = await this.storage.upload({ bucket: BUCKETS.reports, path: key, body, contentType: 'application/pdf' });
-    const links = await this.feedback.links({ lessonId, studentId }, now);
     const approved = await this.templates.approved();
     const messages = readyMessages({ source, ...links, now, pdfPath: path, approved, minutes });
     return { path, messages };

@@ -20161,7 +20161,6 @@
        "to": {
         "type": "string",
         "enum": [
-         "teacher",
          "family"
         ]
        },
@@ -77709,7 +77708,6 @@
     "to": {
      "type": "string",
      "enum": [
-      "teacher",
       "family"
      ]
     }
