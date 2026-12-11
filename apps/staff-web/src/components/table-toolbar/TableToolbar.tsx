@@ -69,7 +69,7 @@ export function TableToolbar({ search, fields, chips, onClearAll, resultCount, e
             <CountBadge count={count} />
           </Button>
         )}
-        {end && <div className="ms-auto flex gap-2.5">{end}</div>}
+        {end && <div className="ms-auto flex min-w-0 max-w-full gap-2.5">{end}</div>}
       </div>
       {fields && <FilterSummary count={count} resultCount={resultCount} />}
       <ActiveFilterChips chips={chips} onClearAll={clear} onEmpty={() => filterButton.current?.focus()} />

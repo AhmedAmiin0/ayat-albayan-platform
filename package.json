@@ -45,6 +45,7 @@
     "guard:components": "node tools/scripts/ci-checks/lint/components/gate.mjs",
     "guard:shared-types": "node tools/scripts/units/shared-types/guard/run.mjs",
     "guard:mappers": "node tools/scripts/ci-checks/lint/mappers/gate.mjs",
+    "guard:scroll": "node tools/scripts/ci-checks/lint/components/scroll/gate.mjs",
     "units:fold": "node tools/scripts/units/fold.ts",
     "components": "node tools/scripts/units/components/components.ts",
     "api:one": "node tools/scripts/units/api-one/api-one.ts",

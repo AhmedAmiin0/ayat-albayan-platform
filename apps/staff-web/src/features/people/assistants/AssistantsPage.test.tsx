@@ -68,6 +68,15 @@ describe('AssistantsPage (R-ASST-05)', () => {
     fireEvent.click(screen.getByRole('tab', { name: t.assistants.tabs.statements }));
     expect(await screen.findByText(t.enums.payoutStatus.draft, { selector: 'td *' })).toBeTruthy();
   });
+
+  it('the panel is labelled by its tab and continues the page column', async () => {
+    wrap(<AssistantsPage />);
+    await screen.findByRole('link', { name: 'الزهراء' });
+    const panel = screen.getByRole('tabpanel');
+    const tab = screen.getByRole('tab', { name: t.assistants.tabs.list });
+    expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
+    expect(panel.className).toContain('flex-1');
+  });
 });
 
 describe('AssistantDetailPage', () => {

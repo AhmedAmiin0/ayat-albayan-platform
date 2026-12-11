@@ -2514,11 +2514,6 @@
       "count": 1
     }
   },
-  "src/features/people/roles/UsersList.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/people/roles/role-form.ts": {
     "stylistic/max-len": {
       "count": 2
@@ -4932,9 +4927,6 @@
   "src/features/teaching/classroom/sessions/AdminSessions/AdminSessions.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    },
-    "ab/no-if-chains": {
-      "count": 1
     }
   },
   "src/features/teaching/classroom/sessions/AssistantsManager.tsx": {
