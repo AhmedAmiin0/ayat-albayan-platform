@@ -1,14 +1,19 @@
 import { renderApp, resetApp } from '@/test/app-router'; // first: its jest.mock calls must precede the app
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
+import { addCalendarDays, RIYADH_TZ } from '@ab/time';
 import { dayLabel } from '@/calendar';
+import { localDate } from '@/today';
+import { currentServerNow } from '@ab/client-core';
 import { GUARDIAN_PHONE, inboxBackend } from '@/inbox/shared/flow-backend';
 import { familyOf, kid, openSub, SUB } from './testing/fixtures';
 
 const m = t.salesMoney;
+const TODAY = localDate(currentServerNow(), RIYADH_TZ);
+const FROM = addCalendarDays(TODAY, 1);
 const o = t.openPackage;
 const overlap = (extra: Record<string, unknown>) =>
-  new ApiError(400, { code: 'renewal_overlaps_current', from: '2026-12-10', ...extra });
+  new ApiError(400, { code: 'renewal_overlaps_current', from: FROM, ...extra });
 const duplicate = new ApiError(409, { code: 'duplicate_open_package', id: SUB });
 const CANCEL = 'POST /sales/subscriptions/:id/cancel';
 
@@ -47,23 +52,23 @@ const open = async (error: ApiError) => {
 
 test('an unpaid package in the way: its words, «start from» fills the day, no auto-send', async () => {
   const { backend, save } = await open(
-    overlap({ id: SUB, status: 'unpaid', until: '2026-12-09' }),
+    overlap({ id: SUB, status: 'unpaid', until: TODAY }),
   );
   const words = o.overlapUnpaid
-    .replace('{until}', dayLabel('2026-12-09'))
-    .replace('{from}', dayLabel('2026-12-10'));
+    .replace('{until}', dayLabel(TODAY))
+    .replace('{from}', dayLabel(FROM));
   expect(await screen.findByText(words)).toBeTruthy();
   await fireEvent.press(
-    screen.getByRole('button', { name: o.startFrom.replace('{from}', dayLabel('2026-12-10')) }),
+    screen.getByRole('button', { name: o.startFrom.replace('{from}', dayLabel(FROM)) }),
   );
   expect(backend.sent('POST /sales/subscriptions')).toHaveLength(1);
   await save();
   await waitFor(() => expect(backend.sent('POST /sales/subscriptions')).toHaveLength(2));
-  expect(backend.sent('POST /sales/subscriptions')[1]?.body).toMatchObject({ startsOn: '2026-12-10' });
+  expect(backend.sent('POST /sales/subscriptions')[1]?.body).toMatchObject({ startsOn: FROM });
 });
 
 test('«cancel the unpaid package»: the count, the cancel of that id, the error is cleared', async () => {
-  const { backend } = await open(overlap({ id: SUB, status: 'unpaid', until: '2026-12-09' }));
+  const { backend } = await open(overlap({ id: SUB, status: 'unpaid', until: TODAY }));
   await fireEvent.press(await screen.findByRole('button', { name: o.cancelUnpaid }));
   expect(await screen.findByText(t.subscriptions.cancel.lessons.replace('{n}', '8'))).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.confirm }));
@@ -73,10 +78,10 @@ test('«cancel the unpaid package»: the count, the cancel of that id, the error
 });
 
 test('a running package: «until» and «from» words, no cancel', async () => {
-  await open(overlap({ id: SUB, status: 'active', until: '2026-12-09' }));
+  await open(overlap({ id: SUB, status: 'active', until: TODAY }));
   const words = o.overlap
-    .replace('{until}', dayLabel('2026-12-09'))
-    .replace('{from}', dayLabel('2026-12-10'));
+    .replace('{until}', dayLabel(TODAY))
+    .replace('{from}', dayLabel(FROM));
   expect(await screen.findByText(words)).toBeTruthy();
   expect(screen.queryByRole('button', { name: o.cancelUnpaid })).toBeNull();
 });
