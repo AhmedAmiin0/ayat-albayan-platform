@@ -29,6 +29,7 @@ export type FormFrameState = Omit<
 /** The part of a submit event the frame uses. */
 export interface SubmitLike {
   preventDefault: () => void;
+  stopPropagation: () => void;
 }
 
 /** One frame the showcase draws. */

@@ -4960,11 +4960,6 @@
       "count": 1
     }
   },
-  "src/features/teaching/course-actions/StopCourseDialog/StopCourseDialog.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/teaching/course-pause/api.ts": {
     "stylistic/max-len": {
       "count": 2

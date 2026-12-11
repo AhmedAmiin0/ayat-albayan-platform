@@ -1,20 +1,17 @@
 import {
   courseActionsKey,
   courseKeys,
-  courseStopBody,
   stopDoneLines,
   type StopDone,
   courseStopCalls,
   courseTeacherCalls,
   courseTimesCalls,
   type CourseMoveKind,
-  type StopMoneyAsk,
 } from '@ab/client-core';
 import type { CourseStopRequest, CourseStopResult } from '@ab/shared';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { moneyText } from '@/features/finance/subscriptions';
 import { t, call } from '@ab/web-kit';
-import { useState } from 'react';
 
 // The student profile's course actions: apps/api course-stop and
 // booking/profile. Paths and the key come from @ab/client-core (the same as mobile).
@@ -62,10 +59,8 @@ export function useInvalidateCourseActions(studentId: string): () => Promise<voi
   };
 }
 
-type StopInput = Course & {
-  reason: string;
-  /** `refund` cancels with a refund; `owe` cancels only. */
-  ask: StopMoneyAsk;
+type StopInput = Pick<Course, 'studentId'> & {
+  currency: string;
   onDone: (done: StopDone) => void;
 };
 
@@ -80,22 +75,14 @@ export const stopDoneOf = (result: CourseStopResult, currency: string): StopDone
     },
   });
 
-/** POST the stop with one idempotency key per dialog (rule 8), then re-read and the done block. */
-export function useStopCourse(input: StopInput & { currency: string }) {
-  const { studentId, subscriptionId, onDone } = input;
-  const [requestId] = useState(() => crypto.randomUUID());
+/** POST the stop (its body holds the dialog's one idempotency key, rule 8), then re-read. */
+export function useStopCourse({ studentId, currency, onDone }: StopInput) {
   const invalidate = useInvalidateCourseActions(studentId);
-  const body = {
-    subscriptionId,
-    reason: input.reason,
-    clientRequestId: requestId,
-    ask: input.ask,
-  };
   return useMutation({
-    mutationFn: () => stopCourse(studentId, courseStopBody(body)),
+    mutationFn: (body: CourseStopRequest) => stopCourse(studentId, body),
     onSuccess: async (result) => {
       await invalidate();
-      onDone(stopDoneOf(result, input.currency));
+      onDone(stopDoneOf(result, currency));
     },
   });
 }
