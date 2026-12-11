@@ -2,9 +2,9 @@ import {
   CUSTOM_COUNT_MAX,
   CUSTOM_COUNT_MIN,
   DISCOUNT_MAX,
+  durationFromText,
   lessonsOf,
   PACKAGE_IDS,
-  PRICING_DURATIONS,
   SITE_COUNTRIES,
   type RenewalPricing,
 } from '@ab/money';
@@ -42,16 +42,16 @@ function discountOf(text: string | undefined): string | undefined {
 
 /** The form a route opens with: the defaults, overridden by every valid param. */
 export function formFrom(p: FormPrefill): SubscribeForm {
-  const plan = planOf(p);
+  const plan = planOf(p) ?? INITIAL_FORM.plan;
   const count = countOf(p.count);
-  const duration = PRICING_DURATIONS.find((d) => String(d) === p.minutes);
+  const duration = durationFromText(plan, p.minutes ?? '');
   const discount = discountOf(p.discount);
   const country = SITE_COUNTRIES.find((c) => c === p.country);
   return {
     ...INITIAL_FORM,
-    ...(plan ? { plan } : {}),
+    plan,
     ...(count === undefined ? {} : { count }),
-    ...(duration ? { duration: `${duration}` as const } : {}),
+    duration: `${duration}`,
     ...(discount === undefined ? {} : { discount }),
     ...(country ? { country } : {}),
   };

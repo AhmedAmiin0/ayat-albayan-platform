@@ -59,7 +59,7 @@ export function PlansTable({ packages }: { packages: Quote[] }) {
       clientFilter
       columns={columns}
       data={packages}
-      getRowId={(q) => q.package}
+      getRowId={(q) => `${q.package}-${q.duration}`}
     />
   );
 }

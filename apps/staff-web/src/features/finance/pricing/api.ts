@@ -3,11 +3,12 @@ import {
   CUSTOM_COUNT_DEFAULT,
   DEFAULT_DURATION,
   DEFAULT_ROUNDING,
+  PRICING_DURATIONS,
   STUDENTS_MIN,
   type PackageId,
-  type PricingDuration,
   type Rounding,
   type SiteCountry,
+  type WeeklyDuration,
 } from '@ab/money';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
@@ -23,7 +24,8 @@ export const OTHER = 'other' as const;
 /** What the staff member picked on the calculator. */
 export interface Selection {
   country: SiteCountry | typeof OTHER;
-  duration: PricingDuration;
+  /** 90 only with weekly: the package step resets it on a package change (packagePatch). */
+  duration: WeeklyDuration;
   pkg: PackageId | 'custom';
   /** Custom count 1 to 60; kept when another package is picked. */
   count: number;
@@ -45,9 +47,16 @@ type CatalogSelection = Pick<Selection, 'country' | 'duration'>;
 
 const pricing = pricingCalls(call);
 
-/** `country` is left out (never empty) for another country: `country=` is a 400. */
+const countryParam = (sel: Pick<Selection, 'country'>) =>
+  sel.country === OTHER ? undefined : sel.country;
+
+/**
+ * `country` is left out (never empty) for another country: `country=` is a 400. The catalog
+ * prices every package at one length, so weekly's 90 minutes shows it at the default.
+ */
 function catalogParams(sel: CatalogSelection) {
-  return { country: sel.country === OTHER ? undefined : sel.country, duration: sel.duration };
+  const duration = PRICING_DURATIONS.find((d) => d === sel.duration) ?? DEFAULT_DURATION;
+  return { country: countryParam(sel), duration };
 }
 
 /**
@@ -58,7 +67,8 @@ function catalogParams(sel: CatalogSelection) {
 function quoteParams(sel: Selection, rounding: Rounding = DEFAULT_ROUNDING) {
   const pick = sel.pkg === 'custom' ? { count: sel.count } : { tier: sel.pkg };
   return {
-    ...catalogParams(sel),
+    country: countryParam(sel),
+    duration: sel.duration,
     ...pick,
     students: sel.students,
     discount: sel.discount,

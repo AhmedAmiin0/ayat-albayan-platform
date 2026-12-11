@@ -5,6 +5,7 @@ import {
   TIERS,
   WEEKLY,
   type PackageId,
+  type PricedPackage,
   type PricingDuration,
   type Tier,
 } from '../catalog';
@@ -13,13 +14,12 @@ import { customBase, priceIn, roundCents, starterRateBase } from '../price';
 import { roundPrice } from './rounding';
 import type { Rounding } from './rounding.schemas';
 
-/** A package, or a custom lesson count (1–60), never both. */
+/** A package at a length it is sold at, or a custom lesson count (1–60), never both. */
 export type QuotePackage =
-  | { tier: PackageId; count?: undefined }
-  | { tier?: undefined; count: number };
+  | (PricedPackage & { count?: undefined })
+  | { tier?: undefined; count: number; duration: PricingDuration };
 
 export type QuoteOptions = QuotePackage & {
-  duration: PricingDuration;
   country?: string | null | undefined;
   students: number;
   /** Percent, 0–100 (the site's pills or its free field). */
@@ -33,7 +33,7 @@ export type QuoteOptions = QuotePackage & {
 export interface Quote {
   package: PackageId | 'custom';
   lessons: number;
-  /** Minutes per lesson: the requested one, or 90 for weekly. */
+  /** Minutes per lesson, as requested. */
   duration: number;
   /** One of the site's countries, or null (quoted in USD). */
   country: SiteCountry | null;
@@ -56,9 +56,14 @@ export interface Quote {
 }
 
 function packageOf(o: QuoteOptions): { id: Quote['package']; lessons: number; base: number } {
-  if (o.tier !== undefined)
-    return { id: o.tier, lessons: lessonsOf(o.tier), base: basePrice(o.tier, o.duration) };
+  if (o.tier !== undefined) return { id: o.tier, lessons: lessonsOf(o.tier), base: basePrice(o) };
   return { id: 'custom', lessons: o.count, base: customBase(o.count, o.duration) };
+}
+
+/** The featured tier's lessons at the starter rate; never weekly, so never 90 minutes. */
+function starterBaseOf(o: QuoteOptions, tier: Tier | undefined): number | null {
+  if (o.tier === WEEKLY.id || !tier?.featured) return null;
+  return starterRateBase(tier.lessons, o.duration);
 }
 
 export function quote(o: QuoteOptions): Quote {
@@ -68,13 +73,12 @@ export function quote(o: QuoteOptions): Quote {
   const total = price * o.students;
   const keep = 1 - o.discount / 100;
   const tier: Tier | undefined = TIERS.find((t) => t.id === id);
-  const insteadOf = tier?.featured
-    ? priceIn({ base: starterRateBase(lessons, o.duration), ...at })
-    : null;
+  const starter = starterBaseOf(o, tier);
+  const insteadOf = starter === null ? null : priceIn({ base: starter, ...at });
   return {
     package: id,
     lessons,
-    duration: id === WEEKLY.id ? WEEKLY.duration : o.duration,
+    duration: o.duration,
     country: siteCountry(o.country),
     currency: currencyForCountry(o.country).iso,
     price,

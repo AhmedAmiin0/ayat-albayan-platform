@@ -18,7 +18,7 @@ export const WEEKLY: SubscriptionView = {
   currency: 'SAR',
   fx_rate: null,
   fx_date: null,
-  price_source: { ...quote({ tier: 'weekly', duration: 45, country: 'SA', students: 1, discount: 0 }), fx: null },
+  price_source: { ...quote({ tier: 'weekly', duration: 90, country: 'SA', students: 1, discount: 0 }), fx: null },
   starts_on: '2026-09-25',
   status: 'unpaid',
   renews_on: null,

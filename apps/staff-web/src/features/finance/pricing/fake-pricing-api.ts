@@ -5,9 +5,12 @@ import {
   PRICING_DURATIONS,
   quote,
   roundingSchema,
+  WEEKLY,
   type PriceListResponse,
+  type PricedPackage,
   type Quote,
 } from '@ab/money';
+import { quoteQuerySchema } from '@ab/shared';
 import type { CatalogResponse, FxRate, QuoteResponse } from './api';
 
 // Test double for GET /pricing/quote, /pricing/list and /pricing/catalog: answers the way
@@ -41,9 +44,11 @@ type Asked = ReturnType<typeof options>;
 type Answer = QuoteResponse | CatalogResponse | PriceListResponse;
 
 function catalog({ fx, ...o }: Asked): CatalogResponse {
-  const packages: Quote[] = PACKAGE_IDS.map((tier) =>
-    quote({ ...o, tier, students: 1, discount: 0 }),
-  );
+  const priced = (p: PricedPackage) => quote({ ...o, ...p, students: 1, discount: 0 });
+  const packages: Quote[] = [
+    ...PACKAGE_IDS.map((tier) => priced({ tier, duration: o.duration })),
+    priced({ tier: WEEKLY.id, duration: WEEKLY.duration }),
+  ];
   const first = packages[0];
   if (!first) throw new Error('empty catalog');
   return { country: first.country, currency: first.currency, duration: o.duration, packages, fx };
@@ -51,10 +56,10 @@ function catalog({ fx, ...o }: Asked): CatalogResponse {
 
 const list = ({ fx, ...o }: Asked): PriceListResponse => ({ ...priceList(o), fx });
 
-function single({ fx, ...o }: Asked, params: URLSearchParams): QuoteResponse {
-  const tier = PACKAGE_IDS.find((id) => id === params.get('tier'));
-  const q = tier ? quote({ ...o, tier }) : quote({ ...o, count: Number(params.get('count')) });
-  return { ...q, fx };
+/** Read as the API reads it: weekly alone takes 90 minutes, and opens on it. */
+function single({ fx, usdRate }: Asked, params: URLSearchParams): QuoteResponse {
+  const asked = quoteQuerySchema.parse(Object.fromEntries(params));
+  return { ...quote({ ...asked, usdRate }), fx };
 }
 
 const ANSWERS: Readonly<Record<string, (asked: Asked, params: URLSearchParams) => Answer>> = {

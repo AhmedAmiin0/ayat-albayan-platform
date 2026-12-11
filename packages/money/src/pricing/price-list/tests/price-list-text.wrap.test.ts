@@ -16,10 +16,10 @@ describe('priceListText keeps every currency sign beside its amount', () => {
     ['KW', 'KD'],
     ['OM', 'OR'],
     ['EG', '$'],
-  ])('%s: all 16 prices end «<amount>\\u00A0<sign>»', (country, sign) => {
+  ])('%s: all 19 prices end «<amount>\\u00A0<sign>»', (country, sign) => {
     const text = priceListText(priceList({ ...base, country, usdRate: 0.25 }), listLabels);
     const priced = pricedLines(text, sign);
-    expect(priced).toHaveLength(16);
+    expect(priced).toHaveLength(19);
     for (const line of priced) expect(line).toMatch(/\d\u00A0\S+$/);
     for (const line of priced) expect(line.endsWith(`${NBSP}${sign}`)).toBe(true);
     expect(text).not.toContain(` ${sign}`);
@@ -28,7 +28,7 @@ describe('priceListText keeps every currency sign beside its amount', () => {
   it('a discount and more students change the prices, not the joiner', () => {
     const list = priceList({ country: 'EG', students: 3, discount: 15, usdRate: 1 });
     const text = priceListText(list, listLabels);
-    expect(pricedLines(text, '$')).toHaveLength(16);
+    expect(pricedLines(text, '$')).toHaveLength(19);
     expect(text).not.toContain(' $');
   });
 });
@@ -46,7 +46,8 @@ describe('the bulk bullet does not say its count twice', () => {
   it('the other bullets and weekly keep their lessons', () => {
     const lines = priceListText(priceList(base), namedBulk).split('\n');
     expect(lines[3]).toBe(`• Starter (8 lessons): 90${NBSP}SR`);
-    expect(lines[7]).toBe(`• Monthly (20 lessons): 210${NBSP}SR`);
+    expect(lines[7]).toBe(`• Weekly (4 lessons): 45${NBSP}SR`);
+    expect(lines[8]).toBe(`• Monthly (20 lessons): 210${NBSP}SR`);
     expect(lines).toContain(`Weekly (4 lessons - 90 min each): 145${NBSP}SR`);
   });
 

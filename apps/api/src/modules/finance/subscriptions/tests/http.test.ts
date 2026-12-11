@@ -21,7 +21,7 @@ describe('subscriptions routes (S1–S6, R-SUB-01)', () => {
     m.subs.get.mockResolvedValue(subRow());
     const res = await call({ method: 'POST', url: '/subscriptions', body: { ...create, price: 1 } });
     expect(res.statusCode).toBe(201);
-    expect(m.pricing.quote).toHaveBeenCalledWith({ tier: 'weekly', duration: 45, discount: 0, students: 1, country: 'SA' });
+    expect(m.pricing.quote).toHaveBeenCalledWith({ tier: 'weekly', duration: 90, discount: 0, students: 1, country: 'SA' });
     expect(m.subs.insert).toHaveBeenCalledWith(
       expect.objectContaining({ package: '4', lessons_total: 4, duration: 90, price: 145, currency: 'SAR', status: 'unpaid' }),
     );

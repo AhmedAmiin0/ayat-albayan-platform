@@ -1904,14 +1904,13 @@
       "90": "90 minutes"
     },
     "frequencies": {
-      "weekly": "Once — 90 minutes",
+      "weekly": "Once",
       "starter": "Twice",
       "standard": "3 times",
       "premium": "4 times",
       "monthly": "5 times",
       "bulk": "Every day"
     },
-    "fixedDuration": "In this package, each lesson is a fixed 90 minutes.",
     "packages": {
       "starter": {
         "name": "Basic package",
@@ -1935,7 +1934,7 @@
       },
       "weekly": {
         "name": "Weekly lesson package",
-        "tagline": "One 90-minute lesson every week",
+        "tagline": "One lesson every week",
         "sessions": "4 lessons"
       },
       "monthly": {
@@ -2020,7 +2019,7 @@
         "standard": "3 lessons a week",
         "premium": "4 lessons a week",
         "bulk": "A lesson every day",
-        "weekly": "One 90-minute lesson every week",
+        "weekly": "One lesson a week",
         "monthly": "5 days a week"
       },
       "badges": {

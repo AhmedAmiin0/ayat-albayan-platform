@@ -10,7 +10,6 @@ describe('quote in USD (docs/08 §1, §4)', () => {
   it.each([
     { tier: 'starter', duration: 45, usdRate: 0.25, price: 30 },
     { tier: 'bulk', duration: 45, usdRate: 0.25, price: 97 },
-    { tier: 'weekly', duration: 45, usdRate: 0.25, price: 37 },
     { tier: 'starter', duration: 30, usdRate: PEG, price: 24 },
     { tier: 'starter', duration: 45, usdRate: PEG, price: 32 },
     { tier: 'starter', duration: 60, usdRate: PEG, price: 43 },
@@ -18,10 +17,18 @@ describe('quote in USD (docs/08 §1, §4)', () => {
     { tier: 'starter', duration: 45, usdRate: 0.266667, price: 32 },
     { tier: 'standard', duration: 45, usdRate: 0.266667, price: 48 },
     { tier: 'bulk', duration: 45, usdRate: 0.266667, price: 103 },
-    { tier: 'weekly', duration: 45, usdRate: 0.266667, price: 39 },
   ] as const)('$tier $duration min at $usdRate = $$price', ({ tier, duration, usdRate, price }) => {
     const q = quote({ ...base, tier, duration, country: 'EG', usdRate });
     expect([q.currency, q.country, q.price]).toEqual(['USD', null, price]);
+  });
+
+  it.each([
+    { duration: 45, usdRate: 0.25, price: 15 },
+    { duration: 90, usdRate: 0.25, price: 37 },
+    { duration: 90, usdRate: 0.266667, price: 39 },
+  ] as const)('weekly $duration min at $usdRate = $$price', ({ duration, usdRate, price }) => {
+    const q = quote({ ...base, tier: 'weekly', duration, country: 'EG', usdRate });
+    expect(q.price).toBe(price);
   });
 
   it('unknown and missing countries are USD too', () => {

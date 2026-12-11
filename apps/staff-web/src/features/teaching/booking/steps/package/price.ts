@@ -1,8 +1,7 @@
 import type { Duration, PackageSize } from '@ab/catalog';
 import { normalizePhone } from '@ab/core';
 import {
-  DEFAULT_DURATION,
-  PRICING_DURATIONS,
+  durationsOf,
   siteCountry,
   STUDENTS_MAX,
   type PackageId,
@@ -13,6 +12,7 @@ import { OTHER, type Selection } from '@/features/finance/pricing/api';
 // GET /pricing/quote to ask for. Lesson counts match the site's packages one to one.
 
 const TIER_BY_SIZE: Partial<Record<PackageSize, PackageId>> = {
+  '4': 'weekly',
   '8': 'starter',
   '12': 'standard',
   '16': 'premium',
@@ -28,7 +28,7 @@ export interface PriceInput {
   students: number;
 }
 
-/** Null without a catalog price: the free trial, a group above 6, or 90 minutes outside 4 x 90. */
+/** Null without a catalog price: the free trial, a group above 6, or 90 minutes outside weekly. */
 export function quoteSelection(p: PriceInput): Selection | null {
   if (p.pkg === 'trial' || p.students < 1 || p.students > STUDENTS_MAX) return null;
   const base = {
@@ -37,11 +37,9 @@ export function quoteSelection(p: PriceInput): Selection | null {
     students: p.students,
     discount: 0,
   };
-  // Weekly ignores the duration; the quote route still wants one of 30/45/60.
-  if (p.durationMin === 90) return p.pkg === '4' ? { ...base, pkg: 'weekly', duration: DEFAULT_DURATION } : null;
-  const duration = PRICING_DURATIONS.find((d) => d === p.durationMin);
-  if (!duration) return null;
-  return { ...base, pkg: TIER_BY_SIZE[p.pkg] ?? 'custom', duration };
+  const pkg = TIER_BY_SIZE[p.pkg] ?? 'custom';
+  const duration = durationsOf(pkg).find((d) => d === p.durationMin);
+  return duration === undefined ? null : { ...base, pkg, duration };
 }
 
 /** The guardian's country: the stored one, else inferred from the phone's calling code. */

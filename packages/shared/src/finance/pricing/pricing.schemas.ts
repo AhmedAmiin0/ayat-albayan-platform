@@ -6,6 +6,8 @@ import {
   PACKAGE_IDS,
   PRICING_DURATIONS,
   roundingSchema,
+  WEEKLY,
+  WEEKLY_DURATIONS,
   STUDENTS_MAX,
   STUDENTS_MIN,
 } from '@ab/money';
@@ -20,10 +22,11 @@ const country = z
   .regex(/^[A-Za-z]{2}$/)
   .transform((c) => c.toUpperCase())
   .optional();
-const shape = {
-  country,
-  duration: z.coerce.number().pipe(z.literal(PRICING_DURATIONS)).default(DEFAULT_DURATION),
-};
+const tierDuration = z.coerce
+  .number()
+  .pipe(z.literal(PRICING_DURATIONS))
+  .default(DEFAULT_DURATION);
+const shape = { country, duration: tierDuration };
 const priced = {
   students: z.coerce.number().int().min(STUDENTS_MIN).max(STUDENTS_MAX).default(STUDENTS_MIN),
   /** Percent: the site's 0/5/10/15 pills or its free field (any number 0–100). */
@@ -40,9 +43,19 @@ export const catalogQuerySchema = z.object(shape);
 export type CatalogQuery = z.output<typeof catalogQuerySchema>;
 export type CatalogQueryInput = z.input<typeof catalogQuerySchema>;
 
-/** Exactly one of `tier` (a package id) or `count` (custom lesson count). */
+/** Exactly one of `tier` (a package id) or `count`; only weekly has 90 minutes, and opens on it. */
 export const quoteQuerySchema = z.union([
-  z.object({ ...quoteShape, tier: z.enum(PACKAGE_IDS), count: z.undefined().optional() }),
+  z.object({
+    ...quoteShape,
+    tier: z.literal(WEEKLY.id),
+    duration: z.coerce.number().pipe(z.literal(WEEKLY_DURATIONS)).default(WEEKLY.duration),
+    count: z.undefined().optional(),
+  }),
+  z.object({
+    ...quoteShape,
+    tier: z.enum(PACKAGE_IDS).exclude([WEEKLY.id]),
+    count: z.undefined().optional(),
+  }),
   z.object({
     ...quoteShape,
     tier: z.undefined().optional(),

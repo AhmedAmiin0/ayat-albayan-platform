@@ -5,7 +5,7 @@ import { fxRateSchema, quoteSchema } from '../quote/quote.schemas';
 
 const groupSchema = z.object({
   duration: z.literal(PRICING_DURATIONS),
-  /** The packages priced per duration, in site order; weekly is not one of them. */
+  /** Every package at this duration, in site order. */
   packages: z.array(quoteSchema),
 });
 export type PriceListGroup = z.infer<typeof groupSchema>;
@@ -18,7 +18,7 @@ export const priceListSchema = z.object({
   students: z.number(),
   discount: z.number(),
   groups: z.array(groupSchema),
-  /** Its lesson is always 90 minutes, so it has one price and no group. */
+  /** Weekly at 90 minutes, its default: the one length no other package has, so no group. */
   weekly: quoteSchema,
 });
 export type PriceList = z.infer<typeof priceListSchema>;
