@@ -1833,11 +1833,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/subscriptions/subscriptions.dto.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "src/modules/finance/subscriptions/subscriptions.mapper.ts": {
     "complexity": {
       "count": 1

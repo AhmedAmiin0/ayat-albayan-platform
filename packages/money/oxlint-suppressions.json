@@ -106,9 +106,6 @@
   "src/ledger/schemas.ts": {
     "stylistic/max-len": {
       "count": 5
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/ledger/usage/package-cancel.ts": {
@@ -157,11 +154,6 @@
   },
   "src/pricing/price/price.ts": {
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/pricing/quote/quote.ts": {
-    "complexity": {
       "count": 1
     }
   },

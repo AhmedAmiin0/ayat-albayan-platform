@@ -6,39 +6,39 @@ import { priceList } from '../price-list';
 import type { PriceListOptions } from '../price-list.types';
 
 const base = { country: 'SA', students: 1, discount: 0 } satisfies PriceListOptions;
-const PER_DURATION = ['starter', 'standard', 'premium', 'bulk', 'monthly'] as const;
+const PER_DURATION = ['starter', 'standard', 'premium', 'bulk', 'weekly', 'monthly'] as const;
 
 const after = (o: PriceListOptions): number[][] =>
   priceList(o).groups.map((g) => g.packages.map((q) => q.afterDiscount));
 
 describe('priceList — the whole list of one country (docs/08 §3b)', () => {
-  it('SA: 30, 45 and 60 minutes, five packages each in site order, then weekly once', () => {
+  it('SA: 30, 45 and 60 minutes, all six packages each in site order, then weekly at 90', () => {
     const list = priceList(base);
     expect(list).toMatchObject({ country: 'SA', currency: 'SAR', students: 1, discount: 0 });
     expect(list.groups.map((g) => g.duration)).toEqual([...PRICING_DURATIONS]);
     for (const group of list.groups) {
       expect(group.packages.map((q) => q.package)).toEqual([...PER_DURATION]);
-      expect(group.packages.map((q) => q.duration)).toEqual(Array(5).fill(group.duration));
+      expect(group.packages.map((q) => q.duration)).toEqual(Array(6).fill(group.duration));
     }
     expect(after(base)).toEqual([
-      [90, 135, 175, 275, 210],
-      [120, 180, 240, 385, 285],
-      [160, 235, 315, 495, 375],
+      [90, 135, 175, 275, 45, 210],
+      [120, 180, 240, 385, 60, 285],
+      [160, 235, 315, 495, 80, 375],
     ]);
   });
 
-  it('weekly is priced once, at its fixed 90 minutes, and sits in no duration group', () => {
+  it('weekly is also listed at 90 minutes, the one length no group has', () => {
     const list = priceList(base);
     expect(list.weekly).toMatchObject({ package: 'weekly', lessons: 4, duration: 90, price: 145 });
     const grouped = list.groups.flatMap((g) => g.packages.map((q) => q.package));
-    expect(grouped).not.toContain('weekly');
-    expect(grouped).toHaveLength(15);
+    expect(grouped.filter((id) => id === 'weekly')).toHaveLength(3);
+    expect(grouped).toHaveLength(18);
   });
 
   it('KW divides by 10 and keeps its currency on every price', () => {
     const list = priceList({ ...base, country: 'kw' });
     expect([list.country, list.currency]).toEqual(['KW', 'KWD']);
-    expect(after({ ...base, country: 'kw' })[1]).toEqual([12, 18, 24, 39, 29]);
+    expect(after({ ...base, country: 'kw' })[1]).toEqual([12, 18, 24, 39, 6, 29]);
     expect(list.weekly.afterDiscount).toBe(15);
     expect(new Set(list.groups.flatMap((g) => g.packages.map((q) => q.currency)))).toEqual(
       new Set(['KWD']),
@@ -48,7 +48,7 @@ describe('priceList — the whole list of one country (docs/08 §3b)', () => {
   it('another country is USD through the given rate', () => {
     const list = priceList({ ...base, country: 'EG', usdRate: 0.25 });
     expect([list.country, list.currency]).toEqual([null, 'USD']);
-    expect(after({ ...base, country: 'EG', usdRate: 0.25 })[1]).toEqual([30, 45, 60, 97, 72]);
+    expect(after({ ...base, country: 'EG', usdRate: 0.25 })[1]).toEqual([30, 45, 60, 97, 15, 72]);
     expect(list.weekly.afterDiscount).toBe(37);
   });
 
@@ -63,9 +63,9 @@ describe('priceList — the whole list of one country (docs/08 §3b)', () => {
     const list = priceList(o);
     expect([list.students, list.discount]).toEqual([2, 10]);
     expect(after(o)).toEqual([
-      [162, 243, 315, 495, 378],
-      [216, 324, 432, 693, 513],
-      [288, 423, 567, 891, 675],
+      [162, 243, 315, 495, 81, 378],
+      [216, 324, 432, 693, 108, 513],
+      [288, 423, 567, 891, 144, 675],
     ]);
     expect(list.weekly.afterDiscount).toBe(261);
   });
@@ -73,18 +73,18 @@ describe('priceList — the whole list of one country (docs/08 §3b)', () => {
   it('keeps a fractional percent as chosen', () => {
     const list = priceList({ ...base, discount: 12.5 });
     expect(list.discount).toBe(12.5);
-    expect(after({ ...base, discount: 12.5 })[1]).toEqual([105, 158, 210, 337, 249]);
+    expect(after({ ...base, discount: 12.5 })[1]).toEqual([105, 158, 210, 337, 53, 249]);
   });
 });
 
 describe('priceList — rounding', () => {
-  // 5 % of SA at 30 minutes: 85.5, 128.25, 166.25, 261.25, 199.5; weekly 137.75.
+  // 5 % of SA at 30 minutes: 85.5, 128.25, 166.25, 261.25, 42.75, 199.5; weekly at 90: 137.75.
   const o = { ...base, discount: 5 };
 
   it.each([
-    ['nearest', [86, 128, 166, 261, 200], 138],
-    ['up', [86, 129, 167, 262, 200], 138],
-    ['down', [85, 128, 166, 261, 199], 137],
+    ['nearest', [86, 128, 166, 261, 43, 200], 138],
+    ['up', [86, 129, 167, 262, 43, 200], 138],
+    ['down', [85, 128, 166, 261, 42, 199], 137],
   ] as const)('%s', (rounding, thirty, weekly) => {
     const list = priceList({ ...o, rounding });
     expect(list.groups[0]?.packages.map((q) => q.afterDiscount)).toEqual(thirty);
@@ -118,7 +118,7 @@ describe('priceList — a list price is the single quote for the same choice', (
     for (const { duration, packages } of list.groups) {
       expect(packages).toEqual(PER_DURATION.map((tier) => quote({ ...o, tier, duration })));
     }
-    expect(list.weekly).toEqual(quote({ ...o, tier: 'weekly', duration: 45 }));
+    expect(list.weekly).toEqual(quote({ ...o, tier: 'weekly', duration: 90 }));
   });
 
   it('covers every rounding mode, place and pick', () => {

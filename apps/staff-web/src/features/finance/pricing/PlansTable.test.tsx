@@ -9,6 +9,8 @@ import { PlansTable } from './PlansTable';
 const PACKAGES: Quote[] = PACKAGE_IDS.map((tier) =>
   quote({ country: 'SA', duration: 45, tier, students: 1, discount: 0 }),
 );
+/** Weekly is the one package with a 90-minute lesson. */
+const WEEKLY_90 = quote({ country: 'SA', duration: 90, tier: 'weekly', students: 1, discount: 0 });
 const by = (col: string) => t.table.filterBy.replace('{col}', col);
 const plans = () =>
   screen
@@ -33,7 +35,7 @@ describe('PlansTable (clientSort + clientFilter)', () => {
   });
 
   it('filters by the plan name (what the row shows) and by duration', () => {
-    render(<PlansTable packages={PACKAGES} />);
+    render(<PlansTable packages={PACKAGES.map((q) => (q.package === 'weekly' ? WEEKLY_90 : q))} />);
     const name = t.pricing.packages.weekly.name;
     fireEvent.change(screen.getByRole('searchbox', { name: by(t.pricing.planColumn) }), { target: { value: name } });
     act(() => vi.advanceTimersByTime(FILTER_DEBOUNCE_MS));
@@ -42,7 +44,6 @@ describe('PlansTable (clientSort + clientFilter)', () => {
     act(() => vi.advanceTimersByTime(FILTER_DEBOUNCE_MS));
     openFilters();
     fireEvent.change(screen.getByRole('combobox', { name: by(t.pricing.steps.duration) }), { target: { value: '90' } });
-    // Only the weekly plan comes back as 90 minutes at a 45-minute catalog.
     expect(plans()).toEqual([name]);
   });
 });

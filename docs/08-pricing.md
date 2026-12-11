@@ -17,7 +17,7 @@ Source of truth for prices: the academy's public staff calculator, **ayatalbayan
 
 ## 2. Packages (base per lesson duration)
 
-Durations: 30 / 45 / 60 minutes, default **45**.
+Durations: 30 / 45 / 60 minutes, default **45**. The weekly package also sells at 90 minutes, its default.
 
 | id | Arabic name (site) | Lessons | 30 | 45 | 60 | Flag |
 |---|---|---|---|---|---|---|
@@ -25,10 +25,12 @@ Durations: 30 / 45 / 60 minutes, default **45**.
 | standard | الباقة المتقدمة | 12 | 135 | 180 | 235 | الأكثر شيوعاً (popular) |
 | premium | الباقة الشاملة | 16 | 175 | 240 | 315 | |
 | bulk | باقة الـ28 حلقة | 28 | 275 | 385 | 495 | خصم خاص (featured) |
-| weekly | باقة الحلقة الأسبوعية | 4 (one 90-min lesson/week) | — | — | — | fixed **145**, duration fixed 90 |
+| weekly | باقة الحلقة الأسبوعية | 4 (one lesson/week) | 45 | 60 | 80 | 90 min: **145** (default) |
 | monthly | الاشتراك الشهري المكثّف | 20 (5 days/week) | 210 | 285 | 375 | |
 
-Site "frequency" labels: weekly «مرة — ٩٠ دقيقة», starter «مرتين», standard «٣ مرات», premium «٤ مرات», monthly «٥ مرات», bulk «كل يوم».
+Weekly at 30/45/60 is 4 × the starter per-lesson rate (`starter.base[d] / 8 × 4`); at 90 it keeps the site's 145.
+
+Site "frequency" labels: weekly «مرة واحدة», starter «مرتين», standard «٣ مرات», premium «٤ مرات», monthly «٥ مرات», bulk «كل يوم».
 
 ## 3. Calculator rules (site)
 
@@ -54,8 +56,8 @@ The «عرض سعر» sheet in the staff chat has two modes: «باقة واحد
 
 **Price list.** `GET /pricing/list?country=SA&students=2&discount=10&rounding=down`: the same permission (`pricing.read`) and the same query rules as the quote, without `duration`, `tier` or `count`. `country` left out, or not one of the site's countries, lists USD through the stored rate (§4). The answer is `{ country, currency, students, discount, groups: [{ duration, packages }], weekly, fx }`:
 
-- `groups`: 30, 45 and 60 minutes, each with the five packages priced per duration in site order (starter, standard, premium, bulk, monthly);
-- `weekly`: once, because its lesson is always 90 minutes;
+- `groups`: 30, 45 and 60 minutes, each with the six packages priced per duration in catalog order (starter, standard, premium, bulk, weekly, monthly);
+- `weekly`: the weekly package at 90 minutes, the one duration outside the groups;
 - every entry is the `Quote` of §3 for that package, so a list price always equals the single quote for the same country, students, discount and rounding (`priceList()` in `@ab/money` is built only from `quote()`);
 - `fx`: the rate a USD list used, as on a quote; null for the site's currencies.
 
@@ -71,13 +73,14 @@ The «عرض سعر» sheet in the staff chat has two modes: «باقة واحد
 • الباقة المتقدمة (12 حلقة): 243 ر.س
 • الباقة الشاملة (16 حلقة): 315 ر.س
 • باقة الـ28 حلقة (28 حلقة): 495 ر.س
+• باقة الحلقة الأسبوعية (4 حلقات): 81 ر.س
 • الاشتراك الشهري المكثّف (20 حلقة في الشهر): 378 ر.س
 
 مدة الحلقة 45 دقيقة:
-(the same five lines at the 45-minute prices)
+(the same six lines at the 45-minute prices)
 
 مدة الحلقة 60 دقيقة:
-(the same five lines at the 60-minute prices)
+(the same six lines at the 60-minute prices)
 
 باقة الحلقة الأسبوعية (4 حلقات - 90 دقيقة للحلقة): 261 ر.س
 

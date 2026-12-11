@@ -12,9 +12,10 @@ describe('quoteSelection (docs/08 packages)', () => {
     expect(quoteSelection({ ...base, pkg: '28' })?.pkg).toBe('bulk');
   });
 
-  it('4 lessons are the weekly package at 90 minutes, a custom count otherwise', () => {
-    expect(quoteSelection({ ...base, pkg: '4', durationMin: 90 })).toMatchObject({ pkg: 'weekly', duration: 45 });
-    expect(quoteSelection({ ...base, pkg: '4' })).toMatchObject({ pkg: 'custom', count: 4, duration: 45 });
+  it('4 lessons are the weekly package at every length it is sold at, 90 included', () => {
+    expect(quoteSelection({ ...base, pkg: '4', durationMin: 90 })).toMatchObject({ pkg: 'weekly', duration: 90 });
+    expect(quoteSelection({ ...base, pkg: '4' })).toMatchObject({ pkg: 'weekly', duration: 45 });
+    expect(quoteSelection({ ...base, pkg: '4', durationMin: 30 })).toMatchObject({ pkg: 'weekly', duration: 30 });
   });
 
   it('has no price for the free trial, 90-minute tiers or a group above 6', () => {

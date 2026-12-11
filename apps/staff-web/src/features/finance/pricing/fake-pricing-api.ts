@@ -8,6 +8,7 @@ import {
   type PriceListResponse,
   type Quote,
 } from '@ab/money';
+import { quoteQuerySchema } from '@ab/shared';
 import type { CatalogResponse, FxRate, QuoteResponse } from './api';
 
 // Test double for GET /pricing/quote, /pricing/list and /pricing/catalog: answers the way
@@ -51,10 +52,10 @@ function catalog({ fx, ...o }: Asked): CatalogResponse {
 
 const list = ({ fx, ...o }: Asked): PriceListResponse => ({ ...priceList(o), fx });
 
-function single({ fx, ...o }: Asked, params: URLSearchParams): QuoteResponse {
-  const tier = PACKAGE_IDS.find((id) => id === params.get('tier'));
-  const q = tier ? quote({ ...o, tier }) : quote({ ...o, count: Number(params.get('count')) });
-  return { ...q, fx };
+/** Read as the API reads it: weekly alone takes 90 minutes, and opens on it. */
+function single({ fx, usdRate }: Asked, params: URLSearchParams): QuoteResponse {
+  const asked = quoteQuerySchema.parse(Object.fromEntries(params));
+  return { ...quote({ ...asked, usdRate }), fx };
 }
 
 const ANSWERS: Readonly<Record<string, (asked: Asked, params: URLSearchParams) => Answer>> = {

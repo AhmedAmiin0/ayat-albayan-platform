@@ -1,14 +1,15 @@
 import {
   CUSTOM_COUNT_MAX,
   CUSTOM_COUNT_MIN,
+  durationFromText,
+  durationsOf,
   PACKAGE_IDS,
-  PRICING_DURATIONS,
   SITE_COUNTRIES,
 } from '@ab/money';
 import type { ReactNode } from 'react';
 import { Field, Input, Select, SegmentedControl, t } from '@ab/web-kit';
 import { durationLabel, packageCopy } from '@/features/finance/pricing/format';
-import type { PricingForm } from './pricing-form';
+import { packageChange, type PricingForm } from './pricing-form';
 
 type Props = {
   form: PricingForm;
@@ -30,7 +31,7 @@ export function PricingFields({ form, set, discounts, discountExtra }: Props) {
           <Select
             {...p}
             value={form.pkg}
-            onChange={(e) => set({ pkg: e.target.value as PricingForm['pkg'] })}
+            onChange={(e) => set(packageChange(e.target.value as PricingForm['pkg'], form.duration))}
           >
             {PACKAGE_IDS.map((id) => (
               <option key={id} value={id}>
@@ -56,18 +57,14 @@ export function PricingFields({ form, set, discounts, discountExtra }: Props) {
           )}
         </Field>
       )}
-      <Field
-        label={t.subscriptions.duration}
-        hint={form.pkg === 'weekly' ? t.pricing.fixedDuration : undefined}
-      >
+      <Field label={t.subscriptions.duration}>
         {(p) => (
           <Select
             {...p}
             value={form.duration}
-            disabled={form.pkg === 'weekly'}
-            onChange={(e) => set({ duration: Number(e.target.value) as PricingForm['duration'] })}
+            onChange={(e) => set({ duration: durationFromText(form.pkg, e.target.value) })}
           >
-            {PRICING_DURATIONS.map((d) => (
+            {durationsOf(form.pkg).map((d) => (
               <option key={d} value={d}>
                 {durationLabel(d)}
               </option>
