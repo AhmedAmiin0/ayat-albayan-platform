@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookingBaseSchema } from './scheduling';
+import { bookingBaseSchema } from '../../scheduling';
 
 const RULE = {
   teacherId: '6f1c2b8e-0d0a-4c8e-9a51-2a6b0f6d9e11',
@@ -16,7 +16,8 @@ const MESSAGE = '7d1c6a52-3b7e-4f0e-9a51-2f7c3e9b8a10';
 describe('booking body familyInvoices (a group lesson of several families)', () => {
   it('keeps each other family invoice, named by one of its students', () => {
     const familyInvoices = [{ studentId: KID, invoice: { source: 'whatsapp', messageId: MESSAGE } }];
-    expect(bookingBaseSchema.parse({ ...RULE, familyInvoices }).familyInvoices).toEqual(familyInvoices);
+    const parsed = bookingBaseSchema.parse({ ...RULE, familyInvoices });
+    expect(parsed.familyInvoices).toEqual(familyInvoices);
     expect(bookingBaseSchema.parse(RULE)).not.toHaveProperty('familyInvoices');
   });
 
@@ -24,7 +25,8 @@ describe('booking body familyInvoices (a group lesson of several families)', () 
     const noStudent = [{ invoice: { source: 'upload', path: 'p' } }];
     const badInvoice = [{ studentId: KID, invoice: { source: 'upload', path: '' } }];
     expect(bookingBaseSchema.safeParse({ ...RULE, familyInvoices: noStudent }).success).toBe(false);
-    expect(bookingBaseSchema.safeParse({ ...RULE, familyInvoices: badInvoice }).success).toBe(false);
+    const bad = bookingBaseSchema.safeParse({ ...RULE, familyInvoices: badInvoice });
+    expect(bad.success).toBe(false);
   });
 
   it('takes at most five other families', () => {

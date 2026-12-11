@@ -57,6 +57,14 @@ export class InboundMediaRepo {
     return data;
   }
 
+  /** message() for many ids in one read (a group booking's receipts); no ids = no query. */
+  async messages(ids: readonly string[]): Promise<MediaMessage[]> {
+    if (!ids.length) return [];
+    const { data, error } = await this.db.from('messages').select(COLUMNS).in('id', [...ids]);
+    if (error) throw pgError(error);
+    return data;
+  }
+
   /**
    * The pickers' files of one phone since `since`, newest first, never hidden: RECEIPT_FILTERS
    * run here, before the limit, so a run of stickers or voice notes never pushes a PDF out.

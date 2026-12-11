@@ -1,5 +1,5 @@
 export * from './availability';
-export * from './booking-extras';
+export * from './booking-extras/booking-extras';
 export * from './course-change';
 export * from './day-times';
 export * from './lesson-time';

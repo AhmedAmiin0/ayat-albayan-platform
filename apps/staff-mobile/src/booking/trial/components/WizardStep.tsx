@@ -17,6 +17,7 @@ import { SlotStep, type SlotStepProps } from './SlotStep';
 import { LessonTimesStep } from '@/booking/lesson-times';
 import type { Step } from '@/booking/trial/lib/steps';
 import { TeacherStep } from './TeacherStep';
+import type { DraftUpdate } from '@/booking/group';
 
 export type { Step } from '@/booking/trial/lib/steps';
 
@@ -26,6 +27,8 @@ interface WizardStepProps {
   steps: readonly Step[];
   draft: TrialDraft;
   patch: (p: Partial<TrialDraft>) => void;
+  /** A change from the latest draft, for what ends after other renders (an upload). */
+  update: DraftUpdate;
   go: (next: Step) => void;
   /** The wizard's request id: the invoice uploads under it, and the booking sends it. */
   requestId: string;
@@ -33,13 +36,16 @@ interface WizardStepProps {
     busy: boolean;
     failure: BookFailure | null;
     submit: (choice?: StudentChoice) => void;
+    /** The answer to duplicate_student so far: a child on file can share the lesson. */
+    choice: StudentChoice;
     /** Clears a failed attempt (a clash may go away with other days). */
     reset: () => void;
   };
 }
 
 /** The wizard's current step. A new package or length clears the picks (the slots depend on it). */
-export function WizardStep({ step, steps, draft, patch, go, requestId, booking }: WizardStepProps) {
+export function WizardStep(props: WizardStepProps) {
+  const { step, steps, draft, patch, go, requestId, booking } = props;
   const next = steps[steps.indexOf(step) + 1] ?? 'confirm';
   // A salesperson registers a trial only: no booking type to pick.
   const sales = useBookingMode() === 'sales';
@@ -115,6 +121,12 @@ export function WizardStep({ step, steps, draft, patch, go, requestId, booking }
         go('slot');
       }}
       onChangeInvoice={() => go('invoice')}
+      group={{
+        choice: booking.choice,
+        requestId,
+        update: props.update,
+        clearFailure: booking.reset,
+      }}
     />
   );
 }

@@ -33,6 +33,12 @@ export const pickedStudentSchema = z.object({
   code: z.string().nullable(),
 });
 
+export const guestPickSchema = z.object({
+  id: z.string(),
+  guardianName: z.string(),
+  guardianPhone: z.string(),
+});
+
 export const newStudentDraftSchema = z.object({
   name: z.string(),
   guardianName: z.string(),

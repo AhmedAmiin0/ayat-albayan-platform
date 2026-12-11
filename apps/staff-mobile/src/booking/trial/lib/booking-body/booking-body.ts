@@ -4,6 +4,7 @@ import { normalizePhone } from '@ab/core';
 import { dayTimesFromPicks } from '@ab/schedule';
 import type { BookingRequest } from '@ab/shared';
 import type { InvoiceDraft, InvoiceInput } from '@/booking/shared/contract';
+import { existingIdOf, groupStudents } from '@/booking/group';
 import { isOutside, type StudentChoice, type TrialDraft } from '@/booking/trial/lib/draft';
 import { picksOf } from '@/booking/shared/picks';
 import { ruleFromSlot } from '@/booking/shared/slots';
@@ -54,7 +55,8 @@ export function toBookingRequest(d: TrialDraft, o: BodyOptions): BookingRequest 
     // The API answers 400 invoice_required when a package arrives without one.
     ...(d.kind !== 'trial' && d.invoice ? { invoice: toInvoiceInput(d.invoice) } : {}),
   };
-  if (o.choice && 'existingId' in o.choice) return { ...base, studentIds: [o.choice.existingId] };
+  const existingId = existingIdOf(o.choice ?? null);
+  if (existingId) return { ...base, ...groupStudents(d, existingId) };
   return {
     ...base,
     newStudent: newStudent(d),

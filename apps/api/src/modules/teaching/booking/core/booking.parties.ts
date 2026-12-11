@@ -8,15 +8,26 @@ import { withLeadFacts, type LeadFacts } from './booking.lead-merge';
 import { missedLesson } from '@/modules/teaching/booking/core/makeup/booking.makeup';
 import { BookingRepo } from './booking.repo';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
+import type { BookingStudent, FamilyMember } from './types';
 import { httpError } from '@/common/http/errors';
 
-/** Who is booked: existing rows (conflict-checked) and, on the lead path, the student to create. */
+/**
+ * Who is booked: existing rows (conflict-checked) and, on the lead path, the student to create.
+ * `members`: each existing student with its family in the body's order, so the first one's family
+ * pays through `invoice` (R-PAY-03); none on the lead path.
+ */
 export type Resolved = Pick<BookingPayload, 'student_ids' | 'new_guardian' | 'new_student'> & {
   booked: BookedStudent[];
   overrides: (string | null | undefined)[];
+  members: FamilyMember[];
 };
 
 const notFound = (code: string) => httpError(HttpStatus.NOT_FOUND, code);
+const memberOf = ({ id, guardian }: BookingStudent): FamilyMember => ({
+  studentId: id,
+  guardianId: guardian.id,
+  phone: guardian.phone_e164,
+});
 
 /** Teacher, lead and students of a POST /booking (docs/10 §5 #14, R-LEAD-06, R-STU-03). */
 @Injectable()
@@ -63,6 +74,7 @@ export class BookingParties {
         new_student: null,
         booked: rows.map((s) => ({ name: s.name, guardian: s.guardian })),
         overrides: rows.map((s) => s.meeting_link_override),
+        members: req.studentIds.flatMap((id) => rows.filter((s) => s.id === id).map(memberOf)),
       };
     }
     const { guardian, newStudent } = withLeadFacts(req, lead);
@@ -80,6 +92,7 @@ export class BookingParties {
       new_student: { ...newStudent, name_normalized: normalizeArabic(newStudent.name) },
       booked: [{ name: newStudent.name, guardian: target }],
       overrides: [newStudent.meeting_link_override],
+      members: [],
     };
   }
 }

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { emptyDraft } from '@/features/teaching/booking/draft/draft';
+import { emptyDraft, type BookingDraft } from '@/features/teaching/booking/draft/draft';
+import { addGuest, dropStudent } from '@/features/teaching/booking/draft/draft.families';
+import { kindPatch } from '@/features/teaching/booking/draft/draft.kind';
+import { keptDraftSchema } from '@/features/teaching/booking/kept/kept-draft.schemas';
 import { isUnfinished, keptKey } from '@/features/teaching/booking/kept/kept-rules';
 
 describe('keptKey', () => {
@@ -43,5 +46,39 @@ describe('isUnfinished', () => {
 
   it('is false once booked', () => {
     expect(isUnfinished(fresh, { draft: fresh, step: 'review', booked: true })).toBe(false);
+  });
+});
+
+describe('isUnfinished: a draft back where it started (R-SCH-06)', () => {
+  const fresh: BookingDraft = {
+    ...emptyDraft(),
+    students: [{ id: 's-1', name: 'سهيلة', code: null }],
+  };
+  const unfinished = (draft: BookingDraft) =>
+    isUnfinished(fresh, { draft, step: 'students', booked: false });
+  const ROW = {
+    id: 's-2',
+    name: 'ريم',
+    code: null,
+    guardian_name: 'أم ريم',
+    guardian_phone: '+201001234567',
+  };
+
+  it('is false after switching the booking type and back', () => {
+    const trial = { ...fresh, ...kindPatch(fresh, 'trial') };
+    expect(unfinished({ ...trial, ...kindPatch(trial, 'package') })).toBe(false);
+  });
+
+  it('is false after adding a student of another family and removing them', () => {
+    const added = { ...fresh, ...addGuest(fresh, ROW) };
+    expect(unfinished(added)).toBe(true);
+    expect(unfinished({ ...added, ...dropStudent(added, ROW.id) })).toBe(false);
+  });
+
+  it('is false for a fresh draft read back from storage', () => {
+    const stored = keptDraftSchema.parse(
+      JSON.parse(JSON.stringify({ draft: fresh, step: 'students' })),
+    );
+    expect(unfinished(stored.draft)).toBe(false);
   });
 });

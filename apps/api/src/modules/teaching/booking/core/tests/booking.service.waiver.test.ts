@@ -5,6 +5,7 @@ import { code, SCOPE, setup as invoiceSetup } from '@/modules/teaching/booking/i
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { BookingService } from '@/modules/teaching/booking/core/booking.service';
 import { BookingWriter } from '@/modules/teaching/booking/core/booking.writer';
+import { noFamilies } from '@/modules/teaching/booking/invoice/family/family-invoices.fakes';
 import { fakeTeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.fakes';
 
 // The invoice waiver is a server-side option only (the assistant's course, decision 2):
@@ -18,7 +19,7 @@ function setup() {
   deps.queries.createBooking.mockResolvedValue(RESULT);
   const { invoices } = invoiceSetup();
   const resolve = vi.spyOn(invoices, 'resolve');
-  const writer = new BookingWriter(deps.queries as unknown as BookingRepo, invoices, fakeTeacherAlert().after);
+  const writer = new BookingWriter(deps.queries as unknown as BookingRepo, invoices, fakeTeacherAlert().after, noFamilies());
   return { ...deps, resolve, service: new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo) };
 }
 

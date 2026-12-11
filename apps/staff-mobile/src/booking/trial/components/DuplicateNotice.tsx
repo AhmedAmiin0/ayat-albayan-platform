@@ -6,8 +6,11 @@ export interface DuplicateNoticeProps {
   candidates: readonly Candidate[];
   /** Book the child already on file instead (the lead still converts). */
   onUse: (id: string) => void;
-  /** It really is a new child: create them anyway (force). */
-  onNew: () => void;
+  /**
+   * It really is a new child: create them anyway (force). Null while other families' children are
+   * added: they join the child on file only, so booking a new child would drop them.
+   */
+  onNew: (() => void) | null;
   busy: boolean;
 }
 
@@ -55,7 +58,11 @@ export function DuplicateNotice({ candidates, onUse, onNew, busy }: DuplicateNot
           />
         </View>
       ))}
-      <Button variant="secondary" label={t.booking.newAnyway} busy={busy} onPress={onNew} />
+      {onNew ? (
+        <Button variant="secondary" label={t.booking.newAnyway} busy={busy} onPress={onNew} />
+      ) : (
+        <AppText style={text}>{t.booking.groupKeepsChild}</AppText>
+      )}
     </View>
   );
 }

@@ -1239,11 +1239,6 @@
       "count": 1
     }
   },
-  "src/modules/finance/invoices/invoices.repo.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 2
-    }
-  },
   "src/modules/finance/invoices/invoices.service.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -6401,7 +6396,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     },
     "ab/module-boundaries": {
       "count": 1
@@ -6727,11 +6722,8 @@
     "typescript/consistent-type-definitions": {
       "count": 4
     },
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 7
+      "count": 5
     },
     "ab/module-boundaries": {
       "count": 1

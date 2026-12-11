@@ -1264,6 +1264,8 @@
       "newDays": "New days: {days}"
     },
     "addToLesson": "Add to the lesson",
+    "removeFromLesson": "Remove from the lesson",
+    "groupKeepsChild": "Students of other families can join only the student on file; remove them first to book a new student.",
     "otherFamily": "Another family",
     "groupHint": "Search for a student from another family and add them to the group lesson",
     "subscribeFor": "Make {name}'s subscription"

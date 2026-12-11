@@ -5,6 +5,7 @@ import type { BookingDraft, StepKey } from '@/features/teaching/booking/draft/dr
 import {
   courseDraftSchema,
   durationSchema,
+  guestPickSchema,
   invoiceDraftSchema,
   missedPickSchema,
   newStudentDraftSchema,
@@ -29,6 +30,8 @@ const bookingDraftSchema = z.object({
   missed: missedPickSchema.nullable(),
   chatPhone: z.string().nullable(),
   students: z.array(pickedStudentSchema),
+  guests: z.array(guestPickSchema).optional(),
+  familyInvoices: z.record(z.string(), invoiceDraftSchema).optional(),
   leadId: z.string().nullable(),
   newStudent: newStudentDraftSchema.nullable(),
   tz: z.string(),

@@ -1,6 +1,7 @@
 import { bookingPicksFrom } from '@ab/client-core';
 import { dayTimesKeeping, inWeekOrder } from '@ab/shared';
 import { courseEndsOn, timeGroups, togglePick, wallParts, type PickedRule } from '@ab/schedule';
+import { zonedPartsIn } from '@ab/time';
 import type { BookingDraft } from './draft';
 
 // A package picks one slot per weekday in the family's zone; a trial or makeup is one lesson.
@@ -17,7 +18,8 @@ export function draftPicks(d: PickFields): string[] {
 }
 
 /** The draft fields for these picks: the earliest becomes `startsAt` (@ab/client-core, docs/27 E5). */
-export const withPicks: (picks: readonly string[]) => Pick<BookingDraft, 'startsAt' | 'extra'> = bookingPicksFrom;
+export const withPicks: (picks: readonly string[]) => Pick<BookingDraft, 'startsAt' | 'extra'> =
+  bookingPicksFrom;
 
 /** Tapping a slot: a package toggles it among the picks (togglePick), else it replaces the one lesson. */
 export function pickPatch(d: ZonedPicks, slot: string): Pick<BookingDraft, 'startsAt' | 'extra'> {
@@ -59,4 +61,13 @@ export function courseEnd(d: RulePicks): string | null {
     startsOn: rule.startsOn,
     lessonsTotal: d.course.lessonsTotal,
   });
+}
+
+/** The rule fields a picked first slot fixes, in the family's zone. */
+export function ruleFromSlot(
+  startsAt: string,
+  tz: string,
+): { startsOn: string; startTimeLocal: string; weekday: number } {
+  const p = zonedPartsIn(new Date(startsAt), tz);
+  return { startsOn: p.date, startTimeLocal: p.time, weekday: p.weekday };
 }

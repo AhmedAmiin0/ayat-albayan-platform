@@ -11,6 +11,7 @@ import { effectiveByday } from '@/booking/trial/lib/package-choice';
 import { picksOf } from '@/booking/shared/picks';
 import { PicksList } from '@/booking/shared/PicksList';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
+import { GroupPanel, hasOtherFamilies, type GroupPanelProps } from '@/booking/group';
 
 interface ConfirmStepProps {
   draft: TrialDraft;
@@ -20,6 +21,8 @@ interface ConfirmStepProps {
   onChangeSlot: () => void;
   /** Back to the invoice step for a refused or expired one. */
   onChangeInvoice: () => void;
+  /** Other families' children, when the child on file is booked. */
+  group: Pick<GroupPanelProps, 'choice' | 'requestId' | 'update' | 'clearFailure'>;
 }
 
 /** The label/value lines of a review, as the trial and the makeup both show them. */
@@ -66,6 +69,7 @@ export function ConfirmStep({ draft, onSubmit, busy, failure, ...props }: Confir
         </View>
       )}
       <AppText style={note}>{t.booking.confirmationNote}</AppText>
+      <GroupPanel draft={draft} failure={failure} {...props.group} />
       {failure ? (
         <FailureNotice
           failure={failure}
@@ -73,6 +77,7 @@ export function ConfirmStep({ draft, onSubmit, busy, failure, ...props }: Confir
           onSubmit={onSubmit}
           onChangeSlot={props.onChangeSlot}
           onChangeInvoice={props.onChangeInvoice}
+          grouped={hasOtherFamilies(draft)}
         />
       ) : null}
       {failure?.kind === 'conflict' || failure?.kind === 'duplicate' ? null : (

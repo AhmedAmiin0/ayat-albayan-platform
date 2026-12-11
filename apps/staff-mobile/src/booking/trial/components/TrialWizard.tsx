@@ -12,6 +12,7 @@ import { subscriptionHref } from '@/booking/trial/lib/package-choice';
 import { stepsFor, type Step } from '@/booking/trial/lib/steps';
 import { useBookingMode } from '@/booking/shared/booking-mode';
 import { useBookTrial } from '@/booking/trial/lib/use-book-trial';
+import { familyInvoiceMissing, type DraftUpdate } from '@/booking/group';
 import { WizardStep } from './WizardStep';
 
 const stepNames = (): Record<Step, string> => ({
@@ -45,7 +46,8 @@ export function TrialWizard({ lead, subscribe = false }: TrialWizardProps) {
   const base = useTreeBase();
   // A salesperson's registration from the chat is always a trial.
   const title = useBookingMode() === 'sales' ? t.inbox.registerNew : draft.kind === 'trial' ? t.booking.trialTitle : t.subscriptions.new;
-  const patch = (p: Partial<TrialDraft>) => setDraft((d) => ({ ...d, ...p }));
+  const update: DraftUpdate = (change) => setDraft((d) => ({ ...d, ...change(d) }));
+  const patch = (p: Partial<TrialDraft>) => update(() => p);
   const at = steps.indexOf(step);
   const leave = () => backWithin(base ? `${base}/inbox` : `/inbox/${lead.id}`);
   const go = (next: Step) => {
@@ -56,6 +58,8 @@ export function TrialWizard({ lead, subscribe = false }: TrialWizardProps) {
   const submit = (c?: StudentChoice) => {
     const next = c ?? choice;
     setChoice(next);
+    // The group panel says which family still owes its invoice (R-PAY-03).
+    if (familyInvoiceMissing(draft, next)) return;
     book.mutate({ draft, choice: next });
   };
   const position = t.booking.stepOf
@@ -87,12 +91,14 @@ export function TrialWizard({ lead, subscribe = false }: TrialWizardProps) {
             steps={steps}
             draft={draft}
             patch={patch}
+            update={update}
             go={go}
             requestId={requestId}
             booking={{
               busy: book.isPending,
               failure: book.isError ? bookFailure(book.error, cycle, tz) : null,
               submit,
+              choice,
               reset: book.reset,
             }}
           />

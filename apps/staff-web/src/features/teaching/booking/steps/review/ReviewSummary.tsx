@@ -3,6 +3,7 @@ import { counted } from '@ab/core';
 import type { ReactNode } from 'react';
 import { t, locale, teacherLabel, useClock, useViewerTz } from '@ab/web-kit';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
+import { firstFamilyCount } from '@/features/teaching/booking/draft/draft.families';
 import { InvoiceThumb } from '@/features/teaching/booking/invoice/InvoiceThumb';
 import { PackagePrice } from '@/features/teaching/booking/steps/package/PackageStep';
 import { ReviewDays } from './ReviewDays';
@@ -56,7 +57,7 @@ function PackageValue({ draft, students }: { draft: BookingDraft; students: numb
 export function ReviewSummary({ draft }: { draft: BookingDraft }) {
   const clock = { ...useClock(), tz: useViewerTz() };
   const names = draft.students.length > 0 ? draft.students.map((s) => s.name) : [draft.newStudent?.name ?? ''];
-  const students = Math.max(1, draft.students.length);
+  const students = firstFamilyCount(draft);
   const { kind, missed, invoice } = draft;
   return (
     <dl>

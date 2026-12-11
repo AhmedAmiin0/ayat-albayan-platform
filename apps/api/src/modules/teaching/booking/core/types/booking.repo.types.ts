@@ -26,3 +26,10 @@ export interface MakeupOriginalRow {
   rule: { package: PackageSize | null } | null;
   lesson_students: { student_id: string; chargeable: boolean }[];
 }
+
+/** A booked existing student and its family: the guardian that pays for it (R-PAY-03). */
+export interface FamilyMember {
+  studentId: string;
+  guardianId: string;
+  phone: string;
+}

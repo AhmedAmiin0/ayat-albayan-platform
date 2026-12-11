@@ -27,6 +27,7 @@ export function setup() {
   const message = { id: MSG, phone_e164: PHONE };
   const media = {
     load: vi.fn().mockResolvedValue(message),
+    loadMany: vi.fn().mockResolvedValue(() => message),
     cache: vi.fn().mockResolvedValue({ bucket: 'wa-media', path: `${MSG}.png`, mime: 'image/png' }),
   };
   const queries = { invoiceByRequest: vi.fn().mockResolvedValue(null) };

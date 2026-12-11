@@ -57794,6 +57794,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -57978,6 +58035,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
@@ -58457,6 +58571,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -58641,6 +58812,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
@@ -59409,6 +59637,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -59593,6 +59878,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
@@ -60034,6 +60376,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -60218,6 +60617,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
@@ -84015,6 +84471,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -84199,6 +84712,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
@@ -84678,6 +85248,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -84862,6 +85489,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
@@ -85573,6 +86257,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -85757,6 +86498,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
@@ -86198,6 +86996,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -86382,6 +87237,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
@@ -110381,6 +111293,63 @@
         }
        ]
       },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
+      },
       "makeupOfLessonId": {
        "type": "string",
        "format": "uuid",
@@ -110565,6 +111534,63 @@
          ]
         }
        ]
+      },
+      "familyInvoices": {
+       "maxItems": 5,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "invoice": {
+          "oneOf": [
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "upload"
+             },
+             "path": {
+              "type": "string",
+              "minLength": 1
+             }
+            },
+            "required": [
+             "source",
+             "path"
+            ]
+           },
+           {
+            "type": "object",
+            "properties": {
+             "source": {
+              "type": "string",
+              "const": "whatsapp"
+             },
+             "messageId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+             }
+            },
+            "required": [
+             "source",
+             "messageId"
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "studentId",
+         "invoice"
+        ]
+       }
       },
       "makeupOfLessonId": {
        "type": "string",
