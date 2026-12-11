@@ -1121,7 +1121,9 @@
       "chatImageCard": "Image · {time}",
       "chatPdfCard": "PDF file · {time}",
       "expiredBadge": "Expired",
-      "thumbRetry": "The image did not load, tap to try again"
+      "thumbRetry": "The image did not load, tap to try again",
+      "familyLabel": "{name}'s family invoice",
+      "eachFamily": "Each family pays for its own children: attach each family's invoice."
     },
     "error": {
       "invoice_required": "Upload the invoice or pick it from the chat before booking",
@@ -1165,7 +1167,10 @@
       "trial_changed": "The upcoming trial date just changed; go back and pick the date once more.",
       "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this package. Change them from the schedule first.",
       "meeting_link_invalid": "The lesson link is not valid; it must start with https://",
-      "course_held": "The subscription awaits payment: update the app or reload the page so the lesson days are saved; they are booked only after the payment"
+      "course_held": "The subscription awaits payment: update the app or reload the page so the lesson days are saved; they are booked only after the payment",
+      "invoice_family": "This invoice is not for a family in this lesson",
+      "invoice_family_missing": "Attach each family's invoice before booking",
+      "invoice_family_twice": "Only one invoice per family"
     },
     "pickDayTimes": "Pick a time for each day",
     "dayAt": "{day} at {time}",
@@ -1257,7 +1262,11 @@
       "teacherUnavailable": "The previous teacher is not available now; pick other days",
       "backToChoice": "Back to choosing the days",
       "newDays": "New days: {days}"
-    }
+    },
+    "addToLesson": "Add to the lesson",
+    "otherFamily": "Another family",
+    "groupHint": "Search for a student from another family and add them to the group lesson",
+    "subscribeFor": "Make {name}'s subscription"
   },
   "lessons": {
     "title": "Lessons",
