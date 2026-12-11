@@ -63,4 +63,8 @@ describe('pdfFiles', () => {
   it('lists nothing for a report without files', () => {
     expect(pdfFiles({ attachments: [], origin: ORIGIN, publicId: PUBLIC_ID })).toEqual([]);
   });
+
+  it('lists nothing for a report read without its attachments', () => {
+    expect(pdfFiles({ origin: ORIGIN, publicId: PUBLIC_ID })).toEqual([]);
+  });
 });

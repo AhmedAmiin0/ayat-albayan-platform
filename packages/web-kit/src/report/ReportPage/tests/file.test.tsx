@@ -42,6 +42,7 @@ describe('ReportPage ?file=: the file the PDF linked', () => {
     open(FILE_B);
     const b = await screen.findByRole('link', { name: name(2) });
     expect(b.getAttribute('aria-current')).toBe('true');
+    expect(document.activeElement).toBe(b);
     expect(screen.getByRole('link', { name: name(1) }).getAttribute('aria-current')).toBeNull();
     expect(screen.queryByText(t.reportPage.fileGone)).toBeNull();
   });

@@ -1,5 +1,4 @@
-/** The report page's file kinds (ar.json reports.fileKind). */
-export type PdfFileKind = 'image' | 'pdf' | 'audio';
+import type { PdfFileKind } from './pdf-files.schemas';
 
 /** One teacher file as the PDF lists it. */
 export interface PdfFile {

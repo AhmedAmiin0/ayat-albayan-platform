@@ -56,7 +56,7 @@ export class ReportPdfPublisher {
     const minutes = settings?.report_teacher_edit_minutes ?? DEFAULT_MINUTES;
     const { student_id: studentId, lesson_id: lessonId } = source.report;
     const links = await this.feedback.links({ lessonId, studentId }, now);
-    const { attachments = [], public_id: publicId } = source.report;
+    const { attachments, public_id: publicId } = source.report;
     const files = pdfFiles({ attachments, origin: links.origin, publicId });
     const model = { ...toModel(source, now), contact, files };
     // A v2 report gets the v2 family page; every v1 report keeps the v1 page forever.
