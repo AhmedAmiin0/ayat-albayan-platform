@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t, pathKey } from '@ab/mobile-kit';
 import { bulkSa } from '@/finance/pricing/fixtures';
@@ -19,7 +20,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966501234567' }),
 }));
 
-const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+const minutesAgo = (n: number) => new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 
 async function open(opts: { teacher?: boolean; permissions?: string[]; last?: string } = {}) {
   const th = detail([inbound], {

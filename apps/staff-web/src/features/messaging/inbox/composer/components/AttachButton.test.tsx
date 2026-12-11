@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -56,7 +57,10 @@ function show(input: { mode: InboxMode; open: boolean; permissions?: string[] })
   renderWithClient(
     <InboxModeContext.Provider value={input.mode}>
       <ComposerPhone
-        thread={thread({ session_open: input.open, last_inbound_at: new Date().toISOString() })}
+        thread={thread({
+          session_open: input.open,
+          last_inbound_at: currentServerNow().toISOString(),
+        })}
         {...props}
       />
     </InboxModeContext.Provider>,

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
@@ -21,7 +22,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 
 const S = t.savedReplies;
-const OPEN = { session_open: true, last_inbound_at: new Date().toISOString() };
+const OPEN = { session_open: true, last_inbound_at: currentServerNow().toISOString() };
 const STAGED = { path: `out/u1/x/file.pdf`, filename: 'الأسعار.pdf' };
 
 function show() {

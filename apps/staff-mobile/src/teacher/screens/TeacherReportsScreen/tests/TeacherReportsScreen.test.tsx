@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { PendingReportView, TeacherReportView } from '@ab/shared';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
@@ -59,7 +60,7 @@ const sent = (over: Partial<TeacherReportView>): TeacherReportView => ({
   submitted_at: '2026-09-29T14:00:00Z',
   can_edit: true,
   // Still open on the real clock: the chip derives from edit_until + now (docs/46 B5).
-  edit_until: new Date(Date.now() + 20 * 60_000).toISOString(),
+  edit_until: new Date(currentServerNow().getTime() + 20 * 60_000).toISOString(),
   pdf_status: 'ready',
   sent_at: null,
   ...over,

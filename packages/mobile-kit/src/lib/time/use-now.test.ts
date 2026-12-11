@@ -1,3 +1,4 @@
+import { deviceNowMs, learnServerTime } from '@ab/client-core';
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { useNow } from './use-now';
@@ -9,7 +10,14 @@ beforeEach(() => {
   // Only the clock and the interval are fake, so the timer count is the hook's own.
   jest.useFakeTimers({
     now: new Date('2026-10-26T20:59:00Z'),
-    doNotFake: ['setTimeout', 'clearTimeout', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask'],
+    doNotFake: [
+      'setTimeout',
+      'clearTimeout',
+      'setImmediate',
+      'clearImmediate',
+      'nextTick',
+      'queueMicrotask',
+    ],
   });
   remove.mockClear();
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, handler) => {
@@ -18,6 +26,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  learnServerTime(new Date(deviceNowMs()).toUTCString(), deviceNowMs());
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -51,4 +60,12 @@ test('unmount clears the interval and removes the AppState listener', async () =
   await act(async () => unmount());
   expect(jest.getTimerCount()).toBe(0);
   expect(remove).toHaveBeenCalledTimes(1);
+});
+
+test('reads the server clock: a device two hours behind still shows the server time', async () => {
+  learnServerTime('Mon, 26 Oct 2026 22:59:00 GMT', deviceNowMs());
+  const { result } = await renderHook(() => useNow());
+  expect(result.current.toISOString()).toBe('2026-10-26T22:59:00.000Z');
+  await act(async () => jest.advanceTimersByTime(60_000));
+  expect(result.current.toISOString()).toBe('2026-10-26T23:00:00.000Z');
 });

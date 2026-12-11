@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { uid } from '@/features/messaging/inbox/testing/uid';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -36,7 +37,7 @@ function renderThread(input: {
   templates?: unknown[];
   guardian?: boolean;
 }) {
-  const last = new Date(Date.now() - input.lastInboundAgoMs).toISOString();
+  const last = new Date(currentServerNow().getTime() - input.lastInboundAgoMs).toISOString();
   const open = input.lastInboundAgoMs < 24 * HOUR;
   routeFetch(apiFetch, [
     [

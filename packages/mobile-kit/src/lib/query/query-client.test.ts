@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { dehydrate, focusManager, QueryClient, QueryObserver } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
-import { shouldRetry } from '@ab/client-core';
+import { deviceNowMs, shouldRetry } from '@ab/client-core';
 import { ApiError } from '../http/api';
 import {
   clearQueryCaches,
@@ -30,7 +30,9 @@ test('back in the foreground, mounted queries refetch (RN has no window focus ev
   const client = new QueryClient();
   client.mount();
   const queryFn = jest.fn(async () => 'fresh');
-  const unsubscribe = new QueryObserver(client, { queryKey: ['focus'], queryFn }).subscribe(() => undefined);
+  const unsubscribe = new QueryObserver(client, { queryKey: ['focus'], queryFn }).subscribe(
+    () => undefined,
+  );
   await waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1));
   onAppState?.('background');
   expect(focusManager.isFocused()).toBe(false);
@@ -85,7 +87,7 @@ test('an over-the-air update starts from an empty cache: the buster names the up
 test('sign-out clears the memory cache and the persisted copy', async () => {
   queryClient.setQueryData(['students', 'list', {}], { items: [], total: 0 });
   await persister.persistClient({
-    timestamp: Date.now(),
+    timestamp: deviceNowMs(),
     buster: '',
     clientState: { queries: [], mutations: [] },
   });
@@ -101,10 +103,13 @@ test('sign-out clears the memory cache and the persisted copy', async () => {
 test('a list whose refetch failed offline is still saved to disk', () => {
   const client = new QueryClient();
   client.setQueryData(['leads', 'list', {}], { pages: [], pageParams: [] });
-  client.getQueryCache().find({ queryKey: ['leads', 'list', {}] })?.setState({
-    status: 'error',
-    error: new ApiError(503),
-  });
+  client
+    .getQueryCache()
+    .find({ queryKey: ['leads', 'list', {}] })
+    ?.setState({
+      status: 'error',
+      error: new ApiError(503),
+    });
   client.getQueryCache().build(client, { queryKey: ['never', 'loaded'] });
   const saved = dehydrate(client, persistOptions.dehydrateOptions).queries.map((q) => q.queryKey);
   expect(saved).toEqual([['leads', 'list', {}]]);
@@ -114,7 +119,9 @@ test('a list whose refetch failed offline is still saved to disk', () => {
 test('a query marked noPersist (a signed URL) never reaches the disk cache', () => {
   const client = new QueryClient();
   client.setQueryData(['leads', 'list', {}], { pages: [], pageParams: [] });
-  client.getQueryCache().build(client, { queryKey: ['threads', 'x', 'media'], meta: { noPersist: true } });
+  client
+    .getQueryCache()
+    .build(client, { queryKey: ['threads', 'x', 'media'], meta: { noPersist: true } });
   client.setQueryData(['threads', 'x', 'media'], [{ message_id: 'm' }]);
   const saved = dehydrate(client, persistOptions.dehydrateOptions).queries.map((q) => q.queryKey);
   expect(saved).toEqual([['leads', 'list', {}]]);

@@ -1,3 +1,4 @@
+import { deviceNowMs } from '@ab/client-core';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated } from 'react-native';
 import { t } from '@ab/mobile-kit';
@@ -82,7 +83,6 @@ export function useVoice({ phone, onError, busy }: VoiceInput) {
     await rec.stop();
     if (spoken) say(t.inbox.composer.voice.cancelled);
   };
-
   /** The press (locked = a screen reader's tap): permission, then record. */
   const press = async (locked: boolean) => {
     if (now.current.kind !== 'idle' || busy) return;
@@ -104,7 +104,7 @@ export function useVoice({ phone, onError, busy }: VoiceInput) {
       if (!aborted.current) setNote('hint');
       return;
     }
-    startedAt.current = Date.now();
+    startedAt.current = deviceNowMs();
     go({ type: 'recording', locked });
     say(locked ? t.inbox.composer.voice.locked : t.inbox.composer.voice.started);
   };
@@ -119,7 +119,7 @@ export function useVoice({ phone, onError, busy }: VoiceInput) {
     down.current = false;
     settle();
     if (keeping.current) return;
-    const action = onRelease(now.current, Date.now() - startedAt.current);
+    const action = onRelease(now.current, deviceNowMs() - startedAt.current);
     if (action === 'too_short') {
       await discard(false);
       setNote('hint');

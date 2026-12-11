@@ -46,7 +46,7 @@ export class ReportPageRepo {
         .maybeSingle(),
       this.db
         .from('teachers')
-        .select('id, display_name_ar, profile_id, phone_e164, status')
+        .select('id, display_name_ar, profile_id')
         .eq('id', row.teacher_id)
         .maybeSingle(),
       packageNOf(this.db, pair),

@@ -1,9 +1,10 @@
+import { currentServerNow } from '@ab/client-core';
 import { render, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { thread } from '@/inbox/shared/thread-fixtures';
 import { ThreadTime, TurnBadge } from './ThreadTrailing';
 
-const now = new Date();
+const now = currentServerNow();
 
 test('the time, and with unread messages the count', async () => {
   const th = { ...thread, unread_count: 2, last_direction: 'inbound' as const };

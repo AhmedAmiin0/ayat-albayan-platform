@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
@@ -13,7 +14,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const c = t.studentChannel;
 const DAY = 86_400_000;
-const at = (msAgo: number) => new Date(Date.now() - msAgo).toISOString();
+const at = (msAgo: number) => new Date(currentServerNow().getTime() - msAgo).toISOString();
 const teacher = { sender_role: 'teacher', sender_name: 'أ. فاطمة' } as const;
 
 // 18:32 in Riyadh: «30 minutes ago» is always today, never across midnight.

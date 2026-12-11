@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { z } from 'zod';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -58,7 +59,7 @@ test('open to anyone for the default 7 days: POST /short-links, then the link pa
     sendWhatsapp: false,
   });
   const sent = z.record(z.string(), z.unknown()).parse(body);
-  const days = (Date.parse(String(sent.expiresAt)) - Date.now()) / 86_400_000;
+  const days = (Date.parse(String(sent.expiresAt)) - currentServerNow().getTime()) / 86_400_000;
   expect(Math.round(days)).toBe(7);
 });
 

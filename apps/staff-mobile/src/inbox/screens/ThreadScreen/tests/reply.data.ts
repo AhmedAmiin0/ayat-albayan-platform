@@ -1,6 +1,8 @@
+import { currentServerNow } from '@ab/client-core';
 import { message, uid } from '@/inbox/shared/thread-fixtures';
 
-export const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000).toISOString();
+export const minutesAgo = (n: number) =>
+  new Date(currentServerNow().getTime() - n * 60_000).toISOString();
 export const asked = message({
   id: uid('m1'),
   direction: 'inbound',

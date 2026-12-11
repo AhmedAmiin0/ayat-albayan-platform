@@ -63,11 +63,7 @@ export interface PageFacts {
     /** phone_e164: where the family's report code goes (never in a response). */
     guardian: { id: string; profile_id: string | null; phone_e164: string | null } | null;
   };
-  /** phone_e164: where the teacher's report code goes (never in a response). */
-  teacher: Pick<
-    Tables<'teachers'>,
-    'id' | 'display_name_ar' | 'profile_id' | 'phone_e164' | 'status'
-  >;
+  teacher: Pick<Tables<'teachers'>, 'id' | 'display_name_ar' | 'profile_id'>;
   /** v_package_lessons.n and the student's packages: the PDF's lesson number. */
   packageN: number | null;
   packages: SlotPackage[];

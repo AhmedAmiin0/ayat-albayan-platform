@@ -10,6 +10,7 @@ export interface StepperProps {
   stepLabels?: { less: string; more: string } | undefined;
   /** false: the value is shown, never typed (only the buttons change it). */
   typed?: boolean | undefined;
+  error?: string | undefined;
 }
 
 /** Typing works unless `typed` is false, and is clamped to [min, max]. */
@@ -22,11 +23,12 @@ export function Stepper({
   hint,
   stepLabels,
   typed = true,
+  error,
 }: StepperProps) {
   const set = (n: number) => onChange(Math.min(max, Math.max(min, n)));
   const names = stepLabels ?? { less: t.pricing.decrease, more: t.pricing.increase };
   return (
-    <Field label={label} hint={hint}>
+    <Field label={label} hint={hint} error={error}>
       {(control) => (
         <div role="group" aria-label={label} className="flex items-center gap-1.5">
           <IconButton

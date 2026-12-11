@@ -1,4 +1,4 @@
-import { learnServerTime, parseResponse } from '@ab/client-core';
+import { parseResponse, deviceNowMs, learnServerTime } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -35,13 +35,13 @@ describe('AdminSessions opens on the server day (docs/57 R16)', () => {
     vi.setSystemTime(DEVICE);
   });
   afterEach(() => {
-    learnServerTime(DEVICE.toUTCString(), Date.now());
+    learnServerTime(DEVICE.toUTCString(), deviceNowMs());
     vi.useRealTimers();
     mockApi.reset('read');
   });
 
   it('a device clock two days behind still reads the server day', async () => {
-    learnServerTime(SERVER.toUTCString(), Date.now());
+    learnServerTime(SERVER.toUTCString(), deviceNowMs());
     expect(await lessonsFrom()).toBe(dayAround(SERVER, 0).from);
   });
 

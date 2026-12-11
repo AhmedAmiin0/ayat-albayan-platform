@@ -10,7 +10,7 @@ it('sends nothing on a second submit while the first is pending', async () => {
   const { result } = renderHook(() => useFormFrame({ submitLabel: 'save' }), {
     wrapper: profileWrapper(send),
   });
-  const event = { preventDefault: vi.fn() };
+  const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
   act(() => {
     result.current.submit(event);
     result.current.submit(event);

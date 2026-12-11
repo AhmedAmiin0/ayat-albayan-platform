@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
+import { deviceNowMs } from '@ab/client-core';
 import { Alert } from 'react-native';
 import { t } from '../lib/i18n/i18n';
 
@@ -10,7 +11,7 @@ export const ASK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 
 async function askedRecently(): Promise<boolean> {
   const at = Number(await AsyncStorage.getItem(ASKED_KEY)); // null → 0; the old '1' → long ago
-  return Date.now() - at < ASK_AGAIN_MS;
+  return deviceNowMs() - at < ASK_AGAIN_MS;
 }
 
 /** Neither OS prompt takes custom text, so the Arabic reason comes first, in our own alert. */
@@ -37,7 +38,7 @@ export async function ensurePushPermission(): Promise<boolean> {
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain || (await askedRecently())) return false;
-  await AsyncStorage.setItem(ASKED_KEY, String(Date.now()));
+  await AsyncStorage.setItem(ASKED_KEY, String(deviceNowMs()));
   if (!(await confirmRationale())) return false;
   return (await Notifications.requestPermissionsAsync()).granted;
 }

@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { ThreadPeople } from '@ab/shared';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
@@ -27,7 +28,7 @@ jest.mock('expo-router', () => ({
 
 const ABRAR = uid('abrar');
 // The 24 h window is read off the clock, so «he wrote a moment ago» must be relative to now.
-const justNow = new Date(Date.now() - 5 * 60_000).toISOString();
+const justNow = new Date(currentServerNow().getTime() - 5 * 60_000).toISOString();
 const guardianThread = {
   ...thread,
   guardian_id: uid('g1'),

@@ -8,10 +8,12 @@ export interface ReportPageBodyProps {
   view: ReportPageView;
   /** false inside a lesson row (docs/49): the row already says who and when. */
   head?: boolean;
+  /** `?file=` from a report PDF link: that attachment is marked. */
+  file?: string;
 }
 
 /** The saved report, read-only: who and when, its lines, the teacher's files and the PDF. */
-export function ReportPageBody({ view, head = true }: ReportPageBodyProps) {
+export function ReportPageBody({ view, head = true, file }: ReportPageBodyProps) {
   const clock = useClock();
   const s = t.reportPage;
   const when = lessonWhenAt(new Date(view.lesson.starts_at), { tz: view.tz, ...clock });
@@ -38,7 +40,7 @@ export function ReportPageBody({ view, head = true }: ReportPageBodyProps) {
         ))}
       </dl>
       {view.report.edited_at && <p className="text-xs text-ink-3">{s.edited}</p>}
-      <ReportPageFiles view={view} />
+      <ReportPageFiles view={view} file={file} />
     </article>
   );
 }

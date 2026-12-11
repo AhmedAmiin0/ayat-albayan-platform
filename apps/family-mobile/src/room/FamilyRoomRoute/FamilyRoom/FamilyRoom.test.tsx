@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { screen, waitFor } from '@testing-library/react-native';
 import type * as Room from '@ab/mobile-kit/room';
 import { Linking } from 'react-native';
@@ -37,7 +38,7 @@ const lastProps = () => mockScreen.mock.lastCall?.[0];
 beforeEach(() => {
   jest.clearAllMocks();
   mockAnswers[`/portal/students/${S}/lessons`] = {
-    lessons: [lesson(new Date(), 5, { id: L, room })],
+    lessons: [lesson(currentServerNow(), 5, { id: L, room })],
   };
 });
 

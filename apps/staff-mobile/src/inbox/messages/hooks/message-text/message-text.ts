@@ -1,4 +1,4 @@
-import { sendErrorReason } from '@ab/client-core';
+import { currentServerNow, sendErrorReason } from '@ab/client-core';
 import {
   isUnavailableMessage,
   isUnsupportedMessage,
@@ -87,7 +87,7 @@ interface StampOptions {
 /** Uses the device zone unless `tz` is given. */
 export function stamp(
   iso: string,
-  { now = new Date(), tz = deviceTimeZone(), cycle }: StampOptions,
+  { now = currentServerNow(), tz = deviceTimeZone(), cycle }: StampOptions,
 ): string {
   const at = new Date(iso);
   const time = clockIn(at, tz, cycle);
@@ -107,7 +107,7 @@ type QueuedRow = Pick<MessageView, 'status' | 'scheduled_for' | 'error_code'>;
 export function queuedLine(m: QueuedRow, options: StampOptions) {
   const held = heldLine(m);
   if (held) return held;
-  const now = options.now ?? new Date();
+  const now = options.now ?? currentServerNow();
   if (m.status !== 'queued' || !m.scheduled_for || Date.parse(m.scheduled_for) <= now.getTime()) {
     return null;
   }

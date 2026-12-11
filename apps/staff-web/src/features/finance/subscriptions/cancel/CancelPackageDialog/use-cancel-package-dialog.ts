@@ -1,11 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { mappedRouteForm } from '@ab/client-core';
 import type { SubscriptionCancel } from '@ab/money';
-import { useId, useState, type SubmitEvent } from 'react';
-import { ApiError, t } from '@ab/web-kit';
+import { subscriptionRoutes } from '@ab/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useId } from 'react';
+import { ApiError, t, useAppForm } from '@ab/web-kit';
 import { z } from 'zod';
 import { MONEY_KEY } from '@/features/finance/subscriptions/api';
 import { usePackageCancelCheck } from '@/features/finance/subscriptions/cancel/package-cancel-check';
-import { apiErrorText } from '@/features/finance/subscriptions/format';
+import { moneyFormText } from '@/features/finance/subscriptions/format';
 import type { CancelPackageDialogProps } from './CancelPackageDialog.types';
 
 const doneText = (lessons: number): string =>
@@ -17,10 +19,6 @@ const hasLessonsBody = z.object({ code: z.literal('has_lessons') });
 const isHasLessons = (error: unknown): boolean =>
   error instanceof ApiError && hasLessonsBody.safeParse(error.body).success;
 
-/** A refusal over a count that moved, once the refetched check allows the cancel again. */
-const countChanged = (error: unknown, allowed: boolean): boolean =>
-  isHasLessons(error) && allowed;
-
 /** The reason (when typed) and the booked count the person saw; none when the check failed. */
 function cancelBody(input: { reason: string; booked: number | null }): SubscriptionCancel {
   const text = input.reason.trim();
@@ -30,19 +28,18 @@ function cancelBody(input: { reason: string; booked: number | null }): Subscript
   };
 }
 
-function errorText(error: unknown, ctx: { allowed: boolean; c: typeof t.subscriptions.cancel }) {
-  return countChanged(error, ctx.allowed)
-    ? ctx.c.lessonsChanged
-    : apiErrorText(error, ctx.c.errors);
+/** A has_lessons refusal over a count that moved reads as such once the refetched check allows. */
+function cancelMessages(allowed: boolean) {
+  const c = t.subscriptions.cancel;
+  const hasLessons = allowed ? c.lessonsChanged : c.errors.has_lessons;
+  return moneyFormText({ ...c.errors, has_lessons: hasLessons });
 }
 
 export function useCancelPackageDialog(props: CancelPackageDialogProps) {
   const { subscriptionId, cancel, staleKey = MONEY_KEY, onDone } = props;
   const check = usePackageCancelCheck(subscriptionId);
   const booked = check.booked ?? 0;
-  const formId = useId();
   const queryClient = useQueryClient();
-  const [reason, setReason] = useState('');
   const run = useMutation({
     mutationFn: cancel,
     onSuccess: async (lessons) => {
@@ -53,21 +50,21 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
       if (isHasLessons(error)) await check.refetch();
     },
   });
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    run.mutate(cancelBody({ reason, booked: check.booked }));
-  };
+  const form = useAppForm(
+    mappedRouteForm({
+      route: subscriptionRoutes.cancel,
+      defaultValues: { reason: '' },
+      send: run.mutateAsync,
+      toBody: ({ reason }: { reason: string }) => cancelBody({ reason, booked: check.booked }),
+    }),
+  );
   const c = t.subscriptions.cancel;
   return {
     c,
-    formId,
-    reason,
-    setReason,
-    submit,
-    pending: run.isPending,
+    form,
+    formId: useId(),
     checking: check.loading,
-    errorText: run.isError ? errorText(run.error, { allowed: check.allowed, c }) : null,
+    messages: cancelMessages(check.allowed),
     lessonsText: booked > 0 ? c.lessons.replace('{n}', String(booked)) : null,
   };
 }

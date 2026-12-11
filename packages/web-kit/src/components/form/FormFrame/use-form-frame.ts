@@ -7,12 +7,14 @@ import type { FormFrameState, SubmitLike } from './FormFrame.types';
 
 /**
  * The button's label and state, the form line, and a submit that stops the browser's own one and
- * never runs twice at once, whichever button sends it.
+ * never runs twice at once, whichever button sends it. React bubbles a submit through portals, so a
+ * frame in a dialog stops it from reaching a form drawn around the dialog.
  */
 export function useFormFrame({ submitLabel, messages, ...rest }: FormFrameState) {
   const form = useFormContext();
   const submit = (event: SubmitLike) => {
     event.preventDefault();
+    event.stopPropagation();
     if (form.state.isSubmitting) return;
     void form.handleSubmit();
   };

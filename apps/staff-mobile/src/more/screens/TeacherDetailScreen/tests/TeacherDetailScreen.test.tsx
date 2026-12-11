@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
@@ -20,7 +21,8 @@ jest.mock('expo-router', () => ({
 }));
 
 const DAY = 86_400_000;
-const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString();
+const iso = (offsetDays: number) =>
+  new Date(currentServerNow().getTime() + offsetDays * DAY).toISOString();
 const TEACHER: Teacher = teacherFixture({
   id: 't1',
   display_name_ar: 'أ. فاطمة الزهراء',
