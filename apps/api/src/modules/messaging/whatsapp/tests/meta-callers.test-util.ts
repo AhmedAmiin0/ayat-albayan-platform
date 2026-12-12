@@ -27,6 +27,9 @@ const WHITELIST = new Set([
   // A voice note by uploaded media id (2026-11-14): the upload, and MessageDispatch's voice send.
   'modules/messaging/whatsapp/drivers/meta/meta-voice.ts',
   'modules/messaging/whatsapp/sender/voice/voice-dispatch.ts',
+  // A chat document or image by uploaded media id: the upload, and MessageDispatch's file send.
+  'modules/messaging/whatsapp/drivers/meta/meta-media.ts',
+  'modules/messaging/whatsapp/sender/media/file-dispatch.ts',
   'modules/messaging/whatsapp/templates/catalog/template.registry.ts',
   // The registry's own parts (150-line cap, s3): the admin's edits, the Meta sync, one line's sync
   // (read-only list), the explicit submit.

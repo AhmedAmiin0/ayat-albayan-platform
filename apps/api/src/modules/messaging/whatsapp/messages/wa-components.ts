@@ -75,6 +75,10 @@ function urlValue(input: TemplateSend, b: UrlAt): ButtonValue[] {
 /** Meta's recipient envelope of every message (template, text, file, reaction). */
 export const envelope = (to: string) => ({ messaging_product: 'whatsapp', recipient_type: 'individual', to: waTo(to) });
 
+/** A reply carries the quoted wamid as Meta's context; no reply, no key. */
+const replyContext = (replyTo: string | null | undefined) =>
+  replyTo ? { context: { message_id: replyTo } } : {};
+
 export function textMessage(input: {
   to: string;
   text: string;
@@ -84,28 +88,33 @@ export function textMessage(input: {
     ...envelope(input.to),
     type: 'text',
     text: { body: input.text, preview_url: true },
-    ...(input.replyTo ? { context: { message_id: input.replyTo } } : {}),
+    ...replyContext(input.replyTo),
   };
 }
 
+/** Where Meta takes a session file's bytes from. */
+type MediaSource = { link: string } | { id: string };
+
 /**
- * A session file by link (`{type: kind, [kind]: {link, caption?, filename?}}`); a filename is a
- * document's only, Meta takes no caption on an audio, and `voice: true` only on an audio (an ogg/opus
- * voice note). A reply carries the quoted wamid as context.
+ * A session file (`{type: kind, [kind]: {link | id, caption?, filename?}}`): by a signed link, or
+ * by the id of a file uploaded first. A filename is a document's only, Meta takes no caption on an
+ * audio, and `voice: true` only on an audio (an ogg/opus voice note).
  */
-export function mediaMessage(input: MediaSend): GraphBody {
+export function mediaBody(input: Omit<MediaSend, 'url'>, source: MediaSource): GraphBody {
   const kind = input.kind ?? 'document';
   const filename = kind === 'document' && input.filename ? { filename: input.filename } : {};
   const caption = kind !== 'audio' && input.caption ? { caption: input.caption } : {};
   const voice = kind === 'audio' && input.voice ? { voice: true } : {};
-  const context = input.replyTo ? { context: { message_id: input.replyTo } } : {};
   return {
     ...envelope(input.to),
     type: kind,
-    [kind]: { link: input.url, ...caption, ...filename, ...voice },
-    ...context,
+    [kind]: { ...source, ...caption, ...filename, ...voice },
+    ...replyContext(input.replyTo),
   };
 }
+
+/** A session file by link (a signed Storage URL). */
+export const mediaMessage = (input: MediaSend): GraphBody => mediaBody(input, { link: input.url });
 
 export const readReceipt = (waMessageId: string): GraphBody => ({
   messaging_product: 'whatsapp',

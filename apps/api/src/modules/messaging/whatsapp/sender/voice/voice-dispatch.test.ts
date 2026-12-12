@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StorageService } from '@/common/storage/storage.service';
 import { dueMessage } from '@/modules/messaging/whatsapp/sender/sender.fakes';
+import type { MediaAt } from '@/modules/messaging/whatsapp/sender/media';
 import { WaError, type WhatsappClient } from '@/modules/messaging/whatsapp/whatsapp.types';
-import { refusedNow, sendVoiceById, type VoiceAt } from './voice-dispatch';
+import { sendVoiceById } from './voice-dispatch';
 
 // The ogg by uploaded media id; a refused upload or send → the m4a once, by link.
 
@@ -16,7 +17,7 @@ const voice = { upload: vi.fn(), send: vi.fn() };
 const client = { sendDocument: vi.fn() };
 const storage = { download: vi.fn(), exists: vi.fn() };
 const row = dueMessage({ template_key: null, media_path: OGG_PATH, media_mime: 'audio/ogg', reply_to_wa_id: 'wamid.q' });
-const at: VoiceAt = {
+const at: MediaAt = {
   row,
   path: OGG_PATH,
   client: client as unknown as WhatsappClient,
@@ -84,15 +85,5 @@ describe('sendVoiceById', () => {
     await expect(sendVoiceById({ ...at, path: 'in/x/voice.ogg' }, voice)).rejects.toThrow('missing');
     expect(storage.download).not.toHaveBeenCalled();
     expect(voice.upload).not.toHaveBeenCalled();
-  });
-});
-
-describe('refusedNow', () => {
-  it('only a definite 4xx answer, never uncertain, a 5xx or a non-WaError', () => {
-    expect(refusedNow(refused())).toBe(true);
-    expect(refusedNow(timedOut())).toBe(false);
-    expect(refusedNow(new WaError('x', { code: null, status: 500 }))).toBe(false);
-    expect(refusedNow(new WaError('x', { code: 1, status: 400, uncertain: true }))).toBe(false);
-    expect(refusedNow(new Error('x'))).toBe(false);
   });
 });

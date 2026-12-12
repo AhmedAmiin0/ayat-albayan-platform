@@ -2,7 +2,7 @@ import type { WhatsappEnv } from '@/config/env/env';
 
 // What each driver can do (docs/19), read by capability instead of by driver name: the 24 h rule
 // (the #629 hold, the reopen template, Kapso's reopen), reactions, a WABA template list and
-// a voice note by uploaded media id.
+// chat media by uploaded media id.
 
 interface DriverCaps {
   /** WhatsApp's 24 h customer-service window applies: free text only after the family wrote. */
@@ -11,7 +11,7 @@ interface DriverCaps {
   reactions: boolean;
   /** The driver lists the WABA's templates (sync, approvals). */
   templateList: boolean;
-  /** POST /{phone}/media: a voice note goes by uploaded media id instead of by link. */
+  /** POST /{phone}/media: a voice note, a chat document or image goes by media id, not by link. */
   mediaUpload: boolean;
 }
 

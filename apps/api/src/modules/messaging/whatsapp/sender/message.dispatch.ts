@@ -1,4 +1,4 @@
-import { isReactionPayload, reactionRef, waSendKind, type TemplateDocument } from '@ab/shared';
+import { isReactionPayload, reactionRef, type TemplateDocument } from '@ab/shared';
 import type { WaLine } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { BUCKETS, isSentFilePath, SIGNED_URL_SECONDS } from '@/common/storage/storage.paths';
@@ -9,7 +9,8 @@ import { NumberClients } from '@/modules/messaging/whatsapp/numbers/number-clien
 import { evolutionAutoOff } from '@/modules/messaging/whatsapp/drivers/evolution/evolution.client';
 import type { NumberRoute } from '@/modules/messaging/whatsapp/numbers/number-route';
 import { quickReplyPayloads } from './send-plan';
-import { isVoiceOgg, sendVoiceById } from './voice/voice-dispatch';
+import { sendVoiceById } from './voice/voice-dispatch';
+import { isVoiceOgg, sendChatFile } from './media';
 import type { DueMessage } from './sender.repo';
 import { isCallPermissionRequest } from '@/modules/messaging/whatsapp/messages/wa-call-permission';
 import { templateButtons, templateParams } from '@/modules/messaging/whatsapp/messages/wa-json';
@@ -45,8 +46,9 @@ export async function mediaLink(storage: StorageService, path: string): Promise<
 }
 
 /**
- * Turns one queued row into one Graph call: a template, a session file (by link, its body as the
- * caption) or a session text (B2's inbox replies).
+ * Turns one queued row into one message: a template, a session file (its body as the caption;
+ * by uploaded media id where the line uploads, else by link: media/) or a session text (B2's
+ * inbox replies).
  * Two lines (docs/12 §13.3): both leave from `line` (lineOf: a template from its registry line, a
  * chat starter from chat; a text from the line it was stamped with). Module mode (docs/23c): the
  * number routing picked, through that number's own client (number-clients.ts).
@@ -113,19 +115,13 @@ export class MessageDispatch {
     throw new WaError('nothing to send: no approved template and no text', { code: 100, status: 0 });
   }
 
-  /** A chat file by link (waSendKind, body = caption); an ogg voice note by media id if it can. */
-  private async sendFile(row: DueMessage, at: { via: SendVia; path: string }): Promise<WaSent> {
+  /** A chat file: an ogg voice note, a document or an image by media id where the line uploads. */
+  private sendFile(row: DueMessage, at: { via: SendVia; path: string }): Promise<WaSent> {
     const client = this.client(at.via);
-    const voice = isVoiceOgg(row);
     const link = (path: string) => mediaLink(this.storage, path);
-    const upload = voice ? client.voice?.() : null;
-    const note = { row, path: at.path, client, storage: this.storage, link };
-    if (upload) return sendVoiceById(note, upload);
-    const url = await link(at.path);
-    const kind = waSendKind(row.media_mime ?? null);
-    const filename = row.media_name ?? undefined;
-    const input = { to: row.phone_e164, kind, url, filename, caption: row.body, voice };
-    return client.sendDocument({ ...input, replyTo: row.reply_to_wa_id });
+    const file = { row, path: at.path, client, storage: this.storage, link };
+    const voice = isVoiceOgg(row) ? client.voice?.() : null;
+    return voice ? sendVoiceById(file, voice) : sendChatFile(file);
   }
 
   private sendCallPermission(row: DueMessage, via: SendVia): Promise<WaSent> {

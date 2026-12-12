@@ -14,10 +14,11 @@ import { callPermissionMessage } from './messages/wa-call-permission';
 import { submitPayload } from './messages/submit';
 import { mediaMessage, readReceipt, textMessage, type GraphBody } from './messages/wa-components';
 import { reactionMessage } from './drivers/meta/meta-reaction';
-import { capsOf } from './drivers/driver-caps';
 import { graphVoice } from './drivers/meta/meta-voice';
+import { graphFiles, uploader } from './drivers/meta/meta-media';
+import type { FileUpload, GraphPost, VoiceUpload } from './media-upload.types';
 import type { ClientOpts } from './drivers/client-opts.types';
-import { WaError, type VoiceUpload, type MetaTemplate, type ReactionSend, type SampleFile, type TemplateRow, type TemplateSend, type WaSent, type WhatsappClient } from './whatsapp.types';
+import { WaError, type MetaTemplate, type ReactionSend, type SampleFile, type TemplateRow, type TemplateSend, type WaSent, type WhatsappClient } from './whatsapp.types';
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
 
@@ -38,6 +39,7 @@ export class HttpWhatsappClient implements WhatsappClient {
   private readonly conn: GraphConn | null;
   /** WA_ALLOWED_RECIPIENTS (docs/12 §13.5d); null = unrestricted. */
   private readonly allowed: readonly string[] | null;
+  private readonly post: GraphPost = (to, build) => this.send(to, build);
 
   constructor(env: GraphEnv | null, opts: ClientOpts = {}) {
     this.conn = env ? { env, fetch: opts.fetch ?? fetch, timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS } : null;
@@ -50,8 +52,7 @@ export class HttpWhatsappClient implements WhatsappClient {
 
   /** The row's WABA template (the crm driver's too), or the old report's two sends (waba-send.ts). */
   sendTemplate(input: TemplateSend): Promise<WaSent> {
-    const post = (to: string, build: () => GraphBody) => this.send(to, build);
-    return sendGraphTemplate(input, { post, document: (d) => this.sendDocument(d) });
+    return sendGraphTemplate(input, { post: this.post, document: (d) => this.sendDocument(d) });
   }
 
   /** A body in the CRM's shape (docs/19 «script relay»), sent as Graph's on this line. */
@@ -116,10 +117,13 @@ export class HttpWhatsappClient implements WhatsappClient {
     return resumableUpload(this.connection().conn, file);
   }
 
-  /** A voice note by uploaded media id where the driver uploads (capsOf: meta, kapso). */
+  /** A voice note, or a chat document or image, by uploaded media id (uploader: meta, kapso). */
   voice(): VoiceUpload | null {
-    const post = (to: string, build: () => GraphBody) => this.send(to, build);
-    return this.conn && capsOf(this.conn.env).mediaUpload ? graphVoice(this.conn, post) : null;
+    return uploader(this.conn, (conn) => graphVoice(conn, this.post));
+  }
+
+  files(): FileUpload | null {
+    return uploader(this.conn, (conn) => graphFiles(conn, this.post));
   }
 
   /** Metadata, then the bytes, as the line's driver serves them (kapso.ts fetchMedia). */

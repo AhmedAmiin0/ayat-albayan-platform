@@ -2,7 +2,8 @@ import { counted, type PluralForm } from '@ab/core';
 import { z } from 'zod';
 import { baseMime } from '../../../schemas/chat-media';
 
-// Files staff send from the chat: by link, inside the 24 h window.
+// Files staff send from the chat, inside the 24 h window: by uploaded media id where the line
+// uploads, by link otherwise (docs/19 «Chat files by media id»).
 
 /** Meta's `image` message takes JPEG/PNG only (no WebP/HEIC); PDFs go as a `document`. */
 export const CHAT_SEND_MIMES = ['image/jpeg', 'image/png', 'application/pdf'] as const;

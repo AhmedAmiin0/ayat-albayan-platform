@@ -26,7 +26,7 @@ There is **one** messaging engine: the outbox and its queue, the send gate and k
 | Template list paging | follow `paging.cursors.after` while `paging.next` is present | no `paging.next`: follow `after` while it is set **and** the page is full (100); same 20-page cap |
 | Create a template | `POST /{waba_id}/message_templates` | same |
 | Edit a rejected template | `POST /{template_id}` | `POST /{waba_id}/message_templates?hsm_id=<template_id>` (there is no `/{template_id}`) |
-| Outbound media (docs/21 D2) | `POST /{phone_number_id}/messages` with `{ type: 'image' \| 'document', [type]: { link, caption?, filename? } }`, the link a 7-day signed `wa-media/out/…` URL | same path and body (by link; only a voice note is uploaded) |
+| Outbound media (docs/21 D2) | a chat PDF or image: `POST /{phone_number_id}/media` multipart (`messaging_product=whatsapp`, `type=<the file's bare mime>`, the file with its name) → `id`, then `{ type: 'image' \| 'document', [type]: { id, caption?, filename? } }` (see «Chat files by media id» below); other files, and the fallback, `{ [type]: { link, … } }` with a 7-day signed `wa-media/out/…` URL | same paths, bodies and `X-API-Key` |
 | Voice note recorded in the app (2026-11-14) | `POST /{phone_number_id}/media` multipart (`messaging_product=whatsapp`, `type=audio/ogg` bare, file `voice.ogg` as `audio/ogg`) → `id`, then `{ type: 'audio', audio: { id, voice: true } }` | same path, body and `X-API-Key` (by uploaded id, never by link: see «Voice notes» below) |
 | Inbound media | `GET /{media_id}` → `url`, downloaded with the bearer | `GET /{media_id}?phone_number_id=<line>` → `download_url` (token inside, ~4 min), downloaded with **no credential at all**; Kapso's `url` (Meta's lookaside) is never used |
 | Sample uploads (Resumable Upload API) | `/{app_id}/uploads` with `WA_APP_ID` | none: `canUploadSamples()` is false, so submitting a document-header template (`report_ready`) answers 409 `needs_meta_driver` («حوِّل مزوّد الإرسال إلى Meta مباشرة»), not `needs_app_id` |
@@ -44,9 +44,21 @@ Android MP4 tags had been copied into OpusTags). Now a line whose driver uploads
 media id (`sender/voice/voice-dispatch.ts`). A refused upload, or a send Meta refused outright (4xx,
 not `uncertain`), sends `voice.m4a` once instead, by link as plain audio, and the row's
 `media_mime` / `media_name` record it (`audio/mp4`, `voice.m4a`). A timeout never falls back (it may
-have been delivered). crm and evolution lines send by link as before; images and PDFs always go by
-link. A 131053 that arrives later on the status webhook still shows «لم تُرسل» with its reason. The
-web chat records no voice notes.
+have been delivered). crm and evolution lines send by link as before. A 131053 that arrives later on
+the status webhook still shows «لم تُرسل» with its reason. The web chat records no voice notes.
+
+### Chat files by media id (2026-12-12)
+
+Sent by link, Meta fetches the signed URL after it has accepted the send (wamid returned) and fails
+the message later on the status webhook with 131053 «Media upload error» when that fetch fails: 14
+of 105 chat files on the Kapso chat line in 30 days, intermittently (the same price list PDF passed
+and failed on the same day). Now, on a line whose driver uploads media (`mediaUpload`: meta,
+kapso), a PDF or image staff send from the chat (`waSendKind`: `document`, `image`; a row with no
+`media_mime` keeps the link) is read from `wa-media/out/…`, uploaded with its bare mime and file
+name, and sent by media id (`sender/media/file-dispatch.ts`, the same rule as voice notes:
+`sender/media/by-id.ts`). A failed upload, or a send Meta refused outright (4xx, not `uncertain`),
+sends the same file once by link, as before; a timeout or an uncertain answer never does. Other
+audio, video and stickers, and every file on crm and evolution lines, still go by link.
 
 ## Webhook
 

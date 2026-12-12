@@ -1,6 +1,7 @@
 import type { Tables } from '@ab/db';
 import type { TemplateParams, WaSendKind } from '@ab/shared';
 import { isWaLine, type NumberPurpose, type WaLine } from '@ab/catalog';
+import type { FileUpload, VoiceUpload } from './media-upload.types';
 
 // WhatsappClient contract (docs/12 §3): drivers implement it, the sender injects WHATSAPP_CLIENT.
 export const WHATSAPP_CLIENT = Symbol('WHATSAPP_CLIENT');
@@ -29,13 +30,6 @@ export interface WaSent {
 
 /** The outbox row's file columns. */
 export type SentFile = Record<'media_path' | 'media_mime' | 'media_name', string>;
-
-/** A voice note by uploaded media id (Graph lines: capsOf().mediaUpload). */
-export interface VoiceUpload {
-  /** POST /{phone}/media, type audio/ogg (bare): the media id. Nobody is messaged yet. */
-  upload(ogg: Uint8Array): Promise<string>;
-  send(input: { to: string; id: string; replyTo?: string | null }): Promise<WaSent>;
-}
 
 /** A template as Meta lists it (GET /{waba}/message_templates). Statuses are Meta's spelling. */
 export interface MetaTemplate {
@@ -113,6 +107,8 @@ export interface WhatsappClient {
   canUploadSamples(): boolean; // WA_APP_ID set: the Resumable Upload API is usable
   /** Uploads a voice note and sends it by id; absent or null = this line sends by link only. */
   voice?(): VoiceUpload | null;
+  /** Uploads a chat document or image and sends it by id; absent or null = by link only. */
+  files?(): FileUpload | null;
   /** Resumable Upload API (session on the app, then the bytes): the handle for header_handle. */
   uploadSample(file: SampleFile): Promise<string>;
   /** Downloads inbound media: metadata GET /{media_id}, then the bytes with the bearer. */

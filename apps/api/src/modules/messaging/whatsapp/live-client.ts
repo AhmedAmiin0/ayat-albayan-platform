@@ -1,9 +1,8 @@
 import type { WaLine } from '@ab/catalog';
 import { allowedRecipients, lineEnvs, lineProvider, loadEnv } from '@/config/env/env';
 import { whatsappClient } from './client-factory';
-import {
-  WaError, type ReactionSend, type VoiceUpload, type WaSent, type WhatsappClient,
-} from './whatsapp.types';
+import type { FileUpload, VoiceUpload } from './media-upload.types';
+import { WaError, type ReactionSend, type WaSent, type WhatsappClient } from './whatsapp.types';
 
 /**
  * One line's client that reads its config per call (integration config in the database): an
@@ -43,6 +42,9 @@ export class LiveWhatsappClient implements WhatsappClient {
   }
   voice(): VoiceUpload | null {
     return this.current().voice?.() ?? null;
+  }
+  files(): FileUpload | null {
+    return this.current().files?.() ?? null;
   }
   automaticOff(): boolean {
     return this.current().automaticOff?.() ?? false;
