@@ -96,7 +96,7 @@ describe('«تابِع بنفس الأيام»: a renewal’s plan (owner 2026-1
       { ...RENEWAL_VIEW, previous: { ...PREVIOUS, days: three }, perWeek: 1 },
       C24,
     );
-    expect(up).toMatch(/الباقة الجديدة 3 أيام في الأسبوع، فعدّل الأيام السابقة لتصبح 3 أيام$/);
+    expect(up).toMatch(/الباقة الجديدة 3 أيام في الأسبوع، فعدّل الأيام السابقة لتصبح 3 أيام أو أقل$/);
     expect(down).toMatch(/الباقة الجديدة يوم واحد في الأسبوع، فعدّل الأيام السابقة لتصبح يومًا واحدًا$/);
     for (const text of [up, down]) expect(text).not.toContain('أضف');
   });

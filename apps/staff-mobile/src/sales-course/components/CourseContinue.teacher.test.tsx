@@ -103,7 +103,7 @@ const adjustHint = async (days: BookedCourse['days'], adjustTo: number) => {
 test('1 → 3 days a week: the target count, never «add or remove one day»', async () => {
   const hint = await adjustHint([{ weekday: 0, startTimeLocal: '17:00' }], 3);
   expect(screen.getByText(hint)).toBeTruthy();
-  expect(hint).toMatch(/الباقة الجديدة 3 أيام في الأسبوع، فعدّل الأيام السابقة لتصبح 3 أيام$/);
+  expect(hint).toMatch(/الباقة الجديدة 3 أيام في الأسبوع، فعدّل الأيام السابقة لتصبح 3 أيام أو أقل$/);
 });
 
 test('3 → 1 day a week: one day, in the singular', async () => {
