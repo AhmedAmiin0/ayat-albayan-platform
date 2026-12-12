@@ -4,6 +4,8 @@
 -- Restrict, not set null: null means the first family, so nulling a deleted guardian's row would
 -- re-attribute the receipt (and collide with the first family's row under the unique index).
 
+set local lock_timeout = '5s';
+
 alter table public.invoices
   add column guardian_id uuid references public.guardians (id) on delete restrict;
 
