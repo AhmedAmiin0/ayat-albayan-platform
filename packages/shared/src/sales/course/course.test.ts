@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { continueFits, courseBodyPackage, courseDaysPerWeek, courseOpensOn } from './course';
+import {
+  continueFits,
+  courseBodyPackage,
+  courseDaysFit,
+  courseDaysPerWeek,
+  courseOpensOn,
+} from './course';
 
 describe('courseDaysPerWeek', () => {
   it.each([
@@ -66,10 +72,26 @@ describe('courseOpensOn', () => {
 describe('continueFits', () => {
   const day = (weekday: number) => ({ weekday, startTimeLocal: '17:00' });
   const previous = { days: [day(0), day(2)] } as unknown as Parameters<typeof continueFits>[0]['previous'];
-  it('only when the previous course had exactly the new plan’s days a week', () => {
+  it('when the previous course’s days fit the new plan (its days a week or fewer)', () => {
     expect(continueFits({ previous, perWeek: 2 })).toBe(true);
-    expect(continueFits({ previous, perWeek: 3 })).toBe(false);
+    expect(continueFits({ previous, perWeek: 3 })).toBe(true);
+    expect(continueFits({ previous, perWeek: 1 })).toBe(false);
     expect(continueFits({ previous, perWeek: null })).toBe(false);
     expect(continueFits({ previous: null, perWeek: 2 })).toBe(false);
+  });
+});
+
+describe('courseDaysFit', () => {
+  it('takes one day up to the plan’s days a week: fewer days run over more weeks', () => {
+    expect(courseDaysFit(2, 1)).toBe(true);
+    expect(courseDaysFit(2, 2)).toBe(true);
+    expect(courseDaysFit(2, 3)).toBe(false);
+    expect(courseDaysFit(2, 0)).toBe(false);
+  });
+
+  it('a custom count the admin books takes any days, one at least', () => {
+    expect(courseDaysFit(null, 1)).toBe(true);
+    expect(courseDaysFit(null, 5)).toBe(true);
+    expect(courseDaysFit(null, 0)).toBe(false);
   });
 });
