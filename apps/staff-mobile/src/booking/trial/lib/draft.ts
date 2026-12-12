@@ -11,6 +11,7 @@ import type { BookingTeacherOption } from '@ab/schedule';
 import { RIYADH_TZ, TZ_OPTIONS } from '@ab/time';
 import { qualForm } from '@/inbox/qualification/lib/qualification-form';
 import type { BookingKind, InvoiceDraft } from '@/booking/shared/contract';
+import type { FamilyInvoiceDraft, GroupMember } from '@/booking/group';
 import { DEFAULT_MINUTES } from './package-choice';
 import type { LeadView } from '@ab/shared';
 
@@ -60,6 +61,10 @@ export interface TrialDraft {
   durationMin: Duration;
   /** A paid package's other picks (one per family-tz weekday, each with its own time), sorted. */
   extra: string[];
+  /** Other families' children in a group lesson: sent only with the child on file. */
+  group?: readonly GroupMember[];
+  /** Each other family's invoice; `invoice` is the chat family's. */
+  familyInvoices?: readonly FamilyInvoiceDraft[];
 }
 
 /** Outside-hours times go with a trial only; a package's day rows never set it. */
@@ -67,7 +72,7 @@ export const isOutside = (d: Pick<TrialDraft, 'outsideHours' | 'kind'>): boolean
   d.outsideHours === true && d.kind !== 'package';
 
 /** The answer to 409 duplicate_student: book that existing child, or create the new one anyway. */
-export type StudentChoice = { existingId: string } | { force: true } | null;
+export type StudentChoice = { existingId: string } | { force: true; existingId?: undefined } | null;
 
 const COUNTRY_TZ: Record<PhoneCountry, string> = {
   SA: 'Asia/Riyadh',

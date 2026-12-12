@@ -7,16 +7,18 @@ const argsAll = (calls: Call[], method: string) =>
   calls.filter((c) => c.method === method).map((c) => c.args);
 
 const SELECT =
-  'id, rule_id, kind, storage_path, mime, size_bytes, source, created_at, rule:schedule_rules(schedule_rule_students(student:students(id, name, code)))';
+  'id, rule_id, kind, guardian_id, storage_path, mime, size_bytes, source, created_at, rule:schedule_rules(schedule_rule_students(student:students(id, name, code, guardian_id)), invoices(guardian_id))';
 const base = {
   rule_id: 'r1', storage_path: 'r/i.png', mime: 'image/png', size_bytes: 9, created_at: 'C',
 };
+const family = { guardian_id: null };
 const students = [
-  { student: { id: 's1', name: 'هدى', code: null } },
+  { student: { id: 's1', name: 'هدى', code: null, guardian_id: 'g1' } },
   { student: null },
-  { student: { id: 's2', name: 'نور', code: 'AB-0002' } },
+  { student: { id: 's2', name: 'نور', code: 'AB-0002', guardian_id: 'g1' } },
 ];
-const fetched = { ...base, id: 'i1', kind: 'makeup', source: 'whatsapp', rule: { schedule_rule_students: students } };
+const rule = { schedule_rule_students: students, invoices: [family] };
+const fetched = { ...base, ...family, id: 'i1', kind: 'makeup', source: 'whatsapp', rule };
 
 describe('InvoicesRepo.byRules shape', () => {
   it('in(rule_id), newest first, one trip; maps students and drops trials', async () => {

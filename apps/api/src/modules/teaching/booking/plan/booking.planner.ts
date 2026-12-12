@@ -20,12 +20,15 @@ import { planSeries } from './booking.series-plan';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { assertNotPast, bookableConflicts } from './outside-hours';
 import { httpError } from '@/common/http/errors';
+import { invoicePlan, type FamilyInvoiceJob } from '@/modules/teaching/booking/invoice/family';
 
 export type Prepared = {
   payload: BookingPayload;
   conflicts: Conflict[];
-  /** E.164 of every booked guardian: the only chats an invoice may be saved from (R-MSG-06). */
+  /** E.164 of the first family and the lead: the chats `invoice` may come from (R-MSG-06). */
   phones: string[];
+  /** A group lesson's other families: each one's invoice and own chats (invoicePlan). */
+  families: FamilyInvoiceJob[];
   /** settings.upload_max_mb in bytes: the invoice file must not be larger. */
   invoiceMaxBytes: number;
   /** The booking may go without an invoice (PrepareOptions.invoiceWaived). */
@@ -89,6 +92,7 @@ export class BookingPlanner {
     assertInvoice(req, invoiceWaived);
     const { teacher, lead } = await this.parties.lookup(req);
     const who = await this.parties.resolve(req, lead);
+    const invoices = invoicePlan({ req, who, lead, required: !invoiceWaived });
     const makeupOf = kind === 'makeup' ? await this.parties.missed(req) : null;
     const { plan, siblings, first, conflicts } = await this.series(req, { teacher, who, endsOn: opts.endsOn, exclude: opts.excludeLessonIds });
     if (conflicts.length > 0 && !req.override) {
@@ -105,8 +109,8 @@ export class BookingPlanner {
     const platform = usesPlatform(meetingModeOf(teacher.meeting_mode), settings.meeting_link_auto);
     const confirmationLink = platform ? null : meetingLink;
     const payload = bookingPayload({ req, kind, teacher, who, lead, plan, siblings, first, conflicts, meetingLink, confirmationLink, makeupOf, course: opts.course });
-    const phones = [...who.booked.map((s) => s.guardian.phone_e164), ...(lead?.phone_e164 ? [lead.phone_e164] : [])];
-    return { payload, conflicts, phones: [...new Set(phones)], invoiceMaxBytes: uploadMaxBytes(settings), invoiceWaived };
+    const invoiceMaxBytes = uploadMaxBytes(settings);
+    return { payload, conflicts, ...invoices, invoiceMaxBytes, invoiceWaived };
   }
 
   /**

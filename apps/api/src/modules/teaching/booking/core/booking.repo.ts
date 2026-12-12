@@ -23,6 +23,13 @@ type GuardianOnFile = {
  * (teacher_clash, migration 20261123000200) between the API's read and the write.
  */
 const BOOKING_RAISED = ['makeup_not_eligible', 'course_exists', 'teacher_clash'] as const;
+/**
+ * The request keys two replays at once can race on: schedule_rules' (migration 111) and the
+ * invoices' per family (migration 20261211000100), whose name holds no column.
+ */
+const REPLAY_KEYS = ['client_request_id', 'invoices_request_family_key'] as const;
+const isReplayRace = (error: Parameters<typeof uniqueViolationMentions>[0]): boolean =>
+  REPLAY_KEYS.some((key) => uniqueViolationMentions(error, key));
 const STUDENT_COLUMNS = `id, name, program, teacher_gender_pref, meeting_link_override, guardian:guardians!inner(id, phone_e164, tz)`;
 
 /** Every DB touch of the booking wizard (service role; the controller is admin-only). */
@@ -78,12 +85,13 @@ export class BookingRepo {
     return data;
   }
 
-  /** The booking's stored invoice, if this request already saved one (a replay never copies again). */
+  /** The first family's stored invoice, if this request saved one (a replay never copies again). */
   async invoiceByRequest(requestId: string): Promise<InvoiceRow | null> {
     const data = maybe(await this.db
       .from('invoices')
       .select('kind, storage_path, mime, size_bytes, source, message_id')
       .eq('client_request_id', requestId)
+      .is('guardian_id', null)
       .maybeSingle());
     if (!data || data.kind === 'trial') return null;
     const { storage_path: path, ...rest } = data;
@@ -107,9 +115,8 @@ export class BookingRepo {
     const p_booking = gated as unknown as Json; // typed payload; the RPC validates it in SQL
     const call = () => this.db.rpc('create_booking', { p_booking, p_actor: actorId });
     let { data, error } = await call();
-    // Two replays at once: the loser hits client_request_id's unique key; the retry returns the
-    // winner's booking (migration 111).
-    if (uniqueViolationMentions(error, 'client_request_id')) ({ data, error } = await call());
+    // Two replays at once: the loser hits a request key; the retry returns the winner's booking.
+    if (isReplayRace(error)) ({ data, error } = await call());
     const raised = error?.code === 'P0001' ? BOOKING_RAISED.find((c) => error.message.includes(c)) : undefined;
     if (raised) throw httpError(HttpStatus.CONFLICT, raised);
     // Another admin booked the same missed lesson a moment ago (lessons_makeup_of_key).

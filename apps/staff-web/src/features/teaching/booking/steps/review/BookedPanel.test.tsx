@@ -21,7 +21,8 @@ const INVOICE = {
   size_bytes: 10,
   source: 'upload',
   created_at: '2026-10-03T09:00:00.000Z',
-  students: [],
+  // The payment is recorded only from the invoice that lists the subscribed student.
+  students: [{ id: 's-new', name: 'جود', code: 'AB-0184' }],
 };
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -64,7 +65,7 @@ afterEach(() => {
 describe('BookedPanel after «اشترك» from the chat (R-SUB-01)', () => {
   it('a regular package offers «أنشئ الاشتراك» for the new student, then the way back to the chat', async () => {
     renderPanel({
-      subscribeFor: { id: 's-new', name: 'جود', code: null },
+      subscribeFor: [{ id: 's-new', name: 'جود', code: null }],
       chatPhone: '+966501234567',
     });
     expect(
@@ -91,7 +92,7 @@ describe('BookedPanel after «اشترك» from the chat (R-SUB-01)', () => {
   });
 
   it('a trial (or a booking not from a lead) offers neither, and asks for no invoice', () => {
-    renderPanel({ subscribeFor: null, chatPhone: null, kind: 'trial' });
+    renderPanel({ subscribeFor: [], chatPhone: null, kind: 'trial' });
     expect(screen.getByRole('heading', { name: t.booking.booked })).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.inbox.subscription.make })).toBeNull();
     expect(screen.queryByRole('link', { name: t.inbox.subscription.backToChat })).toBeNull();
@@ -106,7 +107,7 @@ describe('BookedPanel invoice and makeup (R-SCH-10, R-PAY-03)', () => {
         ? [{ ...INVOICE, kind: 'makeup' }]
         : { url: 'https://signed/inv', expires_at: 'x' },
     );
-    renderPanel({ kind: 'makeup', subscribeFor: null });
+    renderPanel({ kind: 'makeup', subscribeFor: [] });
     expect(screen.getByRole('heading', { name: t.booking.makeup.booked })).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.inbox.subscription.make })).toBeNull();
     expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/invoices?ruleId=r-1' });
@@ -122,7 +123,7 @@ describe('BookedPanel invoice and makeup (R-SCH-10, R-PAY-03)', () => {
         ? Promise.reject(new Error('no quote in this test'))
         : { id: 'sub-1' },
     );
-    renderPanel({ kind: 'package', subscribeFor: { id: 's-new', name: 'جود', code: null } });
+    renderPanel({ kind: 'package', subscribeFor: [{ id: 's-new', name: 'جود', code: null }] });
     expect(await screen.findByRole('button', { name: t.booking.invoice.view })).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.finance.recordFromInvoice })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t.inbox.subscription.make }));

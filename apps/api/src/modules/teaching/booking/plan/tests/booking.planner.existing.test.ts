@@ -48,7 +48,9 @@ describe('BookingPlanner — existing students (R-SCH-06, docs/10 §5 #14)', () 
 
   it('one message per guardian when two families share the lesson', async () => {
     const { planner } = fakePlanner();
-    const { payload } = await planner.prepare(bookingRequest({ studentIds: [IDS.s1, IDS.s3] }));
+    const familyInvoices = [{ studentId: IDS.s3, invoice: { source: 'upload', path: 'req/b.png' } }];
+    const req = bookingRequest({ studentIds: [IDS.s1, IDS.s3], familyInvoices });
+    const { payload } = await planner.prepare(req);
     expect(payload.messages.map((m) => m.guardian_id)).toEqual([IDS.g1, IDS.g2]);
   });
 

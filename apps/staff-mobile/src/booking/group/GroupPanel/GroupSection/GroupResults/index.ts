@@ -1,0 +1,1 @@
+export { GroupResults } from './GroupResults';

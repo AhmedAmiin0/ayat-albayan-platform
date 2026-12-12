@@ -6,7 +6,8 @@ import { BUCKETS, extFor } from '@/common/storage/storage.paths';
 import { StorageService } from '@/common/storage/storage.service';
 import { notFound } from '@/common/http/errors';
 import type { RecentFilter } from './invoices.dto';
-import { InvoicesRepo, type InvoiceRowOut } from './invoices.repo';
+import { InvoicesRepo } from './invoices.repo';
+import type { InvoiceRowOut } from './invoices.types';
 
 export type InvoiceFilter = { ruleId?: string | undefined; studentId?: string | undefined };
 
@@ -32,10 +33,15 @@ export class InvoicesService {
     private readonly storage: StorageService,
   ) {}
 
-  /** By booking (rule) or by student (through the bookings they are on). */
+  /**
+   * By booking (rule) or by student (through the bookings they are on); by student, a group
+   * booking's other families' receipts are left out.
+   */
   async list(filter: InvoiceFilter): Promise<InvoiceView[]> {
-    const ruleIds = filter.ruleId ? [filter.ruleId] : await this.queries.ruleIdsOf(filter.studentId ?? '');
-    return (await this.queries.byRules(ruleIds)).map(view);
+    if (filter.ruleId) return (await this.queries.byRules([filter.ruleId])).map(view);
+    const studentId = filter.studentId ?? '';
+    const rows = await this.queries.byRules(await this.queries.ruleIdsOf(studentId));
+    return rows.filter((r) => r.students.some((s) => s.id === studentId)).map(view);
   }
 
   /** The admin list page (newest first unless sorted), with the payment recorded from each (if any). */

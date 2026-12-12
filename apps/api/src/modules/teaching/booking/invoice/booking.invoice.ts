@@ -16,6 +16,8 @@ import {
 } from '@/common/storage/storage.paths';
 import { StorageService } from '@/common/storage/storage.service';
 import { baseMime, InboundMedia } from '@/modules/messaging/whatsapp/messages/inbound-media/inbound-media.service';
+import type { MediaMessage } from '@/modules/messaging/whatsapp';
+import type { ChatMessages } from './booking.invoice.types';
 import { SNIFF_BYTES, sniffMime } from './invoice-sniff';
 import type { InvoiceRow } from '@/modules/teaching/booking/core/booking.mapper';
 import { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
@@ -25,11 +27,20 @@ const bad = (code: string) => httpError(HttpStatus.BAD_REQUEST, code);
 type Kind = InvoiceRow['kind'];
 type Saved = Pick<InvoiceRow, 'path' | 'mime' | 'size_bytes'>;
 /**
- * The booked families' phones, and settings.upload_max_mb in bytes. `waived`: the caller's
- * server-side option (BookingPlanner PrepareOptions.invoiceWaived, the assistant's course): no
- * invoice is then null instead of 400 invoice_required.
+ * The first family's phones (invoicePlan) and settings.upload_max_mb in bytes. `waived`: the
+ * caller's server-side option (BookingPlanner PrepareOptions.invoiceWaived, the assistant's
+ * course): no invoice is then null instead of 400 invoice_required.
  */
 type InvoiceScope = { phones: readonly string[]; maxBytes: number; waived?: boolean };
+/** One file of one family: its own chats and the booking request's folder. */
+interface FileScope {
+  requestId: string;
+  kind: Kind;
+  phones: readonly string[];
+  maxBytes: number;
+  /** A group's messages read at once (chatMessages); absent = this file reads its own. */
+  messages?: ChatMessages;
+}
 
 /** R-PAY-03, R-MSG-06: mime and size come from Storage, never the client; clashes copy nothing. */
 @Injectable()
@@ -62,9 +73,21 @@ export class BookingInvoices {
     if (!requestId) throw bad('request_id_required');
     const stored = await this.queries.invoiceByRequest(requestId);
     if (stored) return stored;
-    return req.invoice.source === 'upload'
-      ? this.fromUpload({ input: req.invoice, requestId, kind, maxBytes: scope.maxBytes })
-      : this.fromChat({ input: req.invoice, requestId, kind, ...scope });
+    const { phones, maxBytes } = scope;
+    return this.file(req.invoice, { requestId, kind, phones, maxBytes });
+  }
+
+  /** The chat messages of many families' files in one read, for `file`'s `messages`. */
+  chatMessages(inputs: readonly InvoiceInput[]): Promise<ChatMessages> {
+    const ids = inputs.flatMap((i) => (i.source === 'whatsapp' ? [i.messageId] : []));
+    return this.media.loadMany(ids);
+  }
+
+  /** One invoice file in the request's folder: the checked upload, or the family chat's copy. */
+  file(input: InvoiceInput, at: FileScope): Promise<InvoiceRow> {
+    return input.source === 'upload'
+      ? this.fromUpload({ input, requestId: at.requestId, kind: at.kind, maxBytes: at.maxBytes })
+      : this.fromChat({ input, ...at });
   }
 
   private async fromUpload(a: { input: Extract<InvoiceInput, { source: 'upload' }>; requestId: string; kind: Kind; maxBytes: number }): Promise<InvoiceRow> {
@@ -78,14 +101,10 @@ export class BookingInvoices {
     return { ...saved, kind: a.kind, source: 'upload', message_id: null };
   }
 
-  private async fromChat(a: {
-    input: Extract<InvoiceInput, { source: 'whatsapp' }>;
-    requestId: string;
-    kind: Kind;
-    phones: readonly string[];
-    maxBytes: number;
-  }): Promise<InvoiceRow> {
-    const msg = await this.media.load(a.input.messageId);
+  private async fromChat(
+    a: FileScope & { input: Extract<InvoiceInput, { source: 'whatsapp' }> },
+  ): Promise<InvoiceRow> {
+    const msg = await this.chatMessage(a.input.messageId, a.messages);
     // Only the booked family's own chat: never copy another family's file (R-NFR-02).
     if (!a.phones.includes(msg.phone_e164)) throw bad('invoice_message');
     const from = await this.media.cache(msg);
@@ -96,6 +115,10 @@ export class BookingInvoices {
     if (!info) throw new Error('invoice copy is missing after copy');
     const saved = this.checked({ path, mime: from.mime, size_bytes: info.size }, a.maxBytes);
     return { ...saved, kind: a.kind, source: 'whatsapp', message_id: msg.id };
+  }
+
+  private chatMessage(id: string, loaded?: ChatMessages): MediaMessage | Promise<MediaMessage> {
+    return loaded ? loaded(id) : this.media.load(id);
   }
 
   /** What Storage reports must be an image / PDF of 1 byte to maxBytes (settings.upload_max_mb). */

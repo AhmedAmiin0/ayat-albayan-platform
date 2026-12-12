@@ -22,6 +22,26 @@ describe('kept admin booking drafts (R-SCH-06)', () => {
     expect(readKept('student:s-2')).toBeUndefined();
   });
 
+  it('keeps the other families of a group lesson and their invoices', () => {
+    const invoice = {
+      source: 'upload',
+      path: 'r/a.png',
+      name: 'a.png',
+      mime: 'image/png',
+    } as const;
+    const guest = { id: 's-2', guardianName: 'أم ريم', guardianPhone: '+201001234567' };
+    const saved = {
+      ...kept(),
+      draft: {
+        ...kept().draft,
+        guests: [guest],
+        familyInvoices: { [guest.guardianPhone]: { ...invoice, preview: null } },
+      },
+    };
+    saveKept(KEY, saved);
+    expect(readKept(KEY)).toEqual(saved);
+  });
+
   it('keeps the draft in sessionStorage, so a reload of the tab finds it', () => {
     saveKept(KEY, kept());
     expect(sessionStorage.getItem(`ab.booking-draft:${KEY}`)).toContain('meet.example');

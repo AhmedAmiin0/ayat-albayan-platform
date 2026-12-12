@@ -11,6 +11,7 @@ import { BookingRepo } from './core/booking.repo';
 import { BookingService } from './core/booking.service';
 import { BookingWriter } from './core/booking.writer';
 import { BookingInvoices } from './invoice/booking.invoice';
+import { FamilyInvoices, FamilyInvoicesRepo } from './invoice/family';
 import { BookingPlanner } from './plan/booking.planner';
 import { SalesBookingScope } from './sales/booking/sales-booking.ownership';
 import { SalesBookingService } from './sales/booking/sales-booking.service';
@@ -34,6 +35,7 @@ import { TrialDateRepo } from './trial-date/trial-date.repo';
     ...[BookingSettings, BookingRepo, BookingParties, BookingPlanner, BookingWriter],
     ...[BookingFollowUps, BookingService, BookingInvoices, TeacherAlert, TeacherAlertDeps],
     ...[TeacherAlertRepo, TeacherOptionsRepo, TeacherOptionsService, TrialDateRepo],
+    ...[FamilyInvoices, FamilyInvoicesRepo],
     ...[SalesBookingScope, SalesBookingService, SalesCourse, SalesCourseRepo, CourseDraftRepo],
   ],
   exports: [
