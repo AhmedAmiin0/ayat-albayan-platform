@@ -8,6 +8,9 @@ export interface PickProgressTexts {
   daysPicked: Forms;
   removeDays: Forms;
 }
+export interface PickUpToTexts extends PickProgressTexts {
+  pickUpToNDays: Forms;
+}
 
 /** The progress line for `picked` of `need` days; null once exactly `need` are picked. */
 export function pickProgress(
@@ -25,4 +28,17 @@ export function pickProgress(
   return texts.pickedTooMany
     .replace('{picked}', counted(texts.daysPicked, picked))
     .replace('{remove}', counted(texts.removeDays, picked - need));
+}
+
+/**
+ * The progress line for a course that takes one up to `most` days a week (courseDaysFit): what to
+ * pick while nothing is, null from one to `most`, then the days to remove.
+ */
+export function pickUpToProgress(
+  texts: PickUpToTexts,
+  picked: number,
+  most: number,
+): string | null {
+  if (picked === 0) return counted(texts.pickUpToNDays, most);
+  return picked > most ? pickProgress(texts, picked, most) : null;
 }

@@ -1175,6 +1175,13 @@
       "few": "Pick {n} days a week",
       "other": "Pick {n} days a week"
     },
+    "pickUpToNDays": {
+      "one": "Pick one day a week",
+      "two": "Pick one or two days a week",
+      "few": "Pick one to {n} days a week",
+      "other": "Pick one to {n} days a week"
+    },
+    "fewerDaysNote": "Fewer days than the plan: the same lessons run over more weeks",
     "courseDays": "Lesson days",
     "courseEnds": {
       "one": "The package's lessons end on {date} after one lesson",
