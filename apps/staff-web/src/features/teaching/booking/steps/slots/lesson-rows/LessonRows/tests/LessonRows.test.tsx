@@ -58,6 +58,8 @@ function setup(draft: Partial<BookingDraft> = {}) {
 
 const row = (n: number) =>
   screen.getByRole('group', { name: t.lessonTimes.row.replace('{n}', String(n)) });
+const ROWS = new RegExp(t.lessonTimes.row.replace(' {n}', ''));
+const REMOVE = new RegExp(t.booking.removeDay.replace('{day}', ''));
 function fill(n: number, date: string, time: string) {
   fireEvent.change(within(row(n)).getByLabelText(t.lessonTimes.date), { target: { value: date } });
   fireEvent.change(within(row(n)).getByLabelText(t.lessonTimes.time), { target: { value: time } });
@@ -123,14 +125,24 @@ describe('LessonRows: a date and a time per lesson day (owner 2026-11-07)', () =
     });
   });
 
-  it('a course: exactly its days a week, from its first day, no add or remove', () => {
+  it('a course: a row per day a week from its first day; one filled row books one day', () => {
     const course = { perWeek: 2, lessonsTotal: 8, package: '8' as const, startsOn: '2026-10-10' };
-    setup({ course });
-    expect(
-      screen.getAllByRole('group', { name: new RegExp(t.lessonTimes.row.replace(' {n}', '')) }),
-    ).toHaveLength(2);
+    const onChange = setup({ course });
+    expect(screen.getAllByRole('group', { name: ROWS })).toHaveLength(2);
     const date = within(row(2)).getByLabelText(t.lessonTimes.date);
     expect(date.getAttribute('min')).toBe('2026-10-10');
+    fill(1, '2026-10-10', '10:00');
+    expect(onChange).toHaveBeenLastCalledWith({ startsAt: '2026-10-10T07:00:00.000Z', extra: [] });
+  });
+
+  it('a course: a day removes down to one, and adds back up to its days a week, never more', () => {
+    setup({ course: { perWeek: 2, lessonsTotal: 8, package: '8', startsOn: '2026-10-10' } });
+    expect(screen.queryByRole('button', { name: t.lessonTimes.addDay })).toBeNull();
+    fireEvent.click(within(row(2)).getByRole('button', { name: REMOVE }));
+    expect(screen.getAllByRole('group', { name: ROWS })).toHaveLength(1);
+    expect(within(row(1)).queryByRole('button', { name: REMOVE })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: t.lessonTimes.addDay }));
+    expect(screen.getAllByRole('group', { name: ROWS })).toHaveLength(2);
     expect(screen.queryByRole('button', { name: t.lessonTimes.addDay })).toBeNull();
   });
 });

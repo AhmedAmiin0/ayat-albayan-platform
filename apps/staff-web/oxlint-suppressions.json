@@ -4545,7 +4545,7 @@
   },
   "src/features/teaching/booking/course-change/ChangePicker.tsx": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 2
     },
     "ab/module-boundaries": {
       "count": 1

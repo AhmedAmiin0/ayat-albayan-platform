@@ -17,6 +17,9 @@ const EMPTY: LessonRow = { date: '', time: '' };
 /** The admin adds at most a day per weekday. */
 const MAX_DAYS = 7;
 
+/** A course takes one up to its days a week (courseDaysFit); the admin a day per weekday. */
+const mostRows = (course: BookingDraft['course']): number => course?.perWeek ?? MAX_DAYS;
+
 /** The first rows: the draft's picks, padded to the course's days a week (else one row). */
 function firstRows(draft: BookingDraft): LessonRow[] {
   const picks = draftPicks(draft);
@@ -64,7 +67,7 @@ export function useLessonRows({ draft, onChange }: LessonRowsProps): LessonRowsV
     setRows(next);
     onChange(withPicks(rowPicks(next, { tz, now })));
   };
-  const removable = course === null && rows.length > 1;
+  const removable = rows.length > 1;
   const errors = rowErrors(rows, { tz, now });
   const remove = (index: number) => update(rows.filter((_, j) => j !== index));
   return {
@@ -77,7 +80,7 @@ export function useLessonRows({ draft, onChange }: LessonRowsProps): LessonRowsV
       change: (p) => update(patchRow(rows, index, p)),
       remove: removable ? () => remove(index) : undefined,
     }),
-    canAdd: course === null && rows.length < MAX_DAYS,
+    canAdd: rows.length < mostRows(course),
     add: () => update([...rows, { ...EMPTY }]),
   };
 }

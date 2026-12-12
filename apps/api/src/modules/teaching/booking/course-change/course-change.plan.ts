@@ -1,4 +1,4 @@
-import { courseRemaining, sameDays, type CourseLessonFact } from '@ab/shared';
+import { courseDaysFit, courseRemaining, sameDays, type CourseLessonFact } from '@ab/shared';
 import type { Duration } from '@ab/catalog';
 import type { CourseChangeRequest } from '@ab/schedule';
 import { HttpStatus } from '@nestjs/common';
@@ -14,7 +14,7 @@ import type { RouteOwner as ChangeRole } from '@ab/catalog';
 /** What the request is checked against: the course's facts, read by CourseChange. */
 export type ChangeFacts = {
   role: ChangeRole;
-  /** Days a week the plan needs (courseDaysPerWeek); null = a custom count. */
+  /** The most days a week a change may pick (courseDaysPerWeek); null = a custom count. */
   perWeek: number | null;
   lessonsTotal: number;
   durationMin: Duration;
@@ -27,7 +27,8 @@ export type ChangeFacts = {
 /**
  * 400 date_in_past (the first new lesson is not in the future), 403 override_not_allowed (the
  * assistant never books over a clash), 409 custom_count_admin (the assistant, a custom count),
- * 400 days_count_mismatch (exactly the plan's days a week, when it has one).
+ * 400 days_count_mismatch (not one up to the plan's days a week, when it has one; fewer days run
+ * the remaining lessons over more weeks).
  */
 export function assertChange(req: CourseChangeRequest, facts: ChangeFacts, now: Date): void {
   if (Date.parse(req.startsAt) <= now.getTime())
@@ -36,7 +37,7 @@ export function assertChange(req: CourseChangeRequest, facts: ChangeFacts, now: 
     throw httpError(HttpStatus.FORBIDDEN, 'override_not_allowed');
   if (facts.perWeek === null && isSales(facts))
     throw httpError(HttpStatus.CONFLICT, 'custom_count_admin');
-  if (facts.perWeek !== null && req.byday.length !== facts.perWeek)
+  if (facts.perWeek !== null && !courseDaysFit(facts.perWeek, req.byday.length))
     throw httpError(HttpStatus.BAD_REQUEST, 'days_count_mismatch');
 }
 

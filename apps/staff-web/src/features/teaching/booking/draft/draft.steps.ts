@@ -1,3 +1,4 @@
+import { courseDaysFit } from '@ab/shared';
 import type { BookingKind } from './contract';
 import { days } from './draft.days';
 import type { BookingDraft, StepKey } from './draft';
@@ -26,10 +27,10 @@ export function stepsOf(d: Pick<BookingDraft, 'kind' | 'course' | 'trialDate'>):
   return d.trialDate ? TRIAL_DATE_FLOW : FLOWS[d.kind];
 }
 
-/** A course needs exactly its days a week; any other booking one picked slot at least. */
+/** A course takes one up to its days a week; any other booking one picked slot at least. */
 function slotReady(d: BookingDraft): boolean {
   if (d.startsAt === null) return false;
-  return !d.course || days(d).length === d.course.perWeek;
+  return !d.course || courseDaysFit(d.course.perWeek, days(d).length);
 }
 
 export function stepReady(d: BookingDraft, step: StepKey): boolean {

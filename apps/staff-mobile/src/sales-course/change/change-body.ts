@@ -1,4 +1,4 @@
-import { dayTimesKeeping, type PrefilledPick } from '@ab/shared';
+import { dayTimesKeeping, type BookedCourse, type PrefilledPick } from '@ab/shared';
 import type { ChangeBody, ChangeCalls } from './change-calls.types';
 
 // Teacher, length and zone stay the course's; first picks come from changePicks. Pure.
@@ -33,6 +33,10 @@ export function changeRequest({
     clientRequestId: requestId,
   };
 }
+
+/** A change picks one up to this many days; a custom count (the admin's) up to its own days. */
+export const changeDaysMost = (course: Pick<BookedCourse, 'perWeek' | 'days'>): number =>
+  course.perWeek ?? course.days.length;
 
 /** Admin targets may change the teacher and override clashes. */
 export interface ChangeTarget {

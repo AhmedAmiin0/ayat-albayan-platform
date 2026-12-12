@@ -1,27 +1,25 @@
 import { counted } from '@ab/core';
-import { pickProgress } from '@ab/schedule';
 import { useId } from 'react';
 import { RequiredMark, t, useClock, useViewerTz } from '@ab/web-kit';
 import { dayPicks } from '@/features/teaching/booking/draft/draft.days';
 import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 import { dayAtText } from './DayTimesList';
+import { courseDaysNote, daysHint } from './course-days';
 import { PACKAGE_NOTE_CLASS, packageDaysNote } from '@/features/teaching/booking/steps/package/package-days';
 
 export interface SlotDaysProps {
   draft: BookingDraft;
 }
 
-/** What to pick: the assistant's course needs exactly its days a week; the admin picks freely. */
+/** What to pick: the assistant's course one up to its days a week; the admin picks freely. */
 export const pickHint = (d: Pick<BookingDraft, 'course'>): string =>
-  d.course ? counted(t.booking.pickNDays, d.course.perWeek) : t.booking.pickDayTimes;
+  daysHint(d.course?.perWeek ?? null);
 
 export function daysNote(d: Pick<BookingDraft, 'course' | 'pkg'>, picked: number): string | null {
-  return d.course
-    ? pickProgress(t.booking, picked, d.course.perWeek)
-    : packageDaysNote(d.pkg, picked);
+  return d.course ? courseDaysNote(d.course.perWeek, picked) : packageDaysNote(d.pkg, picked);
 }
 
-/** The assistant's course can't go on until the days add up (R-SCH-02). */
+/** The assistant's course can't go on with no day or more than its days a week (R-SCH-02). */
 export function SlotDays({ draft }: SlotDaysProps) {
   const titleId = useId();
   const clock = { ...useClock(), tz: useViewerTz() };

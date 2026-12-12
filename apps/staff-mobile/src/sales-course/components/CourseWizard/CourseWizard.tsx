@@ -100,7 +100,8 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
           durationMin={sub?.duration ?? 45}
           opens={opensOn ?? wallParts(now, view.student.tz).date}
           {...from}
-          multi={{ picks, onChange: setPicks, onNext: () => go('confirm'), need: view.perWeek ?? 0 }}
+          most={view.perWeek}
+          multi={{ picks, onChange: setPicks, onNext: () => go('confirm') }}
         />
       );
     }

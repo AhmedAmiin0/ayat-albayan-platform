@@ -33,14 +33,16 @@ describe('the course wizard’s draft from GET /sales/booking/course (owner 2026
     });
   });
 
-  it('a custom 24-lesson count (perWeek 6) books with 6 days; the body’s package is courseBodyPackage, never a label', () => {
+  it('a custom 24-lesson count (perWeek 6) books with up to 6 days; the body’s package is courseBodyPackage, never a label', () => {
     const draft = courseDraft({ ...custom(24), perWeek: 6 });
     expect(draft?.course).toEqual({ perWeek: 6, lessonsTotal: 24, package: null, startsOn: '2026-10-03' });
     if (!draft) throw new Error('no draft');
     const five = { ...draft, teacher: ABRAR, ...withPicks(SIX_DAYS.slice(0, 5)) };
     const six = { ...draft, teacher: ABRAR, ...withPicks(SIX_DAYS) };
-    expect(stepReady(five, 'slot')).toBe(false);
+    const seven = { ...six, ...withPicks([...SIX_DAYS, '2026-10-09T14:00:00.000Z']) };
+    expect(stepReady(five, 'slot')).toBe(true);
     expect(stepReady(six, 'slot')).toBe(true);
+    expect(stepReady(seven, 'slot')).toBe(false);
     const body = toBookingRequest(six);
     expect(body).toMatchObject({ kind: 'package', byday: [0, 1, 2, 3, 4, 6], package: courseBodyPackage({ package: null }) });
     expect(bookingRequestSchema.safeParse(body).success).toBe(true);

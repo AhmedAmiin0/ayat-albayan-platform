@@ -39,6 +39,10 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 const day = (n: 0 | 1 | 3) =>
   screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[n]} `) });
 
+const removeDay = (n: 0 | 3) => t.booking.removeDay.replace('{day}', t.enums.weekday[n]);
+const nextShut = () =>
+  screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled');
+
 async function openSales(onDone = vi.fn()) {
   renderWithClient(
     <BookingModeContext.Provider value="sales">
@@ -114,6 +118,16 @@ describe('«تغيير أيام الحلقات»: the review of new days and a f
       clientRequestId: expect.any(String),
     });
     expect(apiSend).toHaveBeenCalledWith('POST', '/sales/booking/course/change', body);
+  });
+
+  it('one day of two goes on with the fewer-days note; none asks once, next shut', async () => {
+    await openSales();
+    fireEvent.click(await screen.findByRole('button', { name: removeDay(0) }));
+    expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy();
+    expect(nextShut()).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: removeDay(3) }));
+    expect(screen.getAllByText(counted(t.booking.pickUpToNDays, 2))).toHaveLength(1);
+    expect(nextShut()).toBe(true);
   });
 
   it('a failed check names the error with «اختر موعدًا آخر» back to the grid', async () => {

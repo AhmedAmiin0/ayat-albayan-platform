@@ -37,7 +37,7 @@ const wizardStart = (plan: ContinuePlan | null, continuing: boolean): ContinuePl
 
 type BookingProps = { view: SalesCourseView; draft: BookingDraft; onClose: () => void };
 
-/** When the previous days do not fit the new plan's days a week she adds or removes a day. */
+/** When the previous days are more than the new plan's days a week she removes a day. */
 function CourseBooking({ view, draft, onClose }: BookingProps) {
   const [choice, setChoice] = useState<Choice>(null);
   // Hold mode: the picks were kept as a draft, booked after the payment.
@@ -101,7 +101,7 @@ function CourseFacts({ sub }: { sub: CourseSubscription }) {
   );
 }
 
-/** Course booking (R-ASST-01): exactly the plan's days a week, never over a clash, no invoice. */
+/** Course booking (R-ASST-01): one up to the plan's days a week, never over a clash, no invoice. */
 export function SalesCourseDialog({ studentId, onClose }: Props) {
   const queryClient = useQueryClient();
   const course = useQuery(salesCourseQuery(studentId));

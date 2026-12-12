@@ -21,9 +21,11 @@ type Inherited = 'teacherId' | 'tz' | 'durationMin' | 'from' | 'exclude';
 interface LessonTimesStepProps extends Pick<SlotStepProps, Inherited> {
   /** The course's first local day (YYYY-MM-DD in `tz`): the dates run from it for one week. */
   opens: string;
-  /** One instant per weekday, and the days a week when fixed. */
+  /** One instant per weekday. */
   multi: SlotMulti;
-  /** Rows to begin with when the days a week are not fixed (the package's usual count). */
+  /** A course's days a week: one row each to begin with, and it books one up to that many. */
+  most?: number | null | undefined;
+  /** Rows to begin with for a free count (the package's usual count). */
   startRows?: number;
 }
 
@@ -39,10 +41,11 @@ export function LessonTimesStep(props: LessonTimesStepProps) {
   const { teacherId, tz, durationMin, from, exclude, opens, multi } = props;
   const viewer = useViewerClock();
   const now = useServerNow();
-  const days = useLessonRows(multi, tz, props.startRows ?? 1);
+  const most = props.most ?? null;
+  const days = useLessonRows(multi, tz, most ?? props.startRows ?? 1);
   const window = slotWindow(windowStart(now, from));
   const slots = useSlots({ teacherId, ...window, durationMin, ...excludeParams(exclude) });
-  const view = rowsView(days.rows, { fixed: days.fixed, tz, now });
+  const view = rowsView(days.rows, { most, tz, now });
   const ctx = { tz, slots: slots.data, until: window.to, durationMin, now, viewer };
   return (
     <View style={{ gap: 12 }}>

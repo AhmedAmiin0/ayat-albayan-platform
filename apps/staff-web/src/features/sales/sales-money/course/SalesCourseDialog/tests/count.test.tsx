@@ -1,5 +1,4 @@
 import { counted } from '@ab/core';
-import { pickProgress } from '@ab/schedule';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -48,7 +47,7 @@ async function toSlotStep(): Promise<void> {
   await pickSlot();
 }
 
-describe('the assistant’s course: exactly the plan’s days, each with its time (owner 2026-10-18)', () => {
+describe('the assistant’s course: one up to the plan’s days, each with its time', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-03T09:00:00.000Z'));
@@ -60,15 +59,15 @@ describe('the assistant’s course: exactly the plan’s days, each with its tim
     apiSend.mockReset();
   });
 
-  it('waits for exactly 2 days, reviews each day with its time and the course end, then books without invoice', async () => {
+  it('one day of two is enough, with the note; two days review with their times and end', async () => {
     routeCourseSend(apiSend);
     await toSlotStep();
-    expect(screen.getByText(counted(t.booking.pickNDays, 2))).toBeTruthy();
-    // One of two: a neutral progress line, and no series check yet (no «days_count_mismatch»).
-    expect(screen.getByText(pickProgress(t.booking, 1, 2) ?? '')).toBeTruthy();
-    expect(apiSend.mock.calls.some(([, path]) => String(path).endsWith('/check'))).toBe(false);
-    expect(nextButton().hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText(counted(t.booking.pickUpToNDays, 2))).toBeTruthy();
+    expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy();
+    expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
+    expect(nextButton().hasAttribute('disabled')).toBe(false);
     pickWednesday();
+    await waitFor(() => expect(screen.queryByText(t.booking.fewerDaysNote)).toBeNull());
     expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
     expect(nextButton().hasAttribute('disabled')).toBe(false);
     next();
@@ -111,15 +110,33 @@ describe('the assistant’s course: exactly the plan’s days, each with its tim
     expect(screen.queryByRole('button', { name: t.inbox.subscription.make })).toBeNull();
   });
 
-  it('clearing a day’s time: no day is kept half-picked, «التالي» waits again; no row to remove', async () => {
+  it('one day a week books the same 8 lessons over 8 weeks: Sundays to 22 November', async () => {
+    routeCourseSend(apiSend);
+    await toSlotStep();
+    await waitFor(() => expect(nextButton().hasAttribute('disabled')).toBe(false));
+    next();
+    const review = within(screen.getByRole('region', { name: t.booking.steps.review }));
+    const ends = counted(t.booking.courseEnds, 8).replace('{date}', dateLabel('2026-11-22'));
+    expect(review.getByText(ends)).toBeTruthy();
+    await waitFor(() => expect(submit().hasAttribute('disabled')).toBe(false));
+    fireEvent.click(submit());
+    expect(await screen.findByText(t.booking.booked)).toBeTruthy();
+    const body = apiSend.mock.calls.find(([, path]) => path === '/sales/booking')?.[2];
+    expect(body).toMatchObject({ byday: [0], startTimeLocal: '17:00', startsOn: '2026-10-04' });
+    expect(body).not.toHaveProperty('dayTimes');
+  });
+
+  it('clearing a day’s time: no day is kept half-picked, «التالي» waits; removing it goes on', async () => {
     routeCourseSend(apiSend);
     await toSlotStep();
     pickWednesday();
     fillRow(2, '2026-10-07', '');
     expect(nextButton().hasAttribute('disabled')).toBe(true);
     expect(screen.queryByText(t.booking.seriesFree)).toBeNull(); // no picks, so no series check
-    expect(
-      screen.queryByRole('button', { name: new RegExp(t.booking.removeDay.replace('{day}', '')) }),
-    ).toBeNull();
+    const second = screen.getByRole('group', { name: t.lessonTimes.row.replace('{n}', '2') });
+    const remove = new RegExp(t.booking.removeDay.replace('{day}', ''));
+    fireEvent.click(within(second).getByRole('button', { name: remove }));
+    expect(await screen.findByText(t.booking.seriesFree)).toBeTruthy();
+    expect(nextButton().hasAttribute('disabled')).toBe(false);
   });
 });

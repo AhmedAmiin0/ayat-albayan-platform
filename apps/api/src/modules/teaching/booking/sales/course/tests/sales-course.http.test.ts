@@ -124,7 +124,7 @@ describe('/sales/booking — the assistant books the course of her subscription'
   });
 
   it('the guard’s codes: days_count_mismatch 400, course_exists 409, subscription_required 409', async () => {
-    expect((await post('salesA', { ...COURSE, byday: [0], dayTimes: undefined })).json()).toMatchObject({ code: 'days_count_mismatch' });
+    expect((await post('salesA', { ...COURSE, byday: [0, 2, 4] })).json().code).toBe('days_count_mismatch');
     course.rules.mockResolvedValue([{ starts_on: '2026-09-01', ends_on: null, package: '8' }]);
     const exists = await post('salesA', COURSE);
     expect([exists.statusCode, exists.json().code]).toEqual([409, 'course_exists']);

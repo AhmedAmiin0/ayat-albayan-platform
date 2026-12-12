@@ -1,5 +1,5 @@
 import { counted } from '@ab/core';
-import { pickProgress } from '@ab/schedule';
+import { pickUpToProgress } from '@ab/schedule';
 import { screen, waitFor } from '@testing-library/react-native';
 import { noAvailability } from '@/booking/testing/fixtures';
 import { dayLine } from '@/booking/shared/picks';
@@ -66,10 +66,18 @@ test('a previous course and a start weeks in the past: the days land in the comi
   });
 });
 
-test('a plan of other days a week: said so, no «تابِع»; «عدّل الأيام السابقة» opens the days, prefilled, to add one', async () => {
+test('a plan of more days a week: «تابِع» books the previous fewer days, with the fewer-days note', async () => {
   serve({ perWeek: 3, previous: bookedCourse() });
   await renderWithQuery(<CourseScreen />);
-  const adjust = counted(t.booking.courseChange.continueAdjust, 3).replace(
+  await pressEnabled(t.booking.courseChange.continueSameDays);
+  expect(await screen.findByText(t.booking.fewerDaysNote)).toBeTruthy();
+  await waitFor(() => expect(isDisabled(t.booking.submit)).toBe(false));
+});
+
+test('a plan of fewer days a week: said so, no «تابِع»; «عدّل الأيام السابقة» opens the days, prefilled, to remove one', async () => {
+  serve({ perWeek: 1, previous: bookedCourse() });
+  await renderWithQuery(<CourseScreen />);
+  const adjust = counted(t.booking.courseChange.continueAdjust, 1).replace(
     '{days}',
     daysText(bookedCourse().days, TZ, R24),
   );
@@ -81,9 +89,11 @@ test('a plan of other days a week: said so, no «تابِع»; «عدّل الأ
   await screen.findByTestId('lesson-date-0');
   expect(screen.getByText(dayLine('2026-10-11T14:00:00.000Z', TZ, R24))).toBeTruthy();
   expect(screen.getByText(dayLine('2026-10-15T15:00:00.000Z', TZ, R24))).toBeTruthy();
-  expect(screen.getByText(pickProgress(t.booking, 2, 3) ?? '')).toBeTruthy();
+  expect(screen.getByText(pickUpToProgress(t.booking, 2, 1) ?? '')).toBeTruthy();
   expect(isDisabled(t.booking.next)).toBe(true);
   expect(sent('/sales/booking/check')).toHaveLength(0);
+  await pressEnabled(t.lessonTimes.removeRow.replace('{n}', '2'));
+  expect(isDisabled(t.booking.next)).toBe(false);
 });
 
 test.each([
