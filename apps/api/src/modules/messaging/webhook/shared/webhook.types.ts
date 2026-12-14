@@ -21,6 +21,8 @@ export interface OutboundRow {
   read_at: string | null;
   /** The sender's tries; 0 = never sent by us (a message sent outside the app, or imported history). */
   attempts: number;
+  /** A failed send is retried only before it (status-retry.ts); null = no expiry. */
+  expires_at: string | null;
   guardians: { name: string } | null;
   leads: { name: string | null } | null;
 }

@@ -89,7 +89,7 @@ Dedup keys (rule 8; `insert … on conflict (dedup_key) do nothing`):
 - Expiry first: `messageExpired({ templateKey, expiresAt, lessonStartsAt, now })` → `status failed, error_code 'expired'` (no push).
 - Claim by CAS: `update … set attempts = attempts + 1, next_attempt_at = now + 2 min where id = ? and status = 'queued' and attempts = <read>`; no row back = another instance has it.
 - Success → `status sent, sent_at, wa_message_id, next_attempt_at null`, `leads.last_outbound_at`. For `report_ready`: sign `params.document` for 7 days at send time and stamp `lesson_reports.sent_at` (report id = dedup key suffix).
-- Failure: `isRetryableWaError(code)` and `attempts < MAX_SEND_ATTEMPTS (3)` → stay queued, `next_attempt_at = now + backoff(attempts)` (1 min, 5 min, …), `error_code/error_text` set. Otherwise `status failed` and `PushService.notifyAdmins('reminder_failed', { subject: message.id, … })`.
+- Failure: `isRetryableWaError(code)` and `attempts < MAX_SEND_ATTEMPTS (6)` → stay queued, `next_attempt_at = now + backoff(attempts)` (1, 5, 25, 60, 60 min: about 2.5 h, to outlast a Meta outage), `error_code/error_text` set. The same holds for a CRM `meta_error` whose text carries Meta's retryable code («(#131000) …»), and for a `failed` delivery status with a retryable code on a row we sent (`webhook/status/status-retry.ts`; the CRM passes Meta's `errors[0].code` as `error_code`). Otherwise `status failed` and `PushService.notifyAdmins('reminder_failed', { subject: message.id, … })`.
 - Quick-reply payloads: `params.payloads[i]`, else `quickReplyPayload(button.intent, lesson_id ?? lead_id ?? id)`.
 
 ### 3.4 Template registry (B1)

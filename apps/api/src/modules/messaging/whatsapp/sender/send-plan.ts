@@ -1,6 +1,6 @@
 import type { Json } from '@ab/db';
 import {
-  backoff, waSendKind, isRetryableWaError, isWaAuthFailure, MAX_SEND_ATTEMPTS, quickReplyPayload,
+  waSendKind, isRetryableWaError, isWaAuthFailure, quickReplyPayload, retryAt,
   WINDOW_CLOSED, type TemplateButton, type TemplateParams,
 } from '@ab/shared';
 import { ar } from '@/common/infra/i18n/server-text';
@@ -57,7 +57,8 @@ function errorText(error: unknown): string {
 }
 
 /**
- * Meta's throttling and outage codes retry with backoff (1 min, 5 min, …) until MAX_SEND_ATTEMPTS;
+ * Meta's throttling and outage codes retry with backoff (1 min, 5 min, …) until MAX_SEND_ATTEMPTS
+ * or a try that would come after the row's expiry (retryAt: it fails now, pushed in time);
  * anything else (131026 not on WhatsApp, 132001 template missing, the window closed: Meta 131047 /
  * Kapso 422 = window_closed, bad parameters) fails at once. A timeout / dropped connection
  * (`uncertain`: Meta may have sent it) fails at once too, for the admin to check instead of a
@@ -70,7 +71,6 @@ function errorText(error: unknown): string {
  */
 export function failurePlan(input: PlanInput): FailurePlan {
   const info = input.error instanceof WaError ? input.error.info : null;
-  const at = (ms: number) => new Date(input.now.getTime() + ms).toISOString();
   const error_text = errorText(input.error);
   if (info?.uncertain) return { status: 'failed', next_attempt_at: null, error_code: UNCERTAIN, error_text };
   // Never retried: the worker holds a staff chat text behind the reopen template (window/).
@@ -78,10 +78,14 @@ export function failurePlan(input: PlanInput): FailurePlan {
   if (closed) return { ...plain(input.error, error_text), error_code: WINDOW_CLOSED };
   const held = accountHold({ ...input, info, error_text });
   if (held) return held;
-  const crm = crmPlan({ info, attempts: input.attempts, now: input.now, error_text, error_code: errorCode(input.error) });
+  const { attempts, now } = input;
+  const next = retryAt({ attempts, now, until: input.row?.expires_at });
+  const error_code = errorCode(input.error);
+  const crm = crmPlan({ info, attempts, now, error_text, error_code, next });
   if (crm) return crm;
-  const retry = isRetryableWaError(info?.code ?? null) && input.attempts < MAX_SEND_ATTEMPTS;
-  return retry ? { ...plain(input.error, error_text), status: 'queued', next_attempt_at: at(backoff(input.attempts)) } : plain(input.error, error_text);
+  const retry = isRetryableWaError(info?.code ?? null) ? next : null;
+  const failed = plain(input.error, error_text);
+  return retry ? { ...failed, status: 'queued', next_attempt_at: retry } : failed;
 }
 
 /** Failed for good with its code (a retry overrides status and next_attempt_at). */

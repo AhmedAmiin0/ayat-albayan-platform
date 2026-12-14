@@ -33,14 +33,24 @@ export function sessionWindowOpen(
   return now.getTime() - at < SESSION_WINDOW_MS;
 }
 
-/** Tries per outbound message before it is `failed` (and the admin gets reminder_failed). */
-export const MAX_SEND_ATTEMPTS = 3;
+/** Tries per message before it is `failed` (reminder_failed): ~2.5 h, past a Meta outage. */
+export const MAX_SEND_ATTEMPTS = 6;
 
 const BACKOFF = { baseMs: 60_000, factor: 5, capMs: 60 * 60_000 };
 
 /** Wait before try `attempt + 1`, after `attempt` failed tries: 1 min, 5 min, 25 min, … ≤ 1 h. */
 export function backoff(attempt: number): number {
   return backoffDelay(Math.max(1, Math.floor(attempt)) - 1, BACKOFF);
+}
+
+/**
+ * The next try after `attempts` failed ones; null = none left, or it would come at or after
+ * `until` (the row's expiry, a reminder's lesson start): fail now, while the admin can act.
+ */
+export function retryAt(r: { attempts: number; now: Date; until?: string | null }): string | null {
+  const next = r.now.getTime() + backoff(r.attempts);
+  const late = r.until ? next >= Date.parse(r.until) : false;
+  return r.attempts < MAX_SEND_ATTEMPTS && !late ? new Date(next).toISOString() : null;
 }
 
 /**

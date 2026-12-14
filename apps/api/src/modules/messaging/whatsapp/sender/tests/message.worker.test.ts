@@ -1,3 +1,4 @@
+import { MAX_SEND_ATTEMPTS } from '@ab/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PushService } from '@/common/push/push.service';
 import type { MessageDispatch } from '@/modules/messaging/whatsapp/sender/message.dispatch';
@@ -86,10 +87,11 @@ describe('MessageWorker — one queued row (docs/12 §3.3)', () => {
     });
   });
 
-  it('retryable errors fail on the third try; the push names the lead, else the phone', async () => {
-    queries.claim.mockResolvedValue(3);
+  it('retryable errors fail on the last try; the push names the lead, else the phone', async () => {
+    queries.claim.mockResolvedValue(MAX_SEND_ATTEMPTS);
     dispatch.send.mockRejectedValue(new WaError('refused', { code: null, status: 0, uncertain: false }));
-    const row = dueMessage({ guardian: null, lead: { ...staleLead, name: null }, attempts: 2 });
+    const lead = { ...staleLead, name: null };
+    const row = dueMessage({ guardian: null, lead, attempts: MAX_SEND_ATTEMPTS - 1 });
     await expect(worker().process({ row, template, now: NOW, autoOn: true })).resolves.toBe('failed');
     expect(push.notifyAdmins).toHaveBeenCalledWith('reminder_failed', expect.objectContaining({
       vars: expect.objectContaining({ name: '+966551234567' }),
