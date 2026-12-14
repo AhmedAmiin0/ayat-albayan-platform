@@ -26,6 +26,12 @@ describe('failurePlan — retry with backoff or fail for good (docs/12 §3.3)', 
     expect(before).toMatchObject({ status: 'queued' });
   });
 
+  it('a retry that would come at or after the row expires fails now (pushed in time)', () => {
+    const row = { expires_at: '2026-10-02T08:01:00+00:00' };
+    const late = failurePlan({ error: meta(131000, 500), attempts: 1, now: NOW, row });
+    expect(late).toMatchObject({ status: 'failed', error_code: '131000' });
+  });
+
   it.each([131026, 132001, 132000, 132015, 100])('Meta %i fails at once, with code and text stored', (code) => {
     expect(failurePlan({ error: meta(code), attempts: 1, now: NOW })).toEqual({
       status: 'failed',

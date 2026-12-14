@@ -43,6 +43,12 @@ describe('failurePlan on the crm driver: a Meta outage behind meta_error', () =>
     }
   });
 
+  it('a reminder whose next try would come after the lesson starts fails now', () => {
+    const row = { expires_at: '2026-10-25T08:00:59Z' };
+    const late = failurePlan({ error: metaSaid(OUTAGE), attempts: 1, now: NOW, row });
+    expect(late).toMatchObject({ status: 'failed', error_code: 'crm_meta_error' });
+  });
+
   it('another CRM code never reads a Meta code out of its text', () => {
     const malformed = metaSaid(OUTAGE, 'template_malformed');
     const failed = { status: 'failed', error_code: 'crm_template_malformed' };

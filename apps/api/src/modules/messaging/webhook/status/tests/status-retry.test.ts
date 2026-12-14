@@ -46,6 +46,13 @@ describe('deliveryPatch', () => {
     expect(unknown).toMatchObject({ status: 'failed', error_code: 'unknown' });
   });
 
+  it('a retry that would come at or after its expiry fails now, to be pushed in time', () => {
+    const reminder = outbound({ expires_at: '2026-12-14T05:02:30+00:00' });
+    expect(deliveryPatch(reminder, ev())).toMatchObject({ status: 'failed', error_code: '131000' });
+    const later = outbound({ expires_at: '2026-12-14T06:00:00+00:00' });
+    expect(deliveryPatch(later, ev())).toMatchObject({ status: 'queued' });
+  });
+
   it('a message sent outside the app (attempts 0) is never resent', () => {
     expect(deliveryPatch(outbound({ attempts: 0 }), ev())).toMatchObject({ status: 'failed' });
   });
