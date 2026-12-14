@@ -3755,11 +3755,6 @@
       "count": 1
     }
   },
-  "src/modules/messaging/whatsapp/drivers/crm/crm-plan.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/whatsapp/drivers/crm/crm-report.ts": {
     "stylistic/max-len": {
       "count": 2
@@ -4168,7 +4163,7 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 9
+      "count": 8
     }
   },
   "src/modules/messaging/whatsapp/sender/send-stale.ts": {
