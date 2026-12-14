@@ -70,7 +70,8 @@ describe('failurePlan — retry with backoff or fail for good (docs/12 §3.3)', 
   it('a Meta HTTP 401 without 190 / 10 / 200 retries with the backoff and fails on the last try, as before the Kapso driver', () => {
     const meta401 = byDriver(STUB_ENV, new WaError('WhatsApp HTTP 401', { code: null, status: 401 }));
     expect(failurePlan({ error: meta401, attempts: 1, now: NOW })).toMatchObject({ status: 'queued', next_attempt_at: '2026-10-02T08:01:00.000Z', error_code: 'http_401' });
-    expect(failurePlan({ error: meta401, attempts: 3, now: NOW })).toMatchObject({ status: 'failed', next_attempt_at: null, error_code: 'http_401' });
+    const last = failurePlan({ error: meta401, attempts: MAX_SEND_ATTEMPTS, now: NOW });
+    expect(last).toMatchObject({ status: 'failed', next_attempt_at: null, error_code: 'http_401' });
   });
 
   it('error codes: Meta code, http_<status>, network, internal; text capped at 500', () => {
