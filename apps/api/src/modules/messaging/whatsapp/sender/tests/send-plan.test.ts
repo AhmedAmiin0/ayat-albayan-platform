@@ -1,3 +1,4 @@
+import { MAX_SEND_ATTEMPTS } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { byDriver } from '@/modules/messaging/whatsapp/drivers/meta/graph';
 import { KAPSO_ENV } from '@/modules/messaging/whatsapp/drivers/kapso/kapso.fakes';
@@ -18,8 +19,11 @@ describe('failurePlan — retry with backoff or fail for good (docs/12 §3.3)', 
     expect(failurePlan({ error, attempts, now: NOW })).toMatchObject({ status: 'queued', next_attempt_at: next });
   });
 
-  it('the third retryable failure is final', () => {
-    expect(failurePlan({ error: meta(130429), attempts: 3, now: NOW })).toMatchObject({ status: 'failed', next_attempt_at: null });
+  it('the last retryable failure is final; the one before it still retries', () => {
+    const last = failurePlan({ error: meta(130429), attempts: MAX_SEND_ATTEMPTS, now: NOW });
+    expect(last).toMatchObject({ status: 'failed', next_attempt_at: null });
+    const before = failurePlan({ error: meta(130429), attempts: MAX_SEND_ATTEMPTS - 1, now: NOW });
+    expect(before).toMatchObject({ status: 'queued' });
   });
 
   it.each([131026, 132001, 132000, 132015, 100])('Meta %i fails at once, with code and text stored', (code) => {

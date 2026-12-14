@@ -33,8 +33,12 @@ export function sessionWindowOpen(
   return now.getTime() - at < SESSION_WINDOW_MS;
 }
 
-/** Tries per outbound message before it is `failed` (and the admin gets reminder_failed). */
-export const MAX_SEND_ATTEMPTS = 3;
+/**
+ * Tries per outbound message before it is `failed` (and the admin gets reminder_failed). With the
+ * backoff below six tries span about 2.5 h, long enough to outlast a Meta Cloud API outage
+ * (#131000 for hours); a reminder still stops at its expiry (lesson start).
+ */
+export const MAX_SEND_ATTEMPTS = 6;
 
 const BACKOFF = { baseMs: 60_000, factor: 5, capMs: 60 * 60_000 };
 

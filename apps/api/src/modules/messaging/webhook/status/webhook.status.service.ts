@@ -5,7 +5,7 @@ import { CrmConfirm } from '@/modules/messaging/webhook/crm-confirm';
 import { ExternalStatus } from '@/modules/messaging/webhook/external/external-status';
 import type { EchoEvent, StatusEvent } from '@/modules/messaging/webhook/webhook.events';
 import { WebhookRepo, type OutboundRow } from '@/modules/messaging/webhook/shared/webhook.repo';
-import { statusPatch } from './webhook.status';
+import { deliveryPatch } from './status-retry';
 
 const TEMPLATE_NAMES: Record<string, string> = ar.templates.names;
 /** How much of a session text names it in the reminder_failed push. */
@@ -22,7 +22,8 @@ export function failedLabel(row: Pick<OutboundRow, 'template_key' | 'body'>): st
  * wamid we hold no row for is ignored, except on a Kapso number (staff also send from Kapso's
  * inbox: the message is read back and stored first, external/) and from the CRM's webhook (a
  * timed-out send it did make is confirmed, crm-confirm/); later statuses move it forward here.
- * failed → reminder_failed push (only for a row we had).
+ * failed → reminder_failed push (only for a row we had); a failure with Meta's outage code is
+ * queued again first (status-retry.ts), so the push comes only once its tries are spent.
  */
 @Injectable()
 export class StatusService {
@@ -53,7 +54,7 @@ export class StatusService {
 
   /** false = another status landed meanwhile (compare-and-set lost): read the row again. */
   private async move(row: OutboundRow, e: StatusEvent): Promise<boolean> {
-    const patch = statusPatch(row, e);
+    const patch = deliveryPatch(row, e);
     if (!patch) return true;
     if (!(await this.queries.moveStatus({ id: row.id, from: row.status, patch }))) return false;
     // Only for a message we sent: one sent outside the app (attempts 0) never pushes.

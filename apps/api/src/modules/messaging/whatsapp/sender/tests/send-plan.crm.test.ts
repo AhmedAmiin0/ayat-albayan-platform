@@ -1,3 +1,4 @@
+import { MAX_SEND_ATTEMPTS } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { crmErrorFrom } from '@/modules/messaging/whatsapp/drivers/crm/crm-http';
 import { CRM_AUTH, CRM_RATE_LIMITED, errorCode, failurePlan, UNCERTAIN } from '@/modules/messaging/whatsapp/sender/send-plan';
@@ -10,6 +11,44 @@ const NOW = new Date('2026-10-25T08:00:00Z');
 const crm = (status: number, code: string, retryAfter: string | null = null) =>
   crmErrorFrom({ status, text: JSON.stringify({ error: { code, message: `${code} says no` } }), retryAfter });
 const plan = (error: unknown, attempts = 1) => failurePlan({ error, attempts, now: NOW });
+/** The CRM's 502 when Meta refused every try: Meta's own message, «(#code) …», passed on. */
+const metaSaid = (message: string, code = 'meta_error') => {
+  const text = JSON.stringify({ error: { code, message } });
+  return crmErrorFrom({ status: 502, text, retryAfter: null });
+};
+const OUTAGE = 'Meta API error: (#131000) Something went wrong';
+
+describe('failurePlan on the crm driver: a Meta outage behind meta_error', () => {
+  it('(#131000): queued with backoff, the try counted, until the last try fails', () => {
+    expect(plan(metaSaid(OUTAGE))).toEqual({
+      status: 'queued',
+      next_attempt_at: '2026-10-25T08:01:00.000Z',
+      error_code: 'crm_meta_error',
+      error_text: expect.stringContaining('(#131000)'),
+    });
+    const second = plan(metaSaid(OUTAGE), 2);
+    expect(second).toMatchObject({ status: 'queued', next_attempt_at: '2026-10-25T08:05:00.000Z' });
+    const last = plan(metaSaid(OUTAGE), MAX_SEND_ATTEMPTS);
+    expect(last).toMatchObject({ status: 'failed', next_attempt_at: null });
+  });
+
+  it('a per-message code (#131026, #132001) or no code in the text: failed at once', () => {
+    const said = [
+      'Meta API error: (#131026) Message undeliverable',
+      'Meta API error: (#132001) no template',
+      'Meta API error: boom',
+    ];
+    for (const s of said) {
+      expect(plan(metaSaid(s))).toMatchObject({ status: 'failed', error_code: 'crm_meta_error' });
+    }
+  });
+
+  it('another CRM code never reads a Meta code out of its text', () => {
+    const malformed = metaSaid(OUTAGE, 'template_malformed');
+    const failed = { status: 'failed', error_code: 'crm_template_malformed' };
+    expect(plan(malformed)).toMatchObject(failed);
+  });
+});
 
 describe('failurePlan on the crm driver', () => {
   it('401 / 403: an auth hold, queued 15 min as crm_auth, the try not counted', () => {

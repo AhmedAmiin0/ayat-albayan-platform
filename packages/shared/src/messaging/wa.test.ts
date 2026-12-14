@@ -61,8 +61,10 @@ describe('backoff and retry (R-MSG-02, rule 8)', () => {
     expect(backoff(attempt)).toBe(ms);
   });
 
-  it('three tries per message', () => {
-    expect(MAX_SEND_ATTEMPTS).toBe(3);
+  it('six tries per message: 1 + 5 + 25 + 60 + 60 min of backoff outlast a Meta outage', () => {
+    expect(MAX_SEND_ATTEMPTS).toBe(6);
+    const waited = [1, 2, 3, 4, 5].reduce((sum, attempt) => sum + backoff(attempt), 0);
+    expect(waited).toBe(151 * 60_000);
   });
 
   it.each([
