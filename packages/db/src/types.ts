@@ -1828,6 +1828,7 @@ export type Database = {
           client_request_id: string;
           created_at: string;
           created_by: string | null;
+          guardian_id: string | null;
           id: string;
           kind: Database['public']['Enums']['booking_kind'];
           message_id: string | null;
@@ -1841,6 +1842,7 @@ export type Database = {
           client_request_id: string;
           created_at?: string;
           created_by?: string | null;
+          guardian_id?: string | null;
           id?: string;
           kind: Database['public']['Enums']['booking_kind'];
           message_id?: string | null;
@@ -1854,6 +1856,7 @@ export type Database = {
           client_request_id?: string;
           created_at?: string;
           created_by?: string | null;
+          guardian_id?: string | null;
           id?: string;
           kind?: Database['public']['Enums']['booking_kind'];
           message_id?: string | null;
@@ -1864,6 +1867,13 @@ export type Database = {
           storage_path?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'invoices_guardian_id_fkey';
+            columns: ['guardian_id'];
+            isOneToOne: false;
+            referencedRelation: 'guardians';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'invoices_message_id_fkey';
             columns: ['message_id'];

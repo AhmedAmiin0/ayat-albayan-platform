@@ -61,12 +61,15 @@ describe('BookingQueries.createBooking — makeup and invoice errors (R-SCH-10)'
     expect(calls).toHaveLength(1);
   });
 
-  it('23505 on client_request_id retries once and returns the winner\'s booking (also with an invoice)', async () => {
-    const message = 'duplicate key value violates unique constraint "invoices_client_request_id_key"';
-    const { run, calls } = book([{ error: { code: '23505', message } }, { data: RESULT }]);
-    expect(await run()).toMatchObject({ invoice_id: 'I1' });
-    expect(calls).toHaveLength(2);
-  });
+  it.each(['schedule_rules_client_request_id_key', 'invoices_request_family_key'])(
+    '23505 on %s (two replays at once) retries once and returns the winner\'s booking',
+    async (key) => {
+      const message = `duplicate key value violates unique constraint "${key}"`;
+      const { run, calls } = book([{ error: { code: '23505', message } }, { data: RESULT }]);
+      expect(await run()).toMatchObject({ invoice_id: 'I1' });
+      expect(calls).toHaveLength(2);
+    },
+  );
 });
 
 describe('BookingQueries — makeupOriginal / invoiceByRequest', () => {
@@ -83,6 +86,8 @@ describe('BookingQueries — makeupOriginal / invoiceByRequest', () => {
       message_id: 'M1',
     });
     expect(argsOf('invoices', 'eq')).toEqual(['client_request_id', 'r']);
+    // Only the first family's row: a group lesson's other families keep their guardian.
+    expect(argsOf('invoices', 'is')).toEqual(['guardian_id', null]);
     expect(await q.invoiceByRequest('r')).toBeNull();
   });
 

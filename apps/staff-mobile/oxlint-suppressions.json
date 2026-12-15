@@ -368,7 +368,7 @@
       "count": 3
     },
     "typescript/dot-notation": {
-      "count": 12
+      "count": 10
     }
   },
   "src/booking/shared/booking-mode.tsx": {
@@ -453,9 +453,6 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/no-shape-checks": {
       "count": 1
     }
   },

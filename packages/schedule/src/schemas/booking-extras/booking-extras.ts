@@ -30,12 +30,23 @@ export const invoiceUploadSchema = z.object({
   size: z.int().min(1).max(INVOICE_MAX_BYTES, { message: 'invoice_too_large' }),
 });
 
+/** Most families in one group lesson besides the first: the student stepper's cap less one. */
+export const FAMILY_INVOICES_MAX = 5;
+
+/**
+ * One more family's invoice in a group lesson: each family pays for its own children, so it is
+ * named by one of that family's booked students; the API reads the family from it (R-PAY-03).
+ */
+export const familyInvoiceSchema = z.object({ studentId: z.uuid(), invoice: invoiceInputSchema });
+
 /** The shape spread into the booking body (`bookingBase.extend(bookingExtras)`). */
 export const bookingExtras = {
   /** Omitted = derived from `package` (trial → trial, anything else → package). */
   kind: z.enum(BOOKING_KINDS).optional(),
   /** Required unless the kind is trial; checked at POST /booking, not by /booking/check. */
   invoice: invoiceInputSchema.optional(),
+  /** A group lesson of several families: every other family's invoice; `invoice` is the first's. */
+  familyInvoices: z.array(familyInvoiceSchema).max(FAMILY_INVOICES_MAX).optional(),
   /** The missed lesson a makeup replaces. */
   makeupOfLessonId: z.uuid().optional(),
   /** Skips only the teacher-hours check; never a clash or the past. */
@@ -44,6 +55,7 @@ export const bookingExtras = {
 
 export type InvoiceInput = z.infer<typeof invoiceInputSchema>;
 export type InvoiceUpload = z.infer<typeof invoiceUploadSchema>;
+export type FamilyInvoice = z.infer<typeof familyInvoiceSchema>;
 
 /** GET /booking/makeup-candidates?studentId (R-SCH-10). */
 export const makeupCandidatesQuerySchema = z.object({ studentId: z.uuid() });

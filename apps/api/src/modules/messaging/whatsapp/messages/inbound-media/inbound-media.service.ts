@@ -6,6 +6,7 @@ import { StorageService } from '@/common/storage/storage.service';
 import { CrmHistoryMedia } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-media';
 import { isCrmHistoryRow } from '@/modules/messaging/whatsapp/messages/crm-history/crm-history-url';
 import { InboundMediaRepo, type MediaMessage } from './inbound-media.repo';
+import type { LoadedMessages } from './inbound-media.types';
 import { keepingRefusal, rejectStored, withinCap } from '@/modules/messaging/whatsapp/messages/media-refusal/media-refusal';
 import { mediaSource } from '@/modules/messaging/whatsapp/numbers/media-client';
 import { NumberClients } from '@/modules/messaging/whatsapp/numbers/number-clients';
@@ -59,6 +60,11 @@ export function mediaExpired(msg: Pick<MediaMessage, 'created_at' | 'media_path'
 const fromCrmStorage = (msg: MediaMessage): boolean =>
   isCrmHistoryRow(msg) && (msg.number?.provider ?? 'crm') === 'crm';
 
+const found = (msg: MediaMessage | null, allow: (mime: string | null) => boolean): MediaMessage => {
+  if (!msg) throw httpError(HttpStatus.NOT_FOUND, 'message_not_found');
+  return servable(msg, allow);
+};
+
 /** R-MSG-06: fetched from Meta on first need via the number it came on, then cached privately. */
 @Injectable()
 export class InboundMedia {
@@ -75,9 +81,13 @@ export class InboundMedia {
 
   /** The message, checked to be a file we can serve; the caller checks it belongs to the right chat. */
   async load(messageId: string, allow: (mime: string | null) => boolean = isInvoiceMime): Promise<MediaMessage> {
-    const msg = await this.queries.message(messageId);
-    if (!msg) throw httpError(HttpStatus.NOT_FOUND, 'message_not_found');
-    return servable(msg, allow);
+    return found(await this.queries.message(messageId), allow);
+  }
+
+  /** As load for many ids in one read; each id's getter call throws what load would for it. */
+  async loadMany(ids: readonly string[], allow = isInvoiceMime): Promise<LoadedMessages> {
+    const byId = new Map((await this.queries.messages(ids)).map((m) => [m.id, m]));
+    return (id) => found(byId.get(id) ?? null, allow);
   }
 
   /** As load, through chatServable: an echo of the WhatsApp Business app too. */

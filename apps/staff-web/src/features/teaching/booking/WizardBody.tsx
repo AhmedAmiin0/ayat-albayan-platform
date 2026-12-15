@@ -5,6 +5,7 @@ import { mediaPhone } from './steps/review/booked';
 import type { BookingDraft, StepKey } from './draft/draft';
 import { teacherPatch, type BookHint } from './hint';
 import { InvoiceStep } from './invoice/InvoiceStep';
+import { addGuest, dropStudent } from './draft/draft.families';
 import { KindStep } from './steps/who/KindStep';
 import { LeadStudentStep } from './steps/who/LeadStudentStep';
 import { MissedLessonStep } from './steps/who/MissedLessonStep';
@@ -80,6 +81,10 @@ export function WizardBody(props: WizardBodyProps) {
               onPicked={(students) => patch({ students })}
               onOpenStudent={onOpenStudent}
               single={draft.kind === 'makeup'}
+              guests={draft.guests ?? []}
+              familyPhone={draft.chatPhone}
+              onAddGuest={(row) => patch(addGuest(draft, row))}
+              onRemove={(id) => patch(dropStudent(draft, id))}
             />
           )}
         </div>
@@ -90,7 +95,9 @@ export function WizardBody(props: WizardBodyProps) {
     case 'teacher':
       return (
         <>
-          {draft.trialDate && hint && draft.teacher?.id === hint.teacherId && <p className="mb-3 text-xs text-ink-2">{t.trialDate.lastTeacher}</p>}
+          {draft.trialDate && hint && draft.teacher?.id === hint.teacherId && (
+            <p className="mb-3 text-xs text-ink-2">{t.trialDate.lastTeacher}</p>
+          )}
           <TeacherStep
             program={draft.program}
             genderPref={draft.genderPref}
@@ -108,7 +115,14 @@ export function WizardBody(props: WizardBodyProps) {
       return <InvoiceStep draft={draft} chatPhone={mediaPhone(draft)} onChange={patch} />;
     case 'review':
       if (draft.trialDate) {
-        return <TrialReviewStep draft={draft} onChangeSlot={() => onGoto('slot')} onPatch={patch} onDone={(r) => props.onTrialDone?.(r)} />;
+        return (
+          <TrialReviewStep
+            draft={draft}
+            onChangeSlot={() => onGoto('slot')}
+            onPatch={patch}
+            onDone={(r) => props.onTrialDone?.(r)}
+          />
+        );
       }
       return (
         <ReviewStep

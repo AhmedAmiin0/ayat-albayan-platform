@@ -1,3 +1,4 @@
+import { MAX_SEND_ATTEMPTS } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { byDriver } from '@/modules/messaging/whatsapp/drivers/meta/graph';
 import { KAPSO_ENV } from '@/modules/messaging/whatsapp/drivers/kapso/kapso.fakes';
@@ -18,8 +19,17 @@ describe('failurePlan — retry with backoff or fail for good (docs/12 §3.3)', 
     expect(failurePlan({ error, attempts, now: NOW })).toMatchObject({ status: 'queued', next_attempt_at: next });
   });
 
-  it('the third retryable failure is final', () => {
-    expect(failurePlan({ error: meta(130429), attempts: 3, now: NOW })).toMatchObject({ status: 'failed', next_attempt_at: null });
+  it('the last retryable failure is final; the one before it still retries', () => {
+    const last = failurePlan({ error: meta(130429), attempts: MAX_SEND_ATTEMPTS, now: NOW });
+    expect(last).toMatchObject({ status: 'failed', next_attempt_at: null });
+    const before = failurePlan({ error: meta(130429), attempts: MAX_SEND_ATTEMPTS - 1, now: NOW });
+    expect(before).toMatchObject({ status: 'queued' });
+  });
+
+  it('a retry that would come at or after the row expires fails now (pushed in time)', () => {
+    const row = { expires_at: '2026-10-02T08:01:00+00:00' };
+    const late = failurePlan({ error: meta(131000, 500), attempts: 1, now: NOW, row });
+    expect(late).toMatchObject({ status: 'failed', error_code: '131000' });
   });
 
   it.each([131026, 132001, 132000, 132015, 100])('Meta %i fails at once, with code and text stored', (code) => {
@@ -60,7 +70,8 @@ describe('failurePlan — retry with backoff or fail for good (docs/12 §3.3)', 
   it('a Meta HTTP 401 without 190 / 10 / 200 retries with the backoff and fails on the last try, as before the Kapso driver', () => {
     const meta401 = byDriver(STUB_ENV, new WaError('WhatsApp HTTP 401', { code: null, status: 401 }));
     expect(failurePlan({ error: meta401, attempts: 1, now: NOW })).toMatchObject({ status: 'queued', next_attempt_at: '2026-10-02T08:01:00.000Z', error_code: 'http_401' });
-    expect(failurePlan({ error: meta401, attempts: 3, now: NOW })).toMatchObject({ status: 'failed', next_attempt_at: null, error_code: 'http_401' });
+    const last = failurePlan({ error: meta401, attempts: MAX_SEND_ATTEMPTS, now: NOW });
+    expect(last).toMatchObject({ status: 'failed', next_attempt_at: null, error_code: 'http_401' });
   });
 
   it('error codes: Meta code, http_<status>, network, internal; text capped at 500', () => {

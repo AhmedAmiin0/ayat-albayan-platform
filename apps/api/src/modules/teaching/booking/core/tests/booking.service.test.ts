@@ -5,6 +5,7 @@ import type { InvoiceRow } from '@/modules/teaching/booking/core/booking.mapper'
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import { BookingService } from '@/modules/teaching/booking/core/booking.service';
 import { BookingWriter } from '@/modules/teaching/booking/core/booking.writer';
+import { noFamilies } from '@/modules/teaching/booking/invoice/family/family-invoices.fakes';
 import { fakeTeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.fakes';
 
 const ACTOR = 'a0000000-0000-4000-8000-000000000001';
@@ -29,7 +30,7 @@ function setup() {
   deps.queries.createBooking.mockResolvedValue(RESULT);
   const { after, sender, trial } = fakeTeacherAlert();
   const invoices = { resolve: vi.fn().mockResolvedValue(INVOICE) };
-  const writer = new BookingWriter(deps.queries as unknown as BookingRepo, invoices as unknown as BookingInvoices, after);
+  const writer = new BookingWriter(deps.queries as unknown as BookingRepo, invoices as unknown as BookingInvoices, after, noFamilies());
   const service = new BookingService(deps.planner, writer, deps.queries as unknown as BookingRepo);
   return { ...deps, service, sender, invoices, trial };
 }

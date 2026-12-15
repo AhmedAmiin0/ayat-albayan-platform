@@ -75,6 +75,9 @@ describe('ReviewStep invoice errors (R-PAY-03, R-MSG-06)', () => {
   it.each([
     ['invoice_required', t.booking.error.invoice_required],
     ['media_expired', t.booking.error.media_expired],
+    ['invoice_family', t.booking.error.invoice_family],
+    ['invoice_family_missing', t.booking.error.invoice_family_missing],
+    ['invoice_family_twice', t.booking.error.invoice_family_twice],
   ])('%s: says so in Arabic and sends the admin back to the invoice step', async (code, text) => {
     mockApi.onWrite(() =>
       Promise.reject(new ApiError(code === 'media_expired' ? 410 : 400, { code, message: code })),
