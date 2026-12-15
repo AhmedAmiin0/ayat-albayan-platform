@@ -93,13 +93,14 @@ describe('toBookingRequest with a time per day', () => {
   });
 });
 
-describe('the assistant course (exact days a week, lesson count)', () => {
+describe('the assistant course (one up to its days a week, lesson count)', () => {
   const course = { perWeek: 2, lessonsTotal: 8, package: '8' as const, startsOn: '2026-10-03' };
 
-  it('walks teacher → slot → review, and the slot step waits for exactly perWeek days', () => {
+  it('walks teacher → slot → review, and the slot step takes one up to perWeek days', () => {
     expect(stepsOf(ready({ course }))).toEqual(['teacher', 'slot', 'review']);
     expect(stepsOf(ready())).toEqual(['students', 'teacher', 'package', 'slot', 'invoice', 'review']);
-    expect(stepReady(ready({ course }), 'slot')).toBe(false);
+    expect(stepReady(ready({ course, startsAt: null }), 'slot')).toBe(false);
+    expect(stepReady(ready({ course }), 'slot')).toBe(true);
     expect(stepReady(ready({ course, extra: [TUE_1930] }), 'slot')).toBe(true);
     expect(stepReady(ready({ course, startsAt: SAT_10, extra: [SUN_17, TUE_1930] }), 'slot')).toBe(false);
     expect(stepReady(ready({ extra: [TUE_1930] }), 'slot')).toBe(true);
@@ -108,6 +109,8 @@ describe('the assistant course (exact days a week, lesson count)', () => {
   it('ends on the date of the last of its lessons', () => {
     // Sun 4, Tue 6, … the 8th lesson is Tuesday 27 October.
     expect(courseEnd(ready({ course, extra: [TUE_1930] }))).toBe('2026-10-27');
+    // One day a week keeps the 8 lessons: eight Sundays from the 4th, the last on 22 November.
+    expect(courseEnd(ready({ course }))).toBe('2026-11-22');
     expect(courseEnd(ready({ extra: [TUE_1930] }))).toBeNull();
     expect(courseEnd(ready({ course, startsAt: null }))).toBeNull();
   });

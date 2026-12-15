@@ -61,6 +61,13 @@ describe('SalesCourse.options — the course guard (R-ASST-01, R-ASST-04)', () =
     expect((await course.options(bookingRequestSchema.parse(BODY))).endsOn).toBe('2026-11-08');
   });
 
+  it('fewer days than the plan (AB-1120): a custom 8 on Saturday only at 10:00 runs 8 weeks', async () => {
+    const custom = { ...SUB, package: null, lessons_total: 8 };
+    const saturday = { ...BODY, byday: [6], startTimeLocal: '10:00', dayTimes: [] };
+    const options = await setup(custom).course.options(bookingRequestSchema.parse(saturday));
+    expect(options.endsOn).toBe('2026-12-12');
+  });
+
   it('a problem is thrown with its code and status', async () => {
     const rejected = async (sub: CourseSubscription | null, rules: CourseRule[] = [], over: object = {}) => {
       const e: unknown = await setup(sub, rules).course.options(bookingRequestSchema.parse({ ...BODY, ...over })).catch((x: unknown) => x);

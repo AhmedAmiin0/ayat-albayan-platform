@@ -1,4 +1,10 @@
-import { changePicks, dayTimesKeeping, type BookedCourse, type PrefilledPick } from '@ab/shared';
+import {
+  changePicks,
+  courseDaysFit,
+  dayTimesKeeping,
+  type BookedCourse,
+  type PrefilledPick,
+} from '@ab/shared';
 import type { CourseChangeBody } from './api';
 
 // One slot per weekday, each at its own time in the course's zone; pure.
@@ -11,9 +17,9 @@ import type { CourseChangeBody } from './api';
 export const currentPicks = (course: Pick<BookedCourse, 'days' | 'tz' | 'opensOn' | 'running' | 'startsOn'>, now: Date): PrefilledPick[] =>
   changePicks(course, now);
 
-/** Exactly the plan's days a week; a custom count (perWeek null) needs at least one. */
+/** One up to the plan's days a week; a custom count (perWeek null) needs at least one. */
 export const picksReady = (course: Pick<BookedCourse, 'perWeek'>, picks: readonly string[]): boolean =>
-  course.perWeek === null ? picks.length > 0 : picks.length === course.perWeek;
+  courseDaysFit(course.perWeek, picks.length);
 
 export interface ChangeBodyInput {
   course: Pick<BookedCourse, 'subscriptionId' | 'tz'>;

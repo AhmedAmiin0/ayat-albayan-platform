@@ -1,5 +1,5 @@
 import { changePicks, sameDays, type PrefilledPick } from '@ab/shared';
-import { changeRequest } from './change-body';
+import { changeDaysMost, changeRequest } from './change-body';
 
 const RIYADH = 'Asia/Riyadh';
 const SUB = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
@@ -67,5 +67,14 @@ describe('changeRequest: POST …/course/change', () => {
     const prefilled = [{ at, weekday: 4, startTimeLocal: '17:59' }];
     expect(changeRequest({ ...input, picks: [at], prefilled })).toMatchObject({ byday: [4], startTimeLocal: '17:59' });
     expect(changeRequest({ ...input, picks: ['2026-10-08T15:00:00.000Z'], prefilled })?.startTimeLocal).toBe('18:00');
+  });
+});
+
+describe('changeDaysMost: the most days a week a change picks (one at least)', () => {
+  it('the plan’s days a week when it has them', () => {
+    expect(changeDaysMost({ perWeek: 3, days })).toBe(3);
+  });
+  it('a custom count: the course’s own days, so the review matches the days step', () => {
+    expect(changeDaysMost({ perWeek: null, days })).toBe(2);
   });
 });

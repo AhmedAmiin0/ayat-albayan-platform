@@ -60,10 +60,10 @@ test('a course she cannot book says why, and offers no wizard', async () => {
   expect(screen.queryByText(maryam.display_name_ar)).toBeNull();
 });
 
-test('teacher → exactly the plan’s days, each with its time → review → «احجز» posts the course', async () => {
+test('teacher → up to the plan’s days, each with its time → review → «احجز» posts the course', async () => {
   await renderWithQuery(<CourseScreen />);
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
-  expect(await screen.findByText(t.booking.pickNDays.two)).toBeTruthy();
+  expect(await screen.findByText(t.booking.pickUpToNDays.two)).toBeTruthy();
   const slots = mockApi
     .reads()
     .map((r): [string] => [r.path])
@@ -71,8 +71,10 @@ test('teacher → exactly the plan’s days, each with its time → review → �
     .find((p) => p.startsWith('/sales/booking/slots'));
   expect(slots).toContain('durationMin=45'); // the subscription's length
   await pickLesson(0, { date: '2026-10-04', time: '17:00' }); // Sunday, Riyadh
-  expect(isDisabled(t.booking.next)).toBe(true); // one day of two
+  expect(screen.getByText(t.booking.fewerDaysNote)).toBeTruthy(); // one day of two books too
+  expect(isDisabled(t.booking.next)).toBe(false);
   await pickLesson(1, { date: '2026-10-08', time: '18:00' }); // Thursday
+  expect(screen.queryByText(t.booking.fewerDaysNote)).toBeNull();
   await press('button', t.booking.next);
 
   expect(await screen.findByText(dayLine(SUN_17, 'Asia/Riyadh', R24))).toBeTruthy();

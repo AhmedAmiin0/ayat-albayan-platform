@@ -38,9 +38,11 @@ describe('«تغيير أيام الحلقات»: picks and body (owner 2026-10-
     expect(body && sameDays(body, pending.days)).toBe(true);
   });
 
-  it('needs exactly the plan’s days a week; a custom count at least one', () => {
-    expect(picksReady(COURSE, [SUN])).toBe(false);
+  it('needs one up to the plan’s days a week; a custom count at least one', () => {
+    expect(picksReady(COURSE, [])).toBe(false);
+    expect(picksReady(COURSE, [SUN])).toBe(true);
     expect(picksReady(COURSE, [SUN, WED])).toBe(true);
+    expect(picksReady(COURSE, [MON, SUN, WED])).toBe(false);
     expect(picksReady({ perWeek: null }, [SUN])).toBe(true);
     expect(picksReady({ perWeek: null }, [])).toBe(false);
   });

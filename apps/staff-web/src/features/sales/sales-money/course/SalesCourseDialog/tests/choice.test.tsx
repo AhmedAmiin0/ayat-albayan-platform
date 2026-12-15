@@ -1,3 +1,4 @@
+import { pickUpToProgress } from '@ab/schedule';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ABRAR, next, rowInputs } from '@/features/teaching/booking/wizard-fixture';
@@ -52,10 +53,19 @@ describe('the renewal’s choice in «أيام الحلقات» (owner 2026-10-1
     apiSend.mockReset();
   });
 
-  it('another day count than before: says so, no «تابِع»; «عدّل الأيام السابقة» opens the previous days to add one', async () => {
+  it('fewer days than the new plan (2 of 3): continues on them, nothing to adjust', async () => {
     routeRenewal(apiFetch, { ...RENEWAL_VIEW, perWeek: 3 });
     openDialog();
-    expect(await screen.findByText(adjustText({ ...RENEWAL_VIEW, perWeek: 3 }, C12))).toBeTruthy();
+    const fewer = { ...RENEWAL_VIEW, perWeek: 3 };
+    expect(await screen.findByText(continueText(fewer, C12))).toBeTruthy();
+    expect(await sameButton()).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.booking.courseChange.adjustDays })).toBeNull();
+  });
+
+  it('more days than the new plan: says so, no «تابِع»; «عدّل الأيام السابقة» opens them to remove one', async () => {
+    routeRenewal(apiFetch, { ...RENEWAL_VIEW, perWeek: 1 });
+    openDialog();
+    expect(await screen.findByText(adjustText({ ...RENEWAL_VIEW, perWeek: 1 }, C12))).toBeTruthy();
     expect(screen.queryByText(continueText(RENEWAL_VIEW, C12))).toBeNull();
     expect(
       screen.queryByRole('button', { name: t.booking.courseChange.continueSameDays }),
@@ -68,7 +78,8 @@ describe('the renewal’s choice in «أيام الحلقات» (owner 2026-10-1
     next();
     await rowHolds(1, '2026-10-11', '17:00');
     await rowHolds(2, '2026-10-14', '19:30');
-    await rowHolds(3, '', '');
+    expect(screen.queryByRole('group', { name: t.lessonTimes.row.replace('{n}', '3') })).toBeNull();
+    expect(screen.getByText(pickUpToProgress(t.booking, 2, 1) ?? '')).toBeTruthy();
     expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
       true,
     );
