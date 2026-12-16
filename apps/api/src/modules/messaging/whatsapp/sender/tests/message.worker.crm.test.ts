@@ -21,8 +21,12 @@ const queries = {
 const dispatch = { send: vi.fn(), ready: vi.fn(), multi: false };
 const push = { notifyAdmins: vi.fn() };
 const NOW = new Date('2026-10-02T08:00:00Z');
-const answer = (status: number, code: string, retryAfter: string | null = null) =>
-  crmErrorFrom({ status, text: JSON.stringify(crmFailure(status, code).body), retryAfter });
+const answer = (status: number, code: string, extra: { retryAfter?: string; said?: string } = {}) =>
+  crmErrorFrom({
+    status,
+    text: JSON.stringify(crmFailure(status, code, extra.said).body),
+    retryAfter: extra.retryAfter ?? null,
+  });
 
 function worker() {
   return new MessageWorker(
@@ -40,7 +44,7 @@ describe('MessageWorker — crm failures', () => {
   });
 
   it('429: queued until Retry-After, try not counted, line paused, and NO «token refused» push', async () => {
-    dispatch.send.mockRejectedValue(answer(429, 'rate_limited', '30'));
+    dispatch.send.mockRejectedValue(answer(429, 'rate_limited', { retryAfter: '30' }));
     await expect(worker().process({ row: dueMessage(), template: templateRow(), now: NOW, autoOn: true })).resolves.toBe('paused');
     expect(queries.failure).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ status: 'queued', error_code: CRM_RATE_LIMITED, attempts: 0 }));
     expect(push.notifyAdmins).not.toHaveBeenCalled();
@@ -55,6 +59,15 @@ describe('MessageWorker — crm failures', () => {
       expect.any(String),
       expect.objectContaining({ error_code: CRM_AUTH }),
     );
+    expect(push.notifyAdmins).toHaveBeenCalledTimes(1);
+  });
+
+  it('Meta refusing the CRM’s token (502 meta_error «Authentication Error»): held, uncounted, one push', async () => {
+    dispatch.send.mockRejectedValue(answer(502, 'meta_error', { said: 'Meta API error: Authentication Error' }));
+    const row = { row: dueMessage(), template: templateRow(), now: NOW, autoOn: true };
+    await expect(worker().process(row)).resolves.toBe('paused');
+    const held = { status: 'queued', error_code: CRM_AUTH, attempts: 0 };
+    expect(queries.failure).toHaveBeenCalledWith(expect.any(String), expect.objectContaining(held));
     expect(push.notifyAdmins).toHaveBeenCalledTimes(1);
   });
 

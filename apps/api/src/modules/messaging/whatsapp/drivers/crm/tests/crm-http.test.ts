@@ -21,6 +21,21 @@ describe('crmErrorFrom: a line-level fault', () => {
     expect(failurePlan({ error: e, attempts: 1, now: NOW })).toMatchObject({ status: 'queued', error_code: CRM_AUTH, attempts: 0 });
   });
 
+  it('502 meta_error where Meta refused the CRM’s own token: held like a refused key, rows stay queued', () => {
+    const said = 'Meta API error: Authentication Error';
+    const e = crmErrorFrom(answer(502, crmFailure(502, 'meta_error', said).body));
+    expect(e.info).toMatchObject({ credential: 'crm', crmCode: 'meta_error', details: said });
+    expect(e.info.uncertain).toBeUndefined();
+    expect(failurePlan({ error: e, attempts: 1, now: NOW })).toMatchObject({ status: 'queued', error_code: CRM_AUTH, attempts: 0 });
+  });
+
+  it('502 meta_error about the message itself (#131026) still fails the row alone', () => {
+    const said = 'Meta API error: (#131026) Message undeliverable';
+    const e = crmErrorFrom(answer(502, crmFailure(502, 'meta_error', said).body));
+    expect(e.info.credential).toBeUndefined();
+    expect(failurePlan({ error: e, attempts: 1, now: NOW })).toMatchObject({ status: 'failed', error_code: 'crm_meta_error' });
+  });
+
   it('a body that is not the CRM envelope (a proxy page) is http_<status> only: its text is never kept', () => {
     const e = crmErrorFrom({ status: 404, text: '<html>internal-host debug</html>', retryAfter: null });
     expect(e.info).toMatchObject({ crmCode: 'http_404', details: undefined });
