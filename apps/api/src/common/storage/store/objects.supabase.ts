@@ -1,10 +1,12 @@
 import type { Db } from '@/common/db/db.module';
 import { headBytes } from '@/common/storage/storage.head';
 import type { Bucket } from '@/common/storage/storage.paths';
-import { fail, listAll } from './list.supabase';
+import { fail, listAll, listPageOf } from './list.supabase';
 import type {
+  ListPage,
   ObjectInfo,
   ObjectKey,
+  ObjectPage,
   ObjectStore,
   PutObject,
   SignedGet,
@@ -78,6 +80,10 @@ export class SupabaseStore implements ObjectStore {
 
   list(input: { bucket: Bucket; prefix: string }): Promise<string[]> {
     return listAll(this.from(input.bucket), input.prefix);
+  }
+
+  listPage(input: ListPage): Promise<ObjectPage> {
+    return listPageOf(this.from(input.bucket), input);
   }
 
   async copy(input: { from: ObjectKey; to: ObjectKey }): Promise<void> {

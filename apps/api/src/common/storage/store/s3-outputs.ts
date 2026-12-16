@@ -1,5 +1,6 @@
+import { ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { z } from 'zod';
-import { ObjectExists } from './object-store';
+import { ObjectExists, type ListPage, type ObjectPage } from './object-store';
 
 // What the S3 API answers (zod at the boundary, rule 12): only the fields the adapter reads.
 
@@ -15,10 +16,34 @@ export const headOutput = z.object({
 });
 
 export const listOutput = z.object({
-  Contents: z.array(z.object({ Key: z.string().optional() })).optional(),
+  Contents: z
+    .array(z.object({ Key: z.string().optional(), LastModified: z.date().optional() }))
+    .optional(),
   IsTruncated: z.boolean().optional(),
   NextContinuationToken: z.string().optional(),
 });
+
+type Listed = NonNullable<z.infer<typeof listOutput>['Contents']>[number];
+
+const listedObject = (row: Listed) =>
+  row.Key && row.LastModified ? [{ key: row.Key, modifiedAt: row.LastModified.toISOString() }] : [];
+
+/** Delimiter «/»: deeper keys come back as prefixes, which a page leaves out. */
+export const listPageCommand = (bucket: string, input: ListPage): ListObjectsV2Command =>
+  new ListObjectsV2Command({
+    Bucket: bucket,
+    Prefix: input.prefix,
+    Delimiter: '/',
+    MaxKeys: input.limit,
+    ContinuationToken: input.after ?? undefined,
+  });
+
+/** One ListObjectsV2 answer as a page; the continuation token is the cursor. */
+export function pageOf(answer: unknown): ObjectPage {
+  const out = listOutput.parse(answer);
+  const next = out.IsTruncated ? (out.NextContinuationToken ?? null) : null;
+  return { objects: (out.Contents ?? []).flatMap(listedObject), next };
+}
 
 const errorShape = z.object({
   name: z.string().optional(),

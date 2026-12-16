@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeS3 } from './s3.fakes';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
@@ -71,5 +71,36 @@ describe('S3Store (MinIO adapter) against a fake S3', () => {
     await expect(broken.store.info({ bucket: 'reports', key: 'x' })).rejects.toThrow(
       'storage info failed: AccessDenied',
     );
+  });
+
+  describe('listPage', () => {
+    afterEach(() => vi.useRealTimers());
+    const put = (store: ReturnType<typeof fakeS3>['store'], key: string) =>
+      store.put({ bucket: 'wa-media', key, body: PNG, contentType: 'application/pdf' });
+    const page = (limit: number, after: string | null) =>
+      ({ bucket: 'wa-media', prefix: 'c/', limit, after }) as const;
+    const KEYS = ['c/a.pdf', 'c/b.pdf', 'c/c.pdf', 'c/deep/d.pdf'];
+
+    it('pages the objects directly under a folder, each with when it was written', async () => {
+      vi.useFakeTimers({ now: new Date('2026-12-01T00:00:00Z') });
+      const { store } = fakeS3();
+      await Promise.all(KEYS.map((k) => put(store, k)));
+      const first = await store.listPage(page(2, null));
+      expect(first.objects).toEqual([
+        { key: 'c/a.pdf', modifiedAt: '2026-12-01T00:00:00.000Z' },
+        { key: 'c/b.pdf', modifiedAt: '2026-12-01T00:00:00.000Z' },
+      ]);
+      expect(first.next).not.toBeNull();
+      const rest = await store.listPage(page(2, first.next));
+      expect(rest).toEqual({
+        objects: [{ key: 'c/c.pdf', modifiedAt: '2026-12-01T00:00:00.000Z' }],
+        next: null,
+      });
+    });
+
+    it('an empty folder is one empty page', async () => {
+      const { store } = fakeS3();
+      expect(await store.listPage(page(5, null))).toEqual({ objects: [], next: null });
+    });
   });
 });

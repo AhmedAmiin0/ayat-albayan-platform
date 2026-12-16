@@ -5,9 +5,9 @@ import { DB, type Db } from '@/common/db/db.module';
 import { canFillMinioSlot } from './slots/upload-client';
 import { SIGNED_URL_SECONDS, type Bucket } from './storage.paths';
 import { defaultSource } from './store/default-source.supabase';
-import type { ObjectKey, ObjectStore } from './store/object-store';
+import type { ListPage, ObjectKey, ObjectPage, ObjectStore } from './store/object-store';
 import { byProvider, dropCopies, missingWhenUnconfigured, STORE_SOURCE } from './store/routing';
-import { transfer, urlsByPath } from './store/routing';
+import { signMany, transfer } from './store/routing';
 import type { Download, ManyPaths, ObjectRef, S3Target, Upload, UploadSlot } from './store/routing';
 import type { StoreSource } from './store/store-source';
 import { orFallback } from '@/common/infra/errors';
@@ -81,15 +81,8 @@ export class StorageService {
   }
 
   /** Many GET URLs of one bucket, one call per store; an unsignable path is left out. */
-  async signedDownloads(input: ManyPaths & { seconds: number }): Promise<Map<string, string>> {
-    const out = new Map<string, string>();
-    for (const [provider, paths] of byProvider(input.paths)) {
-      const keys = paths.map((path) => storageKeyOf(path));
-      const sign = { bucket: input.bucket, keys, seconds: input.seconds };
-      const urls = await this.stores.store(provider).signedGets(sign);
-      for (const [path, url] of urlsByPath(paths, urls)) out.set(path, url);
-    }
-    return out;
+  signedDownloads(input: ManyPaths & { seconds: number }): Promise<Map<string, string>> {
+    return signMany(this.stores, input);
   }
 
   /** Server-side write (overwrites); the stored path to keep. A refused write throws. */
@@ -132,6 +125,11 @@ export class StorageService {
   /** /health: lists a prefix nothing uses in the active store; throws when it is unreachable. */
   async ping(): Promise<void> {
     await this.stores.store(this.stores.active()).list({ bucket: 'reports', prefix: '_health/' });
+  }
+
+  /** One bounded page of the active store's objects directly under a folder (cleanup jobs). */
+  listPage(input: ListPage): Promise<ObjectPage> {
+    return this.stores.store(this.stores.active()).listPage(input);
   }
 
   async remove(ref: ObjectRef): Promise<void> {

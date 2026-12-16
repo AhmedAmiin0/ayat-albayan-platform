@@ -13,6 +13,7 @@ afterAll(() => h.app.close());
 beforeEach(() => {
   h.pdf.renderer.render.mockClear();
   h.pdf.storage.upload.mockClear();
+  h.pdf.objects.clear();
   h.queries.newest.mockResolvedValue(fxRow({ rate: 0.25 }));
 });
 
