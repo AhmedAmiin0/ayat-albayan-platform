@@ -4,7 +4,7 @@ import { pdfContact } from './pdf-contact';
 import { sampleModel } from '@/modules/reporting/report-pdf/report-pdf.fakes';
 import { footerHtml } from '@/modules/reporting/report-pdf/template/template.body';
 
-const settings = (contact: Record<string, string>, whatsapp = '+966566101447') => ({ academy_contact: contact, academy_whatsapp_e164: whatsapp });
+const settings = (contact: Record<string, string>, whatsapp = '+966536900446') => ({ academy_contact: contact, academy_whatsapp_e164: whatsapp });
 
 describe('pdfContact (settings → the report footer)', () => {
   it('the default settings print exactly the old built-in line', () => {

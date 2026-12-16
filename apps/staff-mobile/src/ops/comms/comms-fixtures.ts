@@ -2,7 +2,7 @@ import type { NotificationAudience, SendGateView } from '@ab/shared';
 import { catalogue, settings } from '@/ops/shared/fixtures';
 import { numbers } from '@/ops/numbers/numbers-fixtures';
 
-export const PUBLIC_PHONE = '+966566101447';
+export const PUBLIC_PHONE = '+966536900446';
 export const closedGate: SendGateView = { open: false, reason: 'switch_off', queued: 3 };
 const threeNumbers = [...numbers, { ...numbers[0], id: 'num-3', label: 'Spare line', is_default: false }];
 
