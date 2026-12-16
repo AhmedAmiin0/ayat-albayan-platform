@@ -5,6 +5,7 @@ import {
   lessonRoomStateSchema,
   ROOM_PRESENCE_ROLES,
   roomEnded,
+  roomJoinResultSchema,
   roomPresenceRoleSchema,
 } from './room-state';
 
@@ -50,5 +51,14 @@ describe('roomPresenceRoleSchema', () => {
   it('accepts each presence role and nothing else', () => {
     expect(roomPresenceRoleSchema.options).toEqual([...ROOM_PRESENCE_ROLES]);
     expect(roomPresenceRoleSchema.validate('admin')).toBe(false);
+  });
+});
+
+describe('roomJoinResultSchema meet flag', () => {
+  const join = { url: 'wss://lk', token: 't', room: 'lesson-1', role: 'teacher' };
+
+  it('reads a Meet lesson, and an older answer without the flag', () => {
+    expect(roomJoinResultSchema.parse({ ...join, meet: true }).meet).toBe(true);
+    expect(roomJoinResultSchema.parse(join).meet).toBeUndefined();
   });
 });

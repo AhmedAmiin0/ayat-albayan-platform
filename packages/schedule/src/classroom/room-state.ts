@@ -42,6 +42,11 @@ export const roomJoinResultSchema = z.object({
   recording: z.enum(['on', 'off']).optional(),
   /** false: a trial lesson: no text chat between the family and the teacher. */
   chat: z.boolean().optional(),
+  /**
+   * true: the lesson is held on Google Meet (its own meeting link), so the room offers no shared
+   * mushaf page (docs/73 «Scope now»); absent on an older answer and on a meeting.
+   */
+  meet: z.boolean().optional(),
 });
 export type RoomJoinResult = z.infer<typeof roomJoinResultSchema>;
 
