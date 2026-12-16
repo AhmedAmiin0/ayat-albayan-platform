@@ -34,6 +34,7 @@ DELETE /teachers/:id access=teachers.write guards=- code=204 TeachersController.
 DELETE /teachers/:id/avatar access=teachers.write guards=- code=- StaffPhotoController.teacherRemove
 DELETE /teachers/:id/time-off/:timeOffId access=availability.write guards=OwnTeacherGuard code=204 AvailabilityController.removeTimeOff
 DELETE /teachers/me/channels/:studentId/messages/:messageId access=self.teacher guards=- code=- ChannelEditsController.teacherDelete
+DELETE /teachers/me/lesson-resources/:id access=self.teacher guards=- code=204 LessonResourcesController.remove
 DELETE /threads/:phone/messages/:messageId/hide access=inbox.send guards=- code=204 MessageHideController.unhide
 DELETE /threads/stickers/favourites/:messageId access=inbox.read guards=- code=204 StickersController.unfavourite
 DELETE /users/:id access=users.write guards=- code=204 UsersController.remove
@@ -117,6 +118,7 @@ GET /lessons access=lessons.read guards=- code=- LessonsController.list
 GET /lessons/:id/files access=recordings.read guards=- code=- LessonFilesController.list
 GET /lessons/:id/recordings access=recordings.read guards=- code=- ModerationController.recordingsOf
 GET /lessons/:id/report-form access=reports.read guards=- code=- ReportEntryController.form
+GET /lessons/:id/resources access=lessons.read guards=- code=- LessonResourcesController.staffList
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
 GET /me/notifications access=notifications.push guards=- code=- NotificationsController.list
@@ -141,6 +143,7 @@ GET /people/guardians access=students.attach_guardian guards=- code=- PeopleRole
 GET /people/students/:id access=people.edit guards=- code=- PeopleEditController.view
 GET /permissions access=roles.manage guards=- code=- RolesController.catalog
 GET /portal/me access=self.portal guards=- code=- PortalController.me
+GET /portal/students/:id/channel/media access=self.portal guards=- code=- ChannelMediaTabsController.portal
 GET /portal/students/:id/channel/messages access=self.portal guards=- code=- PortalChannelController.messages
 GET /portal/students/:id/channel/messages/:messageId/reads access=self.portal guards=- code=- ChannelFilesController.familyReads
 GET /portal/students/:id/channel/presence access=self.portal guards=- code=- ChannelPresenceController.portal
@@ -148,6 +151,7 @@ GET /portal/students/:id/channel/unread access=self.portal guards=- code=- Porta
 GET /portal/students/:id/history access=self.portal guards=- code=- PortalController.history
 GET /portal/students/:id/lessons access=self.portal guards=- code=- PortalController.upcoming
 GET /portal/students/:id/lessons/:lessonId/files access=self.portal guards=- code=- PortalAssetsController.lesson
+GET /portal/students/:id/lessons/:lessonId/resources access=self.portal guards=- code=- LessonResourcesController.portalList
 GET /portal/students/:id/lessons/:lessonId/slots access=self.portal guards=- code=- PortalLessonActionsController.free
 GET /portal/students/:id/package access=self.portal guards=- code=- PortalRecordsController.currentPackage
 GET /portal/students/:id/recordings access=self.portal guards=- code=- PortalAssetsController.recordings
@@ -259,6 +263,7 @@ GET /teachers/:id/time-off access=availability.read guards=OwnTeacherGuard code=
 GET /teachers/me access=self.teacher guards=- code=- TeacherMeController.me
 GET /teachers/me/channels access=self.teacher guards=- code=- TeacherChannelsController.mine
 GET /teachers/me/channels/:id/presence access=self.teacher guards=- code=- ChannelPresenceController.teacher
+GET /teachers/me/channels/:studentId/media access=self.teacher guards=- code=- ChannelMediaTabsController.teacher
 GET /teachers/me/channels/:studentId/messages access=self.teacher guards=- code=- TeacherChannelsController.messages
 GET /teachers/me/channels/:studentId/messages/:messageId/reads access=self.teacher guards=- code=- ChannelFilesController.teacherReads
 GET /teachers/me/earnings access=self.teacher guards=- code=- TeacherMyEarningsController.balance
@@ -267,6 +272,7 @@ GET /teachers/me/earnings/payments/:id/receipt access=self.teacher guards=- code
 GET /teachers/me/earnings/sessions access=self.teacher guards=- code=- TeacherMyEarningsController.sessions
 GET /teachers/me/feedback access=self.teacher guards=- code=- FeedbackController.mine
 GET /teachers/me/lessons access=self.teacher guards=- code=- TeacherMeController.lessons
+GET /teachers/me/lessons/:id/resources access=self.teacher guards=- code=- LessonResourcesController.teacherList
 GET /teachers/me/payouts access=self.teacher guards=- code=- TeacherPayoutsController.mine
 GET /teachers/me/pending-reports access=self.teacher guards=- code=- ReportEntryController.pending
 GET /teachers/me/reports access=self.teacher guards=- code=- ReportEntryController.mine
@@ -537,6 +543,11 @@ POST /teachers/me/channels/:studentId/messages access=self.teacher guards=- code
 POST /teachers/me/channels/:studentId/read access=self.teacher guards=- code=204 TeacherChannelsController.read
 POST /teachers/me/lessons/:id/cancel access=self.teacher guards=- code=200 TeacherLessonController.cancel
 POST /teachers/me/lessons/:id/confirm-attendance access=self.teacher guards=- code=200 TeacherLessonController.confirm
+POST /teachers/me/lessons/:id/reschedule access=self.teacher guards=- code=200 TeacherRescheduleController.reschedule
+POST /teachers/me/lessons/:id/resources access=self.teacher guards=- code=- LessonResourcesController.create
+POST /teachers/me/lessons/:id/resources/upload-url access=self.teacher guards=- code=200 LessonResourcesController.uploadUrl
+POST /teachers/me/requests/:id/accept access=self.teacher guards=- code=200 TeacherRequestsController.accept
+POST /teachers/me/requests/:id/decline access=self.teacher guards=- code=200 TeacherRequestsController.decline
 POST /threads/:phone/file access=inbox.send guards=- code=201 ThreadFileSendController.send
 POST /threads/:phone/file-upload-url access=inbox.send guards=- code=201 ThreadFileSendController.uploadUrl
 POST /threads/:phone/gif access=inbox.send guards=- code=201 StickersController.gif

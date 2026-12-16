@@ -99,11 +99,6 @@
       "count": 1
     }
   },
-  "src/lessons/chargeable.ts": {
-    "typescript/switch-exhaustiveness-check": {
-      "count": 1
-    }
-  },
   "src/lessons/makeup-offer.ts": {
     "stylistic/max-len": {
       "count": 1

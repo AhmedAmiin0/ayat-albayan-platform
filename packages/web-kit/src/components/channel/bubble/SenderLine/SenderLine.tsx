@@ -8,6 +8,7 @@ const INK: Readonly<Record<ChannelSenderLabel, string>> = {
   guardian: 'text-ink-2',
   student: 'text-ink-2',
   unknown: 'text-ink-2',
+  system: 'text-ink-2',
 };
 
 interface Props {

@@ -33,7 +33,19 @@ export { SESSION_GROUPS, type SessionGroup } from './session-groups';
 export { lessonListCalls, type LessonListCalls } from './list-calls';
 export { lessonActionCalls, type LessonActionCalls } from './action-calls';
 export { lessonMoveCalls, type LessonMoveCalls } from './move-calls';
-export { teacherLessonCalls, type TeacherLessonCalls } from './teacher-calls';
+export {
+  TEACHER_LESSON_WRITE_KEYS,
+  teacherLessonCalls,
+  teacherLessonKeys,
+  teacherLessonsQueryOptions,
+  teacherLessonWrites,
+  type RequestAnswerInput,
+  type TeacherCancelInput,
+  type TeacherLessonCalls,
+  type TeacherLessonWrites,
+  type TeacherMoveInput,
+  type TeacherWritePorts,
+} from './teacher-calls';
 export {
   familyRequestCalls,
   proposalDecisionCalls,

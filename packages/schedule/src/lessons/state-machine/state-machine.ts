@@ -1,4 +1,4 @@
-import { lessonStatusSchema, type LessonStatus } from '@ab/catalog';
+import { cancelBySchema, lessonStatusSchema, type LessonStatus } from '@ab/catalog';
 import { z } from 'zod';
 
 // Lifecycle (R-SCH-03/07/08, issue B2): an outcome needs no prior confirm; others are terminal.
@@ -61,9 +61,6 @@ export const statusRouteEventSchema = z.enum(STATUS_ROUTE_EVENTS);
 export type StatusRouteEvent = z.infer<typeof statusRouteEventSchema>;
 
 /** Who cancelled (CancelRequest.by) → status. A student's cancellation is an excuse. */
-export const CANCEL_BY = ['teacher', 'admin', 'student'] as const;
-export const cancelBySchema = z.enum(CANCEL_BY);
-export type CancelBy = z.infer<typeof cancelBySchema>;
 export const CANCEL_STATUS = z.record(cancelBySchema, lessonStatusSchema).readonly().decode({
   teacher: 'cancelled_by_teacher',
   admin: 'cancelled_by_admin',

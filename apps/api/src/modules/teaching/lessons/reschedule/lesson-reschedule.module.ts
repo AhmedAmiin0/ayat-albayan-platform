@@ -8,11 +8,13 @@ import { RescheduleOneService } from './reschedule-one.service';
 import { RescheduleRuleService } from './reschedule-rule.service';
 import { RuleCancelController } from './rule-cancel.controller';
 import { RulePlanner } from './rule-planner';
+import { TeacherRescheduleController } from './teacher-reschedule.controller';
+import { TeacherRescheduleService } from './teacher-reschedule.service';
 
 @Module({
   imports: [LessonStoreModule, LessonStatusModule, SchedulingModule, TeachersModule],
-  controllers: [LessonRescheduleController, RuleCancelController],
-  providers: [RescheduleOneService, RescheduleRuleService, RulePlanner],
-  exports: [RescheduleOneService],
+  controllers: [LessonRescheduleController, RuleCancelController, TeacherRescheduleController],
+  providers: [RescheduleOneService, RescheduleRuleService, RulePlanner, TeacherRescheduleService],
+  exports: [RescheduleOneService, TeacherRescheduleService],
 })
 export class LessonRescheduleModule {}

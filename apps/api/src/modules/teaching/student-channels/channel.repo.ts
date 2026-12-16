@@ -25,7 +25,7 @@ export interface ChannelSummaryRow {
 }
 
 export const COLUMNS =
-  'id, body, sender_profile_id, sender_role, created_at, edited_at, deleted_at, kind, attachment_path, attachment_mime, attachment_size, attachment_name, attachment_duration_ms, reply_to_id, quote_body, quote_kind, quote_sender_name, quote_sender_role, client_id' as const;
+  'id, body, sender_profile_id, sender_role, created_at, edited_at, deleted_at, kind, attachment_path, attachment_mime, attachment_size, attachment_name, attachment_duration_ms, reply_to_id, quote_body, quote_kind, quote_sender_name, quote_sender_role, client_id, card' as const;
 
 /** Student channel reads and writes (migration 800; service role, ChannelAccess decides who may ask). */
 @Injectable()
