@@ -4,12 +4,12 @@ import { pdfContact } from './pdf-contact';
 import { sampleModel } from '@/modules/reporting/report-pdf/report-pdf.fakes';
 import { footerHtml } from '@/modules/reporting/report-pdf/template/template.body';
 
-const settings = (contact: Record<string, string>, whatsapp = '+966566101447') => ({ academy_contact: contact, academy_whatsapp_e164: whatsapp });
+const settings = (contact: Record<string, string>, whatsapp = '+966536900446') => ({ academy_contact: contact, academy_whatsapp_e164: whatsapp });
 
 describe('pdfContact (settings → the report footer)', () => {
   it('the default settings print exactly the old built-in line', () => {
     const contact = pdfContact(SETTING_DEFAULTS);
-    expect(contact).toEqual({ site: 'ayatalbayan.com', whatsapp: '+966 56 610 1447' });
+    expect(contact).toEqual({ site: 'ayatalbayan.com', whatsapp: '+966 53 690 0446' });
     expect(footerHtml({ ...sampleModel(), contact })).toBe(footerHtml(sampleModel()));
   });
 
@@ -18,7 +18,7 @@ describe('pdfContact (settings → the report footer)', () => {
     expect(html).toContain('example.org');
     expect(html).toContain('+20 10 0123 4567');
     expect(html).not.toContain('ayatalbayan.com');
-    expect(html).not.toContain('+966 56 610 1447');
+    expect(html).not.toContain('+966 53 690 0446');
   });
 
   it('a contact without a site keeps the built-in site; the number always follows academy_whatsapp_e164', () => {

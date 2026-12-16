@@ -104,7 +104,7 @@ describe('GET/PATCH /settings — late-cancel hours and horizon (R-SCH-07, R-SCH
   });
 
   it('PATCH validates the new keys from the registry (E.164, min/max)', async () => {
-    expect((await call('PATCH', 'admin', { academyWhatsappE164: '0566101447' })).statusCode).toBe(400);
+    expect((await call('PATCH', 'admin', { academyWhatsappE164: '0536900446' })).statusCode).toBe(400);
     expect((await call('PATCH', 'admin', { joinOpensBeforeMin: 181 })).statusCode).toBe(400);
     expect((await call('PATCH', 'admin', { joinOpensBeforeMin: 30 })).statusCode).toBe(200);
     expect(settings.write).toHaveBeenCalledWith({ join_opens_before_min: 30 }, USERS['admin']?.id);

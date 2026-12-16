@@ -7,7 +7,7 @@ const h = 'settings.hints';
 export const ACADEMY_SETTINGS = {
   academy_whatsapp_e164: {
     module: 'academy', group: 'academy', reachesFamilies: true,
-    type: 'e164', default: '+966566101447', public: true,
+    type: 'e164', default: '+966536900446', public: true,
     labelKey: 'settings.academyWhatsapp', hintKey: `${h}.academyWhatsapp`,
   },
   academy_timezone: {

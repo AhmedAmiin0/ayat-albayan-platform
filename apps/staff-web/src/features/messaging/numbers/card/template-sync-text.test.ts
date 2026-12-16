@@ -14,6 +14,7 @@ const CODES = [
   'crm_managed',
   'evolution_no_templates',
   'calls_no_templates',
+  'not_line_number',
   'allow_list_only',
   'forbidden',
   'meta_error',

@@ -51,7 +51,7 @@ describe('PATCH /settings: retention days and the academy contact', () => {
     expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ entity: 'settings', before: SETTING_DEFAULTS, after }));
   });
 
-  it.each([{ activityRetentionDays: 0 }, { recordingRetentionDays: 0 }, { academyContact: { site: 'not a host' } }, { academyContact: { whatsapp: '+966566101447' } }])(
+  it.each([{ activityRetentionDays: 0 }, { recordingRetentionDays: 0 }, { academyContact: { site: 'not a host' } }, { academyContact: { whatsapp: '+966536900446' } }])(
     'rejects %j with 400',
     async (payload) => {
       expect((await patch(payload)).statusCode).toBe(400);

@@ -19,6 +19,16 @@ describe('numberPatch: a PATCH never leaves a row saying something false', () =>
     expect(numberPatch(checked, { label: 'رقم' })).toEqual({ label: 'رقم' });
   });
 
+  it('a new provider drops the old driver\'s health and check time', () => {
+    expect(numberPatch(checked, { provider: 'kapso' })).toEqual({
+      provider: 'kapso', health: null, checked_at: null,
+    });
+  });
+
+  it('the same provider keeps them', () => {
+    expect(numberPatch(checked, { provider: 'meta' })).toEqual({ provider: 'meta' });
+  });
+
   it('a fallback rank is a plain write (docs/23c decision 9)', () => {
     expect(numberPatch(checked, { fallback_rank: 5 })).toEqual({ fallback_rank: 5 });
   });

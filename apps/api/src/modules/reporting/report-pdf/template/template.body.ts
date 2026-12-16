@@ -7,7 +7,7 @@ import { ornament } from './template.header';
 const r = AR.reports;
 
 /** The built-in contact: used when the settings cannot be read, or academy_contact has no site. */
-const CONTACT = { site: 'ayatalbayan.com', whatsapp: '+966 56 610 1447' } as const;
+const CONTACT = { site: 'ayatalbayan.com', whatsapp: '+966 53 690 0446' } as const;
 
 export function sectionHtml(title: string): string {
   return `<h2 class="sec"><span class="star" aria-hidden="true">۞</span><span>${esc(title)}</span></h2>`;

@@ -32,7 +32,7 @@ export interface ReportPdfModel {
   files?: PdfFile[];
 }
 
-/** Already display-ready: the site as typed, the WhatsApp number grouped («+966 56 610 1447»). */
+/** Already display-ready: the site as typed, the WhatsApp number grouped («+966 53 690 0446»). */
 export interface PdfContact {
   site?: string;
   whatsapp?: string;

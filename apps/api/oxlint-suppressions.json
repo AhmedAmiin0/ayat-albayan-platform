@@ -3110,11 +3110,6 @@
       "count": 3
     }
   },
-  "src/modules/messaging/numbers/numbers.patch.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/modules/messaging/numbers/numbers.repo.ts": {
     "stylistic/max-len": {
       "count": 1

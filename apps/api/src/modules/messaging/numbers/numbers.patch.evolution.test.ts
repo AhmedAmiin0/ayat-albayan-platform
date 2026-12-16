@@ -16,7 +16,7 @@ describe('numberPatch and the Evolution engine', () => {
   it('moving to Evolution without an engine is refused; with one it passes', () => {
     expect(() => numberPatch(numberRow(), { provider: 'evolution' })).toThrow();
     expect(numberPatch(numberRow(), { provider: 'evolution', evolution_mode: 'cloud' }))
-      .toEqual({ provider: 'evolution', evolution_mode: 'cloud' });
+      .toEqual({ provider: 'evolution', evolution_mode: 'cloud', health: null, checked_at: null });
     const auto = { evolution_auto_sends: true };
     expect(numberPatch(evo, auto)).toEqual(auto);
   });

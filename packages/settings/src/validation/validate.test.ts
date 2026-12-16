@@ -17,7 +17,7 @@ describe('readSettings', () => {
     ['join_opens_before_min', 181],
     ['join_closes_after_min', '120'],
     ['upload_max_mb', 50],
-    ['academy_whatsapp_e164', '0566101447'],
+    ['academy_whatsapp_e164', '0536900446'],
     ['academy_timezone', 'Nowhere/City'],
     ['default_meeting_title', ''],
     ['late_cancel_hours', -1],
