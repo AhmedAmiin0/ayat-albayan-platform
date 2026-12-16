@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { FamilyJoinState } from '@ab/shared';
 import { PORTAL_KEY, PORTAL_REFRESH_MS, portalQueries } from './portal-api';
 import { portalSends } from './portal-sends';
 import { parsedCall } from '../../core/http/testing/answering-call';
@@ -79,11 +80,19 @@ describe('portal reads', () => {
 const LESSON = '/portal/students/s1/lessons/l1';
 
 describe('the join target read (docs/71 Part 3)', () => {
-  it('the join target by lesson: polled so the window opens by itself, a 404 not retried', async () => {
+  it('the join target by lesson, a 404 not retried', async () => {
     const target = q.portalJoinTargetQuery(L);
     expect(target.queryKey).toEqual(['portal', 'lessons', L, 'join-target']);
-    expect([target.refetchInterval, target.retry]).toEqual([PORTAL_REFRESH_MS, false]);
+    expect(target.retry).toBe(false);
     await expect(target.queryFn()).resolves.toMatchObject({ state: 'early', url: null });
+  });
+
+  it('polled only while the window is ahead: an open one would re-sign a classroom link', () => {
+    const every = q.portalJoinTargetQuery(L).refetchInterval;
+    const at = (state?: FamilyJoinState) =>
+      every({ state: { data: state ? { state } : undefined } });
+    expect(at('early')).toBe(PORTAL_REFRESH_MS);
+    expect([at('open'), at('ended'), at('cancelled'), at()]).toEqual([false, false, false, false]);
   });
 });
 

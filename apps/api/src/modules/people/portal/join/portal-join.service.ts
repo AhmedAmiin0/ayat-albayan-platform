@@ -77,8 +77,16 @@ export class PortalJoinService {
     return familyTarget({ ...lesson, meeting_link: link, meeting_mode: mode }, ctx);
   }
 
-  /** The signed family link of our classroom (docs/50 §7), only asked for while open. */
-  private async classroomUrl({ call, found, now }: UrlInput): Promise<string> {
+  /**
+   * The signed family link of our classroom (docs/50 §7), only asked for while open. Its refusals
+   * (a room already ended, an outcome marked, the join rate limit, no LiveKit) must not turn a
+   * running lesson into «not found»: the stored Meet link stands in, else no link.
+   */
+  private classroomUrl(input: UrlInput): Promise<string | null> {
+    return this.signRoom(input).catch(() => input.target.link);
+  }
+
+  private async signRoom({ call, found, now }: UrlInput): Promise<string> {
     const room = {
       lessonId: found.lesson.id,
       studentId: found.studentId,

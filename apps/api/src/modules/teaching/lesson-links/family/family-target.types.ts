@@ -1,5 +1,6 @@
 import type { LessonStatus } from '@ab/catalog';
 import type { FamilyJoinState } from '@ab/shared';
+import type { FamilyWay } from './family-way.schemas';
 
 /** The lesson as the family join reads it; `meeting_link` is already the effective external one. */
 export interface FamilyLesson {
@@ -21,9 +22,10 @@ export interface FamilyTargetContext {
   now: Date;
 }
 
-export type FamilyWay = 'classroom' | 'link' | 'none';
-
-/** `link`: the stored link when the way is 'link'; the caller hands it out only while open. */
+/**
+ * `link`: the usable stored link, also the classroom's backup when signing its link fails; the
+ * caller hands it out only while open.
+ */
 export interface FamilyTarget {
   state: FamilyJoinState;
   opens_at: string;

@@ -6,7 +6,7 @@ import type { Props } from './JoinNow.types';
 /** The line when there is no way in to offer; `{time}` is the start (the early line only). */
 const LINE = z.record(familyJoinStateSchema, z.string()).readonly().decode({
   early: t.portal.joinLink.early,
-  open: t.portal.noWayIn,
+  open: t.portal.joinLink.noLink,
   ended: t.portal.closed,
   cancelled: t.portal.cancelled,
 });

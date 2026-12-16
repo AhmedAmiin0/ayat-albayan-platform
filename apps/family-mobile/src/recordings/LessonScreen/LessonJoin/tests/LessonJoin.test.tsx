@@ -44,10 +44,10 @@ test('open: the join button opens the Meet link on press, never by itself', asyn
   expect(Linking.openURL).toHaveBeenCalledWith(MEET);
 });
 
-test('open without a link: the family is told the link comes before the lesson', async () => {
+test('open without a link: the family is told to contact the academy', async () => {
   mockApi.answer('GET', PATH, target({ url: null }));
   await renderJoin();
-  expect(await screen.findByText(t.portal.noWayIn)).toBeTruthy();
+  expect(await screen.findByText(t.portal.joinLink.noLink)).toBeTruthy();
   expect(screen.queryByRole('button')).toBeNull();
 });
 
@@ -59,8 +59,15 @@ test('early: when the lesson starts, on the student’s clock, and no button', a
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-test.each(['ended', 'cancelled'] as const)('%s: nothing extra', async (state) => {
-  mockApi.answer('GET', PATH, target({ state, url: null }));
+test('cancelled: the lesson says so, no button', async () => {
+  mockApi.answer('GET', PATH, target({ state: 'cancelled', url: null }));
+  await renderJoin();
+  expect(await screen.findByText(t.portal.cancelled)).toBeTruthy();
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+test('ended: nothing extra on the past lesson’s page', async () => {
+  mockApi.answer('GET', PATH, target({ state: 'ended', url: null }));
   await renderJoin();
   await waitFor(() => expect(mockApi.reads()).toHaveLength(1));
   expect(screen.toJSON()).toBeNull();

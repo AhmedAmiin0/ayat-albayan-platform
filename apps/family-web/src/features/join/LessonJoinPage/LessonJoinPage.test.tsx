@@ -45,7 +45,7 @@ afterEach(() => {
 describe('/lesson/<id> from a join link (docs/71 Part 3)', () => {
   it('open: one large «ادخل الحلقة» link to the Meet in a new tab, nothing opens by itself', async () => {
     const opened = show(async () => target());
-    const join = await screen.findByRole('link', { name: t.portal.join });
+    const join = await screen.findByRole('link', { name: new RegExp(`^${t.portal.join}`) });
     expect(join.getAttribute('href')).toBe(MEET);
     expect(join.getAttribute('target')).toBe('_blank');
     expect(join.getAttribute('rel')).toBe('noopener noreferrer');
@@ -70,7 +70,7 @@ describe('/lesson/<id> from a join link (docs/71 Part 3)', () => {
     const cases = [
       [{ state: 'ended', url: null }, t.portal.closed],
       [{ state: 'cancelled', url: null }, t.portal.cancelled],
-      [{ state: 'open', url: null }, t.portal.noWayIn],
+      [{ state: 'open', url: null }, t.portal.joinLink.noLink],
     ] as const;
     for (const [over, line] of cases) {
       show(async () => target(over));

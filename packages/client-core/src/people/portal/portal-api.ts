@@ -17,6 +17,7 @@ import {
 import type { Call } from '../../core/http';
 import { listKey, pathKey } from '../../core/keys';
 import { portalUnreadPath } from '../../messaging/channels';
+import { untilOpen } from './lesson-window';
 
 // The family portal's reads (docs/31, docs/50 §7), shared by web and the family app: plain TanStack
 // Query options (no React), every answer parsed with the shared schema (rule 12). The API scopes
@@ -62,9 +63,9 @@ export interface PortalQueries {
   portalJoinTargetQuery: (lessonId: string) => PortalRead<PortalJoinTarget> & PolledOnce;
 }
 
-/** Re-read on the lessons' beat; a 404 (not this family's lesson) is final. */
+/** A 404 (not this family's lesson) is final. */
 interface PolledOnce {
-  refetchInterval: number;
+  refetchInterval: typeof untilOpen;
   retry: false;
 }
 
@@ -125,7 +126,7 @@ export function portalQueries(call: Call): PortalQueries {
       ...keyed(routePath(portalJoinRoutes.target, { lessonId }), () =>
         call({ route: portalJoinRoutes.target, params: { lessonId } }),
       ),
-      refetchInterval: PORTAL_REFRESH_MS,
+      refetchInterval: untilOpen,
       retry: false as const,
     }),
     portalHistoryQuery: (input: PortalHistoryInput): PortalHistoryPages => ({

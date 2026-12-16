@@ -11,15 +11,15 @@ const NONE: JoinView = { url: null, note: null };
 const startText = (target: PortalJoinTarget, clock: ClockOptions): string =>
   whenText(new Date(target.starts_at), clock, new Date(target.server_now));
 
-// A sent lesson's page is already a past lesson's: ended or cancelled adds nothing to it.
+// A sent lesson's page is already a past lesson's: an ended one adds nothing to it.
 const VIEW: Record<FamilyJoinState, ViewOf> = {
-  open: ({ url }) => ({ url, note: url === null ? t.portal.noWayIn : null }),
+  open: ({ url }) => ({ url, note: url === null ? t.portal.joinLink.noLink : null }),
   early: (target, clock) => ({
     url: null,
     note: t.portal.joinLink.early.replace('{time}', startText(target, clock)),
   }),
   ended: () => NONE,
-  cancelled: () => NONE,
+  cancelled: () => ({ url: null, note: t.portal.cancelled }),
 };
 
 /** The start is written on the student's clock (`clock.tz` is the target's tz). */

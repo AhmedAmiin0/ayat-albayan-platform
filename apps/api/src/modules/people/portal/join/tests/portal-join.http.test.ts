@@ -112,4 +112,12 @@ describe('GET /portal/lessons/:lessonId/join-target', () => {
     });
     expect(t.classroom.lessonsAhead).toHaveBeenCalledTimes(1);
   });
+
+  it('a classroom link refused while open (room ended, rate limit): the Meet link, never 404', async () => {
+    t.lessons.readSettings.mockResolvedValue({ ...SETTINGS, family_meetings_in_app: true });
+    t.join.oneOfAny.mockResolvedValue(platformLesson());
+    t.classroom.lessonsAhead.mockResolvedValueOnce([]);
+    const res = await t.call('GET', URL, 'guardianA');
+    expect([res.statusCode, res.json().state, res.json().url]).toEqual([200, 'open', MEET]);
+  });
 });

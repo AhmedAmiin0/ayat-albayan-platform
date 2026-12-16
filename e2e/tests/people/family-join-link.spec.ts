@@ -32,7 +32,10 @@ async function meetLesson({ teacherId, studentId, inMinutes }: LessonAt): Promis
 test.describe('the lesson from a join link on the family host', () => {
   test.skip(SINGLE_LINE, 'E2E_LINES=single: no chat line, so no sign-in codes');
   test.beforeEach(async () => {
-    test.skip(test.info().project.name !== 'desktop', 'one browser: sign-in codes are rate limited');
+    test.skip(
+      test.info().project.name !== 'desktop',
+      'one browser: sign-in codes are rate limited',
+    );
     await stubReset();
     await openCodes();
     await setSetting('family_meetings_in_app', false);
@@ -56,7 +59,7 @@ test.describe('the lesson from a join link on the family host', () => {
     const code = await codeSentTo(mine.phone);
     await page.getByLabel(ar.familyAuth.codeDigit.replace('{n}', '1')).fill(code);
     await expect(page).toHaveURL(new RegExp(`/lesson/${soon}(\\?studentId=)?$`));
-    const join = page.getByRole('link', { name: ar.portal.join, exact: true });
+    const join = page.getByRole('link', { name: ar.portal.join });
     await expect(join).toHaveAttribute('href', MEET);
     await expect(page.getByRole('link', { name: ar.portal.join })).toHaveCount(1);
 

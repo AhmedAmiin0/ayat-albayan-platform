@@ -49,9 +49,9 @@ describe('familyTarget: the way in', () => {
     expect(familyTarget(lesson(), OPEN)).toMatchObject({ way: 'link', link: MEET });
   });
 
-  it('a platform lesson with meetings in the app on and the classroom ready: our classroom', () => {
+  it('meetings in the app on, the classroom ready: our classroom, the Meet link its backup', () => {
     const t = familyTarget(PLATFORM, at(OPEN.now.toISOString(), { inApp: true }));
-    expect(t).toMatchObject({ way: 'classroom', link: null });
+    expect(t).toMatchObject({ way: 'classroom', link: MEET });
   });
 
   it('the academy default makes a teacher without a mode a platform one', () => {

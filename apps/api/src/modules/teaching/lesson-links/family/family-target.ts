@@ -1,12 +1,8 @@
 import { isClosedLesson, meetingModeOf, usesPlatform } from '@ab/schedule';
 import type { FamilyJoinState } from '@ab/shared';
 import { storedLink } from '@/modules/teaching/lesson-links/join-target';
-import type {
-  FamilyLesson,
-  FamilyTarget,
-  FamilyTargetContext,
-  FamilyWay,
-} from './family-target.types';
+import type { FamilyLesson, FamilyTarget, FamilyTargetContext } from './family-target.types';
+import type { FamilyWay } from './family-way.schemas';
 
 /** docs/71 Part 3: the family's window opens 15 minutes before the start. */
 const OPENS_BEFORE_MS = 15 * 60_000;
@@ -57,6 +53,6 @@ export function familyTarget(lesson: FamilyLesson, ctx: FamilyTargetContext): Fa
     state: stateOf(lesson, times),
     opens_at: new Date(opens).toISOString(),
     way,
-    link: way === 'link' ? input.link : null,
+    link: input.link,
   };
 }

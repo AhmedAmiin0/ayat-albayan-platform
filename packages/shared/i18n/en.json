@@ -330,7 +330,9 @@
     "roomTitle": "Lesson room",
     "joinLink": {
       "title": "Join the lesson",
-      "early": "The lesson starts {time}. You can join 15 minutes before it starts."
+      "early": "The lesson starts {time}. You can join 15 minutes before it starts.",
+      "newTab": "(opens in a new tab)",
+      "noLink": "This lesson has no link yet. Please contact the academy."
     }
   },
   "mobile": {
