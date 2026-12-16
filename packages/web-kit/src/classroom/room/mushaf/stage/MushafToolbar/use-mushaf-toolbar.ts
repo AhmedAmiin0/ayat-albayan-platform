@@ -1,12 +1,13 @@
 import { isStudent, juzOfPage, surahOnPage, useMushafStatus } from '@ab/client-core';
 import { firstPageOfSurah, PAGE_COUNT, SURAH_COUNT, surahName } from '@ab/shared';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { locale } from '@ab/web-kit/lib/i18n/locale';
 import { mushafNumber } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-numbers';
 import type { MushafToolbarProps, SurahOption } from './MushafToolbar.types';
 
 const SURAHS: SurahOption[] = Array.from({ length: SURAH_COUNT }, (_, i) => ({
   value: i + 1,
-  name: surahName(i + 1),
+  name: surahName(i + 1, locale),
 }));
 
 /**

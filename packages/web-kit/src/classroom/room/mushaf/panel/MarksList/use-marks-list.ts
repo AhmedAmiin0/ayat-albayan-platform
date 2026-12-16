@@ -3,6 +3,7 @@ import { surahName, wordParts, type MushafPage } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useId } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { locale } from '@ab/web-kit/lib/i18n/locale';
 import { mushafNumber } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-numbers';
 import type { MarkRow, MarksListProps } from './MarksList.types';
 
@@ -15,7 +16,7 @@ function rowOf(mark: MarkedWord, page: MushafPage | undefined): MarkRow {
   return {
     word: mark.word,
     kind: mark.kind,
-    text: wordTextOf(page, mark.word) ?? surahName(surah),
+    text: wordTextOf(page, mark.word) ?? surahName(surah, locale),
     label: label.replace('{ayah}', mushafNumber(ayah)),
   };
 }

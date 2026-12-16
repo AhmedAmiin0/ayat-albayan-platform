@@ -10476,7 +10476,7 @@
     "surah": "Surah",
     "where": "Juz {juz} · Page {page} of {count}",
     "riwaya": "Hafs from Asim",
-    "surahTitle": "سورة {name}",
+    "surahTitle": "Surah {name}",
     "credit": "Mushaf text: Tanzil project, tanzil.net · Amiri Quran font",
     "loading": "Loading the page…",
     "failed": "The page could not be loaded. Check the connection and try again.",
