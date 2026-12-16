@@ -4,7 +4,7 @@ import { t } from '../../../../../lib/i18n/i18n';
 import { shape, space } from '../../../../../theme';
 import type { MediaRowData, MediaRowProps } from './MediaRow.types';
 
-export const TAB_PATHS: Readonly<Record<ChannelMediaTab, string>> = {
+const TAB_PATHS: Readonly<Record<ChannelMediaTab, string>> = {
   photos: ICON_PATHS.photo,
   files: ICON_PATHS.file,
   links: ICON_PATHS.link,
@@ -18,7 +18,7 @@ const fromLessonOf = (item: ChannelMediaItem | null): string | null =>
   item?.source === 'resource' ? t.studentChannel.mediaTabs.resource : null;
 
 /** A row's parts: its heading or item, the item's glyph, «from the lesson» and its spoken name. */
-export function rowParts(row: MediaRowData) {
+function rowParts(row: MediaRowData) {
   const item = itemOf(row);
   const fromLesson = fromLessonOf(item);
   return {

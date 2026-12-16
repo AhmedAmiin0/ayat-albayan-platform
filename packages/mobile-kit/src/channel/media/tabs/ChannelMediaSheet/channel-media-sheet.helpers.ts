@@ -9,7 +9,7 @@ interface HeadingWords {
   noLesson: string;
 }
 
-export interface HeadingContext {
+interface HeadingContext {
   tz: string;
   locale: Locale;
   cycle: ClockCycle;
@@ -20,7 +20,7 @@ const DAY = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } 
 const LESSON = { weekday: 'short', day: 'numeric', month: 'short' } as const;
 
 /** A group's heading: its day, its lesson's start in the viewer's zone, or «outside lessons». */
-export function headingOf(g: ChannelMediaGroup, ctx: HeadingContext): string {
+function headingOf(g: ChannelMediaGroup, ctx: HeadingContext): string {
   if (g.day) return calendarDayText(g.day, ctx.locale, DAY);
   const start = g.lesson?.starts_at;
   const when = start ? dateClockText(new Date(start), ctx, LESSON) : null;
