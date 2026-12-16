@@ -83,7 +83,23 @@ Applies to both apps and both web apps. Server time decides every window (rule 2
    → resources → chat. Design review with heuristic-evaluation, design-qa-checklist and
    critique-brand-consistency on both apps.
 
+8. **Teacher meetings by permission**: a teacher creates an instant meeting link or a scheduled
+   meeting and invites the academy team and/or the teacher's own students. New grantable keys in
+   `packages/catalog/src/permissions/catalog.data.ts` (area `classroom`): `meetings.instant`,
+   `meetings.invite_staff`, `meetings.invite_students` (a teacher reaches only their own students
+   through the existing StudentScope; admin and sales any student). `meetings.write` stays the
+   scheduled meeting. Seed grants: teacher and sales, admin all; a migration also grants them to
+   every custom role that holds `meetings.write`, so nobody loses what they have today. The teacher
+   meeting buttons, routes and API check these keys; the global switches
+   `teacher_internal_meetings_enabled` and `teacher_scheduled_meetings_enabled` (turned ON on prod
+   12-16, owner «allow this for now») are retired once the keys gate everything. Invitations reach a
+   student as a card in their chat (app or WhatsApp per the chat mode, never showing the phone) that
+   opens the meeting in the family app, and staff by bell and push. A meeting the teacher created
+   and invited the student to is the second allowed contact besides the lesson window (item 3); no
+   direct ringing calls. The roles screens (web and the admin phone app, docs/71 Part 2) list the
+   three keys.
+
 e2e: a teacher cancels and reschedules; a student's request accepted and declined; a call outside
-the window refused; the banner appears when the room starts and goes when it ends; a resource
+the window refused; a teacher without `meetings.invite_students` cannot invite a student; the banner appears when the room starts and goes when it ends; a resource
 uploaded by the teacher is visible to the student and refused to another family; the media tabs
 list it.
