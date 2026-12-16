@@ -558,6 +558,7 @@ export type Database = {
       channel_messages: {
         Row: {
           attachment_duration_ms: number | null;
+          card: Json | null;
           attachment_mime: string | null;
           attachment_name: string | null;
           attachment_path: string | null;
@@ -581,6 +582,7 @@ export type Database = {
         };
         Insert: {
           attachment_duration_ms?: number | null;
+          card?: Json | null;
           attachment_mime?: string | null;
           attachment_name?: string | null;
           attachment_path?: string | null;
@@ -604,6 +606,7 @@ export type Database = {
         };
         Update: {
           attachment_duration_ms?: number | null;
+          card?: Json | null;
           attachment_mime?: string | null;
           attachment_name?: string | null;
           attachment_path?: string | null;

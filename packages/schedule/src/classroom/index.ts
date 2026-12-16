@@ -1,5 +1,6 @@
 export * from './join-window/join-window';
 export * from './join-window/join-window.schemas';
+export * from './lesson-window';
 export * from './room';
 export * from './schemas';
 export * from './moderation';
