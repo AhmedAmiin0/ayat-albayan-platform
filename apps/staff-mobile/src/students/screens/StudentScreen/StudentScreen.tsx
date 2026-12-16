@@ -14,6 +14,7 @@ import {
   ScreenHeader,
 } from '@ab/mobile-kit';
 import { useStudentHref } from '@/core/nav/tree-base';
+import { PricePlanSection } from '@/finance';
 import { MessageSearchRow } from '@/inbox';
 import { StudentFileSections } from '@/student-file/components/StudentFileSections';
 import { TrialDateSection } from '@/trial-date/components/TrialDateSection';
@@ -87,6 +88,7 @@ export function StudentScreen() {
           onPress={() => router.push(to(`/students/${student.id}/attendance`))}
         />
         <BalanceCard studentId={student.id} />
+        <PricePlanSection studentId={student.id} />
         <StudentFileSections student={student} />
         <TrialDateSection student={student} />
         <StudentFacts student={student} />

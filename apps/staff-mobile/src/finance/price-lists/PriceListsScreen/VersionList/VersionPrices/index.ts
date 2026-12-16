@@ -1,0 +1,1 @@
+export { VersionPrices } from './VersionPrices';
