@@ -21,8 +21,11 @@ export type PackageId = (typeof PACKAGE_IDS)[number];
 export const DISCOUNTS = [0, 5, 10, 15] as const;
 export const DISCOUNT_MAX = 100;
 
+/** The four lesson-count tiers, in site order (the website's plan grid reads the same ids). */
+export const TIER_IDS = ['starter', 'standard', 'premium', 'bulk'] as const;
+
 export interface Tier {
-  id: 'starter' | 'standard' | 'premium' | 'bulk';
+  id: (typeof TIER_IDS)[number];
   lessons: number;
   base: Readonly<Record<PricingDuration, number>>;
   popular?: true;

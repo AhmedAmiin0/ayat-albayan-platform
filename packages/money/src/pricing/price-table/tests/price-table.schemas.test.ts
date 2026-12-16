@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MONTHLY, TIERS, WEEKLY } from '../../catalog';
+import { MONTHLY, TIER_IDS, TIERS, WEEKLY } from '../../catalog';
 import { priceTableSchema } from '../price-table.schemas';
 import { PRICE_TABLE_V1 } from '../price-table.v1';
 
@@ -28,6 +28,11 @@ describe('PRICE_TABLE_V1 (the seed of price_lists v1)', () => {
     ]);
     expect(PRICE_TABLE_V1.weekly.base).toEqual({ 30: 45, 45: 60, 60: 80, 90: 145 });
     expect(PRICE_TABLE_V1.monthly.base).toEqual({ 30: 210, 45: 285, 60: 375 });
+  });
+
+  it('lists the tiers in the order of TIER_IDS', () => {
+    expect(PRICE_TABLE_V1.tiers.map((t) => t.id)).toEqual([...TIER_IDS]);
+    expect(TIERS.map((t) => t.id)).toEqual([...TIER_IDS]);
   });
 
   it('parses as a price table', () => {

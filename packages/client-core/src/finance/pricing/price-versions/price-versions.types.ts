@@ -1,3 +1,4 @@
+import type { PackageId, WeeklyDuration } from '@ab/money';
 import type {
   ChangePricePlan,
   PriceListVersion,
@@ -23,4 +24,20 @@ export interface ChangePlanInput extends ChangePricePlan {
 export interface PriceVersionsCalls {
   publish: (body: PublishPriceListInput) => Promise<PriceListVersion>;
   changePlan: (input: ChangePlanInput) => Promise<StudentPricePlan>;
+}
+
+/** One priced cell of a version: a package at a lesson length. */
+export interface PriceCell {
+  pkg: PackageId;
+  minutes: WeeklyDuration;
+  price: number;
+}
+
+/** A cell a new version changes; `big` when it moves more than 30 % (a likely typo). */
+export interface PriceChange {
+  pkg: PackageId;
+  minutes: WeeklyDuration;
+  from: number;
+  to: number;
+  big: boolean;
 }

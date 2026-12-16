@@ -10,6 +10,7 @@ describe('priceVersionsCalls', () => {
       data: aPriceTable().build(),
       note: 'ramadan',
       clientRequestId: crypto.randomUUID(),
+      basedOn: crypto.randomUUID(),
     };
     await priceVersionsCalls(call).publish(body);
     const [args] = call.mock.calls[0] ?? [];

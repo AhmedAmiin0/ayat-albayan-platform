@@ -1,4 +1,5 @@
 import { instant } from '@ab/core';
+import { TIER_IDS } from '@ab/money';
 import { z } from 'zod';
 
 // GET /public/pricing (docs/71 Part 4): the SAR base table in the exact shape of the website's
@@ -6,8 +7,7 @@ import { z } from 'zod';
 
 const bases = z.object({ '30': z.number(), '45': z.number(), '60': z.number() });
 
-export const PUBLIC_TIER_IDS = ['starter', 'standard', 'premium', 'bulk'] as const;
-export const publicTierId = z.enum(PUBLIC_TIER_IDS);
+export const publicTierId = z.enum(TIER_IDS);
 
 export const publicPricingSchema = z.object({
   version: z.int(),
