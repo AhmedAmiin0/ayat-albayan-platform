@@ -13,6 +13,7 @@ import { NumbersSettings } from './numbers.settings';
 import { NumbersEvolution } from './evolution/numbers-evolution';
 import { EvolutionNumbersRepo } from './evolution/evolution-numbers.repo';
 import { TeacherChatModule } from './teacher-chat';
+import { MetaAppSecretsRepo, MetaAppsLinks, MetaAppsRepo } from './meta-apps/store';
 
 /**
  * Academy numbers (docs/23 §2c, phase 3): wa_numbers, the per-number Vault secrets, the import, parity
@@ -36,7 +37,11 @@ import { TeacherChatModule } from './teacher-chat';
     NumbersHealth,
     NumbersEvolution,
     EvolutionNumbersRepo,
+    ...[MetaAppsRepo, MetaAppSecretsRepo, MetaAppsLinks],
   ],
-  exports: [NumbersConfig, NumbersHealth, NumbersEvolution],
+  exports: [
+    ...[NumbersConfig, NumbersHealth, NumbersEvolution, NumbersEffects],
+    ...[MetaAppsRepo, MetaAppSecretsRepo, MetaAppsLinks],
+  ],
 })
 export class NumbersModule {}

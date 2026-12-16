@@ -110,3 +110,15 @@ describe('POST /webhooks/whatsapp (W2) — entries', () => {
     expect(queries.stored).toHaveLength(1);
   });
 });
+
+describe('GET /webhooks/whatsapp: a linked Meta app (docs/71 part 1)', () => {
+  const url = (token: string) =>
+    `/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=${token}&hub.challenge=77`;
+
+  it('accepts a linked app\'s verify token besides WA_VERIFY_TOKEN; others stay 403', async () => {
+    const { app } = await boot({ appVerifyTokens: ['app-verify-fake'] });
+    expect((await app.inject({ method: 'GET', url: url('app-verify-fake') })).body).toBe('77');
+    expect((await app.inject({ method: 'GET', url: url(VERIFY) })).body).toBe('77');
+    expect((await app.inject({ method: 'GET', url: url('wrong') })).statusCode).toBe(403);
+  });
+});

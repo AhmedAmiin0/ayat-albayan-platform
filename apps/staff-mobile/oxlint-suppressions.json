@@ -3103,14 +3103,6 @@
       "count": 2
     }
   },
-  "src/ops/numbers/NumbersList.test.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "typescript/no-floating-promises": {
-      "count": 1
-    }
-  },
   "src/ops/numbers/NumbersList.tsx": {
     "no-nested-ternary": {
       "count": 1

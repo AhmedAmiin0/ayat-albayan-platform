@@ -16,6 +16,8 @@ function env(name: string): string {
  * The five system roles and their grants (20261005000220) survive too; custom roles are dropped.
  * wa_numbers is deleted, not truncated: message_templates.number_id references it (migration 633), so a
  * TRUNCATE … CASCADE of wa_numbers would empty the template registry too; the delete sets it null.
+ * wa_meta_apps is deleted after the numbers for the same reason: wa_numbers.meta_app_id references
+ * it, so truncating it would cascade through wa_numbers into message_templates.
  */
 export async function resetDb(): Promise<void> {
   const url = env('DATABASE_URL');
@@ -25,9 +27,13 @@ export async function resetDb(): Promise<void> {
     const rows = await sql<{ t: string }[]>`
       select format('%I.%I', schemaname, tablename) as t from pg_tables
       where schemaname = 'public'
-        and tablename not in ('message_templates', 'expense_categories', 'roles', 'role_permissions', 'wa_numbers')`;
+        and tablename not in (
+          'message_templates', 'expense_categories', 'roles', 'role_permissions', 'wa_numbers',
+          'wa_meta_apps'
+        )`;
     if (rows.length) await sql.unsafe(`truncate ${rows.map((r) => r.t).join(', ')} restart identity cascade`);
     await sql`delete from public.wa_numbers`;
+    await sql`delete from public.wa_meta_apps`;
     await sql`delete from auth.users`;
     await sql`delete from public.roles where not is_system`;
   } finally {

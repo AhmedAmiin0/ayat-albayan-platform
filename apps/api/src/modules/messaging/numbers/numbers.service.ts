@@ -11,9 +11,19 @@ import { EvolutionNumbersRepo } from './evolution/evolution-numbers.repo';
 /** What the audit keeps of a number: no health, no secret (secrets are not on the row anyway). */
 function audited(row: NumberRow | null): Json {
   if (!row) return null;
-  const { id, label, purpose, provider, phone_number_id, waba_id, app_id, enabled, is_default } =
-    row;
-  return { id, label, purpose, provider, phone_number_id, waba_id, app_id, enabled, is_default };
+  const { id, label, purpose, provider, phone_number_id, waba_id, app_id, meta_app_id } = row;
+  return {
+    id,
+    label,
+    purpose,
+    provider,
+    phone_number_id,
+    waba_id,
+    app_id,
+    meta_app_id,
+    enabled: row.enabled,
+    is_default: row.is_default,
+  };
 }
 
 /** A calls number is Kapso only (docs/28 §10), whichever of the two fields a PATCH changes. */

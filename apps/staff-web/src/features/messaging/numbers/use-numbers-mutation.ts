@@ -11,7 +11,10 @@ export interface NumbersMutationOptions<T> {
   onFail?: () => void;
 }
 
-/** A refused write also refetches, since the page's copy is out of date (final review 4). */
+/**
+ * A refused write also refetches, since the page's copy is out of date (final review 4). Numbers
+ * and Meta apps refetch together: a link changes an app's count and a number's settings.
+ */
 export function useNumbersMutation<T, V>(
   mutationFn: MutationFunction<T, V>,
   options: NumbersMutationOptions<T> = {},
@@ -24,6 +27,7 @@ export function useNumbersMutation<T, V>(
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: NUMBERS_QUERY_KEYS.numbers }),
         queryClient.invalidateQueries({ queryKey: NUMBERS_QUERY_KEYS.parity }),
+        queryClient.invalidateQueries({ queryKey: NUMBERS_QUERY_KEYS.metaApps }),
         queryClient.invalidateQueries({ queryKey: catalogueKeys.all }),
       ]);
       if (options.note) onNote(options.note);
@@ -33,6 +37,7 @@ export function useNumbersMutation<T, V>(
       options.onFail?.();
       void queryClient.invalidateQueries({ queryKey: NUMBERS_QUERY_KEYS.numbers });
       void queryClient.invalidateQueries({ queryKey: NUMBERS_QUERY_KEYS.parity });
+      void queryClient.invalidateQueries({ queryKey: NUMBERS_QUERY_KEYS.metaApps });
     },
   });
 }

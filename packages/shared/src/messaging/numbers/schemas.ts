@@ -1,3 +1,4 @@
+import { id } from '@ab/core';
 import { z } from 'zod';
 import { NUMBER_PURPOSES, WA_PROVIDERS } from '@ab/catalog';
 import { COMMS_SOURCES } from '@ab/settings';
@@ -33,6 +34,8 @@ export const numberCreateSchema = z
     phone_number_id: metaId,
     waba_id: metaId.nullable().optional(),
     app_id: metaId.nullable().optional(),
+    /** docs/71 part 1: the saved Meta app this number reads its shared settings from. */
+    meta_app_id: id().nullable().optional(),
     enabled: z.boolean().default(false),
     ...evolutionFieldsSchema.partial().shape,
   })
@@ -49,6 +52,7 @@ export const numberUpdateSchema = z
     phone_number_id: metaId,
     waba_id: metaId.nullable(),
     app_id: metaId.nullable(),
+    meta_app_id: id().nullable(),
     enabled: z.boolean(),
     is_default: z.boolean(),
     fallback_rank: z.number().int().min(0).max(999),

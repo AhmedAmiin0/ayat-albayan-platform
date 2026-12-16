@@ -1,4 +1,6 @@
 DELETE /admin/google/students/:id access=settings.write guards=- code=- GoogleMapController.unsetStudent
+DELETE /admin/meta-apps/:id access=numbers.manage guards=- code=204 MetaAppsController.remove
+DELETE /admin/meta-apps/:id/secrets/:name access=numbers.manage guards=- code=- MetaAppsController.clearSecret
 DELETE /admin/numbers/:id access=numbers.manage guards=- code=204 NumbersController.remove
 DELETE /admin/numbers/:id/secrets/:name access=numbers.manage guards=- code=- NumbersController.clearSecret
 DELETE /chat-lists/:id access=inbox.lists guards=ListsUserGuard code=204 ChatListsController.remove
@@ -47,6 +49,7 @@ GET /admin/google/students access=settings.read guards=- code=- GoogleMapControl
 GET /admin/google/teachers access=settings.read guards=- code=- GoogleMapController.teachers
 GET /admin/google/teachers/:id/calendar-owner access=settings.read guards=- code=- GoogleMapController.calendarOwner
 GET /admin/jobs access=settings.write guards=- code=- JobsStatusController.list
+GET /admin/meta-apps access=settings.read guards=- code=- MetaAppsController.list
 GET /admin/notifications access=settings.read guards=- code=- RulesController.overview
 GET /admin/numbers access=settings.read guards=- code=- NumbersController.list
 GET /admin/numbers/:id/evolution/qr access=numbers.manage guards=- code=- NumbersEvolutionController.qr
@@ -286,6 +289,7 @@ GET /users/link-candidates access=users.write guards=- code=- UsersController.ca
 GET /users/role-options access=users.read guards=- code=- UsersController.roleOptions
 GET /webhooks/whatsapp access=public guards=- code=- WebhookController.challenge
 PATCH /admin/communications/notifications/:key access=notifications.manage guards=- code=- RulesAliasController.update
+PATCH /admin/meta-apps/:id access=numbers.manage guards=- code=- MetaAppsController.update
 PATCH /admin/notifications/:key access=notifications.manage guards=- code=- RulesController.update
 PATCH /admin/numbers/:id access=numbers.manage guards=- code=- NumbersController.update
 PATCH /admin/users/:id/test access=users.write guards=- code=- UserTestController.set
@@ -338,6 +342,8 @@ POST /admin/google/disconnect access=settings.write guards=- code=- GoogleAdminC
 POST /admin/google/discover access=settings.write guards=- code=- GoogleAdminController.discover
 POST /admin/google/items/:id/retry access=settings.write guards=- code=- GoogleItemsController.retry
 POST /admin/google/reconcile access=settings.write guards=- code=- GoogleItemsController.reconcile
+POST /admin/meta-apps access=numbers.manage guards=- code=201 MetaAppsController.create
+POST /admin/meta-apps/:id/check access=numbers.manage guards=- code=200 MetaAppsController.check
 POST /admin/numbers access=numbers.manage guards=- code=201 NumbersController.create
 POST /admin/numbers/:id/evolution/sync access=numbers.manage guards=- code=200 EvolutionConfigController.push
 POST /admin/numbers/:id/templates/sync access=templates.manage guards=TemplateManagerGuard code=200 TemplateNumbersController.sync
@@ -555,6 +561,7 @@ PUT /admin/google/settings access=settings.write guards=- code=- GoogleAdminCont
 PUT /admin/google/students/:id access=settings.write guards=- code=- GoogleMapController.setStudent
 PUT /admin/google/teachers/:id access=settings.write guards=- code=- GoogleMapController.setTeacher
 PUT /admin/google/teachers/:id/calendar-owner access=settings.write guards=- code=- GoogleMapController.setCalendarOwner
+PUT /admin/meta-apps/:id/secrets/:name access=numbers.manage guards=- code=- MetaAppsController.setSecret
 PUT /admin/numbers/:id/evolution/config access=numbers.manage guards=- code=- EvolutionConfigController.config
 PUT /admin/numbers/:id/secrets/:name access=numbers.manage guards=- code=- NumbersController.setSecret
 PUT /admin/teacher-chat access=settings.write guards=- code=- TeacherChatController.save

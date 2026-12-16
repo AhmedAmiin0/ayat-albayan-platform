@@ -123,14 +123,14 @@ export type Env = z.infer<typeof schema> & LineMode;
  */
 export function loadEnv(source?: NodeJS.ProcessEnv): Env {
   if (source !== undefined) return schema.parse(source);
-  return envFrom(numbersOverlay()?.values ?? null);
+  return envFrom(numbersOverlay());
 }
 
-/** loadEnv() with these numbers' line keys (null = legacy; else marked linesFromNumbers); parity compares both. */
-export function envFrom(numbers: Readonly<Record<string, string>> | null): Env {
-  for (const candidate of envCandidates(process.env, numbers)) {
+/** loadEnv() with these numbers' line keys and versions (null = legacy); parity compares both. */
+export function envFrom(numbers: ReturnType<typeof numbersOverlay>): Env {
+  for (const candidate of envCandidates(process.env, numbers?.values ?? null)) {
     const parsed = schema.safeParse(candidate);
-    if (parsed.success) return numbers === null ? parsed.data : { ...parsed.data, linesFromNumbers: true };
+    if (parsed.success) return numbers === null ? parsed.data : { ...parsed.data, linesFromNumbers: true, lineVersions: numbers.versions };
   }
   return schema.parse(process.env);
 }

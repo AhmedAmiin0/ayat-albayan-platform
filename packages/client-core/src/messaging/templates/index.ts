@@ -19,4 +19,5 @@ export {
 export {
   evolutionCalls, numbersCalls, type EvolutionCalls, type EvolutionConfigSave, type NumbersCalls,
   type NumberSecretTarget, numberTemplateCalls, type NumberTemplateCalls,
+  metaAppsCalls, type MetaAppsCalls, type MetaAppSecretTarget,
 } from './numbers';
