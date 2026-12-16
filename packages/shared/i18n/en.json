@@ -10309,6 +10309,9 @@
     "size": "Size: {size}",
     "waiting": "Waiting"
   },
+  "lessonResources": {
+    "cardBody": "The teacher added new material to the lesson"
+  },
   "familyFiles": {
     "download": "Download",
     "openTab": "Open in a new tab",
@@ -10521,28 +10524,6 @@
     "cancelUnpaid": "Cancel the unpaid package"
   },
   "mushaf": {
-    "report": {
-      "title": "Words the teacher marked in the lesson",
-      "line": "Surah {surah} · verse {ayah} · word \"{text}\" · {kind}",
-      "kinds": {
-        "mistake": "Memorization mistake",
-        "tajweed": "Tajweed note",
-        "note": "Note"
-      },
-      "hint": "Marked on the shared Quran page. Remove any you do not want to send in this report.",
-      "remove": "Remove «{text}» from the report",
-      "ayah": "Surah {surah} · verse {ayah}"
-    }
-  },
-  "appLinks": {
-    "invalidTitle": "This link cannot open in the app",
-    "invalidBody": "The link may be old or expired. You can try it in the browser or go back to home.",
-    "wrongAccountBody": "This link belongs to another account. Sign in with the right account or open it in the browser.",
-    "openInBrowser": "Open in browser",
-    "home": "Back to home",
-    "signOut": "Sign out"
-  },
-  "mushaf": {
     "share": {
       "start": "Share the mushaf",
       "on": "Mushaf shared"
@@ -10612,6 +10593,26 @@
       },
       "legend": "Mark colours",
       "note": "You see the marks as they are made, and they reach you in the lesson report afterwards."
+    },
+    "report": {
+      "title": "Words the teacher marked in the lesson",
+      "line": "Surah {surah} · verse {ayah} · word \"{text}\" · {kind}",
+      "kinds": {
+        "mistake": "Memorization mistake",
+        "tajweed": "Tajweed note",
+        "note": "Note"
+      },
+      "hint": "Marked on the shared Quran page. Remove any you do not want to send in this report.",
+      "remove": "Remove «{text}» from the report",
+      "ayah": "Surah {surah} · verse {ayah}"
     }
+  },
+  "appLinks": {
+    "invalidTitle": "This link cannot open in the app",
+    "invalidBody": "The link may be old or expired. You can try it in the browser or go back to home.",
+    "wrongAccountBody": "This link belongs to another account. Sign in with the right account or open it in the browser.",
+    "openInBrowser": "Open in browser",
+    "home": "Back to home",
+    "signOut": "Sign out"
   }
 }

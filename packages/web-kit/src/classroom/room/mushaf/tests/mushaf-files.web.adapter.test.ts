@@ -20,6 +20,6 @@ describe('web mushaf files', () => {
 
   it('rejects a failed read so the page shows its error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json('{}', 404)));
-    await expect(webMushafFiles.json('/mushaf/x/1.json')).rejects.toMatchObject({ status: 404 });
+    await expect(webMushafFiles.json('/mushaf/x/1.json')).rejects.toThrow('static_file_404');
   });
 });
