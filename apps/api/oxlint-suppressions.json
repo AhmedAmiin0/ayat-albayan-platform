@@ -7214,7 +7214,7 @@
   },
   "src/modules/teaching/classroom/join/room-admission.ts": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 2
     }
   },
   "src/modules/teaching/classroom/join/room-join.service.ts": {
@@ -7728,7 +7728,7 @@
   },
   "src/modules/teaching/classroom/tests/classroom.settings.test.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/teaching/course-pause/course-pause.fakes.ts": {
