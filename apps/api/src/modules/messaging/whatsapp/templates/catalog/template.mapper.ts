@@ -88,12 +88,22 @@ const credentialHttp: ToHttp = (e) => {
   return code ? httpError(502, code) : undefined;
 };
 
+/** A timeout or network failure: no HTTP answer came, so Meta said nothing. */
+const PROVIDER_UNREACHABLE = 'provider_unreachable';
+
+const noAnswer = (i: WaError['info']): boolean =>
+  i.status === 0 && [i.timedOut, i.uncertain, i.lineDown].some(Boolean);
+
+const unreachableHttp: ToHttp = (e) =>
+  noAnswer(e.info) ? httpError(502, PROVIDER_UNREACHABLE) : undefined;
+
 /**
  * A driver failure → 502: crm_scope_missing (with `scope`) when the CRM key lacks a scope, kapso_auth
  * / crm_auth when Kapso / the CRM refused its key (docs/19), else meta_error with Meta's code and
- * message; a call the crm driver does not support → 409 crm_managed.
+ * message, or provider_unreachable when no answer came; a call the crm driver does not support →
+ * 409 crm_managed.
  */
 export function graphHttpError(e: WaError): HttpException {
-  return unsupportedHttp(e) ?? scopeHttp(e) ?? credentialHttp(e)
+  return unsupportedHttp(e) ?? scopeHttp(e) ?? credentialHttp(e) ?? unreachableHttp(e)
     ?? httpError(502, 'meta_error', { meta_code: e.info.code, meta_message: e.info.details ?? e.message });
 }
