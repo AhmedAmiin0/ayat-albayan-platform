@@ -105,16 +105,21 @@ prices… a change creates a new pricing… old users stay on old prices, new us
   new key, so old files are never served; a cleanup job removes keys older than 30 days.
 - Publishing emits a domain event (outbox, ids only); the API's in-memory price cache and clients
   invalidate from it.
-- Public contract for the website: `GET /public/pricing?country=SA` (no auth, rate-limited) →
-  zod schema `publicPricingSchema` in `packages/shared/src/finance/pricing/`: `{ version,
-  published_at, currency, symbol, durations, tiers[], special[] }` in the shape of the site's
-  `data/pricing.ts`. `Cache-Control: public, max-age=60, s-maxage=60, stale-while-revalidate=600`
-  and an `ETag` of version + FX date.
+- Public contract for the website: `GET /public/pricing` (no auth, throttled) → zod schema
+  `publicPricingSchema` in `packages/shared/src/finance/pricing/public-pricing.schemas.ts`, the SAR
+  base table in the exact shape of the site's `data/pricing.ts` (the site keeps its own country
+  divisors):
+  `{ version: int, published_at: ISO, tiers: [{ id: 'starter'|'standard'|'premium'|'bulk',
+  sessions: int, popular?: true, featured?: true, base: { '30': n, '45': n, '60': n } }],
+  weekly: { sessions: int, minutes: int, base: n }, monthly: { sessions: int, daysPerWeek: int,
+  base: { '30': n, '45': n, '60': n } } }`.
+  `Cache-Control: public, max-age=60, s-maxage=60, stale-while-revalidate=600`, `ETag` = version.
 
 ## Part 4b · Website reads the current prices — repo `AhmedAmiin0/ayatalbayan`, branch `feat/live-pricing`
 
 - `apps/landing-page`: a server function fetches `${PLATFORM_API_ORIGIN}/public/pricing`
-  (`https://api.ayatalbayan.com`), validates it with a copy of the zod contract plus a fixture test,
+  (`https://api.ayatalbayan.com`), validates it with a copy of the Part 4 zod contract (above)
+  plus a fixture test,
   and keeps the last good answer. Only when no answer was ever received does it use the bundled
   `data/pricing.ts`. Calculator, plan grid and checkout read it.
 - The owner has local, uncommitted edits in `app/i18n/content.ts` and `routeTree.gen.ts`: work from
