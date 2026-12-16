@@ -90,11 +90,11 @@ export {
   teacherChannelWrites,
 } from './channel-calls';
 export {
-  type CardContext,
-  type CardIcon,
-  type CardLines,
-  type CardTone,
-  type CardWords,
+  type ChannelCardContext,
+  type ChannelCardIcon,
+  type ChannelCardLines,
+  type ChannelCardTone,
+  type ChannelCardWords,
   cardLines,
 } from './channel-cards';
 export {

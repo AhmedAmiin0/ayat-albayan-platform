@@ -4,6 +4,7 @@ import { EmptyState } from '@ab/web-kit/components/ui/display/empty-state';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import type { ChannelRef } from '@ab/client-core';
 import { ChannelBubble } from '@ab/web-kit/components/channel/ChannelBubble';
+import { ChannelCardRow } from '@ab/web-kit/components/channel/thread/ChannelCardRow';
 import { threadAttrs } from '@ab/web-kit/components/channel/bubble/jump';
 import { DayChip } from '@ab/web-kit/components/channel/rows/DayChip';
 import { UnreadBand } from '@ab/web-kit/components/channel/rows/UnreadBand';
@@ -47,9 +48,11 @@ export function ChannelMessages({ pages, refs, tz, now, mode, older }: Props) {
             <Fragment key={m.client_id ?? m.id}>
               {opensDay && <DayChip text={dayText} />}
               {unread !== null && <UnreadBand count={unread} />}
-              <ChannelBubble
-                {...{ message: m, tz, refs, now, mode, followUp, arrived }}
-              />
+              {m.card ? (
+                <ChannelCardRow message={m} card={m.card} tz={tz} now={now} />
+              ) : (
+                <ChannelBubble {...{ message: m, tz, refs, now, mode, followUp, arrived }} />
+              )}
             </Fragment>
           ))}
         </ol>

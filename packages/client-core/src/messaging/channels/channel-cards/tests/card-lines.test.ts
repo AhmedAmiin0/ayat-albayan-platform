@@ -1,9 +1,9 @@
 import type { ChannelCard } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { cardLines } from '../card-lines';
-import type { CardWords } from '../card-lines.types';
+import type { ChannelCardWords } from '../card-lines.types';
 
-const words: CardWords = {
+const words: ChannelCardWords = {
   ...{ rescheduleRequest: 'طلب', proposed: 'مقترح {time}', rescheduleAccepted: 'قبل' },
   ...{ rescheduleDeclined: 'رفض', newTime: 'جديد {time}', keptTime: 'كما هو {time}' },
   ...{ lessonStarted: 'بدأت', endsAt: 'تنتهي {time}', lessonEnded: 'انتهت · {n} دقيقة' },

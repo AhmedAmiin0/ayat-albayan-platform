@@ -1,11 +1,16 @@
 import type { ChannelCard, ChannelCardType } from '@ab/shared';
-import type { CardContext, CardLines, CardLinesFns, CardOf } from './card-lines.types';
+import type {
+  ChannelCardContext,
+  ChannelCardLines,
+  ChannelCardLinesFns,
+  ChannelCardOf,
+} from './card-lines.types';
 
 const fill = (text: string, value: string): string => text.replace(/\{\w+\}/u, value);
 
 const plain = { decides: false, opens: false } as const;
 
-const LINES: CardLinesFns = {
+const LINES: ChannelCardLinesFns = {
   reschedule_request: (card, { words, timeText }) => ({
     ...{ title: words.rescheduleRequest, icon: 'calendar', tone: 'brand' },
     detail: fill(words.proposed, timeText(card.proposed_starts_at)),
@@ -39,8 +44,11 @@ const LINES: CardLinesFns = {
   }),
 };
 
-const linesOf = <K extends ChannelCardType>(card: CardOf<K>, ctx: CardContext): CardLines =>
-  LINES[card.type](card, ctx);
+const linesOf = <K extends ChannelCardType>(
+  card: ChannelCardOf<K>,
+  ctx: ChannelCardContext,
+): ChannelCardLines => LINES[card.type](card, ctx);
 
 /** A card's bubble text in the viewer's words and zone (the same on web and the phone). */
-export const cardLines = (card: ChannelCard, ctx: CardContext): CardLines => linesOf(card, ctx);
+export const cardLines = (card: ChannelCard, ctx: ChannelCardContext): ChannelCardLines =>
+  linesOf(card, ctx);
