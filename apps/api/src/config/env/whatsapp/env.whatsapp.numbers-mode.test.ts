@@ -8,6 +8,7 @@ import { envFrom, lineEnvs, lineGaps, lineNumbers, loadEnv } from '@/config/env/
 
 const NOTIF = { WA_API_BASE: 'http://localhost:4010', WA_PHONE_NUMBER_ID: '1000000001', WA_WABA_ID: '2000000001', WA_ACCESS_TOKEN: 'notif-token-fake' };
 const CHAT_NO_TOKEN = { WA_CHAT_PHONE_NUMBER_ID: '1000000002', WA_CHAT_WABA_ID: '2000000002', WA_CHAT_ACCESS_TOKEN: '' };
+const NUMBERS = { values: { ...NOTIF, ...CHAT_NO_TOKEN }, numberIds: {} };
 
 afterEach(() => {
   setNumbersOverlay(null);
@@ -23,7 +24,7 @@ const stubBase = () => {
 describe('module mode: no chat token fallback', () => {
   it('a chat number without a token → chat unconfigured, the notifications token is never used', () => {
     stubBase();
-    const env = envFrom({ ...NOTIF, ...CHAT_NO_TOKEN });
+    const env = envFrom(NUMBERS);
     expect(env.linesFromNumbers).toBe(true);
     const lines = lineEnvs(env);
     expect(lines.chat).toBeNull();
@@ -33,7 +34,7 @@ describe('module mode: no chat token fallback', () => {
 
   it('the chat phone id still routes inbound, and «افحص الخطوط» names the missing chat token', () => {
     stubBase();
-    const env = envFrom({ ...NOTIF, ...CHAT_NO_TOKEN });
+    const env = envFrom(NUMBERS);
     expect(lineNumbers(env)).toEqual({ notifications: '1000000001', chat: '1000000002' });
     expect(lineGaps(env, 'chat')).toEqual(['WA_CHAT_ACCESS_TOKEN']);
   });
@@ -47,7 +48,7 @@ describe('module mode: no chat token fallback', () => {
   it('the server env WA_CHAT_ACCESS_TOKEN cannot sneak in either: numbers blank it', () => {
     stubBase();
     vi.stubEnv('WA_CHAT_ACCESS_TOKEN', 'env-chat-token-fake');
-    expect(lineEnvs(envFrom({ ...NOTIF, ...CHAT_NO_TOKEN })).chat).toBeNull();
+    expect(lineEnvs(envFrom(NUMBERS)).chat).toBeNull();
   });
 });
 

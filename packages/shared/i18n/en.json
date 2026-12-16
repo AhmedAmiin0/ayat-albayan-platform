@@ -8215,6 +8215,95 @@
       }
     }
   },
+  "metaApps": {
+    "title": "Facebook settings",
+    "tabs": {
+      "numbers": "Numbers",
+      "apps": "Facebook settings"
+    },
+    "intro": "Save a Meta app's settings once, then link numbers to them. A token saved on the number itself wins over the app's.",
+    "empty": "No Facebook settings saved yet.",
+    "loadError": "Could not load the Facebook settings.",
+    "readOnly": "Read only: editing needs the numbers permission.",
+    "fields": {
+      "label": "Name",
+      "business_id": "Business ID",
+      "app_id": "App ID",
+      "api_version": "API version",
+      "enabled": "Enabled",
+      "disabled": "Off",
+      "linked": "Linked numbers: {count}"
+    },
+    "secrets": {
+      "app_secret": "App secret",
+      "verify_token": "Webhook verify token",
+      "access_token": "Access token",
+      "set": "Saved",
+      "unset": "Not saved",
+      "placeholder": "Paste the new value",
+      "save": "Save",
+      "clear": "Remove",
+      "writeOnly": "The value is never shown after saving.",
+      "clearConfirm": "Remove «{name}» from these settings? The linked numbers stop using it."
+    },
+    "actions": {
+      "add": "Add settings",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteConfirm": "Delete these settings and their secrets for good?",
+      "check": "Check",
+      "checking": "Checking…"
+    },
+    "form": {
+      "addTitle": "Add Facebook settings",
+      "editTitle": "Edit Facebook settings",
+      "versionHint": "Like v23.0"
+    },
+    "check": {
+      "title": "Check result",
+      "tokenType": "Token type",
+      "expires": "Expires on {date}",
+      "never": "Never expires",
+      "scopes": "Scopes",
+      "noToken": "No token saved, or Facebook did not answer.",
+      "invalid": "Token is invalid",
+      "valid": "Token is valid",
+      "numbers": "Linked numbers",
+      "numberOk": "Working",
+      "numberDown": "Not answering",
+      "noNumbers": "No linked numbers."
+    },
+    "errors": {
+      "meta_app_in_use": "Cannot delete: numbers are still linked to these settings.",
+      "invalid_id": "IDs take English letters, digits, _ and - only.",
+      "invalid_version": "Write the version like v23.0.",
+      "generic": "Could not save. Try again.",
+      "checkFailed": "Could not check. Try again.",
+      "deleteFailed": "Could not delete. Try again."
+    },
+    "picker": {
+      "label": "Facebook settings",
+      "none": "None (the number's own settings)",
+      "hint": "The number takes the app ID, app secret, verify token, version and token from the chosen settings; a token saved on the number wins."
+    },
+    "alerts": {
+      "expiryTitle": "A Facebook token expires soon",
+      "expiry": "The access token «{name}» expires in {days}. Renew it in {where}.",
+      "renewAt": {
+        "app": "the Facebook settings",
+        "number": "the number's settings under «Numbers»",
+        "integration": "the integration settings under «Integrations»"
+      },
+      "days": {
+        "14": "14 days",
+        "3": "3 days",
+        "1": "1 day"
+      },
+      "integrationName": "WhatsApp integration"
+    }
+  },
   "settingsHub": {
     "title": "Settings",
     "sections": "{n} sections",

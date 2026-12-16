@@ -1,0 +1,1 @@
+export { MetaAppCard } from './MetaAppCard';

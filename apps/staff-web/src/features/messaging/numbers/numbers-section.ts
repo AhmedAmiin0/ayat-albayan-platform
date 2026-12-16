@@ -6,5 +6,6 @@ export const NUMBERS_SECTION: SettingsPageSection = { id: 'numbers', label: t.nu
 
 export const numbersMatch = (query: string): boolean => {
   const n = t.numbers;
-  return matchesText([n.title, n.intro, n.linkCard, n.import.title, n.parity.title, n.source.title].join(' '), query);
+  const words = [n.title, n.intro, n.linkCard, n.import.title, n.parity.title, n.source.title];
+  return matchesText([...words, t.metaApps.title, t.metaApps.intro].join(' '), query);
 };
