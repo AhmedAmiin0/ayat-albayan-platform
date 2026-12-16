@@ -49,13 +49,18 @@ describe('registry metadata (docs/26 §1, §2b; owner defaults 2026-10-23)', () 
     const config = Object.values(CONFIG_GROUPS).flat();
     expect(config).toHaveLength(62);
     for (const [group, keys] of Object.entries(CONFIG_GROUPS))
-      expect([group, keysWhere((e) => e.group === group)]).toEqual([group, [...keys].sort()]);
+      expect([group, keysWhere((e) => e.group === group && e.scope === 'config')]).toEqual([group, [...keys].sort()]);
     expect(keysWhere((e) => e.scope === 'config')).toEqual([...config].sort());
   });
 
   it('the 8 notification keys: group notifications, scope module, owned by the notification rules (23-P4)', () => {
     expect(keysWhere((e) => e.group === 'notifications')).toEqual([...NOTIFICATION_KEYS].sort());
     for (const k of NOTIFICATION_KEYS) expect(byKey.get(k)).toMatchObject({ scope: 'module', ownedBy: 'notifications' });
+  });
+
+  it('the teacher chat mode and number: group teachers, scope module, owned by their endpoint', () => {
+    for (const k of ['teacher_student_chat_mode', 'teacher_chat_number_id'])
+      expect(byKey.get(k)).toMatchObject({ group: 'teachers', scope: 'module', ownedBy: 'teacher_chat' });
   });
 
   it('the send-gate keys: group safety, owned by their module page', () => {

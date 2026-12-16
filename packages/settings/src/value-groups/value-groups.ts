@@ -1,5 +1,6 @@
 import type { SettingKey } from '../registry';
 import { SCHEDULE_KEYS } from '../domains/teaching/schedule-keys';
+import { TEACHER_CHAT_KEYS } from '../domains/teaching/teacher-chat';
 import { TEACHER_PAGE_KEYS } from '../domains/teaching/teacher-pages';
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
@@ -54,6 +55,7 @@ export const OWNED_VALUE_GROUPS = {
     'follow_up_slots_to_days',
   ],
   sending: ['messaging_enabled', 'auto_messages_enabled', 'crm_cutover_done', 'comms_source'],
+  teacher_chat: TEACHER_CHAT_KEYS,
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type OwnedValueGroupId = keyof typeof OWNED_VALUE_GROUPS | 'google';
 

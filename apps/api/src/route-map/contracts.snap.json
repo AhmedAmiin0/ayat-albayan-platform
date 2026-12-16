@@ -5785,6 +5785,9 @@
        "recordings.manage",
        "meetings.read",
        "meetings.write",
+       "meetings.instant",
+       "meetings.invite_staff",
+       "meetings.invite_students",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -7305,7 +7308,8 @@
            "messages_gate",
            "communications",
            "google_sync",
-           "notifications"
+           "notifications",
+           "teacher_chat"
           ]
          },
          {
@@ -16772,6 +16776,9 @@
         "recordings.manage",
         "meetings.read",
         "meetings.write",
+        "meetings.instant",
+        "meetings.invite_staff",
+        "meetings.invite_students",
         "reports.read",
         "reports.write",
         "reports.resend",
@@ -24154,6 +24161,9 @@
         "recordings.manage",
         "meetings.read",
         "meetings.write",
+        "meetings.instant",
+        "meetings.invite_staff",
+        "meetings.invite_students",
         "reports.read",
         "reports.write",
         "reports.resend",
@@ -29994,6 +30004,18 @@
     },
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
+    },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
     }
    },
    "required": [
@@ -30070,7 +30092,9 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled"
+    "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id"
    ]
   }
  },
@@ -46067,7 +46091,8 @@
           "messages_gate",
           "communications",
           "google_sync",
-          "notifications"
+          "notifications",
+          "teacher_chat"
          ]
         },
         {
@@ -51069,7 +51094,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 93,
+     "maxItems": 96,
      "type": "array",
      "items": {
       "type": "string",
@@ -51119,6 +51144,9 @@
        "recordings.manage",
        "meetings.read",
        "meetings.write",
+       "meetings.instant",
+       "meetings.invite_staff",
+       "meetings.invite_students",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -51255,6 +51283,9 @@
        "recordings.manage",
        "meetings.read",
        "meetings.write",
+       "meetings.instant",
+       "meetings.invite_staff",
+       "meetings.invite_students",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -52132,6 +52163,18 @@
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
     },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
+    },
     "saved": {
      "type": "array",
      "items": {
@@ -52210,7 +52253,9 @@
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
        "teacher_internal_meetings_enabled",
-       "teacher_scheduled_meetings_enabled"
+       "teacher_scheduled_meetings_enabled",
+       "teacher_student_chat_mode",
+       "teacher_chat_number_id"
       ]
      }
     },
@@ -52298,7 +52343,9 @@
        "teacher_statements_enabled",
        "teacher_feedback_enabled",
        "teacher_internal_meetings_enabled",
-       "teacher_scheduled_meetings_enabled"
+       "teacher_scheduled_meetings_enabled",
+       "teacher_student_chat_mode",
+       "teacher_chat_number_id"
       ]
      }
     }
@@ -52378,6 +52425,8 @@
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
     "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id",
     "saved",
     "moved",
     "invalid"
@@ -83966,7 +84015,7 @@
      ]
     },
     "permissions": {
-     "maxItems": 93,
+     "maxItems": 96,
      "type": "array",
      "items": {
       "type": "string",
@@ -84016,6 +84065,9 @@
        "recordings.manage",
        "meetings.read",
        "meetings.write",
+       "meetings.instant",
+       "meetings.invite_staff",
+       "meetings.invite_students",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -84157,6 +84209,9 @@
        "recordings.manage",
        "meetings.read",
        "meetings.write",
+       "meetings.instant",
+       "meetings.invite_staff",
+       "meetings.invite_students",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -84333,6 +84388,9 @@
        "recordings.manage",
        "meetings.read",
        "meetings.write",
+       "meetings.instant",
+       "meetings.invite_staff",
+       "meetings.invite_students",
        "reports.read",
        "reports.write",
        "reports.resend",
@@ -103998,7 +104056,8 @@
           "messages_gate",
           "communications",
           "google_sync",
-          "notifications"
+          "notifications",
+          "teacher_chat"
          ]
         },
         {
@@ -104803,6 +104862,18 @@
     },
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
+    },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
     }
    },
    "required": [
@@ -104879,7 +104950,9 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled"
+    "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id"
    ]
   }
  },
@@ -105255,6 +105328,18 @@
     },
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
+    },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
     }
    },
    "required": [
@@ -105331,7 +105416,9 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled"
+    "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id"
    ]
   }
  },
@@ -105708,6 +105795,18 @@
     },
     "teacher_scheduled_meetings_enabled": {
      "type": "boolean"
+    },
+    "teacher_student_chat_mode": {
+     "type": "string",
+     "enum": [
+      "app",
+      "whatsapp"
+     ]
+    },
+    "teacher_chat_number_id": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 36
     }
    },
    "required": [
@@ -105784,7 +105883,9 @@
     "teacher_statements_enabled",
     "teacher_feedback_enabled",
     "teacher_internal_meetings_enabled",
-    "teacher_scheduled_meetings_enabled"
+    "teacher_scheduled_meetings_enabled",
+    "teacher_student_chat_mode",
+    "teacher_chat_number_id"
    ]
   }
  },

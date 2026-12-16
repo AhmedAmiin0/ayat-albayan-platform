@@ -1,4 +1,5 @@
 import { ar, expect, test } from '../../support/core/fixtures';
+import { inWhatsappTeacherChatMode } from '../../support/messaging/teacher-chat-mode';
 import { resetAbrar, riyadh, seedFamily, seedLesson, withSql } from '../../support/core/schedule';
 import { stubReset } from '../../support/core/wa-stub';
 import { stubInboundAnswerable } from '../../support/messaging/wa-lines';
@@ -50,6 +51,8 @@ async function assign(input: {
 }
 
 test.describe('teacher mode (R-TCH-03, R-MSG-05)', () => {
+  inWhatsappTeacherChatMode();
+
   test('only my chats and my week; another teacher’s thread is refused; my reply is attributed', async ({
     asRole,
   }) => {

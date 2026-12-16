@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { handlersOf as listenersOf } from '@/common/infra/domain-events/event-handlers';
 import type { EventHandlers } from '@/common/infra/domain-events/event-handlers.types';
 import type { HarnessFactory } from './event-transport.contract.types';
 
 const PROBE = { probe_id: '0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b' };
 const probe = { kind: 'events.probe', payload: PROBE };
 
-const handlersOf = (probeHandler: EventHandlers['events.probe']): EventHandlers => ({
-  'events.probe': probeHandler,
-});
+const handlersOf = (probeHandler: EventHandlers['events.probe']): EventHandlers =>
+  listenersOf([{ 'events.probe': probeHandler }]);
 
 const failing = (times: number) => {
   let left = times;
