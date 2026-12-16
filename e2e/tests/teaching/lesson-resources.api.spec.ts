@@ -27,8 +27,8 @@ test.describe.serial('lesson resources (real API + database + storage)', () => {
 
   test.beforeAll(async () => {
     teacher = await tokenOf(USERS.teacher.email, USERS.teacher.password);
-    mine = await familyWithLogin('أ');
-    other = await familyWithLogin('ب');
+    mine = await familyWithLogin('أ', 'mine');
+    other = await familyWithLogin('ب', 'other');
     const startsAt = new Date(Date.now() + 2 * 86_400_000);
     const teacherId = await abrarTeacherId();
     lessonId = await seedLesson({ teacherId, studentId: mine.studentId, startsAt, minutes: 45 });

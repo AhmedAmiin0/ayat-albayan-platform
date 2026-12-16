@@ -20,10 +20,13 @@ export interface ResourceList {
   items: { id: string; kind: string; title: string; url: string | null }[];
 }
 
-/** A guardian (with a phone, as every guardian) with one student and a portal login. */
-export async function familyWithLogin(tag: string): Promise<Family> {
+/**
+ * A guardian (with a phone, as every guardian) with one student and a portal login. `tag` names the
+ * family in Arabic; `slug` (ASCII) keeps the login's email valid.
+ */
+export async function familyWithLogin(tag: string, slug: string): Promise<Family> {
   const family = await seedFamily(`ولي أمر ${tag}`, [`طالب ${tag} ${TAG}`]);
-  const email = `res-${tag}-${TAG}@e2e.local`;
+  const email = `res-${slug}-${TAG}@e2e.local`;
   const user = { email, password: PASSWORD, role: 'guardian' as const, fullName: 'ولي أمر' };
   const login = await seedUser(user);
   const phone = await withSql(async (sql) => {
