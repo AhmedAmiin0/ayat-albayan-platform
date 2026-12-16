@@ -36,7 +36,7 @@ function fromMeta(e: MetaError, status: number): WaError {
 }
 
 /** Meta's `{ error: { code, message, error_data.details } }`; anything else keeps code null. */
-export function waErrorFrom(f: HttpFailure): WaError {
+function waErrorFrom(f: HttpFailure): WaError {
   const { status, body, text } = statusOf(f);
   const meta = metaErrorSchema.safeParse(body);
   if (meta.success) return fromMeta(meta.data.error, status);
