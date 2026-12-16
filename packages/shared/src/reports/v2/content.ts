@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { GRADES } from '@ab/catalog';
-import { reportWordMark, WORD_MARKS_MAX } from '../../mushaf/word-marks.schemas';
+import { reportWordMark, WORD_MARKS_MAX } from '../../schedule/mushaf/word-marks.schemas';
 import { isAyah, JUZ_COUNT, SURAH_COUNT } from '../quran/quran';
 
 // The v2 lesson report's structured content (docs/design/report-form): stored

@@ -1,4 +1,4 @@
-import { ayahCount, mushafPageOf, PAGE_COUNT } from '../reports';
+import { ayahCount, mushafPageOf, PAGE_COUNT } from '../../reports';
 import { MUSHAF_SET } from './mushaf-set';
 
 const ROOT = `/mushaf/${MUSHAF_SET}`;

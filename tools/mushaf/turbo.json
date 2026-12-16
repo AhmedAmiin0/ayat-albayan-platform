@@ -7,7 +7,7 @@
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/apps/staff-web/public/mushaf/**",
         "$TURBO_ROOT$/apps/family-web/public/mushaf/**",
-        "$TURBO_ROOT$/packages/shared/src/mushaf/**",
+        "$TURBO_ROOT$/packages/shared/src/schedule/mushaf/**",
         "$TURBO_ROOT$/packages/shared/src/reports/quran/**"
       ]
     }

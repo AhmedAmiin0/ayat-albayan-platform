@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyContent, reportContentSchema, reportV2SubmitSchema } from '../../reports';
+import { emptyContent, reportContentSchema, reportV2SubmitSchema } from '../../../reports';
 import { reportWordMark, WORD_MARKS_MAX } from '..';
 
 const MARK = { word: '2:255:3', kind: 'mistake', text: 'لَا' } as const;
