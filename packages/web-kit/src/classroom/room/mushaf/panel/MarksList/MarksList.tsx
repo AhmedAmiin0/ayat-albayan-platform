@@ -5,7 +5,7 @@ import { MARK_LOOK } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-look';
 import type { MarksListProps } from './MarksList.types';
 import { useMarksList } from './use-marks-list';
 
-/** «علامات هذه الحلقة» with the save to the lesson report. */
+/** The lesson's marks in mushaf order, with the save to the lesson report. */
 export function MarksList(props: MarksListProps) {
   const m = useMarksList(props);
   return (

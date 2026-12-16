@@ -1,7 +1,7 @@
 import type { AyahEndProps } from './AyahEnd.types';
 import { useAyahEnd } from './use-ayah-end';
 
-/** ۝ with the verse number, as the printed mushaf ends each verse; a tap shades the verse. */
+/** The ayah end ornament with its number, as the printed mushaf ends a verse; a tap shades it. */
 export function AyahEnd(props: AyahEndProps) {
   const end = useAyahEnd(props);
   return (

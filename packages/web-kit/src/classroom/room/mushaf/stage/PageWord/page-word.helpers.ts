@@ -15,7 +15,7 @@ const present = (part: string | null): part is string => part !== null;
 export const pointerTag = (view: MushafWordView): string | null =>
   view.pointer === null ? null : t.mushaf.pointer[view.pointer];
 
-/** «word، الآية n» then its mark, its shading and who points at it. */
+/** The word and its verse, then its mark, its shading and who points at it. */
 export function wordLabel(view: MushafWordView, at: { word: WordKey; text: string }): string {
   const where = t.mushaf.word
     .replace('{word}', at.text)
