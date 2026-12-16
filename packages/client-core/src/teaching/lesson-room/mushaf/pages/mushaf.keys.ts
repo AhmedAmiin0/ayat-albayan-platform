@@ -5,4 +5,5 @@ import type { MushafKeys } from './mushaf-pages.types';
 export const mushafKeys: MushafKeys = {
   pages: () => ['mushaf', MUSHAF_SET, 'page'],
   page: (page) => ['mushaf', MUSHAF_SET, 'page', page],
+  font: () => ['mushaf', MUSHAF_SET, 'font'],
 };
