@@ -38,6 +38,7 @@ DELETE /threads/:phone/messages/:messageId/hide access=inbox.send guards=- code=
 DELETE /threads/stickers/favourites/:messageId access=inbox.read guards=- code=204 StickersController.unfavourite
 DELETE /users/:id access=users.write guards=- code=204 UsersController.remove
 DELETE /users/:id/avatar access=users.write guards=- code=- StaffPhotoController.userRemove
+GET /.well-known/assetlinks.json access=public guards=- code=- AppLinksController.serve
 GET /activity access=activity.read guards=- code=- ActivityController.list
 GET /admin-tasks access=tasks.manage guards=- code=- AdminTasksController.list
 GET /admin/communications/parity access=settings.read guards=- code=- CommunicationsController.parity
@@ -253,6 +254,7 @@ GET /teacher-earnings/:teacherId/payments access=earnings.read guards=- code=- T
 GET /teacher-earnings/:teacherId/sessions access=earnings.read guards=- code=- TeacherEarningsController.sessions
 GET /teacher-earnings/payments/:id/receipt access=earnings.read guards=- code=- TeacherEarningsController.receipt
 GET /teacher-earnings/summary access=earnings.read guards=- code=- TeacherEarningsController.summary
+GET /teacher/join-links/:token access=self.teacher guards=- code=- TeacherJoinLinkController.target
 GET /teachers access=teachers.read guards=- code=- TeachersController.list
 GET /teachers/:id access=teachers.read guards=- code=- TeachersController.get
 GET /teachers/:id/availability access=availability.read guards=OwnTeacherGuard code=- AvailabilityController.grid
