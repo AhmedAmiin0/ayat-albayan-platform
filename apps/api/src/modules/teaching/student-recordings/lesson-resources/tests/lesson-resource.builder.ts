@@ -22,7 +22,7 @@ export const OTHER_TEACHER = user('teacher-2', 'teacher');
 export const GUARDIAN = user('guardian-1', 'guardian');
 export const OTHER_GUARDIAN = user('guardian-2', 'guardian');
 
-export const lessonRef = (): ResourceLesson => ({ id: LESSON, teacher_id: TEACHER_ID });
+const lessonRef = (): ResourceLesson => ({ id: LESSON, teacher_id: TEACHER_ID });
 
 /** aResource().file().build(): a link by default. */
 export function aResource(over: Partial<LessonResourceRow> = {}) {
