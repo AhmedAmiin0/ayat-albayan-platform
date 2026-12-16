@@ -1,4 +1,5 @@
 import { ar, expect, test } from '../../support/core/fixtures';
+import { inWhatsappTeacherChatMode } from '../../support/messaging/teacher-chat-mode';
 import { resetAbrar, seedFamily, withSql } from '../../support/core/schedule';
 import { stubInbound, stubReset } from '../../support/core/wa-stub';
 
@@ -18,6 +19,8 @@ async function assign(input: { studentId: string; guardianId: string; teacherId:
 }
 
 test.describe('trial students: no direct chat between the teacher and the family', () => {
+  inWhatsappTeacherChatMode();
+
   test('the trial family is not in my chats and is refused by URL; the active family stays', async ({ asRole }) => {
     test.setTimeout(120_000);
     await stubReset();

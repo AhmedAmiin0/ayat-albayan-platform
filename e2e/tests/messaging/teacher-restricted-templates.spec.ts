@@ -1,4 +1,5 @@
 import { ar, expect, test } from '../../support/core/fixtures';
+import { inWhatsappTeacherChatMode } from '../../support/messaging/teacher-chat-mode';
 import { accessToken } from '../../support/core/messages';
 import { dropChatRows, importChatRows, listedKeys, pickerLabel, RESTRICTED, sendAs } from '../../support/messaging/restricted-templates';
 import { resetAbrar, seedFamily, withSql } from '../../support/core/schedule';
@@ -23,6 +24,8 @@ async function familyOf(teacherId: string, tag: string): Promise<string> {
 }
 
 test.describe('teacher mode: the restricted templates (owner 2026-10-12)', () => {
+  inWhatsappTeacherChatMode();
+
   test.skip(SINGLE_LINE, 'E2E_LINES=single: no chat line, so the restricted templates are never imported');
   test.afterEach(async () => {
     await setMessaging(false);
