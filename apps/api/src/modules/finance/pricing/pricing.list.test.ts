@@ -1,4 +1,4 @@
-import { priceList, priceListResponseSchema, quote } from '@ab/money';
+import { PRICE_TABLE_V1, priceList, priceListResponseSchema, quote } from '@ab/money';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fxRow, hoursAgo, NOW } from '@/modules/finance/fx/fx.fakes';
 import { pricingApp } from './pricing.test-app';
@@ -51,7 +51,13 @@ describe('GET /pricing/list access and validation', () => {
 describe('GET /pricing/list', () => {
   it('SA with students, a discount and rounding: the list priceList() builds, no FX', async () => {
     const body = await list('?country=sa&students=2&discount=10&rounding=down');
-    const want = priceList({ country: 'SA', students: 2, discount: 10, rounding: 'down' });
+    const want = priceList({
+      table: PRICE_TABLE_V1,
+      country: 'SA',
+      students: 2,
+      discount: 10,
+      rounding: 'down',
+    });
     expect(body).toEqual({ ...want, fx: null });
     expect(body.groups.map((g) => g.duration)).toEqual([30, 45, 60]);
     const at45 = body.groups[1]?.packages.map((q) => q.afterDiscount);
@@ -62,7 +68,8 @@ describe('GET /pricing/list', () => {
 
   it('defaults: one student, no discount, nearest', async () => {
     const body = await list('?country=KW');
-    expect(body).toEqual({ ...priceList({ country: 'KW', students: 1, discount: 0 }), fx: null });
+    const want = priceList({ table: PRICE_TABLE_V1, country: 'KW', students: 1, discount: 0 });
+    expect(body).toEqual({ ...want, fx: null });
     expect(body).toMatchObject({ country: 'KW', currency: 'KWD', students: 1, discount: 0 });
   });
 
@@ -78,6 +85,7 @@ describe('GET /pricing/list', () => {
   it('a country the site does not price is USD with the stored rate attached', async () => {
     const body = await list('?country=EG&students=3&discount=12.5&rounding=up');
     const want = priceList({
+      table: PRICE_TABLE_V1,
       country: 'EG',
       students: 3,
       discount: 12.5,
@@ -111,6 +119,7 @@ describe('GET /pricing/list', () => {
     const single = (await h.get(`/pricing/quote?tier=premium&duration=60&${choice}`)).json();
     expect(body.groups[2]?.packages[2]).toEqual(
       quote({
+        table: PRICE_TABLE_V1,
         tier: 'premium',
         duration: 60,
         country: 'OM',

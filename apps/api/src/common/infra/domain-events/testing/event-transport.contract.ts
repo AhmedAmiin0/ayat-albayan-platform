@@ -7,6 +7,7 @@ const probe = { kind: 'events.probe', payload: PROBE };
 
 const handlersOf = (probeHandler: EventHandlers['events.probe']): EventHandlers => ({
   'events.probe': probeHandler,
+  'pricing.price_list_published': () => Promise.resolve(),
 });
 
 const failing = (times: number) => {

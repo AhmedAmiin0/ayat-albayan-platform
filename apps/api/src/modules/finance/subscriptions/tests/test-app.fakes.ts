@@ -1,6 +1,7 @@
 // Mocks of the money HTTP harness (test-only, excluded from the build): split from test-app.ts (max-lines).
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { vi } from 'vitest';
+import { V1 } from '@/modules/finance/price-lists/tests/price-tables.fakes';
 
 export function mocks() {
   return {
@@ -55,6 +56,9 @@ export function mocks() {
     settings: { all: vi.fn() },
     storage: { signedUpload: vi.fn(), signedDownload: vi.fn(), exists: vi.fn(), remove: vi.fn(), info: vi.fn(), copy: vi.fn(async (c: { to: { path: string } }) => c.to.path), head: vi.fn() },
     pricing: { quote: vi.fn(), catalog: vi.fn() },
+    tables: {
+      current: vi.fn(), byId: vi.fn(), forStudent: vi.fn(), pinFirst: vi.fn(), reset: vi.fn(),
+    },
     attachments: { forPayment: vi.fn(), save: vi.fn(), owners: vi.fn() }, // payment_attachments
     // The salesperson's money routes (sales-money): her ownership, her families, the chat files.
     sales: { ownership: vi.fn() },
@@ -72,6 +76,9 @@ export const ENFORCED_SETTINGS = { ...SETTING_DEFAULTS, sales_require_assignee: 
 export function resetMocks(m: Mocks): void {
   for (const group of Object.values(m)) for (const fn of Object.values(group)) fn.mockReset();
   m.subs.forStudent.mockResolvedValue([]);
+  m.tables.current.mockResolvedValue(V1); // every student priced from v1 unless a test pins one
+  m.tables.forStudent.mockResolvedValue(V1);
+  m.tables.pinFirst.mockResolvedValue(undefined);
   m.received.adminIds.mockResolvedValue([]);
   m.received.ownerIds.mockResolvedValue([]);
   m.courseDue.unbooked.mockResolvedValue(null);

@@ -3629,6 +3629,44 @@ export type Database = {
           },
         ];
       };
+      price_lists: {
+        Row: {
+          client_request_id: string | null;
+          created_by: string | null;
+          data: Json;
+          id: string;
+          note: string | null;
+          published_at: string;
+          version: number;
+        };
+        Insert: {
+          client_request_id?: string | null;
+          created_by?: string | null;
+          data: Json;
+          id?: string;
+          note?: string | null;
+          published_at?: string;
+          version: number;
+        };
+        Update: {
+          client_request_id?: string | null;
+          created_by?: string | null;
+          data?: Json;
+          id?: string;
+          note?: string | null;
+          published_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'price_lists_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profile_presence: {
         Row: {
           last_seen_at: string;
@@ -4635,6 +4673,7 @@ export type Database = {
           name: string;
           name_normalized: string;
           notes: string | null;
+          price_list_id: string | null;
           profile_id: string | null;
           program: Database['public']['Enums']['program'];
           riwaya: string | null;
@@ -4664,6 +4703,7 @@ export type Database = {
           name: string;
           name_normalized: string;
           notes?: string | null;
+          price_list_id?: string | null;
           profile_id?: string | null;
           program?: Database['public']['Enums']['program'];
           riwaya?: string | null;
@@ -4693,6 +4733,7 @@ export type Database = {
           name?: string;
           name_normalized?: string;
           notes?: string | null;
+          price_list_id?: string | null;
           profile_id?: string | null;
           program?: Database['public']['Enums']['program'];
           riwaya?: string | null;
@@ -4703,6 +4744,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'students_price_list_id_fkey';
+            columns: ['price_list_id'];
+            isOneToOne: false;
+            referencedRelation: 'price_lists';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'students_brought_by_fkey';
             columns: ['brought_by'];
@@ -4803,6 +4851,7 @@ export type Database = {
           notes: string | null;
           package: Database['public']['Enums']['package_size'] | null;
           price: number;
+          price_list_id: string | null;
           price_source: NonNullable<Json>;
           renews_on: string | null;
           starts_on: string;
@@ -4832,6 +4881,7 @@ export type Database = {
           notes?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
           price: number;
+          price_list_id?: string | null;
           price_source: NonNullable<Json>;
           renews_on?: string | null;
           starts_on: string;
@@ -4861,6 +4911,7 @@ export type Database = {
           notes?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
           price?: number;
+          price_list_id?: string | null;
           price_source?: NonNullable<Json>;
           renews_on?: string | null;
           starts_on?: string;
@@ -4872,6 +4923,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'subscriptions_price_list_id_fkey';
+            columns: ['price_list_id'];
+            isOneToOne: false;
+            referencedRelation: 'price_lists';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'subscriptions_student_id_fkey';
             columns: ['student_id'];
@@ -6400,6 +6458,10 @@ export type Database = {
       presence_install: { Args: Record<PropertyKey, never>; Returns: boolean };
       presence_topic_profile: { Args: { p_topic: string }; Returns: string };
       presence_touch: { Args: { p_profiles: string[] }; Returns: undefined };
+      publish_price_list: {
+        Args: { p_actor: string; p_data: Json; p_note: string; p_request: string };
+        Returns: Database['public']['Tables']['price_lists']['Row'];
+      };
       push_live_sessions: { Args: { p_ids: string[] }; Returns: string[] };
       rate_limit_take: {
         Args: { p_buckets: string[]; p_maxes: number[]; p_window_ms: number };

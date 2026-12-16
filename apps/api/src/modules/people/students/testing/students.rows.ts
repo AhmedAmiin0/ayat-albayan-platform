@@ -28,6 +28,7 @@ export const studentRow = (id: string): Tables<'students'> => ({
   memorized: null,
   name_normalized: id,
   notes: null,
+  price_list_id: null,
   profile_id: null,
   program: 'quran',
   riwaya: null,

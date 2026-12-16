@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DomainEventsJob } from './domain-events.job';
-import { EVENT_HANDLER_MAP } from './event-handlers';
+import { eventHandlerMap } from './event-handlers';
 import type { EventTransport } from './event-transport.port';
+
+const prices = { reset: vi.fn() };
+const EVENT_HANDLER_MAP = eventHandlerMap({ prices });
 
 const summary = { claimed: 0, done: 0, retried: 0, parked: 0 };
 
@@ -35,7 +38,7 @@ describe('DomainEventsJob', () => {
   });
 });
 
-describe('EVENT_HANDLER_MAP', () => {
+describe('eventHandlerMap', () => {
   it('has a handler for every catalogued kind; the probe does nothing', async () => {
     const event = {
       id: '7d3f6a52-8f4e-4c55-9f0e-5a2b1c3d4e5f',
@@ -44,5 +47,16 @@ describe('EVENT_HANDLER_MAP', () => {
       occurred_at: '2026-11-23T08:00:00+00:00',
     };
     await expect(EVENT_HANDLER_MAP['events.probe'](event)).resolves.toBeUndefined();
+  });
+
+  it('a published price list resets the cached current version', async () => {
+    const event = {
+      id: '8e4a7b63-9f5f-4d66-8a1f-6b3c2d4e5f60',
+      kind: 'pricing.price_list_published' as const,
+      payload: { price_list_id: '1c7d2e3f-4051-4b62-9c73-8d9e0f1a2b3c' },
+      occurred_at: '2026-12-17T08:00:00+00:00',
+    };
+    await EVENT_HANDLER_MAP['pricing.price_list_published'](event);
+    expect(prices.reset).toHaveBeenCalledTimes(1);
   });
 });

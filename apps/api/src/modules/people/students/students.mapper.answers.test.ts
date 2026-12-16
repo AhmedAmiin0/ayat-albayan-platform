@@ -25,6 +25,7 @@ const student: Tables<'students'> = {
   memorized: null,
   name_normalized: 'سهيله',
   notes: null,
+  price_list_id: null,
   profile_id: null,
   program: 'quran',
   riwaya: null,
@@ -36,6 +37,10 @@ const student: Tables<'students'> = {
 const phones = [{ phone_e164: '+966501234567', is_primary: true }];
 const guardian = { id: 'g1', name: 'ام جود', phone_e164: '+966501234567', phones };
 const teacher = { id: 't1', display_name_ar: 'أبرار', display_name_en: null, meeting_link: LINK };
+
+// The pinned price version is not part of the profile: GET /students/:id/price-plan answers it.
+const unpinned = <R extends { price_list_id: string | null }>({ price_list_id: _, ...rest }: R) =>
+  rest;
 
 describe('students answers from complete rows (docs/62 part 2)', () => {
   it('a list row answers every key it carries, flattened', () => {
@@ -67,7 +72,7 @@ describe('students answers from complete rows (docs/62 part 2)', () => {
   it('a profile answers the whole row, its family, teacher, link and siblings', () => {
     const row = { ...student, guardian: { ...guardian, students: [ref, sibling] }, teacher };
     expect(toProfile(row)).toEqual({
-      ...student,
+      ...unpinned(student),
       guardian: { ...guardian, students: [ref, sibling] },
       teacher,
       meeting_link: LINK,
@@ -88,6 +93,6 @@ describe('students answers from complete rows (docs/62 part 2)', () => {
       teacher_id: null,
     };
     const row = { ...nulls, guardian: { ...guardian, students: [] }, teacher: null };
-    expect(toProfile(row)).toEqual({ ...row, meeting_link: null, siblings: [] });
+    expect(toProfile(row)).toEqual({ ...unpinned(row), meeting_link: null, siblings: [] });
   });
 });

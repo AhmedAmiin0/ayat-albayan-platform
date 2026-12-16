@@ -1,9 +1,16 @@
 import type { EventKind, EventOf } from '@ab/shared';
-import type { EventHandler, EventHandlers } from './event-handlers.types';
+import type { EventHandler, EventHandlerDeps, EventHandlers } from './event-handlers.types';
 
-export const EVENT_HANDLER_MAP: EventHandlers = {
-  'events.probe': () => Promise.resolve(),
-};
+/** The handlers reach Nest providers through `deps`; EventsModule injects them. */
+export function eventHandlerMap({ prices }: EventHandlerDeps): EventHandlers {
+  return {
+    'events.probe': () => Promise.resolve(),
+    'pricing.price_list_published': () => {
+      prices.reset();
+      return Promise.resolve();
+    },
+  };
+}
 
 export function runHandler<K extends EventKind>(
   handlers: EventHandlers,

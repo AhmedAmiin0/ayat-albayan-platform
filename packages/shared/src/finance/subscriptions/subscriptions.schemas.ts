@@ -1,6 +1,6 @@
 import { PACKAGE_SIZES, SUBSCRIPTION_STATUSES } from '@ab/catalog';
 import { listSortShape, pageQuery } from '@ab/core';
-import { SUBSCRIPTION_SORT_KEYS, subscriptionPricingSchema } from '@ab/money';
+import { quoteResponseSchema, SUBSCRIPTION_SORT_KEYS, subscriptionPricingSchema } from '@ab/money';
 import { z } from 'zod';
 
 /** GET /subscriptions (R-NFR-08): paid=partial means unpaid packages with at least one payment. */
@@ -27,6 +27,12 @@ export type SubscriptionQuote = z.output<typeof subscriptionQuoteSchema>;
 export const duplicateOpenPackageSchema = z.object({
   code: z.literal('duplicate_open_package'),
   id: z.uuid(),
+});
+
+/** The 409 of a create whose expectedPrice is no longer the price: the quote to show instead. */
+export const priceChangedSchema = z.object({
+  code: z.literal('price_changed'),
+  quote: quoteResponseSchema,
 });
 
 /** The 400 of a start before the current package ends: the first day and the package in the way. */

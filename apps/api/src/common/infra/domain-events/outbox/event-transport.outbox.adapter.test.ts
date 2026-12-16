@@ -7,7 +7,10 @@ import { FakeOutboxStore } from './outbox.fake';
 
 const NOW = new Date('2026-11-23T08:00:00Z');
 const PROBE = { probe_id: '0b6c1d2e-3f40-4a51-8b62-7c8d9e0f1a2b' };
-const noop = { 'events.probe': () => Promise.resolve() };
+const noop = {
+  'events.probe': () => Promise.resolve(),
+  'pricing.price_list_published': () => Promise.resolve(),
+};
 
 eventTransportContract('outbox ticker (fake store)', ({ maxAttempts }) => {
   const store = new FakeOutboxStore(() => NOW);
@@ -30,7 +33,7 @@ describe('OutboxTickerTransport', () => {
       retry: { maxAttempts: 5, delayMs: (attempt) => attempt * 1_000 },
       now: () => NOW,
     });
-    transport.start({ 'events.probe': () => Promise.reject(new Error('down')) });
+    transport.start({ ...noop, 'events.probe': () => Promise.reject(new Error('down')) });
     await expect(transport.drainOnce()).resolves.toEqual({
       claimed: 1,
       done: 0,

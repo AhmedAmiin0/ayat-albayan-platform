@@ -1,5 +1,6 @@
 import {
   formatAmount,
+  PRICE_TABLE_V1,
   priceList,
   type PriceList,
   type PriceListResponse,
@@ -19,7 +20,7 @@ const CONTACT = { whatsapp: '+000 00 000 0000', site: 'example.test' };
 
 function harness() {
   const list = vi.fn(async (q: PriceListQueryParams): Promise<PriceListResponse> => ({
-    ...priceList(q),
+    ...priceList({ ...q, table: PRICE_TABLE_V1 }),
     fx: null,
   }));
   const render = vi.fn(async (_html: string): Promise<Uint8Array> => BYTES);
@@ -73,7 +74,7 @@ describe('PriceListPdf.create', () => {
     const h = harness();
     await h.pdf.create({ body: body(10), actorId: 'staff-1' });
     const html = h.render.mock.calls[0]?.[0] ?? '';
-    const q = secondOfSecond(priceList(body(10)));
+    const q = secondOfSecond(priceList({ ...body(10), table: PRICE_TABLE_V1 }));
     expect(html).toContain(`<s>${formatAmount(q.total)}</s>`);
     expect(html).toContain(`<b class="now">${formatAmount(q.afterDiscount)}</b>`);
     expect(html).toContain(CONTACT.whatsapp);
@@ -88,7 +89,8 @@ describe('PriceListPdf.create', () => {
   it('a list without a site country is named for USD', async () => {
     const h = harness();
     const { country: _c, ...rest } = body(0);
-    h.list.mockResolvedValueOnce({ ...priceList({ ...rest, usdRate: 0.25 }), fx: null });
+    const usd = priceList({ ...rest, usdRate: 0.25, table: PRICE_TABLE_V1 });
+    h.list.mockResolvedValueOnce({ ...usd, fx: null });
     const out = await h.pdf.create({ body: rest, actorId: 'staff-1' });
     expect(out.filename).toBe('ayat-albayan-prices-usd.pdf');
   });
